@@ -17,6 +17,13 @@ const eslintConfig = defineConfig([
     // trees; lint each worktree from its own root, never as nested input.
     ".claude/worktrees/**",
     "**/.venv/**",
+    "output/**",
+    "local/**",
+    "mockups/**",
+    ".firecrawl/**",
+    ".playwright-cli/**",
+    "test-results/**",
+    "coverage/**",
   ]),
 ]);
 

@@ -37,7 +37,6 @@ const UPDATE = process.argv.includes("--update-baseline");
 // Files where raw color values are sanctioned.
 const ALLOWLIST = [
   "src/app/globals.css", // token-definition blocks (stripped below), engraving filters
-  "src/components/DesignSystemSwatch", // documented swatch primitive
   "src/app/design-system/", // canonical reference page shows literals on purpose
   "src/app/embed/", // self-contained embed defines its own token block
   "src/lib/og", // baked share-image colors, documented

@@ -693,6 +693,7 @@ html {
      JS-driven with an explicit `behavior: "smooth"` (section navs, reader
      sidebars, constitution outline), which this rule does not affect. */
   scroll-behavior: auto;
+  scrollbar-gutter: stable;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
