@@ -270,7 +270,7 @@ export default async function CountryLayout({
         inAtlas={jurisdiction.type === "sovereign_state"}
         engravingSrc={countryHeroSrc}
         engravingDarkSrc={countryHeroDarkSrc}
-        heroArtKind={photoHero ? "photographic" : "engraving"}
+        heroArtKind={photoHero ? (photoHero.kind ?? "watercolor") : "engraving"}
         heroCaption={heroCaption}
         heroDarkCaption={heroDarkCaption}
         reconciliationNotice={

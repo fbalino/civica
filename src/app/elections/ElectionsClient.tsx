@@ -13,6 +13,7 @@ import {
 } from "@/components/CountrySearchCombobox";
 import { resolvePartyColor } from "@/lib/data/party-colors";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 interface ElectionRow {
   eventSourceUrl?: string | null;
@@ -238,10 +239,7 @@ export default function ElectionsClient({
             and unresolved-row counts remain visible.
           </>
         }
-        engraving={{
-          src: "/engravings/hero.webp",
-          darkSrc: "/engravings/hero-dark.webp",
-        }}
+        engraving={pageHeroArt("elections")}
         search={
           <CountrySearchCombobox
             countries={countryOptions}

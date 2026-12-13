@@ -3,27 +3,54 @@ export type CountryHeroPhoto = {
   darkSrc: string;
   lightCaption: string;
   darkCaption: string;
+  kind?: "photographic" | "watercolor";
 };
 
 const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
-  gha: {
-    lightSrc: "/image-trials/country-heroes/gha-photographic-v1.webp",
-    darkSrc: "/image-trials/country-heroes/gha-photographic-v1-dark.webp",
+  bra: {
+    lightSrc: "/hero-art/countries/bra.webp",
+    darkSrc: "/hero-art/countries/bra-dark.webp",
     lightCaption:
-      "Elmina Castle and the fishing harbor on Ghana's Atlantic coast",
-    darkCaption: "Elmina Castle and the fishing harbor after nightfall",
+      "Modernist colonnade arches overlooking Rio's coastal peaks at morning wash.",
+    darkCaption:
+      "Evening lantern light along a coastal modernist colonnade and granite bay peaks.",
+    kind: "watercolor",
+  },
+  fra: {
+    lightSrc: "/hero-art/countries/fra.webp",
+    darkSrc: "/hero-art/countries/fra-dark.webp",
+    lightCaption:
+      "Paris Left Bank stone arches over the Seine with the Panthéon dome beyond.",
+    darkCaption:
+      "Gaslit Seine stone arches and mansard rooftops beneath the Panthéon silhouette.",
+    kind: "watercolor",
+  },
+  gha: {
+    lightSrc: "/hero-art/countries/gha.webp",
+    darkSrc: "/hero-art/countries/gha-dark.webp",
+    lightCaption:
+      "Accra's Independence Arch and coastal palm promenade beside the Atlantic surf.",
+    darkCaption:
+      "Independence Arch illuminated along Accra's quiet Atlantic palm shoreline.",
+    kind: "watercolor",
   },
   jpn: {
-    lightSrc: "/image-trials/country-heroes/jpn-photographic-v1.webp",
-    darkSrc: "/image-trials/country-heroes/jpn-photographic-v1-dark.webp",
-    lightCaption: "Mount Fuji with a five-storied pagoda and cherry blossom",
-    darkCaption: "Mount Fuji and a lantern-lit pagoda at night",
+    lightSrc: "/hero-art/countries/jpn.webp",
+    darkSrc: "/hero-art/countries/jpn-dark.webp",
+    lightCaption:
+      "Timber five-story pagoda, garden stone bridge, cedar ridges, and misty Mount Fuji.",
+    darkCaption:
+      "Stone lanterns and cedar reflections before a timber pagoda and Mount Fuji at night.",
+    kind: "watercolor",
   },
   ury: {
-    lightSrc: "/image-trials/country-heroes/ury-photographic-v1.webp",
-    darkSrc: "/image-trials/country-heroes/ury-photographic-v1-dark.webp",
-    lightCaption: "Montevideo's Rambla and waterfront skyline",
-    darkCaption: "Montevideo's waterfront illuminated at night",
+    lightSrc: "/hero-art/countries/ury.webp",
+    darkSrc: "/hero-art/countries/ury-dark.webp",
+    lightCaption:
+      "Montevideo's Palacio Salvo skyline rising behind the curved Rambla seawall.",
+    darkCaption:
+      "Palacio Salvo overlooking the lantern-lit Montevideo Rambla and Río de la Plata.",
+    kind: "watercolor",
   },
 };
 
