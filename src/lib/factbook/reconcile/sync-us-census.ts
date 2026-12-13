@@ -372,6 +372,8 @@ export interface UsCensusSyncOptions {
   dryRun?: boolean;
   /** Optional progress callback for streaming logs. */
   onProgress?: (line: string) => void;
+  /** Optional API key override; defaults to process.env.US_CENSUS_API_KEY. */
+  apiKey?: string;
   /** Deterministic fixture seams; production callers omit these. */
   jurisdiction?: UsCensusJurisdiction;
   fetchValues?: typeof fetchIndicatorValues;
@@ -411,18 +413,18 @@ function freshCounters(
 /**
  * Build the Census API fetch URL.
  *
- * Pattern: `<BASE>/<vintage>/<dataset>?get=NAME,<vars>&for=us:1`
- *
- * No API key required at our query volume (≤500 requests/day per
- * anonymous IP; we ship 7 fetches per quarterly cron run).
+ * Pattern: `<BASE>/<vintage>/<dataset>?get=NAME,<vars>&for=us:1[&key=<apiKey>]`
  */
-function buildDataUrl(
+export function buildDataUrl(
   dataset: string,
   vintage: number,
   variables: readonly string[],
+  apiKey?: string,
 ): string {
   const vars = ["NAME", ...variables].join(",");
-  return `${CENSUS_BASE_URL}/${vintage}/${dataset}?get=${vars}&for=us:1`;
+  const resolvedKey = (apiKey ?? process.env.US_CENSUS_API_KEY ?? "").trim();
+  const base = `${CENSUS_BASE_URL}/${vintage}/${dataset}?get=${vars}&for=us:1`;
+  return resolvedKey ? `${base}&key=${encodeURIComponent(resolvedKey)}` : base;
 }
 
 /**
@@ -441,21 +443,36 @@ function buildDataUrl(
  * or "(X)"; the parser returns NaN for those, which the caller
  * treats as a parse error.
  */
-async function fetchIndicatorValues(
+export async function fetchIndicatorValues(
   dataset: string,
   vintage: number,
   variables: readonly string[],
+  apiKey?: string,
 ): Promise<number[]> {
-  const url = buildDataUrl(dataset, vintage, variables);
+  const url = buildDataUrl(dataset, vintage, variables, apiKey);
   const res = await fetch(url, {
     headers: {
       "User-Agent": CENSUS_USER_AGENT,
       Accept: "application/json",
     },
   });
+  const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+  if (
+    res.url.includes("missing_key") ||
+    res.headers.get("x-datawebapi-keyerror") === "1"
+  ) {
+    throw new Error(
+      "US Census API requires US_CENSUS_API_KEY (register a free key at https://api.census.gov/data/key_signup.html)",
+    );
+  }
   if (!res.ok) {
     throw new Error(
       `US Census ${dataset} ${variables.join(",")} (${vintage}): ${res.status} ${res.statusText}`,
+    );
+  }
+  if (!contentType.includes("json")) {
+    throw new Error(
+      "US Census API requires US_CENSUS_API_KEY (register a free key at https://api.census.gov/data/key_signup.html)",
     );
   }
   const body = (await res.json()) as unknown;
@@ -506,10 +523,10 @@ async function fetchIndicatorValues(
  * population) + DHC (total population) datasets. Returns the urban
  * share as a percentage in [0, 100], or NaN on failure.
  */
-async function fetchUrbanizationRate(): Promise<number> {
+async function fetchUrbanizationRate(apiKey?: string): Promise<number> {
   const [urbanCells, totalCells] = await Promise.all([
-    fetchIndicatorValues("dec/dp", DECENNIAL_VINTAGE_YEAR, ["DP1_0086C"]),
-    fetchIndicatorValues("dec/dhc", DECENNIAL_VINTAGE_YEAR, ["P1_001N"]),
+    fetchIndicatorValues("dec/dp", DECENNIAL_VINTAGE_YEAR, ["DP1_0086C"], apiKey),
+    fetchIndicatorValues("dec/dhc", DECENNIAL_VINTAGE_YEAR, ["P1_001N"], apiKey),
   ]);
   const urban = urbanCells[0];
   const total = totalCells[0];
@@ -576,15 +593,18 @@ export async function syncUsCensus(
         try {
           if (config.factKey === "urbanization_rate") {
             const composed = await (
-              options.fetchUrbanization ?? fetchUrbanizationRate
-            )();
+              options.fetchUrbanization ?? ((key?: string) => fetchUrbanizationRate(key))
+            )(options.apiKey);
             rawCells = [composed];
             numericValue = composed;
           } else {
-            rawCells = await (options.fetchValues ?? fetchIndicatorValues)(
+            rawCells = await (
+              options.fetchValues ?? ((d, v, vars, key?: string) => fetchIndicatorValues(d, v, vars, key))
+            )(
               config.dataset,
               config.vintage,
               config.variables,
+              options.apiKey,
             );
             const transform =
               config.valueTransform ?? ((cells: number[]) => cells[0]);
