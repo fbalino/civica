@@ -219,25 +219,54 @@ const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
     "--radius-chip",
     "--radius-search",
   ]),
-  tokenGroup("borders", "Borders", ["--border-hairline"], {
+  tokenGroup("borders", "Borders", ["--border-hairline", "--border-hairline-retina"], {
     "--border-hairline": "1px",
+    "--border-hairline-retina": "0.5px on >=2dppx displays",
   }),
-  tokenGroup("shadows", "Shadows", [
+  tokenGroup("shadows", "Shadows & elevation", [
     "--shadow-hard",
     "--shadow-hard-sm",
     "--shadow-hard-md",
     "--shadow-hard-lg",
     "--shadow-dark",
+    "--elevation-border",
+    "--elevation-raised-sm",
+    "--elevation-raised",
+    "--elevation-raised-hover",
+    "--elevation-overlay",
   ]),
   tokenGroup(
     "motion",
     "Motion",
-    ["--motion-fast", "--motion-base", "--motion-slow", "--motion-slower"],
+    [
+      "--motion-fast",
+      "--motion-base",
+      "--motion-slow",
+      "--motion-slower",
+      "--duration-stagger",
+      "--duration-micro",
+      "--duration-quick",
+      "--duration-fast",
+      "--duration-medium",
+      "--duration-slow",
+      "--duration-very-slow",
+      "--distance-sm",
+      "--scale-press",
+    ],
     {
       "--motion-fast": "120ms",
       "--motion-base": "180ms",
       "--motion-slow": "300ms",
       "--motion-slower": "500ms",
+      "--duration-stagger": "50ms",
+      "--duration-micro": "100ms",
+      "--duration-quick": "150ms",
+      "--duration-fast": "200ms",
+      "--duration-medium": "300ms",
+      "--duration-slow": "450ms",
+      "--duration-very-slow": "700ms",
+      "--distance-sm": "12px",
+      "--scale-press": "0.97",
     },
   ),
 ];
@@ -628,7 +657,7 @@ export default function DesignSystemPage() {
                   borderRadius: "var(--radius-md)",
                 }}
               >
-                {t.cssVar.replace("--shadow-", "")}
+                {t.cssVar.replace(/^--(shadow|elevation)-/, "")}
               </div>
             ))}
           </div>
@@ -659,7 +688,8 @@ export default function DesignSystemPage() {
           >
             {motion?.tokens.map((t) => (
               <span key={t.cssVar}>
-                {t.cssVar.replace("--motion-", "")} {t.defaultValue}
+                {t.cssVar.replace(/^--(motion|duration|distance|scale)-/, "")}{" "}
+                {t.defaultValue}
               </span>
             ))}
           </div>

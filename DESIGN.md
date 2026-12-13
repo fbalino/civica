@@ -43,8 +43,12 @@ tokens:
   elevation:
     hard: var(--shadow-hard)
     dark: var(--shadow-dark)
+    raised: var(--elevation-raised)
+    overlay: var(--elevation-overlay)
   border:
     hairline: var(--border-hairline)
+    hairline_retina: var(--border-hairline-retina)
+    image_outline: var(--color-image-outline)
   legislature:
     seat_unattributed: var(--color-seat-unattributed)
     seat_unattributed_ring: var(--color-seat-unattributed-ring)
@@ -61,7 +65,7 @@ Any page that does not feel like an extension of `/design-system` is off-system.
 
 ## Colors
 
-Use global CSS variables only. Component code and page CSS should use role tokens such as `var(--color-bg)`, `var(--color-surface-primary)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-border-default)`, `var(--color-accent)`, and status tokens such as `var(--color-status-warning)`.
+Core surface, text, signal, and editorial palette tokens in `src/app/globals.css` are defined in perceptual **OKLCH** across both light and dark themes. Use global CSS variables only. Component code and page CSS should use role tokens such as `var(--color-bg)`, `var(--color-surface-primary)`, `var(--color-surface-secondary)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-border-default)`, `var(--color-accent)`, `var(--color-image-outline)`, and status tokens such as `var(--color-status-warning)`. For surface elevation, prefer `var(--elevation-raised-sm)`, `var(--elevation-raised)`, `var(--elevation-raised-hover)`, and `var(--elevation-overlay)` (plus `var(--border-hairline-retina)` where sub-pixel borders sharpen on >=2dppx screens). For motion timing and distance, use the `--duration-*`, `--ease-*`, `--distance-*`, and `--scale-*` tokens (with legacy `--motion-*` aliases retained for compatibility).
 
 Hex, `rgb`, `rgba`, and raw `oklch` literals belong only in token-definition blocks or the documented swatch primitive.
 

@@ -102,8 +102,10 @@ function toHexByte(n: number): string {
 }
 
 function parseOklchAngleDegrees(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed.toLowerCase() === "none") return 0;
   const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/i.exec(
-    raw.trim(),
+    trimmed,
   );
   if (!m) return null;
   const num = Number(m[1]);
