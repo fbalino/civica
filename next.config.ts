@@ -88,6 +88,8 @@ const nextConfig: NextConfig = {
   },
   productionBrowserSourceMaps: protectedSourceMapsEnabled,
   experimental: {
+    // Track automated security-upgrade policy per Next.js upgrade flow.
+    agentUpgrade: "security",
     // Server maps stay inside the function bundle; browser maps require the
     // explicit protected-source-map deployment flag above.
     serverSourceMaps: true,
