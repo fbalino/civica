@@ -37,12 +37,13 @@ test("warm targets keep cacheable same-origin pages in priority order", () => {
     targets.map(({ path, priority }) => [path, priority]),
     [
       ["/", 1],
+      ["/atlas", 0.95],
       ["/country/france", 0.9],
       ["/country/france/constitution", 0.7],
       ["/blog/a-post", 0.5],
     ],
   );
-  assert.equal(targets[1]!.url, `${ORIGIN}/country/france`);
+  assert.equal(targets[2]!.url, `${ORIGIN}/country/france`);
 });
 
 function target(path: string): PageWarmTarget {

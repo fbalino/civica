@@ -1,8 +1,8 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "f04ba60dcd7c4a3431627e5eb67dfab96a1e96b5fa243f3a759baf7a05ea8c31",
+  "semanticHash": "02021d9b4a2e595c2edbf9f3e97cf3d581e436baa9d9db8f6a78bbe915a443f2",
   "summary": {
-    "route": 186,
+    "route": 187,
     "pipeline": 52,
     "calculation": 8,
     "data_domain": 14,
@@ -5662,6 +5662,49 @@
           "status": "partial",
           "evidence": [
             "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/(reader)/country/[slug]/error.tsx",
+      "kind": "route",
+      "title": "/country/[slug] error boundary",
+      "source": "src/app/(reader)/country/[slug]/error.tsx",
+      "critical": true,
+      "owner": "Reader reliability and platform",
+      "fixture": "src/app/error-boundary.test.ts",
+      "command": "node --import tsx --test src/app/error-boundary.test.ts",
+      "coverage": {
+        "unit": {
+          "status": "covered",
+          "evidence": [
+            "src/app/error-boundary.test.ts"
+          ],
+          "gapTask": null
+        },
+        "integration": {
+          "status": "covered",
+          "evidence": [
+            "src/app/error-boundary.test.ts"
+          ],
+          "gapTask": null
+        },
+        "database": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "planned",
+          "evidence": [
+            "Tokenized error-boundary browser fixtures"
           ],
           "gapTask": "QA-013"
         },
