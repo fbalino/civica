@@ -1001,15 +1001,15 @@ legend.editorial-filter-label {
 .editorial-chip {
   display: inline-flex;
   align-items: center;
-  padding: 5px 11px;
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border-radius: var(--radius-chip);
-  border: 1px solid var(--color-card-border);
+  border: var(--border-hairline) solid var(--color-card-border);
   background: var(--color-page-bg);
   color: var(--color-text-60);
   font-family: var(--font-body);
-  font-size: var(--text-14);
-  font-weight: 500;
-  line-height: 1;
+  font-size: var(--text-13);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
   letter-spacing: 0;
   text-transform: none;
   text-decoration: none;
@@ -1417,7 +1417,7 @@ legend.editorial-filter-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 3px 9px; /* 3px/9px — canonical chip padding (matches the sand <Chip>, no exact space token) */
+  padding: var(--chip-pad-y) var(--chip-pad-x);
   background: var(--color-card-bg);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-sm);

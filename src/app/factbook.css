@@ -234,10 +234,12 @@
 }
 .factbook-meta-pill--government {
   flex: 0 1 auto;
-  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
   border-radius: var(--radius-chip);
   border: var(--border-hairline) solid transparent;
+  font-size: var(--text-12);
   font-weight: var(--font-weight-medium);
+  line-height: 1.15;
   transition:
     background var(--duration-quick) var(--ease-smooth-out),
     border-color var(--duration-quick) var(--ease-smooth-out),
@@ -1529,16 +1531,18 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 7px 14px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-control);
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
+  border: var(--border-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-chip);
   background: color-mix(in oklab, var(--color-bg) 92%, transparent);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-13);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
+  transition: border-color var(--duration-quick) var(--ease-smooth-out),
+    background var(--duration-quick) var(--ease-smooth-out);
 }
 .almanac-dd__trigger:hover,
 .almanac-dd__trigger[aria-expanded="true"] {
