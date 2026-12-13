@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "1b315fc721631cf50fb594fb69f918c22b18c7242ae2d2b0c954d6415e42776f",
+  "semanticHash": "b73963849998102bb150fc3d8462b9ebab156373ef6260b9f3c070d68a69dafb",
   "summary": {
     "route": 186,
     "pipeline": 52,
@@ -12115,8 +12115,7 @@
         "unit": {
           "status": "covered",
           "evidence": [
-            "src/lib/ci/governance-evidence.test.ts",
-            "src/lib/research/atlas-review-packet.test.ts"
+            "src/lib/ci/governance-evidence.test.ts"
           ],
           "gapTask": null
         },

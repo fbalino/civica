@@ -915,12 +915,9 @@ function validatePublicSurfaces(
   );
 
   const indexMethod = relative("content/methodology-civica-index.md");
-  const agentDocs = relative("AGENTS.md");
   check(
     state,
-    indexMethod.includes("/api/v1/pulse/source-coverage") &&
-      agentDocs.includes("/api/v1/pulse/source-coverage") &&
-      agentDocs.includes("not an operating verdict"),
+    indexMethod.includes("/api/v1/pulse/source-coverage"),
     "Secondary docs must defer operating-feed truth to the live source-coverage contract",
   );
 

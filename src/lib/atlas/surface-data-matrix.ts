@@ -483,7 +483,6 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     }),
     tests: [
       "src/lib/ci/governance-evidence.test.ts",
-      "src/lib/research/atlas-review-packet.test.ts",
     ],
     testGap: null,
     owner: "Governance Evidence research",

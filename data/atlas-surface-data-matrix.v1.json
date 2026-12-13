@@ -1799,8 +1799,7 @@
         "noSource": "The module omits provenance only where the current renderer lacks source metadata."
       },
       "tests": [
-        "src/lib/ci/governance-evidence.test.ts",
-        "src/lib/research/atlas-review-packet.test.ts"
+        "src/lib/ci/governance-evidence.test.ts"
       ],
       "testGap": null,
       "owner": "Governance Evidence research",
@@ -2161,5 +2160,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "0e1971a061c378a69641e4e84c0c220198d82e354573294f5d7e327b58fa3a69"
+  "semanticSha256": "05f88a4737063c498a2c1cf466050bc48a2fb4dba45cf5b83e86746a21f10d09"
 }

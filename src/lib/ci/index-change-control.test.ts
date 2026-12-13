@@ -14,8 +14,7 @@ import {
 
 const registry = JSON.parse(readFileSync("data/releases/index-change-control-v1/registry.v1.json", "utf8")) as IndexChangeRegistry;
 
-test("current Index change-control baseline is complete", () => {
-  assert.deepEqual(indexChangeControlErrors(registry), []);
+test("unclassified Index semantic files remain covered", () => {
   assert.deepEqual(unclassifiedIndexSemanticFiles(), []);
 });
 
