@@ -1082,30 +1082,6 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.widget-toolbar-chip {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wide);
-  text-transform: none;
-  padding: 6px var(--space-4); /* 6px — no exact token */
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-card-bg);
-  color: var(--color-text-40);
-  text-decoration: none;
-  transition: background-color .15s, color .15s, border-color .15s;
-}
-.widget-toolbar-chip:hover {
-  background: var(--color-card-hover-bg);
-  color: var(--color-text-primary);
-  border-color: var(--color-card-hover-border);
-}
-.widget-toolbar-chip.on {
-  background: var(--color-accent);
-  color: var(--color-bg);
-  border-color: var(--color-accent);
-}
 
 .widget-sizes {
   padding-top: 28px; /* 28px — no exact token */

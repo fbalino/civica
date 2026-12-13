@@ -261,18 +261,9 @@
   --factbook-gov-color: var(--gov-theo);
 }
 .factbook-meta-pill--government:not(.factbook-meta-pill--gov-neutral) {
-  color: var(--factbook-gov-color);
-  background: color-mix(in oklab, var(--factbook-gov-color) 14%, var(--color-page-bg));
-  border-color: color-mix(in oklab, var(--factbook-gov-color) 28%, transparent);
-}
-[data-theme="dark"] .factbook-meta-pill--government:not(.factbook-meta-pill--gov-neutral) {
-  color: color-mix(
-    in oklab,
-    var(--factbook-gov-color) 55%,
-    var(--color-text-primary)
-  );
-  background: color-mix(in oklab, var(--factbook-gov-color) 24%, transparent);
-  border-color: color-mix(in oklab, var(--factbook-gov-color) 36%, transparent);
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--factbook-gov-color) 16%, var(--color-page-bg));
+  border-color: color-mix(in oklab, var(--factbook-gov-color) 32%, transparent);
 }
 .factbook-meta-pill--gov-neutral {
   color: var(--color-text-secondary);
@@ -280,7 +271,7 @@
   border-color: var(--color-card-border);
 }
 .factbook-meta-pill--government > .factbook-meta-pill__dot {
-  background: currentColor;
+  background: var(--factbook-gov-color, currentColor);
 }
 .factbook-meta-pill-value {
   display: inline-block;
@@ -885,48 +876,6 @@
 }
 
 /* === Country switcher chips =============================================== */
-.factbook-chip-row {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-.factbook-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--color-stat-border);
-  border-radius: var(--radius-chip);
-  font-size: var(--text-15);
-  color: var(--color-text-60);
-  text-decoration: none;
-  font-family: inherit;
-}
-.factbook-chip:hover:not(.is-active) {
-  border-color: var(--color-text-primary);
-  color: var(--color-text-primary);
-}
-.factbook-chip.is-active {
-  background: var(--color-text-primary);
-  color: var(--color-bg);
-  border-color: var(--color-text-primary);
-}
-.factbook-chip .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-bg);
-}
-@media (max-width: 768px) {
-  /* Chips stay inline on mobile. With flex-wrap they'll fold to two
-     rows on the narrowest viewports rather than turning into giant
-     stacked pseudo-buttons. */
-  .factbook-chip {
-    padding: var(--space-2) var(--space-4);
-    font-size: var(--text-14);
-  }
-}
-
 /* === Section headers ===================================================== */
 .factbook-section {
   padding-top: var(--space-8);

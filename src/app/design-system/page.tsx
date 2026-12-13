@@ -459,7 +459,7 @@ export default function DesignSystemPage() {
         <span className="ds-brand">
           Civica Atlas<span className="d">.</span>
         </span>
-        <span className="ds-eyebrow">Design System · v0.2 · June 2026</span>
+        <span className="ds-eyebrow">Design System · v0.4 · December 2026</span>
         <span className="ds-grow" />
       </header>
 
@@ -798,10 +798,12 @@ export default function DesignSystemPage() {
             <div className="ds-comp">
               <h4>Filter chips</h4>
               <div className="ds-row">
-                <button className="ds-chip on">All</button>
-                <button className="ds-chip">Europe</button>
-                <button className="ds-chip">Parliamentary</button>
-                <button className="ds-chip">Monarchy</button>
+                <button type="button" className="editorial-chip editorial-chip--active">
+                  All
+                </button>
+                <button type="button" className="editorial-chip">Europe</button>
+                <button type="button" className="editorial-chip">Parliamentary</button>
+                <button type="button" className="editorial-chip">Monarchy</button>
               </div>
             </div>
 
@@ -1003,25 +1005,14 @@ export default function DesignSystemPage() {
               <h4>Gov-type badges</h4>
               <div className="ds-row">
                 {[
-                  ["Parliamentary", "--gov-parl"],
-                  ["Presidential", "--gov-pres"],
-                  ["Semi-presidential", "--gov-semi"],
-                  ["Monarchy", "--gov-mon"],
-                  ["Theocracy", "--gov-theo"],
-                ].map(([label, v]) => (
-                  <span
-                    key={v}
-                    style={{
-                      fontFamily: "var(--font-body)",
-                      fontSize: "var(--text-12)",
-                      fontWeight: 600,
-                      color: "var(--color-text-primary)",
-                      background: `color-mix(in oklab, var(${v}) 14%, transparent)`,
-                      border: `1px solid color-mix(in oklab, var(${v}) 34%, transparent)`,
-                      padding: "2px 8px",
-                      borderRadius: "var(--radius-sm)",
-                    }}
-                  >
+                  ["Parliamentary", "parl"],
+                  ["Presidential", "pres"],
+                  ["Semi-presidential", "semi"],
+                  ["Monarchy", "mon"],
+                  ["Theocracy", "theo"],
+                ].map(([label, mod]) => (
+                  <span key={mod} className={`gov-badge gov-badge--${mod}`}>
+                    <span className="gov-badge__dot" aria-hidden="true" />
                     {label}
                   </span>
                 ))}

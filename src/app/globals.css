@@ -1865,6 +1865,28 @@ a {
   border-radius: var(--radius-chip);
   white-space: nowrap;
 }
+.gov-badge--parl { --gov-badge-hue: var(--gov-parl); }
+.gov-badge--pres { --gov-badge-hue: var(--gov-pres); }
+.gov-badge--semi { --gov-badge-hue: var(--gov-semi); }
+.gov-badge--mon { --gov-badge-hue: var(--gov-mon); }
+.gov-badge--theo { --gov-badge-hue: var(--gov-theo); }
+.gov-badge--parl,
+.gov-badge--pres,
+.gov-badge--semi,
+.gov-badge--mon,
+.gov-badge--theo {
+  gap: var(--space-1);
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--gov-badge-hue) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-badge-hue) 32%, transparent);
+}
+.gov-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--gov-badge-hue, currentColor);
+  flex-shrink: 0;
+}
 
 /* ============================================================
    Card (prototype .ccard)
@@ -2390,10 +2412,13 @@ a {
 }
 
 .index-continent-chip {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-13);
-  padding: 6px 14px;
+  line-height: 1.15;
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border-radius: var(--radius-chip);
   text-decoration: none;
   background: var(--color-card-bg);
@@ -3391,7 +3416,8 @@ a {
 .record-tag-chip {
   cursor: default;
   font-size: var(--text-13);
-  padding: 4px 11px;
+  line-height: 1.15;
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
 }
 
 .record-sidebar-colophon {

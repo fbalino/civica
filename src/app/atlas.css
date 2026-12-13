@@ -1477,35 +1477,6 @@
 .cm-bigscore-tier { font-weight: 600; }
 .cm-bigscore-name { color: var(--atlas-muted); }
 
-/* Score-chip strip (bottom of masthead) */
-.cm-chip-strip {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--atlas-rule);
-}
-.cm-chip {
-  display: flex; align-items: baseline; gap: 6px;
-  padding: 6px 10px;
-  background: var(--atlas-paper-2);
-  border: 1px solid var(--atlas-rule);
-  border-radius: var(--radius-sm);
-}
-.cm-chip-label {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--atlas-muted);
-}
-.cm-chip-value {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: var(--text-16);
-  line-height: 1;
-}
-
 /* Wrapper for the [+] expand button + the fact grid. */
 .cm-grid-wrap {
   display: flex;
@@ -1583,8 +1554,6 @@
   .cm-bigscore-label { padding-top: 8px; font-size: var(--text-12); }
   .cm-hero { gap: 16px; padding-bottom: 14px; margin-bottom: 14px; }
   .cm-hero-scores { gap: 18px; flex-wrap: wrap; }
-  .cm-chip-strip { gap: 6px; margin-top: 14px; padding-top: 10px; }
-  .cm-chip { padding: 4px 8px; }
   .cm-grid-wrap { gap: 8px; }
   .cm-expand-btn { width: 28px; height: 28px; }
 }
@@ -1671,26 +1640,6 @@
   color: var(--atlas-muted);
   margin-bottom: 4px;
 }
-.cm-orgs-list { display: flex; flex-wrap: wrap; gap: 4px; }
-.cm-org-chip {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-12);
-  letter-spacing: 0.06em;
-  padding: 2px 6px;
-  border: 1px solid var(--atlas-rule);
-  border-radius: var(--radius-sm);
-  background: var(--atlas-paper-2);
-  color: var(--atlas-ink);
-  text-decoration: none;
-  transition: background-color .12s, border-color .12s, color .12s;
-  cursor: pointer;
-}
-.cm-org-chip:hover {
-  background: var(--atlas-accent);
-  border-color: var(--atlas-accent);
-  color: var(--atlas-paper);
-}
 .cm-org-empty {
   font-family: var(--font-mono);
   font-weight: var(--font-weight-mono);
@@ -1733,12 +1682,6 @@
   .cm-col-membership {
     padding-top: 8px;
     border-top: 1px solid var(--atlas-rule);
-  }
-  .cm-orgs-list {
-    gap: 6px;
-  }
-  .cm-org-chip {
-    padding: 6px 8px;
   }
 }
 
