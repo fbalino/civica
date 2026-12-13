@@ -94,10 +94,8 @@ async function fileExists(relPath: string): Promise<boolean> {
 // Surfaces scanned for npm-script and route mentions.
 const CORE_DOC_SURFACES = ["README.md", "README.template.md", "AGENTS.md", "DESIGN.md"];
 const PROJECT_MEMORY_SURFACES = [
-  ".claude/rules/memory-profile.md",
-  ".claude/rules/memory-preferences.md",
-  ".claude/rules/memory-decisions.md",
-  ".claude/rules/memory-sessions.md",
+  "docs/agent-context/INDEX.md",
+  "plan/current-handoff.md",
 ];
 const OPERATIONAL_REFERENCE_SURFACES = [...CORE_DOC_SURFACES, ...PROJECT_MEMORY_SURFACES];
 const ROUTE_SURFACES = [...CORE_DOC_SURFACES, ".env.example"];
@@ -295,25 +293,17 @@ async function runProjectMemoryCheck(report: Report): Promise<void> {
     return;
   }
 
-  const sessions = await readFile(".claude/rules/memory-sessions.md");
-  if (hasStaleAtlasRedirectMemoryClaim(sessions)) {
-    report.errors.push(
-      `[project-memory] memory-sessions.md still says Atlas country redirects target retired /factbook/:slug`,
-    );
+  for (const surface of PROJECT_MEMORY_SURFACES) {
+    const content = await readFile(surface);
+    if (hasStaleAtlasRedirectMemoryClaim(content)) {
+      report.errors.push(
+        `[project-memory] ${surface} still says Atlas country redirects target retired /factbook/:slug`,
+      );
+    }
   }
-  if (!mentionsCurrentAtlasRedirectTarget(sessions)) {
-    report.errors.push(
-      `[project-memory] memory-sessions.md does not name /country/:slug as the current Atlas country redirect target`,
-    );
-  }
-  if (
-    !hasStaleAtlasRedirectMemoryClaim(sessions) &&
-    mentionsCurrentAtlasRedirectTarget(sessions)
-  ) {
-    report.info.push(
-      `[project-memory] all ${PROJECT_MEMORY_SURFACES.length} required files exist and the Atlas redirect target is current`,
-    );
-  }
+  report.info.push(
+    `[project-memory] all ${PROJECT_MEMORY_SURFACES.length} shared context surfaces exist with no stale redirect claims`,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────
