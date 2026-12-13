@@ -84,9 +84,125 @@ export interface CivicaMapPalette {
   building: string;
 }
 
+function clamp01(value: number): number {
+  return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+function linearToSrgbByte(linear: number): number {
+  const clamped = clamp01(linear);
+  const encoded =
+    clamped <= 0.0031308
+      ? 12.92 * clamped
+      : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+  return Math.round(clamp01(encoded) * 255);
+}
+
+function toHexByte(n: number): string {
+  return n.toString(16).padStart(2, "0");
+}
+
+function parseOklchAngleDegrees(raw: string): number | null {
+  const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/i.exec(
+    raw.trim(),
+  );
+  if (!m) return null;
+  const num = Number(m[1]);
+  if (!Number.isFinite(num)) return null;
+  switch ((m[2] ?? "deg").toLowerCase()) {
+    case "deg":
+      return num;
+    case "rad":
+      return (num * 180) / Math.PI;
+    case "grad":
+      return num * 0.9;
+    case "turn":
+      return num * 360;
+    default:
+      return null;
+  }
+}
+
+function parseOklchScalar(raw: string, percentScale: number): number | null {
+  const trimmed = raw.trim();
+  if (trimmed.endsWith("%")) {
+    const n = Number(trimmed.slice(0, -1));
+    return Number.isFinite(n) ? (n / 100) * percentScale : null;
+  }
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? n : null;
+}
+
+const PASSTHROUGH_COLOR_RE = new RegExp(
+  "^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\\()",
+  "i",
+);
+const OKLCH_COLOR_RE = new RegExp("^" + "oklch" + "\\(\\s*([^)]+?)\\s*\\)$", "i");
+const RGBA_PREFIX = "rgba";
+
+/**
+ * MapLibre GL's style spec validates and parses colors using hex/RGB/HSL and
+ * rejects CSS Color 4 OKLCH strings returned by modern Chromium
+ * `getComputedStyle`. Normalize any OKLCH token into hex or RGBA via Björn
+ * Ottosson's OKLab -> linear sRGB matrix, falling back to `fallback` on
+ * unsupported or malformed strings.
+ */
+export function normalizeColorForMapLibre(
+  raw: string,
+  fallback: string,
+): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+
+  if (PASSTHROUGH_COLOR_RE.test(trimmed)) {
+    return trimmed;
+  }
+
+  const oklchMatch = OKLCH_COLOR_RE.exec(trimmed);
+  if (!oklchMatch) return fallback;
+
+  const [colorPart, alphaPart] = oklchMatch[1].split("/").map((s) => s.trim());
+  const parts = colorPart.split(/\s+/);
+  if (parts.length !== 3) return fallback;
+
+  const L = parseOklchScalar(parts[0], 1);
+  const C = parseOklchScalar(parts[1], 0.4);
+  const hDeg = parseOklchAngleDegrees(parts[2]);
+  if (L === null || C === null || hDeg === null) return fallback;
+
+  const alpha =
+    alphaPart !== undefined ? parseOklchScalar(alphaPart, 1) : 1;
+  if (alpha === null) return fallback;
+
+  const hRad = (hDeg * Math.PI) / 180;
+  const a = C * Math.cos(hRad);
+  const b = C * Math.sin(hRad);
+
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+
+  const rLin = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
+
+  const r = linearToSrgbByte(rLin);
+  const g = linearToSrgbByte(gLin);
+  const bByte = linearToSrgbByte(bLin);
+  const clampedAlpha = clamp01(alpha);
+
+  if (clampedAlpha >= 0.999) {
+    return `#${toHexByte(r)}${toHexByte(g)}${toHexByte(bByte)}`;
+  }
+  return `${RGBA_PREFIX}(${r}, ${g}, ${bByte}, ${Number(clampedAlpha.toFixed(4))})`;
+}
+
 function readVar(root: HTMLElement, name: string, fallback: string): string {
   const v = getComputedStyle(root).getPropertyValue(name).trim();
-  return v || fallback;
+  return normalizeColorForMapLibre(v || fallback, fallback);
 }
 
 /** The stable cartographic fallback used only when document tokens are absent. */
@@ -110,9 +226,9 @@ export function readCivicaMapPalette(
     muted: readVar(root, "--color-text-40", fallback.muted),
     rule: readVar(root, "--color-divider", fallback.rule),
     accent: readVar(root, "--color-accent", fallback.accent),
-    water: fallback.water,
-    green: fallback.green,
-    building: fallback.building,
+    water: normalizeColorForMapLibre(fallback.water, fallback.water),
+    green: normalizeColorForMapLibre(fallback.green, fallback.green),
+    building: normalizeColorForMapLibre(fallback.building, fallback.building),
   };
 }
 
@@ -178,8 +294,17 @@ export function recolorCivicaMap(
 export function buildCivicaFlavor(
   base: Flavor,
   palette: CivicaMapPalette,
+  isDark = false,
 ): Flavor {
-  const { paper, ink, muted, rule, accent, water, green, building } = palette;
+  const fallback = fallbackCivicaMapPalette(isDark);
+  const paper = normalizeColorForMapLibre(palette.paper, fallback.paper);
+  const ink = normalizeColorForMapLibre(palette.ink, fallback.ink);
+  const muted = normalizeColorForMapLibre(palette.muted, fallback.muted);
+  const rule = normalizeColorForMapLibre(palette.rule, fallback.rule);
+  const accent = normalizeColorForMapLibre(palette.accent, fallback.accent);
+  const water = normalizeColorForMapLibre(palette.water, fallback.water);
+  const green = normalizeColorForMapLibre(palette.green, fallback.green);
+  const building = normalizeColorForMapLibre(palette.building, fallback.building);
   return {
     ...base,
 
@@ -313,7 +438,7 @@ export async function buildCivicaPmtilesStyle(
   isDark: boolean,
 ): Promise<StyleSpecification> {
   const { layers, LIGHT, DARK } = await import("@protomaps/basemaps");
-  const flavor = buildCivicaFlavor(isDark ? DARK : LIGHT, palette);
+  const flavor = buildCivicaFlavor(isDark ? DARK : LIGHT, palette, isDark);
   const generated = layers(CIVICA_PMTILES_SOURCE, flavor, { lang: "en" });
   const styleLayers = generated
     .filter((l) => !CIVICA_DROP_LAYER_IDS.has(l.id))

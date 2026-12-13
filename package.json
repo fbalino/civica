@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "validate:build-prereqs": "npm run validate:constitution-search",
+    "postinstall": "node scripts/sync-maplibre-worker.mjs",
+    "sync:maplibre-worker": "node scripts/sync-maplibre-worker.mjs",
+    "validate:build-prereqs": "npm run validate:constitution-search && node scripts/sync-maplibre-worker.mjs --check",
     "prebuild": "npm run validate:env -- --context=build && npm run validate:build-prereqs",
     "prebuild:ci": "npm run validate:env -- --context=ci && npm run validate:build-prereqs",
     "build": "npm run build:core",
@@ -145,6 +147,7 @@
     "validate:k3-ledger-prototype": "tsx scripts/validate-k3-ledger-prototype.ts",
     "validate:k3-ledger-prototype:live": "tsx scripts/validate-k3-ledger-prototype.ts --live",
     "generate:source-input-manifest": "tsx scripts/generate-source-input-manifest.ts",
+    "generate:adapter-versions": "tsx scripts/generate-adapter-versions.ts",
     "generate:fact-coverage": "tsx scripts/generate-fact-coverage-report.ts",
     "generate:jurisdiction-directory": "tsx scripts/generate-jurisdiction-directory.ts",
     "generate:source-coverage": "tsx scripts/generate-domain-coverage.ts",

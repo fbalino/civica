@@ -47,25 +47,27 @@ export function CountryMapTile({
 
   return (
     <>
-      <div className="factbook-hero-box country-map-tile">
-        <CountryMap
-          bounds={bounds}
-          countryName={countryName}
-          className="country-map-preview"
-        />
-        <button
-          ref={activationRef}
-          type="button"
-          className="country-map-activation"
-          onClick={openMap}
-          onKeyDown={handleActivationKeyDown}
-          aria-label={`Explore the interactive map of ${countryName}`}
-        >
-          <span className="country-map-explore-hint" aria-hidden>
-            ⤢ Explore
-          </span>
-          <span className="label-strip">Map</span>
-        </button>
+      <div className="country-map-tile-stack">
+        <div className="factbook-hero-box country-map-tile">
+          <CountryMap
+            bounds={bounds}
+            countryName={countryName}
+            className="country-map-preview"
+          />
+          <button
+            ref={activationRef}
+            type="button"
+            className="country-map-activation"
+            onClick={openMap}
+            onKeyDown={handleActivationKeyDown}
+            aria-label={`Explore the interactive map of ${countryName}`}
+          >
+            <span className="country-map-explore-hint" aria-hidden>
+              ⤢ Explore
+            </span>
+            <span className="label-strip">Map</span>
+          </button>
+        </div>
         <span className="country-map-attribution" aria-label="Map attribution">
           <a
             href="https://www.openstreetmap.org/copyright"

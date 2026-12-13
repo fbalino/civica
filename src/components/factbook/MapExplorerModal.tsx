@@ -7,13 +7,18 @@
  * only mounted while 3D is selected). Portaled to <body>; Esc / backdrop / ✕
  * close it.
  */
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { CountryMap } from "./CountryMap";
-import { Country3DView } from "./Country3DView";
 import { isPmtilesEnabled } from "@/lib/map/civica-map-style";
 import type { CountryBounds } from "@/lib/data/country-bounds";
+
+const Country3DView = dynamic(
+  () => import("./Country3DView").then((m) => m.Country3DView),
+  { ssr: false },
+);
 
 interface MapExplorerModalProps {
   bounds: CountryBounds;
