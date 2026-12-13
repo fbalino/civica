@@ -22,6 +22,28 @@ export const CABINET_ROSTER_PREDICATE = "cabinet_roster_last_updated";
 export const CIA_ROSTER_LICENSE = "public_domain";
 export const CIA_ROSTER_PAGE_BASE =
   "https://www.cia.gov/resources/world-leaders/foreign-governments";
+export const CABINET_ROSTER_STALE_DAYS = 365;
+
+/**
+ * Return true when an ISO `YYYY-MM-DD` cabinet roster date is strictly older than
+ * `maxAgeDays` (default 365 days) relative to `now`. Missing or invalid dates
+ * return false so callers avoid false-positive staleness warnings.
+ */
+export function isCabinetRosterStale(
+  rosterUpdatedIso: string | null | undefined,
+  now: Date = new Date(),
+  maxAgeDays: number = CABINET_ROSTER_STALE_DAYS,
+): boolean {
+  if (!rosterUpdatedIso || !/^\d{4}-\d{2}-\d{2}$/.test(rosterUpdatedIso)) {
+    return false;
+  }
+  const parsed = new Date(`${rosterUpdatedIso}T00:00:00Z`);
+  const parsedMs = parsed.getTime();
+  if (Number.isNaN(parsedMs) || parsed.toISOString().slice(0, 10) !== rosterUpdatedIso) {
+    return false;
+  }
+  return now.getTime() - parsedMs > maxAgeDays * 86_400_000;
+}
 
 /**
  * Office types populated by the undated CIA roster (and by eight legacy

@@ -14,6 +14,7 @@ import {
   buildWorldBankEconomicCapture,
   captureWorldBankEconomicInputs,
   isConditionsCoverageAdmissionEligible,
+  inferHdiReferenceYear,
   prepareGpiConditions,
   prepareHdiConditions,
   readWorldBankEconomicCapture,
@@ -26,6 +27,7 @@ import {
   type WorldBankEconomicCaptureResponse,
 } from "../production-workflow";
 import type { ConditionsDimension } from "../contract";
+import { ciDimensionScores, countryFacts } from "@/lib/db/schema";
 import { CONDITIONS_MISSINGNESS_POLICY } from "../release";
 import { JURISDICTION_STATUS_TYPES } from "../../jurisdictions/status-taxonomy";
 
@@ -1109,4 +1111,90 @@ test("World Bank capture replay is hash-verified, immutable, and payload-sensiti
       ]),
     /invalid response status\/body contract/,
   );
+});
+
+test("CD-09/CD-10: HDI preparation aligns HDI_2022 year and prefers strictly newer country_facts", async () => {
+  assert.equal(inferHdiReferenceYear("HDI_2022", "2023-Q4"), 2022);
+  assert.equal(inferHdiReferenceYear("HDI", "2023-Q4"), 2023);
+
+  const secondJurisdictionId = "22222222-2222-4222-8222-222222222222";
+  const dimensionRows = [
+    {
+      ...sourceScoreRow({
+        id: "00000000-0000-4000-8000-000000000101",
+        quarter: "2023-Q4",
+        rawValue: 0.81,
+        releaseId: "index-hdi-v1",
+        createdAt: "2026-07-25T12:00:00.000Z",
+      }),
+      indicatorId: "HDI_2022",
+    },
+    {
+      ...sourceScoreRow({
+        id: "00000000-0000-4000-8000-000000000102",
+        jurisdictionId: secondJurisdictionId,
+        quarter: "2023-Q4",
+        rawValue: 0.75,
+        releaseId: "index-hdi-v1",
+        createdAt: "2026-07-25T12:00:00.000Z",
+      }),
+      indicatorId: "HDI_2022",
+    },
+  ];
+  const factRows = [
+    {
+      id: "00000000-0000-4000-8000-000000000201",
+      jurisdictionId: jurisdiction.id,
+      factKey: "hdi_score",
+      sourceId: "undp_hdi",
+      factValueNumeric: 0.862,
+      factYear: 2023,
+      retrievedAt: new Date("2026-09-01T00:00:00.000Z"),
+      sourceHash: "c".repeat(64),
+      upstreamVintageLabel: "UNDP HDR 2025",
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000202",
+      jurisdictionId: secondJurisdictionId,
+      factKey: "hdi_score",
+      sourceId: "undp_hdi",
+      factValueNumeric: 0.7,
+      factYear: 2021,
+      retrievedAt: new Date("2026-09-01T00:00:00.000Z"),
+      sourceHash: "d".repeat(64),
+      upstreamVintageLabel: "UNDP HDR 2023",
+    },
+  ];
+
+  const fakeTableDb = {
+    select: () => ({
+      from: (table: unknown) => ({
+        where: async () =>
+          table === countryFacts
+            ? factRows
+            : table === ciDimensionScores
+              ? dimensionRows
+              : [],
+      }),
+    }),
+  } as never;
+
+  const prepared = await prepareHdiConditions(
+    fakeTableDb,
+    "conditions-hdi-cd10-test-v1",
+  );
+  assert.equal(prepared.rows.length, 2);
+
+  const byJur = new Map(prepared.rows.map((row) => [row.jurisdictionId, row]));
+  const preferred = byJur.get(jurisdiction.id)!;
+  assert.equal(preferred.referenceYear, 2023);
+  assert.equal(preferred.datasetYear, 2023);
+  assert.equal(preferred.quarter, "2023-Q4");
+  assert.equal(preferred.rawValue, 0.862);
+
+  const retained = byJur.get(secondJurisdictionId)!;
+  assert.equal(retained.referenceYear, 2022);
+  assert.equal(retained.datasetYear, 2022);
+  assert.equal(retained.quarter, "2022-Q4");
+  assert.equal(retained.rawValue, 0.75);
 });
