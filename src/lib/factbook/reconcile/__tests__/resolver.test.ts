@@ -465,6 +465,33 @@ test("No active rows — canonical=null, decisionReason=no_active_rows", () => {
   assert.equal(out.all.length, 0);
 });
 
+test("CD-13: Group B agreeing sources report agreementStatus=within_tolerance while keeping freshness decisionReason", () => {
+  const wb = row({
+    sourceId: "world_bank",
+    factValueNumeric: 3_400_000,
+    asOf: "2025-07-01",
+    dataVintageYear: 2025,
+  });
+  const cia = row({
+    sourceId: "cia_factbook",
+    factValueNumeric: 3_420_000, // 0.59% apart — within 2% tolerance
+    asOf: "2024-07-01",
+    dataVintageYear: 2024,
+  });
+  const out = resolveFromRows([cia, wb], POPULATION_DEF);
+  assertWinner(out, wb.id, "fresher_winner");
+  assert.equal(out.agreementStatus, "within_tolerance");
+
+  const divergentCia = row({
+    sourceId: "cia_factbook",
+    factValueNumeric: 3_900_000, // ~13% apart — divergent
+    asOf: "2024-07-01",
+    dataVintageYear: 2024,
+  });
+  const divergentOut = resolveFromRows([divergentCia, wb], POPULATION_DEF);
+  assert.equal(divergentOut.agreementStatus, "divergent");
+});
+
 // ────────────────────────────────────────────────────────────────
 // Helpers
 // ────────────────────────────────────────────────────────────────

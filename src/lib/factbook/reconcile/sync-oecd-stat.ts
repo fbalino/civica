@@ -64,27 +64,21 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.7
  * Resolution:  ~/civica/plan/oecd-stat-resolution-v1.md
  */
-import { sql } from "drizzle-orm";
-
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -660,372 +654,180 @@ export async function syncOecdStat(
   db: Db,
   options: OecdStatSyncOptions = {},
 ): Promise<OecdStatSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-
   const targets = OECD_STAT_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: OECD_STAT_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no OECD.Stat indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const atlasReleaseId = options.dryRun
-    ? undefined
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
 
-  // Build iso3 → jurisdictionId map once; reused across all
-  // indicators. Filter to OECD members up-front so the iso3 lookup
-  // misses cleanly count as `skipped_no_jurisdiction` (which Israel
-  // will trigger in v1 until R.7.0 lands).
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  // OECD member coverage check — log how many OECD members exist
-  // in the jurisdictions table. Helps surface the Israel gap.
-  const oecdMembersFound = OECD_MEMBER_ISO3.filter((iso) =>
-    iso3ToJurisdiction.has(iso),
-  );
-  const oecdMembersMissing = OECD_MEMBER_ISO3.filter(
-    (iso) => !iso3ToJurisdiction.has(iso),
-  );
-  log(
-    `OECD member coverage: ${oecdMembersFound.length}/${OECD_MEMBER_ISO3.length} present in jurisdictions table.`,
-  );
-  if (oecdMembersMissing.length > 0) {
-    log(
-      `  missing OECD members (will be skipped this run; R.7.0 backfills): ${oecdMembersMissing.join(", ")}`,
-    );
-  }
-
-  const counters = new Map<string, PerOecdStatCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.agency, c.dataflowId));
-  }
-
-  // Government at a Glance 2023 edition exposes years 2018–2022.
-  // We request a wider [2018, current_year + 5] window so the sync
-  // forward-compatibly handles future OECD edition publications
-  // (e.g. when DSD_GOV@DF_GOV_2025 starts serving data) without code
-  // change. The endpoint clamps to whatever data exists.
-  const currentYear = new Date().getFullYear();
-  const startYear = 2018;
-  const endYear = currentYear + 5;
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for OECD ${config.agency}/${config.dataflowId} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.agency}/${config.dataflowId}) "${config.label}" — fetching…`,
-    );
-
-    let latestByIso3: Map<string, { year: number; value: number }>;
-    let observationCount = 0;
-    let nonMemberCount = 0;
-    try {
-      const result = await (options.fetchIndicator ?? fetchIndicator)(
-        config,
-        startYear,
-        endYear,
-      );
-      latestByIso3 = result.latestByIso3;
-      observationCount = result.observationCount;
-      nonMemberCount = result.nonMemberCount;
-    } catch (err) {
-      errors.push(
-        `${config.agency}/${config.dataflowId} ${config.factKey} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    counter.observations = observationCount;
-    counter.skipped_non_oecd_member = nonMemberCount;
-    counter.jurisdictions_with_value = latestByIso3.size;
-    log(
-      `  fetched ${observationCount} observations (${nonMemberCount} non-OECD-member, ${latestByIso3.size} OECD members with non-null value)`,
-    );
-
-    for (const [iso3, dp] of latestByIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        // OECD member that's not in Civica's jurisdictions table.
-        // In v1 this fires for Israel (`ISR`) until R.7.0 ships.
-        // After R.7.0 lands and the next quarterly cron runs,
-        // Israel will land cleanly without code change here.
-        counter.skipped_no_jurisdiction++;
-        continue;
+  return runFactbookSync<NumericSyncExtra<OecdStatSyncSummary>>({
+    sourceId: "oecd_stat",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no OECD.Stat indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: OECD_STAT_VINTAGE,
+          countersByFactKey: {},
+        });
       }
 
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.value);
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
 
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix mirrored inline: when isPercent is true, the
-      // [-1, 101] range is only a fallback for fact-keys that do
-      // not declare their own min/max. When min/max are explicitly
-      // set, those values take precedence. Both R.7 fact-keys
-      // (fiscal_balance_pct_gdp, public_debt_pct_gdp) declare
-      // explicit min/max — fiscal_balance was widened by R.2.1 to
-      // [-100, 50] to handle IMF forecast horizons; public_debt is
-      // [0, 400]. Both comfortably handle the OECD value range
-      // (Greece 2020 GGD ~237%, Japan 2020 GGD ~247%, both within).
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
+      const oecdMembersFound = OECD_MEMBER_ISO3.filter((iso) =>
+        iso3ToJurisdiction.has(iso),
+      );
+      const oecdMembersMissing = OECD_MEMBER_ISO3.filter(
+        (iso) => !iso3ToJurisdiction.has(iso),
+      );
+      ctx.log(
+        `OECD member coverage: ${oecdMembersFound.length}/${OECD_MEMBER_ISO3.length} present in jurisdictions table.`,
+      );
+      if (oecdMembersMissing.length > 0) {
+        ctx.log(
+          `  missing OECD members (will be skipped this run; R.7.0 backfills): ${oecdMembersMissing.join(", ")}`,
+        );
+      }
+
+      const counters = new Map<string, PerOecdStatCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.agency, c.dataflowId));
+      }
+
+      const currentYear = new Date().getFullYear();
+      const startYear = 2018;
+      const endYear = currentYear + 5;
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `OECD ${config.agency}/${config.dataflowId}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.agency}/${config.dataflowId}) "${config.label}" — fetching…`,
+        );
+
+        let latestByIso3: Map<string, { year: number; value: number }>;
+        let observationCount = 0;
+        let nonMemberCount = 0;
+        try {
+          const result = await (options.fetchIndicator ?? fetchIndicator)(
+            config,
+            startYear,
+            endYear,
+          );
+          latestByIso3 = result.latestByIso3;
+          observationCount = result.observationCount;
+          nonMemberCount = result.nonMemberCount;
+        } catch (err) {
+          ctx.errors.push(
+            `${config.agency}/${config.dataflowId} ${config.factKey} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
           continue;
         }
-      }
-
-      const factYear = dp.year;
-      const asOf = `${factYear}-01-01`;
-
-      // Track forecast rows (year > current year). Government at a
-      // Glance 2023 edition exposes only 2018–2022 (no forecasts);
-      // counter stays at 0 in v1 but is wired in for forward
-      // compatibility with future OECD editions that include
-      // projection years. Mirrors IMF's forecast tracking.
-      if (factYear > currentYear) {
-        counter.forecast_rows++;
-      }
-
-      const upstreamPayload = {
-        source: "oecd_stat",
-        endpoint: buildDataUrl(config, startYear, endYear),
-        iso3: j.iso3,
-        agency: config.agency,
-        dataflowId: config.dataflowId,
-        dataflowVersion: config.dataflowVersion,
-        dimensionFilter: config.dimensionFilter,
-        year: factYear,
-        rawValue: dp.value,
-        transformedValue: numericValue,
-        oecdVintage: OECD_STAT_VINTAGE,
-      };
-      const hash = payloadHash(upstreamPayload);
-
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "OECD.Stat",
-          // R.7 — Civica's canonical/alternate editorial role for
-          // this (source, fact-key) pair. Default 'alternate' when
-          // omitted on the indicator config; both v1 indicators
-          // are explicitly 'canonical'. See
-          // `~/civica/plan/oecd-stat-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "alternate",
-          // R.7 — per-row license metadata. Mirrors the R.4 WHO
-          // GHO precedent so downstream consumers can
-          // license-aware-filter when commercial endpoints land.
-          // Per `~/civica/plan/oecd-stat-resolution-v1.md` §2f.
-          license: OECD_STAT_LICENSE,
-        },
-      ];
-
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
+        counter.observations = observationCount;
+        counter.skipped_non_oecd_member = nonMemberCount;
+        counter.jurisdictions_with_value = latestByIso3.size;
+        ctx.log(
+          `  fetched ${observationCount} observations (${nonMemberCount} non-OECD-member, ${latestByIso3.size} OECD members with non-null value)`,
         );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
 
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads
-        // are no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "oecd_stat",
+        for (const [iso3, dp] of latestByIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
+
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.value);
+
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
+
+          const factYear = dp.year;
+          const asOf = `${factYear}-01-01`;
+
+          if (factYear > currentYear) {
+            counter.forecast_rows++;
+          }
+
+          const upstreamPayload = {
+            source: "oecd_stat",
+            endpoint: buildDataUrl(config, startYear, endYear),
+            iso3: j.iso3,
+            agency: config.agency,
+            dataflowId: config.dataflowId,
+            dataflowVersion: config.dataflowVersion,
+            dimensionFilter: config.dimensionFilter,
+            year: factYear,
+            rawValue: dp.value,
+            transformedValue: numericValue,
+            oecdVintage: OECD_STAT_VINTAGE,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "OECD.Stat",
+              civicaRole: config.civicaRole ?? "alternate",
+              license: OECD_STAT_LICENSE,
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: config.docUrl,
             upstreamRef: `oecd:${j.iso3}:${config.dataflowId}:${config.factKey}:${factYear}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
             upstreamVintageLabel: OECD_STAT_VINTAGE,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear,
+            asOf,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
           });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'oecd_stat' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "oecd_stat",
-          sourceUrl: config.docUrl,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: OECD_STAT_VINTAGE,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
-        });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-      } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
-            err instanceof Error ? err.message : err
-          }`,
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(non-OECD: ${counter.skipped_non_oecd_member}, ` +
+            `unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
+            `envelope rejects: ${counter.rejected_envelope})`,
+        );
+        ctx.recordSubfeed(
+          "OECD.Stat",
+          `${config.factKey} (${config.dataflowId})`,
+          counter.written,
         );
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(non-OECD: ${counter.skipped_non_oecd_member}, ` +
-        `unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
-        `envelope rejects: ${counter.rejected_envelope})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "OECD.Stat",
-      target: `${config.factKey} (${config.dataflowId})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return; // too verbose
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const countersByFactKey: Record<string, PerOecdStatCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "oecd_stat",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        vintageLabel: OECD_STAT_VINTAGE,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerOecdStatCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    vintageLabel: OECD_STAT_VINTAGE,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

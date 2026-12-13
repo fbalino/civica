@@ -22,6 +22,7 @@
  * here — the chart soft-fails that series. Documented, not silent.
  */
 
+import { normalizeExternalIso3 } from "../jurisdictions/aliases";
 import type { CIDimension } from "./types";
 
 export interface HistoryObservation {
@@ -112,7 +113,9 @@ function parseOwidCsv(csv: string): HistoryObservation[] {
     const year = Number(yearStr);
     const value = Number(valueStr);
     if (!Number.isFinite(year) || !Number.isFinite(value)) continue;
-    out.push({ iso3: code.toUpperCase(), year, value });
+    const normalizedIso3 = normalizeExternalIso3(code);
+    if (!normalizedIso3) continue;
+    out.push({ iso3: normalizedIso3, year, value });
   }
   return out;
 }
@@ -267,7 +270,9 @@ export const wgiAdapter: HistoryAdapter = {
         if (!iso3 || iso3.length !== 3 || !/^[A-Z]{3}$/.test(iso3)) continue;
         if (!Number.isFinite(year) || value == null || !Number.isFinite(value))
           continue;
-        observations.push({ iso3: iso3.toUpperCase(), year, value });
+        const normalizedIso3 = normalizeExternalIso3(iso3);
+        if (!normalizedIso3) continue;
+        observations.push({ iso3: normalizedIso3, year, value });
       }
     };
 

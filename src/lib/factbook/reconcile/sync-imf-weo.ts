@@ -44,27 +44,21 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.2
  * Resolution:  ~/civica/plan/imf-weo-resolution-v1.md
  */
-import { sql } from "drizzle-orm";
-
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -452,368 +446,182 @@ export async function syncImfWeo(
   db: Db,
   options: ImfWeoSyncOptions = {},
 ): Promise<ImfWeoSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-
   const targets = IMF_WEO_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     if (options.weoCode && c.weoCode !== options.weoCode) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: IMF_WEO_VINTAGE_FALLBACK,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no IMF WEO indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const atlasReleaseId = options.dryRun
-    ? undefined
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
 
-  // Discover live vintage label from /indicators metadata. Falls
-  // back to the constant if the catalog fetch fails — sync still
-  // proceeds.
-  let vintageLabel = IMF_WEO_VINTAGE_FALLBACK;
-  try {
-    const catalog = await (options.fetchCatalog ?? fetchIndicatorCatalog)();
-    // Use the first target indicator's source to derive the vintage.
-    // All WEO indicators share the same vintage string within a
-    // release.
-    for (const t of targets) {
-      const meta = catalog.get(t.weoCode);
-      if (meta?.source) {
-        vintageLabel = deriveVintageLabel(meta.source);
-        break;
-      }
-    }
-    log(`Vintage label resolved: ${vintageLabel}`);
-  } catch (err) {
-    errors.push(
-      `vintage discovery failed (using fallback ${IMF_WEO_VINTAGE_FALLBACK}): ${
-        err instanceof Error ? err.message : err
-      }`,
-    );
-    log(`Vintage discovery failed; using fallback ${vintageLabel}`);
-  }
-
-  // Build iso3 → jurisdictionId map once; reused across all
-  // indicators.
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  const counters = new Map<string, PerImfWeoCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.weoCode));
-  }
-
-  const currentYear = new Date().getFullYear();
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for IMF WEO ${config.weoCode} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.weoCode}) "${config.label}" — fetching…`,
-    );
-
-    let rows: Record<string, Record<string, number>>;
-    try {
-      rows = await (options.fetchIndicator ?? fetchIndicator)(config.weoCode);
-    } catch (err) {
-      errors.push(
-        `${config.weoCode} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    const observationCount = Object.values(rows).reduce(
-      (sum, yearMap) => sum + Object.keys(yearMap).length,
-      0,
-    );
-    counter.observations = observationCount;
-    log(
-      `  fetched ${observationCount} observations across ${Object.keys(rows).length} country codes`,
-    );
-
-    const latestByIso3 = pickLatestPerCountry(rows);
-    counter.jurisdictions_with_value = latestByIso3.size;
-    log(
-      `  ${latestByIso3.size} country codes with at least one non-null value`,
-    );
-
-    for (const [iso3, dp] of latestByIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        counter.skipped_no_jurisdiction++;
-        continue;
-      }
-
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.value);
-
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix: when isPercent is true, the [-1, 101] range is only a
-      // fallback for fact-keys that do not declare their own min/max. When
-      // min/max are explicitly set in the fact-key definition, the
-      // per-fact-key values take precedence. Mirrored from
-      // `sync-wdi.ts` lines 620–625 per implementation guidance —
-      // helper extraction deferred until R.3 + R.4 land to avoid
-      // parallel-edit conflicts.
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
-          continue;
-        }
-      }
-
-      const factYear = dp.year;
-      const asOf = `${factYear}-01-01`;
-
-      // Bug 1 — value-type discriminator. A row whose fact_year is in
-      // the future is a forecast (IMF's WEO ships projections through
-      // current_year + 5y); a row whose fact_year is in the past is
-      // either a measurement at the current vintage or a terminal-year
-      // measurement for a country whose IMF series ended (Syria 2010,
-      // Eritrea 2019, etc. — those countries have no recent IMF data
-      // because of state collapse / sanctions). Both classes of past
-      // rows are 'measured' for resolver purposes.
-      //
-      // See ~/civica/plan/forecast-vs-measurement-v1.md.
-      const valueType: "measured" | "projected" =
-        factYear > currentYear ? "projected" : "measured";
-
-      // Track forecast rows (year > current year) for the methodology
-      // page rewrite at R.23.
-      if (factYear > currentYear) {
-        counter.forecast_rows++;
-      }
-
-      const upstreamPayload = {
-        source: "imf_weo",
-        endpoint: `${IMF_BASE_URL}/${config.weoCode}`,
-        iso3: j.iso3,
-        weoCode: config.weoCode,
-        year: factYear,
-        rawValue: dp.value,
-        transformedValue: numericValue,
-        weoVintage: vintageLabel,
-      };
-      const hash = payloadHash(upstreamPayload);
-
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "International Monetary Fund (WEO / IFS)",
-          // Civica's canonical/alternate editorial role for this
-          // (source, fact-key) pair. Default 'alternate' when
-          // omitted on the indicator config. See
-          // `~/civica/plan/imf-weo-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "alternate",
-        },
-      ];
-
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
-        );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
-
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads
-        // are no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "imf_weo",
-            upstreamRef: `imf:${j.iso3}:${config.weoCode}:${factYear}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
-            upstreamVintageLabel: vintageLabel,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-          });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'imf_weo' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "imf_weo",
-          sourceUrl: config.docUrl,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: vintageLabel,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-          valueType,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
+  return runFactbookSync<NumericSyncExtra<ImfWeoSyncSummary>>({
+    sourceId: "imf_weo",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no IMF WEO indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: IMF_WEO_VINTAGE_FALLBACK,
+          countersByFactKey: {},
         });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
+      }
+
+      let vintageLabel = IMF_WEO_VINTAGE_FALLBACK;
+      try {
+        const catalog = await (options.fetchCatalog ?? fetchIndicatorCatalog)();
+        for (const t of targets) {
+          const meta = catalog.get(t.weoCode);
+          if (meta?.source) {
+            vintageLabel = deriveVintageLabel(meta.source);
+            break;
+          }
+        }
+        ctx.log(`Vintage label resolved: ${vintageLabel}`);
       } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
+        ctx.errors.push(
+          `vintage discovery failed (using fallback ${IMF_WEO_VINTAGE_FALLBACK}): ${
             err instanceof Error ? err.message : err
           }`,
         );
+        ctx.log(`Vintage discovery failed; using fallback ${vintageLabel}`);
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(forecasts: ${counter.forecast_rows}, ` +
-        `envelope rejects: ${counter.rejected_envelope}, ` +
-        `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "IMF WEO",
-      target: `${config.factKey} (${config.weoCode})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return; // too verbose
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "imf_weo",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      const counters = new Map<string, PerImfWeoCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.weoCode));
+      }
+
+      const currentYear = new Date().getFullYear();
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `IMF WEO ${config.weoCode}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.weoCode}) "${config.label}" — fetching…`,
+        );
+
+        let rows: Record<string, Record<string, number>>;
+        try {
+          rows = await (options.fetchIndicator ?? fetchIndicator)(config.weoCode);
+        } catch (err) {
+          ctx.errors.push(
+            `${config.weoCode} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+        const observationCount = Object.values(rows).reduce(
+          (sum, yearMap) => sum + Object.keys(yearMap).length,
+          0,
+        );
+        counter.observations = observationCount;
+        ctx.log(
+          `  fetched ${observationCount} observations across ${Object.keys(rows).length} country codes`,
+        );
+
+        const latestByIso3 = pickLatestPerCountry(rows);
+        counter.jurisdictions_with_value = latestByIso3.size;
+        ctx.log(
+          `  ${latestByIso3.size} country codes with at least one non-null value`,
+        );
+
+        for (const [iso3, dp] of latestByIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
+
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.value);
+
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
+
+          const factYear = dp.year;
+          const asOf = `${factYear}-01-01`;
+          const valueType: "measured" | "projected" =
+            factYear > currentYear ? "projected" : "measured";
+
+          if (factYear > currentYear) {
+            counter.forecast_rows++;
+          }
+
+          const upstreamPayload = {
+            source: "imf_weo",
+            endpoint: `${IMF_BASE_URL}/${config.weoCode}`,
+            iso3: j.iso3,
+            weoCode: config.weoCode,
+            year: factYear,
+            rawValue: dp.value,
+            transformedValue: numericValue,
+            weoVintage: vintageLabel,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "International Monetary Fund (WEO / IFS)",
+              civicaRole: config.civicaRole ?? "alternate",
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: config.docUrl,
+            upstreamRef: `imf:${j.iso3}:${config.weoCode}:${factYear}`,
+            upstreamVintageLabel: vintageLabel,
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear,
+            asOf,
+            valueType,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
+          });
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(forecasts: ${counter.forecast_rows}, ` +
+            `envelope rejects: ${counter.rejected_envelope}, ` +
+            `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
+        );
+        ctx.recordSubfeed(
+          "IMF WEO",
+          `${config.factKey} (${config.weoCode})`,
+          counter.written,
+        );
+      }
+
+      const countersByFactKey: Record<string, PerImfWeoCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        vintageLabel,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerImfWeoCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    vintageLabel,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

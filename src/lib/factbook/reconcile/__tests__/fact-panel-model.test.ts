@@ -162,3 +162,23 @@ test("a panel is current only when it describes the canonical row the page rende
     false,
   );
 });
+
+test("panel uses shared NSO source labels and applies jurisdictionIso3 to lineage", () => {
+  const nsoOutput = output();
+  nsoOutput.jurisdictionIso3 = "BRA";
+  const ibgeRow: FactRow = {
+    ...(nsoOutput.all[0] as FactRow),
+    id: "row-ibge",
+    sourceId: "ibge_br",
+    factValue: "212,583,750",
+    factValueNumeric: 212_583_750,
+  };
+  nsoOutput.canonical = ibgeRow;
+  nsoOutput.alternates = [ibgeRow, nsoOutput.all[0] as FactRow];
+  nsoOutput.all = [ibgeRow, nsoOutput.all[0] as FactRow];
+
+  const panel = buildFactSourcePanel("population_total", nsoOutput);
+  const ibgePanelRow = panel.rows.find((r) => r.id === "row-ibge");
+  assert.equal(ibgePanelRow?.sourceLabel, "IBGE (Brazil)");
+  assert.equal(ibgePanelRow?.producingFamily, "nso:BRA");
+});

@@ -81,28 +81,23 @@
  * Resolution:  ~/civica/plan/wto-stats-resolution-v1.md
  * Resolution:  ~/civica/plan/trade-aggregate-fact-keys-v1.md
  */
-import { sql } from "drizzle-orm";
 import AdmZip from "adm-zip";
 
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import { getFactKey } from "./fact-keys";
-import {
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -524,367 +519,179 @@ export async function syncWtoStats(
   db: Db,
   options: WtoStatsSyncOptions = {},
 ): Promise<WtoStatsSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
   const targets = WTO_STATS_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: WTO_STATS_VINTAGE,
-      archiveBytes: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      legacyMigration: {
-        expectedFactKeysRemoved: [],
-        rowsMigrated: 0,
-        rowsRoleFlipped: 0,
-        licenseTightened: false,
-        retiredFromRecurringSync: true,
-      },
-      errors: ["no WTO Stats indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
 
-  const legacyMigration = RETIRED_LEGACY_MIGRATION;
-  log("→ R.12 legacy cleanup is retired from the recurring WTO sync.");
-
-  // Build iso3 → jurisdictionId map once; reused across all indicators.
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  // Single bulk-download fetch + parse (vs. one per indicator).
-  let allRows: WtoCsvRow[];
-  let archiveBytes = 0;
-  try {
-    const result = await (options.fetchArchive ?? fetchAndParseMerchandiseCsv)(
-      log,
-    );
-    allRows = result.rows;
-    archiveBytes = result.archiveBytes;
-    log(`  parsed ${allRows.length} CSV rows (after filter)`);
-  } catch (err) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: allJurisdictions.length,
-      vintageLabel: WTO_STATS_VINTAGE,
-      archiveBytes: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      legacyMigration,
-      errors: [
-        `bulk-download fetch/parse failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-
-  const counters = new Map<string, PerWtoStatsCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.wtoIndicatorCode));
-  }
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for WTO ${config.wtoIndicatorCode} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.wtoIndicatorCode} / product=${config.wtoProductCode} / partner=${config.wtoPartnerCode}) "${config.label}" — slicing…`,
-    );
-
-    const { latestByIso3, observationCount } = pickLatestPerCountry(
-      allRows,
-      config,
-    );
-    counter.observations = observationCount;
-    counter.jurisdictions_with_value = latestByIso3.size;
-    log(
-      `  ${observationCount} observations matched; ${latestByIso3.size} ISO3 countries with latest value`,
-    );
-
-    for (const [iso3, dp] of latestByIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        counter.skipped_no_jurisdiction++;
-        continue;
-      }
-
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.value);
-
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix mirrored inline: when isPercent is true, the
-      // [-1, 101] range is only a fallback for fact-keys that do
-      // not declare their own min/max. For the new R.12 trade
-      // fact-keys, the envelope is `[100_000, 5_000_000_000_000]`
-      // (USD raw, not percent), so neither isPercent fallback fires.
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
-          continue;
-        }
-      }
-
-      const factYear = dp.year;
-      const asOf = `${factYear}-01-01`;
-
-      // Bug 1 — value-type discriminator. WTO Stats does NOT publish
-      // forecasts; every row is a measurement (final, refined
-      // estimate, or preliminary estimate — all three are
-      // measurements at `factYear` in Bug 1's sense). Set explicitly
-      // per resolution Q6 (defensive convention).
-      //
-      // See ~/civica/plan/forecast-vs-measurement-v1.md +
-      // ~/civica/plan/wto-stats-resolution-v1.md §2e + §6 Q6.
-      const valueType: "measured" | "projected" = "measured";
-
-      const upstreamPayload = {
-        source: "wto_stats",
-        endpoint: `${WTO_BULK_BASE_URL}/${WTO_MERCHANDISE_ARCHIVE}`,
-        iso3: j.iso3,
-        wtoIndicatorCode: config.wtoIndicatorCode,
-        wtoProductCode: config.wtoProductCode,
-        wtoPartnerCode: config.wtoPartnerCode,
-        year: factYear,
-        rawValue: dp.value,
-        rawUnit: dp.unitCode,
-        rawValueFlag: dp.valueFlag,
-        transformedValue: numericValue,
-        wtoVintage: WTO_STATS_VINTAGE,
-      };
-      const hash = payloadHash(upstreamPayload);
-
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "WTO Stats",
-          // R.12 — Civica's canonical/alternate editorial role for
-          // this (source, fact-key) pair. All R.12 indicators ship
-          // as 'canonical' per resolution. WTO is canonical for the
-          // merchandise-only aggregate; WB is canonical for the
-          // goods+services aggregate at a different fact-key. Per
-          // `~/civica/plan/wto-stats-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "canonical",
-          // R.12 — per-row license metadata. ODbL v1.0 (commercial
-          // use OK with attribution + share-alike). Per
-          // `~/civica/plan/wto-stats-resolution-v1.md` §2i + §6 Q2.
-          license: WTO_STATS_LICENSE,
-        },
-      ];
-
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, flag=${dp.valueFlag})`,
-        );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
-
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads
-        // are no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "wto_stats",
-            upstreamRef: `wto:${j.iso3}:${config.wtoIndicatorCode}:${config.wtoProductCode}:${factYear}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
-            upstreamVintageLabel: WTO_STATS_VINTAGE,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-          });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'wto_stats' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "wto_stats",
-          sourceUrl: config.docUrl,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: WTO_STATS_VINTAGE,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-          valueType,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
+  return runFactbookSync<NumericSyncExtra<WtoStatsSyncSummary>>({
+    sourceId: "wto_stats",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no WTO Stats indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: WTO_STATS_VINTAGE,
+          archiveBytes: 0,
+          countersByFactKey: {},
+          legacyMigration: {
+            expectedFactKeysRemoved: [],
+            rowsMigrated: 0,
+            rowsRoleFlipped: 0,
+            licenseTightened: false,
+            retiredFromRecurringSync: true,
+          },
         });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
+      }
+
+      const legacyMigration = RETIRED_LEGACY_MIGRATION;
+      ctx.log("→ R.12 legacy cleanup is retired from the recurring WTO sync.");
+
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
+
+      let allRows: WtoCsvRow[];
+      let archiveBytes = 0;
+      try {
+        const result = await (
+          options.fetchArchive ?? fetchAndParseMerchandiseCsv
+        )(ctx.log);
+        allRows = result.rows;
+        archiveBytes = result.archiveBytes;
+        ctx.log(`  parsed ${allRows.length} CSV rows (after filter)`);
       } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
+        ctx.errors.push(
+          `bulk-download fetch/parse failed: ${
             err instanceof Error ? err.message : err
           }`,
         );
+        return ctx.earlyExit({
+          jurisdictionsInScope: allJurisdictions.length,
+          vintageLabel: WTO_STATS_VINTAGE,
+          archiveBytes: 0,
+          countersByFactKey: {},
+          legacyMigration,
+        });
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
-        `envelope rejects: ${counter.rejected_envelope})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "WTO Stats",
-      target: `${config.factKey} (${config.wtoIndicatorCode})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`. Note
-  // post-R.12 the dispute volume on these fact-keys should be small
-  // because WTO and WB no longer share fact-keys (the two-fact-key
-  // split eliminates the WB-vs-WTO disagreement axis).
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return;
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const counters = new Map<string, PerWtoStatsCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.wtoIndicatorCode));
+      }
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "wto_stats",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `WTO ${config.wtoIndicatorCode}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.wtoIndicatorCode} / product=${config.wtoProductCode} / partner=${config.wtoPartnerCode}) "${config.label}" — slicing…`,
+        );
+
+        const { latestByIso3, observationCount } = pickLatestPerCountry(
+          allRows,
+          config,
+        );
+        counter.observations = observationCount;
+        counter.jurisdictions_with_value = latestByIso3.size;
+        ctx.log(
+          `  ${observationCount} observations matched; ${latestByIso3.size} ISO3 countries with latest value`,
+        );
+
+        for (const [iso3, dp] of latestByIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
+
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.value);
+
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
+
+          const factYear = dp.year;
+          const asOf = `${factYear}-01-01`;
+          const valueType: "measured" | "projected" = "measured";
+
+          const upstreamPayload = {
+            source: "wto_stats",
+            endpoint: `${WTO_BULK_BASE_URL}/${WTO_MERCHANDISE_ARCHIVE}`,
+            iso3: j.iso3,
+            wtoIndicatorCode: config.wtoIndicatorCode,
+            wtoProductCode: config.wtoProductCode,
+            wtoPartnerCode: config.wtoPartnerCode,
+            year: factYear,
+            rawValue: dp.value,
+            rawUnit: dp.unitCode,
+            rawValueFlag: dp.valueFlag,
+            transformedValue: numericValue,
+            wtoVintage: WTO_STATS_VINTAGE,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "WTO Stats",
+              civicaRole: config.civicaRole ?? "canonical",
+              license: WTO_STATS_LICENSE,
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: config.docUrl,
+            upstreamRef: `wto:${j.iso3}:${config.wtoIndicatorCode}:${config.wtoProductCode}:${factYear}`,
+            upstreamVintageLabel: WTO_STATS_VINTAGE,
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear,
+            asOf,
+            valueType,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, flag=${dp.valueFlag})`,
+          });
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
+            `envelope rejects: ${counter.rejected_envelope})`,
+        );
+        ctx.recordSubfeed(
+          "WTO Stats",
+          `${config.factKey} (${config.wtoIndicatorCode})`,
+          counter.written,
+        );
+      }
+
+      const countersByFactKey: Record<string, PerWtoStatsCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        vintageLabel: WTO_STATS_VINTAGE,
+        archiveBytes,
+        countersByFactKey,
+        legacyMigration,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerWtoStatsCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    vintageLabel: WTO_STATS_VINTAGE,
-    archiveBytes,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    legacyMigration,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

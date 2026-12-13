@@ -27,6 +27,8 @@ import { eq, sql, and, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { countryFacts, jurisdictions, dataDisputes } from "@/lib/db/schema";
 import { currentVintage, reconciliation } from "@/lib/content/site-state";
+import { dbRowToFactRow, type CountryFactDbRow } from "./fact-row";
+export { dbRowToFactRow, type CountryFactDbRow };
 import { resolveFromRows } from "./resolver";
 import { getFactKey } from "./fact-keys";
 import type {
@@ -35,7 +37,6 @@ import type {
   FactRow,
   ResolverOutput,
 } from "./types";
-import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
 import {
   parseDataValueStatus,
   publicDataValueStatus,
@@ -405,6 +406,12 @@ export async function getCanonicalFact(
     );
 
   const rows: FactRow[] = dbRows.map(dbRowToFactRow);
+  const jurisdictionRows = await db
+    .select({ iso3: jurisdictions.iso3 })
+    .from(jurisdictions)
+    .where(eq(jurisdictions.id, jurisdictionId))
+    .limit(1);
+  const jurisdictionIso3 = jurisdictionRows[0]?.iso3 ?? null;
 
   // Empty-fact-key fallback: registry doesn't know this key. Return
   // a minimal "single_source" if there's exactly one row, else null.
@@ -412,12 +419,14 @@ export async function getCanonicalFact(
     if (rows.length === 0) {
       return {
         jurisdictionId,
+        jurisdictionIso3,
         factKey,
         canonical: null,
         alternates: [],
         all: [],
         isDisputed: false,
         decisionReason: "no_active_rows",
+        agreementStatus: "single_source",
         decisionTrace: unsupportedFactTrace(factKey, []),
         proposedDisputes: [],
         canonicalIsProjection: false,
@@ -427,27 +436,24 @@ export async function getCanonicalFact(
     const canonical = active[0] ?? null;
     return {
       jurisdictionId,
+      jurisdictionIso3,
       factKey,
       canonical,
       alternates: active,
       all: rows,
       isDisputed: false,
       decisionReason: active.length > 0 ? "single_source" : "no_active_rows",
+      agreementStatus: active.length <= 1 ? "single_source" : undefined,
       decisionTrace: unsupportedFactTrace(factKey, active),
       proposedDisputes: [],
       canonicalIsProjection: canonical?.valueType === "projected",
     };
   }
 
-  const jurisdictionRows = await db
-    .select({ iso3: jurisdictions.iso3 })
-    .from(jurisdictions)
-    .where(eq(jurisdictions.id, jurisdictionId))
-    .limit(1);
   const resolution = resolveFromRows(
     rows,
     factKeyDef,
-    jurisdictionRows[0]?.iso3 ?? null,
+    jurisdictionIso3,
   );
 
   // Check the dispute queue.
@@ -466,6 +472,7 @@ export async function getCanonicalFact(
 
   return {
     jurisdictionId,
+    jurisdictionIso3,
     factKey,
     ...resolution,
     isDisputed,
@@ -537,6 +544,7 @@ export async function getCanonicalFactsForJurisdiction(
       const canonical = active[0] ?? null;
       out[factKey] = {
         jurisdictionId,
+        jurisdictionIso3,
         factKey,
         canonical,
         alternates: active,
@@ -544,6 +552,7 @@ export async function getCanonicalFactsForJurisdiction(
         isDisputed: disputedKeys.has(factKey),
         decisionReason:
           active.length > 0 ? "single_source" : "no_active_rows",
+        agreementStatus: active.length <= 1 ? "single_source" : undefined,
         decisionTrace: unsupportedFactTrace(factKey, active),
         proposedDisputes: [],
         canonicalIsProjection: canonical?.valueType === "projected",
@@ -554,6 +563,7 @@ export async function getCanonicalFactsForJurisdiction(
     const resolution = resolveFromRows(rows, factKeyDef, jurisdictionIso3);
     out[factKey] = {
       jurisdictionId,
+      jurisdictionIso3,
       factKey,
       ...resolution,
       isDisputed: disputedKeys.has(factKey),
@@ -640,11 +650,14 @@ export async function getCanonicalFactsForJurisdictions(
       const factKeyDef = getFactKey(factKey);
       const isDisputed = disputedKeys.has(`${jurisdictionId}|${factKey}`);
 
+      const jurisdictionIso3 = iso3ByJurisdiction.get(jurisdictionId) ?? null;
+
       if (!factKeyDef) {
         const active = rows.filter(isValueEligible);
         const canonical = active[0] ?? null;
         out[jurisdictionId][factKey] = {
           jurisdictionId,
+          jurisdictionIso3,
           factKey,
           canonical,
           alternates: active,
@@ -652,6 +665,7 @@ export async function getCanonicalFactsForJurisdictions(
           isDisputed,
           decisionReason:
             active.length > 0 ? "single_source" : "no_active_rows",
+          agreementStatus: active.length <= 1 ? "single_source" : undefined,
           decisionTrace: unsupportedFactTrace(factKey, active),
           proposedDisputes: [],
           canonicalIsProjection: canonical?.valueType === "projected",
@@ -662,10 +676,11 @@ export async function getCanonicalFactsForJurisdictions(
       const resolution = resolveFromRows(
         rows,
         factKeyDef,
-        iso3ByJurisdiction.get(jurisdictionId) ?? null,
+        jurisdictionIso3,
       );
       out[jurisdictionId][factKey] = {
         jurisdictionId,
+        jurisdictionIso3,
         factKey,
         ...resolution,
         isDisputed,
@@ -972,96 +987,4 @@ export function readCachedFieldFromRow<R extends CachedFieldHolder>(
   const column = FACT_KEY_TO_COLUMN[factKey];
   const value = row[column];
   return (value ?? null) as string | number | null;
-}
-
-/* ────────────────────────────────────────────────────────────────
- * Helpers
- * ──────────────────────────────────────────────────────────────── */
-
-interface CountryFactDbRow {
-  id: string;
-  jurisdictionId: string;
-  factKey: string;
-  factGroup: string;
-  category: string;
-  sourceId: string;
-  sourceUrl: string | null;
-  wikidataQid: string | null;
-  wikidataPid: string | null;
-  wikidataRank: string | null;
-  references: unknown;
-  factValue: string | null;
-  factValueNumeric: number | null;
-  factUnit: string | null;
-  factYear: number | null;
-  valueJson: unknown;
-  valueStatus?: string | null;
-  valueStatusReason?: string | null;
-  asOf: string | null;
-  /** Real measurement year when it differs from the prose stamp;
-   *  drives resolver freshness. See resolver `freshness()`. */
-  dataVintageYear?: number | null;
-  retrievedAt: Date | string;
-  upstreamVintageLabel: string | null;
-  methodologyVersion: string;
-  status: string;
-  statusReason: string | null;
-  sourceNote: string | null;
-  /** Bug 1 — `'measured'` (default) or `'projected'`. */
-  valueType?: string | null;
-  /** Growth-methodology discriminator; NULL on non-growth fact-keys. */
-  growthMethodology?: string | null;
-}
-
-export function dbRowToFactRow(row: CountryFactDbRow): FactRow {
-  return {
-    id: row.id,
-    jurisdictionId: row.jurisdictionId,
-    factKey: row.factKey,
-    factGroup: row.factGroup as "A" | "B" | "C",
-    category: row.category,
-    sourceId: row.sourceId,
-    sourceUrl: row.sourceUrl,
-    wikidataQid: row.wikidataQid,
-    wikidataPid: row.wikidataPid,
-    wikidataRank:
-      row.wikidataRank === "preferred" ||
-      row.wikidataRank === "normal" ||
-      row.wikidataRank === "deprecated"
-        ? row.wikidataRank
-        : null,
-    references: Array.isArray(row.references)
-      ? (row.references as unknown[])
-      : null,
-    factValue: row.factValue,
-    factValueNumeric: row.factValueNumeric,
-    factUnit: row.factUnit,
-    factYear: row.factYear,
-    valueJson: row.valueJson,
-    valueStatus: parseDataValueStatus(row.valueStatus),
-    valueStatusReason: row.valueStatusReason?.trim() || null,
-    asOf: row.asOf,
-    dataVintageYear: row.dataVintageYear ?? null,
-    retrievedAt:
-      typeof row.retrievedAt === "string"
-        ? row.retrievedAt
-        : row.retrievedAt.toISOString(),
-    upstreamVintageLabel: row.upstreamVintageLabel,
-    methodologyVersion: row.methodologyVersion,
-    status:
-      row.status === "active" ||
-      row.status === "rejected" ||
-      row.status === "superseded" ||
-      row.status === "demoted"
-        ? row.status
-        : "active",
-    statusReason: row.statusReason,
-    sourceNote: row.sourceNote,
-    valueType: row.valueType === "projected" ? "projected" : "measured",
-    growthMethodology: resolveGrowthMethodology(
-      row.growthMethodology,
-      row.sourceId,
-      row.factKey
-    ),
-  };
 }

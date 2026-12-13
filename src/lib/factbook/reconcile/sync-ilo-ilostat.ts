@@ -67,27 +67,21 @@
  *              Q4 — year-based discriminator for ILO modelled
  *              imputation vs. modelled projection)
  */
-import { sql } from "drizzle-orm";
-
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -509,394 +503,208 @@ export async function syncIloIlostat(
   db: Db,
   options: IloSyncOptions = {},
 ): Promise<IloSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-
   const targets = ILO_ILOSTAT_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     if (options.iloCode && c.iloCode !== options.iloCode) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabels: {},
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no ILO ILOSTAT indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const atlasReleaseId = options.dryRun
-    ? undefined
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
 
-  // Discover live vintage labels per database from the TOC.
-  // Falls back to constants if the TOC fetch fails.
-  const vintageLabels: Record<string, string> = {
-    ILOEST: ILOEST_VINTAGE_FALLBACK,
-    ILOSDG: ILOSDG_VINTAGE_FALLBACK,
-  };
-  let toc: Map<string, IloIndicatorTocRow> | null = null;
-  try {
-    toc = await (options.fetchToc ?? fetchIndicatorToc)();
-    log(`ILO TOC loaded (${toc.size} indicators)`);
-    for (const t of targets) {
-      const tocRow = toc.get(t.iloCode);
-      const label = deriveVintageLabel(tocRow, t.database);
-      vintageLabels[t.database] = label;
-    }
-    log(`Vintage labels: ${JSON.stringify(vintageLabels)}`);
-  } catch (err) {
-    errors.push(
-      `vintage discovery failed (using fallbacks): ${
-        err instanceof Error ? err.message : err
-      }`,
-    );
-    log(
-      `Vintage discovery failed; using fallbacks ${JSON.stringify(vintageLabels)}`,
-    );
-  }
-
-  // Build iso3 → jurisdictionId map once; reused across all indicators.
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  const counters = new Map<string, PerIloCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.iloCode));
-  }
-
-  const currentYear = new Date().getFullYear();
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for ILO ${config.iloCode} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    const vintageLabel =
-      vintageLabels[config.database] ??
-      (config.database === "ILOEST"
-        ? ILOEST_VINTAGE_FALLBACK
-        : ILOSDG_VINTAGE_FALLBACK);
-
-    log(
-      `→ ${config.factKey} (${config.iloCode}) "${config.label}" — fetching latestyear=TRUE…`,
-    );
-
-    let rows: IloDataRow[];
-    try {
-      rows = await (options.fetchIndicator ?? fetchIndicator)(config);
-    } catch (err) {
-      errors.push(
-        `${config.iloCode} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    counter.observations = rows.length;
-    log(`  fetched ${rows.length} latest-year observations`);
-
-    // ILO returns one row per ref_area at latestyear=TRUE; no
-    // pickLatest step needed unless the API changes. We still
-    // dedup by ref_area defensively.
-    const byIso3 = new Map<string, IloDataRow>();
-    for (const r of rows) {
-      if (!r.refArea || r.refArea.length !== 3) continue;
-      const existing = byIso3.get(r.refArea);
-      if (!existing || r.time > existing.time) {
-        byIso3.set(r.refArea, r);
-      }
-    }
-    counter.jurisdictions_with_value = byIso3.size;
-
-    for (const [iso3, dp] of byIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        counter.skipped_no_jurisdiction++;
-        continue;
-      }
-
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.obsValue);
-
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix: when isPercent is true, the [-1, 101] range is only a
-      // fallback for fact-keys that do not declare their own min/max.
-      // Mirrored from `sync-wdi.ts` / `sync-imf-weo.ts`.
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
-          continue;
-        }
-      }
-
-      const factYear = dp.time;
-      const asOf = `${factYear}-01-01`;
-
-      // Bug 1 (refined Q4) — value-type discriminator.
-      //
-      // Year-based rule, mirrors IMF WEO:
-      //   - factYear > currentYear  → 'projected' (model nowcast for
-      //     future year; e.g. ILOEST 2027 projection rows in the
-      //     Nov. 2025 vintage)
-      //   - factYear ≤ currentYear  → 'measured' (includes ILOEST
-      //     imputation rows tagged obs_status='I' for low-survey-
-      //     coverage countries — model-imputed measurements ARE
-      //     measurements per Bug 1 Q4 spirit)
-      //
-      // See ~/civica/plan/ilo-ilostat-resolution-v1.md §2e and the
-      // refined ~/civica/plan/forecast-vs-measurement-v1.md Q4.
-      const valueType: "measured" | "projected" =
-        factYear > currentYear ? "projected" : "measured";
-      if (factYear > currentYear) {
-        counter.projection_rows++;
-      }
-      if (dp.obsStatus === "I") {
-        counter.imputation_rows++;
-      }
-
-      const upstreamPayload = {
-        source: "ilo_ilostat",
-        endpoint: `${ILO_BASE_URL}/data/indicator?id=${config.iloCode}&ref_area=${j.iso3}&sex=${config.sex}&classif1=${config.classif1}`,
-        iso3: j.iso3,
-        iloCode: config.iloCode,
-        iloIndicator: dp.indicator,
-        iloSourceId: dp.source,
-        iloSex: dp.sex,
-        iloClassif1: dp.classif1,
-        year: factYear,
-        rawValue: dp.obsValue,
-        transformedValue: numericValue,
-        obsStatus: dp.obsStatus,
-        iloVintage: vintageLabel,
-        iloDatabase: config.database,
-      };
-      const hash = payloadHash(upstreamPayload);
-
-      // R.10 §6 Q5: persist `obs_status` and ILO internal source ID
-      // (e.g. "XA:1868") on the row's references payload as
-      // `iloMeta`. Lets the SourceDot tooltip surface
-      // "ILO modelled estimate (imputation)" vs "...real value" at
-      // R.23.
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "ILO ILOSTAT",
-          // Civica's canonical/alternate editorial role for this
-          // (source, fact-key) pair. Default 'alternate' when omitted
-          // on the indicator config. See
-          // `~/civica/plan/ilo-ilostat-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "alternate",
-          iloMeta: {
-            obsStatus: dp.obsStatus,
-            sourceId: dp.source,
-            indicator: dp.indicator,
-            database: config.database,
-            sex: dp.sex,
-            classif1: dp.classif1,
-          },
-        },
-      ];
-
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, obs=${dp.obsStatus ?? "·"})`,
-        );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
-
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads
-        // are no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "ilo_ilostat",
-            upstreamRef: `ilo:${j.iso3}:${config.iloCode}:${factYear}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
-            upstreamVintageLabel: vintageLabel,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-          });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'ilo_ilostat' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "ilo_ilostat",
-          sourceUrl: config.docUrl,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: vintageLabel,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-          valueType,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
+  return runFactbookSync<NumericSyncExtra<IloSyncSummary>>({
+    sourceId: "ilo_ilostat",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no ILO ILOSTAT indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabels: {},
+          countersByFactKey: {},
         });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
+      }
+
+      const vintageLabels: Record<string, string> = {
+        ILOEST: ILOEST_VINTAGE_FALLBACK,
+        ILOSDG: ILOSDG_VINTAGE_FALLBACK,
+      };
+      let toc: Map<string, IloIndicatorTocRow> | null = null;
+      try {
+        toc = await (options.fetchToc ?? fetchIndicatorToc)();
+        ctx.log(`ILO TOC loaded (${toc.size} indicators)`);
+        for (const t of targets) {
+          const tocRow = toc.get(t.iloCode);
+          const label = deriveVintageLabel(tocRow, t.database);
+          vintageLabels[t.database] = label;
+        }
+        ctx.log(`Vintage labels: ${JSON.stringify(vintageLabels)}`);
       } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
+        ctx.errors.push(
+          `vintage discovery failed (using fallbacks): ${
             err instanceof Error ? err.message : err
           }`,
         );
+        ctx.log(
+          `Vintage discovery failed; using fallbacks ${JSON.stringify(vintageLabels)}`,
+        );
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(projections: ${counter.projection_rows}, ` +
-        `imputations: ${counter.imputation_rows}, ` +
-        `envelope rejects: ${counter.rejected_envelope}, ` +
-        `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "ILOSTAT",
-      target: `${config.factKey} (${config.iloCode})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return; // too verbose
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "ilo_ilostat",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      const counters = new Map<string, PerIloCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.iloCode));
+      }
+
+      const currentYear = new Date().getFullYear();
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `ILO ${config.iloCode}`,
+        );
+        if (!factKeyDef) continue;
+
+        const vintageLabel =
+          vintageLabels[config.database] ??
+          (config.database === "ILOEST"
+            ? ILOEST_VINTAGE_FALLBACK
+            : ILOSDG_VINTAGE_FALLBACK);
+
+        ctx.log(
+          `→ ${config.factKey} (${config.iloCode}) "${config.label}" — fetching latestyear=TRUE…`,
+        );
+
+        let rows: IloDataRow[];
+        try {
+          rows = await (options.fetchIndicator ?? fetchIndicator)(config);
+        } catch (err) {
+          ctx.errors.push(
+            `${config.iloCode} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+        counter.observations = rows.length;
+        ctx.log(`  fetched ${rows.length} latest-year observations`);
+
+        const byIso3 = new Map<string, IloDataRow>();
+        for (const r of rows) {
+          if (!r.refArea || r.refArea.length !== 3) continue;
+          const existing = byIso3.get(r.refArea);
+          if (!existing || r.time > existing.time) {
+            byIso3.set(r.refArea, r);
+          }
+        }
+        counter.jurisdictions_with_value = byIso3.size;
+
+        for (const [iso3, dp] of byIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
+
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.obsValue);
+
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
+
+          const factYear = dp.time;
+          const asOf = `${factYear}-01-01`;
+          const valueType: "measured" | "projected" =
+            factYear > currentYear ? "projected" : "measured";
+          if (factYear > currentYear) {
+            counter.projection_rows++;
+          }
+          if (dp.obsStatus === "I") {
+            counter.imputation_rows++;
+          }
+
+          const upstreamPayload = {
+            source: "ilo_ilostat",
+            endpoint: `${ILO_BASE_URL}/data/indicator?id=${config.iloCode}&ref_area=${j.iso3}&sex=${config.sex}&classif1=${config.classif1}`,
+            iso3: j.iso3,
+            iloCode: config.iloCode,
+            iloIndicator: dp.indicator,
+            iloSourceId: dp.source,
+            iloSex: dp.sex,
+            iloClassif1: dp.classif1,
+            year: factYear,
+            rawValue: dp.obsValue,
+            transformedValue: numericValue,
+            obsStatus: dp.obsStatus,
+            iloVintage: vintageLabel,
+            iloDatabase: config.database,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "ILO ILOSTAT",
+              civicaRole: config.civicaRole ?? "alternate",
+              iloMeta: {
+                obsStatus: dp.obsStatus,
+                sourceId: dp.source,
+                indicator: dp.indicator,
+                database: config.database,
+                sex: dp.sex,
+                classif1: dp.classif1,
+              },
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: config.docUrl,
+            upstreamRef: `ilo:${j.iso3}:${config.iloCode}:${factYear}`,
+            upstreamVintageLabel: vintageLabel,
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear,
+            asOf,
+            valueType,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, obs=${dp.obsStatus ?? "·"})`,
+          });
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(projections: ${counter.projection_rows}, ` +
+            `imputations: ${counter.imputation_rows}, ` +
+            `envelope rejects: ${counter.rejected_envelope}, ` +
+            `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
+        );
+        ctx.recordSubfeed(
+          "ILOSTAT",
+          `${config.factKey} (${config.iloCode})`,
+          counter.written,
+        );
+      }
+
+      const countersByFactKey: Record<string, PerIloCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        vintageLabels,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerIloCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    vintageLabels,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

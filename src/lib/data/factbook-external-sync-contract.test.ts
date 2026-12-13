@@ -46,6 +46,18 @@ function read(relativePath: string): string {
 }
 
 test("all external factbook cron adapters expose dry-run and fail-closed outcomes", () => {
+  const etlRunnerSource = read("src/lib/factbook/reconcile/etl-runner.ts");
+  assert.match(
+    etlRunnerSource,
+    /markExternalSourceSyncedAfterAggregateSuccess\(\{[\s\S]*?errors,[\s\S]*?markSynced:/,
+    "etl-runner.ts does not pass its aggregate errors to the shared freshness gate",
+  );
+  assert.match(
+    etlRunnerSource,
+    /recordRequiredSubfeedOutcome\(\{\s*errors,\s*source,\s*target,\s*rowsWritten\s*\}\)/,
+    "etl-runner.ts does not delegate recordSubfeed to recordRequiredSubfeedOutcome",
+  );
+
   for (const [routeId, implementation] of adapters) {
     const route = read(`src/app/api/cron/factbook/sync-${routeId}/route.ts`);
     assert.match(
@@ -70,8 +82,11 @@ test("all external factbook cron adapters expose dry-run and fail-closed outcome
     const usesInlineAggregateGate = /errors\.length === 0 \? [^\n]+ : 0/.test(
       source,
     );
+    const usesSharedEtlRunner =
+      /from\s+["']\.\/etl-runner["']/.test(source) &&
+      /\brunFactbookSync\b/.test(source);
     assert.ok(
-      usesSharedAggregateGate || usesInlineAggregateGate,
+      usesSharedAggregateGate || usesInlineAggregateGate || usesSharedEtlRunner,
       `${implementation} can stamp freshness after a partial failure`,
     );
     if (usesSharedAggregateGate) {
@@ -87,9 +102,18 @@ test("all external factbook cron adapters expose dry-run and fail-closed outcome
 test("multi-target adapters fail closed when any required target writes no usable rows", () => {
   for (const implementation of requiredTargetAdapters) {
     const source = read(`src/lib/factbook/reconcile/${implementation}`);
-    assert.match(
-      source,
-      /recordRequiredSubfeedOutcome\(\{[\s\S]*?errors,[\s\S]*?rowsWritten:\s*counter\.written/,
+    const usesSharedEtlRunner =
+      /from\s+["']\.\/etl-runner["']/.test(source) &&
+      /\brunFactbookSync\b/.test(source);
+    const hasInlineSubfeed =
+      /recordRequiredSubfeedOutcome\(\{[\s\S]*?errors,[\s\S]*?rowsWritten:\s*counter\.written/.test(
+        source,
+      );
+    const hasDelegatedSubfeed =
+      usesSharedEtlRunner &&
+      /ctx\.recordSubfeed\([\s\S]*?counter\.written/.test(source);
+    assert.ok(
+      hasInlineSubfeed || hasDelegatedSubfeed,
       `${implementation} does not assert its per-target usable-row outcome`,
     );
   }

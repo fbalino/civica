@@ -6,6 +6,7 @@ import { writeIndicatorHistory, type IndicatorHistoryInput } from "../src/lib/re
 import { HISTORY_ADAPTERS } from "../src/lib/ci/history-adapters";
 import type { HistoryAdapter } from "../src/lib/ci/history-adapters";
 import { buildIndicatorLineage } from "../src/lib/indicators/lineage";
+import { normalizeExternalIso3 } from "../src/lib/jurisdictions/aliases";
 
 /**
  * ingest-indicator-history — backfill the long-run `indicator_history`
@@ -99,7 +100,8 @@ async function runAdapter(
   const rows: IndicatorHistoryInput[] = [];
   const seenCountries = new Set<string>();
   for (const obs of result.observations) {
-    const jurisdictionId = iso3Map.get(obs.iso3.toUpperCase());
+    const canonicalIso3 = normalizeExternalIso3(obs.iso3);
+    const jurisdictionId = canonicalIso3 ? iso3Map.get(canonicalIso3) : undefined;
     if (!jurisdictionId) {
       summary.skippedNoJurisdiction++;
       continue;

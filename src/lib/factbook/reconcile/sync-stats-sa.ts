@@ -89,37 +89,31 @@
  * Resolution:  ~/civica/plan/stats-sa-resolution-v1.md
  * Bug 1:       ~/civica/plan/forecast-vs-measurement-v1.md
  */
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { PDFDocument } from "pdf-lib";
 
-import {
-  factSnapshots,
-  jurisdictions,
-  sources,
-} from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
+import { sources } from "@/lib/db/schema";
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import {
   assertModelOperationRequest,
   modelOperationVersion,
 } from "@/lib/model-operations/contract";
-import { getFactKey } from "./fact-keys";
-import {
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadSingleJurisdiction,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
 
 type Db = typeof import("@/lib/db").db;
@@ -1150,473 +1144,344 @@ export async function syncStatsSa(
   db: Db,
   options: StatsSaSyncOptions = {},
 ): Promise<StatsSaSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
-  const targets = STATS_SA_INDICATORS.filter((c) => {
-    if (options.factKey && c.factKey !== options.factKey) return false;
-    if (options.pCode && c.pCode !== options.pCode) return false;
-    return true;
-  });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: STATS_SA_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      sourceRowInserted: false,
-      disputes: null,
-      errors: ["no Stats SA indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-
-  // Defensive sources-row upsert. Skip in dry-run to keep the
-  // dry-run pass read-only against the DB.
-  let sourceRowInserted = false;
-  if (!options.dryRun) {
-    try {
-      sourceRowInserted = await (options.ensureSource ?? ensureSourceRow)(db, log);
-    } catch (err) {
-      errors.push(
-        `ensureSourceRow failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      // Fall through — the row may already exist; downstream writes
-      // will surface a foreign-key error if not.
-    }
-  }
-
-  // Resolve the ZAF jurisdiction once. Single-country NSO scope.
-  const jurisdiction = options.jurisdiction ?? (await db
-    .select({
-      id: jurisdictions.id,
-      slug: jurisdictions.slug,
-      iso2: jurisdictions.iso2,
-      iso3: jurisdictions.iso3,
-    })
-    .from(jurisdictions)
-    .where(eq(jurisdictions.iso3, STATS_SA_TARGET_ISO3))
-    .limit(1))[0] ?? null;
-  if (!jurisdiction) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: STATS_SA_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      sourceRowInserted,
-      disputes: null,
-      errors: [
-        `South Africa jurisdiction (iso3='${STATS_SA_TARGET_ISO3}') not found — Phase R.7.0 backfill regression?`,
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  log(
-    `Resolved South Africa jurisdiction: ${jurisdiction.slug} (id=${jurisdiction.id}, iso2=${jurisdiction.iso2}, iso3=${jurisdiction.iso3}).`,
-  );
-
-  // Pre-flight: missing ANTHROPIC_API_KEY_RECONCILIATION should fail fast
-  // rather than per-indicator. If unset, skip the whole sync gracefully.
-  if (!options.extractPdf && !process.env.ANTHROPIC_API_KEY_RECONCILIATION) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 1,
-      vintageLabel: STATS_SA_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      sourceRowInserted,
-      disputes: null,
-      errors: [
-        "ANTHROPIC_API_KEY_RECONCILIATION is not set — Stats SA sync requires the Anthropic SDK for PDF extraction. Aborting.",
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-
-  const counters = new Map<string, PerStatsSaCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.pCode));
-  }
-
-  const now = new Date();
-  const currentYear = now.getUTCFullYear();
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for Stats SA ${config.pCode} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.pCode}) "${config.title}" — fetching latest PDF…`,
-    );
-
-    // 1. Fetch the latest available PDF (page-truncated if needed
-    //    for the Anthropic SDK 100-page cap).
-    const candidates = enumerateCandidateUrls(config, now);
-    log(`  candidate URLs (${candidates.length}): trying newest first.`);
-    const maxPages = config.maxPages ?? 12;
-    const pdf = await (options.fetchPdf ?? fetchLatestPdf)(candidates, maxPages, log);
-    if (!pdf) {
-      counter.rejected_no_pdf++;
-      errors.push(
-        `${config.pCode} ${config.factKey}: no candidate PDF returned 200 OK ` +
-          `(tried ${candidates.length} URLs starting from ${candidates[0]})`,
-      );
-      continue;
-    }
-    counter.pdfUrl = pdf.url;
-    counter.pdfStatus = pdf.status;
-    counter.pdfBytes = pdf.bytes;
-
-    // 2. Extract via Anthropic SDK. Failure → skip (Q5 contract).
-    log(
-      `  extracting via ${STATS_SA_EXTRACTION_MODEL} (tool-use, temp 0)…`,
-    );
-    const ext = await (options.extractPdf ?? extractFromPdf)(config, pdf, log);
-    if (!ext) {
-      counter.rejected_extraction++;
-      errors.push(
-        `${config.pCode} ${config.factKey}: Anthropic extraction failed (see logs)`,
-      );
-      continue;
-    }
-    log(
-      `  extracted: value=${ext.value} period="${ext.asOfPeriodLabel}" ` +
-        `(year=${ext.asOfYear} month=${ext.asOfMonth} q=${ext.asOfQuarter}) ` +
-        `from "${ext.tableReference}"`,
-    );
-    counter.latestPeriodLabel = ext.asOfPeriodLabel;
-    counter.rawQuote = ext.rawQuote;
-
-    const transform = config.valueTransform ?? ((v: number) => v);
-    const numericValue = transform(ext.value);
-
-    // 3. Sanity range check (tighter than envelope; catches
-    //    hallucinations).
-    if (
-      numericValue < config.sanityMin ||
-      numericValue > config.sanityMax
-    ) {
-      counter.rejected_sanity++;
-      errors.push(
-        `${config.pCode} ${config.factKey}: SANITY REJECT — value ${numericValue} ` +
-          `outside per-indicator range [${config.sanityMin}, ${config.sanityMax}]`,
-      );
-      log(
-        `  EXTRACTION FAILURE: ${config.pCode} value ${numericValue} outside ` +
-          `sanity range [${config.sanityMin}, ${config.sanityMax}] — skipping`,
-      );
-      continue;
-    }
-
-    // 4. Envelope check from `fact-keys.ts` (broader plausibility
-    //    bound). Defensive — sanity range above is tighter.
-    const env = factKeyDef.envelope;
-    if (env) {
-      const min = env.isPercent
-        ? env.min !== undefined
-          ? env.min
-          : -1
-        : env.min;
-      const max = env.isPercent
-        ? env.max !== undefined
-          ? env.max
-          : 101
-        : env.max;
-      if (
-        (min !== undefined && numericValue < min) ||
-        (max !== undefined && numericValue > max)
-      ) {
-        counter.rejected_envelope++;
-        errors.push(
-          `${config.pCode} ${config.factKey}: ENVELOPE REJECT — value ${numericValue} ` +
-            `outside [${min ?? "-∞"}, ${max ?? "+∞"}]`,
-        );
-        continue;
-      }
-    }
-
-    // 5. Verbatim-quote substring check — catches hallucinations
-    //    even when tool-use enforces JSON shape (the model could
-    //    invent both the value AND a fake quote).
-    if (!quoteContainsValue(numericValue, ext.rawQuote, config.pCode)) {
-      counter.rejected_quote_mismatch++;
-      errors.push(
-        `${config.pCode} ${config.factKey}: QUOTE MISMATCH — value ${numericValue} ` +
-          `not found in rawQuote="${ext.rawQuote.slice(0, 100)}…"`,
-      );
-      log(
-        `  EXTRACTION FAILURE: ${config.pCode} value ${numericValue} not found ` +
-          `in rawQuote — likely hallucination, skipping`,
-      );
-      continue;
-    }
-
-    counter.jurisdictions_with_value = 1;
-    counter.pickedYear = ext.asOfYear;
-    counter.pickedValue = numericValue;
-
-    const factYear = ext.asOfYear;
-    const asOf = deriveAsOf(config, ext);
-
-    // Bug 1 forward policy — defensive year-based discriminator.
-    // Stats SA publishes realised data; counter stays at 0 in
-    // normal runs.
-    const valueType: "measured" | "projected" =
-      factYear > currentYear ? "projected" : "measured";
-    if (factYear > currentYear) {
-      counter.projection_rows++;
-    }
-
-    // Growth-methodology label — NULL on non-growth fact-keys; the
-    // per-source default (Stats SA's P0441 → QoQ seasonally adjusted) on
-    // the growth key. Written to `country_facts.growth_methodology` so the
-    // resolver's comparability rule and the UI InfoTip read a stored value.
-    const growthMethodology = resolveGrowthMethodology(
-      null,
-      STATS_SA_SOURCE_ID,
-      config.factKey,
-    );
-
-    // Build upstream payload for snapshot dedup + audit trail.
-    const upstreamPayload: Record<string, unknown> = {
-      source: STATS_SA_SOURCE_ID,
-      endpoint: pdf.url,
-      iso2: jurisdiction.iso2,
-      iso3: jurisdiction.iso3,
-      pCode: config.pCode,
-      periodKind: config.periodKind,
-      year: factYear,
-      asOfMonth: ext.asOfMonth,
-      asOfQuarter: ext.asOfQuarter,
-      rawValue: ext.value,
-      transformedValue: numericValue,
-      statsSaPeriodLabel: ext.asOfPeriodLabel,
-      statsSaTableReference: ext.tableReference,
-      statsSaRawQuote: ext.rawQuote,
-      statsSaPdfBytes: pdf.bytes,
-      statsSaPdfTotalPages: pdf.totalPages,
-      statsSaPdfPagesSent: pdf.pagesSent,
-      statsSaPdfTruncated: pdf.truncated,
-      statsSaExtractionPromptVersion: STATS_SA_EXTRACTION_PROMPT_VERSION,
-      statsSaExtractionModel: STATS_SA_EXTRACTION_MODEL,
-      statsSaExtractionModelVersion: STATS_SA_EXTRACTION_MODEL_VERSION,
-      statsSaVintage: STATS_SA_VINTAGE,
-    };
-    // Mark the GDP methodology choice explicitly per resolution §2c.
-    if (config.pCode === "P0441") {
-      upstreamPayload.statsSaGrowthMethodology = "qoq_seasonally_adjusted";
-    }
-    const hash = payloadHash(upstreamPayload);
-
-    // Per-row references payload. Mirrors R.18 IBGE / R.14 ONS shape
-    // + adds Stats SA-specific fields for R.23 methodology-page
-    // rendering. Multi-canonical-with-scope-predicate (NSO-for-its-
-    // own-country) coexists with existing IMF/WB/UN/ILO/CIA
-    // `'canonical'` tags for ZAF on the same fact-key; the Phase F
-    // resolver remains freshness-driven; the NSO-priority-tier
-    // patch (`nso-overrides.ts`, already shipped) ensures Stats SA
-    // wins bit-exact-tied freshness for South Africa rows via
-    // `isNsoForJurisdiction("stats_sa", "ZAF")`.
-    const referencesPayload: Record<string, unknown>[] = [
-      {
-        url: pdf.url,
-        allowlistTier: 2,
-        allowlistName: "Statistics South Africa",
-        civicaRole: config.civicaRole ?? "alternate",
-        license: STATS_SA_LICENSE_CITATION,
-        scopePredicate: STATS_SA_SCOPE_PREDICATE,
-        statsSaPCode: config.pCode,
-        statsSaPdfUrl: pdf.url,
-        statsSaPeriodLabel: ext.asOfPeriodLabel,
-        statsSaTableReference: ext.tableReference,
-        statsSaRawQuote: ext.rawQuote,
-        statsSaExtractionPromptVersion: STATS_SA_EXTRACTION_PROMPT_VERSION,
-        statsSaExtractionModel: STATS_SA_EXTRACTION_MODEL,
-        statsSaExtractionModelVersion: STATS_SA_EXTRACTION_MODEL_VERSION,
-      },
-    ];
-    if (config.pCode === "P0441") {
-      referencesPayload[0].statsSaGrowthMethodology =
-        "qoq_seasonally_adjusted";
-    }
-
-    if (options.dryRun) {
-      log(
-        `  [DRY] ${jurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
-      );
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${jurisdiction.id}|${config.factKey}`);
-      continue;
-    }
-
-    try {
-      // Snapshot dedup — re-runs with identical upstream payloads
-      // are no-ops at the snapshot table.
-      await db
-        .insert(factSnapshots)
-        .values({
-          sourceId: STATS_SA_SOURCE_ID,
-          upstreamRef: `stats_sa:${jurisdiction.iso3}:${config.pCode}:${config.factKey}:${ext.asOfPeriodLabel}`,
-          payloadHash: hash,
-          payload: upstreamPayload as object,
-          upstreamVintageLabel: STATS_SA_VINTAGE,
-        })
-        .onConflictDoNothing({
-          target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+  return runFactbookSync<NumericSyncExtra<StatsSaSyncSummary>>({
+    sourceId: STATS_SA_SOURCE_ID,
+    snapshotSourceId: STATS_SA_SOURCE_ID,
+    db,
+    options,
+    execute: async (ctx) => {
+      const targets = STATS_SA_INDICATORS.filter((c) => {
+        if (options.factKey && c.factKey !== options.factKey) return false;
+        if (options.pCode && c.pCode !== options.pCode) return false;
+        return true;
+      });
+      if (targets.length === 0) {
+        ctx.errors.push("no Stats SA indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: STATS_SA_VINTAGE,
+          countersByFactKey: {},
+          sourceRowInserted: false,
         });
+      }
 
-      const snapshotIdRow = await db
-        .select({ id: factSnapshots.id })
-        .from(factSnapshots)
-        .where(
-          sql`${factSnapshots.sourceId} = ${STATS_SA_SOURCE_ID} AND ${factSnapshots.payloadHash} = ${hash}`,
-        )
-        .limit(1);
-      const snapshotId = snapshotIdRow[0]?.id ?? null;
+      // Defensive sources-row upsert. Skip in dry-run to keep the
+      // dry-run pass read-only against the DB.
+      let sourceRowInserted = false;
+      if (!ctx.dryRun) {
+        try {
+          sourceRowInserted = await (options.ensureSource ?? ensureSourceRow)(
+            db,
+            ctx.log,
+          );
+        } catch (err) {
+          ctx.errors.push(
+            `ensureSourceRow failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          // Fall through — the row may already exist; downstream writes
+          // will surface a foreign-key error if not.
+        }
+      }
 
-      const values = {
-        jurisdictionId: jurisdiction.id,
-        factKey: config.factKey,
-        factGroup: factKeyDef.group,
-        category: factKeyDef.category,
-        sourceId: STATS_SA_SOURCE_ID,
-        sourceUrl: pdf.url,
-        references: referencesPayload,
-        sourceHash: hash,
-        factValue: String(numericValue),
-        factValueNumeric: numericValue,
-        factUnit: factKeyDef.unit ?? null,
-        factYear,
-        valueJson: null,
-        asOf,
-        retrievedAt: new Date(),
-        upstreamVintageLabel: STATS_SA_VINTAGE,
-        methodologyVersion: "v0.1-beta",
-        status: "active",
-        statusReason: null,
-        snapshotId,
-        sourceNote: config.sourceNote ?? null,
-        valueType,
-        growthMethodology,
+      // Resolve the ZAF jurisdiction once. Single-country NSO scope.
+      const jurisdiction = await loadSingleJurisdiction(
+        db,
+        STATS_SA_TARGET_ISO3,
+        options.jurisdiction,
+        "iso3",
+      );
+      if (!jurisdiction) {
+        ctx.errors.push(
+          `South Africa jurisdiction (iso3='${STATS_SA_TARGET_ISO3}') not found — Phase R.7.0 backfill regression?`,
+        );
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: STATS_SA_VINTAGE,
+          countersByFactKey: {},
+          sourceRowInserted,
+        });
+      }
+      ctx.log(
+        `Resolved South Africa jurisdiction: ${jurisdiction.slug} (id=${jurisdiction.id}, iso2=${jurisdiction.iso2}, iso3=${jurisdiction.iso3}).`,
+      );
+
+      // Pre-flight: missing ANTHROPIC_API_KEY_RECONCILIATION should fail fast
+      // rather than per-indicator. If unset, skip the whole sync gracefully.
+      if (!options.extractPdf && !process.env.ANTHROPIC_API_KEY_RECONCILIATION) {
+        ctx.errors.push(
+          "ANTHROPIC_API_KEY_RECONCILIATION is not set — Stats SA sync requires the Anthropic SDK for PDF extraction. Aborting.",
+        );
+        return ctx.earlyExit({
+          jurisdictionsInScope: 1,
+          vintageLabel: STATS_SA_VINTAGE,
+          countersByFactKey: {},
+          sourceRowInserted,
+        });
+      }
+
+      const counters = new Map<string, PerStatsSaCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.pCode));
+      }
+
+      const now = new Date();
+      const currentYear = now.getUTCFullYear();
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `Stats SA ${config.pCode}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.pCode}) "${config.title}" — fetching latest PDF…`,
+        );
+
+        // 1. Fetch the latest available PDF (page-truncated if needed
+        //    for the Anthropic SDK 100-page cap).
+        const candidates = enumerateCandidateUrls(config, now);
+        ctx.log(
+          `  candidate URLs (${candidates.length}): trying newest first.`,
+        );
+        const maxPages = config.maxPages ?? 12;
+        const pdf = await (options.fetchPdf ?? fetchLatestPdf)(
+          candidates,
+          maxPages,
+          ctx.log,
+        );
+        if (!pdf) {
+          counter.rejected_no_pdf++;
+          ctx.errors.push(
+            `${config.pCode} ${config.factKey}: no candidate PDF returned 200 OK ` +
+              `(tried ${candidates.length} URLs starting from ${candidates[0]})`,
+          );
+          continue;
+        }
+        counter.pdfUrl = pdf.url;
+        counter.pdfStatus = pdf.status;
+        counter.pdfBytes = pdf.bytes;
+
+        // 2. Extract via Anthropic SDK. Failure → skip (Q5 contract).
+        ctx.log(
+          `  extracting via ${STATS_SA_EXTRACTION_MODEL} (tool-use, temp 0)…`,
+        );
+        const ext = await (options.extractPdf ?? extractFromPdf)(
+          config,
+          pdf,
+          ctx.log,
+        );
+        if (!ext) {
+          counter.rejected_extraction++;
+          ctx.errors.push(
+            `${config.pCode} ${config.factKey}: Anthropic extraction failed (see logs)`,
+          );
+          continue;
+        }
+        ctx.log(
+          `  extracted: value=${ext.value} period="${ext.asOfPeriodLabel}" ` +
+            `(year=${ext.asOfYear} month=${ext.asOfMonth} q=${ext.asOfQuarter}) ` +
+            `from "${ext.tableReference}"`,
+        );
+        counter.latestPeriodLabel = ext.asOfPeriodLabel;
+        counter.rawQuote = ext.rawQuote;
+
+        const transform = config.valueTransform ?? ((v: number) => v);
+        const numericValue = transform(ext.value);
+
+        // 3. Sanity range check (tighter than envelope; catches
+        //    hallucinations).
+        if (
+          numericValue < config.sanityMin ||
+          numericValue > config.sanityMax
+        ) {
+          counter.rejected_sanity++;
+          ctx.errors.push(
+            `${config.pCode} ${config.factKey}: SANITY REJECT — value ${numericValue} ` +
+              `outside per-indicator range [${config.sanityMin}, ${config.sanityMax}]`,
+          );
+          ctx.log(
+            `  EXTRACTION FAILURE: ${config.pCode} value ${numericValue} outside ` +
+              `sanity range [${config.sanityMin}, ${config.sanityMax}] — skipping`,
+          );
+          continue;
+        }
+
+        // 4. Envelope check from `fact-keys.ts` (broader plausibility
+        //    bound). Defensive — sanity range above is tighter.
+        if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+          counter.rejected_envelope++;
+          const env = factKeyDef.envelope;
+          const min = env?.isPercent ? (env.min ?? -1) : env?.min;
+          const max = env?.isPercent ? (env.max ?? 101) : env?.max;
+          ctx.errors.push(
+            `${config.pCode} ${config.factKey}: ENVELOPE REJECT — value ${numericValue} ` +
+              `outside [${min ?? "-∞"}, ${max ?? "+∞"}]`,
+          );
+          continue;
+        }
+
+        // 5. Verbatim-quote substring check — catches hallucinations
+        //    even when tool-use enforces JSON shape (the model could
+        //    invent both the value AND a fake quote).
+        if (!quoteContainsValue(numericValue, ext.rawQuote, config.pCode)) {
+          counter.rejected_quote_mismatch++;
+          ctx.errors.push(
+            `${config.pCode} ${config.factKey}: QUOTE MISMATCH — value ${numericValue} ` +
+              `not found in rawQuote="${ext.rawQuote.slice(0, 100)}…"`,
+          );
+          ctx.log(
+            `  EXTRACTION FAILURE: ${config.pCode} value ${numericValue} not found ` +
+              `in rawQuote — likely hallucination, skipping`,
+          );
+          continue;
+        }
+
+        counter.jurisdictions_with_value = 1;
+        counter.pickedYear = ext.asOfYear;
+        counter.pickedValue = numericValue;
+
+        const factYear = ext.asOfYear;
+        const asOf = deriveAsOf(config, ext);
+
+        // Bug 1 forward policy — defensive year-based discriminator.
+        // Stats SA publishes realised data; counter stays at 0 in
+        // normal runs.
+        const valueType: "measured" | "projected" =
+          factYear > currentYear ? "projected" : "measured";
+        if (factYear > currentYear) {
+          counter.projection_rows++;
+        }
+
+        // Growth-methodology label — NULL on non-growth fact-keys; the
+        // per-source default (Stats SA's P0441 → QoQ seasonally adjusted) on
+        // the growth key. Written to `country_facts.growth_methodology` so the
+        // resolver's comparability rule and the UI InfoTip read a stored value.
+        const growthMethodology = resolveGrowthMethodology(
+          null,
+          STATS_SA_SOURCE_ID,
+          config.factKey,
+        );
+
+        // Build upstream payload for snapshot dedup + audit trail.
+        const upstreamPayload: Record<string, unknown> = {
+          source: STATS_SA_SOURCE_ID,
+          endpoint: pdf.url,
+          iso2: jurisdiction.iso2,
+          iso3: jurisdiction.iso3,
+          pCode: config.pCode,
+          periodKind: config.periodKind,
+          year: factYear,
+          asOfMonth: ext.asOfMonth,
+          asOfQuarter: ext.asOfQuarter,
+          rawValue: ext.value,
+          transformedValue: numericValue,
+          statsSaPeriodLabel: ext.asOfPeriodLabel,
+          statsSaTableReference: ext.tableReference,
+          statsSaRawQuote: ext.rawQuote,
+          statsSaPdfBytes: pdf.bytes,
+          statsSaPdfTotalPages: pdf.totalPages,
+          statsSaPdfPagesSent: pdf.pagesSent,
+          statsSaPdfTruncated: pdf.truncated,
+          statsSaExtractionPromptVersion: STATS_SA_EXTRACTION_PROMPT_VERSION,
+          statsSaExtractionModel: STATS_SA_EXTRACTION_MODEL,
+          statsSaExtractionModelVersion: STATS_SA_EXTRACTION_MODEL_VERSION,
+          statsSaVintage: STATS_SA_VINTAGE,
+        };
+        // Mark the GDP methodology choice explicitly per resolution §2c.
+        if (config.pCode === "P0441") {
+          upstreamPayload.statsSaGrowthMethodology = "qoq_seasonally_adjusted";
+        }
+        const hash = payloadHash(upstreamPayload);
+
+        // Per-row references payload. Mirrors R.18 IBGE / R.14 ONS shape
+        // + adds Stats SA-specific fields for R.23 methodology-page
+        // rendering. Multi-canonical-with-scope-predicate (NSO-for-its-
+        // own-country) coexists with existing IMF/WB/UN/ILO/CIA
+        // `'canonical'` tags for ZAF on the same fact-key; the Phase F
+        // resolver remains freshness-driven; the NSO-priority-tier
+        // patch (`nso-overrides.ts`, already shipped) ensures Stats SA
+        // wins bit-exact-tied freshness for South Africa rows via
+        // `isNsoForJurisdiction("stats_sa", "ZAF")`.
+        const referencesPayload: Record<string, unknown>[] = [
+          {
+            url: pdf.url,
+            allowlistTier: 2,
+            allowlistName: "Statistics South Africa",
+            civicaRole: config.civicaRole ?? "alternate",
+            license: STATS_SA_LICENSE_CITATION,
+            scopePredicate: STATS_SA_SCOPE_PREDICATE,
+            statsSaPCode: config.pCode,
+            statsSaPdfUrl: pdf.url,
+            statsSaPeriodLabel: ext.asOfPeriodLabel,
+            statsSaTableReference: ext.tableReference,
+            statsSaRawQuote: ext.rawQuote,
+            statsSaExtractionPromptVersion: STATS_SA_EXTRACTION_PROMPT_VERSION,
+            statsSaExtractionModel: STATS_SA_EXTRACTION_MODEL,
+            statsSaExtractionModelVersion: STATS_SA_EXTRACTION_MODEL_VERSION,
+          },
+        ];
+        if (config.pCode === "P0441") {
+          referencesPayload[0].statsSaGrowthMethodology =
+            "qoq_seasonally_adjusted";
+        }
+
+        const wrote = await ctx.writeObservation({
+          jurisdictionId: jurisdiction.id,
+          jurisdictionSlug: jurisdiction.slug,
+          factKey: config.factKey,
+          factKeyDef,
+          sourceUrl: pdf.url,
+          upstreamRef: `stats_sa:${jurisdiction.iso3}:${config.pCode}:${config.factKey}:${ext.asOfPeriodLabel}`,
+          upstreamVintageLabel: STATS_SA_VINTAGE,
+          upstreamPayload,
+          hash,
+          referencesPayload,
+          numericValue,
+          factYear,
+          asOf,
+          sourceNote: config.sourceNote ?? null,
+          valueType,
+          growthMethodology,
+          dryLogLine: `  [DRY] ${jurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+        });
+        if (wrote) {
+          counter.written++;
+        }
+
+        ctx.log(
+          `  wrote ${counter.written} row` +
+            (counter.rejected_envelope
+              ? ` [envelope rejects: ${counter.rejected_envelope}]`
+              : "") +
+            (counter.rejected_sanity
+              ? ` [sanity rejects: ${counter.rejected_sanity}]`
+              : "") +
+            (counter.rejected_quote_mismatch
+              ? ` [quote-mismatch rejects: ${counter.rejected_quote_mismatch}]`
+              : "") +
+            (counter.projection_rows
+              ? ` [projections: ${counter.projection_rows}]`
+              : ""),
+        );
+      }
+
+      const countersByFactKey: Record<string, PerStatsSaCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: 1,
+        vintageLabel: STATS_SA_VINTAGE,
+        countersByFactKey,
+        sourceRowInserted,
       };
-      await writeFact(db, {
-        values,
-        history: routineCountryFactHistory(values, atlasReleaseId!),
-      });
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${jurisdiction.id}|${config.factKey}`);
-    } catch (err) {
-      errors.push(
-        `${jurisdiction.slug} ${config.factKey}: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-
-    log(
-      `  wrote ${counter.written} row` +
-        (counter.rejected_envelope
-          ? ` [envelope rejects: ${counter.rejected_envelope}]`
-          : "") +
-        (counter.rejected_sanity
-          ? ` [sanity rejects: ${counter.rejected_sanity}]`
-          : "") +
-        (counter.rejected_quote_mismatch
-          ? ` [quote-mismatch rejects: ${counter.rejected_quote_mismatch}]`
-          : "") +
-        (counter.projection_rows
-          ? ` [projections: ${counter.projection_rows}]`
-          : ""),
-    );
-  }
-
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(db, touched, {
-        dryRun: options.dryRun,
-        onProgress: (line) => {
-          if (line.startsWith("[DRY]")) return;
-          log(`  ${line}`);
-        },
-      });
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
-
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: STATS_SA_SOURCE_ID,
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerStatsSaCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: 1,
-    vintageLabel: STATS_SA_VINTAGE,
-    countersByFactKey,
-    totalWritten,
-    sourceRowInserted,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }
 
 /**
