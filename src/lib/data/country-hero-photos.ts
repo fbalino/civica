@@ -11,9 +11,9 @@ const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
     lightSrc: "/hero-art/countries/bra.webp",
     darkSrc: "/hero-art/countries/bra-dark.webp",
     lightCaption:
-      "Modernist colonnade arches overlooking Rio's coastal peaks at morning wash.",
+      "Brasília's National Congress twin towers and domes mirrored in morning basin water.",
     darkCaption:
-      "Evening lantern light along a coastal modernist colonnade and granite bay peaks.",
+      "Illuminated National Congress domes and twin towers reflecting across dusk water in Brasília.",
     kind: "watercolor",
   },
   fra: {

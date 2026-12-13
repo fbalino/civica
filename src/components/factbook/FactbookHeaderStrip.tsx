@@ -265,7 +265,7 @@ export function FactbookHeaderStrip({
                 {heroArtKind === "photographic"
                   ? "Editorial image"
                   : heroArtKind === "watercolor"
-                    ? "Editorial watercolor"
+                    ? "Editorial painting"
                     : "Editorial engraving"}
               </span>
               {heroCaption ? (
