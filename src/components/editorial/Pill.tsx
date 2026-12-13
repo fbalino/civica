@@ -24,7 +24,7 @@ import type { ReactNode } from "react";
  */
 
 /** Canonical tonal variants from the spec. */
-type ChipTone = "neutral" | "sage" | "sand" | "rose" | "blue" | "accent";
+export type ChipTone = "neutral" | "sage" | "sand" | "rose" | "blue" | "accent";
 
 /**
  * Legacy Pill variants kept as a thin alias so existing
@@ -33,7 +33,7 @@ type ChipTone = "neutral" | "sage" | "sand" | "rose" | "blue" | "accent";
  */
 type LegacyVariant = "default" | "accent" | "success" | "warn" | "danger" | "info";
 
-type ChipVariant = ChipTone | LegacyVariant;
+export type ChipVariant = ChipTone | LegacyVariant;
 type ChipSize = "sm" | "md";
 
 /** Normalise legacy variant names to canonical tones. */

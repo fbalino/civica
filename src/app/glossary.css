@@ -164,56 +164,41 @@
   text-decoration-color: currentColor;
 }
 
-/* ── Tinted category tag (the .editorial-chip tonal recipe, inline) ── */
+/* ── Tinted category tag (mirrors the canonical <Chip> recipe) ── */
 .glossary-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-body);
-  font-size: var(--text-11, 11px);
-  font-weight: 500;
-  border-radius: var(--radius-sm);
-  padding: 1px 8px;
+  font-size: var(--text-12);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
+  border-radius: var(--radius-chip);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
   margin-left: var(--space-3);
   vertical-align: middle;
-  background: color-mix(in oklab, var(--color-accent) 14%, var(--color-page-bg));
-  border: 1px solid color-mix(in oklab, var(--color-accent) 30%, transparent);
-  color: color-mix(in oklab, var(--color-accent), black 26%);
+  background: color-mix(in oklab, var(--color-accent) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-accent) 32%, transparent);
+  color: var(--color-text-primary);
 }
 .glossary-tag--sage {
-  background: color-mix(in oklab, var(--color-status-success) 14%, var(--color-page-bg));
-  border-color: color-mix(in oklab, var(--color-status-success) 30%, transparent);
-  color: color-mix(in oklab, var(--color-status-success), black 30%);
+  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-page-bg));
+  border-color: color-mix(in oklab, var(--color-status-success) 32%, transparent);
+  color: var(--color-text-primary);
 }
 .glossary-tag--blue {
-  background: color-mix(in oklab, var(--color-status-info) 14%, var(--color-page-bg));
-  border-color: color-mix(in oklab, var(--color-status-info) 30%, transparent);
-  color: color-mix(in oklab, var(--color-status-info), black 28%);
+  background: color-mix(in oklab, var(--color-status-info) 16%, var(--color-page-bg));
+  border-color: color-mix(in oklab, var(--color-status-info) 32%, transparent);
+  color: var(--color-text-primary);
 }
 .glossary-tag--sand {
-  background: color-mix(in oklab, var(--color-status-warning) 14%, var(--color-page-bg));
-  border-color: color-mix(in oklab, var(--color-status-warning) 30%, transparent);
-  color: color-mix(in oklab, var(--color-status-warning), black 30%);
+  background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-page-bg));
+  border-color: color-mix(in oklab, var(--color-status-warning) 32%, transparent);
+  color: var(--color-text-primary);
 }
 .glossary-tag--rose {
-  background: color-mix(in oklab, var(--color-status-danger) 14%, var(--color-page-bg));
-  border-color: color-mix(in oklab, var(--color-status-danger) 30%, transparent);
-  color: color-mix(in oklab, var(--color-status-danger), black 30%);
-}
-
-/* In dark mode the darkened-hue text on tags would go too muddy; lift it. */
-[data-theme="dark"] .glossary-tag {
-  color: color-mix(in oklab, var(--color-accent), white 14%);
-}
-[data-theme="dark"] .glossary-tag--sage {
-  color: color-mix(in oklab, var(--color-status-success), white 14%);
-}
-[data-theme="dark"] .glossary-tag--blue {
-  color: color-mix(in oklab, var(--color-status-info), white 14%);
-}
-[data-theme="dark"] .glossary-tag--sand {
-  color: color-mix(in oklab, var(--color-status-warning), white 14%);
-}
-[data-theme="dark"] .glossary-tag--rose {
-  color: color-mix(in oklab, var(--color-status-danger), white 14%);
+  background: color-mix(in oklab, var(--color-status-danger) 16%, var(--color-page-bg));
+  border-color: color-mix(in oklab, var(--color-status-danger) 32%, transparent);
+  color: var(--color-text-primary);
 }
 
 /* ── Mobile ──────────────────────────────────────────────────── */

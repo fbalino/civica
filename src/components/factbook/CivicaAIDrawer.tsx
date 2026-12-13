@@ -245,13 +245,14 @@ export function CivicaAIDrawer({
                   ? "var(--color-warn)"
                   : "var(--color-source-live)",
                 boxShadow: streaming
-                  ? "0 0 0 3px color-mix(in srgb, var(--color-warn) 30%, transparent)"
+                  ? "0 0 0 3px color-mix(in oklab, var(--color-warn) 30%, transparent)"
                   : "0 0 0 3px color-mix(in oklab, var(--color-success) 20%, transparent)",
               }}
             />
             <span
               style={{
-                fontFamily: "var(--font-mono)",
+                fontFamily: "var(--font-body)",
+                fontWeight: "var(--font-weight-semibold)" as React.CSSProperties["fontWeight"],
                 fontSize: "var(--text-12)",
                 textTransform: "uppercase",
                 letterSpacing: "var(--tracking-wider)",
@@ -305,6 +306,7 @@ export function CivicaAIDrawer({
             style={{
               flex: 1,
               overflowY: "auto",
+              overscrollBehavior: "contain",
               padding: "var(--space-5)",
               display: "flex",
               flexDirection: "column",

@@ -6,6 +6,7 @@ import { eq, desc } from "drizzle-orm";
 import { CorrectionsForm } from "./CorrectionsForm";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Banner } from "@/components/editorial/Banner";
+import { Chip, type ChipVariant } from "@/components/editorial/Pill";
 import { disputeSla } from "@/lib/content/site-state";
 
 export const revalidate = 0;
@@ -28,12 +29,12 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  open: { label: "Open", color: "var(--color-warn)" },
-  in_review: { label: "In review", color: "var(--color-accent)" },
-  resolved_corrected: { label: "Resolved — corrected", color: "var(--tier-exceptional)" },
-  resolved_no_change: { label: "Resolved — no change", color: "var(--color-text-40)" },
-  rejected: { label: "Rejected", color: "var(--tier-failed)" },
+const STATUS_META: Record<string, { label: string; variant: ChipVariant }> = {
+  open: { label: "Open", variant: "sand" },
+  in_review: { label: "In review", variant: "accent" },
+  resolved_corrected: { label: "Resolved — corrected", variant: "sage" },
+  resolved_no_change: { label: "Resolved — no change", variant: "neutral" },
+  rejected: { label: "Rejected", variant: "rose" },
 };
 
 function truncate(str: string, n: number) {
@@ -185,19 +186,17 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
         ) : (
           <>
             {logRows.map((row) => {
-              const statusMeta = STATUS_META[row.status] ?? { label: row.status, color: "var(--color-text-40)" };
+              const statusMeta = STATUS_META[row.status] ?? {
+                label: row.status,
+                variant: "neutral" as ChipVariant,
+              };
               return (
                 <div key={row.id} className="corr-log-row">
                   <div className="corr-log-meta">
                     <span>{formatDate(row.submittedAt)}</span>
                     <span>{CATEGORY_LABELS[row.category] ?? row.category}</span>
                     {row.countryName && <span>{row.countryName}</span>}
-                    <span
-                      className="corr-status-badge"
-                      style={{ background: statusMeta.color }}
-                    >
-                      {statusMeta.label}
-                    </span>
+                    <Chip variant={statusMeta.variant}>{statusMeta.label}</Chip>
                   </div>
                   <p className="corr-log-desc">{truncate(row.description, 200)}</p>
                   {row.disposition && (
