@@ -1,3 +1,11 @@
+import {
+  COUNTRY_HERO_ART_ISO3,
+  countryHeroArtUrls,
+} from "./country-hero-art";
+import { ENGRAVING_CAPTIONS } from "./engraving-captions";
+
+export { countryHeroArtUrls };
+
 export type CountryHeroPhoto = {
   lightSrc: string;
   darkSrc: string;
@@ -6,10 +14,14 @@ export type CountryHeroPhoto = {
   kind?: "photographic" | "watercolor";
 };
 
-const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
+type CustomCountryHeroCaption = {
+  lightCaption: string;
+  darkCaption: string;
+  kind?: "photographic" | "watercolor";
+};
+
+const CUSTOM_COUNTRY_HERO_CAPTIONS: Record<string, CustomCountryHeroCaption> = {
   bra: {
-    lightSrc: "/hero-art/countries/bra.webp",
-    darkSrc: "/hero-art/countries/bra-dark.webp",
     lightCaption:
       "Brasília's National Congress twin towers and domes mirrored in morning basin water.",
     darkCaption:
@@ -17,8 +29,6 @@ const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
     kind: "watercolor",
   },
   fra: {
-    lightSrc: "/hero-art/countries/fra.webp",
-    darkSrc: "/hero-art/countries/fra-dark.webp",
     lightCaption:
       "Paris Left Bank stone arches over the Seine with the Panthéon dome beyond.",
     darkCaption:
@@ -26,8 +36,6 @@ const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
     kind: "watercolor",
   },
   gha: {
-    lightSrc: "/hero-art/countries/gha.webp",
-    darkSrc: "/hero-art/countries/gha-dark.webp",
     lightCaption:
       "Accra's Independence Arch and coastal palm promenade beside the Atlantic surf.",
     darkCaption:
@@ -35,8 +43,6 @@ const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
     kind: "watercolor",
   },
   jpn: {
-    lightSrc: "/hero-art/countries/jpn.webp",
-    darkSrc: "/hero-art/countries/jpn-dark.webp",
     lightCaption:
       "Timber five-story pagoda, garden stone bridge, cedar ridges, and misty Mount Fuji.",
     darkCaption:
@@ -44,8 +50,6 @@ const COUNTRY_HERO_PHOTOS: Record<string, CountryHeroPhoto> = {
     kind: "watercolor",
   },
   ury: {
-    lightSrc: "/hero-art/countries/ury.webp",
-    darkSrc: "/hero-art/countries/ury-dark.webp",
     lightCaption:
       "Montevideo's Palacio Salvo skyline rising behind the curved Rambla seawall.",
     darkCaption:
@@ -58,5 +62,20 @@ export function countryHeroPhoto(
   iso3: string | null | undefined,
 ): CountryHeroPhoto | null {
   if (!iso3) return null;
-  return COUNTRY_HERO_PHOTOS[iso3.toLowerCase()] ?? null;
+  const code = iso3.toLowerCase();
+  if (!COUNTRY_HERO_ART_ISO3.has(code)) return null;
+  const urls = countryHeroArtUrls(code);
+  if (!urls) return null;
+
+  const custom = CUSTOM_COUNTRY_HERO_CAPTIONS[code];
+  const baseCaption = ENGRAVING_CAPTIONS[code] ?? "";
+
+  return {
+    lightSrc: urls.lightSrc,
+    darkSrc: urls.darkSrc,
+    lightCaption: custom?.lightCaption ?? baseCaption,
+    darkCaption:
+      custom?.darkCaption ?? (baseCaption ? `${baseCaption} at night` : ""),
+    kind: custom?.kind ?? "watercolor",
+  };
 }

@@ -23,6 +23,7 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { SourceDot } from "@/components/SourceDot";
 import { atlasIdToSlug } from "@/lib/atlas/ids";
+import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
 import type { AtlasLayerSource, AtlasLayerValues } from "@/lib/atlas/load-atlas-data";
 import {
   type AtlasLayerKey,
@@ -854,8 +855,14 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                   statusLabel={
                     hoverCard.country.jurisdictionStatus?.label ?? null
                   }
-                  heroImageUrl={`/engravings/countries/${hoverCard.country.id.toLowerCase()}.webp`}
-                  heroImageDarkUrl={`/engravings/countries/${hoverCard.country.id.toLowerCase()}-dark.webp`}
+                  heroImageUrl={
+                    countryHeroArtUrls(hoverCard.country.id)?.lightSrc ??
+                    `/engravings/countries/${hoverCard.country.id.toLowerCase()}.webp`
+                  }
+                  heroImageDarkUrl={
+                    countryHeroArtUrls(hoverCard.country.id)?.darkSrc ??
+                    `/engravings/countries/${hoverCard.country.id.toLowerCase()}-dark.webp`
+                  }
                   stats={[
                     {
                       label: ATLAS_LAYER_TITLE[layer],
