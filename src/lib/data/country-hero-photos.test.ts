@@ -1,6 +1,7 @@
+import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
 import countryHeroArtIso3 from "./country-hero-art.generated.json";
 import { countryHeroArtUrls, countryHeroPhoto } from "./country-hero-photos";
 
@@ -24,31 +25,31 @@ describe("country-hero-photos registry", () => {
       .map(([code]) => code)
       .sort();
 
-    expect(countryHeroArtIso3).toEqual(diskPairs);
+    assert.deepEqual(countryHeroArtIso3, diskPairs);
   });
 
   it("resolves URLs and captions for every registered ISO3 code", () => {
     for (const code of countryHeroArtIso3) {
       const urls = countryHeroArtUrls(code);
-      expect(urls).toEqual({
+      assert.deepEqual(urls, {
         lightSrc: `/hero-art/countries/${code}.webp`,
         darkSrc: `/hero-art/countries/${code}-dark.webp`,
       });
 
       const photo = countryHeroPhoto(code.toUpperCase());
-      expect(photo).not.toBeNull();
-      expect(photo?.lightSrc).toBe(`/hero-art/countries/${code}.webp`);
-      expect(photo?.darkSrc).toBe(`/hero-art/countries/${code}-dark.webp`);
-      expect(photo?.lightCaption.trim().length).toBeGreaterThan(0);
-      expect(photo?.darkCaption.trim().length).toBeGreaterThan(0);
-      expect(photo?.kind).toBe("watercolor");
+      assert.ok(photo);
+      assert.equal(photo.lightSrc, `/hero-art/countries/${code}.webp`);
+      assert.equal(photo.darkSrc, `/hero-art/countries/${code}-dark.webp`);
+      assert.ok(photo.lightCaption.trim().length > 0);
+      assert.ok(photo.darkCaption.trim().length > 0);
+      assert.equal(photo.kind, "watercolor");
     }
   });
 
   it("returns null for unknown or empty ISO3 codes", () => {
-    expect(countryHeroArtUrls("zzz")).toBeNull();
-    expect(countryHeroPhoto("zzz")).toBeNull();
-    expect(countryHeroArtUrls(null)).toBeNull();
-    expect(countryHeroPhoto(undefined)).toBeNull();
+    assert.equal(countryHeroArtUrls("zzz"), null);
+    assert.equal(countryHeroPhoto("zzz"), null);
+    assert.equal(countryHeroArtUrls(null), null);
+    assert.equal(countryHeroPhoto(undefined), null);
   });
 });
