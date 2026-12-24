@@ -201,7 +201,7 @@ export const ENV_DEGRADES: Array<{
   {
     name: "US_CENSUS_API_KEY",
     secret: true,
-    note: "Optional US Census API key for quarterly US indicator syncs.",
+    note: "Required only for the US Census import; absent keeps that source unavailable without preventing other services from starting.",
   },
   {
     name: "BUNDESTAG_API_KEY",
