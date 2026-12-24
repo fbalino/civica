@@ -1,10 +1,16 @@
 import {
   COUNTRY_HERO_ART_ISO3,
+  TERRITORY_HERO_ART_SLUGS,
   countryHeroArtUrls,
+  territoryHeroArtUrls,
 } from "./country-hero-art";
 import { ENGRAVING_CAPTIONS } from "./engraving-captions";
+import {
+  DARK_TERRITORY_ENGRAVING_CAPTIONS,
+  TERRITORY_ENGRAVING_CAPTIONS,
+} from "./territory-engraving-captions";
 
-export { countryHeroArtUrls };
+export { countryHeroArtUrls, territoryHeroArtUrls };
 
 export type CountryHeroPhoto = {
   lightSrc: string;
@@ -77,5 +83,28 @@ export function countryHeroPhoto(
     darkCaption:
       custom?.darkCaption ?? (baseCaption ? `${baseCaption} at night` : ""),
     kind: custom?.kind ?? "watercolor",
+  };
+}
+
+export function territoryHeroPhoto(
+  slug: string | null | undefined,
+): CountryHeroPhoto | null {
+  if (!slug) return null;
+  const key = slug.toLowerCase();
+  if (!TERRITORY_HERO_ART_SLUGS.has(key)) return null;
+  const urls = territoryHeroArtUrls(key);
+  if (!urls) return null;
+
+  const baseCaption = TERRITORY_ENGRAVING_CAPTIONS[key] ?? "";
+  const darkCaption =
+    DARK_TERRITORY_ENGRAVING_CAPTIONS[key] ??
+    (baseCaption ? `${baseCaption} at night` : "");
+
+  return {
+    lightSrc: urls.lightSrc,
+    darkSrc: urls.darkSrc,
+    lightCaption: baseCaption,
+    darkCaption,
+    kind: "watercolor",
   };
 }
