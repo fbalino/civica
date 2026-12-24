@@ -13,8 +13,8 @@ test("buildDataUrl stays credential-free even when US_CENSUS_API_KEY is set", ()
     );
     process.env.US_CENSUS_API_KEY = "env-key-123";
     assert.equal(
-      buildDataUrl("dec/dp", 2020, ["DP1_0086C"]),
-      "https://api.census.gov/data/2020/dec/dp?get=NAME,DP1_0086C&for=us:1",
+      buildDataUrl("dec/dhc", 2020, ["P2_002N", "P2_001N"]),
+      "https://api.census.gov/data/2020/dec/dhc?get=NAME,P2_002N,P2_001N&for=us:1",
     );
   } finally {
     if (prev === undefined) delete process.env.US_CENSUS_API_KEY;
@@ -73,8 +73,106 @@ test("fetchIndicatorValues fails cleanly with an actionable key error instead of
 
   try {
     await assert.rejects(
+      () =>
+        fetchIndicatorValues(
+          "acs/acs1/profile",
+          2024,
+          ["DP05_0001E"],
+          "fixture-key",
+        ),
+      /US Census API requires US_CENSUS_API_KEY/,
+    );
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test("fetchIndicatorValues rejects missing US_CENSUS_API_KEY with zero network calls", async () => {
+  const prevKey = process.env.US_CENSUS_API_KEY;
+  const prevFetch = globalThis.fetch;
+  let calls = 0;
+  delete process.env.US_CENSUS_API_KEY;
+  globalThis.fetch = (async () => {
+    calls++;
+    throw new Error("should not fetch without key");
+  }) as typeof fetch;
+
+  try {
+    await assert.rejects(
       () => fetchIndicatorValues("acs/acs1/profile", 2024, ["DP05_0001E"]),
       /US Census API requires US_CENSUS_API_KEY/,
+    );
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevKey === undefined) delete process.env.US_CENSUS_API_KEY;
+    else process.env.US_CENSUS_API_KEY = prevKey;
+  }
+});
+
+test("fetchIndicatorValues rejects non-JSON content-type and invalid JSON cleanly", async () => {
+  const prevFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () =>
+      new Response("plain text", {
+        status: 200,
+        headers: { "content-type": "text/plain" },
+      })) as typeof fetch;
+    await assert.rejects(
+      () =>
+        fetchIndicatorValues(
+          "acs/acs1/profile",
+          2024,
+          ["DP05_0001E"],
+          "fixture-key",
+        ),
+      /US Census returned non-JSON content/,
+    );
+
+    globalThis.fetch = (async () =>
+      new Response("{not-json", {
+        status: 200,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      })) as typeof fetch;
+    await assert.rejects(
+      () =>
+        fetchIndicatorValues(
+          "acs/acs1/profile",
+          2024,
+          ["DP05_0001E"],
+          "fixture-key",
+        ),
+      /US Census returned invalid JSON/,
+    );
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test("fetchIndicatorValues omits statusText on non-ok HTTP responses", async () => {
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response("denied", {
+      status: 403,
+      statusText: "Forbidden key=secret-leak",
+      headers: { "content-type": "text/plain" },
+    })) as typeof fetch;
+
+  try {
+    await assert.rejects(
+      () =>
+        fetchIndicatorValues(
+          "acs/acs1/profile",
+          2024,
+          ["DP05_0001E"],
+          "secret-leak",
+        ),
+      (err: unknown) => {
+        const message = err instanceof Error ? err.message : String(err);
+        assert.match(message, /US Census acs\/acs1\/profile DP05_0001E \(2024\): 403$/);
+        assert.doesNotMatch(message, /secret-leak/);
+        return true;
+      },
     );
   } finally {
     globalThis.fetch = prevFetch;
