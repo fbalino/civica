@@ -44,28 +44,23 @@
  */
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
-import { sql } from "drizzle-orm";
 
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import { fetchPublicHttpBytes } from "@/lib/net/public-http";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -826,365 +821,193 @@ export async function syncUnData(
   db: Db,
   options: UnDataSyncOptions = {},
 ): Promise<UnDataSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-
   const targets = UN_DATA_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     if (options.unVarId && c.unVarId !== options.unVarId) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: UN_WPP_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no UN PopDiv indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const atlasReleaseId = options.dryRun
-    ? undefined
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
 
-  // Build iso3 → jurisdictionId map once; reused across all
-  // indicators.
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  const counters = new Map<string, PerUnDataCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.unVarId));
-  }
-
-  let bulkRows: UnWppBulkRow[] | null = null;
-  let bulkInputSha256: string | null = null;
-  let bulkCompressedBytes: number | null = null;
-  if (!options.fetchIndicator) {
-    try {
-      const archive = await (options.fetchBulk ?? fetchUnWppBulk)();
-      bulkInputSha256 = createHash("sha256").update(archive).digest("hex");
-      bulkCompressedBytes = archive.byteLength;
-      bulkRows = parseUnWppBulk(archive);
-      log(
-        `Fetched one WPP 2024 bulk file with ${bulkRows.length} ISO3 country rows.`,
-      );
-    } catch (error) {
-      errors.push(
-        `UN WPP bulk fetch failed: ${error instanceof Error ? error.message : error}`,
-      );
-    }
-  }
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for UN variableID ${config.unVarId} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (UN vid=${config.unVarId}) "${config.label}" — reading ${config.sourceColumn}…`,
-    );
-
-    let rows: UnDataRow[];
-    if (options.fetchIndicator) {
-      try {
-        rows = await options.fetchIndicator(
-          config.unVarId,
-          LEGACY_UNDATA_TIME_ID,
-        );
-      } catch (err) {
-        errors.push(
-          `UN vid ${config.unVarId} fetch failed: ${
-            err instanceof Error ? err.message : err
-          }`,
-        );
-        recordRequiredSubfeedOutcome({
-          errors,
-          source: "UN Data",
-          target: `${config.factKey} (variable ${config.unVarId})`,
-          rowsWritten: 0,
+  return runFactbookSync<NumericSyncExtra<UnDataSyncSummary>>({
+    sourceId: "un_data",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no UN PopDiv indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: UN_WPP_VINTAGE,
+          countersByFactKey: {},
         });
-        continue;
-      }
-    } else if (bulkRows) {
-      rows = rowsForIndicator(bulkRows, config);
-    } else {
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "UN Data",
-        target: `${config.factKey} (column ${config.sourceColumn})`,
-        rowsWritten: 0,
-      });
-      continue;
-    }
-    counter.observations = rows.length;
-    counter.skipped_non_medium = rows.filter(
-      (r) => r.variant !== "Medium",
-    ).length;
-    log(
-      `  fetched ${rows.length} rows (${counter.skipped_non_medium} non-Medium variants will be skipped)`,
-    );
-
-    const mediumByIso3 = pickMediumPerCountry(rows);
-    counter.jurisdictions_with_value = mediumByIso3.size;
-    log(`  ${mediumByIso3.size} sovereign-state ISO3 codes mapped from M49`);
-
-    for (const [iso3, dp] of mediumByIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        counter.skipped_no_jurisdiction++;
-        continue;
       }
 
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.value);
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
 
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix: when isPercent is true, the [-1, 101] range is
-      // only a fallback for fact-keys that do not declare their own
-      // min/max. When min/max are explicitly set in the fact-key
-      // definition (e.g. population_growth_rate min:-10), the
-      // per-fact-key values take precedence. Inline-implemented per
-      // user sign-off Q2: do NOT extract a shared helper this round
-      // (R.2 + R.4 in parallel would tangle the audit trail). Mirror
-      // the pattern from `sync-wdi.ts` lines 619–633 verbatim;
-      // shared-helper extraction is a small follow-up after R.3 +
-      // R.4 land. See ~/civica/plan/un-data-resolution-v1.md §6 Q2.
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
-          continue;
+      const counters = new Map<string, PerUnDataCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.unVarId));
+      }
+
+      let bulkRows: UnWppBulkRow[] | null = null;
+      let bulkInputSha256: string | null = null;
+      let bulkCompressedBytes: number | null = null;
+      if (!options.fetchIndicator) {
+        try {
+          const archive = await (options.fetchBulk ?? fetchUnWppBulk)();
+          bulkInputSha256 = createHash("sha256").update(archive).digest("hex");
+          bulkCompressedBytes = archive.byteLength;
+          bulkRows = parseUnWppBulk(archive);
+          ctx.log(
+            `Fetched one WPP 2024 bulk file with ${bulkRows.length} ISO3 country rows.`,
+          );
+        } catch (error) {
+          ctx.errors.push(
+            `UN WPP bulk fetch failed: ${error instanceof Error ? error.message : error}`,
+          );
         }
       }
 
-      const factYear = dp.year;
-      const asOf = `${factYear}-01-01`;
-
-      const upstreamPayload = {
-        source: "un_data",
-        endpoint: UN_WPP_BULK_URL,
-        inputSha256: bulkInputSha256,
-        inputCompressedBytes: bulkCompressedBytes,
-        iso3: j.iso3,
-        legacyUnDataVariableId: config.unVarId,
-        sourceColumn: config.sourceColumn,
-        m49Code: dp.countryCode,
-        countryName: dp.countryName,
-        year: factYear,
-        variant: dp.variant,
-        rawValue: dp.value,
-        transformedValue: numericValue,
-        wppVintage: UN_WPP_VINTAGE,
-      };
-      const hash = payloadHash(upstreamPayload);
-
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "UN Statistics Division",
-          // Civica's canonical/alternate editorial role for this
-          // (source, fact-key) pair. Default 'alternate' when
-          // omitted on the indicator config. See
-          // `~/civica/plan/un-data-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "alternate",
-        },
-      ];
-
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `UN variableID ${config.unVarId}`,
         );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
+        if (!factKeyDef) continue;
 
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads
-        // are no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "un_data",
+        ctx.log(
+          `→ ${config.factKey} (UN vid=${config.unVarId}) "${config.label}" — reading ${config.sourceColumn}…`,
+        );
+
+        let rows: UnDataRow[];
+        if (options.fetchIndicator) {
+          try {
+            rows = await options.fetchIndicator(
+              config.unVarId,
+              LEGACY_UNDATA_TIME_ID,
+            );
+          } catch (err) {
+            ctx.errors.push(
+              `UN vid ${config.unVarId} fetch failed: ${
+                err instanceof Error ? err.message : err
+              }`,
+            );
+            ctx.recordSubfeed(
+              "UN Data",
+              `${config.factKey} (variable ${config.unVarId})`,
+              0,
+            );
+            continue;
+          }
+        } else if (bulkRows) {
+          rows = rowsForIndicator(bulkRows, config);
+        } else {
+          ctx.recordSubfeed(
+            "UN Data",
+            `${config.factKey} (column ${config.sourceColumn})`,
+            0,
+          );
+          continue;
+        }
+        counter.observations = rows.length;
+        counter.skipped_non_medium = rows.filter(
+          (r) => r.variant !== "Medium",
+        ).length;
+        ctx.log(
+          `  fetched ${rows.length} rows (${counter.skipped_non_medium} non-Medium variants will be skipped)`,
+        );
+
+        const mediumByIso3 = pickMediumPerCountry(rows);
+        counter.jurisdictions_with_value = mediumByIso3.size;
+        ctx.log(`  ${mediumByIso3.size} sovereign-state ISO3 codes mapped from M49`);
+
+        for (const [iso3, dp] of mediumByIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
+
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.value);
+
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
+
+          const factYear = dp.year;
+          const asOf = `${factYear}-01-01`;
+
+          const upstreamPayload = {
+            source: "un_data",
+            endpoint: UN_WPP_BULK_URL,
+            inputSha256: bulkInputSha256,
+            inputCompressedBytes: bulkCompressedBytes,
+            iso3: j.iso3,
+            legacyUnDataVariableId: config.unVarId,
+            sourceColumn: config.sourceColumn,
+            m49Code: dp.countryCode,
+            countryName: dp.countryName,
+            year: factYear,
+            variant: dp.variant,
+            rawValue: dp.value,
+            transformedValue: numericValue,
+            wppVintage: UN_WPP_VINTAGE,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "UN Statistics Division",
+              civicaRole: config.civicaRole ?? "alternate",
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: UN_WPP_BULK_URL,
             upstreamRef: `un:${j.iso3}:${config.unVarId}:${factYear}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
             upstreamVintageLabel: UN_WPP_VINTAGE,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear,
+            asOf,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear})`,
           });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'un_data' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "un_data",
-          sourceUrl: UN_WPP_BULK_URL,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: UN_WPP_VINTAGE,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
-        });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-      } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
-            err instanceof Error ? err.message : err
-          }`,
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(envelope rejects: ${counter.rejected_envelope}, ` +
+            `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
+        );
+        ctx.recordSubfeed(
+          "UN Data",
+          `${config.factKey} (variable ${config.unVarId})`,
+          counter.written,
         );
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(envelope rejects: ${counter.rejected_envelope}, ` +
-        `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "UN Data",
-      target: `${config.factKey} (variable ${config.unVarId})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return; // too verbose
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const countersByFactKey: Record<string, PerUnDataCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "un_data",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        vintageLabel: UN_WPP_VINTAGE,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerUnDataCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    vintageLabel: UN_WPP_VINTAGE,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

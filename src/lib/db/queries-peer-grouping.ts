@@ -168,37 +168,6 @@ export type RankingsPeerLens =
   | "cgv_regime"
   | "monarchy_status";
 
-/**
- * Returns the SQL fragment that filters `getCIRankings()` to a
- * single peer-lens cohort. Embed this fragment in the existing
- * query builder; the format mirrors the legacy `familyFilter`
- * pattern.
- *
- * Phase 3 will swap the legacy `structuralFamily` filter on
- * `getCIRankings()` for a call to `buildPeerLensFilter()`.
- */
-export function buildPeerLensFilter(
-  lensName: RankingsPeerLens | null | undefined,
-  lensValue: string | null | undefined,
-) {
-  if (!lensName || !lensValue) return sql``;
-  if (lensName === "cgv_regime") {
-    return sql`AND EXISTS (
-      SELECT 1 FROM government_taxonomies gt
-      WHERE gt.jurisdiction_id = j.id
-        AND gt.regime_type_cgv = ${lensValue}
-    )`;
-  }
-  const factKey = factKeyForLens(lensName);
-  return sql`AND EXISTS (
-    SELECT 1 FROM country_facts cf
-    WHERE cf.jurisdiction_id = j.id
-      AND cf.fact_key = ${factKey}
-      AND cf.status = 'active'
-      AND cf.fact_value = ${lensValue}
-  )`;
-}
-
 function factKeyForLens(lens: Exclude<RankingsPeerLens, "cgv_regime">): string {
   switch (lens) {
     case "world_bank_region":

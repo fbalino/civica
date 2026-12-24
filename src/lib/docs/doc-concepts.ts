@@ -197,7 +197,7 @@ const MIGRATED_CONCEPTS: DocConcept[] = [
       },
       {
         kind: "memory",
-        path: ".claude/rules/memory-decisions.md",
+        path: "docs/agent-context/legacy-memory/2026-12-13-modernization/memory-decisions.md",
         symbol: "2026-07-10 — Civica Index Beta/v2 is the canonical current method",
         relationship: "link-only",
         note: "Project-memory entry narrates 'fixed-bound normalization of four headline inputs' in prose; scan-exempt by design (memory is allowed to describe a formula without being held to the reader-surface duplication bar). Declared here for traceability only — never edited by CLM-009.",

@@ -75,27 +75,21 @@
  * Resolution:  ~/civica/plan/us-census-resolution-v1.md
  * Bug 1:       ~/civica/plan/forecast-vs-measurement-v1.md
  */
-import { eq, sql } from "drizzle-orm";
-
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import { getFactKey } from "./fact-keys";
-import {
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadSingleJurisdiction,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -378,6 +372,8 @@ export interface UsCensusSyncOptions {
   dryRun?: boolean;
   /** Optional progress callback for streaming logs. */
   onProgress?: (line: string) => void;
+  /** Optional API key override; defaults to process.env.US_CENSUS_API_KEY. */
+  apiKey?: string;
   /** Deterministic fixture seams; production callers omit these. */
   jurisdiction?: UsCensusJurisdiction;
   fetchValues?: typeof fetchIndicatorValues;
@@ -415,14 +411,13 @@ function freshCounters(
 }
 
 /**
- * Build the Census API fetch URL.
+ * Build the credential-free Census API provenance URL.
  *
  * Pattern: `<BASE>/<vintage>/<dataset>?get=NAME,<vars>&for=us:1`
- *
- * No API key required at our query volume (≤500 requests/day per
- * anonymous IP; we ship 7 fetches per quarterly cron run).
+ * Credentials are appended only to the outgoing fetch URL inside
+ * `fetchIndicatorValues` so API keys never enter snapshots or evidence hashes.
  */
-function buildDataUrl(
+export function buildDataUrl(
   dataset: string,
   vintage: number,
   variables: readonly string[],
@@ -447,21 +442,40 @@ function buildDataUrl(
  * or "(X)"; the parser returns NaN for those, which the caller
  * treats as a parse error.
  */
-async function fetchIndicatorValues(
+export async function fetchIndicatorValues(
   dataset: string,
   vintage: number,
   variables: readonly string[],
+  apiKey?: string,
 ): Promise<number[]> {
-  const url = buildDataUrl(dataset, vintage, variables);
+  const baseUrl = buildDataUrl(dataset, vintage, variables);
+  const resolvedKey = (apiKey ?? process.env.US_CENSUS_API_KEY ?? "").trim();
+  const url = resolvedKey
+    ? `${baseUrl}&key=${encodeURIComponent(resolvedKey)}`
+    : baseUrl;
   const res = await fetch(url, {
     headers: {
       "User-Agent": CENSUS_USER_AGENT,
       Accept: "application/json",
     },
   });
+  const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+  if (
+    res.url.includes("missing_key") ||
+    res.headers.get("x-datawebapi-keyerror") === "1"
+  ) {
+    throw new Error(
+      "US Census API requires US_CENSUS_API_KEY (register a free key at https://api.census.gov/data/key_signup.html)",
+    );
+  }
   if (!res.ok) {
     throw new Error(
       `US Census ${dataset} ${variables.join(",")} (${vintage}): ${res.status} ${res.statusText}`,
+    );
+  }
+  if (!contentType.includes("json")) {
+    throw new Error(
+      "US Census API requires US_CENSUS_API_KEY (register a free key at https://api.census.gov/data/key_signup.html)",
     );
   }
   const body = (await res.json()) as unknown;
@@ -512,10 +526,10 @@ async function fetchIndicatorValues(
  * population) + DHC (total population) datasets. Returns the urban
  * share as a percentage in [0, 100], or NaN on failure.
  */
-async function fetchUrbanizationRate(): Promise<number> {
+async function fetchUrbanizationRate(apiKey?: string): Promise<number> {
   const [urbanCells, totalCells] = await Promise.all([
-    fetchIndicatorValues("dec/dp", DECENNIAL_VINTAGE_YEAR, ["DP1_0086C"]),
-    fetchIndicatorValues("dec/dhc", DECENNIAL_VINTAGE_YEAR, ["P1_001N"]),
+    fetchIndicatorValues("dec/dp", DECENNIAL_VINTAGE_YEAR, ["DP1_0086C"], apiKey),
+    fetchIndicatorValues("dec/dhc", DECENNIAL_VINTAGE_YEAR, ["P1_001N"], apiKey),
   ]);
   const urban = urbanCells[0];
   const total = totalCells[0];
@@ -532,363 +546,176 @@ export async function syncUsCensus(
   db: Db,
   options: UsCensusSyncOptions = {},
 ): Promise<UsCensusSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
   const targets = (options.targets ?? US_CENSUS_INDICATORS).filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no US Census indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
 
-  // Resolve the USA jurisdiction once; the sync is single-jurisdiction
-  // by design (Census Bureau scope is US-only).
-  const usaRows = options.jurisdiction
-    ? [options.jurisdiction]
-    : await db
-        .select({
-          id: jurisdictions.id,
-          slug: jurisdictions.slug,
-          iso2: jurisdictions.iso2,
-          iso3: jurisdictions.iso3,
-        })
-        .from(jurisdictions)
-        .where(eq(jurisdictions.iso2, "US"));
-  if (usaRows.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["USA jurisdiction not found in jurisdictions table (iso2='US')"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const usa = usaRows[0];
-  log(
-    `USA jurisdiction resolved: id=${usa.id}, slug=${usa.slug}, iso3=${usa.iso3}.`,
-  );
-
-  const counters = new Map<string, PerUsCensusCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.dataset, c.vintage));
-  }
-
-  const currentYear = new Date().getUTCFullYear();
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for US Census ${config.dataset} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.dataset} ${config.vintage}) "${config.label}" — fetching…`,
-    );
-
-    let numericValue: number;
-    let rawCells: number[];
-    try {
-      if (config.factKey === "urbanization_rate") {
-        // Two-dataset composition for urbanization rate.
-        const composed = await (
-          options.fetchUrbanization ?? fetchUrbanizationRate
-        )();
-        rawCells = [composed];
-        numericValue = composed;
-      } else {
-        rawCells = await (options.fetchValues ?? fetchIndicatorValues)(
-          config.dataset,
-          config.vintage,
-          config.variables,
-        );
-        const transform =
-          config.valueTransform ?? ((cells: number[]) => cells[0]);
-        numericValue = transform(rawCells);
+  return runFactbookSync<NumericSyncExtra<UsCensusSyncSummary>>({
+    sourceId: "us_census",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no US Census indicators matched the filter");
+        return ctx.earlyExit({ jurisdictionsInScope: 0, countersByFactKey: {} });
       }
-      counter.observations = 1;
-    } catch (err) {
-      errors.push(
-        `${config.dataset} ${config.factKey} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
 
-    if (!Number.isFinite(numericValue)) {
-      counter.rejected_parse_error++;
-      log(
-        `  rejected_parse_error: Census returned non-finite value for ${config.factKey} (cells=${JSON.stringify(rawCells)})`,
-      );
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "US Census",
-        target: config.factKey,
-        rowsWritten: counter.written,
-      });
-      continue;
-    }
-    counter.jurisdictions_with_value = 1;
-
-    // Plausibility envelope per fact-key registry §3.6. Same R.1.1
-    // fix as R.7 OECD / R.11 Eurostat: when isPercent is true,
-    // [-1, 101] is only a fallback for fact-keys that don't declare
-    // their own min/max. Explicit min/max take precedence.
-    const env = factKeyDef.envelope;
-    if (env) {
-      const min = env.isPercent
-        ? env.min !== undefined
-          ? env.min
-          : -1
-        : env.min;
-      const max = env.isPercent
-        ? env.max !== undefined
-          ? env.max
-          : 101
-        : env.max;
-      if (
-        (min !== undefined && numericValue < min) ||
-        (max !== undefined && numericValue > max)
-      ) {
-        counter.rejected_envelope++;
-        log(
-          `  rejected_envelope: ${config.factKey} = ${numericValue} outside [${min}, ${max}]`,
+      const usa = await loadSingleJurisdiction(db, "US", options.jurisdiction);
+      if (!usa) {
+        ctx.errors.push(
+          "USA jurisdiction not found in jurisdictions table (iso2='US')",
         );
-        recordRequiredSubfeedOutcome({
-          errors,
-          source: "US Census",
-          target: config.factKey,
-          rowsWritten: counter.written,
-        });
-        continue;
+        return ctx.earlyExit({ jurisdictionsInScope: 0, countersByFactKey: {} });
       }
-    }
-
-    const factYear = config.vintage;
-    const asOf = `${factYear}-01-01`;
-
-    // Bug 1 forward policy — defensive year-based discriminator.
-    // Census does NOT publish forecasts; this counter should stay
-    // at 0 in normal runs but is wired for future Census datasets
-    // that may include nowcast-style projections.
-    const valueType: "measured" | "projected" =
-      factYear > currentYear ? "projected" : "measured";
-    if (factYear > currentYear) {
-      counter.projection_rows++;
-    }
-
-    const upstreamPayload = {
-      source: "us_census",
-      endpoint: buildDataUrl(config.dataset, config.vintage, config.variables),
-      iso2: usa.iso2,
-      iso3: usa.iso3,
-      dataset: config.dataset,
-      vintage: config.vintage,
-      variables: [...config.variables],
-      year: factYear,
-      rawCells,
-      transformedValue: numericValue,
-      vintageLabel: config.vintageLabel,
-    };
-    const hash = payloadHash(upstreamPayload);
-
-    // R.13 — per-row references payload. Mirrors R.11 Eurostat / R.12
-    // WTO shape. The required Census Bureau attribution notice is
-    // stamped into `attributionNotice` so the methodology page (R.23)
-    // and the public API envelope can surface it.
-    const referencesPayload = [
-      {
-        url: config.docUrl,
-        allowlistTier: 2,
-        allowlistName: "US Census Bureau",
-        civicaRole: config.civicaRole ?? "alternate",
-        license: US_CENSUS_LICENSE,
-        attributionNotice: US_CENSUS_ATTRIBUTION,
-        censusDataset: config.dataset,
-        censusVintage: config.vintage,
-        censusVariables: [...config.variables],
-      },
-    ];
-
-    if (options.dryRun) {
-      log(
-        `  [DRY] ${usa.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+      ctx.log(
+        `USA jurisdiction resolved: id=${usa.id}, slug=${usa.slug}, iso3=${usa.iso3}.`,
       );
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${usa.id}|${config.factKey}`);
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "US Census",
-        target: config.factKey,
-        rowsWritten: counter.written,
-      });
-      continue;
-    }
 
-    try {
-      // Snapshot dedup — re-runs with identical upstream payloads
-      // are no-ops at the snapshot table.
-      await db
-        .insert(factSnapshots)
-        .values({
-          sourceId: "us_census",
-          upstreamRef: `us_census:${usa.iso2}:${config.dataset}:${config.factKey}:${factYear}`,
-          payloadHash: hash,
-          payload: upstreamPayload as object,
-          upstreamVintageLabel: config.vintageLabel,
-        })
-        .onConflictDoNothing({
-          target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-        });
+      const counters = new Map<string, PerUsCensusCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.dataset, c.vintage));
+      }
 
-      const snapshotIdRow = await db
-        .select({ id: factSnapshots.id })
-        .from(factSnapshots)
-        .where(
-          sql`${factSnapshots.sourceId} = 'us_census' AND ${factSnapshots.payloadHash} = ${hash}`,
-        )
-        .limit(1);
-      const snapshotId = snapshotIdRow[0]?.id ?? null;
+      const currentYear = new Date().getUTCFullYear();
 
-      const values = {
-        jurisdictionId: usa.id,
-        factKey: config.factKey,
-        factGroup: factKeyDef.group,
-        category: factKeyDef.category,
-        sourceId: "us_census",
-        sourceUrl: config.docUrl,
-        references: referencesPayload,
-        sourceHash: hash,
-        factValue: String(numericValue),
-        factValueNumeric: numericValue,
-        factUnit: factKeyDef.unit ?? null,
-        factYear,
-        valueJson: null,
-        asOf,
-        retrievedAt: new Date(),
-        upstreamVintageLabel: config.vintageLabel,
-        methodologyVersion: "v0.1-beta",
-        status: "active",
-        statusReason: null,
-        snapshotId,
-        sourceNote: null,
-        valueType,
-      };
-      await writeFact(db, {
-        values,
-        history: routineCountryFactHistory(values, atlasReleaseId!),
-      });
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${usa.id}|${config.factKey}`);
-      log(
-        `  wrote ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
-      );
-    } catch (err) {
-      errors.push(
-        `${usa.slug} ${config.factKey}: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "US Census",
-      target: config.factKey,
-      rowsWritten: counter.written,
-    });
-  }
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `US Census ${config.dataset}`,
+        );
+        if (!factKeyDef) continue;
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return;
-            log(`  ${line}`);
+        ctx.log(
+          `→ ${config.factKey} (${config.dataset} ${config.vintage}) "${config.label}" — fetching…`,
+        );
+
+        let numericValue: number;
+        let rawCells: number[];
+        try {
+          if (config.factKey === "urbanization_rate") {
+            const composed = await (
+              options.fetchUrbanization ?? ((key?: string) => fetchUrbanizationRate(key))
+            )(options.apiKey);
+            rawCells = [composed];
+            numericValue = composed;
+          } else {
+            rawCells = await (
+              options.fetchValues ?? ((d, v, vars, key?: string) => fetchIndicatorValues(d, v, vars, key))
+            )(
+              config.dataset,
+              config.vintage,
+              config.variables,
+              options.apiKey,
+            );
+            const transform =
+              config.valueTransform ?? ((cells: number[]) => cells[0]);
+            numericValue = transform(rawCells);
+          }
+          counter.observations = 1;
+        } catch (err) {
+          ctx.errors.push(
+            `${config.dataset} ${config.factKey} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+
+        if (!Number.isFinite(numericValue)) {
+          counter.rejected_parse_error++;
+          ctx.log(
+            `  rejected_parse_error: Census returned non-finite value for ${config.factKey} (cells=${JSON.stringify(rawCells)})`,
+          );
+          ctx.recordSubfeed("US Census", config.factKey, counter.written);
+          continue;
+        }
+        counter.jurisdictions_with_value = 1;
+
+        if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+          counter.rejected_envelope++;
+          ctx.log(
+            `  rejected_envelope: ${config.factKey} = ${numericValue} outside envelope`,
+          );
+          ctx.recordSubfeed("US Census", config.factKey, counter.written);
+          continue;
+        }
+
+        const factYear = config.vintage;
+        const asOf = `${factYear}-01-01`;
+        const valueType: "measured" | "projected" =
+          factYear > currentYear ? "projected" : "measured";
+        if (factYear > currentYear) {
+          counter.projection_rows++;
+        }
+
+        const upstreamPayload = {
+          source: "us_census",
+          endpoint: buildDataUrl(config.dataset, config.vintage, config.variables),
+          iso2: usa.iso2,
+          iso3: usa.iso3,
+          dataset: config.dataset,
+          vintage: config.vintage,
+          variables: [...config.variables],
+          year: factYear,
+          rawCells,
+          transformedValue: numericValue,
+          vintageLabel: config.vintageLabel,
+        };
+        const hash = payloadHash(upstreamPayload);
+
+        const referencesPayload = [
+          {
+            url: config.docUrl,
+            allowlistTier: 2,
+            allowlistName: "US Census Bureau",
+            civicaRole: config.civicaRole ?? "alternate",
+            license: US_CENSUS_LICENSE,
+            attributionNotice: US_CENSUS_ATTRIBUTION,
+            censusDataset: config.dataset,
+            censusVintage: config.vintage,
+            censusVariables: [...config.variables],
           },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+        ];
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "us_census",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+        const wrote = await ctx.writeObservation({
+          jurisdictionId: usa.id,
+          jurisdictionSlug: usa.slug,
+          factKey: config.factKey,
+          factKeyDef,
+          sourceUrl: config.docUrl,
+          upstreamRef: `us_census:${usa.iso2}:${config.dataset}:${config.factKey}:${factYear}`,
+          upstreamVintageLabel: config.vintageLabel,
+          upstreamPayload,
+          hash,
+          referencesPayload,
+          numericValue,
+          factYear,
+          asOf,
+          valueType,
+          dryLogLine: `  [DRY] ${usa.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+        });
+        if (wrote) {
+          counter.written++;
+          if (!ctx.dryRun) {
+            ctx.log(
+              `  wrote ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+            );
+          }
+        }
+        ctx.recordSubfeed("US Census", config.factKey, counter.written);
+      }
+
+      const countersByFactKey: Record<string, PerUsCensusCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: 1,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerUsCensusCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: 1,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

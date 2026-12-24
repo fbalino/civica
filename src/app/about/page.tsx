@@ -15,6 +15,7 @@ import {
   PROJECT_DISCLOSURE_PUBLIC_SECTIONS,
 } from "@/lib/research/project-disclosure";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -129,10 +130,7 @@ export default async function AboutPage() {
             governed.
           </>
         }
-        engraving={{
-          src: "/engravings/pages/about.webp",
-          darkSrc: "/engravings/pages/about-dark.webp",
-        }}
+        engraving={pageHeroArt("about")}
       />
 
       <div

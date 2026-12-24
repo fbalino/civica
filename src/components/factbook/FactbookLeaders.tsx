@@ -1,6 +1,16 @@
 import { getLeaderTimeline } from "@/lib/db/queries";
-import { humanizeSectionLabel } from "@/lib/data/humanize-label";
-import { publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
+import {
+  isCabinetRosterStale,
+  publishedTermStartDate,
+} from "@/lib/factbook/cabinet-roster";
+import {
+  accentForOffice,
+  buildOtherOfficeBranches,
+  OFFICE_RANK,
+  type OfficeStint,
+  type PersonGroup,
+  type PersonMedia,
+} from "@/lib/factbook/leader-branches";
 import {
   formatRosterDate,
   getCabinetRosterProvenance,
@@ -68,71 +78,6 @@ interface FactbookLeadersProps {
   /** A route-level prefetch preserves an outage separately from an empty roster. */
   initialRows?: LeaderRow[] | null;
 }
-
-interface OfficeStint {
-  officeName: string;
-  officeType: string;
-  partyName: string | null;
-  partyColor: string | null;
-  startDate: string | null;
-  endDate: string | null;
-  isCurrent: boolean;
-}
-
-// Person-level media (P2 enrichment). Attached per person, not per stint —
-// a dual-office holder has one portrait / birthdate.
-interface PersonMedia {
-  photoUrl: string | null;
-  dateOfBirth: string | null;
-  photoLicense: string | null;
-  photoCredit: string | null;
-}
-
-interface PersonGroup {
-  personName: string;
-  isCurrent: boolean;
-  stints: OfficeStint[];
-  media: PersonMedia;
-}
-
-const OFFICE_RANK: Record<string, number> = {
-  head_of_state: 0,
-  head_of_government: 1,
-  deputy_head: 2,
-  cabinet: 3,
-  legislative_leader: 4,
-  judicial_leader: 5,
-  judicial: 5,
-};
-
-// Branch accent hues, keyed to the canonical government-type palette. These
-// describe the BRANCH of the office (executive / legislative / judicial), not
-// a regime classification — purely a consistent visual coding.
-function accentForOffice(officeType: string): string {
-  switch (officeType) {
-    case "head_of_state":
-    case "head_of_government":
-    case "deputy_head":
-    case "cabinet":
-      return "var(--gov-pres)";
-    case "legislative_leader":
-      return "var(--gov-parl)";
-    case "judicial":
-    case "judicial_leader":
-      return "var(--gov-other)";
-    default:
-      return "var(--color-accent)";
-  }
-}
-
-// Human label for a branch grouping of the non-principal offices.
-const BRANCH_LABELS: Record<string, string> = {
-  deputy_head: "Deputy executive",
-  cabinet: "Cabinet",
-  legislative_leader: "Legislature",
-  judicial_leader: "Judiciary",
-  judicial: "Judiciary",
-};
 
 function parseYear(value: string | null): number | null {
   if (!value) return null;
@@ -276,6 +221,9 @@ export async function FactbookLeaders({
   // section, and never produces a claim about where the offices came from.
   const roster = await getCabinetRosterProvenance({ jurisdictionId });
   const rosterUpdated = formatRosterDate(roster?.rosterUpdated ?? null);
+  const rosterStale = Boolean(
+    roster?.hasRosterRows && isCabinetRosterStale(roster.rosterUpdated),
+  );
 
   // ---- Principal leadership: head of state + head of government ----------
   // A single person can hold both (presidential systems). We render one card
@@ -311,47 +259,8 @@ export async function FactbookLeaders({
   });
   const dualHolders = principals.filter((p) => p.offices.length > 1);
 
-  // ---- Other offices (deputy / cabinet / legislature / judiciary) --------
-  // Most countries have none of these; only deeper-coverage countries (US/UK)
-  // carry them. Each row keeps its officeholder name alongside the stint.
-  const otherWithName = groups
-    .flatMap((g) =>
-      g.stints
-        .filter(
-          (s) =>
-            s.isCurrent &&
-            s.officeType !== "head_of_state" &&
-            s.officeType !== "head_of_government"
-        )
-        // Carry the person's media (P18 portrait + credit) so a cabinet
-        // minister enriched by the person-portraits backfill shows a thumbnail
-        // here, not just a text row. Null photoUrl → monogram (same as leaders).
-        .map((s) => ({ name: g.personName, stint: s, media: g.media }))
-    )
-    // Stable order within a branch: by office rank then name.
-    .sort((a, b) => {
-      const ra = OFFICE_RANK[a.stint.officeType] ?? 99;
-      const rb = OFFICE_RANK[b.stint.officeType] ?? 99;
-      if (ra !== rb) return ra - rb;
-      return a.name.localeCompare(b.name);
-    });
-
-  // Group the "other" offices by branch label, preserving rank order.
-  const branchOrder = ["deputy_head", "cabinet", "legislative_leader", "judicial_leader", "judicial"];
-  const branches: {
-    type: string;
-    label: string;
-    rows: { name: string; stint: OfficeStint; media: PersonMedia }[];
-  }[] = [];
-  for (const type of branchOrder) {
-    const inType = otherWithName.filter((o) => o.stint.officeType === type);
-    if (inType.length === 0) continue;
-    const label = BRANCH_LABELS[type] ?? humanizeSectionLabel(type);
-    // Merge judicial + judicial_leader under one "Judiciary" branch.
-    const existing = branches.find((b) => b.label === label);
-    if (existing) existing.rows.push(...inType);
-    else branches.push({ type, label, rows: inType });
-  }
+  // ---- Other offices (deputy / cabinet / legislature / judiciary / central bank / senior officials) --------
+  const branches = buildOtherOfficeBranches(groups);
 
   // ---- Tenure timeline entries (current, dated officeholders) ------------
   const timelineEntries: TenureEntry[] = [];
@@ -569,20 +478,29 @@ export async function FactbookLeaders({
         <section className="lead-block">
           <h3 className="lead-eyebrow">Other offices</h3>
           {roster?.hasRosterRows && (
-            <p className="lead-dual-note">
-              {rosterUpdated
-                ? `Cabinet roster: CIA World Leaders, updated ${rosterUpdated}. `
-                : "Cabinet roster: CIA World Leaders. "}
-              <SourceDot
-                source="cia_world_leaders"
-                retrievedAt={roster.retrievedAt}
-                upstreamVintage={
-                  roster.rosterUpdated
-                    ? `Roster last updated ${roster.rosterUpdated}`
-                    : null
-                }
-              />
-            </p>
+            <>
+              <p className="lead-dual-note">
+                {rosterUpdated
+                  ? `Cabinet roster: CIA World Leaders, updated ${rosterUpdated}. `
+                  : "Cabinet roster: CIA World Leaders. "}
+                <SourceDot
+                  source="cia_world_leaders"
+                  retrievedAt={roster.retrievedAt}
+                  upstreamVintage={
+                    roster.rosterUpdated
+                      ? `Roster last updated ${roster.rosterUpdated}`
+                      : null
+                  }
+                />
+              </p>
+              {rosterStale && (
+                <Banner variant="warn">
+                  The CIA World Leaders roster for {countryName} was last
+                  updated {rosterUpdated} (more than a year ago) and may not
+                  reflect recent cabinet changes.
+                </Banner>
+              )}
+            </>
           )}
           <div className="lead-others">
             {branches.map((branch) => {

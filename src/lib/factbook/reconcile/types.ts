@@ -216,11 +216,19 @@ export interface ProposedDispute {
   description: string;
 }
 
+/** Independent inter-source agreement status across eligible candidates. */
+export type AgreementStatus =
+  | "within_tolerance"
+  | "divergent"
+  | "single_source";
+
 /**
  * The result of `resolveFact()` / `resolveFromRows()`.
  */
 export interface ResolverOutput {
   jurisdictionId: string;
+  /** Optional ISO-3166-1 alpha-3 code when looked up or supplied to the resolver. */
+  jurisdictionIso3?: string | null;
   factKey: string;
   /** The chosen row, or `null` if no active row exists. */
   canonical: FactRow | null;
@@ -236,6 +244,9 @@ export interface ResolverOutput {
   isDisputed: boolean;
   /** Why this row won. */
   decisionReason: DecisionReason;
+  /** Whether eligible candidate values agree within tolerance, independently
+   *  of which Group B/A/C precedence rule picked the canonical winner. */
+  agreementStatus?: AgreementStatus;
   /** Ordered explanation of eligibility, partition, precedence, guards, and
    *  final selection under `source-precedence/v1`. */
   decisionTrace: DecisionTraceStep[];

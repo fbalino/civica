@@ -22,11 +22,10 @@ import {
 import { isAllowedReference } from "@/lib/factbook/reconcile/source-allowlist";
 import { isNsoForJurisdiction } from "@/lib/factbook/reconcile/nso-overrides";
 import { resolveSourceLineage } from "@/lib/factbook/reconcile/source-independence";
-import {
-  resolveGrowthMethodology,
-  isAnnualYoy,
-} from "@/lib/data/growth-methodology";
+import { isAnnualYoy } from "@/lib/data/growth-methodology";
+import { dbRowToFactRow } from "@/lib/factbook/reconcile/fact-row";
 import type {
+  AgreementStatus,
   DecisionReason,
   DecisionTraceStep,
   FactRow,
@@ -40,7 +39,7 @@ export const SOURCE_PRECEDENCE_VERSION = "source-precedence/v1" as const;
 
 type CoreResolverOutput = Omit<
   ResolverOutput,
-  "jurisdictionId" | "factKey" | "isDisputed" | "decisionTrace"
+  "jurisdictionId" | "jurisdictionIso3" | "factKey" | "isDisputed" | "decisionTrace"
 >;
 
 /** Methodology version this build of the resolver implements.
@@ -90,12 +89,14 @@ export async function resolveFact(
     // throwing. Caller decides how loud to be.
     return {
       jurisdictionId,
+      jurisdictionIso3: options?.jurisdictionIso3 ?? null,
       factKey,
       canonical: null,
       alternates: [],
       all: [],
       isDisputed: false,
       decisionReason: "no_active_rows",
+      agreementStatus: "single_source",
       decisionTrace: [
         {
           code: "row_eligibility",
@@ -126,6 +127,7 @@ export async function resolveFact(
 
   return {
     jurisdictionId,
+    jurisdictionIso3,
     factKey,
     ...pure,
     isDisputed,
@@ -146,7 +148,7 @@ export function resolveFromRows(
   rows: FactRow[],
   def: FactKeyDefinition,
   jurisdictionIso3?: string | null
-): Omit<ResolverOutput, "jurisdictionId" | "factKey" | "isDisputed"> {
+): Omit<ResolverOutput, "jurisdictionId" | "jurisdictionIso3" | "factKey" | "isDisputed"> {
   const core = resolveFromRowsCore(rows, def, jurisdictionIso3);
   return {
     ...core,
@@ -193,6 +195,7 @@ function resolveFromRowsCore(
       alternates: [],
       all: enforced,
       decisionReason: "no_active_rows",
+      agreementStatus: "single_source",
       proposedDisputes,
       canonicalIsProjection: false,
     };
@@ -216,11 +219,16 @@ function resolveFromRowsCore(
 
   // §3.1 single source — applied to the chosen pool.
   if (candidatePool.length === 1) {
-    return finalize(candidatePool[0], candidatePool, enforced, "single_source", proposedDisputes);
+    return {
+      ...finalize(candidatePool[0], candidatePool, enforced, "single_source", proposedDisputes),
+      agreementStatus: "single_source",
+    };
   }
 
   const cia = candidatePool.find((r) => r.sourceId === "cia_factbook") ?? null;
   const nonCia = candidatePool.filter((r) => r.sourceId !== "cia_factbook");
+  const agreed = allAgree(candidatePool, def);
+  const agreementStatus: AgreementStatus = agreed ? "within_tolerance" : "divergent";
 
   // §3.2 agreement-within-tolerance.
   // For Group A and Group C (slow-changing), agreement → CIA wins,
@@ -229,23 +237,34 @@ function resolveFromRowsCore(
   // on agreement: §12.1 (Nigeria population) shows WB winning over
   // CIA even when both are within 2%. The freshness signal still
   // matters because the upstream dataset's `as_of` IS the value's
-  // identity for a quantitative fact. We instead let `resolveGroupB`
-  // walk the freshness ladder; if no challenger is fresher, the
-  // `single_source` path returns CIA naturally.
-  if (def.group !== "B" && allAgree(candidatePool, def)) {
+  // identity for a quantitative fact. We keep `agreementStatus` accurate
+  // while letting `resolveGroupB` select the freshest/highest-precedence row.
+  if (def.group !== "B" && agreed) {
     const winner = cia ?? lowestTierFirst(candidatePool);
-    return finalize(winner, candidatePool, enforced, "agreement", proposedDisputes);
+    return {
+      ...finalize(winner, candidatePool, enforced, "agreement", proposedDisputes),
+      agreementStatus,
+    };
   }
 
-  // Disagreement — branch on group.
+  // Disagreement (or Group B freshness walk) — branch on group.
   if (def.group === "A") {
-    return resolveGroupA(candidatePool, cia, nonCia, enforced, def, proposedDisputes);
+    return {
+      ...resolveGroupA(candidatePool, cia, nonCia, enforced, def, proposedDisputes),
+      agreementStatus,
+    };
   }
   if (def.group === "C") {
-    return resolveGroupC(candidatePool, cia, nonCia, enforced, def, proposedDisputes);
+    return {
+      ...resolveGroupC(candidatePool, cia, nonCia, enforced, def, proposedDisputes),
+      agreementStatus,
+    };
   }
   // Group B — fast-changing quantitative.
-  return resolveGroupB(candidatePool, cia, nonCia, enforced, def, proposedDisputes, jurisdictionIso3);
+  return {
+    ...resolveGroupB(candidatePool, cia, nonCia, enforced, def, proposedDisputes, jurisdictionIso3),
+    agreementStatus,
+  };
 }
 
 /* ────────────────────────────────────────────────────────────────
@@ -839,7 +858,7 @@ async function readRows(
     )
     .orderBy(desc(countryFacts.retrievedAt));
 
-  return dbRows.map(rowFromDb);
+  return dbRows.map(dbRowToFactRow);
 }
 
 /**
@@ -878,52 +897,4 @@ async function readIsDisputed(
     )
     .limit(1);
   return open.length > 0;
-}
-
-/** Hydrate a Drizzle row into the resolver's `FactRow` shape.
- *  Keeps the resolver insulated from DB-column-naming churn. */
-function rowFromDb(r: typeof countryFacts.$inferSelect): FactRow {
-  return {
-    id: r.id,
-    jurisdictionId: r.jurisdictionId,
-    factKey: r.factKey,
-    factGroup: (r.factGroup as FactRow["factGroup"]) ?? "B",
-    category: r.category,
-    sourceId: r.sourceId,
-    sourceUrl: r.sourceUrl ?? null,
-    wikidataQid: r.wikidataQid ?? null,
-    wikidataPid: r.wikidataPid ?? null,
-    wikidataRank: (r.wikidataRank as FactRow["wikidataRank"]) ?? null,
-    references: (r.references as unknown[] | null) ?? null,
-    factValue: r.factValue ?? null,
-    factValueNumeric:
-      r.factValueNumeric == null ? null : Number(r.factValueNumeric),
-    factUnit: r.factUnit ?? null,
-    factYear: r.factYear ?? null,
-    valueJson: r.valueJson ?? null,
-    asOf: r.asOf ?? null,
-    dataVintageYear: r.dataVintageYear ?? null,
-    retrievedAt:
-      r.retrievedAt instanceof Date
-        ? r.retrievedAt.toISOString()
-        : String(r.retrievedAt),
-    upstreamVintageLabel: r.upstreamVintageLabel ?? null,
-    methodologyVersion: r.methodologyVersion,
-    status: (r.status as FactRowStatus) ?? "active",
-    statusReason: r.statusReason ?? null,
-    sourceNote: r.sourceNote ?? null,
-    // Bug 1 — defensive hydrate. Schema default is 'measured' so legacy
-    // rows backfill correctly; this nullish coalesce just makes the
-    // resolver robust against a hypothetical DB-side null.
-    valueType:
-      r.valueType === "projected" ? "projected" : "measured",
-    // Growth-methodology discriminator — NULL on non-growth fact-keys.
-    // Stored column wins; falls back to the per-source default when a
-    // growth row has not yet been labelled (new row before backfill).
-    growthMethodology: resolveGrowthMethodology(
-      r.growthMethodology,
-      r.sourceId,
-      r.factKey
-    ),
-  };
 }

@@ -83,27 +83,21 @@
  * Resolution:  ~/civica/plan/statcan-resolution-v1.md
  * Bug 1:       ~/civica/plan/forecast-vs-measurement-v1.md
  */
-import { eq, sql } from "drizzle-orm";
-
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import { getFactKey } from "./fact-keys";
-import {
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadSingleJurisdiction,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -574,358 +568,180 @@ export async function syncStatCanCa(
   db: Db,
   options: StatCanSyncOptions = {},
 ): Promise<StatCanSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
   const targets = (options.targets ?? STATCAN_INDICATORS).filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no StatCan indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
 
-  // Resolve the Canada jurisdiction once; the sync is single-jurisdiction
-  // by design (Statistics Canada scope is Canada-only).
-  const canRows = options.jurisdiction
-    ? [options.jurisdiction]
-    : await db
-        .select({
-          id: jurisdictions.id,
-          slug: jurisdictions.slug,
-          iso2: jurisdictions.iso2,
-          iso3: jurisdictions.iso3,
-        })
-        .from(jurisdictions)
-        .where(eq(jurisdictions.iso2, "CA"));
-  if (canRows.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: [
-        "Canada jurisdiction not found in jurisdictions table (iso2='CA')",
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const can = canRows[0];
-  log(
-    `Canada jurisdiction resolved: id=${can.id}, slug=${can.slug}, iso3=${can.iso3}.`,
-  );
-
-  const counters = new Map<string, PerStatCanCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.vectorId, c.productId));
-  }
-
-  const currentYear = new Date().getUTCFullYear();
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for StatCan v${config.vectorId} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (v${config.vectorId} / ${config.tableRef}) "${config.label}" — fetching…`,
-    );
-
-    let observations: StatCanObservation[];
-    let numericValue: number;
-    try {
-      observations = await (
-        options.fetchObservations ?? fetchVectorObservations
-      )(config.vectorId, config.latestN);
-      counter.observations = observations.length;
-      const transform =
-        config.valueTransform ??
-        ((obs: StatCanObservation[]) =>
-          obs.length > 0 ? obs[obs.length - 1].value : Number.NaN);
-      numericValue = transform(observations);
-    } catch (err) {
-      errors.push(
-        `v${config.vectorId} ${config.factKey} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-
-    if (!Number.isFinite(numericValue)) {
-      counter.rejected_parse_error++;
-      log(
-        `  rejected_parse_error: StatCan returned non-finite value for ${config.factKey} (observations=${observations.length})`,
-      );
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "StatCan",
-        target: `${config.factKey} (vector ${config.vectorId})`,
-        rowsWritten: counter.written,
-      });
-      continue;
-    }
-    counter.jurisdictions_with_value = 1;
-
-    // Plausibility envelope per fact-key registry §3.6. Same R.1.1
-    // fix as R.7 OECD / R.11 Eurostat / R.13 US Census: when isPercent
-    // is true, [-1, 101] is only a fallback for fact-keys that don't
-    // declare their own min/max. Explicit min/max take precedence.
-    const env = factKeyDef.envelope;
-    if (env) {
-      const min = env.isPercent
-        ? env.min !== undefined
-          ? env.min
-          : -1
-        : env.min;
-      const max = env.isPercent
-        ? env.max !== undefined
-          ? env.max
-          : 101
-        : env.max;
-      if (
-        (min !== undefined && numericValue < min) ||
-        (max !== undefined && numericValue > max)
-      ) {
-        counter.rejected_envelope++;
-        log(
-          `  rejected_envelope: ${config.factKey} = ${numericValue} outside [${min}, ${max}]`,
-        );
-        recordRequiredSubfeedOutcome({
-          errors,
-          source: "StatCan",
-          target: `${config.factKey} (vector ${config.vectorId})`,
-          rowsWritten: counter.written,
-        });
-        continue;
+  return runFactbookSync<NumericSyncExtra<StatCanSyncSummary>>({
+    sourceId: "statcan_ca",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no StatCan indicators matched the filter");
+        return ctx.earlyExit({ jurisdictionsInScope: 0, countersByFactKey: {} });
       }
-    }
 
-    const factYear = pickFactYear(observations);
-    const asOf = pickAsOf(observations);
-    const vintageLabel = buildVintageLabel(config, observations);
-
-    // Bug 1 forward policy — defensive year-based discriminator.
-    // StatCan does NOT publish forecasts; this counter should stay
-    // at 0 in normal runs.
-    const valueType: "measured" | "projected" =
-      factYear > currentYear ? "projected" : "measured";
-    if (factYear > currentYear) {
-      counter.projection_rows++;
-    }
-
-    const upstreamPayload = {
-      source: "statcan_ca",
-      endpoint: `${STATCAN_BASE_URL}/getDataFromVectorsAndLatestNPeriods`,
-      iso2: can.iso2,
-      iso3: can.iso3,
-      vectorId: config.vectorId,
-      productId: config.productId,
-      tableRef: config.tableRef,
-      latestN: config.latestN,
-      year: factYear,
-      asOf,
-      observations,
-      transformedValue: numericValue,
-      vintageLabel,
-    };
-    const hash = payloadHash(upstreamPayload);
-
-    // R.17 — per-row references payload. Mirrors R.13 / R.14 / R.15
-    // shape. The required Statistics Canada attribution notice is
-    // stamped into `attributionNotice` so the methodology page (R.23)
-    // and the public API envelope can surface it.
-    const referencesPayload = [
-      {
-        url: config.docUrl,
-        allowlistTier: 2,
-        allowlistName: "Statistics Canada",
-        civicaRole: config.civicaRole ?? "alternate",
-        license: STATCAN_LICENSE,
-        attributionNotice: STATCAN_ATTRIBUTION,
-        statcanProductId: config.productId,
-        statcanTableRef: config.tableRef,
-        statcanVectorId: config.vectorId,
-      },
-    ];
-
-    if (options.dryRun) {
-      log(
-        `  [DRY] ${can.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, vintage=${vintageLabel})`,
+      const can = await loadSingleJurisdiction(db, "CA", options.jurisdiction);
+      if (!can) {
+        ctx.errors.push(
+          "Canada jurisdiction not found in jurisdictions table (iso2='CA')",
+        );
+        return ctx.earlyExit({ jurisdictionsInScope: 0, countersByFactKey: {} });
+      }
+      ctx.log(
+        `Canada jurisdiction resolved: id=${can.id}, slug=${can.slug}, iso3=${can.iso3}.`,
       );
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${can.id}|${config.factKey}`);
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "StatCan",
-        target: `${config.factKey} (vector ${config.vectorId})`,
-        rowsWritten: counter.written,
-      });
-      continue;
-    }
 
-    try {
-      // Snapshot dedup — re-runs with identical upstream payloads
-      // are no-ops at the snapshot table.
-      await db
-        .insert(factSnapshots)
-        .values({
-          sourceId: "statcan_ca",
-          upstreamRef: `statcan_ca:${can.iso2}:v${config.vectorId}:${config.factKey}:${factYear}`,
-          payloadHash: hash,
-          payload: upstreamPayload as object,
-          upstreamVintageLabel: vintageLabel,
-        })
-        .onConflictDoNothing({
-          target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-        });
+      const counters = new Map<string, PerStatCanCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.vectorId, c.productId));
+      }
 
-      const snapshotIdRow = await db
-        .select({ id: factSnapshots.id })
-        .from(factSnapshots)
-        .where(
-          sql`${factSnapshots.sourceId} = 'statcan_ca' AND ${factSnapshots.payloadHash} = ${hash}`,
-        )
-        .limit(1);
-      const snapshotId = snapshotIdRow[0]?.id ?? null;
+      const currentYear = new Date().getUTCFullYear();
 
-      const values = {
-        jurisdictionId: can.id,
-        factKey: config.factKey,
-        factGroup: factKeyDef.group,
-        category: factKeyDef.category,
-        sourceId: "statcan_ca",
-        sourceUrl: config.docUrl,
-        references: referencesPayload,
-        sourceHash: hash,
-        factValue: String(numericValue),
-        factValueNumeric: numericValue,
-        factUnit: factKeyDef.unit ?? null,
-        factYear,
-        valueJson: null,
-        asOf,
-        retrievedAt: new Date(),
-        upstreamVintageLabel: vintageLabel,
-        methodologyVersion: "v0.1-beta",
-        status: "active",
-        statusReason: null,
-        snapshotId,
-        sourceNote: null,
-        valueType,
-      };
-      await writeFact(db, {
-        values,
-        history: routineCountryFactHistory(values, atlasReleaseId!),
-      });
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${can.id}|${config.factKey}`);
-      log(
-        `  wrote ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, vintage=${vintageLabel})`,
-      );
-    } catch (err) {
-      errors.push(
-        `${can.slug} ${config.factKey}: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "StatCan",
-      target: `${config.factKey} (vector ${config.vectorId})`,
-      rowsWritten: counter.written,
-    });
-  }
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `StatCan v${config.vectorId}`,
+        );
+        if (!factKeyDef) continue;
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return;
-            log(`  ${line}`);
+        ctx.log(
+          `→ ${config.factKey} (v${config.vectorId} / ${config.tableRef}) "${config.label}" — fetching…`,
+        );
+
+        let observations: StatCanObservation[];
+        let numericValue: number;
+        try {
+          observations = await (
+            options.fetchObservations ?? fetchVectorObservations
+          )(config.vectorId, config.latestN);
+          counter.observations = observations.length;
+          const transform =
+            config.valueTransform ??
+            ((obs: StatCanObservation[]) =>
+              obs.length > 0 ? obs[obs.length - 1].value : Number.NaN);
+          numericValue = transform(observations);
+        } catch (err) {
+          ctx.errors.push(
+            `v${config.vectorId} ${config.factKey} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+
+        if (!Number.isFinite(numericValue)) {
+          counter.rejected_parse_error++;
+          ctx.log(
+            `  rejected_parse_error: StatCan returned non-finite value for ${config.factKey} (observations=${observations.length})`,
+          );
+          ctx.recordSubfeed(
+            "StatCan",
+            `${config.factKey} (vector ${config.vectorId})`,
+            counter.written,
+          );
+          continue;
+        }
+        counter.jurisdictions_with_value = 1;
+
+        if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+          counter.rejected_envelope++;
+          ctx.log(
+            `  rejected_envelope: ${config.factKey} = ${numericValue} outside envelope`,
+          );
+          ctx.recordSubfeed(
+            "StatCan",
+            `${config.factKey} (vector ${config.vectorId})`,
+            counter.written,
+          );
+          continue;
+        }
+
+        const factYear = pickFactYear(observations);
+        const asOf = pickAsOf(observations);
+        const vintageLabel = buildVintageLabel(config, observations);
+        const valueType: "measured" | "projected" =
+          factYear > currentYear ? "projected" : "measured";
+        if (factYear > currentYear) {
+          counter.projection_rows++;
+        }
+
+        const upstreamPayload = {
+          source: "statcan_ca",
+          endpoint: `${STATCAN_BASE_URL}/getDataFromVectorsAndLatestNPeriods`,
+          iso2: can.iso2,
+          iso3: can.iso3,
+          vectorId: config.vectorId,
+          productId: config.productId,
+          tableRef: config.tableRef,
+          latestN: config.latestN,
+          year: factYear,
+          asOf,
+          observations,
+          transformedValue: numericValue,
+          vintageLabel,
+        };
+        const hash = payloadHash(upstreamPayload);
+
+        const referencesPayload = [
+          {
+            url: config.docUrl,
+            allowlistTier: 2,
+            allowlistName: "Statistics Canada",
+            civicaRole: config.civicaRole ?? "alternate",
+            license: STATCAN_LICENSE,
+            attributionNotice: STATCAN_ATTRIBUTION,
+            statcanProductId: config.productId,
+            statcanTableRef: config.tableRef,
+            statcanVectorId: config.vectorId,
           },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+        ];
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "statcan_ca",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+        const wrote = await ctx.writeObservation({
+          jurisdictionId: can.id,
+          jurisdictionSlug: can.slug,
+          factKey: config.factKey,
+          factKeyDef,
+          sourceUrl: config.docUrl,
+          upstreamRef: `statcan_ca:${can.iso2}:v${config.vectorId}:${config.factKey}:${factYear}`,
+          upstreamVintageLabel: vintageLabel,
+          upstreamPayload,
+          hash,
+          referencesPayload,
+          numericValue,
+          factYear,
+          asOf,
+          valueType,
+          dryLogLine: `  [DRY] ${can.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, vintage=${vintageLabel})`,
+        });
+        if (wrote) {
+          counter.written++;
+          if (!ctx.dryRun) {
+            ctx.log(
+              `  wrote ${config.factKey} = ${numericValue} (${factYear}, ${valueType}, vintage=${vintageLabel})`,
+            );
+          }
+        }
+        ctx.recordSubfeed(
+          "StatCan",
+          `${config.factKey} (vector ${config.vectorId})`,
+          counter.written,
+        );
+      }
+
+      const countersByFactKey: Record<string, PerStatCanCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: 1,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerStatCanCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: 1,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

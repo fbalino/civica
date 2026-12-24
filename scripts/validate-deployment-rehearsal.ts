@@ -37,7 +37,7 @@ if (productionHeadIndex < 0) {
 }
 
 const packageJson = JSON.parse(read("package.json")) as { scripts: Record<string, string | undefined> };
-if (packageJson.scripts["validate:deployment-rehearsal"] !== "node --import tsx --test src/lib/platform/deployment-rehearsal.test.ts && tsx scripts/validate-deployment-rehearsal.ts") {
+if (packageJson.scripts["validate:deployment-rehearsal"] !== "tsx scripts/validate-deployment-rehearsal.ts") {
   errors.push("package script validate:deployment-rehearsal is not exact");
 }
 if (

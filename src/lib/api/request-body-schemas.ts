@@ -60,6 +60,13 @@ export const clientErrorMonitoringBodySchema = z
   .object({
     routePath: z.string().regex(/^\/[A-Za-z0-9/_-]{0,511}$/),
     errorCode: z.enum(["route_boundary", "global_boundary"]),
+    subroute: z
+      .enum(["overview", "data", "constitution", "timeline", "other"])
+      .optional(),
+    hasServerDigest: z.boolean().optional(),
+    errorClass: z
+      .enum(["not_found_dom", "hydration", "chunk_load", "type_error", "other"])
+      .optional(),
   })
   .strict();
 export type ClientErrorMonitoringBody = z.infer<

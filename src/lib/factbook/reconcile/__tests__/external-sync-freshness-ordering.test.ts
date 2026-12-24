@@ -5,7 +5,12 @@ import test from "node:test";
 
 import { markExternalSourceSyncedAfterAggregateSuccess } from "../_sync-common";
 
-const EXPECTED_EXTERNAL_SYNC_CORES = [
+const EXPECTED_DIRECT_SYNC_CORES = [
+  "etl-runner.ts",
+  "wikidata-sync.ts",
+] as const;
+
+const EXPECTED_DELEGATED_SYNC_ADAPTERS = [
   "sync-eurostat.ts",
   "sync-fao-faostat.ts",
   "sync-ibge-br.ts",
@@ -23,7 +28,6 @@ const EXPECTED_EXTERNAL_SYNC_CORES = [
   "sync-wdi.ts",
   "sync-who-gho.ts",
   "sync-wto-stats.ts",
-  "wikidata-sync.ts",
 ] as const;
 
 const reconcileDirectory = path.join(
@@ -40,18 +44,19 @@ test("every external reconcile core gates freshness after dispute persistence", 
         readFileSync(path.join(reconcileDirectory, file), "utf8"),
       ]),
   );
-  const affectedFiles = [...sourceByFile]
+  const directCoreFiles = [...sourceByFile]
     .filter(
-      ([, source]) =>
+      ([file, source]) =>
         source.includes("persistProposedDisputes") &&
-        source.includes("markSourcesSynced"),
+        source.includes("markSourcesSynced") &&
+        (file === "etl-runner.ts" || !/from\s+["']\.\/etl-runner["']/.test(source)),
     )
     .map(([file]) => file)
     .sort();
 
-  assert.deepEqual(affectedFiles, [...EXPECTED_EXTERNAL_SYNC_CORES].sort());
+  assert.deepEqual(directCoreFiles, [...EXPECTED_DIRECT_SYNC_CORES].sort());
 
-  for (const file of affectedFiles) {
+  for (const file of directCoreFiles) {
     const source = sourceByFile.get(file)!;
     const persistenceIndex = source.indexOf(
       "await (options.persistDisputes ?? persistProposedDisputes)",
@@ -86,6 +91,31 @@ test("every external reconcile core gates freshness after dispute persistence", 
       source.includes("await (options.markSynced ?? markSourcesSynced)"),
       false,
       `${file}: direct freshness call bypasses the aggregate-success gate`,
+    );
+  }
+
+  for (const file of EXPECTED_DELEGATED_SYNC_ADAPTERS) {
+    const source = sourceByFile.get(file);
+    assert.ok(source, `${file}: missing delegated sync adapter`);
+    assert.match(
+      source,
+      /from\s+["']\.\/etl-runner["']/,
+      `${file}: does not import from ./etl-runner`,
+    );
+    assert.match(
+      source,
+      /\brunFactbookSync\b/,
+      `${file}: does not delegate execution to runFactbookSync`,
+    );
+    assert.equal(
+      source.includes("await (options.markSynced ?? markSourcesSynced)"),
+      false,
+      `${file}: direct freshness call bypasses the shared ETL runner gate`,
+    );
+    assert.equal(
+      source.includes("await (options.persistDisputes ?? persistProposedDisputes)"),
+      false,
+      `${file}: direct dispute persistence call bypasses the shared ETL runner gate`,
     );
   }
 });

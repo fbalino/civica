@@ -199,6 +199,11 @@ export const ENV_DEGRADES: Array<{
     note: "US legislative sync; falls back to DEMO_KEY.",
   },
   {
+    name: "US_CENSUS_API_KEY",
+    secret: true,
+    note: "Optional US Census API key for quarterly US indicator syncs.",
+  },
+  {
     name: "BUNDESTAG_API_KEY",
     secret: true,
     note: "Required by the German legislative sync; no embedded fallback.",

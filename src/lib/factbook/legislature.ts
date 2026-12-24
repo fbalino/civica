@@ -32,6 +32,10 @@ export interface LegislatureChamber {
   /** Friendly subtitle like "360 seats" — hover-hint will pull from this */
   sub: string;
   parties: LegislatureParty[];
+  /** Sum of party-attributed seats currently shown in the hemicycle. */
+  accountedSeats?: number;
+  /** True when fewer than 80% of chamber seats are attributed to parties. */
+  isPartialComposition?: boolean;
 }
 
 export interface LegislatureData {
@@ -119,6 +123,10 @@ export async function getLegislatureForJurisdiction(
 
     if (isAggregated) parties = parties.filter((p) => p.seats > 0);
 
+    const accountedSeats = parties.reduce((sum, p) => sum + p.seats, 0);
+    const isPartialComposition =
+      totalSeats > 0 && accountedSeats > 0 && accountedSeats < totalSeats * 0.8;
+
     return {
       id: body.id,
       slot,
@@ -126,6 +134,8 @@ export async function getLegislatureForJurisdiction(
       total: totalSeats,
       sub: `${totalSeats} seats`,
       parties,
+      accountedSeats,
+      isPartialComposition,
     };
   }
 

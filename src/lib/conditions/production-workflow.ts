@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { and, eq, isNotNull } from "drizzle-orm";
 
 import type { CivicaDb } from "@/lib/db";
-import { ciDimensionScores, jurisdictions } from "@/lib/db/schema";
+import { ciDimensionScores, countryFacts, jurisdictions } from "@/lib/db/schema";
 import { stableStringify } from "@/lib/data/frozen-vintage";
 import { buildIndicatorLineage } from "@/lib/indicators/lineage";
 import {
@@ -176,6 +176,27 @@ function referenceYear(quarter: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+/**
+ * CD-09: extract an explicit 4-digit measurement year from `indicatorId`
+ * (e.g. `HDI_2022` -> `2022`) before falling back to the copied `quarter`,
+ * preventing vintage-tagged releases from inheriting a newer quarter's year.
+ */
+export function inferHdiReferenceYear(
+  indicatorId: string | null | undefined,
+  quarter: string | null | undefined,
+): number | null {
+  if (typeof indicatorId === "string") {
+    const match = /(?:^|[_-])((?:19|20)\d{2})(?:$|[_-])/.exec(indicatorId);
+    if (match) {
+      const explicitYear = Number(match[1]);
+      if (explicitYear >= 1990 && explicitYear <= 2100) {
+        return explicitYear;
+      }
+    }
+  }
+  return typeof quarter === "string" ? referenceYear(quarter) : null;
+}
+
 function periodOrdinal(quarter: string): number | null {
   const match = /^(\d{4})-Q([1-4])$/.exec(quarter);
   return match ? Number(match[1]) * 4 + Number(match[2]) : null;
@@ -249,8 +270,10 @@ function assertExpectedCalculationCount(
 }
 
 function hdiRow(row: CiDimensionScore, releaseId: string): ConditionScoreInput {
-  const year = referenceYear(row.quarter);
+  const quarterYear = referenceYear(row.quarter);
+  const year = inferHdiReferenceYear(row.indicatorId, row.quarter);
   const observed = row.rawValue !== null && year !== null;
+  const effectiveQuarter = observed && year !== quarterYear ? `${year}-Q4` : row.quarter;
   const reason = row.rawValue === null
     ? "The copied HDI source row has no native raw value"
     : "The copied HDI source row has an invalid reference quarter";
@@ -277,7 +300,7 @@ function hdiRow(row: CiDimensionScore, releaseId: string): ConditionScoreInput {
     releaseId,
     jurisdictionId: row.jurisdictionId,
     dimension: "human_development" as const,
-    quarter: observed ? row.quarter : null,
+    quarter: observed ? effectiveQuarter : null,
     normalizedScore: observed
       ? Math.min(100, Math.max(0, row.rawValue! * 100))
       : null,
@@ -297,6 +320,111 @@ function hdiRow(row: CiDimensionScore, releaseId: string): ConditionScoreInput {
     licenseUrl: row.licenseUrl,
     transformationId: "conditions-hdi-fixed-bound/v2",
     substitutionReason: row.substitutionReason,
+    methodVersion: CURRENT_CONDITIONS_METHODOLOGY_VERSION,
+  };
+  return { ...base, calculationKey: conditionCalculationKey(base) };
+}
+
+interface ObservedHdiFactRow {
+  id: string;
+  jurisdictionId: string;
+  factKey: string;
+  sourceId: string;
+  factValueNumeric: number;
+  factYear: number;
+  retrievedAt: Date | null;
+  sourceHash: string | null;
+  upstreamVintageLabel: string | null;
+}
+
+function isObservedHdiFactRow(row: unknown): row is ObservedHdiFactRow {
+  if (!row || typeof row !== "object") return false;
+  const r = row as Record<string, unknown>;
+  return (
+    r.factKey === "hdi_score" &&
+    r.sourceId === HDI_SOURCE_ID &&
+    typeof r.id === "string" &&
+    typeof r.jurisdictionId === "string" &&
+    typeof r.factValueNumeric === "number" &&
+    Number.isFinite(r.factValueNumeric) &&
+    typeof r.factYear === "number" &&
+    Number.isInteger(r.factYear)
+  );
+}
+
+function selectLatestHdiFacts(
+  rows: readonly ObservedHdiFactRow[],
+): ObservedHdiFactRow[] {
+  const ordered = [...rows].sort((left, right) => {
+    const jurisdictionComparison = compareText(
+      left.jurisdictionId,
+      right.jurisdictionId,
+    );
+    if (jurisdictionComparison !== 0) return jurisdictionComparison;
+    if (left.factYear !== right.factYear) return right.factYear - left.factYear;
+    const leftRet = left.retrievedAt?.getTime() ?? Number.NEGATIVE_INFINITY;
+    const rightRet = right.retrievedAt?.getTime() ?? Number.NEGATIVE_INFINITY;
+    if (leftRet !== rightRet) return rightRet - leftRet;
+    return compareText(left.id, right.id);
+  });
+  const selected = new Map<string, ObservedHdiFactRow>();
+  for (const row of ordered) {
+    if (!selected.has(row.jurisdictionId)) {
+      selected.set(row.jurisdictionId, row);
+    }
+  }
+  return [...selected.values()];
+}
+
+function hdiFactRow(fact: ObservedHdiFactRow, releaseId: string): ConditionScoreInput {
+  const year = fact.factYear;
+  const indicatorId = `HDI_${year}`;
+  const upstreamRelease = fact.upstreamVintageLabel ?? "UNDP Human Development Report";
+  const artifactHash =
+    fact.sourceHash ?? sha256(`${fact.id}:${year}:${fact.factValueNumeric}`);
+  const temporalCoverage = String(year);
+  const licenseUrl = "https://hdr.undp.org";
+  const component = {
+    componentId: "hdi" as const,
+    nativeValue: fact.factValueNumeric,
+    nativeUnit: "index_0_1",
+    referenceYear: year,
+    valueStatus: "observed" as const,
+    valueStatusReason: null,
+    inclusionDecision: "included" as const,
+    sourceId: HDI_SOURCE_ID,
+    indicatorId,
+    upstreamRelease,
+    artifactHash,
+    artifactKind: "normalized_batch" as const,
+    temporalCoverage,
+    licenseUrl,
+    transformationId: "conditions-hdi-component/v2",
+    substitutionReason: null,
+    methodVersion: CURRENT_CONDITIONS_METHODOLOGY_VERSION,
+  };
+  const base = {
+    releaseId,
+    jurisdictionId: fact.jurisdictionId,
+    dimension: "human_development" as const,
+    quarter: `${year}-Q4`,
+    normalizedScore: Math.min(100, Math.max(0, fact.factValueNumeric * 100)),
+    rawValue: fact.factValueNumeric,
+    sourceId: HDI_SOURCE_ID,
+    datasetYear: year,
+    methodologyVersion: CURRENT_CONDITIONS_METHODOLOGY_VERSION,
+    referenceYear: year,
+    alignmentPolicy: CONDITIONS_ALIGNMENT_POLICY,
+    alignmentStatus: "aligned" as const,
+    components: [component],
+    indicatorId,
+    upstreamRelease,
+    artifactHash,
+    artifactKind: "normalized_batch" as const,
+    temporalCoverage,
+    licenseUrl,
+    transformationId: "conditions-hdi-fixed-bound/v2",
+    substitutionReason: null,
     methodVersion: CURRENT_CONDITIONS_METHODOLOGY_VERSION,
   };
   return { ...base, calculationKey: conditionCalculationKey(base) };
@@ -372,15 +500,69 @@ export async function prepareHdiConditions(
         eq(ciDimensionScores.methodologyVersion, HDI_SOURCE_METHODOLOGY_VERSION),
       ),
     );
-  if (!sourceRows.length) {
-    throw new Error("No HDI rows found in ci_dimension_scores. Run ingest:ci first.");
+  const rawFactRows = await db
+    .select({
+      id: countryFacts.id,
+      jurisdictionId: countryFacts.jurisdictionId,
+      factKey: countryFacts.factKey,
+      sourceId: countryFacts.sourceId,
+      factValueNumeric: countryFacts.factValueNumeric,
+      factYear: countryFacts.factYear,
+      retrievedAt: countryFacts.retrievedAt,
+      sourceHash: countryFacts.sourceHash,
+      upstreamVintageLabel: countryFacts.upstreamVintageLabel,
+    })
+    .from(countryFacts)
+    .where(
+      and(
+        eq(countryFacts.factKey, "hdi_score"),
+        eq(countryFacts.sourceId, HDI_SOURCE_ID),
+        eq(countryFacts.status, "active"),
+        eq(countryFacts.valueStatus, "observed"),
+        isNotNull(countryFacts.factValueNumeric),
+        isNotNull(countryFacts.factYear),
+      ),
+    );
+  const factRows: ObservedHdiFactRow[] = (
+    Array.isArray(rawFactRows) ? (rawFactRows as readonly unknown[]) : []
+  ).filter(isObservedHdiFactRow);
+  if (!sourceRows.length && !factRows.length) {
+    throw new Error(
+      "No HDI rows found in ci_dimension_scores or country_facts. Run ingest:ci first.",
+    );
   }
-  const expectedCalculationCount = new Set(
-    sourceRows.map((row) => row.jurisdictionId),
-  ).size;
-  const rows = selectLatestSourceRows(sourceRows).map((row) =>
-    hdiRow(row, releaseId),
+
+  const latestSourceByJurisdiction = new Map(
+    selectLatestSourceRows(sourceRows).map((row) => [row.jurisdictionId, row]),
   );
+  const latestFactByJurisdiction = new Map(
+    selectLatestHdiFacts(factRows).map((row) => [row.jurisdictionId, row]),
+  );
+  const allJurisdictionIds = [
+    ...new Set([
+      ...latestSourceByJurisdiction.keys(),
+      ...latestFactByJurisdiction.keys(),
+    ]),
+  ].sort(compareText);
+  const expectedCalculationCount = allJurisdictionIds.length;
+
+  const rows: ConditionScoreInput[] = allJurisdictionIds.map((jurisdictionId) => {
+    const sourceRow = latestSourceByJurisdiction.get(jurisdictionId);
+    const factRow = latestFactByJurisdiction.get(jurisdictionId);
+    if (factRow && !sourceRow) {
+      return hdiFactRow(factRow, releaseId);
+    }
+    if (factRow && sourceRow) {
+      const sourceYear = inferHdiReferenceYear(
+        sourceRow.indicatorId,
+        sourceRow.quarter,
+      );
+      if (sourceYear === null || factRow.factYear > sourceYear) {
+        return hdiFactRow(factRow, releaseId);
+      }
+    }
+    return hdiRow(sourceRow!, releaseId);
+  });
   assertExpectedCalculationCount(
     "human_development",
     rows,

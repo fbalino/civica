@@ -171,3 +171,32 @@ test("Bosnia-only title rules do not reclassify matching titles elsewhere", () =
     "cabinet",
   );
 });
+
+test("CD-03: acting, caretaker, interim, and executive-council heads classify as head without sweeping presiding officers", () => {
+  for (const title of [
+    "Acting President",
+    "Interim Prime Minister",
+    "Caretaker Prime Min.",
+    "Transitional President",
+    "Federal Transitional President",
+    "Pres., State Council",
+    "President, Transitional Sovereignty Council",
+    "President, Transitional Military Council",
+    "Prime Min., Interim Govt.",
+  ]) {
+    assert.equal(classifyPosition(title), "head", title);
+  }
+  assert.equal(classifyPosition("Pres., Bundesbank"), "central_bank");
+  assert.equal(classifyPosition("Pres., Central Bank"), "central_bank");
+  assert.equal(classifyPosition("Chancellor of the Exchequer"), "cabinet");
+  assert.equal(classifyPosition("Vice President"), "deputy");
+  assert.equal(classifyPosition("Deputy Prime Min."), "deputy");
+  for (const title of [
+    "Pres., Senate",
+    "Pres., Chamber of Deputies",
+    "Pres., National Assembly",
+    "Pres., Supreme Court",
+  ]) {
+    assert.notEqual(classifyPosition(title), "head", title);
+  }
+});

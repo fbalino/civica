@@ -349,15 +349,22 @@ function sortMemberships(
   });
 }
 
+export interface LoadAtlasDataOptions {
+  /** `"full"` loads masthead/chamber detail for multi-pane consumers; `"map"`
+   *  loads only the jurisdiction identity + summary fields needed by `/atlas`. */
+  mode?: "full" | "map";
+}
+
 // React `cache()` dedupes calls within a single render. Shell routes for
 // /atlas/[slug]/[tab] call this from the page AND from each parallel slot;
 // without cache() each tab click triggers 3 identical DB round-trips.
 export const loadAtlasData = cache(_loadAtlasData);
 
-async function _loadAtlasData(): Promise<{
+async function _loadAtlasData(options: LoadAtlasDataOptions = {}): Promise<{
   countries: AtlasCountry[];
   chambers: Record<string, AtlasChamberData>;
 }> {
+  const mode = options.mode ?? "full";
   const allJurisdictions = await db
     .select()
     .from(jurisdictions)
@@ -369,6 +376,42 @@ async function _loadAtlasData(): Promise<{
         AND LOWER(${jurisdictions.name}) <> 'none'`,
     )
     .orderBy(desc(jurisdictions.population), asc(jurisdictions.name));
+
+  if (mode === "map") {
+    const countries: AtlasCountry[] = allJurisdictions.map((j) => {
+      const government = formatGovernmentDisplay(
+        j.governmentTypeDetail || j.governmentType,
+        j.name,
+      );
+      const cachedCapital = readCachedFieldFromRow(j, "capital");
+      const cachedPopulation = readCachedFieldFromRow(j, "population_total");
+      return {
+        id: j.iso3!.toLowerCase(),
+        slug: j.slug,
+        iso2: j.iso2 ?? undefined,
+        name: j.name,
+        leader: "—",
+        gov: government.label,
+        govDetail: government.detail ?? undefined,
+        region: CONTINENT_TO_REGION[j.continent || ""] || j.continent || "—",
+        pop: formatPop(cachedPopulation),
+        gdp: "—",
+        capital: cachedCapital || "—",
+        iso3: j.iso3!,
+        jurisdictionStatus: buildJurisdictionStatusPresentation({
+          slug: j.slug,
+          iso3: j.iso3,
+          type: j.type,
+          statusSourceIds: j.statusSourceIds,
+          statusReviewedAt: j.statusReviewedAt,
+          statusNote: j.statusNote,
+          administeringJurisdictionIso3: j.administeringJurisdictionIso3,
+          statusDisputed: j.statusDisputed,
+        }),
+      };
+    });
+    return { countries, chambers: {} };
+  }
 
   const jurisdictionIds = allJurisdictions.map((j) => j.id);
 
@@ -922,6 +965,50 @@ export interface AtlasLayerData {
   sources: Record<"regime" | "income", AtlasLayerSource>;
 }
 
+function defaultAtlasLayerSources(
+  sourceById?: Map<
+    string,
+    { id: string; name: string; baseUrl: string | null; lastSyncAt: Date | null }
+  >,
+): Record<"regime" | "income", AtlasLayerSource> {
+  const build = (
+    sourceId: "vdem" | "world_bank",
+    sourceName: string,
+    sourceUrl: string,
+  ): AtlasLayerSource => {
+    const source = sourceById?.get(sourceId);
+    return {
+      sourceId,
+      sourceName: source?.name ?? sourceName,
+      sourceUrl: source?.baseUrl ?? sourceUrl,
+      lastSyncedAt: isoTimestamp(source?.lastSyncAt),
+      upstreamVintageLabel: null,
+      asOf: null,
+      observedCountries: 0,
+    };
+  };
+  return {
+    regime: build(
+      "vdem",
+      "V-Dem",
+      "https://www.v-dem.net/data/the-v-dem-dataset/",
+    ),
+    income: build(
+      "world_bank",
+      "World Bank",
+      "https://api.worldbank.org/v2",
+    ),
+  };
+}
+
+/** Empty Atlas layer payload for credential-free CI builds without DATABASE_URL. */
+export function emptyAtlasLayerData(): AtlasLayerData {
+  return {
+    values: {},
+    sources: defaultAtlasLayerSources(),
+  };
+}
+
 export const loadAtlasLayerData = cache(_loadAtlasLayerData);
 
 async function _loadAtlasLayerData(): Promise<AtlasLayerData> {
@@ -956,35 +1043,7 @@ async function _loadAtlasLayerData(): Promise<AtlasLayerData> {
     .from(sources)
     .where(inArray(sources.id, ["vdem", "world_bank"]));
   const sourceById = new Map(sourceRows.map((source) => [source.id, source]));
-
-  const defaultSource = (
-    sourceId: "vdem" | "world_bank",
-    sourceName: string,
-    sourceUrl: string,
-  ): AtlasLayerSource => {
-    const source = sourceById.get(sourceId);
-    return {
-      sourceId,
-      sourceName: source?.name ?? sourceName,
-      sourceUrl: source?.baseUrl ?? sourceUrl,
-      lastSyncedAt: isoTimestamp(source?.lastSyncAt),
-      upstreamVintageLabel: null,
-      asOf: null,
-      observedCountries: 0,
-    };
-  };
-  const layerSources: Record<"regime" | "income", AtlasLayerSource> = {
-    regime: defaultSource(
-      "vdem",
-      "V-Dem",
-      "https://www.v-dem.net/data/the-v-dem-dataset/",
-    ),
-    income: defaultSource(
-      "world_bank",
-      "World Bank",
-      "https://api.worldbank.org/v2",
-    ),
-  };
+  const layerSources = defaultAtlasLayerSources(sourceById);
 
   const factRows = await db
     .select({

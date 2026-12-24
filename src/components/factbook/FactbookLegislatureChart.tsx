@@ -126,6 +126,14 @@ export function FactbookLegislatureChart({
   );
   const seatParty = attribution.seats;
   const unattributedSeats = attribution.unattributedSeats;
+  const accountedSeats =
+    chamber.accountedSeats ??
+    chamber.parties.reduce((sum, party) => sum + party.seats, 0);
+  const isPartial =
+    chamber.isPartialComposition ??
+    (chamber.total > 0 &&
+      accountedSeats > 0 &&
+      accountedSeats < chamber.total * 0.8);
 
   // Party rows fill seats in order, so each party (and the unattributed
   // state) occupies consecutive seats; one run per group of seats.
@@ -316,6 +324,13 @@ export function FactbookLegislatureChart({
               aria-hidden="true"
             />
             {UNATTRIBUTED_SEAT_LABEL} &middot; {seatCountLabel(unattributedSeats)}
+          </p>
+        )}
+        {isPartial && (
+          <p className="factbook-legislature-partial-note">
+            {accountedSeats} of {chamber.total} seats are currently attributed to
+            parties (remaining seats reflect partial renewals, vacancies, or
+            non-partisan or appointed members).
           </p>
         )}
         {hover && (

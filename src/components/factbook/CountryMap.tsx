@@ -76,6 +76,9 @@ export function CountryMap({
     (async () => {
       try {
         const maplibregl = await import("maplibre-gl");
+        if (typeof maplibregl.setWorkerUrl === "function") {
+          maplibregl.setWorkerUrl("/vendor/maplibre/maplibre-gl-worker.mjs");
+        }
         if (cancelled || !containerRef.current) return;
 
         const isDark =
@@ -125,6 +128,8 @@ export function CountryMap({
           );
         }
 
+        let hasLoaded = false;
+
         // Self-hosted styles are pre-colored, so only the OpenFreeMap fallback
         // needs the in-place recolor.
         const applyPalette = () => {
@@ -137,12 +142,20 @@ export function CountryMap({
         };
 
         const markUnavailable = () => {
-          if (!cancelled) setUnavailable(true);
+          if (cancelled) return;
+          try {
+            mapRef.current?.remove();
+          } catch {
+            /* already torn down */
+          }
+          mapRef.current = null;
+          setUnavailable(true);
         };
         const fallbackOrMarkUnavailable = () => {
           if (cancelled) return;
           if (!usingOpenFreeMap) {
             usingOpenFreeMap = true;
+            hasLoaded = false;
             try {
               map.setStyle(CIVICA_MAP_BASE_STYLE);
             } catch {
@@ -155,12 +168,32 @@ export function CountryMap({
 
         map.on("load", () => {
           if (cancelled) return;
+          hasLoaded = true;
           setUnavailable(false);
           applyPalette();
         });
+        map.on("idle", () => {
+          if (!cancelled) hasLoaded = true;
+        });
         // An unavailable self-hosted basemap gets one keyless fallback before
-        // the reader sees an explicit status instead of a blank canvas.
-        map.on("error", fallbackOrMarkUnavailable);
+        // the reader sees an explicit status instead of a blank canvas. Ignore
+        // benign aborted requests or isolated single-tile errors after load.
+        map.on("error", (ev: { error?: { name?: string; message?: string; status?: number }; tile?: unknown }) => {
+          if (cancelled) return;
+          const err = ev?.error;
+          const message = typeof err?.message === "string" ? err.message : "";
+          if (
+            err?.name === "AbortError" ||
+            err?.status === 499 ||
+            message.includes("AbortError")
+          ) {
+            return;
+          }
+          if (hasLoaded && ev?.tile !== undefined) {
+            return;
+          }
+          fallbackOrMarkUnavailable();
+        });
 
         observer = new MutationObserver((muts) => {
           for (const m of muts) {
@@ -209,18 +242,23 @@ export function CountryMap({
 
   return (
     <div
-      ref={containerRef}
-      className={`country-map-canvas${className ? ` ${className}` : ""}${
-        unavailable ? " country-map-canvas--unavailable" : ""
-      }`}
-      role={interactive ? "application" : "img"}
-      aria-label={`Map of ${countryName}`}
+      className={`country-map-stage country-map-canvas${
+        className ? ` ${className}` : ""
+      }${unavailable ? " country-map-canvas--unavailable" : ""}`}
     >
+      <div
+        ref={containerRef}
+        className="country-map-viewport"
+        role={interactive ? "application" : "img"}
+        aria-label={`Map of ${countryName}`}
+      />
       {unavailable ? (
-        <p className="country-map-unavailable" role="status">
-          Map data is temporarily unavailable. Country facts and sources remain
-          available while the map recovers.
-        </p>
+        <div className="country-map-unavailable-overlay" role="status">
+          <p className="country-map-unavailable">
+            Map data is temporarily unavailable. Country facts and sources
+            remain available while the map recovers.
+          </p>
+        </div>
       ) : null}
     </div>
   );

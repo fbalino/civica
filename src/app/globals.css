@@ -238,34 +238,34 @@
   --tracking-caps: 0.15em;
   --tracking-widest: 0.2em;
 
-  /* --- Source provenance dots --- */
-  --color-source-live: #2e7d55;
-  --color-source-frozen: #c08f3e;
+  /* --- Source provenance dots (OKLCH) --- */
+  --color-source-live: oklch(52.99% 0.1002 158.0);
+  --color-source-frozen: oklch(68.2% 0.1139 77.2);
 
-  /* --- Government type colors (almanac foundation, DS-3 §02/§04) --- */
-  --color-gov-presidential: #b7512b; /* Terracotta */
-  --color-gov-parliamentary: #1c5bc3; /* Azure */
-  --color-gov-semi-presidential: #6749ab; /* Violet */
-  --color-gov-theocratic: #418460; /* Leaf */
-  --color-gov-absolute: #c08f3e; /* Gold */
-  --color-gov-other: #6a7688; /* Steel */
+  /* --- Government type colors (almanac foundation, DS-3 §02/§04, OKLCH) --- */
+  --color-gov-presidential: oklch(55.9% 0.1422 40.0); /* Terracotta */
+  --color-gov-parliamentary: oklch(49.54% 0.1749 260.2); /* Azure */
+  --color-gov-semi-presidential: oklch(48.8% 0.1506 294.2); /* Violet */
+  --color-gov-theocratic: oklch(55.89% 0.0893 158.2); /* Leaf */
+  --color-gov-absolute: oklch(68.2% 0.1139 77.2); /* Gold */
+  --color-gov-other: oklch(56.23% 0.0314 258.4); /* Steel */
 
   /* Short aliases used by /civica-index/government-types */
-  --gov-parl: #1c5bc3; /* Azure */
-  --gov-pres: #b7512b; /* Terracotta */
-  --gov-semi: #6749ab; /* Violet */
-  --gov-mon: #c08f3e; /* Gold */
-  --gov-abs: #b93d67; /* Rose */
-  --gov-theo: #418460; /* Leaf */
-  --gov-one: #4d4c71; /* Indigo */
-  --gov-mil: #2a3648; /* Slate */
-  --gov-other: #6a7688; /* Steel */
+  --gov-parl: oklch(49.54% 0.1749 260.2); /* Azure */
+  --gov-pres: oklch(55.9% 0.1422 40.0); /* Terracotta */
+  --gov-semi: oklch(48.8% 0.1506 294.2); /* Violet */
+  --gov-mon: oklch(68.2% 0.1139 77.2); /* Gold */
+  --gov-abs: oklch(54.81% 0.1626 3.4); /* Rose */
+  --gov-theo: oklch(55.89% 0.0893 158.2); /* Leaf */
+  --gov-one: oklch(43.35% 0.0606 284.8); /* Indigo */
+  --gov-mil: oklch(33.01% 0.0359 258.3); /* Slate */
+  --gov-other: oklch(56.23% 0.0314 258.4); /* Steel */
 
   /* --- Government branch colors --- */
-  --color-branch-executive: #b7512b; /* Terracotta */
-  --color-branch-legislative: #1c5bc3; /* Azure */
-  --color-branch-judicial: #686f5f; /* Sage */
-  --color-branch-monarchy: #6749ab; /* Violet */
+  --color-branch-executive: oklch(55.9% 0.1422 40.0); /* Terracotta */
+  --color-branch-legislative: oklch(49.54% 0.1749 260.2); /* Azure */
+  --color-branch-judicial: oklch(53.4% 0.025 126.0); /* Sage */
+  --color-branch-monarchy: oklch(48.8% 0.1506 294.2); /* Violet */
 
   /* --- Peer-grouping lens tokens (peer-grouping-resolution-v1) ---
      Material lenses (World Bank region + income) get their own
@@ -326,48 +326,44 @@
   --chip-pad-x-md: 11px;
   --radius-search: var(--radius-full);
 
-  /* --- Surface palette (almanac light) --- */
-  --color-bg: #faf7f2; /* Ivory paper */
-  --color-bg-nav: color-mix(in oklab, #faf7f2 92%, transparent);
-  --color-surface-elevated: #ffffff; /* Elevated card */
-  --color-select-bg: #f3efe6; /* Well / alt surface */
+  /* --- Surface palette (almanac light, OKLCH) --- */
+  --color-bg: oklch(97.71% 0.0074 80.7); /* Ivory paper */
+  --color-bg-nav: oklch(97.71% 0.0074 80.7 / 0.92);
+  --color-surface-elevated: oklch(100% 0 0); /* Elevated card */
+  --color-select-bg: oklch(95.28% 0.0127 86.8); /* Well / alt surface */
 
-  --color-text-primary: #0b1b2d; /* Ink navy */
-  --color-text-85: rgba(11, 27, 45, 0.88);
-  --color-text-60: #2a3648; /* Slate */
-  --color-text-50: #44505f;
-  --color-text-40: #5c6b7a; /* Steel — AA contrast on ivory paper */
-  --color-text-30: #5c6b7a; /* Mist — darkened for WCAG AA on ivory (contrast ≥4.5:1) */
-  --color-text-25: #44505f; /* Quiet text — opaque for reliable AA contrast */
-  --color-text-20: rgba(11, 27, 45, 0.32);
+  --color-text-primary: oklch(21.85% 0.0417 252.7); /* Ink navy */
+  --color-text-85: oklch(21.85% 0.0417 252.7 / 0.88);
+  --color-text-60: oklch(33.01% 0.0359 258.3); /* Slate */
+  --color-text-50: oklch(42.67% 0.0293 254.1);
+  --color-text-40: oklch(52.08% 0.0299 248.4); /* Steel — AA contrast on ivory paper */
+  --color-text-30: oklch(52.08% 0.0299 248.4); /* Mist — darkened for WCAG AA on ivory (contrast ≥4.5:1) */
+  --color-text-25: oklch(42.67% 0.0293 254.1); /* Quiet text — opaque for reliable AA contrast */
+  --color-text-20: oklch(21.85% 0.0417 252.7 / 0.32);
 
-  --color-accent: #b7512b; /* Terracotta — editorial signal */
+  --color-accent: oklch(55.9% 0.1422 40.0); /* Terracotta — editorial signal */
 
-  --color-card-bg: #ffffff;
-  --color-card-border: #e4e1dc;
-  --color-card-hover-bg: #f6f2ea;
-  --color-card-hover-border: #d2cec5;
-  --color-divider: #e4e1dc;
-  --color-scrim: color-mix(
-    in oklab,
-    #0b1b2d 50%,
-    transparent
-  ); /* modal backdrop */
+  --color-card-bg: oklch(100% 0 0);
+  --color-card-border: oklch(91.07% 0.0075 80.7);
+  --color-card-hover-bg: oklch(96.2% 0.0115 84.6);
+  --color-card-hover-border: oklch(85.21% 0.0131 86.8);
+  --color-divider: oklch(91.07% 0.0075 80.7);
+  --color-scrim: oklch(21.85% 0.0417 252.7 / 0.5); /* modal backdrop */
   /* Atlas map labels sit on choropleth DATA fills (never on theme paper), so
      they are theme-independent: white caps with a dark halo — the standard
      cartographic combo that reads on any fill in light AND dark. */
-  --map-label-fg: #ffffff;
-  --map-label-halo: rgba(11, 27, 45, 0.85);
+  --map-label-fg: oklch(100% 0 0);
+  --map-label-halo: oklch(21.85% 0.0417 252.7 / 0.85);
   /* Fullscreen media-overlay (lightbox) chrome. Theme-independent: the
      lightbox renders on a near-black scrim in both light and dark, so these
      anchor on absolute black/white and are NOT flipped in the dark block. */
-  --color-overlay-bg: color-mix(in oklab, #000 92%, transparent);
-  --color-overlay-fg: #fff;
-  --color-overlay-caption-bg: color-mix(in oklab, #000 60%, transparent);
-  --color-overlay-border: color-mix(in oklab, #fff 20%, transparent);
+  --color-overlay-bg: oklch(0% 0 0 / 0.92);
+  --color-overlay-fg: oklch(100% 0 0);
+  --color-overlay-caption-bg: oklch(0% 0 0 / 0.6);
+  --color-overlay-border: oklch(100% 0 0 / 0.2);
   --color-branch-border-alpha: 44;
-  --color-stat-border: #ede9e2;
-  --color-selection: rgba(183, 81, 43, 0.16);
+  --color-stat-border: oklch(93.52% 0.0103 81.8);
+  --color-selection: oklch(55.9% 0.1422 40.0 / 0.16);
   --color-surface-primary: var(--color-bg);
   --color-surface-secondary: var(--color-surface-elevated);
   --color-surface-tertiary: var(--color-select-bg);
@@ -376,23 +372,24 @@
   --color-border-default: var(--color-divider);
   --color-border-strong: var(--color-text-primary);
   --color-page-bg: var(--color-bg);
+  --color-image-outline: oklch(21.85% 0.0417 252.7 / 0.1);
 
-  --color-grid-bg: #ffffff;
-  --color-grid-cell: #faf7f2;
-  --color-grid-cell-hover: #f3efe6;
-  --color-grid-row-hover: #f6f2ea;
+  --color-grid-bg: oklch(100% 0 0);
+  --color-grid-cell: oklch(97.71% 0.0074 80.7);
+  --color-grid-cell-hover: oklch(95.28% 0.0127 86.8);
+  --color-grid-row-hover: oklch(96.2% 0.0115 84.6);
 
-  --color-tooltip-bg: #ffffff;
-  --color-tooltip-text: #2a3648;
-  --color-tooltip-border: #e4e1dc;
+  --color-tooltip-bg: oklch(100% 0 0);
+  --color-tooltip-text: oklch(33.01% 0.0359 258.3);
+  --color-tooltip-border: oklch(91.07% 0.0075 80.7);
 
-  --color-hemi-seat-text: rgba(11, 27, 45, 0.32);
+  --color-hemi-seat-text: oklch(21.85% 0.0417 252.7 / 0.32);
 
-  /* --- Signal colors (almanac, DS-3 §06) --- */
-  --color-success: #2e7d55;
-  --color-warn: #c08f3e;
-  --color-danger: #b71413;
-  --color-info: #1c5bc3;
+  /* --- Signal colors (almanac, DS-3 §06, OKLCH) --- */
+  --color-success: oklch(52.99% 0.1002 158.0);
+  --color-warn: oklch(68.2% 0.1139 77.2);
+  --color-danger: oklch(49.68% 0.1935 28.3);
+  --color-info: oklch(49.54% 0.1749 260.2);
   /* Darkened warn tone for small beta-pill text/border on the light
      surface — pushes 12px label past the WCAG AA 4.5:1 floor where the
      default --color-warn lands ~3.5:1. Light-theme only; dark uses --color-warn. */
@@ -403,24 +400,24 @@
   --color-status-info: var(--color-info);
 
   /* --- StatusDot role tokens --- */
-  --color-status-active: #2e7d55; /* same green as --color-success / source-live */
-  --color-status-idle: #a7afbc; /* Mist */
-  --color-status-warn: #c08f3e; /* Gold */
-  --color-status-down: #b71413; /* same as --color-danger */
-  --color-on-warning: #0b1b2d;
-  --color-on-accent: #ffffff;
+  --color-status-active: oklch(52.99% 0.1002 158.0); /* same green as --color-success / source-live */
+  --color-status-idle: oklch(75.18% 0.0207 260.2); /* Mist */
+  --color-status-warn: oklch(68.2% 0.1139 77.2); /* Gold */
+  --color-status-down: oklch(49.68% 0.1935 28.3); /* same as --color-danger */
+  --color-on-warning: oklch(21.85% 0.0417 252.7);
+  --color-on-accent: oklch(100% 0 0);
 
   /* --- Legacy/non-country status tokens. Never map country scores to these. --- */
-  --tier-exceptional: #0b4250; /* Deep Teal */
-  --tier-strong: #2e7d55; /* Green */
-  --tier-mixed: #c08f3e; /* Gold */
-  --tier-weak: #bd7a4a; /* Ochre */
-  --tier-failed: #b7512b; /* Terracotta */
+  --tier-exceptional: oklch(35.22% 0.0586 219.6); /* Deep Teal */
+  --tier-strong: oklch(52.99% 0.1002 158.0); /* Green */
+  --tier-mixed: oklch(68.2% 0.1139 77.2); /* Gold */
+  --tier-weak: oklch(63.99% 0.1053 55.2); /* Ochre */
+  --tier-failed: oklch(55.9% 0.1422 40.0); /* Terracotta */
 
   /* --- Comparison series colors (used on /civica-index/compare) --- */
-  --series-a: #be5830; /* Terracotta */
-  --series-b: #2468cd; /* Azure */
-  --series-c: #458a65; /* Green */
+  --series-a: oklch(58.06% 0.1421 40.9); /* Terracotta */
+  --series-b: oklch(53.27% 0.1708 258.8); /* Azure */
+  --series-c: oklch(57.76% 0.0913 158.3); /* Green */
 
   /* --- Indicator ramp (choropleth — light blue → deep navy, DS-3 §07) --- */
   --ramp-indicator-1: #d3e0f0;
@@ -431,26 +428,48 @@
   --ramp-no-data: #e6ded4;
 
   /* --- Branch backgrounds (alpha, almanac hues) --- */
-  --color-branch-executive-bg: rgba(183, 81, 43, 0.12);
-  --color-branch-legislative-bg: rgba(28, 91, 195, 0.12);
-  --color-branch-monarchy-bg: rgba(103, 73, 171, 0.12);
+  --color-branch-executive-bg: oklch(55.9% 0.1422 40.0 / 0.12);
+  --color-branch-legislative-bg: oklch(49.54% 0.1749 260.2 / 0.12);
+  --color-branch-monarchy-bg: oklch(48.8% 0.1506 294.2 / 0.12);
 
   /* --- Badge colors --- */
-  --color-badge-get: #2e7d55;
-  --color-badge-post: #1c5bc3;
-  --color-badge-text: #ffffff;
+  --color-badge-get: oklch(52.99% 0.1002 158.0);
+  --color-badge-post: oklch(49.54% 0.1749 260.2);
+  --color-badge-text: oklch(100% 0 0);
 
-  /* --- Shadows (almanac — soft & subtle, navy-tinted; DS-4 §07).
-         Names retain `hard` for now to avoid touching ~all consumers;
-         rename to --shadow-subtle/raised in the full rollout. --- */
-  --shadow-hard: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-hard-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-hard-md: 0 2px 6px rgba(15, 23, 42, 0.08);
-  --shadow-hard-lg: 0 4px 12px rgba(15, 23, 42, 0.1);
-  --shadow-dark: 0 4px 16px rgba(15, 23, 42, 0.16);
+  /* --- Elevation & layered shadows (almanac — soft & hairline-framed, OKLCH) --- */
+  --shadow-hard:
+    0 1px 2px oklch(21.85% 0.0417 252.7 / 0.06),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.05);
+  --shadow-hard-sm: 0 1px 2px oklch(21.85% 0.0417 252.7 / 0.05);
+  --shadow-hard-md:
+    0 2px 6px oklch(21.85% 0.0417 252.7 / 0.08),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.05);
+  --shadow-hard-lg:
+    0 4px 12px oklch(21.85% 0.0417 252.7 / 0.1),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.06);
+  --shadow-dark: 0 4px 16px oklch(21.85% 0.0417 252.7 / 0.16);
+
+  --elevation-border: 0 0 0 var(--border-hairline) var(--color-card-border);
+  --elevation-raised-sm:
+    0 1px 2px oklch(21.85% 0.0417 252.7 / 0.05),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.04);
+  --elevation-raised:
+    0 1px 2px oklch(21.85% 0.0417 252.7 / 0.06),
+    0 4px 12px oklch(21.85% 0.0417 252.7 / 0.05),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.06);
+  --elevation-raised-hover:
+    0 2px 6px oklch(21.85% 0.0417 252.7 / 0.08),
+    0 8px 20px oklch(21.85% 0.0417 252.7 / 0.06),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.09);
+  --elevation-overlay:
+    0 4px 16px oklch(21.85% 0.0417 252.7 / 0.12),
+    0 16px 40px oklch(21.85% 0.0417 252.7 / 0.1),
+    0 0 0 var(--border-hairline) oklch(21.85% 0.0417 252.7 / 0.08);
 
   /* --- Rules --- */
   --border-hairline: 1px;
+  --border-hairline-retina: var(--border-hairline);
   --stroke-icon-light: 1.5;
 
   /* --- Legislature seats (hemicycle) ---
@@ -491,6 +510,29 @@
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --motion-linear: linear;
+
+  /* Semantic motion vocabulary (transitions-polish) */
+  --duration-stagger: 50ms;
+  --duration-micro: 100ms;
+  --duration-quick: 150ms;
+  --duration-fast: 200ms;
+  --duration-medium: 300ms;
+  --duration-slow: 450ms;
+  --duration-very-slow: 700ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-linear: linear;
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --distance-micro: 4px;
+  --distance-sm: 12px;
+  --distance-md: 24px;
+  --distance-lg: 48px;
+  --scale-press: 0.97;
+  --scale-hover: 1.02;
+  --blur-subtle: 4px;
+  --blur-medium: 8px;
+  --blur-heavy: 16px;
 
   /* --- Breakpoints (reference only — @media cannot read CSS custom properties)
          These are the canonical breakpoint values for Civica.
@@ -548,35 +590,37 @@ html:root {
   --width-record-body: 680px;
 }
 
-/* Dark mode override. Light mode remains the default token set above. */
-[data-theme="dark"] {
-  --color-bg: #16140f;
-  --color-bg-nav: color-mix(in oklab, #16140f 92%, transparent);
-  --color-surface-elevated: #221e16;
-  --color-select-bg: #2b2619;
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+  html:root {
+    --border-hairline-retina: 0.5px;
+  }
+}
 
-  --color-text-primary: #ebe6d6;
-  --color-text-85: rgba(235, 230, 214, 0.88);
-  --color-text-60: #c4bdae;
-  --color-text-50: rgba(235, 230, 214, 0.64);
-  --color-text-40: #aaa291; /* Steel — AA contrast on dark elevated surfaces */
-  --color-text-30: #b8b09f; /* Opaque so compact labels clear AA on elevated dark surfaces */
-  --color-text-25: #b8b09f; /* Quiet text — opaque for reliable AA contrast */
-  --color-text-20: rgba(235, 230, 214, 0.4);
+/* Dark mode override. Light mode remains the default token set above (OKLCH). */
+[data-theme="dark"] {
+  --color-bg: oklch(19.17% 0.0102 88.8);
+  --color-bg-nav: oklch(19.17% 0.0102 88.8 / 0.92);
+  --color-surface-elevated: oklch(23.68% 0.0158 84.5);
+  --color-select-bg: oklch(27.0% 0.0237 89.4);
+
+  --color-text-primary: oklch(92.45% 0.022 92.5);
+  --color-text-85: oklch(92.45% 0.022 92.5 / 0.88);
+  --color-text-60: oklch(79.99% 0.0221 86.0);
+  --color-text-50: oklch(92.45% 0.022 92.5 / 0.64);
+  --color-text-40: oklch(71.42% 0.0258 85.8); /* Steel — AA contrast on dark elevated surfaces */
+  --color-text-30: oklch(75.91% 0.0254 85.8); /* Opaque so compact labels clear AA on elevated dark surfaces */
+  --color-text-25: oklch(75.91% 0.0254 85.8); /* Quiet text — opaque for reliable AA contrast */
+  --color-text-20: oklch(92.45% 0.022 92.5 / 0.4);
 
   --color-accent: oklch(69% 0.13 45); /* Terracotta, lightened for dark */
 
-  --color-card-bg: #221e16;
-  --color-card-border: #3d382d;
-  --color-card-hover-bg: #2b2619;
-  --color-card-hover-border: #8a8370;
-  --color-divider: #3d382d;
-  --color-scrim: color-mix(
-    in oklab,
-    #000000 62%,
-    transparent
-  ); /* modal backdrop */
-  --color-stat-border: #3d382d;
+  --color-card-bg: oklch(23.68% 0.0158 84.5);
+  --color-card-border: oklch(34.23% 0.0197 86.4);
+  --color-card-hover-bg: oklch(27.0% 0.0237 89.4);
+  --color-card-hover-border: oklch(61.07% 0.029 90.2);
+  --color-divider: oklch(34.23% 0.0197 86.4);
+  --color-scrim: oklch(0% 0 0 / 0.62); /* modal backdrop */
+  --color-stat-border: oklch(34.23% 0.0197 86.4);
   --color-selection: oklch(34% 0.07 45);
   --color-surface-primary: var(--color-bg);
   --color-surface-secondary: var(--color-surface-elevated);
@@ -586,17 +630,18 @@ html:root {
   --color-border-default: var(--color-divider);
   --color-border-strong: var(--color-text-primary);
   --color-page-bg: var(--color-bg);
+  --color-image-outline: oklch(100% 0 0 / 0.1);
 
-  --color-grid-bg: #221e16;
-  --color-grid-cell: #16140f;
-  --color-grid-cell-hover: #2b2619;
-  --color-grid-row-hover: #221e16;
+  --color-grid-bg: oklch(23.68% 0.0158 84.5);
+  --color-grid-cell: oklch(19.17% 0.0102 88.8);
+  --color-grid-cell-hover: oklch(27.0% 0.0237 89.4);
+  --color-grid-row-hover: oklch(23.68% 0.0158 84.5);
 
-  --color-tooltip-bg: #221e16;
-  --color-tooltip-text: #c4bdae;
-  --color-tooltip-border: #3d382d;
+  --color-tooltip-bg: oklch(23.68% 0.0158 84.5);
+  --color-tooltip-text: oklch(79.99% 0.0221 86.0);
+  --color-tooltip-border: oklch(34.23% 0.0197 86.4);
 
-  --color-hemi-seat-text: rgba(235, 230, 214, 0.3);
+  --color-hemi-seat-text: oklch(92.45% 0.022 92.5 / 0.3);
 
   --color-success: oklch(68% 0.14 145);
   --color-warn: oklch(75% 0.14 75);
@@ -629,12 +674,12 @@ html:root {
   --color-branch-judicial: var(--color-status-success);
   --color-branch-monarchy: var(--series-b);
 
-  --color-status-active: #5caa6e;
-  --color-status-idle: #c4bdae;
-  --color-status-warn: #d4a04a;
-  --color-status-down: #b94328;
-  --color-on-warning: #1a1a1a;
-  --color-on-accent: #ffffff;
+  --color-status-active: oklch(67.2% 0.1178 149.8);
+  --color-status-idle: oklch(79.99% 0.0221 86.0);
+  --color-status-warn: oklch(73.84% 0.1197 77.5);
+  --color-status-down: oklch(54.28% 0.1581 34.3);
+  --color-on-warning: oklch(21.85% 0.0417 252.7);
+  --color-on-accent: oklch(100% 0 0);
 
   --tier-exceptional: oklch(66% 0.09 215); /* Deep Teal */
   --tier-strong: oklch(64% 0.11 155); /* Green */
@@ -658,24 +703,36 @@ html:root {
   --color-seat-unattributed: var(--color-select-bg);
   --color-seat-unattributed-ring: var(--color-text-40);
 
-  --color-branch-executive-bg: rgba(212, 118, 78, 0.15);
-  --color-branch-legislative-bg: rgba(78, 139, 212, 0.15);
-  --color-branch-monarchy-bg: rgba(180, 139, 255, 0.15);
+  --color-branch-executive-bg: oklch(63.4% 0.129 41.2 / 0.15);
+  --color-branch-legislative-bg: oklch(62.2% 0.125 256.4 / 0.15);
+  --color-branch-monarchy-bg: oklch(70.5% 0.154 297.6 / 0.15);
 
-  --color-badge-get: #21703f;
+  --color-badge-get: oklch(48.47% 0.109 152.2);
   --color-badge-post: oklch(52% 0.1 240);
-  --color-badge-text: #ebe6d6;
+  --color-badge-text: oklch(92.45% 0.022 92.5);
 
-  /* Soft elevation (matches the light-theme style); pure black at higher
-     opacity so it reads on dark surfaces. The `--shadow-hard-*` names are
-     legacy — the style is intentionally soft in both themes. */
-  --shadow-hard: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.5);
-  --shadow-hard-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-hard-md:
-    0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.45);
-  --shadow-hard-lg:
-    0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.55);
-  --shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.55);
+  /* Soft elevation + dark-surface hairline top edge */
+  --shadow-hard: 0 1px 2px oklch(0% 0 0 / 0.35), 0 8px 18px oklch(0% 0 0 / 0.5);
+  --shadow-hard-sm: 0 1px 2px oklch(0% 0 0 / 0.4);
+  --shadow-hard-md: 0 1px 2px oklch(0% 0 0 / 0.35), 0 4px 10px oklch(0% 0 0 / 0.45);
+  --shadow-hard-lg: 0 1px 2px oklch(0% 0 0 / 0.35), 0 12px 28px oklch(0% 0 0 / 0.55);
+  --shadow-dark: 0 4px 12px oklch(0% 0 0 / 0.55);
+
+  --elevation-raised-sm:
+    0 1px 2px oklch(0% 0 0 / 0.35),
+    inset 0 1px 0 oklch(100% 0 0 / 0.05);
+  --elevation-raised:
+    0 1px 2px oklch(0% 0 0 / 0.38),
+    0 8px 18px oklch(0% 0 0 / 0.48),
+    inset 0 1px 0 oklch(100% 0 0 / 0.06);
+  --elevation-raised-hover:
+    0 2px 6px oklch(0% 0 0 / 0.42),
+    0 12px 26px oklch(0% 0 0 / 0.52),
+    inset 0 1px 0 oklch(100% 0 0 / 0.08);
+  --elevation-overlay:
+    0 6px 18px oklch(0% 0 0 / 0.5),
+    0 20px 44px oklch(0% 0 0 / 0.6),
+    inset 0 1px 0 oklch(100% 0 0 / 0.08);
 
   --logo-fg: var(--color-text-primary);
 }
@@ -693,6 +750,7 @@ html {
      JS-driven with an explicit `behavior: "smooth"` (section navs, reader
      sidebars, constitution outline), which this rule does not affect. */
   scroll-behavior: auto;
+  scrollbar-gutter: stable;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -850,7 +908,13 @@ h6 {
   font-family: var(--font-heading);
   font-weight: var(--font-weight-regular);
   font-optical-sizing: auto;
+  text-wrap: balance;
   color: var(--color-text-primary);
+}
+
+dialog,
+[role="dialog"] {
+  overscroll-behavior: contain;
 }
 
 a {
@@ -1058,10 +1122,15 @@ a {
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background var(--motion-fast) var(--motion-ease-out),
-    border-color var(--motion-fast) var(--motion-ease-out),
-    box-shadow var(--motion-fast) var(--motion-ease-out),
-    color var(--motion-fast) var(--motion-ease-out);
+    background var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    box-shadow var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-micro) var(--ease-smooth-out);
+}
+
+.btn svg {
+  flex-shrink: 0;
 }
 
 .btn:focus-visible {
@@ -1086,10 +1155,12 @@ a {
 .btn__arrow {
   display: inline-flex;
   line-height: 1;
-  transition: transform var(--motion-fast) var(--motion-ease-out);
+  transition: transform var(--duration-quick) var(--ease-smooth-out);
 }
-.btn:hover .btn__arrow {
-  transform: translateX(2px);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .btn__arrow {
+    transform: translateX(2px);
+  }
 }
 
 /* Inline loading spinner (replaces the arrow position visually). */
@@ -1111,15 +1182,18 @@ a {
 .btn--primary {
   background: var(--color-text-primary);
   color: var(--color-page-bg);
-  box-shadow: var(--shadow-hard-sm);
+  box-shadow: var(--elevation-raised-sm);
 }
-.btn--primary:hover {
-  background: color-mix(in oklab, var(--color-text-primary), white 12%);
-  box-shadow: var(--shadow-hard-md);
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover {
+    background: color-mix(in oklab, var(--color-text-primary), white 12%);
+    box-shadow: var(--elevation-raised);
+  }
 }
 .btn--primary:active {
   background: color-mix(in oklab, var(--color-text-primary), black 8%);
-  box-shadow: var(--shadow-hard-sm);
+  box-shadow: var(--elevation-raised-sm);
+  transform: scale(var(--scale-press));
 }
 
 /* Site-header primary CTA ("Explore Countries") — wide-desktop only. Hidden
@@ -1139,17 +1213,19 @@ a {
   border-color: var(--color-card-border);
   color: var(--color-text-primary);
 }
-.btn--secondary:hover {
-  background: color-mix(
-    in oklab,
-    var(--color-text-primary) 6%,
-    var(--color-page-bg)
-  );
-  border-color: color-mix(
-    in oklab,
-    var(--color-text-primary) 24%,
-    var(--color-card-border)
-  );
+@media (hover: hover) and (pointer: fine) {
+  .btn--secondary:hover {
+    background: color-mix(
+      in oklab,
+      var(--color-text-primary) 6%,
+      var(--color-page-bg)
+    );
+    border-color: color-mix(
+      in oklab,
+      var(--color-text-primary) 24%,
+      var(--color-card-border)
+    );
+  }
 }
 .btn--secondary:active {
   background: color-mix(
@@ -1157,6 +1233,7 @@ a {
     var(--color-text-primary) 10%,
     var(--color-page-bg)
   );
+  transform: scale(var(--scale-press));
 }
 
 /* Tertiary — borderless, muted label. */
@@ -1164,13 +1241,15 @@ a {
   background: transparent;
   color: var(--color-text-60);
 }
-.btn--tertiary:hover {
-  background: color-mix(
-    in oklab,
-    var(--color-text-primary) 5%,
-    var(--color-page-bg)
-  );
-  color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .btn--tertiary:hover {
+    background: color-mix(
+      in oklab,
+      var(--color-text-primary) 5%,
+      var(--color-page-bg)
+    );
+    color: var(--color-text-primary);
+  }
 }
 .btn--tertiary:active {
   background: color-mix(
@@ -1178,6 +1257,7 @@ a {
     var(--color-text-primary) 9%,
     var(--color-page-bg)
   );
+  transform: scale(var(--scale-press));
 }
 
 /* Text — link-style CTA (the "Explore Factbook →" homepage feature link). */
@@ -1188,9 +1268,11 @@ a {
   padding-right: 0;
   color: var(--color-accent);
 }
-.btn--text:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .btn--text:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* Sizes. */
@@ -1773,12 +1855,37 @@ a {
    ============================================================ */
 
 .gov-badge {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
-  padding: 2px 8px;
+  line-height: 1.15;
+  padding: var(--chip-pad-y) var(--chip-pad-x);
   border-radius: var(--radius-chip);
   white-space: nowrap;
+}
+.gov-badge--parl { --gov-badge-hue: var(--gov-parl); }
+.gov-badge--pres { --gov-badge-hue: var(--gov-pres); }
+.gov-badge--semi { --gov-badge-hue: var(--gov-semi); }
+.gov-badge--mon { --gov-badge-hue: var(--gov-mon); }
+.gov-badge--theo { --gov-badge-hue: var(--gov-theo); }
+.gov-badge--parl,
+.gov-badge--pres,
+.gov-badge--semi,
+.gov-badge--mon,
+.gov-badge--theo {
+  gap: var(--space-1);
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--gov-badge-hue) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-badge-hue) 32%, transparent);
+}
+.gov-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--gov-badge-hue, currentColor);
+  flex-shrink: 0;
 }
 
 /* ============================================================
@@ -1787,21 +1894,26 @@ a {
 
 .cv-card {
   background: var(--color-card-bg);
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
-  padding: 20px 24px;
+  border: var(--border-hairline) solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--elevation-raised-sm);
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+    background-color var(--duration-fast) var(--ease-smooth-out),
+    border-color var(--duration-fast) var(--ease-smooth-out),
+    box-shadow var(--duration-fast) var(--ease-smooth-out);
 }
 
 .cv-card--interactive {
   cursor: pointer;
 }
 
-.cv-card--interactive:hover {
-  background: var(--color-card-hover-bg);
-  border-color: var(--color-card-hover-border);
+@media (hover: hover) and (pointer: fine) {
+  .cv-card--interactive:hover {
+    background: var(--color-card-hover-bg);
+    border-color: var(--color-card-hover-border);
+    box-shadow: var(--elevation-raised);
+  }
 }
 
 /* ============================================================
@@ -2300,10 +2412,13 @@ a {
 }
 
 .index-continent-chip {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-13);
-  padding: 6px 14px;
+  line-height: 1.15;
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border-radius: var(--radius-chip);
   text-decoration: none;
   background: var(--color-card-bg);
@@ -3301,7 +3416,8 @@ a {
 .record-tag-chip {
   cursor: default;
   font-size: var(--text-13);
-  padding: 4px 11px;
+  line-height: 1.15;
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
 }
 
 .record-sidebar-colophon {
@@ -3600,28 +3716,39 @@ a {
 }
 
 .post-share-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--color-divider);
-  padding: 7px 10px;
+  gap: var(--space-3);
+  border: var(--border-hairline) solid var(--color-divider);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-4);
   color: var(--color-text-60);
   text-decoration: none;
   background: transparent;
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-12);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--text-13);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-micro) var(--ease-smooth-out);
 }
 
-.post-share-btn:hover {
-  background: var(--color-surface-elevated);
-  color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .post-share-btn:hover {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-card-hover-border);
+    color: var(--color-text-primary);
+  }
+}
+
+.post-share-btn:active {
+  transform: scale(var(--scale-press));
 }
 
 /* Prose */

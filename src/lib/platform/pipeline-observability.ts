@@ -559,12 +559,24 @@ export async function loadPipelineAlertRows(
 ): Promise<PipelineAlertRow[]> {
   const since = new Date(now.getTime() - 370 * 24 * 60 * 60 * 1_000);
   const result = await db.execute(sql`
-    SELECT DISTINCT ON (pipeline_id)
-      pipeline_id, trigger_kind, schedule_slot, status, started_at, completed_at,
-      rows_read, rows_written, rows_rejected
-    FROM production_pipeline_runs
-    WHERE started_at >= ${since}
-    ORDER BY pipeline_id, started_at DESC
+    SELECT * FROM (
+      SELECT DISTINCT ON (pipeline_id)
+        pipeline_id, trigger_kind, schedule_slot, status, started_at, completed_at,
+        rows_read, rows_written, rows_rejected
+      FROM production_pipeline_runs
+      WHERE started_at >= ${since}
+      ORDER BY pipeline_id, started_at DESC
+    ) AS latest_overall
+    UNION
+    SELECT * FROM (
+      SELECT DISTINCT ON (pipeline_id)
+        pipeline_id, trigger_kind, schedule_slot, status, started_at, completed_at,
+        rows_read, rows_written, rows_rejected
+      FROM production_pipeline_runs
+      WHERE started_at >= ${since}
+        AND trigger_kind = 'scheduled'
+      ORDER BY pipeline_id, started_at DESC
+    ) AS latest_scheduled
   `);
   return rowsFromQuery(result).flatMap((row) => {
     const startedAt = asDate(row.started_at);

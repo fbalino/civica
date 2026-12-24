@@ -61,8 +61,8 @@ test("masthead map activation and attribution are independently focusable siblin
 
 test("the accessibility contract rejects a nested attribution link", () => {
   const invalid = tileSource.replace(
-    "</button>\n        <span className=\"country-map-attribution\"",
-    '<a href="https://example.test">Map data</a></button>\n        <span className="country-map-attribution"',
+    /(\s*<\/button>\s*<\/div>\s*<span className="country-map-attribution")/,
+    '<a href="https://example.test">Map data</a>$1',
   );
   assert.deepEqual(auditTileSource(invalid), [
     "map activation button contains an attribution link",

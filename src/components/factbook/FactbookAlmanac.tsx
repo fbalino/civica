@@ -14,6 +14,7 @@ import {
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 /** One country row as fed to the almanac. */
 export interface FactbookAlmanacCountry {
@@ -273,10 +274,7 @@ export function FactbookAlmanac({
             is sourced, structured, and ready to cite.
           </>
         }
-        engraving={{
-          src: "/engravings/pages/countries.webp",
-          darkSrc: "/engravings/pages/countries-dark.webp",
-        }}
+        engraving={pageHeroArt("countries")}
         search={
           <CountrySearchCombobox
             countries={searchOptions}

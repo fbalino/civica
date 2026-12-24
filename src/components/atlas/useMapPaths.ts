@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { feature } from "topojson-client";
 import worldAtlas from "world-atlas/countries-110m.json";
 import { type Country, WORLD_PATHS } from "./data";
@@ -8,6 +8,7 @@ import {
   type MapPath,
   geomBBoxArea,
   geomCentroid,
+  geomFocusBounds,
   geomToPath,
 } from "./map-geom";
 
@@ -35,6 +36,7 @@ export function buildBundledMapPaths(
       neId,
       centroid: geomCentroid(geometry, ourId),
       area: geomBBoxArea(geometry),
+      focusBounds: geomFocusBounds(geometry),
     };
   });
 }
@@ -47,45 +49,30 @@ export function buildFallbackMapPaths(countries: Country[]): MapPath[] {
     neId: "",
     centroid: data.label,
     area: 1000,
+    focusBounds: null,
   }));
 }
 
 /**
- * Converts the bundled world-atlas TopoJSON to SVG paths using our
- * Equirectangular helpers in map-geom.ts, then links each path to a Country by
- * NE_ID lookup. Falls back to the curated WORLD_PATHS set in ./data if the
- * bundled conversion fails.
- *
- * Used by both AtlasApp (legacy /) and the standalone (reader)/atlas pages.
+ * Converts the bundled world-atlas TopoJSON to SVG paths synchronously using our
+ * Equirectangular helpers in map-geom.ts, linking each path to a Country by
+ * NE_ID lookup. Falls back to curated WORLD_PATHS if bundled conversion throws.
  */
 export function useMapPaths(
   countries: Country[],
   neIdToOurs: Record<string, string>,
 ): { mapPaths: MapPath[]; mapLoaded: boolean } {
-  const [mapPaths, setMapPaths] = useState<MapPath[]>([]);
-  const [mapLoaded, setMapLoaded] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    function load() {
-      try {
-        const paths = buildBundledMapPaths(countries, neIdToOurs);
-        if (cancelled) return;
-        setMapPaths(paths);
-        setMapLoaded(true);
-      } catch {
-        const paths = buildFallbackMapPaths(countries);
-        if (!cancelled) {
-          setMapPaths(paths);
-          setMapLoaded(true);
-        }
-      }
+  return useMemo(() => {
+    try {
+      return {
+        mapPaths: buildBundledMapPaths(countries, neIdToOurs),
+        mapLoaded: true,
+      };
+    } catch {
+      return {
+        mapPaths: buildFallbackMapPaths(countries),
+        mapLoaded: true,
+      };
     }
-    load();
-    return () => {
-      cancelled = true;
-    };
   }, [countries, neIdToOurs]);
-
-  return { mapPaths, mapLoaded };
 }

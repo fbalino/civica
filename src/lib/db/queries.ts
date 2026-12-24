@@ -157,20 +157,6 @@ export async function getFactbookSections(jurisdictionId: string) {
     .orderBy(asc(countryFactbookSections.displayOrder));
 }
 
-export async function getFactbookSection(
-  jurisdictionId: string,
-  sectionName: string,
-) {
-  const results = await db
-    .select()
-    .from(countryFactbookSections)
-    .where(
-      sql`${countryFactbookSections.jurisdictionId} = ${jurisdictionId} AND ${countryFactbookSections.sectionName} = ${sectionName}`,
-    )
-    .limit(1);
-  return results[0] ?? null;
-}
-
 export async function getCountryFacts(
   jurisdictionId: string,
   category?: string,
@@ -184,60 +170,6 @@ export async function getCountryFacts(
         : eq(countryFacts.jurisdictionId, jurisdictionId),
     );
   return query;
-}
-
-export async function rankCountriesByFact(
-  factKey: string,
-  direction: "asc" | "desc" = "desc",
-  limit = 20,
-) {
-  // `country_facts` carries one row per (jurisdiction, fact_key, source).
-  // Rank over a deduplicated set — one row per (jurisdiction, fact_key) —
-  // so a country can never repeat or inflate the ordering once a second
-  // source row exists. DISTINCT ON picks the canonical row per country by
-  // preferring status='active' (NULL treated as active for legacy rows),
-  // then the most recent vintage (as_of, then retrieved_at). This is a
-  // no-op today (single source per fact) but correct once a second source
-  // appears.
-  const canonicalFact = db
-    .selectDistinctOn([countryFacts.jurisdictionId, countryFacts.factKey])
-    .from(countryFacts)
-    .where(
-      sql`${countryFacts.factKey} = ${factKey} AND ${countryFacts.factValueNumeric} IS NOT NULL`,
-    )
-    .orderBy(
-      countryFacts.jurisdictionId,
-      countryFacts.factKey,
-      sql`(${countryFacts.status} = 'active' OR ${countryFacts.status} IS NULL) DESC`,
-      sql`${countryFacts.asOf} DESC NULLS LAST`,
-      desc(countryFacts.retrievedAt),
-    )
-    .as("canonical_fact");
-
-  return db
-    .select({
-      jurisdiction: jurisdictions,
-      // Select the specific fact columns the consumers use (rankings page)
-      // — Drizzle cannot select a whole multi-column subquery as one field.
-      fact: {
-        factValueNumeric: canonicalFact.factValueNumeric,
-        factValue: canonicalFact.factValue,
-        sourceId: canonicalFact.sourceId,
-        retrievedAt: canonicalFact.retrievedAt,
-        asOf: canonicalFact.asOf,
-      },
-    })
-    .from(canonicalFact)
-    .innerJoin(
-      jurisdictions,
-      eq(canonicalFact.jurisdictionId, jurisdictions.id),
-    )
-    .orderBy(
-      direction === "desc"
-        ? desc(canonicalFact.factValueNumeric)
-        : asc(canonicalFact.factValueNumeric),
-    )
-    .limit(limit);
 }
 
 /**
@@ -521,63 +453,6 @@ export async function getJurisdictionsBySlugs(slugs: string[]) {
     ...row,
     jurisdictionStatus: buildJurisdictionStatusPresentation(row),
     governmentClassification: classificationMap.get(row.id) ?? null,
-  }));
-}
-
-export async function getCountryRankings(jurisdictionId: string) {
-  const keys = [
-    "population",
-    "gdp_ppp",
-    "total_area",
-    "life_expectancy",
-    "gdp_per_capita_ppp",
-  ];
-  // `country_facts` carries one row per (jurisdiction, fact_key, source).
-  // Rank/count over a deduplicated set — one canonical row per
-  // (jurisdiction, fact_key) — so a second source row can never inflate a
-  // country's rank/total or let a country rank against its own duplicate.
-  // The DISTINCT ON canonical-selection rule mirrors `rankCountriesByFact`
-  // above: prefer status='active' (NULL treated as active for legacy rows),
-  // then the most recent vintage (as_of, then retrieved_at). No-op today
-  // (single source per fact) but correct once a second source appears.
-  const result = await db.execute(sql`
-    SELECT fact_key, rank, total
-    FROM (
-      SELECT
-        fact_key,
-        jurisdiction_id,
-        RANK() OVER (PARTITION BY fact_key ORDER BY fact_value_numeric DESC) AS rank,
-        COUNT(*) OVER (PARTITION BY fact_key) AS total
-      FROM (
-        SELECT DISTINCT ON (jurisdiction_id, fact_key)
-          jurisdiction_id,
-          fact_key,
-          fact_value_numeric
-        FROM country_facts
-        WHERE fact_key IN ${keys} AND fact_value_numeric IS NOT NULL
-        ORDER BY
-          jurisdiction_id,
-          fact_key,
-          (status = 'active' OR status IS NULL) DESC,
-          as_of DESC NULLS LAST,
-          retrieved_at DESC
-      ) canonical_facts
-    ) ranked
-    WHERE jurisdiction_id = ${jurisdictionId}
-  `);
-  const rows = Array.isArray(result)
-    ? result
-    : ((result as { rows: unknown[] }).rows ?? []);
-  return (
-    rows as {
-      fact_key: string;
-      rank: string | number;
-      total: string | number;
-    }[]
-  ).map((r) => ({
-    key: r.fact_key,
-    rank: Number(r.rank),
-    total: Number(r.total),
   }));
 }
 
@@ -1960,71 +1835,6 @@ export async function getCIByGovernmentTypeDots(
   }));
 }
 
-export async function getGovTypeTrajectory() {
-  const release = await loadPublishedCiRelease();
-  const result = await db.execute(sql`
-    SELECT
-      cs.quarter,
-      j.id               AS "jurisdictionId",
-      j.government_type  AS "governmentType",
-      j.government_type_detail AS "governmentTypeDetail",
-      j.slug,
-      j.iso3,
-      cs.score,
-      cs.score_lower AS "scoreLower",
-      cs.score_upper AS "scoreUpper",
-      cs.completeness_flag AS "completenessFlag",
-      cs.vintage_label AS "vintageLabel",
-      cs.supersedes_vintage_label AS "supersedesVintageLabel",
-      cs.rank,
-      cs.total_ranked AS "totalRanked",
-      cs.is_partial AS "isPartial",
-      cs.dimensions_available AS "dimensionsAvailable",
-      cs.missing_dimensions AS "missingDimensions",
-      cs.methodology_version AS "methodologyVersion",
-      cs.release_id AS "releaseId",
-      cs.content_hash AS "contentHash",
-      cs.derivation_version_key AS "derivationVersionKey",
-      cs.derivation_versions AS "derivationVersions"
-    FROM ci_composite_scores cs
-    JOIN jurisdictions j ON cs.jurisdiction_id = j.id
-    WHERE cs.methodology_version = ${release.methodologyVersion}
-      AND cs.quarter = ${release.quarter}
-      AND cs.release_id = ${release.releaseId}
-      AND j.government_type IS NOT NULL
-      AND j.type = 'sovereign_state'
-    ORDER BY cs.quarter ASC, j.government_type ASC, cs.score DESC
-  `);
-  const rows = Array.isArray(result)
-    ? result
-    : ((result as { rows?: unknown[] }).rows ?? []);
-  const typedRows = rows as Array<{
-    quarter: string;
-    jurisdictionId: string;
-    governmentType: string;
-    governmentTypeDetail?: string | null;
-    slug: string;
-    iso3?: string | null;
-    score: number;
-  } & Record<string, unknown>>;
-  for (const row of typedRows) {
-    assertCiReleaseCompositeRow(row as never, release.releaseId);
-  }
-  const classificationMap = await buildGovernmentClassificationMap(
-    typedRows.map((row) => ({
-      id: row.jurisdictionId,
-      slug: row.slug,
-      iso3: row.iso3 ?? null,
-      governmentType: row.governmentType ?? null,
-      governmentTypeDetail: row.governmentTypeDetail ?? null,
-    })),
-  );
-  return typedRows.map((row) => ({
-    ...row,
-    governmentClassification: classificationMap.get(row.jurisdictionId) ?? null,
-  }));
-}
-
 export async function getCIMethodology(versionId?: string) {
   const [row] = await db
     .select()
@@ -2037,13 +1847,6 @@ export async function getCIMethodology(versionId?: string) {
     )
     .limit(1);
   return row ?? null;
-}
-
-export async function getCIMethodologyHistory() {
-  return db
-    .select()
-    .from(ciMethodologyVersions)
-    .orderBy(desc(ciMethodologyVersions.publishedAt));
 }
 
 /**
@@ -2117,65 +1920,6 @@ export async function getBillsForJurisdiction(slug: string, limit = 10) {
     .limit(limit);
 
   return { jurisdiction: j[0], rows };
-}
-
-/**
- * Phase 5.4 — Civica Conditions companion layer.
- * Returns the latest published score row for Conditions dimensions for a given
- * jurisdictionId under the specified methodologyVersion. The economic
- * component ledger is intentionally separate: ATL-028 does not authorize an
- * economic-stability score from a current-year growth observation.
- *
- * At most two rows are returned (one per currently scoreable dimension). If a
- * dimension has no published score, it is absent — callers render an honest
- * placeholder.
- */
-export async function getCivicaConditionsForJurisdiction(
-  jurisdictionId: string,
-  methodologyVersion: string = CURRENT_CONDITIONS_METHODOLOGY_VERSION,
-) {
-  // For each dimension, pick the row with the latest quarter.
-  const rows = await db.execute(sql`
-    SELECT DISTINCT ON (ccs.dimension)
-      ccs.dimension,
-      ccs.quarter,
-      ccs.normalized_score  AS "normalizedScore",
-      ccs.raw_value         AS "rawValue",
-      ccs.source_id         AS "sourceId",
-      ccs.dataset_year      AS "datasetYear",
-      ccs.methodology_version AS "methodologyVersion",
-      ccs.calculation_key   AS "calculationKey",
-      ccc.reference_year    AS "referenceYear",
-      ccc.alignment_status  AS "alignmentStatus",
-      s.name                AS "sourceName"
-    FROM civica_conditions_scores ccs
-    INNER JOIN civica_conditions_calculations ccc
-      ON ccc.calculation_key = ccs.calculation_key
-    LEFT JOIN sources s ON ccs.source_id = s.id
-    WHERE ccs.jurisdiction_id = ${jurisdictionId}
-      AND ccs.methodology_version = ${methodologyVersion}
-      AND ccc.alignment_status = 'aligned'
-      AND ccs.dimension <> 'economic_stability'
-    ORDER BY ccs.dimension, ccs.quarter DESC
-  `);
-
-  const raw = Array.isArray(rows)
-    ? rows
-    : ((rows as { rows?: unknown[] }).rows ?? []);
-
-  return raw as Array<{
-    dimension: string;
-    quarter: string;
-    normalizedScore: number;
-    rawValue: number | null;
-    sourceId: string;
-    datasetYear: number;
-    methodologyVersion: string;
-    calculationKey: string;
-    referenceYear: number;
-    alignmentStatus: "aligned";
-    sourceName: string | null;
-  }>;
 }
 
 /**

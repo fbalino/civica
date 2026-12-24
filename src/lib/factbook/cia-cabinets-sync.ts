@@ -324,7 +324,7 @@ export function officeTypeForCategory(cat: PositionCategory): string {
 // "State Council" premier likewise carries a comma-qualifier and is a head of
 // government; it is matched explicitly.
 const HEAD_TITLE_RE =
-  /^(fed\.?\s+|federal\s+)?(pres\.?|president|king|queen|monarch|emir|amir|sultan|emperor|empress|pope|supreme leader|prime min\.?|prime minister|premier|chancellor|chief of state|head of (state|government)|co[- ]?prince|grand duke|grand duchess|sovereign prince|yang di-?pertuan|captain[- ]regent|paramount)(\s+of\b|,\s*state council\b|\s*$|\s*&|\s+and\b)/i;
+  /^(?:(?:acting|caretaker|interim|transitional)\s+)?(?:fed\.?\s+|federal\s+)?(?:(?:acting|caretaker|interim|transitional)\s+)?(pres\.?|president|king|queen|monarch|emir|amir|sultan|emperor|empress|pope|supreme leader|prime min\.?|prime minister|premier|chancellor|chief of state|head of (state|government)|co[- ]?prince|grand duke|grand duchess|sovereign prince|yang di-?pertuan|captain[- ]regent|paramount)(?:\s+of\b|,\s*(?:state council|transitional|interim|provisional|military|sovereignty|presidential\s+(?:council|commission)|supreme\s+(?:political|military|council)|national\s+(?:transitional|salvation|liberation|defense|defence)\s+council)\b|\s*$|\s*&|\s+and\b)/i;
 
 const DEPUTY_TITLE_RE =
   /\b(vice pres\.?|vice president|deputy prime min\.?|deputy prime minister|vice premier|deputy premier|vice chancellor|first vice|second vice|deputy chair(man|person)? of|vice[- ]?chair(man|person)?)\b/i;

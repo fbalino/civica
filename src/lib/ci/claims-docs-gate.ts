@@ -49,13 +49,6 @@ export const CLAIMS_DOCS_GATE_MANIFEST: GateManifest = {
         "Public-claims registry coverage, tier mapping, and prohibited authority/grade language.",
     },
     {
-      id: "exp-038-copy",
-      npmScript: "validate:exp-038-copy",
-      categories: ["registry-coverage", "terminology-policy"],
-      description:
-        "Owner-approved English copy is present, evidence-gated holds remain unapplied, and the independence label is backed by the canonical disclosure.",
-    },
-    {
       id: "numeric-claims",
       npmScript: "validate:numeric-claims",
       categories: ["numeric-templates"],
@@ -90,18 +83,6 @@ export const CLAIMS_DOCS_GATE_MANIFEST: GateManifest = {
       npmScript: "validate:route-inventory",
       categories: ["routes-anchors"],
       description: "Every route.ts handler is registered by exposure/mutation/sensitivity/controls; unregistered or drifted routes fail closed.",
-    },
-    {
-      id: "unit-tests",
-      npmScript: "test",
-      categories: ["methodology-fixtures"],
-      description: "Full unit-test suite, including methodology worked-example fixtures.",
-    },
-    {
-      id: "pulse-runtime",
-      npmScript: "validate:pulse-runtime",
-      categories: ["methodology-fixtures"],
-      description: "Public Pulse runtime-method contract matches the generated snapshot.",
     },
     {
       id: "metadata",

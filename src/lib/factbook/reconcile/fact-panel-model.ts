@@ -12,6 +12,7 @@ import { reconciliation } from "@/lib/content/site-state";
 import { growthMethodologyLabel } from "@/lib/data/growth-methodology";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
+import { sourceName } from "./api";
 import {
   buildFactEvidenceSummary,
   lineageForFactRow,
@@ -49,28 +50,6 @@ export function factSourceRefOf(
   };
 }
 
-const SOURCE_LABELS: Record<string, string> = {
-  cia_factbook: "CIA World Factbook",
-  wikidata: "Wikidata",
-  world_bank: "World Bank",
-  imf_weo: "IMF (WEO)",
-  un_data: "UN Statistics Division",
-  unesco_uis: "UNESCO Institute for Statistics",
-  who_gho: "WHO Global Health Observatory",
-  oecd_stat: "OECD.Stat",
-  fao_faostat: "FAO FAOSTAT",
-  iea_data: "International Energy Agency",
-  ilo_ilostat: "ILO ILOSTAT",
-  eurostat: "Eurostat",
-  wto_stats: "WTO Stats",
-  vdem: "V-Dem",
-  undp_hdi: "UNDP HDR",
-};
-
-function sourceLabel(sourceId: string): string {
-  return SOURCE_LABELS[sourceId] ?? sourceId;
-}
-
 function formatNumeric(v: number, factKey: string): string {
   // Percentages (rate_pct, _pct, _pct_gdp, growth_rate, inflation_rate,
   // and other rate-shaped fact-keys whose envelope.isPercent is true).
@@ -91,13 +70,13 @@ function formatNumeric(v: number, factKey: string): string {
   }
   if (factKey.includes("usd_billions")) {
     if (v >= 1000) return `$${(v / 1000).toFixed(2)}T`;
-    return `$${v.toLocaleString(undefined, { maximumFractionDigits: 1 })}B`;
+    return `$${v.toLocaleString("en-US", { maximumFractionDigits: 1 })}B`;
   }
   // GDP per capita is a USD figure that should NOT be scaled to T/B/M
   // (always in the $1k–$200k range). Check before the generic `_usd`
   // bucket since per-capita keys also end with `_usd`.
   if (factKey === "gdp_per_capita_usd" || factKey === "gni_per_capita_ppp_usd") {
-    return `$${v.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    return `$${v.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
   }
   // USD totals (raw dollars) — exports/imports/current account balance/
   // budget/forex reserves. Display with $-sign + B/T scale where useful.
@@ -109,16 +88,16 @@ function formatNumeric(v: number, factKey: string): string {
       return `${v < 0 ? "-" : ""}$${(abs / 1_000_000_000).toFixed(1)}B`;
     if (abs >= 1_000_000)
       return `${v < 0 ? "-" : ""}$${(abs / 1_000_000).toFixed(1)}M`;
-    return `${v < 0 ? "-" : ""}$${abs.toLocaleString(undefined, {
+    return `${v < 0 ? "-" : ""}$${abs.toLocaleString("en-US", {
       maximumFractionDigits: 0,
     })}`;
   }
   if (factKey === "population_total" || factKey === "population") {
     if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(2)}B`;
     if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-    return v.toLocaleString();
+    return v.toLocaleString("en-US");
   }
-  return v.toLocaleString();
+  return v.toLocaleString("en-US");
 }
 
 /**
@@ -176,9 +155,10 @@ function shouldStackValue(value: string): boolean {
 export function buildFactSourcePanel(
   factKey: string,
   resolverOutput: ResolverOutput,
+  jurisdictionIso3: string | null = resolverOutput.jurisdictionIso3 ?? null,
 ): FactSourcePanel {
   const canonicalId = resolverOutput.canonical?.id ?? null;
-  const evidence = buildFactEvidenceSummary(resolverOutput);
+  const evidence = buildFactEvidenceSummary(resolverOutput, jurisdictionIso3);
 
   // Order rows: canonical first, then other active, then rejected.
   const ordered = [...resolverOutput.all].sort((a, b) => {
@@ -211,10 +191,10 @@ export function buildFactSourcePanel(
     })),
     rows: ordered.map((row) => {
       const value = formatValue(row, factKey);
-      const lineage = lineageForFactRow(row, factKey);
+      const lineage = lineageForFactRow(row, factKey, jurisdictionIso3);
       return {
         id: row.id,
-        sourceLabel: sourceLabel(row.sourceId),
+        sourceLabel: sourceName(row.sourceId),
         isCanonical: row.id === canonicalId,
         isRejected: row.status === "rejected",
         isProjected: row.valueType === "projected",

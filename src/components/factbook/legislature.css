@@ -273,31 +273,37 @@
 }
 .party-browser-sort {
   display: inline-flex;
-  border: 1px solid var(--color-stat-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-select-bg);
+  border: var(--border-hairline) solid var(--color-card-border);
+  border-radius: var(--radius-control);
 }
 .party-browser-sort-btn {
   font-family: var(--font-body);
   font-size: var(--text-12);
   font-weight: var(--font-weight-medium);
-  padding: 5px 11px;
+  padding: var(--space-2) var(--space-4);
   border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text-60);
   cursor: pointer;
-  transition: background var(--motion-fast) var(--motion-ease),
-    color var(--motion-fast) var(--motion-ease);
+  transition:
+    background var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out),
+    box-shadow var(--duration-quick) var(--ease-smooth-out);
 }
-.party-browser-sort-btn + .party-browser-sort-btn {
-  border-left: 1px solid var(--color-stat-border);
-}
-.party-browser-sort-btn:hover {
-  background: var(--color-surface-elevated);
+@media (hover: hover) and (pointer: fine) {
+  .party-browser-sort-btn:hover:not(.is-active) {
+    color: var(--color-text-primary);
+  }
 }
 .party-browser-sort-btn.is-active {
   background: var(--color-text-primary);
   color: var(--color-bg);
+  box-shadow: var(--elevation-raised-sm);
 }
 
 .party-browser-list {
@@ -374,14 +380,15 @@
   font-family: var(--font-body);
   font-size: var(--text-12);
   font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-sm);
-  padding: 2px 8px;
+  line-height: 1.15;
+  border-radius: var(--radius-chip);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
   white-space: nowrap;
 }
 .party-browser-tag--gov {
   background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-page-bg));
-  border: 1px solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
-  color: color-mix(in oklab, var(--color-status-success), black 32%);
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
+  color: var(--color-text-primary);
 }
 .party-browser-bar {
   height: 4px;

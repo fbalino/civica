@@ -1,10 +1,14 @@
-import { loadAtlasData, loadAtlasLayerData } from "@/lib/atlas/load-atlas-data";
+import {
+  emptyAtlasLayerData,
+  loadAtlasData,
+  loadAtlasLayerData,
+} from "@/lib/atlas/load-atlas-data";
+import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import type { Country } from "@/components/atlas/data";
 import { AtlasStandaloneClient } from "@/components/atlas/AtlasStandaloneClient";
-import { parseLayerParam } from "@/lib/atlas/map-layers";
 import { withOg } from "@/lib/og";
 
-export const revalidate = 0;
+export const revalidate = 2592000;
 
 export async function generateMetadata() {
   return {
@@ -21,23 +25,18 @@ export async function generateMetadata() {
   };
 }
 
-// Standalone /atlas (Option B, Phase 2): the choropleth world map rendered
-// directly inside the root layout (SiteHeader + main + footer), with NO
-// three-pane shell, no left/right rails, no ShellContext. The map fills the
-// viewport below the header; clicking a country opens its factbook entry.
-export default async function AtlasMapPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const sp = await searchParams;
-  const layerParam = sp.layer;
-  const initialLayer = parseLayerParam(
-    Array.isArray(layerParam) ? layerParam[0] : layerParam,
-  );
+// Standalone /atlas: page-cached choropleth world map directly inside the root
+// layout; URL ?layer= is synced client-side so requests never bypass the cache.
+export default async function AtlasMapPage() {
   const [{ countries: dbCountries }, layerData] = await Promise.all([
-    loadAtlasData(),
-    loadAtlasLayerData(),
+    readOrCredentialFreeFallback(
+      () => loadAtlasData({ mode: "map" }),
+      () => ({ countries: [], chambers: {} }),
+    ),
+    readOrCredentialFreeFallback(
+      () => loadAtlasLayerData(),
+      () => emptyAtlasLayerData(),
+    ),
   ]);
   const countries: Country[] = dbCountries.map((c) => ({
     id: c.id,
@@ -51,8 +50,6 @@ export default async function AtlasMapPage({
     pop: c.pop,
     gdp: c.gdp,
     capital: c.capital,
-    featured: c.featured,
-    masthead: c.masthead,
     jurisdictionStatus: c.jurisdictionStatus,
   }));
 
@@ -61,7 +58,6 @@ export default async function AtlasMapPage({
       countries={countries}
       layerData={layerData.values}
       layerSources={layerData.sources}
-      initialLayer={initialLayer}
     />
   );
 }

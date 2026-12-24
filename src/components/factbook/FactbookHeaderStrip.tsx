@@ -37,45 +37,19 @@ function MetaPill({
     "factbook-meta-pill--government",
   );
   const valueSpan = (
-    <span
-      className="factbook-meta-pill-value"
-      style={{
-        color: valueCanTruncate ? "inherit" : "var(--color-text-primary)",
-      }}
-    >
-      {value}
-    </span>
+    <span className="factbook-meta-pill-value">{value}</span>
   );
   return (
     <span
       className={`factbook-meta-pill${className ? ` ${className}` : ""}`}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        fontSize: "var(--text-15)",
-        lineHeight: 1,
-        color: "var(--color-text-60)",
-        whiteSpace: "nowrap",
-      }}
     >
       <span
         aria-hidden
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          background: dotColor ?? "var(--color-text-40)",
-          alignSelf: "center",
-          flexShrink: 0,
-        }}
+        className="factbook-meta-pill__dot"
+        style={dotColor ? { background: dotColor } : undefined}
       />
       {label && (
-        <span
-          style={{ color: "var(--color-text-40)", fontSize: "var(--text-15)" }}
-        >
-          {label}
-        </span>
+        <span className="factbook-meta-pill__label">{label}</span>
       )}
       {valueCanTruncate && !note ? (
         <Tooltip
@@ -159,7 +133,7 @@ interface FactbookHeaderStripProps {
   engravingDarkSrc?: string | null;
   /** Disclosure variant for the shared hero-art shell. Photographic assets are
    *  still AI-assisted, non-documentary editorial images. */
-  heroArtKind?: "engraving" | "photographic";
+  heroArtKind?: "engraving" | "photographic" | "watercolor";
   /** Short description of what the engraving depicts (e.g. "Mount Fuji with a
    *  five-storied pagoda…"). Rendered as a subtle caption over the hero scrim.
    *  Only passed when an engraving actually exists; null → no caption. */
@@ -179,7 +153,7 @@ function formatPop(n: number | null): string | null {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return n.toLocaleString();
+  return n.toLocaleString("en-US");
 }
 
 function formatGdp(n: number | null | undefined): string | null {
@@ -187,7 +161,7 @@ function formatGdp(n: number | null | undefined): string | null {
   if (n >= 1_000_000_000_000) return `$${(n / 1_000_000_000_000).toFixed(1)}T`;
   if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`;
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  return `$${n.toLocaleString()}`;
+  return `$${n.toLocaleString("en-US")}`;
 }
 
 function splitGovernmentTypeLabel(label: string): {
@@ -290,7 +264,9 @@ export function FactbookHeaderStrip({
               <span className="factbook-hero-caption-label">
                 {heroArtKind === "photographic"
                   ? "Editorial image"
-                  : "Editorial engraving"}
+                  : heroArtKind === "watercolor"
+                    ? "Editorial painting"
+                    : "Editorial engraving"}
               </span>
               {heroCaption ? (
                 engravingDarkSrc && heroDarkCaption ? (

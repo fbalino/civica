@@ -33,6 +33,14 @@ function eligibleSourceCount(output: ResolverOutput): number {
   return new Set(pool.map((row) => row.sourceId)).size;
 }
 
+function isWithinToleranceAgreement(output: ResolverOutput): boolean {
+  if (output.decisionReason === "canonical_only_legacy") return false;
+  if (output.agreementStatus !== undefined) {
+    return output.agreementStatus === "within_tolerance";
+  }
+  return output.decisionReason === "agreement";
+}
+
 export function buildCountryEvidenceCoverage(input: {
   coverageSnapshotAt: string;
   coverage: CoverageBreakdown;
@@ -51,16 +59,14 @@ export function buildCountryEvidenceCoverage(input: {
   const agreement =
     outputs?.filter(
       (output) =>
-        eligibleSourceCount(output) > 1 &&
-        output.decisionReason === "agreement",
+        eligibleSourceCount(output) > 1 && isWithinToleranceAgreement(output),
     ).length ?? null;
   const multiSource =
     outputs?.filter((output) => eligibleSourceCount(output) > 1).length ?? null;
   const selectedDifference =
     outputs?.filter(
       (output) =>
-        eligibleSourceCount(output) > 1 &&
-        output.decisionReason !== "agreement",
+        eligibleSourceCount(output) > 1 && !isWithinToleranceAgreement(output),
     ).length ?? null;
 
   return {
