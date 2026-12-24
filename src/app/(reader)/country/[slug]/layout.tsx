@@ -282,14 +282,17 @@ export default async function CountryLayout({
               "cia_factbook") ? (
             <>
               Some figures reconciled across multiple sources via Civica&apos;s
-              methodology ({reconciliation.version.replace(/-beta$/, "")}
-              {reconciliation.status === "beta" ? (
-                <>
-                  {" "}
-                  <BetaChip />
-                </>
-              ) : null}
-              ).{" "}
+              methodology{" "}
+              <span className="factbook-reconciliation-notice__nowrap">
+                ({reconciliation.version.replace(/-beta$/, "")}
+                {reconciliation.status === "beta" ? (
+                  <>
+                    {" "}
+                    <BetaChip />
+                  </>
+                ) : null}
+                ).
+              </span>{" "}
               <Link
                 href="/country/methodology/reconciliation"
                 className="factbook-reconciliation-notice__link"

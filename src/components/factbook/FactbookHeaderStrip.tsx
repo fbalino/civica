@@ -261,46 +261,48 @@ export function FactbookHeaderStrip({
                   {reconciliationNotice}
                 </span>
               ) : null}
-              <span className="factbook-hero-caption-label">
-                {heroArtKind === "photographic"
-                  ? "Editorial image"
-                  : heroArtKind === "watercolor"
-                    ? "Editorial painting"
-                    : "Editorial engraving"}
-              </span>
-              {heroCaption ? (
-                engravingDarkSrc && heroDarkCaption ? (
-                  <>
-                    <span className="factbook-hero-caption-text theme-engraving-light">
+              <span className="factbook-hero-caption-art">
+                <span className="factbook-hero-caption-label">
+                  {heroArtKind === "photographic"
+                    ? "Editorial image"
+                    : heroArtKind === "watercolor"
+                      ? "Editorial painting"
+                      : "Editorial engraving"}
+                </span>
+                {heroCaption ? (
+                  engravingDarkSrc && heroDarkCaption ? (
+                    <>
+                      <span className="factbook-hero-caption-text theme-engraving-light">
+                        {heroCaption}
+                      </span>
+                      <span className="factbook-hero-caption-text theme-engraving-dark">
+                        {heroDarkCaption}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="factbook-hero-caption-text">
                       {heroCaption}
                     </span>
-                    <span className="factbook-hero-caption-text theme-engraving-dark">
-                      {heroDarkCaption}
-                    </span>
-                  </>
+                  )
+                ) : null}
+                {heroArtKind === "photographic" ? (
+                  <Link
+                    href="/licensing#imagery"
+                    className="factbook-hero-caption-link"
+                    aria-label="AI-assisted image; non-documentary editorial art"
+                  >
+                    AI-assisted image
+                  </Link>
                 ) : (
-                  <span className="factbook-hero-caption-text">
-                    {heroCaption}
-                  </span>
-                )
-              ) : null}
-              {heroArtKind === "photographic" ? (
-                <Link
-                  href="/licensing#imagery"
-                  className="factbook-hero-caption-link"
-                  aria-label="AI-assisted image; non-documentary editorial art"
-                >
-                  AI-assisted image
-                </Link>
-              ) : (
-                <Link
-                  href="/licensing#imagery"
-                  className="factbook-hero-caption-link"
-                  aria-label="AI-assisted illustration; non-documentary editorial art"
-                >
-                  AI-assisted illustration
-                </Link>
-              )}
+                  <Link
+                    href="/licensing#imagery"
+                    className="factbook-hero-caption-link"
+                    aria-label="AI-assisted illustration; non-documentary editorial art"
+                  >
+                    AI-assisted illustration
+                  </Link>
+                )}
+              </span>
             </figcaption>
           </figure>
         )}
@@ -494,38 +496,10 @@ export function FactbookHeaderStrip({
                   }}
                 />
               ) : (
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    display: "grid",
-                    placeItems: "center",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-12)",
-                    color: "var(--color-text-40)",
-                    letterSpacing: "var(--tracking-wider)",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  No map yet
-                </div>
+                <div className="factbook-hero-box-empty">No map yet</div>
               )}
               {mapImages.length > 0 && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "var(--space-3)",
-                    right: "var(--space-3)",
-                    background:
-                      "color-mix(in oklab, var(--color-text-primary) 75%, transparent)",
-                    color: "var(--color-bg)",
-                    padding: "var(--space-1) var(--space-3)",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-12)",
-                    letterSpacing: "var(--tracking-wider)",
-                    textTransform: "uppercase",
-                  }}
-                >
+                <span className="factbook-hero-box-badge">
                   {mapImages.length} map{mapImages.length === 1 ? "" : "s"}
                 </span>
               )}
@@ -556,38 +530,10 @@ export function FactbookHeaderStrip({
                 style={{ objectFit: "cover" }}
               />
             ) : (
-              <div
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  display: "grid",
-                  placeItems: "center",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "var(--text-12)",
-                  color: "var(--color-text-40)",
-                  letterSpacing: "var(--tracking-wider)",
-                  textTransform: "uppercase",
-                }}
-              >
-                No photos yet
-              </div>
+              <div className="factbook-hero-box-empty">No photos yet</div>
             )}
             {photos.length > 0 && (
-              <span
-                style={{
-                  position: "absolute",
-                  top: "var(--space-3)",
-                  right: "var(--space-3)",
-                  background:
-                    "color-mix(in oklab, var(--color-text-primary) 75%, transparent)",
-                  color: "var(--color-bg)",
-                  padding: "var(--space-1) var(--space-3)",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "var(--text-12)",
-                  letterSpacing: "var(--tracking-wider)",
-                  textTransform: "uppercase",
-                }}
-              >
+              <span className="factbook-hero-box-badge">
                 {photos.length} photo{photos.length === 1 ? "" : "s"}
               </span>
             )}

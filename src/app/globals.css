@@ -1377,9 +1377,15 @@ a {
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity var(--motion-fast) var(--motion-ease-out),
-    transform var(--motion-fast) var(--motion-ease-out);
+    opacity var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-quick) var(--ease-smooth-out);
   z-index: var(--z-popover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-dropdown-menu {
+    transform: translateX(-50%);
+    transition: opacity var(--duration-quick) var(--ease-smooth-out);
+  }
 }
 
 /* When the menu contains group wrappers (legacy layout), use the
@@ -5531,6 +5537,11 @@ a {
   font-size: var(--text-12);
   line-height: var(--leading-none);
   background: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+}
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .country-search__shortcut {
+    display: none;
+  }
 }
 .country-search__results {
   position: absolute;
