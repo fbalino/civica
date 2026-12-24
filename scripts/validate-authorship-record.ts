@@ -18,7 +18,7 @@ const citationFiles = [
     familyNames: "Balino",
   },
   {
-    path: "data/releases/governance-evidence-review-packet-2026-10-v6/CITATION.cff",
+    path: "data/releases/governance-evidence-review-packet-2026-10-v7/CITATION.cff",
     familyNames: "Baliño",
   },
 ] as const;
