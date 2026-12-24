@@ -218,7 +218,12 @@
 .home-engraving--landscape :is(img, .civica-themed-image) {
   width: 100%;
   aspect-ratio: 5 / 3;
-  opacity: 0.9;
+  object-fit: cover;
+  object-position: center;
+  background-size: cover;
+  background-position: center;
+  border-radius: var(--radius-md);
+  opacity: 1;
 }
 
 /* Index leaderboard preview (legacy 3-col list — superseded by the

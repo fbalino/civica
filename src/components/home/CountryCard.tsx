@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Chip } from "@/components/editorial/Pill";
 import { CountryFlag } from "@/components/CountryFlag";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
+import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
 
 /*
  * CountryCard (component spec v1 §7) — the recurring rich country data
@@ -12,9 +13,9 @@ import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
  * data is dropped rather than faked, and the income Chip only renders when
  * the canonical world_bank_income_group fact resolved.
  *
- * The country engraving (`/engravings/countries/<iso3>.webp`) is the card
- * image. When a matching `-dark.webp` asset exists, it is passed separately
- * through one CSS-backed themed renderer, so only the active variant loads.
+ * Prefers the full-bleed Tonalist hero painting pair
+ * (`/hero-art/countries/<iso3>{,-dark}.webp`) and falls back to the legacy
+ * engraving path if a country has no painting pair registered.
  */
 
 export interface CountryCardStat {
@@ -55,7 +56,10 @@ export function CountryCard({
   ctaLabel = "View country profile",
 }: CountryCardProps) {
   // PROVENANCE_COVERAGE: home.country-card
-  const engraving = iso3 ? `/engravings/countries/${iso3}.webp` : null;
+  const heroUrls = countryHeroArtUrls(iso3);
+  const lightSrc =
+    heroUrls?.lightSrc ?? (iso3 ? `/engravings/countries/${iso3}.webp` : null);
+  const darkSrc = heroUrls?.darkSrc ?? engravingDarkSrc;
   return (
     <div className="country-card">
       <div className="country-card-body">
@@ -90,12 +94,12 @@ export function CountryCard({
         ) : null}
       </div>
 
-      {engraving ? (
+      {lightSrc ? (
         <div className="country-card-img-wrap">
           <ThemedDecorativeImage
             className="country-card-img"
-            src={engraving}
-            darkSrc={engravingDarkSrc}
+            src={lightSrc}
+            darkSrc={darkSrc}
           />
         </div>
       ) : null}
