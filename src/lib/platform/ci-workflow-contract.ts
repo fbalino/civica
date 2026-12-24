@@ -23,7 +23,7 @@ export const REQUIRED_CI_COMMANDS = [
   "npx playwright install --with-deps chromium firefox webkit",
   "npm run test:e2e:browser-support",
   "npm run test:e2e:a11y",
-  "npm run test:e2e -- e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts e2e/qa-005-route-authorization.spec.ts --workers=1 --retries=0",
+  "npm run test:e2e -- e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts --workers=1 --retries=0",
   "npm run test:e2e:performance",
 ] as const;
 

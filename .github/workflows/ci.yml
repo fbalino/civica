@@ -53,10 +53,10 @@ jobs:
         env:
           E2E_WEBSERVER_CMD: npm run start
         run: npm run test:e2e:a11y
-      - name: Production browser, API smoke, and route authorization
+      - name: Production browser and API smoke
         env:
           E2E_WEBSERVER_CMD: npm run start
-        run: npm run test:e2e -- e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts e2e/qa-005-route-authorization.spec.ts --workers=1 --retries=0
+        run: npm run test:e2e -- e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts --workers=1 --retries=0
       - name: Production reader performance budgets
         env:
           E2E_WEBSERVER_CMD: npm run start

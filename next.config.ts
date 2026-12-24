@@ -80,6 +80,12 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [70],
   },
+  // Static public/ assets are served directly by Vercel's CDN; never bundle
+  // them into serverless functions via accidental cwd-based file tracing.
+  outputFileTracingExcludes: {
+    "*": ["./public/hero-art/**", "./public/image-trials/**"],
+    "/api/**": ["./public/engravings/**", "./public/blog/**"],
+  },
   turbopack: {
     root: __dirname,
     // Stable bundle/map debug IDs bind a monitored release to its protected
