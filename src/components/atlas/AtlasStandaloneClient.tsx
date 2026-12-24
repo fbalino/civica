@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Country } from "./data";
@@ -21,6 +21,7 @@ import {
   ATLAS_LAYER_TITLE,
   DEFAULT_LAYER,
   NO_DATA_LABEL,
+  parseLayerParam,
   tooltipValueForLayer,
 } from "@/lib/atlas/map-layers";
 
@@ -32,6 +33,22 @@ export interface AtlasStandaloneClientProps {
   layerSources: Record<AtlasLayerKey, AtlasLayerSource>;
   /** Layer selected by the `?layer=` URL param on first load (validated server-side). */
   initialLayer?: AtlasLayerKey;
+}
+
+const layerListeners = new Set<() => void>();
+
+function subscribeLayer(cb: () => void) {
+  window.addEventListener("popstate", cb);
+  layerListeners.add(cb);
+  return () => {
+    window.removeEventListener("popstate", cb);
+    layerListeners.delete(cb);
+  };
+}
+
+function readUrlLayer(fallback: AtlasLayerKey): AtlasLayerKey {
+  const raw = new URLSearchParams(window.location.search).get("layer");
+  return raw === null ? fallback : parseLayerParam(raw);
 }
 
 /**
@@ -56,7 +73,12 @@ export function AtlasStandaloneClient({
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(
     null,
   );
-  const [layer, setLayer] = useState<AtlasLayerKey>(initialLayer);
+  const layer = useSyncExternalStore(
+    subscribeLayer,
+    () => readUrlLayer(initialLayer),
+    () => initialLayer,
+  );
+
   const countriesById = useMemo(
     () => new Map(countries.map((country) => [country.id, country])),
     [countries],
@@ -83,18 +105,24 @@ export function AtlasStandaloneClient({
     [countriesByName, layer, layerData],
   );
 
-  // Update the ?layer= param for shareable views (replace, no scroll). The
-  // default Regime layer drops the param entirely to keep the URL clean.
+  // Sync ?layer= directly via History API so switching layers stays instant and
+  // /atlas keeps a shared cached static route shell.
   const onLayerChange = useCallback(
     (next: AtlasLayerKey) => {
-      setLayer(next);
-      const params = new URLSearchParams(window.location.search);
-      if (next === DEFAULT_LAYER) params.delete("layer");
-      else params.set("layer", next);
-      const qs = params.toString();
-      router.replace(`/atlas${qs ? `?${qs}` : ""}`, { scroll: false });
+      const url = new URL(window.location.href);
+      if (next === DEFAULT_LAYER && initialLayer === DEFAULT_LAYER) {
+        url.searchParams.delete("layer");
+      } else {
+        url.searchParams.set("layer", next);
+      }
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+      layerListeners.forEach((cb) => cb());
     },
-    [router]
+    [initialLayer],
   );
 
   const selectCountry = useCallback((country: Country) => {
@@ -204,7 +232,10 @@ export function AtlasStandaloneClient({
           onLayerChange={onLayerChange}
           pinned={pinned}
           selectedCountryId={selectedCountryId}
+          canAddSelectedCountry={canAddSelectedCountry}
           onCountrySelect={selectCountry}
+          onAddSelectedCountry={addSelectedCountryToCompare}
+          onClearSelection={() => setSelectedCountryId(null)}
           onUnpinAt={(i) =>
             setPinned((prev) => prev.filter((_, j) => j !== i))
           }

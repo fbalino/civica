@@ -424,3 +424,76 @@ test("changed pages are rebuilt nightly at 04:00 Uruguay time, after the imports
     );
   }
 });
+
+test("newer manual success clears prior scheduled failure without falsely marking the scheduled slot missed", () => {
+  const slot = new Date("2026-10-01T06:00:00.000Z");
+  const alerts = pipelineAlerts({
+    now: new Date("2026-12-13T10:30:00.000Z"),
+    expectedSlots: new Map([["factbook.wikidata", slot]]),
+    rows: [
+      {
+        pipelineId: "factbook.wikidata",
+        triggerKind: "scheduled",
+        scheduleSlot: slot,
+        status: "failed",
+        startedAt: new Date("2026-10-01T06:00:31.000Z"),
+        completedAt: new Date("2026-10-01T14:27:27.000Z"),
+        rowsRead: null,
+        rowsWritten: null,
+        rowsRejected: null,
+      },
+      {
+        pipelineId: "factbook.wikidata",
+        triggerKind: "manual",
+        scheduleSlot: null,
+        status: "succeeded",
+        startedAt: new Date("2026-10-01T15:34:17.000Z"),
+        completedAt: new Date("2026-10-01T15:39:24.000Z"),
+        rowsRead: 197,
+        rowsWritten: 1270,
+        rowsRejected: null,
+      },
+    ],
+  });
+  assert.deepEqual(alerts, []);
+});
+
+test("ignoring intentionally locked pulse.v2.classify suppresses false alerts while preserving real failures", () => {
+  const slot = new Date("2026-12-13T08:00:00.000Z");
+  const alerts = pipelineAlerts({
+    now: new Date("2026-12-13T10:30:00.000Z"),
+    expectedSlots: new Map([
+      ["pulse.v2.classify", slot],
+      ["factbook.us-census", slot],
+    ]),
+    rows: [
+      {
+        pipelineId: "pulse.v2.classify",
+        triggerKind: "scheduled",
+        scheduleSlot: slot,
+        status: "failed",
+        startedAt: new Date("2026-12-13T08:40:00.000Z"),
+        completedAt: new Date("2026-12-13T08:40:01.000Z"),
+        rowsRead: null,
+        rowsWritten: null,
+        rowsRejected: null,
+      },
+      {
+        pipelineId: "factbook.us-census",
+        triggerKind: "scheduled",
+        scheduleSlot: slot,
+        status: "failed",
+        startedAt: new Date("2026-12-13T08:01:00.000Z"),
+        completedAt: new Date("2026-12-13T08:01:02.000Z"),
+        rowsRead: null,
+        rowsWritten: null,
+        rowsRejected: null,
+      },
+    ],
+    ignoredPipelineIds: new Set(["operations.pipeline-alerts", "pulse.v2.classify"]),
+  });
+  assert.deepEqual(
+    alerts.map(({ id, pipelineId }) => `${id}:${pipelineId}`),
+    ["failed:factbook.us-census"],
+  );
+});

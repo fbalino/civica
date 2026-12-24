@@ -21,7 +21,8 @@ test("Atlas map conversion stays inside the application bundle", () => {
 
 test("Atlas retains the curated map fallback", () => {
   assert.match(source, /Object\.entries\(WORLD_PATHS\)/);
-  assert.match(source, /setMapLoaded\(true\)/);
+  assert.match(source, /buildFallbackMapPaths\(countries\)/);
+  assert.match(source, /mapLoaded: true/);
 });
 
 const unitedStates: Country = {

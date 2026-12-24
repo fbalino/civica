@@ -92,29 +92,21 @@
  * Resolution:  ~/civica/plan/insee-fr-resolution-v1.md
  * Bug 1:       ~/civica/plan/forecast-vs-measurement-v1.md
  */
-import { eq, sql } from "drizzle-orm";
-
-import {
-  factSnapshots,
-  jurisdictions,
-} from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadSingleJurisdiction,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -578,356 +570,196 @@ export async function syncInseeFr(
   db: Db,
   options: InseeSyncOptions = {},
 ): Promise<InseeSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
   const targets = INSEE_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     if (options.idbank && c.idbank !== options.idbank) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: INSEE_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no INSEE indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
 
-  // Resolve the FRA jurisdiction once. R.15 writes for a single
-  // jurisdiction; if the lookup fails, ship a clean error rather
-  // than silently no-op.
-  const jurisdictionRows = options.jurisdiction ? [options.jurisdiction] : await db
-    .select({
-      id: jurisdictions.id,
-      slug: jurisdictions.slug,
-      iso2: jurisdictions.iso2,
-      iso3: jurisdictions.iso3,
-    })
-    .from(jurisdictions)
-    .where(eq(jurisdictions.iso3, INSEE_JURISDICTION_ISO3))
-    .limit(1);
-  const jurisdiction = jurisdictionRows[0];
-  if (!jurisdiction) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: INSEE_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: [
-        `France (${INSEE_JURISDICTION_ISO3}) not found in jurisdictions table — cannot sync INSEE`,
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  log(
-    `France jurisdiction resolved: id=${jurisdiction.id} slug=${jurisdiction.slug} iso2=${jurisdiction.iso2}.`,
-  );
-
-  const counters = new Map<string, PerInseeCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.idbank));
-  }
-
-  const currentYear = new Date().getUTCFullYear();
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can
-  // persist any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for INSEE ${config.idbank} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (idbank ${config.idbank}) "${config.label}" — fetching…`,
-    );
-
-    let series: InseeSeries;
-    let latest: InseeSeries["obs"][number];
-    try {
-      const r = await (options.fetchIndicator ?? fetchIndicator)(config);
-      series = r.series;
-      latest = r.latest;
-      counter.observations = r.observationCount;
-    } catch (err) {
-      errors.push(
-        `${config.idbank} ${config.factKey} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    counter.upstreamUpdated = series.lastUpdate;
-    counter.refArea = series.refArea;
-    counter.latestTimePeriod = latest.timePeriod;
-    counter.jurisdictions_with_value = 1;
-    log(
-      `  fetched ${counter.observations} observations (REF_AREA=${series.refArea ?? "?"}, UNIT_MULT=${series.unitMult}, latest=${latest.timePeriod}=${latest.value}, status=${latest.obsStatus ?? "?"}, updated=${series.lastUpdate ?? "?"})`,
-    );
-
-    // Apply UNIT_MULT scaling first (e.g. UNIT_MULT=3 means
-    // thousands). Then apply optional fact-key valueTransform.
-    const scaled = applyUnitMult(latest.value, series.unitMult);
-    const transform = config.valueTransform ?? ((v: number) => v);
-    const numericValue = transform(scaled);
-
-    // Plausibility envelope per fact-key registry §3.6. Same
-    // R.1.1 pattern as R.7 OECD / R.11 Eurostat: explicit min/max
-    // take precedence over isPercent fallbacks.
-    const env = factKeyDef.envelope;
-    if (env) {
-      const min = env.isPercent
-        ? env.min !== undefined
-          ? env.min
-          : -1
-        : env.min;
-      const max = env.isPercent
-        ? env.max !== undefined
-          ? env.max
-          : 101
-        : env.max;
-      if (
-        (min !== undefined && numericValue < min) ||
-        (max !== undefined && numericValue > max)
-      ) {
-        counter.rejected_envelope++;
-        errors.push(
-          `${config.idbank} ${config.factKey}: value ${numericValue} (year ${latest.timePeriod}) out of envelope [${min ?? "-∞"}, ${max ?? "+∞"}]`,
-        );
-        continue;
-      }
-    }
-
-    const factYear = timeperiodToYear(latest.timePeriod);
-    if (factYear === null) {
-      counter.rejected_no_value++;
-      errors.push(
-        `${config.idbank} ${config.factKey}: could not parse year from TIME_PERIOD="${latest.timePeriod}"`,
-      );
-      continue;
-    }
-    const asOf = `${factYear}-01-01`;
-
-    // Bug 1 forward policy — defensive year-based discriminator.
-    // INSEE BDM is backward-looking; this counter should stay at 0.
-    const valueType: "measured" | "projected" =
-      factYear > currentYear ? "projected" : "measured";
-    if (factYear > currentYear) {
-      counter.projection_rows++;
-    }
-
-    const upstreamPayload = {
-      source: "insee_fr",
-      endpoint: buildDataUrl(config.idbank),
-      iso2: jurisdiction.iso2,
-      iso3: jurisdiction.iso3,
-      idbank: config.idbank,
-      timePeriod: latest.timePeriod,
-      year: factYear,
-      rawValue: latest.value,
-      unitMult: series.unitMult,
-      scaledValue: scaled,
-      transformedValue: numericValue,
-      unitMeasure: series.unitMeasure,
-      refArea: series.refArea,
-      obsStatus: latest.obsStatus,
-      titleEn: series.titleEn,
-      titleFr: series.titleFr,
-      inseeVintage: INSEE_VINTAGE,
-      inseeLastUpdate: series.lastUpdate,
-    };
-    const hash = payloadHash(upstreamPayload);
-
-    // R.15 — per-row references payload. Mirrors R.11 Eurostat
-    // shape + adds `inseeIdbank` + `inseeLastUpdate` + `refArea`
-    // for R.23 methodology-page rendering. Multi-canonical-with-
-    // scope-predicate (NSO-for-its-own-country) coexists with
-    // existing IMF/WB/OECD/Eurostat `'canonical'` tags for FRA on
-    // the same fact-key; the Phase F resolver remains freshness-
-    // driven; the parallel resolver `sourcePriority` patch ensures
-    // INSEE wins bit-exact-tied freshness via the
-    // `isNsoForJurisdiction("insee_fr", FRA)` predicate.
-    const referencesPayload = [
-      {
-        url: config.docUrl,
-        allowlistTier: 2,
-        allowlistName: "INSEE (France)",
-        civicaRole: config.civicaRole ?? "alternate",
-        license: INSEE_LICENSE,
-        inseeIdbank: config.idbank,
-        inseeLastUpdate: series.lastUpdate,
-        inseeRefArea: series.refArea,
-        inseeTimePeriod: latest.timePeriod,
-        inseeTitleEn: series.titleEn,
-        inseeTitleFr: series.titleFr,
-      },
-    ];
-
-    if (options.dryRun) {
-      log(
-        `  [DRY] ${jurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
-      );
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${jurisdiction.id}|${config.factKey}`);
-      continue;
-    }
-
-    try {
-      // Snapshot dedup — re-runs with identical upstream payloads
-      // are no-ops at the snapshot table.
-      await db
-        .insert(factSnapshots)
-        .values({
-          sourceId: "insee_fr",
-          upstreamRef: `insee_fr:${jurisdiction.iso3}:${config.idbank}:${config.factKey}:${latest.timePeriod}`,
-          payloadHash: hash,
-          payload: upstreamPayload as object,
-          upstreamVintageLabel: INSEE_VINTAGE,
-        })
-        .onConflictDoNothing({
-          target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+  return runFactbookSync<NumericSyncExtra<InseeSyncSummary>>({
+    sourceId: "insee_fr",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no INSEE indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: INSEE_VINTAGE,
+          countersByFactKey: {},
         });
+      }
 
-      const snapshotIdRow = await db
-        .select({ id: factSnapshots.id })
-        .from(factSnapshots)
-        .where(
-          sql`${factSnapshots.sourceId} = 'insee_fr' AND ${factSnapshots.payloadHash} = ${hash}`,
-        )
-        .limit(1);
-      const snapshotId = snapshotIdRow[0]?.id ?? null;
+      const jurisdiction = await loadSingleJurisdiction(
+        db,
+        INSEE_JURISDICTION_ISO3,
+        options.jurisdiction,
+        "iso3",
+      );
+      if (!jurisdiction) {
+        ctx.errors.push(
+          `France (${INSEE_JURISDICTION_ISO3}) not found in jurisdictions table — cannot sync INSEE`,
+        );
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: INSEE_VINTAGE,
+          countersByFactKey: {},
+        });
+      }
+      ctx.log(
+        `France jurisdiction resolved: id=${jurisdiction.id} slug=${jurisdiction.slug} iso2=${jurisdiction.iso2}.`,
+      );
 
-      const values = {
-        jurisdictionId: jurisdiction.id,
-        factKey: config.factKey,
-        factGroup: factKeyDef.group,
-        category: factKeyDef.category,
-        sourceId: "insee_fr",
-        sourceUrl: config.docUrl,
-        references: referencesPayload,
-        sourceHash: hash,
-        factValue: String(numericValue),
-        factValueNumeric: numericValue,
-        factUnit: factKeyDef.unit ?? null,
-        factYear,
-        valueJson: null,
-        asOf,
-        retrievedAt: new Date(),
-        upstreamVintageLabel: INSEE_VINTAGE,
-        methodologyVersion: "v0.1-beta",
-        status: "active",
-        statusReason: null,
-        snapshotId,
-        sourceNote: config.sourceNote ?? null,
-        valueType,
+      const counters = new Map<string, PerInseeCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.idbank));
+      }
+
+      const currentYear = new Date().getUTCFullYear();
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `INSEE ${config.idbank}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (idbank ${config.idbank}) "${config.label}" — fetching…`,
+        );
+
+        let series: InseeSeries;
+        let latest: InseeSeries["obs"][number];
+        try {
+          const r = await (options.fetchIndicator ?? fetchIndicator)(config);
+          series = r.series;
+          latest = r.latest;
+          counter.observations = r.observationCount;
+        } catch (err) {
+          ctx.errors.push(
+            `${config.idbank} ${config.factKey} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+        counter.upstreamUpdated = series.lastUpdate;
+        counter.refArea = series.refArea;
+        counter.latestTimePeriod = latest.timePeriod;
+        counter.jurisdictions_with_value = 1;
+        ctx.log(
+          `  fetched ${counter.observations} observations (REF_AREA=${series.refArea ?? "?"}, UNIT_MULT=${series.unitMult}, latest=${latest.timePeriod}=${latest.value}, status=${latest.obsStatus ?? "?"}, updated=${series.lastUpdate ?? "?"})`,
+        );
+
+        const scaled = applyUnitMult(latest.value, series.unitMult);
+        const transform = config.valueTransform ?? ((v: number) => v);
+        const numericValue = transform(scaled);
+
+        if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+          counter.rejected_envelope++;
+          ctx.errors.push(
+            `${config.idbank} ${config.factKey}: value ${numericValue} (year ${latest.timePeriod}) out of envelope`,
+          );
+          continue;
+        }
+
+        const factYear = timeperiodToYear(latest.timePeriod);
+        if (factYear === null) {
+          counter.rejected_no_value++;
+          ctx.errors.push(
+            `${config.idbank} ${config.factKey}: could not parse year from TIME_PERIOD="${latest.timePeriod}"`,
+          );
+          continue;
+        }
+        const asOf = `${factYear}-01-01`;
+        const valueType: "measured" | "projected" =
+          factYear > currentYear ? "projected" : "measured";
+        if (factYear > currentYear) {
+          counter.projection_rows++;
+        }
+
+        const upstreamPayload = {
+          source: "insee_fr",
+          endpoint: buildDataUrl(config.idbank),
+          iso2: jurisdiction.iso2,
+          iso3: jurisdiction.iso3,
+          idbank: config.idbank,
+          timePeriod: latest.timePeriod,
+          year: factYear,
+          rawValue: latest.value,
+          unitMult: series.unitMult,
+          scaledValue: scaled,
+          transformedValue: numericValue,
+          unitMeasure: series.unitMeasure,
+          refArea: series.refArea,
+          obsStatus: latest.obsStatus,
+          titleEn: series.titleEn,
+          titleFr: series.titleFr,
+          inseeVintage: INSEE_VINTAGE,
+          inseeLastUpdate: series.lastUpdate,
+        };
+        const hash = payloadHash(upstreamPayload);
+
+        const referencesPayload = [
+          {
+            url: config.docUrl,
+            allowlistTier: 2,
+            allowlistName: "INSEE (France)",
+            civicaRole: config.civicaRole ?? "alternate",
+            license: INSEE_LICENSE,
+            inseeIdbank: config.idbank,
+            inseeLastUpdate: series.lastUpdate,
+            inseeRefArea: series.refArea,
+            inseeTimePeriod: latest.timePeriod,
+            inseeTitleEn: series.titleEn,
+            inseeTitleFr: series.titleFr,
+          },
+        ];
+
+        const wrote = await ctx.writeObservation({
+          jurisdictionId: jurisdiction.id,
+          jurisdictionSlug: jurisdiction.slug,
+          factKey: config.factKey,
+          factKeyDef,
+          sourceUrl: config.docUrl,
+          upstreamRef: `insee_fr:${jurisdiction.iso3}:${config.idbank}:${config.factKey}:${latest.timePeriod}`,
+          upstreamVintageLabel: INSEE_VINTAGE,
+          upstreamPayload,
+          hash,
+          referencesPayload,
+          numericValue,
+          factYear,
+          asOf,
+          sourceNote: config.sourceNote ?? null,
+          valueType,
+          dryLogLine: `  [DRY] ${jurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+        });
+        if (wrote) counter.written++;
+
+        if (!ctx.dryRun) {
+          ctx.log(
+            `  wrote ${counter.written} row` +
+              (counter.rejected_envelope
+                ? ` [envelope reject: ${counter.rejected_envelope}]`
+                : "") +
+              (counter.projection_rows
+                ? ` [projections: ${counter.projection_rows}]`
+                : ""),
+          );
+        }
+      }
+
+      const countersByFactKey: Record<string, PerInseeCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: 1,
+        vintageLabel: INSEE_VINTAGE,
+        countersByFactKey,
       };
-      await writeFact(db, {
-        values,
-        history: routineCountryFactHistory(values, atlasReleaseId!),
-      });
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${jurisdiction.id}|${config.factKey}`);
-    } catch (err) {
-      errors.push(
-        `${jurisdiction.slug} ${config.factKey}: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-
-    log(
-      `  wrote ${counter.written} row` +
-        (counter.rejected_envelope
-          ? ` [envelope reject: ${counter.rejected_envelope}]`
-          : "") +
-        (counter.projection_rows
-          ? ` [projections: ${counter.projection_rows}]`
-          : ""),
-    );
-  }
-
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(db, touched, {
-        dryRun: options.dryRun,
-        onProgress: (line) => {
-          if (line.startsWith("[DRY]")) return;
-          log(`  ${line}`);
-        },
-      });
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
-
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "insee_fr",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerInseeCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: 1,
-    vintageLabel: INSEE_VINTAGE,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

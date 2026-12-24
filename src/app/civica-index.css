@@ -198,20 +198,29 @@
 }
 .ci-filter-clear {
   align-self: flex-end;
-  border: 1px solid var(--color-card-border);
+  border: var(--border-hairline) solid var(--color-card-border);
   border-radius: var(--radius-control);
   background: var(--color-page-bg);
   color: var(--color-text-60);
   font-family: var(--font-body);
   font-size: var(--text-14);
-  font-weight: 500;
-  padding: 8px 12px;
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-3) var(--space-4);
   cursor: pointer;
-  transition: color .15s, border-color .15s;
+  transition:
+    color var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    background var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-micro) var(--ease-smooth-out);
 }
-.ci-filter-clear:hover {
-  color: var(--color-text-primary);
-  border-color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .ci-filter-clear:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-accent);
+  }
+}
+.ci-filter-clear:active {
+  transform: scale(var(--scale-press));
 }
 /* The segmented control fits the filter bar; let it wrap on narrow widths. */
 .ci-filter-segmented {
@@ -291,19 +300,33 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   display: flex; align-items: center; gap: 6px;
 }
-.gov-badge {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-12);
-  padding: 2px 6px;
-  border-radius: 2px;
+/* Canonical .gov-badge sizing & radius live in globals.css; only tonal fills
+   for the leaderboard and elections tables remain here. */
+.gov-parl {
+  background: color-mix(in oklab, var(--gov-parl) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-parl) 32%, transparent);
+  color: var(--color-text-primary);
 }
-.gov-parl { background: color-mix(in oklab, var(--gov-parl) 15%, transparent); color: var(--gov-parl); }
-.gov-pres { background: color-mix(in oklab, var(--gov-pres) 15%, transparent); color: var(--gov-pres); }
-.gov-semi { background: color-mix(in oklab, var(--gov-semi) 15%, transparent); color: var(--gov-semi); }
-.gov-mon  { background: color-mix(in oklab, var(--gov-mon)  15%, transparent); color: var(--gov-mon); }
-.gov-oth  { background: color-mix(in oklab, var(--gov-other) 15%, transparent); color: var(--gov-other); }
+.gov-pres {
+  background: color-mix(in oklab, var(--gov-pres) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-pres) 32%, transparent);
+  color: var(--color-text-primary);
+}
+.gov-semi {
+  background: color-mix(in oklab, var(--gov-semi) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-semi) 32%, transparent);
+  color: var(--color-text-primary);
+}
+.gov-mon {
+  background: color-mix(in oklab, var(--gov-mon) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-mon) 32%, transparent);
+  color: var(--color-text-primary);
+}
+.gov-oth {
+  background: color-mix(in oklab, var(--gov-other) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--gov-other) 32%, transparent);
+  color: var(--color-text-primary);
+}
 
 .ci-lb-score {
   display: flex;
@@ -1059,30 +1082,6 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.widget-toolbar-chip {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wide);
-  text-transform: none;
-  padding: 6px var(--space-4); /* 6px — no exact token */
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-card-bg);
-  color: var(--color-text-40);
-  text-decoration: none;
-  transition: background-color .15s, color .15s, border-color .15s;
-}
-.widget-toolbar-chip:hover {
-  background: var(--color-card-hover-bg);
-  color: var(--color-text-primary);
-  border-color: var(--color-card-hover-border);
-}
-.widget-toolbar-chip.on {
-  background: var(--color-accent);
-  color: var(--color-bg);
-  border-color: var(--color-accent);
-}
 
 .widget-sizes {
   padding-top: 28px; /* 28px — no exact token */
@@ -1144,21 +1143,30 @@
   align-self: flex-start;
   font-family: var(--font-body);
   font-weight: var(--font-weight-medium);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wide);
+  font-size: var(--text-13);
+  letter-spacing: 0;
   text-transform: none;
-  padding: 9px 14px; /* 9px/14px — no exact token */
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline) solid var(--color-card-border);
+  border-radius: var(--radius-control);
   background: var(--color-bg);
   color: var(--color-text-primary);
   cursor: pointer;
-  transition: background-color .15s, border-color .15s;
+  transition:
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-micro) var(--ease-smooth-out);
 }
-.widget-copy-btn:hover {
-  background: var(--color-accent);
-  color: var(--color-bg);
-  border-color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .widget-copy-btn:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+  }
+}
+.widget-copy-btn:active {
+  transform: scale(var(--scale-press));
 }
 
 .widget-section-eyebrow {
@@ -1336,15 +1344,15 @@
 .wb-toggle-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px; /* 6px — no exact token */
+  gap: var(--space-2);
 }
 .wb-toggle {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 7px var(--space-4); /* 7px — no exact token */
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline) solid var(--color-card-border);
+  border-radius: var(--radius-md);
   background: var(--color-card-bg);
   color: var(--color-text-primary);
   cursor: pointer;
@@ -1353,15 +1361,24 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wide);
   text-transform: none;
-  transition: background-color .12s, border-color .12s, color .12s;
+  transition:
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-micro) var(--ease-smooth-out);
 }
-.wb-toggle:hover {
-  background: var(--color-card-hover-bg);
-  border-color: var(--color-card-hover-border);
+@media (hover: hover) and (pointer: fine) {
+  .wb-toggle:hover {
+    background: var(--color-card-hover-bg);
+    border-color: var(--color-card-hover-border);
+  }
+}
+.wb-toggle:active {
+  transform: scale(var(--scale-press));
 }
 .wb-toggle.on {
   background: var(--color-accent);
-  color: var(--color-bg);
+  color: var(--color-on-accent);
   border-color: var(--color-accent);
 }
 .wb-toggle-sub {
@@ -1597,19 +1614,9 @@
   color: var(--color-text-30);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-3);
   align-items: center;
   margin-bottom: var(--space-3);
-}
-.corr-status-badge {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-page-bg);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
 }
 .corr-log-desc {
   font-family: var(--font-body);

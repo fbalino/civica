@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { existsSync } from "fs";
-import { join } from "path";
 import { getJurisdictionBySlug } from "@/lib/db/queries";
 import { reconciliation } from "@/lib/content/site-state";
 import {
@@ -33,7 +31,10 @@ import { classifyGovernment } from "@/lib/data/government-category";
 import { formatGovernmentType } from "@/lib/text/clean";
 import { getCountryGallery, wikimediaUrl } from "@/lib/data/country-photos";
 import { getCountryBounds } from "@/lib/data/country-bounds";
-import { countryHeroPhoto } from "@/lib/data/country-hero-photos";
+import {
+  countryHeroPhoto,
+  territoryHeroPhoto,
+} from "@/lib/data/country-hero-photos";
 import { fallbackWithoutDatabase, rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 
 function galleryCaption(p: { caption: string; license?: string }): string {
@@ -143,33 +144,22 @@ export default async function CountryLayout({
   const engravingCode = jurisdiction.iso3
     ? jurisdiction.iso3.toLowerCase()
     : null;
-  // Release art is WebP-only. Raw generation exports never enter a reader path.
-  const engravingDir = join(process.cwd(), "public", "engravings", "countries");
-  const territoryEngravingDir = join(
-    process.cwd(),
-    "public",
-    "engravings",
-    "territories",
-  );
-  const iso3EngravingSrc = engravingCode
-    ? existsSync(join(engravingDir, `${engravingCode}.webp`))
-      ? `/engravings/countries/${engravingCode}.webp`
-      : null
+  // Release art is WebP-only. Check checked-in caption/hero registries instead
+  // of runtime fs.existsSync over public/ so static art is never traced into
+  // serverless function bundles.
+  const iso3Caption = engravingCode ? engravingCaption(engravingCode) : null;
+  const iso3EngravingSrc = iso3Caption
+    ? `/engravings/countries/${engravingCode}.webp`
     : null;
-  const territoryEngravingSrc = existsSync(
-    join(territoryEngravingDir, `${slug}.webp`),
-  )
+  const territoryCaption = territoryEngravingCaption(slug);
+  const territoryEngravingSrc = territoryCaption
     ? `/engravings/territories/${slug}.webp`
     : null;
   const countryEngravingSrc = iso3EngravingSrc ?? territoryEngravingSrc;
-  const iso3EngravingDarkSrc =
-    engravingCode &&
-    existsSync(join(engravingDir, `${engravingCode}-dark.webp`))
-      ? `/engravings/countries/${engravingCode}-dark.webp`
-      : null;
-  const territoryEngravingDarkSrc = existsSync(
-    join(territoryEngravingDir, `${slug}-dark.webp`),
-  )
+  const iso3EngravingDarkSrc = iso3EngravingSrc
+    ? `/engravings/countries/${engravingCode}-dark.webp`
+    : null;
+  const territoryEngravingDarkSrc = territoryEngravingSrc
     ? `/engravings/territories/${slug}-dark.webp`
     : null;
   const countryEngravingDarkSrc = iso3EngravingSrc
@@ -177,16 +167,13 @@ export default async function CountryLayout({
     : territoryEngravingSrc
       ? territoryEngravingDarkSrc
       : null;
-  const photoHero = countryHeroPhoto(jurisdiction.iso3);
+  const photoHero =
+    countryHeroPhoto(jurisdiction.iso3) ?? territoryHeroPhoto(slug);
   const countryHeroSrc = photoHero?.lightSrc ?? countryEngravingSrc;
   const countryHeroDarkSrc = photoHero?.darkSrc ?? countryEngravingDarkSrc;
   const heroCaption =
     photoHero?.lightCaption ??
-    (iso3EngravingSrc
-      ? engravingCaption(jurisdiction.iso3)
-      : territoryEngravingSrc
-        ? territoryEngravingCaption(slug)
-        : null);
+    (iso3EngravingSrc ? iso3Caption : territoryCaption);
   const heroDarkCaption =
     photoHero?.darkCaption ??
     (iso3EngravingDarkSrc
@@ -270,7 +257,7 @@ export default async function CountryLayout({
         inAtlas={jurisdiction.type === "sovereign_state"}
         engravingSrc={countryHeroSrc}
         engravingDarkSrc={countryHeroDarkSrc}
-        heroArtKind={photoHero ? "photographic" : "engraving"}
+        heroArtKind={photoHero ? (photoHero.kind ?? "watercolor") : "engraving"}
         heroCaption={heroCaption}
         heroDarkCaption={heroDarkCaption}
         reconciliationNotice={
@@ -282,14 +269,17 @@ export default async function CountryLayout({
               "cia_factbook") ? (
             <>
               Some figures reconciled across multiple sources via Civica&apos;s
-              methodology ({reconciliation.version.replace(/-beta$/, "")}
-              {reconciliation.status === "beta" ? (
-                <>
-                  {" "}
-                  <BetaChip />
-                </>
-              ) : null}
-              ).{" "}
+              methodology{" "}
+              <span className="factbook-reconciliation-notice__nowrap">
+                ({reconciliation.version.replace(/-beta$/, "")}
+                {reconciliation.status === "beta" ? (
+                  <>
+                    {" "}
+                    <BetaChip />
+                  </>
+                ) : null}
+                ).
+              </span>{" "}
               <Link
                 href="/country/methodology/reconciliation"
                 className="factbook-reconciliation-notice__link"

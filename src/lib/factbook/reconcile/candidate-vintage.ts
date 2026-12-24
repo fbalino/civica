@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
+import adapterVersions from "@/lib/data/adapter-versions.generated.json";
 import { stableStringify } from "@/lib/data/frozen-vintage";
-import { adapterVersion, productionPipelineContracts } from "@/lib/data/source-input-manifest";
 import { getFactKey } from "./fact-keys";
 import { resolveFromRows } from "./resolver";
 import type { FactRow, ResolverOutput } from "./types";
@@ -22,6 +22,8 @@ export interface FrozenCandidateObservation {
   inputEvidenceHash: string;
   adapterVersionHash: string;
   candidateContentHash: string;
+  /** Optional cut-time ISO3 code retained for deterministic offline NSO tie-breaking. */
+  jurisdictionIso3?: string | null;
 }
 
 export interface CandidateReleaseManifest {
@@ -53,26 +55,17 @@ function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function plainHash(value: string): string {
-  return value.startsWith("sha256:") ? value.slice(7) : value;
-}
-
 export function resolverVersionHash(): string {
-  return plainHash(adapterVersion([
-    "src/lib/factbook/reconcile/resolver.ts",
-    "src/lib/factbook/reconcile/fact-keys.ts",
-    "src/lib/factbook/reconcile/types.ts",
-    "src/lib/data/growth-methodology.ts",
-  ]));
+  return adapterVersions.resolverVersionHash;
 }
 
 export function adapterVersionHashes(sourceIds: readonly string[]): Map<string, string> {
-  const pipelines = productionPipelineContracts();
+  const sourceHashes: Record<string, string> = adapterVersions.sourceAdapterHashes;
   const output = new Map<string, string>();
   for (const sourceId of [...new Set(sourceIds)].sort()) {
-    const paths = [...new Set(pipelines.filter((pipeline) => pipeline.sourceIds.includes(sourceId)).flatMap((pipeline) => pipeline.implementationPaths))].sort();
-    if (!paths.length) throw new Error(`No registered production adapter for candidate source ${sourceId}`);
-    output.set(sourceId, plainHash(adapterVersion(paths)));
+    const hash = sourceHashes[sourceId];
+    if (!hash) throw new Error(`No registered production adapter for candidate source ${sourceId}`);
+    output.set(sourceId, hash);
   }
   return output;
 }
@@ -89,9 +82,10 @@ export function freezeCandidateObservation(input: {
   sourceHash: string | null;
   sourceSnapshotId: string | null;
   adapterVersionHash: string;
+  jurisdictionIso3?: string | null;
 }): FrozenCandidateObservation {
   const contentHash = candidateContentHash(input.candidate);
-  return {
+  const frozen: FrozenCandidateObservation = {
     schemaVersion: CANDIDATE_SNAPSHOT_SCHEMA_VERSION,
     vintageLabel: input.vintageLabel,
     cutAt: input.cutAt,
@@ -104,6 +98,10 @@ export function freezeCandidateObservation(input: {
     adapterVersionHash: input.adapterVersionHash,
     candidateContentHash: contentHash,
   };
+  if (input.jurisdictionIso3 !== undefined) {
+    frozen.jurisdictionIso3 = input.jurisdictionIso3;
+  }
+  return frozen;
 }
 
 export function candidateSetChecksum(candidates: readonly FrozenCandidateObservation[]): string {
@@ -124,22 +122,46 @@ function resolutionKey(jurisdictionId: string, factKey: string): string {
   return `${jurisdictionId}\0${factKey}`;
 }
 
+type Iso3Lookup = ReadonlyMap<string, string | null> | Readonly<Record<string, string | null>>;
+
+function lookupJurisdictionIso3(
+  lookup: Iso3Lookup | undefined,
+  jurisdictionId: string,
+): string | null {
+  if (!lookup) return null;
+  if (lookup instanceof Map || typeof (lookup as ReadonlyMap<string, string | null>).get === "function") {
+    return (lookup as ReadonlyMap<string, string | null>).get(jurisdictionId) ?? null;
+  }
+  return (lookup as Readonly<Record<string, string | null>>)[jurisdictionId] ?? null;
+}
+
 export function replayCandidateRelease(input: {
   vintageLabel: string;
   cutAt: string;
   methodologyVersion: string;
   resolverVersionHash: string;
   candidates: readonly FrozenCandidateObservation[];
+  jurisdictionIso3ById?: Iso3Lookup;
 }): CandidateReplayResult {
   if (input.candidates.length === 0) throw new Error("Candidate release is empty");
   const groups = new Map<string, FactRow[]>();
   const identities = new Set<string>();
+  const frozenByRowId = new Map<string, FrozenCandidateObservation>();
+  const embeddedIso3ById = new Map<string, string | null>();
   for (const frozen of input.candidates) {
     if (frozen.vintageLabel !== input.vintageLabel || frozen.cutAt !== input.cutAt) throw new Error("Candidate release mixes vintage identity or cutoff");
     if (candidateContentHash(frozen.candidate) !== frozen.candidateContentHash) throw new Error(`Candidate content hash drift: ${frozen.sourceRowId}`);
     const identity = `${frozen.candidate.jurisdictionId}\0${frozen.candidate.factKey}\0${frozen.candidate.sourceId}`;
     if (identities.has(identity)) throw new Error(`Duplicate candidate identity: ${identity}`);
     identities.add(identity);
+    if (frozen.jurisdictionIso3 !== undefined) {
+      const prior = embeddedIso3ById.get(frozen.candidate.jurisdictionId);
+      if (prior !== undefined && prior !== frozen.jurisdictionIso3) {
+        throw new Error(`Conflicting frozen jurisdictionIso3 for ${frozen.candidate.jurisdictionId}`);
+      }
+      embeddedIso3ById.set(frozen.candidate.jurisdictionId, frozen.jurisdictionIso3);
+    }
+    frozenByRowId.set(frozen.sourceRowId, frozen);
     const key = resolutionKey(frozen.candidate.jurisdictionId, frozen.candidate.factKey);
     groups.set(key, [...(groups.get(key) ?? []), structuredClone(frozen.candidate)]);
   }
@@ -149,16 +171,21 @@ export function replayCandidateRelease(input: {
   for (const [key, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
     const definition = getFactKey(rows[0].factKey);
     if (!definition) throw new Error(`Unknown frozen fact key: ${rows[0].factKey}`);
-    const core = resolveFromRows(rows, definition);
+    const jurisdictionIso3 =
+      lookupJurisdictionIso3(input.jurisdictionIso3ById, rows[0].jurisdictionId) ??
+      embeddedIso3ById.get(rows[0].jurisdictionId) ??
+      null;
+    const core = resolveFromRows(rows, definition, jurisdictionIso3);
     const resolution: ResolverOutput = {
       jurisdictionId: rows[0].jurisdictionId,
+      jurisdictionIso3,
       factKey: rows[0].factKey,
       isDisputed: false,
       ...core,
     };
     resolutions[key] = resolution;
     if (resolution.canonical) {
-      const frozen = input.candidates.find((row) => row.sourceRowId === resolution.canonical!.id);
+      const frozen = frozenByRowId.get(resolution.canonical.id);
       if (!frozen) throw new Error(`Winner is absent from frozen candidates: ${resolution.canonical.id}`);
       winners.push({ key, sourceRowId: resolution.canonical.id, candidateContentHash: frozen.candidateContentHash, decisionReason: resolution.decisionReason });
     }
@@ -187,6 +214,7 @@ export function buildCandidateReleasePackage(input: {
   rows: ReadonlyArray<{ candidate: FactRow; sourceHash: string | null; sourceSnapshotId: string | null }>;
   adapterHashes?: ReadonlyMap<string, string>;
   resolverHash?: string;
+  jurisdictionIso3ById?: Iso3Lookup;
 }): CandidateReleasePackage {
   const cut = Date.parse(input.cutAt);
   if (!Number.isFinite(cut)) throw new Error("Candidate release cutoff is invalid");
@@ -205,6 +233,14 @@ export function buildCandidateReleasePackage(input: {
       sourceHash: row.sourceHash,
       sourceSnapshotId: row.sourceSnapshotId,
       adapterVersionHash,
+      ...(input.jurisdictionIso3ById
+        ? {
+            jurisdictionIso3: lookupJurisdictionIso3(
+              input.jurisdictionIso3ById,
+              row.candidate.jurisdictionId,
+            ),
+          }
+        : {}),
     });
   });
   const replay = replayCandidateRelease({
@@ -213,6 +249,7 @@ export function buildCandidateReleasePackage(input: {
     methodologyVersion: input.methodologyVersion,
     resolverVersionHash: input.resolverHash ?? resolverVersionHash(),
     candidates,
+    jurisdictionIso3ById: input.jurisdictionIso3ById,
   });
   const sources = [...new Set(candidates.map((row) => row.candidate.sourceId))].sort().map((sourceId) => {
     const rows = candidates.filter((row) => row.candidate.sourceId === sourceId);

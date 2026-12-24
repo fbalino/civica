@@ -41,8 +41,9 @@ import {
 } from "@/lib/db/schema";
 import { resolveFromRows } from "./resolver";
 import { getFactKey } from "./fact-keys";
+import { dbRowToFactRow, type CountryFactDbRow as FactRowDb } from "./fact-row";
+export { dbRowToFactRow, type FactRowDb };
 import type { FactRow, ResolverOutput } from "./types";
-import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
 import { reconciliationVersionEnvelope } from "./versioning";
 import { assertSupersession, parseAtlasVintageLabel, stableStringify } from "@/lib/data/frozen-vintage";
 
@@ -264,6 +265,7 @@ export interface SnapshotPair {
   factKey: string;
   slug: string;
   name: string;
+  iso3?: string | null;
 }
 
 export interface SnapshotSummary {
@@ -281,89 +283,6 @@ export interface SnapshotSummary {
  * Internal helpers
  * ──────────────────────────────────────────────────────────────── */
 
-export interface FactRowDb {
-  id: string;
-  jurisdictionId: string;
-  factKey: string;
-  factGroup: string;
-  category: string;
-  sourceId: string;
-  sourceUrl: string | null;
-  wikidataQid: string | null;
-  wikidataPid: string | null;
-  wikidataRank: string | null;
-  references: unknown;
-  factValue: string | null;
-  factValueNumeric: number | null;
-  factUnit: string | null;
-  factYear: number | null;
-  valueJson: unknown;
-  asOf: string | null;
-  /** Real measurement year when it differs from the prose stamp;
-   *  drives resolver freshness on replay. */
-  dataVintageYear?: number | null;
-  retrievedAt: Date | string;
-  upstreamVintageLabel: string | null;
-  methodologyVersion: string;
-  status: string;
-  statusReason: string | null;
-  sourceNote: string | null;
-  /** Bug 1 — `'measured'` (default) or `'projected'`. */
-  valueType?: string | null;
-  /** Growth-methodology discriminator; NULL on non-growth fact-keys. */
-  growthMethodology?: string | null;
-}
-
-export function dbRowToFactRow(row: FactRowDb): FactRow {
-  return {
-    id: row.id,
-    jurisdictionId: row.jurisdictionId,
-    factKey: row.factKey,
-    factGroup: row.factGroup as "A" | "B" | "C",
-    category: row.category,
-    sourceId: row.sourceId,
-    sourceUrl: row.sourceUrl,
-    wikidataQid: row.wikidataQid,
-    wikidataPid: row.wikidataPid,
-    wikidataRank:
-      row.wikidataRank === "preferred" ||
-      row.wikidataRank === "normal" ||
-      row.wikidataRank === "deprecated"
-        ? row.wikidataRank
-        : null,
-    references: Array.isArray(row.references)
-      ? (row.references as unknown[])
-      : null,
-    factValue: row.factValue,
-    factValueNumeric: row.factValueNumeric,
-    factUnit: row.factUnit,
-    factYear: row.factYear,
-    valueJson: row.valueJson,
-    asOf: row.asOf,
-    dataVintageYear: row.dataVintageYear ?? null,
-    retrievedAt:
-      typeof row.retrievedAt === "string"
-        ? row.retrievedAt
-        : row.retrievedAt.toISOString(),
-    upstreamVintageLabel: row.upstreamVintageLabel,
-    methodologyVersion: row.methodologyVersion,
-    status:
-      row.status === "active" ||
-      row.status === "rejected" ||
-      row.status === "superseded" ||
-      row.status === "demoted"
-        ? row.status
-        : "active",
-    statusReason: row.statusReason,
-    sourceNote: row.sourceNote,
-    valueType: row.valueType === "projected" ? "projected" : "measured",
-    growthMethodology: resolveGrowthMethodology(
-      row.growthMethodology,
-      row.sourceId,
-      row.factKey
-    ),
-  };
-}
 
 /**
  * Fetch the set of `(jurisdiction_id, fact_key)` pairs currently
@@ -460,6 +379,7 @@ export async function snapshotCurrentVintage(
       factKey: countryFacts.factKey,
       slug: jurisdictionsTable.slug,
       name: jurisdictionsTable.name,
+      iso3: jurisdictionsTable.iso3,
     })
     .from(countryFacts)
     .innerJoin(
@@ -476,6 +396,7 @@ export async function snapshotCurrentVintage(
       countryFacts.factKey,
       jurisdictionsTable.slug,
       jurisdictionsTable.name,
+      jurisdictionsTable.iso3,
     );
 
   onProgress(`  ${pairs.length} (jurisdiction, fact_key) pairs to snapshot.`);
@@ -553,7 +474,7 @@ export async function snapshotCurrentVintage(
             )) as unknown as FactRowDb[];
 
       const rows = rowsRaw.map(dbRowToFactRow);
-      const result = resolveFromRows(rows, factKeyDef);
+      const result = resolveFromRows(rows, factKeyDef, pair.iso3 ?? null);
 
       if (!result.canonical) {
         summary.skippedNoCanonical += 1;

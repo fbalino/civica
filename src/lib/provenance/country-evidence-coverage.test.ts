@@ -112,6 +112,27 @@ test("agreement excludes a lone measurement plus a projection", () => {
   assert.equal(result.resolver.multiSourceFactGroups, 2);
 });
 
+test("Group B fresher_winner with agreementStatus=within_tolerance counts under agreement", () => {
+  const result = buildCountryEvidenceCoverage({
+    coverageSnapshotAt: "2026-07-11T00:00:00.000Z",
+    coverage,
+    registeredFactKeys: 129,
+    resolverFacts: {
+      groupB_agree: {
+        ...output("groupB_agree", [row("a", "world_bank"), row("b", "imf_weo")], "fresher_winner"),
+        agreementStatus: "within_tolerance",
+      },
+      groupB_div: {
+        ...output("groupB_div", [row("c", "world_bank"), row("d", "imf_weo")], "fresher_winner"),
+        agreementStatus: "divergent",
+      },
+    },
+  });
+  assert.equal(result.resolver.withinToleranceAgreement, 1);
+  assert.equal(result.resolver.resolverSelectedDifference, 1);
+  assert.equal(result.resolver.multiSourceFactGroups, 2);
+});
+
 test("resolver outage stays explicit while checked coverage remains usable", () => {
   const result = buildCountryEvidenceCoverage({
     coverageSnapshotAt: "2026-07-11T00:00:00.000Z",

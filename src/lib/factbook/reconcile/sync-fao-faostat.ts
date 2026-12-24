@@ -74,29 +74,24 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.8
  * Resolution:  ~/civica/plan/fao-faostat-resolution-v1.md
  */
-import { sql } from "drizzle-orm";
 import AdmZip from "adm-zip";
 
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
 import { M49_TO_ISO3 } from "./sync-un-data";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -564,354 +559,169 @@ export async function syncFaoFaostat(
   db: Db,
   options: FaoFaostatSyncOptions = {},
 ): Promise<FaoFaostatSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-
   const targets = FAO_FAOSTAT_INDICATORS.filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: FAO_FAOSTAT_VINTAGE,
-      archiveBytes: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no FAO FAOSTAT indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const atlasReleaseId = options.dryRun
-    ? undefined
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
 
-  // Build iso3 → jurisdictionId map once; reused across all indicators.
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  // Single bulk-download fetch + parse (vs. one per indicator).
-  let allRows: FaoCsvRow[];
-  let archiveBytes = 0;
-  try {
-    const result = await (options.fetchArchive ?? fetchAndParseLandUseCsv)(log);
-    allRows = result.rows;
-    archiveBytes = result.archiveBytes;
-    log(`  parsed ${allRows.length} CSV rows (after empty-value filter)`);
-  } catch (err) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: allJurisdictions.length,
-      vintageLabel: FAO_FAOSTAT_VINTAGE,
-      archiveBytes: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: [
-        `bulk-download fetch/parse failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-
-  const counters = new Map<string, PerFaoFaostatCounters>();
-  for (const c of targets) {
-    counters.set(
-      c.factKey,
-      freshCounters(c.factKey, c.itemCode, c.elementCode),
-    );
-  }
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for FAO ${config.itemCode}/${config.elementCode} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.itemCode}/${config.elementCode}) "${config.label}" — slicing…`,
-    );
-
-    const { latestByIso3, observationCount, nonIso3Count } =
-      pickLatestPerCountry(allRows, config);
-    counter.observations = observationCount;
-    counter.skipped_no_iso3 = nonIso3Count;
-    counter.jurisdictions_with_value = latestByIso3.size;
-    log(
-      `  ${observationCount} observations matched; ${nonIso3Count} non-ISO3 aggregates skipped; ${latestByIso3.size} ISO3 countries with latest value`,
-    );
-
-    for (const [iso3, dp] of latestByIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        counter.skipped_no_jurisdiction++;
-        continue;
-      }
-
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.value);
-
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix mirrored inline: when isPercent is true, the
-      // [-1, 101] range is only a fallback for fact-keys that do
-      // not declare their own min/max. When min/max are explicitly
-      // set, those values take precedence. Both R.8 percentage
-      // fact-keys (agricultural_land_pct, forest_area_pct) declare
-      // explicit `[0, 100]` envelopes — well-bounded for a share-
-      // of-land-area domain.
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
-          continue;
-        }
-      }
-
-      const factYear = dp.year;
-      const asOf = `${factYear}-01-01`;
-
-      // Bug 1 — value-type discriminator. FAOSTAT does NOT publish
-      // forecasts; every row is a measurement (country-reported,
-      // FAO-imputed, or preliminary estimate — all three are
-      // measurements at `factYear` in Bug 1's sense). Set explicitly
-      // per resolution Q9 (defensive convention; prevents schema-
-      // drift surprises if FAO ever adds a forecast capability).
-      //
-      // See ~/civica/plan/forecast-vs-measurement-v1.md.
-      const valueType: "measured" | "projected" = "measured";
-
-      const upstreamPayload = {
-        source: "fao_faostat",
-        endpoint: `${FAO_BULK_BASE_URL}/${FAO_LAND_USE_ARCHIVE}`,
-        iso3: j.iso3,
-        itemCode: config.itemCode,
-        elementCode: config.elementCode,
-        year: factYear,
-        rawValue: dp.value,
-        rawUnit: dp.unit,
-        rawFlag: dp.flag,
-        transformedValue: numericValue,
-        faoVintage: FAO_FAOSTAT_VINTAGE,
-      };
-      const hash = payloadHash(upstreamPayload);
-
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "FAO FAOSTAT",
-          // R.8 — Civica's canonical/alternate editorial role for
-          // this (source, fact-key) pair. All 4 R.8 indicators
-          // ship as 'canonical' per resolution. See
-          // `~/civica/plan/fao-faostat-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "canonical",
-          // R.8 — per-row license metadata. Mirrors the R.4 WHO +
-          // R.7 OECD precedent for forward-compatible license-
-          // aware-filter middleware. CC-BY 4.0 is materially more
-          // permissive than R.4 WHO; commercial use is permitted.
-          // Per `~/civica/plan/fao-faostat-resolution-v1.md` §2f.
-          license: FAO_FAOSTAT_LICENSE,
-        },
-      ];
-
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, flag=${dp.flag})`,
-        );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
-
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads
-        // are no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "fao_faostat",
-            upstreamRef: `fao:${j.iso3}:${config.itemCode}:${config.elementCode}:${factYear}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
-            upstreamVintageLabel: FAO_FAOSTAT_VINTAGE,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-          });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'fao_faostat' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "fao_faostat",
-          sourceUrl: config.docUrl,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: FAO_FAOSTAT_VINTAGE,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-          valueType,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
+  return runFactbookSync<NumericSyncExtra<FaoFaostatSyncSummary>>({
+    sourceId: "fao_faostat",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no FAO FAOSTAT indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: FAO_FAOSTAT_VINTAGE,
+          archiveBytes: 0,
+          countersByFactKey: {},
         });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
+      }
+
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
+
+      let allRows: FaoCsvRow[];
+      let archiveBytes = 0;
+      try {
+        const result = await (
+          options.fetchArchive ?? fetchAndParseLandUseCsv
+        )(ctx.log);
+        allRows = result.rows;
+        archiveBytes = result.archiveBytes;
+        ctx.log(`  parsed ${allRows.length} CSV rows (after empty-value filter)`);
       } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
+        ctx.errors.push(
+          `bulk-download fetch/parse failed: ${
             err instanceof Error ? err.message : err
           }`,
         );
+        return ctx.earlyExit({
+          jurisdictionsInScope: allJurisdictions.length,
+          vintageLabel: FAO_FAOSTAT_VINTAGE,
+          archiveBytes: 0,
+          countersByFactKey: {},
+        });
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(non-ISO3 aggregates: ${counter.skipped_no_iso3}, ` +
-        `unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
-        `envelope rejects: ${counter.rejected_envelope})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "FAO FAOSTAT",
-      target: `${config.factKey} (${config.itemCode}/${config.elementCode})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return; // too verbose
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const counters = new Map<string, PerFaoFaostatCounters>();
+      for (const c of targets) {
+        counters.set(
+          c.factKey,
+          freshCounters(c.factKey, c.itemCode, c.elementCode),
+        );
+      }
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "fao_faostat",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `FAO ${config.itemCode}/${config.elementCode}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.itemCode}/${config.elementCode}) "${config.label}" — slicing…`,
+        );
+
+        const { latestByIso3, observationCount, nonIso3Count } =
+          pickLatestPerCountry(allRows, config);
+        counter.observations = observationCount;
+        counter.skipped_no_iso3 = nonIso3Count;
+        counter.jurisdictions_with_value = latestByIso3.size;
+        ctx.log(
+          `  ${observationCount} observations matched; ${nonIso3Count} non-ISO3 aggregates skipped; ${latestByIso3.size} ISO3 countries with latest value`,
+        );
+
+        for (const [iso3, dp] of latestByIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
+
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.value);
+
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
+
+          const factYear = dp.year;
+          const asOf = `${factYear}-01-01`;
+          const valueType: "measured" | "projected" = "measured";
+
+          const upstreamPayload = {
+            source: "fao_faostat",
+            endpoint: `${FAO_BULK_BASE_URL}/${FAO_LAND_USE_ARCHIVE}`,
+            iso3: j.iso3,
+            itemCode: config.itemCode,
+            elementCode: config.elementCode,
+            year: factYear,
+            rawValue: dp.value,
+            rawUnit: dp.unit,
+            rawFlag: dp.flag,
+            transformedValue: numericValue,
+            faoVintage: FAO_FAOSTAT_VINTAGE,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "FAO FAOSTAT",
+              civicaRole: config.civicaRole ?? "canonical",
+              license: FAO_FAOSTAT_LICENSE,
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: config.docUrl,
+            upstreamRef: `fao:${j.iso3}:${config.itemCode}:${config.elementCode}:${factYear}`,
+            upstreamVintageLabel: FAO_FAOSTAT_VINTAGE,
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear,
+            asOf,
+            valueType,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${factYear}, flag=${dp.flag})`,
+          });
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(non-ISO3 aggregates: ${counter.skipped_no_iso3}, ` +
+            `unmatched ISO3: ${counter.skipped_no_jurisdiction}, ` +
+            `envelope rejects: ${counter.rejected_envelope})`,
+        );
+        ctx.recordSubfeed(
+          "FAO FAOSTAT",
+          `${config.factKey} (${config.itemCode}/${config.elementCode})`,
+          counter.written,
+        );
+      }
+
+      const countersByFactKey: Record<string, PerFaoFaostatCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        vintageLabel: FAO_FAOSTAT_VINTAGE,
+        archiveBytes,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerFaoFaostatCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    vintageLabel: FAO_FAOSTAT_VINTAGE,
-    archiveBytes,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

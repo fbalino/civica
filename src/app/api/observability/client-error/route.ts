@@ -37,10 +37,16 @@ export async function POST(request: Request) {
     if (!parsed.ok) return parsed.response;
 
     const route = classifyRoutePerformanceRequest(parsed.data.routePath, "GET");
+    const codeParts: string[] = ["client", parsed.data.errorCode];
+    if (parsed.data.subroute) codeParts.push(parsed.data.subroute);
+    if (parsed.data.errorClass) codeParts.push(parsed.data.errorClass);
+    if (parsed.data.hasServerDigest !== undefined) {
+      codeParts.push(parsed.data.hasServerDigest ? "digest" : "nodigest");
+    }
     await recordErrorMonitoringEvent({
       surface: "client",
       routeId: route.routeId,
-      errorCode: `client.${parsed.data.errorCode}`,
+      errorCode: codeParts.join("."),
     });
     return new NextResponse(null, {
       status: 204,

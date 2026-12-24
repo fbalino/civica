@@ -10,7 +10,6 @@ const files = {
   review: "src/lib/pulse/v2/summarize.ts",
   bills: "src/lib/bills/summarize.ts",
   reconciliation: "src/lib/factbook/reconcile/sync-stats-sa.ts",
-  legacyPulse: "src/lib/pulse/classify.ts",
   backtest: "src/lib/pulse/v2/backtest.ts",
   docs: "data/MODEL-OPERATIONS.md",
   env: ".env.example",
@@ -37,7 +36,6 @@ if (!errors.length) {
   const review = read(files.review);
   const bills = read(files.bills);
   const reconciliation = read(files.reconciliation);
-  const legacyPulse = read(files.legacyPulse);
   const backtest = read(files.backtest);
   const docs = read(files.docs);
   const env = read(files.env);
@@ -76,11 +74,10 @@ if (!errors.length) {
     review: ["PULSE_REVIEW_SUMMARY_MODEL_VERSION", "pulse-review-summary", "generation_failed", "maxRetries: 0"],
     bills: ["BILLS_SUMMARY_MODEL_VERSION", "MAX_BILL_SUMMARY_CALLS_PER_EXECUTION", "bills-summarize", "maxRetries: 0"],
     reconciliation: ["STATS_SA_EXTRACTION_MODEL_VERSION", "stats-sa-reconciliation", "model request unavailable or over budget", "maxRetries: 0"],
-    legacyPulse: ["retired_no_model_call"],
     backtest: ["pulse-backtest", "MAX_BACKTEST_EVENTS_PER_EXECUTION", "MAX_BACKTEST_CASES_PER_EXECUTION", "modelVersion", "classify_call_failed", "verify_call_failed"],
   } as const;
   const modelSourceText = {
-      chat, ask, provider, classify, subject, review, bills, reconciliation, legacyPulse, backtest,
+      chat, ask, provider, classify, subject, review, bills, reconciliation, backtest,
   } satisfies Record<keyof typeof modelSources, string>;
   for (const [source, tokens] of Object.entries(modelSources) as Array<
     [keyof typeof modelSources, readonly string[]]

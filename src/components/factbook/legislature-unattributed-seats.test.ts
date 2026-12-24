@@ -176,3 +176,22 @@ test("attributeSeats never invents or drops seats", () => {
   assert.equal(attributeSeats(0, parties).seats.length, 0);
   assert.equal(UNATTRIBUTED_SEAT_LABEL, "No party reported");
 });
+
+test("CD-05: partial-composition note renders when attributed seats are below 80% and stays omitted when near-complete or empty", () => {
+  const partialMarkup = renderChart(
+    chamber("partial-senate", 100, [
+      ["alpha", "Alpha", 18],
+      ["beta", "Beta", 15],
+    ]),
+  );
+  assert.match(
+    partialMarkup,
+    /33 of 100 seats are currently attributed to parties/,
+  );
+
+  const uruguayMarkup = renderChart(uruguaySenate);
+  assert.doesNotMatch(uruguayMarkup, /factbook-legislature-partial-note/);
+
+  const emptyMarkup = renderChart(chamber("no-parties", 46, []));
+  assert.doesNotMatch(emptyMarkup, /factbook-legislature-partial-note/);
+});

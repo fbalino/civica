@@ -73,12 +73,6 @@ export const LIVE_PAGE_ROUTES: readonly LivePageRoute[] = Object.freeze([
     note: "Reads the admin session cookie and the sign-in error/redirect query.",
   },
   {
-    file: "src/app/(reader)/atlas/page.tsx",
-    routePath: "/atlas",
-    reason: "request-input",
-    note: "Map layer, filter, and selection come from the query string.",
-  },
-  {
     file: "src/app/(reader)/civica-index/corrections/page.tsx",
     routePath: "/civica-index/corrections",
     reason: "request-input",

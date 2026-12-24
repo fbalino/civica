@@ -30,11 +30,12 @@ import {
 } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-/* Canonical timing — kept in sync with --motion-ease-out / --motion-slower
-   in globals.css. (Motion needs JS numbers/arrays, not CSS var() strings.) */
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
-const REVEAL_DURATION = 0.55;
-const STAGGER_STEP = 0.08;
+/* Canonical timing — kept in sync with --ease-smooth-out / --duration-slow /
+   --duration-stagger / --distance-sm in globals.css. (Motion needs JS values.) */
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const REVEAL_DURATION = 0.45;
+const STAGGER_STEP = 0.05;
+const REVEAL_DISTANCE = 12;
 
 /** True only on the client (false during SSR and the first hydration render).
  *  Lets us keep `opacity:0` out of the SSR/no-JS HTML so content is never
@@ -56,7 +57,7 @@ const containerVariants: Variants = {
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: REVEAL_DISTANCE },
   show: {
     opacity: 1,
     y: 0,
@@ -105,7 +106,7 @@ export function Reveal({
       className={className}
       // Pre-mount: initial={false} → render at the visible resting state (no
       // opacity:0 in SSR). Post-mount: start hidden, then reveal on scroll-in.
-      initial={mounted ? { opacity: 0, y: 16 } : false}
+      initial={mounted ? { opacity: 0, y: REVEAL_DISTANCE } : false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
       transition={{ duration: REVEAL_DURATION, ease: EASE_OUT, delay }}
@@ -236,7 +237,7 @@ export function HeroReveal({
       className={className}
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+        show: { transition: { staggerChildren: STAGGER_STEP, delayChildren: 0.04 } },
       }}
       initial={mounted ? "hidden" : false}
       animate="show"
@@ -276,7 +277,7 @@ export function HeroRevealItem({
     <MotionTag
       className={className}
       variants={{
-        hidden: { opacity: 0, y: 14 },
+        hidden: { opacity: 0, y: REVEAL_DISTANCE },
         show: {
           opacity: 1,
           y: 0,

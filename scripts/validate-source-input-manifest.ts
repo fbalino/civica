@@ -11,6 +11,10 @@ import {
   validateSourceInputContract,
 } from "../src/lib/data/source-input-manifest";
 import { SCHEDULED_PRODUCTION_ADAPTERS } from "../src/lib/data/production-adapter-registry";
+import {
+  ADAPTER_VERSIONS_OUTPUT_PATH,
+  buildAdapterVersionsSnapshot,
+} from "./generate-adapter-versions";
 
 const problems: string[] = [];
 const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as {
@@ -44,6 +48,16 @@ const checkedPath =
 const checked = JSON.parse(readFileSync(checkedPath, "utf8"));
 if (JSON.stringify(checked) !== JSON.stringify(expected)) {
   problems.push(`${checkedPath} has drifted; regenerate it`);
+}
+
+if (!existsSync(ADAPTER_VERSIONS_OUTPUT_PATH)) {
+  problems.push(`${ADAPTER_VERSIONS_OUTPUT_PATH} is missing; run npm run generate:adapter-versions`);
+} else {
+  const actualVersions = JSON.parse(readFileSync(ADAPTER_VERSIONS_OUTPUT_PATH, "utf8"));
+  const expectedVersions = buildAdapterVersionsSnapshot();
+  if (JSON.stringify(actualVersions) !== JSON.stringify(expectedVersions)) {
+    problems.push(`${ADAPTER_VERSIONS_OUTPUT_PATH} has drifted; run npm run generate:adapter-versions`);
+  }
 }
 
 

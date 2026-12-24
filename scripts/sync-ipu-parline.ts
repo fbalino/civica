@@ -9,8 +9,13 @@ import { eq, sql, and } from "drizzle-orm";
 import {
   jurisdictions,
   governmentBodies,
+  legislatureParties,
 } from "../src/lib/db/schema";
-import { writeLegislatureComposition, type PartyCompositionRow } from "../src/lib/legislatures/composition-writer";
+import { writeLegislatureComposition } from "../src/lib/legislatures/composition-writer";
+import {
+  selectIpuPartyComposition,
+  type IpuPartySeatResult,
+} from "../src/lib/legislatures/ipu-composition";
 import { markSourcesSynced } from "../src/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "../src/lib/factbook/country-fact-history-writer";
 import {
@@ -79,11 +84,7 @@ interface IpuChamber {
   };
 }
 
-interface IpuPartyResult {
-  party: string;
-  total_number_of_seats: number;
-  vote_breakdown: Array<{ label: { en: string }; value: number }>;
-}
+type IpuPartyResult = IpuPartySeatResult;
 
 interface IpuElection {
   type: string;
@@ -360,31 +361,55 @@ async function main() {
       const partyResults = extractLatestValue(spp);
 
       if (partyResults && partyResults.length > 0) {
-        const proposed: PartyCompositionRow[] = [];
-
-        for (const result of partyResults) {
-          const partyCode = result.party;
-          const partyName = partyNames.get(partyCode) ?? partyCode;
-
-          // Use "Full composition" from vote_breakdown if available (for partial elections like Senate)
-          const fullComp = result.vote_breakdown.find(
-            (vb) => vb.label.en === "Full composition"
-          );
-          const seats = fullComp ? fullComp.value : result.total_number_of_seats;
-
-          if (seats <= 0) continue;
-
-          proposed.push({
-            sourcePartyId: partyCode,
-            partyName,
-            seatCount: seats,
-          });
-        }
-        if (proposed.length > 0) {
-          if (bodyId) {
-            await writeLegislatureComposition(db as never, { bodyId, jurisdictionId: jurisdiction.id, parties: proposed, sourceId: SOURCE_ID, sourceUrl: `${IPU_BASE}/elections/${electionId}`, sourceLicense: "CC-BY-NC-SA-4.0", rawPayload: partyResults }, { dryRun: DRY_RUN, stampFreshness: false });
+        const selection = selectIpuPartyComposition(
+          partyResults,
+          partyNames,
+          seatCount ?? null,
+        );
+        if (
+          selection.proposed.length > 0 &&
+          selection.proposed.every((row) => Boolean(row.sourcePartyId))
+        ) {
+          let skipPartialWrite = false;
+          if (selection.kind === "partial_renewal" && bodyId) {
+            const existingRows = await db
+              .select({ seatCount: legislatureParties.seatCount })
+              .from(legislatureParties)
+              .where(
+                and(
+                  eq(legislatureParties.bodyId, bodyId),
+                  eq(legislatureParties.isCurrent, true),
+                ),
+              );
+            const existingSeatSum = existingRows.reduce(
+              (sum, row) => sum + row.seatCount,
+              0,
+            );
+            if (existingSeatSum > selection.sumSeats) {
+              console.warn(
+                `  Skipping partial-renewal write for ${jurisdiction.slug} ${chamberName}: reported ${selection.sumSeats}/${selection.chamberTotalSeats} seats without Full composition would shrink existing ${existingSeatSum} seats`,
+              );
+              skipPartialWrite = true;
+            }
           }
-          partiesInserted += proposed.length;
+          if (!skipPartialWrite) {
+            if (bodyId) {
+              await writeLegislatureComposition(
+                db as never,
+                {
+                  bodyId,
+                  jurisdictionId: jurisdiction.id,
+                  parties: selection.proposed,
+                  sourceId: SOURCE_ID,
+                  sourceUrl: `${IPU_BASE}/elections/${electionId}`,
+                  sourceLicense: "CC-BY-NC-SA-4.0",
+                  rawPayload: partyResults,
+                },
+                { dryRun: DRY_RUN, stampFreshness: false },
+              );
+            }
+            partiesInserted += selection.proposed.length;
+          }
         }
       }
     } catch (error) {

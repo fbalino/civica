@@ -73,8 +73,13 @@ export function slugifyCaption(s: string): string {
 function resolveBlogFile(slug: string, base: string): string | null {
   if (!base) return null;
   for (const ext of ["webp", "png"]) {
-    const rel = `/blog/${slug}/${base}.${ext}`;
-    if (fs.existsSync(path.join(process.cwd(), "public", rel))) return rel;
+    if (
+      fs.existsSync(
+        path.join(process.cwd(), "public", "blog", slug, `${base}.${ext}`),
+      )
+    ) {
+      return `/blog/${slug}/${base}.${ext}`;
+    }
   }
   return null;
 }

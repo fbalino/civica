@@ -148,11 +148,11 @@ function FilterMenu({
           justifyContent: "space-between",
           gap: 12,
           padding: "10px 12px",
-          borderRadius: "var(--radius-sm)",
+          borderRadius: "var(--radius-md)",
           border: "1px solid var(--color-card-border)",
           background: "var(--color-select-bg, var(--color-surface-elevated))",
           color: "var(--color-text-primary)",
-          fontFamily: "var(--font-body-sans)",
+          fontFamily: "var(--font-body)",
           fontSize: "var(--text-14)",
           cursor: "pointer",
           textAlign: "left",
@@ -171,7 +171,7 @@ function FilterMenu({
           style={{
             fontFamily: "var(--font-body)",
             color: "var(--color-text-40)",
-            transition: "transform 140ms ease",
+            transition: "transform var(--duration-quick) var(--ease-smooth-out)",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
           }}
         >
@@ -189,8 +189,8 @@ function FilterMenu({
             maxWidth: 320,
             background: "var(--color-card-bg)",
             border: "1px solid var(--color-card-border)",
-            borderRadius: "var(--radius-sm)",
-            boxShadow: "var(--shadow-dark)",
+            borderRadius: "var(--radius-md)",
+            boxShadow: "var(--elevation-overlay)",
             padding: "12px",
           }}
         >
@@ -465,14 +465,17 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
 
         <div
           style={{
-            display: "inline-block",
-            padding: "3px 8px",
-            borderRadius: "var(--radius-sm)",
+            display: "inline-flex",
+            alignItems: "center",
+            padding: "var(--chip-pad-y) var(--chip-pad-x)",
+            borderRadius: "var(--radius-chip)",
             border: "1px solid var(--color-stat-border)",
             background: "var(--color-surface-elevated)",
-            fontFamily: "var(--font-body-sans)",
+            fontFamily: "var(--font-body)",
+            fontWeight: "var(--font-weight-medium)" as React.CSSProperties["fontWeight"],
             fontSize: "var(--text-12)",
-            color: "var(--color-text-50)",
+            lineHeight: 1.15,
+            color: "var(--color-text-secondary)",
             marginBottom: 20,
           }}
         >
@@ -520,8 +523,8 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              padding: "4px 10px",
-              borderRadius: "var(--radius-sm)",
+              padding: "var(--chip-pad-y-md) var(--chip-pad-x-md)",
+              borderRadius: "var(--radius-chip)",
               background: "var(--color-surface-elevated)",
               border: "1px solid var(--color-stat-border)",
               fontFamily: "var(--font-body)",
@@ -541,18 +544,8 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
 
         <Link
           href={`/country/${detail.slug}`}
-          style={{
-            display: "block",
-            padding: "10px 16px",
-            background: "var(--color-accent)",
-            color: "var(--color-bg)",
-            borderRadius: "var(--radius-sm)",
-            fontFamily: "var(--font-body-sans)",
-            fontSize: "var(--text-14)",
-            fontWeight: 600,
-            textDecoration: "none",
-            textAlign: "center",
-          }}
+          className="btn btn--primary"
+          style={{ width: "100%" }}
         >
           Open country page →
         </Link>
@@ -1106,10 +1099,13 @@ export function OutcomesExplorer({
                 role="group"
                 aria-label="Select metric"
                 style={{
-                  display: "flex",
-                  borderRadius: "var(--radius-sm)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "var(--space-1)",
+                  padding: "var(--space-1)",
+                  borderRadius: "var(--radius-control)",
                   border: "1px solid var(--color-card-border)",
-                  overflow: "hidden",
+                  background: "var(--color-select-bg)",
                 }}
               >
                 {metrics.map((m) => (
@@ -1118,20 +1114,20 @@ export function OutcomesExplorer({
                     type="button"
                     onClick={() => handleMetricChange(m.id)}
                     style={{
-                      padding: "7px 14px",
+                      padding: "6px 14px",
+                      borderRadius: "var(--radius-control)",
                       background:
                         metricId === m.id
-                          ? "var(--color-surface-elevated)"
+                          ? "var(--color-text-primary)"
                           : "transparent",
                       color:
                         metricId === m.id
-                          ? "var(--color-text-primary)"
-                          : "var(--color-text-50)",
+                          ? "var(--color-bg)"
+                          : "var(--color-text-60)",
                       border: "none",
-                      borderRight: "1px solid var(--color-card-border)",
-                      fontFamily: "var(--font-body-sans)",
-                      fontSize: "var(--text-14)",
-                      fontWeight: metricId === m.id ? 600 : 400,
+                      fontFamily: "var(--font-body)",
+                      fontSize: "var(--text-13)",
+                      fontWeight: metricId === m.id ? 600 : 500,
                       cursor: "pointer",
                       whiteSpace: "nowrap",
                     }}

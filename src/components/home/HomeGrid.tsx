@@ -17,6 +17,7 @@ import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { Banner } from "@/components/editorial/Banner";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 const countryEngravingDir = join(process.cwd(), "public", "engravings", "countries");
 
@@ -117,6 +118,7 @@ export async function HomeGrid() {
   const catalogCount = allJurisdictions.length || null;
   const japanDarkEngraving = countryDarkEngravingSrc("jpn");
   const estoniaDarkEngraving = countryDarkEngravingSrc("est");
+  const heroArt = pageHeroArt("home");
 
   return (
     <div className="home">
@@ -124,8 +126,8 @@ export async function HomeGrid() {
       <section className="home-hero" aria-labelledby="home-title">
         <ParallaxImage
           className="home-hero-art-img"
-          src="/engravings/hero.webp"
-          darkSrc="/engravings/hero-dark.webp"
+          src={heroArt.src}
+          darkSrc={heroArt.darkSrc}
           alt=""
           aria-hidden="true"
         />

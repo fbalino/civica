@@ -69,8 +69,7 @@ function isExcludedPublicCodeFile(file: string): boolean {
     file.startsWith("src/app/api/admin/") ||
     file.startsWith("src/app/api/cron/") ||
     file.startsWith("src/app/design-system/") ||
-    file.startsWith("src/components/dev/") ||
-    file === "src/components/DesignSystemSwatch.tsx"
+    file.startsWith("src/components/dev/")
   );
 }
 

@@ -1001,21 +1001,28 @@ legend.editorial-filter-label {
 .editorial-chip {
   display: inline-flex;
   align-items: center;
-  padding: 5px 11px;
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border-radius: var(--radius-chip);
-  border: 1px solid var(--color-card-border);
+  border: var(--border-hairline) solid var(--color-card-border);
   background: var(--color-page-bg);
   color: var(--color-text-60);
   font-family: var(--font-body);
-  font-size: var(--text-14);
-  font-weight: 500;
+  font-size: var(--text-13);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
   letter-spacing: 0;
   text-transform: none;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out);
 }
-.editorial-chip:hover {
-  color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .editorial-chip:hover {
+    color: var(--color-text-primary);
+  }
 }
 .editorial-chip--active {
   border-color: var(--color-accent);
@@ -1036,6 +1043,7 @@ legend.editorial-filter-label {
 .ui-chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   padding: var(--chip-pad-y) var(--chip-pad-x);
   border-radius: var(--radius-chip);
   border: var(--border-hairline) solid var(--color-card-border);
@@ -1043,10 +1051,15 @@ legend.editorial-filter-label {
   color: var(--color-text-60);
   font-family: var(--font-body);
   font-size: var(--text-12);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
+  transition:
+    background var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out),
+    color var(--duration-quick) var(--ease-smooth-out);
 }
 .ui-chip--md {
   padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
@@ -1404,12 +1417,13 @@ legend.editorial-filter-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 3px 9px; /* 3px/9px — canonical chip padding (matches the sand <Chip>, no exact space token) */
+  padding: var(--chip-pad-y) var(--chip-pad-x);
   background: var(--color-card-bg);
   border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-chip);
   font-family: var(--font-body);
-  font-size: var(--text-13);
+  font-size: var(--text-12);
+  line-height: 1.15;
 }
 
 .pulse-event-source-chip strong {
@@ -1625,14 +1639,16 @@ legend.editorial-filter-label {
   max-height: calc(100vh - 2 * var(--space-3));
   box-sizing: border-box;
   background: var(--color-surface-primary);
-  border: 1px solid var(--color-border-default);
-  box-shadow: var(--shadow-hard);
+  border: var(--border-hairline-retina) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
   padding: 14px 16px 12px;
   font-family: var(--font-body);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
   overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--color-text-primary);
 }
 .fact-value-panel-host {
@@ -1806,15 +1822,22 @@ legend.editorial-filter-label {
 }
 .fact-value-row-canonical-tag,
 .fact-value-row-projected-tag {
-  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   font-weight: var(--font-weight-medium);
+  line-height: 1.15;
+  color: var(--color-text-primary);
   white-space: nowrap;
 }
 .fact-value-row-canonical-tag {
-  color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-accent) 32%, transparent);
 }
 .fact-value-row-value {
   grid-column: 2;
@@ -1860,15 +1883,24 @@ legend.editorial-filter-label {
   color: var(--color-accent);
 }
 .fact-value-row-status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  border-radius: var(--radius-chip);
   font-family: var(--font-body);
   font-size: var(--text-12);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-status-warning);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: none;
+  background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
+  color: var(--color-text-primary);
   white-space: nowrap;
 }
 .fact-value-row-projected-tag {
-  color: var(--color-status-info);
+  background: color-mix(in oklab, var(--color-status-info) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-info) 32%, transparent);
 }
 
 .fact-value-panel-foot {
@@ -1912,16 +1944,17 @@ legend.editorial-filter-label {
   display: inline-flex;
   align-items: center;
   margin-left: var(--space-1);
-  padding: 3px 9px;
-  border: 1px solid var(--color-status-warning);
-  color: var(--color-status-warning);
-  background: color-mix(in oklab, var(--color-status-warning) 6%, transparent);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-page-bg));
   font-family: var(--font-body);
   font-size: var(--text-12);
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0;
   text-transform: none;
-  border-radius: var(--radius-sm);
-  line-height: 1.6;
+  border-radius: var(--radius-chip);
+  line-height: 1.15;
 }
 
 .fact-value-panel-backdrop {
@@ -2055,15 +2088,17 @@ legend.editorial-filter-label {
 }
 
 .api-method-badge {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono, 500);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-code);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
+  line-height: 1.15;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-badge-text);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-md);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  border-radius: var(--radius-chip);
   background: var(--color-badge-get);
 }
 .api-method-badge--get    { background: var(--color-badge-get); }
@@ -2659,12 +2694,13 @@ legend.editorial-filter-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-chip);
   background: var(--color-card-bg);
   font-family: var(--font-body);
   font-size: var(--text-13);
+  line-height: 1.15;
 }
 .constitution-country-chip--reading {
   border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
@@ -2679,7 +2715,7 @@ legend.editorial-filter-label {
 }
 .constitution-country-chip__role {
   font-family: var(--font-body);
-  font-size: var(--text-11, 11px);
+  font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-accent);
@@ -3087,12 +3123,13 @@ legend.editorial-filter-label {
 .constitution-topic-chip {
   display: inline-flex;
   align-items: center;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-chip);
   background: var(--color-card-bg);
   font-family: var(--font-body);
   font-size: var(--text-13);
+  line-height: 1.15;
   color: var(--color-text-primary);
   text-decoration: none;
   cursor: pointer;
@@ -4411,16 +4448,20 @@ a.constitution-xref-card-country:hover {
 }
 .compare-intl-org-primary { display: inline; }
 .compare-intl-shared-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   margin-left: var(--space-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.15;
   color: var(--color-text-primary);
-  padding: 2px 6px;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  background: color-mix(in oklab, var(--color-accent) 16%, var(--color-page-bg));
+  border: var(--border-hairline) solid color-mix(in oklab, var(--color-accent) 32%, transparent);
+  border-radius: var(--radius-chip);
   vertical-align: middle;
 }
 .compare-intl-member {
@@ -4761,14 +4802,15 @@ a.constitution-xref-card-country:hover {
 .elsys-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px; /* 6px */
-  padding: 4px 11px;
+  gap: var(--space-2);
+  padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border-radius: var(--radius-chip);
   border: 1px solid var(--color-card-border);
   background: var(--color-page-bg);
   font-family: var(--font-body);
   font-size: var(--text-13);
   font-weight: 500;
+  line-height: 1.15;
   color: var(--color-text-60);
   text-decoration: none;
   transition: border-color var(--motion-fast) var(--motion-ease),
@@ -5377,37 +5419,89 @@ a.constitution-xref-card-country:hover {
    could otherwise imply that every Atlas identity is a sovereign country. */
 .jurisdiction-status-disclosure {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  line-height: 1;
   font-family: var(--font-body);
 }
-.jurisdiction-status-disclosure summary {
+.jurisdiction-status-disclosure__trigger {
+  appearance: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
   cursor: pointer;
-  list-style: none;
+  transition: transform var(--duration-micro) var(--ease-smooth-out);
 }
-.jurisdiction-status-disclosure summary::-webkit-details-marker {
-  display: none;
+.jurisdiction-status-disclosure__trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.jurisdiction-status-disclosure__trigger:active {
+  transform: scale(var(--scale-press));
 }
 .jurisdiction-status-disclosure__hint {
   color: var(--color-text-muted);
   font-size: var(--text-12);
+  transition: color var(--duration-quick) var(--ease-smooth-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .jurisdiction-status-disclosure__trigger:hover .jurisdiction-status-disclosure__hint {
+    color: var(--color-text-primary);
+  }
 }
 .jurisdiction-status-disclosure__panel {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  inset-inline-start: 0;
-  z-index: var(--z-popover);
-  width: max-content;
-  max-width: calc(100vw - var(--space-8));
+  position: fixed;
+  z-index: var(--z-overlay);
+  width: min(26rem, calc(100vw - var(--space-6)));
+  max-height: calc(100dvh - var(--space-6));
+  overflow-y: auto;
   padding: var(--space-4);
-  border: 1px solid var(--color-border-default);
+  border: var(--border-hairline-retina) solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--color-surface-elevated);
-  box-shadow: var(--shadow-hard-md);
+  box-shadow: var(--elevation-overlay);
   color: var(--color-text-primary);
+  font-family: var(--font-body);
   font-size: var(--text-13);
   line-height: var(--leading-normal);
+  opacity: 0;
+  pointer-events: none;
+}
+.jurisdiction-status-disclosure__panel[data-positioned="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jurisdiction-status-disclosure__panel[data-positioned="true"] {
+    animation: jurisdiction-disclosure-in var(--duration-quick) var(--ease-smooth-out) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jurisdiction-status-disclosure__trigger {
+    transition: none;
+  }
+  .jurisdiction-status-disclosure__trigger:active {
+    transform: none;
+  }
+}
+@keyframes jurisdiction-disclosure-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-1) * -1)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .jurisdiction-status-disclosure__panel p {
   margin: 0 0 var(--space-3);
@@ -5449,11 +5543,5 @@ a.constitution-xref-card-country:hover {
 @media (max-width: 480px) {
   .country-directory__entries {
     grid-template-columns: 1fr;
-  }
-  .jurisdiction-status-disclosure__panel {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-    width: calc(100vw - var(--space-8));
-    max-width: none;
   }
 }

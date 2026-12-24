@@ -11,6 +11,7 @@ import {
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -57,10 +58,7 @@ export default async function RankingsPage() {
             remain source-specific.
           </>
         }
-        engraving={{
-          src: "/engravings/hero.webp",
-          darkSrc: "/engravings/hero-dark.webp",
-        }}
+        engraving={pageHeroArt("rankings")}
       />
 
       <div className="editorial-page editorial-page--full">

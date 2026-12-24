@@ -53,10 +53,12 @@
   background: linear-gradient(
     to right,
     var(--color-bg) 0%,
-    var(--color-bg) 20%,
-    color-mix(in oklab, var(--color-bg) 78%, transparent) 42%,
-    color-mix(in oklab, var(--color-bg) 25%, transparent) 60%,
-    transparent 75%
+    var(--color-bg) 18%,
+    color-mix(in oklab, var(--color-bg) 92%, transparent) 30%,
+    color-mix(in oklab, var(--color-bg) 68%, transparent) 44%,
+    color-mix(in oklab, var(--color-bg) 28%, transparent) 58%,
+    color-mix(in oklab, var(--color-bg) 8%, transparent) 70%,
+    transparent 82%
   );
   z-index: 1;
 }
@@ -250,8 +252,9 @@
     background: linear-gradient(
       to right,
       var(--color-bg) 0%,
-      color-mix(in oklab, var(--color-bg) 80%, transparent) 58%,
-      color-mix(in oklab, var(--color-bg) 48%, transparent) 100%
+      color-mix(in oklab, var(--color-bg) 88%, transparent) 45%,
+      color-mix(in oklab, var(--color-bg) 64%, transparent) 78%,
+      color-mix(in oklab, var(--color-bg) 42%, transparent) 100%
     );
   }
   .home-hero-main { max-width: none; }

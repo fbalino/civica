@@ -5,19 +5,26 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { RotateCcw } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import type { Country } from "./data";
 import { type MapPath, MAP_W, MAP_H } from "./map-geom";
+import { CountryFlag } from "@/components/CountryFlag";
 import { CountryHoverCard } from "@/components/v2/CountryHoverCard";
+import { Button } from "@/components/editorial/Button";
+import { Chip } from "@/components/editorial/Pill";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { SourceDot } from "@/components/SourceDot";
+import { atlasIdToSlug } from "@/lib/atlas/ids";
+import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
 import type { AtlasLayerSource, AtlasLayerValues } from "@/lib/atlas/load-atlas-data";
 import {
   type AtlasLayerKey,
@@ -66,6 +73,12 @@ export interface AtlasWorldMapProps {
   onCountrySelect: (country: Country) => void;
   /** The current selection, shown consistently on the map and in the control panel. */
   selectedCountryId: string | null;
+  /** Whether the currently selected country can be added to compare. */
+  canAddSelectedCountry?: boolean;
+  /** Pin the active selection for comparison. */
+  onAddSelectedCountry?: () => void;
+  /** Clear the active map selection. */
+  onClearSelection?: () => void;
   /** Remove the pinned country at index i. */
   onUnpinAt: (index: number) => void;
   /** Transition into the compare view with the two pinned countries. */
@@ -86,6 +99,9 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
       pinned,
       onCountrySelect,
       selectedCountryId,
+      canAddSelectedCountry = false,
+      onAddSelectedCountry,
+      onClearSelection,
       onUnpinAt,
       onOpenCompare,
     },
@@ -94,6 +110,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
     const svgRef = useRef<SVGSVGElement>(null);
     const contentRef = useRef<SVGGElement>(null);
     const labelsRef = useRef<SVGGElement>(null);
+    const hoverCardRef = useRef<HTMLDivElement>(null);
     const transformRef = useRef({ k: 1, x: 0, y: 0 });
     const animationFrameRef = useRef<number | null>(null);
     const dragRef = useRef({
@@ -111,7 +128,64 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
       x: number;
       y: number;
     } | null>(null);
+    const [canHover, setCanHover] = useState(false);
     const reduceMotion = useReducedMotion();
+
+    // Measure the rendered hover card directly on the DOM node before paint so
+    // tall cards (e.g. Australia, Burma, Brazil, Mexico) flip above the cursor
+    // or clamp cleanly inside the viewport without extra React re-renders.
+    useLayoutEffect(() => {
+      const el = hoverCardRef.current;
+      if (!canHover || !hoverCard || !el) return;
+      const margin = 12;
+      const offset = 14;
+      const rect = el.getBoundingClientRect();
+      const cardW = rect.width > 0 ? rect.width : 360;
+      const cardH = rect.height > 0 ? rect.height : 420;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const cursorX = hoverCard.x - offset;
+      const cursorY = hoverCard.y - offset;
+
+      let left = hoverCard.x;
+      if (left + cardW > vw - margin) {
+        const flipLeft = cursorX - cardW - offset;
+        left = flipLeft >= margin ? flipLeft : Math.max(margin, vw - cardW - margin);
+      }
+      if (left < margin) left = margin;
+
+      let top = hoverCard.y;
+      if (top + cardH > vh - margin) {
+        const flipAbove = cursorY - cardH - offset;
+        top = flipAbove >= margin ? flipAbove : Math.max(margin, vh - cardH - margin);
+      }
+      if (top < margin) top = margin;
+
+      el.style.left = `${Math.round(left)}px`;
+      el.style.top = `${Math.round(top)}px`;
+      el.style.opacity = "1";
+    }, [canHover, hoverCard, layer]);
+
+    useEffect(() => {
+      if (typeof window === "undefined" || !window.matchMedia) return;
+      const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const update = () => {
+        setCanHover(mq.matches);
+        if (!mq.matches) setHoverCard(null);
+      };
+      update();
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }, []);
+
+    const selectedCountry = useMemo(
+      () =>
+        selectedCountryId
+          ? countries.find((c) => c.id === selectedCountryId) ?? null
+          : null,
+      [countries, selectedCountryId],
+    );
 
     // PROVENANCE_COVERAGE: atlas.choropleth-layer
     // Legend rows for the active layer, plus a trailing "No data" row when
@@ -214,11 +288,12 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
 
     const flyTo = useCallback(
       (id: string) => {
+        const mappedFocus = mapPaths.find((p) => p.id === id)?.focusBounds;
         const path = contentRef.current?.querySelector(
           `path[data-id="${id}"]`,
         ) as SVGPathElement | null;
-        if (!path) return;
-        const bb = path.getBBox();
+        if (!mappedFocus && !path) return;
+        const bb = mappedFocus ?? path!.getBBox();
         const cx = bb.x + bb.width / 2;
         const cy = bb.y + bb.height / 2;
         const pad = 2.2;
@@ -228,7 +303,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
         );
         animateTo(MAP_W / 2 - cx * k, MAP_H / 2 - cy * k, k);
       },
-      [animateTo],
+      [animateTo, mapPaths],
     );
 
     useImperativeHandle(
@@ -257,8 +332,10 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
       const size = () => {
         const w = svg.getBoundingClientRect().width || 1;
         const unit = MAP_W / w; // user units per screen px
-        g.style.fontSize = `${Math.round(12 * unit * 100) / 100}px`;
-        g.style.letterSpacing = `${Math.round(0.5 * unit * 100) / 100}px`;
+        const labelPx = w < 640 ? 9.5 : 12;
+        const trackPx = w < 640 ? 0.25 : 0.5;
+        g.style.fontSize = `${Math.round(labelPx * unit * 100) / 100}px`;
+        g.style.letterSpacing = `${Math.round(trackPx * unit * 100) / 100}px`;
         g.style.strokeWidth = `${Math.round(1.5 * unit * 100) / 100}px`;
         applyTransform(); // re-project after any width change
       };
@@ -292,12 +369,12 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
       };
     }, [applyTransform]);
 
-    // Wheel listener must be registered with {passive:false} so we can call
-    // preventDefault — React's synthetic handler forces passive:true.
+    // Wheel zoom requires Ctrl/Cmd so ordinary scrolling past the map is never hijacked.
     useEffect(() => {
       const svg = svgRef.current;
       if (!svg) return;
       const handler = (e: WheelEvent) => {
+        if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         const rect = svg.getBoundingClientRect();
         const svgX = ((e.clientX - rect.left) / rect.width) * MAP_W;
@@ -391,6 +468,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
 
     return (
       <>
+        <div className="atlas-map-stage">
         <svg
           ref={svgRef}
           className="world-map"
@@ -492,10 +570,12 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                         ? 1
                         : 0.25
                       : 0.55,
-                    transition: "stroke-width 120ms, filter 120ms, opacity 200ms",
+                    transition: reduceMotion
+                      ? "none"
+                      : "stroke-width 120ms, filter 120ms, opacity 200ms",
                   }}
                   onMouseEnter={(e) => {
-                    if (p.country) {
+                    if (p.country && canHover) {
                       const el = e.target as SVGPathElement;
                       el.style.strokeWidth = "2";
                       el.style.filter = "brightness(0.92)";
@@ -507,7 +587,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                     }
                   }}
                   onMouseMove={(e) => {
-                    if (p.country)
+                    if (p.country && canHover)
                       setHoverCard((prev) =>
                         prev
                           ? { ...prev, x: e.clientX + 14, y: e.clientY + 14 }
@@ -576,10 +656,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
           </g>
         </svg>
 
-        {/* Layer switcher — top-left of the map, where the indicator
-            furniture sits. The SegmentedControl picks which categorical
-            data layer colours the choropleth; the legend below switches
-            with the active layer. */}
+        {/* Layer switcher — top-left of the map stage; legend sits below stage. */}
         <div className="atlas-indicator">
           <SegmentedControl<AtlasLayerKey>
             value={layer}
@@ -588,97 +665,36 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
             ariaLabel="Map data layer"
             className="atlas-layer-switcher"
           />
-
-          <div className="atlas-indicator-legend">
-            <span className="atlas-indicator-legend__title">
-              {ATLAS_LAYER_TITLE[layer]}
-            </span>
-            <ul
-              className="atlas-indicator-legend__list"
-              aria-label={`${ATLAS_LAYER_TITLE[layer]} legend`}
-            >
-              {legendEntries.map((entry) => (
-                <li key={entry.label} className="atlas-indicator-legend__bin">
-                  <span
-                    className="atlas-indicator-legend__chip"
-                    style={{ backgroundColor: entry.fill }}
-                    aria-hidden
-                  />
-                  <span className="atlas-indicator-legend__lbl">
-                    {entry.label}
-                  </span>
-                </li>
-              ))}
-              {hasNoDataCountry && (
-                <li className="atlas-indicator-legend__bin">
-                  <span
-                    className="atlas-indicator-legend__chip"
-                    style={{ backgroundColor: NO_DATA_FILL }}
-                    aria-hidden
-                  />
-                  <span className="atlas-indicator-legend__lbl">
-                    {NO_DATA_LABEL}
-                  </span>
-                </li>
-              )}
-            </ul>
-            <p className="atlas-indicator-scope">
-              <strong>Source:</strong>{" "}
-              {activeLayerSource.sourceUrl ? (
-                <a href={activeLayerSource.sourceUrl}>
-                  {activeLayerSource.sourceName}
-                </a>
-              ) : (
-                activeLayerSource.sourceName
-              )}{" "}
-              <SourceDot
-                source={activeLayerSource.sourceId}
-                retrievedAt={activeLayerSource.lastSyncedAt}
-              />
-              <br />
-              <strong>Vintage:</strong>{" "}
-              {activeLayerSource.upstreamVintageLabel ??
-                "No active source vintage is recorded."}
-            </p>
-            <p className="atlas-indicator-scope">
-              {ATLAS_LAYER_DESCRIPTION[layer]}
-            </p>
-            <p className="atlas-indicator-scope">
-              {ATLAS_LAYER_MISSINGNESS[layer]}
-            </p>
-            <p className="atlas-indicator-scope">
-              Map scope: map-eligible sovereign-state entries under
-              jurisdiction-status/v1. <Link href="/country">Browse the full reference catalog</Link>.
-            </p>
-          </div>
         </div>
 
         {/* Compare banner */}
         {pinned.length > 0 && (
           <div className="atlas-compare-banner">
-            <span>Compare:</span>
-            {[0, 1].map((i) => (
-              <span key={i} className="pill">
-                {pinned[i]
-                  ? countries.find((c) => c.id === pinned[i])?.name || "—"
-                  : "—"}
-                {pinned[i] && (
-                  <button
-                    type="button"
-                    className="x"
-                    aria-label={`Remove ${
-                      countries.find((c) => c.id === pinned[i])?.name ?? "country"
-                    } from comparison`}
-                    onClick={() => onUnpinAt(i)}
-                  >
-                    &times;
-                  </button>
-                )}
-              </span>
-            ))}
-            <button
-              type="button"
-              className="go-btn"
+            <span className="atlas-compare-banner__label">Compare</span>
+            {[0, 1].map((i) => {
+              const pinnedId = pinned[i];
+              const pinnedCountry = pinnedId
+                ? countries.find((c) => c.id === pinnedId)
+                : null;
+              return (
+                <Chip key={i} variant={pinnedCountry ? "accent" : "neutral"}>
+                  <span>{pinnedCountry?.name || "—"}</span>
+                  {pinnedCountry && (
+                    <button
+                      type="button"
+                      className="atlas-compare-banner__remove"
+                      aria-label={`Remove ${pinnedCountry.name} from comparison`}
+                      onClick={() => onUnpinAt(i)}
+                    >
+                      &times;
+                    </button>
+                  )}
+                </Chip>
+              );
+            })}
+            <Button
+              size="sm"
+              variant="primary"
               disabled={pinned.length < 2}
               onClick={() => {
                 if (pinned.length < 2) return;
@@ -686,90 +702,224 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
               }}
             >
               Open compare ↗
-            </button>
+            </Button>
           </div>
         )}
 
         {/* HUD bottom */}
         <div className="atlas-hud-bottom">
-          <div className="atlas-hints">
-            <div className="cta cta--desktop">
-              <span className="k">Drag</span> to pan &middot;{" "}
-              <span className="k">Scroll</span> to zoom &middot;{" "}
-              <span className="k">Click</span> a country to select it
-            </div>
-            <div className="cta cta--mobile">
-              <span className="k">Pinch</span> to zoom &middot;{" "}
-              <span className="k">Tap</span> a country to select it &middot;{" "}
-              use Country controls to compare
-            </div>
+          <div className="atlas-hud-bottom__left">
+            {selectedCountry ? (
+              <div className="atlas-selection-card">
+                <div className="atlas-selection-card__head">
+                  {selectedCountry.iso2 ? (
+                    <CountryFlag iso2={selectedCountry.iso2} size={24} decorative />
+                  ) : null}
+                  <div className="atlas-selection-card__meta">
+                    <strong>{selectedCountry.name}</strong>
+                    <span>{selectedCountry.gov}</span>
+                  </div>
+                  {onClearSelection ? (
+                    <button
+                      type="button"
+                      className="atlas-selection-card__close"
+                      aria-label={`Clear ${selectedCountry.name} selection`}
+                      onClick={onClearSelection}
+                    >
+                      &times;
+                    </button>
+                  ) : null}
+                </div>
+                <div className="atlas-selection-card__actions">
+                  <Link
+                    href={`/country/${atlasIdToSlug(selectedCountry.id, countries)}`}
+                    className="btn btn--primary btn--sm"
+                  >
+                    Inspect profile →
+                  </Link>
+                  {onAddSelectedCountry ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={!canAddSelectedCountry}
+                      onClick={onAddSelectedCountry}
+                      aria-label={`Pin ${selectedCountry.name} for comparison`}
+                    >
+                      {pinned.includes(selectedCountry.id)
+                        ? "In comparison"
+                        : pinned.length >= 2
+                          ? "Compare full"
+                          : "Pin to compare"}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="atlas-hints">
+                <div className="cta cta--desktop">
+                  <span className="k">Drag</span> to pan &middot;{" "}
+                  <span className="k">Ctrl/Cmd + Scroll</span> to zoom &middot;{" "}
+                  <span className="k">Click</span> a country to select it
+                </div>
+                <div className="cta cta--mobile">
+                  <span className="k">Pinch</span> to zoom &middot;{" "}
+                  <span className="k">Tap</span> a country to select it &middot;{" "}
+                  use Country controls to compare
+                </div>
+              </div>
+            )}
           </div>
           <div className="atlas-zoombar">
             <button
+              type="button"
               aria-label="Zoom in"
               onClick={() => zoomAround(MAP_W / 2, MAP_H / 2, 1.3)}
             >
               <span aria-hidden="true">+</span>
             </button>
             <button
+              type="button"
               aria-label="Zoom out"
               onClick={() => zoomAround(MAP_W / 2, MAP_H / 2, 1 / 1.3)}
             >
               <span aria-hidden="true">&minus;</span>
             </button>
             <Tooltip className="atlas-zoombar-reset-tip" content="Reset view">
-              <button aria-label="Reset view" onClick={() => animateTo(0, 0, 1)}>
+              <button
+                type="button"
+                aria-label="Reset view"
+                onClick={() => animateTo(0, 0, 1)}
+              >
                 <RotateCcw size={15} aria-hidden />
               </button>
             </Tooltip>
           </div>
         </div>
+        </div>
 
-        {/* v2 hover card — pinned near the cursor.
-            Maps Country fields onto the v2 stat trio. The country engraving
-            (/engravings/countries/<iso3>.webp) is shown as a small banner at
-            the top of the card; CountryHoverCard hides it on a 404. The card
-            stays light enough to track the cursor (plain lazy <img>). */}
-        {/* PROVENANCE_COVERAGE: atlas.hover-card */}
-        {hoverCard && (
-          <div
-            style={{
-              position: "fixed",
-              left: hoverCard.x,
-              top: hoverCard.y,
-              zIndex: "var(--z-tooltip)",
-              pointerEvents: "none",
-              width: 360,
-            }}
-          >
-            <CountryHoverCard
-              name={hoverCard.country.name}
-              officialName={hoverCard.country.govDetail || hoverCard.country.gov}
-              iso2={hoverCard.country.iso2 ?? hoverCard.country.id.slice(0, 2)}
-              incomeGroup={layerData[hoverCard.country.id]?.incomeGroup ?? null}
-              statusLabel={hoverCard.country.jurisdictionStatus?.label ?? null}
-              heroImageUrl={`/engravings/countries/${hoverCard.country.id.toLowerCase()}.webp`}
-              heroImageDarkUrl={`/engravings/countries/${hoverCard.country.id.toLowerCase()}-dark.webp`}
-              stats={[
-                {
-                  // First stat tracks the active layer so the hover always
-                  // explains the color under the cursor. (The card's
-                  // officialName line still carries the full government
-                  // description.)
-                  label: ATLAS_LAYER_TITLE[layer],
-                  value: tooltipValueForLayer(
-                    layer,
-                    hoverCard.country,
-                    layerData[hoverCard.country.id],
-                  ),
-                },
-                { label: "Capital", value: hoverCard.country.capital },
-                { label: "Population", value: hoverCard.country.pop },
-              ]}
-              ctaHref={`/country/${hoverCard.country.slug ?? hoverCard.country.id}`}
-            />
+        {/* Choropleth legend sits below the stage so it never occludes landmass */}
+        <div className="atlas-legend-bar">
+          <div className="atlas-indicator-legend">
+            <div className="atlas-indicator-legend__bins">
+              <span className="atlas-indicator-legend__title">
+                {ATLAS_LAYER_TITLE[layer]}
+              </span>
+              <ul
+                className="atlas-indicator-legend__list"
+                aria-label={`${ATLAS_LAYER_TITLE[layer]} legend`}
+              >
+                {legendEntries.map((entry) => (
+                  <li key={entry.label} className="atlas-indicator-legend__bin">
+                    <span
+                      className="atlas-indicator-legend__chip"
+                      style={{ backgroundColor: entry.fill }}
+                      aria-hidden
+                    />
+                    <span className="atlas-indicator-legend__lbl">
+                      {entry.label}
+                    </span>
+                  </li>
+                ))}
+                {hasNoDataCountry && (
+                  <li className="atlas-indicator-legend__bin">
+                    <span
+                      className="atlas-indicator-legend__chip"
+                      style={{ backgroundColor: NO_DATA_FILL }}
+                      aria-hidden
+                    />
+                    <span className="atlas-indicator-legend__lbl">
+                      {NO_DATA_LABEL}
+                    </span>
+                  </li>
+                )}
+              </ul>
+            </div>
+            <div className="atlas-indicator-legend__meta">
+              <p className="atlas-indicator-scope">
+                <strong>Source:</strong>{" "}
+                {activeLayerSource.sourceUrl ? (
+                  <a href={activeLayerSource.sourceUrl}>
+                    {activeLayerSource.sourceName}
+                  </a>
+                ) : (
+                  activeLayerSource.sourceName
+                )}{" "}
+                <SourceDot
+                  source={activeLayerSource.sourceId}
+                  retrievedAt={activeLayerSource.lastSyncedAt}
+                />
+                {" · "}
+                <strong>Vintage:</strong>{" "}
+                {activeLayerSource.upstreamVintageLabel ??
+                  "No active source vintage is recorded."}
+              </p>
+              <p className="atlas-indicator-scope">
+                {ATLAS_LAYER_DESCRIPTION[layer]} {ATLAS_LAYER_MISSINGNESS[layer]}{" "}
+                Map scope: map-eligible sovereign-state entries under
+                jurisdiction-status/v1.{" "}
+                <Link href="/country">Browse the full reference catalog</Link>.
+              </p>
+            </div>
           </div>
-        )}
+        </div>
+
+        {/* v2 hover card — portal-rendered and viewport-clamped on pointer devices only */}
+        {/* PROVENANCE_COVERAGE: atlas.hover-card */}
+        {canHover && hoverCard && typeof document !== "undefined"
+          ? createPortal(
+              <div
+                ref={hoverCardRef}
+                className="atlas-hover-card-portal"
+                style={{
+                  position: "fixed",
+                  left: -9999,
+                  top: -9999,
+                  zIndex: "var(--z-tooltip)",
+                  pointerEvents: "none",
+                  width: 360,
+                  maxHeight: "calc(100dvh - 24px)",
+                  overflow: "hidden",
+                  opacity: 0,
+                }}
+              >
+                <CountryHoverCard
+                  name={hoverCard.country.name}
+                  officialName={
+                    hoverCard.country.govDetail || hoverCard.country.gov
+                  }
+                  iso2={hoverCard.country.iso2 ?? hoverCard.country.id.slice(0, 2)}
+                  incomeGroup={
+                    layerData[hoverCard.country.id]?.incomeGroup ?? null
+                  }
+                  statusLabel={
+                    hoverCard.country.jurisdictionStatus?.label ?? null
+                  }
+                  heroImageUrl={
+                    countryHeroArtUrls(hoverCard.country.id)?.lightSrc ??
+                    `/engravings/countries/${hoverCard.country.id.toLowerCase()}.webp`
+                  }
+                  heroImageDarkUrl={
+                    countryHeroArtUrls(hoverCard.country.id)?.darkSrc ??
+                    `/engravings/countries/${hoverCard.country.id.toLowerCase()}-dark.webp`
+                  }
+                  stats={[
+                    {
+                      label: ATLAS_LAYER_TITLE[layer],
+                      value: tooltipValueForLayer(
+                        layer,
+                        hoverCard.country,
+                        layerData[hoverCard.country.id],
+                      ),
+                    },
+                    { label: "Capital", value: hoverCard.country.capital },
+                    { label: "Population", value: hoverCard.country.pop },
+                  ]}
+                  ctaHref={`/country/${hoverCard.country.slug ?? hoverCard.country.id}`}
+                />
+              </div>,
+              document.body,
+            )
+          : null}
       </>
     );
   },

@@ -87,29 +87,21 @@
  * Resolution:  ~/civica/plan/ibge-br-resolution-v1.md
  * Bug 1:       ~/civica/plan/forecast-vs-measurement-v1.md
  */
-import { eq, sql } from "drizzle-orm";
-
-import {
-  factSnapshots,
-  jurisdictions,
-} from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadSingleJurisdiction,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
 
 type Db = typeof import("@/lib/db").db;
@@ -663,379 +655,242 @@ export async function syncIbgeBr(
   db: Db,
   options: IbgeSyncOptions = {},
 ): Promise<IbgeSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
-  const targets = IBGE_INDICATORS.filter((c) => {
-    if (options.factKey && c.factKey !== options.factKey) return false;
-    if (options.tableId && c.tableId !== options.tableId) return false;
-    return true;
-  });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: IBGE_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no IBGE indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-
-  // Resolve the BRA jurisdiction once. R.18 writes for a single
-  // jurisdiction; if the lookup fails, ship a clean error rather
-  // than silently no-op.
-  const jurisdictionRows = options.jurisdiction ? [options.jurisdiction] : await db
-    .select({
-      id: jurisdictions.id,
-      slug: jurisdictions.slug,
-      iso2: jurisdictions.iso2,
-      iso3: jurisdictions.iso3,
-    })
-    .from(jurisdictions)
-    .where(eq(jurisdictions.iso3, IBGE_JURISDICTION_ISO3))
-    .limit(1);
-  const jurisdiction = jurisdictionRows[0];
-  if (!jurisdiction) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: IBGE_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: [
-        `Brazil (${IBGE_JURISDICTION_ISO3}) not found in jurisdictions table — cannot sync IBGE`,
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  log(
-    `Brazil jurisdiction resolved: id=${jurisdiction.id} slug=${jurisdiction.slug} iso2=${jurisdiction.iso2}.`,
-  );
-
-  const counters = new Map<string, PerIbgeCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.tableId, c.variableId));
-  }
-
-  const currentYear = new Date().getUTCFullYear();
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can
-  // persist any disputes after the write loop.
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for IBGE table ${config.tableId} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (table ${config.tableId} var ${config.variableId}) "${config.labelEn}" — fetching…`,
-    );
-
-    let rows: IbgeDataRow[];
-    let latest: IbgeDataRow;
-    let periodCode: string;
-    let periodName: string;
-    try {
-      const r = await (options.fetchIndicator ?? fetchIndicator)(config);
-      rows = r.rows;
-      latest = r.latest;
-      periodCode = r.periodCode;
-      periodName = r.periodName;
-      counter.observations = rows.length;
-    } catch (err) {
-      errors.push(
-        `${config.tableId}:${config.variableId} ${config.factKey} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    counter.latestPeriodCode = periodCode;
-    counter.latestPeriodLabel = periodName;
-    counter.unitMeasure = latest.MN ?? null;
-    counter.jurisdictions_with_value = 1;
-    log(
-      `  fetched ${counter.observations} row${counter.observations === 1 ? "" : "s"} (period ${periodCode}/"${periodName}", V=${latest.V}, unit=${latest.MN ?? "?"})`,
-    );
-
-    // Parse the value. SIDRA's V is always a decimal string with no
-    // thousands separators in API responses (only the human SIDRA
-    // web UI uses separators).
-    const rawValue = Number(latest.V);
-    if (!Number.isFinite(rawValue)) {
-      counter.rejected_no_value++;
-      errors.push(
-        `${config.tableId}:${config.variableId} ${config.factKey}: V="${latest.V}" did not parse as a finite number`,
-      );
-      continue;
-    }
-    const transform = config.valueTransform ?? ((v: number) => v);
-    const numericValue = transform(rawValue);
-
-    // Plausibility envelope per fact-key registry §3.6. Same
-    // R.1.1 pattern as R.7 OECD / R.11 Eurostat / R.15 INSEE.
-    const env = factKeyDef.envelope;
-    if (env) {
-      const min = env.isPercent
-        ? env.min !== undefined
-          ? env.min
-          : -1
-        : env.min;
-      const max = env.isPercent
-        ? env.max !== undefined
-          ? env.max
-          : 101
-        : env.max;
-      if (
-        (min !== undefined && numericValue < min) ||
-        (max !== undefined && numericValue > max)
-      ) {
-        counter.rejected_envelope++;
-        errors.push(
-          `${config.tableId}:${config.variableId} ${config.factKey}: value ${numericValue} (period ${periodCode}) out of envelope [${min ?? "-∞"}, ${max ?? "+∞"}]`,
-        );
-        continue;
-      }
-    }
-
-    const factYear = periodCodeToYear(periodCode);
-    if (factYear === null) {
-      counter.rejected_no_value++;
-      errors.push(
-        `${config.tableId}:${config.variableId} ${config.factKey}: could not parse year from periodCode="${periodCode}"`,
-      );
-      continue;
-    }
-    const asOf = `${factYear}-01-01`;
-
-    // Bug 1 forward policy — defensive year-based discriminator.
-    // SIDRA is backward-looking; this counter should stay at 0.
-    const valueType: "measured" | "projected" =
-      factYear > currentYear ? "projected" : "measured";
-    if (factYear > currentYear) {
-      counter.projection_rows++;
-    }
-
-    // Growth-methodology label — NULL on non-growth fact-keys; the
-    // per-source default (IBGE table 5932 → four-quarter accumulated YoY)
-    // on the growth key. Written to `country_facts.growth_methodology`.
-    const growthMethodology = resolveGrowthMethodology(
-      null,
-      "ibge_br",
-      config.factKey,
-    );
-
-    const upstreamPayload = {
-      source: "ibge_br",
-      endpoint: buildDataUrl(config),
-      iso2: jurisdiction.iso2,
-      iso3: jurisdiction.iso3,
-      tableId: config.tableId,
-      variableId: config.variableId,
-      classifications: config.classifications,
-      periodCode,
-      periodName,
-      periodKind: config.periodKind,
-      year: factYear,
-      rawValue,
-      transformedValue: numericValue,
-      unitMeasure: latest.MN,
-      labelPt: config.labelPt,
-      labelEn: config.labelEn,
-      ibgeVintage: IBGE_VINTAGE,
-    };
-    const hash = payloadHash(upstreamPayload);
-
-    // R.18 — per-row references payload. Mirrors R.15 INSEE shape +
-    // adds `ibgeTableId` + `ibgeVariableId` + `ibgePeriodCode` for
-    // R.23 methodology-page rendering. Multi-canonical-with-scope-
-    // predicate (NSO-for-its-own-country) coexists with existing
-    // IMF/WB/UN/Wikidata/CIA `'canonical'` tags for BRA on the same
-    // fact-key; the Phase F resolver remains freshness-driven; the
-    // NSO-priority-tier patch (`nso-overrides.ts`, already shipped)
-    // ensures IBGE wins bit-exact-tied freshness for Brazil rows
-    // via `isNsoForJurisdiction("ibge_br", "BRA")`.
-    const referencesPayload = [
-      {
-        url: config.docUrl,
-        allowlistTier: 2,
-        allowlistName: "IBGE (Brazil)",
-        civicaRole: config.civicaRole ?? "alternate",
-        license: IBGE_LICENSE,
-        ibgeTableId: config.tableId,
-        ibgeVariableId: config.variableId,
-        ibgeClassifications: config.classifications,
-        ibgePeriodCode: periodCode,
-        ibgePeriodLabel: periodName,
-        ibgePeriodKind: config.periodKind,
-        ibgeLabelPt: config.labelPt,
-        ibgeLabelEn: config.labelEn,
-        ibgeUnitMeasure: latest.MN,
-      },
-    ];
-
-    if (options.dryRun) {
-      log(
-        `  [DRY] ${jurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
-      );
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${jurisdiction.id}|${config.factKey}`);
-      continue;
-    }
-
-    try {
-      // Snapshot dedup — re-runs with identical upstream payloads
-      // are no-ops at the snapshot table.
-      await db
-        .insert(factSnapshots)
-        .values({
-          sourceId: "ibge_br",
-          upstreamRef: `ibge_br:${jurisdiction.iso3}:${config.tableId}:${config.variableId}:${config.factKey}:${periodCode}`,
-          payloadHash: hash,
-          payload: upstreamPayload as object,
-          upstreamVintageLabel: IBGE_VINTAGE,
-        })
-        .onConflictDoNothing({
-          target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+  return runFactbookSync<NumericSyncExtra<IbgeSyncSummary>>({
+    sourceId: "ibge_br",
+    snapshotSourceId: "ibge_br",
+    db,
+    options,
+    execute: async (ctx) => {
+      const targets = IBGE_INDICATORS.filter((c) => {
+        if (options.factKey && c.factKey !== options.factKey) return false;
+        if (options.tableId && c.tableId !== options.tableId) return false;
+        return true;
+      });
+      if (targets.length === 0) {
+        ctx.errors.push("no IBGE indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: IBGE_VINTAGE,
+          countersByFactKey: {},
         });
+      }
 
-      const snapshotIdRow = await db
-        .select({ id: factSnapshots.id })
-        .from(factSnapshots)
-        .where(
-          sql`${factSnapshots.sourceId} = 'ibge_br' AND ${factSnapshots.payloadHash} = ${hash}`,
-        )
-        .limit(1);
-      const snapshotId = snapshotIdRow[0]?.id ?? null;
+      // Resolve the BRA jurisdiction once. R.18 writes for a single
+      // jurisdiction; if the lookup fails, ship a clean error rather
+      // than silently no-op.
+      const jurisdiction = await loadSingleJurisdiction(
+        db,
+        IBGE_JURISDICTION_ISO3,
+        options.jurisdiction,
+        "iso3",
+      );
+      if (!jurisdiction) {
+        ctx.errors.push(
+          `Brazil (${IBGE_JURISDICTION_ISO3}) not found in jurisdictions table — cannot sync IBGE`,
+        );
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: IBGE_VINTAGE,
+          countersByFactKey: {},
+        });
+      }
+      ctx.log(
+        `Brazil jurisdiction resolved: id=${jurisdiction.id} slug=${jurisdiction.slug} iso2=${jurisdiction.iso2}.`,
+      );
 
-      const values = {
-        jurisdictionId: jurisdiction.id,
-        factKey: config.factKey,
-        factGroup: factKeyDef.group,
-        category: factKeyDef.category,
-        sourceId: "ibge_br",
-        sourceUrl: config.docUrl,
-        references: referencesPayload,
-        sourceHash: hash,
-        factValue: String(numericValue),
-        factValueNumeric: numericValue,
-        factUnit: factKeyDef.unit ?? null,
-        factYear,
-        valueJson: null,
-        asOf,
-        retrievedAt: new Date(),
-        upstreamVintageLabel: IBGE_VINTAGE,
-        methodologyVersion: "v0.1-beta",
-        status: "active",
-        statusReason: null,
-        snapshotId,
-        sourceNote: config.sourceNote ?? null,
-        valueType,
-        growthMethodology,
+      const counters = new Map<string, PerIbgeCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.tableId, c.variableId));
+      }
+
+      const currentYear = new Date().getUTCFullYear();
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `IBGE table ${config.tableId}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (table ${config.tableId} var ${config.variableId}) "${config.labelEn}" — fetching…`,
+        );
+
+        let rows: IbgeDataRow[];
+        let latest: IbgeDataRow;
+        let periodCode: string;
+        let periodName: string;
+        try {
+          const r = await (options.fetchIndicator ?? fetchIndicator)(config);
+          rows = r.rows;
+          latest = r.latest;
+          periodCode = r.periodCode;
+          periodName = r.periodName;
+          counter.observations = rows.length;
+        } catch (err) {
+          ctx.errors.push(
+            `${config.tableId}:${config.variableId} ${config.factKey} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+        counter.latestPeriodCode = periodCode;
+        counter.latestPeriodLabel = periodName;
+        counter.unitMeasure = latest.MN ?? null;
+        counter.jurisdictions_with_value = 1;
+        ctx.log(
+          `  fetched ${counter.observations} row${counter.observations === 1 ? "" : "s"} (period ${periodCode}/"${periodName}", V=${latest.V}, unit=${latest.MN ?? "?"})`,
+        );
+
+        // Parse the value. SIDRA's V is always a decimal string with no
+        // thousands separators in API responses (only the human SIDRA
+        // web UI uses separators).
+        const rawValue = Number(latest.V);
+        if (!Number.isFinite(rawValue)) {
+          counter.rejected_no_value++;
+          ctx.errors.push(
+            `${config.tableId}:${config.variableId} ${config.factKey}: V="${latest.V}" did not parse as a finite number`,
+          );
+          continue;
+        }
+        const transform = config.valueTransform ?? ((v: number) => v);
+        const numericValue = transform(rawValue);
+
+        // Plausibility envelope per fact-key registry §3.6. Same
+        // R.1.1 pattern as R.7 OECD / R.11 Eurostat / R.15 INSEE.
+        if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+          counter.rejected_envelope++;
+          const env = factKeyDef.envelope;
+          const min = env?.isPercent ? (env.min ?? -1) : env?.min;
+          const max = env?.isPercent ? (env.max ?? 101) : env?.max;
+          ctx.errors.push(
+            `${config.tableId}:${config.variableId} ${config.factKey}: value ${numericValue} (period ${periodCode}) out of envelope [${min ?? "-∞"}, ${max ?? "+∞"}]`,
+          );
+          continue;
+        }
+
+        const factYear = periodCodeToYear(periodCode);
+        if (factYear === null) {
+          counter.rejected_no_value++;
+          ctx.errors.push(
+            `${config.tableId}:${config.variableId} ${config.factKey}: could not parse year from periodCode="${periodCode}"`,
+          );
+          continue;
+        }
+        const asOf = `${factYear}-01-01`;
+
+        // Bug 1 forward policy — defensive year-based discriminator.
+        // SIDRA is backward-looking; this counter should stay at 0.
+        const valueType: "measured" | "projected" =
+          factYear > currentYear ? "projected" : "measured";
+        if (factYear > currentYear) {
+          counter.projection_rows++;
+        }
+
+        // Growth-methodology label — NULL on non-growth fact-keys; the
+        // per-source default (IBGE table 5932 → four-quarter accumulated YoY)
+        // on the growth key. Written to `country_facts.growth_methodology`.
+        const growthMethodology = resolveGrowthMethodology(
+          null,
+          "ibge_br",
+          config.factKey,
+        );
+
+        const upstreamPayload = {
+          source: "ibge_br",
+          endpoint: buildDataUrl(config),
+          iso2: jurisdiction.iso2,
+          iso3: jurisdiction.iso3,
+          tableId: config.tableId,
+          variableId: config.variableId,
+          classifications: config.classifications,
+          periodCode,
+          periodName,
+          periodKind: config.periodKind,
+          year: factYear,
+          rawValue,
+          transformedValue: numericValue,
+          unitMeasure: latest.MN,
+          labelPt: config.labelPt,
+          labelEn: config.labelEn,
+          ibgeVintage: IBGE_VINTAGE,
+        };
+        const hash = payloadHash(upstreamPayload);
+
+        // R.18 — per-row references payload. Mirrors R.15 INSEE shape +
+        // adds `ibgeTableId` + `ibgeVariableId` + `ibgePeriodCode` for
+        // R.23 methodology-page rendering. Multi-canonical-with-scope-
+        // predicate (NSO-for-its-own-country) coexists with existing
+        // IMF/WB/UN/Wikidata/CIA `'canonical'` tags for BRA on the same
+        // fact-key; the Phase F resolver remains freshness-driven; the
+        // NSO-priority-tier patch (`nso-overrides.ts`, already shipped)
+        // ensures IBGE wins bit-exact-tied freshness for Brazil rows
+        // via `isNsoForJurisdiction("ibge_br", "BRA")`.
+        const referencesPayload = [
+          {
+            url: config.docUrl,
+            allowlistTier: 2,
+            allowlistName: "IBGE (Brazil)",
+            civicaRole: config.civicaRole ?? "alternate",
+            license: IBGE_LICENSE,
+            ibgeTableId: config.tableId,
+            ibgeVariableId: config.variableId,
+            ibgeClassifications: config.classifications,
+            ibgePeriodCode: periodCode,
+            ibgePeriodLabel: periodName,
+            ibgePeriodKind: config.periodKind,
+            ibgeLabelPt: config.labelPt,
+            ibgeLabelEn: config.labelEn,
+            ibgeUnitMeasure: latest.MN,
+          },
+        ];
+
+        const wrote = await ctx.writeObservation({
+          jurisdictionId: jurisdiction.id,
+          jurisdictionSlug: jurisdiction.slug,
+          factKey: config.factKey,
+          factKeyDef,
+          sourceUrl: config.docUrl,
+          upstreamRef: `ibge_br:${jurisdiction.iso3}:${config.tableId}:${config.variableId}:${config.factKey}:${periodCode}`,
+          upstreamVintageLabel: IBGE_VINTAGE,
+          upstreamPayload,
+          hash,
+          referencesPayload,
+          numericValue,
+          factYear,
+          asOf,
+          sourceNote: config.sourceNote ?? null,
+          valueType,
+          growthMethodology,
+          dryLogLine: `  [DRY] ${jurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+        });
+        if (wrote) {
+          counter.written++;
+        }
+
+        ctx.log(
+          `  wrote ${counter.written} row` +
+            (counter.rejected_envelope
+              ? ` [envelope reject: ${counter.rejected_envelope}]`
+              : "") +
+            (counter.projection_rows
+              ? ` [projections: ${counter.projection_rows}]`
+              : ""),
+        );
+      }
+
+      const countersByFactKey: Record<string, PerIbgeCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: 1,
+        vintageLabel: IBGE_VINTAGE,
+        countersByFactKey,
       };
-      await writeFact(db, {
-        values,
-        history: routineCountryFactHistory(values, atlasReleaseId!),
-      });
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${jurisdiction.id}|${config.factKey}`);
-    } catch (err) {
-      errors.push(
-        `${jurisdiction.slug} ${config.factKey}: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-
-    log(
-      `  wrote ${counter.written} row` +
-        (counter.rejected_envelope
-          ? ` [envelope reject: ${counter.rejected_envelope}]`
-          : "") +
-        (counter.projection_rows
-          ? ` [projections: ${counter.projection_rows}]`
-          : ""),
-    );
-  }
-
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(db, touched, {
-        dryRun: options.dryRun,
-        onProgress: (line) => {
-          if (line.startsWith("[DRY]")) return;
-          log(`  ${line}`);
-        },
-      });
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
-
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "ibge_br",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerIbgeCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: 1,
-    vintageLabel: IBGE_VINTAGE,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

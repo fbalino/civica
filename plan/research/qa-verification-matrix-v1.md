@@ -3,7 +3,7 @@
 **Status:** implemented coverage registry
 **Machine-readable artifact:** `data/verification-matrix.v1.json`
 **Schema:** `civica-verification-matrix/v1`
-**Semantic hash:** `1b315fc721631cf50fb594fb69f918c22b18c7242ae2d2b0c954d6415e42776f`
+**Semantic hash:** `02021d9b4a2e595c2edbf9f3e97cf3d581e436baa9d9db8f6a78bbe915a443f2`
 
 ## Purpose
 
@@ -14,9 +14,9 @@ fixture, command, and current status for unit, integration, database, browser,
 and manual verification. It is a coverage map, not a claim that every planned
 test already exists.
 
-The checked artifact currently registers 273 critical surfaces:
+The checked artifact currently registers 277 critical surfaces:
 
-- 186 Git-tracked Next.js page, route-handler, and error-boundary sources discovered under `src/app`.
+- 187 Git-tracked Next.js page, route-handler, and error-boundary sources discovered under `src/app`.
 - 52 scheduled or manual production adapters from `production-adapter-registry`.
 - 8 published calculation families from the QA-007 golden-test registry.
 - 14 Atlas source-coverage domains.

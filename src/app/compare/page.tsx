@@ -38,6 +38,7 @@ import { CompareIndicatorHistory } from "@/components/compare/CompareIndicatorHi
 import { CompareConditions } from "@/components/compare/CompareConditions";
 import { SOURCE_RIGHTS } from "@/lib/rights/manifest";
 import { captureAtlasSurfaceQuery } from "@/lib/atlas/surface-query-state";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 export const revalidate = 0;
 
@@ -397,10 +398,7 @@ export default async function ComparePage({
             one view.
           </>
         }
-        engraving={{
-          src: "/engravings/hero.webp",
-          darkSrc: "/engravings/hero-dark.webp",
-        }}
+        engraving={pageHeroArt("compare")}
       />
 
       <EditorialPage width="full">

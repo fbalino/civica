@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MessageSquareText } from "lucide-react";
 import { CivicaChatMessage } from "@/components/civica-chat/CivicaChatMessage";
 import { onCivicaAsk } from "@/lib/shell/events";
 
@@ -31,14 +32,13 @@ const DEFAULT_SUGGESTIONS = [
 ];
 
 // Granola-style chat drawer.
-// - Empty (no messages): just the input bar.
+// - Empty & closed: compact floating trigger pill at bottom-right so the
+//   initial fold headings (desktop) and hero tiles (mobile) stay clear.
+// - Empty & open: floating input bar with dismiss button & Escape close.
 // - Active (>=1 message): handle bar on top, conversation, suggestions, input.
 // - Minimised: handle bar + input ONLY (body and suggestions hidden).
 // Conversation persists across navigation in localStorage under threadKey.
 // Streams responses from /api/chat in real time.
-//
-// Markdown rendering + scrollbar styling come from <CivicaChatMessage>
-// + civica-chat.css so this drawer matches the atlas right-rail chat.
 export function CivicaAIDrawer({
   countryName,
   threadKey,
@@ -46,10 +46,14 @@ export function CivicaAIDrawer({
   apiTab = "factbook",
 }: CivicaAIDrawerProps) {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const countrySlug = threadKey.startsWith("country:")
     ? threadKey.slice("country:".length)
     : "";
@@ -61,7 +65,10 @@ export function CivicaAIDrawer({
       const raw = window.localStorage.getItem(`civica.chat.${threadKey}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Message[];
-        if (Array.isArray(parsed)) setMessages(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+          setOpen(true);
+        }
       }
     } catch {
       // ignore corrupt storage
@@ -92,6 +99,8 @@ export function CivicaAIDrawer({
     const t = text.trim();
     if (!t || streaming) return;
     setDraft("");
+    setOpen(true);
+    setCollapsed(false);
 
     const userMsg: Message = {
       id: crypto.randomUUID(),
@@ -170,18 +179,63 @@ export function CivicaAIDrawer({
     } finally {
       setStreaming(false);
     }
-  }, [apiTab, countryName, countrySlug, streaming]);
+  }, [apiTab, countrySlug, streaming]);
 
   useEffect(() => {
     return onCivicaAsk(({ question, autoSend }) => {
       setDraft(question);
+      setOpen(true);
       setCollapsed(false);
       if (autoSend !== false) void send(question);
+      else requestAnimationFrame(() => inputRef.current?.focus());
     });
   }, [send]);
 
   const isEmpty = messages.length === 0;
   const showBody = !isEmpty && !collapsed;
+
+  const openDrawer = () => {
+    setOpen(true);
+    setCollapsed(false);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const closeEmptyDrawer = () => {
+    setOpen(false);
+    requestAnimationFrame(() => launcherRef.current?.focus());
+  };
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  if (isEmpty && !open) {
+    return (
+      <div
+        className="factbook-drawer-launcher-wrap"
+        data-scrolled={scrolled ? "true" : "false"}
+      >
+        <button
+          ref={launcherRef}
+          type="button"
+          className="factbook-drawer-launcher"
+          aria-expanded={false}
+          aria-label={`Ask Civica AI about ${countryName}`}
+          onClick={openDrawer}
+        >
+          <MessageSquareText
+            className="factbook-drawer-launcher__icon"
+            aria-hidden="true"
+            focusable="false"
+          />
+          <span>Ask Civica AI</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <aside
@@ -194,26 +248,21 @@ export function CivicaAIDrawer({
         .filter(Boolean)
         .join(" ")}
       style={{
-        // Explicit per-state cap. `auto` for empty/collapsed lets the
-        // handle + input rows define their own height; `min(560px, …)`
-        // for the active state caps the conversation body.
         maxHeight: showBody ? "min(560px, 70vh)" : "auto",
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && isEmpty) {
+          e.preventDefault();
+          closeEmptyDrawer();
+        }
       }}
     >
       {/* Handle — shown whenever there are messages, even when collapsed */}
       {!isEmpty && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "var(--space-3)",
-            padding: "var(--space-4) var(--space-5)",
-            borderBottom: showBody ? "1px solid var(--color-stat-border)" : "none",
-            flexShrink: 0,
-          }}
-        >
+        <div className="factbook-drawer__handle">
           <button
             type="button"
+            className="factbook-drawer__handle-toggle"
             onClick={() => setCollapsed((c) => !c)}
             aria-expanded={!collapsed}
             aria-controls="civica-ai-drawer-body"
@@ -222,51 +271,15 @@ export function CivicaAIDrawer({
                 ? "Expand Civica AI conversation"
                 : "Minimize Civica AI conversation"
             }
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "var(--space-3)",
-              minWidth: 0,
-              flex: 1,
-              border: "none",
-              background: "none",
-              cursor: "pointer",
-              padding: 0,
-              textAlign: "left",
-            }}
           >
             <span
               aria-hidden
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                background: streaming
-                  ? "var(--color-warn)"
-                  : "var(--color-source-live)",
-                boxShadow: streaming
-                  ? "0 0 0 3px color-mix(in srgb, var(--color-warn) 30%, transparent)"
-                  : "0 0 0 3px color-mix(in oklab, var(--color-success) 20%, transparent)",
-              }}
+              className={`factbook-drawer__status-dot${
+                streaming ? " is-streaming" : ""
+              }`}
             />
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--text-12)",
-                textTransform: "uppercase",
-                letterSpacing: "var(--tracking-wider)",
-                color: "var(--color-text-40)",
-              }}
-            >
-              Civica AI
-            </span>
-            <span
-              style={{
-                fontSize: "var(--text-13)",
-                color: "var(--color-text-60)",
-                flex: 1,
-              }}
-            >
+            <span className="factbook-drawer__brand">Civica AI</span>
+            <span className="factbook-drawer__summary">
               {streaming
                 ? `Thinking about ${countryName}…`
                 : `Conversation about ${countryName} · ${messages.length} message${messages.length === 1 ? "" : "s"}`}
@@ -275,20 +288,13 @@ export function CivicaAIDrawer({
           </button>
           <button
             type="button"
+            className="factbook-drawer__icon-btn"
             onClick={() => {
               setMessages([]);
               setCollapsed(false);
+              setOpen(false);
             }}
             aria-label="Clear conversation"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: "var(--space-2)",
-              color: "var(--color-text-60)",
-              fontSize: "var(--text-15)",
-              lineHeight: 1,
-            }}
           >
             ×
           </button>
@@ -301,15 +307,7 @@ export function CivicaAIDrawer({
           <div
             id="civica-ai-drawer-body"
             ref={bodyRef}
-            className="civica-chat-scroll"
-            style={{
-              flex: 1,
-              overflowY: "auto",
-              padding: "var(--space-5)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--space-5)",
-            }}
+            className="civica-chat-scroll factbook-drawer__body"
           >
             <p className="factbook-drawer-verification">Verify important facts</p>
             {messages.map((m) => (
@@ -322,32 +320,14 @@ export function CivicaAIDrawer({
               />
             ))}
           </div>
-          <div
-            style={{
-              display: "flex",
-              gap: "var(--space-2)",
-              padding: "0 var(--space-5) var(--space-4)",
-              flexWrap: "wrap",
-              flexShrink: 0,
-            }}
-          >
+          <div className="factbook-drawer__suggestions">
             {suggestions.map((s) => (
               <button
                 key={s}
                 type="button"
+                className="factbook-drawer__suggestion"
                 onClick={() => send(s)}
                 disabled={streaming}
-                style={{
-                  background: "none",
-                  border: "1px solid var(--color-stat-border)",
-                  borderRadius: "var(--radius-control)",
-                  padding: "var(--space-2) var(--space-4)",
-                  fontSize: "var(--text-13)",
-                  cursor: streaming ? "default" : "pointer",
-                  color: "var(--color-text-60)",
-                  fontFamily: "inherit",
-                  opacity: streaming ? 0.5 : 1,
-                }}
               >
                 {s}
               </button>
@@ -356,58 +336,39 @@ export function CivicaAIDrawer({
         </>
       )}
 
-      {/* Input row — ALWAYS visible (empty, active, AND collapsed states) */}
+      {/* Input row — ALWAYS visible when drawer is open */}
       <form
+        className="factbook-drawer__form"
         onSubmit={(e) => {
           e.preventDefault();
           send(draft);
         }}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-3)",
-          padding: "var(--space-4) var(--space-5)",
-          borderTop:
-            isEmpty ? "none" : "1px solid var(--color-stat-border)",
-          flexShrink: 0,
-        }}
       >
         <input
+          ref={inputRef}
           type="text"
+          className="factbook-drawer__input"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={`Ask anything about ${countryName}…`}
           aria-label={`Ask anything about ${countryName}`}
           disabled={streaming}
-          style={{
-            flex: 1,
-            border: "none",
-            background: "transparent",
-            outline: "none",
-            fontFamily: "var(--font-body)",
-            fontSize: "var(--text-15)",
-            color: "var(--color-text-primary)",
-          }}
         />
+        {isEmpty && (
+          <button
+            type="button"
+            className="factbook-drawer__icon-btn"
+            onClick={closeEmptyDrawer}
+            aria-label="Close Civica AI"
+          >
+            ×
+          </button>
+        )}
         <button
           type="submit"
+          className="factbook-drawer__send"
           aria-label="Send"
           disabled={!draft.trim() || streaming}
-          style={{
-            width: 32,
-            height: 32,
-            border: "1px solid var(--color-text-primary)",
-            borderRadius: "50%",
-            background: "transparent",
-            cursor: draft.trim() && !streaming ? "pointer" : "default",
-            display: "grid",
-            placeItems: "center",
-            flexShrink: 0,
-            fontSize: "var(--text-15)",
-            color: "var(--color-text-primary)",
-            opacity: draft.trim() && !streaming ? 1 : 0.4,
-            fontFamily: "inherit",
-          }}
         >
           ↑
         </button>

@@ -108,7 +108,11 @@ export function buildFactEvidenceSummary(
   }
 
   const familyNote = `${verifiedFamilyCount} verified producing ${verifiedFamilyCount === 1 ? "family" : "families"}${unverifiedLineageCount > 0 ? `; ${unverifiedLineageCount} record${unverifiedLineageCount === 1 ? " has" : "s have"} unverified or compilation lineage` : ""}.`;
-  if (output.decisionReason === "agreement") {
+  const withinTolerance =
+    output.agreementStatus !== undefined
+      ? output.agreementStatus === "within_tolerance"
+      : output.decisionReason === "agreement";
+  if (withinTolerance) {
     return {
       posture: "agreement",
       heading: "Source records agree",

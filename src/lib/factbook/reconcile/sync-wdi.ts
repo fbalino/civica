@@ -36,27 +36,21 @@
  * Plan:        ~/civica/plan/reconciliation-v1-master-plan.md § R.1
  * Resolution:  ~/civica/plan/wb-wdi-expansion-resolution-v1.md
  */
-import { sql } from "drizzle-orm";
-
-import { factSnapshots, jurisdictions } from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadIso3Jurisdictions,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 // Re-exported for backward compatibility: this type historically lived
 // in this module and is imported as `from "./sync-wdi"` by sibling
@@ -514,318 +508,146 @@ export async function syncWorldBankWdi(
   db: Db,
   options: WdiSyncOptions = {},
 ): Promise<WdiSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-
   const targets = (options.targets ?? WDI_INDICATORS).filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     if (options.wbCode && c.wbCode !== options.wbCode) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      countersByFactKey: {},
-      totalWritten: 0,
-      disputes: null,
-      errors: ["no WDI indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  const atlasReleaseId = options.dryRun
-    ? undefined
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
 
-  // Build iso3 → jurisdictionId map once; reused across all indicators.
-  const allJurisdictions =
-    options.jurisdictions ??
-    (await db
-      .select({
-        id: jurisdictions.id,
-        slug: jurisdictions.slug,
-        iso3: jurisdictions.iso3,
-      })
-      .from(jurisdictions)
-      .where(sql`${jurisdictions.iso3} IS NOT NULL`));
-  const iso3ToJurisdiction = new Map<
-    string,
-    { id: string; slug: string; iso3: string | null }
-  >();
-  for (const j of allJurisdictions) {
-    if (j.iso3) iso3ToJurisdiction.set(j.iso3.toUpperCase(), j);
-  }
-  log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
-
-  const counters = new Map<string, PerWdiCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.wbCode));
-  }
-
-  const endYear = new Date().getFullYear();
-  const startYear = endYear - WB_LOOKBACK_YEARS;
-
-  let totalWritten = 0;
-  // Phase F.6.1 — track every (jurisdictionId, factKey) pair we
-  // upserted so the resolver can re-evaluate them and we can persist
-  // any disputes after the write loop. Using a Set keyed by
-  // `${jurisdictionId}|${factKey}` to dedup across indicators that
-  // happen to write to the same key (none today, but cheap).
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for WDI ${config.wbCode} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(
-      `→ ${config.factKey} (${config.wbCode}) "${config.label}" — fetching ${startYear}:${endYear}…`,
-    );
-
-    let rows: WbDataPoint[];
-    try {
-      rows = await (options.fetchIndicator ?? fetchIndicator)(
-        config.wbCode,
-        startYear,
-        endYear,
-      );
-    } catch (err) {
-      errors.push(
-        `${config.wbCode} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    counter.observations = rows.length;
-    log(`  fetched ${rows.length} observations`);
-
-    const latestByIso3 = pickLatestPerCountry(rows);
-    counter.jurisdictions_with_value = latestByIso3.size;
-    log(`  ${latestByIso3.size} countries with at least one non-null value`);
-
-    for (const [iso3, dp] of latestByIso3) {
-      const j = iso3ToJurisdiction.get(iso3);
-      if (!j) {
-        counter.skipped_no_jurisdiction++;
-        continue;
+  return runFactbookSync<NumericSyncExtra<WdiSyncSummary>>({
+    sourceId: "world_bank",
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no WDI indicators matched the filter");
+        return ctx.earlyExit({ jurisdictionsInScope: 0, countersByFactKey: {} });
       }
 
-      const transform = config.valueTransform ?? ((v: number) => v);
-      const numericValue = transform(dp.value as number);
+      const { jurisdictions: allJurisdictions, byIso3: iso3ToJurisdiction } =
+        await loadIso3Jurisdictions(db, options.jurisdictions);
+      ctx.log(`${allJurisdictions.length} jurisdictions with ISO3 codes loaded.`);
 
-      // Plausibility envelope per fact-key registry §3.6.
-      // R.1.1 fix: when isPercent is true, the [-1, 101] range is only a
-      // fallback for fact-keys that do not declare their own min/max. When
-      // min/max are explicitly set in the fact-key definition (e.g.
-      // gdp_real_growth_rate min:-50, population_growth_rate min:-10), the
-      // per-fact-key values take precedence. This prevents the coarse
-      // isPercent guard from silently dropping legitimate negative growth
-      // rates, contraction episodes, and population-decline figures.
-      // See ~/civica/plan/wb-wdi-expansion-resolution-v1.md §3b.
-      const env = factKeyDef.envelope;
-      if (env) {
-        const min = env.isPercent
-          ? env.min !== undefined
-            ? env.min
-            : -1
-          : env.min;
-        const max = env.isPercent
-          ? env.max !== undefined
-            ? env.max
-            : 101
-          : env.max;
-        if (
-          (min !== undefined && numericValue < min) ||
-          (max !== undefined && numericValue > max)
-        ) {
-          counter.rejected_envelope++;
+      const counters = new Map<string, PerWdiCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.wbCode));
+      }
+
+      const endYear = new Date().getFullYear();
+      const startYear = endYear - WB_LOOKBACK_YEARS;
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `WDI ${config.wbCode}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.wbCode}) "${config.label}" — fetching ${startYear}:${endYear}…`,
+        );
+
+        let rows: WbDataPoint[];
+        try {
+          rows = await (options.fetchIndicator ?? fetchIndicator)(
+            config.wbCode,
+            startYear,
+            endYear,
+          );
+        } catch (err) {
+          ctx.errors.push(
+            `${config.wbCode} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
           continue;
         }
-      }
+        counter.observations = rows.length;
+        ctx.log(`  fetched ${rows.length} observations`);
 
-      const factYear = parseInt(dp.date, 10);
-      const asOf = Number.isFinite(factYear) ? `${factYear}-01-01` : null;
+        const latestByIso3 = pickLatestPerCountry(rows);
+        counter.jurisdictions_with_value = latestByIso3.size;
+        ctx.log(`  ${latestByIso3.size} countries with at least one non-null value`);
 
-      const upstreamPayload = {
-        source: "world_bank",
-        endpoint: `${WB_BASE_URL}/country/${j.iso3}/indicator/${config.wbCode}`,
-        iso3: j.iso3,
-        wbCode: config.wbCode,
-        wbCountryId: dp.country?.id ?? null,
-        date: dp.date,
-        value: dp.value,
-        wbVintage: WDI_VINTAGE,
-      };
-      const hash = payloadHash(upstreamPayload);
+        for (const [iso3, dp] of latestByIso3) {
+          const j = iso3ToJurisdiction.get(iso3);
+          if (!j) {
+            counter.skipped_no_jurisdiction++;
+            continue;
+          }
 
-      const referencesPayload = [
-        {
-          url: config.docUrl,
-          allowlistTier: 1,
-          allowlistName: "World Bank Open Data",
-          // R.1 — Civica's canonical/alternate editorial role for
-          // this (source, fact-key) pair. Default 'alternate' when
-          // omitted on the indicator config. See
-          // `~/civica/plan/wb-wdi-expansion-resolution-v1.md` §2d.
-          civicaRole: config.civicaRole ?? "alternate",
-        },
-      ];
+          const transform = config.valueTransform ?? ((v: number) => v);
+          const numericValue = transform(dp.value as number);
 
-      if (options.dryRun) {
-        log(
-          `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${dp.date})`,
-        );
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-        continue;
-      }
+          if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+            counter.rejected_envelope++;
+            continue;
+          }
 
-      try {
-        // Snapshot dedup — re-runs with identical upstream payloads are
-        // no-ops at the snapshot table.
-        await db
-          .insert(factSnapshots)
-          .values({
-            sourceId: "world_bank",
+          const factYear = parseInt(dp.date, 10);
+          const asOf = Number.isFinite(factYear) ? `${factYear}-01-01` : null;
+
+          const upstreamPayload = {
+            source: "world_bank",
+            endpoint: `${WB_BASE_URL}/country/${j.iso3}/indicator/${config.wbCode}`,
+            iso3: j.iso3,
+            wbCode: config.wbCode,
+            wbCountryId: dp.country?.id ?? null,
+            date: dp.date,
+            value: dp.value,
+            wbVintage: WDI_VINTAGE,
+          };
+          const hash = payloadHash(upstreamPayload);
+
+          const referencesPayload = [
+            {
+              url: config.docUrl,
+              allowlistTier: 1,
+              allowlistName: "World Bank Open Data",
+              civicaRole: config.civicaRole ?? "alternate",
+            },
+          ];
+
+          const wrote = await ctx.writeObservation({
+            jurisdictionId: j.id,
+            jurisdictionSlug: j.slug,
+            factKey: config.factKey,
+            factKeyDef,
+            sourceUrl: config.docUrl,
             upstreamRef: `wb:${j.iso3}:${config.wbCode}:${dp.date}`,
-            payloadHash: hash,
-            payload: upstreamPayload as object,
             upstreamVintageLabel: WDI_VINTAGE,
-          })
-          .onConflictDoNothing({
-            target: [factSnapshots.sourceId, factSnapshots.payloadHash],
+            upstreamPayload,
+            hash,
+            referencesPayload,
+            numericValue,
+            factYear: Number.isFinite(factYear) ? factYear : null,
+            asOf,
+            dryLogLine: `  [DRY] ${j.slug} ${config.factKey} = ${numericValue} (${dp.date})`,
           });
-
-        const snapshotIdRow = await db
-          .select({ id: factSnapshots.id })
-          .from(factSnapshots)
-          .where(
-            sql`${factSnapshots.sourceId} = 'world_bank' AND ${factSnapshots.payloadHash} = ${hash}`,
-          )
-          .limit(1);
-        const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-        const values = {
-          jurisdictionId: j.id,
-          factKey: config.factKey,
-          factGroup: factKeyDef.group,
-          category: factKeyDef.category,
-          sourceId: "world_bank",
-          sourceUrl: config.docUrl,
-          references: referencesPayload,
-          sourceHash: hash,
-          factValue: String(numericValue),
-          factValueNumeric: numericValue,
-          factUnit: factKeyDef.unit ?? null,
-          factYear,
-          valueJson: null,
-          asOf,
-          retrievedAt: new Date(),
-          upstreamVintageLabel: WDI_VINTAGE,
-          methodologyVersion: "v0.1-beta",
-          status: "active",
-          statusReason: null,
-          snapshotId,
-          sourceNote: null,
-        };
-        await writeFact(db, {
-          values,
-          history: routineCountryFactHistory(values, atlasReleaseId!),
-        });
-        counter.written++;
-        totalWritten++;
-        touchedPairs.add(`${j.id}|${config.factKey}`);
-      } catch (err) {
-        errors.push(
-          `${j.slug} ${config.factKey}: ${
-            err instanceof Error ? err.message : err
-          }`,
+          if (wrote) counter.written++;
+        }
+        ctx.log(
+          `  wrote ${counter.written} rows ` +
+            `(envelope rejects: ${counter.rejected_envelope}, ` +
+            `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
+        );
+        ctx.recordSubfeed(
+          "WDI",
+          `${config.factKey} (${config.wbCode})`,
+          counter.written,
         );
       }
-    }
-    log(
-      `  wrote ${counter.written} rows ` +
-        `(envelope rejects: ${counter.rejected_envelope}, ` +
-        `unmatched ISO3: ${counter.skipped_no_jurisdiction})`,
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "WDI",
-      target: `${config.factKey} (${config.wbCode})`,
-      rowsWritten: counter.written,
-    });
-  }
 
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
-        db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return; // too verbose
-            log(`  ${line}`);
-          },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+      const countersByFactKey: Record<string, PerWdiCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: "world_bank",
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+      return {
+        jurisdictionsInScope: allJurisdictions.length,
+        countersByFactKey,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerWdiCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: allJurisdictions.length,
-    countersByFactKey,
-    totalWritten,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

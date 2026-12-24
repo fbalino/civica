@@ -5,6 +5,7 @@ import {
   CountrySearchCombobox,
   type CountrySearchOption,
 } from "@/components/CountrySearchCombobox";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 /**
  * ConstitutionHero — the /constitution landing hero, built on the canonical
@@ -30,10 +31,7 @@ export function ConstitutionHero({
           passage is drawn from the Constitute Project.
         </>
       }
-      engraving={{
-        src: "/engravings/hero.webp",
-        darkSrc: "/engravings/hero-dark.webp",
-      }}
+      engraving={pageHeroArt("constitutions")}
       search={
         <CountrySearchCombobox
           countries={countries}

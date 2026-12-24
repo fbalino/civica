@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import ElectoralSystemsClient from "./ElectoralSystemsClient";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -76,10 +77,7 @@ export default async function ElectoralSystemsPage() {
             from IPU Parline&rsquo;s own data.
           </>
         }
-        engraving={{
-          src: "/engravings/hero.webp",
-          darkSrc: "/engravings/hero-dark.webp",
-        }}
+        engraving={pageHeroArt("elections")}
       />
 
       <div className="editorial-page editorial-page--full">

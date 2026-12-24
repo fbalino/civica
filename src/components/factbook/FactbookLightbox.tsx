@@ -134,37 +134,24 @@ function FactbookLightboxDialog({
       role="dialog"
       aria-modal="true"
       aria-label={mode === "map" ? "Country map" : "Photo gallery"}
+      className="factbook-lightbox"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
       style={{
-        position: "fixed",
-        inset: 0,
         background: OVERLAY_BG,
         zIndex: "var(--z-modal)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "var(--space-6)",
       }}
     >
       <button
         ref={closeBtnRef}
         type="button"
         aria-label="Close"
+        className="factbook-lightbox__btn factbook-lightbox__btn--close"
         onClick={onClose}
         style={{
-          position: "absolute",
-          top: "var(--space-6)",
-          right: "var(--space-6)",
-          width: 40,
-          height: 40,
-          border: `1px solid ${OVERLAY_FG}`,
-          background: "transparent",
           color: OVERLAY_FG,
-          fontSize: "var(--text-24)",
-          cursor: "pointer",
-          lineHeight: 1,
+          borderColor: OVERLAY_BORDER_FG,
         }}
       >
         ×
@@ -174,20 +161,11 @@ function FactbookLightboxDialog({
           <button
             type="button"
             aria-label="Previous"
+            className="factbook-lightbox__btn factbook-lightbox__btn--prev"
             onClick={() => next(-1)}
             style={{
-              position: "absolute",
-              left: "var(--space-6)",
-              top: "50%",
-              transform: "translateY(-50%)",
-              width: 48,
-              height: 48,
-              border: `1px solid ${OVERLAY_FG}`,
-              background: "transparent",
               color: OVERLAY_FG,
-              fontSize: "var(--text-24)",
-              cursor: "pointer",
-              lineHeight: 1,
+              borderColor: OVERLAY_BORDER_FG,
             }}
           >
             ‹
@@ -195,20 +173,11 @@ function FactbookLightboxDialog({
           <button
             type="button"
             aria-label="Next"
+            className="factbook-lightbox__btn factbook-lightbox__btn--next"
             onClick={() => next(1)}
             style={{
-              position: "absolute",
-              right: "var(--space-6)",
-              top: "50%",
-              transform: "translateY(-50%)",
-              width: 48,
-              height: 48,
-              border: `1px solid ${OVERLAY_FG}`,
-              background: "transparent",
               color: OVERLAY_FG,
-              fontSize: "var(--text-24)",
-              cursor: "pointer",
-              lineHeight: 1,
+              borderColor: OVERLAY_BORDER_FG,
             }}
           >
             ›
@@ -218,78 +187,48 @@ function FactbookLightboxDialog({
       <img
         src={current.src}
         alt={current.alt}
+        className="factbook-lightbox__image"
         // Decorative: `current.caption` renders in the visible caption block
         // immediately below (same text as the source `alt`, always "" as of
         // EXP-023), so the image itself is hidden from the accessibility
         // tree to avoid announcing that sentence twice.
         aria-hidden="true"
         style={{
-          maxWidth: "90vw",
-          maxHeight: "75vh",
-          display: "block",
-          border: `1px solid ${OVERLAY_FG}`,
-          background: "var(--color-bg)",
+          borderColor: OVERLAY_BORDER_FG,
         }}
       />
       <div
+        className={`factbook-lightbox__caption${
+          hasMultipleImages ? " has-thumbs" : ""
+        }`}
         style={{
-          position: "absolute",
-          bottom: hasMultipleImages
-            ? "calc(var(--space-7) + 80px)"
-            : "var(--space-7)",
-          left: "50%",
-          transform: "translateX(-50%)",
           color: OVERLAY_FG,
-          fontSize: "var(--text-15)",
-          maxWidth: "80vw",
-          textAlign: "center",
           background: OVERLAY_CAPTION_BG,
-          padding: "var(--space-3) var(--space-5)",
-          border: `1px solid ${OVERLAY_BORDER_FG}`,
+          borderColor: OVERLAY_BORDER_FG,
         }}
       >
         {current.caption}
       </div>
       {hasMultipleImages && (
-        <div
-          style={{
-            position: "absolute",
-            bottom: "var(--space-6)",
-            left: "50%",
-            transform: "translateX(-50%)",
-            display: "flex",
-            gap: "var(--space-2)",
-            maxWidth: "90vw",
-            overflowX: "auto",
-            padding: "var(--space-3) 0",
-          }}
-        >
+        <div className="factbook-lightbox__thumbs">
           {images.map((img, i) => (
             <button
               key={img.src}
               type="button"
+              className={`factbook-lightbox__thumb${
+                i === idx ? " is-active" : ""
+              }`}
               onClick={() => setIdx(i)}
               aria-label={`${itemLabel} ${i + 1}`}
               style={{
-                width: 64,
-                height: 48,
-                padding: 0,
-                border: `1px solid ${i === idx ? OVERLAY_FG : "transparent"}`,
-                background: "transparent",
-                opacity: i === idx ? 1 : 0.5,
-                cursor: "pointer",
+                borderColor: i === idx ? OVERLAY_FG : "transparent",
               }}
             >
               <img
                 src={img.src}
                 alt=""
                 aria-hidden="true"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
-                }}
+                className="factbook-lightbox__thumb-img"
               />
             </button>
           ))}

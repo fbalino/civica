@@ -84,3 +84,12 @@ test("disagreement reports deterministic selection rather than a source vote", (
   assert.equal(summary.rationale, "Fixture precedence rationale.");
 });
 
+test("Group B fresher_winner with agreementStatus=within_tolerance reports agreement posture", () => {
+  const summary = buildFactEvidenceSummary({
+    ...output([row("a", "world_bank"), row("b", "imf_weo")], "fresher_winner"),
+    agreementStatus: "within_tolerance",
+  });
+  assert.equal(summary.posture, "agreement");
+  assert.equal(summary.heading, "Source records agree");
+});
+

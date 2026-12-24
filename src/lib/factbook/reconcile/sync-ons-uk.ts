@@ -89,31 +89,24 @@
  * Bug 1:       ~/civica/plan/forecast-vs-measurement-v1.md
  * Two-fact-key precedent: ~/civica/plan/trade-aggregate-fact-keys-v1.md
  */
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
-import {
-  factSnapshots,
-  jurisdictions,
-  sources,
-} from "@/lib/db/schema";
-import { markSourcesSynced } from "@/lib/db/source-freshness";
-import {
-  resolveAtlasReleaseId,
-  routineCountryFactHistory,
-  upsertCountryFactWithHistory,
-  type CountryFactHistoryWriter,
-} from "@/lib/factbook/country-fact-history-writer";
-import { getFactKey } from "./fact-keys";
-import {
+import { sources } from "@/lib/db/schema";
+import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import type {
   persistProposedDisputes,
-  type PersistDisputeSummary,
+  PersistDisputeSummary,
 } from "./dispute-persistence";
 import {
-  markExternalSourceSyncedAfterAggregateSuccess,
   payloadHash,
-  recordRequiredSubfeedOutcome,
   type CivicaSourceRole,
 } from "./_sync-common";
+import {
+  loadSingleJurisdiction,
+  runFactbookSync,
+  type NumericSyncExtra,
+} from "./etl-runner";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -580,395 +573,227 @@ export async function syncOnsUk(
   db: Db,
   options: OnsSyncOptions = {},
 ): Promise<OnsSyncSummary> {
-  const startedAtMs = Date.now();
-  const startedAt = new Date(startedAtMs).toISOString();
-  const log = options.onProgress ?? (() => {});
-  const errors: string[] = [];
-  const atlasReleaseId = options.dryRun
-    ? null
-    : resolveAtlasReleaseId(options.atlasReleaseId);
-  const writeFact = options.writeFact ?? upsertCountryFactWithHistory;
-
   const targets = (options.targets ?? ONS_INDICATORS).filter((c) => {
     if (options.factKey && c.factKey !== options.factKey) return false;
     if (options.cdid && c.cdid !== options.cdid) return false;
     return true;
   });
-  if (targets.length === 0) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: ONS_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      sourceRowInserted: false,
-      disputes: null,
-      errors: ["no ONS indicators matched the filter"],
-      dryRun: options.dryRun ?? false,
-    };
-  }
 
-  // Defensively upsert the sources row before any writes. Skip in
-  // dry-run mode so the dry-run pass is read-only against the DB.
-  let sourceRowInserted = false;
-  if (!options.dryRun) {
-    try {
-      sourceRowInserted = await (options.ensureSource ?? ensureSourceRow)(
-        db,
-        log,
-      );
-    } catch (err) {
-      errors.push(
-        `ensureSourceRow failed: ${err instanceof Error ? err.message : err}`,
-      );
-      // Fall through — the row may already exist; downstream writes
-      // will surface a foreign-key error if not.
-    }
-  }
-
-  // Resolve the GBR jurisdiction once. Single-country NSO scope.
-  const jrows = options.jurisdiction
-    ? [options.jurisdiction]
-    : await db
-        .select({
-          id: jurisdictions.id,
-          slug: jurisdictions.slug,
-          iso2: jurisdictions.iso2,
-          iso3: jurisdictions.iso3,
-        })
-        .from(jurisdictions)
-        .where(eq(jurisdictions.iso3, ONS_TARGET_ISO3));
-  const ukJurisdiction = jrows[0] ?? null;
-  if (!ukJurisdiction) {
-    return {
-      startedAt,
-      finishedAt: new Date().toISOString(),
-      durationMs: Date.now() - startedAtMs,
-      jurisdictionsInScope: 0,
-      vintageLabel: ONS_VINTAGE,
-      countersByFactKey: {},
-      totalWritten: 0,
-      sourceRowInserted,
-      disputes: null,
-      errors: [
-        `UK jurisdiction (iso3='${ONS_TARGET_ISO3}') not found — Phase R.7.0 backfill regression?`,
-      ],
-      dryRun: options.dryRun ?? false,
-    };
-  }
-  log(
-    `Resolved UK jurisdiction: ${ukJurisdiction.slug} (id=${ukJurisdiction.id}, iso2=${ukJurisdiction.iso2}, iso3=${ukJurisdiction.iso3}).`,
-  );
-
-  const counters = new Map<string, PerOnsCounters>();
-  for (const c of targets) {
-    counters.set(c.factKey, freshCounters(c.factKey, c.cdid));
-  }
-
-  const currentYear = new Date().getUTCFullYear();
-  let totalWritten = 0;
-  const touchedPairs = new Set<string>();
-
-  for (const config of targets) {
-    const counter = counters.get(config.factKey)!;
-    const factKeyDef = getFactKey(config.factKey);
-    if (!factKeyDef) {
-      errors.push(
-        `unknown fact-key '${config.factKey}' for ONS ${config.cdid} (registry mismatch)`,
-      );
-      continue;
-    }
-
-    log(`→ ${config.factKey} (${config.cdid}) "${config.label}" — fetching…`);
-
-    let latest: OnsYearPoint | null = null;
-    let observationCount = 0;
-    let rejectedNoValue = 0;
-    let upstreamReleaseDate: string | null = null;
-    try {
-      const result = await (options.fetchIndicator ?? fetchIndicator)(config);
-      latest = result.latest;
-      observationCount = result.observationCount;
-      rejectedNoValue = result.rejectedNoValue;
-      upstreamReleaseDate = result.upstreamReleaseDate;
-    } catch (err) {
-      errors.push(
-        `${config.cdid} ${config.factKey} fetch failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-      continue;
-    }
-    counter.observations = observationCount;
-    counter.rejected_no_value = rejectedNoValue;
-    counter.upstreamReleaseDate = upstreamReleaseDate;
-    log(
-      `  fetched ${observationCount} annual observations` +
-        (rejectedNoValue > 0 ? ` (empty: ${rejectedNoValue})` : "") +
-        (latest
-          ? ` — latest ${latest.year} = ${latest.value}`
-          : " — no usable points") +
-        (upstreamReleaseDate ? ` [released ${upstreamReleaseDate}]` : ""),
-    );
-    if (!latest) {
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "ONS",
-        target: `${config.factKey} (${config.cdid})`,
-        rowsWritten: counter.written,
-      });
-      continue;
-    }
-
-    counter.jurisdictions_with_value = 1;
-
-    const transform = config.valueTransform ?? ((v: number) => v);
-    const numericValue = transform(latest.value);
-
-    // Plausibility envelope per fact-key registry §3.6. Same R.1.1
-    // fix as R.7 OECD / R.11 Eurostat: when isPercent is true,
-    // [-1, 101] is only a fallback for fact-keys that don't declare
-    // their own min/max. Explicit min/max take precedence.
-    const env = factKeyDef.envelope;
-    if (env) {
-      const min = env.isPercent
-        ? env.min !== undefined
-          ? env.min
-          : -1
-        : env.min;
-      const max = env.isPercent
-        ? env.max !== undefined
-          ? env.max
-          : 101
-        : env.max;
-      if (
-        (min !== undefined && numericValue < min) ||
-        (max !== undefined && numericValue > max)
-      ) {
-        counter.rejected_envelope++;
-        errors.push(
-          `${config.factKey}: envelope reject — ${numericValue} outside [${min ?? "-∞"}, ${max ?? "+∞"}]`,
-        );
-        recordRequiredSubfeedOutcome({
-          errors,
-          source: "ONS",
-          target: `${config.factKey} (${config.cdid})`,
-          rowsWritten: counter.written,
+  return runFactbookSync<NumericSyncExtra<OnsSyncSummary>>({
+    sourceId: ONS_SOURCE_ID,
+    db,
+    options,
+    async execute(ctx) {
+      if (targets.length === 0) {
+        ctx.errors.push("no ONS indicators matched the filter");
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: ONS_VINTAGE,
+          countersByFactKey: {},
+          sourceRowInserted: false,
         });
-        continue;
       }
-    }
 
-    counter.pickedYear = latest.year;
-    counter.pickedValue = numericValue;
+      let sourceRowInserted = false;
+      if (!ctx.dryRun) {
+        try {
+          sourceRowInserted = await (options.ensureSource ?? ensureSourceRow)(
+            db,
+            ctx.log,
+          );
+        } catch (err) {
+          ctx.errors.push(
+            `ensureSourceRow failed: ${err instanceof Error ? err.message : err}`,
+          );
+        }
+      }
 
-    const factYear = latest.year;
-    const asOf = `${factYear}-01-01`;
-
-    // Bug 1 forward policy — defensive year-based discriminator. The
-    // 5 R.14 series ship measured-only data (back-looking realized
-    // values). Counter stays at 0 in normal runs but fires defensively
-    // for any future ONS series that may include forecasts.
-    const valueType: "measured" | "projected" =
-      factYear > currentYear ? "projected" : "measured";
-    if (factYear > currentYear) {
-      counter.projection_rows++;
-    }
-
-    const docUrl = buildDocUrl(config);
-
-    const upstreamPayload = {
-      source: ONS_SOURCE_ID,
-      endpoint: buildDataUrl(config),
-      iso3: ukJurisdiction.iso3,
-      cdid: config.cdid,
-      year: factYear,
-      rawValue: latest.value,
-      transformedValue: numericValue,
-      onsVintage: ONS_VINTAGE,
-      onsReleaseDate: upstreamReleaseDate,
-      onsPointUpdateDate: latest.updateDate,
-    };
-    const hash = payloadHash(upstreamPayload);
-
-    // Per-row references payload. Mirrors R.7 OECD / R.11 Eurostat
-    // shape + adds `onsCdid`, `onsReleaseDate`, `scopePredicate` for
-    // the methodology page (R.23) to render scope-bounded canonical
-    // attribution.
-    const referencesPayload = [
-      {
-        url: docUrl,
-        allowlistTier: 2,
-        allowlistName: "ONS (UK)",
-        civicaRole: config.civicaRole ?? "alternate",
-        license: ONS_LICENSE,
-        scopePredicate: ONS_SCOPE_PREDICATE,
-        onsCdid: config.cdid,
-        onsSourceDataset:
-          config.urlPath.split("/").slice(-1)[0]?.toUpperCase() ?? null,
-        onsReleaseDate: upstreamReleaseDate,
-      },
-    ];
-
-    if (options.dryRun) {
-      log(
-        `  [DRY] ${ukJurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
-      );
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${ukJurisdiction.id}|${config.factKey}`);
-      recordRequiredSubfeedOutcome({
-        errors,
-        source: "ONS",
-        target: `${config.factKey} (${config.cdid})`,
-        rowsWritten: counter.written,
-      });
-      continue;
-    }
-
-    try {
-      // Snapshot dedup — re-runs with identical upstream payloads are
-      // no-ops at the snapshot table.
-      await db
-        .insert(factSnapshots)
-        .values({
-          sourceId: ONS_SOURCE_ID,
-          upstreamRef: `ons:${ukJurisdiction.iso3}:${config.cdid}:${factYear}`,
-          payloadHash: hash,
-          payload: upstreamPayload as object,
-          upstreamVintageLabel: ONS_VINTAGE,
-        })
-        .onConflictDoNothing({
-          target: [factSnapshots.sourceId, factSnapshots.payloadHash],
-        });
-
-      const snapshotIdRow = await db
-        .select({ id: factSnapshots.id })
-        .from(factSnapshots)
-        .where(
-          sql`${factSnapshots.sourceId} = ${ONS_SOURCE_ID} AND ${factSnapshots.payloadHash} = ${hash}`,
-        )
-        .limit(1);
-      const snapshotId = snapshotIdRow[0]?.id ?? null;
-
-      const values = {
-        jurisdictionId: ukJurisdiction.id,
-        factKey: config.factKey,
-        factGroup: factKeyDef.group,
-        category: factKeyDef.category,
-        sourceId: ONS_SOURCE_ID,
-        sourceUrl: docUrl,
-        references: referencesPayload,
-        sourceHash: hash,
-        factValue: String(numericValue),
-        factValueNumeric: numericValue,
-        factUnit: factKeyDef.unit ?? null,
-        factYear,
-        valueJson: null,
-        asOf,
-        retrievedAt: new Date(),
-        upstreamVintageLabel: ONS_VINTAGE,
-        methodologyVersion: "v0.1-beta",
-        status: "active",
-        statusReason: null,
-        snapshotId,
-        sourceNote: null,
-        valueType,
-      };
-      await writeFact(db, {
-        values,
-        history: routineCountryFactHistory(values, atlasReleaseId!),
-      });
-      counter.written++;
-      totalWritten++;
-      touchedPairs.add(`${ukJurisdiction.id}|${config.factKey}`);
-    } catch (err) {
-      errors.push(
-        `${ukJurisdiction.slug} ${config.factKey}: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-
-    log(
-      `  wrote ${counter.written} row` +
-        (counter.rejected_envelope
-          ? ` [envelope rejects: ${counter.rejected_envelope}]`
-          : "") +
-        (counter.projection_rows
-          ? ` [projections: ${counter.projection_rows}]`
-          : ""),
-    );
-    recordRequiredSubfeedOutcome({
-      errors,
-      source: "ONS",
-      target: `${config.factKey} (${config.cdid})`,
-      rowsWritten: counter.written,
-    });
-  }
-
-  // Phase F.6.1 — re-run the resolver on every (jurisdictionId,
-  // factKey) we touched and persist any new disputes. Idempotent:
-  // duplicates are filtered out by `persistProposedDisputes`.
-  let disputes: PersistDisputeSummary | null = null;
-  if (touchedPairs.size > 0) {
-    const touched = [...touchedPairs].map((s) => {
-      const [jurisdictionId, factKey] = s.split("|");
-      return { jurisdictionId, factKey };
-    });
-    log(
-      `→ persisting resolver-proposed disputes across ${touched.length} (jurisdiction, fact-key) pairs…`,
-    );
-    try {
-      disputes = await (options.persistDisputes ?? persistProposedDisputes)(
+      const ukJurisdiction = await loadSingleJurisdiction(
         db,
-        touched,
-        {
-          dryRun: options.dryRun,
-          onProgress: (line) => {
-            if (line.startsWith("[DRY]")) return;
-            log(`  ${line}`);
+        ONS_TARGET_ISO3,
+        options.jurisdiction,
+        "iso3",
+      );
+      if (!ukJurisdiction) {
+        ctx.errors.push(
+          `UK jurisdiction (iso3='${ONS_TARGET_ISO3}') not found — Phase R.7.0 backfill regression?`,
+        );
+        return ctx.earlyExit({
+          jurisdictionsInScope: 0,
+          vintageLabel: ONS_VINTAGE,
+          countersByFactKey: {},
+          sourceRowInserted,
+        });
+      }
+      ctx.log(
+        `Resolved UK jurisdiction: ${ukJurisdiction.slug} (id=${ukJurisdiction.id}, iso2=${ukJurisdiction.iso2}, iso3=${ukJurisdiction.iso3}).`,
+      );
+
+      const counters = new Map<string, PerOnsCounters>();
+      for (const c of targets) {
+        counters.set(c.factKey, freshCounters(c.factKey, c.cdid));
+      }
+
+      const currentYear = new Date().getUTCFullYear();
+
+      for (const config of targets) {
+        const counter = counters.get(config.factKey)!;
+        const factKeyDef = ctx.resolveFactKey(
+          config.factKey,
+          `ONS ${config.cdid}`,
+        );
+        if (!factKeyDef) continue;
+
+        ctx.log(
+          `→ ${config.factKey} (${config.cdid}) "${config.label}" — fetching…`,
+        );
+
+        let latest: OnsYearPoint | null = null;
+        let observationCount = 0;
+        let rejectedNoValue = 0;
+        let upstreamReleaseDate: string | null = null;
+        try {
+          const result = await (options.fetchIndicator ?? fetchIndicator)(config);
+          latest = result.latest;
+          observationCount = result.observationCount;
+          rejectedNoValue = result.rejectedNoValue;
+          upstreamReleaseDate = result.upstreamReleaseDate;
+        } catch (err) {
+          ctx.errors.push(
+            `${config.cdid} ${config.factKey} fetch failed: ${
+              err instanceof Error ? err.message : err
+            }`,
+          );
+          continue;
+        }
+        counter.observations = observationCount;
+        counter.rejected_no_value = rejectedNoValue;
+        counter.upstreamReleaseDate = upstreamReleaseDate;
+        ctx.log(
+          `  fetched ${observationCount} annual observations` +
+            (rejectedNoValue > 0 ? ` (empty: ${rejectedNoValue})` : "") +
+            (latest
+              ? ` — latest ${latest.year} = ${latest.value}`
+              : " — no usable points") +
+            (upstreamReleaseDate ? ` [released ${upstreamReleaseDate}]` : ""),
+        );
+        if (!latest) {
+          ctx.recordSubfeed(
+            "ONS",
+            `${config.factKey} (${config.cdid})`,
+            counter.written,
+          );
+          continue;
+        }
+
+        counter.jurisdictions_with_value = 1;
+
+        const transform = config.valueTransform ?? ((v: number) => v);
+        const numericValue = transform(latest.value);
+
+        if (!ctx.isWithinEnvelope(factKeyDef, numericValue)) {
+          counter.rejected_envelope++;
+          ctx.errors.push(
+            `${config.factKey}: envelope reject — ${numericValue} outside registered envelope`,
+          );
+          ctx.recordSubfeed(
+            "ONS",
+            `${config.factKey} (${config.cdid})`,
+            counter.written,
+          );
+          continue;
+        }
+
+        counter.pickedYear = latest.year;
+        counter.pickedValue = numericValue;
+
+        const factYear = latest.year;
+        const asOf = `${factYear}-01-01`;
+        const valueType: "measured" | "projected" =
+          factYear > currentYear ? "projected" : "measured";
+        if (factYear > currentYear) {
+          counter.projection_rows++;
+        }
+
+        const docUrl = buildDocUrl(config);
+
+        const upstreamPayload = {
+          source: ONS_SOURCE_ID,
+          endpoint: buildDataUrl(config),
+          iso3: ukJurisdiction.iso3,
+          cdid: config.cdid,
+          year: factYear,
+          rawValue: latest.value,
+          transformedValue: numericValue,
+          onsVintage: ONS_VINTAGE,
+          onsReleaseDate: upstreamReleaseDate,
+          onsPointUpdateDate: latest.updateDate,
+        };
+        const hash = payloadHash(upstreamPayload);
+
+        const referencesPayload = [
+          {
+            url: docUrl,
+            allowlistTier: 2,
+            allowlistName: "ONS (UK)",
+            civicaRole: config.civicaRole ?? "alternate",
+            license: ONS_LICENSE,
+            scopePredicate: ONS_SCOPE_PREDICATE,
+            onsCdid: config.cdid,
+            onsSourceDataset:
+              config.urlPath.split("/").slice(-1)[0]?.toUpperCase() ?? null,
+            onsReleaseDate: upstreamReleaseDate,
           },
-        },
-      );
-      for (const e of disputes.errors) errors.push(`disputes: ${e}`);
-    } catch (err) {
-      errors.push(
-        `dispute persistence failed: ${
-          err instanceof Error ? err.message : err
-        }`,
-      );
-    }
-  }
+        ];
 
-  await markExternalSourceSyncedAfterAggregateSuccess({
-    sourceIds: ONS_SOURCE_ID,
-    rowsWritten: totalWritten,
-    dryRun: options.dryRun,
-    executor: db,
-    errors,
-    markSynced: options.markSynced ?? markSourcesSynced,
+        const wrote = await ctx.writeObservation({
+          jurisdictionId: ukJurisdiction.id,
+          jurisdictionSlug: ukJurisdiction.slug,
+          factKey: config.factKey,
+          factKeyDef,
+          sourceUrl: docUrl,
+          upstreamRef: `ons:${ukJurisdiction.iso3}:${config.cdid}:${factYear}`,
+          upstreamVintageLabel: ONS_VINTAGE,
+          upstreamPayload,
+          hash,
+          referencesPayload,
+          numericValue,
+          factYear,
+          asOf,
+          valueType,
+          dryLogLine: `  [DRY] ${ukJurisdiction.slug} ${config.factKey} = ${numericValue} (${factYear}, ${valueType})`,
+        });
+        if (wrote) counter.written++;
+
+        if (!ctx.dryRun) {
+          ctx.log(
+            `  wrote ${counter.written} row` +
+              (counter.rejected_envelope
+                ? ` [envelope rejects: ${counter.rejected_envelope}]`
+                : "") +
+              (counter.projection_rows
+                ? ` [projections: ${counter.projection_rows}]`
+                : ""),
+          );
+        }
+        ctx.recordSubfeed(
+          "ONS",
+          `${config.factKey} (${config.cdid})`,
+          counter.written,
+        );
+      }
+
+      const countersByFactKey: Record<string, PerOnsCounters> = {};
+      for (const c of counters.values()) {
+        countersByFactKey[c.factKey] = c;
+      }
+
+      return {
+        jurisdictionsInScope: 1,
+        vintageLabel: ONS_VINTAGE,
+        countersByFactKey,
+        sourceRowInserted,
+      };
+    },
   });
-
-  const finishedAtMs = Date.now();
-  const countersByFactKey: Record<string, PerOnsCounters> = {};
-  for (const c of counters.values()) {
-    countersByFactKey[c.factKey] = c;
-  }
-
-  return {
-    startedAt,
-    finishedAt: new Date(finishedAtMs).toISOString(),
-    durationMs: finishedAtMs - startedAtMs,
-    jurisdictionsInScope: 1,
-    vintageLabel: ONS_VINTAGE,
-    countersByFactKey,
-    totalWritten,
-    sourceRowInserted,
-    disputes,
-    errors,
-    dryRun: options.dryRun ?? false,
-  };
 }

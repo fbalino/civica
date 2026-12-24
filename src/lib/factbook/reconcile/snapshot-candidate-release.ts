@@ -9,6 +9,7 @@ import {
   countryFactVintageReleases,
   countryFactVintages,
   dataDisputes,
+  jurisdictions,
 } from "@/lib/db/schema";
 import { parseAtlasVintageLabel } from "@/lib/data/frozen-vintage";
 import { buildCandidateReleasePackage } from "./candidate-vintage";
@@ -72,6 +73,7 @@ export async function snapshotCompleteCandidateRelease(input: {
     adapterHashes: ReadonlyMap<string, string>;
     resolverHash: string;
     disputedKeys?: ReadonlySet<string>;
+    jurisdictionIso3ById?: ReadonlyMap<string, string | null>;
   };
 }, dbInstance: Db = defaultDb): Promise<CompleteCandidateSnapshotSummary> {
   const identity = parseAtlasVintageLabel(input.vintageLabel);
@@ -115,6 +117,15 @@ export async function snapshotCompleteCandidateRelease(input: {
   const eligibleRows = packageRows.filter(
     ({ candidate }) => Date.parse(candidate.retrievedAt) <= cutDate.getTime(),
   );
+  const jurisdictionIso3ById = input.fixture
+    ? input.fixture.jurisdictionIso3ById
+    : new Map(
+        (
+          await dbInstance
+            .select({ id: jurisdictions.id, iso3: jurisdictions.iso3 })
+            .from(jurisdictions)
+        ).map((row) => [row.id, row.iso3]),
+      );
   const release = buildCandidateReleasePackage({
     vintageLabel: input.vintageLabel,
     cutAt,
@@ -122,6 +133,7 @@ export async function snapshotCompleteCandidateRelease(input: {
     rows: eligibleRows,
     adapterHashes: input.fixture?.adapterHashes,
     resolverHash: input.fixture?.resolverHash,
+    jurisdictionIso3ById,
   });
   if (input.dryRun) {
     return { ...release.manifest, unchanged: false, dryRun: true };

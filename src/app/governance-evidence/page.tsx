@@ -11,6 +11,7 @@ import {
   getGovernanceEvidence,
   getGovernanceEvidenceCountries,
 } from "@/lib/db/queries-governance-evidence";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 export const revalidate = 0;
 export const metadata: Metadata = {
@@ -43,10 +44,7 @@ function GovernanceEvidenceLanding({ countries }: { countries: Countries }) {
             countries, or resolve their disagreement.
           </>
         }
-        engraving={{
-          src: "/engravings/hero.webp",
-          darkSrc: "/engravings/hero-dark.webp",
-        }}
+        engraving={pageHeroArt("governance-evidence")}
         search={
           <CountrySearchCombobox
             countries={countries}
