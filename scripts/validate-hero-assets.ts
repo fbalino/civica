@@ -47,6 +47,10 @@ const ASSET_DIRS: readonly AssetDirSpec[] = [
     relDir: "public/hero-art/countries",
     namePattern: /^([a-z]{3})(-dark)?\.webp$/,
   },
+  {
+    relDir: "public/hero-art/territories",
+    namePattern: /^([a-z0-9-]+?)(-dark)?\.webp$/,
+  },
 ];
 
 async function checkDirectory(spec: AssetDirSpec): Promise<{ errors: string[]; count: number }> {
