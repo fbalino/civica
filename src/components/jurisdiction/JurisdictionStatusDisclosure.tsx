@@ -139,6 +139,9 @@ export function JurisdictionStatusDisclosure({
 
   useEffect(() => {
     if (!open) return;
+    const raf = requestAnimationFrame(() => {
+      panelRef.current?.focus({ preventScroll: true });
+    });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -155,6 +158,7 @@ export function JurisdictionStatusDisclosure({
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
@@ -187,6 +191,7 @@ export function JurisdictionStatusDisclosure({
               ref={panelRef}
               id={panelId}
               role="dialog"
+              tabIndex={-1}
               aria-label={`${status.label} scope and sources`}
               data-positioned={positioned ? "true" : "false"}
               className="jurisdiction-status-disclosure__panel"

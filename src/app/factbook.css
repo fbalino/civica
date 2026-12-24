@@ -926,6 +926,7 @@
 }
 .factbook-lightbox__btn {
   position: absolute;
+  z-index: 2;
   display: inline-grid;
   place-items: center;
   border: var(--border-hairline) solid transparent;
