@@ -19,6 +19,75 @@ type Geometry = {
   coordinates: number[][][][] | number[][][];
 };
 
+function clipRingHalfPlane(
+  ring: number[][],
+  boundaryLon: number,
+  keepSide: "ge" | "le",
+): number[][] {
+  if (ring.length === 0) return [];
+  const inside = (lon: number) =>
+    keepSide === "ge" ? lon >= boundaryLon - 1e-9 : lon <= boundaryLon + 1e-9;
+  const intersect = (a: number[], b: number[]): number[] => {
+    const dx = b[0] - a[0];
+    if (Math.abs(dx) < 1e-12) return [boundaryLon, a[1]];
+    const t = (boundaryLon - a[0]) / dx;
+    return [boundaryLon, a[1] + t * (b[1] - a[1])];
+  };
+
+  const out: number[][] = [];
+  for (let i = 0; i < ring.length; i++) {
+    const curr = ring[i];
+    const prev = ring[(i + ring.length - 1) % ring.length];
+    const currIn = inside(curr[0]);
+    const prevIn = inside(prev[0]);
+
+    if (currIn) {
+      if (!prevIn) out.push(intersect(prev, curr));
+      out.push(curr);
+    } else if (prevIn) {
+      out.push(intersect(prev, curr));
+    }
+  }
+  return out;
+}
+
+function splitRingAtAntimeridian(rawRing: number[][]): number[][][] {
+  if (rawRing.length < 2) return [];
+  // Strip closing duplicate vertex before unwrapping so we don't emit zero-length edges.
+  const open =
+    rawRing.length > 2 &&
+    rawRing[0][0] === rawRing[rawRing.length - 1][0] &&
+    rawRing[0][1] === rawRing[rawRing.length - 1][1]
+      ? rawRing.slice(0, -1)
+      : rawRing;
+
+  const unwrapped = unwrapRingLongitudes(open);
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+  for (const [lon] of unwrapped) {
+    if (lon < minLon) minLon = lon;
+    if (lon > maxLon) maxLon = lon;
+  }
+
+  // Fast path: ring never crosses ±180°.
+  if (minLon >= -180 && maxLon <= 180) {
+    return [open];
+  }
+
+  const startSlab = Math.floor((minLon + 180) / 360);
+  const endSlab = Math.floor((maxLon - 1e-9 + 180) / 360);
+  const pieces: number[][][] = [];
+  for (let k = startSlab; k <= endSlab; k++) {
+    const west = k * 360 - 180;
+    const east = (k + 1) * 360 - 180;
+    const clippedWest = clipRingHalfPlane(unwrapped, west, "ge");
+    const clipped = clipRingHalfPlane(clippedWest, east, "le");
+    if (clipped.length < 3) continue;
+    pieces.push(clipped.map(([lon, lat]) => [lon - k * 360, lat]));
+  }
+  return pieces;
+}
+
 export function geomToPath(geom: Geometry): string {
   const rings =
     geom.type === "Polygon"
@@ -27,21 +96,15 @@ export function geomToPath(geom: Geometry): string {
   let d = "";
   for (const poly of rings) {
     for (const ring of poly) {
-      const pts = ring as number[][];
-      let prevLon: number | null = null;
-      pts.forEach((pt, i) => {
-        const lon = pt[0];
-        const lat = pt[1];
-        const [x, y] = proj(lon, lat);
-        const crossesAntimeridian =
-          prevLon !== null && Math.abs(lon - prevLon) > 180;
-        if (i === 0 || crossesAntimeridian) {
-          d += "M" + x.toFixed(1) + "," + y.toFixed(1);
-        } else {
-          d += "L" + x.toFixed(1) + "," + y.toFixed(1);
-        }
-        prevLon = lon;
-      });
+      const pieces = splitRingAtAntimeridian(ring as number[][]);
+      for (const pts of pieces) {
+        if (pts.length === 0) continue;
+        pts.forEach((pt, i) => {
+          const [x, y] = proj(pt[0], pt[1]);
+          d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+        });
+        d += "Z";
+      }
     }
   }
   return d;
@@ -112,7 +175,8 @@ function largestUnwrappedRing(geom: Geometry): number[][] | null {
 const LABEL_ANCHOR_OVERRIDES: Record<string, [number, number]> = {
   can: [-101, 58], // mainland prairie — computed centroid drifts into Hudson Bay
   nor: [9, 61.5], // mainland south — fjord vertices pull it seaward
-  chl: [-70.7, -37], // long thin: keep label in the central valley
+  chl: [-70.8, -24.8], // northern Chile — keeps CHL cleanly separated from ARG
+  arg: [-64.5, -36.0], // central pampas — balances beside Chile and Brazil
 };
 
 export interface FocusBounds {

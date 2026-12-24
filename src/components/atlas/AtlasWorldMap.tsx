@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -109,6 +110,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
     const svgRef = useRef<SVGSVGElement>(null);
     const contentRef = useRef<SVGGElement>(null);
     const labelsRef = useRef<SVGGElement>(null);
+    const hoverCardRef = useRef<HTMLDivElement>(null);
     const transformRef = useRef({ k: 1, x: 0, y: 0 });
     const animationFrameRef = useRef<number | null>(null);
     const dragRef = useRef({
@@ -128,6 +130,42 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
     } | null>(null);
     const [canHover, setCanHover] = useState(false);
     const reduceMotion = useReducedMotion();
+
+    // Measure the rendered hover card directly on the DOM node before paint so
+    // tall cards (e.g. Australia, Burma, Brazil, Mexico) flip above the cursor
+    // or clamp cleanly inside the viewport without extra React re-renders.
+    useLayoutEffect(() => {
+      const el = hoverCardRef.current;
+      if (!canHover || !hoverCard || !el) return;
+      const margin = 12;
+      const offset = 14;
+      const rect = el.getBoundingClientRect();
+      const cardW = rect.width > 0 ? rect.width : 360;
+      const cardH = rect.height > 0 ? rect.height : 420;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const cursorX = hoverCard.x - offset;
+      const cursorY = hoverCard.y - offset;
+
+      let left = hoverCard.x;
+      if (left + cardW > vw - margin) {
+        const flipLeft = cursorX - cardW - offset;
+        left = flipLeft >= margin ? flipLeft : Math.max(margin, vw - cardW - margin);
+      }
+      if (left < margin) left = margin;
+
+      let top = hoverCard.y;
+      if (top + cardH > vh - margin) {
+        const flipAbove = cursorY - cardH - offset;
+        top = flipAbove >= margin ? flipAbove : Math.max(margin, vh - cardH - margin);
+      }
+      if (top < margin) top = margin;
+
+      el.style.left = `${Math.round(left)}px`;
+      el.style.top = `${Math.round(top)}px`;
+      el.style.opacity = "1";
+    }, [canHover, hoverCard, layer]);
 
     useEffect(() => {
       if (typeof window === "undefined" || !window.matchMedia) return;
@@ -294,8 +332,10 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
       const size = () => {
         const w = svg.getBoundingClientRect().width || 1;
         const unit = MAP_W / w; // user units per screen px
-        g.style.fontSize = `${Math.round(12 * unit * 100) / 100}px`;
-        g.style.letterSpacing = `${Math.round(0.5 * unit * 100) / 100}px`;
+        const labelPx = w < 640 ? 9.5 : 12;
+        const trackPx = w < 640 ? 0.25 : 0.5;
+        g.style.fontSize = `${Math.round(labelPx * unit * 100) / 100}px`;
+        g.style.letterSpacing = `${Math.round(trackPx * unit * 100) / 100}px`;
         g.style.strokeWidth = `${Math.round(1.5 * unit * 100) / 100}px`;
         applyTransform(); // re-project after any width change
       };
@@ -828,19 +868,18 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
         {canHover && hoverCard && typeof document !== "undefined"
           ? createPortal(
               <div
+                ref={hoverCardRef}
+                className="atlas-hover-card-portal"
                 style={{
                   position: "fixed",
-                  left: Math.max(
-                    12,
-                    Math.min(hoverCard.x, window.innerWidth - 372),
-                  ),
-                  top: Math.max(
-                    12,
-                    Math.min(hoverCard.y, window.innerHeight - 300),
-                  ),
+                  left: -9999,
+                  top: -9999,
                   zIndex: "var(--z-tooltip)",
                   pointerEvents: "none",
                   width: 360,
+                  maxHeight: "calc(100dvh - 24px)",
+                  overflow: "hidden",
+                  opacity: 0,
                 }}
               >
                 <CountryHoverCard

@@ -60,3 +60,27 @@ test("geomBBoxArea returns finite unwrapped area across antimeridian", () => {
   const area = geomBBoxArea(fji);
   assert.ok(Number.isFinite(area) && area > 0 && area < 100);
 });
+
+test("geomToPath splits antimeridian polygons into closed slabs with no diagonal wrap chord", () => {
+  for (const numericId of ["643", "242"]) {
+    const geom = getFeatureGeometry(numericId);
+    const d = geomToPath(geom);
+    const subpaths = d.split("Z").filter(Boolean);
+    assert.ok(subpaths.length > 0, `Expected subpaths for ${numericId}`);
+    for (const sub of subpaths) {
+      const coords = Array.from(sub.matchAll(/[ML](-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)).map(
+        (m) => [Number(m[1]), Number(m[2])] as const,
+      );
+      assert.ok(coords.length >= 3, `Expected closed ring >=3 pts for ${numericId}`);
+      for (let i = 0; i < coords.length; i++) {
+        const a = coords[i];
+        const b = coords[(i + 1) % coords.length];
+        const dx = Math.abs(b[0] - a[0]);
+        assert.ok(
+          dx < MAP_W * 0.5,
+          `Unexpected antimeridian chord dx=${dx.toFixed(1)} in ${numericId} between (${a}) and (${b})`,
+        );
+      }
+    }
+  }
+});

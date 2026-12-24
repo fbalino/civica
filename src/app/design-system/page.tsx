@@ -480,7 +480,7 @@ export default function DesignSystemPage() {
             DESIGN.md
           </Link>
           . No hardcoded colors, fonts, or sizes elsewhere. This page&rsquo;s
-          accessible title also exercises the canonical <code>.sr-only</code>
+          accessible title also exercises the canonical <code>.sr-only</code>{" "}
           utility used for visually hidden labels and bot traps.
         </div>
 
@@ -1299,8 +1299,8 @@ export default function DesignSystemPage() {
             title="Every page opens the same way."
             description="Eyebrow, serif headline, and a one-line standfirst on a full-bleed engraving band. Pages add a search field or filter chips through slots; the frame never changes."
             engraving={{
-              src: "/engravings/pages/index.webp",
-              darkSrc: "/engravings/pages/index-dark.webp",
+              src: "/hero-art/pages/home.webp",
+              darkSrc: "/hero-art/pages/home-dark.webp",
             }}
             search={
               <CountrySearchCombobox

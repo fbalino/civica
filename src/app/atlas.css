@@ -119,6 +119,24 @@
   border: var(--border-hairline-retina) solid var(--color-border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--elevation-overlay);
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-country-controls[open] .atlas-country-controls__body {
+    animation: atlas-popover-in var(--duration-quick) var(--ease-smooth-out) both;
+  }
+}
+
+@keyframes atlas-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-1) * -1)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .atlas-country-controls label {
@@ -177,8 +195,8 @@
   background: var(--atlas-ocean);
   position: relative;
   width: 100%;
-  height: clamp(460px, calc(100dvh - var(--header-height) - 96px), 760px);
-  min-height: 460px;
+  height: clamp(420px, calc(100dvh - var(--header-height) - 132px), 740px);
+  min-height: 420px;
   overflow: hidden;
 }
 
@@ -216,7 +234,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
-  max-width: min(460px, calc(100vw - 88px));
+  max-width: min(680px, calc(100vw - 88px));
 }
 
 .atlas-selection-card {
@@ -230,6 +248,12 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--elevation-overlay);
   max-width: 100%;
+  transform-origin: bottom left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-selection-card {
+    animation: atlas-popover-in var(--duration-fast) var(--ease-smooth-out) both;
+  }
 }
 .atlas-selection-card__head {
   display: flex;
@@ -434,6 +458,14 @@
 }
 .atlas-zoombar button:active {
   transform: scale(var(--scale-press));
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-zoombar button {
+    transition: none;
+  }
+  .atlas-zoombar button:active {
+    transform: none;
+  }
 }
 
 /* ===== COUNTRY HOVER CARD (canonical-token variant) =====
@@ -771,34 +803,59 @@
   .atlas-country-controls__body {
     left: 0;
     right: auto;
+    transform-origin: top left;
   }
 
   .atlas-map-stage {
-    height: clamp(360px, 60dvh, 520px);
-    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
 
   .atlas-indicator {
-    top: var(--space-3);
-    left: var(--space-3);
+    position: static;
+    order: -1;
+    padding: var(--space-3) var(--space-4) var(--space-2);
+    align-items: flex-start;
+  }
+
+  .atlas-map-stage svg.world-map {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    flex: 0 0 auto;
+    touch-action: none;
   }
 
   .atlas-hud-bottom {
-    left: var(--space-3);
-    right: var(--space-3);
-    bottom: var(--space-3);
-    padding: 0;
-    flex-direction: column;
-    align-items: stretch;
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    padding: var(--space-3) var(--space-4);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    background: var(--color-surface-primary);
+    border-top: var(--border-hairline) solid var(--color-border-default);
+    pointer-events: auto;
   }
   .atlas-hud-bottom__left {
+    flex: 1 1 11rem;
     max-width: 100%;
-    width: 100%;
+    width: auto;
   }
   .atlas-hints {
     max-width: none;
     padding: var(--space-2) var(--space-3);
     box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .atlas-hints .cta { font-size: var(--text-12); white-space: normal; }
   .atlas-hints .cta--desktop { display: none; }
@@ -806,11 +863,21 @@
 
   .atlas-zoombar {
     position: static;
-    order: -1;
-    align-self: flex-end;
-    z-index: var(--z-sticky);
+    flex-direction: row;
+    align-self: center;
+    flex: 0 0 auto;
+    z-index: var(--z-base);
+    box-shadow: var(--elevation-raised-sm);
   }
-  .atlas-zoombar button { width: 44px; height: 44px; font-size: var(--text-20); }
+  .atlas-zoombar button {
+    width: 44px;
+    height: 44px;
+    font-size: var(--text-20);
+    border-bottom: 0;
+    border-right: var(--border-hairline) solid var(--atlas-rule);
+  }
+  .atlas-zoombar button:last-child { border-right: 0; }
+  .atlas-zoombar-reset-tip > button { border-right: 0; }
 
   .atlas-compare-banner {
     top: auto;
@@ -818,10 +885,6 @@
     left: var(--space-3);
     right: var(--space-3);
     font-size: var(--text-12);
-  }
-
-  .atlas-map-stage svg.world-map {
-    touch-action: none;
   }
 }
 
