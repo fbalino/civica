@@ -74,6 +74,38 @@ test("replay applies NSO precedence when jurisdictionIso3ById is supplied", () =
   assert.equal(replay.resolutions[key]?.jurisdictionIso3, "FRA");
 });
 
+test("replay applies NSO precedence from embedded frozen jurisdictionIso3 without live lookup", () => {
+  const jid = "11111111-1111-4111-8111-111111111111";
+  const wb = freezeCandidateObservation({
+    vintageLabel,
+    cutAt,
+    candidate: row("wb", "world_bank", 68_000_000, "2026-07-01T00:00:00.000Z"),
+    sourceHash: null,
+    sourceSnapshotId: null,
+    adapterVersionHash: "sha256:adapter",
+    jurisdictionIso3: "FRA",
+  });
+  const insee = freezeCandidateObservation({
+    vintageLabel,
+    cutAt,
+    candidate: row("insee", "insee_fr", 68_400_000, "2026-07-01T00:00:00.000Z"),
+    sourceHash: null,
+    sourceSnapshotId: null,
+    adapterVersionHash: "sha256:adapter",
+    jurisdictionIso3: "FRA",
+  });
+  const replay = replayCandidateRelease({
+    vintageLabel,
+    cutAt,
+    methodologyVersion: "v0.3-beta",
+    resolverVersionHash: "sha256:resolver",
+    candidates: [wb, insee],
+  });
+  const key = `${jid}\0population_total`;
+  assert.equal(replay.resolutions[key]?.canonical?.sourceId, "insee_fr");
+  assert.equal(replay.resolutions[key]?.jurisdictionIso3, "FRA");
+});
+
 test("resolverVersionHash and adapterVersionHashes serve precomputed 64-hex hashes without runtime source reads", () => {
   const liveSnapshot = buildAdapterVersionsSnapshot();
   const resolverHash = resolverVersionHash();

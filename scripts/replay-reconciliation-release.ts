@@ -11,6 +11,7 @@ interface OfflinePackage {
   schemaVersion: "reconciliation-offline-replay/v1";
   expected: CandidateReleaseManifest;
   candidates: FrozenCandidateObservation[];
+  jurisdictionIso3ById?: Record<string, string | null>;
 }
 
 function arg(name: string): string | null {
@@ -40,6 +41,14 @@ async function exportPackage(path: string, vintageLabel: string) {
   const [release] = await sql`SELECT *, to_char(cut_at_timestamp, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS cut_at_iso FROM country_fact_vintage_releases WHERE vintage_label=${vintageLabel} AND completeness_status='complete_candidates'`;
   if (!release) throw new Error(`Complete candidate release not found: ${vintageLabel}`);
   const rows = await sql`SELECT *, to_char(cut_at_timestamp, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS cut_at_iso FROM country_fact_vintage_candidates WHERE vintage_label=${vintageLabel} ORDER BY jurisdiction_id,fact_key,source_id`;
+  const jurisdictionIds = [...new Set(rows.map((row) => String(row.jurisdiction_id)))].sort();
+  const jurisdictionRows = jurisdictionIds.length
+    ? await sql`SELECT id, iso3 FROM jurisdictions WHERE id = ANY(${jurisdictionIds}::uuid[]) ORDER BY id`
+    : [];
+  const jurisdictionIso3ById: Record<string, string | null> = {};
+  for (const row of jurisdictionRows) {
+    jurisdictionIso3ById[String(row.id)] = row.iso3 == null ? null : String(row.iso3);
+  }
   const expected: CandidateReleaseManifest = {
     schemaVersion: "reconciliation-candidate-release/v1",
     vintageLabel,
@@ -51,7 +60,12 @@ async function exportPackage(path: string, vintageLabel: string) {
     candidateSetChecksum: String(release.candidate_set_checksum),
     winnerSetChecksum: String(release.winner_set_checksum),
   };
-  const payload: OfflinePackage = { schemaVersion: "reconciliation-offline-replay/v1", expected, candidates: rows.map(candidateFromRow) };
+  const payload: OfflinePackage = {
+    schemaVersion: "reconciliation-offline-replay/v1",
+    expected,
+    candidates: rows.map(candidateFromRow),
+    jurisdictionIso3ById,
+  };
   writeFileSync(path, gzipSync(JSON.stringify(payload), { level: 9 }));
   console.log(`Exported ${payload.candidates.length} candidates to ${path}`);
 }
@@ -70,6 +84,7 @@ function replayPackage(path: string) {
       methodologyVersion: payload.expected.methodologyVersion,
       resolverVersionHash: payload.expected.resolverVersionHash,
       candidates: payload.candidates,
+      jurisdictionIso3ById: payload.jurisdictionIso3ById,
     });
     if (JSON.stringify(replay.manifest) !== JSON.stringify(payload.expected)) throw new Error("Offline replay manifest differs from the frozen release");
     if (networkRequests !== 0) throw new Error(`Offline replay attempted ${networkRequests} network requests`);

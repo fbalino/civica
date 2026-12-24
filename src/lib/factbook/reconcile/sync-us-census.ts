@@ -411,20 +411,19 @@ function freshCounters(
 }
 
 /**
- * Build the Census API fetch URL.
+ * Build the credential-free Census API provenance URL.
  *
- * Pattern: `<BASE>/<vintage>/<dataset>?get=NAME,<vars>&for=us:1[&key=<apiKey>]`
+ * Pattern: `<BASE>/<vintage>/<dataset>?get=NAME,<vars>&for=us:1`
+ * Credentials are appended only to the outgoing fetch URL inside
+ * `fetchIndicatorValues` so API keys never enter snapshots or evidence hashes.
  */
 export function buildDataUrl(
   dataset: string,
   vintage: number,
   variables: readonly string[],
-  apiKey?: string,
 ): string {
   const vars = ["NAME", ...variables].join(",");
-  const resolvedKey = (apiKey ?? process.env.US_CENSUS_API_KEY ?? "").trim();
-  const base = `${CENSUS_BASE_URL}/${vintage}/${dataset}?get=${vars}&for=us:1`;
-  return resolvedKey ? `${base}&key=${encodeURIComponent(resolvedKey)}` : base;
+  return `${CENSUS_BASE_URL}/${vintage}/${dataset}?get=${vars}&for=us:1`;
 }
 
 /**
@@ -449,7 +448,11 @@ export async function fetchIndicatorValues(
   variables: readonly string[],
   apiKey?: string,
 ): Promise<number[]> {
-  const url = buildDataUrl(dataset, vintage, variables, apiKey);
+  const baseUrl = buildDataUrl(dataset, vintage, variables);
+  const resolvedKey = (apiKey ?? process.env.US_CENSUS_API_KEY ?? "").trim();
+  const url = resolvedKey
+    ? `${baseUrl}&key=${encodeURIComponent(resolvedKey)}`
+    : baseUrl;
   const res = await fetch(url, {
     headers: {
       "User-Agent": CENSUS_USER_AGENT,

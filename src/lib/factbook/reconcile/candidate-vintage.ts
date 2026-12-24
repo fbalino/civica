@@ -22,6 +22,8 @@ export interface FrozenCandidateObservation {
   inputEvidenceHash: string;
   adapterVersionHash: string;
   candidateContentHash: string;
+  /** Optional cut-time ISO3 code retained for deterministic offline NSO tie-breaking. */
+  jurisdictionIso3?: string | null;
 }
 
 export interface CandidateReleaseManifest {
@@ -80,9 +82,10 @@ export function freezeCandidateObservation(input: {
   sourceHash: string | null;
   sourceSnapshotId: string | null;
   adapterVersionHash: string;
+  jurisdictionIso3?: string | null;
 }): FrozenCandidateObservation {
   const contentHash = candidateContentHash(input.candidate);
-  return {
+  const frozen: FrozenCandidateObservation = {
     schemaVersion: CANDIDATE_SNAPSHOT_SCHEMA_VERSION,
     vintageLabel: input.vintageLabel,
     cutAt: input.cutAt,
@@ -95,6 +98,10 @@ export function freezeCandidateObservation(input: {
     adapterVersionHash: input.adapterVersionHash,
     candidateContentHash: contentHash,
   };
+  if (input.jurisdictionIso3 !== undefined) {
+    frozen.jurisdictionIso3 = input.jurisdictionIso3;
+  }
+  return frozen;
 }
 
 export function candidateSetChecksum(candidates: readonly FrozenCandidateObservation[]): string {
@@ -140,12 +147,20 @@ export function replayCandidateRelease(input: {
   const groups = new Map<string, FactRow[]>();
   const identities = new Set<string>();
   const frozenByRowId = new Map<string, FrozenCandidateObservation>();
+  const embeddedIso3ById = new Map<string, string | null>();
   for (const frozen of input.candidates) {
     if (frozen.vintageLabel !== input.vintageLabel || frozen.cutAt !== input.cutAt) throw new Error("Candidate release mixes vintage identity or cutoff");
     if (candidateContentHash(frozen.candidate) !== frozen.candidateContentHash) throw new Error(`Candidate content hash drift: ${frozen.sourceRowId}`);
     const identity = `${frozen.candidate.jurisdictionId}\0${frozen.candidate.factKey}\0${frozen.candidate.sourceId}`;
     if (identities.has(identity)) throw new Error(`Duplicate candidate identity: ${identity}`);
     identities.add(identity);
+    if (frozen.jurisdictionIso3 !== undefined) {
+      const prior = embeddedIso3ById.get(frozen.candidate.jurisdictionId);
+      if (prior !== undefined && prior !== frozen.jurisdictionIso3) {
+        throw new Error(`Conflicting frozen jurisdictionIso3 for ${frozen.candidate.jurisdictionId}`);
+      }
+      embeddedIso3ById.set(frozen.candidate.jurisdictionId, frozen.jurisdictionIso3);
+    }
     frozenByRowId.set(frozen.sourceRowId, frozen);
     const key = resolutionKey(frozen.candidate.jurisdictionId, frozen.candidate.factKey);
     groups.set(key, [...(groups.get(key) ?? []), structuredClone(frozen.candidate)]);
@@ -156,7 +171,10 @@ export function replayCandidateRelease(input: {
   for (const [key, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
     const definition = getFactKey(rows[0].factKey);
     if (!definition) throw new Error(`Unknown frozen fact key: ${rows[0].factKey}`);
-    const jurisdictionIso3 = lookupJurisdictionIso3(input.jurisdictionIso3ById, rows[0].jurisdictionId);
+    const jurisdictionIso3 =
+      lookupJurisdictionIso3(input.jurisdictionIso3ById, rows[0].jurisdictionId) ??
+      embeddedIso3ById.get(rows[0].jurisdictionId) ??
+      null;
     const core = resolveFromRows(rows, definition, jurisdictionIso3);
     const resolution: ResolverOutput = {
       jurisdictionId: rows[0].jurisdictionId,
@@ -215,6 +233,14 @@ export function buildCandidateReleasePackage(input: {
       sourceHash: row.sourceHash,
       sourceSnapshotId: row.sourceSnapshotId,
       adapterVersionHash,
+      ...(input.jurisdictionIso3ById
+        ? {
+            jurisdictionIso3: lookupJurisdictionIso3(
+              input.jurisdictionIso3ById,
+              row.candidate.jurisdictionId,
+            ),
+          }
+        : {}),
     });
   });
   const replay = replayCandidateRelease({

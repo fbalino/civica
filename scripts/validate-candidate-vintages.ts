@@ -42,6 +42,13 @@ async function main() {
     if (Number(winners.winners) !== Number(complete?.winner_count) || Number(winners.missing_pointer) !== 0 || Number(winners.bad_pointer) !== 0) errors.push("winner pointers do not close over immutable candidates");
 
     const rows = await sql`SELECT *, to_char(cut_at_timestamp, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS cut_at_iso FROM country_fact_vintage_candidates WHERE vintage_label=${COMPLETE} ORDER BY jurisdiction_id,fact_key,source_id`;
+    const jurisdictionRows = await sql`SELECT id, iso3 FROM jurisdictions`;
+    const jurisdictionIso3ById = new Map<string, string | null>(
+      jurisdictionRows.map((row) => [
+        String(row.id),
+        row.iso3 == null ? null : String(row.iso3),
+      ]),
+    );
     const candidates: FrozenCandidateObservation[] = rows.map((row) => ({
       schemaVersion: "reconciliation-candidate-snapshot/v1",
       vintageLabel: String(row.vintage_label),
@@ -61,6 +68,7 @@ async function main() {
       methodologyVersion: String(complete?.methodology_version),
       resolverVersionHash: String(complete?.resolver_version_hash),
       candidates,
+      jurisdictionIso3ById,
     });
     if (replay.manifest.candidateSetChecksum !== complete?.candidate_set_checksum || replay.manifest.winnerSetChecksum !== complete?.winner_set_checksum) errors.push("offline replay checksum differs from published release");
     let candidateMutationRejected = false;
