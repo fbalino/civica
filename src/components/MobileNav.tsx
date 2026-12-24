@@ -20,6 +20,7 @@ import {
 } from "@/components/exploreNavItems";
 import { EDITORIAL_NAV_ITEMS } from "@/components/editorialNavItems";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
+import { pageHeroArt } from "@/lib/data/page-hero-art";
 import {
   isGovernanceEvidenceGroupActive,
   isMethodologyGroupActive,
@@ -152,6 +153,7 @@ function MenuOverlay({
 }) {
   const isActive = useIsActive(pathname);
 
+  const homeArt = pageHeroArt("home");
   return (
     <div
       ref={dialogRef}
@@ -164,8 +166,8 @@ function MenuOverlay({
       <div className="mobile-menu__art" aria-hidden="true">
         <ThemedDecorativeImage
           className="mobile-menu__art-image"
-          src="/engravings/hero.webp"
-          darkSrc="/engravings/hero-dark.webp"
+          src={homeArt.src}
+          darkSrc={homeArt.darkSrc}
         />
       </div>
       <div className="mobile-menu__wash" aria-hidden="true" />

@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import Link from "next/link";
 import { getAllReferenceJurisdictions } from "@/lib/db/queries";
 import {
@@ -18,14 +16,6 @@ import { Banner } from "@/components/editorial/Banner";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
-
-const countryEngravingDir = join(process.cwd(), "public", "engravings", "countries");
-
-function countryDarkEngravingSrc(iso3: string): string | null {
-  return existsSync(join(countryEngravingDir, `${iso3}-dark.webp`))
-    ? `/engravings/countries/${iso3}-dark.webp`
-    : null;
-}
 
 function SpotEngraving({
   src,
@@ -116,8 +106,6 @@ export async function HomeGrid() {
   }
 
   const catalogCount = allJurisdictions.length || null;
-  const japanDarkEngraving = countryDarkEngravingSrc("jpn");
-  const estoniaDarkEngraving = countryDarkEngravingSrc("est");
   const heroArt = pageHeroArt("home");
 
   return (
@@ -192,7 +180,6 @@ export async function HomeGrid() {
               incomeGroup={incomeByJur[japan.id] ?? null}
               stats={buildCardStats(japan, cacheReadAt)}
               iso3="jpn"
-              engravingDarkSrc={japanDarkEngraving}
               href={`/country/${japan.slug}`}
             />
           ) : (
@@ -235,7 +222,6 @@ export async function HomeGrid() {
               incomeGroup={incomeByJur[estonia.id] ?? null}
               stats={buildCardStats(estonia, cacheReadAt)}
               iso3="est"
-              engravingDarkSrc={estoniaDarkEngraving}
               href={`/country/${estonia.slug}`}
             />
           ) : (
@@ -275,8 +261,8 @@ export async function HomeGrid() {
           <div className="home-feature-visual">
             <div className="home-engraving home-engraving--landscape">
               <SpotEngraving
-                src="/engravings/home-governance-evidence.webp"
-                darkSrc="/engravings/home-governance-evidence-dark.webp"
+                src="/hero-art/pages/home-governance-evidence.webp"
+                darkSrc="/hero-art/pages/home-governance-evidence-dark.webp"
               />
             </div>
           </div>
