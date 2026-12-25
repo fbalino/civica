@@ -1,53 +1,18 @@
+/* The page for an address that leads nowhere. */
 @layer routes {
-  /* The 404 page: a search, then six places to go. */
-  .not-found__search {
-    max-width: 28rem;
+  .not-found {
+    padding-top: 0;
   }
 
-  .not-found__destinations {
-    margin-top: var(--s-16);
-    border-top: var(--stroke) solid var(--ink-1);
-  }
-
-  .not-found__destinations-title {
-    margin: var(--s-3) 0 var(--s-4);
-    font-size: var(--text-22);
-  }
-
-  .not-found__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    column-gap: var(--s-10);
+  .not-found > h2 {
     margin: 0;
-    padding: 0;
-    list-style: none;
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
   }
 
-  .not-found__card {
-    display: block;
-    height: 100%;
-    padding-block: var(--s-3);
-    border-top: var(--hair) solid var(--rule-hair);
-    text-decoration: none;
-  }
-
-  .not-found__card-label {
-    display: block;
-    font-weight: var(--weight-head);
-  }
-
-  .not-found__card:hover .not-found__card-label {
-    text-decoration: underline;
-  }
-
-  .not-found__card-desc {
-    display: block;
+  .not-found > p {
+    margin: var(--s-8) 0 0;
     color: var(--ink-2);
-    font-size: var(--text-14);
-  }
-
-  .not-found__note {
-    margin: var(--s-10) 0 0;
     font-size: var(--text-14);
   }
 }

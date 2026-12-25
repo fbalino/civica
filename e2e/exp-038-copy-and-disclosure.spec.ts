@@ -25,12 +25,13 @@ for (const viewport of [
       await setTheme(page, theme);
       await expect(
         page.getByRole("heading", {
-          name: "Start with a country. See its institutions, leaders, and source-linked facts",
+          level: 1,
+          name: "How every country is governed",
         }),
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "Compare political systems and institutions on one map",
+          name: "What the atlas holds",
         }),
       ).toBeVisible();
       await expect(page.getByText("Independent and nonpartisan")).toBeVisible();

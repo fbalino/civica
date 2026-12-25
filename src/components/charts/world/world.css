@@ -116,18 +116,17 @@
     container: world / inline-size;
   }
 
-  .world-scroller:focus-visible {
+  .world-frame:focus-visible {
     outline: none;
   }
 
-  /* On the pane, because the scroller fades at its edges and would fade the ring too. */
-  .world-pane:has(> .world-scroller:focus-visible) {
+  .world-pane:has(> .world-frame:focus-visible) {
     outline: var(--chart-line) solid var(--ink-1);
     outline-offset: var(--s-2);
   }
 
   /* The same arithmetic as `canvasWidth` in layout.ts. */
-  .world-scroller {
+  .world-frame {
     --world-w: max(var(--world-min), 100cqi);
     --world-h: calc(var(--world-w) / var(--world-aspect));
     position: relative;
@@ -135,9 +134,22 @@
     overflow: hidden;
   }
 
-  .world-scroller[data-view="world"] {
-    overflow-x: auto;
-    scrollbar-width: none;
+  /* The whole world always fits, however small the pane. */
+  .world-frame[data-view="world"] {
+    --world-w: 100cqi;
+  }
+
+  @container world (max-width: 839.98px) {
+    .world-frame[data-view="world"] {
+      --world-marker: 6px;
+    }
+  }
+
+  @container world (max-width: 479.98px) {
+    .world-frame[data-view="world"] {
+      --world-marker: 5px;
+      --world-border: 0.4;
+    }
   }
 
   .world-canvas {
@@ -149,7 +161,7 @@
     aspect-ratio: var(--world-aspect);
   }
 
-  .world-scroller[data-view="world"] > .world-canvas {
+  .world-frame[data-view="world"] > .world-canvas {
     --world-canvas: var(--world-w);
     top: 0;
     left: 0;
@@ -163,15 +175,15 @@
     overflow: visible;
   }
 
-  :is(.world-pane[data-hidden-before] > .world-scroller, .world-strip[data-hidden-before]) {
+  .world-strip[data-hidden-before] {
     mask-image: linear-gradient(to right, transparent, black var(--world-fade));
   }
 
-  :is(.world-pane[data-hidden-after] > .world-scroller, .world-strip[data-hidden-after]) {
+  .world-strip[data-hidden-after] {
     mask-image: linear-gradient(to left, transparent, black var(--world-fade));
   }
 
-  :is(.world-pane[data-hidden-before][data-hidden-after] > .world-scroller, .world-strip[data-hidden-before][data-hidden-after]) {
+  .world-strip[data-hidden-before][data-hidden-after] {
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -273,6 +285,13 @@
   /* ── Key ───────────────────────────────────────────────────────────── */
   .world .chart-key[data-shape="outlined"] {
     box-shadow: inset 0 0 0 var(--hair) var(--rule-mid);
+  }
+
+  /* As `ClassMark` where a publisher gives no class. */
+  .world .chart-key[data-shape="gap"] {
+    background: var(--chart-hatch);
+    box-shadow: inset 0 0 0 var(--hair) var(--ink-3);
+    transform: rotate(45deg) scale(0.8);
   }
 
   .world-key__others {
@@ -414,6 +433,46 @@
     line-height: inherit;
     font-weight: var(--weight-head);
     color: var(--ink-1);
+  }
+
+  /* A map that is the page: one country's reading is a band under it. */
+  .world[data-band] .world__reading {
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .world[data-band] .world-reading {
+    min-height: 0;
+  }
+
+  .world[data-band] .world-reading__name {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+    line-height: var(--lead-head);
+  }
+
+  .world[data-band] .world-reading__name > a {
+    text-decoration: none;
+  }
+
+  .world[data-band] .world-reading__name > a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hair);
+    text-underline-offset: 0.15em;
+  }
+
+  .world[data-band] .world-reading dl {
+    margin-top: var(--s-3);
+  }
+
+  .world-reading__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
   }
 
   /* ── What is missing ───────────────────────────────────────────────── */
@@ -589,6 +648,56 @@
     .world__key {
       grid-row: 2 / 4;
       grid-column: 2;
+    }
+
+    .world[data-band] > .world__key {
+      grid-row: 2;
+    }
+
+    /* The name and where to go on one line, the facts in columns under it. The
+       room is kept, so that selecting a country moves nothing below. */
+    .world[data-band] > .world__reading {
+      grid-column: 1 / -1;
+      grid-template-columns: var(--world-side) minmax(0, 1fr);
+      gap: var(--s-8);
+      min-height: 8rem;
+    }
+
+    .world[data-band] .world-finder > * {
+      width: 100%;
+    }
+
+    .world[data-band] .world-reading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s-3) var(--s-6);
+      align-items: center;
+    }
+
+    .world[data-band] .world-reading > :is(dl, p) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .world[data-band] .world-reading > p {
+      grid-row: auto;
+    }
+
+    .world[data-band] .world-reading__actions {
+      grid-row: 1;
+      grid-column: 2;
+      margin: 0;
+    }
+
+    .world[data-band] .world-reading dl {
+      grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+      gap: var(--s-4);
+      margin: 0;
+    }
+
+    .world[data-band] .world-reading dl > div {
+      display: block;
+      grid-column: auto;
     }
   }
 

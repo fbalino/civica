@@ -61,12 +61,12 @@ const surfaceContracts: Array<[string, string[]]> = [
     ["buildJurisdictionStatusPresentation"],
   ],
   [
-    "src/components/atlas/AtlasWorldMap.tsx",
+    "src/components/atlas/AtlasMap.tsx",
     // The map states its scope in reader language, not by contract id.
     [
       "The map shows sovereign states only.",
       "full reference catalog",
-      "statusLabel",
+      "status.label",
     ],
   ],
   [

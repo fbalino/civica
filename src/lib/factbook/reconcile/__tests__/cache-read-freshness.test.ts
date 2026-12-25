@@ -106,7 +106,7 @@ test("jurisdiction cache rejects missing and invalid values even with a fresh ti
   );
 });
 
-test("HomeGrid and the countries API cannot bypass the timestamp-aware reader", () => {
+test("the home page and the countries API cannot bypass the timestamp-aware reader", () => {
   const homeGrid = readFileSync(
     resolve(process.cwd(), "src/components/home/HomeGrid.tsx"),
     "utf8",
@@ -114,11 +114,10 @@ test("HomeGrid and the countries API cannot bypass the timestamp-aware reader", 
   // The hero search reads the shared checked jurisdiction directory asset
   // (deploy-frozen, like the header search); HomeGrid ships no capital list.
   assert.doesNotMatch(homeGrid, /<CountrySearchCombobox[^>]*\bcountries=/);
-  assert.match(
-    homeGrid,
-    /readFreshCachedFieldFromRow\(row, "population_total"/,
-  );
-  assert.doesNotMatch(homeGrid, /formatPopulation\(row\.population\)/);
+  // Its one population is the resolver's, with every source beside it.
+  const homeData = readFileSync(resolve(process.cwd(), "src/lib/home/load.ts"), "utf8");
+  assert.match(homeData, /buildFactSourcePanel\(EXAMPLE\.factKey, example\)/);
+  assert.doesNotMatch(homeGrid + homeData, /\.population\b/);
 
   const countriesRoute = readFileSync(
     resolve(process.cwd(), "src/app/api/v1/countries/route.ts"),

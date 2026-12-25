@@ -1,51 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
+import { LinkRows } from "@/components/editorial/LinkRows";
+import { PageHeader } from "@/components/PageHeader";
 import "@/app/styles/routes/not-found.css";
 
 export const metadata: Metadata = {
   title: "Page Not Found — 404",
   description:
-    "This address isn't in the Civica atlas. Search for a country or head to Governance Evidence, World Atlas, Elections, Compare, or The Record.",
+    "This address isn't in the Civica atlas. Search for a country or head to the world map, elections, governance evidence, or The Record.",
   robots: { index: false, follow: false },
 };
-
-const DESTINATIONS: ReadonlyArray<{
-  href: string;
-  label: string;
-  description: string;
-}> = [
-  {
-    href: "/country",
-    label: "Countries",
-    description: "Government structures and source-linked country profiles.",
-  },
-  {
-    href: "/governance-evidence",
-    label: "Governance Evidence",
-    description: "Source-native governance indicators with provenance.",
-  },
-  {
-    href: "/atlas",
-    label: "World Atlas",
-    description: "The interactive map of world political systems.",
-  },
-  {
-    href: "/elections",
-    label: "Elections",
-    description: "National election calendars and results.",
-  },
-  {
-    href: "/compare",
-    label: "Compare",
-    description: "Place countries side by side.",
-  },
-  {
-    href: "/blog",
-    label: "The Record",
-    description: "Field notes on governance and the data behind it.",
-  },
-];
 
 // The root not-found boundary is serialized into the RSC payload of every
 // page (Next passes it to the root layout router as the 404 fallback), so it
@@ -53,51 +19,28 @@ const DESTINATIONS: ReadonlyArray<{
 // directory on first use instead of carrying a country list.
 export default function NotFound() {
   return (
-    <div className="editorial-page not-found">
-      <h1>This page is off the map</h1>
-
-      <p className="editorial-page-subtitle">
-        This address isn&rsquo;t in the atlas. It may have moved when routes
-        were consolidated, or never existed.
-      </p>
-
-      <div className="not-found__search">
-        <CountrySearchCombobox
-          countryPathPrefix="/country"
-          placeholder="Find a country…"
-          ariaLabel="Find a country"
-        />
-      </div>
-
-      <section
-        className="not-found__destinations"
-        aria-labelledby="not-found-destinations"
+    <>
+      <PageHeader
+        title="This page is off the map"
+        description="Nothing is at this address. The page may have moved, or the link may be mistyped."
       >
-        <h2
-          id="not-found-destinations"
-          className="not-found__destinations-title"
-        >
-          Try one of these
-        </h2>
-        <ul className="not-found__grid">
-          {DESTINATIONS.map((destination) => (
-            <li key={destination.href}>
-              <Link href={destination.href} className="not-found__card">
-                <span className="not-found__card-label">
-                  {destination.label}
-                </span>
-                <span className="not-found__card-desc">
-                  {destination.description}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <p className="not-found__note">
-        Should this page exist? <Link href="/contact">Tell us.</Link>
-      </p>
-    </div>
+        <CountrySearchCombobox placeholder="Find a country" ariaLabel="Find a country" />
+      </PageHeader>
+      <div className="page not-found">
+        <h2>Where to go from here</h2>
+        <LinkRows
+          rows={[
+            { href: "/country", title: "Countries", text: "Every country and territory, A to Z." },
+            { href: "/atlas", title: "World map", text: "Regimes and income groups, country by country." },
+            { href: "/elections", title: "Elections", text: "Results, turnout, and the votes ahead." },
+            { href: "/governance-evidence", title: "Governance evidence", text: "What established publishers measure, on their own scales." },
+            { href: "/blog", title: "The Record", text: "Essays on government and the data behind it." },
+          ]}
+        />
+        <p>
+          Should this page exist? <Link href="/contact">Tell us</Link>
+        </p>
+      </div>
+    </>
   );
 }

@@ -8,7 +8,7 @@ import {
 } from "./harness/fixtures";
 
 for (const viewport of [
-  { name: "desktop", width: 1440, height: 900, columns: 4 },
+  { name: "desktop", width: 1440, height: 900, columns: 5 },
   { name: "mobile", width: 390, height: 844, columns: 1 },
 ] as const) {
   for (const theme of ["light", "dark"] as const satisfies Theme[]) {

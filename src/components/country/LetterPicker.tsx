@@ -16,12 +16,12 @@ type LetterPickerProps = {
   /** What the letters lead to: "Countries by first letter". */
   label: string;
 } & (
-  | { /** Shows one letter at a time. */ value: string; onChange: (letter: string) => void; hrefFor?: undefined }
-  | { /** Goes to that letter further down the page. */ hrefFor: (letter: string) => string; value?: undefined; onChange?: undefined }
+  | { /** Shows one letter at a time. */ value: string; onChange: (letter: string) => void; hrefFor?: undefined; current?: undefined }
+  | { /** Goes to that letter further down the page. */ hrefFor: (letter: string) => string; /** The letter being read. */ current?: string; value?: undefined; onChange?: undefined }
 );
 
 /** The alphabet as a block of squares, each large enough for a finger. */
-export function LetterPicker({ available, label, value, onChange, hrefFor }: LetterPickerProps) {
+export function LetterPicker({ available, label, value, onChange, hrefFor, current }: LetterPickerProps) {
   const Frame = hrefFor ? "nav" : "div";
   return (
     <Frame className="letter-picker" aria-label={label} role={hrefFor ? undefined : "group"}>
@@ -29,7 +29,7 @@ export function LetterPicker({ available, label, value, onChange, hrefFor }: Let
         !available.has(letter) ? (
           <span key={letter} className="letter-picker__letter" data-empty="" aria-hidden="true">{letter}</span>
         ) : hrefFor ? (
-          <a key={letter} className="letter-picker__letter" href={hrefFor(letter)}>{letter}</a>
+          <a key={letter} className="letter-picker__letter" href={hrefFor(letter)} aria-current={letter === current ? "location" : undefined}>{letter}</a>
         ) : (
           <button key={letter} type="button" className="letter-picker__letter" aria-pressed={letter === value} onClick={() => onChange(letter)}>
             {letter}

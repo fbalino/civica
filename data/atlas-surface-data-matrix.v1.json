@@ -1479,7 +1479,7 @@
         "jurisdiction status label and sources"
       ],
       "provenance": [
-        "Resolver-backed masthead facts carry source identity; source-native map layers name their publisher, retained upstream vintage, legend, and explicit missing-data behavior; hover cards carry jurisdiction-status/v1 labels."
+        "Each map layer names its publisher, edition, day read, and terms in numbered notes. The reading of one country carries its jurisdiction-status/v1 label and leads to the page that names the source of its government, capital, and population."
       ],
       "coverage": [
         "The map explicitly limits itself to map-eligible sovereign_state entries; the scope note links to the full reference catalog. Per-layer coverage comes from loadAtlasLayerData."
@@ -1890,33 +1890,62 @@
           "file": "src/lib/db/queries-jurisdictions.ts"
         },
         {
-          "symbol": "getJurisdictionsBySlugs",
+          "symbol": "getAllJurisdictions",
           "file": "src/lib/db/queries-jurisdictions.ts"
         },
         {
-          "symbol": "getCanonicalFactsForJurisdictions",
+          "symbol": "loadAtlasLayerData",
+          "file": "src/lib/atlas/load-atlas-data.ts"
+        },
+        {
+          "symbol": "getWorldLeadersDirectory",
+          "file": "src/lib/leaders/query.ts"
+        },
+        {
+          "symbol": "getQualifiedElections",
+          "file": "src/lib/db/queries-elections.ts"
+        },
+        {
+          "symbol": "getFactbookGovernmentTexts",
+          "file": "src/lib/db/queries-factbook-government.ts"
+        },
+        {
+          "symbol": "getChamberCompositions",
+          "file": "src/lib/db/queries-chamber-composition.ts"
+        },
+        {
+          "symbol": "getCanonicalFactsForJurisdiction",
           "file": "src/lib/factbook/reconcile/api.ts"
         }
       ],
       "storage": [
         "jurisdictions",
         "country_facts",
-        "data_disputes"
+        "data_disputes",
+        "sources",
+        "terms",
+        "persons",
+        "offices",
+        "statements",
+        "elections",
+        "government_bodies",
+        "legislature_parties",
+        "country_factbook_sections"
       ],
       "fields": [
-        "slug",
-        "name",
-        "iso2",
-        "capital",
-        "population",
-        "government_type",
-        "world_bank_income_group"
+        "jurisdiction identity",
+        "V-Dem regime class",
+        "World Bank income group",
+        "population of the worked example, every record",
+        "principal officeholders and start dates",
+        "seats by party in the chambers of four countries",
+        "dates of the next national votes"
       ],
       "provenance": [
-        "Compact cards link to resolver-backed country pages; inline summaries expressly do not claim per-value provenance."
+        "Numbered notes name the publisher, edition, day read, and terms of every record on the page; letters mark Civica's own counts."
       ],
       "coverage": [
-        "The closed 253-entry reference catalog drives search and the displayed count; Japan and Estonia are named featured-card selections."
+        "The closed 253-entry reference catalog drives search and the displayed count; the tiles show the sovereign states. Germany, Mexico, Zimbabwe, and China are named selections, one for each V-Dem class; Uruguay is the worked example."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -2233,5 +2262,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "194254d0fc9f725aa1550b164825b36ec475e376a55e32dbd551d09824241d10"
+  "semanticSha256": "692025dff194b656ff340adeea39d509b691fbfd0eb96ea81f5c8f9b2d3829b2"
 }

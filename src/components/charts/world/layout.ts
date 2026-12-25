@@ -1,6 +1,7 @@
 import { estimateTextWidth, LAYOUT_WIDTH, round2 } from "@/lib/charts/measure";
 import places from "./geometry/places.json";
 import { fromCentre, PLANE_HEIGHT, PLANE_WIDTH, toPlane } from "./geometry/projection";
+import { regionOf } from "./tiles";
 
 /**
  * Where things go on a world map, worked out without a browser.
@@ -22,8 +23,8 @@ export const placeOf = (iso3: string): { x: number; y: number; area: number } =>
   return { x, y, area };
 };
 
-/** The narrowest world a finger or an eye can use. A smaller pane scrolls sideways. */
-export const WORLD_MIN_WIDTH = 720;
+/** A closer view is framed as if the pane were at least this wide, so that a phone gets a tall one. */
+export const CLOSE_MIN_WIDTH = 720;
 export const MAP_ASPECT = Math.round((PLANE_WIDTH / PLANE_HEIGHT) * 1e4) / 1e4;
 
 interface Extent { x: number; y: number; width: number; height: number }
@@ -49,9 +50,9 @@ export const WORLD_VIEWS = [
   { id: "asia", label: "Asia", extent: extent(33, -11, 146, 55) },
   { id: "europe", label: "Europe", extent: extent(-12, 35, 42, 71) },
   { id: "north-america", label: "North America", extent: extent(-128, 7, -58, 62) },
-  { id: "caribbean", label: "Caribbean", extent: extent(-92, 7, -58, 27) },
+  { id: "caribbean", label: "Caribbean", extent: extent(-86, 9.6, -58, 25.8) },
   { id: "south-america", label: "South America", extent: extent(-82, -55, -34, 13) },
-  { id: "oceania", label: "Oceania", extent: extent(112, -47, 190, 20) },
+  { id: "oceania", label: "Oceania", extent: extent(116, -47, 192, 12) },
 ] as const;
 
 export type WorldView = (typeof WORLD_VIEWS)[number]["id"];
@@ -72,11 +73,11 @@ export function viewFrame(view: WorldView) {
   };
 }
 
-const paneHeight = (pane: number) => Math.max(WORLD_MIN_WIDTH, pane) / MAP_ASPECT;
+const paneHeight = (pane: number) => Math.max(CLOSE_MIN_WIDTH, pane) / MAP_ASPECT;
 
 /** Width of the whole map, in pixels, when `view` is seen through a pane this wide. */
 export function canvasWidth(view: WorldView, pane: number): number {
-  if (view === "world") return Math.max(WORLD_MIN_WIDTH, pane);
+  if (view === "world") return pane;
   const { fitWidth, fitHeight } = viewFrame(view);
   return Math.min(fitWidth * pane, fitHeight * paneHeight(pane));
 }
@@ -123,75 +124,89 @@ export function fittingNames(view: WorldView, named: readonly { iso3: string; na
   });
 }
 
-/** Markers are this many pixels across, ring included. */
-export const MARKER_SIZE = 8;
-/** A country drawn on fewer square pixels than this gets a marker. */
-const TOO_SMALL = 12;
+const WORLD_MARKERS: Record<MapTier, number> = { narrow: 5, wide: 6, roomy: 8 };
+/** Markers are this many pixels across, ring included: smaller where the whole world shares a narrow pane. As in world.css. */
+export const markerSize = (view: WorldView, tier: MapTier) => (view === "world" ? WORLD_MARKERS[tier] : 8);
+/** A country drawn on fewer square pixels than this many per pixel of a marker gets one. */
+const isTiny = (iso3: string, pixel: number, marker: number) => PLACES[iso3][2] * pixel ** 2 < marker * 1.5;
+/** One without a marker can still be seen, and picked, from this many square pixels. */
+const VISIBLE_AREA = 3;
 
 export interface Marker { iso3: string; dx: number; dy: number }
 
-/** Clear space a marker leaves around the middle of a country that is drawn. */
-const CLEARANCE = MARKER_SIZE / 2 + 3;
-
+/** How far a marker may stand from its place, in its own widths. */
+const MOST_AWAY = 1.5;
 const DIRECTIONS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)] as const);
 
 /**
- * Countries too small to see in a view, as markers. Each takes the nearest free
- * spot to its place: no marker overlaps another, or sits on the middle of a
- * country that is drawn, which would hide a small neighbour and lend it the
- * wrong colour. `dx` and `dy` are pixels from the country's place. Worked out
+ * Countries too small to see in a view, as markers. A marker stands at its
+ * place, or beside it: at most one and a half times its width away, and never on another
+ * country, which would lend that one a colour that is not its own. No marker
+ * overlaps another or sits on the middle of a country that is drawn. Where
+ * they crowd, the smallest states keep theirs and the others are left to the
+ * closer views. `dx` and `dy` are pixels from the country's place, worked out
  * at the narrowest pane of the layout, so wider ones have more room, not less.
  */
 export function smallStates(view: WorldView, tier: MapTier, codes: readonly string[]): Marker[] {
   const pane = LAYOUT_WIDTH[tier];
   const pixel = canvasWidth(view, pane) / PLANE_WIDTH;
+  const marker = markerSize(view, tier);
+  // Clear space around the middle of a country that is drawn.
+  const clearance = marker / 2 + 2.4;
   const points = codes
     .filter((iso3) => isInView(iso3, view, pane))
-    .map((iso3) => ({ iso3, x: PLACES[iso3][0] * pixel, y: PLACES[iso3][1] * pixel, small: PLACES[iso3][2] * pixel ** 2 < TOO_SMALL }));
+    .map((iso3) => {
+      const [x, y, area, , clear] = PLACES[iso3];
+      return { iso3, x: x * pixel, y: y * pixel, area, reach: Math.min(marker * MOST_AWAY, clear * pixel), small: isTiny(iso3, pixel, marker) };
+    });
   const middles = points.filter(({ small }) => !small);
   const taken: { x: number; y: number }[] = [];
+  const [right, bottom] = [canvasWidth(view, pane), canvasWidth(view, pane) / MAP_ASPECT];
   const isFree = (x: number, y: number) =>
-    taken.every((other) => Math.hypot(other.x - x, other.y - y) >= MARKER_SIZE) &&
-    middles.every((other) => Math.hypot(other.x - x, other.y - y) >= CLEARANCE);
+    x > marker / 2 && x < right - marker / 2 && y > marker / 2 && y < bottom - marker / 2 &&
+    taken.every((other) => Math.hypot(other.x - x, other.y - y) >= marker) &&
+    middles.every((other) => Math.hypot(other.x - x, other.y - y) >= clearance);
   return points
     .filter(({ small }) => small)
-    .map(({ iso3, x, y }) => {
-      for (let away = 0; ; away += 0.5) {
-        for (const [ux, uy] of DIRECTIONS) {
-          const [dx, dy] = [round2(ux * away), round2(uy * away)];
+    .sort((a, b) => a.area - b.area)
+    .flatMap(({ iso3, x, y, reach }): Marker[] => {
+      for (let away = 0; away <= reach; away += 0.5) {
+        for (const [ux, uy] of away === 0 ? DIRECTIONS.slice(0, 1) : DIRECTIONS) {
+          const [dx, dy] = [Math.trunc(ux * away * 100) / 100, Math.trunc(uy * away * 100) / 100];
           if (!isFree(x + dx, y + dy)) continue;
           taken.push({ x: x + dx, y: y + dy });
-          return { iso3, dx, dy };
+          return [{ iso3, dx, dy }];
         }
       }
+      return [];
     });
 }
 
 export interface MapPoint { iso3: string; x: number; y: number }
 
-/**
- * How far to scroll a map wider than its pane so that it shows as many of these
- * places as it can, with the ones it shows in the middle.
- */
-export function bestScroll(xs: readonly number[], pane: number, canvas: number): number {
-  const sorted = [...xs].sort((a, b) => a - b);
-  let best = { count: 0, middle: canvas / 2 };
-  sorted.forEach((from, i) => {
-    const inside = sorted.slice(i).filter((x) => x <= from + pane);
-    if (inside.length > best.count) best = { count: inside.length, middle: (from + inside[inside.length - 1]) / 2 };
-  });
-  return Math.round(Math.max(0, Math.min(canvas - pane, best.middle - pane / 2)));
-}
-
-/** Every country in view as a point on the canvas, in pixels, markers where they are drawn. */
+/** Every country a reader can see in a view, as a point on the canvas in pixels, markers where they are drawn. */
 export function pointsInView(view: WorldView, pane: number, codes: readonly string[]): MapPoint[] {
   const canvas = canvasWidth(view, pane);
-  const moved = new Map(smallStates(view, tierOf(pane), codes).map((marker) => [marker.iso3, marker]));
+  const pixel = canvas / PLANE_WIDTH;
+  const markers = new Map(smallStates(view, tierOf(pane), codes).map((marker) => [marker.iso3, marker]));
   return codes
-    .filter((iso3) => isInView(iso3, view, pane))
-    .map((iso3) => ({
-      iso3,
-      x: (PLACES[iso3][0] / PLANE_WIDTH) * canvas + (moved.get(iso3)?.dx ?? 0),
-      y: (PLACES[iso3][1] / PLANE_WIDTH) * canvas + (moved.get(iso3)?.dy ?? 0),
-    }));
+    .filter((iso3) => isInView(iso3, view, pane) && (markers.has(iso3) || PLACES[iso3][2] * pixel ** 2 >= VISIBLE_AREA))
+    .map((iso3) => ({ iso3, x: PLACES[iso3][0] * pixel + (markers.get(iso3)?.dx ?? 0), y: PLACES[iso3][1] * pixel + (markers.get(iso3)?.dy ?? 0) }));
+}
+
+/**
+ * The view to read a country in: the one on show if it holds the country at a
+ * size that can be read, or else the closest part of the world it belongs to.
+ */
+export function viewFor(iso3: string, current: WorldView, pane: number): WorldView {
+  if (!hasPlace(iso3)) return current;
+  const readable = current === "world" ? !isTiny(iso3, canvasWidth("world", pane) / PLANE_WIDTH, markerSize("world", tierOf(pane))) : isInView(iso3, current, pane);
+  if (readable) return current;
+  const home = regionOf(iso3);
+  if (home !== "americas") return home && isInView(iso3, home, pane) ? home : "world";
+  const { x, y } = placeOf(iso3);
+  return (["caribbean", "south-america", "north-america"] as const).find((view) => {
+    const part = extentOf(view);
+    return x >= part.x && x <= part.x + part.width && y >= part.y && y <= part.y + part.height;
+  }) ?? "world";
 }

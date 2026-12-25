@@ -132,6 +132,18 @@
   stroke-width: var(--stroke-icon);
 }
 
+/* Down to 320px the name, both tools, and the word "Menu" fit on the bar. */
+@media (max-width: 480px) {
+  .site-header__bar,
+  .site-header__tools {
+    gap: 0;
+  }
+
+  .site-header .menu-button {
+    padding-inline: var(--s-2) 0;
+  }
+}
+
 /* ── Menus that drop from the header ────────────────────────────────── */
 .nav-dropdown {
   position: relative;

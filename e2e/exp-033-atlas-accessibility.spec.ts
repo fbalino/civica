@@ -1,4 +1,4 @@
-/** EXP-033 — Atlas selection and comparison accessibility contract. */
+/** EXP-033 — Reading a country on the world map, and going on from it. */
 import {
   test,
   expect,
@@ -13,7 +13,7 @@ const MOBILE = VIEWPORTS.find((viewport) => viewport.name === "small-mobile")!;
 
 for (const viewport of [DESKTOP, MOBILE]) {
   for (const theme of ["light", "dark"] as const satisfies Theme[]) {
-    test(`Atlas selection and explicit comparison work with keyboard, pointer, and ${viewport.name}/${theme}`, async ({
+    test(`the map reads and leads on with keyboard, pointer, and ${viewport.name}/${theme}`, async ({
       page,
       errors,
     }) => {
@@ -28,67 +28,48 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
       await setTheme(page, theme);
 
-      await expect(page.getByRole("heading", { name: "World Atlas" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "World map" })).toBeVisible();
+      const map = page.locator("#atlas-map");
+      const reading = map.locator(".world-reading");
+      const finder = map.getByRole("combobox", { name: "Find a country" });
+      await waitForReactHydration(finder);
 
-      // Pointer selection writes through to the same canonical native control.
-      const brazilPath = page.locator('path[data-id="bra"]').first();
-      // On the narrow layout the map follows the reader intro, so the target
-      // can begin below the viewport. Bring the actual SVG path into view
-      // before calculating viewport-relative pointer coordinates.
-      await brazilPath.scrollIntoViewIfNeeded();
-      const brazilBox = await brazilPath.boundingBox();
-      if (!brazilBox) throw new Error("Brazil is missing from the visible Atlas map.");
-      await page.mouse.click(
-        brazilBox.x + brazilBox.width / 2,
-        brazilBox.y + brazilBox.height / 2,
-      );
+      // A press on a country, a choice from the list, and the keyboard all
+      // lead to the same reading.
+      const brazil = map.locator('use[data-place="BRA"]').first();
+      await brazil.scrollIntoViewIfNeeded();
+      const box = await brazil.boundingBox();
+      if (!box) throw new Error("Brazil is missing from the visible Atlas map.");
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(finder).toHaveValue("BRA");
+      await expect(reading.locator(".world-reading__name")).toHaveText("Brazil");
 
-      const controls = page.locator(".atlas-country-controls");
-      await controls.locator("summary").press("Enter");
-      const selector = page.getByRole("combobox", { name: "Select a country" });
-      await waitForReactHydration(selector);
-      await expect(selector).toBeVisible();
-      await expect(selector).toHaveValue("bra");
-      await expect(page.getByRole("status")).toHaveText(
-        "Brazil selected. Choose an action below.",
-      );
+      await finder.selectOption("FRA");
+      await expect(reading.locator(".world-reading__name")).toHaveText("France");
+      await expect(reading).toContainText("Capital");
 
-      // The native selector gives keyboard users the platform-standard
-      // combobox interaction; this browser action verifies its shared state
-      // and the map highlight after the control value changes.
-      await selector.selectOption("fra");
-      const firstKeyboardSelection = "fra";
-      await expect(selector).toHaveValue(firstKeyboardSelection);
-      await selector.focus();
-      await expect(page.getByRole("status")).toContainText("selected.");
-      await expect(
-        page.locator(`path[data-id="${firstKeyboardSelection}"]`).first(),
-      ).toHaveAttribute("data-selected", "1");
-
-      await page.keyboard.press("Tab");
-      await expect(page.getByRole("button", { name: "Open profile" })).toBeFocused();
-      await page.keyboard.press("Tab");
-      const addToComparison = page.getByRole("button", {
-        name: "Add to comparison",
-      });
-      await expect(addToComparison).toBeFocused();
+      const surface = map.getByRole("application");
+      await surface.focus();
+      await page.keyboard.press("u");
       await page.keyboard.press("Enter");
+      await expect(reading.locator(".world-reading__name")).toHaveText(/^U/);
 
-      // Pick a different country through the same native control, add it, then
-      // activate the only compare route by keyboard. This is the explicit
-      // two-country touch-safe flow.
-      await selector.selectOption("deu");
-      await selector.focus();
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      await expect(addToComparison).toBeFocused();
-      await page.keyboard.press("Enter");
+      // One part of the world, and back.
+      const parts = map.getByRole("radiogroup", { name: "Part of the world" });
+      await parts.getByRole("radio", { name: "Europe" }).check({ force: true });
+      await expect(map.locator(".world-frame")).toHaveAttribute("data-view", "europe");
 
-      const openCompare = page.getByRole("button", { name: "Open compare" });
-      await expect(openCompare).toBeEnabled();
-      await openCompare.focus();
+      // A state too small to see in this view opens the one it belongs to.
+      await finder.selectOption("NRU");
+      await expect(map.locator(".world-frame")).toHaveAttribute("data-view", "oceania");
+
+      // From the reading to the comparison, and to the country.
+      await finder.selectOption("FRA");
+      await expect(reading.getByRole("link", { name: "Open France" })).toHaveAttribute("href", "/country/france");
+      const compare = reading.getByRole("link", { name: "Compare" });
+      await compare.focus();
       await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(/\/compare\?c=[^&]+&c=[^&]+/);
+      await expect(page).toHaveURL(/\/compare\?c=france/);
 
       expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
     });

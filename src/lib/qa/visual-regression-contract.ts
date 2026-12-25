@@ -65,7 +65,7 @@ export const VISUAL_REGRESSION_SCENARIOS: readonly VisualRegressionScenario[] = 
     id: "atlas",
     label: "Atlas",
     path: "/atlas",
-    readySelector: ".world-map path[data-id]",
+    readySelector: ".world-svg use[data-place]",
     requiresFixtureDatabase: true,
   },
   {

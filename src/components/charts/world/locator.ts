@@ -51,11 +51,11 @@ const alone = (name: string, codes: readonly string[]): Region => ({
 
 const REGIONS = {
   south: [alone("South America", SOUTH_AMERICA)],
-  americas: [{ name: "Central America and the Caribbean", frame: view("caribbean") }, alone("North America", NORTH_AMERICA)],
+  americas: [{ name: "Central America and the Caribbean", frame: extent(-92, 7, -58, 27) }, alone("North America", NORTH_AMERICA)],
   africa: [alone("Africa", AFRICA)],
   europe: [{ name: "Europe", frame: view("europe") }],
   asia: [{ name: "West Asia", frame: extent(24, 11, 64, 44) }, { name: "Asia", frame: view("asia") }],
-  oceania: [{ name: "Oceania", frame: view("oceania") }],
+  oceania: [{ name: "Oceania", frame: extent(112, -47, 190, 20) }],
 } satisfies Record<string, readonly Region[]>;
 const EVERYWHERE: readonly Region[] = Object.values(REGIONS).flat();
 const WORLD: Region = { name: "the world", frame: view("world") };

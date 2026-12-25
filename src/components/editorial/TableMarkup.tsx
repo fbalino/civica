@@ -26,7 +26,7 @@ export interface TableMarkupProps {
   caption: string;
   captionHidden?: boolean;
   compact?: boolean;
-  narrow: "scroll" | "stack" | "columns";
+  narrow: "scroll" | "stack" | "lines" | "columns";
   headings: readonly TableHeading[];
   lines: readonly TableLine[];
   /** Rows after this many wait for "Show more", but never the selected one. Without scripts they show. */
@@ -54,7 +54,7 @@ export function TableMarkup({ caption, captionHidden = false, compact = false, n
   });
   return (
     <div className="table-frame" data-narrow={narrow} style={narrow === "columns" ? ({ "--columns": headings.length - 1 } as CSSProperties) : undefined}>
-      {narrow === "stack" ? sortControl : null}
+      {narrow === "stack" || narrow === "lines" ? sortControl : null}
       {headings.some((heading) => heading.priority > 1) ? (
         <label className="table-frame__all">
           <input type="checkbox" /> Show every column

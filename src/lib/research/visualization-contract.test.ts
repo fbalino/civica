@@ -48,8 +48,9 @@ test("every visual source component is deliberately classified", () => {
 test("in-scope component witnesses retain the primitives their contracts rely on", () => {
   const expectedSourceFragments: Record<string, readonly string[]> = {
     "atlas-source-native-map": [
-      "aria-labelledby",
-      "ResearchVisualizationDisclosure",
+      "SourceNotes",
+      "/downloads/civica-atlas-2026-07-11.json.gz",
+      "table={{",
     ],
     "organization-membership-map": [
       "MembershipMap",

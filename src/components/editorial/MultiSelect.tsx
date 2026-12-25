@@ -13,17 +13,20 @@ export function MultiSelect<Value extends string>({
   selected,
   onToggle,
   onClear,
+  size = "md",
 }: {
   label: string;
   options: readonly SelectOption<Value>[];
   selected: ReadonlySet<Value>;
   onToggle: (value: Value) => void;
   onClear?: () => void;
+  /** `sm` stands in a row of toggles. */
+  size?: "md" | "sm";
 }) {
   return (
     <Popover
       label={label}
-      triggerClassName="btn btn--secondary multi-select"
+      triggerClassName={`btn btn--secondary${size === "sm" ? " btn--sm" : ""} multi-select`}
       sides={["below", "above"]}
       trigger={
         <>

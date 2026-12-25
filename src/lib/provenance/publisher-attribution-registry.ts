@@ -634,9 +634,14 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Resolver-selected publisher figures, each with its publisher and year, above the Factbook's own.",
   },
   {
-    file: "src/components/atlas/AtlasWorldMap.tsx",
+    file: "src/components/atlas/AtlasMap.tsx",
     class: "publisher_values",
-    note: "Choropleth classes on the publisher's native scale; legend labels are bins, not country figures.",
+    note: "Each publisher's own classes. The number of states in a class is a count, marked with the page's letter for a Civica calculation.",
+  },
+  {
+    file: "src/components/home/HomeGrid.tsx",
+    class: "publisher_values",
+    note: "Publishers' classes, figures, seats, and dates as they give them. The counts of states and of heads of government, and the gap between sources, are marked with the page's letters for Civica calculations.",
   },
   { file: "src/components/atlas/OrgDetailPanel.tsx", class: "records_only", note: "Organization roster records." },
   {

@@ -1,5 +1,6 @@
 import type { CalculationNote, PublisherNote, SourceNote, SourceNoteList } from "@/lib/provenance/source-notes";
-import { sourcePresentationStateLabel } from "@/lib/data/sources";
+import type { SourcePresentationState, SourceRightsDisclosure } from "@/lib/data/sources";
+import { SourceNotesFold } from "./SourceNotesFold";
 import "./sources.css";
 
 /** The notes a figure or a section uses, in one line beneath it. */
@@ -20,9 +21,14 @@ export function SourceLine({ notes }: { notes: readonly SourceNote[] }) {
  * meets them. Each entry says which edition was read, on what terms, and
  * whether the publisher still updates it.
  */
-export function SourceNotes({ notes: { publishers, calculations }, headingLevel = 3 }: { notes: SourceNoteList; headingLevel?: 2 | 3 | 4 }) {
+export function SourceNotes({ notes: { publishers, calculations }, headingLevel = 3, fold = false }: {
+  notes: SourceNoteList;
+  headingLevel?: 2 | 3 | 4;
+  /** On a phone the list waits behind a line of words, and a mark that leads into it opens it. For a page with many sources. */
+  fold?: boolean;
+}) {
   const Heading = `h${headingLevel}` as const;
-  return (
+  const list = (
     <div className="source-notes">
       {publishers.length > 0 ? (
         <ol>
@@ -43,21 +49,34 @@ export function SourceNotes({ notes: { publishers, calculations }, headingLevel 
       ) : null}
     </div>
   );
+  return fold ? <SourceNotesFold>{list}</SourceNotesFold> : list;
 }
+
+/** The terms in a reader's words. The rights record behind them is on /licensing. */
+const TERMS: Readonly<Record<string, string>> = { "US-PUBLIC-DOMAIN": "Public domain", "CC0-1.0": "CC0", "CC-BY-4.0": "CC BY 4.0" };
+const termsOf = ({ license, reviewStatus }: SourceRightsDisclosure) => (reviewStatus === "pending" ? "Publisher’s own terms, review pending" : (TERMS[license] ?? license));
+const STATES: Readonly<Record<SourcePresentationState, string>> = {
+  live: "Updated by its publisher",
+  frozen: "Fixed edition",
+  experimental: "Experimental",
+  unknown: "Updates not on record",
+};
 
 const Mark = ({ children }: { children: string }) => <span className="source-notes__mark">{children}</span>;
 
-function Publisher({ note: { id, mark, name, edition, url, disclosure } }: { note: PublisherNote }) {
+function Publisher({ note: { id, mark, name, edition, url, readOn, disclosure } }: { note: PublisherNote }) {
   return (
     <li id={id}>
       <Mark>{mark}</Mark>
       <b>{name}</b>
       <span>
-        {edition ?? "Edition not stated"}. Read {disclosure.timestamp}.
+        {edition ?? "Edition not stated"}. {readOn ? `Read ${readOn}.` : "The day it was read is not on record."}
       </span>
-      <span>{disclosure.rightsLabel}</span>
+      <span>
+        <a href={disclosure.rights.termsUrl}>{termsOf(disclosure.rights)}</a>
+      </span>
       <span className="source-notes__state">
-        <i className={`source-dot source-dot--${disclosure.state}`} aria-hidden="true" /> {sourcePresentationStateLabel(disclosure.state)}
+        <i className={`source-dot source-dot--${disclosure.state}`} aria-hidden="true" /> {STATES[disclosure.state]}
       </span>
       {url ? (
         <a href={url} rel="external noreferrer">

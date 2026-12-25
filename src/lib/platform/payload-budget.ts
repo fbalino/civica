@@ -40,6 +40,9 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/design-system/distribution", html: 950_000, rsc: 540_000 },
   { route: "/design-system/power", html: 590_000, rsc: 325_000 },
   { route: "/design-system/sources", html: 325_000, rsc: 180_000 },
+  // Every sovereign state as a tile and a link, every head of government as a
+  // dot with its table, and a year of votes, all of it in the page.
+  { route: "/", html: 490_000, rsc: 180_000 },
   { route: "/elections", html: 1_685_000, rsc: 370_000 },
   // A world map and eight diagrams, each with the table that says what it draws.
   { route: "/elections/systems", html: 575_000, rsc: 290_000 },
@@ -51,7 +54,8 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/civica-index/methodology/pulse/backtest", html: 760_000, rsc: 430_000 },
   { route: "/rankings", html: 720_000, rsc: 220_000 },
   { route: "/api-docs", html: 640_000, rsc: 285_000 },
-  { route: "/atlas", html: 435_000, rsc: 105_000 },
+  // The table under the map has every layer, and each country its reading.
+  { route: "/atlas", html: 365_000, rsc: 187_000 },
   { route: "/methodology/provenance-coverage", html: 380_000, rsc: 225_000 },
   // Every change as a dot, the largest as rows, and all of them in the table.
   { route: "/governance-change", html: 435_000, rsc: 245_000 },

@@ -185,7 +185,7 @@ export const country: RegistryGroup = {
       name: "ClassMark",
       file: "src/components/country/ClassMark.tsx",
       purpose: "The small mark of a class beside words.",
-      rule: "The words always say the class; the mark only repeats it. Round marks are the two classes V-Dem calls democracies, square ones the two it calls autocracies, and an open one means V-Dem gives no class. None is a verdict.",
+      rule: "The words always say the class; the mark only repeats it. Round marks are the two classes V-Dem calls democracies, square ones the two it calls autocracies, and an open diamond means that no class is on record. None is a verdict.",
       examples: [
         {
           state: "V-Dem's four classes, and none",
@@ -196,7 +196,7 @@ export const country: RegistryGroup = {
                 const mark = regimeMark(key)!;
                 return <li key={key}><ClassMark color={mark.color} round={mark.round} /> {mark.label}</li>;
               })}
-              <li><ClassMark color={null} /> Not classed</li>
+              <li><ClassMark color={null} /> No class on record</li>
             </ul>
           ),
         },

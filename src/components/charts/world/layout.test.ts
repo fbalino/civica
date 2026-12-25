@@ -7,17 +7,16 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import { buildWorld, placesFile } from "./geometry/build";
 import { PLANE_HEIGHT, PLANE_WIDTH, fromCentre, toPlane } from "./geometry/projection";
 import {
-  bestScroll,
   canvasWidth,
   fittingNames,
   hasPlace,
   isInView,
   MAP_ASPECT,
   MAP_TIERS,
-  MARKER_SIZE,
+  markerSize,
   pointsInView,
   smallStates,
-  WORLD_MIN_WIDTH,
+  viewFor,
   WORLD_VIEWS,
 } from "./layout";
 import { nearestPoint, nextByLetter, stepFrom } from "./navigate";
@@ -29,6 +28,24 @@ const states = directory.rows
 const codes = states.map(({ iso3 }) => iso3);
 const svg = readFileSync(new URL("./geometry/world.svg", import.meta.url), "utf8");
 const views = WORLD_VIEWS.map(({ id }) => id);
+
+type Ring = [number, number][];
+/** The shapes of the file as rings of points, the way a browser draws them. Pieces too small to see count for nothing. */
+const shapesOf = (file: string): [string, Ring[]][] =>
+  [...file.matchAll(/<path id="([A-Z]{3})"[^>]* d="([^"]+)"/g)].map(([, code, d]) => [
+    code,
+    d.split("z").filter(Boolean).map((path) => {
+      const [start, steps] = path.slice(1).split("l");
+      let [x, y] = start.split(" ").map(Number);
+      const numbers = steps.match(/-?\d+/g)?.map(Number) ?? [];
+      const ring: Ring = [[x, y]];
+      for (let i = 0; i < numbers.length; i += 2) ring.push([(x += numbers[i]), (y += numbers[i + 1])]);
+      return ring;
+    }).filter((ring) => Math.abs(ring.reduce((sum, [ax, ay], i) => sum + ax * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * ay, 0) / 2) >= 300),
+  ]);
+/** Even and odd crossings, so that a hole is not land. */
+const covers = (rings: readonly Ring[], x: number, y: number) =>
+  rings.flatMap((ring) => ring.map(([ax, ay], i) => [ax, ay, ...ring[(i + 1) % ring.length]])).filter(([ax, ay, bx, by]) => ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax).length % 2 === 1;
 
 test("every sovereign state has a place on the map", () => {
   assert.equal(codes.length, 194);
@@ -64,43 +81,75 @@ test("Russia and Fiji are in one piece, on the right of the map", () => {
   assert.ok(Math.abs(fiji - suva) < PLANE_WIDTH / 100);
 });
 
-test("every state can be seen and picked in the world view, whatever the pane", () => {
+test("every state can be seen and picked in the world view or in a closer one, whatever the pane", () => {
   for (const pane of [270, 480, 840, 1200]) {
-    const points = pointsInView("world", pane, codes);
-    assert.equal(points.length, codes.length);
+    const seen = new Set(views.flatMap((view) => pointsInView(view, pane, codes).map(({ iso3 }) => iso3)));
+    assert.deepEqual(codes.filter((iso3) => !seen.has(iso3)), [], `at ${pane}`);
     const height = canvasWidth("world", pane) / MAP_ASPECT;
-    for (const { iso3, x, y } of points) {
+    for (const { iso3, x, y } of pointsInView("world", pane, codes)) {
       assert.ok(x > 0 && x < canvasWidth("world", pane) && y > 0 && y < height, `${iso3} is off the map`);
+    }
+  }
+  assert.ok(pointsInView("world", 1200, codes).length > 180, "on a wide page nearly all are in the world view");
+});
+
+test("a country is read in a view that shows it", () => {
+  assert.equal(viewFor("BRA", "world", 900), "world");
+  assert.equal(viewFor("NRU", "world", 900), "oceania");
+  assert.equal(viewFor("VAT", "world", 900), "europe");
+  assert.equal(viewFor("BRB", "world", 900), "caribbean");
+  assert.equal(viewFor("FRA", "europe", 900), "europe");
+  assert.equal(viewFor("KEN", "europe", 900), "africa");
+  assert.equal(viewFor("CHL", "caribbean", 900), "south-america");
+  for (const pane of [350, 900]) {
+    for (const current of views) {
+      for (const iso3 of codes) {
+        const view = viewFor(iso3, current, pane);
+        assert.ok(isInView(iso3, view, pane), `${iso3} from ${current} opens ${view} at ${pane}`);
+      }
     }
   }
 });
 
-test("markers of small states never overlap, and stay near their place", () => {
+test("markers never overlap, stay beside their place, and never stand on another country", () => {
+  const shapes = new Map(shapesOf(svg));
   for (const view of views) {
     for (const tier of MAP_TIERS) {
       const markers = smallStates(view, tier, codes);
       const points = new Map(pointsInView(view, LAYOUT_WIDTH[tier], codes).map((point) => [point.iso3, point]));
+      const canvas = canvasWidth(view, LAYOUT_WIDTH[tier]);
       markers.forEach(({ iso3, dx, dy }, i) => {
-        assert.ok(Math.hypot(dx, dy) < 26, `${iso3} moved ${Math.hypot(dx, dy)}px in ${view}, ${tier}`);
+        const away = Math.hypot(dx, dy);
+        assert.ok(away <= markerSize(view, tier) * 1.5, `${iso3} moved ${away}px in ${view}, ${tier}`);
+        const a = points.get(iso3);
+        assert.ok(a, `${iso3} has a marker and cannot be picked in ${view}, ${tier}`);
         for (const other of markers.slice(i + 1)) {
-          const [a, b] = [points.get(iso3), points.get(other.iso3)];
-          assert.ok(a && b && Math.hypot(a.x - b.x, a.y - b.y) >= MARKER_SIZE - 0.1, `${iso3} and ${other.iso3} overlap in ${view}, ${tier}`);
+          const b = points.get(other.iso3);
+          assert.ok(b && Math.hypot(a.x - b.x, a.y - b.y) >= markerSize(view, tier) - 0.1, `${iso3} and ${other.iso3} overlap in ${view}, ${tier}`);
+        }
+        // At its own place a marker may lie within a neighbour that surrounds it, as San Marino does in Italy.
+        if (away === 0) return;
+        const [x, y] = [(a.x / canvas) * PLANE_WIDTH, (a.y / canvas) * PLANE_WIDTH];
+        for (const [code, rings] of shapes) {
+          if (code !== iso3) assert.ok(!covers(rings, x, y), `${iso3} stands on ${code} in ${view}, ${tier}`);
         }
       });
     }
   }
 });
 
-test("no marker hides the middle of a country that is drawn", () => {
+test("no marker hides the middle of a country large enough to see", () => {
   const all = Object.keys(places);
   for (const view of views) {
     for (const tier of MAP_TIERS) {
       const points = pointsInView(view, LAYOUT_WIDTH[tier], all);
       const marked = new Set(smallStates(view, tier, all).map(({ iso3 }) => iso3));
+      const pixel = canvasWidth(view, LAYOUT_WIDTH[tier]) / PLANE_WIDTH;
+      const large = (iso3: string) => (places as unknown as Record<string, number[]>)[iso3][2] * pixel ** 2 >= markerSize(view, tier) * 1.5;
       for (const marker of points.filter(({ iso3 }) => marked.has(iso3))) {
-        for (const country of points.filter(({ iso3 }) => !marked.has(iso3))) {
+        for (const country of points.filter(({ iso3 }) => large(iso3))) {
           const distance = Math.hypot(marker.x - country.x, marker.y - country.y);
-          assert.ok(distance > MARKER_SIZE / 2 + 2, `${marker.iso3} covers ${country.iso3} in ${view}, ${tier}`);
+          assert.ok(distance > markerSize(view, tier) / 2 + 2, `${marker.iso3} covers ${country.iso3} in ${view}, ${tier}`);
         }
       }
     }
@@ -114,7 +163,7 @@ test("the smallest states are marked in the world view; the largest are not", ()
 });
 
 test("a closer view shows its own countries, larger", () => {
-  for (const [view, inside] of [["africa", ["ZAF", "TUN", "SOM"]], ["europe", ["GRC", "FIN"]], ["oceania", ["NZL", "WSM", "TON", "PLW"]], ["caribbean", ["BLZ", "TTO", "BHS"]]] as const) {
+  for (const [view, inside] of [["africa", ["ZAF", "TUN", "SOM"]], ["europe", ["GRC", "FIN"]], ["oceania", ["NZL", "WSM", "TON", "PLW"]], ["caribbean", ["JAM", "TTO", "BHS"]]] as const) {
     for (const pane of [270, 480, 840]) {
       assert.ok(canvasWidth(view, pane) > canvasWidth("world", pane), `${view} at ${pane}`);
       for (const iso3 of inside) assert.ok(isInView(iso3, view, pane), `${iso3} in ${view} at ${pane}`);
@@ -122,23 +171,8 @@ test("a closer view shows its own countries, larger", () => {
   }
 });
 
-test("a pane too small for the world scrolls it instead of shrinking it", () => {
-  assert.equal(canvasWidth("world", 350), WORLD_MIN_WIDTH);
-  assert.equal(canvasWidth("world", 900), 900);
-});
-
-test("a map wider than the screen opens on the part that holds most of the places in question", () => {
-  assert.equal(bestScroll([10, 300, 310, 320, 700], 100, 720), 260, "the three around 310, centred");
-  assert.equal(bestScroll([0, 5], 100, 720), 0);
-  assert.equal(bestScroll([718], 100, 720), 620);
-  assert.equal(bestScroll([], 100, 720), 310, "nothing to show leaves the middle");
-  // Low-income states are mostly African, so a phone must open on Africa.
-  const points = pointsInView("world", 350, ["ETH", "MLI", "NER", "TCD", "COD", "UGA", "RWA", "MOZ", "MDG", "SDN", "AFG", "PRK"]);
-  const scroll = bestScroll(points.map(({ x }) => x), 350, WORLD_MIN_WIDTH);
-  for (const iso3 of ["MLI", "ETH", "MDG"]) {
-    const { x } = points.find((point) => point.iso3 === iso3) as { x: number };
-    assert.ok(x > scroll && x < scroll + 350, iso3);
-  }
+test("the whole world fits any pane", () => {
+  for (const pane of [270, 350, 720, 1200]) assert.equal(canvasWidth("world", pane), pane);
 });
 
 test("names appear only where they fit, and more of them fit up close", () => {
@@ -149,7 +183,7 @@ test("names appear only where they fit, and more of them fit up close", () => {
   assert.ok(at("europe").includes("DEU"));
 });
 
-test("arrow keys can reach every state from any start", () => {
+test("arrow keys can reach every state on show from any start", () => {
   const points = pointsInView("world", 840, codes);
   const seen = new Set(["URY"]);
   const queue = ["URY"];
@@ -162,7 +196,7 @@ test("arrow keys can reach every state from any start", () => {
       }
     }
   }
-  assert.deepEqual(codes.filter((iso3) => !seen.has(iso3)), []);
+  assert.deepEqual(points.filter(({ iso3 }) => !seen.has(iso3)), []);
 });
 
 test("an arrow goes the way it points, and stops at the edge", () => {

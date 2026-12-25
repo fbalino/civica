@@ -16,7 +16,6 @@
     "src/app/api/cron/pulse/ingest/route.ts\t@typescript-eslint/no-unused-vars": 1,
     "src/components/factbook/FactbookLightbox.tsx\t@next/next/no-img-element": 1,
     "src/components/outcomes/MetricStripPlot.tsx\t@typescript-eslint/no-unused-vars": 1,
-    "src/components/v2/CountryHoverCard.tsx\t@typescript-eslint/no-unused-vars": 1,
     "src/lib/api/cron-job.ts\t@typescript-eslint/no-unused-vars": 3,
     "src/lib/ci/governance-evidence-review-package.ts\t@typescript-eslint/no-unused-vars": 1,
     "src/lib/ci/index-research-archive.ts\t@typescript-eslint/no-unused-vars": 1,

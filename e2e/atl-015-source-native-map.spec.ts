@@ -26,32 +26,28 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
       await setTheme(page, theme);
 
-      const layerSwitcher = page.getByRole("radiogroup", {
-        name: "Map data layer",
-      });
+      const map = page.locator("#atlas-map");
+      const layerSwitcher = map.getByRole("radiogroup", { name: "Colour the map by" });
       await expect(layerSwitcher).toBeVisible();
-      const income = layerSwitcher.getByRole("radio", {
-        name: "Income (World Bank)",
-      });
+      const income = layerSwitcher.getByRole("radio", { name: "Income, World Bank" });
       await waitForReactHydration(income);
+      // The address chose the layer.
       await expect(income).toBeChecked();
-      const map = page.getByRole("img", {
-        name: "World map colored by Income group (World Bank)",
-      });
-      await expect(map).toBeVisible();
-      await expect
-        .poll(() => map.locator("path[data-id]").count(), { timeout: 20_000 })
-        .toBeGreaterThan(0);
-      await expect(page.getByText("Source and vintage", { exact: true })).toBeVisible();
-      await expect(
-        page
-          .getByRole("region", {
-            name: "Income group (World Bank) map data disclosure",
-          })
-          .getByText(
-            /No data means no active World Bank income-group observation/,
-          )
-      ).toBeVisible();
+      await expect(map.locator(".world-key__title")).toHaveText("Income, World Bank");
+      await expect(map.getByRole("button", { name: /High income/ })).toBeVisible();
+      expect(await map.locator("use[data-place]").count()).toBeGreaterThan(100);
+      // The title is about the layer on show, and says so again when the layer changes.
+      await expect(map.getByRole("heading", { level: 2 })).toHaveText(/^\d+ of \d+ states are high income in the World Bank’s groups$/);
+      await expect(map.locator(".chart-figure__description")).toContainText(/fiscal year \d{4}/);
+      await layerSwitcher.getByRole("radio", { name: "Regime, V-Dem" }).check({ force: true });
+      await expect(map.getByRole("heading", { level: 2 })).toHaveText(/democracies/);
+      await expect(map.locator(".chart-figure__description")).toContainText("2022 or the nearest year with data");
+      await income.check({ force: true });
+      // Its note says when it was read and on what terms.
+      const note = page.locator("#source-income");
+      await expect(note).toContainText("World Bank");
+      await expect(note).toContainText(/Read \w+ \d/);
+      await expect(note).toContainText("CC BY 4.0");
       if (process.env.ATL015_CAPTURE_DIR) {
         await page.screenshot({
           path: path.join(
@@ -61,21 +57,17 @@ for (const viewport of [DESKTOP, MOBILE]) {
         });
       }
 
-      const tableHeading = page.getByRole("heading", {
-        name: "Map layer table alternative",
-      });
-      await tableHeading.scrollIntoViewIfNeeded();
-      await expect(tableHeading).toBeVisible();
-      const tableDisclosure = page.locator("summary", {
-        hasText: "Show every mapped country and its value in this layer",
-      });
+      const tableDisclosure = map.locator("summary", { hasText: "Show this chart as a table" });
+      await tableDisclosure.scrollIntoViewIfNeeded();
       await tableDisclosure.focus();
       await page.keyboard.press("Enter");
-      await expect(
-        page.getByRole("table", {
-          name: "Income group (World Bank) table alternative",
-        }),
-      ).toBeVisible();
+      const table = map.getByRole("table");
+      await expect(table).toBeVisible();
+      await expect(table.getByRole("columnheader")).toHaveText(["Country", "Regime, V-Dem", "Income, World Bank"]);
+
+      // Choosing the first layer takes the choice out of the address again.
+      await layerSwitcher.getByRole("radio", { name: "Regime, V-Dem" }).check({ force: true });
+      await expect(page).toHaveURL(/\/atlas$/);
       if (process.env.ATL015_CAPTURE_DIR) {
         await page.screenshot({
           path: path.join(

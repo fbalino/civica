@@ -6,7 +6,9 @@
  * on the four CLM-019 audit surfaces: home, Atlas, rankings, and embeds.
  * A renderer counts as complete only when source, date/vintage, and rights
  * context are available on that compact surface itself. A downstream country
- * link is useful, but it does not count as point-of-use coverage.
+ * link is useful, but it does not count as point-of-use coverage. A numbered
+ * note on the same page counts while the notes stand open, as on the Atlas; on
+ * the home page a phone folds them, so there they count as partial.
  *
  * DAT-005 publishes the separate dataset-wide statement/fact-key coverage
  * report. Do not present this class-level percentage as a percentage of
@@ -73,44 +75,45 @@ export const PROVENANCE_RENDERER_CLASSES: readonly ProvenanceRendererClass[] = [
   {
     id: "home.country-card",
     surface: "home",
-    label: "Homepage featured-country cards",
-    source: "downstream-only",
-    vintage: "downstream-only",
-    rights: "downstream-only",
-    implementationPaths: [
-      "src/components/home/HomeGrid.tsx",
-      "src/components/home/CountryCard.tsx",
-    ],
+    label: "Homepage country answers",
+    source: "point-of-use",
+    vintage: "point-of-use",
+    rights: "partial",
+    implementationPaths: ["src/components/home/HomeGrid.tsx"],
     exception:
-      "government, population, income, and Index summaries link onward but have no inline source/date/rights mapping",
+      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page, which a phone folds",
+  },
+  {
+    id: "home.records",
+    surface: "home",
+    label: "Homepage state tiles, source comparison, officeholders, and next votes",
+    source: "point-of-use",
+    vintage: "point-of-use",
+    rights: "partial",
+    implementationPaths: ["src/components/home/HomeGrid.tsx"],
+    exception:
+      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page, which a phone folds",
   },
   {
     id: "atlas.choropleth-layer",
     surface: "atlas",
     label: "Atlas choropleth layers",
-    source: "partial",
-    vintage: "absent",
-    rights: "absent",
-    implementationPaths: [
-      "src/components/atlas/AtlasWorldMap.tsx",
-      "src/lib/atlas/map-layers.ts",
-    ],
-    exception:
-      "some layer labels name their publisher, but layer values have no point-of-use vintage or rights link",
+    source: "point-of-use",
+    vintage: "point-of-use",
+    rights: "point-of-use",
+    implementationPaths: ["src/components/atlas/AtlasMap.tsx"],
+    exception: null,
   },
   {
     id: "atlas.hover-card",
     surface: "atlas",
-    label: "Atlas country hover card",
+    label: "Atlas country reading",
     source: "downstream-only",
     vintage: "downstream-only",
     rights: "downstream-only",
-    implementationPaths: [
-      "src/components/atlas/AtlasWorldMap.tsx",
-      "src/components/v2/CountryHoverCard.tsx",
-    ],
+    implementationPaths: ["src/components/atlas/AtlasMap.tsx"],
     exception:
-      "active-layer, capital, and population summaries link onward but have no inline per-value source/date/rights mapping",
+      "government, capital, and population link onward but have no inline per-value source/date/rights mapping",
   },
   {
     id: "rankings.metric-cell",

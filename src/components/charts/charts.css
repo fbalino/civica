@@ -26,6 +26,7 @@
     /* How light a mark becomes that a dark page would swallow. */
     --chart-lifted: 0.76;
 
+    --chart-faint: color-mix(in oklab, var(--mark-soft) 60%, var(--surface-page));
     --chart-highlight: color-mix(in oklab, var(--mark-soft) 12%, transparent);
     --chart-period: color-mix(in oklab, var(--mark-soft) 18%, transparent);
 

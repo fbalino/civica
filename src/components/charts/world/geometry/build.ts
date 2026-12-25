@@ -145,6 +145,23 @@ function mainBox(sized: readonly { ring: Point[]; area: number }[]): Box {
   return box;
 }
 
+/** From a point to the nearest border of a country. 0 inside it. */
+function distanceTo(shape: Point[][], x: number, y: number): number {
+  if (shape.filter((ring) => inside(ring, x, y)).length % 2 === 1) return 0;
+  let nearest = Infinity;
+  for (const ring of shape) {
+    for (let i = 0; i < ring.length; i += 1) {
+      const [ax, ay] = [ring[i][0] - x, ring[i][1] - y];
+      const next = ring[(i + 1) % ring.length];
+      const [dx, dy] = [next[0] - x - ax, next[1] - y - ay];
+      const length2 = dx * dx + dy * dy;
+      const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / length2));
+      nearest = Math.min(nearest, Math.hypot(ax + t * dx, ay + t * dy));
+    }
+  }
+  return nearest;
+}
+
 /** A name is about this many times wider than it is tall. */
 const LABEL_SHAPE = 3.5;
 
@@ -213,10 +230,15 @@ function graticule(): string {
  */
 const TOLERANCE = 2;
 const SPECK = 30;
+/** A piece of land from this size, about 5,000 km², is seen in most views: nobody else's marker may stand there. */
+const SEEN = 300;
+
+/** `clear` is how far a point can move from there before it stands on another country's land. */
+type Place = [x: number, y: number, area: number, label: number, clear: number];
 
 export function buildWorld(): {
   svg: string;
-  places: Record<string, [x: number, y: number, area: number, label: number]>;
+  places: Record<string, Place>;
   boxes: Record<string, Box>;
 } {
   const alpha3 = (shape: CountryShape) => {
@@ -242,17 +264,21 @@ export function buildWorld(): {
   const lost = [...KNOWN].filter((code) => !byCode.has(code));
   if (lost.length > 0) throw new Error(`No geometry for ${lost.join(", ")}`);
 
-  const places: Record<string, [number, number, number, number]> = {};
+  const places: Record<string, Place> = {};
   const boxes: Record<string, Box> = {};
   const paths: string[] = [];
   for (const [code, all] of [...byCode].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const sized = all.map((ring) => ({ ring, area: Math.abs(signedArea(ring)) })).sort((a, b) => b.area - a.area);
     const { at: centre, width } = labelBox(sized[0].ring);
     const at = PLACED_AT[code] ? toPlane(fromCentre(PLACED_AT[code][0]), PLACED_AT[code][1]) : centre;
-    places[code] = [at[0], at[1], Math.round(Math.abs(all.reduce((sum, ring) => sum + signedArea(ring), 0))), width];
+    places[code] = [at[0], at[1], Math.round(Math.abs(all.reduce((sum, ring) => sum + signedArea(ring), 0))), width, 0];
     boxes[code] = PLACED_AT[code] ? [at[0], at[1], at[0], at[1]] : mainBox(sized);
     const kept = sized.filter(({ ring, area }, i) => ring.length > 2 && (i === 0 || area >= SPECK)).map(({ ring }) => ring);
     if (kept.length > 0) paths.push(`<path id="${code}" vector-effect="non-scaling-stroke" d="${pathOf(kept)}"/>`);
+  }
+  const land = new Map([...byCode].map(([code, all]) => [code, all.filter((ring) => Math.abs(signedArea(ring)) >= SEEN)]));
+  for (const [code, place] of Object.entries(places)) {
+    place[4] = Math.floor(Math.min(...[...land].filter(([other]) => other !== code).map(([, all]) => distanceTo(all, place[0], place[1]))));
   }
   const quiet = other.filter((ring) => ring.length > 2 && Math.abs(signedArea(ring)) >= SPECK);
   const svg = [

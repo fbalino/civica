@@ -3,6 +3,16 @@
     margin-bottom: var(--s-8);
   }
 
+  /* The alphabet stays at the top edge while its list passes. */
+  @media screen and (min-width: 768px) {
+    .country-directory__letters[data-for="wide"] {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-rule);
+      background: var(--surface-page);
+    }
+  }
+
   .country-directory__letters[data-for="phone"] {
     display: none;
   }
@@ -28,7 +38,7 @@
     display: grid;
     grid-template-columns: var(--s-16) minmax(0, 1fr);
     gap: 0 var(--s-4);
-    padding-block: var(--s-3) var(--s-6);
+    padding-block: var(--s-3) var(--s-4);
     border-top: var(--hair) solid var(--rule-hair);
   }
 
@@ -42,7 +52,7 @@
   /* Read along the rows, so the order on screen is the order of the list. */
   .country-directory__entries {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
     gap: 0 var(--s-6);
     margin: 0;
     padding: 0;
@@ -57,6 +67,11 @@
     font-size: var(--text-16);
     line-height: var(--lead-snug);
     text-decoration: none;
+  }
+
+  /* A territory or another area: under a quieter name, with its status in words. */
+  .country-directory__item[data-apart] {
+    color: var(--ink-2);
   }
 
   .country-directory__item:hover .country-directory__label {
@@ -79,7 +94,17 @@
     font-size: var(--text-13);
   }
 
+  @media (max-width: 960px) {
+    .country-directory__entries {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    }
+  }
+
   @media (max-width: 767px) {
+    .country-directory__entries {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .country-directory__group {
       grid-template-columns: minmax(0, 1fr);
     }

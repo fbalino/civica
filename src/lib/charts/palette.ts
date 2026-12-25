@@ -96,6 +96,8 @@ export const CHART_DIVERGING = [
 export const CHART_NEUTRAL = "var(--mark)";
 /** Marks that only give context to the selected one. */
 export const CHART_CONTEXT = "var(--mark-soft)";
+/** Everyone behind the one thing a small figure names, paler still. */
+export const CHART_FAINT = "var(--chart-faint)";
 /** The one country, party or point the figure is about. */
 export const CHART_SELECTED = "var(--here)";
 /** A published interval. */

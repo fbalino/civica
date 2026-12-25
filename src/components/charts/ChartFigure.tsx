@@ -26,6 +26,8 @@ export interface FigureText {
   id?: string;
   /** The finding, as a sentence. For an absent chart, what it would show. */
   title: string;
+  /** Stands in for `title` in the heading where the finding follows a switch in the figure. */
+  heading?: ReactNode;
   headingLevel?: 2 | 3 | 4;
   /** What is plotted, in which unit, and how to read it. */
   description: ReactNode;
@@ -82,14 +84,14 @@ export type ChartFigureProps = FigureText & (DrawnFigure | AbsentFigure);
  * draws marks and lists them.
  */
 export function ChartFigure(props: ChartFigureProps) {
-  const { id, title, headingLevel = 3, description, source, notes, arrival, beside = false, lead = false } = props;
+  const { id, title, heading, headingLevel = 3, description, source, notes, arrival, beside = false, lead = false } = props;
   const base = useId();
   const titleId = `${base}title`;
   const Heading = `h${headingLevel}` as const;
   const onLoad = arrival === "on-load";
   return (
     <figure className="chart-figure" id={id} aria-labelledby={titleId} data-beside={beside ? "" : undefined} data-lead={lead ? "" : undefined}>
-      <Heading className="chart-figure__title" id={titleId}>{title}</Heading>
+      <Heading className="chart-figure__title" id={titleId}>{heading ?? title}</Heading>
       <div className="chart-figure__description">{description}</div>
       {props.absence ? (
         <Absence {...props.absence} />

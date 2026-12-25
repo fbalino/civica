@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { chartDateInterval, estimateTextWidth, type ChartDate } from "@/lib/charts";
+import { CHART_TEXT, chartDateInterval, estimateTextWidth, type ChartDate } from "@/lib/charts";
 
 export interface OfficeHolder {
   id: string;
@@ -86,27 +86,42 @@ export interface Callout {
 }
 
 export interface PlacedCallout extends Callout {
-  /** 0 is the top line. */
-  line: number;
+  /** From the foot of the plot to the foot of the name, in pixels. */
+  bottom: number;
   align: "start" | "end";
 }
 
 /** From a pointer to its name, in pixels. */
 export const CALLOUT_GAP = 6;
+/** Between a name and what stands under it. */
+const CALLOUT_LIFT = 6;
 
 /**
- * Names over a pile, one to a line, each beside the pointer that runs down to
- * its dot. The leftmost stands highest, so every pointer passes left of the
- * names under it. The `subject` of the figure, when it is not one of them,
- * takes the top line. A name that would run into the subject's pointer or out
- * of a plot `width` pixels wide is left out: it is still in the readings and
- * the table.
+ * Names over piles, each just above its own dot and beside the pointer that
+ * runs down to it. A name stands clear of every pile and every other name it
+ * passes over, and they are placed from the right, so no pointer runs through
+ * one. The `subject` of the figure, when it is not one of them, stands over the
+ * rest. A name is left out where it would stand higher than a staircase of them
+ * all, run into the subject's pointer, or leave a plot `width` pixels wide: it
+ * is still in the readings and the table.
  */
-export function placeCallouts(callouts: readonly Callout[], width: number, subject?: Callout): { lines: number; labels: PlacedCallout[] } {
-  const x = ({ at }: Callout) => (at / 100) * width;
-  const limit = subject ? x(subject) - CALLOUT_GAP : width;
-  const fitting = [...callouts].sort((a, b) => a.at - b.at).filter((callout) => x(callout) + CALLOUT_GAP + estimateTextWidth(callout.label) <= limit);
-  const top = subject ? [{ ...subject, align: subject.at > 50 ? ("end" as const) : ("start" as const) }] : [];
-  const labels = [...top, ...fitting.map((callout) => ({ ...callout, align: "start" as const }))].map((callout, line) => ({ ...callout, line }));
-  return { lines: labels.length, labels };
+export function placeCallouts(callouts: readonly Callout[], width: number, piles: readonly { at: number; top: number }[] = [], subject?: Callout): { top: number; labels: PlacedCallout[] } {
+  const x = (at: number) => (at / 100) * width;
+  const labels: PlacedCallout[] = [];
+  const spans: { from: number; to: number; top: number }[] = [];
+  const place = (callout: Callout, align: "start" | "end", least = 0) => {
+    const reach = CALLOUT_GAP + estimateTextWidth(callout.label);
+    const [from, to] = align === "start" ? [x(callout.at), x(callout.at) + reach] : [x(callout.at) - reach, x(callout.at)];
+    const under = [...piles.filter(({ at }) => x(at) >= from - 1 && x(at) <= to).map(({ top }) => top), ...spans.filter((span) => span.from <= to && span.to >= from).map(({ top }) => top)];
+    const bottom = Math.max(least, ...under) + CALLOUT_LIFT;
+    if (callout !== subject && bottom > callouts.length * (CHART_TEXT.line + CALLOUT_LIFT)) return;
+    spans.push({ from, to, top: bottom + CHART_TEXT.line });
+    labels.push({ ...callout, align, bottom });
+  };
+  const limit = subject ? x(subject.at) - CALLOUT_GAP : width;
+  for (const callout of [...callouts].sort((a, b) => b.at - a.at)) {
+    if (x(callout.at) + CALLOUT_GAP + estimateTextWidth(callout.label) <= limit) place(callout, "start");
+  }
+  if (subject) place(subject, subject.at > 50 ? "end" : "start", Math.max(0, ...spans.map(({ top }) => top)));
+  return { top: Math.max(0, ...spans.map(({ top }) => top)), labels };
 }

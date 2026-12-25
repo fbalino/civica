@@ -143,9 +143,10 @@ export const sources: RegistryGroup = {
       covers: ["SourceLine"],
       file: "src/components/sources/SourceNotes.tsx",
       purpose: "The notes themselves: all of them at the foot of the page, or a line of them under one figure.",
-      rule: "One SourceNotes on a page, last. SourceLine goes under a figure or a section and repeats only the notes used there.",
+      rule: "One SourceNotes on a page, last. With more than about six sources, fold it on phones. SourceLine goes under a figure or a section and repeats only the notes used there.",
       examples: [
         { state: "SourceLine, under a figure", show: <SourceLine notes={cited.figure} /> },
+        { state: "SourceNotes, folded on a phone", wide: true, show: <SourceNotes notes={{ publishers: listed.publishers.map((note) => ({ ...note, id: `fold-${note.id}` })), calculations: [] }} headingLevel={4} fold /> },
         { state: "SourceNotes, at the foot of the page", wide: true, show: <SourceNotes notes={listed} headingLevel={4} /> },
       ],
     },

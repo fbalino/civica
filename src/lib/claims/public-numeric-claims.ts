@@ -1119,11 +1119,25 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "runtime almanac catalog length",
     ),
     runtimeClaim(
+      "almanac.status-split",
+      "src/components/factbook/FactbookAlmanac.tsx",
+      "component:factbook/FactbookAlmanac",
+      "${states} sovereign states and ${countries.length - states} territories and other areas.",
+      "runtime almanac catalog split by jurisdiction-status/v1, omitted when the catalog cannot be read",
+    ),
+    runtimeClaim(
       "home.catalog-count",
       "src/components/home/HomeGrid.tsx",
       "component:home/HomeGrid",
       "It covers ${catalogCount} countries and territories.",
       "runtime countReferenceJurisdictions catalog count, omitted when it cannot be read",
+    ),
+    runtimeClaim(
+      "home.officeholders-left-out",
+      "src/components/home/HomeGrid.tsx",
+      "component:home/HomeGrid",
+      "${twoPresidents.length + succeeded.length} countries are left out, because the records disagree",
+      "runtime governmentStarts comparison of the Wikidata record with the CIA World Factbook, each country named",
     ),
     runtimeClaim(
       "country-history.observation-count",

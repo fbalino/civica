@@ -9,7 +9,7 @@ import { parse } from "node-html-parser";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { SeatMeter } from "@/components/charts/inline";
+import { SeatMeter, SeatStrip } from "@/components/charts/inline";
 import { StateTiles } from "@/components/charts/world";
 import { regimeLayer } from "@/components/charts/world/layers";
 import { SectionNav } from "@/components/SectionNav";
@@ -63,6 +63,14 @@ test("seats are printed with the majority they are read against", () => {
   assert.throws(() => renderToStaticMarkup(h(SeatMeter, { name: "House", held: 100, total: 99 })), RangeError);
 });
 
+test("a strip of seats says every party and the majority, and draws nothing it cannot", () => {
+  const chamber = { id: "a", name: "Assembly", total: 100, parties: [{ id: "x", name: "First", seats: 48 }, { id: "y", name: "Others", seats: 40, remainder: true }] };
+  const strip = render(h(SeatStrip, { chamber })).querySelector("svg")!;
+  assert.equal(strip.getAttribute("aria-label"), "Assembly, 100 seats: First 48, Others 40, No party reported 12. 51 make a majority.");
+  assert.deepEqual(strip.querySelectorAll("rect").map((bar) => bar.getAttribute("width")), ["48%", "40%", "12%"]);
+  assert.equal(render(h(SeatStrip, { chamber: { ...chamber, withheld: "No source." } })).textContent, "");
+});
+
 test("the directory files names under their own letter, and labels only unusual statuses", () => {
   assert.deepEqual(["The Gambia", "Åland", "Côte d’Ivoire"].map(filedUnder), ["G", "A", "C"]);
   const status = (label: string) => ({ label }) as never;
@@ -89,9 +97,9 @@ test("every tile is a link that says the state and its class", () => {
   const layer = regimeLayer({ values: { URY: "Liberal Democracy" }, source: "V-Dem" });
   const tiles = renderRouted(h(StateTiles, { states, layers: [layer] }));
   const links = tiles.querySelectorAll("a.state-tile");
-  assert.deepEqual(links.map((link) => words(link.textContent)), ["ANDAndorra, Not coded", "URYUruguay, Liberal democracy"]);
+  assert.deepEqual(links.map((link) => words(link.textContent)), ["ANDAndorra, No class on record", "URYUruguay, Liberal democracy"]);
   assert.equal(links.filter((link) => link.getAttribute("tabindex")).length, 0, "without scripts each is a stop of its own");
-  assert.deepEqual(tiles.querySelectorAll(".state-tiles__key button").filter((button) => !button.textContent.endsWith("0")).map((button) => words(button.textContent)), ["Liberal democracy1", "Not coded1"]);
+  assert.deepEqual(tiles.querySelectorAll(".state-tiles__key button").filter((button) => !button.textContent.endsWith("0")).map((button) => words(button.textContent)), ["Liberal democracy1", "No class on record1"]);
   const byClass = renderRouted(h(StateTiles, { states, layers: [layer], defaultView: "class" }));
   const order = byClass.querySelectorAll(".state-tiles__heading, a.state-tile").map((each) => words(each.textContent));
   assert.ok(order.indexOf("Liberal democracy") < order.indexOf("URYUruguay, Liberal democracy"), "a state is read after the name of its class");

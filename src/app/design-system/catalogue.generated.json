@@ -42,6 +42,10 @@
      "purpose": "A finding and its notes beside the figure that shows it."
     },
     {
+     "name": "LinkRows",
+     "purpose": "Places to go next, one to a line, with what each one holds."
+    },
+    {
      "name": "Breadcrumbs",
      "purpose": "The way back up, starting at Home."
     },
@@ -71,6 +75,10 @@
     {
      "name": "SiteFooter",
      "purpose": "What the header does not offer, and the sources Civica uses."
+    },
+    {
+     "name": "ErrorPage",
+     "purpose": "What a reader sees when a page fails on our side."
     },
     {
      "name": "skip-link",
@@ -452,6 +460,10 @@
     {
      "name": "SeatMeter",
      "purpose": "One party's seats in one chamber, against the line where a majority starts."
+    },
+    {
+     "name": "SeatStrip",
+     "purpose": "A whole chamber as one thin bar, largest party first, with the line where a majority starts."
     },
     {
      "name": "BarCell",
@@ -1045,6 +1057,11 @@
      "note": "The finding, as a sentence. For an absent chart, what it would show."
     },
     {
+     "name": "heading",
+     "type": "ReactNode",
+     "note": "Stands in for `title` in the heading where the finding follows a switch in the figure."
+    },
+    {
      "name": "headingLevel",
      "type": "2 | 3 | 4",
      "default": "3"
@@ -1508,9 +1525,9 @@
     },
     {
      "name": "narrow",
-     "type": "\"scroll\" | \"stack\" | \"columns\"",
+     "type": "\"scroll\" | \"stack\" | \"lines\" | \"columns\"",
      "default": "\"scroll\"",
-     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row. `columns` keeps two or three things side by side, with the name of the row above them. On a wide page its columns are equal and start where a figure does, so tables and figures of one comparison line up."
+     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row. `lines` does the same without the headings, for cells that say by themselves what they are: the first two share a line. `columns` keeps two or three things side by side, with the name of the row above them. On a wide page its columns are equal and start where a figure does, so tables and figures of one comparison line up."
     },
     {
      "name": "compact",
@@ -1713,6 +1730,29 @@
     {
      "name": "children",
      "type": "ReactNode"
+    }
+   ]
+  },
+  "ErrorPage": {
+   "props": [
+    {
+     "name": "title",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "digest",
+     "type": "string"
+    },
+    {
+     "name": "onRetry",
+     "type": "() => void",
+     "required": true
     }
    ]
   },
@@ -2071,6 +2111,23 @@
     {
      "name": "hrefFor",
      "type": "(letter: string) => string"
+    },
+    {
+     "name": "current",
+     "type": "string"
+    }
+   ]
+  },
+  "LinkRows": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly LinkRow[]",
+     "required": true
+    },
+    {
+     "name": "label",
+     "type": "string"
     }
    ]
   },
@@ -2238,6 +2295,12 @@
     {
      "name": "onClear",
      "type": "() => void"
+    },
+    {
+     "name": "size",
+     "type": "\"md\" | \"sm\"",
+     "default": "\"md\"",
+     "note": "`sm` stands in a row of toggles."
     }
    ]
   },
@@ -3193,6 +3256,15 @@
     }
    ]
   },
+  "SeatStrip": {
+   "props": [
+    {
+     "name": "chamber",
+     "type": "Chamber",
+     "required": true
+    }
+   ]
+  },
   "SectionHeader": {
    "props": [
     {
@@ -3571,6 +3643,12 @@
      "name": "headingLevel",
      "type": "2 | 3 | 4",
      "default": "3"
+    },
+    {
+     "name": "fold",
+     "type": "boolean",
+     "default": "false",
+     "note": "On a phone the list waits behind a line of words, and a mark that leads into it opens it. For a page with many sources."
     }
    ]
   },
@@ -3692,6 +3770,11 @@
      "default": "\"map\""
     },
     {
+     "name": "arrival",
+     "type": "\"in-view\" | \"on-load\"",
+     "note": "`on-load` for the tiles a page opens with: they arrive class by class from the first frame. As on every figure."
+    },
+    {
      "name": "children",
      "type": "ReactNode",
      "note": "The heading and the words that go with the tiles, above their key."
@@ -3786,7 +3869,13 @@
     {
      "name": "named",
      "type": "number",
-     "default": "8"
+     "default": "8",
+     "note": "How many of the longest to name."
+    },
+    {
+     "name": "since",
+     "type": "number",
+     "note": "The year the title counts from: those who arrived then or later are drawn stronger, with a count over each year."
     }
    ],
    "figure": true
@@ -4067,12 +4156,21 @@
     },
     {
      "name": "focus",
-     "type": "string",
-     "note": "The class the title is about, by key. Where the world is wider than the screen, the map opens on the part that holds most of it."
+     "type": "string"
     },
     {
      "name": "defaultSelected",
      "type": "string"
+    },
+    {
+     "name": "compareAt",
+     "type": "string",
+     "note": "Where a country can be compared with others: this and the last part of its address make the link. \"/compare?c=\""
+    },
+    {
+     "name": "layerParam",
+     "type": "string",
+     "note": "Query parameter that keeps the layer in the address, so that a link opens on it."
     }
    ],
    "figure": true

@@ -435,6 +435,53 @@
     font-size: var(--text-14);
   }
 
+  /* Two dots to a row of a pile: each half stands beside the middle of its year. */
+  .tenure-overview__column {
+    --tenure-step: var(--tenure-step-wide);
+  }
+
+  .tenure-overview__column[data-side="left"] {
+    translate: calc(-1 * var(--tenure-step)) 0;
+  }
+
+  .tenure-overview__column[data-side="right"] {
+    translate: var(--tenure-step) 0;
+  }
+
+  @container chart (max-width: 479.98px) {
+    .tenure-overview__column {
+      --tenure-step: var(--tenure-step-narrow);
+    }
+  }
+
+  /* From 840px a year is at least 1.75 times as wide as where the dots were worked out: the drawing grows with it. */
+  @container chart (min-width: 840px) {
+    .tenure-overview {
+      --tenure-grow: 1.6;
+    }
+
+    .tenure-overview__column {
+      --tenure-step: calc(var(--tenure-step-wide) * var(--tenure-grow));
+    }
+
+    .tenure-overview .chart-plot > * {
+      --chart-height: calc(var(--chart-h) * var(--tenure-grow));
+    }
+
+    .tenure-overview .chart-plot {
+      margin-top: calc(-1 * var(--tenure-spare));
+    }
+
+    .tenure-overview .chart-dot {
+      r: calc(var(--tenure-r) * var(--tenure-grow));
+    }
+
+    /* The one the figure is about, a little larger than the rest. */
+    .tenure-overview .tenure-overview__subject > .chart-dot {
+      r: calc(var(--tenure-r) * var(--tenure-grow) + 1.5px);
+    }
+  }
+
   .chart-figure .tenure-off {
     display: grid;
     gap: var(--s-3);

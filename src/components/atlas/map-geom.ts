@@ -255,16 +255,6 @@ export function geomBBoxArea(geom: Geometry): number {
   return totalArea;
 }
 
-/** One drawn country outline, linked to a caller's country record. */
-export interface MapPath<C extends { id: string } = { id: string }> {
-  d: string;
-  id: string | null;
-  country: C | null;
-  neId: string;
-  centroid: [number, number];
-  area: number;
-  focusBounds?: FocusBounds | null;
-}
 
 // ISO 3166-1 numeric code → our 3-letter country id. Used to link
 // world-atlas TopoJSON features (keyed by numeric) to our DB records.
@@ -296,15 +286,3 @@ export const ISO_NUMERIC_TO_ALPHA3: Record<string, string> = {
   "826":"gbr","834":"tza","840":"usa","854":"bfa","858":"ury","860":"uzb","862":"ven",
   "887":"yem","894":"zmb",
 };
-
-/** Map numeric IDs only for countries we actually know about. */
-export function buildNeIdMap(
-  countries: readonly { id: string }[],
-): Record<string, string> {
-  const countryIds = new Set(countries.map((c) => c.id));
-  const map: Record<string, string> = {};
-  for (const [numericId, alpha3] of Object.entries(ISO_NUMERIC_TO_ALPHA3)) {
-    if (countryIds.has(alpha3)) map[numericId] = alpha3;
-  }
-  return map;
-}

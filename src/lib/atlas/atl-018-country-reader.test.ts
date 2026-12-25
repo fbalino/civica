@@ -40,7 +40,7 @@ test("country-reader route modules preserve an outage separately from empty data
   const rankings = read("src/components/scores/ScoresAndRankings.tsx");
   const parties = read("src/app/parties/page.tsx");
   const rankingsPage = read("src/app/rankings/page.tsx");
-  const atlas = read("src/components/atlas/AtlasStandaloneClient.tsx");
+  const atlas = read("src/app/(reader)/atlas/page.tsx");
   const compare = read("src/app/compare/page.tsx");
 
   assert.match(home, /catalogAvailable = false/);

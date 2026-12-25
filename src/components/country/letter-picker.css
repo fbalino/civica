@@ -53,7 +53,7 @@
     outline-offset: calc(-1 * var(--stroke));
   }
 
-  .letter-picker__letter[aria-pressed="true"] {
+  .letter-picker__letter:is([aria-pressed="true"], [aria-current]) {
     background: var(--accent);
     color: var(--on-accent);
   }

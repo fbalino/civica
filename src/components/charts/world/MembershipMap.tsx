@@ -96,7 +96,6 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
         ]}
         totalLabel={scopeLabel}
         defaultView={defaultView}
-        focus="member"
       />
     </ChartFigure>
   );

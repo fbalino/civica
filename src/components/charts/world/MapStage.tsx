@@ -21,20 +21,17 @@ import { LAYOUT_WIDTH } from "@/lib/charts/measure";
 import { placeReadout } from "@/lib/charts/nearest";
 import { HatchPattern, PlotLabel } from "../marks";
 import { moveBubble, ReadoutBubble, spokenText, type ChartMarkRow } from "../ReadoutBubble";
-import { useHiddenEdges } from "@/hooks/useHiddenEdges";
 import {
   allPlaces,
-  bestScroll,
   canvasPosition,
   canvasWidth,
+  CLOSE_MIN_WIDTH,
   fittingNames,
   MAP_ASPECT,
   MAP_TIERS,
   pointsInView,
   smallStates,
   viewFrame,
-  WORLD_MIN_WIDTH,
-  type MapPoint,
   type WorldView,
 } from "./layout";
 import { nearestPoint, nextByLetter, stepFrom, type Direction } from "./navigate";
@@ -54,6 +51,8 @@ export interface MapPlace {
   rows: readonly ChartMarkRow[];
   note?: string;
   href?: string;
+  /** More about it, only in the reading under the map. */
+  facts?: readonly ChartMarkRow[];
 }
 
 export interface MapStageProps {
@@ -66,8 +65,6 @@ export interface MapStageProps {
   view: WorldView;
   /** Only this group keeps its strength. */
   isolated: string | null;
-  /** Where the world is wider than the pane, the group it is scrolled to. Null: wherever most countries are. */
-  centredOn: string | null;
   selected: string | null;
   onSelect(iso3: string | null): void;
   interactive: boolean;
@@ -89,17 +86,15 @@ const isDirection = (key: string): key is Direction => /^Arrow(Up|Down|Left|Righ
  * The figure's own `ChartReadout` finds marks by their boxes, and countries'
  * boxes overlap, so a map reads the shape under the pointer instead.
  */
-export function MapStage({ label, places, groups, groupOf, view, isolated, centredOn, selected, onSelect, interactive }: MapStageProps) {
+export function MapStage({ label, places, groups, groupOf, view, isolated, selected, onSelect, interactive }: MapStageProps) {
   const base = useId().replace(/\W/g, "");
   const hatchId = `hatch${base}`;
   const hintId = `hint${base}`;
   const paneRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
   const [paneWidth, setPaneWidth] = useState<number>(LAYOUT_WIDTH.roomy);
   const [reading, setReading] = useState<{ iso3: string; at?: { x: number; y: number }; spoken: boolean } | null>(null);
-  const { onScroll, attributes: edges } = useHiddenEdges(scrollerRef);
 
   const codes = useMemo(() => places.map(({ iso3 }) => iso3), [places]);
   const points = useMemo(() => pointsInView(view, paneWidth, codes), [view, paneWidth, codes]);
@@ -118,34 +113,6 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
     observer.observe(pane);
     return () => observer.disconnect();
   }, []);
-
-  // A closer view is framed by its position; the world view shows the part that holds most of the group in question.
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const canvas = canvasWidth(view, paneWidth);
-    if (view !== "world" || canvas <= paneWidth) {
-      scroller.scrollLeft = 0;
-      return;
-    }
-    const wanted = points.filter(({ iso3 }) => centredOn === null || groupOf[iso3] === centredOn);
-    scroller.scrollLeft = bestScroll(wanted.map(({ x }) => x), paneWidth, canvas);
-  }, [view, paneWidth, points, centredOn, groupOf]);
-
-  /** Brings a point into a world view that is wider than its pane. */
-  const reveal = useCallback((point: MapPoint) => {
-    const scroller = scrollerRef.current;
-    if (!scroller || scroller.scrollWidth <= scroller.clientWidth || view !== "world") return;
-    const margin = scroller.clientWidth / 5;
-    if (point.x < scroller.scrollLeft + margin || point.x > scroller.scrollLeft + scroller.clientWidth - margin) {
-      scroller.scrollLeft = point.x - scroller.clientWidth / 2;
-    }
-  }, [view]);
-
-  useLayoutEffect(() => {
-    const point = selected ? points.find(({ iso3 }) => iso3 === selected) : undefined;
-    if (point) reveal(point);
-  }, [selected, points, reveal]);
 
   useLayoutEffect(() => {
     const pane = paneRef.current;
@@ -185,9 +152,7 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
   }
 
   function read(iso3: string) {
-    const point = points.find((candidate) => candidate.iso3 === iso3);
-    if (!point) return;
-    reveal(point);
+    if (!points.some((point) => point.iso3 === iso3)) return;
     setReading({ iso3, spoken: true });
   }
 
@@ -226,9 +191,8 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
     <div
       ref={paneRef}
       className="world-pane"
-      {...(view === "world" ? edges : null)}
       style={{
-        "--world-min": `${WORLD_MIN_WIDTH}px`,
+        "--world-min": `${CLOSE_MIN_WIDTH}px`,
         "--world-aspect": MAP_ASPECT,
         "--world-fit-w": frame.fitWidth,
         "--world-fit-h": frame.fitHeight,
@@ -240,15 +204,13 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
       onClick={(event) => onSelect(countryAt(event, TOUCH_REACH))}
     >
       <div
-        ref={scrollerRef}
-        className="world-scroller"
+        className="world-frame"
         data-view={view}
         role={interactive ? "application" : "group"}
         aria-label={label}
         aria-roledescription={interactive ? "interactive map" : undefined}
         aria-describedby={interactive ? hintId : undefined}
         tabIndex={interactive ? 0 : undefined}
-        onScroll={onScroll}
         onKeyDown={onKeyDown}
         onFocus={(event) => {
           const first = event.currentTarget.matches(":focus-visible") ? start() : undefined;

@@ -225,6 +225,23 @@ function Overview() {
   );
 }
 
+function Recent() {
+  const near = heads.filter(({ id }) => southAmerica.has(id));
+  const starts = near.flatMap(({ start }) => (start === null ? [] : [Number(String(start).slice(0, 4))]));
+  return (
+    <TenureOverview
+      lead
+      title={`${starts.filter((year) => year >= 2025).length} of ${starts.length} heads of state in South America took office in 2025 or later`}
+      description="One dot for each head of state, over the year they took office. The stronger dots are 2025 or later."
+      source={LeaderSource}
+      people={near}
+      asOf={leaders.asOf}
+      named={2}
+      since={2025}
+    />
+  );
+}
+
 function OneList() {
   return (
     <TenureTimeline
@@ -340,8 +357,11 @@ export const time: RegistryGroup = {
       name: "TenureOverview",
       file: "src/components/charts/time/Tenure.tsx",
       purpose: "Everyone in office at once, over the year they took it.",
-      rule: "For more people than rows can hold. The longest in office are named.",
-      examples: [{ state: "Every head of state", wide: true, show: <Overview /> }],
+      rule: "For more people than rows can hold. The longest in office are named, each just over its dot, where there is room. When the title counts from a year, give it as since, so the marks show the same count.",
+      examples: [
+        { state: "Every head of state", wide: true, show: <Overview /> },
+        { state: "Counted from a year, with lead", wide: true, show: <Recent /> },
+      ],
     },
     {
       name: "EventTrajectories",
