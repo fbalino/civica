@@ -9,7 +9,10 @@
  * the hero, on mount), with a gentle stagger so a group reads in sequence.
  *
  * Hard rules baked in:
- *   • `prefers-reduced-motion` → render plain, fully-visible elements (no opacity:0).
+ *   • `prefers-reduced-motion` → the SAME motion element, held at its visible
+ *     resting state (`initial={false}`). Never swap in a plain tag: the server
+ *     cannot know the preference, so a different client tree breaks hydration
+ *     and shifts every `useId()` below it (search box ↔ results links).
  *   • FAIL-SAFE / NO-JS: the hidden `initial` state is only applied AFTER mount
  *     (see `useHasMounted`). Until then we pass `initial={false}`, so Motion
  *     server-renders the element at its RESTING (visible) state — the SSR HTML
@@ -50,6 +53,15 @@ function useHasMounted(): boolean {
   );
 }
 
+/** Whether an entrance may start from its hidden state: only on the client,
+ *  after hydration, and only when the reader has not asked for reduced motion.
+ *  This changes the `initial` prop alone, never the element that renders. */
+function useAnimates(): boolean {
+  const reduce = useReducedMotion();
+  const mounted = useHasMounted();
+  return mounted && !reduce;
+}
+
 /* Shared variants for the scroll-reveal stagger group. */
 const containerVariants: Variants = {
   hidden: {},
@@ -88,25 +100,15 @@ export function Reveal({
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
   [prop: string]: unknown;
 }) {
-  const reduce = useReducedMotion();
-  const mounted = useHasMounted();
+  const animates = useAnimates();
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
-
-  if (reduce) {
-    const Tag = as as ElementType;
-    return (
-      <Tag className={className} {...rest}>
-        {children}
-      </Tag>
-    );
-  }
 
   return (
     <MotionTag
       className={className}
       // Pre-mount: initial={false} → render at the visible resting state (no
       // opacity:0 in SSR). Post-mount: start hidden, then reveal on scroll-in.
-      initial={mounted ? { opacity: 0, y: REVEAL_DISTANCE } : false}
+      initial={animates ? { opacity: 0, y: REVEAL_DISTANCE } : false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
       transition={{ duration: REVEAL_DURATION, ease: EASE_OUT, delay }}
@@ -136,24 +138,14 @@ export function Stagger({
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
   [prop: string]: unknown;
 }) {
-  const reduce = useReducedMotion();
-  const mounted = useHasMounted();
+  const animates = useAnimates();
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
-
-  if (reduce) {
-    const Tag = as as ElementType;
-    return (
-      <Tag className={className} {...rest}>
-        {children}
-      </Tag>
-    );
-  }
 
   return (
     <MotionTag
       className={className}
       variants={containerVariants}
-      initial={mounted ? "hidden" : false}
+      initial={animates ? "hidden" : false}
       whileInView="show"
       viewport={{ once: true, amount }}
       {...rest}
@@ -175,18 +167,8 @@ export function StaggerItem({
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
   [prop: string]: unknown;
 }) {
-  const reduce = useReducedMotion();
-  const mounted = useHasMounted();
+  const animates = useAnimates();
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
-
-  if (reduce) {
-    const Tag = as as ElementType;
-    return (
-      <Tag className={className} {...rest}>
-        {children}
-      </Tag>
-    );
-  }
 
   return (
     <MotionTag
@@ -194,7 +176,7 @@ export function StaggerItem({
       variants={itemVariants}
       // Pre-mount the item shows its resting state so SSR has no opacity:0;
       // once mounted it picks up the parent's hidden→show orchestration.
-      initial={mounted ? undefined : false}
+      initial={animates ? undefined : false}
       {...rest}
     >
       {children}
@@ -206,7 +188,7 @@ export function StaggerItem({
    On-MOUNT entrance for above-the-fold hero content (eyebrow → title → dek →
    search → chips), rising + fading in with a gentle stagger on page load.
    Uses initial/animate (not whileInView) because the hero is already visible.
-   Reduced motion → plain static elements; pre-mount → resting/visible. */
+   Reduced motion and pre-mount → resting/visible. */
 export function HeroReveal({
   as = "div",
   className,
@@ -219,18 +201,8 @@ export function HeroReveal({
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
   [prop: string]: unknown;
 }) {
-  const reduce = useReducedMotion();
-  const mounted = useHasMounted();
+  const animates = useAnimates();
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
-
-  if (reduce) {
-    const Tag = as as ElementType;
-    return (
-      <Tag className={className} {...rest}>
-        {children}
-      </Tag>
-    );
-  }
 
   return (
     <MotionTag
@@ -239,7 +211,7 @@ export function HeroReveal({
         hidden: {},
         show: { transition: { staggerChildren: STAGGER_STEP, delayChildren: 0.04 } },
       }}
-      initial={mounted ? "hidden" : false}
+      initial={animates ? "hidden" : false}
       animate="show"
       {...rest}
     >
@@ -260,18 +232,8 @@ export function HeroRevealItem({
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
   [prop: string]: unknown;
 }) {
-  const reduce = useReducedMotion();
-  const mounted = useHasMounted();
+  const animates = useAnimates();
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
-
-  if (reduce) {
-    const Tag = as as ElementType;
-    return (
-      <Tag className={className} {...rest}>
-        {children}
-      </Tag>
-    );
-  }
 
   return (
     <MotionTag
@@ -284,7 +246,7 @@ export function HeroRevealItem({
           transition: { duration: REVEAL_DURATION, ease: EASE_OUT },
         },
       }}
-      initial={mounted ? undefined : false}
+      initial={animates ? undefined : false}
       {...rest}
     >
       {children}

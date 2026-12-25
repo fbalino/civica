@@ -202,6 +202,14 @@
 
 .atlas-map-stage svg.world-map { width: 100%; height: 100%; display: block; cursor: grab; }
 .atlas-map-stage svg.world-map:active { cursor: grabbing; }
+/* Kept in CSS so the global reduced-motion rule can switch it off; an inline
+   style chosen in script would differ from the server and break hydration. */
+.world-map__country {
+  transition:
+    stroke-width var(--motion-fast),
+    filter var(--motion-fast),
+    opacity var(--duration-fast);
+}
 
 /* Country label zoom tiers — tier 1 always visible, tier 2/3 appear as you zoom in */
 /* Label halo: paper-colored stroke UNDER the ink glyphs (paint-order) so
