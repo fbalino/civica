@@ -233,6 +233,13 @@ test("a body stands below the ones that fill it, and the electorate comes first"
   assert.deepEqual(rows.map(({ boxes }) => boxes.map(({ body: { id } }) => id).sort()), [["electorate"], ["lower", "states", "upper"], ["court", "president"], ["chancellor"], ["cabinet"]]);
 });
 
+test("a body no line reaches stands at the foot, where its place claims no rank, and a head of state stays on top", () => {
+  const loose = [...parliamentary.bodies, { ...body("audit"), kind: "judiciary" as const }, { ...body("crown"), kind: "head_of_state" as const }];
+  const rows = layoutGovernment(loose, parliamentary.powers).rows.map(({ boxes }) => boxes.map(({ body: { id } }) => id));
+  assert.ok(rows.at(-1)!.includes("audit"));
+  assert.ok(rows.findIndex((row) => row.includes("crown")) < rows.findIndex((row) => row.includes("cabinet")));
+});
+
 test("a power that names an unknown body is refused", () => {
   assert.throws(() => layoutGovernment([body("a")], [power("a", "ghost")]), /ghost/);
 });
