@@ -113,3 +113,11 @@ test("result rows show whole party names and count one seat as one seat", () => 
   assert.match(markup, />1 seat</);
   assert.doesNotMatch(markup, /vote-share measure/);
 });
+
+test("the timeline counts past elections, not the whole record", () => {
+  const recent = ["2020-01-01", "2024-01-01"].map((date) =>
+    row("Kenya", date, "historical"),
+  );
+  assert.match(render({ recent }), /<span>2 past elections<\/span>/);
+  assert.match(render({ recent: recent.slice(1) }), /<span>1 past election<\/span>/);
+});

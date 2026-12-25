@@ -5,7 +5,7 @@ import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { seatShareBase } from "@/lib/legislatures/composition";
-import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
+import { passedElectionNote } from "@/lib/elections/date-status";
 import {
   attributeSeats,
   UNATTRIBUTED_SEAT_LABEL,
@@ -77,7 +77,6 @@ export async function FactbookLegislature({
     ? [data.lower, ...(data.upper ? [data.upper] : [])]
     : [];
   const totalSeatsAcross = chambers.reduce((sum, c) => sum + c.total, 0);
-  const showsPartySeats = chambers.some((c) => c.parties.length > 0);
 
   // Build the key-facts strip from whatever is genuinely available.
   const keyFactCells: Array<{
@@ -120,9 +119,7 @@ export async function FactbookLegislature({
     keyFactCells.push({
       key: "Election dated",
       val: calendarDateLabel(facts.passedElectionDate),
-      sub: showsPartySeats
-        ? `${DATE_PASSED_LABEL}; seats shown may predate it`
-        : DATE_PASSED_LABEL,
+      sub: passedElectionNote(chambers.some((c) => c.parties.length > 0)),
     });
   }
 

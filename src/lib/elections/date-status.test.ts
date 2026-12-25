@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   calendarDate,
   hasElectionDatePassed,
+  passedElectionNote,
   splitByElectionDate,
   type FutureElectionDate,
 } from "./date-status";
@@ -56,4 +57,12 @@ test("an estimate whose year has ended is not an election with a passed date", (
 
 test("calendar dates are read in UTC", () => {
   assert.equal(calendarDate(new Date("2026-12-24T23:30:00-03:00")), "2026-12-25");
+});
+
+test("a passed date warns about the seats shown only when seats are shown", () => {
+  assert.equal(
+    passedElectionNote(true),
+    "Date passed, result not yet recorded; seats shown may predate it",
+  );
+  assert.equal(passedElectionNote(false), "Date passed, result not yet recorded");
 });

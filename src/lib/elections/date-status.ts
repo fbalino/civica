@@ -7,6 +7,13 @@
 
 export const DATE_PASSED_LABEL = "Date passed, result not yet recorded";
 
+/** Note under a passed election date; warns about seats only if some are shown. */
+export function passedElectionNote(showsPartySeats: boolean): string {
+  return showsPartySeats
+    ? `${DATE_PASSED_LABEL}; seats shown may predate it`
+    : DATE_PASSED_LABEL;
+}
+
 export interface FutureElectionDate {
   electionDate: string | Date | null;
   temporalClass:

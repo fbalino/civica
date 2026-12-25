@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
+import {
+  ATLAS_LAYER_DESCRIPTION,
+  ATLAS_LAYER_MISSINGNESS,
+} from "@/lib/atlas/map-layers";
 import { replicationPackage } from "@/lib/content/site-state";
 import { extractPublicNumericTextFragments } from "./public-numeric-claims";
 
@@ -46,6 +50,15 @@ test("no internal task code is printed in reader copy", () => {
 
 test("no page claims a system status that nothing measures", () => {
   assert.deepEqual(offenders(/all systems (?:operational|normal)/i), []);
+});
+
+test("map notes speak of countries, not of map eligibility", () => {
+  for (const note of [
+    ...Object.values(ATLAS_LAYER_DESCRIPTION),
+    ...Object.values(ATLAS_LAYER_MISSINGNESS),
+  ]) {
+    assert.doesNotMatch(note, /eligible/);
+  }
 });
 
 test("the replication page prints status, not plan codes", () => {
