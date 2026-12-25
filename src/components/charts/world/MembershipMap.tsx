@@ -25,17 +25,22 @@ export interface MembershipMapProps extends Omit<FigureText, "description"> {
   countries: readonly MapCountry[];
   scopeLabel: string;
   roster: Roster;
+  /** What the roster lists, where that is more than members: "members and observers". */
+  noun?: "members" | "members and observers";
   defaultView?: WorldView;
 }
 
 const WORDING = {
-  complete: { member: "Member", absent: "Not a member" },
-  partial: { member: "Member on record", absent: "Not recorded" },
+  members: { complete: { member: "Member", absent: "Not a member" }, partial: { member: "Member on record", absent: "Not recorded" } },
+  "members and observers": {
+    complete: { member: "Member or observer", absent: "Neither" },
+    partial: { member: "Member or observer on record", absent: "Not recorded" },
+  },
 } as const;
 
 /** Who belongs to an organization, as far as the roster on record can say. */
-export function MembershipMap({ description, source, notes, countries, scopeLabel, roster, defaultView, ...text }: MembershipMapProps) {
-  const words = WORDING[roster.coverage];
+export function MembershipMap({ description, source, notes, countries, scopeLabel, roster, noun = "members", defaultView, ...text }: MembershipMapProps) {
+  const words = WORDING[noun][roster.coverage];
   const partial = roster.coverage === "partial";
   const members = new Map(roster.members.map((member) => [member.iso3, member]));
   const sorted = [...countries].sort(byName);
@@ -51,8 +56,8 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
           {partial ? (
             <p className="world-coverage">
               {roster.publishedCount === undefined
-                ? `Part of the roster: ${roster.members.length} members are on record here.`
-                : `Part of the roster: ${roster.members.length} of ${roster.publishedCount} members are on record here.`}{" "}
+                ? `Part of the roster: ${roster.members.length} ${noun} are on record here.`
+                : `Part of the roster: ${roster.members.length} of ${roster.publishedCount} ${noun} are on record here.`}{" "}
               A hatched country may be a member too.
             </p>
           ) : null}

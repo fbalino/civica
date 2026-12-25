@@ -1,708 +1,229 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useId, useMemo, useState } from "react";
-import { CountryFlag } from "@/components/CountryFlag";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+
+import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
-import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
-import { InfoTip } from "@/components/editorial/Tooltip";
+import { SectionNav } from "@/components/SectionNav";
+import { SourceDotLegend } from "@/components/SourceDot";
 import { Button } from "@/components/editorial/Button";
-import {
-  CountrySearchCombobox,
-  type CountrySearchOption,
-} from "@/components/CountrySearchCombobox";
-import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
-import type {
-  CountryElectionCoverage,
-  ElectionCountry,
-  ElectionCoverage,
-  ElectionResult,
-  ElectionSource,
-  ElectionsPageModel,
-  PastElection,
-  UpcomingElection,
-} from "@/lib/elections/page-model";
-import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
-import { Tag } from "@/components/editorial/Tag";
-import { Note, EmptyState } from "@/components/editorial/Notice";
-import { Select, Filters } from "@/components/editorial/Field";
-import { Toggle } from "@/components/editorial/Toggle";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { Checkbox, Filters, Select } from "@/components/editorial/Field";
+import { EmptyState, Notice, Note } from "@/components/editorial/Notice";
+import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
-import { StatPair, StatPairs } from "@/components/country/StatPair";
+import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
+import type { CountryElectionCoverage, ElectionsPageModel, PastElection, UpcomingElection } from "@/lib/elections/page-model";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { plural } from "@/lib/text/plural";
+import { ElectionSourceDot, SOURCE_SCOPE, VoteRows } from "@/components/elections/VoteRows";
 
-/** Every dot on the page references one shared provenance legend. */
-const SOURCE_SCOPE = "elections";
-
-const NO_COVERAGE: CountryElectionCoverage = {
-  historicalRecords: 0,
-  sourceDatedFuture: 0,
-  datePassed: 0,
-  hasProjection: false,
-  compiledResults: 0,
-};
-
-const EMPTY_MODEL: ElectionsPageModel = {
-  countries: [],
-  sources: [],
-  upcoming: [],
-  datePassed: [],
-  lapsedEstimates: 0,
-  past: [],
-};
-
-const REGIONS = [
-  "All Regions",
-  "Africa",
-  "Americas",
-  "Asia",
-  "Europe",
-  "Oceania",
-];
-const TYPES = ["All Types", "Presidential", "Legislative"];
-const REGION_CONTINENTS: Record<string, string[]> = {
+const REGIONS: Record<string, readonly string[]> = {
+  Africa: ["Africa"],
   Americas: ["North America", "South America"],
+  Asia: ["Asia"],
+  Europe: ["Europe"],
+  Oceania: ["Oceania"],
 };
+const ALL = "all";
+const TYPES = [
+  { value: ALL, label: "All" },
+  { value: "legislative", label: "Legislature" },
+  { value: "presidential", label: "President" },
+];
+/** Up to here a filtered list opens by itself: it is short enough to read. */
+const OPEN_UP_TO = 40;
 
-const ESTIMATE_NOTE =
-  "Civica-computed estimate from the chamber's term length — not a source-confirmed date.";
+/** Votes of one year on show at first. The rest of the year unfolds under them. */
+const FIRST = 12;
 
-function matchesRegion(
-  continent: string | null,
-  regionFilter: string,
-): boolean {
-  if (regionFilter === "All Regions") return true;
-  const acceptedContinents = REGION_CONTINENTS[regionFilter] ?? [regionFilter];
-  return continent !== null && acceptedContinents.includes(continent);
-}
+const hasSeats = ({ contests = [] }: PastElection) => contests.some(({ results }) => results?.length);
 
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return "TBD";
-  const d = new Date(dateStr + "T00:00:00Z");
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
+const NO_COVERAGE: CountryElectionCoverage = { historicalRecords: 0, sourceDatedFuture: 0, datePassed: 0, hasProjection: false, compiledResults: 0 };
 
-/** Estimated dates are only meaningful to the year; show "Est. 2029". */
-function formatEstimate(dateStr: string | null): string {
-  if (!dateStr) return "Est. TBD";
-  return `Est. ${dateStr.split("-")[0]}`;
-}
-
-function ElectionSourceDot({ source }: { source: ElectionSource | null }) {
-  return source ? <SourceDot {...source} legendScope={SOURCE_SCOPE} /> : null;
-}
-
+/**
+ * The reader's own way into the record: one country, or the past votes by
+ * year. What needs no choice, the calendar and the notes, is drawn on the
+ * server and passed in.
+ */
 export default function ElectionsClient({
   elections,
-  coverage,
   countryCoverage,
+  next,
+  record,
 }: {
   /** Null when the election records could not be read. */
   elections: ElectionsPageModel | null;
-  coverage: ElectionCoverage;
-  /** Audited coverage by country slug; a missing slug has no records. */
+  /** Checked coverage by country slug; a missing slug has no records. */
   countryCoverage: Record<string, CountryElectionCoverage>;
+  next?: ReactNode;
+  record?: ReactNode;
 }) {
-  const [regionFilter, setRegionFilter] = useState("All Regions");
-  const [typeFilter, setTypeFilter] = useState("All Types");
-  // Country narrowing via the hero typeahead (mirrors the /country landing tab).
-  const [countryFilter, setCountryFilter] =
-    useState<CountrySearchOption | null>(null);
-
-  const available = elections !== null;
-  const { countries, sources, upcoming, datePassed, lapsedEstimates, past } =
-    elections ?? EMPTY_MODEL;
-  const projectionCount = upcoming.filter((row) => row.projected).length;
-  const sourceAt = (index: number | null) =>
-    index === null ? null : sources[index];
-  const selectedCoverage = countryFilter
-    ? (countryCoverage[countryFilter.slug] ?? NO_COVERAGE)
-    : null;
-
-  const [filteredUpcoming, filteredDatePassed, filteredRecent] = useMemo(() => {
-    const passesFilters = (row: { country: number; type: string | null }) => {
-      const country = countries[row.country];
-      if (countryFilter && country.slug !== countryFilter.slug) return false;
-      if (!matchesRegion(country.continent, regionFilter)) return false;
-      return (
-        typeFilter === "All Types" ||
-        row.type?.toLowerCase() === typeFilter.toLowerCase()
-      );
-    };
-    return [
-      upcoming.filter(passesFilters),
-      datePassed.filter(passesFilters),
-      past.filter(passesFilters),
-    ];
-  }, [
-    countries,
-    upcoming,
-    datePassed,
-    past,
-    regionFilter,
-    typeFilter,
-    countryFilter,
-  ]);
-
-  const filteredProjectionCount = filteredUpcoming.filter(
-    (row) => row.projected,
-  ).length;
-  const filteredSourceDatedCount =
-    filteredUpcoming.length - filteredProjectionCount;
-
-  // Past events arrive newest first, so each year is one run of rows.
-  const recentByYear = useMemo(() => {
-    const years: Array<{ year: string; items: PastElection[] }> = [];
-    for (const row of filteredRecent) {
-      const year = row.date?.slice(0, 4);
-      if (!year) continue;
-      const current = years.at(-1);
-      if (current?.year === year) current.items.push(row);
-      else years.push({ year, items: [row] });
-    }
-    return years;
-  }, [filteredRecent]);
-
-  const anyFilterActive =
-    countryFilter !== null ||
-    regionFilter !== "All Regions" ||
-    typeFilter !== "All Types";
-
+  const [country, setCountry] = useState<CountrySearchOption | null>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const close = () => {
+    setCountry(null);
+    // The button that had the focus is gone; the next country is asked for here.
+    search.current?.focus();
+  };
   return (
     <>
       <PageHeader
-        /* PUBLIC_CLAIM: elections.qualified-corpus */
         titleId="elections-hero-title"
-        title="National election records, audited row by row"
+        title="National elections, past and next"
         description={
           <>
-            Latest legislative contests, uneven presidential history, and
-            separately labelled term-length projections. Coverage limitations
-            and unresolved-row counts remain visible.
+            Who holds the seats after each country&rsquo;s last legislative vote, how many people voted, and when the next vote is due, with
+            how sure that date is.
           </>
         }
       >
-        <CountrySearchCombobox
-            placeholder="Filter by country&hellip;"
-            ariaLabel="Filter elections by country"
-            onSelect={(c) => setCountryFilter(c)}
-          />
+        <CountrySearchCombobox fieldRef={search} placeholder="Find a country&hellip;" ariaLabel="Find a country's elections" onSelect={setCountry} />
       </PageHeader>
-
-      <div className="cv-container elections-body">
-        <SourceDotLegend scope={SOURCE_SCOPE} dots={sources} />
-        <div className="elections-stats">
-          <StatPairs>
-            <StatPair label="Elections on record" value={coverage.qualifiedEvents} />
-            <StatPair label="Sovereign jurisdictions" value={coverage.sovereignJurisdictions} />
-            <StatPair label="Dates still ahead" value={available ? upcoming.length - projectionCount : null} absence="Unavailable" />
-            <StatPair label="Due-date projections" value={available ? projectionCount : null} absence="Unavailable" />
-          </StatPairs>
-        </div>
-
-        {/* Explainer link — how electoral systems turn votes into seats */}
-        <a
-          href="/elections/systems"
-          className="elections-explainer-link"
-        >
-          <span className="elections-explainer-link__body">
-            <span className="elections-explainer-link__eyebrow">Explainer</span>
-            <span className="elections-explainer-link__title">
-              How electoral systems work
-            </span>
-            <span className="elections-explainer-link__dek">
-              First past the post, proportional, mixed-member, ranked choice,
-              and two-round — illustrated with sourced country records.
-            </span>
-          </span>
-          <span className="elections-explainer-link__arrow" aria-hidden="true">
-            →
-          </span>
-        </a>
-
-        <Note>
-          <strong>Date semantics:</strong> election dates are Gregorian calendar
-          dates without a time of day or source time zone. UTC is used only to
-          prevent browser date shifts; it does not mean the event occurs at
-          midnight UTC. Projections are shown at year precision. Civica last
-          audited these records on {formatDate(coverage.asOf)}; an election
-          dated after that whose day has gone by is listed as &ldquo;
-          {DATE_PASSED_LABEL}&rdquo;.
-        </Note>
-
-        <div
-          className="elections-exports"
-        >
-          <Button
-            href="/api/v1/elections?format=json"
-            variant="secondary"
-            size="sm"
-          >
-            Export qualified JSON
-          </Button>
-          <Button
-            href="/api/v1/elections?format=csv"
-            variant="secondary"
-            size="sm"
-          >
-            Export qualified CSV
-          </Button>
-          <Note>
-            Rights-filtered: restricted IPU and IDEA rows and fields are named in the withheld manifest, not silently omitted.
-          </Note>
-        </div>
-
-        {/* Filters */}
-        <Filters label="Filter election records">
-          <Select
-            label="Region"
-            value={regionFilter}
-            options={REGIONS.map((region) => ({ value: region, label: region }))}
-            onValueChange={setRegionFilter}
-          />
-          <SegmentedControl
-            ariaLabel="Type of election"
-            value={typeFilter}
-            options={TYPES.map((type) => ({ value: type, label: type }))}
-            onChange={setTypeFilter}
-          />
-          {countryFilter && (
-            <Toggle on onClick={() => setCountryFilter(null)} aria-label={`Clear country filter: ${countryFilter.name}`}>
-              {countryFilter.name}
-              <X aria-hidden />
-            </Toggle>
-          )}
-        </Filters>
-
-        <p className="sr-only" aria-live="polite">
-          {filteredUpcoming.length} future records,{" "}
-          {filteredDatePassed.length} with a passed date, and{" "}
-          {filteredRecent.length} historical records match the current filters.
-        </p>
-
-        {countryFilter && selectedCoverage && (
-          <Note>
-            <strong>{countryFilter.name} coverage:</strong>{" "}
-            {selectedCoverage.historicalRecords > 0
-              ? `${selectedCoverage.historicalRecords} past ${selectedCoverage.historicalRecords === 1 ? "election" : "elections"} on record`
-              : "no past election on record"}
-            ; {selectedCoverage.compiledResults > 0
-              ? `${selectedCoverage.compiledResults} with compiled results`
-              : "results not compiled"}
-            ; {selectedCoverage.sourceDatedFuture > 0
-              ? `${selectedCoverage.sourceDatedFuture} future ${selectedCoverage.sourceDatedFuture === 1 ? "date" : "dates"} from a source`
-              : "no future date from a source"}
-            {selectedCoverage.datePassed > 0
-              ? `; ${selectedCoverage.datePassed} whose date has passed without a recorded result`
-              : ""}
-            ; {selectedCoverage.hasProjection
-              ? "a term-length projection is available"
-              : "no term-length projection is available"}.
-            {selectedCoverage.historicalRecords === 0 &&
-              selectedCoverage.sourceDatedFuture === 0 &&
-              selectedCoverage.datePassed === 0 &&
-              !selectedCoverage.hasProjection && (
-                <> No election row in the audited release is qualified for public display.</>
-              )}
-          </Note>
+      <SectionNav
+        items={[
+          { id: "next", label: "Next votes" },
+          { id: "terms", label: "Terms ending" },
+          { id: "past", label: "Past votes" },
+          { id: "record", label: "About this record" },
+        ].filter(({ id }) => elections !== null || id === "record")}
+      />
+      <div className="page politics">
+        {elections ? (
+          <>
+            <SourceDotLegend scope={SOURCE_SCOPE} dots={elections.sources} />
+            <p className="sr-only" role="status">
+              {country ? `Elections in ${country.name} are shown above the calendar.` : null}
+            </p>
+            {country ? <CountryVotes country={country} coverage={countryCoverage[country.slug] ?? NO_COVERAGE} elections={elections} onClear={close} /> : null}
+            {next}
+            <PastVotes elections={elections} />
+          </>
+        ) : (
+          <Notice tone="warning">
+            <p>Election records are temporarily unavailable. This does not mean that no elections are on record.</p>
+          </Notice>
         )}
-
-        {filteredDatePassed.length > 0 && (
-          <section className="elections-section">
-            <div className="index-continent-header">
-              <h2 className="index-continent-title">{DATE_PASSED_LABEL}</h2>
-              <div className="index-continent-meta">
-                <span>
-                  {filteredDatePassed.length}{" "}
-                  {filteredDatePassed.length === 1 ? "election" : "elections"}
-                </span>
-              </div>
-            </div>
-            <EmptyState title="These recorded dates have gone by.">
-              <p>Civica has not yet checked whether each vote took place or recorded its result.</p>
-            </EmptyState>
-            <div className="index-card-grid">
-              {filteredDatePassed.map((row) => (
-                <DatedElectionCard
-                  key={row.id}
-                  election={row}
-                  country={countries[row.country]}
-                  source={sourceAt(row.source)}
-                  hasPassed
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Upcoming Elections */}
-        {filteredUpcoming.length > 0 && (
-          <section
-            className="elections-section"
-          >
-            <div className="index-continent-header">
-              <h2 className="index-continent-title">
-                Dates still ahead and due-date projections
-              </h2>
-              <div className="index-continent-meta">
-                <span>
-                  {filteredSourceDatedCount} events dated by a source ·{" "}
-                  {filteredProjectionCount} projected from term length
-                </span>
-              </div>
-            </div>
-            <div className="index-card-grid">
-              {filteredUpcoming.map((row) => (
-                <DatedElectionCard
-                  key={row.id}
-                  election={row}
-                  country={countries[row.country]}
-                  source={sourceAt(row.source)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-        {lapsedEstimates > 0 && !anyFilterActive && (
-          <Note>
-            {lapsedEstimates}{" "}
-            {lapsedEstimates === 1
-              ? "term-length estimate is left out because its year has"
-              : "term-length estimates are left out because their year has"}{" "}
-            ended and Civica has no newer date.
-          </Note>
-        )}
-        {filteredUpcoming.length === 0 && (
-          <section
-            className="elections-section"
-          >
-            <div className="index-continent-header">
-              <h2 className="index-continent-title">
-                Dates still ahead and due-date projections
-              </h2>
-            </div>
-            <EmptyState
-              title={
-                !available
-                ? "Election records are temporarily unavailable."
-                : anyFilterActive
-                  ? "No future date or term-length projection matches these filters."
-                  : "No future date or term-length projection is on record."
-              }
-            />
-          </section>
-        )}
-
-        {/* Audited historical timeline. Result rows are an optional enhancement;
-            absence is rendered as a research-coverage state, not a blank card. */}
-        <section>
-          <div className="index-continent-header">
-            <h2 className="index-continent-title">Historical Timeline</h2>
-            <div className="index-continent-meta">
-              {available ? (
-                filteredRecent.length === 1 ? (
-                  <span>1 past election</span>
-                ) : (
-                  <span>{filteredRecent.length} past elections</span>
-                )
-              ) : (
-                <span>Data temporarily unavailable</span>
-              )}
-            </div>
-          </div>
-
-          <EmptyState title="Where a card lists seats, the bars compare seats won, not votes." />
-
-          <div className="elections-timeline">
-            {recentByYear.map(({ year, items }) => (
-              <div key={year}>
-                <div className="elections-timeline__year">{year}</div>
-                {items.map((election) => (
-                  <TimelineCard
-                    key={election.id}
-                    election={election}
-                    country={countries[election.country]}
-                    source={sourceAt(election.source)}
-                    turnoutSource={sourceAt(election.turnout?.source ?? null)}
-                  />
-                ))}
-              </div>
-            ))}
-
-            {recentByYear.length === 0 && (
-              <EmptyState
-                title={
-                  !available
-                  ? "Election data is temporarily unavailable."
-                  : anyFilterActive
-                    ? "No past election matches the current filters."
-                    : "No past election is on record."
-                }
-              />
-            )}
-          </div>
-        </section>
-
-        {/* Audited corpus scope and source-rights posture. */}
-        <section className="elsys-sources source-note">
-          <p>
-            <strong>Qualification:</strong> the {coverage.baselineRows}-row
-            baseline was audited as of {formatDate(coverage.asOf)}. It
-            supports {coverage.qualifiedEvents} elections across{" "}
-            {coverage.legislativeJurisdictions} jurisdictions with
-            legislative records and {coverage.presidentialJurisdictions}{" "}
-            with presidential records. {coverage.quarantinedRows} rows are
-            withheld for provenance, identity, precision, status, or
-            duplication problems. The {coverage.projectionGroups} public
-            country/type projections show the earliest estimated due year,
-            consolidate overlapping chamber-derived rows, and remain
-            separate from source-dated future records.
-          </p>
-          <p>
-            <strong>Sources and rights:</strong> legislative dates and
-            qualified party-seat records use{" "}
-            <a
-              href="https://data.ipu.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              IPU Parline
-            </a>{" "}
-            (statement license CC BY-NC-SA 4.0); presidential dates use{" "}
-            <a
-              href="https://www.wikidata.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Wikidata
-            </a>{" "}
-            (CC0); {coverage.turnoutRows} turnout fields use{" "}
-            <a
-              href="https://www.idea.int/data-tools/data/voter-turnout-database"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              International IDEA
-            </a>{" "}
-            (statement license CC BY-NC-SA 4.0). Civica&rsquo;s formal
-            rights review is {coverage.ipuRightsReview} for IPU and{" "}
-            {coverage.ideaRightsReview} for IDEA, so their data stays out of
-            the public bulk export. Kosovo and Taiwan account for{" "}
-            {coverage.limitedRecognitionJurisdictions} limited-recognition
-            jurisdiction records and remain outside sovereign-state totals.
-          </p>
-        </section>
+        {record}
       </div>
     </>
   );
 }
 
-function DatedElectionCard({
-  election,
-  country,
-  source,
-  hasPassed = false,
-}: {
-  election: UpcomingElection;
-  country: ElectionCountry;
-  source: ElectionSource | null;
-  /** The recorded date is behind the render date and no outcome is recorded. */
-  hasPassed?: boolean;
-}) {
+/** Everything on record for the country a reader asked for. */
+function CountryVotes({ country, coverage, elections, onClear }: { country: CountrySearchOption; coverage: CountryElectionCoverage; elections: ElectionsPageModel; onClear: () => void }) {
+  const { countries, sources, upcoming, datePassed, termOver, past } = elections;
+  const mine = <Row extends { country: number }>(rows: readonly Row[]) => rows.filter((row) => countries[row.country].slug === country.slug);
+  const votes = mine(past);
+  const next = [
+    ...mine(datePassed).map((row) => ({ row, basis: DATE_PASSED_LABEL })),
+    ...mine(termOver).map((row) => ({ row, basis: "Counted from the length of the term, which has run out. No newer vote is on record" })),
+    ...mine(upcoming).map((row) => ({
+      row,
+      basis: row.projected
+        ? "From the length of the term, no source has confirmed it"
+        : row.status === "tentative"
+          ? "Tentative date in the source"
+          : "Date from the source, not verified elsewhere",
+    })),
+  ];
+  const nothing = votes.length === 0 && next.length === 0;
   return (
-    <article className="index-country-card" data-source-dot-group>
-      <div className="index-card-top">
-        <CountryFlag iso2={country.iso2} size={28} decorative />
-        <div className="index-card-name-block">
-          <a className="index-card-name" href={`/country/${country.slug}`}>
-            {country.name}
-          </a>
-          <span className="index-card-capital elections-upcoming__type">
-            {election.type} election
-          </span>
-        </div>
-      </div>
-      <div className="index-card-bottom">
-        <div className="index-card-data elections-upcoming__date">
-          {election.projected ? (
-            // Civica-computed estimate: muted, distinct from a source date,
-            // with the mandated InfoTip.
-            <>
-              <span className="index-card-datum elections-upcoming__estimate">
-                {formatEstimate(election.date)}
-              </span>
-              <InfoTip content={ESTIMATE_NOTE} label="About this estimate" />
-            </>
-          ) : (
-            <span className="index-card-datum elections-upcoming__source-date">
-              {formatDate(election.date)}
-            </span>
-          )}
-          <ElectionSourceDot source={source} />
-        </div>
-        {hasPassed ? (
-          <span className="index-card-datum index-card-datum--dim">
-            {DATE_PASSED_LABEL}
-          </span>
-        ) : (
-          !election.projected &&
-          election.status && (
-            <span className="index-card-datum index-card-datum--dim">
-              {election.status === "tentative"
-                ? "Tentative source date"
-                : election.status === "source_dated"
-                  ? "Source-dated; schedule not independently verified"
-                  : election.status.replaceAll("_", " ")}
-            </span>
-          )
-        )}
-      </div>
-    </article>
-  );
-}
-
-function TimelineCard({
-  election,
-  country,
-  source,
-  turnoutSource,
-}: {
-  election: PastElection;
-  country: ElectionCountry;
-  source: ElectionSource | null;
-  turnoutSource: ElectionSource | null;
-}) {
-  const [expanded, setExpanded] = useState(true);
-  const contentId = useId();
-  const { turnout, results, related, system } = election;
-  const branch =
-    election.type?.toLowerCase() === "legislative" ? "legislative" : "executive";
-  const hasCompiledResults =
-    results.length > 0 || related.some((contest) => contest.results.length > 0);
-
-  return (
-    <div className={`elections-event elections-event--${branch}`}>
-      <div className="cv-card" data-source-dot-group>
-        <div className="elections-event__header">
-          <div className="elections-event__country">
-            <CountryFlag iso2={country.iso2} size={24} decorative />
-            <span className="elections-event__name">{country.name}</span>
-          </div>
-          <Tag tone={branch === "legislative" ? "none" : "none"}>
-            {election.type}
-          </Tag>
-        </div>
-
-        <Button
-          variant="text"
-          size="sm"
-          aria-expanded={expanded}
-          aria-controls={contentId}
-          onClick={() => setExpanded((current) => !current)}
-        >
-          {expanded ? "Hide details" : "Show details"}
-          <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
+    <section className="politics-section" aria-label={`Elections in ${country.name}`}>
+      <div className="politics-section__head">
+        <h2>{country.name}</h2>
+        <Button variant="secondary" size="sm" onClick={onClear}>
+          Close<span className="sr-only"> {country.name}</span>
         </Button>
-
-        <div className="elections-event__meta">
-          <span className="elections-event__sourced">
-            {formatDate(election.date)}
-            <ElectionSourceDot source={source} />
-          </span>
-          {system && (
-            <a
-              href={system.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="elections-event__system"
-            >
-              {system.label}
-              <ElectionSourceDot source={source} />
-            </a>
-          )}
-        </div>
-
-        <div id={contentId} hidden={!expanded}>
-          {/* Turnout — quiet stat, tabular numerals, sourced to IDEA. */}
-          {turnout && (
-            <div className="elections-turnout">
-              <div className="elections-turnout__label">
-                <span className="elections-event__sourced">
-                  Voter Turnout
-                  <ElectionSourceDot source={turnoutSource} />
-                </span>
-                <span className="elections-turnout__value">
-                  {turnout.percent}%
-                </span>
-              </div>
-              <div className="elections-turnout__track">
-                <div
-                  className="elections-turnout__fill"
-                  style={{ width: `${turnout.percent}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          {results.length > 0 && <ResultsBar results={results} />}
-
-          {!hasCompiledResults && (
-            <EmptyState title="Results have not been compiled for this election." />
-          )}
-
-          {related.map((contest) => (
-            <div key={contest.id} className="cv-card">
-              <p>
-                <strong>{contest.name ?? "Related chamber contest"}</strong>
-                {" · "}
-                {formatDate(contest.date)}
-              </p>
-              {contest.results.length > 0 ? (
-                <ResultsBar results={contest.results} />
-              ) : (
-                <EmptyState title="Results have not been compiled for this chamber contest." />
-              )}
-            </div>
-          ))}
-        </div>
       </div>
-    </div>
+      {nothing ? (
+        <EmptyState title={`No election in ${country.name} is on record.`}>
+          <p>Civica holds nothing it can show for this country. That does not mean it holds no elections.</p>
+        </EmptyState>
+      ) : (
+        <>
+          <Note>
+            {votes.length > 0 ? `${plural(votes.length, "past vote")} on record, ${coverage.compiledResults > 0 ? "with" : "without"} seats by party` : "No past vote on record"}
+            {next.length === 0 ? ". No date or estimate for the next one." : "."}
+          </Note>
+          {next.length > 0 ? (
+            <ul className="next-rows">
+              {next.map(({ row, basis }) => (
+                <li key={row.id} data-source-dot-group>
+                  <b>{row.type === "presidential" ? "President" : "Legislature"}</b>
+                  <span>
+                    <NextDate row={row} /> <ElectionSourceDot source={row.source === null ? null : sources[row.source]} />
+                  </span>
+                  <span>{basis}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <VoteRows rows={votes} countries={countries} sources={sources} withYear />
+        </>
+      )}
+    </section>
   );
 }
 
-function ResultsBar({ results }: { results: ElectionResult[] }) {
-  const usesSeats = results.some((result) => result.seats != null);
-  const valueOf = (result: ElectionResult) =>
-    (usesSeats ? result.seats : result.votesPercent) ?? 0;
-  const maxValue = Math.max(...results.map(valueOf), 1);
+const NextDate = ({ row: { projected, date } }: { row: UpcomingElection }) => (
+  <>{!date ? "Day not on record" : projected ? `Est. ${date.slice(0, 4)}` : formatPublicDate(date, "long")}</>
+);
+
+/** Every past vote, folded by year. The newest year stands open. */
+function PastVotes({ elections: { countries, sources, past } }: { elections: ElectionsPageModel }) {
+  const [region, setRegion] = useState(ALL);
+  const [type, setType] = useState(ALL);
+  const [withSeats, setWithSeats] = useState(false);
+  const shown = useMemo(
+    () =>
+      past.filter((row) => {
+        const { continent } = countries[row.country];
+        if (region !== ALL && !(continent && REGIONS[region].includes(continent))) return false;
+        return (type === ALL || row.type === type) && (!withSeats || hasSeats(row));
+      }),
+    [countries, past, region, type, withSeats],
+  );
+  // Newest first, so each year is one run of rows.
+  const years = useMemo(() => [...Map.groupBy(shown, ({ date }) => date?.slice(0, 4) ?? "Year not on record")], [shown]);
+  const filtered = region !== ALL || type !== ALL || withSeats;
+  const seated = past.filter(hasSeats).length;
 
   return (
-    <div className="elections-results">
-      {results.map((result, index) => (
-        <div key={index} className="elections-result">
-          <span className="elections-result__name">{result.label}</span>
-          <div className="elections-result__track">
-            <div
-              className="elections-result__fill"
-              style={{
-                width: `${Math.round((valueOf(result) / maxValue) * 10000) / 100}%`,
-                background: result.color,
-              }}
-            />
-          </div>
-          <span className="elections-result__value">
-            {result.seats != null
-              ? seatCountLabel(result.seats)
-              : !usesSeats && result.votesPercent != null
-                ? `${result.votesPercent}%`
-                : ""}
-          </span>
-        </div>
-      ))}
-    </div>
+    <section id="past" className="politics-section">
+      <SectionHeader
+        title="Past votes"
+        dek={`${plural(past.length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
+      />
+      <Filters label="Filter past votes">
+        <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...Object.keys(REGIONS).map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />
+        <SegmentedControl ariaLabel="What was elected" value={type} options={TYPES} onChange={setType} />
+        <Checkbox label="Only with seats by party" checked={withSeats} onChange={(event) => setWithSeats(event.target.checked)} />
+      </Filters>
+      <p className="politics-count" role="status">
+        {shown.length === 1 ? "1 past vote" : `${formatPublicNumber(shown.length)} past votes`}
+      </p>
+      {years.length === 0 ? <EmptyState title={past.length === 0 ? "No past vote is on record." : "No past vote matches these filters."} /> : null}
+      <div key={`${region} ${type} ${withSeats}`} className="politics-years">
+        {years.map(([year, rows], i) => {
+          const seats = rows.filter(hasSeats).length;
+          return (
+            <Disclosure
+              key={year}
+              open={i === 0 || (filtered && shown.length <= OPEN_UP_TO)}
+              summary={<span className="politics-year">{year}</span>}
+              meta={`${plural(rows.length, "vote")}${seats > 0 ? `, ${formatPublicNumber(seats)} with seats` : ""}`}
+            >
+              <VoteRows rows={rows.slice(0, FIRST)} countries={countries} sources={sources} />
+              {rows.length > FIRST ? (
+                <Disclosure look="line" summary={`The other ${rows.length - FIRST} in ${year}`}>
+                  <VoteRows rows={rows.slice(FIRST)} countries={countries} sources={sources} />
+                </Disclosure>
+              ) : null}
+            </Disclosure>
+          );
+        })}
+      </div>
+    </section>
   );
 }

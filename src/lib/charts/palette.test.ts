@@ -14,6 +14,7 @@ import {
   CHART_SEQUENTIAL,
   BRANCH_COLORS,
   CHART_TINTS,
+  ELECTORAL_SYSTEM_COLORS,
   needsEdge,
   partySlotsBeside,
   PUBLISHER_COLORS,
@@ -32,6 +33,7 @@ const SETS = {
   party: CHART_PARTY,
   publisher: Object.values(PUBLISHER_COLORS),
   branch: Object.values(BRANCH_COLORS),
+  system: Object.values(ELECTORAL_SYSTEM_COLORS),
   sequential: CHART_SEQUENTIAL,
   below: [CHART_DIVERGING[1], CHART_DIVERGING[0]],
   above: CHART_DIVERGING.slice(3),
@@ -53,7 +55,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`${theme}: every mark colour, or the edge the kit gives a pale one, stands 3:1 off the page and off a card`, () => {
     // As charts.css works the edge out: the same hue, moved inside these two lightnesses.
     const [low, high] = ["--chart-edge-low", "--chart-edge-high"].map((name) => Number(tokens.get(name)));
-    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
       assert.ok(inGamut(color(reference)), `${reference} is outside sRGB`);
       const seen = needsEdge(reference) ? withLightness(color(reference), low, high) : color(reference);
       for (const surface of surfaces) {
@@ -67,6 +69,14 @@ for (const theme of ["light", "dark"] as const) {
     for (const [a, b] of pairsOf(SETS.regime.map(color))) {
       assert.ok(difference(a, b) >= 15);
       assert.ok(colorBlindDifference(a, b) >= 8);
+    }
+  });
+
+  test(`${theme}: any two electoral systems can touch on a map, and none passes for a party of the diagrams beside it`, () => {
+    const systems = SETS.system.map(color);
+    for (const [a, b] of pairsOf(systems)) assert.ok(difference(a, b) >= 15 && colorBlindDifference(a, b) >= 8, `${toHex(a)} and ${toHex(b)}`);
+    for (const party of CHART_PARTY.slice(0, 3).map(color)) {
+      for (const system of systems) assert.ok(difference(party, system) >= 12, `${toHex(party)} and ${toHex(system)}`);
     }
   });
 
@@ -114,7 +124,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`${theme}: a label printed on any filled mark is readable`, () => {
     const lightness = (name: string) => Number(tokens.get(name));
     const grey = (value: number) => [value ** 3, value ** 3, value ** 3] as const;
-    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.publisher, ...SETS.branch, ...CHART_SEQUENTIAL, CHART_NEUTRAL, CHART_SELECTED]) {
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.publisher, ...SETS.branch, ...SETS.system, ...CHART_SEQUENTIAL, CHART_NEUTRAL, CHART_SELECTED]) {
       // The rule for `.chart-label[data-on-fill]` in charts.css.
       const dark = oklab(color(reference))[0] < lightness("--chart-ink-turn");
       const ratio = contrast(grey(lightness(dark ? "--chart-ink-high" : "--chart-ink-low")), color(reference));
@@ -148,13 +158,15 @@ test("every party slot steps aside for a sourced colour that looks like it, in e
   assert.deepEqual(partySlotsBeside([undefined, CHART_PARTY[2]]), CHART_PARTY.filter((slot) => slot !== CHART_PARTY[2]));
 });
 
-test("a colour from a source stands off the page in both themes, whether it is pale or nearly black", () => {
+test("a colour from a source stands 3:1 off both pages, by itself, by its edge, or lifted whole", () => {
   assert.ok(needsEdge("#ffed00") && needsEdge("var(--party-2)"));
-  assert.ok(!needsEdge("var(--party-1)") && !needsEdge(undefined));
+  assert.ok(!needsEdge("var(--party-1)") && !needsEdge("#1a73c8") && !needsEdge(undefined));
+  const registered = [...new Set(readFileSync("src/lib/data/party-color-registry.json", "utf8").match(/#[\da-f]{6}\b/gi))];
+  assert.ok(registered.includes("#6F2236"), "MORENA, the darkest that is drawn large");
   for (const theme of ["light", "dark"] as const) {
     const { tokens, surfaces } = themeColors(theme);
     const [low, high, lifted] = ["--chart-edge-low", "--chart-edge-high", "--chart-lifted"].map((name) => Number(tokens.get(name)));
-    for (const recorded of ["#000000", "#0b2a6f", "#e3000f", "#ffed00", "#ffffff"]) {
+    for (const recorded of [...registered, "#000000", "#0b2a6f", "#e3000f", "#ffffff"]) {
       const own = [1, 3, 5].map((at) => toLinear(parseInt(recorded.slice(at, at + 2), 16) / 255)) as [number, number, number];
       // On a dark page a mark under the lowest edge is lifted whole.
       const swallowed = oklab(own)[0] < low;

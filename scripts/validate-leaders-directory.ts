@@ -115,7 +115,7 @@ const sourceContracts: Array<[string, string[]]> = [
       "SearchField",
       "DataTable",
       "co-leadership",
-      "dual office",
+      "Head of state and of government",
       "SourceDot",
       "/api/citations/person/",
     ],
@@ -123,8 +123,8 @@ const sourceContracts: Array<[string, string[]]> = [
   [
     "src/app/(reader)/leaders/page.tsx",
     [
-      "Missing portraits, dates, or records remain missing",
-      "Each record shows the date Civica retrieved it from Wikidata",
+      "it never means that a country has no leader",
+      "Civica read these records from Wikidata on",
     ],
   ],
 ];

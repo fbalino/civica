@@ -131,7 +131,7 @@ export const REDIRECTS: CivicaRedirect[] = [
   },
   {
     source: "/atlas/organizations",
-    destination: "/organizations/un",
+    destination: "/organizations",
     permanent: true,
   },
   {

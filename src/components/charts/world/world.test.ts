@@ -104,6 +104,15 @@ test("a partial roster never calls a country a non-member", () => {
   assert.match(html, /<use href="\/world\.svg#BRA" data-place="BRA"[^>]*style="fill:url\(#hatch/);
 });
 
+test("a roster that counts observers never calls them members", () => {
+  const html = render(h(MembershipMap, {
+    title: "Members", source: "S.", countries, scopeLabel: "Sovereign states", noun: "members and observers",
+    roster: { coverage: "partial", members: [{ iso3: "URY", note: "Observer" }], publishedCount: 88 },
+  }));
+  assert.match(text(html), /1 of 88 members and observers are on record here/);
+  assert.match(tableOf(html), /Uruguay Member or observer on record\. Observer/);
+});
+
 test("a member that is not on the map is not lost silently", () => {
   assert.match(text(membership({ coverage: "complete", members: [{ iso3: "URY" }, { iso3: "ZZZ" }] })), /1 entry is not on the map/);
 });
@@ -188,7 +197,7 @@ test("a day is a dot, a month is a bar as long as the month, a year is never dra
 
 test("a contest outside the calendar is listed with its date, not dropped", () => {
   const html = text(calendar([contest("Aland", "2028-05-07"), contest("Borduria", "2032-11-02")]));
-  assert.match(html, /Outside the calendar, or known only by the year 2032, 1 contest Borduria legislative, Nov 2, 2032/);
+  assert.match(html, /Outside the calendar 2032, 1 contest Borduria legislative, Nov 2(?!, 2032)/);
 });
 
 test("sources that disagree are named with their dates", () => {
@@ -204,6 +213,13 @@ test("sources that agree are named, and nothing says they disagree", () => {
   assert.doesNotMatch(text(html), /disagree/);
   assert.doesNotMatch(html, /world-other-date/);
   assert.match(tableOf(html), /Tentative source date\. Wikidata: May 7, 2028/);
+});
+
+test("a contest with a branch takes its colour, and a past one stays pale", () => {
+  const html = calendar([contest("Aland", "2028-05-07", { branch: "legislative" }), contest("Borduria", "2028-06-07", { branch: "executive", contest: "Presidential" })]);
+  assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-leg\)/);
+  assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-exec\)/);
+  assert.match(text(html), /Day on record Legislative Presidential/);
 });
 
 test("a tentative date is an open mark, a past one is pale, and the key says both", () => {

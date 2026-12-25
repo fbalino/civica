@@ -328,7 +328,7 @@ test("source dots in one section share a tab stop and answer to arrow keys", asy
   expect(await last!.evaluate((element) => element === document.activeElement)).toBe(true);
 });
 
-test("source dots are the next Tab from the row or card the reader is on", async ({ page }) => {
+test("source dots are one Tab away from the row or card the reader is on", async ({ page }) => {
   const nextStopIsIn = (container: string) =>
     page.evaluate((selector) => {
       const focused = document.activeElement!;
@@ -339,12 +339,17 @@ test("source dots are the next Tab from the row or card the reader is on", async
     }, container);
 
   await openHydrated(page, "/elections");
-  const cards = page.locator(".cv-card[data-source-dot-group]");
+  const cards = page.locator(".vote-rows > li[data-source-dot-group]:visible");
   const hasCards = (await cards.count()) > 0;
   if (hasCards) {
-    await cards.last().getByRole("button", { name: "Hide details" }).focus();
-    await page.keyboard.press("Tab");
-    expect(await nextStopIsIn(".cv-card[data-source-dot-group]")).toBe(true);
+    // The day opens the row, so its dot is the stop just before the country, and arrows reach the others.
+    const row = cards.filter({ has: page.locator(".vote-rows__turnout .source-dot") }).last();
+    await row.getByRole("link").first().focus();
+    await page.keyboard.press("Shift+Tab");
+    const inRow = (selector: string) => row.evaluate((element, inside) => element.contains(document.activeElement) && document.activeElement!.matches(inside), selector);
+    expect(await inRow(".vote-rows__date .source-dot")).toBe(true);
+    await page.keyboard.press("ArrowRight");
+    expect(await inRow(".vote-rows__turnout .source-dot")).toBe(true);
   }
 
   await openHydrated(page, "/rankings");

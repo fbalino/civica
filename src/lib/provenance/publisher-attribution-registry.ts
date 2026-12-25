@@ -388,12 +388,13 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     summary:
       "Elections: projected election years carry the visible Est. label and an estimate note; results are publisher figures.",
     routes: ["/elections", "/compare"],
-    files: ["src/app/elections/ElectionsClient.tsx", "src/components/compare/CompareElections.tsx"],
+    files: ["src/app/elections/NextVotes.tsx", "src/app/elections/ElectionsClient.tsx", "src/components/compare/CompareElections.tsx"],
     origins: ["civica_calculation", "publisher_published"],
     disclosure: "visible_label",
     evidence: [
+      { file: "src/app/elections/NextVotes.tsx", mustContain: "`Est. ${" },
+      { file: "src/app/elections/NextVotes.tsx", mustContain: 'label="About this estimate"' },
       { file: "src/app/elections/ElectionsClient.tsx", mustContain: "`Est. ${" },
-      { file: "src/app/elections/ElectionsClient.tsx", mustContain: 'label="About this estimate"' },
       { file: "src/components/compare/CompareElections.tsx", mustContain: "`Est. ${" },
     ],
     verification: "static",
@@ -404,7 +405,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
       "Electoral systems: country counts per system are Civica's grouping of IPU records, stated on the page.",
     routes: ["/elections/systems"],
     files: [
-      "src/app/elections/systems/ElectoralSystemsClient.tsx",
+      "src/app/elections/systems/SystemSection.tsx",
       "src/app/elections/systems/page.tsx",
     ],
     origins: ["civica_calculation"],
@@ -524,18 +525,13 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
   {
     id: "parties.seat-share-and-ideology",
     summary:
-      "Party browser: seat share is Civica arithmetic on seat counts, and ideology labels are Civica buckets of V-Party positions.",
+      "Party browser: seat share is Civica arithmetic on seat counts and its column says so; V-Party positions are printed as V-Party's own figures, with the year they were coded.",
     routes: ["/parties"],
-    files: ["src/components/parties/PartyExplorer.tsx", "src/lib/parties/ideology-labels.ts"],
+    files: ["src/components/parties/PartyExplorer.tsx", "src/components/parties/PartyPositions.tsx"],
     origins: ["civica_calculation", "publisher_published"],
-    disclosure: "none",
-    evidence: [],
-    verification: "static",
-    exception: {
-      followUp: "F3",
-      approvedBy: "CLM-020",
-      reason: "Needs a party-browser design decision; recorded as follow-up F3.",
-    },
+    disclosure: "visible_label",
+    evidence: [{ file: "src/components/parties/PartyExplorer.tsx", mustContain: "meta: CIVICA_CALCULATION_LABEL" }],
+    verification: "unit",
   },
   {
     id: "api.metrics-strip-data",
@@ -600,13 +596,24 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Publisher figures side by side and the gap between them.",
   },
   {
-    file: "src/app/elections/ElectionsClient.tsx",
+    file: "src/app/elections/NextVotes.tsx",
     class: "surface",
     surfaceIds: ["elections.projected-dates"],
-    note: "Election dates, turnout, and results; projected years carry the Est. label.",
+    note: "Dates ahead on the calendar, and projected years, which carry the Est. label.",
   },
   {
-    file: "src/app/elections/systems/ElectoralSystemsClient.tsx",
+    file: "src/components/elections/VoteRows.tsx",
+    class: "publisher_values",
+    note: "Dates, turnout, and seats by party as the publishers give them.",
+  },
+  {
+    file: "src/app/elections/systems/page.tsx",
+    class: "surface",
+    surfaceIds: ["electoral-systems.counts"],
+    note: "World map of the systems, with Civica's counts beside the IPU dot.",
+  },
+  {
+    file: "src/app/elections/systems/SystemSection.tsx",
     class: "surface",
     surfaceIds: ["electoral-systems.counts"],
     note: "Country counts per electoral system beside the IPU dot.",
@@ -751,6 +758,17 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     class: "surface",
     surfaceIds: ["parties.seat-share-and-ideology"],
     note: "Party browser source line.",
+  },
+  {
+    file: "src/components/parties/PartyPositions.tsx",
+    class: "surface",
+    surfaceIds: ["parties.seat-share-and-ideology"],
+    note: "V-Party positions; the size of a dot is the seat share.",
+  },
+  {
+    file: "src/app/(reader)/leaders/page.tsx",
+    class: "records_only",
+    note: "The leaders' start dates; time in office is calendar arithmetic and says so.",
   },
   {
     file: "src/components/peer-grouping/PeerLensPanel.tsx",

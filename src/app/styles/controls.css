@@ -482,6 +482,15 @@
   flex: 1 1 22rem;
 }
 
+/* As tall as the boxes beside it */
+.filters .segmented__item {
+  min-height: calc(2.75rem + var(--hair));
+}
+
+.filters .segmented__set {
+  padding-block: 0;
+}
+
 @media (max-width: 640px) {
   .filters > :is(.field, .search-field) {
     flex-basis: 100%;

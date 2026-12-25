@@ -2,7 +2,7 @@ import { ChartFigure, type FigureText } from "@/components/charts";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { assignColors, formatChartValue, linearScale, partySlotsBeside, type ValueFormat } from "@/lib/charts";
 import { figureNotes, tickFormat } from "./figure";
-import { EARLIEST_CODED_YEAR, exclusionText, partyPositions, type PartyPosition } from "./party-positions";
+import { EARLIEST_CODED_YEAR, exclusionText, partyPositions, type CodedParty, type PartyPosition } from "./party-positions";
 import { RADIUS, radiusOf } from "./name-layers";
 import { PartyPlane, type PlacedParty } from "./PartyPlane";
 
@@ -18,13 +18,15 @@ export interface PartyAxis {
 }
 
 export interface PartyScatterProps extends FigureText {
-  /** The title must hold for every country, because readers can change it. */
+  /** The title must hold for every country, because readers can change it. `findingOf` speaks for one. */
   parties: readonly PartyPosition[];
   x: PartyAxis;
   y: PartyAxis;
   /** Country shown first, by key. Readers can pick another. */
   initialCountry: string;
   earliestYear?: number;
+  /** What the drawn parties of one country show. It stands over the drawing and changes with the country. */
+  findingOf?(country: string, parties: readonly CodedParty[]): string | undefined;
 }
 
 /**
@@ -36,12 +38,14 @@ export interface PartyScatterProps extends FigureText {
  * Everything is worked out and formatted here, on the server; only the plane,
  * whose country readers can change, runs in the browser.
  */
-export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earliestYear = EARLIEST_CODED_YEAR, notes, ...text }: PartyScatterProps) {
+export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earliestYear = EARLIEST_CODED_YEAR, findingOf, notes, ...text }: PartyScatterProps) {
   const { drawn, excluded } = partyPositions(parties, { earliest: earliestYear, scales: { x: xAxis.domain, y: yAxis.domain } });
+  const drawnIn = Map.groupBy(drawn, ({ country }) => country.key);
   const countries = [...new Map(parties.map(({ country: { key, name } }) => [key, name]))]
     .map(([key, name]) => ({
       key,
       name,
+      finding: drawnIn.has(key) ? findingOf?.(name, drawnIn.get(key) as CodedParty[]) : undefined,
       leftOut: excluded.filter(({ party }) => party.country.key === key).map((entry) => `${entry.party.name}: ${exclusionText(entry)}`).join("; "),
     }))
     .sort((a, b) => comparePublicLabels(a.name, b.name));

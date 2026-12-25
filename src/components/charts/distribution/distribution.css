@@ -168,12 +168,23 @@
     margin-top: 0;
   }
 
+  .chart-scatter__finding {
+    margin: var(--s-4) 0 0;
+    max-width: var(--chart-note-width);
+    font-size: var(--text-16);
+    color: var(--ink-1);
+  }
+
   .chart-stage .chart-scatter__key {
     margin: var(--s-3) 0 0;
     padding-left: var(--s-6);
     list-style: decimal;
     font-size: var(--text-13);
     color: var(--ink-1);
+  }
+
+  .chart-scatter__key .chart-key {
+    display: inline-block;
   }
 
   .chart-scatter__key > li {

@@ -365,6 +365,16 @@ test("people are sorted by start, and those the axis cannot hold are kept apart"
   assert.deepEqual([dated, undated, upcoming].map((group) => group.map(({ id }) => id)), [["o", "y", "n"], ["u"], ["f"]]);
 });
 
+test("the country is not said twice of someone whose office names it", () => {
+  const people = [
+    { id: "a", name: "Ann", office: "Prime Minister of Albania", place: "Albania", start: null },
+    { id: "b", name: "Ben", office: "Head of Government", place: "Zambia", start: null },
+    { id: "c", name: "Cat", office: "President", place: "Chile", start: "2020-01-01" },
+  ];
+  const html = render(h(TenureOverview, { ...frame, title: "Time in office", people, asOf: AS_OF }));
+  assert.match(textOf(html), /No start date on record Ann, Prime Minister of Albania Ben, Head of Government, Zambia/);
+});
+
 for (const [name, form] of [["timeline", TenureTimeline], ["overview", TenureOverview]] as const) {
   test(`the ${name} lists people without a start date in words, with no mark on the axis`, () => {
     const html = render(h(form, { ...frame, title: "Time in office", people, asOf: AS_OF }));

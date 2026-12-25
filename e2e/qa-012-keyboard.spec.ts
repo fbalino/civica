@@ -186,27 +186,14 @@ test.describe("QA-012 — keyboard journeys", () => {
     await expect(page.getByRole("tab", { selected: true })).toHaveText("Compare by topic");
   });
 
-  test("organization membership maps are one picture, with member links in the list", async ({
-    page,
-  }) => {
+  test("an organization's members are links in a list, whatever the map can do", async ({ page }) => {
     requireControlledFixtureDatabase();
-    await page.goto("/organizations/un", { waitUntil: "networkidle" });
-
-    const map = page.locator(".org-mini-map");
-    await expect(map).toBeVisible();
-    // The map is announced as a single image. The drawing's links are for the
-    // pointer: real addresses, no tab stops, hidden from assistive technology.
-    await expect(map).toHaveAttribute("aria-hidden", "true");
-    await expect(map.locator("a").first()).toHaveAttribute("href", /^\/country\//);
-    await expect(map.locator('a:not([tabindex="-1"])')).toHaveCount(0);
-    await expect(page.getByRole("img", { name: /membership map/ })).toHaveCount(1);
-
-    const countryLink = page.locator(".intl-mem-list--org a").first();
-    await expect(countryLink).toHaveAttribute("href", /^\/country\//);
-    await countryLink.focus();
-    await expect(countryLink).toBeFocused();
+    await page.goto("/organizations/eu", { waitUntil: "networkidle" });
+    const member = page.locator(".name-columns").getByRole("link", { name: "Austria" });
+    await member.focus();
+    await expect(member).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/country\//);
+    await expect(page).toHaveURL(/\/country\/austria/);
   });
 
   test("map and lightbox dialogs trap focus and restore their launchers", async ({

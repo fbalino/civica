@@ -5,6 +5,9 @@ import {
   annotateLeaderDirectory,
   leadershipCapacityFromSourceLabel,
   leaderDirectoryCountSummary,
+  leaderDirectoryEntries,
+  leadersOnce,
+  recentHalf,
   type LeaderDirectoryInput,
 } from "./directory";
 
@@ -75,4 +78,44 @@ test("co-leadership and dual office remain distinct states", () => {
     coLeadershipRows: 2,
     dualOfficeRows: 2,
   });
+});
+
+test("one person in both offices is one entry, head of state first, from the earlier start", () => {
+  const entries = leaderDirectoryEntries(
+    annotateLeaderDirectory([
+      input("ada", "head_of_government", { startDate: "2018-06-24" }),
+      input("ada", "head_of_state", { startDate: "2014-08-28" }),
+      input("ben", "head_of_government", { startDate: null, jurisdictionId: "j-2" }),
+    ]),
+  );
+  assert.deepEqual(entries.map(({ personId, since, offices }) => [personId, since, offices.map(({ type }) => type)]), [
+    ["ada", "2014-08-28", ["head_of_state", "head_of_government"]],
+    ["ben", undefined, ["head_of_government"]],
+  ]);
+});
+
+test("one monarch of two countries is an entry for each", () => {
+  const entries = leaderDirectoryEntries(annotateLeaderDirectory([input("rex", "head_of_state"), input("rex", "head_of_state", { termId: "t2", jurisdictionId: "j-2" })]));
+  assert.equal(entries.length, 2);
+});
+
+test("the recent half is the latest year that at least half of the starts reach", () => {
+  assert.deepEqual(recentHalf(["1973-09-15", "2020-01-01", "2022-05-01", "2022-07-01", "2025-01-01"]), { year: 2022, count: 3 });
+  assert.deepEqual(recentHalf(["2024-01-01"]), { year: 2024, count: 1 });
+  assert.equal(recentHalf([]), null);
+});
+
+test("a name in the leader's language is kept only where it differs", () => {
+  const form = (value: string) => ({ value, languageTag: "ru", languageLabel: "Russian", nameRole: "native" });
+  const [same] = leaderDirectoryEntries(annotateLeaderDirectory([input("ada", "head_of_state", { personNameForms: [form("ada")] })]));
+  assert.equal(same.personNameForms, undefined);
+  const [other] = leaderDirectoryEntries(annotateLeaderDirectory([input("ada", "head_of_state", { personNameForms: [form("Ада"), form("ada")] })]));
+  assert.deepEqual(other.personNameForms, [{ value: "Ада", languageTag: "ru", languageLabel: "Russian" }]);
+});
+
+test("a monarch of many countries is one leader, from the earliest start", () => {
+  const crown = ["Aland", "Borduria", "Cascadia"].map((name, i) => input("charles", "head_of_state", { jurisdictionId: name, jurisdictionName: name, jurisdictionSlug: name.toLowerCase(), startDate: `202${2 + i}-09-08` }));
+  const prince = ["Dale", "Elba"].map((name) => input("prince", "head_of_state", { jurisdictionId: name, jurisdictionName: name, startDate: null }));
+  const leaders = leadersOnce(leaderDirectoryEntries(annotateLeaderDirectory([...crown, ...prince])));
+  assert.deepEqual(leaders.map(({ name, place, since }) => [name, place, since]), [["charles", "3 countries", "2022-09-08"], ["prince", "Dale and Elba", undefined]]);
 });

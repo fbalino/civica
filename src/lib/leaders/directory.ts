@@ -56,48 +56,99 @@ export interface LeaderDirectoryRow extends LeaderDirectoryInput {
   dualOffice: boolean;
 }
 
-/** The fields the /leaders table shows, searches, or sorts by. */
-export type LeaderListRow = Pick<
-  LeaderDirectoryRow,
-  | "termId"
-  | "personId"
-  | "personName"
-  | "personNameForms"
-  | "officeName"
-  | "officeType"
-  | "officeNameForms"
-  | "startDate"
-  | "jurisdictionName"
-  | "jurisdictionSlug"
-  | "continent"
-  | "sourceId"
-  | "sourceUrl"
-  | "sourceRetrievedAt"
-  | "leadershipCapacity"
-  | "coLeadership"
-  | "dualOffice"
->;
+/** One of the two principal offices, as one person holds it. */
+export interface LeaderEntryOffice {
+  type: PrincipalLeaderOfficeType;
+  name: string;
+  nameForms?: EntryNameForm[];
+  startDate?: string;
+  /** Only where the source's own title says acting, interim, or caretaker. */
+  capacity?: Exclude<LeadershipCapacity, "source_not_specified">;
+}
 
-export function leaderListRow(row: LeaderDirectoryRow): LeaderListRow {
-  return {
-    termId: row.termId,
-    personId: row.personId,
-    personName: row.personName,
-    personNameForms: row.personNameForms,
-    officeName: row.officeName,
-    officeType: row.officeType,
-    officeNameForms: row.officeNameForms,
-    startDate: row.startDate,
-    jurisdictionName: row.jurisdictionName,
-    jurisdictionSlug: row.jurisdictionSlug,
-    continent: row.continent,
-    sourceId: row.sourceId,
-    sourceUrl: row.sourceUrl,
-    sourceRetrievedAt: row.sourceRetrievedAt,
-    leadershipCapacity: row.leadershipCapacity,
-    coLeadership: row.coLeadership,
-    dualOffice: row.dualOffice,
-  };
+/** A name in the publisher's own language, where it differs from the one shown. */
+export type EntryNameForm = Pick<LeaderNameForm, "value" | "languageTag" | "languageLabel">;
+
+const otherForms = (shown: string, forms: readonly LeaderNameForm[] = []): EntryNameForm[] | undefined => {
+  const other = [...new Map(forms.filter(({ value }) => value !== shown).map(({ value, languageTag, languageLabel }) => [`${languageTag} ${value}`, { value, languageTag, languageLabel }])).values()];
+  return other.length > 0 ? other : undefined;
+};
+
+/**
+ * One person leading one country: what a line of /leaders shows, searches, and
+ * sorts by. Somebody who is both head of state and head of government has two
+ * terms and is one entry.
+ */
+export interface LeaderEntry
+  extends Pick<
+    LeaderDirectoryRow,
+    "personId" | "personName" | "jurisdictionName" | "jurisdictionSlug" | "continent" | "sourceId" | "sourceUrl" | "sourceRetrievedAt"
+  > {
+  key: string;
+  personNameForms?: EntryNameForm[];
+  coLeadership?: true;
+  /** Head of state first. */
+  offices: LeaderEntryOffice[];
+  /** The earliest recorded start in either office. */
+  since?: string;
+}
+
+export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): LeaderEntry[] {
+  const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
+  return [...people.values()].map((terms) => {
+    const [row] = terms;
+    const offices = terms
+      .map((term) => ({
+        type: term.officeType,
+        name: term.officeName,
+        nameForms: otherForms(term.officeName, term.officeNameForms),
+        startDate: term.startDate ?? undefined,
+        capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,
+      }))
+      .sort((a, b) => PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(a.type) - PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(b.type));
+    return {
+      key: `${row.jurisdictionSlug} ${row.personId.slice(0, 8)}`,
+      personId: row.personId,
+      personName: row.personName,
+      personNameForms: otherForms(row.personName, row.personNameForms),
+      jurisdictionName: row.jurisdictionName,
+      jurisdictionSlug: row.jurisdictionSlug,
+      continent: row.continent,
+      sourceId: row.sourceId,
+      sourceUrl: row.sourceUrl,
+      sourceRetrievedAt: row.sourceRetrievedAt,
+      coLeadership: terms.some((term) => term.coLeadership) || undefined,
+      offices,
+      since: offices.flatMap(({ startDate }) => startDate ?? []).sort()[0],
+    };
+  });
+}
+
+/** One person once, however many countries they lead: Charles III is one leader of fifteen. */
+export interface Leader {
+  id: string;
+  name: string;
+  /** The country, two joined by "and", or how many. */
+  place: string;
+  /** The earliest recorded start in any of them. */
+  since?: string;
+}
+
+export function leadersOnce(entries: readonly Pick<LeaderEntry, "personId" | "personName" | "jurisdictionName" | "since">[]): Leader[] {
+  return [...Map.groupBy(entries, ({ personId }) => personId)].map(([id, own]) => ({
+    id: id.slice(0, 8),
+    name: own[0].personName,
+    place: own.length > 2 ? `${own.length} countries` : own.map(({ jurisdictionName }) => jurisdictionName).join(" and "),
+    since: own.flatMap(({ since }) => since ?? []).sort()[0],
+  }));
+}
+
+/** The latest year in which at least half of the dated starts still lie: "207 of 325 took office in 2022 or later". */
+export function recentHalf(starts: readonly string[]): { year: number; count: number } | null {
+  if (starts.length === 0) return null;
+  const middle = [...starts].sort().reverse()[Math.ceil(starts.length / 2) - 1];
+  const year = Number(middle.slice(0, 4));
+  return { year, count: starts.filter((start) => Number(start.slice(0, 4)) >= year).length };
 }
 
 export function leadershipCapacityFromSourceLabel(

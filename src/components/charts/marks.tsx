@@ -26,8 +26,8 @@ interface MarkProps {
   at?: number;
 }
 
-/** Marks a colour one of the pages would lose, so that charts.css can give it an edge or lift it. */
-const edge = (color: string | undefined) => (needsEdge(color) ? "" : undefined);
+/** Marks a colour one of the pages would lose, so that charts.css can give it an edge or lift it. Only the marks that need it carry the attribute. */
+const edge = (color: string | undefined) => (needsEdge(color) ? { "data-edge": "" } : null);
 const order = (at?: number) => (at === undefined ? undefined : ({ "--at": round2(at) } as CSSProperties));
 
 /** A line from `linePath`. Stops at gaps; its width does not stretch. */
@@ -39,7 +39,7 @@ export function PlotLine({ d, color = CHART_NEUTRAL, mark, at, quiet = false }: 
   if (!d) return null;
   return (
     <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
-      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} data-edge={edge(color)} style={{ ...order(at), "--chart-mark": color } as CSSProperties} />
+      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} {...edge(color)} style={{ ...order(at), "--chart-mark": color } as CSSProperties} />
     </svg>
   );
 }
@@ -80,9 +80,8 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
     ...(rNarrow === undefined ? null : { "--chart-r-narrow": `${rNarrow}px` }),
   } as CSSProperties;
   // Only what applies: a page of two hundred dots carries every empty attribute two hundred times.
-  const edged = edge(color);
   const flags = {
-    ...(edged === undefined ? null : { "data-edge": edged }),
+    ...edge(color),
     ...(yNarrow === undefined ? null : { "data-shifts": "" }),
     ...(rNarrow === undefined ? null : { "data-shrinks": "" }),
   };
@@ -139,7 +138,7 @@ export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color, mark, at, 
       fill={look === "fill" ? (color ?? CHART_NEUTRAL) : undefined}
       data-mark={mark}
       data-from={x0 > x1 ? "end" : undefined}
-      data-edge={edge(color)}
+      {...edge(color)}
       style={color && (look === "outline" || needsEdge(color)) ? ({ ...order(at), "--chart-mark": color } as CSSProperties) : order(at)}
     />
   );
@@ -182,7 +181,7 @@ export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", sof
     ...(onFill ? { "--chart-fill": onFill } : null),
   } as CSSProperties;
   return (
-    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} data-edge={edge(onFill)} data-wide-only={wideOnly ? "" : undefined} style={style}>
+    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} {...edge(onFill)} data-wide-only={wideOnly ? "" : undefined} style={style}>
       {children}
     </span>
   );

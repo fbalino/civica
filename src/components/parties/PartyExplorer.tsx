@@ -1,65 +1,219 @@
 "use client";
 
-/**
- * PartyExplorer — the interactive client for /parties. It owns the filter state
- * and drives BOTH the ideology compass and the sortable party table from one
- * server-fetched list (no client fetching): filtering narrows the compass and
- * the table together.
- *
- * (Named PartyExplorer, not PartyBrowser, to stay distinct from the per-country
- * hemicycle `src/components/factbook/PartyBrowser.tsx`.)
- *
- * PROVENANCE IS LOAD-BEARING (resolution §5): a party with no DISPLAYABLE
- * V-Party position — none recorded, a fuzzy 'review' match, or a party in a
- * one-party / non-competitive legislature — is shown in the table with an honest
- * "Ideology not recorded" chip and is never plotted on the compass. Nothing is
- * fabricated. Per-metric SourceDots mark seats and positions (V-Party)
- * distinctly. The seats SourceDot reads each party's REAL recorded source
- * (`party.seatsSource`, resolved server-side from the immutable composition
- * run linked to each row) — IPU Parline and the
- * Wikidata fallback sync populate different, non-overlapping chambers, so the
- * source is never assumed to be a single fixed id. A chamber with no recorded
- * complete source tuple (legacy pre-provenance seed data) renders an honest
- * "Source not recorded" chip instead of a SourceDot — never a fabricated one.
- *
- * Controls reuse the SAME primitives as the conditions / government-type pages:
- * the shared canonical `SingleSelectMenu`, the canonical SortableDataTable,
- * Chip, CountryFlag, and SourceDot. No new control styling is invented here.
- *
- * The full list is paginated (PAGE_SIZE below) so the initial DOM
- * stays small; the compass always reflects the ENTIRE filtered set, not just the
- * current page, and every row stays reachable via the pager.
- */
+import { useMemo, useState, type ReactNode } from "react";
 
-import { useMemo, useState } from "react";
-import { IdeologyCompass, type CompassParty } from "./IdeologyCompass";
-import { DataValueState } from "@/components/DataValueState";
-import { DataTable, type Column } from "@/components/editorial/DataTable";
+import { ChartArrival } from "@/components/charts";
+import { BarCell, exclusionText } from "@/components/charts/distribution";
 import { CountryFlag } from "@/components/CountryFlag";
-import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
+import { DataValueState } from "@/components/DataValueState";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
-import { sourceLabel } from "@/lib/data/sources";
-import { ideologyLabelForEconLR } from "@/lib/parties/ideology-labels";
-import {
-  browserPartyRows,
-  type BrowserPartyRow,
-  type PartyBrowserModel,
-} from "@/lib/parties/browser-model";
-import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
-import { EmptyState, Note } from "@/components/editorial/Notice";
-import { Select, Filters, Checkbox, type SelectOption } from "@/components/editorial/Field";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
+import { Checkbox, Filters, Select } from "@/components/editorial/Field";
+import { EmptyState, Note } from "@/components/editorial/Notice";
+import { SearchField } from "@/components/editorial/SearchField";
+import { plain } from "@/lib/almanac/find";
+import { sourceLabel } from "@/lib/data/sources";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { plural } from "@/lib/text/plural";
+import { CIVICA_CALCULATION_LABEL } from "@/lib/provenance/publisher-attribution";
+import { browserPartyRows, type BrowserPartyRow, type PartyBrowserModel } from "@/lib/parties/browser-model";
 
 /** Every dot references one shared legend of the page's few sources. */
 const SOURCE_SCOPE = "parties";
+const ALL = "all";
+/** Rows drawn at first: the full list is close to a thousand. */
+const PAGE_SIZE = 25;
 
-const ALL = "__all__";
+const NO_SOURCE = <DataValueState status="missing" label="Not recorded" reason="Composition source not recorded" />;
 
-/** Rows drawn at first: the full list is over a thousand. The compass takes them all. */
-const PAGE_SIZE = 100;
+/**
+ * Who published this party's seats, read from the record of the chamber and
+ * never assumed: IPU Parline and Wikidata cover different chambers. A chamber
+ * whose record names nobody says so.
+ */
+function CompositionSource({ party }: { party: BrowserPartyRow }) {
+  const source = party.seatsSource;
+  if (!source) return NO_SOURCE;
+  const retrieved = formatPublicDate(source.retrievedAt, "month");
+  return (
+    <>
+      <a href={source.url}>{sourceLabel(source.id)}</a>, {retrieved}
+      <span className="data-table__meta party-licence">{source.license}</span>
+    </>
+  );
+}
 
-/** A gap in the record, never a made-up answer. */
+const NOT_PLACED = <DataValueState status="not_observed" label="Not placed" reason="V-Party has no position Civica can match to this party." />;
+const NO_PARTY = <DataValueState status="not_applicable" label="Not one party" />;
+
+/** V-Party's figure, or why there is none: the same verdict that keeps a party off the chart above. */
+function Position({ party, children }: { party: BrowserPartyRow; children: ReactNode }) {
+  if (party.position) return children;
+  if (party.group) return NO_PARTY;
+  if (!party.leftOut) return NOT_PLACED;
+  const { reason, codedYear } = party.leftOut;
+  return (
+    <>
+      <DataValueState status="not_observed" label="Not shown" />
+      <span className="data-table__meta">{exclusionText({ reason, party: { position: { codedYear } } })}</span>
+    </>
+  );
+}
 const NOT_RECORDED = <DataValueState status="not_observed" label="Not recorded" />;
+
+const COLUMNS: Column<BrowserPartyRow>[] = [
+  {
+    id: "party",
+    label: "Party",
+    sortValue: (party) => party.partyName,
+    cell: (party) => (
+      <>
+        {party.partyName}
+        <span className="data-table__meta">
+          <CountryFlag iso2={party.country.iso2} size={16} decorative /> <a href={`/country/${party.country.slug}`}>{party.country.name}</a>, {party.chamber}
+          {party.group ? ", not one party" : null}
+        </span>
+      </>
+    ),
+  },
+  {
+    id: "seats",
+    label: "Seats",
+    numeric: true,
+    sortValue: (party) => party.seatCount,
+    cell: (party) => (
+      <>
+        {formatPublicNumber(party.seatCount)}{" "}
+        {party.seatsSource ? <SourceDot source={party.seatsSource.id} retrievedAt={party.seatsSource.retrievedAt} legendScope={SOURCE_SCOPE} /> : <span className="data-table__meta">no source</span>}
+      </>
+    ),
+  },
+  {
+    id: "share",
+    label: "Share of the chamber",
+    meta: CIVICA_CALCULATION_LABEL,
+    sortValue: (party) => party.seatShare,
+    cell: (party) =>
+      party.seatShare === null ? null : (
+        <BarCell value={party.seatShare} max={1}>
+          {(party.seatShare * 100).toFixed(1)}%
+        </BarCell>
+      ),
+  },
+  {
+    id: "economic",
+    priority: 2,
+    label: "Economic position",
+    meta: "V-Party, −4 left to 4 right",
+    numeric: true,
+    sortValue: (party) => party.position?.economicLR ?? null,
+    cell: (party) => (
+      <Position party={party}>
+        {party.position?.economicLR.toFixed(2).replace("-", "−")}
+        <span className="data-table__meta">{`coded ${party.position?.codedYear}`}</span>
+      </Position>
+    ),
+  },
+  {
+    id: "anti-pluralism",
+    priority: 2,
+    label: "Anti-pluralism",
+    meta: "V-Party, 0 to 1",
+    numeric: true,
+    sortValue: (party) => party.position?.antiPlural ?? null,
+    cell: (party) => (party.position || !party.leftOut ? <Position party={party}>{party.position?.antiPlural.toFixed(2)}</Position> : <DataValueState status="not_observed" label="Not shown" />),
+  },
+  {
+    id: "government",
+    priority: 3,
+    label: "In government",
+    sortValue: (party) => (party.coalitionStatus === "in_government" ? 1 : null),
+    cell: (party) => (party.coalitionStatus === "in_government" ? "Yes" : NOT_RECORDED),
+  },
+  { id: "source", priority: 2, label: "Source of the seats", cell: (party) => <CompositionSource party={party} /> },
+];
+
+/** Every party with a seat, to search, narrow, and sort. */
+export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
+  const { countries, facets, withheldChambers } = model;
+  const parties = useMemo(() => browserPartyRows(model), [model]);
+  const [query, setQuery] = useState("");
+  const [region, setRegion] = useState(ALL);
+  const [country, setCountry] = useState(ALL);
+  const [placed, setPlaced] = useState(false);
+  const [governing, setGoverning] = useState(false);
+
+  const regions = useMemo(() => [...new Set(countries.flatMap(({ region: name }) => name ?? []))].sort(), [countries]);
+  const inRegion = countries.filter(({ region: name }) => region === ALL || name === region);
+  const shown = useMemo(() => {
+    const words = plain(query.trim()).split(/\s+/);
+    return parties.filter((party) => {
+      if (region !== ALL && party.country.region !== region) return false;
+      if (country !== ALL && party.country.slug !== country) return false;
+      if (placed && !party.position) return false;
+      if (governing && party.coalitionStatus !== "in_government") return false;
+      const text = plain(`${party.partyName} ${party.country.name} ${party.chamber}`);
+      return words.every((word) => text.includes(word));
+    });
+  }, [parties, query, region, country, placed, governing]);
+
+  const groups = shown.filter(({ group }) => group).length;
+
+  return (
+    <>
+      <Filters label="Filter parties">
+        <SearchField label="Search parties, countries, or chambers" placeholder="Search parties, countries, or chambers…" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Select
+          label="Region"
+          value={region}
+          options={[{ value: ALL, label: "All regions" }, ...regions.map((name) => ({ value: name, label: name }))]}
+          onValueChange={(next) => {
+            setRegion(next);
+            if (next !== ALL && countries.find(({ slug }) => slug === country)?.region !== next) setCountry(ALL);
+          }}
+        />
+        <Select label="Country" value={country} options={[{ value: ALL, label: "All countries" }, ...inRegion.map(({ slug, name }) => ({ value: slug, label: name }))]} onValueChange={setCountry} />
+        <Checkbox label="With a V-Party position" checked={placed} onChange={(event) => setPlaced(event.target.checked)} />
+        <Checkbox label="Recorded in government" checked={governing} onChange={(event) => setGoverning(event.target.checked)} />
+      </Filters>
+      <p className="politics-count" role="status">
+        Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(parties.length)} rows: {plural(shown.length - groups, "party", "parties")}
+        {groups > 0 ? ` and ${plural(groups, "row")} of independents or others` : ""}. A party in two chambers has a row in each.
+      </p>
+      {shown.length > 0 ? (
+        <>
+          <SourceDotLegend scope={SOURCE_SCOPE} dots={model.sources.map(({ id, retrievedAt }) => ({ source: id, retrievedAt }))} />
+          <ChartArrival>
+            <DataTable
+            key={`${query} ${region} ${country} ${placed} ${governing}`}
+            caption="Parties holding seats in a national chamber"
+            captionHidden
+            columns={COLUMNS}
+            rows={shown}
+            rowKey={(party) => party.id}
+            sort={{ by: "seats", direction: "descending" }}
+            limit={{ rows: PAGE_SIZE, noun: "rows" }}
+          />
+          </ChartArrival>
+        </>
+      ) : (
+        <EmptyState title="No party matches.">
+          <p>Try fewer letters, another region, or all countries.</p>
+        </EmptyState>
+      )}
+      <div className="politics-notes">
+        <Note>
+          <p>
+            A governing party is recorded in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers.
+            Elsewhere the role is not on record, which does not mean opposition.
+          </p>
+        </Note>
+        <WithheldChambers chambers={withheldChambers} />
+      </div>
+    </>
+  );
+}
 
 /** Chambers left out of every count, dot, and share above, with the reason. */
 function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldChambers"] }) {
@@ -69,376 +223,21 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
       look="line"
       summary={
         <>
-        {formatPublicNumber(chambers.length)}{" "}
-        {chambers.length === 1 ? "chamber is" : "chambers are"} left out because
-        the source&rsquo;s party counts cannot be its current membership
-      </>
+          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out because the source&rsquo;s party counts cannot be its current
+          membership
+        </>
       }
     >
-      <ul className="parties-withheld">
+      <ul className="withheld-chambers">
         {chambers.map((entry) => (
           <li key={entry.id}>
             <strong>
               {entry.country}, {entry.chamber}.
             </strong>{" "}
-            {entry.reason} Source:{" "}
-            {entry.sourceId ? sourceLabel(entry.sourceId) : "not recorded"}.
+            {entry.reason} Source: {entry.sourceId ? sourceLabel(entry.sourceId) : "not recorded"}.
           </li>
         ))}
       </ul>
     </Disclosure>
-  );
-}
-
-/**
- * Seats/coalition provenance for one party row. Reads the REAL per-chamber
- * source recorded in `party_composition_runs` (`party.seatsSource`, resolved by
- * `getPartiesForBrowser`), never a hardcoded sync id: IPU Parline and the
- * Wikidata fallback sync populate different chambers, so assuming one source
- * for every row would misattribute roughly half of them. A chamber with no
- * complete source tuple (legacy pre-provenance seed data) renders an
- * honest "Source not recorded" chip — never a fabricated SourceDot.
- */
-function AttributeSource({
-  label,
-  source,
-  detail,
-}: {
-  label: string;
-  source: { id: string; retrievedAt: string; license: string; url: string };
-  detail?: string;
-}) {
-  const retrieved = formatPublicDate(source.retrievedAt, {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  return (
-    <span className="parties-source-entry">
-      <span>{label}:</span>
-      <a href={source.url} target="_blank" rel="noopener noreferrer">
-        {sourceLabel(source.id)}
-      </a>
-      {detail ? <span>· {detail}</span> : null}
-      <time dateTime={source.retrievedAt}>· retrieved {retrieved}</time>
-      <span>· {source.license}</span>
-      <SourceDot
-        source={source.id}
-        retrievedAt={source.retrievedAt}
-        legendScope={SOURCE_SCOPE}
-      />
-    </span>
-  );
-}
-
-function PartySourcesCell({ party }: { party: BrowserPartyRow }) {
-  if (!party.seatsSource) {
-    return (
-      <span className="parties-source-stack">
-        <DataValueState status="missing" label="Composition source not recorded" />
-        {party.position ? (
-          <AttributeSource
-            label="Ideology"
-            source={party.position.source}
-            detail={`coded ${party.position.codedYear}`}
-          />
-        ) : null}
-      </span>
-    );
-  }
-  return (
-    <span className="parties-source-stack">
-      <AttributeSource label="Composition" source={party.seatsSource} />
-      {party.position ? (
-        <AttributeSource
-          label="Ideology"
-          source={party.position.source}
-          detail={`coded ${party.position.codedYear}`}
-        />
-      ) : null}
-    </span>
-  );
-}
-
-// ─── Main ────────────────────────────────────────────────────────────────────
-
-export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
-  const { countries, facets, withheldChambers } = model;
-  const parties = useMemo(() => browserPartyRows(model), [model]);
-  const regions = useMemo(
-    () =>
-      [...new Set(countries.flatMap((c) => (c.region ? [c.region] : [])))].sort(),
-    [countries],
-  );
-  const [region, setRegion] = useState<string>(ALL);
-  const [countrySlug, setCountrySlug] = useState<string>(ALL);
-  const [coalition, setCoalition] = useState<string>(ALL);
-  const [onlyWithIdeology, setOnlyWithIdeology] = useState<boolean>(false);
-  // Countries available under the region filter (so the country picker only
-  // offers countries in the chosen region).
-  const countryItems = useMemo<SelectOption[]>(() => {
-    const list = countries
-      .filter((c) => region === ALL || c.region === region)
-      .map((c) => ({ value: c.slug, label: c.name }));
-    return [{ value: ALL, label: "All countries" }, ...list];
-  }, [countries, region]);
-
-  const regionItems = useMemo<SelectOption[]>(
-    () => [
-      { value: ALL, label: "All regions" },
-      ...regions.map((r) => ({ value: r, label: r })),
-    ],
-    [regions],
-  );
-
-  const coalitionItems: SelectOption[] = useMemo(
-    () => [
-      { value: ALL, label: "All parties" },
-      { value: "in_government", label: "In government" },
-      { value: "not_recorded", label: "Not recorded" },
-    ],
-    [],
-  );
-
-  // Apply the filters over the single server-fetched list — drives BOTH views.
-  const filtered = useMemo(() => {
-    return parties.filter((p) => {
-      if (region !== ALL && p.country.region !== region) return false;
-      if (countrySlug !== ALL && p.country.slug !== countrySlug) return false;
-      if (coalition !== ALL && p.coalitionStatus !== coalition) return false;
-      if (onlyWithIdeology && !p.position) return false;
-      return true;
-    });
-  }, [parties, region, countrySlug, coalition, onlyWithIdeology]);
-
-  /** A new set of filters starts the table again from its first rows. */
-  const filterKey = `${region}|${countrySlug}|${coalition}|${onlyWithIdeology}`;
-
-  // Compass gets only the matched (positioned) subset of the filtered list.
-  const compassParties: CompassParty[] = useMemo(
-    () =>
-      filtered
-        .filter((p) => p.position != null)
-        .map((p) => ({
-          id: p.id,
-          partyName: p.partyName,
-          countryName: p.country.name,
-          seatCount: p.seatCount,
-          seatShare: p.seatShare,
-          color: p.color,
-          economicLR: p.position!.economicLR,
-          antiPlural: p.position!.antiPlural,
-          codedYear: p.position!.codedYear,
-        })),
-    [filtered],
-  );
-
-  const plottedCount = compassParties.length;
-  const ideologySource = filtered.find((party) => party.position)?.position
-    ?.source;
-  const seatCoveragePct =
-    facets.totalSeats > 0
-      ? Math.round((facets.seatsWithPosition / facets.totalSeats) * 100)
-      : 0;
-
-  // ── Table columns ──
-  const columns: Column<BrowserPartyRow>[] = useMemo(
-    () => [
-      {
-        id: "party",
-        label: "Party",
-        sortValue: (p) => p.partyName.toLowerCase(),
-        cell: (p) => (
-          <span className="parties-cell-party">
-            <span
-              className="parties-cell-swatch"
-              aria-hidden
-              style={{ background: p.color ?? "var(--ink-3)" }}
-            />
-            <span className="parties-cell-name" title={p.partyName}>
-              {p.partyName}
-            </span>
-          </span>
-        ),
-      },
-      {
-        id: "country",
-        label: "Country",
-        sortValue: (p) => p.country.name.toLowerCase(),
-        cell: (p) => (
-          <span className="parties-cell-country">
-            <CountryFlag iso2={p.country.iso2} size={20} decorative />
-            <span className="parties-cell-country-name">{p.country.name}</span>
-          </span>
-        ),
-      },
-      {
-        id: "chamber",
-        priority: 2,
-        label: "Chamber",
-        sortValue: (p) => p.chamber.toLowerCase(),
-        cell: (p) => p.chamber,
-      },
-      {
-        id: "seats",
-        label: "Seats",
-        numeric: true,
-        sortValue: (p) => p.seatCount,
-        cell: (p) => formatPublicNumber(p.seatCount),
-      },
-      {
-        id: "share",
-        priority: 2,
-        label: "Seat share",
-        numeric: true,
-        sortValue: (p) => p.seatShare,
-        cell: (p) =>
-          p.seatShare != null ? `${(p.seatShare * 100).toFixed(1)}%` : null,
-      },
-      {
-        id: "coalition",
-        priority: 2,
-        label: "Government role",
-        sortValue: (p) => (p.coalitionStatus === "in_government" ? 1 : 0),
-        cell: (p) => (p.coalitionStatus === "in_government" ? "In government" : NOT_RECORDED),
-      },
-      {
-        id: "ideology",
-        label: "Ideology",
-        // Sort by economic L–R; unrecorded sort to the bottom via null.
-        sortValue: (p) => p.position?.economicLR ?? null,
-        cell: (p) => (p.position ? ideologyLabelForEconLR(p.position.economicLR) : NOT_RECORDED),
-      },
-      {
-        id: "economic_lr",
-        priority: 3,
-        label: "Economic L–R",
-        numeric: true,
-        sortValue: (p) => p.position?.economicLR ?? null,
-        cell: (p) =>
-          p.position ? p.position.economicLR.toFixed(2) : NOT_RECORDED,
-      },
-      {
-        id: "anti_pluralism",
-        priority: 3,
-        label: "Anti-pluralism",
-        numeric: true,
-        sortValue: (p) => p.position?.antiPlural ?? null,
-        cell: (p) =>
-          p.position ? p.position.antiPlural.toFixed(2) : NOT_RECORDED,
-      },
-      {
-        id: "provenance",
-        priority: 3,
-        label: "Source",
-        cell: (p) => (
-          <span className="parties-cell-provenance">
-            <PartySourcesCell party={p} />
-          </span>
-        ),
-      },
-    ],
-    [],
-  );
-
-  return (
-    <>
-      {/* Compass panel */}
-      <div className="parties-compass-panel">
-        <IdeologyCompass parties={compassParties} scaleBySeatShare />
-        <p className="ideology-compass-caption">
-          Plotting {formatPublicNumber(plottedCount)} of{" "}
-          {formatPublicNumber(filtered.length)} parties in view with a V-Party
-          position ({formatPublicNumber(facets.partiesWithPosition)} of{" "}
-          {formatPublicNumber(facets.totalParties)} overall, ≈{seatCoveragePct}%
-          of listed seats). A party seated in two chambers is listed once for
-          each. V-Party&rsquo;s last coded year is 2019, and many positions are
-          older; each party&rsquo;s year is in its tooltip and in the table.
-          Parties formed or renamed later, and parties in single-party
-          legislatures, are listed but not plotted. Dot size reflects each
-          party&rsquo;s share of its chamber.
-        </p>
-        <ResearchVisualizationDisclosure
-          title="Party ideology compass"
-          description="The sortable Party table below is the full nonvisual equivalent: it carries every party's recorded economic left-right and anti-pluralism values alongside chamber-seat context."
-          sources={[
-            {
-              id: ideologySource?.id ?? "vparty",
-              label: ideologySource ? sourceLabel(ideologySource.id) : "V-Party",
-              retrievedAt: ideologySource?.retrievedAt ?? null,
-            },
-          ]}
-          missingData="Parties without a displayable V-Party position remain in the table as not recorded and are not assigned a placeholder point."
-          dataAccess={{
-            kind: "withheld",
-            reason:
-              "Party-position observation downloads are unavailable until the source-specific redistribution terms are verified.",
-          }}
-        />
-      </div>
-
-      {/* Filters */}
-      <Filters label="Filter parties">
-        <Select label="Region" value={region} options={regionItems} onValueChange={(v) => {
-            setRegion(v);
-            // Reset country if it no longer belongs to the chosen region.
-            if (v !== ALL) {
-              const stillValid =
-                countrySlug === ALL ||
-                countries.some((c) => c.slug === countrySlug && c.region === v);
-              if (!stillValid) setCountrySlug(ALL);
-            }
-          }} />
-        <Select label="Country" value={countrySlug} options={countryItems} onValueChange={setCountrySlug} />
-        <Select label="Government role" value={coalition} options={coalitionItems} onValueChange={setCoalition} />
-        <Checkbox label="Has ideology" checked={onlyWithIdeology} onChange={(event) => setOnlyWithIdeology(event.target.checked)} />
-      </Filters>
-
-      {/* Result count */}
-      <div className="parties-result-row">
-        <span className="parties-result-count">
-          Showing {formatPublicNumber(filtered.length)} of{" "}
-              {formatPublicNumber(parties.length)} parties
-        </span>
-      </div>
-
-      <Note>
-        <p>
-          A governing party is recorded in{" "}
-          {formatPublicNumber(facets.chambersWithGovernment)} of{" "}
-          {formatPublicNumber(facets.chambers)} chambers. Everywhere else the
-          government role reads &ldquo;Not recorded&rdquo;, which does not mean
-          opposition.
-        </p>
-      </Note>
-      <WithheldChambers chambers={withheldChambers} />
-
-      {/* Sortable table */}
-      {filtered.length > 0 ? (
-        <>
-          <SourceDotLegend
-            scope={SOURCE_SCOPE}
-            dots={model.sources.map(({ id, retrievedAt }) => ({
-              source: id,
-              retrievedAt,
-            }))}
-          />
-          <DataTable
-            key={filterKey}
-            caption="Parties holding seats in a national chamber"
-            captionHidden
-            columns={columns}
-            rows={filtered}
-            rowKey={(p) => p.id}
-            sort={{ by: "seats", direction: "descending" }}
-            limit={{ rows: PAGE_SIZE, noun: "parties" }}
-          />
-        </>
-      ) : (
-        <EmptyState title="No parties match these filters.">
-          <p>Try widening the region or clearing the “Has ideology” toggle.</p>
-        </EmptyState>
-      )}
-    </>
   );
 }

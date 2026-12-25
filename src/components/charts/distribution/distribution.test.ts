@@ -349,6 +349,7 @@ test("the party chart names the country's parties with their year and lists the 
   assert.match(html, /<circle class="chart-dot" cx="37\.5%" cy="80%"[^>]*data-mark="a"/);
   assert.match(html, /<circle class="chart-dot" cx="75%" cy="10%"[^>]*data-mark="b"/);
   assert.match(html, /Party old: last coded in 1977/);
+  assert.match(html, /<option value="borduria">/i);
   assert.match(html, /4 of 6 parties are left out/);
   assert.equal(tableRows(html).length, 6);
   assert.match(html, /<label[^>]*for="([^"]+)">Country<\/label><span class="select"><select[^>]*id="\1"/);

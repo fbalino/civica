@@ -3,11 +3,19 @@ import { getElectoralSystemBuckets } from "@/lib/elections/electoral-systems";
 import { getSource } from "@/lib/db/queries-sources";
 import { withOg } from "@/lib/og";
 import { PageHeader } from "@/components/PageHeader";
-import ElectoralSystemsClient from "./ElectoralSystemsClient";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import "@/app/styles/routes/elections.css";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
+import { SectionNav } from "@/components/SectionNav";
+import { SourceDot } from "@/components/SourceDot";
+import { ElectoralSystemComparison, type ElectoralRule } from "@/components/charts/power";
+import { WorldMap } from "@/components/charts/world";
+import { Notice } from "@/components/editorial/Notice";
+import { MAP_COUNTRIES } from "@/lib/jurisdictions/map-countries";
+import directory from "@/lib/jurisdictions/directory.generated.json";
+import { ELECTORAL_SYSTEM_COLORS } from "@/lib/charts";
+import { SystemSection } from "./SystemSection";
+import { SYSTEMS } from "./systems";
+import "@/app/styles/routes/politics.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -37,7 +45,6 @@ export default async function ElectoralSystemsPage() {
   };
   let sourceRetrievedAt: string | null = null;
   let dataAvailable = false;
-  let dataError: string | null = null;
 
   try {
     buckets = await getElectoralSystemBuckets();
@@ -45,8 +52,6 @@ export default async function ElectoralSystemsPage() {
   } catch (err) {
     // A failed read aborts the cached render (PLT-033).
     rethrowDatabaseFailure(err);
-    dataError =
-      "Electoral-system classifications are temporarily unavailable. The explanatory material remains available below.";
     console.error("[elections/systems] classification query failed:", err);
   }
 
@@ -67,80 +72,99 @@ export default async function ElectoralSystemsPage() {
       <PageHeader
         titleId="elsys-hero-title"
         title="How electoral systems work"
+        breadcrumbs={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]}
         description={
           <>
-            Elected legislatures need rules for turning votes into seats. Those
-            rules affect how ballots are translated, but they do not determine
-            political outcomes on their own. Civica groups the available records
-            from IPU Parline&rsquo;s own data.
+            An electoral system is the rule that turns votes into seats. Six families of rules cover the legislatures IPU Parline
+            describes. The rule shapes a result; parties, districts, and voters do the rest.
           </>
         }
       />
-
-      <div className="editorial-page">
-        <Breadcrumbs items={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]} />
-
-        <p className="elsys-intro">
-          An electoral system is the set of rules that converts the votes people
-          cast into the seats parties and candidates hold. The choice of rule is
-          studied alongside party systems, district design, thresholds,
-          enforcement, and political context. Associations described here are
-          general patterns, not causal findings for every country. The six
-          groupings below follow IPU Parline&rsquo;s classification of each available
-          lower or unicameral chamber record.
-        </p>
-
-        <ElectoralSystemsClient
-          buckets={buckets}
-          sourceRetrievedAt={sourceRetrievedAt}
-          dataAvailable={dataAvailable}
-          dataError={dataError}
-        />
-
-        <section className="elsys-sources source-note">
-          <p>
-            <strong>Classifications:</strong> Inter-Parliamentary Union,{" "}
-            <a
-              href="https://api.data.ipu.org/v1/documentation/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              IPU Parline API documentation and field definitions
-            </a>{" "}
-            (the imported statements record CC BY-NC-SA 4.0). Civica&rsquo;s
-            formal source-specific rights review remains pending; these rows are
-            therefore excluded from public bulk export. The source records an
-            electoral-system family and sub-type per chamber. Country counts reflect each
-            country&rsquo;s lower or unicameral chamber; countries IPU Parline
-            does not classify are not shown. The five named systems and the
-            residual &ldquo;Other&rdquo; grouping map directly from IPU
-            Parline&rsquo;s own categories.
-          </p>
-          <p>
-            <strong>Explainer references:</strong>{" "}
-            <a
-              href="https://aceproject.org/ace-en/topics/es"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ACE Electoral Knowledge Network
-            </a>{" "}
-            and International IDEA&rsquo;s{" "}
-            <a
-              href="https://www.idea.int/publications/catalogue/electoral-system-design-new-international-idea-handbook"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <em>Electoral System Design: The New International IDEA Handbook</em>
-            </a>
-            . These references describe mechanisms and comparative patterns;
-            they do not establish that one rule causes a particular outcome in
-            every institutional setting. The seats-versus-votes diagrams use
-            abstract parties and are illustrative, not results from any specific
-            election.
-          </p>
+      <SectionNav
+        items={[
+          { id: "compared", label: "Same ballots" },
+          ...(dataAvailable ? [{ id: "world", label: "World map" }] : []),
+          ...SYSTEMS.map(({ key, tab }) => ({ id: key, label: tab })),
+        ]}
+      />
+      <div className="page politics">
+        <section id="compared" className="politics-section politics-section--figure">
+          <ElectoralSystemComparison headingLevel={2} lead arrival="on-load" hrefFor={(rule) => `#${familyOf(rule)}`} />
+        </section>
+        {dataAvailable ? (
+          <section id="world" className="politics-section politics-section--figure">
+            <SystemsMap buckets={buckets} retrievedAt={sourceRetrievedAt} />
+          </section>
+        ) : (
+          <Notice tone="warning">
+            <p>The list of countries under each system is temporarily unavailable. The explanations below do not depend on it.</p>
+          </Notice>
+        )}
+        {SYSTEMS.map((system) => (
+          <SystemSection key={system.key} system={system} countries={dataAvailable ? buckets[system.key] : null} retrievedAt={sourceRetrievedAt} />
+        ))}
+        <section className="politics-section">
+          <h2 className="politics-small-title">Where this comes from</h2>
+          <div className="prose-measure">
+            <p>
+              Civica groups the available records from{" "}
+              <a href="https://api.data.ipu.org/v1/documentation/">IPU Parline</a> (CC BY-NC-SA 4.0), which names a family and a kind of
+              system for each chamber. The lower or only chamber speaks for its country. The alternative vote and the single transferable
+              vote stand together here because their ballots look alike; IPU files them apart. Every other group is IPU&rsquo;s own. The
+              review of IPU&rsquo;s reuse terms is pending, so these rows are not in the public downloads.
+            </p>
+            <p>
+              The explanations follow the <a href="https://aceproject.org/ace-en/topics/es">ACE Electoral Knowledge Network</a> and
+              International IDEA&rsquo;s{" "}
+              <a href="https://www.idea.int/publications/catalogue/electoral-system-design-new-international-idea-handbook">
+                handbook on electoral system design
+              </a>
+              . They describe how rules work and what often goes with them, not what a rule will do in any one country. The ballots in the
+              diagrams are invented.
+            </p>
+          </div>
         </section>
       </div>
     </>
+  );
+}
+
+const familyOf = (rule: ElectoralRule): SystemKey => SYSTEMS.find(({ rules }) => rules.includes(rule))!.key;
+
+const codeOf = new Map(directory.rows.map(({ slug, iso3 }) => [slug, iso3]));
+
+/** Which family elects the lower or only chamber of each country. */
+function SystemsMap({ buckets, retrievedAt }: { buckets: Record<SystemKey, SystemCountry[]>; retrievedAt: string | null }) {
+  const values = Object.fromEntries(
+    SYSTEMS.flatMap(({ key }) => buckets[key].flatMap(({ slug }) => (codeOf.get(slug) ? [[codeOf.get(slug)!, key]] : []))),
+  );
+  const largest = [...SYSTEMS].sort((a, b) => buckets[b.key].length - buckets[a.key].length)[0];
+  const total = SYSTEMS.reduce((sum, { key }) => sum + buckets[key].length, 0);
+  return (
+    <WorldMap
+      headingLevel={2}
+      lead
+      title={`${buckets[largest.key].length} of ${total} legislatures are elected by ${largest.name[0].toLowerCase()}${largest.name.slice(1)}`}
+      description="The system that elects each country’s lower or only chamber. Select a system to see it alone, or a country to read it."
+      countries={MAP_COUNTRIES.filter(({ iso3, uncounted }) => !uncounted || values[iso3])}
+      scopeLabel="Sovereign states"
+      focus={largest.key}
+      layers={[
+        {
+          id: "electoral-system",
+          label: "Electoral system, IPU Parline",
+          subject: "Electoral system",
+          classes: SYSTEMS.map(({ key, tab }) => ({ key, label: tab, color: ELECTORAL_SYSTEM_COLORS[key] })),
+          values,
+          missingLabel: "Not classified",
+          source: (
+            <>
+              Source: <a href="https://data.ipu.org/">IPU Parline</a>, CC BY-NC-SA 4.0. <SourceDot source="ipu_parline" retrievedAt={retrievedAt} /> Civica
+              grouped its records into these six.
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }

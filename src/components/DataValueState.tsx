@@ -14,7 +14,7 @@ export function DataValueState({
   children,
 }: {
   status: DataValueStatus;
-  /** Why, for this value. Read out after the words. */
+  /** Why, for this value. Read out after the words. Other words of the page's own stand by themselves. */
   reason?: string | null;
   /** Other words for the same absence, where the page has its own. */
   label?: string;
@@ -27,7 +27,7 @@ export function DataValueState({
       {meta.exposesValue && children ? <>{children} </> : null}
       <span className="value-state" data-value-status={status}>
         {label ?? dataValueStatusLabel(status)}
-        <span className="sr-only">. {reason || meta.description}</span>
+        {reason || !label ? <span className="sr-only">. {reason || meta.description}</span> : null}
       </span>
     </>
   );

@@ -220,6 +220,15 @@
   --party-7: var(--series-7);
   --party-8: var(--series-8);
 
+  /* Families of electoral rules on a map. Any two may touch there, and none may
+     pass for party 1, 2 or 3, which stand on the same page. */
+  --system-list: var(--series-4);
+  --system-plurality: var(--series-5);
+  --system-mixed: var(--series-6);
+  --system-rounds: oklch(0.46 0.15 330);
+  --system-ranked: oklch(0.64 0.12 85);
+  --system-other: oklch(0.32 0.01 260);
+
   /* How much, least to most. The two tints are for cells that print their
      number and have a line around them; alone they are too faint to see. */
   --seq-tint-1: oklch(0.93 0.028 228);
@@ -311,6 +320,10 @@
   --series-6: oklch(0.512 0.122 126);
   --series-7: oklch(0.697 0.13 335);
   --series-8: oklch(0.623 0.103 61);
+
+  --system-rounds: oklch(0.78 0.15 325);
+  --system-ranked: oklch(0.76 0.12 60);
+  --system-other: oklch(0.88 0.01 260);
 
   --seq-tint-1: oklch(0.28 0.03 240);
   --seq-tint-2: oklch(0.36 0.06 240);

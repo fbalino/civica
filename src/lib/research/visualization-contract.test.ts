@@ -52,8 +52,9 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "ResearchVisualizationDisclosure",
     ],
     "organization-membership-map": [
-      "organization-membership-map-title",
-      "ResearchVisualizationDisclosure",
+      "MembershipMap",
+      "SourceDot",
+      "/licensing#rights-manifest",
     ],
     "index-methodology-weights": [
       "meth-weights-bar",
@@ -74,8 +75,9 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "/licensing#rights-manifest",
     ],
     "party-ideology": [
-      "IdeologyCompass",
-      "ResearchVisualizationDisclosure",
+      "PartyScatter",
+      "SourceDot",
+      "/licensing#rights-manifest",
     ],
     "leader-tenure": ["TenureTimeline", "Download officeholder rows"],
     "index-history": [

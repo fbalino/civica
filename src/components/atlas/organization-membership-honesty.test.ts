@@ -1,83 +1,106 @@
-import "@/lib/qa/testing/ignore-css";
+import "@/components/charts/world/ignore-assets";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createElement } from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { CompareInternational } from "@/components/compare/CompareInternational";
-import type { OrgDetail } from "./organizations";
+import { getOrganizationBySlug } from "@/lib/data/international-organizations";
+import { organizationRoster } from "@/lib/organizations/roster";
+import { membershipSummary, OrganizationDirectory } from "./OrganizationDirectory";
+import { OrgDetailPanel } from "./OrgDetailPanel";
+import { membershipNote, organizationLines, rosterMembers } from "./organizations";
 
-function detail(coverage: "complete" | "selected", memberCount: number): OrgDetail {
-  return {
-    organization: {
-      id: "org",
-      slug: "org",
-      name: "ORG",
-      fullName: "Test Organization",
-      type: "trade",
-      foundedYear: 1950,
-      hqCountry: null,
-      memberCount,
-      description: null,
-      extra: null,
-    },
-    members: [
-      { id: "fra", name: "France", slug: "france", region: "Europe", joinYear: null, role: null, inAtlas: true },
-      { id: "jpn", name: "Japan", slug: "japan", region: "Asia", joinYear: null, role: null, inAtlas: true },
-    ],
-    membershipSource: {
-      label: "Members",
-      url: "https://example.test/members",
-      license: "terms",
-      retrievedAt: "2026-07-12T00:00:00.000Z",
-      checkedOn: "July 12, 2026",
-      coverage,
-      release: coverage === "complete" ? null : { sourceId: "civica_organization_roster_v1", version: "release/v1" },
-      vintage: "release/v1",
-    },
-  };
-}
-
-async function render(value: OrgDetail): Promise<string> {
-  const { OrgDetailPanel } = await import("./OrgDetailPanel");
+const REGIONS = [
+  { id: "fra", region: "Europe" }, { id: "deu", region: "Europe" }, { id: "usa", region: "Americas" }, { id: "bfa", region: "Africa" }, { id: "nga", region: "Africa" },
+];
+const router = {} as NonNullable<ComponentProps<typeof AppRouterContext>["value"]>;
+const html = (slug: string) => {
+  const organization = getOrganizationBySlug(slug)!;
+  const roster = organizationRoster(organization.id);
   return renderToStaticMarkup(
-    createElement(OrgDetailPanel, { detail: value, mapCountries: [] }),
+    createElement(AppRouterContext.Provider, { value: router }, createElement(OrgDetailPanel, { organization, roster, members: rosterMembers(roster, REGIONS) })),
   );
-}
+};
+const words = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
-test("a partial roster says so and calculates no regional share", async () => {
-  const markup = await render(detail("selected", 193));
-  assert.match(markup, /2 of 193 members recorded here/);
-  assert.match(markup, /it may still be a\s+member/);
-  assert.match(markup, /Not recorded here/);
-  assert.match(markup, /fill:url\(#organization-not-recorded\)/);
-  assert.doesNotMatch(markup, /Regional distribution/);
-  assert.doesNotMatch(markup, /org-region-card/);
-  assert.doesNotMatch(markup, />Not a member</);
+test("a partial roster says so, calls nobody a non-member, and calculates no share", () => {
+  const text = words(html("nato"));
+  assert.match(text, /7 of 32 members are on record here A country that is not listed may still be a member/);
+  assert.match(text, /A hatched country may be a member too/);
+  assert.match(text, /Not recorded/);
+  assert.doesNotMatch(text, /Not a member/);
+  assert.doesNotMatch(text.slice(text.indexOf("7 of 32")), /\d%/);
 });
 
-test("a complete roster maps non-members and shows regional shares", async () => {
-  const markup = await render(detail("complete", 2));
-  assert.match(markup, /Regional distribution/);
-  assert.match(markup, /Not a member/);
-  assert.doesNotMatch(markup, /fill:url\(#organization-not-recorded\)/);
-  assert.doesNotMatch(markup, /Not recorded here/);
+test("a complete roster maps non-members, dates its claim, and shows regional shares", () => {
+  const text = words(html("un"));
+  assert.match(text, /The list names every member on July 10, 2026/);
+  assert.match(text, /Not a member/);
+  assert.match(text, /193 .*?\d+%/);
+  assert.doesNotMatch(text, /Not recorded|every current member/i);
 });
 
-test("a complete roster dates its claim instead of calling the list current", async () => {
-  const markup = await render(detail("complete", 2));
-  assert.match(markup, /2 members as of July 12, 2026/);
-  assert.match(markup, /Every member as of July 12, 2026 is listed\./);
-  assert.doesNotMatch(markup, /[Ee]very current member/);
+test("observers are not called members", () => {
+  const text = words(html("oif"));
+  assert.match(text, /7 of 88 members and observers are on record/);
+  assert.match(text, /Member or observer on record/);
+  assert.doesNotMatch(text, /of 88 members are/);
 });
 
-test("observers are not counted or mapped as members", async () => {
-  const value = detail("selected", 88);
-  value.members[1].role = "observer";
-  const markup = await render(value);
-  assert.match(markup, /2 of 88 members and observers recorded here/);
-  assert.match(markup, /Member or observer/);
-  assert.doesNotMatch(markup, /2 of 88 members recorded/);
+test("a partial list leads with its names, and the map is folded under them", () => {
+  const partial = html("nato");
+  assert.ok(partial.indexOf("name-groups") < partial.indexOf("The same list on a map"));
+  assert.ok(partial.indexOf("The same list on a map") < partial.indexOf("chart-figure"));
+  const complete = html("un");
+  assert.ok(complete.indexOf("chart-figure") < complete.indexOf("name-groups"));
+});
+
+test("one country's memberships are summed up with what is not known, never as a bare count", () => {
+  const lines = organizationLines();
+  const count = (iso3: string, summary = membershipSummary("It", iso3, lines)) => [...summary.matchAll(/\d+/g)].map(([number]) => Number(number));
+  assert.match(membershipSummary("Switzerland", "CHE", lines), /^Switzerland: on record as a member of \d+ of these 23 organizations, not a member of \d+, not recorded for \d+\.$/);
+  // Taiwan is in the WTO, whose list here is partial.
+  assert.match(membershipSummary("Taiwan", "TWN", lines), /not recorded for 1\d\./);
+  const [member, all, no, unknown] = count("CHE");
+  assert.equal(member + no + unknown, all);
+  assert.match(membershipSummary("Mali", "MLI", lines), /former member of 1/);
+  assert.match(membershipSummary("Mexico", "MEX", lines), /observer in 1/);
+  assert.equal(membershipSummary("Greenland", null, lines), "These lists are kept by state, so they do not say what Greenland belongs to.");
+});
+
+test("a withdrawn member keeps its years and is neither mapped nor counted", () => {
+  const markup = html("ecowas");
+  const text = words(markup);
+  assert.match(text, /Members 12 /);
+  assert.match(text, /Former 3 withdrawn Burkina Faso Withdrawn, 1975–2025/);
+  const table = text.slice(text.indexOf("Show this chart as a table"));
+  assert.match(table, /Burkina Faso Not a member/);
+  assert.match(table, /Nigeria Member\. Founding member, since 1975/);
+});
+
+test("a membership note says only what the record has", () => {
+  assert.equal(membershipNote({ joinYear: null, role: null, status: "current", endYear: null }), "");
+  assert.equal(membershipNote({ joinYear: 1995, role: null, status: "current", endYear: null }), "Since 1995");
+  assert.equal(membershipNote({ joinYear: null, role: null, status: "withdrawn", endYear: 2023 }), "Withdrawn, Start not on record–2023");
+});
+
+test("nobody on a roster is dropped when a region is missing", () => {
+  const roster = organizationRoster("un");
+  const members = rosterMembers(roster, []);
+  assert.equal(members.length, roster.members.length);
+  const markup = renderToStaticMarkup(
+    createElement(AppRouterContext.Provider, { value: router }, createElement(OrgDetailPanel, { organization: getOrganizationBySlug("un")!, roster, members })),
+  );
+  assert.match(words(markup), /All 193 members are on record here/);
+});
+
+test("the list of organizations says which rosters are complete", () => {
+  const markup = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(OrganizationDirectory, { lines: organizationLines() })));
+  assert.match(words(markup), /IMF International Monetary Fund 191 Economy and trade 1944 23 of 191/);
+  assert.match(words(markup), /Francophonie 88 members and observers Language/);
+  assert.match(words(markup), /ECOWAS Economic Community of West African States 12 Regional organizations 1975 Every member/);
 });
 
 const country = (id: string, iso3: string) => ({ id, slug: id, name: id, iso2: null, iso3, color: "var(--series-1)" });

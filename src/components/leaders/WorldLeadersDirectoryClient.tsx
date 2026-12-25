@@ -1,243 +1,166 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { DataTable, type Column } from "@/components/editorial/DataTable";
-import { SearchField } from "@/components/editorial/SearchField";
+import { CountryFlag } from "@/components/CountryFlag";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
-import { SourceText } from "@/components/editorial/SourceText";
-import type {
-  LeaderListRow,
-  LeaderNameForm,
-} from "@/lib/leaders/directory";
-import {
-  comparePublicLabels,
-  formatPublicDate,
-} from "@/lib/i18n/presentation";
-import { Tag } from "@/components/editorial/Tag";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
+import { Filters, Select } from "@/components/editorial/Field";
 import { EmptyState } from "@/components/editorial/Notice";
-import { Select, Filters } from "@/components/editorial/Field";
+import { SearchField } from "@/components/editorial/SearchField";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { SourceText } from "@/components/editorial/SourceText";
+import { Tag } from "@/components/editorial/Tag";
+import { plain } from "@/lib/almanac/find";
+import type { EntryNameForm, LeaderEntry, LeaderEntryOffice } from "@/lib/leaders/directory";
+import { comparePublicLabels, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
 /** Every dot references one shared legend of the page's few retrievals. */
 const SOURCE_SCOPE = "leaders";
+const ALL = "all";
+/** Rows drawn at first. Search and filters go through all of them. */
+const PAGE_SIZE = 20;
 
-function nameFormLabel(form: LeaderNameForm): string {
-  const role =
-    form.nameRole === "native"
-      ? "Name in native language"
-      : form.nameRole === "official"
-        ? "Official source form"
-        : "Source form";
-  return `${role} · ${form.languageLabel} · not translated`;
+export type LeaderListEntry = LeaderEntry & { iso2?: string };
+
+const searchText = ({ personName, personNameForms = [], jurisdictionName, offices }: LeaderListEntry) =>
+  plain([personName, jurisdictionName, ...personNameForms.map(({ value }) => value), ...offices.flatMap(({ name, nameForms = [] }) => [name, ...nameForms.map(({ value }) => value)])].join(" "));
+
+const ROLE: Record<LeaderEntryOffice["type"], string> = { head_of_state: "Head of state", head_of_government: "Head of government" };
+const roleOf = (offices: readonly LeaderEntryOffice[]) => (offices.length > 1 ? "Head of state and of government" : ROLE[offices[0].type]);
+
+/** The same name as the publisher writes it in its own language, never translated by Civica. */
+function NameForms({ forms = [] }: { forms?: readonly EntryNameForm[] }) {
+  return forms.map(({ value, languageTag, languageLabel }) => (
+    <span key={`${languageTag} ${value}`} className="data-table__meta">
+      <SourceText languageTag={languageTag} label={` ${languageLabel}`}>
+        {value}
+      </SourceText>
+    </span>
+  ));
 }
 
-function NameFormLines({
-  forms,
-  omitValue,
-}: {
-  forms?: LeaderNameForm[];
-  /** Skip forms byte-identical to the already-displayed English name. */
-  omitValue?: string;
-}) {
-  const distinct = (forms ?? []).filter((form) => form.value !== omitValue);
-  if (distinct.length === 0) return null;
+function Offices({ offices }: { offices: readonly LeaderEntryOffice[] }) {
+  const names = [...new Map(offices.map((office) => [office.name, office])).values()];
   return (
-    <div className="source-forms">
-      {distinct.map((form) => (
-        <SourceText
-          key={`${form.nameRole}-${form.languageTag}-${form.value}`}
-          languageTag={form.languageTag}
-          label={nameFormLabel(form)}
-        >
-          {form.value}
-        </SourceText>
-      ))}
-    </div>
-  );
-}
-
-function roleLabel(role: LeaderListRow["officeType"]) {
-  return role === "head_of_state" ? "Head of state" : "Head of government";
-}
-
-function formatDate(value: string | null) {
-  if (!value) return null;
-  return formatPublicDate(value, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-export function WorldLeadersDirectoryClient({
-  rows,
-}: {
-  rows: LeaderListRow[];
-}) {
-  const [query, setQuery] = useState("");
-  const [role, setRole] = useState<"all" | LeaderListRow["officeType"]>(
-    "all",
-  );
-  const [continent, setContinent] = useState("all");
-  const continents = useMemo(
-    () =>
-      [...new Set(rows.map((row) => row.continent).filter(Boolean) as string[])]
-        .sort(comparePublicLabels),
-    [rows],
-  );
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("en");
-    return rows.filter((row) => {
-      if (role !== "all" && row.officeType !== role) return false;
-      if (continent !== "all" && row.continent !== continent) return false;
-      if (!needle) return true;
-      return [
-        row.personName,
-        row.jurisdictionName,
-        row.officeName,
-        ...(row.personNameForms ?? []).map((form) => form.value),
-      ].some((value) => value.toLocaleLowerCase("en").includes(needle));
-    });
-  }, [continent, query, role, rows]);
-
-  const columns: Column<LeaderListRow>[] = [
-    {
-      id: "person",
-      label: "Officeholder",
-      sortValue: (row) => row.personName,
-      cell: (row) => (
-        <div>
-          <Link href={`/country/${row.jurisdictionSlug}/civica-data#leaders`}>
-            {row.personName}
-          </Link>
-          <NameFormLines forms={row.personNameForms} omitValue={row.personName} />
-          <div className="tags">
-            {row.leadershipCapacity !== "source_not_specified" ? (
-              <Tag>{row.leadershipCapacity}</Tag>
-            ) : null}
-            {row.coLeadership ? <Tag>co-leadership</Tag> : null}
-            {row.dualOffice ? <Tag>dual office</Tag> : null}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "country",
-      label: "Country or area",
-      sortValue: (row) => row.jurisdictionName,
-      cell: (row) => (
-        <Link href={`/country/${row.jurisdictionSlug}`}>
-          {row.jurisdictionName}
-        </Link>
-      ),
-    },
-    {
-      id: "office",
-      label: "Office",
-      sortValue: (row) => roleLabel(row.officeType),
-      cell: (row) => (
-        <>
-          <span>{row.officeName}</span>
-          <span className="data-table__meta">{roleLabel(row.officeType)}</span>
-          <NameFormLines forms={row.officeNameForms} omitValue={row.officeName} />
-        </>
-      ),
-    },
-    {
-      id: "start",
-      label: "Current term from",
-      sortValue: (row) => row.startDate,
-      cell: (row) => formatDate(row.startDate),
-    },
-    {
-      id: "source",
-      label: "Evidence",
-      sortValue: (row) => row.sourceRetrievedAt,
-      cell: (row) => (
-        <span>
-          <SourceDot
-            source={row.sourceId}
-            retrievedAt={row.sourceRetrievedAt}
-            legendScope={SOURCE_SCOPE}
-          />{" "}
-          <a href={row.sourceUrl} target="_blank" rel="noreferrer noopener">
-            Wikidata
-          </a>
-          <span className="data-table__meta">
-            Retrieved {formatDate(row.sourceRetrievedAt)}
-          </span>
-          <a
-            href={`/api/citations/person/${row.personId}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Stable record
-          </a>
+    <>
+      {names.map((office) => (
+        <span key={office.name} className="leader-office">
+          {office.name} {office.capacity ? <Tag>{office.capacity}</Tag> : null}
+          <NameForms forms={office.nameForms} />
         </span>
-      ),
-    },
-  ];
+      ))}
+      <span className="data-table__meta">{roleOf(offices)}</span>
+    </>
+  );
+}
+
+/** One date, or each office's own where they differ or one is missing. */
+function Since({ since, offices }: { since: string; offices: readonly LeaderEntryOffice[] }) {
+  const others = offices.filter(({ startDate }) => startDate !== since);
+  return (
+    <>
+      {formatPublicDate(since, "short")}
+      {others.map(({ type, startDate }) => (
+        <span key={type} className="data-table__meta">
+          {startDate ? `${ROLE[type]} since ${formatPublicDate(startDate, "short")}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The day of the record stands above the list where every record shares it, and in each row where they differ. */
+const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
+  {
+    id: "person",
+    label: "Leader",
+    sortValue: ({ personName }) => personName,
+    cell: ({ personName, personNameForms, jurisdictionSlug, coLeadership }) => (
+      <>
+        <a href={`/country/${jurisdictionSlug}/civica-data#leaders`}>{personName}</a> {coLeadership ? <Tag>co-leadership</Tag> : null}
+        <NameForms forms={personNameForms} />
+      </>
+    ),
+  },
+  {
+    id: "country",
+    label: "Country or area",
+    sortValue: ({ jurisdictionName }) => jurisdictionName,
+    cell: ({ jurisdictionName, jurisdictionSlug, iso2 }) => (
+      <span className="nowrap-flag">
+        <CountryFlag iso2={iso2 ?? null} size={20} decorative /> <a href={`/country/${jurisdictionSlug}`}>{jurisdictionName}</a>
+      </span>
+    ),
+  },
+  { id: "office", label: "Office", sortValue: ({ offices }) => offices[0].name, cell: ({ offices }) => <Offices offices={offices} /> },
+  { id: "since", label: "In office since", sortValue: ({ since }) => since ?? null, cell: ({ since, offices }) => (since ? <Since since={since} offices={offices} /> : null) },
+  {
+    id: "record",
+    label: "Record",
+    sortValue: ({ sourceRetrievedAt }) => sourceRetrievedAt,
+    cell: ({ sourceId, sourceUrl, sourceRetrievedAt, personId }) => (
+      <>
+        <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} /> <a href={`/api/citations/person/${personId}`}>cite</a>
+        {oneReading ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "short")}</span>}
+      </>
+    ),
+  },
+];
+
+const ROLES = [
+  { value: ALL, label: "Everyone" },
+  { value: "head_of_state", label: "Heads of state" },
+  { value: "head_of_government", label: "Heads of government" },
+];
+
+/** Everybody on record, once for each country they lead, to search in any alphabet, narrow, and sort. */
+export function WorldLeadersDirectoryClient({ entries }: { entries: readonly LeaderListEntry[] }) {
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState(ALL);
+  const [continent, setContinent] = useState(ALL);
+  const texts = useMemo(() => new Map(entries.map((entry) => [entry.key, searchText(entry)])), [entries]);
+  const continents = useMemo(() => [...new Set(entries.flatMap((entry) => entry.continent ?? []))].sort(comparePublicLabels), [entries]);
+  const columns = useMemo(() => columnsFor(new Set(entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt.slice(0, 10))).size === 1), [entries]);
+  const shown = useMemo(() => {
+    const words = plain(query.trim()).split(/\s+/);
+    return entries.filter(
+      (entry) =>
+        (role === ALL || entry.offices.some(({ type }) => type === role)) &&
+        (continent === ALL || entry.continent === continent) &&
+        words.every((word) => texts.get(entry.key)!.includes(word)),
+    );
+  }, [entries, texts, query, role, continent]);
 
   return (
     <>
-      <Filters label="Filter officeholders">
-        <SearchField
-          label="Search leaders, countries, or offices"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search leaders, countries, or offices…"
-        />
-          <Select label="Role"
-              value={role}
-              onChange={(event) =>
-                setRole(
-                  event.target.value as
-                    | "all"
-                    | LeaderListRow["officeType"],
-                )
-              }
-            >
-              <option value="all">All principal roles</option>
-              <option value="head_of_state">Head of state</option>
-              <option value="head_of_government">Head of government</option>
-            </Select>
-          <Select label="Region"
-              value={continent}
-              onChange={(event) => setContinent(event.target.value)}
-            >
-              <option value="all">All regions</option>
-              {continents.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </Select>
-        </Filters>
-      <p className="editorial-meta" role="status" aria-live="polite">
-        Showing {filtered.length.toLocaleString("en")} of{" "}
-        {rows.length.toLocaleString("en")} verified current office records.
+      <Filters label="Filter leaders">
+        <SearchField label="Search leaders, countries, or offices" placeholder="Search leaders, countries, or offices…" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Select label="Region" value={continent} options={[{ value: ALL, label: "All regions" }, ...continents.map((name) => ({ value: name, label: name }))]} onValueChange={setContinent} />
+        <SegmentedControl ariaLabel="Role" value={role} options={ROLES} onChange={setRole} />
+      </Filters>
+      <p className="politics-count" role="status">
+        Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(entries.length)} entries
       </p>
-      {filtered.length ? (
+      {shown.length > 0 ? (
         <>
-          <SourceDotLegend
-            scope={SOURCE_SCOPE}
-            dots={rows.map((row) => ({
-              source: row.sourceId,
-              retrievedAt: row.sourceRetrievedAt,
-            }))}
-          />
+          <SourceDotLegend scope={SOURCE_SCOPE} dots={entries.map(({ sourceId, sourceRetrievedAt }) => ({ source: sourceId, retrievedAt: sourceRetrievedAt }))} />
           <DataTable
-            caption="Verified current heads of state and heads of government"
+            key={`${query} ${role} ${continent}`}
+            caption="Heads of state and heads of government on record"
+            captionHidden
             columns={columns}
-            rows={filtered}
-            rowKey={(row) => row.termId}
+            rows={shown}
+            rowKey={({ key }) => key}
             sort={{ by: "country", direction: "ascending" }}
             narrow="stack"
+            limit={{ rows: PAGE_SIZE, noun: "entries" }}
           />
         </>
       ) : (
-        <EmptyState title="No verified current office record matches these filters." />
+        <EmptyState title="No leader on record matches.">
+          <p>Try fewer letters or all regions. A name that is missing here may be missing from the record, not from office.</p>
+        </EmptyState>
       )}
     </>
   );

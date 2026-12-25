@@ -20,7 +20,7 @@ import {
   type Tally,
 } from "./electoral";
 
-export interface ElectoralSystemDiagramProps extends Pick<FigureText, "id" | "headingLevel" | "arrival"> {
+export interface ElectoralSystemDiagramProps extends Pick<FigureText, "id" | "headingLevel" | "arrival" | "beside"> {
   rule: ElectoralRule;
 }
 
@@ -71,7 +71,7 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
       {...frame}
       title={`${stage.name}: party\u00a0${top} gets ${percent(VOTES[top], voters)} of the votes and ${seats[top]} of ${SEATS} seats`}
       description={stage.rule}
-      source={`An invented electorate: ${formatChartValue(voters)} voters, three parties. The diagrams of the other systems count the same ballots.`}
+      source={`${formatChartValue(voters)} invented ballots, the same for every rule.`}
       notes={stage.note ? <p>{stage.note}</p> : undefined}
       table={table}
       dimOthers
@@ -95,6 +95,79 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
     </ChartFigure>
   );
 }
+
+/** A rule's name and what it makes of the ballots, for a line that unfolds into its diagram. */
+export function ruleOutcome(rule: ElectoralRule): { name: string; outcome: string } {
+  const seats = seatsUnder(rule);
+  const top = leader(seats);
+  return { name: STAGES[rule]().name, outcome: `${named(top)} gets ${seats[top]} of ${SEATS} seats` };
+}
+
+/** The rules in the order a reader meets them: one winner to a district first, then lists. */
+const COMPARED: readonly { rule: ElectoralRule; gist: string }[] = [
+  { rule: "block", gist: "Two districts, winner takes all five" },
+  { rule: "plurality", gist: "Ten districts, most votes wins" },
+  { rule: "two-round", gist: "Ten districts, a run-off without half" },
+  { rule: "ranked", gist: "Ten districts, votes move to a second choice" },
+  { rule: "mixed-parallel", gist: "Districts and lists, counted apart" },
+  { rule: "mixed-compensatory", gist: "Lists make up for the districts" },
+  { rule: "list", gist: "One district, seats by share" },
+];
+
+export interface ElectoralSystemComparisonProps extends Pick<FigureText, "id" | "headingLevel" | "arrival" | "beside" | "lead"> {
+  /** Where a page explains each rule. */
+  hrefFor?(rule: ElectoralRule): string;
+}
+
+/**
+ * The same invented ballots under every rule at once, seats beneath votes on
+ * one scale. The opening of a page about electoral systems; one
+ * `ElectoralSystemDiagram` for each rule then shows how it counts.
+ */
+export function ElectoralSystemComparison({ hrefFor, ...frame }: ElectoralSystemComparisonProps) {
+  const results = COMPARED.map(({ rule, gist }) => ({ rule, gist, name: STAGES[rule]().name, seats: seatsUnder(rule) }));
+  const top = leader(VOTES);
+  const won = results.map(({ seats }) => seats[top]);
+  return (
+    <ChartFigure
+      {...frame}
+      title={`The same ballots give party\u00a0${top} anything from ${Math.min(...won)} to ${Math.max(...won)} of ${SEATS} seats`}
+      description={`${formatChartValue(voters)} voters, three parties, one set of votes. Only the counting rule changes from line to line.`}
+      source="An invented electorate, so that nothing but the rule differs. Civica worked out the seats."
+      table={{
+        columns: [{ label: "Rule" }, ...PARTIES.map((party) => ({ label: named(party), numeric: true }))],
+        rows: [
+          { id: "votes", cells: ["Share of the votes", ...PARTIES.map((party) => percent(VOTES[party], voters))] },
+          ...results.map(({ rule, name, seats }) => ({ id: rule, cells: [name, ...PARTIES.map((party) => seatWord(seats[party]))] })),
+        ],
+      }}
+      dimOthers
+      marks={PARTIES.map((party) => ({
+        id: party,
+        title: named(party),
+        rows: [{ label: "Votes", value: percent(VOTES[party], voters) }, ...results.map(({ name, seats }) => ({ label: name, value: seatWord(seats[party]) }))],
+      }))}
+    >
+      <div className="ballots-rules">
+        <div>
+          <span className="ballots-rules__name"><b>Votes</b></span>
+          <ShareBar tally={VOTES} words={(party) => `${party} ${percent(VOTES[party], voters)}`} />
+        </div>
+        {results.map(({ rule, gist, name, seats }, i) => (
+          <div key={rule}>
+            <RuleName href={hrefFor?.(rule)}>
+              <span>{name}</span> <small>{gist}</small>
+            </RuleName>
+            <ShareBar tally={seats} divided at={round2((i + 1) / results.length)} words={(party) => `${party} ${seats[party]}`} />
+          </div>
+        ))}
+      </div>
+    </ChartFigure>
+  );
+}
+
+const RuleName = ({ href, children }: { href?: string; children: ReactNode }) =>
+  href ? <a className="ballots-rules__name" href={href}>{children}</a> : <span className="ballots-rules__name">{children}</span>;
 
 /** One full-width bar. With `divided`, every seat is its own block. */
 function ShareBar({ tally, words, at = 0, divided = false }: { tally: Tally; words(party: Party): string; at?: number; divided?: boolean }) {

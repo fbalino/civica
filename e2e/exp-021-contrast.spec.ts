@@ -15,7 +15,12 @@ const SCENARIOS = [
   { name: "design-system-states", path: "/design-system/notes" },
   { name: "atlas-map", path: "/atlas" },
   { name: "index-weights", path: "/civica-index/methodology" },
+  { name: "elections", path: "/elections" },
   { name: "electoral-systems", path: "/elections/systems" },
+  { name: "parties", path: "/parties" },
+  { name: "leaders", path: "/leaders" },
+  { name: "organizations", path: "/organizations" },
+  { name: "organization", path: "/organizations/nato" },
   { name: "conditions-codebook", path: "/civica-conditions/methodology" },
   {
     name: "indicator-chart",
@@ -33,6 +38,8 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
         await page.goto(scenario.path, { waitUntil: "networkidle" });
         await setTheme(page, theme);
         await expect(page.locator("main")).toBeVisible();
+        // A label on a fill changes its ink while the fill arrives, for under a second.
+        await expect(page.locator('[data-motion="run"]')).toHaveCount(0);
 
         const audit = await auditAccessibility(page);
         await testInfo.attach(`axe-${scenario.name}-${theme}.json`, {

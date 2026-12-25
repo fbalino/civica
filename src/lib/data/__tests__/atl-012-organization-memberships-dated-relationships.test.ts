@@ -17,7 +17,7 @@
  *   4. ORG IDENTITY — every membership resolves to a real, uniquely
  *      identified organization row (slug/name/fullName/type).
  *   5. CURRENT vs HISTORICAL are distinguishable in the renderer (an explicit
- *      "Withdrawn" badge + a joinYear–endYear range + a muted row) and in the
+ *      "Withdrawn" note with a joinYear–endYear range, apart from the members) and in the
  *      API (status/endYear pass through rather than being coerced away).
  *   6. DB-backed readers fail closed around `unverified_legacy` rows and the
  *      schema carries interval, status, dispute, source, rights, and vintage.
@@ -166,20 +166,14 @@ test("every membership resolves to a real, uniquely identified organization (slu
 
 // ── 5. Renderer + API distinguish current vs historical ────────────────────
 
-test("the org detail renderer surfaces an explicit Withdrawn status, a start–end year range, a muted historical row, and a source/vintage note", () => {
+test("the org detail renderer names the release behind the roster and links the publisher", () => {
+  // What it says of withdrawn, observing, and unrecorded countries is tested on
+  // the rendered page in organization-membership-honesty.test.ts.
   const src = readFileSync(ORG_DETAIL_PANEL, "utf8");
-  assert.match(src, /status === "withdrawn"/);
-  assert.match(src, /"Withdrawn"/);
-  // joinYear–endYear range for historical rows.
-  assert.match(src, /\$\{m\.joinYear[^}]*\}–\$\{m\.endYear\}/);
-  assert.match(src, /intl-mem-row--historical/);
-  assert.match(src, /SourceDot/);
   // The dot names the release the roster came from (see roster.test.ts).
-  assert.match(src, /source=\{detail\.membershipSource\.release\.sourceId\}/);
-  assert.match(src, /detail\.membershipSource\.url/);
-  // The stat band and map fill must key off current members, not the raw list.
-  assert.match(src, /currentMembers/);
-  assert.match(src, /formerMembers/);
+  assert.match(src, /<SourceDot source=\{source\.release\.sourceId\}/);
+  assert.match(src, /href=\{source\.url\}/);
+  assert.match(src, /members: currentMembers\.map/);
 });
 
 test("the comparison renderer reads year-precision dates in UTC so western timezones cannot subtract a year", () => {

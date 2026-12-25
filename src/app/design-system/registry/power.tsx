@@ -1,8 +1,10 @@
 import {
   ElectionRounds,
+  ElectoralSystemComparison,
   ElectoralSystemDiagram,
   GovernmentMap,
   SeatBar,
+  SeatBarCell,
   SeatChart,
   type Chamber,
   type ChamberParty,
@@ -202,9 +204,10 @@ export const power: RegistryGroup = {
     },
     {
       name: "SeatBar",
+      covers: ["SeatBarCell"],
       file: "src/components/charts/power/SeatBar.tsx",
       purpose: "A chamber as one bar.",
-      rule: "For lists of chambers or elections, where a SeatChart is too tall. The full width is every seat.",
+      rule: "For lists of chambers or elections, where a SeatChart is too tall. The full width is every seat. SeatBarCell is the same bar for one row of a long list: no title, no majority line, every party named beneath.",
       examples: [
         {
           state: "One chamber",
@@ -218,6 +221,7 @@ export const power: RegistryGroup = {
             />
           ),
         },
+        { state: "In a row of a list, SeatBarCell", show: <SeatBarCell chamber={bundestag} /> },
       ],
     },
     {
@@ -309,10 +313,14 @@ export const power: RegistryGroup = {
     },
     {
       name: "ElectoralSystemDiagram",
+      covers: ["ElectoralSystemComparison"],
       file: "src/components/charts/power/ElectoralSystemDiagram.tsx",
       purpose: "How one electoral rule turns the same votes into seats.",
-      rule: "For explaining a rule, never for a real election. Every rule starts from the same invented votes, so readers can compare the results.",
-      examples: RULES.map((rule) => ({ state: rule, show: <ElectoralSystemDiagram rule={rule} /> })),
+      rule: "For explaining a rule, never for a real election. Every rule starts from the same invented votes, so readers can compare the results. ElectoralSystemComparison puts all the rules in one figure, to open a page with.",
+      examples: [
+        { state: "Every rule at once, ElectoralSystemComparison", wide: true, show: <ElectoralSystemComparison /> },
+        ...RULES.map((rule) => ({ state: rule, show: <ElectoralSystemDiagram rule={rule} /> })),
+      ],
     },
   ],
 };

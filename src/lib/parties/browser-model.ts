@@ -4,7 +4,10 @@ import type {
   PartyBrowserFacets,
   WithheldChamber,
 } from "@/lib/db/queries-parties";
+import type { ExclusionReason } from "@/components/charts/distribution/party-positions";
 import type { RecordedCoalitionStatus } from "@/lib/legislatures/composition";
+import { isGroupRow } from "./group-rows";
+import { positionVerdicts } from "./positions";
 
 /**
  * The /parties page model. Every party row repeats its country, its chamber,
@@ -18,12 +21,16 @@ export interface PartyBrowserModel {
   parties: Array<{
     id: string;
     name: string;
-    color: string | null;
     seats: number;
     /** Share of the chamber's recorded size, 0–1, to six decimals. */
     share: number | null;
-    coalition: RecordedCoalitionStatus;
+    /** Only where a governing role is recorded: it is for few of the rows. */
+    coalition?: Exclude<RecordedCoalitionStatus, "not_recorded">;
     chamber: number;
+    /** Seats of several parties or of none, counted together: "Others". */
+    group?: true;
+    /** V-Party has a record, and why it may not be shown. Its values then stay out of the page. */
+    leftOut?: { reason: ExclusionReason; codedYear: number };
     position: {
       economicLR: number;
       antiPlural: number;
@@ -32,7 +39,15 @@ export interface PartyBrowserModel {
     } | null;
   }>;
   /** Counts over exactly the listed rows. */
-  facets: Omit<PartyBrowserFacets, "countries" | "regions">;
+  facets: Omit<PartyBrowserFacets, "countries" | "regions" | "totalParties" | "partiesWithPosition" | "distinctPartiesWithPosition" | "seatsWithPosition"> & {
+    /** Rows that name a party, and rows that count several or none. */
+    partyRows: number;
+    groupRows: number;
+    /** Different parties whose position is drawn, and so shown. */
+    placedParties: number;
+    /** Chambers whose record names no source for the seats. */
+    chambersWithoutSource: number;
+  };
   /** Chambers left out of the rows and of every count, with the reason. */
   withheldChambers: Array<
     Omit<WithheldChamber, "country"> & { country: string }
@@ -44,7 +59,6 @@ export type BrowserPartyRow = Pick<
   BrowserParty,
   | "id"
   | "partyName"
-  | "color"
   | "seatCount"
   | "seatShare"
   | "coalitionStatus"
@@ -52,6 +66,8 @@ export type BrowserPartyRow = Pick<
   | "chamber"
   | "seatsSource"
 > & {
+  group: boolean;
+  leftOut?: { reason: ExclusionReason; codedYear: number };
   position: Pick<
     NonNullable<BrowserParty["position"]>,
     "economicLR" | "antiPlural" | "codedYear" | "source"
@@ -81,15 +97,17 @@ export function buildPartyBrowserModel({
   const countries = indexTable<PartyBrowserModel["countries"][number]>();
   const chambers = indexTable<PartyBrowserModel["chambers"][number]>();
   const sources = indexTable<PartyBrowserModel["sources"][number]>();
+  // One verdict for the chart, the table, its order, its filter, and every count.
+  const { drawn, leftOut } = positionVerdicts(parties);
+  const groupRows = parties.filter(({ partyName }) => isGroupRow(partyName)).length;
   return {
     parties: parties.map((party) => ({
       id: party.id,
       name: party.partyName,
-      color: party.color,
       seats: party.seatCount,
       share:
         party.seatShare === null ? null : Number(party.seatShare.toFixed(6)),
-      coalition: party.coalitionStatus,
+      ...(party.coalitionStatus === "not_recorded" ? null : { coalition: party.coalitionStatus }),
       chamber: chambers.index({
         name: party.chamber,
         country: countries.index(party.country),
@@ -97,7 +115,9 @@ export function buildPartyBrowserModel({
           ? sources.index(party.seatsSource)
           : null,
       }),
-      position: party.position
+      ...(isGroupRow(party.partyName) ? { group: true as const } : null),
+      ...(party.position && leftOut.has(party.id) ? { leftOut: { reason: leftOut.get(party.id)!, codedYear: party.position.codedYear } } : null),
+      position: party.position && !leftOut.has(party.id)
         ? {
             economicLR: party.position.economicLR,
             antiPlural: party.position.antiPlural,
@@ -111,12 +131,12 @@ export function buildPartyBrowserModel({
     sources: sources.values,
     facets: {
       chambers: facets.chambers,
-      totalParties: facets.totalParties,
-      partiesWithPosition: facets.partiesWithPosition,
-      distinctPartiesWithPosition: facets.distinctPartiesWithPosition,
       totalSeats: facets.totalSeats,
-      seatsWithPosition: facets.seatsWithPosition,
       chambersWithGovernment: facets.chambersWithGovernment,
+      partyRows: parties.length - groupRows,
+      groupRows,
+      placedParties: drawn,
+      chambersWithoutSource: chambers.values.filter(({ seatsSource }) => seatsSource === null).length,
     },
     withheldChambers: withheldChambers.map((chamber) => ({
       ...chamber,
@@ -132,16 +152,17 @@ export function browserPartyRows(model: PartyBrowserModel): BrowserPartyRow[] {
     return {
       id: party.id,
       partyName: party.name,
-      color: party.color,
       seatCount: party.seats,
       seatShare: party.share,
-      coalitionStatus: party.coalition,
+      coalitionStatus: party.coalition ?? "not_recorded",
       country: model.countries[chamber.country],
       chamber: chamber.name,
       seatsSource:
         chamber.seatsSource === null
           ? null
           : model.sources[chamber.seatsSource],
+      group: party.group ?? false,
+      leftOut: party.leftOut,
       position: party.position && {
         ...party.position,
         source: model.sources[party.position.source],

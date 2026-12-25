@@ -70,13 +70,14 @@ test("the normalized model restores every value the browser shows", () => {
   assert.deepEqual(rows[1], {
     id: "b",
     partyName: "Party B",
-    color: "var(--series-1)",
     seatCount: 2,
     seatShare: 0.666667,
     coalitionStatus: "in_government",
     country,
     chamber: "Senate",
     seatsSource,
+    group: false,
+    leftOut: undefined,
     position: {
       economicLR: -1.25,
       antiPlural: 0.4,
@@ -102,11 +103,44 @@ test("a withheld chamber is named with its reason and counted nowhere", () => {
   assert.deepEqual(model.countries.map(({ name }) => name), ["Chile"]);
   assert.deepEqual(model.facets, {
     chambers: 1,
-    totalParties: 2,
-    partiesWithPosition: 1,
-    distinctPartiesWithPosition: 1,
     totalSeats: 3,
-    seatsWithPosition: 2,
     chambersWithGovernment: 1,
+    partyRows: 2,
+    groupRows: 0,
+    placedParties: 1,
+    chambersWithoutSource: 0,
   });
+});
+
+const coded = (id: string, partyName: string, chamberId: string, economicLR: number, codedYear: number, seats = 0.1) =>
+  party({ id, partyId: id, partyName, chamberId, chamber: chamberId, seatShare: seats, position: { ...positioned.position!, economicLR, codedYear } });
+
+test("a record matched to two parties of one chamber is shown for neither, and its values stay out of the page", () => {
+  // As in Slovenia, where the centre-left Social Democrats carried the Slovenian Democratic Party's record.
+  const model = modelOf([coded("sds", "Slovenian Democratic Party (SDS)", "assembly", 2.829, 2018), coded("sd", "Social Democrats (SD)", "assembly", 2.829, 2018)]);
+  const rows = browserPartyRows(model);
+  assert.deepEqual(rows.map(({ position, leftOut }) => [position, leftOut?.reason]), [[null, "shared_position"], [null, "shared_position"]]);
+  assert.equal(model.facets.placedParties, 0);
+  assert.doesNotMatch(JSON.stringify(model), /2\.829/);
+});
+
+test("a party with one name in each chamber keeps its record, and counts once", () => {
+  const model = modelOf([coded("commons", "Labour Party", "commons", -2.474, 2019), coded("lords", "Labour", "lords", -2.474, 2019)]);
+  assert.deepEqual(browserPartyRows(model).map(({ position }) => position?.economicLR), [-2.474, -2.474]);
+  assert.equal(model.facets.placedParties, 1);
+});
+
+test("a position coded before 2010 is not shown as today's", () => {
+  const [row] = browserPartyRows(modelOf([coded("bnp", "Bangladesh Nationalist Party (BNP)", "parliament", 1.5, 2008)]));
+  assert.equal(row.position, null);
+  assert.deepEqual(row.leftOut, { reason: "coded_too_early", codedYear: 2008 });
+});
+
+test("rows that name no party are counted apart, and a party's name never makes it one", () => {
+  const names = ["Others", "Independents", "Elected members", "Appointed Members", "The Speaker", "Crossbench"];
+  const parties = ["Independence Party (IP)", "Independent Ireland", "Alliance Party", "The Independents (stranka Nezavisni)", "Mayors and independents (STAN)", "Independent Senators Group"];
+  const model = modelOf([...names, ...parties].map((partyName) => party({ id: partyName, partyName })));
+  assert.deepEqual(browserPartyRows(model).filter(({ group }) => group).map(({ partyName }) => partyName), names);
+  assert.equal(model.facets.partyRows, parties.length);
+  assert.equal(model.facets.groupRows, names.length);
 });

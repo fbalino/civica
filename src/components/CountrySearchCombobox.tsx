@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type RefObject,
 } from "react";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -52,6 +53,8 @@ interface CountrySearchComboboxProps {
   onSelect?: (country: CountrySearchOption) => void;
   autoFocus?: boolean;
   className?: string;
+  /** The field itself, for a page that returns the reader to it. */
+  fieldRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function CountrySearchCombobox({
@@ -65,10 +68,12 @@ export function CountrySearchCombobox({
   onSelect,
   autoFocus = false,
   className,
+  fieldRef,
 }: CountrySearchComboboxProps) {
   const router = useRouter();
   const resultsId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const ownRef = useRef<HTMLInputElement>(null);
+  const inputRef = fieldRef ?? ownRef;
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -105,7 +110,7 @@ export function CountrySearchCombobox({
     if (!autoFocus) return;
     inputRef.current?.focus();
     loadDirectory();
-  }, [autoFocus, loadDirectory]);
+  }, [autoFocus, inputRef, loadDirectory]);
 
   const selectCountry = useCallback(
     (country: CountrySearchOption) => {

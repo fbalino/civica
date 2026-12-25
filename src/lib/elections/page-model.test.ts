@@ -67,8 +67,8 @@ test("a chamber contest is listed under its event, never as a second event", () 
     [primary.rowId],
   );
   assert.deepEqual(
-    model.past[0].related.map((contest) => contest.id),
-    [related.rowId],
+    model.past[0].contests?.map((contest) => contest.id).sort(),
+    [primary.rowId, related.rowId].sort(),
   );
   assert.deepEqual(
     model.upcoming.map(({ id, projected }) => ({ id, projected })),
@@ -119,23 +119,23 @@ test("a future date moves to the passed list once it is behind the render date",
   )!;
   const rows = [row(sourceDated.rowId), row(projection.rowId)] as unknown as Rows;
   const ids = (today: string) => {
-    const { upcoming, datePassed, lapsedEstimates } = buildElectionsPageModel(rows, today);
+    const { upcoming, datePassed, termOver } = buildElectionsPageModel(rows, today);
     return {
       upcoming: upcoming.map(({ id }) => id),
       datePassed: datePassed.map(({ id }) => id),
-      lapsedEstimates,
+      termOver: termOver.map(({ id }) => id),
     };
   };
   assert.deepEqual(ids(TODAY), {
     upcoming: [sourceDated.rowId, projection.rowId],
     datePassed: [],
-    lapsedEstimates: 0,
+    termOver: [],
   });
   // An estimate is never listed as an election that took place.
   assert.deepEqual(ids("2100-01-01"), {
     upcoming: [],
     datePassed: [sourceDated.rowId],
-    lapsedEstimates: 1,
+    termOver: [projection.rowId],
   });
 
   const { slug } = sourceDated.jurisdiction;
@@ -144,4 +144,60 @@ test("a future date moves to the passed list once it is behind the render date",
   assert.equal(later.sourceDatedFuture, 0);
   assert.ok(later.datePassed > 0);
   assert.equal(later.hasProjection, false);
+});
+
+/** Every audited row of a country, as the database would give it, with one turnout for all its legislative votes. */
+const countryRows = (slug: string) =>
+  ELECTION_CORPUS_AUDIT.rows
+    .filter(({ jurisdiction, disposition }) => jurisdiction.slug === slug && disposition !== "quarantined")
+    .sort((a, b) => (a.electionDate ?? "").localeCompare(b.electionDate ?? ""))
+    .map((audited) => {
+      const base = row(audited.rowId);
+      return audited.fieldEligibility.turnout ? base : { ...base, election: { ...base.election, turnoutPercent: null } };
+    }) as unknown as Rows;
+const legislative = (slug: string, today = TODAY) => buildElectionsPageModel(countryRows(slug), today).past.filter(({ type }) => type === "legislative");
+
+test("an upper chamber renewed on its own day never carries the voters of the general election", () => {
+  // Appointed in The Bahamas, chosen by other bodies in Belgium. In Gabon the
+  // two chambers' figures differ, and in Kazakhstan the lower one has none.
+  for (const [slug, senate] of [["the-bahamas", "2026-05-20"], ["belgium", "2024-07-18"], ["gabon", "2025-11-08"], ["kazakhstan", "2023-01-14"]]) {
+    const vote = legislative(slug).find(({ date }) => date === senate);
+    assert.ok(vote, slug);
+    assert.equal(vote.turnout, undefined, slug);
+    assert.equal(vote.turnoutElsewhere, true, slug);
+  }
+  assert.equal(legislative("belgium").find(({ date }) => date === "2024-06-09")?.turnout?.percent, 61.5);
+  // Elected with the lower house, on one day: the voters are the same ones.
+  assert.equal(legislative("uruguay")[0].turnout?.percent, 61.5);
+});
+
+test("no country keeps a turnout for an upper chamber that voted alone", () => {
+  const upper = ELECTION_CORPUS_AUDIT.rows.filter(({ jurisdictionIdentity, disposition }) => disposition === "qualified_event" && /-UC\d+/.test(jurisdictionIdentity?.sourceRecordId ?? ""));
+  const slugs = [...new Set(upper.map(({ jurisdiction }) => jurisdiction.slug))];
+  const dropped = slugs.flatMap((slug) => legislative(slug).filter(({ turnoutElsewhere }) => turnoutElsewhere).map(() => slug));
+  assert.equal(dropped.length, 14);
+});
+
+test("a country's estimate is its lower chamber's, and one whose term has run out is not still to come", () => {
+  // Ethiopia elected its lower chamber on June 1, 2026. Only the other chamber's term counts to October.
+  const ethiopia = buildElectionsPageModel(countryRows("ethiopia"), "2026-12-25");
+  assert.deepEqual(ethiopia.upcoming.map(({ date }) => date), ["2031-06-01"]);
+  assert.deepEqual(ethiopia.termOver, []);
+  const morocco = (today: string) => {
+    const { upcoming, termOver } = buildElectionsPageModel(countryRows("morocco"), today);
+    return [upcoming.length, termOver.map(({ date }) => date)];
+  };
+  assert.deepEqual(morocco("2026-09-08"), [1, []]);
+  assert.deepEqual(morocco("2026-09-09"), [0, ["2026-09-08"]]);
+  assert.deepEqual(morocco("2027-01-01"), [0, ["2026-09-08"]]);
+  // Both chambers due on one day are one estimate, whichever row stands for them.
+  assert.equal(buildElectionsPageModel(countryRows("italy"), TODAY).upcoming.filter(({ projected }) => projected).length, 1);
+});
+
+test("two chambers elected on one day keep their own system, the lower one first", () => {
+  const rows = countryRows("spain").map((each) => ({ ...each, election: { ...each.election, electoralSystem: `System of ${each.election.id}`, electionName: `2023 ${each.audit.jurisdictionIdentity?.sourceRecordId} election` } })) as unknown as Rows;
+  const [vote] = buildElectionsPageModel(rows, TODAY).past.filter(({ type }) => type === "legislative");
+  assert.equal(vote.contests?.length, 2);
+  assert.match(vote.contests![0].chamber!, /-LC\d+/);
+  for (const { id, system } of vote.contests!) assert.equal(system?.label, `System of ${id}`);
 });

@@ -26,7 +26,6 @@
     /* How light a mark becomes that a dark page would swallow. */
     --chart-lifted: 0.76;
 
-    --chart-faint: color-mix(in oklab, var(--mark-soft) 60%, var(--surface-page));
     --chart-highlight: color-mix(in oklab, var(--mark-soft) 12%, transparent);
     --chart-period: color-mix(in oklab, var(--mark-soft) 18%, transparent);
 
@@ -142,6 +141,33 @@
 
     .chart-figure[data-beside] > .chart-figure__description + * {
       margin-top: 0;
+    }
+  }
+
+  /* The words across the top, title and explanation side by side; the drawing takes the whole width. */
+  .chart-figure[data-lead] > .chart-figure__title {
+    max-width: none;
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+  }
+
+  @media (min-width: 961px) {
+    .chart-figure[data-lead] > .chart-figure__title {
+      font-size: var(--text-40);
+    }
+
+    .chart-figure[data-lead] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--s-10);
+    }
+
+    .chart-figure[data-lead] > :not(.chart-figure__title, .chart-figure__description) {
+      grid-column: 1 / -1;
+    }
+
+    .chart-figure[data-lead] > .chart-figure__description {
+      margin-bottom: var(--s-4);
     }
   }
 

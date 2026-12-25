@@ -34,8 +34,23 @@ export function useArrival(ref: RefObject<HTMLElement | null>) {
       play();
       return settle;
     }
-    const { top, bottom } = root.getBoundingClientRect();
-    if (top < window.innerHeight && bottom > 0) {
+    const inSight = () => {
+      const { top, bottom } = root.getBoundingClientRect();
+      return top < window.innerHeight && bottom > 0;
+    };
+    // Folded away: it holds no animation until the reader opens it, however many there are.
+    const folded = root.closest<HTMLDetailsElement>("details:not([open])");
+    if (folded) {
+      const opened = () => {
+        if (inSight()) play();
+      };
+      folded.addEventListener("toggle", opened, { once: true });
+      return () => {
+        folded.removeEventListener("toggle", opened);
+        settle();
+      };
+    }
+    if (inSight()) {
       if (enteredLive.current) play();
       return settle;
     }

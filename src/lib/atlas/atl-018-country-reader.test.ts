@@ -54,7 +54,7 @@ test("country-reader route modules preserve an outage separately from empty data
     assert.match(component, /temporarily unavailable/);
     assert.match(component, /Notice tone="warning"/);
   }
-  assert.match(parties, /captureAtlasSurfaceQuery\(\s*async \(\) => buildPartyBrowserModel\(await getPartiesForBrowser\(\)\)/);
+  assert.match(parties, /captureAtlasSurfaceQuery\(\s*async \(\) => \{\s*const data = await getPartiesForBrowser\(\);\s*return \{ model: buildPartyBrowserModel\(data\)/);
   assert.match(parties, /partyBrowserResult\.status === "unavailable"/);
   assert.match(rankingsPage, /rankingsResult\.status === "unavailable"/);
   assert.match(atlas, /No country records are available for the map right now/);

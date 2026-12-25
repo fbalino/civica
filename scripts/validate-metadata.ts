@@ -24,8 +24,7 @@
  *      and the root layout's OG contract (`metadataBase` + relative
  *      `openGraph.url: "./"`) is present in source.
  *   5. `src/app/sitemap.ts` still declares every required direct static route
- *      (`/constitution`, `/about/advisory-board/apply`), excludes the
- *      redirect-only `/organizations` landing,
+ *      (`/constitution`, `/about/advisory-board/apply`, `/organizations`),
  *      and still emits all three per-country tabs (base, Civica Data,
  *      Constitution) — removing an indexable route family is a regression.
  *   6. The generated sitemap (rendered by Next's own serializer, with no
@@ -196,7 +195,7 @@ async function checkSharedConstantsAndRootOg(): Promise<string[]> {
 
 // Static routes whose removal from PUBLIC_STATIC_ROUTES would silently drop
 // an entire indexable family from the sitemap.
-const REQUIRED_STATIC_ROUTES = ["/constitution", "/about/advisory-board/apply"];
+const REQUIRED_STATIC_ROUTES = ["/constitution", "/about/advisory-board/apply", "/organizations"];
 
 // The three per-country tabs sitemap.ts must keep emitting per jurisdiction —
 // matched as the exact template-literal fragments in the source.
@@ -218,12 +217,6 @@ async function checkRequiredSitemapRoutes(): Promise<string[]> {
     if (!re.test(content)) {
       failures.push(`${rel}: missing required static route "${route}" in PUBLIC_STATIC_ROUTES`);
     }
-  }
-
-  if (/path:\s*["']\/organizations["']/.test(content)) {
-    failures.push(
-      `${rel}: redirect-only "/organizations" must not appear in PUBLIC_STATIC_ROUTES; index its canonical organization pages instead`,
-    );
   }
 
   for (const fragment of REQUIRED_COUNTRY_SITEMAP_FRAGMENTS) {

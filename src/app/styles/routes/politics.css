@@ -1,0 +1,343 @@
+/*
+ * Elections, electoral systems, parties, leaders and organizations: one set of
+ * sections, lists of names and rows for five pages that read alike.
+ */
+@layer routes {
+  /* ── Sections ──────────────────────────────────────────────────────── */
+  .politics {
+    display: grid;
+    gap: var(--s-16);
+    padding-top: var(--s-8);
+  }
+
+  .politics > * {
+    min-width: 0;
+  }
+
+  .politics > :empty {
+    display: none;
+  }
+
+  .politics-section {
+    padding-top: var(--s-5);
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .politics-section > .editorial-section-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-3) var(--s-10);
+    align-items: last baseline;
+  }
+
+  .politics-section > .editorial-section-header > h2,
+  .politics-section__head > h2 {
+    margin: 0;
+    font-size: var(--text-28);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-head);
+  }
+
+  /* What the page is about, where no figure can say it */
+  .politics-section--lead > .editorial-section-header > h2 {
+    font-size: var(--text-40);
+  }
+
+  .politics-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+
+  /* The figure that opens a page brings its own heading. */
+  .politics-section--figure {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .prose-measure {
+    max-width: var(--width-text);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-text);
+  }
+
+  .prose-measure > p {
+    margin: 0 0 var(--s-3);
+  }
+
+  .politics .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .politics-count {
+    margin: 0 0 var(--s-3);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .politics-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: var(--s-4) var(--s-10);
+    align-items: center;
+    padding-block: var(--s-6);
+    border-block: var(--hair) solid var(--rule-hair);
+  }
+
+  .politics-aside > :is(h2, p) {
+    margin: 0;
+  }
+
+  .politics-aside > h2 {
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
+  }
+
+  .politics-aside > p {
+    color: var(--ink-2);
+  }
+
+  .passed-dates {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ── Years ─────────────────────────────────────────────────────────── */
+  .politics-years {
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  .politics-year {
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Electoral systems ─────────────────────────────────────────────── */
+  .politics-small-title {
+    margin: 0 0 var(--s-3);
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
+  }
+
+  .system > .editorial-section-header {
+    align-items: start;
+  }
+
+  .system__words {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-10);
+    margin-bottom: var(--s-5);
+  }
+
+  .system__words h3 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--text-16);
+  }
+
+  .system__words ul {
+    margin: 0;
+    padding: 0;
+    border-top: var(--hair) solid var(--rule-hair);
+    list-style: none;
+  }
+
+  .system__words li {
+    margin: 0;
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .system__kind + .system__kind {
+    margin-top: var(--s-4);
+  }
+
+  .system__kind > h3 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--text-14);
+  }
+
+  .system__kind > h3 > span {
+    color: var(--ink-3);
+    font-weight: var(--weight-text);
+  }
+
+  /* ── Parties ───────────────────────────────────────────────────────── */
+  .politics-notes {
+    margin-top: var(--s-8);
+  }
+
+  .politics-notes > .note {
+    margin-bottom: var(--s-2);
+  }
+
+  .party-licence {
+    white-space: nowrap;
+  }
+
+  .withheld-chambers {
+    columns: 26rem;
+    column-gap: var(--s-10);
+    margin: 0;
+    padding: 0;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    list-style: none;
+  }
+
+  .withheld-chambers > li {
+    margin: 0;
+    padding-block: var(--s-1);
+    break-inside: avoid;
+  }
+
+  /* ── Leaders ───────────────────────────────────────────────────────── */
+  .leader-office {
+    display: block;
+  }
+
+  .nowrap-flag > .country-flag {
+    margin-inline-end: var(--s-1);
+    vertical-align: middle;
+  }
+
+  .politics .source-text__value {
+    font-size: var(--text-14);
+  }
+
+  /* ── Organizations ─────────────────────────────────────────────────── */
+  .org-find {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--s-2) var(--s-4);
+    align-items: center;
+    justify-items: start;
+    margin-bottom: var(--s-5);
+  }
+
+  .org-find > :first-child {
+    justify-self: stretch;
+  }
+
+  .org-find > [role="status"] {
+    grid-column: 1 / -1;
+  }
+
+  .politics-source {
+    max-width: var(--width-text);
+    margin: var(--s-4) 0;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .org-find > p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .org-find > p:empty {
+    display: none;
+  }
+
+  .org-list {
+    width: var(--context);
+    max-width: 100%;
+    columns: 2;
+    column-gap: var(--s-6);
+  }
+
+  .org-list > div {
+    margin-bottom: var(--s-4);
+    break-inside: avoid;
+  }
+
+  .org-list h2 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--text-14);
+  }
+
+  .org-list ul,
+  .org-siblings {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .org-list li {
+    margin: 0;
+  }
+
+  .org-list a {
+    display: block;
+    padding-block: var(--s-1);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    text-decoration: none;
+  }
+
+  .org-list a:is(:hover, [aria-current]) {
+    color: var(--ink-1);
+    text-decoration: underline;
+  }
+
+  .org-list a[aria-current] {
+    font-weight: var(--weight-head);
+  }
+
+  .org-siblings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+
+  .org-siblings > li {
+    margin: 0;
+  }
+
+  /* A finger needs more room than a line of text. */
+  @media (pointer: coarse) {
+    .org-list a,
+    .org-siblings a {
+      display: inline-block;
+      padding-block: var(--s-3);
+    }
+  }
+
+  /* ── Narrower ──────────────────────────────────────────────────────── */
+  @media (max-width: 960px) {
+    .politics-section > .editorial-section-header,
+    .politics-aside {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+
+    .org-find {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* One step under the figure that leads the page, as on a wide screen */
+    .politics-section > .editorial-section-header > h2,
+    .politics-section__head > h2 {
+      font-size: var(--text-22);
+    }
+
+    .politics-section--lead > .editorial-section-header > h2 {
+      font-size: var(--text-28);
+    }
+  }
+}

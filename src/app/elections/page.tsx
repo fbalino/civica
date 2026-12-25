@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import ElectionsClient from "./ElectionsClient";
 import { withOg } from "@/lib/og";
+import { stripUndefined } from "@/lib/data/strip-undefined";
 import { calendarDate } from "@/lib/elections/date-status";
 import {
   buildElectionsPageModel,
@@ -9,7 +10,10 @@ import {
   electionCoverageByCountry,
 } from "@/lib/elections/page-model";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
-import "@/app/styles/routes/elections.css";
+import { Button } from "@/components/editorial/Button";
+import { AboutElections } from "./AboutElections";
+import { TermsEnding, VoteCalendar } from "./NextVotes";
+import "@/app/styles/routes/politics.css";
 
 // Served from the page cache; operations.refresh-pages rebuilds it nightly
 // (APR-D179).
@@ -31,17 +35,39 @@ export const metadata: Metadata = {
 export default async function ElectionsPage() {
   const today = calendarDate(new Date());
   const elections = await readOrCredentialFreeFallback(
-    async () => buildElectionsPageModel(await getQualifiedElections(), today),
+    async () => stripUndefined(buildElectionsPageModel(await getQualifiedElections(), today)),
     () => null,
   );
 
-  // The page heading (with the country typeahead) lives inside
-  // ElectionsClient so the hero search can drive the client-side filter.
   return (
     <ElectionsClient
       elections={elections}
-      coverage={electionCoverage()}
       countryCoverage={electionCoverageByCountry(today)}
+      next={
+        elections ? (
+          <>
+            <section id="next" className="politics-section politics-section--figure">
+              <VoteCalendar model={elections} today={today} />
+            </section>
+            <TermsEnding model={elections} />
+            <SystemsTeaser />
+          </>
+        ) : null
+      }
+      record={<AboutElections coverage={electionCoverage()} />}
     />
+  );
+}
+
+/** The way to the page that explains how the seats below came about. */
+function SystemsTeaser() {
+  return (
+    <section className="politics-aside">
+      <h2>How votes become seats</h2>
+      <p>The same ballots can give a party four seats or ten, depending on the rule that counts them.</p>
+      <Button href="/elections/systems" variant="secondary" arrow>
+        Compare electoral systems
+      </Button>
+    </section>
   );
 }

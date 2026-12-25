@@ -1,0 +1,45 @@
+@layer features {
+  .name-groups {
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  .name-groups__head {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name-groups__head small {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+  }
+
+  .name-columns {
+    columns: 10rem;
+    column-gap: var(--s-6);
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    list-style: none;
+  }
+
+  .name-columns > li {
+    margin: 0;
+    padding-block: var(--s-1);
+    break-inside: avoid;
+  }
+
+  .name-columns > li > a {
+    text-decoration-color: var(--rule-hair);
+  }
+
+  .name-columns > li > span {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+}

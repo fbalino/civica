@@ -282,6 +282,51 @@
     }
   }
 
+  /* ── A chamber in a row of a list ──────────────────────────────────── */
+  .seat-cell {
+    min-width: 0;
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seat-cell > svg {
+    width: 100%;
+    height: var(--s-4);
+  }
+
+  .seat-cell ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-half) var(--s-4);
+    margin: var(--s-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .seat-cell li {
+    display: flex;
+    gap: var(--s-1);
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .seat-cell li > .chart-key {
+    align-self: start;
+    width: var(--s-2);
+    height: var(--s-2);
+    margin-top: calc((1lh - var(--s-2)) / 2);
+  }
+
+  .seat-cell b {
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
+  }
+
+  .seat-cell .disclosure > summary {
+    padding-block: var(--s-1);
+  }
+
   /* ── Two rounds ────────────────────────────────────────────────────── */
   .rounds__head {
     margin-bottom: var(--s-3);
@@ -663,7 +708,11 @@
     max-width: var(--ballots-width);
   }
 
-  .ballots-flow i {
+  .chart-figure[data-beside] .ballots-flow {
+    max-width: none;
+  }
+
+  :is(.ballots-flow, .ballots-rules) i {
     font-style: normal;
   }
 
@@ -704,8 +753,55 @@
   }
 
   .ballots-flow i[data-edge],
-  .ballots-flow [data-edge] > i {
+  :is(.ballots-flow, .ballots-rules) [data-edge] > i {
     box-shadow: inset 0 0 0 var(--hair) var(--chart-edge);
+  }
+
+  /* Every rule on one scale of ten seats */
+  .ballots-rules {
+    container: chart / inline-size;
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+  }
+
+  .ballots-rules > div {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: center;
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  .ballots-rules > div:first-child {
+    padding-bottom: var(--s-4);
+    border-bottom-color: var(--ink-1);
+  }
+
+  .ballots-rules__name {
+    font-size: var(--text-16);
+    line-height: var(--lead-snug);
+  }
+
+  a.ballots-rules__name {
+    display: block;
+    text-decoration: none;
+  }
+
+  a.ballots-rules__name > span {
+    text-decoration: underline;
+    text-decoration-color: var(--rule-mid);
+    text-underline-offset: 0.2em;
+  }
+
+  a.ballots-rules__name:hover > span {
+    text-decoration-color: currentColor;
+  }
+
+  .ballots-rules__name > small {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-13);
   }
 
   .ballots-districts {
@@ -812,6 +908,10 @@
 
   /* ── Narrow layout ─────────────────────────────────────────────────── */
   @container chart (max-width: 479.98px) {
+    .ballots-rules > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-1);
+    }
 
     .seat-chart__chambers {
       --seat: min(
@@ -835,7 +935,7 @@
   }
 
   @media (forced-colors: active) {
-    .ballots-flow i {
+    :is(.ballots-flow, .ballots-rules) i {
       forced-color-adjust: none;
     }
   }

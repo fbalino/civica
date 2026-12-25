@@ -34,7 +34,8 @@ export interface TenureProps extends FigureText {
 const NOBODY = { status: "missing", reason: "The record has no start date for anyone in this list." } as const;
 /** The country after the name, unless the name says it: "Felipe VI of Spain". */
 const withPlace = (name: string, place?: string) => (place === undefined || name.includes(place) ? name : `${name}, ${place}`);
-const describe = ({ name, office, place }: OfficeHolder) => [name, office, name.includes(place ?? name) ? undefined : place].filter(Boolean).join(", ");
+/** The place is left out where the name or the office already says it. */
+const describe = ({ name, office, place }: OfficeHolder) => [name, office, place && `${name} ${office}`.includes(place) ? undefined : place].filter(Boolean).join(", ");
 
 function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
   const { dated, undated, upcoming } = sortHolders(people, asOf);

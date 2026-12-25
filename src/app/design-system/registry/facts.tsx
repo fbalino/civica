@@ -1,5 +1,6 @@
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { NameGroups } from "@/components/editorial/NameGroups";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { Skeleton } from "@/components/editorial/Skeleton";
 import { SourceText } from "@/components/editorial/SourceText";
@@ -12,6 +13,38 @@ export const facts: RegistryGroup = {
   title: "Facts and what is folded away",
   intro: "For one thing with its properties, and for what a reader may want but did not come for.",
   entries: [
+    {
+      name: "NameGroups",
+      covers: ["NameColumns"],
+      file: "src/components/editorial/NameGroups.tsx",
+      purpose: "A long list of names under a few headings, each folded into its count.",
+      rule: "For names that need no other column: the countries of a year, the members in a region. Turn the bars off where the counts say only how far Civica has looked. NameColumns is the list alone, for the result of a search. For all countries from A to Z, use CountryDirectory.",
+      examples: [
+        {
+          state: "Folded, with bars",
+          wide: true,
+          show: (
+            <NameGroups
+              groups={[
+                { id: "2028", label: "Est. 2028", count: "3 countries", names: ["Arvenia", "Brask", "Dellmark"].map((name) => ({ id: name, name, href: "#NameGroups" })) },
+                { id: "2029", label: "Est. 2029", count: "1 country", names: [{ id: "Corran", name: "Corran" }] },
+              ]}
+            />
+          ),
+        },
+        {
+          state: "Open, without bars, with a note under each name",
+          wide: true,
+          show: (
+            <NameGroups
+              open
+              bars={false}
+              groups={[{ id: "north", label: "North", count: "2 listed", names: [{ id: "a", name: "Arvenia", href: "#NameGroups", note: "Founding member, since 1949" }, { id: "b", name: "Brask", href: "#NameGroups", note: "Since 1982" }] }]}
+            />
+          ),
+        },
+      ],
+    },
     {
       name: "DefinitionRows",
       file: "src/components/editorial/DefinitionRows.tsx",
