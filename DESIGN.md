@@ -68,8 +68,8 @@ Colour that carries data has a role, never a page choice:
 
 | Set | Names | Where |
 | --- | --- | --- |
-| `--class-*` | V-Dem Regimes of the World, four classes | World maps, their keys, the small mark beside a country's name |
-| `--form-*` | Constitutional form as the CIA Factbook words it | The small mark on a country masthead, directories |
+| `--class-*` | V-Dem Regimes of the World, four classes | World maps and state tiles, their keys, the small mark on a masthead and in a directory |
+| `--form-*` | Constitutional form as the CIA Factbook words it | The Atlas map by form of government |
 | `--branch-*` | Electorate, executive, legislative, judicial | Government map, officeholders |
 | `--publisher-*` | A publisher, the same on every page: `publisherColor()` in `src/lib/charts/palette.ts` | Source comparisons, indicators of one country |
 | `--series-*` | Compared countries and other named things, in order | Compare, regions, organization types |
@@ -103,7 +103,7 @@ Every page sits on one grid: `--page` (1440px) wide with `--margin` at each side
 | Browse, tool, landing | `<PageHeader>`, then `.page` or `<EditorialPage width="full">` | `/elections`, `/parties`, `/compare` |
 | Document with sections | `<MethodologyLayout>`: contents on the left, text on the right | `/methodology/*`, `/privacy`, `/terms`, `/policies` |
 | Long page read by section | `<PageHeader>` and `<SectionNav>` | `/design-system` |
-| Country page | The masthead in `src/components/factbook/FactbookHeaderStrip.tsx`, `<CountryTabBar>`, `.factbook-body` | `/country/[slug]` and its tabs |
+| Country page | `<CountryMasthead>`, `<CountryTabBar>`, then `.page` | `/country/[slug]` and its tabs |
 | Only prose | `<EditorialPage>` (default `width="text"`) | `/contact` |
 
 - **`<PageHeader>` (`src/components/PageHeader.tsx`)** opens a page: `title`, `description`, `breadcrumbs`, `plate`, `display` for a title of one or two words, and search or filters as children. Nothing goes above the title but breadcrumbs, and nothing goes behind it.
@@ -154,14 +154,19 @@ Build with shared parts before adding markup or CSS:
 - **`FieldLabel` (`src/components/editorial/FieldLabel.tsx`)**: label above a form field, with the required mark.
 - **Dates and numbers (`src/lib/i18n/presentation.ts`)**: `formatPublicDate(value, "short" | "long" | "month" | "dateTime")` and `formatPublicNumber(value)`. Dates are UTC and clock times say so.
 - **`CountrySearchCombobox` (`src/components/CountrySearchCombobox.tsx`)**: every country search, with `useJurisdictionDirectory`; focus stays in the field while arrow keys move the active result, and an unmatched search says so (use `directoryScope="sovereign"` where restricted).
-- **`<CountryDirectory>` (`src/components/country/CountryDirectory.tsx`)**: canonical A–Z grid with exceptional-status suffixes only.
+- **Country pages**: `<CountryMasthead>` (`src/components/country/CountryMasthead.tsx`) sets the name as large as its column allows, with `<ClassMark>` beside V-Dem's class, `<LocatorMap>`, `<StatPairs>`, and a `<Plate>`; `src/components/factbook/FactbookHeaderStrip.tsx` brings the records to it. `<AnswerStrip>` (`src/components/country/AnswerStrip.tsx`) gives the four answers under it, always four; `chamberAnswer()` in `src/lib/country/chamber-answer.ts` words the third.
+- **`<Almanac>` (`src/components/almanac/Almanac.tsx`)**: the Factbook of one place. `src/lib/almanac/build.ts` puts every stored value in exactly one row: a run of years, male and female, the parts of a whole, a set, a table side by side, or plain text. A shape is used only when every value fits it. `src/lib/almanac/plan.ts` says which subject and theme a heading goes under; one nobody planned for lands in the last theme. `<ThumbIndex>` is the index in the margin, `<LongText>` and `<Unfold>` keep long parts closed, and all of it is whole without scripts and on paper.
+- **Small figures in rows (`src/components/charts/inline`)**: `YearRun`, `PartsBar`, `AmountBars`, `AgeBars`, `SeatMeter`. Each prints every value it draws.
+- **`<CountryDirectory>` (`src/components/country/CountryDirectory.tsx`)**: countries from A to Z, with V-Dem's class or the flag before each name and exceptional statuses under it. `<LetterPicker>` leads down the list, and on a phone shows one letter at a time.
+- **`<StateTiles>` (`src/components/charts/world/StateTiles.tsx`)**: one tile for one sovereign state, as a map, by class, or from A to Z. It takes the layers of `<WorldMap>`.
+- **`<FigureSection>` (`src/components/editorial/FigureSection.tsx`)**: a finding and its notes beside a figure. A single kit figure does the same with `beside`.
 - **`DataValueState` (`src/components/DataValueState.tsx`)**: canonical observed/disputed/absence chip rendering; never substitute `—` or `0` for absent values.
 - **`ValueOriginNote` (`src/components/provenance/ValueOriginNote.tsx`)**: publisher-attribution marker registered in `src/lib/provenance/publisher-attribution-registry.ts` and enforced by `npm run validate:publisher-attribution`.
 - **`Tooltip` / `InfoTip` (`src/components/editorial/Tooltip.tsx`)**: instant portalled tooltip replacing native `title` attributes.
 - **`SingleSelectMenu` (`src/components/editorial/SingleSelectMenu.tsx`)**: canonical listbox filter popover with Lucide `ChevronDown`.
 - **`CookieConsentBanner` (`src/lib/analytics/consent.ts`), `IntentLink`**: consent, and links that prefetch on intent.
 - **Charts**: import from `@/components/charts` and its families (`power`, `world`, `time`, `distribution`). Every figure takes a headline that states the finding, a description, and a source, and carries its table. No chart is drawn outside the kit.
-- **Before the kit**: `FactbookSection` (`src/app/styles/routes/factbook.css`), `FactbookLegislatureChart` (`src/lib/legislatures/majority.ts`, `src/lib/legislatures/seat-attribution.ts`), `ConstitutionReader`, `<EigenvalueChart>` (`src/components/methodology/EigenvalueChart.tsx`), `<IndicatorTrendChart>` (`src/components/ci/IndicatorTrendChart.tsx` using `src/lib/ci/dimension-colors.ts`), `<IdeologyCompass>` (`src/components/parties/IdeologyCompass.tsx`), and `<MarkdownContent>` (`src/components/content/MarkdownContent.tsx`). They give way to the kit as each page is rebuilt.
+- **Before the kit**: `FactbookLegislatureChart` (`src/lib/legislatures/majority.ts`, `src/lib/legislatures/seat-attribution.ts`), `ConstitutionReader`, `<EigenvalueChart>` (`src/components/methodology/EigenvalueChart.tsx`), `<IndicatorTrendChart>` (`src/components/ci/IndicatorTrendChart.tsx` using `src/lib/ci/dimension-colors.ts`), `<IdeologyCompass>` (`src/components/parties/IdeologyCompass.tsx`), and `<MarkdownContent>` (`src/components/content/MarkdownContent.tsx`). They give way to the kit as each page is rebuilt.
 
 ## Do's & Don'ts
 
