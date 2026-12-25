@@ -36,7 +36,7 @@ function Value({ leaf, name, facts, year = true, beneath }: {
   if (reconciled?.byAnother) {
     return (
       <>
-        {reconciled.figure} {reconciled.unit} <span className="almanac-year">{reconciled.by}</span>
+        {reconciled.figure} <span className="almanac-year">{reconciled.by}</span>
         {beneath ?? <PrintedByFactbook leaf={leaf} facts={facts} />}
       </>
     );
@@ -132,7 +132,7 @@ function BreakdownHead({ row, facts }: { row: CompositionRow | AmountsRow; facts
         <p className="almanac-ledes">
           {own.map(({ leaf, reconciled }) => (
             <span key={leaf.id}>
-              <b>{reconciled.figure}</b> {reconciled.unit} {leaf === row.total ? null : `${fieldLabel(leaf.field).toLowerCase()} `}
+              <b>{reconciled.figure}</b> {leaf === row.total ? null : `${fieldLabel(leaf.field).toLowerCase()} `}
               <span className="almanac-year">{reconciled.by}</span>
             </span>
           ))}
@@ -381,7 +381,9 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
   const reconciled = reconciledValue(leaf, title, facts);
   const printed = dated(leaf.text);
   const [figure, unit] = reconciled?.byAnother ? [null, ""] : splitFigure(printed.text);
-  const beside = reconciled?.byAnother ? [reconciled.unit, reconciled.by].filter(Boolean).join(", ") : [together(unit), yearText(printed)].filter(Boolean).join(", ");
+  // What follows a number is its unit and stays with it. What follows a date is a remark.
+  const measured = /\d/.test(figure?.charAt(0) ?? "") || /^[-−$]/.test(figure ?? "");
+  const beside = reconciled?.byAnother ? reconciled.by : [measured ? "" : together(unit), yearText(printed)].filter(Boolean).join(", ");
   return (
     <div className="almanac-lead" id={row.id === leaf.id ? undefined : row.id} data-row="">
       <dt data-label="">{title}</dt>
@@ -389,7 +391,8 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
         {/* In a run of years the value is printed again over its own year, and that one is the anchor. */}
         <div {...(row.kind === "series" && row.points.length > 1 ? null : place(leaf))}>
           <b data-long={(figure?.length ?? 0) > 16 ? "" : undefined}>
-            {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(asSet(figure)) : asSet(figure)}
+            {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(asSet(figure), measured ? together(unit) : null) : asSet(figure)}
+            {!reconciled && measured && unit ? <span className="source-figure__unit"> {together(unit)}</span> : null}
           </b>
           {beside ? <span className="almanac-by">{beside}</span> : null}
           {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} facts={facts} /> : <PrintedByFactbook leaf={leaf} facts={facts} bySex={row.kind === "pair"} />}

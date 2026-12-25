@@ -56,8 +56,8 @@ interface FactbookHeaderStripProps {
 }
 
 /** A masthead figure and its sources. Null, and the pair says so, when no source is on record. */
-const figure = (label: string, value: string | null, source: FactSourceRef | null | undefined) =>
-  value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} /> : value;
+const figure = (label: string, value: string | null, source: FactSourceRef | null | undefined, unit?: string) =>
+  value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} unit={unit} /> : value && unit ? `${value} ${unit}` : value;
 
 /** Said under a figure that is not of today: a country no publisher has measured has only a forecast. */
 const forecast = (source: FactSourceRef | null | undefined) => (source?.isForecast ? `${publisherWords(source.canonicalSourceId ?? "").name} ${source.when?.startsWith("forecast") ? source.when : `forecast for ${source.when}`}` : undefined);
@@ -135,9 +135,9 @@ export function FactbookHeaderStrip({
       >
         <StatPairs>
           <StatPair label="Population" value={figure("Population", popStr, populationResolver)} note={forecast(populationResolver)} />
-          {area ? <StatPair label="Area" value={<>{figure("Area", area.value, area.source)} km²</>} /> : null}
+          {area ? <StatPair label="Area" value={figure("Area", area.value, area.source, "km²")} /> : null}
           <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} note={[forecast(gdpResolver) ?? gdpResolver?.when, gdpBasis].filter(Boolean).join(", ")} />
-          {lifeExpectancy ? <StatPair label="Life expectancy" value={<>{figure("Life expectancy", lifeExpectancy.value, lifeExpectancy.source)} years</>} /> : null}
+          {lifeExpectancy ? <StatPair label="Life expectancy" value={figure("Life expectancy", lifeExpectancy.value, lifeExpectancy.source, "years")} /> : null}
           {/* A place that is not a sovereign state says so before anything else is read about it. */}
           {jurisdictionStatus.includeInSovereignStateCounts ? null : <StatPair label="Status" value={status} />}
         </StatPairs>
