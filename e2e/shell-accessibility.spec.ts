@@ -348,12 +348,13 @@ test("source dots are the next Tab from the row or card the reader is on", async
   }
 
   await openHydrated(page, "/rankings");
-  const rows = page.locator("tbody tr:has(.source-dot)");
+  // The rows behind "Show more" are in the page, out of sight.
+  const rows = page.locator("tbody tr:not([data-later]):has(.source-dot)");
   const hasRows = (await rows.count()) > 0;
   if (hasRows) {
     await rows.last().getByRole("link").first().focus();
     await page.keyboard.press("Tab");
-    expect(await nextStopIsIn("tbody tr:has(.source-dot)")).toBe(true);
+    expect(await nextStopIsIn("tbody tr:not([data-later]):has(.source-dot)")).toBe(true);
     await expect(page.locator('table .source-dot[tabindex="0"]')).toHaveCount(1);
   }
   test.skip(!hasCards && !hasRows, "needs election or ranking records");

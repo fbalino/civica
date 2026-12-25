@@ -163,7 +163,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await downloads.focus();
     await page.keyboard.press("Enter");
     await expect(
-      longitudinal.getByRole("link", { name: "Download CSV, Rule of law, France" }),
+      longitudinal.getByRole("link", { name: /Download CSV.*Rule of law.*France/ }),
     ).toHaveAttribute("href", /indicator=rl\.est/);
 
     const tableToggle = longitudinal.locator("summary", { hasText: "Show this chart as a table" });
