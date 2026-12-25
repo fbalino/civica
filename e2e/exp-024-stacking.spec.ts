@@ -15,7 +15,6 @@ const EXPECTED_LAYERS = {
   "--z-sticky": "20",
   "--z-popover": "40",
   "--z-tooltip": "50",
-  "--z-overlay-backdrop": "60",
   "--z-overlay": "70",
   "--z-modal-backdrop": "90",
   "--z-modal": "100",

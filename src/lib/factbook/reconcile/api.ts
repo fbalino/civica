@@ -86,7 +86,7 @@ export const FACTBOOK_RECONCILIATION_META = Object.freeze({
 
 /**
  * Human-readable labels for source IDs. Mirrors (and is the
- * canonical source for) the SOURCE_LABELS in `FactValuePanel.tsx`
+ * canonical source for) the SOURCE_LABELS in `reader-language.ts`
  * — both should reference this map. Add new entries when a sync
  * adds a new source ID.
  */

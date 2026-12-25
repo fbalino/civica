@@ -71,7 +71,7 @@ export function RecordHistory({ recordId }: { recordId: string }) {
 
   return (
     <section className="record-history" aria-label="Changes to this record">
-      <h4>Changes to this record</h4>
+      <h2>Changes to this record</h2>
       {events.length > 0 ? (
         <ol>
           {events.map((event) => (

@@ -6,7 +6,8 @@ import { DataTable, type Column } from "@/components/editorial/DataTable";
 import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
 import { joinWords } from "@/lib/charts/words";
 import { bySpread } from "@/lib/factbook/reconcile/comparison-order";
-import { possessive, publisherWords } from "@/lib/factbook/reconcile/reader-language";
+import { possessive, publisherWords, RELATIONSHIPS } from "@/lib/factbook/reconcile/reader-language";
+import type { SourceRelationship } from "@/lib/factbook/reconcile/source-independence";
 import { SourceSteps } from "./SourceSteps";
 import "./sources.css";
 
@@ -95,12 +96,11 @@ const ROLES: Record<FactSourcePanelRow["role"], string> = {
   not_used: "Not used",
 };
 
-const COMPILED = "Compilation, origin not named";
-
-/** Who made the figure. A record's own remark already says when it repeats another. */
+/** Who made the figure. A record's own remark says when it repeats another, or why it is not used. */
 function originOf(row: FactSourcePanelRow): string {
-  if (row.role === "not_used" || row.independentEligible) return row.remark ?? "The publisher’s own";
-  return row.remark?.includes(COMPILED) ? row.remark : [COMPILED, row.remark].filter(Boolean).join(". ");
+  const origin = RELATIONSHIPS[row.relationship as SourceRelationship];
+  if (row.role === "not_used" || row.independentEligible) return row.remark ?? origin;
+  return row.remark?.includes(origin) ? row.remark : [origin, row.remark].filter(Boolean).join(". ");
 }
 
 const RECORD_COLUMNS: readonly Column<FactSourcePanelRow>[] = [

@@ -26,6 +26,7 @@ import {
   GUARD_OUTCOMES,
   possessive,
   publisherWords,
+  RELATIONSHIPS,
   STEP_TITLES,
   unusedRecordWords,
   type ChoiceCode,
@@ -362,7 +363,7 @@ function stepSentence(
 
 /** Who really made the figure, when another record on the card comes from the same producer. */
 function producerRemark(record: SourceRecord, records: readonly SourceRecord[], factKey: string): string | null {
-  if (isCompilation(record)) return record.role === "shown" ? "Compilation, origin not named" : null;
+  if (isCompilation(record)) return record.role === "shown" ? RELATIONSHIPS[record.lineage.relationship] : null;
   if (record.role === "forecast" || record.row.sourceId === "un_data") return null;
   const kin = records.filter(
     (other) => other !== record && !isCompilation(other) && (other.role === "shown" || other.role === "measurement") && other.lineage.familyId === record.lineage.familyId,

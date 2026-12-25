@@ -31,7 +31,6 @@ const STACKING_LAYERS = [
   { token: "--z-sticky", purpose: "Persistent headers and sticky rails" },
   { token: "--z-popover", purpose: "Menus, selects, and transient drawers" },
   { token: "--z-tooltip", purpose: "Focused or pointer-following detail" },
-  { token: "--z-overlay-backdrop", purpose: "Non-modal overlay backdrops" },
   { token: "--z-overlay", purpose: "Non-modal overlay panels" },
   { token: "--z-modal-backdrop", purpose: "Modal backdrops" },
   { token: "--z-modal", purpose: "Modal dialogs and lightboxes" },

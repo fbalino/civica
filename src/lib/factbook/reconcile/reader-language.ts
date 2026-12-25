@@ -75,8 +75,9 @@ export function familyWords(familyId: string): string | null {
   return publisher ? `${possessive(publisher.said)} figures` : null;
 }
 
+/** Where a figure comes from, when the record itself has no more to say. */
 export const RELATIONSHIPS: Record<SourceRelationship, string> = {
-  originator: "Producer",
+  originator: "The publisher’s own",
   republisher: "Repeats another producer",
   compilation: "Compilation, origin not named",
   unverified: "Origin not checked",

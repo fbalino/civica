@@ -10,7 +10,6 @@ const STACK_TOKENS = [
   "--z-sticky",
   "--z-popover",
   "--z-tooltip",
-  "--z-overlay-backdrop",
   "--z-overlay",
   "--z-modal-backdrop",
   "--z-modal",

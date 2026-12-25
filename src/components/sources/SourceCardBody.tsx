@@ -88,13 +88,13 @@ function Sources({ panel, outdated }: { panel: FactSourcePanel; outdated: boolea
       <Records rows={rows.filter((row) => row.role !== "not_used" && !compiled(row))} />
       <Records rows={compilations} title={compilations.length === 1 ? "Compilation, not independent evidence" : "Compilations, not independent evidence"} />
       <Records rows={unused} title="Not used" />
-      <footer>
+      <div className="source-card__foot">
         <EveryStep panel={panel} />
         <p className="source-card__quiet">
           <Link href={METHOD_PAGE}>How Civica chooses</Link>, {methodology.version}
           {methodology.isBeta ? " beta" : ""}
         </p>
-      </footer>
+      </div>
     </>
   );
 }
@@ -143,7 +143,7 @@ function EveryStep({ panel }: { panel: FactSourcePanel }) {
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Every step</summary>
       <SourceSteps steps={panel.comparison.steps} />
-      <h4>Editions and terms</h4>
+      <h2>Editions and terms</h2>
       <ul className="source-card__quiet">
         {panel.rows.map((row) => (
           <li key={row.id}>

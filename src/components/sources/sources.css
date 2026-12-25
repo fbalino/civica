@@ -72,7 +72,7 @@
 
   /* ── What the card says ──────────────────────────────────────────── */
   .source-card p,
-  .source-card h4,
+  .source-card h2,
   .source-card ul,
   .source-card ol {
     margin: 0;
@@ -204,7 +204,7 @@
 
   .source-card__records > li > .source-key {
     align-self: start;
-    margin-top: 0.35em;
+    margin-top: var(--s-1);
   }
 
   .source-card__records b {
@@ -229,7 +229,7 @@
     text-align: start;
   }
 
-  .source-card > footer {
+  .source-card__foot {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: start;
@@ -238,7 +238,7 @@
     font-size: var(--text-13);
   }
 
-  .source-card > footer > * {
+  .source-card__foot > * {
     padding-block: var(--s-1);
   }
 
@@ -255,7 +255,7 @@
     cursor: pointer;
   }
 
-  .source-card details h4 {
+  .source-card details h2 {
     margin-top: var(--s-3);
     font-weight: var(--weight-head);
   }
@@ -270,18 +270,18 @@
   }
 
   .sheet .source-card__records a,
-  .sheet .source-card footer a {
+  .sheet .source-card__foot a {
     display: inline-block;
     padding-block: var(--s-3);
     margin-block: calc(-1 * var(--s-3));
   }
 
-  .sheet .source-card > footer > p,
+  .sheet .source-card__foot > p,
   .sheet .source-card summary {
     padding-block: var(--s-3);
   }
 
-  .sheet .source-card > footer > details {
+  .sheet .source-card__foot > details {
     padding-block: 0;
   }
 
@@ -317,8 +317,8 @@
 
   /* ── Numbers and letters in the text ─────────────────────────────── */
   .source-mark {
-    margin-inline-start: 0.15em;
-    font-size: max(0.65em, 12px);
+    margin-inline-start: var(--s-half);
+    font-size: var(--text-12);
     font-weight: var(--weight-label);
     line-height: 0;
     letter-spacing: normal;
@@ -333,7 +333,7 @@
   }
 
   .source-mark > a + a {
-    margin-inline-start: 0.3em;
+    margin-inline-start: var(--s-1);
   }
 
   .source-mark > a::after {
