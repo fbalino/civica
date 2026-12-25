@@ -43,6 +43,12 @@ function decimalsOf(values: readonly number[]): number {
   return Math.max(0, ...values.map((value) => (String(value).split(".")[1] ?? "").length));
 }
 
+/** 1,250,000 as 1.25: the number a compact label prints before its M. */
+function inThousands(value: number): number {
+  const power = value === 0 ? 0 : Math.floor(Math.log10(Math.abs(value)) / 3 + 1e-9);
+  return Number((value / 1000 ** power).toPrecision(12));
+}
+
 export interface LinearScale extends TickedScale {
   (value: number): number;
   readonly domain: readonly [number, number];
@@ -77,7 +83,7 @@ export function linearScale(options: LinearScaleOptions): LinearScale {
   const values = typeof ticks === "number" ? niceTicks(low, high, ticks) : ticks;
   const compact = Math.max(...values.map(Math.abs)) >= 10_000;
   const labelFormat: ValueFormat = {
-    ...(compact ? { compact } : { digits: decimalsOf(values) }),
+    ...(compact ? { compact, maxDigits: decimalsOf(values.map(inThousands)) } : { digits: decimalsOf(values) }),
     ...format,
   };
   return Object.assign(at, {

@@ -9,7 +9,7 @@ export interface Seating {
   height: number;
   /** In reading order, left to right. `angle` is the seat's turn from upright, in degrees. */
   seats: { x: number; y: number; angle: number }[];
-  /** The line to cross for a majority: a tick above the arc, or a full line through a grid. Null for a single seat. */
+  /** Where a majority is complete, right after the last seat it needs: a tick above the arc, or a full line through a grid. Null for a single seat. */
   majority: { d: string; label: { x: number; y: number } } | null;
   /** Room inside the arc, in units. Null for a grid. */
   hollow: { cx: number; cy: number; radius: number } | null;
@@ -54,7 +54,7 @@ function gridSeating(total: number): Seating {
   });
   let majority: Seating["majority"] = null;
   if (total > 1) {
-    const { column, row } = cell(Math.floor(total / 2));
+    const { column, row } = cell(Math.floor(total / 2) + 1);
     const d =
       row === 0
         ? `M${column} ${-TICK}V${rows}`

@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-
 import {
+  axisGutter,
   ChartFigure,
   Legend,
   Plot,
@@ -8,18 +7,21 @@ import {
   PlotDot,
   PlotLabel,
   PlotLine,
-  type ChartFigureProps,
+  type FigureText,
 } from "@/components/charts";
-import { CHART_INTERVAL, CHART_NEUTRAL, formatChartValue, linearScale, linePath, type ValueFormat } from "@/lib/charts";
-import { Panel, panelGutter, PanelStack } from "./PanelStack";
+import { CHART_NEUTRAL, formatChartValue, joinWords, linearScale, linePath, type ValueFormat } from "@/lib/charts";
+import { Panel, PanelStack } from "./PanelStack";
 
 export interface TrajectorySample {
   /** Days from the event; negative before it. */
   day: number;
-  value: number;
+  /** null: that day was looked at and has no value. The line stops there. */
+  value: number | null;
 }
 
-export interface EventTrajectoriesProps extends Pick<ChartFigureProps, "id" | "title" | "headingLevel" | "description" | "source"> {
+type Reading = TrajectorySample & { value: number };
+
+export interface EventTrajectoriesProps extends FigureText {
   /** What day 0 is: "Coup, Feb 1, 2021". */
   event: string;
   /** One panel per measure, all on one scale. */
@@ -31,40 +33,50 @@ export interface EventTrajectoriesProps extends Pick<ChartFigureProps, "id" | "t
   /** Days the reading is judged on, shaded and named. */
   window?: { from: number; to: number; label: string };
   format?: ValueFormat;
-  notes?: ReactNode;
 }
 
 const HEIGHT = 112;
 const dayText = (day: number) => (day === 0 ? "Day 0" : `Day ${formatChartValue(day, { signed: true })}`);
 
 /** The sample furthest from zero; the earliest one when several tie. */
-export function peakOf(samples: readonly TrajectorySample[]): TrajectorySample | null {
-  return samples.reduce<TrajectorySample | null>((peak, sample) => (peak === null || Math.abs(sample.value) > Math.abs(peak.value) ? sample : peak), null);
+export function peakOf(samples: readonly TrajectorySample[]): Reading | null {
+  return samples.filter(isReading).reduce<Reading | null>((peak, sample) => (peak === null || Math.abs(sample.value) > Math.abs(peak.value) ? sample : peak), null);
 }
 
-/** Several measures before and after one event, one panel each, with the furthest value of each named. */
+const isReading = (sample: TrajectorySample): sample is Reading => sample.value !== null;
+
+/**
+ * Several measures before and after one event, one panel each, with the
+ * furthest value of each named. Every sampled day carries a dot: between two
+ * of them the line only joins what was measured.
+ */
 export function EventTrajectories({ event, rows, range: [low, high], threshold, window, format = { digits: 1 }, notes, ...frame }: EventTrajectoriesProps) {
   const sorted = rows.map((row) => ({ ...row, samples: [...row.samples].sort((a, b) => a.day - b.day) }));
   const days = [...new Set(sorted.flatMap(({ samples }) => samples.map(({ day }) => day)))].sort((a, b) => a - b);
-  if (days.length < 2) return <ChartFigure {...frame} absence={{ status: "missing", reason: "No samples are kept for this event." }} />;
+  if (!sorted.some(({ samples }) => samples.some(isReading))) return <ChartFigure {...frame} notes={notes} absence={{ status: "missing", reason: "No samples are kept for this event." }} />;
   const signed = (value: number) => formatChartValue(value, { ...format, signed: true });
-  const x = linearScale({ domain: [days[0], days[days.length - 1]], ticks: dayTicks(days[0], days[days.length - 1]), format: { signed: true } });
+  // One sampled day still needs an axis around it, with the event on it.
+  const [first, last] = days.length > 1 ? [days[0], days[days.length - 1]] : [Math.min(0, days[0]) - 1, Math.max(0, days[0]) + 1];
+  const x = linearScale({ domain: [first, last], ticks: dayTicks(first, last), format: { signed: true } });
   const y = linearScale({ domain: [low, high], axis: "y", ticks: [low, 0, high], format: { signed: true, digits: undefined } });
-  const empty = sorted.filter(({ samples }) => samples.length === 0).map(({ label }) => label);
+  const gutter = axisGutter(y);
+  const drawn = sorted.filter(({ samples }) => samples.some(isReading));
+  const empty = sorted.filter((row) => !drawn.includes(row)).map(({ label }) => label);
+  const onAxis = first <= 0 && last >= 0;
   return (
     <ChartFigure
       {...frame}
       legend={
         <Legend
           items={[
-            { label: `Within ${formatChartValue(threshold)} of zero: no change`, color: CHART_INTERVAL },
-            ...(window ? [{ label: window.label, color: "var(--chart-period)" }] : []),
+            { label: `Within ${formatChartValue(threshold)} of zero, which counts as no change`, color: "var(--time-still)" },
+            ...(window ? [{ label: window.label, color: "var(--chart-axis)", shape: "frame" as const }] : []),
           ]}
         />
       }
       notes={
         <>
-          {empty.length > 0 ? <p>No samples are kept for {empty.join(", ")}. That does not mean no effect.</p> : null}
+          {empty.length > 0 ? <p>No samples are kept for {joinWords(empty)}. That does not mean no effect.</p> : null}
           {notes}
         </>
       }
@@ -73,7 +85,7 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
         title: dayText(day),
         rows: sorted.flatMap(({ label, samples }) => {
           const sample = samples.find((candidate) => candidate.day === day);
-          return sample ? [{ label, value: signed(sample.value) }] : [];
+          return sample && isReading(sample) ? [{ label, value: signed(sample.value) }] : [];
         }),
         note: day === 0 ? event : undefined,
       }))}
@@ -83,20 +95,21 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
           id: `${day}`,
           cells: [dayText(day), ...sorted.map(({ samples }) => {
             const sample = samples.find((candidate) => candidate.day === day);
-            return sample ? signed(sample.value) : "No sample";
+            return sample ? (isReading(sample) ? signed(sample.value) : "No value") : "No sample";
           })],
         })),
       }}
     >
-      <PanelStack scale={x} gutter={panelGutter([y])} title="Days from the event">
-        {sorted.map(({ id, label, samples }, i) => {
+      <PanelStack scale={x} gutter={gutter} title="Days from the event">
+        {sorted.map((row) => {
+          const { id, label, samples } = row;
           const peak = peakOf(samples);
           const path = linePath(samples, { x: ({ day }) => day, y: ({ value }) => value, xScale: x, yScale: y, maxStep: Infinity });
           return (
             <Panel
               key={id}
               title={label}
-              headroom={i === 0}
+              headroom={row === drawn[0]}
               aside={peak ? <><div className="time-latest">{signed(peak.value)}</div><div className="time-panel__detail">furthest from zero, {dayText(peak.day).toLowerCase()}</div></> : undefined}
             >
               {peak === null ? (
@@ -104,18 +117,20 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
               ) : (
                 <Plot
                   height={HEIGHT}
+                  start={gutter}
                   y={{ scale: y, grid: false }}
-                  spans={window ? [{ kind: "period", from: x(Math.max(window.from, days[0])), to: x(Math.min(window.to, days[days.length - 1])) }] : []}
+                  spans={window ? [{ kind: "period", from: x(Math.max(window.from, first)), to: x(Math.min(window.to, last)) }] : []}
                   labels={
-                    i === 0 && days[0] <= 0 ? <PlotLabel x={x(0)} y={0} dy={-11} align={x(0) > 60 ? "end" : "start"}>{event}</PlotLabel> : undefined
+                    row === drawn[0] && onAxis ? <PlotLabel x={x(0)} y={0} dy={-11} align={x(0) > 60 ? "end" : "start"}>{event}</PlotLabel> : undefined
                   }
                 >
-                  <rect x="0" width="100%" y={`${y(threshold)}%`} height={`${Math.round((y(-threshold) - y(threshold)) * 100) / 100}%`} fill={CHART_INTERVAL} />
+                  <rect x="0" width="100%" y={`${y(threshold)}%`} height={`${Math.round((y(-threshold) - y(threshold)) * 100) / 100}%`} fill="var(--time-still)" />
                   <g className="chart-grid">{y.ticks.map(({ at }) => <line key={at} x1="0" x2="100%" y1={`${at}%`} y2={`${at}%`} />)}</g>
-                  {days[0] <= 0 ? <line className="time-event" x1={`${x(0)}%`} x2={`${x(0)}%`} y1="0" y2="100%" /> : null}
+                  {onAxis ? <line className="time-event" x1={`${x(0)}%`} x2={`${x(0)}%`} y1="0" y2="100%" /> : null}
                   {days.map((day) => <PlotAnchor key={day} x={x(day)} mark={`${day}`} />)}
                   <PlotLine d={path.d} color={CHART_NEUTRAL} />
-                  <PlotDot x={x(peak.day)} y={y(peak.value)} r={4} />
+                  {path.points.filter(({ row: sample }) => sample.day !== peak.day).map((point) => <PlotDot key={point.x} x={point.x} y={point.y} r={2} at={point.x / 100} />)}
+                  <PlotDot x={x(peak.day)} y={y(peak.value)} r={4.5} at={1} />
                 </Plot>
               )}
             </Panel>

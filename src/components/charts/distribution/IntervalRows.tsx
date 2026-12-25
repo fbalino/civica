@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { ChartFigure, Legend, PlotBar, PlotDot, RowPlot, type LegendItem } from "@/components/charts";
-import { CHART_INTERVAL, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, type LinearScale, type ValueFormat } from "@/lib/charts";
-import { figureNotes, intervalText, nameCell, nativeScale, tickFormat, type FigureText, type NativeScale } from "./figure";
+import { ChartFigure, Legend, PlotBar, PlotDot, RowPlot, type LegendItem, type FigureText } from "@/components/charts";
+import { CHART_INTERVAL, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, joinWords, type LinearScale, type ValueFormat } from "@/lib/charts";
+import { figureNotes, intervalText, nameCell, nativeScale, tickFormat, type NativeScale } from "./figure";
 
 /** One publisher's estimate for one country. */
 export interface Estimate {
@@ -18,17 +18,18 @@ export interface Estimate {
 }
 
 const NO_VALUE = "No value";
-const NO_INTERVAL = "Not published";
+/** What Civica holds. A publisher may have an interval that Civica does not. */
+const NO_INTERVAL = "None held";
 
 const spanOf = (estimates: readonly Estimate[]) =>
   estimates.flatMap(({ value, interval }) => [...(value === null ? [] : [value]), ...(interval ? [interval.low, interval.high] : [])]);
 
-function EstimateMarks({ estimate: { value, interval }, scale, selected }: { estimate: Estimate; scale: LinearScale; selected: boolean }) {
+function EstimateMarks({ estimate: { value, interval }, scale, selected = false }: { estimate: Estimate; scale: LinearScale; selected?: boolean }) {
   if (value === null) return null;
   return (
     <>
       {interval ? <PlotBar x0={scale(interval.low)} x1={scale(interval.high)} thickness={10} color={CHART_INTERVAL} /> : null}
-      <PlotDot x={scale(value)} color={selected ? CHART_SELECTED : CHART_NEUTRAL} />
+      <PlotDot x={scale(value)} r={selected ? 6 : 5} color={selected ? CHART_SELECTED : CHART_NEUTRAL} />
     </>
   );
 }
@@ -48,7 +49,7 @@ function estimateKey(estimates: readonly Estimate[], intervalName: string): Reac
   return <Legend items={items} />;
 }
 
-/** "Chile: the publisher has no value." once per reason. */
+/** "Chile, Peru: the publisher has no value." once per reason. */
 function absences(estimates: readonly Estimate[]): string | undefined {
   const reasons = new Map<string, Set<string>>();
   for (const { value, label, absence = "no value on record" } of estimates) {
@@ -91,6 +92,7 @@ export function IntervalRows({ measure, scale: native, intervalName, rows, selec
             : [{ label: "Estimate", value: valueText(row, format) }, { label: intervalName, value: intervalWords(row, format) }],
         note: row.value === null ? row.absence : undefined,
       }))}
+      startAt={selected}
     >
       <RowPlot
         x={{ scale, title: measure }}
@@ -112,6 +114,8 @@ export interface Measure {
   label: string;
   /** Publisher and year, such as "World Bank, 2024". */
   publisher: string;
+  /** The caller's `<SourceDot>` or `<ValueOriginNote>`, set beside the publisher. */
+  provenance?: ReactNode;
   scale: NativeScale;
   estimates: readonly Estimate[];
 }
@@ -134,12 +138,22 @@ const endLabel = (number: string, meaning?: string) => (meaning ? `${number}, ${
  */
 export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureRowsProps) {
   const all = measures.flatMap(({ estimates }) => estimates);
+  if (all.every(({ value }) => value === null)) {
+    const reasons = new Set(all.flatMap(({ absence }) => absence ?? []));
+    return <ChartFigure {...text} notes={notes} absence={{ status: "missing", reason: reasons.size > 0 ? `${joinWords([...reasons])}.` : "Civica holds no value for these measures." }} />;
+  }
   const countries = [...new Map(all.map((estimate) => [estimate.id, estimate])).values()];
   const single = countries.length === 1;
-  const missing = measures.map(({ label, estimates }) => {
-    const reason = absences(estimates);
-    return reason && (single ? `${label}: ${estimates[0].absence ?? "no value on record"}.` : `${label}. ${reason}`);
+  /** One country may be missing from a publisher altogether: that is a row without a value, too. */
+  const only = countries[0];
+  const own = (estimates: readonly Estimate[]): Estimate => estimates.find(({ id }) => id === only.id) ?? { ...only, value: null, interval: undefined, absence: undefined };
+  const rows = measures.map((measure) => ({ ...measure, estimate: own(measure.estimates) }));
+  const missing = rows.map(({ label, estimate, estimates }) => {
+    if (single) return estimate.value === null ? `${label}: ${estimate.absence ?? "no value on record"}.` : undefined;
+    const reason = estimates.length === 0 ? "No country has a value on record." : absences(estimates);
+    return reason && `${label}. ${reason}`;
   });
+  const nameOf = ({ id, label, publisher }: Measure) => (measures.some((other) => other.id !== id && other.label === label) ? `${label}, ${publisher}` : label);
   return (
     <ChartFigure
       {...text}
@@ -154,8 +168,8 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
           { label: intervalName, numeric: true },
           { label: "Scale" },
         ],
-        rows: measures.flatMap(({ id, label, publisher, scale, estimates }) =>
-          estimates.map((estimate) => ({
+        rows: rows.flatMap(({ id, label, publisher, scale, estimate: mine, estimates }) =>
+          (single ? [mine] : estimates).map((estimate) => ({
             id: `${id} ${estimate.id}`,
             cells: [
               label,
@@ -170,7 +184,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
       }}
       marks={
         single
-          ? measures.map(({ id, label, publisher, scale, estimates: [estimate] }) => ({
+          ? rows.map(({ id, label, publisher, scale, estimate }) => ({
               id,
               title: label,
               rows: [
@@ -184,7 +198,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
               title: label,
               rows: measures.flatMap((measure) => {
                 const estimate = measure.estimates.find((candidate) => candidate.id === id);
-                return estimate ? [{ label: measure.label, value: valueText(estimate, measure.scale.format) }] : [];
+                return estimate ? [{ label: nameOf(measure), value: valueText(estimate, measure.scale.format) }] : [];
               }),
               note: "Each value is on its own publisher’s scale.",
             }))
@@ -192,34 +206,34 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
     >
       {single ? (
         <RowPlot
-          rows={measures.map(({ id, label, publisher, scale: native, estimates: [estimate] }) => {
+          rows={rows.map(({ id, label, publisher, provenance, scale: native, estimate }) => {
             const scale = nativeScale(native, spanOf([estimate]));
             const [low, high] = scale.domain.map((end) => formatChartValue(end, tickFormat(native.format)));
             return {
               id,
-              label: <TwoLines first={label} second={publisher} />,
-              value: <TwoLines first={valueText(estimate, native.format)} second={estimate.value === null ? undefined : estimate.interval ? intervalWords(estimate, native.format) : "no interval"} />,
+              label: <TwoLines first={label} second={<>{publisher} {provenance}</>} />,
+              value: <TwoLines first={valueText(estimate, native.format)} second={estimate.value === null ? undefined : estimate.interval ? intervalWords(estimate, native.format) : "no interval held"} />,
               ends: { low: endLabel(low, native.lowMeans), high: endLabel(high, native.highMeans) },
-              marks: <EstimateMarks estimate={estimate} scale={scale} selected={false} />,
+              marks: <EstimateMarks estimate={estimate} scale={scale} />,
             };
           })}
         />
       ) : (
         <div className="chart-panels">
-          {measures.map(({ id, label, publisher, scale: native, estimates }) => {
+          {measures.map(({ id, label, publisher, provenance, scale: native, estimates }) => {
             const scale = nativeScale(native, spanOf(estimates));
             return (
               <div key={id}>
-                <div className="chart-plot__title"><TwoLines first={label} second={publisher} /></div>
-                <RowPlot
+                <div className="chart-plot__title"><TwoLines first={label} second={<>{publisher} {provenance}</>} /></div>
+                {estimates.length === 0 ? <p className="chart-panels__empty">No value on record.</p> : <RowPlot
                   x={{ scale, title: native.lowMeans && native.highMeans ? `From ${native.lowMeans} to ${native.highMeans}` : undefined }}
                   rows={estimates.map((estimate) => ({
                     id: estimate.id,
                     label: estimate.label,
                     value: valueText(estimate, native.format),
-                    marks: <EstimateMarks estimate={estimate} scale={scale} selected={false} />,
+                    marks: <EstimateMarks estimate={estimate} scale={scale} />,
                   }))}
-                />
+                />}
               </div>
             );
           })}
@@ -229,7 +243,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
   );
 }
 
-function TwoLines({ first, second }: { first: string; second?: string }) {
+function TwoLines({ first, second }: { first: ReactNode; second?: ReactNode }) {
   return (
     <span className="chart-two-lines">
       <span>{first}</span>

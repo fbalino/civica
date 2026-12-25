@@ -25,7 +25,10 @@ const house: Chamber = {
 };
 const senate: Chamber = { id: "senate", name: "Senate", total: 31, parties: [{ id: "fa", name: "Broad Front", short: "FA", seats: 16 }] };
 
-const seatsOf = (html: string, id: string) => html.match(new RegExp(`<path d="[^"]+Z" data-mark="${id}"`, "g"))?.length ?? 0;
+/** Seats drawn for a party: one stroke, or one outline, each. */
+const seatsOf = (html: string, id: string) =>
+  [...html.matchAll(new RegExp(`<g class="seat-bloc" data-mark="${id}"[^>]*><path[^>]* d="([^"]+)"|<path class="seat-bloc seat-bloc--open" data-mark="${id}"[^>]* d="([^"]+)"`, "g"))]
+    .flatMap(([, filled, open]) => (filled ?? open).match(/M/g) ?? []).length;
 
 test("two chambers draw every seat, mark a majority and share one entry per party", () => {
   const html = render(h(SeatChart, { ...text, chambers: [house, senate] }));
@@ -38,9 +41,30 @@ test("two chambers draw every seat, mark a majority and share one entry per part
   assert.match(tableOf(html), /No party reported not listed not listed 15 48.4%/);
 });
 
-test("every party of a chamber is named with its seats at every width", () => {
-  const legend = render(h(SeatChart, { ...text, chambers: [house] })).match(/<div class="chart-legend">.*?<\/ul>/)?.[0] ?? "";
-  assert.match(words(legend), /Broad Front 48 National Party 29 Other parties 22/);
+test("seats stand where the layout puts them, from the largest party at the left", () => {
+  const html = render(h(SeatChart, { ...text, form: "grid", chambers: [senate] }));
+  // Three rows, filled column by column: the 16th seat opens the sixth column and the first empty one follows it.
+  assert.match(html, /<g class="seat-bloc" data-mark="fa"[^>]*><path[^>]* d="M0\.1 0\.5l0\.8 0M0\.1 1\.5l0\.8 0M0\.1 2\.5l0\.8 0M1\.1 0\.5l0\.8 0[^"]*M5\.1 0\.5l0\.8 0"/);
+  assert.match(html, /<path class="seat-bloc seat-bloc--open" data-mark="no-party-reported"[^>]* d="M5\.1 1\.1L5\.9 1\.1 5\.9 1\.9 5\.1 1\.9Z/);
+  // The line steps round the 16th seat, the last one a majority needs.
+  assert.match(html, /<path class="seat-majority" d="M6 -0\.55V1H5V3"/);
+});
+
+test("the bracket stops at the seats held and the majority line comes after the ones still needed", () => {
+  const html = render(h(SeatChart, { ...text, chambers: [house] }));
+  const [held] = [...html.matchAll(/<path class="seat-bracket" d="M[-\d. ]+A[-\d. ]+ 0 0 1 ([\d.]+) /g)].map(([, x]) => Number(x));
+  const [missing] = [...html.matchAll(/<path class="seat-bracket seat-bracket--missing" d="M([\d.]+) [\d.]+A[-\d. ]+ 0 0 1 ([\d.]+) /g)].map(([, from, to]) => [Number(from), Number(to)]);
+  assert.equal(missing[0], held);
+  assert.ok(missing[1] - held > 0.15, `two seats short must show, got ${missing[1] - held} seat widths`);
+  assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [senate] })), /seat-bracket--missing/);
+});
+
+test("the key keeps every party a layout does not name in full beside its seats", () => {
+  const html = render(h(SeatChart, { ...text, chambers: [house] }));
+  const key = html.match(/<div class="chart-legend".*?<\/ul>/)?.[0] ?? "";
+  assert.match(words(key), /Broad Front 48 National Party 29 Other parties 22/);
+  assert.match(key, /<div class="chart-legend" data-layouts="narrow">/, "wide drawings name all three themselves");
+  for (const name of ["Broad Front 48", "National Party 29", "Other parties 22"]) assert.match(html, new RegExp(`data-layout="wide"[^>]*>${name}<`));
 });
 
 test("an impossible composition shows open seats and the reason, and names no party", () => {
@@ -49,7 +73,8 @@ test("an impossible composition shows open seats and the reason, and names no pa
     assert.match(html, /7,701 party seats for a chamber of 60/);
     assert.match(html, /31 for a majority/);
     assert.doesNotMatch(html, /Party A|held/);
-    assert.match(tableOf(html), /No party shown 60/);
+    assert.match(tableOf(html), /Parties not shown 60 $/);
+    assert.ok(html.indexOf("7,701 party seats") > html.indexOf('class="chart-figure__off"'), "the reason is ordinary text, outside the drawing");
   }
 });
 
@@ -72,7 +97,8 @@ test("a seat bar spans the whole chamber", () => {
   assert.match(html, /48 held, 50 needed/);
   assert.match(html, /99 seats/);
   const widths = [...html.matchAll(/<rect class="chart-bar[^>]*? width="([\d.]+)%"/g)].map(([, width]) => Number(width));
-  assert.ok(Math.abs(widths.reduce((sum, width) => sum + width, 0) - 100) < 0.1);
+  assert.deepEqual(widths, [48.48, 29.3, 22.22]);
+  assert.match(html, /<g class="chart-rule"><line x1="50\.51%"/, "after the 50th of 99 seats");
 });
 
 const rounds = {
@@ -86,7 +112,15 @@ test("both rounds print every share beside its candidate, with none kept for wid
   assert.deepEqual(names, ["46.2%", "16.9%", "8.7%", "28.2%", "52.1%", "47.9%"]);
   assert.match(html, /do not show where other voters went/);
   assert.match(tableOf(html), /Yamandú Orsi, elected 46.2% 52.1%/);
-  assert.match(tableOf(html), /Andrés Ojeda 16.9% not a candidate/);
+  assert.match(tableOf(html), /Andrés Ojeda 16.9% not listed/);
+});
+
+test("each round stacks to one hundred, the finalists from opposite ends and the first round at the left", () => {
+  const html = render(h(ElectionRounds, { ...text, ...rounds }));
+  const [first, runoff] = html.split('data-side="runoff"').length > 2 ? [html.split('class="rounds__column" data-side="first"')[1].split("</svg>")[0], html.split('class="rounds__column" data-side="runoff"')[1].split("</svg>")[0]] : ["", ""];
+  const bars = (column: string) => [...column.matchAll(/ y="([\d.]+)%" height="([\d.]+)%"[^>]*data-mark="(\w)"/g)].map(([, y, height, id]) => [id, Number(y), Number(height)]);
+  assert.deepEqual(bars(first), [["o", 0, 46.2], ["j", 46.2, 16.9], ["x", 63.1, 8.7], ["d", 71.8, 28.2]]);
+  assert.deepEqual(bars(runoff), [["o", 0, 52.1], ["d", 52.1, 47.9]]);
 });
 
 test("shares that cannot be right are not drawn", () => {
@@ -111,18 +145,44 @@ test("a government map says every power in words, and says when it knows none", 
       { by: "k", verb: "appoints", body: "c" },
     ],
   }));
-  assert.match(tableOf(html), /The electorate elects by proportional representation Parliament/);
-  assert.match(tableOf(html), /State parliaments elect half the judges Court/);
-  assert.match(tableOf(html), /Nobody on this map Hereditary Monarch/);
-  assert.match(tableOf(html), /Nobody on this map How it is filled is not recorded State parliaments/);
+  assert.match(tableOf(html), /Parliament The electorate elects by proportional representation/);
+  assert.match(tableOf(html), /Court State parliaments elect half the judges; Monarch appoints/);
+  assert.match(tableOf(html), /Monarch Hereditary/);
+  assert.match(tableOf(html), /State parliaments How it is filled is not recorded/);
+});
+
+test("everything a government map draws is also in its table", () => {
+  const html = render(h(GovernmentMap, {
+    ...text,
+    bodies: [
+      { id: "e", kind: "electorate", name: "The electorate" },
+      { id: "a", kind: "legislature", name: "Assembly", facts: ["Five-year terms"], chambers: [{ name: "Senate", seats: 31 }, { name: "House", seats: 99 }] },
+    ],
+    powers: [{ by: "e", verb: "elects", body: "a" }],
+  }));
+  assert.match(tableOf(html), /Assembly The electorate elects Five-year terms; Senate: 31 seats; House: 99 seats/);
+  assert.match(html, /<div style="flex-grow:31"><b>31<\/b>/);
+});
+
+test("advice does not fill a body", () => {
+  const html = render(h(GovernmentMap, {
+    ...text,
+    bodies: [{ id: "c", kind: "other", name: "Law councils", plural: true }, { id: "k", kind: "judiciary", name: "Court" }],
+    powers: [{ by: "c", verb: "advises on", body: "k" }],
+  }));
+  assert.match(tableOf(html), /Court How it is filled is not recorded Law councils/);
+  assert.match(words(html), /advise on/);
+  assert.doesNotMatch(words(html), /advies/);
 });
 
 test("an electoral diagram carries its count as a table and says the voters are invented", () => {
   const html = render(h(ElectoralSystemDiagram, { rule: "plurality" }));
-  assert.match(words(html), /42% of the votes, 6 of 10 seats/);
+  assert.match(words(html), /party A gets 42% of the votes and 6 of 10 seats/);
   assert.match(html, /An invented electorate/);
   assert.match(tableOf(html), /All votes 420 350 230 1,000 votes District 1 45 35 20 Party A/);
   assert.match(tableOf(html), /Seats 6 3 1 10 seats/);
+  assert.match(html, /<div class="ballots-bar__part" data-mark="A" style="[^"]*flex-grow:420">/);
+  assert.match(words(render(h(ElectoralSystemDiagram, { rule: "two-round" }))), /the left one is its first count and the right one its last/);
 });
 
 test("no form puts text where it would scale with the drawing", () => {

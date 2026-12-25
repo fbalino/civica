@@ -26,3 +26,14 @@
   height: 48px;
   background: var(--swatch);
 }
+
+.chart-gallery .chart-gallery__caption {
+  margin-top: var(--space-4);
+  font-size: var(--text-13);
+}
+
+.chart-gallery td[data-numeric],
+.chart-gallery th[data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

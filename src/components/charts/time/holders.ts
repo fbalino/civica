@@ -1,4 +1,4 @@
-import { CHART_TEXT, chartDateInterval, estimateTextWidth, round2, type ChartDate } from "@/lib/charts";
+import { chartDateInterval, estimateTextWidth, type ChartDate } from "@/lib/charts";
 
 export interface OfficeHolder {
   id: string;
@@ -48,83 +48,59 @@ export function timeInOffice(start: ChartDate, asOf: string): string {
   }
   if (most === 0) return "less than a month";
   const [years, months] = [Math.floor(most / 12), most % 12];
-  if (precision === "month") return years === 0 ? `about ${plural(most, "month")}` : `about ${plural(years, "year")}`;
-  return [years > 0 ? plural(years, "year") : "", months > 0 ? plural(months, "month") : ""].filter(Boolean).join(", ");
+  const text = [years > 0 ? plural(years, "year") : "", months > 0 ? plural(months, "month") : ""].filter(Boolean).join(", ");
+  return precision === "month" ? `about ${text}` : text;
 }
 
-export interface Stem {
+export interface YearPile {
+  id: string;
+  /** Year they took office. */
+  year: number;
+  /** Place in that year's pile, 0 at the bottom. */
+  row: number;
+}
+
+/** One pile per year of taking office, whoever started first at the bottom. */
+export function pileByYear(dated: readonly DatedHolder[]): { piles: YearPile[]; tallest: number } {
+  const heights = new Map<number, number>();
+  const piles = dated.map(({ id, start }) => {
+    const year = new Date(chartDateInterval(start).start).getUTCFullYear();
+    const row = heights.get(year) ?? 0;
+    heights.set(year, row + 1);
+    return { id, year, row };
+  });
+  return { piles, tallest: Math.max(0, ...heights.values()) };
+}
+
+export interface Callout {
   key: string;
   label: string;
-  /** Plot units. Stems hang from the top, longest at the left. */
-  x: number;
-  y: number;
+  /** Plot units. */
+  at: number;
 }
 
-export interface StemLabel {
-  key: string;
-  /** Pixel centre of the label's first line. */
-  top: number;
-  lines: number;
+export interface PlacedCallout extends Callout {
+  /** 0 is the top line. */
+  line: number;
+  align: "start" | "end";
 }
 
-export interface SelectedLabel {
-  /** Pixels from the stem to the start of the text; negative when it must end inside the plot. */
-  dx: number;
-  /** Pixel centre. */
-  y: number;
-  /** Half its height: a name wider than the plot wraps. */
-  half: number;
-}
-
-export interface StemLayout {
-  labels: StemLabel[];
-  selected: SelectedLabel | null;
-  /** Pixels the labels reach below the plot. */
-  spare: number;
-}
-
-const GAP = 4;
-/** From the last named stem to its label, in pixels. */
-export const STEM_LEAD = 18;
+/** From a pointer to its name, in pixels. */
+export const CALLOUT_GAP = 6;
 
 /**
- * Names for the longest `named` stems, stacked in the open corner that
- * shorter stems leave under them, and one for the selected stem. Labels only
- * ever move down, so none can touch a stem.
+ * Names over a pile, one to a line, each beside the pointer that runs down to
+ * its dot. The leftmost stands highest, so every pointer passes left of the
+ * names under it. The `subject` of the figure, when it is not one of them,
+ * takes the top line. A name that would run into the subject's pointer or out
+ * of a plot `width` pixels wide is left out: it is still in the readings and
+ * the table.
  */
-export function layoutStems(stems: readonly Stem[], options: { named: number; selected?: string; width: number; height: number }): StemLayout {
-  const { width, height } = options;
-  const named = stems.slice(0, options.named);
-  const px = (y: number) => (y / 100) * height;
-  const columnLeft = named.length > 0 ? (named[named.length - 1].x / 100) * width + STEM_LEAD : 0;
-  const room = width - columnLeft;
-  const boxes = named.map((stem) => {
-    const size = estimateTextWidth(stem.label);
-    return { stem, size: Math.min(size, room), lines: Math.max(1, Math.ceil((size * 1.05) / room)) };
-  });
-
-  let selected: SelectedLabel | null = null;
-  // Clear of the first stem that has no name of its own.
-  let floor = stems.length > named.length ? px(stems[named.length].y) + GAP : 0;
-  const mine = stems.slice(options.named).find(({ key }) => key === options.selected);
-  if (mine) {
-    const size = estimateTextWidth(mine.label) * 1.1;
-    const at = (mine.x / 100) * width;
-    const left = Math.max(0, Math.min(at, width - size));
-    const right = left + size;
-    const half = (Math.ceil(size / width) * CHART_TEXT.line) / 2;
-    // Text that starts left of its stem passes under longer ones and must clear the longest of them.
-    const longest = Math.max(...stems.filter(({ x }) => (x / 100) * width >= left - GAP && (x / 100) * width <= right).map(({ y }) => px(y)));
-    const y = round2(Math.max(px(mine.y) + 26, longest + GAP) + half);
-    selected = { dx: Math.ceil(left - at), y, half };
-    if (left < columnLeft + Math.max(0, ...boxes.map(({ size: wide }) => wide)) + GAP) floor = Math.max(floor, y + half + GAP);
-  }
-
-  let bottom = floor;
-  const labels = [...boxes].reverse().map(({ stem, lines }) => {
-    const top = Math.max(px(stem.y), bottom + CHART_TEXT.line / 2);
-    bottom = top + (lines - 0.5) * CHART_TEXT.line;
-    return { key: stem.key, top: round2(top), lines };
-  });
-  return { labels: labels.reverse(), selected, spare: Math.max(0, Math.ceil(Math.max(bottom, selected ? selected.y + selected.half : 0) - height)) };
+export function placeCallouts(callouts: readonly Callout[], width: number, subject?: Callout): { lines: number; labels: PlacedCallout[] } {
+  const x = ({ at }: Callout) => (at / 100) * width;
+  const limit = subject ? x(subject) - CALLOUT_GAP : width;
+  const fitting = [...callouts].sort((a, b) => a.at - b.at).filter((callout) => x(callout) + CALLOUT_GAP + estimateTextWidth(callout.label) <= limit);
+  const top = subject ? [{ ...subject, align: subject.at > 50 ? ("end" as const) : ("start" as const) }] : [];
+  const labels = [...top, ...fitting.map((callout) => ({ ...callout, align: "start" as const }))].map((callout, line) => ({ ...callout, line }));
+  return { lines: labels.length, labels };
 }

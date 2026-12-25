@@ -163,6 +163,20 @@ export function smallStates(view: WorldView, tier: MapTier, codes: readonly stri
 
 export interface MapPoint { iso3: string; x: number; y: number }
 
+/**
+ * How far to scroll a map wider than its pane so that it shows as many of these
+ * places as it can, with the ones it shows in the middle.
+ */
+export function bestScroll(xs: readonly number[], pane: number, canvas: number): number {
+  const sorted = [...xs].sort((a, b) => a - b);
+  let best = { count: 0, middle: canvas / 2 };
+  sorted.forEach((from, i) => {
+    const inside = sorted.slice(i).filter((x) => x <= from + pane);
+    if (inside.length > best.count) best = { count: inside.length, middle: (from + inside[inside.length - 1]) / 2 };
+  });
+  return Math.round(Math.max(0, Math.min(canvas - pane, best.middle - pane / 2)));
+}
+
 /** Every country in view as a point on the canvas, in pixels, markers where they are drawn. */
 export function pointsInView(view: WorldView, pane: number, codes: readonly string[]): MapPoint[] {
   const canvas = canvasWidth(view, pane);

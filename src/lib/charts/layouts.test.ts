@@ -37,6 +37,14 @@ test("a swarm does not depend on input order and leaves lone dots on the centre 
   assert.equal(beeswarm(items).y.get("c"), 50);
 });
 
+test("a swarm's dots stand in even rows, balanced about the centre, with its subject on it", () => {
+  const items = Array.from({ length: 7 }, (_, i) => ({ key: `c${i}`, at: 50, r: 4 }));
+  const { y, height } = beeswarm(items, { first: "c5" });
+  assert.equal(height, 63, "seven rows of nine pixels");
+  assert.equal(y.get("c5"), 50);
+  assert.deepEqual([...y.values()].sort((a, b) => a - b), [7.14, 21.43, 35.71, 50, 64.29, 78.57, 92.86]);
+});
+
 test("every chamber size is seated exactly, without overlapping seats", () => {
   for (const total of [1, 2, 3, 5, 8, 13, 20, 31, 60, 99, 100, 150, 179, 338, 435, 543, 577, 630, 650, 2980]) {
     const { seats, seatRadius, width, height } = hemicycleLayout(total);
@@ -61,7 +69,7 @@ test("seats are one size in every chamber, so a bigger chamber is a bigger drawi
   assert.ok(large.width > small.width * 2);
 });
 
-test("the majority line passes between seats, with one seat fewer than a majority before it", () => {
+test("the majority line passes between seats, right after the last one a majority needs", () => {
   for (const [total, needed] of [[99, 50], [100, 51], [179, 90], [630, 316], [31, 16]]) {
     const { seats, majority, seatRadius } = hemicycleLayout(total);
     assert.ok(majority);
@@ -76,7 +84,7 @@ test("the majority line passes between seats, with one seat fewer than a majorit
       }
     }
     const crossing = (row: number) => line[row * 2][0];
-    assert.equal(seats.filter((seat) => seat.x < crossing(seat.row)).length, needed - 1);
+    assert.equal(seats.filter((seat) => seat.x < crossing(seat.row)).length, needed);
   }
 });
 
@@ -148,18 +156,44 @@ test("an uneven last tick is kept and its crowded neighbour gives way", () => {
 });
 
 test("the nearest mark is found by the shape it presents", () => {
-  const years = [{ id: "2000", left: 10, right: 10, top: 0, bottom: 200 }, { id: "2001", left: 50, right: 50, top: 0, bottom: 200 }];
-  assert.equal(nearestHit(years, 28, 190)?.id, "2000");
-  assert.equal(nearestHit(years, 32, 5)?.id, "2001");
-  const rows = [{ id: "a", left: 0, right: 300, top: 0, bottom: 20 }, { id: "b", left: 0, right: 300, top: 20, bottom: 40 }];
+  const zone = { left: 0, right: 300, top: 0, bottom: 200 };
+  const years = [{ id: "2000", left: 10, right: 10, top: 0, bottom: 200, zone }, { id: "2001", left: 250, right: 250, top: 0, bottom: 200, zone }];
+  assert.equal(nearestHit(years, 128, 190)?.id, "2000");
+  assert.equal(nearestHit(years, 132, 5)?.id, "2001");
+  const rows = [{ id: "a", left: 0, right: 300, top: 0, bottom: 20, zone }, { id: "b", left: 0, right: 300, top: 20, bottom: 40, zone }];
   assert.equal(nearestHit(rows, 299, 31)?.id, "b");
   assert.equal(nearestHit([], 0, 0), null);
 });
 
-test("the readout stays inside the visible area", () => {
-  const room = { left: 0, top: 0, right: 320, bottom: 400 };
-  const size = { width: 140, height: 60 };
-  assert.deepEqual(placeReadout({ left: 96, right: 104, top: 196, bottom: 204 }, size, room), { left: 30, top: 126 });
-  assert.deepEqual(placeReadout({ left: 0, right: 8, top: 10, bottom: 18 }, size, room), { left: 0, top: 28 });
-  assert.deepEqual(placeReadout({ left: 300, right: 300, top: 20, bottom: 260 }, size, room), { left: 150, top: 20 });
+test("empty paper and text outside the drawing read no mark", () => {
+  const zone = { left: 0, right: 300, top: 0, bottom: 200 };
+  const dot = { id: "dot", left: 95, right: 105, top: 95, bottom: 105, zone };
+  assert.equal(nearestHit([dot], 130, 100)?.id, "dot");
+  assert.equal(nearestHit([dot], 250, 100), null);
+  const lastRow = { id: "row", left: 0, right: 300, top: 180, bottom: 200, zone };
+  assert.equal(nearestHit([lastRow], 40, 205)?.id, "row");
+  assert.equal(nearestHit([lastRow], 40, 230), null, "a list under the rows is not the last row");
+});
+
+const paper = { room: { left: 0, top: 0, right: 320, bottom: 600 }, words: [], end: 400 };
+const bubble = { width: 140, height: 60 };
+const dotAt = (x: number, y: number) => ({ left: x - 4, right: x + 4, top: y - 4, bottom: y + 4 });
+
+test("the readout stands above its mark, below it at the top, and beside a crosshair", () => {
+  assert.deepEqual(placeReadout(dotAt(100, 200), bubble, paper), { left: 30, top: 126, docked: false });
+  assert.deepEqual(placeReadout(dotAt(4, 14), bubble, paper), { left: 0, top: 28, docked: false });
+  assert.deepEqual(placeReadout({ left: 300, right: 300, top: 20, bottom: 260 }, bubble, paper), { left: 150, top: 20, docked: false });
+});
+
+test("the readout never covers the chart's own words", () => {
+  const above = { left: 80, right: 120, top: 150, bottom: 166 };
+  assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, words: [above] }), { left: 30, top: 214, docked: false });
+  const everywhere = { left: 0, right: 320, top: 0, bottom: 400 };
+  assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, words: [everywhere] }), { left: 96, top: 410, docked: true });
+});
+
+test("on a phone the readout docks under the chart, or at the edge of the screen when that is off it", () => {
+  assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, docked: true }), { left: 0, top: 410, docked: true });
+  assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, end: 1400, docked: true }), { left: 0, top: 530, docked: true });
+  assert.deepEqual(placeReadout(dotAt(100, 560), bubble, { ...paper, end: 1400, docked: true }), { left: 0, top: 10, docked: true });
 });

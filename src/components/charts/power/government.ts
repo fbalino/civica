@@ -1,4 +1,4 @@
-import { round2, spreadLabels } from "@/lib/charts";
+import { round2 } from "@/lib/charts";
 
 export interface GovernmentBody {
   id: string;
@@ -23,8 +23,11 @@ export interface GovernmentPower {
   how?: string;
 }
 
-/** The verb as it follows the body that acts. */
-export const verbFor = (verb: GovernmentPower["verb"], plural = false) => (plural ? verb.replace("s", "") : verb);
+/** The verb as it follows the body that acts: "advises on", or "advise on" for several. */
+export const verbFor = (verb: GovernmentPower["verb"], plural = false) => (plural ? verb.replace(/s(?= |$)/, "") : verb);
+
+/** Whether a power has a part in who sits in the body. Advice alone does not fill it. */
+export const fills = ({ verb }: GovernmentPower) => verb !== "advises on";
 
 /** A vertical line in a band of the map. `from` and `to` are pixels from the top of a channel; null is its far edge. */
 export interface MapRiser {
@@ -62,11 +65,11 @@ export interface GovernmentMapLayout {
   channels: MapChannel[];
 }
 
-const PER_ROW = 3;
-/** Usual width of a box, and what it grows to for the words of each power that fills it. */
-const BOX = 33;
-const WORDS = 14;
+/** Columns of boxes, and fewer where three or more powers need room for their words over one box. */
+const COLUMNS = { usual: 3, wordy: 2 } as const;
 const BOX_GAP = 5;
+/** A map of one column does not stretch its boxes over the whole width. */
+const BOX_MAX = 60;
 const TRACK = 14;
 /** Lines closer than this would read as one. */
 const APART = 1.6;
@@ -75,7 +78,7 @@ const ORDER: readonly GovernmentBody["kind"][] = ["electorate", "head_of_state",
 
 /**
  * Lays the bodies out in rows, each below the ones that fill it, with the
- * electorate on top. Every body acts through one line that leaves its lower
+ * electorate on top. All rows share the same columns, so the boxes line up. Every body acts through one line that leaves its lower
  * edge and branches to the bodies it helps to fill. Lines run only between
  * rows and between boxes, so they never cross one, and the words stand where a
  * line arrives. Powers may run back up or loop.
@@ -194,41 +197,58 @@ function rowsOf(bodies: readonly GovernmentBody[], powers: readonly GovernmentPo
   };
   for (const { id } of bodies) visit(id);
   const levels = [...new Set(rank.values())].sort((a, b) => a - b);
+  const perRow = bodies.some(({ id }) => powers.filter(({ body }) => body === id).length > 2) ? COLUMNS.wordy : COLUMNS.usual;
   return levels.flatMap((level) => {
     const row = bodies.filter(({ id }) => rank.get(id) === level);
-    return Array.from({ length: Math.ceil(row.length / PER_ROW) }, (_, i) => row.slice(i * PER_ROW, (i + 1) * PER_ROW));
+    return Array.from({ length: Math.ceil(row.length / perRow) }, (_, i) => row.slice(i * perRow, (i + 1) * perRow));
   });
 }
 
-/** Each box under the middle of the bodies that fill it, moved apart until none touch. */
+/** Each box in the free column nearest to the middle of the bodies that fill it. */
 function placeBoxes(grid: readonly GovernmentBody[][], powers: readonly GovernmentPower[], margin: number): MapRow["boxes"][] {
+  const isElectorateRow = (row: readonly GovernmentBody[]) => row.length === 1 && row[0].kind === "electorate";
+  const columns = Math.max(1, ...grid.filter((row) => !isElectorateRow(row)).map((row) => row.length));
+  const width = Math.min(BOX_MAX, (100 - 2 * margin - BOX_GAP * (columns - 1)) / columns);
+  const first = 50 - ((columns - 1) * (width + BOX_GAP)) / 2;
+  const middles = Array.from({ length: columns }, (_, i) => first + i * (width + BOX_GAP));
   const centres = new Map<string, number>();
   const kindOf = new Map(grid.flat().map(({ id, kind }) => [id, kind]));
   return grid.map((row) => {
-    if (row.length === 1 && row[0].kind === "electorate") {
+    if (isElectorateRow(row)) {
       centres.set(row[0].id, 50);
       return [{ body: row[0], x0: 0, x1: 100 }];
     }
-    const span = 100 - 2 * margin;
-    const inbound = row.map(({ id }) => powers.filter(({ body }) => body === id).length);
-    const width = Math.min(Math.max(BOX, WORDS * Math.max(...inbound)), (span - BOX_GAP * (row.length - 1)) / row.length);
     const free = [...row].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
     const wanted = row.map((body) => {
       const above = powers
         .filter(({ by, body: filled }) => filled === body.id && centres.has(by) && kindOf.get(by) !== "electorate")
         .map(({ by }) => centres.get(by) as number);
-      const at = above.length > 0 ? above.reduce((sum, x) => sum + x, 0) / above.length : row.length === 1 ? 50 : (free.indexOf(body) / (row.length - 1)) * 100;
-      return { key: body.id, at: at - margin + BOX_GAP / 2, size: width + BOX_GAP };
+      if (above.length > 0) return above.reduce((sum, x) => sum + x, 0) / above.length;
+      return row.length === 1 ? 50 : (free.indexOf(body) / (row.length - 1)) * 100;
     });
-    const placed = spreadLabels(wanted, span + BOX_GAP);
+    const off = (order: readonly number[]) => order.reduce((sum, column, i) => sum + Math.abs(middles[column] - wanted[i]), 0);
+    /** How far a row leans to one side. Settles which of two places as good keeps the map balanced. */
+    const lean = (order: readonly number[]) => Math.abs(order.reduce((sum, column) => sum + middles[column] - 50, 0));
+    const chosen = placements(row.length, columns).reduce((best, next) => {
+      const gain = off(best) - off(next);
+      return gain > 1 || (gain > -1 && lean(next) < lean(best) - 1) ? next : best;
+    });
     return row
-      .map((body) => {
-        const centre = (placed.get(body.id) as number) - BOX_GAP / 2 + margin;
+      .map((body, i) => {
+        const centre = middles[chosen[i]];
         centres.set(body.id, centre);
         return { body, x0: round2(centre - width / 2), x1: round2(centre + width / 2) };
       })
       .sort((a, b) => a.x0 - b.x0);
   });
+}
+
+/** Every way to give `count` things a column of their own. */
+function placements(count: number, columns: number): number[][] {
+  if (count === 0) return [[]];
+  return placements(count - 1, columns).flatMap((taken) =>
+    Array.from({ length: columns }, (_, column) => column).filter((column) => !taken.includes(column)).map((column) => [...taken, column]),
+  );
 }
 
 const nudge = (x: number, free: (x: number) => boolean) => {

@@ -12,6 +12,7 @@ import {
   type IndicatorPanel,
   type YearValue,
 } from "@/components/charts/time";
+import { ChartArrival } from "@/components/charts";
 import { DataTable } from "@/components/editorial/DataTable";
 import { BILLS_STAGE_LABELS } from "@/lib/bills/coverage";
 import { formatChartValue } from "@/lib/charts";
@@ -212,12 +213,13 @@ const LeaderSource = (
 );
 
 function Overview() {
-  const dated = heads.filter(({ start }) => start !== null).length;
+  const starts = heads.flatMap(({ start }) => (start === null ? [] : [Number(String(start).slice(0, 4))]));
+  const [dated, recent] = [starts.length, starts.filter((year) => year >= 2022).length];
   return (
     <div className="chart-gallery__wide">
       <TenureOverview
-        title={`Time in office for heads of state: ${dated} entries with a start date`}
-        description="One line for each country’s head of state, from the day of the record back to the day they took office. A monarch of several countries has a line in each."
+        title={`${recent} of ${dated} heads of state took office in 2022 or later`}
+        description="One dot for each country’s head of state, over the year they took office. A monarch of several countries has a dot for each."
         source={LeaderSource}
         people={heads}
         asOf={leaders.asOf}
@@ -265,12 +267,12 @@ function Trajectories() {
     <div className="chart-gallery__wide">
       <EventTrajectories
         title="An invented event moves one measure and leaves another alone"
-        description="Points added or taken away, from −15 to 10, before and after one event. The pale band is too close to zero to count as a change."
+        description="Points added or taken away, from −15 to 10, before and after one event. Each dot is a day that was sampled; the line only joins them."
         source={INVENTED}
         event="Day 0, the event"
         range={[-15, 10]}
         threshold={1}
-        window={{ from: -30, to: 90, label: "Days −30 to +90: the stretch that is judged" }}
+        window={{ from: -30, to: 90, label: "Days −30 to +90, the stretch that is judged" }}
         rows={[
           { id: "a", label: "First measure", samples: samples([0, 0.2, -0.4, -0.8, -6.2, -9.8, -11.4, -10.6, -8.1, -6, -4.4, -3.1, -2.2]) },
           { id: "b", label: "Second measure", samples: samples([0.1, 0.3, 0.2, 0.1, -0.4, -0.6, -0.7, -0.5, -0.3, -0.2, 0, 0.1, 0.1]) },
@@ -296,7 +298,7 @@ function Stages() {
           <EventSteps steps={BILLS_STAGE_LABELS} current={current} label={`Progress of the ${name.toLowerCase()}`} />
         </div>
       ))}
-      <p className="chart-gallery__wide">{INVENTED}</p>
+      <p className="chart-gallery__wide">Invented bills, for this page only.</p>
     </div>
   );
 }
@@ -305,21 +307,23 @@ function Sparklines() {
   const rows = [...ruleOfLaw].sort((a, b) => b.y2024.value - a.y2024.value);
   return (
     <div>
-      <DataTable aria-label="Rule of Law, 1996 to 2024">
-        <thead>
-          <tr><th scope="col">Country</th><th scope="col">Rule of Law, 1996 to 2024</th><th scope="col">2024</th></tr>
-        </thead>
-        <tbody>
-          {rows.map(({ slug, name, years, y2024 }) => (
-            <tr key={slug}>
-              <th scope="row">{name}</th>
-              <td><Sparkline label="Rule of Law" points={years} years={[1996, 2024]} range={WGI_RANGE} format={WGI_FORMAT} /></td>
-              <td>{formatChartValue(y2024.value, WGI_FORMAT)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </DataTable>
-      <p>{WgiSource} Every line uses the publisher’s full scale, −2.5 to 2.5. The hairline is zero.</p>
+      <ChartArrival>
+        <DataTable aria-label="Rule of Law, 1996 to 2024">
+          <thead>
+            <tr><th scope="col">Country</th><th scope="col">Rule of Law, 1996 to 2024</th><th scope="col" data-numeric="">2024</th></tr>
+          </thead>
+          <tbody>
+            {rows.map(({ slug, name, years, y2024 }) => (
+              <tr key={slug}>
+                <th scope="row">{name}</th>
+                <td><Sparkline label="Rule of Law" points={years} years={[1996, 2024]} range={WGI_RANGE} format={WGI_FORMAT} /></td>
+                <td data-numeric="">{formatChartValue(y2024.value, WGI_FORMAT)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      </ChartArrival>
+      <p className="chart-gallery__caption">{WgiSource} Every line uses the publisher’s full scale, −2.5 to 2.5. The hairline is zero.</p>
     </div>
   );
 }

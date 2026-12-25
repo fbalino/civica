@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
 import { CHART_SEQUENTIAL } from "@/lib/charts/palette";
-import { ChartFigure } from "../ChartFigure";
+import { ChartFigure, type FigureText } from "../ChartFigure";
 import { Legend } from "../Legend";
 import { PlotLabel } from "../marks";
 
@@ -16,13 +16,7 @@ export interface MatrixGroup {
   held: Readonly<Record<string, number>>;
 }
 
-export interface CoverageMatrixProps {
-  id?: string;
-  title: string;
-  headingLevel?: 2 | 3 | 4;
-  description: ReactNode;
-  source: ReactNode;
-  notes?: ReactNode;
+export interface CoverageMatrixProps extends FigureText {
   /** What is counted, in the plural: "states". */
   unit: string;
   /** Heading of the group column in the table: "Continent". */
@@ -50,7 +44,7 @@ export const gapStep = (missing: number, size: number): number =>
  * are both what is missing, so a full collection is a blank grid. It grades
  * the records, not the groups. The narrow layout turns the grid on its side.
  */
-export function CoverageMatrix({ id, title, headingLevel, description, source, notes, unit, groupLabel, groups, fields }: CoverageMatrixProps) {
+export function CoverageMatrix({ unit, groupLabel, groups, fields, ...text }: CoverageMatrixProps) {
   const cells = groups.flatMap((group, row) =>
     fields.map((field, column) => {
       const held = group.held[field.id];
@@ -63,12 +57,7 @@ export function CoverageMatrix({ id, title, headingLevel, description, source, n
   );
   return (
     <ChartFigure
-      id={id}
-      title={title}
-      headingLevel={headingLevel}
-      description={description}
-      source={source}
-      notes={notes}
+      {...text}
       legend={
         <Legend
           title={`Share of ${unit} missing`}
@@ -104,8 +93,9 @@ export function CoverageMatrix({ id, title, headingLevel, description, source, n
             className="world-matrix__cell"
             data-mark={cell}
             data-step={step}
-            style={{ "--world-row": row + 2, "--world-column": column + 2, "--chart-mark": COLORS[step] } as CSSProperties}
+            style={{ "--world-row": row + 2, "--world-column": column + 2, "--chart-mark": COLORS[step], "--at": Math.round((column / fields.length) * 100) / 100 } as CSSProperties}
           >
+            <i className="world-matrix__fill" data-enter="fade" />
             <PlotLabel x={50} y={50} onFill={COLORS[step]} soft={step === 0}>{missing}</PlotLabel>
           </div>
         ))}

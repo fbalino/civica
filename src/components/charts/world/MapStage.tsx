@@ -19,10 +19,12 @@ import { PLANE_HEIGHT, PLANE_WIDTH } from "./geometry/projection";
 import shapes from "./geometry/world.svg";
 import { LAYOUT_WIDTH } from "@/lib/charts/measure";
 import { placeReadout } from "@/lib/charts/nearest";
-import { PlotLabel } from "../marks";
-import type { ChartMarkRow } from "../ChartReadout";
+import { HatchPattern, PlotLabel } from "../marks";
+import { moveBubble, ReadoutBubble, spokenText, type ChartMarkRow } from "../ReadoutBubble";
+import { useHiddenEdges } from "./edges";
 import {
   allPlaces,
+  bestScroll,
   canvasPosition,
   canvasWidth,
   fittingNames,
@@ -49,8 +51,6 @@ export interface MapGroup {
 export interface MapPlace {
   iso3: string;
   name: string;
-  /** Id of the group that colours it. */
-  group: string;
   rows: readonly ChartMarkRow[];
   note?: string;
   href?: string;
@@ -61,9 +61,13 @@ export interface MapStageProps {
   /** In alphabetical order. */
   places: readonly MapPlace[];
   groups: readonly MapGroup[];
+  /** Id of the group that colours each country, by ISO3 code. */
+  groupOf: Readonly<Record<string, string>>;
   view: WorldView;
   /** Only this group keeps its strength. */
   isolated: string | null;
+  /** Where the world is wider than the pane, the group it is scrolled to. Null: wherever most countries are. */
+  centredOn: string | null;
   selected: string | null;
   onSelect(iso3: string | null): void;
   interactive: boolean;
@@ -85,7 +89,7 @@ const isDirection = (key: string): key is Direction => /^Arrow(Up|Down|Left|Righ
  * The figure's own `ChartReadout` finds marks by their boxes, and countries'
  * boxes overlap, so a map reads the shape under the pointer instead.
  */
-export function MapStage({ label, places, groups, view, isolated, selected, onSelect, interactive }: MapStageProps) {
+export function MapStage({ label, places, groups, groupOf, view, isolated, centredOn, selected, onSelect, interactive }: MapStageProps) {
   const base = useId().replace(/\W/g, "");
   const hatchId = `hatch${base}`;
   const hintId = `hint${base}`;
@@ -95,40 +99,38 @@ export function MapStage({ label, places, groups, view, isolated, selected, onSe
   const bubbleRef = useRef<HTMLDivElement>(null);
   const [paneWidth, setPaneWidth] = useState<number>(LAYOUT_WIDTH.roomy);
   const [reading, setReading] = useState<{ iso3: string; at?: { x: number; y: number }; spoken: boolean } | null>(null);
-  const [hidden, setHidden] = useState({ before: false, after: false });
+  const { onScroll, attributes: edges } = useHiddenEdges(scrollerRef);
 
   const codes = useMemo(() => places.map(({ iso3 }) => iso3), [places]);
   const points = useMemo(() => pointsInView(view, paneWidth, codes), [view, paneWidth, codes]);
   const active = reading ? places.find(({ iso3 }) => iso3 === reading.iso3) : undefined;
   const close = useCallback(() => setReading(null), []);
 
-  const watchEdges = useCallback(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const before = scroller.scrollLeft > 4;
-    const after = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4;
-    setHidden((current) => (current.before === before && current.after === after ? current : { before, after }));
-  }, []);
-
   useEffect(() => {
     const pane = paneRef.current;
-    const canvas = canvasRef.current;
-    if (!pane || !canvas) return;
+    if (!pane) return;
     const observer = new ResizeObserver(() => {
+      // Zero while the page around it is still hidden.
+      if (pane.clientWidth === 0) return;
       setPaneWidth(pane.clientWidth);
       setReading(null);
-      watchEdges();
     });
     observer.observe(pane);
-    // Its width changes with the view.
-    observer.observe(canvas);
     return () => observer.disconnect();
-  }, [watchEdges]);
+  }, []);
 
-  // A closer view is framed by its position; what the world view had scrolled no longer applies.
+  // A closer view is framed by its position; the world view shows the part that holds most of the group in question.
   useLayoutEffect(() => {
-    if (scrollerRef.current) scrollerRef.current.scrollLeft = 0;
-  }, [view]);
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const canvas = canvasWidth(view, paneWidth);
+    if (view !== "world" || canvas <= paneWidth) {
+      scroller.scrollLeft = 0;
+      return;
+    }
+    const wanted = points.filter(({ iso3 }) => centredOn === null || groupOf[iso3] === centredOn);
+    scroller.scrollLeft = bestScroll(wanted.map(({ x }) => x), paneWidth, canvas);
+  }, [view, paneWidth, points, centredOn, groupOf]);
 
   /** Brings a point into a world view that is wider than its pane. */
   const reveal = useCallback((point: MapPoint) => {
@@ -155,12 +157,15 @@ export function MapStage({ label, places, groups, view, isolated, selected, onSe
     const map = canvas.getBoundingClientRect();
     const x = reading.at?.x ?? (point?.x ?? 0) + map.left - box.left;
     const y = reading.at?.y ?? (point?.y ?? 0) + map.top - box.top;
-    const { left, top } = placeReadout(
-      { left: x - 8, right: x + 8, top: y - 8, bottom: y + 8 },
-      { width: bubble.offsetWidth, height: bubble.offsetHeight },
-      { left: 0, right: box.width, top: -box.top, bottom: window.innerHeight - box.top },
+    moveBubble(bubble, box.width < LAYOUT_WIDTH.wide, (size) =>
+      placeReadout({ left: x - 8, right: x + 8, top: y - 8, bottom: y + 8 }, size, {
+        room: { left: 0, right: box.width, top: -box.top, bottom: window.innerHeight - box.top },
+        // Names on the map are not kept clear: the country being read is named in the readout.
+        words: [],
+        end: box.height,
+        docked: box.width < LAYOUT_WIDTH.wide,
+      }),
     );
-    bubble.style.transform = `translate(${left}px, ${top}px)`;
   }, [reading, points]);
 
   /** The country drawn under the pointer, or a small one within reach of it. */
@@ -216,7 +221,6 @@ export function MapStage({ label, places, groups, view, isolated, selected, onSe
 
   const frame = viewFrame(view);
   const fills = fillsOf(groups);
-  const groupOf = new Map(places.map(({ iso3, group }) => [iso3, group]));
   const outlined = [...new Set([selected, reading?.iso3])].filter((iso3) => iso3 != null);
   return (
     <div
@@ -227,8 +231,7 @@ export function MapStage({ label, places, groups, view, isolated, selected, onSe
       aria-roledescription={interactive ? "interactive map" : undefined}
       aria-describedby={interactive ? hintId : undefined}
       tabIndex={interactive ? 0 : undefined}
-      data-hidden-before={view === "world" && hidden.before ? "" : undefined}
-      data-hidden-after={view === "world" && hidden.after ? "" : undefined}
+      {...(view === "world" ? edges : null)}
       style={{
         "--world-min": `${WORLD_MIN_WIDTH}px`,
         "--world-aspect": MAP_ASPECT,
@@ -247,30 +250,21 @@ export function MapStage({ label, places, groups, view, isolated, selected, onSe
       }}
       onBlur={close}
     >
-      <div ref={scrollerRef} className="world-scroller" data-view={view} onScroll={watchEdges}>
+      <div ref={scrollerRef} className="world-scroller" data-view={view} onScroll={onScroll}>
         <div ref={canvasRef} className="world-canvas">
           <svg className="world-svg" viewBox={`0 0 ${PLANE_WIDTH} ${PLANE_HEIGHT}`} aria-hidden="true" focusable="false">
-            <pattern
-              id={hatchId}
-              width="6"
-              height="6"
-              patternUnits="userSpaceOnUse"
-              patternTransform={`scale(${Math.round((PLANE_WIDTH / (interactive ? canvasWidth(view, paneWidth) : HATCH_PIXELS)) * 100) / 100}) rotate(45)`}
-            >
-              <rect className="chart-hatch-ground" width="6" height="6" />
-              <line className="chart-hatch-line" x1="0" y1="0" x2="0" y2="6" />
-            </pattern>
-            <Countries places={places} groups={groups} isolated={isolated} hatch={`url(#${hatchId})`} />
+            <HatchPattern id={hatchId} scale={PLANE_WIDTH / (interactive ? canvasWidth(view, paneWidth) : HATCH_PIXELS)} />
+            <Countries places={places} groups={groups} groupOf={groupOf} isolated={isolated} hatch={`url(#${hatchId})`} />
             {outlined.map((iso3) => (
               <Fragment key={iso3}>
                 <use href={shape(iso3)} className="world-outline" data-selected={iso3 === selected ? "" : undefined} />
                 {/* Drawn again on top, so the outline sits outside and never hides a small country. */}
-                <use href={shape(iso3)} className="world-lifted" style={{ fill: paint(fills, groupOf.get(iso3), `url(#${hatchId})`) }} />
+                <use href={shape(iso3)} className="world-lifted" style={{ fill: paint(fills, groupOf[iso3], `url(#${hatchId})`) }} />
               </Fragment>
             ))}
           </svg>
-          <Names places={places} groups={groups} isolated={isolated} view={view} />
-          <Markers places={places} groups={groups} isolated={isolated} view={view} selected={selected} active={reading?.iso3} />
+          <Names places={places} groups={groups} groupOf={groupOf} isolated={isolated} view={view} />
+          <Markers places={places} groups={groups} groupOf={groupOf} isolated={isolated} view={view} selected={selected} active={reading?.iso3} />
         </div>
       </div>
       {interactive ? (
@@ -280,37 +274,21 @@ export function MapStage({ label, places, groups, view, isolated, selected, onSe
             closes the reading. The same data is in the table after the map.
           </p>
           <p className="sr-only" role="status">
-            {active && reading?.spoken ? [active.name, ...active.rows.map((row) => `${row.label}: ${row.value}`), active.note].filter(Boolean).join(". ") : ""}
+            {active && reading?.spoken ? spokenText({ title: active.name, rows: active.rows, note: active.note }) : ""}
           </p>
         </>
       ) : null}
-      {active ? (
-        <div ref={bubbleRef} className="chart-readout" aria-hidden="true">
-          <div className="chart-readout__title">{active.name}</div>
-          <PlaceRows rows={active.rows} />
-          {active.note ? <div className="chart-readout__note">{active.note}</div> : null}
-        </div>
-      ) : null}
+      {active ? <ReadoutBubble ref={bubbleRef} title={active.name} rows={active.rows} note={active.note} /> : null}
     </div>
   );
 }
 
-export function PlaceRows({ rows }: { rows: readonly ChartMarkRow[] }) {
-  return (
-    <dl>
-      {rows.map(({ label, value }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-type Coloured = Pick<MapStageProps, "places" | "groups" | "isolated">;
+type Coloured = Pick<MapStageProps, "places" | "groups" | "groupOf" | "isolated">;
 
 const dimmed = (group: string, isolated: string | null) => (isolated !== null && group !== isolated ? "" : undefined);
+/** Classes arrive one after another, in the order of the key. */
+const arriving = (groups: readonly MapGroup[], group: string) =>
+  ({ "--at": Math.round((Math.max(0, groups.findIndex(({ id }) => id === group)) / groups.length) * 100) / 100 }) as CSSProperties;
 const fillsOf = (groups: readonly MapGroup[]) => new Map(groups.map(({ id, fill }) => [id, fill]));
 
 /** Undefined leaves a country in the plain land colour of world.css. */
@@ -319,7 +297,7 @@ function paint(fills: ReadonlyMap<string, MapFill>, group: string | undefined, h
   return fill === "hatch" ? hatch : fill === "land" ? undefined : fill;
 }
 
-const Countries = memo(function Countries({ places, groups, isolated, hatch }: Coloured & { hatch: string }) {
+const Countries = memo(function Countries({ places, groups, groupOf, isolated, hatch }: Coloured & { hatch: string }) {
   const fills = fillsOf(groups);
   const listed = new Set(places.map(({ iso3 }) => iso3));
   return (
@@ -329,21 +307,28 @@ const Countries = memo(function Countries({ places, groups, isolated, hatch }: C
         {["other", ...allPlaces.filter((iso3) => !listed.has(iso3))].map((id) => <use key={id} href={shape(id)} />)}
       </g>
       <g className="world-countries">
-        {places.map(({ iso3, group }) => (
-          <use key={iso3} href={shape(iso3)} data-place={iso3} data-dim={dimmed(group, isolated)} style={{ fill: paint(fills, group, hatch) }} />
+        {/* One flat list, keyed by country, so that a change of layer recolours each shape where it is. */}
+        {places.map(({ iso3 }) => (
+          <use
+            key={iso3}
+            href={shape(iso3)}
+            data-place={iso3}
+            data-enter="fade"
+            data-dim={dimmed(groupOf[iso3], isolated)}
+            style={{ fill: paint(fills, groupOf[iso3], hatch), ...arriving(groups, groupOf[iso3]) }}
+          />
         ))}
       </g>
     </>
   );
 });
 
-const Names = memo(function Names({ places, groups, isolated, view }: Coloured & { view: WorldView }) {
+const Names = memo(function Names({ places, groups, groupOf, isolated, view }: Coloured & { view: WorldView }) {
   const fills = fillsOf(groups);
-  const byCode = new Map(places.map((place) => [place.iso3, place]));
   return (
     <div className="chart-labels world-names" aria-hidden="true">
       {fittingNames(view, places).map(({ iso3, name, tiers }) => {
-        const group = byCode.get(iso3)?.group ?? "";
+        const group = groupOf[iso3];
         const fill = fills.get(group);
         const plain = fill === undefined || fill === "hatch" || fill === "land";
         return (
@@ -356,28 +341,28 @@ const Names = memo(function Names({ places, groups, isolated, view }: Coloured &
   );
 });
 
-function Markers({ places, groups, isolated, view, selected, active }: Coloured & { view: WorldView; selected: string | null; active?: string }) {
+function Markers({ places, groups, groupOf, isolated, view, selected, active }: Coloured & { view: WorldView; selected: string | null; active?: string }) {
   const fills = fillsOf(groups);
-  const byCode = new Map(places.map((place) => [place.iso3, place]));
   const codes = places.map(({ iso3 }) => iso3);
   return (
     <div className="world-markers" aria-hidden="true">
       {MAP_TIERS.map((tier) => (
         <Fragment key={tier}>
           {smallStates(view, tier, codes).map(({ iso3, dx, dy }) => {
-            const group = byCode.get(iso3)?.group ?? "";
+            const group = groupOf[iso3];
             const fill = fills.get(group) ?? "land";
             const { x, y } = canvasPosition(iso3);
             return (
               <span
                 key={iso3}
                 className="world-marker"
+                data-enter="fade"
                 data-tiers={tier}
                 data-place={iso3}
                 data-fill={fill === "hatch" || fill === "land" ? fill : undefined}
                 data-dim={dimmed(group, isolated)}
                 data-active={iso3 === selected ? "selected" : iso3 === active ? "" : undefined}
-                style={{ left: `${x}%`, top: `${y}%`, "--chart-mark": fill, "--world-dx": `${dx}px`, "--world-dy": `${dy}px` } as CSSProperties}
+                style={{ left: `${x}%`, top: `${y}%`, "--chart-mark": fill, "--world-dx": `${dx}px`, "--world-dy": `${dy}px`, ...arriving(groups, group) } as CSSProperties}
               />
             );
           })}

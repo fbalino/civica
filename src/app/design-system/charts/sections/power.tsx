@@ -81,7 +81,7 @@ function Seats() {
       <SeatChart
         form="grid"
         title="The same Senate as a block of seats"
-        description="For small chambers and tight places. Seats fill each column from the top, and the line marks a majority."
+        description="For small chambers and tight places. Seats fill each column from the top, and the line follows the last seat a majority needs."
         source={uruguaySource}
         chambers={[senate]}
       />
@@ -183,13 +183,13 @@ const germanyBodies: GovernmentBody[] = [
 const germanyPowers: GovernmentPower[] = [
   { by: "electorate", verb: "elects", body: "bundestag", how: "under a mixed system" },
   { by: "bundestag", verb: "elects", body: "president", how: "as half of the Federal Convention" },
-  { by: "states", verb: "elects", body: "president", how: "through delegates, the other half" },
+  { by: "states", verb: "elects", body: "president", how: "through delegates, who are half of the Federal Convention" },
   { by: "bundestag", verb: "elects", body: "chancellor" },
   { by: "president", verb: "appoints", body: "chancellor" },
   { by: "chancellor", verb: "nominates", body: "cabinet" },
   { by: "president", verb: "appoints", body: "cabinet" },
   { by: "bundestag", verb: "elects", body: "court", how: "half the judges" },
-  { by: "bundesrat", verb: "elects", body: "court", how: "the other half" },
+  { by: "bundesrat", verb: "elects", body: "court", how: "half the judges" },
 ];
 
 function Governments() {

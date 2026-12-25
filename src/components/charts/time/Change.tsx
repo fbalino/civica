@@ -1,5 +1,3 @@
-import type { CSSProperties, ReactNode } from "react";
-
 import {
   ChartFigure,
   Legend,
@@ -9,9 +7,9 @@ import {
   PlotLabel,
   PlotLine,
   RowPlot,
-  type ChartFigureProps,
   type ChartMark,
   type ChartTable,
+  type FigureText,
 } from "@/components/charts";
 import {
   CHART_CONTEXT,
@@ -20,15 +18,16 @@ import {
   CHART_TEXT,
   estimateTextWidth,
   formatChartValue,
+  joinWords,
   linearScale,
   round2,
   spreadLabels,
   type ValueFormat,
 } from "@/lib/charts";
-import { changesOf, type Changed, type ChangeItem } from "./differences";
-import { joinWords } from "./years";
+import { END_LABEL_MAX, endStack } from "../Plot";
+import { changesOf, printsApart, type Changed, type ChangeItem } from "./differences";
 
-export interface ChangeFigureProps extends Pick<ChartFigureProps, "id" | "title" | "headingLevel" | "description" | "source"> {
+export interface ChangeFigureProps extends FigureText {
   items: readonly ChangeItem[];
   /** The two dates, as readers should see them. */
   dates: readonly [earlier: string, later: string];
@@ -41,7 +40,7 @@ export interface ChangeFigureProps extends Pick<ChartFigureProps, "id" | "title"
     /** What the ends mean, in a word or two each. */
     ends?: readonly [low: string, high: string];
   };
-  /** Decimals are fixed so that the change agrees with the two printed values. */
+  /** Decimals are fixed, so that values and changes are printed alike. */
   format: ValueFormat & { digits: number };
   /** `change` puts the largest rise first. Default. */
   order?: "change" | "given";
@@ -49,14 +48,14 @@ export interface ChangeFigureProps extends Pick<ChartFigureProps, "id" | "title"
   rangeName?: string;
   /** Heading of the first column of the table. Default "Country". */
   itemName?: string;
-  notes?: ReactNode;
 }
 
-const colorOf = (item: ChangeItem) => (item.selected ? CHART_SELECTED : CHART_NEUTRAL);
-
 /** Everything the two forms share: order, words for each change, table and notes. */
-function changeFigure({ items, dates, format, order, rangeName = "Range of the change", itemName = "Country", notes, id, title, headingLevel, description, source }: ChangeFigureProps) {
-  const { drawn, missing } = changesOf(items, format.digits, order);
+function changeFigure({ items, dates, format, order, rangeName = "Range of the change", itemName = "Country", notes, id, title, headingLevel, description, source, arrival }: ChangeFigureProps) {
+  const { drawn, missing } = changesOf(items, order);
+  const chosen = drawn.find(({ selected }) => selected);
+  /** Where one item is the subject, the others step back. */
+  const colorOf = (item: ChangeItem) => (chosen === undefined ? CHART_NEUTRAL : item.selected ? CHART_SELECTED : CHART_CONTEXT);
   const print = (value: number) => formatChartValue(value, format);
   const signed = (value: number) => formatChartValue(value, { ...format, signed: true });
   const span = ({ range }: ChangeItem) => (range ? `${signed(range.low)} to ${signed(range.high)}` : null);
@@ -93,17 +92,23 @@ function changeFigure({ items, dates, format, order, rangeName = "Range of the c
     drawn,
     signed,
     print,
+    colorOf,
     figure: {
       id,
       title,
       headingLevel,
       description,
       source,
+      arrival,
       marks,
+      startAt: chosen?.id,
       table,
       notes: (
         <>
-          <p>Change is Civica’s subtraction of the publisher’s two values.</p>
+          <p>
+            Change is Civica’s subtraction of the publisher’s two values.
+            {drawn.some((item) => printsApart(item, print)) ? " It is worked out before rounding, so it can differ by one in the last decimal from the values printed here." : null}
+          </p>
           {absent.map(({ names, date }) => <p key={date}>Not drawn, because there is no value for {date}: {joinWords(names)}.</p>)}
           {notes}
         </>
@@ -120,7 +125,7 @@ const NOTHING = { status: "missing", reason: "No item has a value on both dates,
  * form to use on phones.
  */
 export function ChangeDumbbell(props: ChangeFigureProps) {
-  const { drawn, signed, figure } = changeFigure(props);
+  const { drawn, signed, colorOf, figure } = changeFigure(props);
   if (drawn.length === 0) return <ChartFigure {...figure} absence={NOTHING} />;
   const x = linearScale({ domain: props.scale.range, ticks: props.scale.ticks });
   const ranged = drawn.some(({ range }) => range);
@@ -173,49 +178,49 @@ export function ChangeDumbbell(props: ChangeFigureProps) {
 
 const scaleTitle = ({ title, ends }: ChangeFigureProps["scale"]) => (ends ? `${title}. Left is ${ends[0]}, right is ${ends[1]}.` : title);
 
-const END_NAME = { wide: 170, narrow: 92 } as const;
-
-/** Tallest stack of names the slope must hold, in pixels, when each may wrap at `width`. */
-const stackOf = (names: readonly string[], width: number) =>
-  names.reduce((sum, name) => sum + Math.ceil((estimateTextWidth(name) * 1.1) / width) * CHART_TEXT.line, 0);
+/** From the start of a line to its value on the left, with the lead between them. */
+const START_LEAD = 22;
 
 /**
  * One line per thing between two dates. Shows order and crossings that a
  * dumbbell hides; use it for up to about twelve things that are not bunched.
- * Values stand at the start of each line, names and values at its end.
+ * Every line is named at both ends; on a phone the left end has room for the
+ * value only, and the change is in the reading and the table.
  */
 export function ChangeSlope(props: ChangeFigureProps) {
-  const { drawn, print, signed, figure } = changeFigure(props);
+  const { drawn, print, signed, colorOf, figure } = changeFigure(props);
   if (drawn.length === 0) return <ChartFigure {...figure} absence={NOTHING} />;
   const { range: [low, high], ends, title } = props.scale;
-  const y = linearScale({ domain: [low, high], axis: "y", ticks: low < 0 && high > 0 ? [low, 0, high] : [low, high] });
+  const y = linearScale({ domain: [low, high], axis: "y", ticks: low < 0 && high > 0 ? [low, 0, high] : [low, high], format: { digits: undefined, unit: props.format.unit } });
   const names = drawn.map((item) => `${item.label} ${print(item.to)} (${signed(item.change)})`);
-  const height = Math.max(320, stackOf(names, END_NAME.wide));
-  const heightNarrow = Math.max(360, stackOf(names, END_NAME.narrow));
+  const short = drawn.map((item) => `${item.label} ${print(item.to)}`);
+  const height = Math.max(320, endStack(names, END_LABEL_MAX.wide));
+  const heightNarrow = Math.max(360, endStack(short, END_LABEL_MAX.narrow));
   const starts = { wide: startLabels(drawn, y, height), narrow: startLabels(drawn, y, heightNarrow) };
-  const room = Math.max(...drawn.map((item) => estimateTextWidth(print(item.from)))) + 22;
+  const room = (label: (item: Changed) => string) => Math.max(...drawn.map((item) => estimateTextWidth(label(item)))) + START_LEAD;
   const dated = { ticks: [{ at: 0, label: props.dates[0] }, { at: 100, label: props.dates[1] }] };
   // The selected line is drawn last, over the others.
   const layered = [...drawn].sort((a, b) => Number(Boolean(a.selected)) - Number(Boolean(b.selected)));
   return (
     <ChartFigure {...figure}>
       <div className="chart-axis-title" aria-hidden="true">{title}</div>
-      <div className="time-slope" style={{ "--time-gutter": `${room}px` } as CSSProperties}>
+      <div className="time-slope">
         <Plot
+          start={{ wide: room((item) => `${item.label} ${print(item.from)}`), narrow: room((item) => print(item.from)) }}
           height={height}
           heightNarrow={heightNarrow}
           x={{ scale: dated, grid: true }}
-          endLabels={drawn.map((item, i) => ({ key: item.id, label: names[i], y: y(item.to), color: colorOf(item) }))}
+          endLabels={drawn.map((item, i) => ({ key: item.id, label: names[i], short: short[i], y: y(item.to), color: colorOf(item) }))}
           labels={
             <>
-              {[high, low].map((end, i) => (
-                <PlotLabel key={end} x={50} y={y(end)} dy={i === 0 ? 10 : -10} soft>
-                  {formatChartValue(end, { unit: props.format.unit })}{ends ? `, ${ends[i === 0 ? 1 : 0]}` : ""}
+              {y.ticks.map(({ at, label }) => (
+                <PlotLabel key={at} x={50} y={at} dy={at === 100 ? -10 : at === 0 ? 10 : 0} soft>
+                  {label}{ends && at === 0 ? `, ${ends[1]}` : ends && at === 100 ? `, ${ends[0]}` : ""}
                 </PlotLabel>
               ))}
               {drawn.map((item) => (
                 <PlotLabel key={item.id} x={0} y={starts.wide.get(item.id) as number} yNarrow={starts.narrow.get(item.id)} dx={-18} align="end">
-                  {print(item.from)}
+                  <span data-wide-only="">{item.label} </span>{print(item.from)}
                 </PlotLabel>
               ))}
             </>
@@ -239,7 +244,7 @@ export function ChangeSlope(props: ChangeFigureProps) {
                 <circle key={at} className="time-hit" cx={`${at}%`} cy={`${round2(y(item.from) + ((y(item.to) - y(item.from)) * at) / 100)}%`} r="1" data-mark={item.id} />
               ))}
               <PlotDot x={0} y={y(item.from)} color={colorOf(item)} r={4} hollow mark={item.id} />
-              <PlotDot x={100} y={y(item.to)} color={colorOf(item)} r={4} mark={item.id} />
+              <PlotDot x={100} y={y(item.to)} color={colorOf(item)} r={4} mark={item.id} at={1} />
             </g>
           ))}
         </Plot>

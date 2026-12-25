@@ -1,7 +1,7 @@
-import { ChartFigure, Plot, PlotBar, PlotLabel } from "@/components/charts";
-import { estimateTextWidth, formatChartValue, LAYOUT_WIDTH, linearScale } from "@/lib/charts";
+import { ChartFigure, Plot, PlotBar, PlotLabel, type FigureText } from "@/components/charts";
+import { estimateTextWidth, formatChartValue, LAYOUT_WIDTH, LAYOUTS, linearScale } from "@/lib/charts";
 import { majorityLabel, type Chamber } from "./chamber";
-import { drawnBlocs, seatFigure, SeatLegend, type FigureText } from "./seat-figure";
+import { drawnBlocs, seatFigure, SeatLegend } from "./seat-figure";
 
 export interface SeatBarProps extends FigureText {
   chamber: Chamber;
@@ -11,10 +11,11 @@ const HEIGHT = 40;
 
 /** A whole chamber as one bar, for lists of contests and other tight places. The full width is every seat. */
 export function SeatBar({ chamber, ...text }: SeatBarProps) {
-  const { readings: [reading], colorOf, marks, table } = seatFigure([chamber]);
-  const { total, needed, problem } = reading;
+  const { readings: [reading], colorOf, marks, table, problems } = seatFigure([chamber]);
+  const { total, needed } = reading;
   const x = linearScale({ domain: [0, total], ticks: [total], format: { unit: total === 1 ? "seat" : "seats" } });
-  const line = x(needed - 0.5);
+  // Right after the last seat needed, as in the chamber drawn seat by seat.
+  const line = x(needed);
   const segments = drawnBlocs(reading).map((bloc) => {
     const [from, to] = [x(bloc.from), x(bloc.from + bloc.seats)];
     const count = formatChartValue(bloc.seats);
@@ -34,8 +35,12 @@ export function SeatBar({ chamber, ...text }: SeatBarProps) {
       named: fits(named, LAYOUT_WIDTH.narrow) ? "always" : fits(named, LAYOUT_WIDTH.wide) ? "wide" : "never",
     };
   });
+  const printed = (id: string) => {
+    const named = segments.find(({ bloc }) => bloc.id === id)?.named;
+    return named === "always" ? LAYOUTS : named === "wide" ? (["wide", "roomy"] as const) : [];
+  };
   return (
-    <ChartFigure {...text} table={table} marks={marks} dimOthers legend={<SeatLegend reading={reading} colorOf={colorOf} />}>
+    <ChartFigure {...text} table={table} marks={marks} offChart={problems} dimOthers legend={<SeatLegend reading={reading} colorOf={colorOf} printed={printed} />}>
       <Plot
         height={HEIGHT}
         x={{ scale: x }}
@@ -51,13 +56,12 @@ export function SeatBar({ chamber, ...text }: SeatBarProps) {
       >
         {segments.map(({ bloc, from, to, color }) =>
           color ? (
-            <PlotBar key={bloc.id} x0={from} x1={to} color={color} mark={bloc.id} />
+            <PlotBar key={bloc.id} x0={from} x1={to} color={color} mark={bloc.id} at={from / 100} />
           ) : (
             <PlotBar key={bloc.id} x0={from} x1={to} y0={2} y1={98} look="outline" mark={bloc.id} />
           ),
         )}
       </Plot>
-      {problem ? <p className="seat-chamber__problem">{problem}</p> : null}
     </ChartFigure>
   );
 }

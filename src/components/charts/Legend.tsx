@@ -1,12 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { LAYOUTS, layoutsAttribute, type Layout } from "@/lib/charts/labels";
+
 export interface LegendItem {
   label: ReactNode;
   color?: string;
   /** Mirror the mark: a box for bars and areas, a line for lines. Default box. */
-  shape?: "box" | "line" | "dot" | "ring" | "interval" | "hatch";
+  shape?: "box" | "line" | "dot" | "ring" | "interval" | "frame" | "tick" | "hatch";
   /** A count or value printed after the name. */
   value?: ReactNode;
+  /** Layouts that need the entry. Leave out the ones where the drawing itself carries the whole name. Default: all. */
+  layouts?: readonly Layout[];
 }
 
 /**
@@ -14,12 +18,14 @@ export interface LegendItem {
  * when each mark is named beside it.
  */
 export function Legend({ items, title }: { items: readonly LegendItem[]; title?: string }) {
+  const used = LAYOUTS.filter((layout) => items.some(({ layouts = LAYOUTS }) => layouts.includes(layout)));
+  if (used.length === 0) return null;
   return (
-    <div className="chart-legend">
+    <div className="chart-legend" data-layouts={layoutsAttribute(used)}>
       {title ? <span className="chart-legend__title">{title}</span> : null}
       <ul>
-        {items.map(({ label, color, shape = "box", value }, i) => (
-          <li key={i}>
+        {items.map(({ label, color, shape = "box", value, layouts = LAYOUTS }, i) => layouts.length === 0 ? null : (
+          <li key={i} data-layouts={layoutsAttribute(layouts)}>
             <span
               className="chart-key"
               data-shape={shape}

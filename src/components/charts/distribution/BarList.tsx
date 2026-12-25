@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { ChartFigure, PlotBar, RowPlot, type RowPlotProps } from "@/components/charts";
-import { CHART_NEUTRAL, CHART_SELECTED, formatChartValue, linearScale, niceTicks, type ValueFormat } from "@/lib/charts";
-import { figureNotes, nameCell, tickFormat, type FigureText } from "./figure";
+import { ChartFigure, PlotBar, RowPlot, type RowPlotProps, type FigureText } from "@/components/charts";
+import { CHART_CONTEXT, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, linearScale, niceTicks, type ValueFormat } from "@/lib/charts";
+import { figureNotes, nameCell, tickFormat } from "./figure";
 
 export interface BarRow {
   id: string;
@@ -52,8 +52,10 @@ export function BarList({ measure, rowName, rows, format, outOf, rule, limit = r
       : outOf === undefined
         ? formatChartValue(value, format)
         : `${formatChartValue(value)} of ${formatChartValue(outOf)}`;
+  /** Where one row is the subject, the others step back. */
+  const colorOf = ({ id }: BarRow) => (drawn.some((row) => row.id === selected) ? (id === selected ? CHART_SELECTED : CHART_CONTEXT) : CHART_NEUTRAL);
   const absent = rows.filter(({ value }) => value === null);
-  const at: RowPlotProps["rule"] = rule && { at: scale(rule.value), label: rule.label };
+  const at: RowPlotProps["rule"] = rule && { at: scale(rule.value), label: rule.label, over: true };
   return (
     <ChartFigure
       {...text}
@@ -95,7 +97,7 @@ export function BarList({ measure, rowName, rows, format, outOf, rule, limit = r
             marks: row.value === null ? null : (
               <>
                 {outOf === undefined ? null : <PlotBar x0={0} x1={100} thickness={BAR} look="outline" />}
-                <PlotBar x0={scale(0)} x1={scale(row.value)} thickness={BAR} color={row.id === selected ? CHART_SELECTED : CHART_NEUTRAL} />
+                <PlotBar x0={scale(0)} x1={scale(row.value)} thickness={BAR} color={colorOf(row)} />
               </>
             ),
           }))}

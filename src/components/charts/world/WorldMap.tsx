@@ -1,15 +1,12 @@
-"use client";
+import { Fragment, type ReactNode } from "react";
 
-import { useState, type ReactNode } from "react";
-
-import { SegmentedControl } from "@/components/editorial/SegmentedControl";
-import { ChartFigure } from "../ChartFigure";
+import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { ChartFigure, type FigureText } from "../ChartFigure";
 import type { MapLayer } from "./layers";
 import type { WorldView } from "./layout";
-import { MapExplorer, type KeyEntry } from "./MapExplorer";
+import { MapExplorer, type ExplorerLayer } from "./MapExplorer";
 import { BOUNDARIES, MapNotes } from "./MapNotes";
 import type { MapPlace } from "./MapStage";
-import { byName } from "./names";
 
 export interface MapCountry {
   iso3: string;
@@ -20,11 +17,13 @@ export interface MapCountry {
   uncounted?: boolean;
 }
 
-export interface WorldMapProps {
-  id?: string;
-  title: string;
-  headingLevel?: 2 | 3 | 4;
-  description: ReactNode;
+export const byName = (a: { name: string }, b: { name: string }) => comparePublicLabels(a.name, b.name);
+
+export const countryCell = ({ name, href }: MapCountry): ReactNode => (href ? <a href={href}>{name}</a> : name);
+
+export interface WorldMapProps extends Omit<FigureText, "source"> {
+  /** Anything to say after the sources of the layers. */
+  source?: ReactNode;
   /** Every country the map speaks about. The rest of the land is drawn plain. */
   countries: readonly MapCountry[];
   /** What the counted countries are, such as "Sovereign states". */
@@ -33,9 +32,13 @@ export interface WorldMapProps {
   layers: readonly [MapLayer, ...MapLayer[]];
   defaultLayer?: string;
   defaultView?: WorldView;
+  /**
+   * The class the title is about, by key. Where the world is wider than the
+   * screen, the map opens on the part that holds most of it.
+   */
+  focus?: string;
   defaultSelected?: string;
-  notes?: ReactNode;
-  /** For pages that keep the layer or the selection in their address. */
+  /** For client pages that keep the layer or the selection in their address. */
   onLayerChange?(id: string): void;
   onSelect?(iso3: string | null): void;
 }
@@ -45,85 +48,61 @@ const MISSING = "missing";
 const classOf = (layer: MapLayer, iso3: string) => layer.classes.find(({ key }) => key === layer.values[iso3]);
 const labelOf = (layer: MapLayer, iso3: string) => classOf(layer, iso3)?.label ?? layer.missingLabel ?? "No data";
 
-/** The world by one publisher's classes at a time, with the counts of each and a table of every layer. */
-export function WorldMap({
-  id,
-  title,
-  headingLevel,
-  description,
-  countries,
-  scopeLabel,
-  layers,
-  defaultLayer,
-  defaultView,
-  defaultSelected,
-  notes,
-  onLayerChange,
-  onSelect,
-}: WorldMapProps) {
-  const [layerId, setLayerId] = useState(defaultLayer ?? layers[0].id);
-  const [selected, setSelected] = useState<string | null>(defaultSelected ?? null);
-  const layer = layers.find((candidate) => candidate.id === layerId) ?? layers[0];
-
+/**
+ * The world by one publisher's classes at a time, with the counts of each and a
+ * table of every layer. The table and the readings hold all layers, so the
+ * source line names the publisher of each.
+ */
+export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, focus, defaultSelected, notes, source, onLayerChange, onSelect, ...text }: WorldMapProps) {
   const sorted = [...countries].sort(byName);
-  const counted = sorted.filter(({ uncounted }) => !uncounted);
-  const count = (key: string | undefined) => counted.filter(({ iso3 }) => classOf(layer, iso3)?.key === key).length;
-  const entries: KeyEntry[] = [
-    ...layer.classes.map(({ key, label, color }) => ({ id: key, label, fill: color, count: count(key) })),
-    ...(sorted.some(({ iso3 }) => !classOf(layer, iso3))
-      ? [{ id: MISSING, label: layer.missingLabel ?? "No data", fill: "hatch", count: count(undefined) }]
-      : []),
-  ];
+  const explorerLayers = layers.map((layer): ExplorerLayer => {
+    const count = (key: string | undefined) => sorted.filter(({ iso3, uncounted }) => !uncounted && classOf(layer, iso3)?.key === key).length;
+    return {
+      id: layer.id,
+      label: layer.label,
+      entries: [
+        ...layer.classes.map(({ key, label, color }) => ({ id: key, label, fill: color, count: count(key) })),
+        ...(sorted.some(({ iso3 }) => !classOf(layer, iso3)) ? [{ id: MISSING, label: layer.missingLabel ?? "No data", fill: "hatch", count: count(undefined) }] : []),
+      ],
+      groups: Object.fromEntries(sorted.map(({ iso3 }) => [iso3, classOf(layer, iso3)?.key ?? MISSING])),
+    };
+  });
   const places: MapPlace[] = sorted.map(({ iso3, name, href, uncounted }) => ({
     iso3,
     name,
     href,
-    group: classOf(layer, iso3)?.key ?? MISSING,
-    rows: layers.map((each) => ({ label: each.subject, value: labelOf(each, iso3) })),
+    rows: layers.map((layer) => ({ label: layer.subject, value: labelOf(layer, iso3) })),
     note: uncounted ? "Not in the counts." : undefined,
   }));
-
   return (
     <ChartFigure
-      id={id}
-      title={title}
-      headingLevel={headingLevel}
-      description={description}
-      source={<>{layer.source} {BOUNDARIES}</>}
+      {...text}
+      source={
+        <>
+          {layers.map(({ id, label, source: publisher }) => (
+            <Fragment key={id}>{layers.length > 1 ? `${label}. ` : null}{publisher} </Fragment>
+          ))}
+          {source} Civica counted the {scopeLabel.toLowerCase()} in each class. {BOUNDARIES}
+        </>
+      }
       notes={<><MapNotes countries={countries} />{notes}</>}
       table={{
         columns: [{ label: "Country" }, ...layers.map(({ label }) => ({ label }))],
-        rows: sorted.map(({ iso3, name, href }) => ({
-          id: iso3,
-          cells: [href ? <a key="name" href={href}>{name}</a> : name, ...layers.map((each) => labelOf(each, iso3))],
-        })),
+        rows: sorted.map((country) => ({ id: country.iso3, cells: [countryCell(country), ...layers.map((layer) => labelOf(layer, country.iso3))] })),
       }}
     >
       <MapExplorer
-        label={title}
+        label={text.title}
         places={places}
-        entries={entries}
+        layers={explorerLayers}
+        defaultLayer={defaultLayer}
         totalLabel={scopeLabel}
-        keyTitle={layer.label}
         defaultView={defaultView}
-        selected={selected}
-        onSelect={(iso3) => {
-          setSelected(iso3);
-          onSelect?.(iso3);
-        }}
-      >
-        {layers.length > 1 ? (
-          <SegmentedControl
-            value={layer.id}
-            options={layers.map((each) => ({ value: each.id, label: each.label }))}
-            onChange={(next) => {
-              setLayerId(next);
-              onLayerChange?.(next);
-            }}
-            ariaLabel="Colour the map by"
-          />
-        ) : null}
-      </MapExplorer>
+        focus={focus}
+        defaultSelected={defaultSelected}
+        onLayerChange={onLayerChange}
+        onSelect={onSelect}
+      />
     </ChartFigure>
   );
 }

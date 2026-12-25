@@ -17,8 +17,8 @@ export interface HemicycleLayout {
   /** Seat radius, in seat widths. The same for every chamber. */
   seatRadius: number;
   /**
-   * The line a party counted from the left must cross to hold an absolute
-   * majority. It runs between seats and never through one.
+   * Where an absolute majority is complete, counted from the left: the line
+   * follows the last seat needed. It runs between seats, never through one.
    */
   majority: { threshold: number; d: string; top: { x: number; y: number } } | null;
 }
@@ -50,8 +50,8 @@ export function hemicycleLayout(total: number): HemicycleLayout {
   const threshold = absoluteMajorityThreshold(total) as number;
   let majority: HemicycleLayout["majority"] = null;
   if (total > 1) {
-    const before = placed.slice(0, threshold - 1);
-    const after = placed.slice(threshold - 1);
+    const before = placed.slice(0, threshold);
+    const after = placed.slice(threshold);
     // In each row, halfway between its last seat before the line and its first after.
     const angles = radii.map((_, row) => {
       const left = before.filter((seat) => seat.row === row).at(-1);

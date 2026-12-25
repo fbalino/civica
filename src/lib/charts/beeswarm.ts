@@ -4,7 +4,7 @@ export interface SwarmItem {
   key: string;
   /** Position along the scale, in plot units (0 to 100). */
   at: number;
-  /** Radius in pixels. */
+  /** Radius in pixels. The same for every dot of a swarm, so that rows line up. */
   r: number;
 }
 
@@ -15,48 +15,63 @@ export interface Swarm {
   y: ReadonlyMap<string, number>;
 }
 
+/** The same number for the same key on every machine (FNV-1a). */
+function scramble(key: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i += 1) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619) >>> 0;
+  return hash;
+}
+
 /**
- * Pushes dots sideways until none overlap, keeping every value exactly where
- * the scale puts it. Worked out for a plot `width` pixels wide; the result
- * holds at any greater width.
+ * Stacks dots in even rows until none overlap, keeping every value exactly
+ * where the scale puts it. A dot takes the row nearest the centre that has room
+ * for it, and the emptier side when two are as near, so a crowd grows evenly
+ * both ways and its outline shows only how many values are close together.
+ * `first`, the subject of the figure, keeps the centre row.
+ *
+ * Dots are placed in a scrambled order that depends only on their keys. Placed
+ * from left to right they would fan out in arrowheads, which look like a
+ * pattern in the data.
+ *
+ * Worked out for a plot `width` pixels wide; the result holds at any greater
+ * width.
  */
 export function beeswarm(
   items: readonly SwarmItem[],
-  { width = LAYOUT_WIDTH.wide, gap = 1 }: { width?: number; gap?: number } = {},
+  { width = LAYOUT_WIDTH.wide, gap = 1, first }: { width?: number; gap?: number; first?: string } = {},
 ): Swarm {
-  const placed: { x: number; y: number; r: number }[] = [];
-  const offsets = new Map<string, number>();
-  const order = [...items].sort((a, b) => a.at - b.at || b.r - a.r || (a.key < b.key ? -1 : 1));
+  const reach = 2 * Math.max(0, ...items.map(({ r }) => r)) + gap;
+  const rows = new Map<number, number[]>();
+  const rowOf = new Map<string, number>();
+  const order = [...items].sort(
+    (a, b) => Number(b.key === first) - Number(a.key === first) || scramble(a.key) - scramble(b.key) || (a.key < b.key ? -1 : 1),
+  );
+  const held = (row: number) => rows.get(row)?.length ?? 0;
+  const isFree = (row: number, x: number) => (rows.get(row) ?? []).every((other) => Math.abs(other - x) >= reach);
   for (const item of order) {
     const x = (item.at / 100) * width;
-    const near = placed.filter((dot) => Math.abs(dot.x - x) < dot.r + item.r + gap);
-    // Resting places: the centre line, and touching each neighbour above or below.
-    const candidates = [0];
-    for (const dot of near) {
-      const reach = dot.r + item.r + gap;
-      const dy = Math.sqrt(Math.max(0, reach ** 2 - (dot.x - x) ** 2));
-      candidates.push(dot.y - dy, dot.y + dy);
+    let row = 0;
+    for (let away = 0; ; away += 1) {
+      const free = (away === 0 ? [0] : [-away, away]).filter((candidate) => isFree(candidate, x));
+      if (free.length === 0) continue;
+      row = free.reduce((best, next) => (held(next) < held(best) ? next : best));
+      break;
     }
-    const y = candidates
-      .sort((a, b) => Math.abs(a) - Math.abs(b) || a - b)
-      .find((candidate) =>
-        near.every((dot) => Math.hypot(dot.x - x, dot.y - candidate) >= dot.r + item.r + gap - 1e-6),
-      ) as number;
-    placed.push({ x, y, r: item.r });
-    offsets.set(item.key, y);
+    rows.set(row, [...(rows.get(row) ?? []), x]);
+    rowOf.set(item.key, row);
   }
-  const half = Math.ceil(Math.max(0, ...placed.map((dot) => Math.abs(dot.y) + dot.r)) + gap);
-  const height = Math.max(1, half * 2);
+  const furthest = Math.max(0, ...[...rows.keys()].map(Math.abs));
+  const height = Math.max(1, (2 * furthest + 1) * reach);
   return {
     height,
-    y: new Map([...offsets].map(([key, y]) => [key, round2(((y + half) / height) * 100)])),
+    y: new Map([...rowOf].map(([key, row]) => [key, round2(((row + furthest + 0.5) * reach * 100) / height)])),
   };
 }
 
 /** The same swarm for both layouts: spread `Plot` heights and `PlotDot` positions from it. */
-export function responsiveSwarm(items: readonly SwarmItem[], gap = 1): { wide: Swarm; narrow: Swarm } {
+export function responsiveSwarm(items: readonly SwarmItem[], { gap = 1, first }: { gap?: number; first?: string } = {}): { wide: Swarm; narrow: Swarm } {
   return {
-    wide: beeswarm(items, { width: LAYOUT_WIDTH.wide, gap }),
-    narrow: beeswarm(items, { width: LAYOUT_WIDTH.narrow, gap }),
+    wide: beeswarm(items, { width: LAYOUT_WIDTH.wide, gap, first }),
+    narrow: beeswarm(items, { width: LAYOUT_WIDTH.narrow, gap, first }),
   };
 }

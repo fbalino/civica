@@ -1,4 +1,5 @@
 import type { VDemRowKey } from "@/lib/peer-grouping/lens-metadata";
+import { hueDistance, hueOf } from "./hue";
 
 /**
  * Chart colours by role. The values live in src/app/styles/charts.css, one
@@ -30,6 +31,25 @@ export const CHART_PARTY = [
   "var(--chart-party-8)",
 ] as const;
 
+/** Hue of each party slot in OKLCH degrees, about the same in both themes. */
+const PARTY_HUES = [250, 95, 17, 186, 300, 126, 346, 60] as const;
+/** Nearer than this, two hues of similar lightness read as one party. */
+const SAME_HUE = 28;
+
+/**
+ * Party slots that cannot be mistaken for a colour already on the chart, such
+ * as one a source gives a party.
+ */
+export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
+  const taken = [...worn].filter((color) => color !== undefined);
+  return CHART_PARTY.filter((slot, i) =>
+    taken.every((color) => {
+      const measured = hueOf(color);
+      return color !== slot && !(measured && measured.chroma > 0.04 && hueDistance(measured.hue, PARTY_HUES[i]) < SAME_HUE);
+    }),
+  );
+}
+
 /** How much of something, least to most. One hue. */
 export const CHART_SEQUENTIAL = [
   "var(--chart-seq-1)",
@@ -52,6 +72,8 @@ export const CHART_DIVERGING = [
 export const CHART_NEUTRAL = "var(--chart-neutral)";
 /** Marks that only give context to the selected one. */
 export const CHART_CONTEXT = "var(--chart-context)";
+/** A crowd behind named marks, pale enough for their names to be read over it. */
+export const CHART_FAINT = "var(--chart-faint)";
 /** The one country, party or point the figure is about. */
 export const CHART_SELECTED = "var(--chart-selected)";
 /** A published interval. */

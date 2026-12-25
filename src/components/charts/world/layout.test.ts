@@ -7,6 +7,7 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import { buildWorld, placesFile } from "./geometry/build";
 import { PLANE_HEIGHT, PLANE_WIDTH, fromCentre, toPlane } from "./geometry/projection";
 import {
+  bestScroll,
   canvasWidth,
   fittingNames,
   hasPlace,
@@ -123,6 +124,20 @@ test("a closer view shows its own countries, larger", () => {
 test("a pane too small for the world scrolls it instead of shrinking it", () => {
   assert.equal(canvasWidth("world", 350), WORLD_MIN_WIDTH);
   assert.equal(canvasWidth("world", 900), 900);
+});
+
+test("a map wider than the screen opens on the part that holds most of the places in question", () => {
+  assert.equal(bestScroll([10, 300, 310, 320, 700], 100, 720), 260, "the three around 310, centred");
+  assert.equal(bestScroll([0, 5], 100, 720), 0);
+  assert.equal(bestScroll([718], 100, 720), 620);
+  assert.equal(bestScroll([], 100, 720), 310, "nothing to show leaves the middle");
+  // Low-income states are mostly African, so a phone must open on Africa.
+  const points = pointsInView("world", 350, ["ETH", "MLI", "NER", "TCD", "COD", "UGA", "RWA", "MOZ", "MDG", "SDN", "AFG", "PRK"]);
+  const scroll = bestScroll(points.map(({ x }) => x), 350, WORLD_MIN_WIDTH);
+  for (const iso3 of ["MLI", "ETH", "MDG"]) {
+    const { x } = points.find((point) => point.iso3 === iso3) as { x: number };
+    assert.ok(x > scroll && x < scroll + 350, iso3);
+  }
 });
 
 test("names appear only where they fit, and more of them fit up close", () => {

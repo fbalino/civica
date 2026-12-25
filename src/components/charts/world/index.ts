@@ -1,5 +1,5 @@
 /** World charts. Import from here: this entry loads their stylesheet and the kit's. */
-import "@/app/styles/charts.css";
+import "@/components/charts";
 import "./world.css";
 
 export { CoverageMatrix, type CoverageMatrixProps, type MatrixGroup } from "./CoverageMatrix";

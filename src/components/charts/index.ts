@@ -5,7 +5,8 @@
 import "@/app/styles/charts.css";
 
 export { Axis, Grid, type AxisSpec } from "./Axis";
-export { ChartFigure, type ChartAbsence, type ChartFigureProps, type ChartTable } from "./ChartFigure";
+export { ChartArrival } from "./arrival";
+export { ChartFigure, type ChartAbsence, type ChartFigureProps, type ChartTable, type FigureText } from "./ChartFigure";
 export { Legend, type LegendItem } from "./Legend";
 export {
   HatchPattern,
@@ -17,6 +18,6 @@ export {
   PlotLine,
   type PlotLabelProps,
 } from "./marks";
-export { Plot, type EndLabel, type PlotProps, type PlotRule, type PlotSpan } from "./Plot";
+export { axisGutter, Plot, type EndLabel, type PlotProps, type PlotRule, type PlotSpan } from "./Plot";
 export { RowPlot, type PlotRow, type RowPlotProps } from "./RowPlot";
-export type { ChartMark, ChartMarkRow } from "./ChartReadout";
+export type { ChartMark, ChartMarkRow } from "./ReadoutBubble";

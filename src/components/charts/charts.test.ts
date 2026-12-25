@@ -95,8 +95,27 @@ test("an empty path and a zero-length bar draw nothing", () => {
   assert.equal(render(h("svg", null, h(PlotLine, { d: "" }), h(PlotBar, { x0: 0, x1: 0 }))), "<svg></svg>");
 });
 
-test("bars accept their edges in either order, so negative changes need no special case", () => {
-  assert.equal(render(h("svg", null, h(PlotBar, { x0: 60, x1: 20 }))), render(h("svg", null, h(PlotBar, { x0: 20, x1: 60 }))));
+test("a bar covers the stretch between its edges in either order, and remembers where it grows from", () => {
+  const bar = (x0: number, x1: number) => render(h("svg", null, h(PlotBar, { x0, x1 })));
+  assert.match(bar(20, 60), /x="20%" width="40%" y="0%" height="100%"/);
+  assert.doesNotMatch(bar(20, 60), /data-from/);
+  assert.match(bar(60, 20), /x="20%" width="40%"[^>]*data-from="end"/);
+});
+
+test("tick labels stand at their values, and a gridline goes where its label goes", () => {
+  const scale = linearScale({ domain: [0, 1000], ticks: 10 });
+  const html = render(h(RowPlot, { x: { scale }, rows: [row("a", 7)] }));
+  const labels = [...html.matchAll(/<span class="chart-tick"[^>]*?(?:data-layouts="([^"]*)" )?style="left:([\d.]+)%">([\d,]+)</g)].map(([, layouts, at, label]) => ({ layouts, at: Number(at), label }));
+  assert.ok(labels.length > 3);
+  for (const { at, label } of labels) assert.equal(at, Number(label.replace(",", "")) / 10);
+  const lines = [...html.matchAll(/<line x1="([\d.]+)%" x2="[\d.]+%" y1="0" y2="100%"(?: data-layouts="([^"]*)")?/g)].map(([, at, layouts]) => ({ at: Number(at), layouts }));
+  assert.deepEqual(lines, labels.map(({ at, layouts }) => ({ at, layouts })));
+});
+
+test("a rule stands at its value and is named under the rows", () => {
+  const html = render(h(RowPlot, { x: { scale: x }, rows: [row("a", 7)], rule: { at: x(4), label: "Threshold, 4" } }));
+  assert.match(html, /<g class="chart-rule"><line x1="40%" x2="40%"/);
+  assert.match(html.slice(html.indexOf("</ul>")), /style="left:40%">Threshold, 4</);
 });
 
 test("an anchor is a full-height stop at its value", () => {

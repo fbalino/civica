@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { EDGE_TICK, fittingTicks } from "@/lib/charts/labels";
-import { LAYOUT_WIDTH } from "@/lib/charts/measure";
+import { EDGE_TICK, layoutsAttribute, tickLayouts, type Layout } from "@/lib/charts/labels";
 import type { TickedScale } from "@/lib/charts/scales";
 
 export interface AxisSpec {
@@ -12,41 +11,28 @@ export interface AxisSpec {
   grid?: boolean;
 }
 
-export interface AxisProps {
-  scale: TickedScale;
-  side: "top" | "bottom" | "left";
-  /** Width taken beside a horizontal axis by other parts of the chart, in pixels, per layout. */
-  gutter?: { narrow: number; wide: number };
+/** Width taken beside a horizontal axis by other parts of the chart, in pixels, per layout. */
+export interface Gutter {
+  narrow: number;
+  wide: number;
 }
 
 /**
  * Tick labels along one side of a plot, set in HTML at their own size.
  * Horizontal labels that would collide are dropped evenly, by as many as each
- * layout needs. Both ends keep theirs, and the gridlines all stay.
+ * layout needs, and take their gridline with them. Both ends keep theirs.
  */
-export function Axis({ scale, side, gutter = { narrow: 0, wide: 0 } }: AxisProps) {
+export function Axis({ scale, side, gutter }: { scale: TickedScale; side: "top" | "bottom" | "left"; gutter?: Gutter }) {
   const horizontal = side !== "left";
-  const kept = {
-    narrow: fittingTicks(scale.ticks, LAYOUT_WIDTH.narrow - gutter.narrow),
-    wide: fittingTicks(scale.ticks, LAYOUT_WIDTH.wide - gutter.wide),
-    roomy: fittingTicks(scale.ticks, LAYOUT_WIDTH.roomy - gutter.wide),
-  };
-  const layoutsOf = (i: number) => (["narrow", "wide", "roomy"] as const).filter((layout) => kept[layout].includes(i));
+  const layouts = horizontal ? tickLayouts(scale.ticks, gutter) : undefined;
   return (
     <div className="chart-axis" data-side={side} aria-hidden="true">
       {scale.ticks.map((tick, i) => {
-        const layouts = horizontal ? layoutsOf(i) : [];
-        if (horizontal && layouts.length === 0) return null;
+        if (layouts?.[i].length === 0) return null;
         const style: CSSProperties = horizontal ? { left: `${tick.at}%` } : { top: `${tick.at}%` };
         const edge = !horizontal ? undefined : tick.at < EDGE_TICK ? "start" : tick.at > 100 - EDGE_TICK ? "end" : undefined;
         return (
-          <span
-            key={`${tick.at} ${tick.label}`}
-            className="chart-tick"
-            data-edge={edge}
-            data-layouts={horizontal && layouts.length < 3 ? layouts.join(" ") : undefined}
-            style={style}
-          >
+          <span key={`${tick.at} ${tick.label}`} className="chart-tick" data-edge={edge} data-layouts={layouts && layoutsAttribute(layouts[i])} style={style}>
             {tick.label}
           </span>
         );
@@ -55,22 +41,38 @@ export function Axis({ scale, side, gutter = { narrow: 0, wide: 0 } }: AxisProps
   );
 }
 
-/** Hairlines at a scale's ticks. Goes inside the plot's svg, before the marks. */
-export function Grid({ scale, axis }: { scale: TickedScale; axis: "x" | "y" }) {
+/**
+ * Hairlines at a scale's ticks. Goes inside the plot's svg, before the marks.
+ * `layouts`, from `tickLayouts`, hides a line where its label has no room.
+ */
+export function Grid({ scale, axis, layouts }: { scale: TickedScale; axis: "x" | "y"; layouts?: readonly Layout[][] }) {
   return (
     <g className="chart-grid">
-      {scale.ticks.map(({ at }) =>
-        axis === "x" ? (
-          <line key={at} x1={`${at}%`} x2={`${at}%`} y1="0" y2="100%" />
+      {scale.ticks.map(({ at }, i) => {
+        if (layouts?.[i].length === 0) return null;
+        const shown = layouts && layoutsAttribute(layouts[i]);
+        return axis === "x" ? (
+          <line key={at} x1={`${at}%`} x2={`${at}%`} y1="0" y2="100%" data-layouts={shown} />
         ) : (
-          <line key={at} x1="0" x2="100%" y1={`${at}%`} y2={`${at}%`} />
-        ),
-      )}
+          <line key={at} x1="0" x2="100%" y1={`${at}%`} y2={`${at}%`} data-layouts={shown} />
+        );
+      })}
     </g>
   );
 }
 
-/** The name of a vertical rule, kept inside the plot at either end. */
+/** A dashed line at a reference value, with a halo of page colour. A vertical one can start lower, at `from`. */
+export function RuleLine({ axis, at, from = 0 }: { axis: "x" | "y"; at: number; from?: number }) {
+  const line = axis === "x" ? { x1: `${at}%`, x2: `${at}%`, y1: `${from}%`, y2: "100%" } : { x1: "0", x2: "100%", y1: `${at}%`, y2: `${at}%` };
+  return (
+    <g className="chart-rule">
+      <line {...line} />
+      <line {...line} />
+    </g>
+  );
+}
+
+/** The name of a vertical rule, at its end and kept inside the plot. */
 export function RuleLabel({ at, label }: { at: number; label: string }) {
   return (
     <span className="chart-rule-label" data-axis="x" data-edge={at < 25 ? "start" : at > 75 ? "end" : undefined} style={{ left: `${at}%` }}>

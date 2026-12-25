@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
-import { ChartFigure } from "@/components/charts";
-import { CHART_NEUTRAL, CHART_SELECTED, formatChartValue, round2, type ValueFormat } from "@/lib/charts";
-import { figureNotes, nameCell, type FigureText } from "./figure";
+import { ChartFigure, type FigureText } from "@/components/charts";
+import { CHART_CONTEXT, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, round2, type ValueFormat } from "@/lib/charts";
+import { figureNotes, nameCell } from "./figure";
 
 export interface AreaRow {
   id: string;
@@ -63,13 +63,15 @@ export function AreaCompare({ rows, selected, format = { unit: "km²" }, missing
           ...(base && row !== base ? [{ label: `Compared with ${base.label}`, value: times(row) as string }] : []),
         ],
       }))}
+      startAt={selected}
     >
       <ul className="chart-areas">
-        {rows.map((row) => (
-          <li key={row.id} data-mark={row.id} data-selected={row.id === selected ? "" : undefined}>
+        {rows.map((row, i) => (
+          <li key={row.id} data-mark={row.id} data-selected={row.id === selected ? "" : undefined} style={{ "--at": round2(i / rows.length) } as CSSProperties}>
             <span
               className="chart-areas__square"
-              style={{ "--chart-side": round2(Math.sqrt(row.area / largest) * 100) / 100, "--chart-mark": row.id === selected ? CHART_SELECTED : CHART_NEUTRAL } as CSSProperties}
+              data-enter="pop"
+              style={{ "--chart-side": round2(Math.sqrt(row.area / largest) * 100) / 100, "--chart-mark": base === undefined ? CHART_NEUTRAL : row === base ? CHART_SELECTED : CHART_CONTEXT } as CSSProperties}
               aria-hidden="true"
             />
             <span className="chart-areas__name">{row.label}</span>

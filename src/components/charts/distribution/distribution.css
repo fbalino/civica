@@ -1,20 +1,20 @@
 /*
- * Distribution forms: the few parts the kit does not already draw. Colours and
- * sizes come from the chart roles in src/app/styles/charts.css, and layouts
- * switch at the same 480px of the chart's own width.
+ * Distribution forms: the few parts the kit does not already draw. Colours come
+ * from the chart roles in src/app/styles/charts.css, and layouts switch at the
+ * same 480px of the chart's own width.
  */
-
-/* Drawn more than once, for the layouts named in `data-layouts`, because they
-   differ by more than a position. */
-span.chart-layer {
-  display: contents;
+:root {
+  --strip-tick: 1.25;
+  --strip-tick-strong: 3;
+  --area-side: clamp(120px, 17cqi, 220px);
+  --bar-cell: 7rem;
 }
 
 /* ── Panels and two-line names ─────────────────────────────────────── */
 .chart-panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-  align-items: end;
+  align-items: start;
   gap: var(--space-7) var(--space-8);
 }
 
@@ -27,6 +27,11 @@ span.chart-layer {
   font-weight: var(--font-weight-regular);
   line-height: var(--chart-text-line);
   color: var(--color-text-secondary);
+}
+
+.chart-stage .chart-panels__empty {
+  margin: 0;
+  font-size: var(--text-13);
 }
 
 /* These bars never touch, so they need no gap, and the smallest stay visible. */
@@ -63,26 +68,17 @@ span.chart-layer {
 
 .chart-strips__tick {
   stroke: var(--chart-context);
-  stroke-width: 1.25;
+  stroke-width: var(--strip-tick);
 }
 
 .chart-strips__tick[data-active] {
   stroke: var(--color-text-primary);
-  stroke-width: 3;
+  stroke-width: var(--strip-tick-strong);
 }
 
 .chart-strips__tick--selected {
   stroke: var(--chart-selected);
-  stroke-width: 3;
-}
-
-/* ── Swarm ─────────────────────────────────────────────────────────── */
-.chart-swarm__pointer {
-  stroke: var(--chart-axis);
-}
-
-.chart-swarm__pointer[data-selected] {
-  stroke: var(--chart-selected);
+  stroke-width: var(--strip-tick-strong);
 }
 
 /* ── Party positions ───────────────────────────────────────────────── */
@@ -117,7 +113,6 @@ span.chart-layer {
 
 /* ── Areas ─────────────────────────────────────────────────────────── */
 .chart-stage > .chart-areas {
-  --chart-area-side: clamp(120px, 17cqi, 220px);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -134,7 +129,7 @@ span.chart-layer {
 }
 
 .chart-areas__square {
-  width: calc(var(--chart-side) * var(--chart-area-side));
+  width: calc(var(--chart-side) * var(--area-side));
   aspect-ratio: 1;
   margin-bottom: var(--space-3);
   background: var(--chart-mark);
@@ -167,29 +162,11 @@ span.chart-layer {
 .chart-bar-cell {
   display: grid;
   gap: var(--space-1);
-  min-width: 7rem;
+  min-width: var(--bar-cell);
 }
 
 @media (forced-colors: active) {
   .chart-areas__square {
     forced-color-adjust: none;
-  }
-}
-
-@container chart (max-width: 479.98px) {
-  .chart-layer:not([data-layouts~="narrow"]) {
-    display: none;
-  }
-}
-
-@container chart (min-width: 480px) and (max-width: 839.98px) {
-  .chart-layer:not([data-layouts~="wide"]) {
-    display: none;
-  }
-}
-
-@container chart (min-width: 840px) {
-  .chart-layer:not([data-layouts~="roomy"]) {
-    display: none;
   }
 }

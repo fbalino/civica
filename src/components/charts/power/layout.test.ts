@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { toHex } from "@/lib/charts/palette-audit";
+import validation from "@/lib/charts/palette-validation.json";
 import { chamberColors, readChamber, UNATTRIBUTED_ID, type Chamber } from "./chamber";
 import { DISTRICTS, highestAverages, majorityCount, mixedCount, PARTIES, SEATS, seatsUnder, total, VOTES, type ElectoralRule } from "./electoral";
 import { layoutGovernment, listGovernment, type GovernmentBody, type GovernmentMapLayout, type GovernmentPower } from "./government";
@@ -33,6 +35,15 @@ test("withheld and missing parties leave a chamber without blocs and with a reas
   assert.throws(() => readChamber(chamber(0, [])), RangeError);
 });
 
+test("a palette colour never doubles for a sourced one that looks like it", () => {
+  // A source writes the palette's own first blue as a hex value: another string, the same colour.
+  const blue = validation.runs.find(({ set, theme }) => set === "party" && theme === "light")?.colors[0];
+  const color = chamberColors([chamber(100, [party("a", 40, { color: blue }), party("b", 35), party("c", 25)])]);
+  assert.deepEqual([color("b"), color("c")], ["var(--chart-party-2)", "var(--chart-party-3)"]);
+  const plain = chamberColors([chamber(100, [party("a", 40, { color: toHex([0.3, 0.3, 0.3]) }), party("b", 60)])]);
+  assert.equal(plain("b"), "var(--chart-party-1)", "a grey takes no slot away");
+});
+
 test("a party keeps its colour in both chambers and nobody borrows a sourced one", () => {
   const color = chamberColors([
     chamber(100, [party("a", 60), party("b", 40, { color: "var(--chart-party-1)" })]),
@@ -58,10 +69,14 @@ for (const form of ["hemicycle", "grid"] as const) {
   });
 }
 
-test("the majority line of a grid leaves the seats before it on its left", () => {
-  assert.match(seating(8, "grid").majority?.d ?? "", /^M2 .*V2$/, "4 of 8 seats fill two whole columns");
-  assert.match(seating(31, "grid").majority?.d ?? "", /^M5 .*V3$/, "15 of 31 fill five");
-  assert.match(seating(99, "grid").majority?.d ?? "", /H\d+V/, "49 of 99 end inside a column, so the line steps");
+test("the majority line of a grid follows the last seat a majority needs", () => {
+  /** Seats left of the line: a line that steps passes one column further right above the step. */
+  const before = (total: number) => {
+    const { majority, seats } = seating(total, "grid");
+    const [, x, , step, left] = /^M(\d+) -?[\d.]+V(\d+)(?:H(\d+)V\d+)?$/.exec(majority?.d.replace(/V(\d+)/, "V$1") ?? "")?.map(Number).toSpliced(2, 0, 0) ?? [];
+    return seats.filter((seat) => (Number.isNaN(left) || seat.y < step ? seat.x < x : seat.x < left)).length;
+  };
+  assert.deepEqual([8, 31, 99, 100, 2].map(before), [5, 16, 50, 51, 2]);
   assert.equal(seating(1, "grid").majority, null);
 });
 
@@ -198,6 +213,12 @@ for (const [name, { bodies, powers }] of Object.entries({ parliamentary, looped 
     assert.ok(lanes <= 5);
   });
 }
+
+test("boxes of every row stand in the same columns", () => {
+  const { rows } = layoutGovernment(parliamentary.bodies, parliamentary.powers);
+  const edges = new Set(rows.slice(1).flatMap(({ boxes }) => boxes.map(({ x0 }) => x0)));
+  assert.deepEqual([...edges].sort((a, b) => a - b), [3, 36, 69]);
+});
 
 test("a body stands below the ones that fill it, and the electorate comes first", () => {
   const { rows } = layoutGovernment(parliamentary.bodies, parliamentary.powers);

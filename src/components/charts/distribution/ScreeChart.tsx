@@ -1,6 +1,6 @@
-import { ChartFigure, PlotBar, RowPlot } from "@/components/charts";
+import { ChartFigure, PlotBar, RowPlot, type FigureText } from "@/components/charts";
 import { CHART_CONTEXT, CHART_NEUTRAL, formatChartValue, linearScale } from "@/lib/charts";
-import { figureNotes, type FigureText } from "./figure";
+import { figureNotes } from "./figure";
 
 export interface PrincipalComponent {
   /** "PC1" */
@@ -33,7 +33,7 @@ export function ScreeChart({ components, threshold = 1, notes, ...text }: ScreeC
   return (
     <ChartFigure
       {...text}
-      notes={figureNotes(notes, "In the second panel the dark part of a bar is what that component adds.")}
+      notes={figureNotes(notes, "In the second panel the thick part of a bar is what that component adds.")}
       table={{
         columns: [
           { label: "Component" },
@@ -56,7 +56,7 @@ export function ScreeChart({ components, threshold = 1, notes, ...text }: ScreeC
       <div className="chart-panels chart-bars">
         <RowPlot
           x={{ scale: x, title: "Eigenvalue" }}
-          rule={{ at: x(threshold), label: `Threshold, ${formatChartValue(threshold)}` }}
+          rule={{ at: x(threshold), label: `Threshold, ${formatChartValue(threshold)}`, over: true }}
           rows={components.map(({ id, eigenvalue }) => ({
             id,
             label: id,

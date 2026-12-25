@@ -18,10 +18,9 @@ import { DataTable } from "@/components/editorial/DataTable";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
 import domainCoverage from "@/lib/provenance/domain-coverage.generated.json";
-import { DATA, FactbookSource, ruleOfLaw, WGI_RANGE, WgiSource } from "./data";
+import { DATA, FactbookSource, ruleOfLaw, STATES, WGI_RANGE, WgiSource } from "./data";
 
 const [WGI_LOW, WGI_HIGH] = WGI_RANGE;
-const STATES = { count: 194, name: "sovereign states" };
 const INVENTED = "Invented values, to show the form. They describe no real country, publisher or party.";
 
 const lifeExpectancy = DATA.lifeExpectancy.map(([key, name, , value]) => ({ key: String(key), name: String(name), value: Number(value) }));
@@ -141,7 +140,7 @@ function UruguayAmongNeighbours() {
   return (
     <StripDistribution
       title="Uruguay is small, literate and among the richest on its continent"
-      description="Each tick is one state. A strip runs from the lowest value to the highest, and both ends are named."
+      description="Each tick is one state. A percentage runs from 0 to 100, the other measures from the lowest value to the highest. Both extremes are named."
       source={FactbookSource}
       selected={{ key: "uruguay", name: "Uruguay" }}
       population={southAmerica}
@@ -210,14 +209,14 @@ function BarsInATable() {
     <div>
       <DataTable aria-label="Bars inside a table">
         <thead>
-          <tr><th scope="col">Country</th><th scope="col">Total area, km²</th><th scope="col">Adults who can read</th></tr>
+          <tr><th scope="col">Country</th><th scope="col" data-numeric="">Total area, km²</th><th scope="col" data-numeric="">Adults who can read</th></tr>
         </thead>
         <tbody>
           {rows.map(({ slug, name, area, literacy }) => (
             <tr key={slug}>
               <th scope="row"><Link href={`/country/${slug}`}>{name}</Link></th>
-              <td><BarCell value={area} max={largest}>{area.toLocaleString("en-US")}</BarCell></td>
-              <td><BarCell value={literacy} max={100} open>{literacy.toFixed(1)}%</BarCell></td>
+              <td data-numeric=""><BarCell value={area} max={largest}>{area.toLocaleString("en-US")}</BarCell></td>
+              <td data-numeric=""><BarCell value={literacy} max={100} open>{literacy.toFixed(1)}%</BarCell></td>
             </tr>
           ))}
         </tbody>

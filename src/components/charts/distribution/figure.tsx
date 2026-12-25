@@ -1,21 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { ChartFigureProps } from "@/components/charts";
 import { formatChartValue, linearScale, type LinearScale, type ValueFormat } from "@/lib/charts";
-
-/** What the caller writes for every form. The form adds marks, key, limits and table. */
-export interface FigureText {
-  id?: string;
-  /** The finding, as a sentence. */
-  title: string;
-  headingLevel?: ChartFigureProps["headingLevel"];
-  description: ReactNode;
-  /** Publisher, release and terms, with the caller's own provenance marks. */
-  source: ReactNode;
-  /** Extra paragraphs, before the limits the form states by itself. */
-  notes?: ReactNode;
-}
 
 /** A publisher's scale, drawn left to right from its low number and never flipped. */
 export interface NativeScale {
@@ -32,7 +18,7 @@ export interface NativeScale {
  * The publisher's full range as a scale. It widens when a value or an interval
  * runs past the nominal ends, as some World Bank intervals do.
  */
-export function nativeScale({ low, high, ticks, format }: NativeScale, values: readonly number[]): LinearScale {
+export function nativeScale({ low, high, ticks, format }: Omit<NativeScale, "lowMeans" | "highMeans">, values: readonly number[]): LinearScale {
   return linearScale({ domain: [Math.min(low, ...values), Math.max(high, ...values)], ticks: ticks ?? 5, format: tickFormat(format) });
 }
 

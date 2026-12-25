@@ -1,9 +1,20 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type ChartMark, type ChartMarkRow } from "@/components/charts";
-import { CHART_CONTEXT, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, LAYOUT_WIDTH, linearScale, round2, type ValueFormat } from "@/lib/charts";
-import { figureNotes, type FigureText } from "./figure";
-import { LINE, stackLabels, type ValueLabel } from "./spread";
+import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type ChartMark, type ChartMarkRow, type FigureText } from "@/components/charts";
+import {
+  CHART_CONTEXT,
+  CHART_NEUTRAL,
+  CHART_SELECTED,
+  CHART_TEXT,
+  formatChartValue,
+  LAYOUT_WIDTH,
+  linearScale,
+  round2,
+  stackLabels,
+  type ValueFormat,
+  type ValueLabel,
+} from "@/lib/charts";
+import { figureNotes } from "./figure";
 import { extremeText, summarize, type CountryValue } from "./summary";
 
 export interface Strip {
@@ -12,7 +23,10 @@ export interface Strip {
   label: string;
   values: readonly CountryValue[];
   format?: ValueFormat;
-  /** A publisher's full range. Left out, the strip runs from the lowest value to the highest, and both are printed. */
+  /**
+   * A publisher's full range. Left out, a percentage runs from 0 to 100, and any
+   * other measure from its lowest value to its highest, both printed.
+   */
   domain?: readonly [number, number];
 }
 
@@ -24,6 +38,7 @@ export interface StripDistributionProps extends FigureText {
   population: { count: number; name: string };
 }
 
+const LINE = CHART_TEXT.line;
 const TICKS = { top: LINE + 5, height: 22 };
 const BELOW = TICKS.top + TICKS.height + 6;
 
@@ -32,6 +47,9 @@ const BELOW = TICKS.top + TICKS.height + 6;
  * Each strip is one measure on its own scale and every tick is one country.
  */
 export function StripDistribution({ selected, strips, population, notes, ...text }: StripDistributionProps) {
+  for (const { label, values } of strips) {
+    if (values.length > population.count) throw new RangeError(`${label}: ${values.length} values for ${population.count} ${population.name}`);
+  }
   const readings = new Map<string, ChartMark & { rows: ChartMarkRow[] }>();
   const note = (key: string, title: string, row: ChartMarkRow) => {
     const mark = readings.get(key) ?? { id: key, title, rows: [] };
@@ -39,10 +57,10 @@ export function StripDistribution({ selected, strips, population, notes, ...text
     readings.set(key, mark);
   };
   for (const { label, values, format } of strips) {
-    for (const { key, name, value } of values) note(key, name, { label, value: formatChartValue(value, format) });
+    // Along the first strip that has the country, so that the reading moves across the drawing and does not jump.
+    for (const { key, name, value } of [...values].sort((a, b) => a.value - b.value)) note(key, name, { label, value: formatChartValue(value, format) });
   }
-  const first = readings.get(selected.key);
-  const marks = [...(first ? [first] : []), ...[...readings.values()].filter((mark) => mark !== first).sort((a, b) => (a.title < b.title ? -1 : 1))];
+  const marks = [...readings.values()];
   const lacking = strips.filter(({ values }) => !values.some(({ key }) => key === selected.key));
   return (
     <ChartFigure
@@ -71,6 +89,7 @@ export function StripDistribution({ selected, strips, population, notes, ...text
         })),
       }}
       marks={marks}
+      startAt={selected.key}
     >
       <div className="chart-strips">
         {strips.map((strip) => <StripPlot key={strip.id} strip={strip} selected={selected.key} population={population} />)}
@@ -92,9 +111,11 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
   if (!summary) return <div className="chart-plot__title">{heading(count)}</div>;
 
   const { sorted, median, lowest, highest } = summary;
-  const [low, high] = domain ?? [lowest[0].value, highest[0].value];
-  // One value for everyone still needs a line to sit on.
-  const x = linearScale({ domain: low === high ? [low - 1, high + 1] : [low, high] });
+  const [least, most] = [lowest[0].value, highest[0].value];
+  const [from, to] = domain ?? (format?.unit === "%" && least >= 0 && most <= 100 ? [0, 100] : [least, most]);
+  // One value for everyone still needs a line to sit on, and a value past the nominal range widens it.
+  const x = linearScale({ domain: from === to ? [from - 1, to + 1] : [Math.min(from, least), Math.max(to, most)] });
+  const middleAt = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
   const ends = highest[0].value === lowest[0].value ? [lowest] : [lowest, highest];
   const extremes: ValueLabel[] = ends
@@ -110,7 +131,7 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
   const y = (pixels: number) => round2((pixels / height) * 100);
   const middle = y(TICKS.top + TICKS.height / 2);
   const tick = ({ key, value }: CountryValue, reach: number, look: string) => (
-    <line key={key} className={look} x1={`${x(value)}%`} x2={`${x(value)}%`} y1={`${y(TICKS.top - reach)}%`} y2={`${y(TICKS.top + TICKS.height)}%`} data-mark={key} />
+    <line key={key} className={look} x1={`${x(value)}%`} x2={`${x(value)}%`} y1={`${y(TICKS.top - reach)}%`} y2={`${y(TICKS.top + TICKS.height)}%`} data-mark={key} data-enter="fade" style={{ "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100) } as CSSProperties} />
   );
   return (
     <Plot
@@ -129,7 +150,7 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
     >
       <line className="chart-strips__line" x1="0" x2="100%" y1={`${middle}%`} y2={`${middle}%`} />
       {sorted.filter((item) => item !== chosen).map((item) => tick(item, 0, "chart-strips__tick"))}
-      <PlotDot x={x(median)} y={middle} r={4} hollow />
+      <PlotDot x={middleAt} y={middle} r={4} hollow />
       {chosen ? tick(chosen, 4, "chart-strips__tick chart-strips__tick--selected") : null}
     </Plot>
   );

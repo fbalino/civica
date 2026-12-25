@@ -35,14 +35,14 @@ const values = { URY: "Liberal Democracy", BRA: "Electoral Democracy", TUV: null
 test("the key counts every state once, and leaves out what is not counted", () => {
   const html = world(values);
   const key = text(html.slice(html.indexOf('class="world__key"')));
-  assert.match(key, /Liberal democracy 1 Electoral democracy 1 Electoral autocracy 0 Closed autocracy 0 Not coded 1 Sovereign states 3/);
+  assert.match(key, /Liberal democracy 1 Electoral democracy 1 Electoral autocracy 0 Closed autocracy 0 Not coded 1 Sovereign states 3 Territories and other land/);
   assert.match(text(html), /Taiwan is drawn but not counted/);
 });
 
 test("a country with no value is hatched, never given a class colour", () => {
   const html = world(values);
-  assert.match(html, /<use href="\/world\.svg#TUV" data-place="TUV" style="fill:url\(#hatch\w+\)"/);
-  assert.match(html, /<use href="\/world\.svg#URY" data-place="URY" style="fill:var\(--chart-regime-liberal-democracy\)"/);
+  assert.match(html, /<use href="\/world\.svg#TUV" data-place="TUV"[^>]*style="fill:url\(#hatch\w+\)/);
+  assert.match(html, /<use href="\/world\.svg#URY" data-place="URY"[^>]*style="fill:var\(--chart-regime-liberal-democracy\)/);
 });
 
 test("a value that is not one of the publisher's classes counts as no data", () => {
@@ -61,6 +61,18 @@ test("the table gives every country its value in every layer", () => {
   assert.match(table, /Country Regime, V-Dem Income, World Bank/);
   assert.match(table, /Brazil Electoral democracy Upper middle income/);
   assert.match(table, /Tuvalu Not coded Not classified/);
+});
+
+test("the source line names the publisher of every layer the table holds, and who counted", () => {
+  const html = world(values);
+  const source = text(html.slice(html.indexOf("<figcaption"), html.indexOf("</figcaption>")));
+  assert.match(source, /Regime, V-Dem\. Source: V-Dem\. Income, World Bank\. Source: World Bank\. Civica counted the sovereign states in each class\./);
+});
+
+test("names are in alphabetical order for a reader, not for a computer", () => {
+  const names = ["Czechia", "Côte d’Ivoire", "Åland"].map((name, i) => ({ iso3: ["CZE", "CIV", "ALA"][i], name }));
+  const html = render(h(MembershipMap, { title: "Members", source: "S.", countries: names, scopeLabel: "States", roster: { coverage: "complete", members: [] } }));
+  assert.match(tableOf(html), /Åland .*Côte d’Ivoire .*Czechia/);
 });
 
 test("shapes come from a file: no outline is in the page", () => {
@@ -89,7 +101,7 @@ test("a partial roster never calls a country a non-member", () => {
   assert.doesNotMatch(text(html), /not a member/i);
   assert.match(text(html), /Part of the roster: 1 of 193 members are on record here\. A hatched country may be a member too\./);
   assert.match(tableOf(html), /Brazil Not recorded/);
-  assert.match(html, /<use href="\/world\.svg#BRA" data-place="BRA" style="fill:url\(#hatch/);
+  assert.match(html, /<use href="\/world\.svg#BRA" data-place="BRA"[^>]*style="fill:url\(#hatch/);
 });
 
 test("a member that is not on the map is not lost silently", () => {
@@ -110,9 +122,20 @@ const matrix = (held: number) =>
   );
 
 test("the matrix prints and shades what is missing, and its table what is held", () => {
-  assert.match(matrix(34), /data-step="3"[^>]*><span[^>]*>20<\/span>/);
+  assert.match(matrix(34), /data-step="3"[^>]*><i[^>]*><\/i><span[^>]*>20<\/span>/);
   assert.match(tableOf(matrix(34)), /Africa 54 34/);
-  assert.match(matrix(54), /data-step="0"[^>]*><span[^>]*>0<\/span>/);
+  assert.match(matrix(54), /data-step="0"[^>]*><i[^>]*><\/i><span[^>]*>0<\/span>/);
+});
+
+test("a cell stands in its group's row and its field's column", () => {
+  const html = render(h(CoverageMatrix, {
+    title: "What is missing", description: "D.", source: "S.", unit: "states", groupLabel: "Continent",
+    groups: [{ id: "africa", label: "Africa", size: 54, held: { a: 54, b: 50 } }, { id: "asia", label: "Asia", size: 48, held: { a: 40, b: 48 } }],
+    fields: [{ id: "a", label: "A" }, { id: "b", label: "B" }],
+  }));
+  // The first row and column hold the heads.
+  const cells = Object.fromEntries([...html.matchAll(/data-mark="(\w+ \w)"[^>]*style="--world-row:(\d);--world-column:(\d)/g)].map(([, id, row, column]) => [id, [Number(row), Number(column)]]));
+  assert.deepEqual(cells, { "africa a": [2, 2], "africa b": [2, 3], "asia a": [3, 2], "asia b": [3, 3] });
 });
 
 test("one missing record is never shown as a full cell, and only an empty one passes a half", () => {
@@ -140,17 +163,39 @@ test("a day is a dot, a month is a bar as long as the month, a year is never dra
   assert.doesNotMatch(month, /<circle/);
   const year = calendar([contest("Aland", 2028)]);
   assert.doesNotMatch(year, /<circle|<rect/);
-  assert.match(text(year), /Only the year is known 2028 1 Aland legislative/);
+  assert.match(text(year), /Only the year is known 2028, 1 contest Aland legislative/);
 });
 
 test("a contest outside the calendar is listed with its date, not dropped", () => {
   const html = text(calendar([contest("Aland", "2028-05-07"), contest("Borduria", "2032-11-02")]));
-  assert.match(html, /Outside the calendar, or known only by the year 2032 1 Borduria legislative, Nov 2, 2032/);
+  assert.match(html, /Outside the calendar, or known only by the year 2032, 1 contest Borduria legislative, Nov 2, 2032/);
 });
 
 test("sources that disagree are named with their dates", () => {
   const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] })]);
-  assert.match(text(html), /sources disagree on one contest Aland, legislative: May 7, 2028 here \(tentative source date\)\. A second publisher: Jun 4, 2028\./);
-  assert.match(html, /chart-dot--hollow/);
+  assert.match(text(html), /Sources disagree on one date Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: Jun 4, 2028\./);
+  // 2028-06-04 is 520 of 731 days along; the middle of that day is drawn.
+  assert.match(html, /<line class="world-other-date"[^>]* x1="71\.21%"/);
   assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: Jun 4, 2028/);
+});
+
+test("sources that agree are named, and nothing says they disagree", () => {
+  const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-05-07", source: "Wikidata" }] })]);
+  assert.doesNotMatch(text(html), /disagree/);
+  assert.doesNotMatch(html, /world-other-date/);
+  assert.match(tableOf(html), /Tentative source date\. Wikidata: May 7, 2028/);
+});
+
+test("a tentative date is an open mark, a past one is pale, and the key says both", () => {
+  const html = render(h(ElectionCalendar, {
+    title: "Elections", description: "Next.", source: "S.", from: "2027", to: "2029",
+    marker: { date: "2028-01-01", label: "Read on Jan 1, 2028" },
+    contests: [contest("Past", "2027-05-07"), contest("Open", "2028-05-07", { tentative: true }), contest("Month", "2028-06", { tentative: true })],
+  }));
+  assert.match(html, /<circle class="chart-dot" [^>]*--chart-mark:var\(--chart-context\)/);
+  assert.match(html, /<circle class="chart-dot chart-dot--hollow" [^>]*--chart-mark:var\(--chart-neutral\)/);
+  assert.match(html, /<rect class="chart-bar chart-bar--outline"/);
+  assert.match(text(html), /Day on record Day on record, tentative Month on record, tentative Past when read/);
+  // The marker is 365 of 731 days along.
+  assert.match(html, /style="left:49\.93%">Read on Jan 1, 2028</);
 });

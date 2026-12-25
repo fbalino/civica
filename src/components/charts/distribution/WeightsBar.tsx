@@ -1,6 +1,6 @@
+import type { FigureText } from "@/components/charts";
 import { formatChartValue } from "@/lib/charts";
 import { BarList } from "./BarList";
-import type { FigureText } from "./figure";
 
 export interface Weight {
   id: string;

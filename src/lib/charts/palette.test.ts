@@ -12,6 +12,7 @@ import {
   CHART_PARTY,
   CHART_SELECTED,
   CHART_SEQUENTIAL,
+  partySlotsBeside,
   REGIME_CLASSES,
 } from "./palette";
 import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, type Theme } from "./palette-audit";
@@ -111,6 +112,18 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("every party slot steps aside for a sourced colour that looks like it, in either theme", () => {
+  for (const theme of ["light", "dark"] as const) {
+    const { color } = themeColors(theme);
+    for (const slot of CHART_PARTY) {
+      const free = partySlotsBeside([toHex(color(slot))]);
+      assert.ok(!free.includes(slot), `${slot}, ${theme}`);
+      assert.ok(free.length >= 5, `${slot} takes too many others with it`);
+    }
+  }
+  assert.deepEqual(partySlotsBeside([undefined, CHART_PARTY[2]]), CHART_PARTY.filter((slot) => slot !== CHART_PARTY[2]));
+});
 
 test("an entity keeps its colour when others are filtered out or sorted differently", () => {
   const all = assignColors(["uruguay", "chile", "peru"]);

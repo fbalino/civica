@@ -29,7 +29,7 @@ const income = incomeLayer({
   source: (
     <>
       Source: <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/906519">World Bank country classifications</a>, fiscal
-      year 2026. CC BY 4.0. Counts by Civica.
+      year 2026. CC BY 4.0.
     </>
   ),
 });
@@ -49,7 +49,7 @@ const lifeExpectancy: MapLayer = {
   values: Object.fromEntries(
     DATA.lifeExpectancy.map(([slug, , , years]) => [codeBySlug.get(String(slug)), String(BANDS.findLast(({ from }) => Number(years) >= from)?.from)]),
   ),
-  source: <>{FactbookSource} Civica set the five bands and counted the states.</>,
+  source: <>{FactbookSource} Civica set the five bands.</>,
 };
 
 function rosterOf(id: string, publishedCount?: number): Roster {
@@ -76,12 +76,13 @@ const contests: Contest[] = DATA.elections
     contest: type === "presidential" ? "Presidential" : "Legislative",
     date,
     basis: date.length > 4 ? "Tentative source date" : "Projected from the length of the term",
+    tentative: true,
   }));
 
 const EXAMPLE_CONTESTS: Contest[] = [
   { id: "a", country: "Country A", contest: "Presidential", date: "2027-03-14", basis: "Set by the electoral authority" },
   { id: "b", country: "Country B", contest: "Legislative", date: "2027-05", basis: "Announced by the government" },
-  { id: "c", country: "Country C", contest: "Legislative", date: "2027-09-05", basis: "Tentative source date", elsewhere: [{ date: "2027-10-24", source: "A second publisher" }] },
+  { id: "c", country: "Country C", contest: "Legislative", date: "2027-09-05", basis: "Tentative source date", tentative: true, elsewhere: [{ date: "2027-10-24", source: "A second publisher" }] },
   { id: "d", country: "Country D", contest: "Presidential", date: 2027, basis: "Projected from the length of the term" },
   { id: "e", country: "Country E", contest: "Legislative", date: 2028, basis: "Projected from the length of the term" },
 ];
@@ -99,6 +100,7 @@ export function WorldSection() {
           countries={COUNTRIES}
           scopeLabel="Sovereign states"
           layers={[income, lifeExpectancy]}
+          focus="Low income"
         />
       </div>
       <div className="chart-gallery__wide">
@@ -150,18 +152,18 @@ export function WorldSection() {
       </div>
       <div className="chart-gallery__wide">
         <ElectionCalendar
-          title={`${contests.filter(({ date }) => String(date).length > 4).length} national contests have a day on record before 2029`}
-          description="National elections from August 2026. The other contests are known only by their year."
+          title={`${contests.filter(({ date }) => String(date).length > 4).length} national contests have a day on record before 2029, none of them settled`}
+          description="National elections from August 2026. The source calls every one of these dates tentative. The other contests are known only by their year."
           source={<>Source: Civica Atlas election calendar, audited July 12, 2026. Days from Wikidata, CC0. Excerpt captured {CAPTURED}.</>}
           contests={contests}
           from="2026-08"
           to="2029"
-          marker={{ date: DATA.captured.date, label: CAPTURED }}
+          marker={{ date: DATA.captured.date, label: `Read on ${CAPTURED}` }}
         />
       </div>
       <ElectionCalendar
         title="Example: three ways to know a date"
-        description="A dot is a day, a bar is a month, and a year alone stays off the calendar."
+        description="A dot is a day, a bar is a month, and a year alone stays off the calendar. An open mark is not settled."
         source="Invented contests, to show the form."
         contests={EXAMPLE_CONTESTS}
         from="2027"

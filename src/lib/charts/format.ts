@@ -4,6 +4,8 @@ import { chartDateInterval, type ChartDate } from "./dates";
 export interface ValueFormat {
   /** Fixed decimals. Omit to print the value as stored, to at most 3. */
   digits?: number;
+  /** Most decimals to print when `digits` is not set. Default 3, or 1 with `compact`. */
+  maxDigits?: number;
   /** Printed after the number: "%" is attached, words get a space. */
   unit?: string;
   /** 45,418,096 as 45.4M. For axes and tight labels, never for tables. */
@@ -14,11 +16,11 @@ export interface ValueFormat {
 
 /** A number as readers see it, with a true minus sign. */
 export function formatChartValue(value: number, format: ValueFormat = {}): string {
-  const { digits, unit, compact = false, signed = false } = format;
+  const { digits, maxDigits, unit, compact = false, signed = false } = format;
   const text = formatPublicNumber(value, {
     notation: compact ? "compact" : "standard",
     minimumFractionDigits: digits,
-    maximumFractionDigits: digits ?? (compact ? 1 : 3),
+    maximumFractionDigits: digits ?? maxDigits ?? (compact ? 1 : 3),
     signDisplay: signed ? "exceptZero" : "negative",
   }).replace("-", "−");
   if (!unit) return text;

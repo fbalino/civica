@@ -4,6 +4,8 @@
  */
 :root {
   --power-line: 1.5px;
+  --power-dash: 3 3;
+  --power-readable: 0.7;
   --seat-headroom: 44px;
   --seat-between: 48px;
   --rounds-names: 76px;
@@ -11,6 +13,7 @@
   --rounds-column: 40px;
   --rounds-column-wide: 64px;
   --rounds-width: 760px;
+  --rounds-band: 0.3;
   --govmap-lane-width: 12px;
   --govmap-elbow: 18px;
   --govmap-arrow: 5px;
@@ -52,7 +55,7 @@
 .seat-chamber {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 4;
+  grid-row: span 3;
   min-width: 0;
 }
 
@@ -90,17 +93,27 @@
   overflow: visible;
 }
 
+/* A bench is a short line as thick as it is deep: DEPTH in SeatChart.tsx. */
 .seat-bloc {
-  fill: var(--chart-mark);
+  fill: none;
+  stroke: var(--chart-mark);
+  stroke-width: 0.8;
+}
+
+/* Fills the gaps between benches for the pointer, so a party reads as one block. */
+.seat-bloc__reach {
+  stroke: transparent;
+  stroke-width: 1.15;
 }
 
 /* A seat with no reported party is open; it never borrows a colour. */
 .seat-bloc--open {
-  fill: none;
   stroke: var(--chart-axis);
+  stroke-width: var(--border-hairline);
+  pointer-events: all;
 }
 
-.seat-bloc--open > path,
+.seat-bloc--open,
 .seat-majority,
 .seat-bracket {
   vector-effect: non-scaling-stroke;
@@ -118,7 +131,7 @@
 }
 
 .seat-bracket--missing {
-  stroke-dasharray: 3 3;
+  stroke-dasharray: var(--power-dash);
 }
 
 .seat-label {
@@ -146,28 +159,17 @@
   display: none;
 }
 
-.seat-chamber > .chart-legend {
-  justify-content: center;
-  gap: var(--space-1) var(--space-5);
-}
-
-.seat-chamber > .chart-legend > ul {
-  justify-content: center;
-}
-
 /* The key of an open seat is square, like the seat. */
 .seat-chamber .chart-key[data-shape="ring"] {
   border-radius: 0;
   box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-mark);
 }
 
-.chart-figure .seat-chamber__problem {
-  margin: var(--space-3) auto 0;
-  max-width: 52ch;
-  font-size: var(--text-13);
-  line-height: 1.5;
-  text-align: center;
-  text-wrap: balance;
+.chart-figure .seat-problem {
+  margin: 0;
+  max-width: var(--chart-text-width);
+  font-size: inherit;
+  line-height: inherit;
 }
 
 @container chart (min-width: 840px) {
@@ -187,7 +189,7 @@
     padding-inline: var(--own-left) var(--own-right);
   }
 
-  .seat-chart__chambers[data-count="2"] .seat-chamber > :is(.chart-legend, .seat-chamber__problem) {
+  .seat-chart__chambers[data-count="2"] .seat-chamber > .chart-legend {
     width: 0;
     min-width: 100%;
   }
@@ -269,6 +271,11 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Both rounds of one candidate. */
+.rounds__band {
+  fill-opacity: var(--rounds-band);
+}
+
 .rounds__leaders {
   position: absolute;
   top: 0;
@@ -335,9 +342,9 @@
 }
 
 .govmap-body__name {
-  font-family: var(--font-heading);
-  font-size: var(--text-18);
-  line-height: 1.25;
+  font-size: var(--text-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
   color: var(--color-text-primary);
   text-wrap: balance;
 }
@@ -345,16 +352,6 @@
 .govmap-body__fact {
   font-size: var(--text-13);
   line-height: 1.45;
-}
-
-.govmap-body[data-kind="electorate"] {
-  border-color: var(--chart-neutral);
-  background: var(--chart-neutral);
-  color: var(--chart-surface);
-}
-
-.govmap-body[data-kind="electorate"] > .govmap-body__name {
-  color: var(--chart-surface);
 }
 
 .govmap-map .govmap-body[data-kind="electorate"] {
@@ -407,7 +404,7 @@
 .govmap-track,
 .govmap-riser,
 .govmap-pass,
-.govmap-arrival::before,
+.govmap-arrow,
 .govmap-rail {
   border: 0 solid var(--chart-neutral);
 }
@@ -455,34 +452,33 @@
   color: var(--color-text-primary);
 }
 
-.govmap-arrival::before {
-  content: "";
+.govmap-arrow {
   position: absolute;
   inset-block: 0;
   left: 0;
   border-left-width: var(--power-line);
 }
 
-.govmap-arrival::after,
+.govmap-arrow::after,
 .govmap-rail--in::after {
   content: "";
   position: absolute;
   border: var(--govmap-arrow) solid transparent;
 }
 
-.govmap-arrival::after {
+.govmap-arrow::after {
   bottom: 0;
-  left: calc(var(--power-line) / 2 - var(--govmap-arrow));
+  left: calc(var(--power-line) / -2 - var(--govmap-arrow));
   border-bottom-width: 0;
   border-top: calc(var(--govmap-arrow) * 1.6) solid var(--chart-neutral);
 }
 
 :is(.govmap-track, .govmap-riser, .govmap-pass, .govmap-rail)[data-active],
-.govmap-arrival[data-active]::before {
+.govmap-arrival[data-active] > .govmap-arrow {
   border-color: var(--chart-selected);
 }
 
-.govmap-arrival[data-active]::after {
+.govmap-arrival[data-active] > .govmap-arrow::after {
   border-top-color: var(--chart-selected);
 }
 
@@ -490,7 +486,7 @@
   border-left-color: var(--chart-selected);
 }
 
-.govmap-body[data-active]:not([data-kind="electorate"]) {
+.govmap-body[data-active] {
   border-color: var(--chart-selected);
 }
 
@@ -709,7 +705,7 @@ li[data-row="body"] .govmap-rail {
 
 /* Names stay readable while another party or candidate is being read. */
 .chart-stage[data-reading][data-dim-others] :is(.seat-label, .rounds__name)[data-mark]:not([data-active]) {
-  opacity: 0.7;
+  opacity: var(--power-readable);
 }
 
 /* ── Narrow layout ─────────────────────────────────────────────────── */
@@ -749,8 +745,7 @@ li[data-row="body"] .govmap-rail {
 
 @media (forced-colors: active) {
   .ballots-flow i,
-  .govmap-body__chambers b,
-  .govmap-body[data-kind="electorate"] {
+  .govmap-body__chambers b {
     forced-color-adjust: none;
   }
 }

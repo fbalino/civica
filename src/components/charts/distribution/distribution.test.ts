@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { estimateTextWidth, LAYOUT_WIDTH } from "@/lib/charts";
+import { CHART_TEXT, estimateTextWidth, LAYOUT_WIDTH, stackLabels, type ValueLabel } from "@/lib/charts";
 import {
   AreaCompare,
   BarCell,
@@ -22,10 +22,10 @@ import {
   type PartyPosition,
 } from ".";
 import { timesText } from "./AreaCompare";
-import { nameLayers } from "./PartyScatter";
-import { LINE, stackLabels, type ValueLabel } from "./spread";
+import { nameLayers } from "./name-layers";
 import { extremeText, summarize } from "./summary";
 
+const LINE = CHART_TEXT.line;
 const render = (element: ReactElement) => renderToStaticMarkup(element);
 const text = { title: "A finding", description: "What is drawn.", source: "Source: the publisher." };
 /** The rows of the table equivalent, as text. */
@@ -33,6 +33,8 @@ const tableRows = (html: string) =>
   [...html.slice(html.indexOf("<tbody>")).matchAll(/<tr>(.*?)<\/tr>/g)].map(([, row]) =>
     [...row.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, cell]) => cell.replace(/<[^>]+>/g, "")),
   );
+/** The captures of every match, as numbers. */
+const numbers = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((match) => match.slice(1).map(Number));
 const drawing = (html: string) => html.slice(html.indexOf('class="chart-stage'), html.indexOf("<figcaption"));
 
 /* ── Layout ─────────────────────────────────────────────────────────── */
@@ -83,7 +85,6 @@ test("names that fit share one line and sit over their values", () => {
   const { lines, labels } = stackLabels([{ key: "a", at: 20, label: "Aland 2" }, { key: "b", at: 70, label: "Borduria 7" }], LAYOUT_WIDTH.narrow);
   assert.equal(lines, 1);
   assert.deepEqual(labels.map(({ dx }) => dx), [0, 0]);
-  assert.equal(LINE, 16);
 });
 
 /* ── Distribution ───────────────────────────────────────────────────── */
@@ -109,6 +110,36 @@ test("a swarm names the selected country and both extremes, and says how many ha
   assert.match(html, /3 of 5 sovereign states have a value, 2 have none\./);
   assert.deepEqual(tableRows(html), [["Aland", "2"], ["Syldavia", "5"], ["Borduria", "8"]]);
   assert.equal([...html.matchAll(/<circle[^>]*var\(--chart-selected\)/g)].length, 1);
+  // The axis runs from 2 to 8, so 5 is in the middle, which is also the median.
+  const at = Object.fromEntries([...html.matchAll(/<circle[^>]* cx="([\d.]+)%"[^>]*data-mark="(\w+)"/g)].map(([, cx, key]) => [key, Number(cx)]));
+  assert.deepEqual(at, { Aland: 0, Borduria: 100, Syldavia: 50 });
+  assert.match(html, /<g class="chart-rule"><line x1="50%"/);
+  assert.match(html, />Median 5</);
+});
+
+test("more values than there are countries stops the page being built", () => {
+  const few = { count: 2, name: "states" };
+  assert.throws(() => render(h(Beeswarm, { ...text, measure: "Score", values, selected: "Aland", population: few })), /3 values for 2 states/);
+  assert.throws(() => render(h(StripDistribution, { ...text, selected: { key: "Aland", name: "Aland" }, population: few, strips: [{ id: "a", label: "Score", values }] })), /3 values for 2 states/);
+});
+
+const strip = (more: object) =>
+  drawing(render(h(StripDistribution, { ...text, selected: { key: "Aland", name: "Aland" }, population, strips: [{ id: "a", label: "Score", values: [item("Aland", 60), item("Borduria", 80), item("Syldavia", 90)], ...more }] })));
+const ticksOf = (html: string) => Object.fromEntries([...html.matchAll(/<line class="chart-strips__tick[^>]* x1="([\d.]+)%"[^>]*data-mark="(\w+)"/g)].map(([, x, key]) => [key, Number(x)]));
+
+test("ticks stand at their values: between the extremes, or on the whole of a percentage", () => {
+  assert.deepEqual(ticksOf(strip({})), { Aland: 0, Borduria: 66.67, Syldavia: 100 });
+  assert.deepEqual(ticksOf(strip({ format: { unit: "%" } })), { Aland: 60, Borduria: 80, Syldavia: 90 });
+  assert.match(strip({}), /<circle[^>]* cx="66\.67%"/, "the median");
+});
+
+test("a value past the nominal range widens the strip and never leaves it", () => {
+  assert.deepEqual(ticksOf(strip({ domain: [0, 80] })), { Aland: 66.67, Borduria: 88.89, Syldavia: 100 });
+});
+
+test("countries are read along the strip, from its lowest value to its highest", () => {
+  const html = render(h(StripDistribution, { ...text, selected: { key: "Borduria", name: "Borduria" }, population, strips: [{ id: "a", label: "Score", values: [item("Zembla", 1), item("Aland", 3), item("Borduria", 2)] }] }));
+  assert.deepEqual(tableRows(html).map(([name]) => name), ["Zembla", "Borduria", "Aland"]);
 });
 
 test("a swarm of equal values and one without any still render", () => {
@@ -160,11 +191,12 @@ test("interval rows print the estimate and interval in the table and never inven
   );
   assert.deepEqual(tableRows(html), [
     ["Aland", "1.00", "0.50 to 1.50"],
-    ["Borduria", "−1.00", "Not published"],
+    ["Borduria", "−1.00", "None held"],
     ["Syldavia", "No value", ""],
   ]);
-  assert.equal([...drawing(html).matchAll(/<circle/g)].length, 2);
-  assert.equal([...drawing(html).matchAll(/<rect/g)].length, 1);
+  // 1 and −1 of −2.5 to 2.5, and an interval from 0.5 to 1.5.
+  assert.deepEqual(numbers(drawing(html), /<circle[^>]* cx="([\d.]+)%"/g), [[70], [30]]);
+  assert.deepEqual(numbers(drawing(html), /<rect[^>]* x="([\d.]+)%" width="([\d.]+)%"/g), [[60, 20]]);
   assert.match(html, /Syldavia: not covered in 2024\./);
 });
 
@@ -186,10 +218,22 @@ test("each measure keeps its publisher's ends and direction, with no shared axis
   const html = render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [freedom, law] }));
   assert.match(drawing(html), /2, freer/);
   assert.match(drawing(html), /14, less free/);
-  assert.match(drawing(html), /no interval/);
+  assert.match(drawing(html), /no interval held/);
   assert.doesNotMatch(html, /chart-axis"/);
   assert.match(html, /<circle[^>]*cx="0%"/, "the low, freer end stays on the left");
   assert.match(html, /<circle[^>]*cx="50%"/);
+});
+
+test("a measure with nobody in it says so instead of failing", () => {
+  const html = render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [law, { ...freedom, estimates: [] }] }));
+  assert.deepEqual(tableRows(html).map((row) => row.slice(0, 3)), [["Law", "A bank, 2024", "0.00"], ["Rights", "A house, 2025", "No value"]]);
+  assert.match(html, /Rights: no value on record\./);
+  assert.match(render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [{ ...freedom, estimates: [] }] })), /Civica holds no value for these measures\./);
+});
+
+test("a publisher line has room for the caller's own provenance mark", () => {
+  const html = render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [{ ...law, provenance: h("i", null, "mark") }] }));
+  assert.match(drawing(html), /A bank, 2024 <i>mark<\/i>/);
 });
 
 test("several countries get one panel and one axis per publisher", () => {
@@ -210,7 +254,7 @@ const bar = (id: string, value: number | null) => ({ id, label: id, value });
 
 test("bars start at zero, and a shortened list keeps the selected row and says what it left out", () => {
   const html = render(h(BarList, { ...text, measure: "Votes", rowName: "Party", limit: 1, selected: "c", rows: [bar("a", 10), bar("b", 6), bar("c", 4)] }));
-  assert.equal([...drawing(html).matchAll(/<rect[^>]*x="0%"/g)].length, 2);
+  assert.deepEqual(numbers(drawing(html), /<rect[^>]* x="([\d.]+)%" width="([\d.]+)%"/g), [[0, 100], [0, 40]]);
   assert.match(html, /Drawn here: 2 of 3\. The table has them all\./);
   assert.equal(tableRows(html).length, 3);
 });
@@ -218,7 +262,7 @@ test("bars start at zero, and a shortened list keeps the selected row and says w
 test("coverage bars show the gap as an open outline and print the count", () => {
   const html = render(h(BarList, { ...text, measure: "States", rowName: "Record", outOf: 194, rows: [bar("Bills", 6), bar("Leaders", null)] }));
   assert.match(drawing(html), /6 of 194/);
-  assert.match(html, /chart-bar--outline/);
+  assert.deepEqual(numbers(drawing(html), /<rect class="chart-bar chart-bar--(?:outline|fill)" x="([\d.]+)%" width="([\d.]+)%"/g), [[0, 100], [0, 3.09]]);
   assert.deepEqual(tableRows(html), [["Bills", "6 of 194", "188", "3.1%"], ["Leaders", "No value", "", ""]]);
   assert.throws(() => render(h(BarList, { ...text, measure: "States", rowName: "Record", outOf: 5, rows: [bar("a", 6)] })), /count it is part of/);
 });
@@ -242,6 +286,9 @@ test("the scree chart has two panels, and only the eigenvalues carry the thresho
   assert.doesNotMatch(panels[1], /Threshold/);
   // The second bar starts where the first ends.
   assert.match(panels[1], /<rect[^>]*x="75%" width="25%"/);
+  // Eigenvalues 3 and 1 on an axis to 3, and the threshold between the bars' ends.
+  assert.deepEqual(numbers(panels[0], /<rect[^>]* x="([\d.]+)%" width="([\d.]+)%"/g), [[0, 100], [0, 33.33]]);
+  assert.match(panels[0], /<g class="chart-rule"><line x1="33\.33%"/);
   assert.deepEqual(tableRows(html), [["PC1", "3.00", "75.0%", "75.0%"], ["PC2", "1.00", "25.0%", "100.0%"]]);
 });
 
@@ -286,38 +333,47 @@ test("old, shared and uncoded positions are left out with their reason; a party 
 test("the party chart names the country's parties with their year and lists the ones left out", () => {
   const axis = { title: "X", label: "X", domain: [-4, 4] as const, ticks: [-4, 0, 4] };
   const html = render(h(PartyScatter, { ...text, parties: PARTIES, initialCountry: "Aland", x: axis, y: { ...axis, title: "Y", label: "Y", domain: [0, 1], ticks: [0, 1] } }));
-  assert.match(drawing(html), />Party a, 2019</);
+  assert.match(html, />Party a, 2019</);
+  // −1 of −4 to 4, and 0.2 of 0 to 1 counted from the top.
+  assert.match(html, /<circle class="chart-dot" cx="37\.5%" cy="80%"[^>]*data-mark="a"/);
+  assert.match(html, /<circle class="chart-dot" cx="75%" cy="10%"[^>]*data-mark="b"/);
   assert.match(html, /Party old: last coded in 1977/);
   assert.match(html, /4 of 6 parties are left out/);
   assert.equal(tableRows(html).length, 6);
   assert.match(html, /<label[^>]*for="([^"]+)">Country<\/label><select[^>]*id="\1"/);
 });
 
-test("a party whose name has no room gets a number and a place in the key, and nothing covers a dot", () => {
-  const named = [0, 1, 2, 3].map((i) => ({ key: String(i), label: `A party with a long name ${i}, 2019`, x: 30 + i * 12, y: 50 + (i % 2) * 2 }));
-  const others = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 23) % 100 }));
-  const layers = nameLayers(named, others);
+test("a position outside the published scale is left out, not moved to its edge", () => {
+  const { drawn, excluded } = partyPositions([party("a", "Aland", { x: 9, y: 0.5, codedYear: 2019 }), party("b", "Aland", { x: 4, y: 1, codedYear: 2019 })], { scales: { x: [-4, 4], y: [0, 1] } });
+  assert.deepEqual(drawn.map(({ id }) => id), ["b"]);
+  assert.equal(excluded[0].reason, "outside_scale");
+});
+
+test("a party whose name has no room gets a number and a place in the key, and nothing covers a named dot", () => {
+  const named = [0, 1, 2, 3, 4, 5].map((i) => ({ key: String(i), label: `A party with a long name ${i}, 2019`, x: 20 + i * 9, y: 50 + (i % 2) * 2 }));
+  const layers = nameLayers(named);
   for (const [layout, width] of [["narrow", 222], ["wide", 432], ["roomy", 792]] as const) {
     const { labels, key } = layers[layout];
-    const numbers = labels.filter(({ label }) => /^\d$/.test(label));
-    assert.equal(numbers.length, key.length);
-    assert.deepEqual([...labels.filter((label) => !numbers.includes(label)).map(({ label }) => label), ...key].sort(), named.map(({ label }) => label));
+    const numbered = labels.filter(({ label }) => /^\d$/.test(label));
+    assert.equal(numbered.length, key.length);
+    assert.deepEqual([...labels.filter((label) => !numbered.includes(label)).map(({ label }) => label), ...key].sort(), named.map(({ label }) => label));
     for (const { label, x, y, dx, dy, align } of labels) {
       const size = estimateTextWidth(label);
       const left = (x / 100) * width + dx - (align === "start" ? 0 : align === "end" ? size : size / 2);
       const top = (y / 100) * 380 + dy - LINE / 2;
-      for (const dot of [...others.map((other) => ({ ...other, r: 2.5 })), ...named.map((target) => ({ ...target, r: 6 }))]) {
+      for (const dot of named) {
         const [cx, cy] = [(dot.x / 100) * width, (dot.y / 100) * 380];
-        const apart = cx + dot.r <= left || cx - dot.r >= left + size || cy + dot.r <= top || cy - dot.r >= top + LINE;
-        assert.ok(apart, `${label} covers a dot in the ${layout} layout`);
+        assert.ok(cx + 6 <= left || cx - 6 >= left + size || cy + 6 <= top || cy - 6 >= top + LINE, `${label} covers a dot in the ${layout} layout`);
       }
     }
   }
   assert.ok(layers.narrow.key.length > 0);
 });
 
-test("dots on top of each other keep the whole key even when some numbers find no room", () => {
-  const pile = nameLayers(Array.from({ length: 12 }, (_, i) => ({ key: String(i), label: `Party ${i}, 2019`, x: 50 + i / 10, y: 50 }))).narrow;
-  const names = pile.labels.filter(({ label }) => label.startsWith("Party"));
-  assert.equal(names.length + pile.key.length, 12);
+test("every number in the key is also in the plot, even in a pile", () => {
+  for (const layer of Object.values(nameLayers(Array.from({ length: 12 }, (_, i) => ({ key: String(i), label: `Party ${i}, 2019`, x: 50 + i / 10, y: 50 }))))) {
+    const inPlot = layer.labels.map(({ label }) => label).filter((label) => /^\d+$/.test(label));
+    assert.deepEqual(inPlot.map(Number).sort((a, b) => a - b), layer.key.map((_, i) => i + 1));
+    assert.equal(layer.labels.length, 12);
+  }
 });

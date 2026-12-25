@@ -2,7 +2,7 @@
  * Arithmetic behind the year panels: which years are drawn, which are missing
  * and where names go. Pure, so it can be tested without a browser.
  */
-import { CHART_TEXT, estimateTextWidth, round2, spreadLabels } from "@/lib/charts";
+import { CHART_TEXT, estimateTextWidth, joinWords, round2, spreadLabels } from "@/lib/charts";
 
 export interface YearValue {
   year: number;
@@ -15,26 +15,31 @@ export interface YearValue {
 
 export type Observed = YearValue & { value: number };
 
-/** Rows that carry a value inside the window, oldest first. */
-export function observedIn(points: readonly YearValue[], [from, to]: readonly [number, number]): Observed[] {
-  return points
-    .filter((point): point is Observed => point.value !== null && point.year >= from && point.year <= to)
-    .sort((a, b) => a.year - b.year);
+export const isObserved = (point: YearValue): point is Observed => point.value !== null;
+
+/** Every row inside the window, oldest first. Years without a value stay in, so that a line can stop at them. */
+export function rowsIn(points: readonly YearValue[], [from, to]: readonly [number, number]): YearValue[] {
+  return points.filter(({ year }) => year >= from && year <= to).sort((a, b) => a.year - b.year);
 }
 
 /** First and last observed year across every series, or null when nothing is observed. */
 export function yearWindow(series: readonly (readonly YearValue[])[]): [number, number] | null {
-  const years = series.flatMap((points) => points.filter(({ value }) => value !== null).map(({ year }) => year));
+  const years = series.flatMap((points) => points.filter(isObserved).map(({ year }) => year));
   if (years.length === 0) return null;
   const [first, last] = [Math.min(...years), Math.max(...years)];
   return first === last ? [first - 1, last] : [first, last];
 }
 
-/** Years without a value between two observed ones that lie further apart than the publisher's cadence. */
-export function missingYears(observed: readonly Observed[], cadence: number): number[] {
+/**
+ * Years between two observed ones that have no value: those the publisher
+ * lists empty, and those skipped where the step is longer than its cadence.
+ */
+export function missingYears(rows: readonly YearValue[], cadence: number): number[] {
+  const observed = rows.filter(isObserved);
+  const empty = new Set(rows.filter((row) => !isObserved(row)).map(({ year }) => year));
   return observed.slice(1).flatMap(({ year }, i) => {
-    const previous = observed[i].year;
-    return year - previous <= cadence ? [] : Array.from({ length: year - previous - 1 }, (_, k) => previous + 1 + k);
+    const between = Array.from({ length: year - observed[i].year - 1 }, (_, k) => observed[i].year + 1 + k);
+    return year - observed[i].year > cadence ? between : between.filter((candidate) => empty.has(candidate));
   });
 }
 
@@ -46,12 +51,7 @@ export function yearList(years: readonly number[]): string {
     if (run && year === run[1] + 1) run[1] = year;
     else runs.push([year, year]);
   }
-  const words = runs.flatMap(([from, to]) => (from === to ? [`${from}`] : to === from + 1 ? [`${from}`, `${to}`] : [`${from} to ${to}`]));
-  return joinWords(words);
-}
-
-export function joinWords(words: readonly string[]): string {
-  return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+  return joinWords(runs.flatMap(([from, to]) => (from === to ? [`${from}`] : to === from + 1 ? [`${from}`, `${to}`] : [`${from} to ${to}`])));
 }
 
 export interface NameRow {
@@ -69,7 +69,7 @@ export function placeNames(rows: readonly NameRow[], options: { height: number; 
   const sized = rows.map(({ key, label, y }) => ({
     key,
     y,
-    size: Math.max(1, Math.ceil((estimateTextWidth(label, 13) * 1.1) / options.width)) * CHART_TEXT.line + 2,
+    size: Math.max(1, Math.ceil((estimateTextWidth(label, 13) * 1.05) / options.width)) * CHART_TEXT.line + 2,
   }));
   const height = Math.max(options.height, sized.reduce((sum, { size }) => sum + size, 0));
   return { height, centres: spreadLabels(sized.map(({ key, y, size }) => ({ key, size, at: round2((y / 100) * height) })), height) };

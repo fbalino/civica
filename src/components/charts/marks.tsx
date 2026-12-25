@@ -12,6 +12,9 @@ import { round2 } from "@/lib/charts/measure";
  * pointer finds it, arrow keys visit it, and it is highlighted while it is
  * read. Several drawings may share one id (a party's seats, or one year in
  * every panel).
+ *
+ * `at` is the mark's place in the order the figure draws itself, from 0 to 1.
+ * Rows of a `RowPlot` pass theirs on, so marks in a row need none.
  */
 
 const pct = (value: number) => `${round2(value)}%`;
@@ -20,10 +23,13 @@ interface MarkProps {
   mark?: string;
   /** A `--chart-*` role, or a sourced party colour. Default: the neutral mark. */
   color?: string;
+  at?: number;
 }
 
+const order = (at?: number) => (at === undefined ? undefined : ({ "--at": round2(at) } as CSSProperties));
+
 /** A line from `linePath`. Stops at gaps; its width does not stretch. */
-export function PlotLine({ d, color = CHART_NEUTRAL, mark, quiet = false }: MarkProps & {
+export function PlotLine({ d, color = CHART_NEUTRAL, mark, at, quiet = false }: MarkProps & {
   d: string;
   /** Thinner, for series that only give context. */
   quiet?: boolean;
@@ -31,13 +37,13 @@ export function PlotLine({ d, color = CHART_NEUTRAL, mark, quiet = false }: Mark
   if (!d) return null;
   return (
     <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
-      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} />
+      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} style={order(at)} />
     </svg>
   );
 }
 
-/** A filled shape from `bandPath`, such as a published interval over time. */
-export function PlotArea({ d, color = CHART_NEUTRAL, mark, wash = false }: MarkProps & {
+/** A filled shape from `bandPath`, such as a published interval over time. Fades in after the lines it belongs to. */
+export function PlotArea({ d, color = CHART_NEUTRAL, mark, at = 1, wash = false }: MarkProps & {
   d: string;
   /** Tinted, so lines and other areas stay visible through it. */
   wash?: boolean;
@@ -45,7 +51,7 @@ export function PlotArea({ d, color = CHART_NEUTRAL, mark, wash = false }: MarkP
   if (!d) return null;
   return (
     <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
-      <path className={wash ? "chart-area chart-area--wash" : "chart-area"} d={d} fill={color} data-mark={mark} />
+      <path className={wash ? "chart-area chart-area--wash" : "chart-area"} d={d} fill={color} data-mark={mark} style={order(at)} />
     </svg>
   );
 }
@@ -57,15 +63,19 @@ export interface PlotDotProps extends MarkProps {
   yNarrow?: number;
   /** Radius in pixels. Default 5. */
   r?: number;
+  /** Radius in the narrow layout, when that is tighter. */
+  rNarrow?: number;
   /** An outline, for an earlier value or an estimate. */
   hollow?: boolean;
 }
 
 /** A value. Carries a ring of page colour so that crossing marks stay apart. */
-export function PlotDot({ x, y = 50, yNarrow, r = 5, color = CHART_NEUTRAL, mark, hollow = false }: PlotDotProps) {
+export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUTRAL, mark, at, hollow = false }: PlotDotProps) {
   const style = {
     "--chart-mark": color,
+    ...order(at),
     ...(yNarrow === undefined ? null : { "--chart-cy-narrow": pct(yNarrow) }),
+    ...(rNarrow === undefined ? null : { "--chart-r-narrow": `${rNarrow}px` }),
   } as CSSProperties;
   return (
     <circle
@@ -76,24 +86,25 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, color = CHART_NEUTRAL, mark
       style={style}
       data-mark={mark}
       data-shifts={yNarrow === undefined ? undefined : ""}
+      data-shrinks={rNarrow === undefined ? undefined : ""}
     />
   );
 }
 
 export interface PlotBarProps extends MarkProps {
-  /** Two edges in any order. A bar for an amount starts at the scale's zero. */
+  /** Two edges. A bar for an amount starts at the scale's zero, and grows from `x0`. */
   x0: number;
   x1: number;
   y0?: number;
   y1?: number;
   /** Fixed thickness in pixels, centred between y0 and y1. */
   thickness?: number;
-  /** `outline`: recorded as absent. Default `fill`. */
+  /** `outline`: recorded as absent, or not settled. Default `fill`. */
   look?: "fill" | "outline";
 }
 
 /** A bar, a segment, an interval or a tile. Touching bars keep a gap of page colour. */
-export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color = CHART_NEUTRAL, mark, look = "fill" }: PlotBarProps) {
+export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color, mark, at, look = "fill" }: PlotBarProps) {
   const [left, right] = [Math.min(x0, x1), Math.max(x0, x1)];
   const [top, bottom] = [Math.min(y0, y1), Math.max(y0, y1)];
   if (right - left <= 0 || bottom - top <= 0) return null;
@@ -107,8 +118,10 @@ export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color = CHART_NEU
       x={pct(left)}
       width={pct(right - left)}
       {...vertical}
-      fill={look === "fill" ? color : undefined}
+      fill={look === "fill" ? (color ?? CHART_NEUTRAL) : undefined}
       data-mark={mark}
+      data-from={x0 > x1 ? "end" : undefined}
+      style={look === "outline" && color ? ({ ...order(at), "--chart-mark": color } as CSSProperties) : order(at)}
     />
   );
 }
@@ -158,11 +171,12 @@ export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", sof
 
 /**
  * The no-data hatch as an svg pattern, for maps and other free-form drawings:
- * put it in the svg and use `fill="url(#id)"`.
+ * put it in the svg and use `fill="url(#id)"`. `scale` is how many units of the
+ * drawing one pixel takes, so that the lines look the same at any zoom.
  */
-export function HatchPattern({ id }: { id: string }) {
+export function HatchPattern({ id, scale = 1 }: { id: string; scale?: number }) {
   return (
-    <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform={`scale(${round2(scale)}) rotate(45)`}>
       <rect className="chart-hatch-ground" width="6" height="6" />
       <line className="chart-hatch-line" x1="0" y1="0" x2="0" y2="6" />
     </pattern>

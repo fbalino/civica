@@ -1,6 +1,6 @@
 import { PlotDot, PlotLine } from "@/components/charts";
 import { CHART_NEUTRAL, formatChartValue, linearScale, linePath, timeScale, type ValueFormat } from "@/lib/charts";
-import { observedIn, type YearValue } from "./years";
+import { isObserved, rowsIn, type YearValue } from "./years";
 
 export interface SparklineProps {
   /** The measure, for the sentence that replaces the drawing: "Rule of Law". */
@@ -22,11 +22,12 @@ export interface SparklineProps {
  * crosses it.
  */
 export function Sparkline({ label, points, years, range, format, cadence = 1, color = CHART_NEUTRAL }: SparklineProps) {
-  const observed = observedIn(points, years);
+  const rows = rowsIn(points, years);
+  const observed = rows.filter(isObserved);
   if (observed.length === 0) return <span className="time-spark" data-empty="">No values</span>;
   const x = timeScale({ domain: [years[0], years[1]], ticks: [] });
   const y = linearScale({ domain: range, axis: "y", ticks: [] });
-  const path = linePath(observed, { x: ({ year }) => year, y: ({ value }) => value, xScale: x, yScale: y, maxStep: cadence });
+  const path = linePath(rows, { x: ({ year }) => year, y: ({ value }) => value, xScale: x, yScale: y, maxStep: cadence });
   const [first, last] = [observed[0], observed[observed.length - 1]];
   const say = ({ year, value }: { year: number; value: number }) => `${formatChartValue(value, format)} in ${year}`;
   const end = path.points[path.points.length - 1];
@@ -37,7 +38,7 @@ export function Sparkline({ label, points, years, range, format, cadence = 1, co
         {range[0] < 0 && range[1] > 0 ? <g className="chart-grid"><line x1="0" x2="100%" y1={`${y(0)}%`} y2={`${y(0)}%`} /></g> : null}
         <PlotLine d={path.d} color={color} />
         {path.points.filter((point) => point.alone && point !== end).map((point) => <PlotDot key={point.x} x={point.x} y={point.y} r={2} color={color} />)}
-        <PlotDot x={end.x} y={end.y} r={3} color={color} />
+        <PlotDot x={end.x} y={end.y} r={3} color={color} at={1} />
       </svg>
     </span>
   );

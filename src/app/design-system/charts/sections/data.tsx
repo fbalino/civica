@@ -1,10 +1,14 @@
 import { formatChartDate } from "@/lib/charts";
+import directory from "@/lib/jurisdictions/directory.generated.json";
 import excerpt from "../fixtures.json";
 
 export const CAPTURED = formatChartDate(excerpt.captured.date);
 
 /** A fixed excerpt of values already public on the site; see `captured`. */
 export const DATA = excerpt;
+
+/** The states a world figure counts, from the site's own directory. */
+export const STATES = { count: directory.rows.filter(({ statusType }) => statusType === "sovereign_state").length, name: "sovereign states" };
 
 export const WGI_RANGE = [-2.5, 2.5] as const;
 

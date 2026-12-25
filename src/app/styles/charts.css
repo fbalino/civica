@@ -17,14 +17,14 @@
   --chart-surface: var(--color-surface-primary);
 
   /* Series and named things, in the only order they may be used. */
-  --chart-cat-1: oklch(44.6% 0.131 306);
-  --chart-cat-2: oklch(61.4% 0.131 149);
-  --chart-cat-3: oklch(44.3% 0.105 50);
-  --chart-cat-4: oklch(62.8% 0.134 237);
-  --chart-cat-5: oklch(51.2% 0.11 113);
-  --chart-cat-6: oklch(64.6% 0.121 341);
-  --chart-cat-7: oklch(51.2% 0.135 259);
-  --chart-cat-8: oklch(61.3% 0.126 78);
+  --chart-cat-1: oklch(47.8% 0.115 252);
+  --chart-cat-2: oklch(63.1% 0.128 92);
+  --chart-cat-3: oklch(53.0% 0.109 17);
+  --chart-cat-4: oklch(63.0% 0.105 191);
+  --chart-cat-5: oklch(62.2% 0.149 293);
+  --chart-cat-6: oklch(46.4% 0.104 130);
+  --chart-cat-7: oklch(63.2% 0.119 345);
+  --chart-cat-8: oklch(44.0% 0.103 60);
 
   /* Parties take the same hues through their own role. */
   --chart-party-1: var(--chart-cat-1);
@@ -56,11 +56,12 @@
   --chart-above-1: oklch(66% 0.09 292);
   --chart-above-2: oklch(45% 0.12 292);
 
-  /* Marks that carry no identity, and the one the figure is about. */
+  /* Marks that carry no identity, and the one the figure is about: ink, so that
+     it stands out without looking like a warning. */
   --chart-neutral: oklch(37% 0.03 250);
   --chart-context: oklch(64% 0.014 250);
-  --chart-selected: oklch(40% 0.135 22);
-  --chart-interval: oklch(76% 0.03 250);
+  --chart-selected: var(--color-text-primary);
+  --chart-interval: oklch(65% 0.03 250);
 
   /* Labels printed on a filled mark: near white on fills darker than the turn,
      near black on lighter ones. All three are OKLab lightness. */
@@ -74,7 +75,9 @@
 
   --chart-grid: oklch(88.5% 0.006 250);
   --chart-axis: oklch(62% 0.012 250);
-  --chart-period: color-mix(in oklab, var(--chart-context) 14%, transparent);
+  --chart-faint: color-mix(in oklab, var(--chart-context) 60%, var(--chart-surface));
+  --chart-highlight: color-mix(in oklab, var(--chart-context) 12%, transparent);
+  --chart-period: color-mix(in oklab, var(--chart-context) 18%, transparent);
 
   /* Sizes. CHART_TEXT and the gutters in src/components/charts mirror them. */
   --chart-line: 2px;
@@ -88,18 +91,44 @@
   --chart-key-long: 20px;
   --chart-key-thin: 3px;
   --chart-readout-width: 280px;
+  --chart-tick-mark: 1.5px;
+  --chart-names: 10rem;
+  --chart-names-narrow: 5.5rem;
+  --chart-row-stacked: 24px;
+  --chart-values: 7rem;
+  --chart-title-width: 44ch;
+  --chart-text-width: 68ch;
+  --chart-note-width: 76ch;
+  --chart-hatch: repeating-linear-gradient(135deg, var(--chart-missing) 0 4px, var(--chart-missing-line) 4px 5px);
+  --chart-halo: 0 0 2px var(--chart-surface), 0 0 2px var(--chart-surface), 0 0 3px var(--chart-surface), 0 0 3px var(--chart-surface);
+  --chart-rule-dash: 6 4;
+  --chart-rule-halo: 4px;
+  --chart-wash: 0.16;
+  --chart-dimmed: 0.25;
+
+  /* Every figure title. Everything else in a chart is set in the body face. */
+  --chart-title-font: var(--font-heading);
+
+  /* A drawing builds itself once, in about a second. The mark's own share is
+     `slow`, or `draw` for a line; its place in the order adds up to `draw`. */
+  --chart-quick: 120ms;
+  --chart-base: 200ms;
+  --chart-slow: 340ms;
+  --chart-draw: 700ms;
+  --chart-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --chart-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* ── Roles, dark ───────────────────────────────────────────────────── */
 [data-theme="dark"] {
-  --chart-cat-1: oklch(53.7% 0.129 296);
-  --chart-cat-2: oklch(68.8% 0.132 147);
-  --chart-cat-3: oklch(53.5% 0.125 54);
-  --chart-cat-4: oklch(69.4% 0.134 237);
-  --chart-cat-5: oklch(60.8% 0.107 112);
-  --chart-cat-6: oklch(54.1% 0.133 342);
-  --chart-cat-7: oklch(60.5% 0.134 261);
-  --chart-cat-8: oklch(69.3% 0.129 84);
+  --chart-cat-1: oklch(63.4% 0.149 248);
+  --chart-cat-2: oklch(69.1% 0.134 97);
+  --chart-cat-3: oklch(62.2% 0.152 18);
+  --chart-cat-4: oklch(69.0% 0.106 181);
+  --chart-cat-5: oklch(62.4% 0.111 307);
+  --chart-cat-6: oklch(54.2% 0.104 122);
+  --chart-cat-7: oklch(69.2% 0.122 347);
+  --chart-cat-8: oklch(62.3% 0.103 61);
 
   --chart-regime-liberal-democracy: oklch(54.1% 0.118 247);
   --chart-regime-electoral-democracy: oklch(68.2% 0.119 179);
@@ -120,8 +149,7 @@
 
   --chart-neutral: oklch(81% 0.02 240);
   --chart-context: oklch(54% 0.014 250);
-  --chart-selected: oklch(65% 0.145 20);
-  --chart-interval: oklch(42% 0.03 245);
+  --chart-interval: oklch(52% 0.03 245);
 
   --chart-missing: oklch(30% 0.01 90);
   --chart-missing-line: oklch(55% 0.014 90);
@@ -148,8 +176,8 @@
 
 .chart-figure__title {
   margin: 0;
-  max-width: 44ch;
-  font-family: var(--font-heading);
+  max-width: var(--chart-title-width);
+  font-family: var(--chart-title-font);
   font-size: var(--text-20);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-tight);
@@ -159,14 +187,14 @@
 
 .chart-figure__description {
   margin: var(--space-2) 0 0;
-  max-width: 68ch;
+  max-width: var(--chart-text-width);
   text-wrap: pretty;
 }
 
 .chart-figure__notes,
 .chart-figure__source {
   margin-top: var(--space-4);
-  max-width: 76ch;
+  max-width: var(--chart-note-width);
   font-size: var(--text-13);
 }
 
@@ -182,6 +210,10 @@
 
 .chart-figure__notes + .chart-figure__source {
   margin-top: var(--space-2);
+}
+
+.chart-figure__off {
+  margin-top: var(--space-5);
 }
 
 .chart-figure__table-link {
@@ -216,7 +248,7 @@
 }
 
 .chart-absence__reason {
-  max-width: 60ch;
+  max-width: var(--chart-text-width);
 }
 
 /* ── Legend ────────────────────────────────────────────────────────── */
@@ -290,13 +322,20 @@
   height: var(--space-3);
 }
 
+.chart-key[data-shape="frame"] {
+  width: var(--chart-key-long);
+  height: var(--space-3);
+  background: none;
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-mark);
+}
+
+.chart-key[data-shape="tick"] {
+  width: var(--chart-line);
+}
+
 .chart-key[data-shape="hatch"],
 .chart-span[data-kind="missing"] {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--chart-missing) 0 4px,
-    var(--chart-missing-line) 4px 5px
-  );
+  background: var(--chart-hatch);
 }
 
 /* ── Plot ──────────────────────────────────────────────────────────── */
@@ -311,6 +350,7 @@
 
 .chart-plot > * {
   --chart-height: var(--chart-h);
+  --chart-start: var(--chart-start-wide);
 }
 
 .chart-plot__title {
@@ -412,10 +452,16 @@
   shape-rendering: crispEdges;
 }
 
-.chart-rules > line {
-  stroke: var(--color-text-secondary);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 4;
+/* The halo lets it show over a filled mark. */
+.chart-rule > line:first-child {
+  stroke: var(--chart-surface);
+  stroke-width: var(--chart-rule-halo);
+}
+
+.chart-rule > line:last-child {
+  stroke: var(--color-text-primary);
+  stroke-width: var(--chart-tick-mark);
+  stroke-dasharray: var(--chart-rule-dash);
 }
 
 .chart-rule-label {
@@ -453,6 +499,9 @@
 
 .chart-span[data-kind="period"] {
   background: var(--chart-period);
+  box-shadow:
+    inset var(--border-hairline) 0 var(--chart-axis),
+    inset calc(-1 * var(--border-hairline)) 0 var(--chart-axis);
 }
 
 .chart-span__label {
@@ -478,7 +527,7 @@
 }
 
 .chart-area--wash {
-  fill-opacity: 0.16;
+  fill-opacity: var(--chart-wash);
 }
 
 .chart-dot {
@@ -501,7 +550,7 @@
 
 .chart-bar--outline {
   fill: none;
-  stroke: var(--chart-axis);
+  stroke: var(--chart-mark, var(--chart-axis));
   stroke-width: var(--border-hairline);
 }
 
@@ -513,13 +562,23 @@
   stroke: var(--color-text-secondary);
 }
 
+/* From a name to its mark. */
+.chart-pointer {
+  stroke: var(--chart-axis);
+}
+
 .chart-hatch-ground {
   fill: var(--chart-missing);
 }
 
 .chart-hatch-line {
   stroke: var(--chart-missing-line);
-  stroke-width: 1.5;
+  stroke-width: var(--chart-tick-mark);
+}
+
+/* Drawn more than once, for the layouts named in `data-layouts`. */
+span.chart-layer {
+  display: contents;
 }
 
 .chart-label {
@@ -530,6 +589,11 @@
   white-space: nowrap;
   color: var(--color-text-primary);
   transform: translate(calc(-50% + var(--chart-dx)), calc(-50% + var(--chart-dy)));
+}
+
+/* Over marks and gridlines a name keeps a halo of page colour. */
+.chart-label:not([data-on-fill]) {
+  text-shadow: var(--chart-halo);
 }
 
 .chart-label[data-align="start"] {
@@ -587,18 +651,19 @@
 
 /* ── Rows ──────────────────────────────────────────────────────────── */
 .chart-rows__grid {
-  --chart-columns: fit-content(10rem) minmax(0, 1fr);
+  --chart-columns: fit-content(var(--chart-names)) minmax(0, 1fr);
   display: grid;
   grid-template-columns: var(--chart-columns);
   column-gap: var(--space-5);
 }
 
 .chart-rows__grid[data-values] {
-  --chart-columns: fit-content(10rem) minmax(0, 1fr) fit-content(7rem);
+  --chart-columns: fit-content(var(--chart-names)) minmax(0, 1fr) fit-content(var(--chart-values));
 }
 
 .chart-rows__grid > ul,
 .chart-rows__head,
+.chart-rows__foot,
 .chart-row {
   display: grid;
   grid-column: 1 / -1;
@@ -615,8 +680,13 @@
   align-items: end;
 }
 
-.chart-rows__head[data-headroom] {
-  padding-top: var(--chart-headroom);
+.chart-rows__foot {
+  height: var(--chart-headroom);
+}
+
+/* Under the rows, where its line ends and no tick label stands. */
+.chart-rows__foot .chart-rule-label {
+  top: var(--space-1);
 }
 
 .chart-rows__scale {
@@ -689,6 +759,10 @@
   stroke: var(--chart-axis);
 }
 
+.chart-row[data-selected] {
+  background: var(--chart-highlight);
+}
+
 .chart-row[data-selected] > :is(.chart-row__label, .chart-row__value) {
   font-weight: var(--font-weight-semibold);
 }
@@ -698,7 +772,14 @@
   touch-action: pan-y;
 }
 
-.chart-stage--interactive:focus-visible {
+/* The chart's one tab stop. It lies over the drawing and lets the pointer through. */
+.chart-reader {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chart-reader:focus-visible {
   outline: var(--chart-line) solid var(--color-accent);
   outline-offset: var(--space-3);
 }
@@ -713,7 +794,7 @@
 }
 
 .chart-stage[data-reading][data-dim-others] [data-mark]:not([data-active]) {
-  opacity: 0.25;
+  opacity: var(--chart-dimmed);
 }
 
 .chart-readout {
@@ -731,6 +812,11 @@
   line-height: 1.4;
   color: var(--color-text-secondary);
   pointer-events: none;
+}
+
+.chart-readout[data-narrow] {
+  width: 100%;
+  max-width: none;
 }
 
 .chart-readout__title {
@@ -770,7 +856,112 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .chart-stage [data-mark] {
-    transition: opacity var(--duration-quick) var(--ease-smooth-out);
+    transition: opacity var(--chart-quick) var(--chart-ease-out);
+  }
+}
+
+/* ── How a drawing builds itself ───────────────────────────────────── */
+
+/*
+ * arrival.tsx sets `data-motion` on a drawing and takes it off when the drawing
+ * is complete, so without scripts, in print and in saved pages it is finished.
+ * Only marks move. Names, numbers and axes are there from the first frame.
+ *
+ * Kit marks need nothing. Anything else a form draws says how it arrives with
+ * `data-enter`: fade, pop, grow, rise or sweep.
+ */
+[data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+  animation: var(--chart-enter, chart-fade) var(--chart-enter-time, var(--chart-slow)) var(--chart-enter-ease, var(--chart-ease-out))
+    calc(var(--at, 0) * var(--chart-draw)) backwards;
+}
+
+[data-motion="wait"] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+  animation-play-state: paused;
+}
+
+[data-motion] :is(.chart-dot, [data-enter="pop"]) {
+  --chart-enter: chart-pop;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* An amount grows from its zero. */
+[data-motion] :is(.chart-bar--fill, [data-enter="grow"]) {
+  --chart-enter: chart-grow;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+[data-motion] [data-from="end"] {
+  transform-origin: right center;
+}
+
+[data-motion] [data-enter="rise"] {
+  --chart-enter: chart-rise;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+[data-motion] [data-enter="rise"][data-from="end"] {
+  transform-origin: center top;
+}
+
+/* Time is uncovered from left to right. A broken line stays broken. */
+[data-motion] :is(.chart-line, [data-enter="sweep"]) {
+  --chart-enter: chart-sweep;
+  --chart-enter-time: var(--chart-draw);
+  --chart-enter-ease: var(--chart-ease-in-out);
+}
+
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes chart-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes chart-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes chart-rise {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes chart-sweep {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+
+  to {
+    clip-path: inset(-10px);
+  }
+}
+
+/* Nothing moves: the marks appear together with one short fade. */
+@media (prefers-reduced-motion: reduce) {
+  [data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+    animation: chart-fade var(--chart-base) var(--chart-ease-out) backwards;
+  }
+
+  [data-motion="wait"] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+    animation-play-state: paused;
+  }
+}
+
+@media print {
+  [data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+    animation: none;
   }
 }
 
@@ -788,19 +979,19 @@
 
 /* ── Layouts ─────────────────────────────────────────────────── */
 @container chart (min-width: 840px) {
-  .chart-tick[data-layouts]:not([data-layouts~="roomy"]) {
+  :is(.chart-tick, .chart-grid > line, .chart-legend, .chart-legend li, .chart-layer)[data-layouts]:not([data-layouts~="roomy"]) {
     display: none;
   }
 }
 
 @container chart (min-width: 480px) and (max-width: 839.98px) {
-  .chart-tick[data-layouts]:not([data-layouts~="wide"]) {
+  :is(.chart-tick, .chart-grid > line, .chart-legend, .chart-legend li, .chart-layer)[data-layouts]:not([data-layouts~="wide"]) {
     display: none;
   }
 }
 
 @container chart (max-width: 479.98px) {
-  .chart-tick[data-layouts]:not([data-layouts~="narrow"]) {
+  :is(.chart-tick, .chart-grid > line, .chart-legend, .chart-legend li, .chart-layer)[data-layouts]:not([data-layouts~="narrow"]) {
     display: none;
   }
 
@@ -815,6 +1006,7 @@
 
   .chart-plot > * {
     --chart-height: var(--chart-h-narrow);
+    --chart-start: var(--chart-start-narrow);
   }
 
   .chart-plot__frame {
@@ -838,29 +1030,44 @@
     cy: var(--chart-cy-narrow);
   }
 
-  .chart-rows__grid,
-  .chart-rows__grid[data-values] {
-    --chart-columns: minmax(0, 1fr) auto;
+  .chart-dot[data-shrinks] {
+    r: var(--chart-r-narrow);
+  }
+
+  .chart-rows__grid {
+    --chart-names: var(--chart-names-narrow);
     column-gap: var(--space-4);
   }
 
-  .chart-rows__scale,
-  .chart-row__strip,
-  .chart-row__ends {
+  /* The strip fills the row, so gridlines run on where a name takes two lines. */
+  .chart-rows__grid[data-narrow="line"] :is(.chart-row__label, .chart-row__value) {
+    padding-block: var(--space-2);
+    font-size: var(--text-13);
+  }
+
+  .chart-rows__grid[data-narrow="stack"] {
+    --chart-columns: minmax(0, 1fr) auto;
+  }
+
+  .chart-rows__grid[data-narrow="stack"] :is(.chart-rows__scale, .chart-row__strip, .chart-row__ends) {
     grid-column: 1 / -1;
   }
 
-  .chart-rows__value-title {
+  .chart-rows__grid[data-narrow="stack"] .chart-rows__value-title {
     grid-row: 1;
     grid-column: 1 / -1;
   }
 
-  .chart-row {
+  .chart-rows__grid[data-narrow="stack"] .chart-row__strip {
+    min-height: var(--chart-row-stacked);
+  }
+
+  .chart-rows__grid[data-narrow="stack"] .chart-row {
     align-items: baseline;
     padding-top: var(--space-3);
   }
 
-  .chart-row__value {
+  .chart-rows__grid[data-narrow="stack"] .chart-row__value {
     grid-row: 1;
     grid-column: 2;
   }

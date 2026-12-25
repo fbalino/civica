@@ -1,44 +1,42 @@
-import type { CSSProperties, ReactNode } from "react";
-
 import {
   ChartFigure,
   Legend,
   Plot,
-  PlotAnchor,
   PlotBar,
   PlotDot,
+  PlotLabel,
   RowPlot,
-  type ChartFigureProps,
   type ChartMark,
   type ChartTable,
+  type FigureText,
 } from "@/components/charts";
 import {
   CHART_CONTEXT,
   CHART_INTERVAL,
   CHART_NEUTRAL,
   CHART_SELECTED,
+  CHART_TEXT,
   chartDateInterval,
-  estimateTextWidth,
   formatChartDate,
   LAYOUT_WIDTH,
   round2,
   timeScale,
 } from "@/lib/charts";
-import { layoutStems, sortHolders, STEM_LEAD, timeInOffice, type DatedHolder, type OfficeHolder } from "./holders";
+import { CALLOUT_GAP, pileByYear, placeCallouts, sortHolders, timeInOffice, type DatedHolder, type OfficeHolder, type YearPile } from "./holders";
 
-export interface TenureProps extends Pick<ChartFigureProps, "id" | "title" | "headingLevel" | "description" | "source"> {
+export interface TenureProps extends FigureText {
   people: readonly OfficeHolder[];
   /** The day the record was read, "2026-12-08". Lines end here, not at today's date. */
   asOf: string;
-  notes?: ReactNode;
 }
 
 const NOBODY = { status: "missing", reason: "The record has no start date for anyone in this list." } as const;
-const describe = ({ name, office, place }: OfficeHolder) => [name, office, place].filter(Boolean).join(", ");
+/** The country after the name, unless the name says it: "Felipe VI of Spain". */
+const withPlace = (name: string, place?: string) => (place === undefined || name.includes(place) ? name : `${name}, ${place}`);
+const describe = ({ name, office, place }: OfficeHolder) => [name, office, name.includes(place ?? name) ? undefined : place].filter(Boolean).join(", ");
 
 function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
-  const groups = sortHolders(people, asOf);
-  const { dated, undated, upcoming } = groups;
+  const { dated, undated, upcoming } = sortHolders(people, asOf);
   const several = people.some(({ place }) => place);
   const offices = people.some(({ office }) => office);
   const marks: ChartMark[] = dated.map((person) => ({
@@ -65,12 +63,12 @@ function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
     })),
   };
   const firstYear = dated.length > 0 ? new Date(chartDateInterval(dated[0].start).start).getUTCFullYear() : 0;
-  return { ...groups, firstYear, figure: { ...frame, marks, table, notes: <><p>Time in office is Civica’s count from the recorded start date to {formatChartDate(asOf)}.</p>{notes}</> } };
+  const offChart = undated.length + upcoming.length > 0 ? <OffAxis undated={undated} upcoming={upcoming} /> : undefined;
+  return { dated, firstYear, figure: { ...frame, marks, table, offChart, notes: <><p>Time in office is Civica’s count from the recorded start date to {formatChartDate(asOf)}.</p>{notes}</> } };
 }
 
 /** People the axis cannot hold, in words. An unknown start gets no mark that could look like a length. */
 function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upcoming: readonly DatedHolder[] }) {
-  if (undated.length + upcoming.length === 0) return null;
   return (
     <dl className="tenure-off">
       {undated.length > 0 ? (
@@ -95,7 +93,7 @@ function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upco
  * and one known only to the year the pale stretch it could fall in.
  */
 export function TenureTimeline(props: TenureProps) {
-  const { dated, undated, upcoming, firstYear, figure } = tenureFigure(props);
+  const { dated, firstYear, figure } = tenureFigure(props);
   if (dated.length === 0) return <ChartFigure {...figure} absence={NOBODY} />;
   const x = timeScale({ domain: [firstYear, props.asOf], ticks: 5 });
   const precisions = new Set(dated.map(({ start }) => chartDateInterval(start).precision));
@@ -119,6 +117,7 @@ export function TenureTimeline(props: TenureProps) {
       <RowPlot
         x={{ scale: x }}
         rowHeight={44}
+        narrow="stack"
         valueTitle="In office since"
         rows={dated.map((person) => {
           const start = x.span(person.start);
@@ -148,106 +147,93 @@ export function TenureTimeline(props: TenureProps) {
           };
         })}
       />
-      <OffAxis undated={undated} upcoming={upcoming} />
     </ChartFigure>
   );
 }
 
-const HEIGHT = { wide: 400, narrow: 380 } as const;
+/** Dot size for a pile as wide as one year of the axis, in pixels. */
+const radiusFor = (width: number, years: number) => Math.max(1.5, Math.min(4, Math.floor(width / years - 1) / 2));
+/** Between the names and the tallest pile. */
+const CLEAR = 10;
+const LINE = CHART_TEXT.line;
 
 /**
- * Hundreds of officeholders at once: one stem each, hanging from the day of
- * the record down to the day they started, longest at the left. The longest
- * are named; everyone else is one hover, tap or table row away.
+ * Hundreds of officeholders at once: one dot each, piled up over the year they
+ * took office. That year is all the drawing says, so a start known only to the
+ * year stands as exactly as any other. The longest in office are named;
+ * everyone else is one hover, tap or table row away.
  */
 export function TenureOverview({ named = 8, ...props }: TenureProps & { /** How many of the longest to name. */ named?: number }) {
-  const { dated, undated, upcoming, firstYear, figure } = tenureFigure(props);
+  const { dated, firstYear, figure } = tenureFigure(props);
   if (dated.length === 0) return <ChartFigure {...figure} absence={NOBODY} />;
-  const y = timeScale({ domain: [firstYear, props.asOf], axis: "y", ticks: 6 });
-  const stems = dated.map((person, i) => ({
-    key: person.id,
-    x: round2(((i + 0.5) / dated.length) * 100),
-    y: y(person.start),
-    label: [person.name, person.place, chartDateInterval(person.start).isoStart.slice(0, 4)].filter(Boolean).join(", "),
-  }));
-  const chosen = dated.find(({ selected }) => selected)?.id;
-  const gutter = Math.max(...y.ticks.map(({ label }) => estimateTextWidth(label))) + 8;
-  const place = (width: number, height: number) => layoutStems(stems, { named, selected: chosen, width: width - gutter, height });
-  const layouts = { wide: place(LAYOUT_WIDTH.wide, HEIGHT.wide), narrow: place(LAYOUT_WIDTH.narrow, HEIGHT.narrow) };
-  const last = stems[Math.min(named, stems.length) - 1];
-  const chosenStem = stems.slice(named).find(({ key }) => key === chosen);
-  const colorOf = (key: string) => (key === chosen ? CHART_SELECTED : CHART_CONTEXT);
+  const lastYear = new Date(chartDateInterval(props.asOf).start).getUTCFullYear();
+  const years = lastYear - firstYear + 1;
+  const { piles, tallest } = pileByYear(dated);
+  const middleOf = (year: number) => round2(((year - firstYear + 0.5) / years) * 100);
+  const decades = Array.from({ length: years }, (_, i) => firstYear + i).filter((year) => year % (years > 30 ? 10 : 5) === 0);
+  const chosen = dated.find(({ selected }) => selected);
+  const longest = dated.slice(0, named);
+  const pileOf = new Map(piles.map((pile) => [pile.id, pile]));
+
+  const layout = (width: number) => {
+    const r = radiusFor(width, years);
+    const step = r * 2 + 1;
+    const callout = (person: DatedHolder) => ({ key: person.id, at: middleOf((pileOf.get(person.id) as YearPile).year), label: shortName(person) });
+    const { lines, labels } = placeCallouts(longest.map(callout), width, chosen && !longest.includes(chosen) ? callout(chosen) : undefined);
+    const band = lines * LINE + CLEAR;
+    const height = band + tallest * step;
+    const units = (pixels: number) => round2((pixels / height) * 100);
+    return {
+      r,
+      height,
+      y: ({ row }: YearPile) => units(height - (row + 0.5) * step),
+      names: labels.map((label) => ({ ...label, y: units(label.line * LINE + LINE / 2), head: units(label.line * LINE + 2) })),
+    };
+  };
+  const [wide, narrow] = [layout(LAYOUT_WIDTH.wide), layout(LAYOUT_WIDTH.narrow)];
+  const layers = [["wide roomy", wide], ["narrow", narrow]] as const;
+  const calledOut = new Set(longest.map(({ id }) => id));
   return (
-    <ChartFigure {...figure}>
-      <div
-        className="tenure-overview"
-        style={{ "--tenure-spare": `${layouts.wide.spare}px`, "--tenure-spare-narrow": `${layouts.narrow.spare}px` } as CSSProperties}
+    <ChartFigure {...figure} startAt={chosen?.id}>
+      <Plot
+        height={wide.height}
+        heightNarrow={narrow.height}
+        x={{ scale: { ticks: decades.map((year) => ({ at: middleOf(year), label: String(year) })) }, title: "Year they took office" }}
+        labels={layers.map(([name, { names }]) => (
+          <span key={name} className="chart-layer" data-layouts={name}>
+            {names.map(({ key, at, y, align, label }) => (
+              <PlotLabel key={key} x={at} y={y} dx={align === "start" ? CALLOUT_GAP : -CALLOUT_GAP} align={align}>{key === chosen?.id ? <strong>{label}</strong> : label}</PlotLabel>
+            ))}
+          </span>
+        ))}
       >
-        <div className="chart-axis-title tenure-overview__now">{dated.length} with a start date, as recorded on {formatChartDate(props.asOf)}</div>
-        <Plot
-          height={HEIGHT.wide}
-          heightNarrow={HEIGHT.narrow}
-          y={{ scale: y }}
-          labels={
-            <>
-              {layouts.wide.labels.map((label, i) => (
-                <span
-                  key={label.key}
-                  className="tenure-name"
-                  data-selected={label.key === chosen ? "" : undefined}
-                  style={{ left: `calc(${last.x}% + ${STEM_LEAD}px)`, "--chart-y": `${label.top}px`, "--chart-y-narrow": `${layouts.narrow.labels[i].top}px` } as CSSProperties}
-                >
-                  {stems[i].label}
-                </span>
-              ))}
-              {chosenStem ? <SelectedName stem={chosenStem} layouts={layouts} /> : null}
-            </>
-          }
-        >
-          {(["wide", "narrow"] as const).map((layout) => {
-            const chosenAt = layouts[layout].selected;
-            return (
-              <g key={layout} className="time-lead" data-layout={layout}>
-                {layouts[layout].labels.map(({ key, top }, i) => (
-                  <Lead key={key} from={stems[i]} to={last.x} top={top} />
-                ))}
-                {chosenStem && chosenAt ? <line x1={`${chosenStem.x}%`} x2={`${chosenStem.x}%`} y1={`${chosenStem.y}%`} y2={chosenAt.y - chosenAt.half - 1} /> : null}
-              </g>
-            );
-          })}
-          {/* Full-height stops, so a pointer finds a person by position along the row and not by the nearest long stem. */}
-          {stems.map(({ key, x }) => <PlotAnchor key={key} x={x} mark={key} />)}
-          {stems.map(({ key, x, y: at }) => (
-            <line key={key} className="tenure-stem" x1={`${x}%`} x2={`${x}%`} y1="0" y2={`${at}%`} stroke={colorOf(key)} data-mark={key} data-selected={key === chosen ? "" : undefined} />
-          ))}
-          <line className="tenure-now" x1="0" x2="100%" y1="0" y2="0" />
-        </Plot>
-      </div>
-      <OffAxis undated={undated} upcoming={upcoming} />
+        {layers.map(([name, { names, y }]) => (
+          <g key={name} className="chart-layer" data-layouts={name}>
+            {names.map(({ key, at, head }) => (
+              <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${head}%`} y2={`${y(pileOf.get(key) as YearPile)}%`} />
+            ))}
+          </g>
+        ))}
+        {piles.map((pile) => {
+          const mine = pile.id === chosen?.id;
+          return (
+            <PlotDot
+              key={pile.id}
+              x={middleOf(pile.year)}
+              y={wide.y(pile)}
+              yNarrow={narrow.y(pile)}
+              r={wide.r + (mine ? 1.5 : 0)}
+              rNarrow={narrow.r + (mine ? 1.5 : 0)}
+              color={mine ? CHART_SELECTED : calledOut.has(pile.id) ? CHART_NEUTRAL : CHART_CONTEXT}
+              mark={pile.id}
+              at={mine ? 1 : (pile.year - firstYear) / years}
+            />
+          );
+        })}
+      </Plot>
     </ChartFigure>
   );
 }
 
-/** From the foot of a stem to its name: down at the stem, then across to the names. */
-function Lead({ from, to, top }: { from: { x: number; y: number }; to: number; top: number }) {
-  return (
-    <>
-      <line x1={`${from.x}%`} x2={`${from.x}%`} y1={`${from.y}%`} y2={top} />
-      <line x1={`${from.x}%`} x2={`${to}%`} y1={top} y2={top} />
-      <rect x={`${to}%`} width={STEM_LEAD - 4} y={top - 0.5} height="1" />
-    </>
-  );
-}
-
-function SelectedName({ stem, layouts }: { stem: { x: number; label: string }; layouts: Record<"wide" | "narrow", ReturnType<typeof layoutStems>> }) {
-  return (["wide", "narrow"] as const).map((layout) => {
-    const at = layouts[layout].selected;
-    if (!at) return null;
-    return (
-      <span key={layout} className="time-only" data-layout={layout}>
-        <span className="tenure-chosen" style={{ left: `calc(${stem.x}% + ${at.dx}px)`, top: `${at.y}px` }}>{stem.label}</span>
-      </span>
-    );
-  });
-}
-
+/** "Paul Biya, Cameroon, 1982". A name that already has the country, as royal names often do, does not repeat it. */
+const shortName = ({ name, place, start }: DatedHolder) => [withPlace(name, place), chartDateInterval(start).isoStart.slice(0, 4)].join(", ");

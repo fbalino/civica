@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { ChartFigure, type ChartFigureProps, type ChartTable } from "@/components/charts";
+import { ChartFigure, type ChartTable, type FigureText } from "@/components/charts";
 import { CHART_PARTY, formatChartValue, round2 } from "@/lib/charts";
 import {
   DISTRICTS,
@@ -20,17 +20,20 @@ import {
   type Tally,
 } from "./electoral";
 
-export interface ElectoralSystemDiagramProps extends Pick<ChartFigureProps, "id" | "headingLevel"> {
+export interface ElectoralSystemDiagramProps extends Pick<FigureText, "id" | "headingLevel" | "arrival"> {
   rule: ElectoralRule;
 }
 
 const color = (party: Party) => CHART_PARTY[PARTIES.indexOf(party)];
 const paint = (party: Party) => ({ "--chart-mark": color(party) }) as CSSProperties;
-const named = (party: Party) => `Party ${party}`;
+/** The letter never starts a line of its own. */
+const named = (party: Party) => `Party\u00a0${party}`;
 const voters = total(VOTES);
 const percent = (part: number, whole: number) => formatChartValue((part / whole) * 100, { digits: 0, unit: "%" });
 const seatWord = (seats: number) => `${seats} ${seats === 1 ? "seat" : "seats"}`;
 const seatList = (tally: Tally) => PARTIES.filter((party) => tally[party] > 0).map((party) => `${party} ${tally[party]}`).join(", ");
+
+const LOST = "Faded parts are votes for candidates who did not win.";
 
 interface Stage {
   name: string;
@@ -64,7 +67,7 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
   return (
     <ChartFigure
       {...frame}
-      title={`${stage.name}: ${percent(VOTES[top], voters)} of the votes, ${seats[top]} of ${SEATS} seats`}
+      title={`${stage.name}: party\u00a0${top} gets ${percent(VOTES[top], voters)} of the votes and ${seats[top]} of ${SEATS} seats`}
       description={stage.rule}
       source={`An invented electorate: ${formatChartValue(voters)} voters, three parties. The diagrams of the other systems count the same ballots.`}
       notes={stage.note ? <p>{stage.note}</p> : undefined}
@@ -85,19 +88,19 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
         <div className="ballots-flow__heading">{stage.heading}</div>
         {stage.drawing}
         <div className="ballots-flow__heading">Seats</div>
-        <ShareBar tally={seats} divided words={(party) => `${party} ${seats[party]}`} />
+        <ShareBar tally={seats} at={0.8} divided words={(party) => `${party} ${seats[party]}`} />
       </div>
     </ChartFigure>
   );
 }
 
 /** One full-width bar. With `divided`, every seat is its own block. */
-function ShareBar({ tally, words, divided = false }: { tally: Tally; words(party: Party): string; divided?: boolean }) {
+function ShareBar({ tally, words, at = 0, divided = false }: { tally: Tally; words(party: Party): string; at?: number; divided?: boolean }) {
   return (
-    <div className="ballots-bar">
+    <div className="ballots-bar" style={{ "--at": at } as CSSProperties}>
       {PARTIES.filter((party) => tally[party] > 0).map((party) => (
         <div key={party} className="ballots-bar__part" data-mark={party} style={{ ...paint(party), flexGrow: tally[party] }}>
-          {divided ? Array.from({ length: tally[party] }, (_, i) => <i key={i} />) : <i />}
+          {divided ? Array.from({ length: tally[party] }, (_, i) => <i key={i} data-enter="grow" />) : <i data-enter="grow" />}
           <Ink party={party}>{words(party)}</Ink>
         </div>
       ))}
@@ -121,7 +124,7 @@ function Column({ tally, winner }: { tally: Tally; winner?: Party }) {
   return (
     <div className="ballots-column">
       {STACK.filter((party) => tally[party] > 0).map((party) => (
-        <i key={party} data-mark={party} data-lost={party === winner ? undefined : ""} style={{ ...paint(party), flexGrow: tally[party] }} />
+        <i key={party} data-mark={party} data-enter="fade" data-lost={party === winner ? undefined : ""} style={{ ...paint(party), flexGrow: tally[party] }} />
       ))}
     </div>
   );
@@ -131,7 +134,7 @@ function Districts({ counts, seats = 1, half = false }: { counts: readonly { tal
   return (
     <div className="ballots-districts" data-half={half ? "" : undefined}>
       {counts.map(({ tallies, winner }, i) => (
-        <div key={i} className="ballots-district">
+        <div key={i} className="ballots-district" style={{ "--at": round2(0.3 + (0.4 * i) / counts.length) } as CSSProperties}>
           <div className="ballots-district__columns">
             {tallies.map((tally, k) => <Column key={k} tally={tally} winner={k === tallies.length - 1 ? winner : undefined} />)}
           </div>
@@ -153,7 +156,7 @@ function majorityStage(name: string, heading: string, rule: string, note: string
   return {
     name,
     rule,
-    note: `The dashed line is half the vote. ${note}`,
+    note: `The dashed line is half the vote. Where a district has two columns, the left one is its first count and the right one its last. ${LOST} ${note}`,
     heading,
     drawing: <Districts counts={counts.map(shown)} half />,
     rows: counts.flatMap(({ first, final, winner }, i) => [
@@ -171,7 +174,7 @@ function mixedStage(compensate: boolean): Stage {
       ? "Voters have a district vote and a list vote. Half the seats go to district winners. The list seats then top each party up to its share of all ten."
       : "Voters have a district vote and a list vote. Half the seats go to district winners. The other half are shared out from the lists, whatever happened in the districts.",
     heading: `Five districts give ${seatList(local)}, the lists give ${seatList(list)}`,
-    note: "Both votes are cast for the same party here. Real voters may split them.",
+    note: `${LOST} Both votes are cast for the same party here. Real voters may split them.`,
     drawing: (
       <div className="ballots-tiers">
         <Districts counts={pluralityCounts(districts)} />
@@ -227,8 +230,6 @@ function listStage(): Stage {
   };
 }
 
-const LOST = "Faded parts are votes for candidates who did not win.";
-
 const STAGES: Record<ElectoralRule, () => Stage> = {
   plurality: () => {
     const tallies = DISTRICTS.map(({ votes }) => votes);
@@ -264,7 +265,7 @@ const STAGES: Record<ElectoralRule, () => Stage> = {
       name: "Block vote",
       rule: "Each district has several seats and each voter has as many votes as there are seats. If voters stay with one party, the largest party takes every seat.",
       heading: "Two districts, five seats each",
-      note: "Real voters can spread their votes over several parties, which breaks up clean sweeps.",
+      note: `${LOST} Real voters can spread their votes over several parties, which breaks up clean sweeps.`,
       drawing: <Districts counts={pluralityCounts(tallies)} seats={5} />,
       rows: districtRows(tallies, (winner) => `${named(winner)}, 5 seats`),
     };

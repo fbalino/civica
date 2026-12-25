@@ -1,14 +1,9 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
-
 import { CHART_NEUTRAL } from "@/lib/charts/palette";
-import { ChartFigure } from "../ChartFigure";
+import { ChartFigure, type FigureText } from "../ChartFigure";
 import type { WorldView } from "./layout";
-import { MapExplorer, type KeyEntry } from "./MapExplorer";
+import { MapExplorer } from "./MapExplorer";
 import { BOUNDARIES, MapNotes } from "./MapNotes";
-import { byName } from "./names";
-import type { MapCountry } from "./WorldMap";
+import { byName, countryCell, type MapCountry } from "./WorldMap";
 
 export interface RosterMember {
   iso3: string;
@@ -25,13 +20,8 @@ export type Roster =
   | { coverage: "complete"; members: readonly RosterMember[] }
   | { coverage: "partial"; members: readonly RosterMember[]; /** The organization's own count. */ publishedCount?: number };
 
-export interface MembershipMapProps {
-  id?: string;
-  title: string;
-  headingLevel?: 2 | 3 | 4;
-  description?: ReactNode;
-  source: ReactNode;
-  notes?: ReactNode;
+export interface MembershipMapProps extends Omit<FigureText, "description"> {
+  description?: FigureText["description"];
   countries: readonly MapCountry[];
   scopeLabel: string;
   roster: Roster;
@@ -44,8 +34,7 @@ const WORDING = {
 } as const;
 
 /** Who belongs to an organization, as far as the roster on record can say. */
-export function MembershipMap({ id, title, headingLevel, description, source, notes, countries, scopeLabel, roster, defaultView }: MembershipMapProps) {
-  const [selected, setSelected] = useState<string | null>(null);
+export function MembershipMap({ description, source, notes, countries, scopeLabel, roster, defaultView, ...text }: MembershipMapProps) {
   const words = WORDING[roster.coverage];
   const partial = roster.coverage === "partial";
   const members = new Map(roster.members.map((member) => [member.iso3, member]));
@@ -53,16 +42,10 @@ export function MembershipMap({ id, title, headingLevel, description, source, no
   const counted = sorted.filter(({ uncounted }) => !uncounted);
   const held = counted.filter(({ iso3 }) => members.has(iso3)).length;
   const stateOf = (iso3: string) => (members.has(iso3) ? "member" : "absent");
-  const entries: KeyEntry[] = [
-    { id: "member", label: words.member, fill: CHART_NEUTRAL, count: held },
-    { id: "absent", label: words.absent, fill: partial ? "hatch" : "land", count: counted.length - held },
-  ];
   const strays = roster.members.filter(({ iso3 }) => !countries.some((country) => country.iso3 === iso3)).length;
   return (
     <ChartFigure
-      id={id}
-      title={title}
-      headingLevel={headingLevel}
+      {...text}
       description={
         <>
           {partial ? (
@@ -80,24 +63,35 @@ export function MembershipMap({ id, title, headingLevel, description, source, no
       notes={<><MapNotes countries={countries} strays={strays} />{notes}</>}
       table={{
         columns: [{ label: "Country" }, { label: "Membership" }],
-        rows: sorted.map(({ iso3, name, href }) => {
-          const note = members.get(iso3)?.note;
-          const state = words[stateOf(iso3)];
-          return { id: iso3, cells: [href ? <a key="name" href={href}>{name}</a> : name, note ? `${state}. ${note}` : state] };
+        rows: sorted.map((country) => {
+          const note = members.get(country.iso3)?.note;
+          const state = words[stateOf(country.iso3)];
+          return { id: country.iso3, cells: [countryCell(country), note ? `${state}. ${note}` : state] };
         }),
       }}
     >
       <MapExplorer
-        label={title}
-        places={sorted.map(({ iso3, name, href }) => {
-          const note = members.get(iso3)?.note;
-          return { iso3, name, href, group: stateOf(iso3), rows: [{ label: "Status", value: words[stateOf(iso3)] }], note };
-        })}
-        entries={entries}
+        label={text.title}
+        places={sorted.map(({ iso3, name, href }) => ({
+          iso3,
+          name,
+          href,
+          rows: [{ label: "Status", value: words[stateOf(iso3)] }],
+          note: members.get(iso3)?.note,
+        }))}
+        layers={[
+          {
+            id: "membership",
+            entries: [
+              { id: "member", label: words.member, fill: CHART_NEUTRAL, count: held },
+              { id: "absent", label: words.absent, fill: partial ? "hatch" : "land", count: counted.length - held },
+            ],
+            groups: Object.fromEntries(sorted.map(({ iso3 }) => [iso3, stateOf(iso3)])),
+          },
+        ]}
         totalLabel={scopeLabel}
         defaultView={defaultView}
-        selected={selected}
-        onSelect={setSelected}
+        focus="member"
       />
     </ChartFigure>
   );

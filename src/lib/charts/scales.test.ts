@@ -36,6 +36,12 @@ test("tick labels share one number of decimals and a true minus sign", () => {
   assert.deepEqual(labels(linearScale({ domain: [-0.5, 0.5], ticks: [-0.5, 0, 0.25] })), ["−0.50", "0.00", "0.25"]);
 });
 
+test("shortened tick labels are exact, so no two ticks share one", () => {
+  assert.deepEqual(labels(linearScale({ domain: [0, 1_200_000], nice: true, ticks: 5 })), ["0", "250K", "500K", "750K", "1M", "1.25M"]);
+  assert.deepEqual(labels(linearScale({ domain: [1_050_000, 1_200_000], ticks: 4 })), ["1.05M", "1.1M", "1.15M", "1.2M"]);
+  assert.deepEqual(labels(linearScale({ domain: [0, 80_000], ticks: 4 })), ["0", "20K", "40K", "60K", "80K"]);
+});
+
 test("positions are rounded to two decimals", () => {
   assert.equal(linearScale({ domain: [0, 3] })(1), 33.33);
 });

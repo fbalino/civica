@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { Axis } from "@/components/charts";
-import { estimateTextWidth, type TickedScale } from "@/lib/charts";
+import type { TickedScale } from "@/lib/charts";
 
 /*
  * The frame of a stack of small panels that share one horizontal axis. Every
@@ -9,11 +9,6 @@ import { estimateTextWidth, type TickedScale } from "@/lib/charts";
  * sits at the same place in all of them. The axis is printed once above the
  * stack and once below it.
  */
-
-/** Room for the widest vertical tick label of any panel, in pixels. Aligned figures are a little wider than the estimate. */
-export function panelGutter(scales: readonly TickedScale[]): number {
-  return Math.ceil(Math.max(0, ...scales.flatMap(({ ticks }) => ticks.map(({ label }) => estimateTextWidth(label)))) * 1.12) + 10;
-}
 
 export function PanelStack({ scale, gutter, title, children }: { scale: TickedScale; gutter: number; title?: string; children: ReactNode }) {
   const axis = (side: "top" | "bottom") => (

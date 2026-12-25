@@ -1,4 +1,4 @@
-import { assignColors, CHART_CONTEXT, CHART_PARTY, formatChartValue } from "@/lib/charts";
+import { assignColors, CHART_CONTEXT, formatChartValue, partySlotsBeside } from "@/lib/charts";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
 import { attributeSeats, UNATTRIBUTED_SEAT_LABEL } from "@/lib/legislatures/seat-attribution";
 
@@ -87,15 +87,9 @@ export function chamberColors(chambers: readonly Chamber[]): (id: string) => str
   const readings = chambers.map(readChamber);
   const sourced = new Map(chambers.flatMap(({ parties }) => parties.flatMap(({ id, color }) => (color ? [[id, color] as const] : []))));
   const named = readings.flatMap(({ blocs }) => blocs.filter(({ kind, id }) => kind === "party" && !sourced.has(id)).map(({ id }) => id));
-  const slots = assignColors(named, { slots: freeSlots(sourced.values()), overflowColor: CHART_CONTEXT });
+  const slots = assignColors(named, { slots: partySlotsBeside(sourced.values()), overflowColor: CHART_CONTEXT });
   return (id) => sourced.get(id) ?? slots.colorOf(id);
 }
-
-/** Party colours nobody in the figure already wears. */
-export const freeSlots = (worn: Iterable<string | undefined>) => {
-  const taken = new Set(worn);
-  return CHART_PARTY.filter((slot) => !taken.has(slot));
-};
 
 export const seatShare = (seats: number, total: number) => formatChartValue((seats / total) * 100, { digits: 1, unit: "%" });
 

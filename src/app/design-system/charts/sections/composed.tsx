@@ -1,5 +1,5 @@
 import { ChartFigure, Plot, PlotDot, PlotLabel } from "@/components/charts";
-import { formatChartValue, linearScale, placeLabels } from "@/lib/charts";
+import { formatChartValue, joinWords, linearScale, placeLabels } from "@/lib/charts";
 import { DATA, FactbookSource } from "./data";
 
 const years = (value: number) => formatChartValue(value, { digits: 1, unit: "years" });
@@ -22,7 +22,10 @@ export function ComposedSection() {
       source={FactbookSource}
       notes={
         unplaced.narrow.length > 0 ? (
-          <p>On a small screen some dots are not named: {unplaced.narrow.join(", ")}. Tap a dot to read it.</p>
+          <p>
+            {unplaced.wide.length > 0 ? `${joinWords(unplaced.wide)} has no room for its name. ` : null}
+            On a small screen the dots of {joinWords(unplaced.narrow)} are not named. Read them by pointing, or in the table.
+          </p>
         ) : undefined
       }
       table={{

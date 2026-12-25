@@ -9,7 +9,7 @@ export interface PartyPosition {
 
 export type CodedParty = PartyPosition & { position: NonNullable<PartyPosition["position"]> };
 
-export type ExclusionReason = "not_coded" | "coded_too_early" | "shared_position";
+export type ExclusionReason = "not_coded" | "coded_too_early" | "shared_position" | "outside_scale";
 
 export interface ExcludedParty {
   party: PartyPosition;
@@ -26,7 +26,7 @@ export const EARLIEST_CODED_YEAR = 2010;
  */
 export function partyPositions(
   rows: readonly PartyPosition[],
-  earliest: number = EARLIEST_CODED_YEAR,
+  { earliest = EARLIEST_CODED_YEAR, scales }: { earliest?: number; /** The published ranges. A position outside them is a fault in the record. */ scales?: Record<"x" | "y", readonly [number, number]> } = {},
 ): { drawn: CodedParty[]; excluded: ExcludedParty[] } {
   const parties = [...new Map(rows.map((row) => [row.id, row])).values()];
   const recordOf = ({ country, position }: PartyPosition) =>
@@ -36,6 +36,8 @@ export function partyPositions(
     const record = recordOf(party);
     if (record) holders.set(record, (holders.get(record) ?? 0) + 1);
   }
+  const isOutside = (position: CodedParty["position"]) =>
+    scales !== undefined && (["x", "y"] as const).some((axis) => position[axis] < Math.min(...scales[axis]) || position[axis] > Math.max(...scales[axis]));
   const drawn: CodedParty[] = [];
   const excluded: ExcludedParty[] = [];
   for (const party of parties) {
@@ -43,6 +45,7 @@ export function partyPositions(
     if (!position) excluded.push({ party, reason: "not_coded" });
     else if (position.codedYear < earliest) excluded.push({ party, reason: "coded_too_early" });
     else if ((holders.get(recordOf(party) as string) as number) > 1) excluded.push({ party, reason: "shared_position" });
+    else if (isOutside(position)) excluded.push({ party, reason: "outside_scale" });
     else drawn.push({ ...party, position });
   }
   return { drawn, excluded };
@@ -52,5 +55,6 @@ export function partyPositions(
 export function exclusionText({ party, reason }: ExcludedParty): string {
   if (reason === "not_coded") return "no coded position";
   if (reason === "coded_too_early") return `last coded in ${party.position?.codedYear}`;
+  if (reason === "outside_scale") return "its recorded position lies outside the published scale";
   return "shares one coded record with another party";
 }

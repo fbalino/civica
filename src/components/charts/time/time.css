@@ -10,7 +10,8 @@
   --time-spark-height: 28px;
   --time-spark-min: 96px;
   --time-interval: 12px;
-  --time-stem: 2px;
+  /* Too close to zero to count as a change. */
+  --time-still: color-mix(in oklab, var(--chart-interval) 45%, transparent);
 }
 
 /* ── Stacked panels ────────────────────────────────────────────────── */
@@ -60,12 +61,6 @@
   padding-top: var(--space-5);
 }
 
-/* One left gutter for every panel, so that a year has one position in all of them. */
-.time-panel .chart-plot > *,
-.time-slope .chart-plot > * {
-  --chart-start: var(--time-gutter);
-}
-
 .time-panel__title {
   font-size: var(--text-14);
   font-weight: var(--font-weight-semibold);
@@ -83,8 +78,8 @@
 }
 
 .time-latest {
-  font-family: var(--font-heading);
   font-size: var(--text-28);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--color-text-primary);
 }
@@ -117,6 +112,11 @@
 .time-interval {
   width: var(--time-interval);
   transform: translateX(calc(var(--time-interval) / -2));
+}
+
+/* A band this short needs an edge to be seen in a country's own tint. */
+.time-interval--country {
+  fill-opacity: var(--chart-dimmed);
 }
 
 .time-event {
@@ -248,7 +248,7 @@
 
 /* ── Change between two dates ──────────────────────────────────────── */
 .time-whisker {
-  stroke-width: 1.5;
+  stroke-width: var(--chart-tick-mark);
 }
 
 .time-slope {
@@ -264,17 +264,11 @@
   stroke-width: calc(var(--chart-line) * 2);
 }
 
-.time-lead > :is(line, rect) {
-  stroke: none;
-  fill: var(--chart-axis);
-}
-
 .time-lead > line {
   stroke: var(--chart-axis);
 }
 
-.time-lead[data-layout="narrow"],
-.time-only[data-layout="narrow"] {
+.time-lead[data-layout="narrow"] {
   display: none;
 }
 
@@ -414,7 +408,7 @@
 .chart-figure .tenure-off {
   display: grid;
   gap: var(--space-4);
-  margin: var(--space-5) 0 0;
+  margin: 0;
   padding-top: var(--space-4);
   border-top: var(--border-hairline) dashed var(--chart-axis);
   font-size: var(--text-13);
@@ -438,60 +432,6 @@
   color: var(--color-text-primary);
 }
 
-.tenure-overview {
-  padding-bottom: var(--tenure-spare);
-}
-
-.tenure-overview__now {
-  margin-bottom: var(--space-3);
-}
-
-.tenure-stem {
-  stroke-width: var(--time-stem);
-}
-
-.tenure-stem[data-selected] {
-  stroke-width: calc(var(--time-stem) * 1.5);
-}
-
-.tenure-stem[data-active] {
-  stroke: var(--color-text-primary);
-}
-
-/* The stem carries the reading; the stop under it only shows where the pointer is. */
-.tenure-overview .chart-anchor[data-active] {
-  stroke: var(--chart-axis);
-}
-
-.tenure-now {
-  stroke: var(--color-text-primary);
-  stroke-width: 3;
-}
-
-.tenure-name,
-.tenure-chosen {
-  position: absolute;
-  font-size: var(--chart-text);
-  line-height: var(--chart-text-line);
-  color: var(--color-text-primary);
-}
-
-.tenure-name {
-  top: calc(var(--chart-y) - var(--chart-text-line) / 2);
-  right: 0;
-}
-
-.tenure-name[data-selected],
-.tenure-chosen {
-  font-weight: var(--font-weight-semibold);
-}
-
-.tenure-chosen {
-  width: max-content;
-  max-width: 100%;
-  transform: translateY(-50%);
-}
-
 /* ── Sparkline ─────────────────────────────────────────────────────── */
 .time-spark {
   position: relative;
@@ -507,25 +447,11 @@
 }
 
 @container chart (max-width: 479.98px) {
-  .time-lead[data-layout="wide"],
-  .time-only[data-layout="wide"] {
+  .time-lead[data-layout="wide"] {
     display: none;
   }
 
-  .time-lead[data-layout="narrow"],
-  .time-only[data-layout="narrow"] {
+  .time-lead[data-layout="narrow"] {
     display: revert;
-  }
-
-  .tenure-overview {
-    padding-bottom: var(--tenure-spare-narrow);
-  }
-
-  .tenure-stem {
-    stroke-width: var(--border-hairline);
-  }
-
-  .tenure-name {
-    top: calc(var(--chart-y-narrow) - var(--chart-text-line) / 2);
   }
 }

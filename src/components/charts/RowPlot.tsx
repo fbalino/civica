@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { tickLayouts, type Layout } from "@/lib/charts/labels";
 import type { TickedScale } from "@/lib/charts/scales";
-import { Axis, Grid, RuleLabel, type AxisSpec } from "./Axis";
+import { Axis, Grid, RuleLabel, RuleLine, type AxisSpec } from "./Axis";
 
 export interface PlotRow {
   /** Also the row's mark id when the figure lists it in `marks`. */
@@ -25,61 +26,74 @@ export interface RowPlotProps {
   rows: readonly PlotRow[];
   /** One scale shared by every row. */
   x?: AxisSpec;
-  /** A threshold through every row, named above them. */
-  rule?: { at: number; label: string };
+  /** A threshold through every row, named under the last one. It passes behind the marks, or `over` bars that would hide it. */
+  rule?: { at: number; label: string; over?: boolean };
   /** Strip height in pixels. Default 24. */
   rowHeight?: number;
   /** Heading of the value column. */
   valueTitle?: string;
+  /**
+   * The narrow layout. `line` keeps name, strip and value on one line; `stack`
+   * puts the strip under the other two, for long names. Default `line`, or
+   * `stack` for rows with their own ends.
+   */
+  narrow?: "line" | "stack";
 }
 
-/** What the name and value columns can take from the strip in the wide layout. */
-const ROW_GUTTER = { narrow: 0, wide: 270 };
+/** What the name and value columns can take from the strip. */
+const ROW_GUTTER = { line: { narrow: 160, wide: 270 }, stack: { narrow: 0, wide: 270 } };
 
 /**
  * One line per thing: name, strip, value. The strips line up, so rows on a
- * shared scale compare by eye. In the narrow layout the name and the value
- * move above a full-width strip.
+ * shared scale compare by eye.
  */
-export function RowPlot({ rows, x, rule, rowHeight = 24, valueTitle }: RowPlotProps) {
+export function RowPlot({ rows, x, rule, rowHeight = 24, valueTitle, narrow = rows.some((row) => row.ends) ? "stack" : "line" }: RowPlotProps) {
   const hasValues = valueTitle !== undefined || rows.some((row) => row.value !== undefined);
+  const gutter = ROW_GUTTER[narrow];
+  const grid = x && x.grid !== false ? { scale: x.scale, layouts: tickLayouts(x.scale.ticks, gutter) } : undefined;
   return (
     <div className="chart-rows" style={{ "--chart-row-h": `${rowHeight}px` } as CSSProperties}>
-      <div className="chart-rows__grid" data-values={hasValues ? "" : undefined}>
-        {x || rule || valueTitle ? (
-          <div className="chart-rows__head" data-headroom={rule ? "" : undefined} aria-hidden="true">
+      <div className="chart-rows__grid" data-values={hasValues ? "" : undefined} data-narrow={narrow}>
+        {x || valueTitle ? (
+          <div className="chart-rows__head" aria-hidden="true">
             <div className="chart-rows__scale">
               {x?.title ? <div className="chart-axis-title">{x.title}</div> : null}
-              {x ? <Axis scale={x.scale} side="top" gutter={ROW_GUTTER} /> : null}
-              {rule ? <RuleLabel at={rule.at} label={rule.label} /> : null}
+              {x ? <Axis scale={x.scale} side="top" gutter={gutter} /> : null}
             </div>
             {valueTitle ? <div className="chart-rows__value-title">{valueTitle}</div> : null}
           </div>
         ) : null}
         <ul>
-          {rows.map((row) => (
-            <Row key={row.id} row={row} grid={x && x.grid !== false ? x.scale : undefined} rule={rule?.at} />
+          {rows.map((row, i) => (
+            <Row key={row.id} row={row} order={rows.length > 1 ? i / (rows.length - 1) : 0} grid={grid} rule={rule} />
           ))}
         </ul>
+        {rule ? (
+          <div className="chart-rows__foot" aria-hidden="true">
+            <div className="chart-rows__scale"><RuleLabel at={rule.at} label={rule.label} /></div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
 }
 
-function Row({ row, grid, rule }: { row: PlotRow; grid?: TickedScale; rule?: number }) {
+function Row({ row, order, grid, rule }: { row: PlotRow; order: number; grid?: { scale: TickedScale; layouts: Layout[][] }; rule?: RowPlotProps["rule"] }) {
   return (
-    <li className="chart-row" data-mark={row.id} data-selected={row.selected ? "" : undefined}>
+    <li
+      className="chart-row"
+      data-mark={row.id}
+      data-selected={row.selected ? "" : undefined}
+      style={{ "--at": Math.round(order * 100) / 100 } as CSSProperties}
+    >
       <span className="chart-row__label">{row.label}</span>
       <span className="chart-row__strip">
         <svg className="chart-svg" width="100%" height="100%" aria-hidden="true" focusable="false">
-          {grid ? <Grid scale={grid} axis="x" /> : null}
+          {grid ? <Grid {...grid} axis="x" /> : null}
           {row.ends ? <line className="chart-row__track" x1="0" x2="100%" y1="50%" y2="50%" /> : null}
+          {rule && !rule.over ? <RuleLine axis="x" at={rule.at} /> : null}
           {row.marks}
-          {rule === undefined ? null : (
-            <g className="chart-rules">
-              <line x1={`${rule}%`} x2={`${rule}%`} y1="0" y2="100%" />
-            </g>
-          )}
+          {rule?.over ? <RuleLine axis="x" at={rule.at} /> : null}
         </svg>
       </span>
       {row.value === undefined ? null : <span className="chart-row__value">{row.value}</span>}
