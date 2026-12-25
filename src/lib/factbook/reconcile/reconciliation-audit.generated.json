@@ -2071,7 +2071,7 @@
     },
     {
       "factKey": "gni_per_capita_ppp_usd",
-      "label": "GNI per capita (PPP, constant 2017 international $)",
+      "label": "GNI per capita (PPP, constant 2021 international $)",
       "group": "B",
       "policy": "single_source_passthrough",
       "reason": "Only one active source is connected; the value passes through with provenance and plausibility checks.",

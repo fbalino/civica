@@ -9,7 +9,7 @@ import type { Leaf } from "@/lib/almanac/read";
 import type { AccessRow, AgesRow, AmountsRow, CompositionRow, PairRow, Part, Row, SeriesRow, SetRow, TableRow } from "@/lib/almanac/rows";
 import { CHART_CATEGORICAL } from "@/lib/charts";
 import { publisherColor } from "@/lib/charts/palette";
-import { PrintedByFactbook, reconciledValue, type ReconciledFacts } from "./AlmanacFigure";
+import { factbookBasis, PrintedByFactbook, reconciledValue, type ReconciledFacts } from "./AlmanacFigure";
 import { LongText, Unfold } from "./Unfold";
 
 const FACTBOOK_COLOR = publisherColor("CIA");
@@ -37,7 +37,7 @@ function Value({ leaf, name, facts, year = true, beneath }: {
     return (
       <>
         {reconciled.figure} {reconciled.unit} <span className="almanac-year">{reconciled.by}</span>
-        {beneath ?? <PrintedByFactbook leaf={leaf} />}
+        {beneath ?? <PrintedByFactbook leaf={leaf} facts={facts} />}
       </>
     );
   }
@@ -61,10 +61,10 @@ const Notes = ({ leaves }: { leaves: readonly Leaf[] }) =>
 
 /* ── What a row draws. A lead figure uses the same pieces under its large number. ── */
 
-/** Over a run of years: whose run it is. */
-const RunBy = ({ points }: Pick<SeriesRow, "points">) => (
+/** Over a run of years: whose run it is, and in whose prices. */
+const RunBy = ({ points, facts }: Pick<SeriesRow, "points"> & { facts: ReconciledFacts }) => (
   <span className="almanac-by">
-    CIA World Factbook, {points[0].year} to {points[points.length - 1].year}
+    CIA World Factbook, {points[0].year} to {points[points.length - 1].year}{factbookBasis(points[points.length - 1].leaf, facts)}
   </span>
 );
 
@@ -267,7 +267,7 @@ function RowBody({ row, facts }: { row: Row; facts: ReconciledFacts }): ReactNod
       return (
         <div className="almanac-series">
           <div {...(several ? null : place(latest))}>
-            <Value leaf={latest} name={row.label} facts={facts} beneath={several ? <RunBy points={row.points} /> : undefined} />
+            <Value leaf={latest} name={row.label} facts={facts} beneath={several ? <RunBy points={row.points} facts={facts} /> : undefined} />
           </div>
           <Run points={row.points} />
         </div>
@@ -392,7 +392,7 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
             {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(minus(figure)) : minus(figure)}
           </b>
           {beside ? <span className="almanac-by">{beside}</span> : null}
-          {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} /> : <PrintedByFactbook leaf={leaf} />}
+          {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} facts={facts} /> : <PrintedByFactbook leaf={leaf} facts={facts} />}
         </div>
         {row.kind === "series" ? <Run points={row.points} /> : null}
         {row.kind === "pair" ? <Pair pair={row.pair} percent={row.percent} /> : null}

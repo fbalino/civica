@@ -66,7 +66,7 @@ const BY_UNIT: Record<string, FactFormat> = {
   km: amount("km"),
   USD: dollars(1),
   "USD billions": dollars(1e9),
-  "international $ (2017 PPP)": dollars(1),
+  "international $ (2021 PPP)": dollars(1),
   kWh: { ...amount("kWh"), value: (value) => signed(value, inWords(value)) },
   Mt: { ...plain(1, "million tonnes"), gap: "share" },
   years: plain(1, "years", " years"),
@@ -107,59 +107,34 @@ export function factFormat(factKey: string): FactFormat {
 
 const TITLES: Record<string, string> = {
   gdp_nominal_usd_billions: "GDP at current prices",
-  gdp_ppp_usd_billions: "GDP, purchasing power parity",
-  gdp_ppp: "GDP, purchasing power parity",
-  gdp_per_capita_usd: "GDP per person, purchasing power parity",
-  gdp_per_capita_ppp: "GDP per person, purchasing power parity",
+  population_total: "Population",
+  area_total_km2: "Area",
+  life_expectancy_years: "Life expectancy",
+  unemployment_rate_pct: "Unemployment",
+  world_bank_income_group: "Income group",
+  gdp_ppp_usd_billions: "GDP (PPP)",
+  gdp_ppp: "GDP (PPP)",
+  gdp_per_capita_usd: "GDP per person (PPP)",
+  gdp_per_capita_ppp: "GDP per person (PPP)",
   gdp_real_growth_rate: "Growth of real GDP",
   gdp_growth_rate: "Growth of real GDP",
   inflation_rate: "Inflation, consumer prices",
   inflation_rate_pct: "Inflation, consumer prices",
   public_debt_pct_gdp: "Public debt, share of GDP",
   military_expenditure_pct_gdp: "Military spending, share of GDP",
-  urbanization_rate: "People living in cities",
+  urbanization_rate: "Living in towns and cities",
   internet_users_pct: "People using the internet",
   fertility_rate: "Children per woman",
-  gni_per_capita_ppp_usd: "National income per person",
+  gni_per_capita_ppp_usd: "National income per person (PPP)",
   hdi_score: "Human Development Index",
   hdi_rank: "Human Development Index, rank",
   government_type: "Government type",
   government_form_description: "Form of government",
 };
 
-/** What a fact is called where the page has not already named it. */
+/** What a fact is called, on every page. What it counts is in `series-basis.ts`. */
 export function factTitle(factKey: string): string {
   return TITLES[factKey] ?? getFactKey(factKey)?.label ?? "Fact";
-}
-
-const CURRENT_INTERNATIONAL = "in current international dollars";
-const DOLLARS_OF_2021 = "in 2021 dollars";
-
-/**
- * Whose dollars. Publishers price these facts differently, and the stored rows
- * do not say so; this is read off the series each adapter requests: World Bank
- * NY.GDP.PCAP.PP.CD, IMF PPPGDP and PPPPC, and the Factbook's "Real GDP
- * (purchasing power parity)", whose own note says "data in 2021 dollars".
- */
-const PRICE_BASIS: Record<string, Record<string, string>> = {
-  gdp_ppp_usd_billions: { cia_factbook: DOLLARS_OF_2021, imf_weo: CURRENT_INTERNATIONAL },
-  gdp_ppp: { cia_factbook: DOLLARS_OF_2021 },
-  gdp_per_capita_usd: {
-    world_bank: CURRENT_INTERNATIONAL,
-    imf_weo: CURRENT_INTERNATIONAL,
-    cia_factbook: DOLLARS_OF_2021,
-  },
-  gdp_per_capita_ppp: { cia_factbook: DOLLARS_OF_2021 },
-};
-
-/**
- * The prices a publisher counts in, or null when every publisher of the fact
- * counts the same way. One nobody has checked is "not stated", which matches
- * no other, so no gap is ever drawn from it.
- */
-export function priceBasis(factKey: string, sourceId: string): string | null {
-  const bases = PRICE_BASIS[factKey];
-  return bases ? (bases[sourceId] ?? "price basis not stated") : null;
 }
 
 /**

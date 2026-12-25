@@ -47,7 +47,7 @@ export const sources: RegistryGroup = {
             <p>
               Sample Country has <SourceCard {...differ} label="Population" value="4,184,688" /> people, who live{" "}
               <SourceCard {...family} label="Life expectancy at birth" value="78.3" /> years on average, in an economy of{" "}
-              <SourceCard {...forecast} label="GDP, purchasing power parity" value="$108.5 billion" />.
+              <SourceCard {...forecast} label="GDP (PPP)" value="$108.5 billion" />.
             </p>
           ),
         },
@@ -89,7 +89,7 @@ export const sources: RegistryGroup = {
         },
         { state: "Several that differ", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "ready", panel: differ.panel }} /> },
         { state: "Several from one producer", show: <OpenCard label="Life expectancy at birth" value="78.3" when="2024" state={{ status: "ready", panel: family.panel }} /> },
-        { state: "One measurement and a forecast", show: <OpenCard label="GDP, purchasing power parity" value="$108.5 billion" when="2024" state={{ status: "ready", panel: forecast.panel }} /> },
+        { state: "One measurement and a forecast", show: <OpenCard label="GDP (PPP)" value="$108.5 billion" when="2024" state={{ status: "ready", panel: forecast.panel }} /> },
         { state: "A record that is not used", show: <OpenCard label="Military spending, share of GDP" value="No value" when={null} state={{ status: "ready", panel: unused.panel }} /> },
         { state: "Loading: the figure is already there", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "loading" }} /> },
         { state: "The sources do not load", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "error" }} /> },

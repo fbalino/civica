@@ -14,30 +14,35 @@ import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { fieldOf } from "@/lib/country/factbook-government";
 import type { CountryBounds } from "@/lib/data/country-bounds";
 import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
+import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { daysAsHere, firstClause } from "@/lib/country/dates";
 import { noteOfSource, type Cite, type NoteKey } from "./notes";
 
-/** The figures the record opens with, in reading order. */
-const FIGURES = [
-  ["population_total", "Population"],
-  ["area_total_km2", "Area", "km²"],
-  ["gdp_per_capita_usd", "GDP per person, market prices"],
-  ["life_expectancy_years", "Life expectancy", "years"],
-  ["urbanization_rate", "Living in cities"],
-  ["unemployment_rate_pct", "Unemployment"],
-  ["world_bank_income_group", "Income group"],
-] as const satisfies readonly (readonly [key: string, term: string, unit?: string])[];
+/** The figures the record opens with, in reading order. Their names come from `factTitle`. */
+const FIGURES: readonly (readonly [key: string, unit?: string])[] = [
+  ["population_total"],
+  ["area_total_km2", "km²"],
+  ["gdp_per_capita_usd"],
+  ["life_expectancy_years", "years"],
+  ["urbanization_rate"],
+  ["unemployment_rate_pct"],
+  ["world_bank_income_group"],
+];
 
 export const RECORD_FACT_KEYS: readonly string[] = FIGURES.map(([key]) => key);
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** "World Bank, 2025", or "IMF, forecast for 2031". A forecast never passes for a figure of today. */
-const saidBy = ({ publisher, year, when, isProjected }: FactSourcePanel["rows"][number]) =>
-  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year].filter(Boolean).join(", ");
+/**
+ * "World Bank, 2025, in current international dollars", or "IMF, forecast for
+ * 2031". A forecast never passes for a figure of today, and a figure that
+ * publishers count differently says how this one is counted.
+ */
+const saidBy = ({ publisher, year, when, isProjected, basis }: FactSourcePanel["rows"][number]) =>
+  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year, basis].filter(Boolean).join(", ");
 
 export interface OfficialNames {
   names: readonly { value: string; languageTag: string | null }[];
@@ -110,7 +115,8 @@ export function recordSection({ name, iso2, official, status, government, senten
     ...(status.includeInSovereignStateCounts ? [{ term: "Status", value: <JurisdictionStatusDisclosure status={status} /> }] : []),
     ...(independence ? [{ term: "Independence", value: <>{sentenceCase(daysAsHere(firstClause(independence)))}{marked("cia")}</> }] : []),
     ...(pictures.bounds || pictures.mapImages.length + pictures.photos.length > 0 ? [{ term: "Maps and photos", value: <CountryPictures name={name} {...pictures} /> }] : []),
-    ...FIGURES.flatMap(([key, term, unit]): DefinitionRow[] => {
+    ...FIGURES.flatMap(([key, unit]): DefinitionRow[] => {
+      const term = factTitle(key);
       const output = facts[key];
       const panel = panels.get(key);
       const shown = panel?.rows.find(({ role }) => role === "shown");

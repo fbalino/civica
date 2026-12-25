@@ -190,7 +190,11 @@ test("a gap compares measurements printed for the year shown, on one basis, afte
   assert.equal(spread("population_total", [shown, record("imf_weo", { asOf: "2031-01-01", valueType: "projected" })]).kind, "alone");
   assert.equal(spread("birth_rate", [record("un_data", { factValueNumeric: 9.83 }), record("world_bank", { factValueNumeric: 9.84 })]).kind, "same");
   assert.equal(spread("life_expectancy_years", [record("un_data", { factValueNumeric: 78.29 }), record("cia_factbook", { factValueNumeric: 78.9 })]).amount, "0.6 years");
-  assert.equal(spread("unemployment_rate_pct", [record("ilo_ilostat", { factValueNumeric: 7.5 }), record("cia_factbook", { factValueNumeric: 8.5 })]).amount, "1.0 points");
+  assert.equal(spread("urbanization_rate", [record("world_bank", { factValueNumeric: 7.5 }), record("cia_factbook", { factValueNumeric: 8.5 })]).amount, "1.0 points");
+  // Other ages, other levels of government, households and not people: no gap is drawn between them.
+  assert.equal(spread("unemployment_rate_pct", [record("ilo_ilostat", { factValueNumeric: 7.5 }), record("eurostat", { factValueNumeric: 8.5 })]).kind, "basis");
+  assert.equal(spread("public_debt_pct_gdp", [record("world_bank", { factValueNumeric: 60 }), record("oecd_stat", { factValueNumeric: 90 })]).kind, "basis");
+  assert.equal(spread("internet_users_pct", [record("world_bank", { factValueNumeric: 94.7 }), record("us_census", { factValueNumeric: 96.6 })]).kind, "basis");
   // Dollars of another year are another measure.
   assert.equal(spread("gdp_per_capita_usd", [record("world_bank", { factValueNumeric: 38_315 }), record("cia_factbook", { factValueNumeric: 32_000 })]).kind, "basis");
   assert.equal(spread("capital", [record("cia_factbook", { factValue: "A", factValueNumeric: null }), record("wikidata", { factValue: "B", factValueNumeric: null })]).kind, "words");
@@ -198,7 +202,7 @@ test("a gap compares measurements printed for the year shown, on one basis, afte
 
 test("equal numbers are called identical, and only rounded ones the same after rounding", () => {
   const finding = (a: number, b: number) =>
-    open("inflation_rate", [record("ons_uk", { factValueNumeric: a, asOf: "2025-01-01" }), record("world_bank", { factValueNumeric: b, asOf: "2025-01-01" })], "GBR").panel.comparison.finding;
+    open("inflation_rate", [record("insee_fr", { factValueNumeric: a, asOf: "2025-01-01" }), record("world_bank", { factValueNumeric: b, asOf: "2025-01-01" })], "FRA").panel.comparison.finding;
   assert.equal(finding(3.9, 3.9), "The two figures printed for 2025 are identical");
   assert.equal(finding(3.9, 3.88), "The two figures printed for 2025 are the same after rounding");
 });

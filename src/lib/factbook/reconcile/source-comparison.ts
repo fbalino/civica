@@ -14,7 +14,7 @@ import type { FactSourceComparison, FactSourcePanelRow } from "@/lib/api/contrac
 import { niceTicks } from "@/lib/charts/scales";
 import { joinWords } from "@/lib/charts/words";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { axisLabels, factFormat, factNumber, factTitle, priceBasis } from "./fact-format";
+import { axisLabels, factFormat, factNumber, factTitle } from "./fact-format";
 import { isNsoForJurisdiction } from "./nso-overrides";
 import { storedPublisherDate } from "./publisher-date";
 import { statedPublisherVintage } from "./publisher-vintage";
@@ -32,6 +32,7 @@ import {
   unusedRecordWords,
   type ChoiceCode,
 } from "./reader-language";
+import { isPriceBasis, seriesBasis } from "./series-basis";
 import { resolveSourceLineage, type SourceLineage } from "./source-independence";
 import type { FactRow, ResolverOutput } from "./types";
 
@@ -43,7 +44,7 @@ interface SourceRecord {
   /** The year the publisher prints, which is the year readers compare. */
   year: number | null;
   when: string;
-  /** Growth measured over which span, or money counted in whose dollars. */
+  /** What the figure counts: growth over which span, whose dollars, which ages. */
   basis: string | null;
   number: number | null;
 }
@@ -102,7 +103,7 @@ function readRecords(output: ResolverOutput, factKey: string, iso3: string | nul
       role: roleOf(row, output.canonical?.id ?? null),
       lineage: resolveSourceLineage({ sourceId: row.sourceId, factKey, jurisdictionIso3: iso3 }),
       ...printedDate(row),
-      basis: (row.growthMethodology ? growthMethodologyLabel(row.growthMethodology) : null) ?? priceBasis(factKey, row.sourceId),
+      basis: (row.growthMethodology ? growthMethodologyLabel(row.growthMethodology) : null) ?? seriesBasis(factKey, row.sourceId, row.sourceUrl),
       number: factNumber({ ...row, factKey }),
     }))
     .sort((a, b) => place(a) - place(b) || (b.year ?? 0) - (a.year ?? 0) || a.row.sourceId.localeCompare(b.row.sourceId));
@@ -275,8 +276,8 @@ function forecastSentence(records: readonly SourceRecord[]): string {
   if (forecasts.length > 1) return ` ${capital(all(forecasts))} give forecasts.`;
   const [forecast] = forecasts;
   const shown = records.find((record) => record.role === "shown");
-  const prices = shown && forecast.basis !== shown.basis ? ", in other prices" : "";
-  return ` ${capital(possessive(said(forecast)))} figure is a forecast for ${forecast.when}${prices}.`;
+  const counts = !shown || forecast.basis === shown.basis ? "" : isPriceBasis(forecast.basis ?? "") ? ", in other prices" : ", counted another way";
+  return ` ${capital(possessive(said(forecast)))} figure is a forecast for ${forecast.when}${counts}.`;
 }
 
 /** One or two plain sentences on why the value on the page is this one. */
@@ -429,10 +430,10 @@ function producerRemark(record: SourceRecord, records: readonly SourceRecord[], 
   return family ? `Repeats ${family}` : null;
 }
 
-/** Money always says whose dollars; a way of measuring growth only when the records mix them. */
+/** Money always says whose dollars; any other way of counting only when the records mix them. */
 function basisRemark(record: SourceRecord, records: readonly SourceRecord[]): string | null {
   const mixed = records.some((other) => other.basis !== record.basis);
-  return record.basis && (mixed || record.row.growthMethodology === null) ? capital(record.basis) : null;
+  return record.basis && (mixed || isPriceBasis(record.basis)) ? capital(record.basis) : null;
 }
 
 function readerRow(record: SourceRecord, records: readonly SourceRecord[], factKey: string, storedUrl: string | null, label: string): ReaderRow {
@@ -497,6 +498,11 @@ export function describeSources(
 /** The page's own mark: whether two measurements for the year shown still differ after rounding. */
 export function sourcesDiffer(output: ResolverOutput, factKey: string = output.factKey): boolean {
   return measureSpread(readRecords(output, factKey, output.jurisdictionIso3 ?? null), factKey).kind === "apart";
+}
+
+/** What the value shown counts, where its publishers count differently: "in current international dollars". */
+export function shownBasis(output: ResolverOutput, factKey: string = output.factKey): string | null {
+  return output.canonical ? seriesBasis(factKey, output.canonical.sourceId, output.canonical.sourceUrl) : null;
 }
 
 /** The year or month the value shown is for, as its publisher prints it. */

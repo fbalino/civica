@@ -134,7 +134,7 @@ test("the UN's own service is never said to repeat another producer", () => {
 test("a list puts the widest gap first and leaves out facts with one measurement", () => {
   const panels = [SAMPLES.years, SAMPLES.words, SAMPLES.family, SAMPLES.same, SAMPLES.differ, SAMPLES.forecast].map(({ panel }) => panel);
   const html = render(h("div", null, h(SourceComparisonList, { panels })));
-  assert.deepEqual(html.querySelectorAll("summary > b").map((title) => title.textContent), ["Population", "Life expectancy at birth", "Birth rate", "Unemployment rate"]);
+  assert.deepEqual(html.querySelectorAll("summary > b").map((title) => title.textContent), ["Population", "Life expectancy", "Birth rate", "Unemployment"]);
   assert.equal(html.querySelectorAll("details.source-row[open]").length, 1);
 });
 
