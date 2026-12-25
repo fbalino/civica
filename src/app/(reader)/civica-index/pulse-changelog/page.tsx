@@ -7,7 +7,6 @@ import { PageHeader } from "@/components/PageHeader";
 import {
   getPulseV2Changelog,
 } from "@/lib/db/queries-pulse-v2";
-import { pulse } from "@/lib/content/site-state";
 import {
   loadPulseReviewSlaReport,
   type PulseReviewSlaReport,
@@ -20,7 +19,7 @@ import {
   requireBoundedPulseChangelogPage,
 } from "./query";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
-import { Tag } from "@/components/editorial/Tag";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/pulse-changelog.css";
 
@@ -108,12 +107,8 @@ export default async function PulseChangelogPage({
     <>
       <PageHeader
         titleId="pulse-changelog-hero-title"
-        title={
-          <>
-            Pulse changelog
-            {pulse.status === "beta" ? <Tag >Beta</Tag> : null}
-          </>
-        }
+        title="Pulse changelog"
+        breadcrumbs={[{ label: "Civica Index", href: "/civica-index" }, { label: "Pulse changelog" }]}
         description={
           <>
             Experimental, model-assisted governance-event classifications.{" "}
@@ -124,12 +119,15 @@ export default async function PulseChangelogPage({
 
       <EditorialPage width="full">
         <Notice tone="warning">
-          The Civica Pulse Beta is an experimental event ledger, not a live or
+        The Civica Pulse Beta is an experimental event ledger, not a live or
           continuous measure of governance change. The entries below reflect the
           most recent completed data available to this page. Under the current
           review contract, {reviewCompletenessNote} Pre-contract review items
           remain unpublished in a separate legacy quarantine and are not
-          described as reviewed or rejected. Under the current pipeline
+          described as reviewed or rejected.
+      </Notice>
+      <Disclosure className="pulse-review-rules" summary="What is reviewed before it is published">
+        <p>Under the current pipeline
           contract, high-positive, severe-negative, and catastrophic-negative
           classifications; deadlocks/no quorum; and weak or degraded majorities
           paired with a verifier objection (low confidence; a revised/rejected
@@ -143,8 +141,8 @@ export default async function PulseChangelogPage({
           generations; agreement labels are displayed conservatively when a
           literal voter count cannot be proven. See the{" "}
           <Link href="/civica-index/methodology/pulse">Pulse methodology</Link>{" "}
-          for the full pipeline.
-        </Notice>
+          for the full pipeline.</p>
+      </Disclosure>
 
         <PulseChangelogFilterClient
           events={events}

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataTable } from "@/components/editorial/DataTable";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import {
-  ReaderSidebar,
-  type ReaderSidebarItem,
-} from "@/components/editorial/ReaderSidebar";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { BarCell, BarList } from "@/components/charts/distribution";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import rawReport from "@/lib/provenance/domain-coverage.generated.json";
 import type { DomainCoverageReport } from "@/lib/provenance/domain-coverage";
 import { Tag } from "@/components/editorial/Tag";
@@ -35,25 +33,29 @@ const date = (value: string | null) =>
 
 const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
   { id: "snapshot", label: "Current snapshot" },
-  ...report.domains.map((domain) => ({ id: domain.id, label: domain.label })),
-  { id: "thresholds", label: "Thresholds" },
+  ...report.domains.map((domain, i) => ({ id: domain.id, label: domain.label, group: i === 0 ? "The domains" : undefined })),
+  { id: "thresholds", label: "Thresholds", group: "The report" },
   { id: "machine-readable", label: "Machine-readable" },
 ];
 
+const complete = report.domains.filter((domain) => domain.jurisdictionsCovered === report.scope.eligibleJurisdictions).length;
+
 export default function SourceCoveragePage() {
   return (
-    <EditorialPage className="methodology-layout">
-      <ReaderSidebar items={SIDEBAR_ITEMS} className="methodology-sidebar" />
-      <article className="methodology-content">
-        <SmartBreadcrumbs />
-        <h1 className="editorial-page-title">Source coverage by domain</h1>
-        <p className="editorial-page-subtitle">
-          A generated operational view of where Civica has records, how complete
-          their important fields are, which source families support them, and
-          which gaps currently require attention.
-        </p>
-
-        {/* PUBLIC_CLAIM: methodology.domain-source-coverage */}
+    <MethodologyLayout
+      header={{
+        title: "Source coverage by domain",
+        breadcrumbs: [{ label: "Methodology", href: "/methodology" }, { label: "Source coverage" }],
+        description: (
+          <>
+            A generated operational view of where Civica has records, how complete their important fields are, which
+            source families support them, and which gaps currently require attention.
+          </>
+        ),
+      }}
+      items={SIDEBAR_ITEMS}
+    >
+      {/* PUBLIC_CLAIM: methodology.domain-source-coverage */}
         <section id="snapshot" className="editorial-section">
           <h2>Current snapshot</h2>
           <p>
@@ -64,6 +66,17 @@ export default function SourceCoveragePage() {
             <code>{report.scope.jurisdictionTaxonomy}</code>.
           </p>
           <p>{report.scope.rule}</p>
+          <BarList
+            title={`${complete} of ${report.domains.length} domains have a record for every eligible country`}
+            description={`Sovereign states with at least one record, out of ${number.format(report.scope.eligibleJurisdictions)}.`}
+            source={<>Civica database, read {date(report.generatedAt)} UTC. Counted by Civica.</>}
+            measure="Sovereign states with a record"
+            rowName="Domain"
+            outOf={report.scope.eligibleJurisdictions}
+            rows={[...report.domains]
+              .sort((a, b) => b.jurisdictionsCovered - a.jurisdictionsCovered)
+              .map((domain) => ({ id: domain.id, label: domain.label, value: domain.jurisdictionsCovered }))}
+          />
           <DataTable
             caption="Coverage of the nine domains"
             captionHidden
@@ -86,9 +99,22 @@ export default function SourceCoveragePage() {
           />
         </section>
 
-        {report.domains.map((domain) => (
-          <section id={domain.id} className="editorial-section" key={domain.id}>
-            <h2>{domain.label}</h2>
+        <section className="editorial-section">
+          <h2>The domains</h2>
+          <p>
+            Each one opens to its alerts, the completeness of its fields, its sources and their last successful run, and
+            its known gaps.
+          </p>
+          {report.domains.map((domain) => (
+            <Disclosure
+              key={domain.id}
+              summary={<h3 id={domain.id}>{domain.label}</h3>}
+              meta={
+                <Tag tone={domain.status === "current" ? "success" : "warning"}>
+                  {domain.alerts.length > 0 ? `${domain.alerts.length} ${domain.alerts.length === 1 ? "alert" : "alerts"}` : "Current"}
+                </Tag>
+              }
+            >
             <p>
               {number.format(domain.recordCount)} {domain.recordLabel};{" "}
               {number.format(domain.jurisdictionsCovered)} of{" "}
@@ -109,7 +135,7 @@ export default function SourceCoveragePage() {
               Below-threshold domains remain visible with this status and their
               known gaps; they are not described as complete.
             </p>
-            <h3>Field completeness</h3>
+            <h4>Field completeness</h4>
             <DataTable
               caption="Fields of this domain"
               captionHidden
@@ -119,10 +145,10 @@ export default function SourceCoveragePage() {
                 { id: "field", label: "Field", cell: (metric) => metric.label },
                 { id: "complete", label: "Complete", numeric: true, cell: (metric) => number.format(metric.complete) },
                 { id: "total", label: "Total", numeric: true, cell: (metric) => number.format(metric.total) },
-                { id: "share", label: "Share", numeric: true, cell: (metric) => <>{metric.percent.toFixed(1)}%</> },
+                { id: "share", label: "Share", numeric: true, cell: (metric) => (<BarCell value={metric.percent} max={100} open>{metric.percent.toFixed(1)}%</BarCell>) },
               ]}
             />
-            <h3>Source families and freshness</h3>
+            <h4>Source families and freshness</h4>
             <DataTable
               caption="Sources of this domain"
               captionHidden
@@ -136,14 +162,15 @@ export default function SourceCoveragePage() {
                       {source.lastSuccessfulRun ? " UTC" : ""}</>) },
               ]}
             />
-            <h3>Known gaps</h3>
+            <h4>Known gaps</h4>
             <ul>
               {domain.knownGaps.map((gap) => (
                 <li key={gap}>{gap}</li>
               ))}
             </ul>
-          </section>
-        ))}
+            </Disclosure>
+          ))}
+        </section>
 
         <section id="thresholds" className="editorial-section">
           <h2>How alerts work</h2>
@@ -174,7 +201,6 @@ export default function SourceCoveragePage() {
             level.
           </p>
         </section>
-      </article>
-    </EditorialPage>
+      </MethodologyLayout>
   );
 }

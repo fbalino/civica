@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { EigenvalueChart } from "@/components/methodology/EigenvalueChart";
+import { ScreeChart } from "@/components/charts/distribution";
 import { civicaIndex } from "@/lib/content/site-state";
 import pcaAnalysis from "@/lib/ci/pca-analysis.generated.json";
 import { Table, DataTable } from "@/components/editorial/DataTable";
-import "@/app/styles/routes/index-methodology.css";
 
 export const metadata: Metadata = {
   title: "Historical PCA Weight Record — Civica Index",
@@ -97,6 +94,11 @@ const EIGENVALUES: EigenRow[] = pcaAnalysis.eigenvalues.map((e) => ({
   cumulative: e.cumulative,
 }));
 
+/** The figure's own rows, for a reader who wants to work with them. */
+const EIGENVALUE_CSV = `data:text/csv;charset=utf-8,${encodeURIComponent(
+  ["principal_component,eigenvalue,cumulative_variance", ...EIGENVALUES.map((r) => `${r.pc},${r.eigenvalue},${r.cumulative}`)].join("\n"),
+)}`;
+
 interface CorrRow {
   dim: string;
   democratic_quality: number;
@@ -150,32 +152,31 @@ export default function PcaAppendixPage() {
   const state = { civicaIndex };
 
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <SmartBreadcrumbs />
-
-        <h1 className="editorial-page-title">Historical PCA weight record</h1>
-        <div className="editorial-page-meta">
-          <span>Empirical weight derivation</span>
-          <span>·</span>
-          <span>Run: {pca.lastRunDate}</span>
-          <span>·</span>
-          <span>n = {pca.panelSize} countries</span>
-        </div>
-
-        <p className="meth-abstract">
-          This page preserves the limited 2023 cross-section that informed
-          the archived Beta weights. It documents the arithmetic and its
-          boundaries; it does not validate a general governance factor or
-          establish a longitudinal weighting model.
-        </p>
-
-        {/* ────────────────────────────────────────────────────── */}
+    <MethodologyLayout
+      header={{
+        title: "Historical PCA weight record",
+        breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology", href: "/civica-index/methodology" }, { label: "PCA appendix" }],
+        description: (
+          <>
+            This page preserves the limited 2023 cross-section that informed the archived Beta weights. It documents the
+            arithmetic and its boundaries; it does not validate a general governance factor or establish a longitudinal
+            weighting model.
+          </>
+        ),
+      }}
+      facts={[
+        "Empirical weight derivation",
+        <>Run: {pca.lastRunDate}</>,
+        <span key="n">n = {pca.panelSize} countries</span>,
+      ]}
+      items={SECTIONS}
+    >
+      {/* ────────────────────────────────────────────────────── */}
         {/* Section 1 — Headline finding (TSX: prose + adopted-weights
             table reading from civicaIndex.dimensions) */}
         <section id="summary" className="editorial-section">
           <h2>
-            <span className="meth-num">Section 1</span>Headline finding
+            Section 1 · Headline finding
           </h2>
           <p>
             Within this {pca.panelSize}-country 2023 cross-section, the{" "}
@@ -269,7 +270,7 @@ export default function PcaAppendixPage() {
         {/* Section 3 — Correlation matrix (TSX: 4×4 table) */}
         <section id="correlations" className="editorial-section">
           <h2>
-            <span className="meth-num">Section 3</span>Correlation matrix
+            Section 3 · Correlation matrix
           </h2>
           <p>
             Pearson correlations between the{" "}
@@ -316,7 +317,7 @@ export default function PcaAppendixPage() {
         {/* Section 4 — Eigenvalues + scree (TSX: table + inline-SVG chart) */}
         <section id="eigenvalues" className="editorial-section">
           <h2>
-            <span className="meth-num">Section 4</span>Eigenvalues &amp; variance
+            Section 4 · Eigenvalues &amp; variance
           </h2>
           <p>
             PCA on the standardized panel (mean 0, variance 1 per
@@ -340,12 +341,17 @@ export default function PcaAppendixPage() {
             plot describes the same sample result:
           </p>
 
-          <EigenvalueChart
-            data={EIGENVALUES.map((r) => ({
-              pc: r.pc,
-              eigenvalue: r.eigenvalue,
-              cumulative: r.cumulative,
-            }))}
+          <ScreeChart
+            title={`In this sample the first component carries ${pc1VariancePct}% of the variance`}
+            description="Eigenvalue of each component beside the Kaiser threshold, and the variance added up."
+            source={
+              <>
+                Archived PCA output, <a href="#reproduction">reproduced as described below</a>.{" "}
+                <a href={EIGENVALUE_CSV} download="civica-pca-eigenvalues.csv">Download PCA figure CSV</a>.
+              </>
+            }
+            notes="The figure is omitted when archived component rows are unavailable. It does not imply a retained component or a zero eigenvalue."
+            components={EIGENVALUES.map((r) => ({ id: r.pc, eigenvalue: r.eigenvalue, share: r.varExplained }))}
           />
         </section>
 
@@ -353,7 +359,7 @@ export default function PcaAppendixPage() {
         {/* Section 5 — PC loadings (TSX: 4×4 table) */}
         <section id="loadings" className="editorial-section">
           <h2>
-            <span className="meth-num">Section 5</span>PC loadings
+            Section 5 · PC loadings
           </h2>
           <p>
             How much each dimension contributes to each principal
@@ -403,8 +409,8 @@ export default function PcaAppendixPage() {
 
         {/* Cite */}
         <section id="cite" className="editorial-section">
-          <h2>Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas Methodology — PCA appendix"
             pageTitle="PCA appendix"
             url="https://civicaatlas.org/civica-index/methodology/pca-appendix"
@@ -423,7 +429,6 @@ export default function PcaAppendixPage() {
             Peer-grouping methodology →
           </Link>
         </nav>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }

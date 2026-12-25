@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { peerGrouping, civicaIndex } from "@/lib/content/site-state";
 import { Notice } from "@/components/editorial/Notice";
@@ -48,23 +46,20 @@ export default function PeerGroupingMethodologyPage() {
   const state = { peerGrouping, civicaIndex };
 
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <SmartBreadcrumbs />
-
-        <h1 className="editorial-page-title">Peer grouping in Civica</h1>
-        <p className="editorial-page-subtitle">
-          Why countries are compared the way they are.
-        </p>
-        <div className="editorial-page-meta">
-          <span>Methodology {peerGrouping.version}</span>
-          <span>·</span>
-          <span>Version date {peerGrouping.adoptedAt}</span>
-          <span>·</span>
-          <span>{reviewStatusLabel}</span>
-        </div>
-
-        <Notice tone="warning">
+    <MethodologyLayout
+      header={{
+        title: "Peer grouping in Civica",
+        breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology", href: "/civica-index/methodology" }, { label: "Peer grouping" }],
+        description: "Why countries are compared the way they are.",
+      }}
+      facts={[
+        <>Methodology {peerGrouping.version}</>,
+        <>Version date {peerGrouping.adoptedAt}</>,
+        reviewStatusLabel,
+      ]}
+      items={SECTIONS}
+    >
+      <Notice tone="warning">
           <strong>{reviewStatusLabel}.</strong>{" "}
           This methodology page is published in {peerGrouping.version} form
           before external comparative-politics review. Material revisions, if
@@ -85,12 +80,13 @@ export default function PeerGroupingMethodologyPage() {
             file="content/methodology-peer-grouping.md"
             stats={null}
             state={state as unknown as Record<string, unknown>}
+          fold={{ keep: 2, open: ["references"] }}
           />
         </section>
 
         <section className="editorial-section" id="cite">
-          <h2>Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas Methodology — Peer grouping"
             pageTitle="Peer grouping"
             url="https://civicaatlas.org/civica-index/methodology/peer-grouping"
@@ -106,7 +102,6 @@ export default function PeerGroupingMethodologyPage() {
             Pulse methodology →
           </Link>
         </footer>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }

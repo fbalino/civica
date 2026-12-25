@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import {
   disputeSla,
@@ -37,28 +35,22 @@ export default function PoliciesPage() {
   const state = { disputeSla, reconciliation, pulse, peerGrouping, civicaIndex };
 
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <SmartBreadcrumbs />
-
-        <h1 className="editorial-page-title">Research publication policies</h1>
-        <p className="editorial-page-subtitle">
-          Corrections, retractions, versioning, and known limitations —
-          one policy for every Civica research artifact.
-        </p>
-        <div className="editorial-page-meta">
-          <span>Institutional posture</span>
-          <span>·</span>
-          <span>Policy {PUBLICATION_POLICY_META.version}</span>
-          <span>·</span>
-          <span>Effective {PUBLICATION_POLICY_META.effectiveDate}</span>
-          <span>·</span>
-          <span>Reconciliation {reconciliation.version}</span>
-          <span>·</span>
-          <span>Pulse taxonomy {pulse.taxonomy.version}</span>
-        </div>
-
-        <Notice tone="warning">
+    <MethodologyLayout
+      header={{
+        title: "Research publication policies",
+        breadcrumbs: [{ label: "Policies" }],
+        description: "Corrections, retractions, versioning, and known limitations — one policy for every Civica research artifact.",
+      }}
+      facts={[
+        "Institutional posture",
+        <>Policy {PUBLICATION_POLICY_META.version}</>,
+        <>Effective {PUBLICATION_POLICY_META.effectiveDate}</>,
+        <>Reconciliation {reconciliation.version}</>,
+        <>Pulse taxonomy {pulse.taxonomy.version}</>,
+      ]}
+      items={SECTIONS}
+    >
+      <Notice tone="warning">
           <strong>Pre-launch, single-maintainer project.</strong> The response
           targets on this page are best-effort, calendar-day targets for a
           single-maintainer research project, not a staffed service-level
@@ -78,8 +70,8 @@ export default function PoliciesPage() {
         </section>
 
         <section className="editorial-section" id="cite">
-          <h2>Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas — Research publication policies"
             pageTitle="Research publication policies"
             url="https://civicaatlas.org/policies"
@@ -94,7 +86,6 @@ export default function PoliciesPage() {
             Reconciliation disputes log →
           </Link>
         </footer>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }

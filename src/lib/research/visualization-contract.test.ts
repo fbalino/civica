@@ -56,8 +56,10 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "ResearchVisualizationDisclosure",
     ],
     "index-methodology-weights": [
-      "meth-weights-bar",
-      "ResearchVisualizationDisclosure",
+      "<WeightsBar",
+      "source={",
+      "notes=",
+      "dimension-weights-table",
     ],
     "indicator-history": [
       "IndicatorTrendChart",
@@ -77,10 +79,12 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "ScorePosition",
       "ResearchVisualizationDisclosure",
     ],
-    "pca-eigenvalue": ["EigenvalueChart", "ResearchVisualizationDisclosure"],
+    "pca-eigenvalue": ["<ScreeChart", "source={", "notes=", "Download PCA figure CSV"],
     "pulse-backtest-trajectories": [
-      "TrajectorySparkline",
-      "ResearchVisualizationDisclosure",
+      "<EventTrajectories",
+      "source={",
+      "notes=",
+      "/licensing#rights-manifest",
     ],
   };
 
@@ -114,12 +118,6 @@ test("data-access links reach a table or an endpoint that still answers", () => 
 });
 
 test("the PCA figure's source link points at a section that exists", () => {
-  const chart = readFileSync(
-    resolve(projectRoot, "src/components/methodology/EigenvalueChart.tsx"),
-    "utf8",
-  );
-  const anchor = /pca-appendix#([a-z-]+)/.exec(chart)?.[1];
-  assert.ok(anchor);
   const appendix = readFileSync(
     resolve(
       projectRoot,
@@ -127,6 +125,9 @@ test("the PCA figure's source link points at a section that exists", () => {
     ),
     "utf8",
   );
+  const chart = appendix.slice(appendix.indexOf("<ScreeChart"));
+  const anchor = /href="#([a-z-]+)"/.exec(chart)?.[1];
+  assert.ok(anchor);
   const prose = readFileSync(
     resolve(projectRoot, "content/methodology-pca-appendix.md"),
     "utf8",

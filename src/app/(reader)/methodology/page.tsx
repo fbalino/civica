@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import {
-  ReaderSidebar,
-  type ReaderSidebarItem,
-} from "@/components/editorial/ReaderSidebar";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
+import { LinkRows } from "@/components/editorial/LinkRows";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { civicaIndex, pulse } from "@/lib/content/site-state";
-import { Tag } from "@/components/editorial/Tag";
 
 export const metadata: Metadata = {
   title: "Methodology — How Civica Builds Its Data",
@@ -183,20 +178,20 @@ const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
 
 export default function MethodologyHubPage() {
   return (
-    <EditorialPage className="methodology-layout">
-      <ReaderSidebar items={SIDEBAR_ITEMS} className="methodology-sidebar" />
-
-      <article className="methodology-content">
-        <SmartBreadcrumbs />
-        <h1 className="editorial-page-title">Methodology</h1>
-        {/* PUBLIC_CLAIM: methodology.decision-coverage */}
-        <p className="editorial-page-subtitle">
-          Load-bearing research and reconciliation decisions are documented as
-          versioned records alongside the implementation they describe. This
-          page indexes the methodology documents currently published on the site.
-        </p>
-
-        {SECTIONS.map((section) => (
+    <MethodologyLayout
+      header={{
+        title: "Methodology",
+        // PUBLIC_CLAIM: methodology.decision-coverage
+        description: (
+          <>
+            Load-bearing research and reconciliation decisions are documented as versioned records alongside the
+            implementation they describe. This page indexes the methodology documents currently published on the site.
+          </>
+        ),
+      }}
+      items={SIDEBAR_ITEMS}
+    >
+      {SECTIONS.map((section) => (
           <section
             key={section.id}
             id={section.id}
@@ -205,70 +200,11 @@ export default function MethodologyHubPage() {
           >
             <h2 id={`${section.id}-heading`}>{section.heading}</h2>
             <p>{section.intro}</p>
-            {section.entries.length > 0 && (
-              <ul
-                style={{
-                  listStyle: "none",
-                  padding: 0,
-                  margin: "var(--s-3) 0 0 0",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--s-2)",
-                }}
-              >
-                {section.entries.map((entry) => (
-                  <li key={entry.href}>
-                    <Link
-                      href={entry.href}
-                      className="methodology-hub-entry"
-                      style={{
-                        display: "block",
-                        padding: "var(--s-3) var(--s-4)",
-                        border: "1px solid var(--rule-hair)",
-                        textDecoration: "none",
-                        color: "inherit",
-                        transition: "border-color 0.15s ease",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "baseline",
-                          gap: "var(--s-1)",
-                          marginBottom: "var(--s-1)",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <h3
-                          style={{
-                            fontSize: "var(--text-18)",
-                            fontWeight: "var(--weight-head)",
-                            margin: 0,
-                            color: "var(--ink-1)",
-                          }}
-                        >
-                          {entry.title}
-                        </h3>
-                        {entry.beta && (
-                          <Tag >Beta</Tag>
-                        )}
-                      </div>
-                      <p
-                        style={{
-                          fontSize: "var(--text-16)",
-                          color: "var(--ink-2)",
-                          lineHeight: "var(--lead-text)",
-                          margin: 0,
-                        }}
-                      >
-                        {entry.blurb}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+            <LinkRows
+            label={section.heading}
+            rows={section.entries.map(({ href, title, blurb, beta }) => ({ href, title, text: blurb, meta: beta ? "Beta" : undefined }))}
+          />
+        </section>
         ))}
 
         {/* "BETA meaning" + "Not yet published" prose-only sections —
@@ -298,17 +234,15 @@ export default function MethodologyHubPage() {
         <section
           id="cite"
           className="editorial-section"
-          aria-labelledby="cite-heading"
         >
-          <h2 id="cite-heading">Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas Methodology — Methodology hub"
             pageTitle="Methodology hub"
             url="https://civicaatlas.org/methodology"
             dataVintage={civicaIndex.lastRevisionIso}
           />
         </section>
-      </article>
-    </EditorialPage>
+      </MethodologyLayout>
   );
 }

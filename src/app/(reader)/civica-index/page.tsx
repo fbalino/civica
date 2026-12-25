@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/editorial/Button";
+import { LinkRows } from "@/components/editorial/LinkRows";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { Note } from "@/components/editorial/Notice";
-import "@/app/styles/routes/index-methodology.css";
 
 export const metadata: Metadata = {
   title: "Civica Index Research Status",
@@ -26,26 +25,23 @@ const sections = [
 
 export default function CivicaIndexStatusPage() {
   return (
-    <MethodologyLayout items={sections}>
-      <SmartBreadcrumbs />
-      <h1 className="editorial-page-title">Civica Index research status</h1>
-      <div className="editorial-page-meta">
-        <span>Internal testing finished</span>
-        <span>·</span>
-        <span>No version recommended</span>
-        <span>·</span>
-        <span>Outside review not done yet</span>
-      </div>
-
-      <p>
-        Civica tested the Index against simpler alternatives. None earned a
-        recommendation, so Civica publishes the established sources side by
-        side instead. One narrow use is still open: whether a summary score
-        saves experienced readers time. No readers have taken that test yet.
-      </p>
-
+    <MethodologyLayout
+      header={{
+        title: "Civica Index research status",
+        breadcrumbs: [{ label: "Civica Index" }],
+        description: (
+          <>
+            Civica tested the Index against simpler alternatives. None earned a recommendation, so Civica publishes the
+            established sources side by side instead. One narrow use is still open: whether a summary score saves
+            experienced readers time. No readers have taken that test yet.
+          </>
+        ),
+      }}
+      facts={["Internal testing finished", "No version recommended", "Outside review not done yet"]}
+      items={sections}
+    >
       {/* PUBLIC_CLAIM: index.public-disposition */}
-      <p className="meth-abstract">{INDEX_DISPOSITION.publicSummary}</p>
+      <p className="document-lede">{INDEX_DISPOSITION.publicSummary}</p>
 
       <section id="disposition" className="editorial-section">
         <h2>Current public disposition</h2>
@@ -73,23 +69,13 @@ export default function CivicaIndexStatusPage() {
 
       <section id="evidence" className="editorial-section">
         <h2>Evidence record</h2>
-        <ul>
-          <li>
-            <Link href="/civica-index/methodology#disposition">
-              Methodology and disposition
-            </Link>
-          </li>
-          <li>
-            <Link href="/civica-index/replication">
-              Replication and external-review status
-            </Link>
-          </li>
-          <li>
-            <Link href="/civica-index/corrections">
-              Corrections and disputes
-            </Link>
-          </li>
-        </ul>
+        <LinkRows
+          rows={[
+            { href: "/civica-index/methodology#disposition", title: "Methodology and disposition", text: "What the Index measured, how, and why it is not a recommended ranking." },
+            { href: "/civica-index/replication", title: "Replication and external-review status", text: "What the frozen packet contains, and what still needs an independent reader." },
+            { href: "/civica-index/corrections", title: "Corrections and disputes", text: "Report a problem, and read what was reported before." },
+          ]}
+        />
       </section>
 
       <section id="reconsideration" className="editorial-section">

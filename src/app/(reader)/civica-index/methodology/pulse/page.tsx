@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { pulse, disputeSla } from "@/lib/content/site-state";
@@ -17,7 +15,6 @@ import {
 } from "@/lib/pulse/v2/source-coverage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { publisherLink } from "@/lib/rights/publisher-links";
-import { Tag } from "@/components/editorial/Tag";
 import { Notice } from "@/components/editorial/Notice";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -239,25 +236,24 @@ export default async function PulseMethodologyPage() {
   const state = { pulse, disputeSla };
 
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <SmartBreadcrumbs />
-
-        <h1 className="editorial-page-title">
-          Pulse methodology
-          {pulse.status === "beta" ? <Tag >Beta</Tag> : null}
-        </h1>
-        <p className="editorial-page-subtitle">
-          An experimental ledger of governance-relevant events, model-assisted
-          classifications, source links, and review state. API-only
-          per-dimension effects use method{" "}
-          <code>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.methodVersion}</code>{" "}
-          and are published only as experimental heuristics. The pipeline is
-          scheduled daily; published values reflect the most recent completed
-          run rather than a live or continuous governance measure.
-        </p>
-
-        <Notice tone="warning">
+    <MethodologyLayout
+      header={{
+        title: "Pulse methodology",
+        breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology", href: "/civica-index/methodology" }, { label: "Pulse" }],
+        description: (
+          <>
+            An experimental ledger of governance-relevant events, model-assisted classifications, source links, and
+            review state.
+          </>
+        ),
+      }}
+      facts={[
+        <>{pulse.status === "beta" ? "Beta, method " : "Method "}<code>{CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY.methodVersion}</code></>,
+        "Scheduled daily",
+      ]}
+      items={SECTIONS}
+    >
+      <Notice tone="warning">
           <strong>This is an experimental system.</strong> Pulse classifications
           and numeric effects have not completed independent review and should
           not be treated as established measurements. The current production
@@ -266,7 +262,12 @@ export default async function PulseMethodologyPage() {
           classifier and is not a graduation result.
         </Notice>
 
-        {/* Markdown body — content/methodology-pulse.md is the prose
+        <p className="document-lede">
+        API-only per-dimension effects are published only as experimental heuristics. The pipeline is scheduled daily;
+        published values reflect the most recent completed run rather than a live or continuous governance measure.
+      </p>
+
+      {/* Markdown body — content/methodology-pulse.md is the prose
             source of truth for sections 1–15. Wrapped in
             .editorial-section so descendant h2/p/ul/table inherit
             shells.css typography. Per content-templating audit
@@ -277,6 +278,7 @@ export default async function PulseMethodologyPage() {
             stats={null}
             state={state as unknown as Record<string, unknown>}
             ctx={ctx}
+          fold={{ keep: 1, open: ["known-limitations"] }}
           />
         </section>
 
@@ -284,8 +286,8 @@ export default async function PulseMethodologyPage() {
           className="editorial-section"
           id="cite"
         >
-          <h2>Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas Methodology — Pulse methodology (Beta)"
             pageTitle="Pulse methodology"
             url="https://civicaatlas.org/civica-index/methodology/pulse"
@@ -306,7 +308,6 @@ export default async function PulseMethodologyPage() {
           <Link href="/civica-index/pulse-changelog">Pulse changelog</Link>
           <Link href="/civica-index/corrections">Corrections form</Link>
         </nav>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }
