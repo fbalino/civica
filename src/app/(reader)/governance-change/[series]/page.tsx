@@ -13,7 +13,7 @@ import { absoluteUrl } from "@/lib/site";
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the
-// nightly warm-up) and is then served from the page cache.
+// nightly rebuild) and is then served from the page cache.
 export async function generateStaticParams(): Promise<{ series: string }[]> {
   return [];
 }

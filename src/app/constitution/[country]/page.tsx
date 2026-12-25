@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import {
   ComparedCountryBar,
   ComparedCountryNames,
@@ -18,24 +18,39 @@ import { getJurisdictionRow } from "@/lib/db/queries-jurisdictions";
 import { withOg } from "@/lib/og";
 import { absoluteUrl } from "@/lib/site";
 
-// Served from the page cache. The page belongs to its country's page group,
-// so operations.refresh-pages rebuilds it only when that country's data
-// changed (APR-D179). Compared countries (`?c=`) and the topic (`?topic=`)
+// Served from the page cache. operations.refresh-pages rebuilds it only when
+// that constitution, or the list of countries offered for comparison, changed
+// (APR-D179). Compared countries (`?c=`) and the topic (`?topic=`)
 // are read in the browser, so no query string reaches this render.
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the
-// nightly warm-up) and is then served from the page cache.
+// nightly rebuild) and is then served from the page cache.
 export async function generateStaticParams(): Promise<{ country: string }[]> {
   return [];
 }
+
+/** One read shared by the metadata and the page. */
+const loadConstitution = cache((slug: string) =>
+  getConstitutionWithArticles(slug, { throwOnError: true }),
+);
 
 type Props = { params: Promise<{ country: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: slug } = await params;
-  const country = await getJurisdictionRow(slug);
+  const [country, constitution] = await Promise.all([
+    getJurisdictionRow(slug),
+    loadConstitution(slug),
+  ]);
   if (!country) return { title: "Country Not Found" };
+  if (!constitution) {
+    return {
+      title: `No constitution on file for ${country.name}`,
+      description: `Civica has no full-text constitution for ${country.name}.`,
+      robots: { index: false, follow: true },
+    };
+  }
   const title = `${country.name} constitution`;
   const url = absoluteUrl(constitutionReaderPath([slug]));
   return {
@@ -54,7 +69,7 @@ export default async function ConstitutionReaderPage({ params }: Props) {
   const { country: slug } = await params;
   const [country, constitution, indexed] = await Promise.all([
     getJurisdictionRow(slug),
-    getConstitutionWithArticles(slug, { throwOnError: true }),
+    loadConstitution(slug),
     getIndexedConstitutionCountries({ throwOnError: true }),
   ]);
   if (!country) notFound();

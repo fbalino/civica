@@ -3,7 +3,6 @@ import { getGovernmentTaxonomyGroupingLabel, type GovernmentTaxonomyLens } from 
 import { getMaterialMetricPeerCohort, materialPeerBand } from "@/lib/peer-grouping/material-metric-cohort";
 import { buildGovernmentClassificationMap } from "./government-taxonomy";
 import { db } from "./index";
-import { jurisdictions } from "./schema";
 import { resultRows } from "./rows";
 
 export async function getMetricStripData(

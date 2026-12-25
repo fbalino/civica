@@ -1,8 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "./index";
-import { toIso } from "./rows";
-import { jurisdictions } from "./schema";
-import { resultRows } from "./rows";
+import { resultRows, toIso } from "./rows";
 
 /**
  * Wide, one-row-per-country matrix backing the multi-column `/rankings`
