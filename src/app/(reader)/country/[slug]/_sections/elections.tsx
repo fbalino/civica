@@ -149,7 +149,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
             columns={[
               { id: "date", label: "Date", cell: ([first]) => sentenceCase(datedWords(first)) },
               { id: "name", label: "Election", cell: (day) => (day[0].how === APPOINTED ? renewed(day) : <>{votesInWords(day)}{remarkOn(day[0]) ? <span className="country-record__when">, {remarkOn(day[0])}</span> : null}</>) },
-              { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : day[0].state === "lapsed" ? "No result on record" : "To come") },
+              { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : day[0].state === "lapsed" ? <DataValueState status="missing" label="Not on record" reason="Nobody on record says whether this vote was held." /> : "To come") },
             ]}
           />
         </FigureSection>

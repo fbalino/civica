@@ -85,7 +85,7 @@ test("a chamber whose members were appointed stands in the list and is counted a
   const text = words(page(model({ past: [past("Kenya", "2024-01-01"), past("Zambia", "2024-09-02", { appointed: true, contests: [council] }), past("Sri Lanka", "2023-06-15", { contests: [{ id: "l", chamber: "Assembly" }, council] })] })));
   assert.match(text, /Past votes 2 votes, newest first/);
   assert.match(text, /2 past votes and 1 appointment of a chamber/);
-  assert.match(text, /2024 1 vote and 1 appointment of a chamber January 1 .*?September 2 Zambia Council Members appointed \. Nobody voted on this date\. 2023 1 vote/);
+  assert.match(text, /2024 1 vote and 1 appointment January 1 .*?September 2 Zambia Council Members appointed \. Nobody voted on this date\. 2023 1 vote/);
   // Of two chambers filled on one day, one was voted for.
   assert.match(text, /Sri Lanka Legislature, two chambers No turnout on record.*?Assembly No result by party in the election record.*?Council Members appointed/);
   assert.doesNotMatch(words(page(model({ past: [past("Kenya", "2024-01-01")] }))), /appointment/);

@@ -54,7 +54,7 @@ test("a date line that cannot be read is quoted, and never becomes nothing on re
   assert.match(text, /The CIA World Factbook expected the Parliament election in May 2025, and no result is on record\./);
   assert.match(text, /Of the presidential election the CIA World Factbook says: “scheduled for March\/April 2024, but not held because Ardenia is under martial law”\./);
   const table = section(government);
-  assert.match(table, /May 2025 Parliament election, expected by the CIA World Factbook, no result on record No result on record/);
+  assert.match(table, /May 2025 Parliament election, expected by the CIA World Factbook, no result on record Not on record\. Nobody on record says whether this vote was held/);
   assert.match(table, /says: “scheduled for March\/April 2024/);
   assert.doesNotMatch(table, /To come/);
   // Nothing but the words: they stand where the section would call itself empty.

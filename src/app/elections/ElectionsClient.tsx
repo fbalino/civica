@@ -38,11 +38,11 @@ const FIRST = 12;
 
 /** Members of some chambers are appointed. The day they were is in the list, and is no vote. */
 const isVote = ({ appointed }: PastElection) => !appointed;
-/** "43 votes and 1 appointment of a chamber". */
+/** "43 votes and 1 appointment". */
 function tally(rows: readonly PastElection[], noun: string): string {
   const votes = rows.filter(isVote).length;
   const appointments = rows.length - votes;
-  return [...(votes > 0 || appointments === 0 ? [plural(votes, noun)] : []), ...(appointments > 0 ? [`${plural(appointments, "appointment")} of a chamber`] : [])].join(" and ");
+  return [...(votes > 0 || appointments === 0 ? [plural(votes, noun)] : []), ...(appointments > 0 ? [plural(appointments, "appointment")] : [])].join(" and ");
 }
 const hasSeats = ({ contests = [] }: PastElection) => contests.some(({ results }) => results?.length);
 
@@ -201,7 +201,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
         <Checkbox label="Only with seats by party" checked={withSeats} onChange={(event) => setWithSeats(event.target.checked)} />
       </Filters>
       <p className="politics-count" role="status">
-        {tally(shown, "past vote")}
+        {tally(shown, "past vote")}{shown.every(isVote) ? null : " of a chamber"}
       </p>
       {years.length === 0 ? <EmptyState title={past.length === 0 ? "No past vote is on record." : "No past vote matches these filters."} /> : null}
       <div key={`${region} ${type} ${withSeats}`} className="politics-years">
