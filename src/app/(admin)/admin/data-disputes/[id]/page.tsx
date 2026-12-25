@@ -24,6 +24,7 @@ import {
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { TextArea } from "@/components/editorial/Field";
 
 export const metadata: Metadata = {
   title: "Dispute detail — Civica admin",
@@ -298,18 +299,12 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             action={`/api/admin/data-disputes/${dispute.id}`}
             className="admin-form"
           >
-            <div className="admin-field">
-              <label className="admin-field-label" htmlFor="notes">
-                Reviewer notes
-              </label>
-              <textarea
+            <TextArea label="Reviewer notes"
                 id="notes"
-                className="admin-textarea"
                 name="notes"
                 rows={4}
                 placeholder="Optional — e.g. 'Wikidata 2024 figure preferred; CIA prose appears to be 2017-vintage.'"
               />
-            </div>
 
             <input type="hidden" name="redirect" value="/admin/data-disputes" />
 

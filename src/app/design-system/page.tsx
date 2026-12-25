@@ -3,23 +3,18 @@ import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislat
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { Button } from "@/components/editorial/Button";
 import { SourceDot } from "@/components/SourceDot";
-import { TableScroll } from "@/components/editorial/TableScroll";
 import { DataValueState } from "@/components/DataValueState";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
 import { Plate } from "@/components/Plate";
 import { SectionNav } from "@/components/SectionNav";
-import { SegmentedControlDemo } from "./SegmentedControlDemo";
 import { IndicatorTrendChartDemo } from "./IndicatorTrendChartDemo";
 import { IdeologyCompassDemo } from "./IdeologyCompassDemo";
 import { Foundations } from "./Foundations";
 import { REGISTRY } from "./registry";
 import { RegistrySections } from "./registry/RegistrySection";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
-import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
-import { FieldLabel } from "@/components/editorial/FieldLabel";
-import { FilterChip } from "@/components/editorial/FilterChip";
 import { Note, Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/design-system.css";
 import "@/app/styles/routes/factbook.css";
@@ -32,11 +27,9 @@ const STACKING_LAYERS = [
   { token: "--z-popover", purpose: "Menus, selects, and transient drawers" },
   { token: "--z-tooltip", purpose: "Focused or pointer-following detail" },
   { token: "--z-overlay", purpose: "Non-modal overlay panels" },
-  { token: "--z-modal-backdrop", purpose: "Modal backdrops" },
   { token: "--z-modal", purpose: "Modal dialogs and lightboxes" },
   { token: "--z-toast", purpose: "System-wide transient notices" },
 ] as const;
-
 
 const SAMPLE_CHAMBER = {
   id: "sample-lower",
@@ -81,7 +74,6 @@ const SAMPLE_CHAMBER = {
     },
   ],
 };
-
 
 const SECTIONS = [
   { id: "colour", label: "Colour" },
@@ -155,71 +147,6 @@ export default function DesignSystemPage() {
         <section className="ds-section" id="components">
           <h2>Components</h2>
           <div className="ds-comp-grid">
-            <div className="ds-comp">
-              <h4>Filter chips</h4>
-              <div className="ds-row">
-                <FilterChip active href="/design-system">All</FilterChip>
-                <FilterChip active={false} href="/design-system">Europe</FilterChip>
-                <FilterChip active={false} href="/design-system">Parliamentary</FilterChip>
-                <FilterChip active={false} href="/design-system">Monarchy</FilterChip>
-              </div>
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Search field</h4>
-              <CountrySearchCombobox
-                countries={[]}
-                placeholder="Search countries, regions, institutions…"
-                ariaLabel="Search"
-              />
-              <SearchField
-                label="Directory search demonstration"
-                placeholder="Search a research directory…"
-              />
-            </div>
-
-            <div className="ds-comp">
-              <h4>Field label</h4>
-              <FieldLabel htmlFor="ds-field-label" required>Name</FieldLabel>
-              <SearchField
-                id="ds-field-label"
-                label="Name"
-                placeholder="The label above names this field"
-              />
-            </div>
-
-            <div className="ds-comp">
-              <h4>Segmented control</h4>
-              <SegmentedControlDemo />
-            </div>
-
-            <div className="ds-comp">
-              <h4>Wide table</h4>
-              <p className="ds-component-note">
-                A table wider than its column takes focus and scrolls with the
-                arrow keys. A table that fits adds no tab stop.
-              </p>
-              <TableScroll>
-                <table className="editorial-data-table">
-                  <thead>
-                    <tr>
-                      <th>Token</th>
-                      <th>Role</th>
-                      <th>Where it applies</th>
-                      <th>Defined in</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>--bar</td>
-                      <td>Height of the header and of the docked strip</td>
-                      <td>Anchors and keyboard focus on every page</td>
-                      <td>tokens.css</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </TableScroll>
-            </div>
 
             <div className="ds-comp ds-comp--wide" id="analytics-consent">
               <h4>Analytics consent bar</h4>
@@ -304,10 +231,6 @@ export default function DesignSystemPage() {
                 </div>
               </div>
             </div>
-
-            
-
-            
 
             <div className="ds-comp ds-comp--wide">
               <h4>Section header</h4>

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/editorial/Button";
+import { MultiSelect } from "@/components/editorial/MultiSelect";
+import { Toggle } from "@/components/editorial/Toggle";
+import { X } from "lucide-react";
 
 /* ── Filter model ───────────────────────────────────────────────────────
    Four advanced-filter categories layered over the region quick-filter that
@@ -29,8 +31,6 @@ interface FilterOption {
   value: string;
   /** Reader-facing label. */
   label: string;
-  /** editorial-chip tonal modifier applied when the chip is active. */
-  tone: string;
 }
 
 interface FilterGroupDef {
@@ -42,18 +42,18 @@ interface FilterGroupDef {
 
 /* World Bank income group — canonical sentence-case labels. */
 const INCOME_OPTIONS: FilterOption[] = [
-  { value: "Low income", label: "Low income", tone: "editorial-chip--rose" },
-  { value: "Lower middle income", label: "Lower middle income", tone: "editorial-chip--sand" },
-  { value: "Upper middle income", label: "Upper middle income", tone: "editorial-chip--sage" },
-  { value: "High income", label: "High income", tone: "editorial-chip--blue" },
+  { value: "Low income", label: "Low income" },
+  { value: "Lower middle income", label: "Lower middle income" },
+  { value: "Upper middle income", label: "Upper middle income" },
+  { value: "High income", label: "High income" },
 ];
 
 /* V-Dem Regimes of the World — canonical Title Case labels. */
 const REGIME_OPTIONS: FilterOption[] = [
-  { value: "Closed Autocracy", label: "Closed Autocracy", tone: "editorial-chip--rose" },
-  { value: "Electoral Autocracy", label: "Electoral Autocracy", tone: "editorial-chip--sand" },
-  { value: "Electoral Democracy", label: "Electoral Democracy", tone: "editorial-chip--sage" },
-  { value: "Liberal Democracy", label: "Liberal Democracy", tone: "editorial-chip--sage" },
+  { value: "Closed Autocracy", label: "Closed Autocracy" },
+  { value: "Electoral Autocracy", label: "Electoral Autocracy" },
+  { value: "Electoral Democracy", label: "Electoral Democracy" },
+  { value: "Liberal Democracy", label: "Liberal Democracy" },
 ];
 
 /* The hero's multi-select region chips are the region filter; the WB-region
@@ -98,94 +98,6 @@ export function totalActiveFilters(filters: FilterState): number {
   );
 }
 
-/** One dropdown: a compact trigger + a multi-select checklist popover. */
-function FilterDropdown({
-  group,
-  selected,
-  open,
-  onOpenChange,
-  onToggle,
-}: {
-  group: FilterGroupDef;
-  selected: Set<string>;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onToggle: (value: string) => void;
-}) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  // Close on outside click / Escape (Escape returns focus to the trigger).
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        onOpenChange(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onOpenChange(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, onOpenChange]);
-
-  return (
-    <div className="almanac-dd" ref={rootRef}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`almanac-dd__trigger${selected.size > 0 ? " is-active" : ""}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => onOpenChange(!open)}
-      >
-        {group.legend}
-        {selected.size > 0 && (
-          <span className="almanac-dd__count">{selected.size}</span>
-        )}
-        <span className="almanac-dd__caret" aria-hidden>
-          ▾
-        </span>
-      </button>
-      {open && (
-        <div
-          className="almanac-dd__menu"
-          role="listbox"
-          aria-multiselectable="true"
-          aria-label={`Filter by ${group.legend.toLowerCase()}`}
-        >
-          {group.options.map((opt) => {
-            const active = selected.has(opt.value);
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={active}
-                className={`almanac-dd__option${active ? " is-selected" : ""}`}
-                onClick={() => onToggle(opt.value)}
-              >
-                <span className="almanac-dd__check" aria-hidden>
-                  {active ? "✓" : ""}
-                </span>
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function AlmanacFilters({
   filters,
   onToggle,
@@ -196,9 +108,6 @@ export function AlmanacFilters({
   onToggle: (category: FilterCategory, value: string) => void;
   onClear: () => void;
 }) {
-  // One dropdown open at a time.
-  const [openCategory, setOpenCategory] = useState<FilterCategory | null>(null);
-
   // Active selections flattened (category order) for the removable-pill row.
   const activePills = FILTER_GROUPS.flatMap((group) =>
     group.options
@@ -210,14 +119,11 @@ export function AlmanacFilters({
     <section className="almanac-filters" aria-label="Filter countries">
       <div className="almanac-filters__bar">
         {FILTER_GROUPS.map((group) => (
-          <FilterDropdown
+          <MultiSelect
             key={group.category}
-            group={group}
+            label={group.legend}
+            options={group.options}
             selected={filters[group.category]}
-            open={openCategory === group.category}
-            onOpenChange={(next) =>
-              setOpenCategory(next ? group.category : null)
-            }
             onToggle={(value) => onToggle(group.category, value)}
           />
         ))}
@@ -226,20 +132,15 @@ export function AlmanacFilters({
       {activePills.length > 0 && (
         <div className="almanac-filters__pills">
           {activePills.map((pill) => (
-            <span
+            <Toggle
               key={`${pill.category}:${pill.value}`}
-              className={`editorial-chip ${pill.tone} almanac-filter-pill`}
+              on
+              aria-label={`Remove ${pill.label} filter`}
+              onClick={() => onToggle(pill.category, pill.value)}
             >
               {pill.label}
-              <button
-                type="button"
-                className="almanac-filter-pill__x"
-                aria-label={`Remove ${pill.label} filter`}
-                onClick={() => onToggle(pill.category, pill.value)}
-              >
-                ×
-              </button>
-            </span>
+              <X aria-hidden />
+            </Toggle>
           ))}
           <Button
             variant="text"

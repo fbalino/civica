@@ -31,27 +31,11 @@
       opacity var(--duration-quick) var(--ease-out);
   }
 
-  /* Active series: hairline picks up the neutral-active treatment. Off series:
-     muted + reduced-opacity swatch so the toggle state reads at a glance. */
-  .indicator-trend-chip.is-on {
-    border-color: var(--ink-3);
-    color: var(--ink-1);
-  }
-
-  .indicator-trend-chip.is-off {
-    color: var(--ink-3);
-    opacity: 0.6;
-  }
-
   .indicator-trend-chip-swatch {
     display: inline-block;
     width: 12px;
     height: 3px;
     flex: none;
-  }
-
-  .indicator-trend-chip.is-off .indicator-trend-chip-swatch {
-    opacity: 0.4;
   }
 
   .indicator-trend-range {

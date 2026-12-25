@@ -35,8 +35,8 @@ for (const theme of ["light", "dark"] as const satisfies Theme[]) {
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
     await setTheme(page, theme);
 
-    await expect(page.locator(".editorial-table-scroll")).toHaveCount(1);
-    const row = page.locator(".editorial-data-table tbody tr").first();
+    await expect(page.locator(".table-scroll")).toHaveCount(1);
+    const row = page.locator(".data-table tbody tr").first();
     const cells = row.locator(":scope > th, :scope > td");
     await expect(row).toBeVisible();
 

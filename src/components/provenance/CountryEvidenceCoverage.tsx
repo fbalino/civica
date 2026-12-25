@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { DataValueState } from "@/components/DataValueState";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import rawAudit from "@/lib/factbook/reconcile/reconciliation-audit.generated.json";
@@ -115,7 +115,7 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
   ];
 
   return (
-    <DataTable className="country-evidence-coverage-table">
+    <Table className="country-evidence-coverage-table">
       <thead>
         <tr>
           <th>Evidence property</th>
@@ -136,7 +136,7 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
           </tr>
         ))}
       </tbody>
-    </DataTable>
+    </Table>
   );
 }
 

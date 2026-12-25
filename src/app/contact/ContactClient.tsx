@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/editorial/Button";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Tag } from "@/components/editorial/Tag";
-import { FieldLabel } from "@/components/editorial/FieldLabel";
 import { Notice } from "@/components/editorial/Notice";
+import { FieldGroup, Radio, TextArea, TextField } from "@/components/editorial/Field";
 
 const SUBJECTS = [
   { value: "Data correction", label: "Data correction" },
@@ -88,15 +88,12 @@ export default function ContactClient() {
   // a value (previously a hardcoded "", which made the trap a no-op).
   const [trap, setTrap] = useState("");
 
-  const nameId = useId();
-  const emailId = useId();
-  const messageId = useId();
 
   // EXP-034: refs for moving focus to the first invalid field (or the error
   // summary as a fallback) on a failed submit, so keyboard/AT users land on
   // the problem instead of having to hunt for it.
   const summaryRef = useRef<HTMLDivElement>(null);
-  const firstChipRef = useRef<HTMLButtonElement>(null);
+  const firstChipRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
@@ -227,98 +224,59 @@ export default function ContactClient() {
               </div>
             ) : null}
 
-            <div className="contact-field">
-              <span className="contact-label" id="contact-category-label">
-                Category
-              </span>
-              <div
-                className="contact-chip-group"
-                role="group"
-                aria-labelledby="contact-category-label"
-                aria-describedby={errors.subject ? "contact-subject-error" : undefined}
-              >
-                {SUBJECTS.map((s, i) => {
-                  const active = values.subject === s.value;
-                  return (
-                    <button
-                      key={s.value}
-                      type="button"
-                      ref={i === 0 ? firstChipRef : undefined}
-                      onClick={() => setSubject(s.value)}
-                      aria-pressed={active}
-                      className={`editorial-chip contact-chip${active ? " editorial-chip--accent" : ""}`}
-                    >
-                      {s.label}
-                    </button>
-                  );
-                })}
-              </div>
-              {errors.subject && (
-                <div className="contact-error" id="contact-subject-error">{errors.subject}</div>
-              )}
-            </div>
+            <FieldGroup legend="Category" row error={errors.subject}>
+              {SUBJECTS.map((s, i) => (
+                <Radio
+                  key={s.value}
+                  name="category"
+                  ref={i === 0 ? firstChipRef : undefined}
+                  label={s.label}
+                  checked={values.subject === s.value}
+                  onChange={() => setSubject(s.value)}
+                />
+              ))}
+            </FieldGroup>
 
             <div className="contact-field contact-row">
               <div>
-                <FieldLabel htmlFor={nameId} required>
-                  Name
-                </FieldLabel>
-                <input
-                  id={nameId}
-                  type="text"
-                  ref={nameRef}
+                <TextField
+                label="Name"
+                required
+                error={errors.name}
+                ref={nameRef}
                   value={values.name}
                   onChange={handleChange("name")}
-                  className="contact-input"
-                  aria-invalid={!!errors.name}
-                  aria-describedby={errors.name ? `${nameId}-error` : undefined}
-                />
-                {errors.name && <div className="contact-error" id={`${nameId}-error`}>{errors.name}</div>}
+              />
               </div>
               <div>
-                <FieldLabel htmlFor={emailId} required>
-                  Email
-                </FieldLabel>
-                <input
-                  id={emailId}
-                  type="email"
+                <TextField
+                label="Email"
+                required
+                error={errors.email}
+                type="email"
                   ref={emailRef}
                   value={values.email}
                   onChange={handleChange("email")}
-                  className="contact-input"
-                  aria-invalid={!!errors.email}
-                  aria-describedby={errors.email ? `${emailId}-error` : undefined}
-                />
-                {errors.email && <div className="contact-error" id={`${emailId}-error`}>{errors.email}</div>}
+              />
               </div>
             </div>
 
             <div className="contact-field">
-              <FieldLabel htmlFor={messageId} required>
-                Message
-              </FieldLabel>
-              <textarea
-                id={messageId}
+              <TextArea
+                label="Message"
+                required
+                error={errors.message}
                 ref={messageRef}
                 value={values.message}
                 onChange={handleChange("message")}
-                className="contact-textarea"
-                aria-invalid={!!errors.message}
-                aria-describedby={errors.message ? `${messageId}-error` : undefined}
               />
-              {errors.message && (
-                <div className="contact-error" id={`${messageId}-error`}>{errors.message}</div>
-              )}
             </div>
 
             {state === "error" && serverError && (
-              <div role="alert" className="contact-alert">
-                <Notice tone="danger">{serverError}</Notice>
-              </div>
+              <Notice tone="danger" live="alert">{serverError}</Notice>
             )}
 
             <div className="contact-form-foot">
-              <span className="contact-required-hint">* required</span>
               <Button
                 type="submit"
                 variant="primary"

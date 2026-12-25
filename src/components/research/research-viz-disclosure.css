@@ -38,26 +38,11 @@
     color: var(--ink-1);
   }
 
-  .research-viz-disclosure__facts a,
-  .research-viz-disclosure__table summary {
+  .research-viz-disclosure__facts a {
     color: var(--ink-1);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.16em;
-  }
-
-  .research-viz-disclosure__table {
-    margin-top: var(--s-2);
-  }
-
-  .research-viz-disclosure__table summary {
-    cursor: pointer;
-    font-size: var(--text-13);
-    font-weight: var(--weight-label);
-  }
-
-  .research-viz-disclosure__table .editorial-table-scroll {
-    margin-top: var(--s-2);
   }
 
   @media (max-width: 640px) {

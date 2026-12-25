@@ -343,60 +343,31 @@ export default function PrivacyPage() {
             dek="This table states current behavior, including places where a provider controls retention or no automatic deletion period exists."
           />
 
-          <DataTable>
-            <caption>Reader and voluntary-submission data flows</caption>
-            <thead>
-              <tr>
-                <th>Flow</th>
-                <th>Data and purpose</th>
-                <th>Destination and access</th>
-                <th>Retention and deletion</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PUBLIC_PRIVACY_DATA_FLOWS.map((flow) => (
-                <tr key={flow.id}>
-                  <td>{flow.label}</td>
-                  <td>
-                    {flow.data} {flow.purpose}
-                  </td>
-                  <td>
-                    {flow.destinations} {flow.access}
-                  </td>
-                  <td>
-                    {flow.retention} {flow.deletion}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+          <DataTable
+            caption="Reader and voluntary-submission data flows"
+            narrow="stack"
+            rows={PUBLIC_PRIVACY_DATA_FLOWS}
+            rowKey={(flow) => flow.id}
+            columns={[
+              { id: "flow", label: "Flow", cell: (flow) => flow.label },
+              { id: "data-and-purpose", label: "Data and purpose", cell: (flow) => (<>{flow.data} {flow.purpose}</>) },
+              { id: "destination-and-access", label: "Destination and access", cell: (flow) => (<>{flow.destinations} {flow.access}</>) },
+              { id: "retention-and-deletion", label: "Retention and deletion", cell: (flow) => (<>{flow.retention} {flow.deletion}</>) },
+            ]}
+          />
 
           <h3>Internal operational and reviewer records</h3>
-          <DataTable>
-            <caption>Internal operational and reviewer data flows</caption>
-            <thead>
-              <tr>
-                <th>Flow</th>
-                <th>Purpose and safeguards</th>
-                <th>Retention and deletion</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PRIVACY_DATA_FLOWS.filter((flow) => !flow.publicSummary).map(
-                (flow) => (
-                  <tr key={flow.id}>
-                    <td>{flow.label}</td>
-                    <td>
-                      {flow.purpose} {flow.safeguards}
-                    </td>
-                    <td>
-                      {flow.retention} {flow.deletion}
-                    </td>
-                  </tr>
-                ),
-              )}
-            </tbody>
-          </DataTable>
+          <DataTable
+            caption="Internal operational and reviewer data flows"
+            narrow="stack"
+            rows={PRIVACY_DATA_FLOWS.filter((flow) => !flow.publicSummary)}
+            rowKey={(flow) => flow.id}
+            columns={[
+              { id: "flow", label: "Flow", cell: (flow) => flow.label },
+              { id: "purpose-and-safeguards", label: "Purpose and safeguards", cell: (flow) => (<>{flow.purpose} {flow.safeguards}</>) },
+              { id: "retention-and-deletion", label: "Retention and deletion", cell: (flow) => (<>{flow.retention} {flow.deletion}</>) },
+            ]}
+          />
 
           <p className="editorial-page-meta">
             Inventory {PRIVACY_DATA_HANDLING_VERSION}; effective{" "}

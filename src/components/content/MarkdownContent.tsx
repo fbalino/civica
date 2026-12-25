@@ -51,7 +51,7 @@ import {
 } from "@/lib/content/markdown/substitute";
 import { remarkCivicaAnchors } from "@/lib/content/markdown/remark-civica-anchors";
 import { stripHtmlComments } from "@/lib/content/markdown/strip-html-comments";
-import { TableScroll } from "@/components/editorial/TableScroll";
+import { Table } from "@/components/editorial/DataTable";
 
 export interface MarkdownContentProps {
   /** Path to the markdown file, relative to the project root.
@@ -234,9 +234,7 @@ export async function MarkdownContent({
       // `overflow-x: clip`.
       components={{
         table: ({ children }) => (
-          <TableScroll>
-            <table>{children}</table>
-          </TableScroll>
+          <Table>{children}</Table>
         ),
       }}
     >

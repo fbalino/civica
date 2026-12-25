@@ -308,20 +308,17 @@ function Sparklines() {
   return (
     <div>
       <ChartArrival>
-        <DataTable aria-label="Rule of Law, 1996 to 2024">
-          <thead>
-            <tr><th scope="col">Country</th><th scope="col">Rule of Law, 1996 to 2024</th><th scope="col" data-numeric="">2024</th></tr>
-          </thead>
-          <tbody>
-            {rows.map(({ slug, name, years, y2024 }) => (
-              <tr key={slug}>
-                <th scope="row">{name}</th>
-                <td><Sparkline label="Rule of Law" points={years} years={[1996, 2024]} range={WGI_RANGE} format={WGI_FORMAT} /></td>
-                <td data-numeric="">{formatChartValue(y2024.value, WGI_FORMAT)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          caption="Rule of Law, 1996 to 2024"
+          captionHidden
+          rows={rows}
+          rowKey={({ slug }) => slug}
+          columns={[
+            { id: "country", label: "Country", cell: ({ name }) => name },
+            { id: "rule-of-law-1996-to-2024", label: "Rule of Law, 1996 to 2024", cell: ({ years }) => (<Sparkline label="Rule of Law" points={years} years={[1996, 2024]} range={WGI_RANGE} format={WGI_FORMAT} />) },
+            { id: "2024", label: "2024", cell: ({ y2024 }) => formatChartValue(y2024.value, WGI_FORMAT) },
+          ]}
+        />
       </ChartArrival>
       <p className="chart-gallery__caption">{WgiSource} Every line uses the publisher’s full scale, −2.5 to 2.5. The hairline is zero.</p>
     </div>

@@ -1,4 +1,4 @@
-import type { FactbookCountryOption } from "./FactbookCountrySearch";
+import type { CountrySearchOption } from "@/components/CountrySearchCombobox";
 import {
   ReaderSidebar,
   type ReaderSidebarItem,
@@ -16,7 +16,7 @@ interface FactbookSidebarProps {
    * two bars at once. Pass `countries` only for standalone reader pages that
    * still want a sidebar search.
    */
-  countries?: ReadonlyArray<FactbookCountryOption>;
+  countries?: ReadonlyArray<CountrySearchOption>;
 }
 
 export function FactbookSidebar({ items, countries }: FactbookSidebarProps) {

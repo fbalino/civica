@@ -100,7 +100,6 @@
   --z-popover: 40;
   --z-tooltip: 50;
   --z-overlay: 70;
-  --z-modal-backdrop: 90;
   --z-modal: 100;
   --z-toast: 200;
 }
@@ -327,7 +326,6 @@
   --overlay-bg: oklch(0 0 0 / 0.92);
   --overlay-fg: oklch(1 0 0);
   --overlay-caption: oklch(0 0 0 / 0.6);
-  --overlay-rule: oklch(1 0 0 / 0.2);
   --map-label-fg: oklch(1 0 0);
   --map-label-halo: oklch(0.19 0.008 260 / 0.85);
 }

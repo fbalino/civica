@@ -126,11 +126,6 @@
     object-fit: contain;
   }
 
-  /* Tinted category chip for the lead (sits above the headline). */
-  .record-lead-cat {
-    margin-bottom: var(--s-4);
-  }
-
   .record-lead-title {
     font-weight: var(--weight-head);
     font-size: var(--text-40);
@@ -245,11 +240,6 @@
     padding: var(--s-5) var(--s-5) var(--s-5);
   }
 
-  .record-story-cat {
-    align-self: flex-start;
-    margin-bottom: var(--s-3);
-  }
-
   .record-story-title {
     font-weight: var(--weight-head);
     font-size: var(--text-22);
@@ -332,10 +322,6 @@
     letter-spacing: var(--track-sub);
   }
 
-  .record-list-cat {
-    margin-bottom: var(--s-2);
-  }
-
   .record-list-title {
     font-weight: var(--weight-head);
     font-size: var(--text-22);
@@ -391,15 +377,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-  }
-
-  /* Topics chips ride the shared tinted .editorial-chip pattern; the modifier
-     below just relaxes the cursor + sizing for a non-interactive tag cloud. */
-  .record-tag-chip {
-    cursor: default;
-    font-size: var(--text-13);
-    line-height: var(--lead-head);
-    padding: var(--s-1) var(--s-3);
   }
 
   .record-sidebar-colophon {

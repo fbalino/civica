@@ -83,6 +83,31 @@
     text-wrap: pretty;
   }
 
+  /* The words to the left, as in FigureSection; everything drawn to the right. */
+  @media (min-width: 1201px) {
+    .chart-figure[data-beside] {
+      display: flow-root;
+    }
+
+    .chart-figure[data-beside] > :is(.chart-figure__title, .chart-figure__description) {
+      float: inline-start;
+      clear: inline-start;
+      width: calc(25% - var(--s-8));
+    }
+
+    .chart-figure[data-beside] > :not(.chart-figure__title, .chart-figure__description) {
+      margin-inline-start: 25%;
+    }
+
+    .chart-figure[data-beside] > .chart-figure__title {
+      font-size: var(--text-22);
+    }
+
+    .chart-figure[data-beside] > .chart-figure__description + * {
+      margin-top: 0;
+    }
+  }
+
   .chart-figure__notes,
   .chart-figure__source {
     margin-top: var(--s-3);
@@ -111,23 +136,6 @@
   .chart-figure__table-link {
     margin: var(--s-2) 0 0;
     font-size: var(--text-13);
-  }
-
-  .chart-figure__table {
-    margin-top: var(--s-2);
-  }
-
-  .chart-figure__table > summary {
-    width: fit-content;
-    padding-block: var(--s-1);
-    font-size: var(--text-13);
-    color: var(--ink-1);
-    cursor: pointer;
-  }
-
-  .chart-figure__table :is(th, td)[data-numeric] {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   .chart-absence {

@@ -10,11 +10,14 @@ import { DATA_VALUE_STATUS_META, dataValueStatusLabel, type DataValueStatus } fr
 export function DataValueState({
   status,
   reason,
+  label,
   children,
 }: {
   status: DataValueStatus;
   /** Why, for this value. Read out after the words. */
   reason?: string | null;
+  /** Other words for the same absence, where the page has its own. */
+  label?: string;
   children?: ReactNode;
 }) {
   if (status === "observed") return <>{children}</>;
@@ -23,7 +26,7 @@ export function DataValueState({
     <>
       {meta.exposesValue && children ? <>{children} </> : null}
       <span className="value-state" data-value-status={status}>
-        {dataValueStatusLabel(status)}
+        {label ?? dataValueStatusLabel(status)}
         <span className="sr-only">. {reason || meta.description}</span>
       </span>
     </>

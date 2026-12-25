@@ -36,7 +36,7 @@
     margin: 0;
     font-size: var(--text-28);
     font-weight: var(--weight-head);
-    line-height: 1.75rem;
+    line-height: 1;
   }
 
   /* Read along the rows, so the order on screen is the order of the list. */

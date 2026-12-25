@@ -5,6 +5,7 @@ import type {
 } from "@/lib/db/queries-organizations";
 import { SourceDot } from "@/components/SourceDot";
 import { Notice, EmptyState } from "@/components/editorial/Notice";
+import { Tag } from "@/components/editorial/Tag";
 
 interface FactbookOrganizationsProps {
   countryName: string;
@@ -71,12 +72,6 @@ const ORG_DESCRIPTIONS: Record<string, string> = {
   g20: "Forum of major advanced and emerging economies for international economic cooperation.",
   "la-francophonie":
     "Organisation of states and governments that share the French language.",
-};
-
-const ROLE_CHIP_CLASS: Record<string, string> = {
-  founding: "editorial-chip--accent",
-  permanent: "editorial-chip--blue",
-  observer: "editorial-chip--sand",
 };
 
 function roleLabel(orgType: string, role: string | null): string | null {
@@ -205,17 +200,12 @@ export function FactbookOrganizations({
                 {items.map((m) => {
                   const year = membershipYear(m.joinDate);
                   const rLabel = roleLabel(m.orgType, m.role);
-                  const rClass = m.role
-                    ? (ROLE_CHIP_CLASS[m.role.toLowerCase()] ?? "")
-                    : "";
                   const desc = ORG_DESCRIPTIONS[m.orgSlug] ?? null;
                   const endYear = membershipYear(m.endDate);
                   const statusLabel =
                     m.status === "current"
                       ? rLabel
                       : m.status.charAt(0).toUpperCase() + m.status.slice(1);
-                  const statusClass =
-                    m.status === "current" ? rClass : "editorial-chip--sand";
 
                   return (
                     <li
@@ -262,11 +252,10 @@ export function FactbookOrganizations({
                         </p>
                       </div>
                       {statusLabel ? (
-                        <span
-                          className={`editorial-chip ${statusClass} org-row-chip`}
+                        <Tag
                         >
                           {statusLabel}
-                        </span>
+                        </Tag>
                       ) : (
                         <span aria-hidden className="org-row-chip" />
                       )}

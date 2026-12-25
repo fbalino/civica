@@ -85,8 +85,8 @@ export default async function RankingsPage() {
           </section>
         ) : (
           <EmptyState title="No source-reported ranking rows are currently compiled.">
-<p>This is a coverage state, not a claim that the underlying measures do not exist.</p>
-</EmptyState>
+            <p>This is a coverage state, not a claim that the underlying measures do not exist.</p>
+          </EmptyState>
         )}
       </div>
     </>

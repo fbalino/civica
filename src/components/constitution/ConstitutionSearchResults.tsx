@@ -72,8 +72,7 @@ export function ConstitutionSearchResults({
       </div>
 
       {nextHref ? (
-        <nav className="editorial-pagination" aria-label="Constitution search results">
-          <span />
+        <nav className="actions" aria-label="Constitution search results">
           <Button variant="secondary" arrow href={nextHref} rel="next">
             Next results
           </Button>

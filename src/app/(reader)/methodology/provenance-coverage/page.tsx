@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table, DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import {
   ReaderSidebar,
@@ -106,31 +106,21 @@ export default function ProvenanceCoveragePage() {
             records and {number.format(report.facts.distinctFactKeys)} fact
             keys.
           </p>
-          <DataTable>
-            <thead>
-              <tr>
-                <th>Metric</th>
-                <th className="num">Count</th>
-                <th className="num">Share of facts</th>
-                <th>Meaning</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summaryRows.map(([label, value, meaning]) => (
-                <tr key={label}>
-                  <td>{label}</td>
-                  <td className="num">{number.format(value)}</td>
-                  <td className="num">
-                    {label === "Active source rows" ||
+          <DataTable
+            caption="Provenance measures across active facts"
+            captionHidden
+            rows={summaryRows}
+            rowKey={([label]) => label}
+            columns={[
+              { id: "metric", label: "Metric", cell: ([label]) => label },
+              { id: "count", label: "Count", numeric: true, cell: ([, value]) => number.format(value) },
+              { id: "share-of-facts", label: "Share of facts", numeric: true, cell: ([label, value]) => (label === "Active source rows" ||
                     label === "Stale live rows"
                       ? "—"
-                      : percent(value, report.facts.total)}
-                  </td>
-                  <td>{meaning}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+                      : percent(value, report.facts.total)) },
+              { id: "meaning", label: "Meaning", cell: ([, , meaning]) => meaning },
+            ]}
+          />
         </section>
 
         <section id="definitions" className="editorial-section">
@@ -153,24 +143,17 @@ export default function ProvenanceCoveragePage() {
             include terms, elections, legislature-party rows, constitutions, and
             jurisdictions—not only country fact keys.
           </p>
-          <DataTable>
-            <thead>
-              <tr>
-                <th>Subject table</th>
-                <th className="num">Statements</th>
-                <th className="num">Source-linked</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.statements.bySubjectTable.map((row) => (
-                <tr key={row.subjectTable}>
-                  <td>{row.subjectTable}</td>
-                  <td className="num">{number.format(row.total)}</td>
-                  <td className="num">{number.format(row.sourceLinked)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+          <DataTable
+            caption="Statements by subject"
+            captionHidden
+            rows={report.statements.bySubjectTable}
+            rowKey={(row) => row.subjectTable}
+            columns={[
+              { id: "subject-table", label: "Subject table", cell: (row) => row.subjectTable },
+              { id: "statements", label: "Statements", numeric: true, cell: (row) => number.format(row.total) },
+              { id: "source-linked", label: "Source-linked", numeric: true, cell: (row) => number.format(row.sourceLinked) },
+            ]}
+          />
           <p>
             Total: {number.format(report.statements.sourceLinked)} of{" "}
             {number.format(report.statements.total)} statement rows are
@@ -189,7 +172,7 @@ export default function ProvenanceCoveragePage() {
             resolver. A registered key with no active observations is marked
             unsupported rather than presented as covered.
           </p>
-          <DataTable>
+          <Table>
             <thead>
               <tr>
                 <th>Policy</th>
@@ -232,7 +215,7 @@ export default function ProvenanceCoveragePage() {
                 </td>
               </tr>
             </tbody>
-          </DataTable>
+          </Table>
           <p>
             The complete audit lists the policy, reason, active rows,
             jurisdictions, source IDs, and lineage relationship for every key.
@@ -243,76 +226,40 @@ export default function ProvenanceCoveragePage() {
 
         <section id="fact-keys" className="editorial-section">
           <h2>Coverage by fact key</h2>
-          <DataTable>
-            <thead>
-              <tr>
-                <th>Fact key</th>
-                <th className="num">Facts</th>
-                <th className="num">Linked</th>
-                <th className="num">One source</th>
-                <th className="num">2+ independent</th>
-                <th className="num">Disputes</th>
-                <th className="num">Stale rows</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.byFactKey.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.label}</td>
-                  <td className="num">{number.format(row.facts)}</td>
-                  <td className="num">
-                    {number.format(row.sourceLinkedFacts)}
-                  </td>
-                  <td className="num">{number.format(row.oneSourceFacts)}</td>
-                  <td className="num">
-                    {number.format(row.twoPlusIndependentSourceFacts)}
-                  </td>
-                  <td className="num">
-                    {number.format(row.unresolvedDisputes)}
-                  </td>
-                  <td className="num">{number.format(row.staleRows)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+          <DataTable
+            caption="Provenance by fact key"
+            captionHidden
+            rows={report.byFactKey}
+            rowKey={(row) => row.id}
+            columns={[
+              { id: "fact-key", label: "Fact key", cell: (row) => row.label },
+              { id: "facts", label: "Facts", numeric: true, cell: (row) => number.format(row.facts) },
+              { id: "linked", label: "Linked", numeric: true, cell: (row) => number.format(row.sourceLinkedFacts) },
+              { id: "one-source", label: "One source", numeric: true, cell: (row) => number.format(row.oneSourceFacts) },
+              { id: "2-independent", label: "2+ independent", numeric: true, cell: (row) => number.format(row.twoPlusIndependentSourceFacts) },
+              { id: "disputes", label: "Disputes", numeric: true, cell: (row) => number.format(row.unresolvedDisputes) },
+              { id: "stale-rows", label: "Stale rows", numeric: true, cell: (row) => number.format(row.staleRows) },
+            ]}
+          />
         </section>
 
         <section id="countries" className="editorial-section">
           <h2>Coverage by country or area</h2>
-          <DataTable>
-            <thead>
-              <tr>
-                <th>Country or area</th>
-                <th className="num">Facts</th>
-                <th className="num">Linked</th>
-                <th className="num">One source</th>
-                <th className="num">2+ independent</th>
-                <th className="num">Disputes</th>
-                <th className="num">Stale rows</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.byCountry.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <Link href={`/country/${row.id}`}>{row.label}</Link>
-                  </td>
-                  <td className="num">{number.format(row.facts)}</td>
-                  <td className="num">
-                    {number.format(row.sourceLinkedFacts)}
-                  </td>
-                  <td className="num">{number.format(row.oneSourceFacts)}</td>
-                  <td className="num">
-                    {number.format(row.twoPlusIndependentSourceFacts)}
-                  </td>
-                  <td className="num">
-                    {number.format(row.unresolvedDisputes)}
-                  </td>
-                  <td className="num">{number.format(row.staleRows)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+          <DataTable
+            caption="Provenance by country or area"
+            captionHidden
+            rows={report.byCountry}
+            rowKey={(row) => row.id}
+            columns={[
+              { id: "country-or-area", label: "Country or area", cell: (row) => (<Link href={`/country/${row.id}`}>{row.label}</Link>) },
+              { id: "facts", label: "Facts", numeric: true, cell: (row) => number.format(row.facts) },
+              { id: "linked", label: "Linked", numeric: true, cell: (row) => number.format(row.sourceLinkedFacts) },
+              { id: "one-source", label: "One source", numeric: true, cell: (row) => number.format(row.oneSourceFacts) },
+              { id: "2-independent", label: "2+ independent", numeric: true, cell: (row) => number.format(row.twoPlusIndependentSourceFacts) },
+              { id: "disputes", label: "Disputes", numeric: true, cell: (row) => number.format(row.unresolvedDisputes) },
+              { id: "stale-rows", label: "Stale rows", numeric: true, cell: (row) => number.format(row.staleRows) },
+            ]}
+          />
         </section>
 
         <section id="limitations" className="editorial-section">

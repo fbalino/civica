@@ -12,7 +12,6 @@
   .class-mark[data-round] {
     width: 0.72em;
     height: 0.72em;
-    margin-inline: -0.04em;
     border-radius: var(--radius-mark);
   }
 

@@ -1,10 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import {
-  FactbookCountrySearch,
-  type FactbookCountryOption,
-} from "@/components/factbook/FactbookCountrySearch";
+import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 import { FactbookStickyCountrySearch } from "@/components/factbook/FactbookStickyCountrySearch";
 import "./country-jump-search.css";
 
@@ -52,7 +49,7 @@ interface CountryJumpSearchProps {
    * jurisdiction directory, fetched once on first use and never serialized
    * into the page. An explicit empty list renders nothing.
    */
-  countries?: ReadonlyArray<FactbookCountryOption>;
+  countries?: ReadonlyArray<CountrySearchOption>;
   /** Placeholder for both the in-content field and the sticky bar. */
   placeholder?: string;
   /** Accessible label for both fields. */
@@ -82,12 +79,11 @@ export function CountryJumpSearch({
       <div
         className={`country-jump-search${className ? ` ${className}` : ""}`}
       >
-        <FactbookCountrySearch
+        <CountrySearchCombobox
           countries={countries}
           countryPathPrefix="/country"
           placeholder={placeholder}
           ariaLabel={ariaLabel}
-          compact
         />
       </div>
 

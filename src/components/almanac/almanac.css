@@ -29,7 +29,7 @@
     }
   }
 
-  .almanac-tools > .editorial-search-field {
+  .almanac-tools > .search-field {
     flex: 0 1 26rem;
     min-width: 0;
   }
@@ -532,7 +532,7 @@
       scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--almanac-tools) + var(--s-2));
     }
 
-    .almanac-tools > .editorial-search-field {
+    .almanac-tools > .search-field {
       flex: 1 1 0;
     }
 

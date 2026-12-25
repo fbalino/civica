@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from "react";
 
 import { DataValueState } from "@/components/DataValueState";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import type { DataValueStatus } from "@/lib/data/value-state";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { ChartArrival } from "./arrival";
 import { ChartReadout } from "./ChartReadout";
 import type { ChartMark } from "./ReadoutBubble";
@@ -41,6 +42,8 @@ export interface FigureText {
    * it scrolls into sight. Use `on-load` for the figure a page opens with.
    */
   arrival?: "in-view" | "on-load";
+  /** The words stand beside the drawing on a wide page, as in `FigureSection`. */
+  beside?: boolean;
 }
 
 interface DrawnFigure {
@@ -77,13 +80,13 @@ export type ChartFigureProps = FigureText & (DrawnFigure | AbsentFigure);
  * draws marks and lists them.
  */
 export function ChartFigure(props: ChartFigureProps) {
-  const { id, title, headingLevel = 3, description, source, notes, arrival } = props;
+  const { id, title, headingLevel = 3, description, source, notes, arrival, beside = false } = props;
   const base = useId();
   const titleId = `${base}title`;
   const Heading = `h${headingLevel}` as const;
   const onLoad = arrival === "on-load";
   return (
-    <figure className="chart-figure" id={id} aria-labelledby={titleId}>
+    <figure className="chart-figure" id={id} aria-labelledby={titleId} data-beside={beside ? "" : undefined}>
       <Heading className="chart-figure__title" id={titleId}>{title}</Heading>
       <div className="chart-figure__description">{description}</div>
       {props.absence ? (
@@ -128,9 +131,8 @@ function Absence({ status, reason }: ChartAbsence) {
 function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy: string }) {
   const align = (column: number) => (table.columns[column]?.numeric ? "" : undefined);
   return (
-    <details className="chart-figure__table">
-      <summary>Show this chart as a table</summary>
-      <DataTable aria-labelledby={labelledBy}>
+    <Disclosure look="line" summary={<>Show this chart as a table</>}>
+      <Table aria-labelledby={labelledBy}>
         <thead>
           <tr>
             {table.columns.map((column, i) => (
@@ -151,7 +153,7 @@ function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy:
             </tr>
           ))}
         </tbody>
-      </DataTable>
-    </details>
+      </Table>
+    </Disclosure>
   );
 }

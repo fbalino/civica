@@ -43,6 +43,7 @@ import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { dimensionColorVar, dimensionLabel } from "@/lib/ci/dimension-colors";
+import { Toggle } from "@/components/editorial/Toggle";
 import "./indicator-trend-chart.css";
 
 export interface TrendSeriesInput {
@@ -326,13 +327,9 @@ export function IndicatorTrendChart({
             const key = trendSeriesKey(s);
             const on = enabled[key] !== false;
             return (
-              <button
+              <Toggle
                 key={key}
-                type="button"
-                className={`editorial-chip indicator-trend-chip${
-                  on ? " is-on" : " is-off"
-                }`}
-                aria-pressed={on}
+                on={on}
                 onClick={() =>
                   setEnabled((prev) => ({
                     ...prev,
@@ -346,7 +343,7 @@ export function IndicatorTrendChart({
                   aria-hidden
                 />
                 {trendSeriesLabel(s)}
-              </button>
+              </Toggle>
             );
           })}
         </div>

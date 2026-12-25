@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { civicaIndex, disputeSla } from "@/lib/content/site-state";
 import { Button } from "@/components/editorial/Button";
+import { Select, TextArea, TextField } from "@/components/editorial/Field";
 
 interface Country {
   slug: string;
@@ -95,69 +96,47 @@ export function CorrectionsForm({ countries, submitted }: Props) {
     <form onSubmit={handleSubmit} className="corr-form" noValidate>
       {error && <div className="corr-field-error" role="alert">{error}</div>}
 
-      <div className="corr-field">
-        <label className="corr-label" htmlFor="category">
-          Category <span className="corr-required">*</span>
-        </label>
-        <select
+      <Select label="Category"
           id="category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="corr-select"
           required
         >
           <option value="">— select one —</option>
           {CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>{c.label}</option>
           ))}
-        </select>
-      </div>
+        </Select>
 
-      <div className="corr-field">
-        <label className="corr-label" htmlFor="countrySlug">
-          Country <span className="corr-hint">(optional — leave blank for methodology-wide issues)</span>
-        </label>
-        <select
+      <Select label="Country" hint="Optional — leave blank for methodology-wide issues"
           id="countrySlug"
           value={countrySlug}
           onChange={(e) => setCountrySlug(e.target.value)}
-          className="corr-select"
         >
           <option value="">— all countries / not country-specific —</option>
           {countries.map((c) => (
             <option key={c.slug} value={c.slug}>{c.name}</option>
           ))}
-        </select>
-      </div>
+        </Select>
 
       {showDimension && (
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="dimension">
-            Dimension <span className="corr-hint">(optional)</span>
-          </label>
-          <select
+        <Select label="Dimension" hint="Optional"
             id="dimension"
             value={dimension}
             onChange={(e) => setDimension(e.target.value)}
-            className="corr-select"
           >
             <option value="">— not dimension-specific —</option>
             {CI_DIMENSIONS.map((d) => (
               <option key={d.value} value={d.value}>{d.label}</option>
             ))}
-          </select>
-        </div>
+          </Select>
       )}
 
       <div className="corr-field">
-        <label className="corr-label" htmlFor="description">
-          Description <span className="corr-required">*</span>
-        </label>
-        <textarea
+        <TextArea label="Description"
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="corr-textarea"
           rows={6}
           placeholder="Describe the issue clearly — include the data point in question, the value you believe is wrong, and your suggested correction or source."
           required
@@ -167,42 +146,30 @@ export function CorrectionsForm({ countries, submitted }: Props) {
 
       <fieldset className="corr-fieldset">
         <legend className="corr-legend">Your details <span className="corr-hint">(all optional)</span></legend>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="submitterName">Name</label>
-          <input
+        <TextField label="Name"
             id="submitterName"
             type="text"
             value={submitterName}
             onChange={(e) => setSubmitterName(e.target.value)}
-            className="corr-input"
             placeholder="Jane Smith"
             maxLength={200}
           />
-        </div>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="submitterEmail">Email</label>
-          <input
+        <TextField label="Email"
             id="submitterEmail"
             type="email"
             value={submitterEmail}
             onChange={(e) => setSubmitterEmail(e.target.value)}
-            className="corr-input"
             placeholder="jane@university.edu"
             maxLength={320}
           />
-        </div>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="submitterAffiliation">Affiliation</label>
-          <input
+        <TextField label="Affiliation"
             id="submitterAffiliation"
             type="text"
             value={submitterAffiliation}
             onChange={(e) => setSubmitterAffiliation(e.target.value)}
-            className="corr-input"
             placeholder="e.g. Researcher at X University, Ministry of Y"
             maxLength={300}
           />
-        </div>
       </fieldset>
 
       <div className="corr-field corr-privacy-field">

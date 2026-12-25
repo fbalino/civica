@@ -5,6 +5,7 @@ import { BlogCover } from "@/components/blog/BlogCover";
 import { withOg } from "@/lib/og";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Tag } from "@/components/editorial/Tag";
 import "@/app/styles/routes/record.css";
 
 const SITE_URL = "https://civicaatlas.org";
@@ -31,33 +32,6 @@ function estimateReadTime(content: string): number {
   return Math.max(1, Math.ceil(words / 250));
 }
 
-/**
- * Map a category/tag to one of the tonal `.editorial-chip` modifiers so each
- * card carries a tinted rounded chip (per the approved Record mockups). The
- * mapping keys on common Civica desk categories; anything else falls back to
- * the accent tone. Deterministic so SSR/CSR agree.
- */
-function categoryTone(tag: string | undefined): string {
-  switch ((tag ?? "").toLowerCase()) {
-    case "data updates":
-    case "data":
-    case "releases":
-      return tag?.toLowerCase() === "releases"
-        ? "editorial-chip--sand"
-        : "editorial-chip--sage";
-    case "methodology":
-    case "methodology notes":
-      return "editorial-chip--blue";
-    case "analysis":
-    case "essay":
-    case "pulse briefings":
-    case "pulse":
-      return "editorial-chip--accent";
-    default:
-      return "editorial-chip--accent";
-  }
-}
-
 export default function BlogIndex() {
   const posts = getAllPosts();
 
@@ -74,8 +48,8 @@ export default function BlogIndex() {
         </header>
         <div className="record-main">
           <EmptyState title="No dispatches yet.">
-<p>Check back soon.</p>
-</EmptyState>
+            <p>Check back soon.</p>
+          </EmptyState>
         </div>
       </div>
     );
@@ -139,13 +113,10 @@ export default function BlogIndex() {
             />
           </Link>
           <div className="record-lead-copy">
-            <span
-              className={`editorial-chip record-lead-cat ${categoryTone(
-                featured.tags[0]
-              )}`}
+            <Tag
             >
               {featured.tags[0] ?? "Essay"}
-            </span>
+            </Tag>
             <h2 className="record-lead-title">{featured.title}</h2>
             <p className="record-lead-dek">{featured.description}</p>
             <Link
@@ -188,13 +159,10 @@ export default function BlogIndex() {
                     />
                   </Link>
                   <div className="record-story-body">
-                    <span
-                      className={`editorial-chip record-story-cat ${categoryTone(
-                        post.tags[0]
-                      )}`}
+                    <Tag
                     >
                       {post.tags[0] ?? "Essay"}
-                    </span>
+                    </Tag>
                     <h3 className="record-story-title">
                       <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                     </h3>
@@ -231,13 +199,10 @@ export default function BlogIndex() {
                       {String(i + 1).padStart(2, "0")}
                     </div>
                     <div>
-                      <span
-                        className={`editorial-chip record-list-cat ${categoryTone(
-                          post.tags[0]
-                        )}`}
+                      <Tag
                       >
                         {post.tags[0] ?? "Essay"}
-                      </span>
+                      </Tag>
                       <h4 className="record-list-title">{post.title}</h4>
                       <div className="record-list-by">
                         <strong>{post.author}</strong> &middot;{" "}
@@ -269,9 +234,9 @@ export default function BlogIndex() {
                     )
                       .slice(0, 10)
                       .map((tag) => (
-                        <span key={tag} className="editorial-chip record-tag-chip">
+                        <Tag key={tag}>
                           {tag}
-                        </span>
+                        </Tag>
                       ))}
                   </div>
                 </div>

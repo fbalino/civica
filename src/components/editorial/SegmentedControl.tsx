@@ -1,84 +1,47 @@
-"use client";
-
-import { useRef, type KeyboardEvent } from "react";
-
-/*
- * SegmentedControl.
- * Controlled toggle: one choice of a few, the pressed one filled.
- * Token-only; all visual treatment lives in `.segmented*` (styles/primitives.css).
- */
+import Link from "next/link";
+import { useId } from "react";
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
   label: string;
 }
 
-interface SegmentedControlProps<T extends string = string> {
+type SegmentedControlProps<T extends string> = {
+  /** What is being chosen. */
+  ariaLabel: string;
+  /** Print it before the choices. */
+  labelShown?: boolean;
   value: T;
   options: ReadonlyArray<SegmentedOption<T>>;
-  onChange: (value: T) => void;
-  ariaLabel?: string;
   className?: string;
-}
+} & ({ onChange: (value: T) => void; hrefFor?: undefined } | { hrefFor: (value: T) => string; onChange?: undefined });
 
-export function SegmentedControl<T extends string = string>({
-  value,
-  options,
-  onChange,
-  ariaLabel,
-  className,
-}: SegmentedControlProps<T>) {
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  const activate = (index: number) => {
-    const option = options[index];
-    if (!option) return;
-    onChange(option.value);
-    requestAnimationFrame(() => tabRefs.current[index]?.focus());
-  };
-
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let nextIndex: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      nextIndex = (index + 1) % options.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      nextIndex = (index - 1 + options.length) % options.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = options.length - 1;
-    }
-    if (nextIndex === null) return;
-    event.preventDefault();
-    activate(nextIndex);
-  };
-
+/**
+ * One choice of a few, all on show, the one in force filled. In a page it is a
+ * set of radio buttons, so arrow keys move the choice. With `hrefFor` each
+ * choice is a link, for a choice that lives in the address.
+ */
+export function SegmentedControl<T extends string>({ ariaLabel, labelShown = false, value, options, className, onChange, hrefFor }: SegmentedControlProps<T>) {
+  const name = useId();
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      className={["segmented", className].filter(Boolean).join(" ")}
-    >
-      {options.map((option, index) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            ref={(element) => {
-              tabRefs.current[index] = element;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            tabIndex={active ? 0 : -1}
-            className={`segmented__item${active ? " segmented__item--active" : ""}`}
-            onClick={() => onChange(option.value)}
-            onKeyDown={(event) => handleTabKeyDown(event, index)}
-          >
-            {option.label}
-          </button>
-        );
-      })}
+    <div className={className ? `segmented ${className}` : "segmented"} role={hrefFor ? "group" : "radiogroup"} aria-labelledby={name}>
+      <span id={name} className={labelShown ? "field__label" : "sr-only"}>
+        {ariaLabel}
+      </span>
+      <span className="segmented__set">
+        {options.map((option) =>
+          hrefFor ? (
+            <Link key={option.value} className="segmented__item" href={hrefFor(option.value)} scroll={false} aria-current={option.value === value || undefined}>
+              {option.label}
+            </Link>
+          ) : (
+            <label key={option.value} className="segmented__item">
+              <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange?.(option.value)} />
+              {option.label}
+            </label>
+          ),
+        )}
+      </span>
     </div>
   );
 }

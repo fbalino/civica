@@ -305,7 +305,7 @@ test("each scale-suffix allowance class fails when its condition fails", () => {
     scanWith({}, { sources: imported }),
     /CIPulseScoreDisplay\.tsx: is imported by src\/components\/example\/RetiredScoreCard\.tsx, which is not classified not_rendered/,
   );
-  const demo = "src/app/design-system/page.tsx";
+  const demo = "src/app/design-system/registry/notes.tsx";
   const withoutMarker = new Map(input.sources);
   withoutMarker.set(demo, input.sources.get(demo)!.replaceAll("<ValueOriginNote", "<span data-dropped"));
   assert.match(
@@ -344,6 +344,6 @@ test("the baseline ratchet reports an older schema and a missing list", () => {
   );
   assert.match(
     issues[1],
-    /^\[registry-baseline-drift\] scaleSuffixAllowances: new: src\/app\/design-system\/page\.tsx/,
+    /^\[registry-baseline-drift\] scaleSuffixAllowances: new: src\/app\/design-system\/registry\/notes\.tsx/,
   );
 });

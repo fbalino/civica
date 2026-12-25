@@ -1,11 +1,10 @@
-import { TableScroll } from "@/components/editorial/TableScroll";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import {
   getBacktestSnapshot,
@@ -223,14 +222,13 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
       <p>{caseRow.description}</p>
 
       <h3>Expected vs. computed</h3>
-      <TableScroll>
-        <table>
+      <Table>
           <thead>
             <tr>
               <th>Dimension</th>
               <th>Expected</th>
-              <th className="editorial-td-num">Peak Δ</th>
-              <th className="editorial-td-num">Peak day</th>
+              <th className="num">Peak Δ</th>
+              <th className="num">Peak day</th>
               <th>Verdict</th>
             </tr>
           </thead>
@@ -245,12 +243,12 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
                   <td>
                     {exp.magnitude} {exp.direction}
                   </td>
-                  <td className="editorial-td-num">
+                  <td className="num">
                     {detail
                       ? `${detail.peakDelta > 0 ? "+" : ""}${detail.peakDelta.toFixed(2)}`
                       : "—"}
                   </td>
-                  <td className="editorial-td-num">
+                  <td className="num">
                     {detail
                       ? `${detail.peakDay > 0 ? "+" : ""}${detail.peakDay}d`
                       : "—"}
@@ -262,8 +260,7 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
               );
             })}
           </tbody>
-        </table>
-      </TableScroll>
+        </Table>
 
       {caseRow.latest && trajectoryByDim.size > 0 ? (
         <>
@@ -323,7 +320,7 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
             }}
             tableLabel="Show archived trajectory samples"
           >
-            <DataTable aria-label={`${caseRow.countryName} archived trajectory sample table`}>
+            <Table aria-label={`${caseRow.countryName} archived trajectory sample table`}>
               <thead>
                 <tr>
                   <th scope="col">Dimension</th>
@@ -345,7 +342,7 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
                     )),
                 )}
               </tbody>
-            </DataTable>
+            </Table>
           </ResearchVisualizationDisclosure>
         </>
       ) : null}
@@ -439,46 +436,44 @@ export default async function BacktestReportPage() {
 
       <section className="editorial-section" id="summary">
         <h2>Archived diagnostic summary</h2>
-        <TableScroll>
-          <table>
+        <Table>
             <thead>
               <tr>
                 <th>Metric</th>
-                <th className="editorial-td-num">Count</th>
+                <th className="num">Count</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Total cases</td>
-                <td className="editorial-td-num">{stats.totalCases}</td>
+                <td className="num">{stats.totalCases}</td>
               </tr>
               <tr>
                 <td>Earlier-harness pass</td>
-                <td className="editorial-td-num">{stats.passCount}</td>
+                <td className="num">{stats.passCount}</td>
               </tr>
               <tr>
                 <td>Earlier-harness partial</td>
-                <td className="editorial-td-num">{stats.partialCount}</td>
+                <td className="num">{stats.partialCount}</td>
               </tr>
               <tr>
                 <td>Earlier-harness fail</td>
-                <td className="editorial-td-num">{stats.failCount}</td>
+                <td className="num">{stats.failCount}</td>
               </tr>
               <tr>
                 <td>Not yet run</td>
-                <td className="editorial-td-num">{stats.unrunCount}</td>
+                <td className="num">{stats.unrunCount}</td>
               </tr>
               <tr>
                 <td>Last diagnostic run</td>
-                <td className="editorial-td-num">
+                <td className="num">
                   {stats.lastRunAt
                     ? formatPublicDate(stats.lastRunAt, "short")
                     : "(never)"}
                 </td>
               </tr>
             </tbody>
-          </table>
-        </TableScroll>
+          </Table>
       </section>
 
       <section className="editorial-section" id="verdict-thresholds">

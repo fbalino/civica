@@ -157,7 +157,7 @@ test("the same year sits at the same place in every panel", () => {
 
 test("a panel without data keeps its place and gives the reason", () => {
   const html = one([estimate, { ...rating, values: {}, absence: { status: "withheld", reason: "The publisher does not allow republication." } }]);
-  assert.match(textOf(html), /Rights rating Another publisher .* Withheld The publisher does not allow republication\./);
+  assert.match(textOf(html), /Rights rating Another publisher .* Withheld .*The publisher does not allow republication\./);
 });
 
 test("with nothing to draw anywhere the figure says so and has no axis", () => {

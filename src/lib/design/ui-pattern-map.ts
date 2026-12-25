@@ -149,21 +149,23 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
       {
         pattern: "Search fields",
         kind: "primitive",
-        primitives: ["src/components/CountrySearchCombobox.tsx"],
-        note: "One search box with a leading magnifier, site-wide.",
+        primitives: ["src/components/CountrySearchCombobox.tsx", "src/components/editorial/SearchField.tsx"],
+        classes: ["search-field"],
+        note: "One box with a leading magnifier: the combobox for a country, SearchField for what is on the page.",
       },
       {
-        pattern: "Single-select filter popover",
+        pattern: "Fields, choices, and filters",
         kind: "primitive",
-        primitives: ["src/components/editorial/SingleSelectMenu.tsx"],
-        note: "Shared tokenised single-select filter; used by OutcomesExplorer and PartyExplorer, never re-implemented per page.",
+        primitives: ["src/components/editorial/Field.tsx", "src/components/editorial/MultiSelect.tsx", "src/components/editorial/Toggle.tsx"],
+        classes: ["field", "choice", "filters", "toggle"],
+        note: "Every field has a label, and its hint and error are tied to it. Select is the browser's own control.",
       },
       {
-        pattern: "Buttons / CTAs",
+        pattern: "Buttons and links that look like them",
         kind: "primitive",
         primitives: ["src/components/editorial/Button.tsx"],
-        classes: ["btn"],
-        note: "The .btn system (primary/secondary/tertiary/text) via Button; no ad-hoc button styling.",
+        classes: ["btn", "icon-button"],
+        note: "primary, secondary, quiet, danger, text. The btn class is written nowhere else.",
       },
     ],
   },
@@ -182,6 +184,12 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         primitives: ["src/components/editorial/SegmentedControl.tsx"],
         note: "One choice of a few, always visible; the pressed one is filled.",
       },
+      {
+        pattern: "Views of one thing in one place",
+        kind: "primitive",
+        primitives: ["src/components/editorial/Tabs.tsx"],
+        note: "Real tabs with their panels. A choice that changes a figure is a SegmentedControl.",
+      },
     ],
   },
   {
@@ -191,7 +199,8 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Structured data tables",
         kind: "primitive",
         primitives: ["src/components/editorial/DataTable.tsx"],
-        note: "DataTable primitive; aligned numeric columns use tabular-nums.",
+        classes: ["data-table"],
+        note: "DataTable orders rows, drops the least important columns first, and stacks words on a phone. Table is the same look for one written by hand.",
       },
       {
         pattern: "Editorial prose tables",
@@ -337,6 +346,13 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
   {
     family: "overlays",
     patterns: [
+      {
+        pattern: "Cards and dialogs over the page",
+        kind: "primitive",
+        primitives: ["src/components/editorial/Popover.tsx", "src/components/editorial/Sheet.tsx"],
+        classes: ["popover", "sheet"],
+        note: "Popover for details about one thing, a bottom sheet on a phone; Sheet is the only modal, the browser's own dialog.",
+      },
       {
         pattern: "Popovers / modals / toasts stacking",
         kind: "token",

@@ -113,7 +113,7 @@ const sourceContracts: Array<[string, string[]]> = [
     "src/components/leaders/WorldLeadersDirectoryClient.tsx",
     [
       "SearchField",
-      "SortableDataTable",
+      "DataTable",
       "co-leadership",
       "dual office",
       "SourceDot",

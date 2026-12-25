@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SourceDot } from "@/components/SourceDot";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { AdminRow } from "@/app/(admin)/AdminRow";
 import { getPulseReviewQueue } from "@/lib/db/queries-pulse-review";
 import { PULSE_DIMENSIONS, type PulseDimension } from "@/lib/pulse/v2/types";
 import { loadPulseSourceCoverageReport } from "@/lib/pulse/v2/source-coverage";
 import { loadPulseReviewSlaReport } from "@/lib/pulse/v2/review-sla-store";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { FilterChip } from "@/components/editorial/FilterChip";
+import { Toggle } from "@/components/editorial/Toggle";
 import { queryHref } from "@/lib/admin/query-href";
 import { Tag } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
@@ -134,7 +134,7 @@ export default async function PulseReviewQueuePage({
           <span>{sla.legacyQuarantined} legacy quarantined</span>
         </p>
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Priority</th>
@@ -171,7 +171,7 @@ export default async function PulseReviewQueuePage({
                 </tr>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
         {!sla.dailyCompletenessEligible ? (
           <div className="admin-note">
@@ -195,7 +195,7 @@ export default async function PulseReviewQueuePage({
           retrieval, retained evidence, and registered rights.
         </p>
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Feed / state</th>
@@ -256,54 +256,54 @@ export default async function PulseReviewQueuePage({
                 </tr>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
       </section>
 
       <div className="admin-filters">
         <div className="admin-filter-row">
           <span className="admin-filter-label">Dimension</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/pulse-review", {
               ...baseParams,
               dimension: undefined,
               page: undefined,
             })}
-            active={!dimension}
+            on={!dimension}
           >
             All
-          </FilterChip>
+          </Toggle>
           {PULSE_DIMENSIONS.map((d) => (
-            <FilterChip
+            <Toggle
               key={d}
               href={queryHref("/admin/pulse-review", { ...baseParams, dimension: d, page: undefined })}
-              active={dimension === d}
+              on={dimension === d}
             >
               {DIMENSION_LABELS[d]}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
 
         <div className="admin-filter-row">
           <span className="admin-filter-label">Severity</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/pulse-review", {
               ...baseParams,
               severity: undefined,
               page: undefined,
             })}
-            active={!severity}
+            on={!severity}
           >
             Any
-          </FilterChip>
+          </Toggle>
           {Object.entries(SEVERITY_LABELS).map(([key, label]) => (
-            <FilterChip
+            <Toggle
               key={key}
               href={queryHref("/admin/pulse-review", { ...baseParams, severity: key, page: undefined })}
-              active={severity === key}
+              on={severity === key}
             >
               {label}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
       </div>
@@ -320,7 +320,7 @@ export default async function PulseReviewQueuePage({
         </EmptyState>
       ) : (
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Country / headline</th>
@@ -406,7 +406,7 @@ export default async function PulseReviewQueuePage({
                 </AdminRow>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
       )}
 

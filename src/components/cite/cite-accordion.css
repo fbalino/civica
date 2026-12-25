@@ -2,85 +2,7 @@
   /* Cite and embed accordion. */
   .cite-accordion {
     margin: var(--s-6) 0 var(--s-3);
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-page);
-  }
-
-  .cite-accordion-summary {
-    list-style: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-2) var(--s-4);
-    user-select: none;
-  }
-
-  .cite-accordion-summary::-webkit-details-marker { display: none; }
-
-  .cite-accordion-summary:hover { background: var(--surface-raised); }
-
-  .cite-accordion-title {
-    font-size: var(--text-16);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-  }
-
-  .cite-accordion-meta {
-    flex: 1;
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .cite-accordion-chev {
-    font-size: var(--text-16);
-    color: var(--ink-3);
-    transition: transform 160ms;
-  }
-
-  .cite-accordion[open] .cite-accordion-chev { transform: rotate(180deg); }
-
-  .cite-accordion-body {
-    border-top: 1px solid var(--rule-hair);
-    padding: var(--s-3) var(--s-4) var(--s-4);
-  }
-
-  .cite-format-tabs {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-half);
-    padding: var(--s-half);
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    width: fit-content;
-    margin-bottom: var(--s-3);
-  }
-
-  .cite-format-tab {
-    background: transparent;
-    border: 0;
-    padding: var(--s-1) var(--s-3);
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink-3);
-    cursor: pointer;
-    transition:
-      background var(--duration-quick) var(--ease-out),
-      color var(--duration-quick) var(--ease-out),
-      box-shadow var(--duration-quick) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cite-format-tab:hover:not(.on) {
-      color: var(--ink-1);
-    }
-  }
-
-  .cite-format-tab.on {
-    background: var(--ink-1);
-    color: var(--surface-page);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .cite-text {
@@ -90,45 +12,10 @@
     background: var(--surface-raised);
     border: 1px solid var(--rule-hair);
     padding: var(--s-3) var(--s-3);
-    margin: 0 0 var(--s-2);
+    margin: var(--s-3) 0;
     white-space: pre-wrap;
     word-break: break-word;
     overflow-x: auto;
-  }
-
-  .cite-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
-  .cite-action {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    padding: var(--s-1) var(--s-3);
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-page);
-    color: var(--ink-2);
-    font-size: var(--text-13);
-    font-weight: var(--weight-label);
-    letter-spacing: 0;
-    text-transform: none;
-    cursor: pointer;
-    text-decoration: none;
-    transition:
-      background var(--duration-quick) var(--ease-out),
-      color var(--duration-quick) var(--ease-out),
-      border-color var(--duration-quick) var(--ease-out),
-      transform var(--duration-quick) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cite-action:hover {
-      background: var(--surface-raised);
-      color: var(--ink-1);
-      border-color: var(--ink-1);
-    }
   }
 
   .cite-sources {

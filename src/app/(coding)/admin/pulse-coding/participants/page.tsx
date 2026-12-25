@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { db } from "@/lib/db";
 import { pulseCodingParticipants, pulseCodingStudies } from "@/lib/db/schema";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
@@ -56,7 +56,7 @@ export default async function PulseCodingParticipantsPage() {
       <section className="admin-section" aria-labelledby="participants-title">
         <h2 id="participants-title" className="admin-section-title">Current participants</h2>
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead><tr><th>Pseudonym</th><th>Study</th><th>Role</th><th>Use</th><th>State</th></tr></thead>
             <tbody>
               {participants.map((participant) => (
@@ -69,7 +69,7 @@ export default async function PulseCodingParticipantsPage() {
                 </tr>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
       </section>
     </>

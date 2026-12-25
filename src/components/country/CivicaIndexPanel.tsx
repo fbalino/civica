@@ -796,28 +796,20 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
                   }}
                   tableLabel="Show quarterly history table"
                 >
-                  <DataTable aria-label={`${jurisdiction.name} Civica Index history data table`}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Quarter</th>
-                        <th scope="col">Research estimate</th>
-                        <th scope="col">Rank</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {typedHistory.map((point) => (
-                        <tr key={point.quarter}>
-                          <th scope="row">{formatQuarterLong(point.quarter)}</th>
-                          <td>{point.score.toFixed(1)}</td>
-                          <td>
-                            {point.rank != null && point.totalRanked != null
+                  <DataTable
+                    caption={`${jurisdiction.name} Civica Index history data table`}
+                    captionHidden
+                    narrow="stack"
+                    rows={typedHistory}
+                    rowKey={(point) => point.quarter}
+                    columns={[
+                      { id: "quarter", label: "Quarter", cell: (point) => formatQuarterLong(point.quarter) },
+                      { id: "research-estimate", label: "Research estimate", cell: (point) => point.score.toFixed(1) },
+                      { id: "rank", label: "Rank", cell: (point) => (point.rank != null && point.totalRanked != null
                               ? `${point.rank} of ${point.totalRanked}`
-                              : "Not recorded"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </DataTable>
+                              : "Not recorded") },
+                    ]}
+                  />
                 </ResearchVisualizationDisclosure>
               </>
             ) : (

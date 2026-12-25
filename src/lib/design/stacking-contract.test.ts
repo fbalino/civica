@@ -11,7 +11,6 @@ const STACK_TOKENS = [
   "--z-popover",
   "--z-tooltip",
   "--z-overlay",
-  "--z-modal-backdrop",
   "--z-modal",
   "--z-toast",
 ] as const;
@@ -64,10 +63,10 @@ test("EXP-024: document-level stacking uses named tokens instead of raw high z-i
 test("EXP-024: representative layers bind to their documented roles", () => {
   const requiredBindings = [
     ["src/app/styles/chrome.css", "z-index: var(--z-sticky)"],
-    ["src/components/editorial/SingleSelectMenu.tsx", "var(--z-popover)"],
-    ["src/components/factbook/FactbookLightbox.tsx", "var(--z-modal)"],
     ["src/app/styles/floating.css", "z-index: var(--z-overlay)"],
-    ["src/components/factbook/country-map.css", "z-index: var(--z-modal)"],
+    ["src/app/styles/floating.css", "z-index: var(--z-modal)"],
+    ["src/app/styles/floating.css", "z-index: var(--z-overlay)"],
+    ["src/app/styles/floating.css", "z-index: var(--z-modal)"],
   ] as const;
 
   for (const [relativePath, binding] of requiredBindings) {

@@ -51,7 +51,6 @@ test("auxiliary score freshness is explicit and release identities fail closed",
     {
       label: "Civica release · 2024 Q4",
       ariaLabel: "Frozen Civica release: Civica Index 2024 Q4 (Beta-R5) (ci-beta-r5-2024-Q4)",
-      variant: "sand",
     },
   );
   assert.deepEqual(
@@ -59,7 +58,6 @@ test("auxiliary score freshness is explicit and release identities fail closed",
     {
       label: "Current source data",
       ariaLabel: "Current source data, not part of the frozen Index release",
-      variant: "sage",
     },
   );
   assert.throws(

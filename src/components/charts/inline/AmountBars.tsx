@@ -14,7 +14,7 @@ export interface InlineAmount {
   item?: ItemAttributes;
 }
 
-export interface AmountBarsProps {
+interface AmountBarsProps {
   rows: readonly InlineAmount[];
   /** The end of every track. Give 100 for percentages; without it the largest amount fills the track. */
   max?: number;

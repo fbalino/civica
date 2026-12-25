@@ -1,21 +1,17 @@
 "use client";
 
-import {
-  SortableDataTable,
-  type SortableColumn,
-} from "@/components/editorial/SortableDataTable";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { CountryFlag } from "@/components/CountryFlag";
 import { sourceLabel } from "@/lib/data/sources";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
-import { TableScroll } from "@/components/editorial/TableScroll";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 /**
  * Multi-column sortable rankings table. Every column is one metric Civica
  * tracks with broad country coverage; click a header to re-sort. Each metric
  * column ties to its source via a `<SourceDot>` in the header. A country that
- * lacks a metric renders an em-dash (handled by `<SortableDataTable>`).
+ * lacks a metric says so in the cell (`<DataTable>` never leaves it blank).
  */
 
 type MetricFormat = (value: number) => string;
@@ -25,6 +21,8 @@ type MetricColumn = {
   label: string;
   /** Short unit / provenance note under the header. */
   unit?: string;
+  /** Which columns go first where there is no room. */
+  priority?: 2 | 3;
   format: MetricFormat;
 };
 
@@ -50,13 +48,13 @@ const formatDecimal2 = (n: number) => n.toFixed(2);
 const formatPercent = (n: number) => `${n.toFixed(1)}%`;
 const MATERIAL_COLUMNS: MetricColumn[] = [
   { id: "population", label: "Population", unit: "people", format: formatPopulation },
-  { id: "gdp_ppp", label: "GDP (PPP)", unit: "USD", format: formatGdp },
+  { id: "gdp_ppp", label: "GDP (PPP)", unit: "USD", format: formatGdp, priority: 2 },
   { id: "gdp_per_capita_ppp", label: "GDP / capita", unit: "USD PPP", format: formatUsd },
-  { id: "total_area", label: "Area", unit: "km²", format: formatArea },
-  { id: "hdi_score", label: "HDI", unit: "0–1", format: formatDecimal2 },
-  { id: "life_expectancy", label: "Life Expectancy", unit: "years", format: formatYears },
-  { id: "literacy_rate", label: "Literacy", unit: "%", format: formatPercent },
-  { id: "median_age", label: "Median Age", unit: "years", format: formatYears },
+  { id: "total_area", label: "Area", unit: "km²", format: formatArea, priority: 3 },
+  { id: "hdi_score", label: "HDI", unit: "0–1", format: formatDecimal2, priority: 2 },
+  { id: "life_expectancy", label: "Life Expectancy", unit: "years", format: formatYears, priority: 2 },
+  { id: "literacy_rate", label: "Literacy", unit: "%", format: formatPercent, priority: 3 },
+  { id: "median_age", label: "Median Age", unit: "years", format: formatYears, priority: 3 },
 ];
 
 const METRIC_COLUMNS: MetricColumn[] = MATERIAL_COLUMNS;
@@ -65,13 +63,13 @@ const METRIC_COLUMNS: MetricColumn[] = MATERIAL_COLUMNS;
 const SOURCE_SCOPE = "rankings";
 
 export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
-  const columns: SortableColumn<RankingCountryRow>[] = [
+  const columns: Column<RankingCountryRow>[] = [
     // Country identity column (not numeric; A→Z sort).
     {
       id: "country",
       label: "Country",
       sortValue: (row) => row.name,
-      render: (row) => (
+      cell: (row) => (
         <a href={`/country/${row.slug}`} className="rankings-country-cell">
           <CountryFlag iso2={row.iso2} size={20} />
           <span className="rankings-country-name">{row.name}</span>
@@ -79,24 +77,25 @@ export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
       ),
     },
     // Metric columns.
-    ...METRIC_COLUMNS.map((metric): SortableColumn<RankingCountryRow> => ({
+    ...METRIC_COLUMNS.map((metric): Column<RankingCountryRow> => ({
       id: metric.id,
       label: metric.label,
       numeric: true,
+      priority: metric.priority,
       meta: <ColumnMeta rows={rows} metricId={metric.id} unit={metric.unit} />,
       sortValue: (row) => row.metrics[metric.id]?.value ?? null,
-      render: (row) => {
+      cell: (row) => {
         const cell = row.metrics[metric.id];
         if (!cell) return null;
         return (
-          <span className="sortable-data-table__value">
-            <span>{metric.format(cell.value)}</span>
+          <>
+            {metric.format(cell.value)}
             <SourceDot
               source={cell.source}
               retrievedAt={cell.retrievedAt}
               legendScope={SOURCE_SCOPE}
             />
-          </span>
+          </>
         );
       },
     })),
@@ -108,15 +107,13 @@ export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
         scope={SOURCE_SCOPE}
         dots={rows.flatMap((row) => Object.values(row.metrics))}
       />
-      <TableScroll>
-        <SortableDataTable
-          columns={columns}
-          rows={rows}
-          getRowKey={(row) => row.slug}
-          initialSort={{ columnId: "population", direction: "desc" }}
-          caption={`${rows.length} jurisdictions · click a column header to re-sort`}
-        />
-      </TableScroll>
+      <DataTable
+        caption={`${rows.length} jurisdictions. Press a heading to order by it.`}
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.slug}
+        sort={{ by: "population", direction: "descending" }}
+      />
     </>
   );
 }

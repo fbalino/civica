@@ -1,6 +1,6 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "66526c56a0308447038ff38f9bb84158e91e409bf4051722f3dc48f5db0c9eab",
+  "semanticHash": "1b8f2377c644c53c914273917455960dfca6f9247e42ef74e8b6884787ccaeb7",
   "summary": {
     "route": 193,
     "pipeline": 52,
@@ -5722,22 +5722,22 @@
       "source": "src/app/(reader)/country/[slug]/page.tsx",
       "critical": true,
       "owner": "Reader experience and Atlas product",
-      "fixture": "Route-specific browser fixture required",
+      "fixture": "country.factbook.sources-and-citation surface-data row",
       "command": "npm run test:e2e",
       "coverage": {
         "unit": {
-          "status": "partial",
+          "status": "covered",
           "evidence": [
-            "Route/module registry"
+            "src/lib/factbook/reconcile/__tests__/cite-sources.test.ts"
           ],
-          "gapTask": "QA-013"
+          "gapTask": null
         },
         "integration": {
-          "status": "partial",
+          "status": "covered",
           "evidence": [
-            "Route/module registry"
+            "npm run validate:atlas-surface-data-matrix"
           ],
-          "gapTask": "QA-013"
+          "gapTask": null
         },
         "database": {
           "status": "covered",

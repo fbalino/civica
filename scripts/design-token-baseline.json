@@ -15,7 +15,7 @@
     "src/components/outcomes/OutcomesExplorer.tsx": 2
   },
   "raw-leading": {
-    "src/app/styles/routes/country.css": 1
+    "src/components/country/country-masthead.css": 1
   },
   "raw-tracking": {
     "src/components/ci/CIPulseScoreDisplay.tsx": 1
@@ -24,7 +24,7 @@
     "src/app/blog/[slug]/page.tsx": 3,
     "src/app/global-error.tsx": 4,
     "src/app/styles/routes/civica-data.css": 1,
-    "src/app/styles/routes/country.css": 4,
+    "src/components/country/country-masthead.css": 2,
     "src/app/styles/routes/record-article.css": 2,
     "src/app/styles/routes/record.css": 1,
     "src/components/GovernmentTaxonomyBlock.tsx": 10,
@@ -49,7 +49,6 @@
     "src/components/ci/GovernmentTypesAccordionExplorer.tsx": 1,
     "src/components/ci/government-types-accordion.css": 1,
     "src/components/cite/cite-accordion.css": 1,
-    "src/components/factbook/country-map.css": 1,
     "src/components/factbook/legislature.css": 2,
     "src/components/outcomes/CountryOutcomeBars.module.css": 2,
     "src/components/outcomes/MetricStripPlot.tsx": 1,

@@ -106,11 +106,6 @@
   }
 
   .pulse-event-meta-label,
-  .pulse-event-nested-details summary {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
   /* Source-chip span is a label inside a chip — body font, no uppercase. */
   .pulse-event-source-chip span {
     font-size: var(--text-12);
@@ -120,15 +115,6 @@
 
   .pulse-event-meta-label {
     margin-top: var(--s-1);
-  }
-
-  .pulse-event-nested-details {
-    margin-bottom: var(--s-3);
-  }
-
-  .pulse-event-nested-details summary {
-    cursor: pointer;
-    padding: var(--s-1) 0;
   }
 
   .pulse-event-paragraphs {
@@ -225,14 +211,4 @@
    * .ci-filter-select page-family treatment so it reads as a sibling of the
    * tinted filter chips beside it.
    * ─────────────────────────────────────────────────────────────────── */
-  .editorial-filter-select {
-    letter-spacing: 0;
-    max-width: 100%;
-    cursor: pointer;
-  }
-
-  .editorial-filter-select:focus {
-    outline: none;
-    border-color: var(--ink-1);
-  }
 }

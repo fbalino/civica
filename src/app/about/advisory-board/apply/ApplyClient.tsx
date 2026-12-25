@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/editorial/Button";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
@@ -13,8 +13,8 @@ import {
   type AdvisoryApplicationField,
   type AdvisoryApplicationInput,
 } from "@/lib/research/advisory-application";
-import { FieldLabel } from "@/components/editorial/FieldLabel";
 import { Notice } from "@/components/editorial/Notice";
+import { Checkbox, TextArea, TextField } from "@/components/editorial/Field";
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
@@ -62,15 +62,6 @@ export default function ApplyClient() {
   // a value (previously a hardcoded "", which made the trap a no-op).
   const [trap, setTrap] = useState("");
 
-  const nameId = useId();
-  const emailId = useId();
-  const institutionId = useId();
-  const roleId = useId();
-  const expertiseId = useId();
-  const experienceId = useId();
-  const linksId = useId();
-  const cvUrlId = useId();
-  const consentId = useId();
 
   const handleChange =
     (field: Exclude<AdvisoryApplicationField, "consent">) =>
@@ -166,178 +157,114 @@ export default function ApplyClient() {
               </label>
             </div>
             {Object.keys(errors).length > 0 ? (
-              <div role="alert" className="contact-validation-summary">
-                <Notice tone="danger">Review the highlighted fields before submitting.</Notice>
-              </div>
+              <Notice tone="danger" live="alert">Review the highlighted fields before submitting.</Notice>
             ) : null}
             <div className="contact-field contact-row">
               <div>
-                <FieldLabel htmlFor={nameId} required>
-                  Full name
-                </FieldLabel>
-                <input
-                  id={nameId}
-                  type="text"
-                  required
-                  autoComplete="name"
+                <TextField
+                label="Full name"
+                required
+                error={errors.name}
+                autoComplete="name"
                   maxLength={ADVISORY_APPLICATION_LIMITS.name}
                   value={values.name}
                   onChange={handleChange("name")}
-                  className="contact-input"
-                  aria-invalid={!!errors.name}
-                  aria-describedby={errors.name ? `${nameId}-error` : undefined}
-                />
-                {errors.name && <div className="contact-error" id={`${nameId}-error`}>{errors.name}</div>}
+              />
               </div>
               <div>
-                <FieldLabel htmlFor={emailId} required>
-                  Email
-                </FieldLabel>
-                <input
-                  id={emailId}
-                  type="email"
-                  required
+                <TextField
+                label="Email"
+                required
+                error={errors.email}
+                type="email"
                   autoComplete="email"
                   maxLength={ADVISORY_APPLICATION_LIMITS.email}
                   value={values.email}
                   onChange={handleChange("email")}
-                  className="contact-input"
-                  aria-invalid={!!errors.email}
-                  aria-describedby={errors.email ? `${emailId}-error` : undefined}
-                />
-                {errors.email && (
-                  <div className="contact-error" id={`${emailId}-error`}>{errors.email}</div>
-                )}
+              />
               </div>
             </div>
 
             <div className="contact-field contact-row">
               <div>
-                <FieldLabel htmlFor={institutionId} required>
-                  Institution or affiliation
-                </FieldLabel>
-                <input
-                  id={institutionId}
-                  type="text"
-                  required
-                  autoComplete="organization"
+                <TextField
+                label="Institution or affiliation"
+                required
+                error={errors.institution}
+                autoComplete="organization"
                   maxLength={ADVISORY_APPLICATION_LIMITS.institution}
                   placeholder="Institution or Independent"
                   value={values.institution}
                   onChange={handleChange("institution")}
-                  className="contact-input"
-                  aria-invalid={!!errors.institution}
-                  aria-describedby={errors.institution ? `${institutionId}-error` : undefined}
-                />
-                {errors.institution && (
-                  <div className="contact-error" id={`${institutionId}-error`}>{errors.institution}</div>
-                )}
+              />
               </div>
               <div>
-                <FieldLabel htmlFor={roleId} required>
-                  Role or title
-                </FieldLabel>
-                <input
-                  id={roleId}
-                  type="text"
-                  required
-                  autoComplete="organization-title"
+                <TextField
+                label="Role or title"
+                required
+                error={errors.role}
+                autoComplete="organization-title"
                   maxLength={ADVISORY_APPLICATION_LIMITS.role}
                   placeholder="e.g. Associate Professor of Political Science"
                   value={values.role}
                   onChange={handleChange("role")}
-                  className="contact-input"
-                  aria-invalid={!!errors.role}
-                  aria-describedby={errors.role ? `${roleId}-error` : undefined}
-                />
-                {errors.role && <div className="contact-error" id={`${roleId}-error`}>{errors.role}</div>}
+              />
               </div>
             </div>
 
             <div className="contact-field">
-              <FieldLabel htmlFor={expertiseId} required>
-                Primary area of expertise
-              </FieldLabel>
-              <input
-                id={expertiseId}
-                type="text"
+              <TextField
+                label="Primary area of expertise"
                 required
+                error={errors.expertiseArea}
                 placeholder="e.g. Political event data · Accessibility · Source rights"
                 maxLength={ADVISORY_APPLICATION_LIMITS.expertiseArea}
                 value={values.expertiseArea}
                 onChange={handleChange("expertiseArea")}
-                className="contact-input"
-                aria-invalid={!!errors.expertiseArea}
-                aria-describedby={errors.expertiseArea ? `${expertiseId}-error` : undefined}
               />
-              {errors.expertiseArea && (
-                <div className="contact-error" id={`${expertiseId}-error`}>{errors.expertiseArea}</div>
-              )}
             </div>
 
             <div className="contact-field">
-              <FieldLabel htmlFor={experienceId} required>
-                Relevant experience
-              </FieldLabel>
-              <textarea
-                id={experienceId}
+              <TextArea
+                label="Relevant experience"
                 required
+                error={errors.experience}
                 placeholder="Describe the experience you would bring to the charter area you named and why Civica's work interests you."
                 minLength={ADVISORY_APPLICATION_LIMITS.experienceMin}
                 maxLength={ADVISORY_APPLICATION_LIMITS.experienceMax}
                 value={values.experience}
                 onChange={handleChange("experience")}
-                className="contact-textarea"
-                aria-invalid={!!errors.experience}
-                aria-describedby={errors.experience ? `${experienceId}-error` : undefined}
               />
-              {errors.experience && (
-                <div className="contact-error" id={`${experienceId}-error`}>{errors.experience}</div>
-              )}
             </div>
 
             <div className="contact-field">
-              <FieldLabel htmlFor={linksId}>
-                Relevant links
-              </FieldLabel>
-              <textarea
-                id={linksId}
+              <TextArea
+                label="Relevant links"
+                error={errors.links}
                 placeholder="Publications, Google Scholar, ORCID, LinkedIn — one per line."
                 maxLength={ADVISORY_APPLICATION_LIMITS.links}
                 value={values.links}
                 onChange={handleChange("links")}
-                className="contact-textarea contact-textarea--compact"
-                aria-invalid={!!errors.links}
-                aria-describedby={errors.links ? `${linksId}-error` : undefined}
               />
-              {errors.links && <div className="contact-error" id={`${linksId}-error`}>{errors.links}</div>}
             </div>
 
             <div className="contact-field">
-              <FieldLabel htmlFor={cvUrlId}>CV link</FieldLabel>
-              <input
-                id={cvUrlId}
+              <TextField
+                label="CV link"
+                hint="We accept a link rather than a file upload. Paste a CV link, a Google Scholar profile, or your institutional page."
+                error={errors.cvUrl}
                 type="url"
                 inputMode="url"
                 placeholder="https:// — a link to your CV, scholar page, or personal site"
                 maxLength={ADVISORY_APPLICATION_LIMITS.cvUrl}
                 value={values.cvUrl}
                 onChange={handleChange("cvUrl")}
-                className="contact-input"
-                aria-invalid={!!errors.cvUrl}
-                aria-describedby={errors.cvUrl ? `${cvUrlId}-error` : undefined}
               />
-              {errors.cvUrl && <div className="contact-error" id={`${cvUrlId}-error`}>{errors.cvUrl}</div>}
-              <p className="contact-field-hint">
-                We accept a link rather than a file upload. Paste a CV link, a
-                Google Scholar profile, or your institutional page.
-              </p>
+              
             </div>
 
             {state === "error" && serverError && (
-              <div role="alert" className="contact-alert">
-                <Notice tone="danger">{serverError}</Notice>
-              </div>
+              <Notice tone="danger" live="alert">{serverError}</Notice>
             )}
 
             <div className="contact-privacy-box">
@@ -354,26 +281,19 @@ export default function ApplyClient() {
               <p>
                 Full details are in the <Link href="/privacy#applications">privacy notice</Link>. Policy version {ADVISORY_APPLICATION_POLICY.schemaVersion}, effective {ADVISORY_APPLICATION_POLICY.effectiveOn}.
               </p>
-              <label className="contact-consent" htmlFor={consentId}>
-                <input
-                  id={consentId}
-                  type="checkbox"
+              <Checkbox label="I have read these terms and consent to this processing for my application."
                   required
                   checked={values.consent}
                   onChange={(event) => {
                     setValues((previous) => ({ ...previous, consent: event.target.checked }));
                     if (errors.consent) setErrors((previous) => ({ ...previous, consent: undefined }));
                   }}
-                  aria-invalid={!!errors.consent}
-                  aria-describedby={errors.consent ? `${consentId}-error` : undefined}
+                aria-invalid={!!errors.consent}
+                hint={errors.consent}
                 />
-                <span>I have read these terms and consent to this processing for my application.</span>
-              </label>
-              {errors.consent ? <div className="contact-error" id={`${consentId}-error`}>{errors.consent}</div> : null}
             </div>
 
             <div className="contact-form-foot">
-              <span className="contact-required-hint">* required</span>
               <Button
                 type="submit"
                 variant="primary"

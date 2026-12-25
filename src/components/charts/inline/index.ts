@@ -6,9 +6,9 @@
 import "@/components/charts";
 import "./inline.css";
 
-export { AgeBars, type AgeBarsProps } from "./AgeBars";
-export { AmountBars, type AmountBarsProps, type InlineAmount } from "./AmountBars";
-export { PartsBar, type PartsBarProps, type InlinePart } from "./PartsBar";
-export { SeatMeter, type SeatMeterProps } from "./SeatMeter";
-export { YearRun, type YearRunProps, type YearPoint } from "./YearRun";
+export { AgeBars } from "./AgeBars";
+export { AmountBars } from "./AmountBars";
+export { PartsBar, type InlinePart } from "./PartsBar";
+export { SeatMeter } from "./SeatMeter";
+export { YearRun } from "./YearRun";
 export type { ItemAttributes } from "./item";

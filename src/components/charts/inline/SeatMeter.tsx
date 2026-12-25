@@ -5,7 +5,7 @@ import { CHART_PARTY, formatChartValue } from "@/lib/charts";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
 import { round2 } from "@/lib/charts/measure";
 
-export interface SeatMeterProps {
+interface SeatMeterProps {
   /** The chamber, or whatever holds the seats. */
   name: ReactNode;
   held: number;

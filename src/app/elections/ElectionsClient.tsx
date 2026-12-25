@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { PageHeader } from "@/components/PageHeader";
@@ -24,6 +25,9 @@ import type {
 import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
 import { Tag } from "@/components/editorial/Tag";
 import { Note, EmptyState } from "@/components/editorial/Notice";
+import { Select, Filters } from "@/components/editorial/Field";
+import { Toggle } from "@/components/editorial/Toggle";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 
 /** Every dot on the page references one shared provenance legend. */
 const SOURCE_SCOPE = "elections";
@@ -269,58 +273,32 @@ export default function ElectionsClient({
           >
             Export qualified CSV
           </Button>
-          <EmptyState title="Rights-filtered: restricted IPU and IDEA rows and fields are named in the withheld manifest, not silently omitted." />
+          <Note>
+            Rights-filtered: restricted IPU and IDEA rows and fields are named in the withheld manifest, not silently omitted.
+          </Note>
         </div>
 
         {/* Filters */}
-        <div
-          role="group"
-          aria-labelledby="election-filter-label"
-          className="elections-filters"
-        >
-          <span id="election-filter-label" className="sr-only">
-            Filter election records
-          </span>
-          <label className="sr-only" htmlFor="election-region-filter">
-            Region
-          </label>
-          <select
-            id="election-region-filter"
+        <Filters label="Filter election records">
+          <Select
+            label="Region"
             value={regionFilter}
-            onChange={(e) => setRegionFilter(e.target.value)}
-            className="elections-region-select"
-          >
-            {REGIONS.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-          {TYPES.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTypeFilter(t)}
-              aria-pressed={typeFilter === t}
-              className="index-continent-chip elections-type-chip"
-            >
-              {t}
-            </button>
-          ))}
-          {/* Active country filter shown as a removable chip (mirrors the
-              countries page's removable-filter affordance). */}
+            options={REGIONS.map((region) => ({ value: region, label: region }))}
+            onValueChange={setRegionFilter}
+          />
+          <SegmentedControl
+            ariaLabel="Type of election"
+            value={typeFilter}
+            options={TYPES.map((type) => ({ value: type, label: type }))}
+            onChange={setTypeFilter}
+          />
           {countryFilter && (
-            <button
-              type="button"
-              onClick={() => setCountryFilter(null)}
-              className="editorial-chip editorial-chip--accent editorial-chip--active elections-country-chip"
-              aria-label={`Clear country filter: ${countryFilter.name}`}
-            >
+            <Toggle on onClick={() => setCountryFilter(null)} aria-label={`Clear country filter: ${countryFilter.name}`}>
               {countryFilter.name}
-              <span aria-hidden="true" className="elections-country-chip__x">
-                ×
-              </span>
-            </button>
+              <X aria-hidden />
+            </Toggle>
           )}
-        </div>
+        </Filters>
 
         <p className="sr-only" aria-live="polite">
           {filteredUpcoming.length} future records,{" "}
@@ -367,8 +345,8 @@ export default function ElectionsClient({
               </div>
             </div>
             <EmptyState title="These recorded dates have gone by.">
-<p>Civica has not yet checked whether each vote took place or recorded its result.</p>
-</EmptyState>
+              <p>Civica has not yet checked whether each vote took place or recorded its result.</p>
+            </EmptyState>
             <div className="index-card-grid">
               {filteredDatePassed.map((row) => (
                 <DatedElectionCard

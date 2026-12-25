@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/editorial/Button";
+import { Select, TextField } from "@/components/editorial/Field";
 
 interface StudyOption {
   id: string;
@@ -41,42 +42,27 @@ export function ParticipantIssuer({ studies }: { studies: StudyOption[] }) {
 
   return (
     <form action={submit} className="admin-form">
-      <div className="admin-field">
-        <label className="admin-field-label" htmlFor="studyId">Study</label>
-        <select id="studyId" name="studyId" className="admin-select" required>
+      <Select label="Study" id="studyId" name="studyId" required>
           {studies.map((study) => (
             <option key={study.id} value={study.id}>{study.title}</option>
           ))}
-        </select>
-      </div>
-      <div className="admin-field">
-        <label className="admin-field-label" htmlFor="pseudonym">Pseudonym</label>
-        <input id="pseudonym" name="pseudonym" className="admin-input" required maxLength={80} />
-      </div>
+        </Select>
+      <TextField label="Pseudonym" id="pseudonym" name="pseudonym" required maxLength={80} />
       <div className="admin-grid-2">
-        <div className="admin-field">
-          <label className="admin-field-label" htmlFor="slot">Role slot</label>
-          <select id="slot" name="slot" className="admin-select" required>
+        <Select label="Role slot" id="slot" name="slot" required>
             <option value="coder_a">Coder A</option>
             <option value="coder_b">Coder B</option>
             <option value="adjudicator">Adjudicator</option>
-          </select>
-        </div>
-        <div className="admin-field">
-          <label className="admin-field-label" htmlFor="actorType">Participant type</label>
-          <select id="actorType" name="actorType" className="admin-select" required>
+          </Select>
+        <Select label="Participant type" id="actorType" name="actorType" required>
             <option value="qualified_human">Qualified human</option>
             <option value="agent_dry_pilot">Agent dry pilot</option>
-          </select>
-        </div>
+          </Select>
       </div>
-      <div className="admin-field">
-        <label className="admin-field-label" htmlFor="useStatus">Use status</label>
-        <select id="useStatus" name="useStatus" className="admin-select" required>
+      <Select label="Use status" id="useStatus" name="useStatus" required>
           <option value="dry_run_not_gold">Dry run — not gold</option>
           <option value="evaluation_candidate">Evaluation candidate</option>
-        </select>
-      </div>
+        </Select>
       <Button type="submit" disabled={pending || studies.length === 0}>
         {pending ? "Issuing…" : "Issue access"}
       </Button>

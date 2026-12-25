@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { Button } from "@/components/editorial/Button";
 import { Notice } from "@/components/editorial/Notice";
+import { TextField } from "@/components/editorial/Field";
 import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
@@ -48,12 +49,7 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
           </div>
         ) : null}
         <form action="/api/pulse-coding/session" method="post" className="admin-signin-form">
-          <div className="admin-field">
-            <label className="admin-field-label" htmlFor="access-code">
-              Access code
-            </label>
-            <input
-              className="admin-input"
+          <TextField label="Access code"
               id="access-code"
               name="accessCode"
               type="password"
@@ -62,7 +58,6 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "coding-signin-error" : undefined}
             />
-          </div>
           <Button type="submit" arrow>
             Enter workspace
           </Button>

@@ -16,6 +16,7 @@ import { advisoryApplicationRetentionDeadline } from "@/lib/research/advisory-ap
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export const metadata: Metadata = {
   title: "Application detail — Civica admin",
@@ -96,38 +97,22 @@ export default async function AdvisoryApplicationDetailPage({
       <section className="admin-section">
         <h2 className="admin-section-title">Contact</h2>
         <div className="admin-card">
-          <dl className="admin-kv">
-            <dt>Email</dt>
-            <dd>
-              <a href={`mailto:${app.email}`}>{app.email}</a>
-            </dd>
-            <dt>Institution</dt>
-            <dd>{app.institution}</dd>
-            <dt>Role</dt>
-            <dd>{app.role}</dd>
-            <dt>Expertise</dt>
-            <dd>{app.expertiseArea}</dd>
-            {app.cvUrl && isHttpUrl(app.cvUrl) ? (
-              <>
-                <dt>CV / profile</dt>
-                <dd>
-                  <a
+          <DefinitionRows
+            rows={[
+              { term: "Email", value: <><a href={`mailto:${app.email}`}>{app.email}</a></> },
+              { term: "Institution", value: app.institution },
+              { term: "Role", value: app.role },
+              { term: "Expertise", value: app.expertiseArea },
+              ...(app.cvUrl && isHttpUrl(app.cvUrl) ? [{ term: "CV / profile", value: <><a
                     href={app.cvUrl}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                   >
                     {app.cvUrl} ↗
-                  </a>
-                </dd>
-              </>
-            ) : null}
-            {app.links ? (
-              <>
-                <dt>Links</dt>
-                <dd className="admin-prose admin-prose-muted">{app.links}</dd>
-              </>
-            ) : null}
-          </dl>
+                  </a></> }] : []),
+              ...(app.links ? [{ term: "Links", value: <span className="admin-prose admin-prose-muted">{app.links}</span> }] : []),
+            ]}
+          />
         </div>
       </section>
 

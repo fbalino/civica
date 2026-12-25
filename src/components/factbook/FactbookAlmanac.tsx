@@ -13,9 +13,11 @@ import {
   type FilterCategory,
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
+import { regimeMark } from "@/lib/country/regime-mark";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { Button } from "@/components/editorial/Button";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Toggle } from "@/components/editorial/Toggle";
 
 /** One country row as fed to the almanac. */
 export interface FactbookAlmanacCountry {
@@ -76,11 +78,6 @@ function continentToRegion(continent: string | null): RegionKey {
   }
 }
 
-/** First-letter bucket for the index. Non A–Z names land under "#". */
-function indexLetter(name: string): string {
-  const c = name.trim().charAt(0).toUpperCase();
-  return c >= "A" && c <= "Z" ? c : "#";
-}
 
 /* ── URL <-> filter state ────────────────────────────────────────────────
    Filters sync to the query string so a filtered view is shareable and
@@ -241,26 +238,6 @@ export function FactbookAlmanac({
     [countries],
   );
 
-  // Group the (region-scoped) list into A–Z buckets, alphabetically.
-  const groups = useMemo(() => {
-    const byLetter = new Map<string, FactbookAlmanacCountry[]>();
-    for (const c of [...inRegion].sort((a, b) => a.name.localeCompare(b.name))) {
-      const letter = indexLetter(c.name);
-      const bucket = byLetter.get(letter);
-      if (bucket) bucket.push(c);
-      else byLetter.set(letter, [c]);
-    }
-    return [...byLetter.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([letter, items]) => ({ letter, items }));
-  }, [inRegion]);
-
-  const presentLetters = useMemo(
-    () => new Set(groups.map((g) => g.letter)),
-    [groups],
-  );
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-
   return (
     <div className="factbook-landing">
       <PageHeader
@@ -279,15 +256,13 @@ export function FactbookAlmanac({
           placeholder="Search any country or area&hellip;"
           ariaLabel="Search countries and areas"
         />
-        <div className="chip-row" role="group" aria-label="Filter by region">
+        <div className="toggles" role="group" aria-label="Filter by region">
           {REGIONS.map((r) => {
             const active = r.key === "all" ? regions.size === 0 : regions.has(r.key);
             return (
-              <button
+              <Toggle
                 key={r.key}
-                type="button"
-                className={`editorial-chip factbook-region-chip${active ? " editorial-chip--active" : ""}`}
-                aria-pressed={active}
+                on={active}
                 onClick={() =>
                   setRegions((prev) => {
                     if (r.key === "all") return new Set();
@@ -299,7 +274,7 @@ export function FactbookAlmanac({
                 }
               >
                 {r.label}
-              </button>
+              </Toggle>
             );
           })}
         </div>
@@ -315,31 +290,12 @@ export function FactbookAlmanac({
             {!catalogAvailable
               ? "Countries and territories are temporarily unavailable."
               : regions.size === 0 && activeFilterCount === 0
-              ? `${countries.length} countries and territories, A to Z. Jump to a letter or pick from the list.`
-              : `${inRegion.length} ${inRegion.length === 1 ? "entry" : "entries"} match your filters. Jump to a letter or pick from the list.`}
+              ? `${countries.length} countries and territories, A to Z.`
+              : `${inRegion.length} ${inRegion.length === 1 ? "entry" : "entries"} match your filters.`}
           </p>
         </div>
 
-        <nav className="factbook-alpha-rail" aria-label="Jump to letter">
-          {alphabet.map((letter) => {
-            const present = presentLetters.has(letter);
-            return present ? (
-              <a key={letter} href={`#country-letter-${letter}`} className="factbook-alpha">
-                {letter}
-              </a>
-            ) : (
-              <span
-                key={letter}
-                className="factbook-alpha factbook-alpha--empty"
-                aria-hidden="true"
-              >
-                {letter}
-              </span>
-            );
-          })}
-        </nav>
-
-        {groups.length === 0 ? (
+        {inRegion.length === 0 ? (
           activeFilterCount > 0 ? (
             <EmptyState
               title="No countries match these filters."
@@ -357,7 +313,12 @@ export function FactbookAlmanac({
             <EmptyState title="No countries in this region." />
           )
         ) : (
-          <CountryDirectory countries={inRegion} hrefPrefix="/country" />
+          <CountryDirectory
+            countries={inRegion.map((country) => ({ ...country, classed: regimeMark(country.regimeType) }))}
+            hrefPrefix="/country"
+            filtered={regions.size > 0 || activeFilterCount > 0}
+            classedBy="V-Dem"
+          />
         )}
       </div>
     </div>

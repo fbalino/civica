@@ -20,6 +20,7 @@ import {
   CountrySearchCombobox,
   type CountrySearchOption,
 } from "@/components/CountrySearchCombobox";
+import { Select } from "@/components/editorial/Field";
 import "./civica-index-filter-bar.css";
 
 interface LensOption {
@@ -113,9 +114,7 @@ export function CivicaIndexFilterBar({
         {/* Peer-lens selects */}
         <div className="ci-filter-group ci-filter-group--selects">
           {vdemOptions.length > 0 && (
-            <label className="ci-filter-select-wrap">
-              <span className="ci-filter-label">V-Dem regime</span>
-              <select
+            <Select label="V-Dem regime"
                 className="ci-filter-select"
                 value={activeVdem ?? ""}
                 onChange={(e) => go({ vdem: e.target.value || undefined })}
@@ -126,14 +125,11 @@ export function CivicaIndexFilterBar({
                     {opt.label} ({opt.scoredCount})
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
           )}
 
           {worldBankRegionOptions.length > 0 && (
-            <label className="ci-filter-select-wrap">
-              <span className="ci-filter-label">World Bank region</span>
-              <select
+            <Select label="World Bank region"
                 className="ci-filter-select"
                 value={activeWorldBankRegion ?? ""}
                 onChange={(e) => go({ region: e.target.value || undefined })}
@@ -144,14 +140,11 @@ export function CivicaIndexFilterBar({
                     {opt.label} ({opt.scoredCount})
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
           )}
 
           {worldBankIncomeOptions.length > 0 && (
-            <label className="ci-filter-select-wrap">
-              <span className="ci-filter-label">Income group</span>
-              <select
+            <Select label="Income group"
                 className="ci-filter-select"
                 value={activeWorldBankIncome ?? ""}
                 onChange={(e) => go({ income: e.target.value || undefined })}
@@ -162,14 +155,11 @@ export function CivicaIndexFilterBar({
                     {opt.label} ({opt.scoredCount})
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
           )}
 
           {cgvOptions.length > 0 && (
-            <label className="ci-filter-select-wrap">
-              <span className="ci-filter-label">CGV regime</span>
-              <select
+            <Select label="CGV regime"
                 className="ci-filter-select"
                 value={activeCgv ?? ""}
                 onChange={(e) => go({ cgv: e.target.value || undefined })}
@@ -180,8 +170,7 @@ export function CivicaIndexFilterBar({
                     {opt.label} ({opt.scoredCount})
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
           )}
 
           {hasFilter ? (

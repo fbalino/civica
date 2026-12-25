@@ -449,26 +449,19 @@ export async function FactbookLeaders({
             }}
             tableLabel="Show tenure timeline table"
           >
-            <DataTable aria-label={`${countryName} current-officeholder tenure data table`}>
-              <thead>
-                <tr>
-                  <th scope="col">Officeholder</th>
-                  <th scope="col">Current office</th>
-                  <th scope="col">Current term began</th>
-                  <th scope="col">Elapsed years</th>
-                </tr>
-              </thead>
-              <tbody>
-                {timelineEntries.map((entry) => (
-                  <tr key={`${entry.personName}-${entry.officeLabel}`}>
-                    <th scope="row">{entry.personName}</th>
-                    <td>{entry.officeLabel}</td>
-                    <td>{entry.startYear}</td>
-                    <td>{Math.max(0, nowYear - entry.startYear)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <DataTable
+              caption={`${countryName} current-officeholder tenure data table`}
+              captionHidden
+              narrow="stack"
+              rows={timelineEntries}
+              rowKey={(entry) => `${entry.personName}-${entry.officeLabel}`}
+              columns={[
+                { id: "officeholder", label: "Officeholder", cell: (entry) => entry.personName },
+                { id: "current-office", label: "Current office", cell: (entry) => entry.officeLabel },
+                { id: "current-term-began", label: "Current term began", cell: (entry) => entry.startYear },
+                { id: "elapsed-years", label: "Elapsed years", cell: (entry) => Math.max(0, nowYear - entry.startYear) },
+              ]}
+            />
           </ResearchVisualizationDisclosure>
         </section>
       )}

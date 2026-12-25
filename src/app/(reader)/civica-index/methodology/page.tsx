@@ -13,8 +13,8 @@ import { dimensionColorVar } from "@/lib/ci/dimension-colors";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { TableScroll } from "@/components/editorial/TableScroll";
 import { Notice } from "@/components/editorial/Notice";
+import { Table } from "@/components/editorial/DataTable";
 import "@/app/styles/routes/index-methodology.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -214,12 +214,11 @@ export default async function MethodologyPage() {
           ))}
         </div>
 
-        <TableScroll>
-          <table id="dimension-weights-table">
+        <Table id="dimension-weights-table">
           <thead>
             <tr>
               <th>Dimension</th>
-              <th className="editorial-td-num">Weight</th>
+              <th className="num">Weight</th>
               <th>Primary source</th>
               <th>Candidate cross-check (not currently ingested)</th>
             </tr>
@@ -228,14 +227,13 @@ export default async function MethodologyPage() {
             {DIMENSIONS.map((d) => (
               <tr key={d.label}>
                 <td>{d.label}</td>
-                <td className="editorial-td-num">{d.weight}%</td>
+                <td className="num">{d.weight}%</td>
                 <td>{d.primary}</td>
                 <td>{d.secondary}</td>
               </tr>
             ))}
           </tbody>
-          </table>
-        </TableScroll>
+          </Table>
 
         <ResearchVisualizationDisclosure
           title="Historical Civica Index dimension weights"

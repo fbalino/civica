@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AtlasWorldMap } from "./AtlasWorldMap";
 import { Button } from "@/components/editorial/Button";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { buildNeIdMap } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
@@ -27,6 +27,8 @@ import {
   tooltipValueForLayer,
 } from "@/lib/atlas/map-layers";
 import { Notice } from "@/components/editorial/Notice";
+import { Select } from "@/components/editorial/Field";
+import { Disclosure } from "@/components/editorial/Disclosure";
 
 export interface AtlasStandaloneClientProps {
   countries: AtlasCountry[];
@@ -152,14 +154,9 @@ export function AtlasStandaloneClient({
             two.
           </p>
         </div>
-        <details className="atlas-country-controls">
-          <summary>
-            Country controls{selectedCountry ? ` · ${selectedCountry.name}` : ""}
-          </summary>
+        <Disclosure look="row" summary={<>Country controls{selectedCountry ? ` · ${selectedCountry.name}` : ""}</>}>
           <div className="atlas-country-controls__body">
-            <label htmlFor="atlas-country-selector">
-              <span>Select a country</span>
-              <select
+            <Select label="Select a country"
                 id="atlas-country-selector"
                 value={selectedCountryId ?? ""}
                 onChange={(event) => {
@@ -177,8 +174,7 @@ export function AtlasStandaloneClient({
                     {country.name}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
             <p className="atlas-country-controls__status" role="status">
               {selectedCountry
                 ? `${selectedCountry.name} selected. Choose an action below.`
@@ -210,7 +206,7 @@ export function AtlasStandaloneClient({
               map.
             </p>
           </div>
-        </details>
+        </Disclosure>
       </header>
       {countries.length === 0 ? (
         <div className="editorial-page">
@@ -286,7 +282,7 @@ export function AtlasStandaloneClient({
           }}
           tableLabel="Show every mapped country and its value in this layer"
         >
-          <DataTable aria-label={`${ATLAS_LAYER_TITLE[layer]} table alternative`}>
+          <Table aria-label={`${ATLAS_LAYER_TITLE[layer]} table alternative`}>
             <thead>
               <tr>
                 <th scope="col">Country</th>
@@ -307,7 +303,7 @@ export function AtlasStandaloneClient({
                 </tr>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
         </ResearchVisualizationDisclosure>
       </section>
     </div>

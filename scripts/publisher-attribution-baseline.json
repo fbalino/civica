@@ -62,7 +62,7 @@
     "src/lib/research/evidence-retention.ts"
   ],
   "scaleSuffixAllowances": [
-    "src/app/design-system/page.tsx",
+    "src/app/design-system/registry/notes.tsx",
     "src/components/ci/CIPulseScoreDisplay.tsx",
     "src/components/conditions/CivicaConditionsPanel.tsx",
     "src/components/conditions/ConditionsReleaseExplorer.tsx",

@@ -54,11 +54,12 @@
     scrollbar-width: none;
   }
 
-  .world-strip > .segmented > .segmented__item {
+  .world-strip .segmented__set {
+    flex-wrap: nowrap;
     white-space: nowrap;
   }
 
-  .world-strip > .segmented > .segmented__item:focus-visible {
+  .world-strip .segmented__item:has(:focus-visible) {
     outline-offset: calc(-1 * var(--s-1));
   }
 

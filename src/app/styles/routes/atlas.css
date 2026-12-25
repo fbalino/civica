@@ -44,19 +44,6 @@
     line-height: var(--lead-text);
   }
 
-  .atlas-country-controls {
-    position: relative;
-    flex: 0 0 auto;
-    color: var(--ink-1);
-  }
-
-  .atlas-country-controls summary {
-    cursor: pointer;
-    color: var(--ink-1);
-    font-size: var(--text-14);
-    font-weight: var(--weight-label);
-  }
-
   .atlas-country-controls__body {
     position: absolute;
     right: 0;
@@ -71,33 +58,6 @@
     background: var(--surface-raised);
     border: var(--hair) solid var(--rule-hair);
     transform-origin: top right;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .atlas-country-controls[open] .atlas-country-controls__body {
-      animation: enter-fade var(--duration-quick) var(--ease-out) both;
-    }
-  }
-
-  .atlas-country-controls label {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-    gap: var(--s-1);
-    color: var(--ink-2);
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-  }
-
-  .atlas-country-controls select {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding: var(--s-1) var(--s-2);
-    color: var(--ink-1);
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
-    font-size: var(--text-14);
   }
 
   .atlas-country-controls__actions {

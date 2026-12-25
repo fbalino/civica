@@ -78,8 +78,8 @@ export default async function PartiesPage() {
         <PartyExplorer model={model} />
       ) : (
         <EmptyState title="No source-backed party records are currently compiled.">
-<p>This is a coverage state, not a claim that no parties or legislatures exist.</p>
-</EmptyState>
+          <p>This is a coverage state, not a claim that no parties or legislatures exist.</p>
+        </EmptyState>
       )}
 
       <p className="parties-source-footnote">

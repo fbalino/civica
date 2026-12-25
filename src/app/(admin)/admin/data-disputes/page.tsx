@@ -16,7 +16,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminRow } from "@/app/(admin)/AdminRow";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import {
   getDataDisputeQueue,
   getDisputeFilterDistributions,
@@ -32,7 +32,7 @@ import {
   type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { FilterChip } from "@/components/editorial/FilterChip";
+import { Toggle } from "@/components/editorial/Toggle";
 import { queryHref } from "@/lib/admin/query-href";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
@@ -220,110 +220,110 @@ export default async function DataDisputesQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Sort</span>
           {(["severity", "age", "oldest"] as DisputeSortKey[]).map((s) => (
-            <FilterChip
+            <Toggle
               key={s}
               href={queryHref("/admin/data-disputes", {
                 ...baseParams,
                 sort: s === "severity" ? undefined : s,
                 page: undefined,
               })}
-              active={sort === s}
+              on={sort === s}
             >
               {SORT_LABELS[s]}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
 
         <div className="admin-filter-row">
           <span className="admin-filter-label">Severity</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/data-disputes", {
               ...baseParams,
               severityBucket: undefined,
               page: undefined,
             })}
-            active={!severityBucket}
+            on={!severityBucket}
           >
             Any
-          </FilterChip>
+          </Toggle>
           {SEVERITY_BUCKETS.map((b) => (
-            <FilterChip
+            <Toggle
               key={b}
               href={queryHref("/admin/data-disputes", {
                 ...baseParams,
                 severityBucket: b,
                 page: undefined,
               })}
-              active={severityBucket === b}
+              on={severityBucket === b}
             >
               {SEVERITY_BUCKET_LABELS[b]}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
 
         <div className="admin-filter-row">
           <span className="admin-filter-label">Kind</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/data-disputes", { ...baseParams, kind: undefined, page: undefined })}
-            active={!kind}
+            on={!kind}
           >
             All
-          </FilterChip>
+          </Toggle>
           {Object.entries(KIND_LABELS).map(([key, label]) => (
-            <FilterChip
+            <Toggle
               key={key}
               href={queryHref("/admin/data-disputes", { ...baseParams, kind: key, page: undefined })}
-              active={kind === key}
+              on={kind === key}
             >
               {label}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
 
         <div className="admin-filter-row">
           <span className="admin-filter-label">Group</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/data-disputes", { ...baseParams, group: undefined, page: undefined })}
-            active={!group}
+            on={!group}
           >
             Any
-          </FilterChip>
+          </Toggle>
           {FACT_GROUPS.map((g) => (
-            <FilterChip
+            <Toggle
               key={g}
               href={queryHref("/admin/data-disputes", { ...baseParams, group: g, page: undefined })}
-              active={group === g}
+              on={group === g}
             >
               {g}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
 
         {distributions.factKeys.length > 0 ? (
           <div className="admin-filter-row">
             <span className="admin-filter-label">Fact-key</span>
-            <FilterChip
+            <Toggle
               href={queryHref("/admin/data-disputes", {
                 ...baseParams,
                 factKey: undefined,
                 page: undefined,
               })}
-              active={!factKey}
+              on={!factKey}
             >
               Any
-            </FilterChip>
+            </Toggle>
             {distributions.factKeys.map((fk) => (
-              <FilterChip
+              <Toggle
                 key={fk.value}
                 href={queryHref("/admin/data-disputes", {
                   ...baseParams,
                   factKey: fk.value,
                   page: undefined,
                 })}
-                active={factKey === fk.value}
+                on={factKey === fk.value}
               >
                 {fk.value} ({fk.count})
-              </FilterChip>
+              </Toggle>
             ))}
           </div>
         ) : null}
@@ -331,52 +331,52 @@ export default async function DataDisputesQueuePage({
         {distributions.sourcePairs.length > 0 ? (
           <div className="admin-filter-row">
             <span className="admin-filter-label">Source pair</span>
-            <FilterChip
+            <Toggle
               href={queryHref("/admin/data-disputes", {
                 ...baseParams,
                 sourcePair: undefined,
                 page: undefined,
               })}
-              active={!sourcePair}
+              on={!sourcePair}
             >
               Any
-            </FilterChip>
+            </Toggle>
             {distributions.sourcePairs.map((sp) => (
-              <FilterChip
+              <Toggle
                 key={sp.value}
                 href={queryHref("/admin/data-disputes", {
                   ...baseParams,
                   sourcePair: sp.value,
                   page: undefined,
                 })}
-                active={sourcePair === sp.value}
+                on={sourcePair === sp.value}
               >
                 {sp.label} ({sp.count})
-              </FilterChip>
+              </Toggle>
             ))}
           </div>
         ) : null}
 
         <div className="admin-filter-row">
           <span className="admin-filter-label">Age</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/data-disputes", {
               ...baseParams,
               ageBucket: undefined,
               page: undefined,
             })}
-            active={!ageBucket}
+            on={!ageBucket}
           >
             Any
-          </FilterChip>
+          </Toggle>
           {AGE_BUCKETS.map((b) => (
-            <FilterChip
+            <Toggle
               key={b}
               href={queryHref("/admin/data-disputes", { ...baseParams, ageBucket: b, page: undefined })}
-              active={ageBucket === b}
+              on={ageBucket === b}
             >
               {b}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
       </div>
@@ -391,7 +391,7 @@ export default async function DataDisputesQueuePage({
         </EmptyState>
       ) : (
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Country / fact</th>
@@ -463,7 +463,7 @@ export default async function DataDisputesQueuePage({
                 );
               })}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
       )}
 

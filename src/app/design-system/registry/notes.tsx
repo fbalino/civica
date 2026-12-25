@@ -137,7 +137,7 @@ export const notes: RegistryGroup = {
           state: "A Civica calculation",
           show: (
             <span>
-              92 of 100
+              92 / 100
               <ValueOriginNote origin={{ kind: "civica_calculation", transformationId: "conditions-hdi-fixed-bound/v2" }} />
             </span>
           ),

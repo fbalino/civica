@@ -1,17 +1,16 @@
 "use client";
 
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MetricStripPlot } from "@/components/outcomes/MetricStripPlot";
 import { Tooltip } from "@/components/editorial/Tooltip";
-import { SingleSelectMenu } from "@/components/editorial/SingleSelectMenu";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Checkbox, Select } from "@/components/editorial/Field";
+import { MultiSelect } from "@/components/editorial/MultiSelect";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { Sheet } from "@/components/editorial/Sheet";
+import { Skeleton } from "@/components/editorial/Skeleton";
 import type { GovernmentTaxonomyLens } from "@/lib/government-taxonomy";
 import type {
   StripDot,
@@ -76,178 +75,6 @@ function groupByCategory(metrics: MetricOption[]) {
   return map;
 }
 
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
-
-function StripSkeleton() {
-  return (
-    <div style={{ width: "100%" }}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div
-          key={i}
-          className="skeleton"
-          style={{
-            width: "100%",
-            height: 60,
-            marginBottom: "var(--s-half)",
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-// ─── Filter menu ──────────────────────────────────────────────────────────────
-
-interface FilterMenuProps {
-  label: string;
-  summary: string;
-  open: boolean;
-  onToggle: () => void;
-  onClear: () => void;
-  items: Array<{
-    id: string;
-    label: string;
-    checked: boolean;
-    onToggle: () => void;
-  }>;
-}
-
-function FilterMenu({
-  label,
-  summary,
-  open,
-  onToggle,
-  onClear,
-  items,
-}: FilterMenuProps) {
-  return (
-    <div style={{ position: "relative", minWidth: 210 }}>
-      <div
-        style={{
-          fontWeight: "var(--weight-label)" as React.CSSProperties["fontWeight"],
-          fontSize: "var(--text-12)",
-          color: "var(--ink-3)",
-          marginBottom: "var(--s-1)",
-        }}
-      >
-        {label}
-      </div>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        style={{
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "var(--s-3)",
-          padding: "var(--s-2) var(--s-3)",
-          border: "1px solid var(--rule-hair)",
-          background: "var(--surface-sunken)",
-          color: "var(--ink-1)",
-          fontSize: "var(--text-14)",
-          cursor: "pointer",
-          textAlign: "left",
-        }}
-      >
-        <span
-          style={{
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {summary}
-        </span>
-        <span
-          style={{
-            color: "var(--ink-3)",
-            transition: "transform var(--duration-quick) var(--ease-out)",
-            transform: open ? "rotate(180deg)" : "rotate(0deg)",
-          }}
-        >
-          ▾
-        </span>
-      </button>
-      {open ? (
-        <div
-          style={{
-            position: "absolute",
-            top: "calc(100% + 6px)",
-            left: 0,
-            zIndex: "var(--z-popover)",
-            minWidth: "100%",
-            maxWidth: 320,
-            background: "var(--surface-raised)",
-            border: "1px solid var(--rule-hair)",
-            padding: "var(--s-3)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "var(--s-2)",
-              gap: "var(--s-3)",
-            }}
-          >
-            <div
-              style={{
-                fontWeight: "var(--weight-label)" as React.CSSProperties["fontWeight"],
-                fontSize: "var(--text-12)",
-                color: "var(--ink-3)",
-              }}
-            >
-              {label}
-            </div>
-            <button
-              type="button"
-              onClick={onClear}
-              style={{
-                background: "none",
-                border: "none",
-                padding: 0,
-                cursor: "pointer",
-                fontWeight: "var(--weight-label)" as React.CSSProperties["fontWeight"],
-                fontSize: "var(--text-12)",
-                color: "var(--ink-1)",
-              }}
-            >
-              Show all
-            </button>
-          </div>
-          <div style={{ display: "grid", gap: "var(--s-1)", maxHeight: 240, overflowY: "auto" }}>
-            {items.map((item) => (
-              <label
-                key={item.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--s-2)",
-                  cursor: "pointer",
-                  padding: "var(--s-1) 0",
-                  fontSize: "var(--text-14)",
-                  color: "var(--ink-2)",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={item.checked}
-                  onChange={item.onToggle}
-                  style={{ accentColor: "var(--ink-1)" }}
-                />
-                <span>{item.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 function TaxonomyGlossaryCard({
   label,
   title,
@@ -303,221 +130,21 @@ interface CountryDetail {
   metricName: string;
 }
 
-interface DetailPanelProps {
-  detail: CountryDetail;
-  onClose: () => void;
-  isDesktop: boolean;
-}
-
-function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
-  const formattedValue =
-    Math.abs(detail.value) >= 1000
-      ? formatPublicNumber(detail.value, { maximumFractionDigits: 1 })
-      : formatPublicNumber(detail.value, { maximumFractionDigits: 2 });
-
-  // Dialog a11y — mirrors MapExplorerModal / FactbookLightbox: Escape to close,
-  // move focus into the panel on open, restore focus to the previously-focused
-  // element (the dot/row the user activated) on close. No body-scroll lock: the
-  // desktop variant is a side rail that coexists with the scrollable map.
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => {
-    const previouslyFocused =
-      typeof document !== "undefined"
-        ? (document.activeElement as HTMLElement | null)
-        : null;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    closeRef.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      // Restore focus only if it's still inside the (now-closing) panel, so we
-      // don't yank focus away from wherever the user has since moved.
-      const active = document.activeElement;
-      if (
-        previouslyFocused &&
-        (!active || panelRef.current?.contains(active as Node)) &&
-        typeof previouslyFocused.focus === "function"
-      ) {
-        previouslyFocused.focus();
-      }
-    };
-  }, [onClose]);
-
-  const panelStyle: React.CSSProperties = isDesktop
-    ? {
-        position: "fixed",
-        top: 80,
-        right: 0,
-        width: 320,
-        maxHeight: "calc(100vh - 100px)",
-        overflowY: "auto",
-        background: "var(--surface-raised)",
-        borderLeft: "1px solid var(--rule-hair)",
-        borderTop: "1px solid var(--rule-hair)",
-        borderBottom: "1px solid var(--rule-hair)",
-        padding: "var(--s-6) var(--s-5)",
-        zIndex: "var(--z-modal)",
-        animation: "enter-fade var(--duration-base) var(--ease-out)",
-      }
-    : {
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        maxHeight: "60vh",
-        overflowY: "auto",
-        background: "var(--surface-raised)",
-        borderTop: "1px solid var(--rule-hair)",
-        padding: "var(--s-5) var(--s-5) var(--s-8)",
-        zIndex: "var(--z-modal)",
-        animation: "enter-fade var(--duration-base) var(--ease-out)",
-      };
-
+function DetailPanel({ detail, onClose, isDesktop }: { detail: CountryDetail; onClose: () => void; isDesktop: boolean }) {
+  const value = formatPublicNumber(detail.value, { maximumFractionDigits: Math.abs(detail.value) >= 1000 ? 1 : 2 });
   return (
-    <>
-      {/* Backdrop for mobile */}
-      {!isDesktop && (
-        <div
-          onClick={onClose}
-          aria-hidden
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "color-mix(in oklab, var(--ink-1) 40%, transparent)",
-            zIndex: "var(--z-modal-backdrop)",
-          }}
-        />
-      )}
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="outcomes-detail-title"
-        style={panelStyle}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            marginBottom: "var(--s-4)",
-          }}
-        >
-          <h2
-            id="outcomes-detail-title"
-            style={{
-              fontSize: "var(--text-22)",
-              fontWeight: "var(--weight-head)",
-              color: "var(--ink-1)",
-              lineHeight: "var(--lead-head)",
-              margin: 0,
-            }}
-          >
-            {detail.countryName}
-          </h2>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close panel"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--ink-3)",
-              fontSize: "var(--text-18)",
-              padding: "0 0 0 var(--s-2)",
-              lineHeight: 1,
-            }}
-          >
-            ×
-          </button>
-        </div>
-
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            padding: "var(--s-half) var(--s-2)",
-            border: "1px solid var(--rule-hair)",
-            background: "var(--surface-raised)",
-            fontWeight: "var(--weight-label)" as React.CSSProperties["fontWeight"],
-            fontSize: "var(--text-12)",
-            lineHeight: "var(--lead-head)",
-            color: "var(--ink-2)",
-            marginBottom: "var(--s-5)",
-          }}
-        >
-          {detail.govType}
-        </div>
-
-        <div style={{ marginBottom: "var(--s-4)" }}>
-          <div
-            style={{
-              fontWeight: "var(--weight-label)" as React.CSSProperties["fontWeight"],
-              fontSize: "var(--text-28)",
-              color: "var(--ink-1)",
-              lineHeight: 1,
-              marginBottom: "var(--s-1)",
-            }}
-          >
-            {formattedValue}
-            {detail.unit && (
-              <span
-                style={{
-                  fontSize: "var(--text-14)",
-                  color: "var(--ink-3)",
-                  marginLeft: "var(--s-1)",
-                }}
-              >
-                {detail.unit}
-              </span>
-            )}
-          </div>
-          <div
-            style={{
-              fontSize: "var(--text-13)",
-              color: "var(--ink-3)",
-            }}
-          >
-            {detail.metricName}
-          </div>
-        </div>
-
-        {detail.rank != null && detail.totalRanked != null && (
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "var(--s-1)",
-              padding: "var(--s-1) var(--s-3)",
-              background: "var(--surface-raised)",
-              border: "1px solid var(--rule-hair)",
-              fontWeight: "var(--weight-label)" as React.CSSProperties["fontWeight"],
-              fontSize: "var(--text-13)",
-              color: "var(--ink-2)",
-              marginBottom: "var(--s-5)",
-            }}
-          >
-            Rank{" "}
-            <strong style={{ color: "var(--ink-1)" }}>
-              {detail.rank}
-            </strong>{" "}
-            of {detail.totalRanked}
-          </div>
-        )}
-
-        <Button
-          href={`/country/${detail.slug}`}
-          style={{ width: "100%" }}
-        >
-          Open country page →
-        </Button>
-      </div>
-    </>
+    <Sheet label={detail.countryName} open onClose={onClose} side={isDesktop ? "end" : "bottom"}>
+      <DefinitionRows
+        rows={[
+          { term: detail.metricName, value: detail.unit ? `${value} ${detail.unit}` : value },
+          { term: "Government", value: detail.govType },
+          ...(detail.rank != null && detail.totalRanked != null ? [{ term: "Rank", value: `${detail.rank} of ${detail.totalRanked}` }] : []),
+        ]}
+      />
+      <Button href={`/country/${detail.slug}`} arrow>
+        Open country page
+      </Button>
+    </Sheet>
   );
 }
 
@@ -555,15 +182,6 @@ export function OutcomesExplorer({
     return raw ? raw.split(",").filter(Boolean) : [];
   });
   const [smallMultiples, setSmallMultiples] = useState(false);
-  const [methodologyOpen, setMethodologyOpen] = useState(false);
-  const [openMenu, setOpenMenu] = useState<
-    null | "metric" | "year" | "lens" | "government" | "region"
-  >(null);
-  const metricMenuRef = useRef<HTMLDivElement>(null);
-  const yearMenuRef = useRef<HTMLDivElement>(null);
-  const lensMenuRef = useRef<HTMLDivElement>(null);
-  const govMenuRef = useRef<HTMLDivElement>(null);
-  const regionMenuRef = useRef<HTMLDivElement>(null);
 
   // ── Fetched data ──
   const [stripData, setStripData] = useState<StripDataResponse | null>(null);
@@ -623,22 +241,6 @@ export function OutcomesExplorer({
     }
     return Array.from(seen).sort();
   }, [stripData]);
-
-  const selectedGovTypeSummary = useMemo(() => {
-    if (selectedGovTypes.length === 0) {
-      return taxonomy === "raw" ? "All source labels" : "All categories";
-    }
-    if (selectedGovTypes.length === 1) {
-      return selectedGovTypes[0];
-    }
-    return `${selectedGovTypes.length} selected`;
-  }, [selectedGovTypes, taxonomy]);
-
-  const selectedRegionSummary = useMemo(() => {
-    if (selectedRegions.length === 0) return "All regions";
-    if (selectedRegions.length === 1) return selectedRegions[0];
-    return `${selectedRegions.length} selected`;
-  }, [selectedRegions]);
 
   // ── URL sync ──
   const syncUrl = useCallback(
@@ -770,33 +372,6 @@ export function OutcomesExplorer({
     selectedRegions,
     fetchAllStripData,
   ]);
-
-  // Close filter menus on outside click
-  useEffect(() => {
-    if (!openMenu) return;
-    const handler = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        metricMenuRef.current?.contains(target) ||
-        yearMenuRef.current?.contains(target) ||
-        lensMenuRef.current?.contains(target) ||
-        govMenuRef.current?.contains(target) ||
-        regionMenuRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setOpenMenu(null);
-    };
-    document.addEventListener("mousedown", handler);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handler);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [openMenu]);
 
   // ── Handlers ──
 
@@ -1036,152 +611,23 @@ export function OutcomesExplorer({
               >
                 Metric
               </div>
-              <div
-                role="group"
-                aria-label="Select metric"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "var(--s-half)",
-                  padding: "var(--s-half)",
-                  border: "1px solid var(--rule-hair)",
-                  background: "var(--surface-sunken)",
-                }}
-              >
-                {metrics.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => handleMetricChange(m.id)}
-                    style={{
-                      padding: "var(--s-1) var(--s-3)",
-                      background:
-                        metricId === m.id
-                          ? "var(--ink-1)"
-                          : "transparent",
-                      color:
-                        metricId === m.id
-                          ? "var(--surface-page)"
-                          : "var(--ink-2)",
-                      border: "none",
-                      fontSize: "var(--text-13)",
-                      fontWeight: metricId === m.id ? 600 : 500,
-                      cursor: "pointer",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {m.name}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl ariaLabel="Metric" value={metricId} options={metrics.map((m) => ({ value: m.id, label: m.name }))} onChange={handleMetricChange} />
             </div>
           ) : (
-            <div ref={metricMenuRef}>
-              <SingleSelectMenu
-                label="Metric"
-                ariaLabel="Select metric"
-                value={metricId}
-                items={metricMenuItems}
-                open={openMenu === "metric"}
-                onOpenChange={(next) =>
-                  setOpenMenu(next ? "metric" : null)
-                }
-                onSelect={handleMetricChange}
-                minWidth={200}
-              />
-            </div>
+            <Select label="Metric" value={metricId} options={metricMenuItems} onValueChange={handleMetricChange} />
           )}
 
-          <div ref={yearMenuRef}>
-            <SingleSelectMenu
-              label="Year"
-              ariaLabel="Select year"
-              value={String(year)}
-              items={yearMenuItems}
-              open={openMenu === "year"}
-              onOpenChange={(next) => setOpenMenu(next ? "year" : null)}
-              onSelect={(value) => handleYearChange(parseInt(value, 10))}
-              minWidth={130}
-              tabularNums
-            />
-          </div>
+          <Select label="Year" value={String(year)} options={yearMenuItems} onValueChange={(value) => handleYearChange(parseInt(value, 10))} />
 
-          <div ref={lensMenuRef}>
-            <SingleSelectMenu
-              label="Lens"
-              ariaLabel="Select taxonomy lens"
-              value={taxonomy}
-              items={lensMenuItems}
-              open={openMenu === "lens"}
-              onOpenChange={(next) => setOpenMenu(next ? "lens" : null)}
-              onSelect={(value) =>
-                handleTaxonomyChange(value as GovernmentTaxonomyLens)
-              }
-              minWidth={200}
-            />
-          </div>
+          <Select label="Lens" value={taxonomy} options={lensMenuItems} onValueChange={(value) => handleTaxonomyChange(value as GovernmentTaxonomyLens)} />
 
           {availableGovTypes.length > 0 && (
-            <div ref={govMenuRef}>
-              <FilterMenu
-                label="Government type"
-                summary={selectedGovTypeSummary}
-                open={openMenu === "government"}
-                onToggle={() =>
-                  setOpenMenu((current) =>
-                    current === "government" ? null : "government",
-                  )
-                }
-                onClear={clearGovTypes}
-                items={availableGovTypes.map((govType) => ({
-                  id: govType,
-                  label: govType,
-                  checked: selectedGovTypes.includes(govType),
-                  onToggle: () => handleGovTypeToggle(govType),
-                }))}
-              />
-            </div>
+            <MultiSelect label="Government type" options={availableGovTypes.map((value) => ({ value, label: value }))} selected={new Set(selectedGovTypes)} onToggle={handleGovTypeToggle} onClear={clearGovTypes} />
           )}
 
-          <div ref={regionMenuRef}>
-            <FilterMenu
-              label="Region"
-              summary={selectedRegionSummary}
-              open={openMenu === "region"}
-              onToggle={() =>
-                setOpenMenu((current) =>
-                  current === "region" ? null : "region",
-                )
-              }
-              onClear={clearRegions}
-              items={CONTINENTS.map((region) => ({
-                id: region,
-                label: region,
-                checked: selectedRegions.includes(region),
-                onToggle: () => handleRegionToggle(region),
-              }))}
-            />
-          </div>
+          <MultiSelect label="Region" options={CONTINENTS.map((value) => ({ value, label: value }))} selected={new Set(selectedRegions)} onToggle={handleRegionToggle} onClear={clearRegions} />
 
-          <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "var(--s-2)",
-              cursor: "pointer",
-              fontSize: "var(--text-14)",
-              color: "var(--ink-2)",
-              padding: "var(--s-2) 0",
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={smallMultiples}
-              onChange={(e) => setSmallMultiples(e.target.checked)}
-              style={{ accentColor: "var(--ink-1)", cursor: "pointer" }}
-            />
-            All metrics
-          </label>
+          <Checkbox label="All metrics" checked={smallMultiples} onChange={(event) => setSmallMultiples(event.target.checked)} />
         </div>
 
         {/* ── Chart area ── */}
@@ -1204,7 +650,7 @@ export function OutcomesExplorer({
                 }}
               >
                 {metrics.map((m) => (
-                  <StripSkeleton key={m.id} />
+                  <Skeleton key={m.id} />
                 ))}
               </div>
             ) : (
@@ -1267,7 +713,7 @@ export function OutcomesExplorer({
               </div>
             )
           ) : loading || !stripData ? (
-            <StripSkeleton />
+            <Skeleton lines={5} />
           ) : stripData && resolvedMetricDef ? (
             <MetricStripPlot
               data={stripData.data}
@@ -1278,7 +724,7 @@ export function OutcomesExplorer({
               coverage={stripData.coverage}
             />
           ) : (
-            <StripSkeleton />
+            <Skeleton lines={5} />
           )}
         </div>
 
@@ -1329,47 +775,7 @@ export function OutcomesExplorer({
             paddingTop: "var(--s-5)",
           }}
         >
-          <button
-            type="button"
-            onClick={() => setMethodologyOpen((o) => !o)}
-            aria-expanded={methodologyOpen}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              fontSize: "var(--text-14)",
-              color: "var(--ink-3)",
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              gap: "var(--s-2)",
-              width: "100%",
-              textAlign: "left",
-            }}
-          >
-            <span
-              style={{
-                display: "inline-block",
-                transition: "transform 150ms",
-                transform: methodologyOpen ? "rotate(90deg)" : "rotate(0deg)",
-              }}
-            >
-              ▸
-            </span>
-            Methodology &amp; data notes
-          </button>
-
-          {methodologyOpen && (
-            <div
-              style={{
-                marginTop: "var(--s-4)",
-                paddingLeft: "var(--s-5)",
-                fontSize: "var(--text-14)",
-                color: "var(--ink-2)",
-                lineHeight: "var(--lead-text)",
-                maxWidth: 680,
-              }}
-            >
+          <Disclosure look="line" summary="Methodology and data notes">
               <p style={{ marginBottom: "var(--s-3)" }}>
                 Each dot represents one country. Dots are randomly jittered
                 vertically within each row to reduce overplotting. The shaded
@@ -1393,8 +799,7 @@ export function OutcomesExplorer({
                 including GDP, geography, colonial history, and regional
                 norms — not institutional design alone.
               </p>
-            </div>
-          )}
+          </Disclosure>
         </div>
       </section>
 

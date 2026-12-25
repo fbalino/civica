@@ -64,46 +64,26 @@ export default function SourceCoveragePage() {
             <code>{report.scope.jurisdictionTaxonomy}</code>.
           </p>
           <p>{report.scope.rule}</p>
-          <DataTable>
-            <thead>
-              <tr>
-                <th>Domain</th>
-                <th>Status</th>
-                <th className="num">Records</th>
-                <th className="num">Jurisdictions</th>
-                <th className="num">Coverage</th>
-                <th>Last successful run</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.domains.map((domain) => (
-                <tr key={domain.id}>
-                  <td>
-                    <Link href={`#${domain.id}`}>{domain.label}</Link>
-                  </td>
-                  <td>
-                    <Tag
+          <DataTable
+            caption="Coverage of the nine domains"
+            captionHidden
+            rows={report.domains}
+            rowKey={(domain) => domain.id}
+            columns={[
+              { id: "domain", label: "Domain", cell: (domain) => (<Link href={`#${domain.id}`}>{domain.label}</Link>) },
+              { id: "status", label: "Status", cell: (domain) => (<Tag
                       tone={domain.status === "current" ? "success" : "warning"}
                     >
                       {domain.status === "current" ? "Current" : "Attention"}
-                    </Tag>
-                  </td>
-                  <td className="num">{number.format(domain.recordCount)}</td>
-                  <td className="num">
-                    {number.format(domain.jurisdictionsCovered)} /{" "}
-                    {number.format(domain.eligibleJurisdictions)}
-                  </td>
-                  <td className="num">
-                    {domain.countryCoveragePercent.toFixed(1)}%
-                  </td>
-                  <td>
-                    {date(domain.lastSuccessfulRun)}
-                    {domain.lastSuccessfulRun ? " UTC" : ""}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+                    </Tag>) },
+              { id: "records", label: "Records", numeric: true, cell: (domain) => number.format(domain.recordCount) },
+              { id: "jurisdictions", label: "Jurisdictions", numeric: true, cell: (domain) => (<>{number.format(domain.jurisdictionsCovered)} /{" "}
+                    {number.format(domain.eligibleJurisdictions)}</>) },
+              { id: "coverage", label: "Coverage", numeric: true, cell: (domain) => <>{domain.countryCoveragePercent.toFixed(1)}%</> },
+              { id: "last-successful-run", label: "Last successful run", cell: (domain) => (<>{date(domain.lastSuccessfulRun)}
+                    {domain.lastSuccessfulRun ? " UTC" : ""}</>) },
+            ]}
+          />
         </section>
 
         {report.domains.map((domain) => (
@@ -130,48 +110,32 @@ export default function SourceCoveragePage() {
               known gaps; they are not described as complete.
             </p>
             <h3>Field completeness</h3>
-            <DataTable>
-              <thead>
-                <tr>
-                  <th>Field</th>
-                  <th className="num">Complete</th>
-                  <th className="num">Total</th>
-                  <th className="num">Share</th>
-                </tr>
-              </thead>
-              <tbody>
-                {domain.completeness.map((metric) => (
-                  <tr key={metric.field}>
-                    <td>{metric.label}</td>
-                    <td className="num">{number.format(metric.complete)}</td>
-                    <td className="num">{number.format(metric.total)}</td>
-                    <td className="num">{metric.percent.toFixed(1)}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <DataTable
+              caption="Fields of this domain"
+              captionHidden
+              rows={domain.completeness}
+              rowKey={(metric) => metric.field}
+              columns={[
+                { id: "field", label: "Field", cell: (metric) => metric.label },
+                { id: "complete", label: "Complete", numeric: true, cell: (metric) => number.format(metric.complete) },
+                { id: "total", label: "Total", numeric: true, cell: (metric) => number.format(metric.total) },
+                { id: "share", label: "Share", numeric: true, cell: (metric) => <>{metric.percent.toFixed(1)}%</> },
+              ]}
+            />
             <h3>Source families and freshness</h3>
-            <DataTable>
-              <thead>
-                <tr>
-                  <th>Source</th>
-                  <th>Family</th>
-                  <th>Last successful run</th>
-                </tr>
-              </thead>
-              <tbody>
-                {domain.sources.map((source) => (
-                  <tr key={source.id}>
-                    <td>{source.label}</td>
-                    <td>{source.family.replaceAll("_", " ")}</td>
-                    <td>
-                      {date(source.lastSuccessfulRun)}
-                      {source.lastSuccessfulRun ? " UTC" : ""}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <DataTable
+              caption="Sources of this domain"
+              captionHidden
+              narrow="stack"
+              rows={domain.sources}
+              rowKey={(source) => source.id}
+              columns={[
+                { id: "source", label: "Source", cell: (source) => source.label },
+                { id: "family", label: "Family", cell: (source) => source.family.replaceAll("_", " ") },
+                { id: "last-successful-run", label: "Last successful run", cell: (source) => (<>{date(source.lastSuccessfulRun)}
+                      {source.lastSuccessfulRun ? " UTC" : ""}</>) },
+              ]}
+            />
             <h3>Known gaps</h3>
             <ul>
               {domain.knownGaps.map((gap) => (

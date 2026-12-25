@@ -10,6 +10,7 @@ import { FigureSection } from "@/components/editorial/FigureSection";
 import { Plate } from "@/components/Plate";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
+import { chamberAnswer } from "@/lib/country/chamber-answer";
 import { regimeMark } from "@/lib/country/regime-mark";
 import fixtures from "../charts/sections/world-fixtures.json";
 import { LetterPickerDemo } from "./country-demos";
@@ -25,6 +26,14 @@ const SAMPLE_PLACES = (
   ] as const
 ).map(([name, regime, status]) => ({ slug: `#${name}`, name, iso2: null, classed: regimeMark(regime), status: status ? ({ label: status } as JurisdictionStatusLabel) : undefined }));
 const FLAGGED = directory.rows.filter(({ slug }) => ["andorra", "aruba", "barbados", "bermuda"].includes(slug)).map(({ slug, name, iso2 }) => ({ slug, name, iso2 }));
+
+const chamber = (name: string, total: number, green: number, union: number) => ({
+  id: name,
+  name,
+  total,
+  parties: [{ id: "green", name: "Green List", seats: green }, { id: "union", name: "National Union", seats: union }],
+});
+const CHAMBERS = chamberAnswer([chamber("Senate", 31, 16, 9), chamber("House", 99, 48, 29)])!;
 
 const SEATS = [
   { id: "a", label: "Green List", value: 62 },
@@ -100,14 +109,9 @@ export const country: RegistryGroup = {
                 { question: "Last transfer of power", answer: "March 1, 2025", detail: "From Luis Example of the National Union, after the 2024 election." },
                 {
                   question: "Who controls the General Assembly",
-                  answer: "Green List leads",
-                  figure: (
-                    <>
-                      <SeatMeter name="Senate" held={16} total={31} />
-                      <SeatMeter name="Representatives" held={48} total={99} />
-                    </>
-                  ),
-                  detail: "A majority in the Senate; two seats short of a majority in the House.",
+                  answer: CHAMBERS.headline,
+                  figure: CHAMBERS.seats.map((seats) => <SeatMeter key={seats.id} {...seats} />),
+                  detail: CHAMBERS.detail,
                 },
                 { question: "Next national election", answer: "October 28, 2029", detail: "President and both chambers on one day." },
               ]}

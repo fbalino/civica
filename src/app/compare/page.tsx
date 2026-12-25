@@ -311,8 +311,8 @@ function ComparisonSections({
         </Note>
         {governanceEvidence.length === 0 ? (
           <EmptyState title="No source-native governance observations are currently compiled for the selected countries.">
-<p>This is a coverage gap, not a country-quality finding.</p>
-</EmptyState>
+            <p>This is a coverage gap, not a country-quality finding.</p>
+          </EmptyState>
         ) : governanceEvidence.flatMap((evidence) =>
           evidence
             ? [

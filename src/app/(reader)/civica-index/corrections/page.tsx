@@ -11,6 +11,7 @@ import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Note, EmptyState } from "@/components/editorial/Notice";
 import "@/app/styles/routes/corrections.css";
+import { Pagination } from "@/components/editorial/Pagination";
 
 export const revalidate = 0;
 
@@ -175,8 +176,8 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
 
         {logRows.length === 0 ? (
           <EmptyState title="No public corrections yet.">
-<p>Be the first.</p>
-</EmptyState>
+            <p>Be the first.</p>
+          </EmptyState>
         ) : (
           <>
             {logRows.map((row) => {
@@ -202,17 +203,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
               );
             })}
 
-            {totalPages > 1 && (
-              <div className="editorial-pagination">
-                {page > 1 && (
-                  <Link href={`/civica-index/corrections?page=${page - 1}`}>← Previous</Link>
-                )}
-                <span>Page {page} of {totalPages}</span>
-                {page < totalPages && (
-                  <Link href={`/civica-index/corrections?page=${page + 1}`}>Next →</Link>
-                )}
-              </div>
-            )}
+            <Pagination page={page} pageCount={totalPages} hrefFor={(to) => `/civica-index/corrections?page=${to}`} />
           </>
         )}
 

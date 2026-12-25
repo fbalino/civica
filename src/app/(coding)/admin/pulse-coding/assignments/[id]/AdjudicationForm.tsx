@@ -4,6 +4,8 @@ import { useState } from "react";
 import { PULSE_ADJUDICATION_REASON_CODES, type PulseCoderAnswer } from "@/lib/pulse/v2/coder-protocol";
 import type { PulseCodingSubmissionEnvelope } from "@/lib/pulse/v2/coding-workspace";
 import { Button } from "@/components/editorial/Button";
+import { TextArea } from "@/components/editorial/Field";
+import { Tag } from "@/components/editorial/Tag";
 
 interface Props {
   assignmentId: string;
@@ -62,7 +64,7 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
       <h2 id="adjudication-decision-title" className="admin-section-title">Record an evidence-grounded disposition</h2>
       <p className="admin-section-intro">There is no majority-vote option. Select a supported raw submission, write a new annotation, or leave the packet unresolved.</p>
       <div className="coding-axis-list" aria-label="Disagreement axes">
-        {axes.length ? axes.map((axis) => <span className="editorial-chip editorial-chip--rose" key={axis}>{axis.replaceAll("_", " ")}</span>) : <span className="editorial-chip editorial-chip--sage">No tracked disagreement</span>}
+        {axes.length ? axes.map((axis) => <Tag key={axis}>{axis.replaceAll("_", " ")}</Tag>) : <Tag>No tracked disagreement</Tag>}
       </div>
       <fieldset className="coding-fieldset">
         <legend className="admin-field-label">Disposition</legend>
@@ -80,8 +82,7 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
       </fieldset>
       {choice === "new" ? (
         <div className="admin-field">
-          <label className="admin-field-label" htmlFor="new-adjudication-answer">New structured annotation</label>
-          <textarea id="new-adjudication-answer" className="admin-textarea coding-json-editor" value={newAnswer} onChange={(event) => setNewAnswer(event.target.value)} />
+          <TextArea label="New structured annotation" id="new-adjudication-answer" className="admin-textarea coding-json-editor" value={newAnswer} onChange={(event) => setNewAnswer(event.target.value)} />
           <p className="admin-hint">Use the same structured answer contract shown in the raw submissions. This path is for evidence-grounded synthesis, not compromise scoring.</p>
         </div>
       ) : null}
@@ -96,10 +97,7 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
           ))}
         </div>
       </fieldset>
-      <div className="admin-field">
-        <label className="admin-field-label" htmlFor="adjudication-rationale">Rationale and evidence basis</label>
-        <textarea id="adjudication-rationale" className="admin-textarea" value={rationale} onChange={(event) => setRationale(event.target.value)} />
-      </div>
+      <TextArea label="Rationale and evidence basis" id="adjudication-rationale" value={rationale} onChange={(event) => setRationale(event.target.value)} />
       {message ? <p className="coding-validation-errors" role="alert">{message}</p> : null}
       <Button disabled={pending || !reasonCodes.length || !rationale.trim()} onClick={submit}>
         {pending ? "Recording…" : "Record terminal adjudication"}

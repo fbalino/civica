@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useHiddenEdges } from "@/hooks/useHiddenEdges";
+
 /**
  * Name a scroll area after its table: the caption, else the heading above it
  * and its column headers.
@@ -30,26 +32,22 @@ function describeTable(area: HTMLElement): string {
 /**
  * The one wrapper for a table that may be wider than its column. While the
  * table overflows, the wrapper is a named region in the tab order, so arrow
- * keys scroll it in every browser. A table that fits adds no tab stop and no
- * landmark.
+ * keys scroll it in every browser, its first column stays in view, and the
+ * edge with more behind it fades. A table that fits adds no tab stop and no
+ * landmark, and its headings stay at the top of the window instead.
  */
-export function TableScroll({
-  wrap = false,
-  children,
-}: {
-  /** Let cells wrap to the column instead of holding their natural width. */
-  wrap?: boolean;
-  children: ReactNode;
-}) {
+export function TableScroll({ children }: { children: ReactNode }) {
   const areaRef = useRef<HTMLDivElement>(null);
-  /** The region's name while the table overflows, otherwise null. */
-  const [name, setName] = useState<string | null>(null);
+  const edges = useHiddenEdges(areaRef);
+  /** The region's name while the table overflows; null while it fits; unknown before scripts. */
+  const [name, setName] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     const area = areaRef.current;
     if (!area) return;
     const observer = new ResizeObserver(() => {
-      setName(area.scrollWidth > area.clientWidth ? describeTable(area) : null);
+      const table = area.firstElementChild;
+      setName(table && table.getBoundingClientRect().width > area.clientWidth + 1 ? describeTable(area) : null);
     });
     observer.observe(area);
     if (area.firstElementChild) observer.observe(area.firstElementChild);
@@ -59,10 +57,11 @@ export function TableScroll({
   return (
     <div
       ref={areaRef}
-      className={`editorial-table-scroll${wrap ? " editorial-table-scroll--wrap" : ""}`}
-      {...(name === null
-        ? {}
-        : { role: "region", "aria-label": name, tabIndex: 0 })}
+      className="table-scroll"
+      data-fits={name === null ? "" : undefined}
+      onScroll={edges.onScroll}
+      {...edges.attributes}
+      {...(name ? { role: "region", "aria-label": name, tabIndex: 0 } : {})}
     >
       {children}
     </div>

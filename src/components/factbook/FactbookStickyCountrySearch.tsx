@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CountryFlag } from "@/components/CountryFlag";
-import {
-  FactbookCountrySearch,
-  type FactbookCountryOption,
-} from "./FactbookCountrySearch";
+import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 
 interface FactbookStickyCountrySearchProps {
   country: {
@@ -13,7 +10,7 @@ interface FactbookStickyCountrySearchProps {
     iso2: string | null;
   };
   /** Omit to search the shared site-wide jurisdiction directory. */
-  countries?: ReadonlyArray<FactbookCountryOption>;
+  countries?: ReadonlyArray<CountrySearchOption>;
   sentinelId: string;
 }
 
@@ -81,11 +78,8 @@ export function FactbookStickyCountrySearch({
           <CountryFlag iso2={country.iso2} size={24} decorative />
           <span>{country.name}</span>
         </div>
-        <FactbookCountrySearch
+        <CountrySearchCombobox
           countries={countries}
-          compact
-          showShortcut
-          enableShortcut
           placeholder="Jump to country..."
           ariaLabel="Jump to a country factbook"
         />

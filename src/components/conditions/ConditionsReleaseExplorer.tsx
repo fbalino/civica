@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { DataValueState } from "@/components/DataValueState";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table, DataTable } from "@/components/editorial/DataTable";
 import {
   type ConditionsPublicCalculation,
   type ConditionsPublicComponent,
@@ -206,30 +206,21 @@ export function ConditionsReleaseExplorer({
               Counts are calculated from the stored Conditions calculations in
               this release. They are not a general country-universe claim.
             </p>
-            <DataTable className="editorial-data-table--compact">
-              <thead>
-                <tr>
-                  <th>Condition</th>
-                  <th className="num">Calculations</th>
-                  <th className="num">Aligned</th>
-                  <th className="num">Scored</th>
-                  <th className="num">Mixed-year refused</th>
-                  <th className="num">Missing component</th>
-                </tr>
-              </thead>
-              <tbody>
-                {release.coverage.map((coverage) => (
-                  <tr key={coverage.dimension}>
-                    <td>{DIMENSION_LABEL[coverage.dimension]}</td>
-                    <td className="num">{coverage.calculations}</td>
-                    <td className="num">{coverage.aligned}</td>
-                    <td className="num">{coverage.scored}</td>
-                    <td className="num">{coverage.mixedYearRefused}</td>
-                    <td className="num">{coverage.missingComponent}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <DataTable
+              caption="Calculations by condition"
+              captionHidden
+              compact
+              rows={release.coverage}
+              rowKey={(coverage) => coverage.dimension}
+              columns={[
+                { id: "condition", label: "Condition", cell: (coverage) => (DIMENSION_LABEL[coverage.dimension]) },
+                { id: "calculations", label: "Calculations", numeric: true, cell: (coverage) => coverage.calculations },
+                { id: "aligned", label: "Aligned", numeric: true, cell: (coverage) => coverage.aligned },
+                { id: "scored", label: "Scored", numeric: true, cell: (coverage) => coverage.scored },
+                { id: "mixed-year-refused", label: "Mixed-year refused", numeric: true, cell: (coverage) => coverage.mixedYearRefused },
+                { id: "missing-component", label: "Missing component", numeric: true, cell: (coverage) => coverage.missingComponent },
+              ]}
+            />
           </section>
 
           <section className="editorial-section" aria-labelledby="conditions-rows-title">
@@ -239,7 +230,7 @@ export function ConditionsReleaseExplorer({
               source input, and the reason when a score is withheld.
             </p>
             <CivicaCalculationFormulas calculations={release.calculations} />
-            <DataTable>
+            <Table>
               <thead>
                 <tr>
                   <th>Country</th>
@@ -254,7 +245,7 @@ export function ConditionsReleaseExplorer({
                   <CalculationRow key={calculation.calculationKey} calculation={calculation} />
                 ))}
               </tbody>
-            </DataTable>
+            </Table>
           </section>
         </>
       )}

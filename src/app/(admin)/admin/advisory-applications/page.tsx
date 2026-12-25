@@ -17,9 +17,9 @@ import { AdminRow } from "@/app/(admin)/AdminRow";
 import { db } from "@/lib/db";
 import { advisoryApplications } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { FilterChip } from "@/components/editorial/FilterChip";
+import { Toggle } from "@/components/editorial/Toggle";
 import { queryHref } from "@/lib/admin/query-href";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
@@ -113,13 +113,13 @@ export default async function AdvisoryApplicationsQueuePage({
       <div className="admin-filters">
         <div className="admin-filter-row">
           <span className="admin-filter-label">Status</span>
-          <FilterChip href={pageHref(undefined, 1)} active={!status}>
+          <Toggle href={pageHref(undefined, 1)} on={!status}>
             All
-          </FilterChip>
+          </Toggle>
           {STATUSES.map((s) => (
-            <FilterChip key={s} href={pageHref(s, 1)} active={status === s}>
+            <Toggle key={s} href={pageHref(s, 1)} on={status === s}>
               {STATUS_LABELS[s]}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
       </div>
@@ -134,7 +134,7 @@ export default async function AdvisoryApplicationsQueuePage({
         </EmptyState>
       ) : (
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Applicant</th>
@@ -178,7 +178,7 @@ export default async function AdvisoryApplicationsQueuePage({
                 );
               })}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
       )}
 

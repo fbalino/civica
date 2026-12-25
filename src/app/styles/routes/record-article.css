@@ -543,10 +543,6 @@
     padding: var(--s-4) var(--s-5) var(--s-5);
   }
 
-  .post-more-card-cat {
-    margin-bottom: var(--s-3);
-  }
-
   .post-more-card h4 {
     font-weight: var(--weight-head);
     font-size: var(--text-18);

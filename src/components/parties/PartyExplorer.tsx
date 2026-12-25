@@ -31,14 +31,10 @@
  * current page, and every row stays reachable via the pager.
  */
 
-import { useMemo, useRef, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { IdeologyCompass, type CompassParty } from "./IdeologyCompass";
-import { SortableDataTable, type SortableColumn } from "@/components/editorial/SortableDataTable";
-import {
-  SingleSelectMenu,
-  type SingleSelectItem,
-} from "@/components/editorial/SingleSelectMenu";
-import { Button } from "@/components/editorial/Button";
+import { DataValueState } from "@/components/DataValueState";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { CountryFlag } from "@/components/CountryFlag";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
@@ -49,47 +45,37 @@ import {
   type BrowserPartyRow,
   type PartyBrowserModel,
 } from "@/lib/parties/browser-model";
-import type { RecordedCoalitionStatus } from "@/lib/legislatures/composition";
-import { TableScroll } from "@/components/editorial/TableScroll";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
-import { Tag } from "@/components/editorial/Tag";
-import { EmptyState } from "@/components/editorial/Notice";
+import { EmptyState, Note } from "@/components/editorial/Notice";
+import { Select, Filters, Checkbox, type SelectOption } from "@/components/editorial/Field";
+import { Disclosure } from "@/components/editorial/Disclosure";
 
 /** Every dot references one shared legend of the page's few sources. */
 const SOURCE_SCOPE = "parties";
 
 const ALL = "__all__";
 
-// Default rows rendered before "Show all" — bounds the initial DOM (the full
-// list is over a thousand rows). The compass always uses
-// the FULL filtered set; only the table body is capped.
+/** Rows drawn at first: the full list is over a thousand. The compass takes them all. */
 const PAGE_SIZE = 100;
 
-// ─── Coalition + ideology cell renderers ─────────────────────────────────────
-
-function CoalitionChip({ status }: { status: RecordedCoalitionStatus }) {
-  return status === "in_government" ? (
-    <Tag>
-      In government
-    </Tag>
-  ) : (
-    <Tag>
-      Not recorded
-    </Tag>
-  );
-}
+/** A gap in the record, never a made-up answer. */
+const NOT_RECORDED = <DataValueState status="not_observed" label="Not recorded" />;
 
 /** Chambers left out of every count, dot, and share above, with the reason. */
 function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldChambers"] }) {
   if (chambers.length === 0) return null;
   return (
-    <details className="parties-withheld">
-      <summary>
+    <Disclosure
+      look="line"
+      summary={
+        <>
         {formatPublicNumber(chambers.length)}{" "}
         {chambers.length === 1 ? "chamber is" : "chambers are"} left out because
         the source&rsquo;s party counts cannot be its current membership
-      </summary>
-      <ul>
+      </>
+      }
+    >
+      <ul className="parties-withheld">
         {chambers.map((entry) => (
           <li key={entry.id}>
             <strong>
@@ -100,25 +86,7 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
           </li>
         ))}
       </ul>
-    </details>
-  );
-}
-
-function IdeologyCell({ party }: { party: BrowserPartyRow }) {
-  if (!party.position) {
-    // Honest gap treatment — never a fabricated position.
-    return (
-      <span className="parties-cell-ideology">
-        <Tag>
-          Ideology not recorded
-        </Tag>
-      </span>
-    );
-  }
-  return (
-    <span className="parties-cell-ideology">
-      <Tag>{ideologyLabelForEconLR(party.position.economicLR)}</Tag>
-    </span>
+    </Disclosure>
   );
 }
 
@@ -167,9 +135,7 @@ function PartySourcesCell({ party }: { party: BrowserPartyRow }) {
   if (!party.seatsSource) {
     return (
       <span className="parties-source-stack">
-        <Tag>
-          Composition source not recorded
-        </Tag>
+        <DataValueState status="missing" label="Composition source not recorded" />
         {party.position ? (
           <AttributeSource
             label="Ideology"
@@ -208,42 +174,16 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
   const [countrySlug, setCountrySlug] = useState<string>(ALL);
   const [coalition, setCoalition] = useState<string>(ALL);
   const [onlyWithIdeology, setOnlyWithIdeology] = useState<boolean>(false);
-  const [openMenu, setOpenMenu] = useState<
-    null | "region" | "country" | "coalition"
-  >(null);
-  // Table pagination — keeps the initial DOM small (default page below).
-  const [showAllFilterKey, setShowAllFilterKey] = useState<string | null>(null);
-
-  const menusRef = useRef<HTMLDivElement>(null);
-
-  // Close open menu on outside click / Escape.
-  useEffect(() => {
-    if (!openMenu) return;
-    const onDown = (e: MouseEvent) => {
-      if (menusRef.current?.contains(e.target as Node)) return;
-      setOpenMenu(null);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [openMenu]);
-
   // Countries available under the region filter (so the country picker only
   // offers countries in the chosen region).
-  const countryItems = useMemo<SingleSelectItem[]>(() => {
+  const countryItems = useMemo<SelectOption[]>(() => {
     const list = countries
       .filter((c) => region === ALL || c.region === region)
       .map((c) => ({ value: c.slug, label: c.name }));
     return [{ value: ALL, label: "All countries" }, ...list];
   }, [countries, region]);
 
-  const regionItems = useMemo<SingleSelectItem[]>(
+  const regionItems = useMemo<SelectOption[]>(
     () => [
       { value: ALL, label: "All regions" },
       ...regions.map((r) => ({ value: r, label: r })),
@@ -251,7 +191,7 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
     [regions],
   );
 
-  const coalitionItems: SingleSelectItem[] = useMemo(
+  const coalitionItems: SelectOption[] = useMemo(
     () => [
       { value: ALL, label: "All parties" },
       { value: "in_government", label: "In government" },
@@ -271,21 +211,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
     });
   }, [parties, region, countrySlug, coalition, onlyWithIdeology]);
 
-  // An expanded table applies only to the exact filter set that requested it,
-  // so narrowing results never opens already-expanded to thousands of rows.
+  /** A new set of filters starts the table again from its first rows. */
   const filterKey = `${region}|${countrySlug}|${coalition}|${onlyWithIdeology}`;
-  const showAll = showAllFilterKey === filterKey;
-
-  // Rows fed to the table. The compass always uses the FULL `filtered` set; the
-  // table body is capped to PAGE_SIZE (seat-ranked, matching the default sort)
-  // until "Show all" is pressed. Every row stays reachable via the pager.
-  const isPaged = !showAll && filtered.length > PAGE_SIZE;
-  const tableRows = useMemo(() => {
-    if (!isPaged) return filtered;
-    return [...filtered]
-      .sort((a, b) => b.seatCount - a.seatCount)
-      .slice(0, PAGE_SIZE);
-  }, [filtered, isPaged]);
 
   // Compass gets only the matched (positioned) subset of the filtered list.
   const compassParties: CompassParty[] = useMemo(
@@ -315,13 +242,13 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       : 0;
 
   // ── Table columns ──
-  const columns: SortableColumn<BrowserPartyRow>[] = useMemo(
+  const columns: Column<BrowserPartyRow>[] = useMemo(
     () => [
       {
         id: "party",
         label: "Party",
         sortValue: (p) => p.partyName.toLowerCase(),
-        render: (p) => (
+        cell: (p) => (
           <span className="parties-cell-party">
             <span
               className="parties-cell-swatch"
@@ -338,7 +265,7 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
         id: "country",
         label: "Country",
         sortValue: (p) => p.country.name.toLowerCase(),
-        render: (p) => (
+        cell: (p) => (
           <span className="parties-cell-country">
             <CountryFlag iso2={p.country.iso2} size={20} decorative />
             <span className="parties-cell-country-name">{p.country.name}</span>
@@ -347,58 +274,64 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       },
       {
         id: "chamber",
+        priority: 2,
         label: "Chamber",
         sortValue: (p) => p.chamber.toLowerCase(),
-        render: (p) => p.chamber,
+        cell: (p) => p.chamber,
       },
       {
         id: "seats",
         label: "Seats",
         numeric: true,
         sortValue: (p) => p.seatCount,
-        render: (p) => formatPublicNumber(p.seatCount),
+        cell: (p) => formatPublicNumber(p.seatCount),
       },
       {
         id: "share",
+        priority: 2,
         label: "Seat share",
         numeric: true,
-        sortValue: (p) => p.seatShare ?? -1,
-        render: (p) =>
+        sortValue: (p) => p.seatShare,
+        cell: (p) =>
           p.seatShare != null ? `${(p.seatShare * 100).toFixed(1)}%` : null,
       },
       {
         id: "coalition",
+        priority: 2,
         label: "Government role",
         sortValue: (p) => (p.coalitionStatus === "in_government" ? 1 : 0),
-        render: (p) => <CoalitionChip status={p.coalitionStatus} />,
+        cell: (p) => (p.coalitionStatus === "in_government" ? "In government" : NOT_RECORDED),
       },
       {
         id: "ideology",
         label: "Ideology",
         // Sort by economic L–R; unrecorded sort to the bottom via null.
         sortValue: (p) => p.position?.economicLR ?? null,
-        render: (p) => <IdeologyCell party={p} />,
+        cell: (p) => (p.position ? ideologyLabelForEconLR(p.position.economicLR) : NOT_RECORDED),
       },
       {
         id: "economic_lr",
+        priority: 3,
         label: "Economic L–R",
         numeric: true,
         sortValue: (p) => p.position?.economicLR ?? null,
-        render: (p) =>
-          p.position ? p.position.economicLR.toFixed(2) : "Not recorded",
+        cell: (p) =>
+          p.position ? p.position.economicLR.toFixed(2) : NOT_RECORDED,
       },
       {
         id: "anti_pluralism",
+        priority: 3,
         label: "Anti-pluralism",
         numeric: true,
         sortValue: (p) => p.position?.antiPlural ?? null,
-        render: (p) =>
-          p.position ? p.position.antiPlural.toFixed(2) : "Not recorded",
+        cell: (p) =>
+          p.position ? p.position.antiPlural.toFixed(2) : NOT_RECORDED,
       },
       {
         id: "provenance",
+        priority: 3,
         label: "Source",
-        render: (p) => (
+        cell: (p) => (
           <span className="parties-cell-provenance">
             <PartySourcesCell party={p} />
           </span>
@@ -445,15 +378,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       </div>
 
       {/* Filters */}
-      <div className="parties-filters" ref={menusRef}>
-        <SingleSelectMenu
-          label="Region"
-          ariaLabel="Filter by region"
-          value={region}
-          items={regionItems}
-          open={openMenu === "region"}
-          onOpenChange={(o) => setOpenMenu(o ? "region" : null)}
-          onSelect={(v) => {
+      <Filters label="Filter parties">
+        <Select label="Region" value={region} options={regionItems} onValueChange={(v) => {
             setRegion(v);
             // Reset country if it no longer belongs to the chosen region.
             if (v !== ALL) {
@@ -462,63 +388,27 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
                 countries.some((c) => c.slug === countrySlug && c.region === v);
               if (!stillValid) setCountrySlug(ALL);
             }
-          }}
-          minWidth={170}
-        />
-        <SingleSelectMenu
-          label="Country"
-          ariaLabel="Filter by country"
-          value={countrySlug}
-          items={countryItems}
-          open={openMenu === "country"}
-          onOpenChange={(o) => setOpenMenu(o ? "country" : null)}
-          onSelect={setCountrySlug}
-          minWidth={210}
-        />
-        <SingleSelectMenu
-          label="Government role"
-          ariaLabel="Filter by recorded government role"
-          value={coalition}
-          items={coalitionItems}
-          open={openMenu === "coalition"}
-          onOpenChange={(o) => setOpenMenu(o ? "coalition" : null)}
-          onSelect={setCoalition}
-          minWidth={180}
-        />
-        <label className="parties-filter-toggle">
-          <input
-            type="checkbox"
-            checked={onlyWithIdeology}
-            onChange={(e) => setOnlyWithIdeology(e.target.checked)}
-          />
-          Has ideology
-        </label>
-      </div>
+          }} />
+        <Select label="Country" value={countrySlug} options={countryItems} onValueChange={setCountrySlug} />
+        <Select label="Government role" value={coalition} options={coalitionItems} onValueChange={setCoalition} />
+        <Checkbox label="Has ideology" checked={onlyWithIdeology} onChange={(event) => setOnlyWithIdeology(event.target.checked)} />
+      </Filters>
 
       {/* Result count */}
       <div className="parties-result-row">
         <span className="parties-result-count">
-          {isPaged ? (
-            <>
-              Showing the top {formatPublicNumber(PAGE_SIZE)} by seats of{" "}
-              {formatPublicNumber(filtered.length)} matching parties
-            </>
-          ) : (
-            <>
-              Showing {formatPublicNumber(filtered.length)} of{" "}
+          Showing {formatPublicNumber(filtered.length)} of{" "}
               {formatPublicNumber(parties.length)} parties
-            </>
-          )}
         </span>
       </div>
 
-      <p className="parties-coverage-note">
+      <Note>
         A governing party is recorded in{" "}
         {formatPublicNumber(facets.chambersWithGovernment)} of{" "}
         {formatPublicNumber(facets.chambers)} chambers. Everywhere else the
         government role reads &ldquo;Not recorded&rdquo;, which does not mean
         opposition.
-      </p>
+      </Note>
       <WithheldChambers chambers={withheldChambers} />
 
       {/* Sortable table */}
@@ -531,30 +421,21 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
               retrievedAt,
             }))}
           />
-          <TableScroll>
-            <SortableDataTable
-              columns={columns}
-              rows={tableRows}
-              getRowKey={(p) => p.id}
-              initialSort={{ columnId: "seats", direction: "desc" }}
-            />
-          </TableScroll>
-          {isPaged ? (
-            <div className="parties-pager">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setShowAllFilterKey(filterKey)}
-              >
-                Show all {formatPublicNumber(filtered.length)} parties
-              </Button>
-            </div>
-          ) : null}
+          <DataTable
+            key={filterKey}
+            caption="Parties holding seats in a national chamber"
+            captionHidden
+            columns={columns}
+            rows={filtered}
+            rowKey={(p) => p.id}
+            sort={{ by: "seats", direction: "descending" }}
+            limit={{ rows: PAGE_SIZE, noun: "parties" }}
+          />
         </>
       ) : (
         <EmptyState title="No parties match these filters.">
-<p>Try widening the region or clearing the “Has ideology” toggle.</p>
-</EmptyState>
+          <p>Try widening the region or clearing the “Has ideology” toggle.</p>
+        </EmptyState>
       )}
     </>
   );

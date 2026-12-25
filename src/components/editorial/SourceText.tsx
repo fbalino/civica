@@ -1,5 +1,3 @@
-import { Tag } from "@/components/editorial/Tag";
-
 type SourceTextProps = {
   children: string;
   languageTag: string;
@@ -18,7 +16,7 @@ export function SourceText({
       <bdi dir="auto" lang={languageTag} className="source-text__value">
         {children}
       </bdi>
-      {label ? <Tag>{label}</Tag> : null}
+      {label ? <span className="source-text__label">{label}</span> : null}
     </span>
   );
 }

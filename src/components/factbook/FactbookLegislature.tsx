@@ -1,7 +1,7 @@
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
 import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { SourceDot } from "@/components/SourceDot";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { seatShareBase } from "@/lib/legislatures/composition";
 import { passedElectionNote } from "@/lib/elections/date-status";
@@ -296,7 +296,7 @@ export async function FactbookLegislature({
           }}
           tableLabel="Show legislature composition table"
         >
-          <DataTable aria-label={`${countryName} legislature composition data table`}>
+          <Table aria-label={`${countryName} legislature composition data table`}>
             <thead>
               <tr>
                 <th scope="col">Chamber</th>
@@ -354,7 +354,7 @@ export async function FactbookLegislature({
                 ];
               })}
             </tbody>
-          </DataTable>
+          </Table>
         </ResearchVisualizationDisclosure>
       ) : null}
     </div>

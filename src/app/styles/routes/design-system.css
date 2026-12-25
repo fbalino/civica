@@ -1,5 +1,4 @@
 @layer routes {
-  .ds-skeleton { height: var(--s-6); }
 
   /* The /design-system reference page. It shows the system, so it adds as
      little of its own as it can. */
@@ -222,6 +221,11 @@
     margin: 0 0 var(--s-2);
     color: var(--ink-3);
     font-size: var(--text-13);
+  }
+
+  /* As wide as a phone */
+  .ds-narrow {
+    max-width: 22rem;
   }
 
   .ds-example__mark {

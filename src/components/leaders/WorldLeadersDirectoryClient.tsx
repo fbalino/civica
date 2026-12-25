@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import {
-  SortableDataTable,
-  type SortableColumn,
-} from "@/components/editorial/SortableDataTable";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { SearchField } from "@/components/editorial/SearchField";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { SourceText } from "@/components/editorial/SourceText";
@@ -18,9 +15,9 @@ import {
   comparePublicLabels,
   formatPublicDate,
 } from "@/lib/i18n/presentation";
-import { TableScroll } from "@/components/editorial/TableScroll";
 import { Tag } from "@/components/editorial/Tag";
-import { Note } from "@/components/editorial/Notice";
+import { EmptyState } from "@/components/editorial/Notice";
+import { Select, Filters } from "@/components/editorial/Field";
 
 /** Every dot references one shared legend of the page's few retrievals. */
 const SOURCE_SCOPE = "leaders";
@@ -46,7 +43,7 @@ function NameFormLines({
   const distinct = (forms ?? []).filter((form) => form.value !== omitValue);
   if (distinct.length === 0) return null;
   return (
-    <div className="editorial-meta">
+    <div className="source-forms">
       {distinct.map((form) => (
         <SourceText
           key={`${form.nameRole}-${form.languageTag}-${form.value}`}
@@ -104,18 +101,18 @@ export function WorldLeadersDirectoryClient({
     });
   }, [continent, query, role, rows]);
 
-  const columns: SortableColumn<LeaderListRow>[] = [
+  const columns: Column<LeaderListRow>[] = [
     {
       id: "person",
       label: "Officeholder",
       sortValue: (row) => row.personName,
-      render: (row) => (
+      cell: (row) => (
         <div>
           <Link href={`/country/${row.jurisdictionSlug}/civica-data#leaders`}>
             {row.personName}
           </Link>
           <NameFormLines forms={row.personNameForms} omitValue={row.personName} />
-          <div className="editorial-card-pills">
+          <div className="tags">
             {row.leadershipCapacity !== "source_not_specified" ? (
               <Tag>{row.leadershipCapacity}</Tag>
             ) : null}
@@ -129,7 +126,7 @@ export function WorldLeadersDirectoryClient({
       id: "country",
       label: "Country or area",
       sortValue: (row) => row.jurisdictionName,
-      render: (row) => (
+      cell: (row) => (
         <Link href={`/country/${row.jurisdictionSlug}`}>
           {row.jurisdictionName}
         </Link>
@@ -139,11 +136,10 @@ export function WorldLeadersDirectoryClient({
       id: "office",
       label: "Office",
       sortValue: (row) => roleLabel(row.officeType),
-      render: (row) => (
+      cell: (row) => (
         <>
           <span>{row.officeName}</span>
-          <br />
-          <span className="editorial-meta">{roleLabel(row.officeType)}</span>
+          <span className="data-table__meta">{roleLabel(row.officeType)}</span>
           <NameFormLines forms={row.officeNameForms} omitValue={row.officeName} />
         </>
       ),
@@ -152,13 +148,13 @@ export function WorldLeadersDirectoryClient({
       id: "start",
       label: "Current term from",
       sortValue: (row) => row.startDate,
-      render: (row) => formatDate(row.startDate),
+      cell: (row) => formatDate(row.startDate),
     },
     {
       id: "source",
       label: "Evidence",
       sortValue: (row) => row.sourceRetrievedAt,
-      render: (row) => (
+      cell: (row) => (
         <span>
           <SourceDot
             source={row.sourceId}
@@ -168,11 +164,9 @@ export function WorldLeadersDirectoryClient({
           <a href={row.sourceUrl} target="_blank" rel="noreferrer noopener">
             Wikidata
           </a>
-          <br />
-          <span className="editorial-meta">
+          <span className="data-table__meta">
             Retrieved {formatDate(row.sourceRetrievedAt)}
           </span>
-          <br />
           <a
             href={`/api/citations/person/${row.personId}`}
             target="_blank"
@@ -187,17 +181,14 @@ export function WorldLeadersDirectoryClient({
 
   return (
     <>
-      <div className="editorial-filter-bar">
+      <Filters label="Filter officeholders">
         <SearchField
           label="Search leaders, countries, or offices"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search leaders, countries, or offices…"
         />
-        <div className="editorial-filter-row">
-          <label className="editorial-filter-form">
-            <span className="editorial-filter-label">Role</span>
-            <select
+          <Select label="Role"
               value={role}
               onChange={(event) =>
                 setRole(
@@ -210,11 +201,8 @@ export function WorldLeadersDirectoryClient({
               <option value="all">All principal roles</option>
               <option value="head_of_state">Head of state</option>
               <option value="head_of_government">Head of government</option>
-            </select>
-          </label>
-          <label className="editorial-filter-form">
-            <span className="editorial-filter-label">Region</span>
-            <select
+            </Select>
+          <Select label="Region"
               value={continent}
               onChange={(event) => setContinent(event.target.value)}
             >
@@ -224,10 +212,8 @@ export function WorldLeadersDirectoryClient({
                   {value}
                 </option>
               ))}
-            </select>
-          </label>
-        </div>
-      </div>
+            </Select>
+        </Filters>
       <p className="editorial-meta" role="status" aria-live="polite">
         Showing {filtered.length.toLocaleString("en")} of{" "}
         {rows.length.toLocaleString("en")} verified current office records.
@@ -241,20 +227,17 @@ export function WorldLeadersDirectoryClient({
               retrievedAt: row.sourceRetrievedAt,
             }))}
           />
-          <TableScroll>
-            <SortableDataTable
-              rows={filtered}
-              columns={columns}
-              getRowKey={(row) => row.termId}
-              initialSort={{ columnId: "country", direction: "asc" }}
-              caption="Verified current heads of state and heads of government"
-            />
-          </TableScroll>
+          <DataTable
+            caption="Verified current heads of state and heads of government"
+            columns={columns}
+            rows={filtered}
+            rowKey={(row) => row.termId}
+            sort={{ by: "country", direction: "ascending" }}
+            narrow="stack"
+          />
         </>
       ) : (
-        <Note>
-          No verified current office record matches these filters.
-        </Note>
+        <EmptyState title="No verified current office record matches these filters." />
       )}
     </>
   );

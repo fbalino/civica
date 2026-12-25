@@ -2,10 +2,7 @@
 
 import { useMemo } from "react";
 import { useActiveSection } from "@/hooks/useActiveSection";
-import {
-  FactbookCountrySearch,
-  type FactbookCountryOption,
-} from "@/components/factbook/FactbookCountrySearch";
+import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 
 export interface ReaderSidebarItem {
   id: string;
@@ -14,7 +11,7 @@ export interface ReaderSidebarItem {
 
 interface ReaderSidebarProps {
   items: ReadonlyArray<ReaderSidebarItem>;
-  countries?: ReadonlyArray<FactbookCountryOption>;
+  countries?: ReadonlyArray<CountrySearchOption>;
   countryPathPrefix?: string;
   searchPlaceholder?: string;
   searchAriaLabel?: string;
@@ -38,7 +35,7 @@ export function ReaderSidebar({
       className={`reader-sidebar${className ? ` ${className}` : ""}`}
     >
       {countries.length > 0 ? (
-        <FactbookCountrySearch
+        <CountrySearchCombobox
           countries={countries}
           placeholder={searchPlaceholder}
           countryPathPrefix={countryPathPrefix}

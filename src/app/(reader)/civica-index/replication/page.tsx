@@ -7,9 +7,9 @@ import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { civicaIndex, replicationPackage } from "@/lib/content/site-state";
 import type { ReplicationComponentStatus } from "@/lib/content/site-state";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
-import { TableScroll } from "@/components/editorial/TableScroll";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Note } from "@/components/editorial/Notice";
+import { DataTable } from "@/components/editorial/DataTable";
 
 export const metadata: Metadata = {
   title: "Civica Index Replication Status",
@@ -95,36 +95,24 @@ export default function ReplicationPage() {
             title="Component status"
             dek="Every component the eventual replication package needs, its current status, and what remains."
           />
-          <TableScroll>
-            <table>
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>Status</th>
-                  <th>What remains</th>
-                </tr>
-              </thead>
-              <tbody>
-                {replicationPackage.components.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      {c.status === "available" && c.href ? (
+          <DataTable
+            caption="What a replication package needs, and what remains"
+            captionHidden
+            narrow="stack"
+            rows={replicationPackage.components}
+            rowKey={(c) => c.id}
+            columns={[
+              { id: "component", label: "Component", cell: (c) => (c.status === "available" && c.href ? (
                         <Link href={c.href}>{c.label}</Link>
                       ) : (
                         c.label
-                      )}
-                    </td>
-                    <td>
-                      <Tag tone={COMPONENT_STATUS_VARIANT[c.status]}>
+                      )) },
+              { id: "status", label: "Status", cell: (c) => (<Tag tone={COMPONENT_STATUS_VARIANT[c.status]}>
                         {COMPONENT_STATUS_LABEL[c.status]}
-                      </Tag>
-                    </td>
-                    <td>{c.whatRemains}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableScroll>
+                      </Tag>) },
+              { id: "what-remains", label: "What remains", cell: (c) => c.whatRemains },
+            ]}
+          />
 
         </section>
 

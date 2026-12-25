@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { Button } from "@/components/editorial/Button";
 import { Notice } from "@/components/editorial/Notice";
+import { TextField } from "@/components/editorial/Field";
 
 interface ConstitutionSearchFormProps {
   defaultQuery?: string;
@@ -56,42 +57,22 @@ export function ConstitutionSearchForm({
       {jurisdictionOptions.length > 0 || topicOptions.length > 0 ? (
         <div className="constitution-search-form__filters">
           {jurisdictionOptions.length > 0 ? (
-            <label className="constitution-search-form__filter">
-              <span>Jurisdiction</span>
-              <input
+            <TextField label="Jurisdiction"
                 name="jurisdiction"
                 defaultValue={defaultJurisdiction}
                 list="constitution-search-jurisdictions"
                 placeholder="All jurisdictions"
                 autoComplete="off"
               />
-              <datalist id="constitution-search-jurisdictions">
-                {jurisdictionOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </datalist>
-            </label>
           ) : null}
           {topicOptions.length > 0 ? (
-            <label className="constitution-search-form__filter">
-              <span>Topic</span>
-              <input
+            <TextField label="Topic"
                 name="topic"
                 defaultValue={defaultTopic}
                 list="constitution-search-topics"
                 placeholder="All topics"
                 autoComplete="off"
               />
-              <datalist id="constitution-search-topics">
-                {topicOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </datalist>
-            </label>
           ) : null}
         </div>
       ) : null}

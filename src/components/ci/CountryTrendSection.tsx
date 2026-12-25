@@ -8,7 +8,7 @@ import { sourceLabel } from "@/lib/data/sources";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import { DataValueState } from "@/components/DataValueState";
 import { Button } from "@/components/editorial/Button";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import {
   indicatorHistoryCatalogEntry,
   indicatorObservationBreaks,
@@ -119,8 +119,8 @@ export async function CountryTrendSection({
   if (drawable.length === 0 && availability.length === 0) {
     return historySectionShell(
       <EmptyState title="No source-native longitudinal observations are recorded for this country.">
-<p>This is an Atlas coverage gap, not evidence of no change.</p>
-</EmptyState>,
+        <p>This is an Atlas coverage gap, not evidence of no change.</p>
+      </EmptyState>,
       embedded,
     );
   }
@@ -195,7 +195,7 @@ export async function CountryTrendSection({
         </ul>
       ) : null}
 
-      <DataTable
+      <Table
         className="ci-country-long-run-table"
         aria-label="Indicator history definitions and provenance"
       >
@@ -297,7 +297,7 @@ export async function CountryTrendSection({
             );
           })}
         </tbody>
-      </DataTable>
+      </Table>
 
       {downloadable ? (
         <div className="ci-country-long-run-actions">

@@ -6,7 +6,7 @@ interface SearchFieldProps
   label: string;
 }
 
-/** Canonical, reusable text-search control for non-country directories. */
+/** Finds something in what is on the page. For a country, use CountrySearchCombobox. */
 export function SearchField({
   label,
   className,
@@ -14,13 +14,10 @@ export function SearchField({
 }: SearchFieldProps) {
   return (
     <label
-      className={[
-        "editorial-search-field",
-        className,
-      ].filter(Boolean).join(" ")}
+      className={className ? `search-field ${className}` : "search-field"}
     >
       <span className="sr-only">{label}</span>
-      <Search className="editorial-search-field__icon" aria-hidden />
+      <Search aria-hidden />
       <input type="search" aria-label={label} {...props} />
     </label>
   );

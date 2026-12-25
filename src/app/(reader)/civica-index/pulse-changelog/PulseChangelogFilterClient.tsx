@@ -14,9 +14,10 @@ import {
   pulseChangelogSearch,
   type PulseChangelogPageQuery,
 } from "./query";
-import { FilterChip } from "@/components/editorial/FilterChip";
 import { Button } from "@/components/editorial/Button";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Select, Filters, Checkbox } from "@/components/editorial/Field";
+import { Pagination } from "@/components/editorial/Pagination";
 
 interface Country {
   slug: string;
@@ -53,135 +54,31 @@ export function PulseChangelogFilterClient({
 
   return (
     <>
-      <div className="editorial-filter-bar">
-        <fieldset className="editorial-filter-row">
-          <legend className="editorial-filter-label">Country</legend>
-          <div
-            className="editorial-filter-group"
-            role="group"
-            aria-label="Filter by country"
-          >
-            <FilterChip
-              onClick={() => {
-                navigate({ country: undefined });
-              }}
-              active={!selectedCountry}
-            >
-              All countries
-            </FilterChip>
-            {selectedCountry ? (
-              <FilterChip
-                onClick={() => {
-                  navigate({ country: undefined });
-                }}
-                active
-              >
-                {countries.find((c) => c.slug === selectedCountry)?.name ?? selectedCountry} ✕
-              </FilterChip>
-            ) : null}
-            <select
-              className="editorial-filter-select"
-              aria-label="Pick a country"
-              value={selectedCountry ?? ""}
-              onChange={(e) => {
-                const next = e.target.value;
-                navigate({ country: next === "" ? undefined : next });
-              }}
-            >
-              <option value="">— pick country —</option>
-              {countries.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </fieldset>
-
-        <fieldset className="editorial-filter-row">
-          <legend className="editorial-filter-label">Dimension</legend>
-          <div
-            className="editorial-filter-group"
-            role="group"
-            aria-label="Filter by dimension"
-          >
-            <FilterChip
-              onClick={() => {
-                navigate({ dimension: undefined });
-              }}
-              active={!selectedDimension}
-            >
-              All
-            </FilterChip>
-            {PULSE_DIMENSIONS.map((d) => (
-              <FilterChip
-                key={d}
-                onClick={() => {
-                  navigate({ dimension: d });
-                }}
-                active={selectedDimension === d}
-              >
-                {DIMENSION_LABELS[d]}
-              </FilterChip>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="editorial-filter-row">
-          <legend className="editorial-filter-label">Severity</legend>
-          <div
-            className="editorial-filter-group"
-            role="group"
-            aria-label="Filter by severity"
-          >
-            <FilterChip
-              onClick={() => {
-                navigate({ severity: undefined });
-              }}
-              active={!selectedSeverity}
-            >
-              Any
-            </FilterChip>
-            {Object.entries(SEVERITY_TIER_LABELS).map(([key, label]) => (
-              <FilterChip
-                key={key}
-                onClick={() => {
-                  navigate({ severity: key });
-                }}
-                active={selectedSeverity === key}
-              >
-                {label}
-              </FilterChip>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="editorial-filter-row">
-          <legend className="editorial-filter-label">Status</legend>
-          <div
-            className="editorial-filter-group"
-            role="group"
-            aria-label="Filter by status"
-          >
-            <FilterChip
-              onClick={() => {
-                navigate({ showReview: false });
-              }}
-              active={!query.showReview}
-            >
-              Published only
-            </FilterChip>
-            <FilterChip
-              onClick={() => {
-                navigate({ showReview: true });
-              }}
-              active={query.showReview}
-            >
-              Show review outcomes
-            </FilterChip>
-          </div>
-        </fieldset>
-      </div>
+      <Filters label="Filter events">
+        <Select
+          label="Country"
+          value={selectedCountry ?? ""}
+          options={[{ value: "", label: "All countries" }, ...countries.map(({ slug, name }) => ({ value: slug, label: name }))]}
+          onValueChange={(country) => navigate({ country: country || undefined })}
+        />
+        <Select
+          label="Dimension"
+          value={selectedDimension ?? ""}
+          options={[{ value: "", label: "All dimensions" }, ...PULSE_DIMENSIONS.map((id) => ({ value: id, label: DIMENSION_LABELS[id] }))]}
+          onValueChange={(dimension) => navigate({ dimension: (dimension || undefined) as (typeof PULSE_DIMENSIONS)[number] | undefined })}
+        />
+        <Select
+          label="Severity"
+          value={selectedSeverity ?? ""}
+          options={[{ value: "", label: "Any severity" }, ...Object.entries(SEVERITY_TIER_LABELS).map(([value, label]) => ({ value, label }))]}
+          onValueChange={(severity) => navigate({ severity: severity || undefined })}
+        />
+        <Checkbox
+          label="Show review outcomes"
+          checked={query.showReview}
+          onChange={(event) => navigate({ showReview: event.target.checked })}
+        />
+      </Filters>
 
       <div className="editorial-results-header-block">
         <h2 className="editorial-results-title">
@@ -192,7 +89,7 @@ export function PulseChangelogFilterClient({
         <p className="editorial-results-dek">
           {query.showReview
             ? "Including active review candidates, rejected rows, and retained pre-contract legacy-quarantine rows. Quarantined rows are not human review decisions; none of these rows affects API-only experimental deltas."
-            : "Published events only. Toggle status above to include active review, rejection, and legacy-quarantine outcomes."}
+            : "Published events only. Tick “Show review outcomes” to include active review, rejection, and legacy-quarantine outcomes."}
         </p>
       </div>
 
@@ -224,31 +121,7 @@ export function PulseChangelogFilterClient({
         </div>
       )}
 
-      <nav className="editorial-pagination" aria-label="Pagination">
-        {query.page > 1 ? (
-          <button
-            type="button"
-            onClick={() => navigate({ page: query.page - 1 })}
-            className="editorial-pagination-link"
-          >
-            ← Page {query.page - 1}
-          </button>
-        ) : (
-          <span>—</span>
-        )}
-        <span>Page {query.page}</span>
-        {hasMore ? (
-          <button
-            type="button"
-            onClick={() => navigate({ page: query.page + 1 })}
-            className="editorial-pagination-link"
-          >
-            Page {query.page + 1} →
-          </button>
-        ) : (
-          <span>—</span>
-        )}
-      </nav>
+      <Pagination page={query.page} hasNext={hasMore} onPage={(page) => navigate({ page })} />
     </>
   );
 }

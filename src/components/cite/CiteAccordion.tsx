@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Copy, Check, Download } from "lucide-react";
 import {
   formatAPA,
@@ -11,6 +11,9 @@ import {
 } from "@/lib/cite/format";
 import { RIGHTS_REGISTRY_PATH } from "@/lib/claims/reuse-rights";
 import "./cite-accordion.css";
+import { Button } from "@/components/editorial/Button";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 
 export interface CiteAccordionProps {
   /** Country / subject of the page being cited. */
@@ -77,7 +80,6 @@ export function CiteAccordion({
 }: CiteAccordionProps) {
   const [active, setActive] = useState<Format>("apa");
   const [copied, setCopied] = useState(false);
-  const tabIdPrefix = useId();
 
   // Pages are served from a cache that can be days old, so the date in the
   // HTML is only a stand-in. Opening the accordion sets the real access date,
@@ -138,92 +140,32 @@ export function CiteAccordion({
     }
   };
 
-  const handleTabKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    const formats = Object.keys(FORMAT_LABEL) as Format[];
-    let nextIndex: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      nextIndex = (index + 1) % formats.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      nextIndex = (index - 1 + formats.length) % formats.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = formats.length - 1;
-    }
-    if (nextIndex === null) return;
-
-    event.preventDefault();
-    const nextFormat = formats[nextIndex];
-    setActive(nextFormat);
-    setCopied(false);
-    requestAnimationFrame(() => {
-      document.getElementById(`${tabIdPrefix}-tab-${nextFormat}`)?.focus();
-    });
-  };
-
   return (
-    <details
+    <Disclosure
       className="cite-accordion"
+      summary="Cite this page"
+      meta="APA, BibTeX, Chicago, JSON"
       ref={dateWhenOpen}
       // The same early opening leaves an `open` attribute the server never sent.
       suppressHydrationWarning
       onToggle={(event) => dateWhenOpen(event.currentTarget)}
     >
-      <summary className="cite-accordion-summary">
-        <span className="cite-accordion-title">Cite this page</span>
-        <span className="cite-accordion-meta">
-          APA · BibTeX · Chicago · JSON
-        </span>
-        <span className="cite-accordion-chev" aria-hidden="true">
-          ▾
-        </span>
-      </summary>
+        <SegmentedControl
+          ariaLabel="Citation format"
+          value={active}
+          options={(Object.keys(FORMAT_LABEL) as Format[]).map((value) => ({ value, label: FORMAT_LABEL[value] }))}
+          onChange={(format) => {
+            setActive(format);
+            setCopied(false);
+          }}
+        />
 
-      <div className="cite-accordion-body">
-        <div className="cite-format-tabs" role="tablist">
-          {(Object.keys(FORMAT_LABEL) as Format[]).map((f, index) => (
-            <button
-              key={f}
-              id={`${tabIdPrefix}-tab-${f}`}
-              type="button"
-              role="tab"
-              aria-selected={active === f}
-              aria-controls={`${tabIdPrefix}-panel`}
-              tabIndex={active === f ? 0 : -1}
-              className={`cite-format-tab${active === f ? " on" : ""}`}
-              onClick={() => {
-                setActive(f);
-                setCopied(false);
-              }}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-            >
-              {FORMAT_LABEL[f]}
-            </button>
-          ))}
-        </div>
-
-        <pre
-          key={accessedAt.getTime()}
-          id={`${tabIdPrefix}-panel`}
-          className="cite-text"
-          role="tabpanel"
-          aria-labelledby={`${tabIdPrefix}-tab-${active}`}
-          aria-live="polite"
-          suppressHydrationWarning
-        >
-          {text || "—"}
+        <pre key={accessedAt.getTime()} className="cite-text" aria-live="polite" suppressHydrationWarning>
+          {text}
         </pre>
 
-        <div className="cite-actions">
-          <button
-            type="button"
-            className="cite-action"
-            onClick={handleCopy}
-            aria-label={`Copy ${FORMAT_LABEL[active]} citation`}
-          >
+        <div className="actions">
+          <Button variant="secondary" size="sm" onClick={handleCopy} aria-label={`Copy ${FORMAT_LABEL[active]} citation`}>
             {copied ? (
               <>
                 <Check size={13} aria-hidden="true" /> Copied
@@ -233,15 +175,11 @@ export function CiteAccordion({
                 <Copy size={13} aria-hidden="true" /> Copy
               </>
             )}
-          </button>
+          </Button>
           {downloadSlug ? (
-            <a
-              className="cite-action"
-              href={`/api/v1/countries/${downloadSlug}?as_of=live`}
-              download={`civica-${downloadSlug}.json`}
-            >
+            <Button variant="secondary" size="sm" href={`/api/v1/countries/${downloadSlug}?as_of=live`} download={`civica-${downloadSlug}.json`}>
               <Download size={13} aria-hidden="true" /> Download as JSON
-            </a>
+            </Button>
           ) : null}
         </div>
 
@@ -256,7 +194,6 @@ export function CiteAccordion({
           Citing is a request for credit, not a reuse license.{" "}
           <a href={RIGHTS_REGISTRY_PATH}>Reuse terms</a>
         </div>
-      </div>
-    </details>
+    </Disclosure>
   );
 }

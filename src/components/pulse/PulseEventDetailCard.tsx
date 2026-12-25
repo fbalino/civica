@@ -20,6 +20,7 @@ import {
 import type { PulseV2ChangelogRow } from "@/lib/db/queries-pulse-v2";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Tag } from "@/components/editorial/Tag";
+import { Disclosure } from "@/components/editorial/Disclosure";
 
 function formatEventDate(d: string): string {
   return formatPublicDate(d, {
@@ -148,17 +149,13 @@ export function PulseEventDetailCard({
           ) : null}
 
           {paragraphs.length > 0 ? (
-            <details className="pulse-event-nested-details">
-              <summary>
-                Source description ({paragraphs.length} paragraph
-                {paragraphs.length === 1 ? "" : "s"})
-              </summary>
+            <Disclosure look="line" summary={<>Source description ({paragraphs.length} paragraph {paragraphs.length === 1 ? "" : "s"})</>}>
               <div className="pulse-event-paragraphs">
                 {paragraphs.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
               </div>
-            </details>
+            </Disclosure>
           ) : null}
 
           {event.sourceDetail.length > 0 ? (
@@ -183,10 +180,7 @@ export function PulseEventDetailCard({
           ) : null}
 
           {event.classifierRuns.length > 0 ? (
-            <details className="pulse-event-nested-details">
-              <summary>
-                Classifier runs ({event.classifierRuns.length} passes)
-              </summary>
+            <Disclosure look="line" summary={<>Classifier runs ({event.classifierRuns.length} passes)</>}>
               <div className="pulse-event-classifier-grid">
                 {event.classifierRuns.map((run) => (
                   <div key={run.run} className="pulse-event-classifier-run">
@@ -209,7 +203,7 @@ export function PulseEventDetailCard({
                   </div>
                 ))}
               </div>
-            </details>
+            </Disclosure>
           ) : null}
 
           <footer className="editorial-card-foot">

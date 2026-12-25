@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Tooltip } from "@/components/editorial/Tooltip";
@@ -9,6 +9,7 @@ import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
 import { Notice } from "@/components/editorial/Notice";
+import { Tabs } from "@/components/editorial/Tabs";
 
 /* Abstract Party A/B/C illustration hues — reuse the government-type palette
    tokens so bars stay theme-safe (no hardcoded party colors, per DESIGN.md). */
@@ -496,34 +497,6 @@ export default function ElectoralSystemsClient({
   dataError: string | null;
 }) {
   const [active, setActive] = useState<SystemKey>("fptp");
-  const activeCopy = SYSTEMS.find((s) => s.key === active)!;
-  const instanceId = useId().replaceAll(":", "");
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const activeIndex = SYSTEMS.findIndex((system) => system.key === active);
-  const panelId = `elsys-panel-${instanceId}`;
-
-  function selectTab(index: number) {
-    const next = (index + SYSTEMS.length) % SYSTEMS.length;
-    setActive(SYSTEMS[next].key);
-    tabRefs.current[next]?.focus();
-  }
-
-  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      selectTab(activeIndex + 1);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      selectTab(activeIndex - 1);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      selectTab(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      selectTab(SYSTEMS.length - 1);
-    }
-  }
-
   if (!dataAvailable) {
     return (
       <Notice tone="warning" live="alert">
@@ -535,57 +508,15 @@ export default function ElectoralSystemsClient({
   }
 
   return (
-    <>
-      <div
-        className="elsys-tabs"
-      >
-        <div
-          role="tablist"
-          aria-label="Choose an electoral system"
-          className="segmented"
-        >
-          {SYSTEMS.map((system, index) => {
-            const selected = system.key === active;
-            const tabId = `elsys-tab-${instanceId}-${system.key}`;
-            return (
-              <button
-                key={system.key}
-                ref={(node) => {
-                  tabRefs.current[index] = node;
-                }}
-                id={tabId}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={panelId}
-                tabIndex={selected ? 0 : -1}
-                className={`segmented__item${selected ? " segmented__item--active" : ""}`}
-                onClick={() => setActive(system.key)}
-                onKeyDown={handleTabKeyDown}
-              >
-                {system.tab}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={`elsys-tab-${instanceId}-${active}`}
-        tabIndex={0}
-      >
-        <div key={active}>
-          <div>
-            <SystemCard
-              copy={activeCopy}
-              countries={buckets[active]}
-              sourceRetrievedAt={sourceRetrievedAt}
-            />
-          </div>
-        </div>
-      </div>
-    </>
+    <Tabs
+      label="Electoral system"
+      value={active}
+      onChange={(key) => setActive(key as SystemKey)}
+      items={SYSTEMS.map((system) => ({
+        id: system.key,
+        label: system.tab,
+        panel: <SystemCard copy={system} countries={buckets[system.key]} sourceRetrievedAt={sourceRetrievedAt} />,
+      }))}
+    />
   );
 }

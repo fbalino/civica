@@ -5,7 +5,7 @@ import { round2 } from "@/lib/charts/measure";
 import { CHART_CATEGORICAL } from "@/lib/charts";
 import { at, type ItemAttributes } from "./item";
 
-export interface AgeBarsProps {
+interface AgeBarsProps {
   /** Oldest first, as a population pyramid is read. */
   groups: readonly { name: string; /** Share of everyone, as printed. */ share: string; male: number; female: number; item?: ItemAttributes }[];
 }

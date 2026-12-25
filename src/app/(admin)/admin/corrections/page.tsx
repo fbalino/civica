@@ -3,13 +3,14 @@ import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 
 import { AdminRow } from "@/app/(admin)/AdminRow";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
 import { db } from "@/lib/db";
 import { correctionLog } from "@/lib/db/schema";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Toggle } from "@/components/editorial/Toggle";
 
 export const metadata: Metadata = {
   title: "Atlas corrections — Civica admin",
@@ -138,35 +139,27 @@ export default async function AtlasCorrectionsQueue({
       <div className="admin-filters">
         <div className="admin-filter-row">
           <span className="admin-filter-label">Status</span>
-          <Link
+          <Toggle
             href={href(undefined, 1)}
-            className={
-              status
-                ? "editorial-chip"
-                : "editorial-chip editorial-chip--active"
-            }
+            on={!status}
           >
             All
-          </Link>
+          </Toggle>
           {STATUSES.map((candidate) => (
-            <Link
+            <Toggle
               key={candidate}
               href={href(candidate, 1)}
-              className={
-                status === candidate
-                  ? "editorial-chip editorial-chip--active"
-                  : "editorial-chip"
-              }
+              on={status === candidate}
             >
               {STATUS_LABELS[candidate]}
-            </Link>
+            </Toggle>
           ))}
         </div>
       </div>
 
       {rows.length ? (
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Report</th>
@@ -215,7 +208,7 @@ export default async function AtlasCorrectionsQueue({
                 );
               })}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
       ) : (
         <EmptyState title="No Atlas reports">

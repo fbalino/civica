@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import type { TopicCategory, TopicLeaf } from "@/lib/constitute/topics";
+import { Disclosure } from "@/components/editorial/Disclosure";
 
 interface ConstitutionTopicPickerProps {
   categories: TopicCategory[];
@@ -25,7 +26,6 @@ export function ConstitutionTopicPicker({
   onSelect,
 }: ConstitutionTopicPickerProps) {
   const [query, setQuery] = useState("");
-  const [openCats, setOpenCats] = useState<Set<string>>(() => new Set());
   const [activeResultKey, setActiveResultKey] = useState<string | null>(null);
   const listboxId = useId();
 
@@ -75,14 +75,6 @@ export function ConstitutionTopicPicker({
     return out;
   }, [leaves, q]);
 
-  const toggleCat = (key: string) =>
-    setOpenCats((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-
   const moveActiveResult = (direction: 1 | -1) => {
     if (!filtered || filtered.length === 0) return;
     const current = filtered.findIndex((leaf) => leaf.key === activeResultKey);
@@ -97,8 +89,8 @@ export function ConstitutionTopicPicker({
 
   return (
     <div className="constitution-topic-picker">
-      <div className="constitution-topic-search">
-        <Search aria-hidden className="constitution-topic-search-icon" />
+      <div className="search-field">
+        <Search aria-hidden />
         <input
           type="search"
           value={query}
@@ -146,9 +138,7 @@ export function ConstitutionTopicPicker({
           aria-label="Constitution topics"
         >
           {filtered.length === 0 ? (
-            <li className="constitution-topic-empty">
-              No topics match “{query}”.
-            </li>
+            <li className="constitution-topic-empty">No topics match “{query}”.</li>
           ) : (
             filtered.map((leaf) => (
               <li key={leaf.key}>
@@ -176,26 +166,10 @@ export function ConstitutionTopicPicker({
           {categories.map((cat) => {
             const catLeaves = leavesByCategory.get(cat.key) ?? [];
             if (catLeaves.length === 0) return null;
-            const open = openCats.has(cat.key);
             return (
               <li key={cat.key} className="constitution-topic-category">
-                <button
-                  type="button"
-                  className="constitution-topic-category-head"
-                  aria-expanded={open}
-                  aria-controls={`constitution-topic-category-${cat.key}`}
-                  onClick={() => toggleCat(cat.key)}
-                >
-                  <span>{cat.label}</span>
-                  <span className="constitution-topic-category-count">
-                    {catLeaves.length}
-                  </span>
-                </button>
-                {open ? (
-                  <ul
-                    className="constitution-topic-category-list"
-                    id={`constitution-topic-category-${cat.key}`}
-                  >
+                <Disclosure summary={cat.label} meta={catLeaves.length}>
+                  <ul className="constitution-topic-category-list">
                     {catLeaves.map((leaf) => (
                       <li key={leaf.key}>
                         <button
@@ -210,7 +184,7 @@ export function ConstitutionTopicPicker({
                       </li>
                     ))}
                   </ul>
-                ) : null}
+                </Disclosure>
               </li>
             );
           })}

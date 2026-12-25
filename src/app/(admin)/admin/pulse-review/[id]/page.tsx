@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
 import {
   getPulseReviewEvent,
@@ -21,6 +21,7 @@ import { ensurePulseSummary } from "@/lib/pulse/v2/summarize";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
+import { Select, TextField, TextArea } from "@/components/editorial/Field";
 
 export const metadata: Metadata = {
   title: "Review event — Civica admin",
@@ -249,7 +250,7 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
             </p>
             {sla.events.length ? (
               <div className="admin-table-scroll">
-                <DataTable className="admin-table">
+                <Table>
                   <thead>
                     <tr>
                       <th>Event</th>
@@ -277,7 +278,7 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                       </tr>
                     ))}
                   </tbody>
-                </DataTable>
+                </Table>
               </div>
             ) : null}
             {event.reviewStatus === "pending" ? (
@@ -292,16 +293,9 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                   value={`/admin/pulse-review/${event.id}`}
                 />
                 <div className="admin-grid-form">
-                  <label
-                    className="admin-field-label"
-                    htmlFor="exceptionReason"
-                  >
-                    Exception reason
-                  </label>
-                  <select
+                  <Select label="Exception reason"
                     id="exceptionReason"
                     name="reason"
-                    className="admin-select"
                     required
                   >
                     <option value="">Select a bounded reason</option>
@@ -320,29 +314,18 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                     </option>
                     <option value="reviewer_conflict">Reviewer conflict</option>
                     <option value="system_outage">System outage</option>
-                  </select>
+                  </Select>
 
-                  <label
-                    className="admin-field-label"
-                    htmlFor="exceptionExpiry"
-                  >
-                    Expires at (UTC)
-                  </label>
-                  <input
+                  <TextField label="Expires at (UTC)"
                     id="exceptionExpiry"
                     name="expiresAt"
                     type="datetime-local"
-                    className="admin-input"
                     required
                   />
 
-                  <label className="admin-field-label" htmlFor="exceptionNote">
-                    Explanation
-                  </label>
-                  <textarea
+                  <TextArea label="Explanation"
                     id="exceptionNote"
                     name="note"
-                    className="admin-textarea"
                     minLength={12}
                     required
                   />
@@ -385,58 +368,43 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                 value="/admin/pulse-review"
               />
 
-              <label className="admin-field-label" htmlFor="category">
-                Category
-              </label>
-              <select
+              <Select label="Category"
                 id="category"
                 name="category"
                 defaultValue={event.category}
-                className="admin-select"
               >
                 {EVENT_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </Select>
 
-              <label className="admin-field-label" htmlFor="dimension">
-                Dimension
-              </label>
-              <select
+              <Select label="Dimension"
                 id="dimension"
                 name="dimension"
                 defaultValue={event.dimension}
-                className="admin-select"
               >
                 {PULSE_DIMENSIONS.map((d) => (
                   <option key={d} value={d}>
                     {dimensionLabel(d)}
                   </option>
                 ))}
-              </select>
+              </Select>
 
-              <label className="admin-field-label" htmlFor="severityTier">
-                Severity tier
-              </label>
-              <select
+              <Select label="Severity tier"
                 id="severityTier"
                 name="severityTier"
                 defaultValue={event.severityTier}
-                className="admin-select"
               >
                 {SEVERITY_TIERS.map((t) => (
                   <option key={t} value={t}>
                     {severityTierLongLabel(t)}
                   </option>
                 ))}
-              </select>
+              </Select>
 
-              <label className="admin-field-label" htmlFor="severityValue">
-                Severity value
-              </label>
-              <input
+              <TextField label="Severity value"
                 id="severityValue"
                 name="severityValue"
                 type="number"
@@ -444,19 +412,14 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                 max={10}
                 step={1}
                 defaultValue={event.severityValue}
-                className="admin-input"
               />
 
-              <label className="admin-field-label" htmlFor="notes">
-                Reviewer notes
-              </label>
-              <textarea
+              <TextArea label="Reviewer notes"
                 id="notes"
                 name="notes"
                 rows={3}
                 defaultValue={event.reviewNotes ?? ""}
                 placeholder="Optional rationale for the decision."
-                className="admin-textarea"
               />
 
               <div className="admin-actions admin-actions--full">

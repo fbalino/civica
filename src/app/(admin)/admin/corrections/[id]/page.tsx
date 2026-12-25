@@ -12,7 +12,9 @@ import {
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
+import { Select, TextArea } from "@/components/editorial/Field";
 import "@/app/styles/routes/corrections.css";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export const metadata: Metadata = {
   title: "Atlas correction detail — Civica admin",
@@ -79,40 +81,28 @@ export default async function AtlasCorrectionDetail({
       <section className="admin-section">
         <h2 className="admin-section-title">Exact report coordinates</h2>
         <div className="admin-card">
-          <dl className="admin-kv">
-            <dt>Entity</dt>
-            <dd>
-              {report.entityType} · {report.entityId}
-            </dd>
-            <dt>Field</dt>
-            <dd>{report.fieldPath}</dd>
-            <dt>Affected release</dt>
-            <dd>{report.affectedReleaseId}</dd>
-            <dt>Displayed source</dt>
-            <dd>{report.reportedSourceId}</dd>
-            <dt>Source URL</dt>
-            <dd>
-              {report.reportedSourceUrl ? (
+          <DefinitionRows
+            rows={[
+              { term: "Entity", value: <>{report.entityType} · {report.entityId}</> },
+              { term: "Field", value: report.fieldPath },
+              { term: "Affected release", value: report.affectedReleaseId },
+              { term: "Displayed source", value: report.reportedSourceId },
+              { term: "Source URL", value: <>{report.reportedSourceUrl ? (
                 <a href={report.reportedSourceUrl}>
                   {report.reportedSourceUrl}
                 </a>
               ) : (
                 "—"
-              )}
-            </dd>
-            <dt>Published value</dt>
-            <dd>{report.publishedValue}</dd>
-            <dt>Proposed value</dt>
-            <dd>{report.proposedValue ?? "Not supplied"}</dd>
-            <dt>Supporting evidence</dt>
-            <dd>
-              {report.evidenceUrl ? (
+              )}</> },
+              { term: "Published value", value: report.publishedValue },
+              { term: "Proposed value", value: report.proposedValue ?? "Not supplied" },
+              { term: "Supporting evidence", value: <>{report.evidenceUrl ? (
                 <a href={report.evidenceUrl}>{report.evidenceUrl}</a>
               ) : (
                 "Not supplied"
-              )}
-            </dd>
-          </dl>
+              )}</> },
+            ]}
+          />
         </div>
       </section>
 
@@ -120,18 +110,15 @@ export default async function AtlasCorrectionDetail({
         <h2 className="admin-section-title">Report and submitter</h2>
         <div className="admin-card">
           <p className="admin-prose">{report.description}</p>
-          <dl className="admin-kv">
-            <dt>Name</dt>
-            <dd>{report.submitterName ?? "Not supplied"}</dd>
-            <dt>Email</dt>
-            <dd>{report.submitterEmail ?? "Not supplied"}</dd>
-            <dt>Affiliation</dt>
-            <dd>{report.submitterAffiliation ?? "Not supplied"}</dd>
-            <dt>Public log</dt>
-            <dd>{report.isPublic ? "Included" : "Withheld by request"}</dd>
-            <dt>Notice</dt>
-            <dd>{report.noticeVersion}</dd>
-          </dl>
+          <DefinitionRows
+            rows={[
+              { term: "Name", value: report.submitterName ?? "Not supplied" },
+              { term: "Email", value: report.submitterEmail ?? "Not supplied" },
+              { term: "Affiliation", value: report.submitterAffiliation ?? "Not supplied" },
+              { term: "Public log", value: report.isPublic ? "Included" : "Withheld by request" },
+              { term: "Notice", value: report.noticeVersion },
+            ]}
+          />
         </div>
       </section>
 
@@ -165,14 +152,9 @@ export default async function AtlasCorrectionDetail({
           className="admin-card"
         >
           <input type="hidden" name="redirect" value={redirect} />
-          <div className="corr-field">
-            <label className="corr-label" htmlFor="correction-status">
-              Status
-            </label>
-            <select
+          <Select label="Status"
               id="correction-status"
               name="status"
-              className="corr-select"
               defaultValue={report.status}
             >
               {STATUSES.map((status) => (
@@ -180,32 +162,19 @@ export default async function AtlasCorrectionDetail({
                   {status.replaceAll("_", " ")}
                 </option>
               ))}
-            </select>
-          </div>
-          <div className="corr-field">
-            <label className="corr-label" htmlFor="correction-disposition">
-              Public disposition
-            </label>
-            <textarea
+            </Select>
+          <TextArea label="Public disposition"
               id="correction-disposition"
               name="disposition"
-              className="corr-textarea"
               rows={5}
               defaultValue={report.disposition ?? ""}
             />
-          </div>
-          <div className="corr-field">
-            <label className="corr-label" htmlFor="correction-notes">
-              Internal notes
-            </label>
-            <textarea
+          <TextArea label="Internal notes"
               id="correction-notes"
               name="internalNotes"
-              className="corr-textarea"
               rows={5}
               defaultValue={report.internalNotes ?? ""}
             />
-          </div>
           <label className="corr-privacy-label">
             <input
               type="checkbox"

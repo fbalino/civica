@@ -16,7 +16,7 @@ export interface InlinePart {
   item?: ItemAttributes;
 }
 
-export interface PartsBarProps {
+interface PartsBarProps {
   /** Largest first. */
   parts: readonly InlinePart[];
   /** What the full width stands for, in the unit of the values. */

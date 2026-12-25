@@ -51,29 +51,6 @@
     background: var(--rule-hair);
   }
 
-  .index-continent-chip {
-    display: inline-flex;
-    align-items: center;
-    font-weight: var(--weight-label);
-    font-size: var(--text-13);
-    line-height: var(--lead-head);
-    padding: var(--s-1) var(--s-3);
-    text-decoration: none;
-    background: var(--surface-raised);
-    color: var(--ink-3);
-    border: 1px solid var(--rule-hair);
-    transition:
-      background-color var(--duration-quick) ease,
-      color var(--duration-quick) ease,
-      border-color var(--duration-quick) ease;
-  }
-
-  .index-continent-chip:hover {
-    background: var(--surface-sunken);
-    color: var(--ink-2);
-    border-color: var(--rule-mid);
-  }
-
   .index-continent-header {
     display: flex;
     align-items: baseline;
@@ -293,16 +270,6 @@
     color: var(--ink-2);
     max-width: 68ch;
     margin: 0 0 var(--s-6);
-  }
-
-  .elsys-tabs {
-    margin: var(--s-6) 0 var(--s-8);
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  .elsys-tabs .segmented {
-    min-width: max-content;
   }
 
   /* Card shell */
@@ -617,31 +584,6 @@
     align-items: center;
     gap: var(--s-2);
     margin-bottom: var(--s-6);
-  }
-
-  /* ── Filters ── */
-  .elections-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2);
-    margin-bottom: var(--s-8);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--rule-hair);
-  }
-  .elections-type-chip[aria-pressed="true"] {
-    background: var(--accent);
-    border-color: var(--ink-1);
-    color: var(--surface-page);
-  }
-  .elections-country-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-half);
-  }
-  .elections-country-chip__x {
-    font-size: var(--text-16);
-    line-height: 1;
   }
 
   /* ── Future dates and projections ── */

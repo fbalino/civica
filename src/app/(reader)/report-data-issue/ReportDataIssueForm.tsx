@@ -9,6 +9,7 @@ import {
 } from "@/lib/corrections/data-error-report";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { TextField, Select, TextArea } from "@/components/editorial/Field";
 
 interface CountryOption {
   slug: string;
@@ -147,8 +148,7 @@ export function ReportDataIssueForm({
       ) : null}
 
       <div className="sr-only" aria-hidden="true">
-        <label htmlFor="report-website">Leave this field empty</label>
-        <input
+        <TextField label="Leave this field empty"
           id="report-website"
           name="website"
           tabIndex={-1}
@@ -161,13 +161,8 @@ export function ReportDataIssueForm({
       <fieldset className="corr-fieldset">
         <legend className="corr-legend">Exact published record</legend>
 
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-country">
-            Country or area <span className="corr-hint">(when applicable)</span>
-          </label>
-          <select
+        <Select label="Country or area" hint="When applicable"
             id="report-country"
-            className="corr-select"
             value={countrySlug}
             onChange={(event) => setCountrySlug(event.target.value)}
           >
@@ -177,16 +172,10 @@ export function ReportDataIssueForm({
                 {country.name}
               </option>
             ))}
-          </select>
-        </div>
+          </Select>
 
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-entity-type">
-            Entity type <span className="corr-required">*</span>
-          </label>
-          <select
+        <Select label="Entity type"
             id="report-entity-type"
-            className="corr-select"
             value={entityType}
             onChange={(event) =>
               setEntityType(event.target.value as ReportableAtlasEntityType)
@@ -199,8 +188,7 @@ export function ReportDataIssueForm({
                 {ENTITY_LABELS[type]}
               </option>
             ))}
-          </select>
-        </div>
+          </Select>
 
         {[
           {
@@ -255,13 +243,8 @@ export function ReportDataIssueForm({
           </div>
         ))}
 
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-source-url">
-            Displayed source URL <span className="corr-required">*</span>
-          </label>
-          <input
+        <TextField label="Displayed source URL"
             id="report-source-url"
-            className="corr-input"
             type="url"
             inputMode="url"
             value={sourceUrl}
@@ -270,46 +253,27 @@ export function ReportDataIssueForm({
             maxLength={2_048}
             required
           />
-        </div>
       </fieldset>
 
       <fieldset className="corr-fieldset">
         <legend className="corr-legend">Why it may be wrong</legend>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-proposed-value">
-            Proposed value or wording{" "}
-            <span className="corr-hint">(optional)</span>
-          </label>
-          <input
+        <TextField label="Proposed value or wording" hint="Optional"
             id="report-proposed-value"
-            className="corr-input"
             value={proposedValue}
             onChange={(event) => setProposedValue(event.target.value)}
             maxLength={2_000}
           />
-        </div>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-evidence-url">
-            Supporting evidence URL{" "}
-            <span className="corr-hint">(optional)</span>
-          </label>
-          <input
+        <TextField label="Supporting evidence URL" hint="Optional"
             id="report-evidence-url"
-            className="corr-input"
             type="url"
             inputMode="url"
             value={evidenceUrl}
             onChange={(event) => setEvidenceUrl(event.target.value)}
             maxLength={2_048}
           />
-        </div>
         <div className="corr-field">
-          <label className="corr-label" htmlFor="report-description">
-            Explanation <span className="corr-required">*</span>
-          </label>
-          <textarea
+          <TextArea label="Explanation"
             id="report-description"
-            className="corr-textarea"
             rows={7}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
@@ -326,43 +290,25 @@ export function ReportDataIssueForm({
         <legend className="corr-legend">
           Contact details <span className="corr-hint">(all optional)</span>
         </legend>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-name">
-            Name
-          </label>
-          <input
+        <TextField label="Name"
             id="report-name"
-            className="corr-input"
             value={submitterName}
             onChange={(event) => setSubmitterName(event.target.value)}
             maxLength={200}
           />
-        </div>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-email">
-            Email
-          </label>
-          <input
+        <TextField label="Email"
             id="report-email"
-            className="corr-input"
             type="email"
             value={submitterEmail}
             onChange={(event) => setSubmitterEmail(event.target.value)}
             maxLength={320}
           />
-        </div>
-        <div className="corr-field">
-          <label className="corr-label" htmlFor="report-affiliation">
-            Affiliation
-          </label>
-          <input
+        <TextField label="Affiliation"
             id="report-affiliation"
-            className="corr-input"
             value={submitterAffiliation}
             onChange={(event) => setSubmitterAffiliation(event.target.value)}
             maxLength={300}
           />
-        </div>
       </fieldset>
 
       <div className="corr-field corr-privacy-field">

@@ -15,7 +15,7 @@ import {
   AUDIT_ACTION_FILTER_LABELS,
 } from "@/lib/factbook/reconcile/dispute-audit-log";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { FilterChip } from "@/components/editorial/FilterChip";
+import { Toggle } from "@/components/editorial/Toggle";
 import { queryHref } from "@/lib/admin/query-href";
 import { Button } from "@/components/editorial/Button";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
@@ -101,20 +101,20 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
       <div className="admin-filters">
         <div className="admin-filter-row">
           <span className="admin-filter-label">Action</span>
-          <FilterChip
+          <Toggle
             href={queryHref("/admin/data-disputes/audit", { ...baseParams, action: undefined, page: undefined })}
-            active={!action}
+            on={!action}
           >
             All
-          </FilterChip>
+          </Toggle>
           {Object.entries(AUDIT_ACTION_FILTER_LABELS).map(([key, label]) => (
-            <FilterChip
+            <Toggle
               key={key}
               href={queryHref("/admin/data-disputes/audit", { ...baseParams, action: key, page: undefined })}
-              active={action === key}
+              on={action === key}
             >
               {label}
-            </FilterChip>
+            </Toggle>
           ))}
         </div>
 

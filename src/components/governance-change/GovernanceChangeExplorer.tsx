@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { Button } from "@/components/editorial/Button";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import {
@@ -26,6 +26,7 @@ import {
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import { Tag } from "@/components/editorial/Tag";
 import { Note, Notice } from "@/components/editorial/Notice";
+import { Select, Filters } from "@/components/editorial/Field";
 import {
   EndpointRange,
   formatNativeDelta,
@@ -107,7 +108,6 @@ function WindowForm({
     <form
       // A new address resets every control to the window it names.
       key={`${series.slug}|${startYear}|${endYear}|${view}`}
-      className="editorial-filter-bar"
       method="get"
       action="/governance-change"
       onSubmit={(event) => {
@@ -115,20 +115,15 @@ function WindowForm({
         openWindow(new FormData(event.currentTarget));
       }}
     >
-      <div className="editorial-filter-row">
-        <label className="editorial-filter-form">
-          <span className="editorial-filter-label">Series</span>
-          <select name="series" defaultValue={seriesKey(series)}>
+      <Filters label="Window">
+        <Select label="Series" name="series" defaultValue={seriesKey(series)}>
             {GOVERNANCE_CHANGE_SERIES.map((entry) => (
               <option key={entry.slug} value={seriesKey(entry)}>
                 {entry.shortLabel} · {sourceLabel(entry.sourceId)}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="editorial-filter-form">
-          <span className="editorial-filter-label">Start year</span>
-          <select name="start" defaultValue={startYear}>
+          </Select>
+        <Select label="Start year" name="start" defaultValue={startYear}>
             {years
               .filter((year) => year < endYear)
               .map((year) => (
@@ -136,11 +131,8 @@ function WindowForm({
                   {year}
                 </option>
               ))}
-          </select>
-        </label>
-        <label className="editorial-filter-form">
-          <span className="editorial-filter-label">End year</span>
-          <select name="end" defaultValue={endYear}>
+          </Select>
+        <Select label="End year" name="end" defaultValue={endYear}>
             {years
               .filter((year) => year > startYear)
               .map((year) => (
@@ -148,20 +140,16 @@ function WindowForm({
                   {year}
                 </option>
               ))}
-          </select>
-        </label>
-        <label className="editorial-filter-form">
-          <span className="editorial-filter-label">View</span>
-          <select name="view" defaultValue={view}>
+          </Select>
+        <Select label="View" name="view" defaultValue={view}>
             <option value="all">All comparable countries</option>
             <option value="increases">Largest increases</option>
             <option value="decreases">Largest decreases</option>
-          </select>
-        </label>
-        <Button type="submit" variant="secondary" size="sm">
+          </Select>
+        <Button type="submit" variant="secondary">
           Apply window
         </Button>
-      </div>
+      </Filters>
       <noscript>
         <p className="editorial-meta">
           Choosing other years or a view needs JavaScript. This page shows the
@@ -246,7 +234,7 @@ function WindowResult({
         </Notice>
       ) : null}
 
-      <DataTable aria-label={`${series.label} source-native changes`}>
+      <Table aria-label={`${series.label} source-native changes`}>
         <thead>
           <tr>
             <th scope="col">
@@ -283,7 +271,7 @@ function WindowResult({
             </tr>
           ))}
         </tbody>
-      </DataTable>
+      </Table>
 
       <Note>
         Missing endpoint years exclude a country from this window; they

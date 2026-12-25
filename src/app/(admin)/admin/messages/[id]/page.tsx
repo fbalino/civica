@@ -18,6 +18,7 @@ import { contactSubmissions } from "@/lib/db/schema";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export const metadata: Metadata = {
   title: "Message detail — Civica admin",
@@ -84,16 +85,13 @@ export default async function MessageDetailPage({ params }: PageProps) {
       <section className="admin-section">
         <h2 className="admin-section-title">Sender</h2>
         <div className="admin-card">
-          <dl className="admin-kv">
-            <dt>Name</dt>
-            <dd>{msg.name}</dd>
-            <dt>Email</dt>
-            <dd>
-              <a href={mailtoHref}>{msg.email}</a>
-            </dd>
-            <dt>Subject</dt>
-            <dd>{msg.subject}</dd>
-          </dl>
+          <DefinitionRows
+            rows={[
+              { term: "Name", value: msg.name },
+              { term: "Email", value: <><a href={mailtoHref}>{msg.email}</a></> },
+              { term: "Subject", value: msg.subject },
+            ]}
+          />
         </div>
       </section>
 

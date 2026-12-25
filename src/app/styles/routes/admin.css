@@ -282,39 +282,7 @@
     flex-wrap: wrap;
   }
 
-  /* ── Data table (extends the editorial-data-table primitive) ──────────────── */
-  .admin-table-scroll {
-    /* `visible` (not `auto`) on desktop so a SourceDot's hover tooltip can
-       escape the table box instead of being clipped by the scroller. The admin
-       tables fit their column at desktop width, so no horizontal scroll is
-       needed here; only narrow screens opt into `overflow-x: auto` below (where
-       the tooltip's own mobile max-width rule keeps it on screen). */
-    overflow: visible;
-    border: 1px solid var(--rule-hair);
-    margin-bottom: var(--s-6);
-  }
-
-  @media (max-width: 960px) {
-    .admin-table-scroll {
-      overflow-x: auto;
-    }
-  }
-
-  .admin-table {
-    width: 100%;
-    min-width: 0;
-  }
-
-  /* Whole-row link cells: the anchor fills the cell so the row reads as clickable
-   * while remaining real, keyboard-focusable links. */
-  .admin-table tbody tr {
-    cursor: pointer;
-  }
-
-  .admin-table tbody tr:hover td {
-    background: color-mix(in oklab, var(--ink-1) 3%, transparent);
-  }
-
+  /* ── Cells of the admin tables ──────────────────────────────────────────── */
   .admin-row-link {
     color: inherit;
     text-decoration: none;
@@ -444,33 +412,6 @@
     color: var(--ink-3);
   }
 
-  /* Definition-style key/value rows (message + submitter metadata). */
-  .admin-kv {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: var(--s-2) var(--s-4);
-    font-size: var(--text-16);
-  }
-
-  .admin-kv dt {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-    align-self: baseline;
-    padding-top: var(--s-half);
-  }
-
-  .admin-kv dd {
-    margin: 0;
-    color: var(--ink-1);
-    min-width: 0;
-    word-break: break-word;
-  }
-
-  .admin-kv dd a {
-    color: var(--ink-1);
-  }
-
   /* Long prose block (message body, source description). */
   .admin-prose {
     font-size: var(--text-16);
@@ -524,8 +465,6 @@
     color: var(--ink-3);
   }
 
-  .admin-input,
-  .admin-select,
   .admin-textarea {
     font-size: max(var(--text-16), var(--text-16));
     padding: var(--s-2) var(--s-3);
@@ -535,8 +474,6 @@
     width: 100%;
   }
 
-  .admin-input:focus-visible,
-  .admin-select:focus-visible,
   .admin-textarea:focus-visible {
     outline: 2px solid var(--ink-1);
     outline-offset: 1px;
@@ -939,38 +876,6 @@
 
   .coding-label-card {
     background: var(--surface-page);
-  }
-
-  .coding-boundary {
-    border-left: 1px solid var(--ink-1);
-    padding: var(--s-2) var(--s-3);
-    margin: var(--s-2) 0 var(--s-3);
-    background: color-mix(in oklab, var(--ink-1) 5%, var(--surface-page));
-    font-size: var(--text-13);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
-  }
-
-  .coding-boundary summary {
-    cursor: pointer;
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-  }
-
-  .coding-boundary dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: var(--s-1) var(--s-2);
-    margin: var(--s-2) 0 0;
-  }
-
-  .coding-boundary dt {
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-  }
-
-  .coding-boundary dd {
-    margin: 0;
   }
 
   .coding-validation-errors {

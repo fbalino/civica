@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SourceDot } from "@/components/SourceDot";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import "./research-viz-disclosure.css";
 
 export interface ResearchVisualizationSource {
@@ -108,10 +109,9 @@ export function ResearchVisualizationDisclosure({
         </div>
       </dl>
       {children ? (
-        <details className="research-viz-disclosure__table">
-          <summary>{tableLabel}</summary>
+        <Disclosure look="line" summary={<>{tableLabel}</>}>
           {children}
-        </details>
+        </Disclosure>
       ) : null}
     </section>
   );

@@ -6,6 +6,7 @@ import { getAdminSession } from "@/lib/admin/session";
 import { isGoogleSignInConfigured } from "@/lib/admin/google-oauth";
 import { Button } from "@/components/editorial/Button";
 import { Notice } from "@/components/editorial/Notice";
+import { TextField } from "@/components/editorial/Field";
 import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
@@ -97,13 +98,8 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
         >
           <input type="hidden" name="redirect" value={redirectAfter} />
 
-          <div className="admin-field">
-            <label className="admin-field-label" htmlFor="username">
-              Username
-            </label>
-            <input
+          <TextField label="Username"
               id="username"
-              className="admin-input"
               type="text"
               name="username"
               autoComplete="username"
@@ -114,15 +110,9 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "signin-error" : undefined}
             />
-          </div>
 
-          <div className="admin-field">
-            <label className="admin-field-label" htmlFor="password">
-              Password
-            </label>
-            <input
+          <TextField label="Password"
               id="password"
-              className="admin-input"
               type="password"
               name="password"
               autoComplete="current-password"
@@ -130,7 +120,6 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "signin-error" : undefined}
             />
-          </div>
 
           <Button type="submit" arrow>
             Sign in

@@ -1,10 +1,4 @@
 @layer routes {
-  .factbook-region-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    cursor: pointer;
-  }
 
   /* ── Almanac index ── */
   .factbook-almanac {
@@ -44,108 +38,6 @@
     gap: var(--s-1);
   }
 
-  .almanac-dd {
-    position: relative;
-  }
-
-  .almanac-dd__trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    padding: var(--s-1) var(--s-3);
-    border: var(--hair) solid var(--rule-mid);
-    background: none;
-    color: var(--ink-1);
-    font-size: var(--text-13);
-    font-weight: var(--weight-label);
-    line-height: var(--lead-head);
-    cursor: pointer;
-    transition: border-color var(--duration-quick) var(--ease-out),
-      background var(--duration-quick) var(--ease-out);
-  }
-
-  .almanac-dd__trigger:hover,
-  .almanac-dd__trigger[aria-expanded="true"] {
-    border-color: var(--ink-1);
-  }
-
-  .almanac-dd__trigger.is-active {
-    border-color: var(--ink-1);
-    background: color-mix(in oklab, var(--ink-1) 8%, var(--surface-page));
-  }
-
-  .almanac-dd__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 var(--s-half);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    line-height: 1;
-  }
-
-  .almanac-dd__caret {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    line-height: 1;
-  }
-
-  .almanac-dd__menu {
-    position: absolute;
-    top: calc(100% + var(--s-1));
-    left: 0;
-    z-index: var(--z-popover);
-    min-width: 240px;
-    padding: var(--s-1);
-    border: 1px solid var(--rule-hair); /* menus keep surface radii */
-    background: var(--surface-page);
-  }
-
-  .almanac-dd__option {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    width: 100%;
-    padding: var(--s-1) var(--s-2);
-    border: 0;
-    background: none;
-    color: var(--ink-1);
-    font-size: var(--text-14);
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .almanac-dd__option:hover {
-    background: var(--surface-sunken);
-  }
-
-  .almanac-dd__option.is-selected {
-    font-weight: var(--weight-head);
-  }
-
-  .almanac-dd__check {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    border: 1px solid var(--ink-1);
-    font-size: var(--text-12);
-    line-height: 1;
-    color: var(--on-accent);
-    background: var(--surface-page);
-    flex-shrink: 0;
-  }
-
-  .almanac-dd__option.is-selected .almanac-dd__check {
-    background: var(--accent);
-    border-color: var(--ink-1);
-  }
-
   .almanac-filters__pills {
     display: flex;
     flex-wrap: wrap;
@@ -155,72 +47,11 @@
     margin-top: var(--s-2);
   }
 
-  .almanac-filter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-half);
-    padding-right: var(--s-half);
-  }
-
-  .almanac-filter-pill__x {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    margin-left: var(--s-half);
-    border: 0;
-    background: none;
-    color: inherit;
-    font-size: var(--text-13);
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .almanac-filter-pill__x:hover {
-    background: color-mix(in oklab, currentColor 14%, transparent);
-  }
-
   .almanac-filters__clear {
     margin-left: var(--s-1);
   }
 
-  /* Alpha jump rail */
-  .factbook-alpha-rail {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--s-half);
-    margin: var(--s-4) 0 var(--s-8);
-    padding-bottom: var(--s-4);
-    border-bottom: 1px solid var(--rule-hair);
-  }
-
-  .factbook-alpha {
-    font-size: var(--text-14);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    transition: background 120ms ease, color 120ms ease;
-  }
-
-  a.factbook-alpha:hover {
-    background: var(--surface-sunken);
-    color: var(--ink-1);
-  }
-
-  .factbook-alpha--empty {
-    color: var(--ink-3);
-    opacity: 0.45;
-    pointer-events: none;
-  }
-
   @media (max-width: 768px) {
-    .factbook-almanac { padding: var(--s-8) var(--s-4) var(--s-12); }
+    .factbook-almanac { padding: var(--s-8) var(--margin) var(--s-12); }
   }
 }

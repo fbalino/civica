@@ -82,7 +82,6 @@ function CountryPicker({
         excludeSlugs={excludeSlugs}
         placeholder={placeholder}
         ariaLabel={placeholder}
-        compact
         onSelect={(country) => onSelect(country.slug)}
       />
       <div className="ci-compare-picker-empty" role="status">

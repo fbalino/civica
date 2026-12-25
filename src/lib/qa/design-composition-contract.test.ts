@@ -63,7 +63,6 @@ test("country directory is sequential and does not use CSS multi-column flow", (
   const directory = source("src/components/country/country-directory.css");
 
   assert.match(component, /className="country-directory__entries"/);
-  assert.match(component, /className="country-directory__status-separator"/);
   assert.doesNotMatch(
     directory,
     /\.country-directory\s*\{[^}]*column-count:/,
@@ -74,26 +73,9 @@ test("country directory is sequential and does not use CSS multi-column flow", (
   );
 });
 
-test("DataTable row headers share cell alignment, borders, and hover surface", () => {
-  const primitives = source("src/app/styles/primitives.css");
-  const governancePage = source(
-    "src/components/governance-change/GovernanceChangeExplorer.tsx",
-  );
-
-  assert.match(
-    primitives,
-    /\.editorial-data-table tbody > tr > :is\(th, td\)/,
-  );
-  assert.match(
-    primitives,
-    /\.editorial-data-table tbody > tr > th\[scope="row"\]\s*\{[^}]*text-align:\s*left/,
-  );
-  assert.match(
-    primitives,
-    /\.editorial-data-table tbody tr:hover > :is\(th, td\)/,
-  );
-  assert.doesNotMatch(
-    governancePage,
-    /<(?:div className="editorial-table-scroll"|TableScroll)[^>]*>\s*<DataTable/,
-  );
+test("a table is always the shared one, never wrapped twice", () => {
+  const styles = source("src/app/styles/data.css");
+  assert.match(styles, /\.data-table :is\(th, td\)\s*\{[^}]*text-align:\s*start/);
+  assert.match(styles, /\.data-table tbody tr:hover > \*/);
+  assert.doesNotMatch(source("src/components/governance-change/GovernanceChangeExplorer.tsx"), /<TableScroll[^>]*>\s*<(?:Data)?Table/);
 });

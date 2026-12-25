@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { DataValueState } from "@/components/DataValueState";
 import { Button } from "@/components/editorial/Button";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { IndicatorTrendChart } from "@/components/ci/IndicatorTrendChart";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { SourceDot } from "@/components/SourceDot";
@@ -16,6 +16,7 @@ import {
 import { sourceLabel } from "@/lib/data/sources";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Toggle } from "@/components/editorial/Toggle";
 
 export interface CompareIndicatorHistoryCountry {
   slug: string;
@@ -60,8 +61,8 @@ export function CompareIndicatorHistory({
   if (options.length === 0) {
     return (
       <EmptyState title="No selected country has two or more observations in a shared longitudinal series.">
-<p>This is a coverage gap, not evidence of no change.</p>
-</EmptyState>
+        <p>This is a coverage gap, not evidence of no change.</p>
+      </EmptyState>
     );
   }
 
@@ -139,15 +140,13 @@ export function CompareIndicatorHistory({
           );
           const active = key === `${selected.sourceId}:${selected.indicator}`;
           return (
-            <button
-              type="button"
+            <Toggle
               key={key}
-              className={`editorial-chip${active ? " editorial-chip--active" : ""}`}
-              aria-pressed={active}
+              on={active}
               onClick={() => setSelectedKey(key)}
             >
               {metadata?.shortLabel ?? option.indicator}
-            </button>
+            </Toggle>
           );
         })}
       </div>
@@ -209,7 +208,7 @@ export function CompareIndicatorHistory({
         }
         tableLabel="Show source-native observation table"
       >
-        <DataTable aria-label={`${catalog?.label ?? selected.indicator} comparison data table`}>
+        <Table aria-label={`${catalog?.label ?? selected.indicator} comparison data table`}>
           <thead>
             <tr>
               <th scope="col">Country</th>
@@ -230,7 +229,7 @@ export function CompareIndicatorHistory({
               )),
             )}
           </tbody>
-        </DataTable>
+        </Table>
       </ResearchVisualizationDisclosure>
 
       <div className="compare-indicator-history-coverage">

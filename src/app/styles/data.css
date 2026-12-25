@@ -168,3 +168,321 @@
 .empty-state .btn {
   margin-top: var(--s-4);
 }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+.table-frame {
+  container: table / inline-size;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* It fits: nothing to scroll, so a source's tooltip may leave the box and the
+   headings can stay at the top of the window. */
+.table-scroll[data-fits] {
+  overflow: visible;
+}
+
+.table-scroll[data-hidden-after] {
+  mask-image: linear-gradient(to left, transparent, black var(--s-10));
+}
+
+.data-table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: var(--text-14);
+  line-height: var(--lead-small);
+}
+
+.data-table caption {
+  padding-bottom: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--text-13);
+  text-align: start;
+}
+
+.data-table :is(th, td) {
+  padding: var(--s-2) 0 var(--s-2) var(--s-5);
+  border-bottom: var(--hair) solid var(--rule-hair);
+  font-weight: var(--weight-text);
+  text-align: start;
+  vertical-align: top;
+}
+
+.data-table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.data-table--compact :is(th, td) {
+  padding-block: var(--s-1);
+}
+
+.data-table thead :is(th, td) {
+  border-bottom-color: var(--ink-1);
+  background: var(--surface-page);
+  color: var(--ink-2);
+  font-weight: var(--weight-label);
+  line-height: var(--lead-snug);
+  vertical-align: bottom;
+}
+
+.data-table tbody th {
+  font-weight: var(--weight-label);
+}
+
+.data-table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.data-table td.num {
+  white-space: nowrap;
+}
+
+.data-table tfoot :is(th, td) {
+  border-bottom: 0;
+  font-weight: var(--weight-label);
+}
+
+@media (hover: hover) {
+  .data-table tbody tr:hover > * {
+    background: var(--surface-sunken);
+  }
+}
+
+/* The row the page is about */
+.data-table tr[aria-current] > * {
+  background: var(--surface-sunken);
+  font-weight: var(--weight-head);
+}
+
+.data-table__sort {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-half);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.data-table__sort:is(:hover, :focus-visible),
+.data-table [aria-sort] {
+  color: var(--ink-1);
+}
+
+.data-table__sort svg {
+  flex: none;
+  align-self: center;
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.data-table__meta {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--text-12);
+  font-weight: var(--weight-text);
+}
+
+/* The headings stay while a table that fits goes by. */
+.table-frame .table-scroll[data-fits] thead th {
+  position: sticky;
+  z-index: var(--z-base);
+  top: var(--docked-bar-height, 0);
+}
+
+/* The row's name stays while the other columns go by. */
+.table-scroll[role="region"] :is(thead, tbody) tr > th:first-child {
+  position: sticky;
+  z-index: var(--z-base);
+  inset-inline-start: 0;
+  max-width: 42vw;
+  padding-inline-end: var(--s-3);
+  background: var(--surface-page);
+}
+
+.table-scroll[data-hidden-before] tr > th:first-child {
+  box-shadow: inset calc(-1 * var(--hair)) 0 var(--rule-mid);
+}
+
+.table-scroll[role="region"] :is(th, td):not(.num) {
+  min-width: 7.5rem;
+}
+
+/* Not every column fits: the ones that matter least go first, and a reader can
+   have them all back, without scripts too. */
+.table-frame :is(.table-frame__all, .table-frame__sort) {
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  color: var(--ink-2);
+  font-size: var(--text-14);
+}
+
+.table-frame__sort select {
+  flex: 1;
+}
+
+@container table (max-width: 64rem) {
+  .table-frame__all:has(~ .table-scroll [data-priority="3"]) {
+    display: flex;
+  }
+
+  .table-frame__all:not(:has(:checked)) ~ .table-scroll [data-priority="3"] {
+    display: none;
+  }
+}
+
+@container table (max-width: 48rem) {
+  .table-frame .table-frame__all {
+    display: flex;
+  }
+
+  .table-frame__all:not(:has(:checked)) ~ .table-scroll [data-priority="2"] {
+    display: none;
+  }
+}
+
+/* A phone, for tables of words: each row is a short list under its name. */
+@container table (max-width: 40rem) {
+  [data-narrow="stack"] > .table-frame__sort {
+    display: flex;
+  }
+
+  [data-narrow="stack"] > .table-frame__all {
+    display: none;
+  }
+
+  [data-narrow="stack"] thead {
+    position: absolute;
+    width: var(--hair);
+    height: var(--hair);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-narrow="stack"] :is(table, caption, tbody, tr, th, td) {
+    display: block;
+  }
+
+  [data-narrow="stack"] tbody tr {
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  [data-narrow="stack"] tbody tr:first-child {
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  [data-narrow="stack"] tbody tr > :is(th, td) {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  [data-narrow="stack"] .data-table .num {
+    text-align: start;
+  }
+
+  [data-narrow="stack"] > .table-frame__sort {
+    margin-bottom: var(--s-3);
+  }
+
+  [data-narrow="stack"] tbody th {
+    margin-bottom: var(--s-1);
+    font-size: var(--text-16);
+  }
+
+  [data-narrow="stack"] .table-scroll tbody td {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+    padding-block: var(--s-half);
+  }
+
+  [data-narrow="stack"] td::before {
+    content: attr(data-label);
+    color: var(--ink-3);
+  }
+}
+
+/* ── The rest of a list ─────────────────────────────────────────────── */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Rows of facts about one thing ──────────────────────────────────── */
+.definition-rows {
+  margin: 0;
+  border-top: var(--hair) solid var(--ink-1);
+}
+
+.definition-rows--two {
+  columns: 2 24rem;
+  column-gap: var(--s-10);
+}
+
+.definition-rows > div {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr);
+  gap: var(--s-4);
+  padding-block: var(--s-2);
+  border-bottom: var(--hair) solid var(--rule-hair);
+  font-size: var(--text-14);
+  line-height: var(--lead-small);
+  break-inside: avoid;
+}
+
+.definition-rows dt {
+  color: var(--ink-3);
+}
+
+.definition-rows dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.definition-rows__note {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--text-13);
+}
+
+/* ── On its way ─────────────────────────────────────────────────────── */
+.skeleton {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.skeleton__line {
+  height: 0.75rem;
+  background: var(--rule-hair);
+  animation: breathe calc(var(--duration-draw) * 2) var(--ease-in-out) infinite;
+}
+
+.skeleton__line:last-child:not(:nth-child(2)) {
+  width: 64%;
+}
+
+/* ── A name in another language, with what it is ────────────────────── */
+.source-text__label {
+  color: var(--ink-3);
+  font-size: var(--text-12);
+}

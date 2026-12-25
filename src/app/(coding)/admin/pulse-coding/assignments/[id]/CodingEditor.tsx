@@ -6,6 +6,10 @@ import type { PulseCodingPacketSnapshot } from "@/lib/pulse/v2/coding-workspace"
 import { PULSE_CODER_OBSERVATION_STATES, PULSE_PACKET_OUTCOMES } from "@/lib/pulse/v2/coder-protocol";
 import { ONTOLOGY_EFFECT_DIRECTIONS, ONTOLOGY_SEVERITY_DESCRIPTORS, PULSE_EVENT_ONTOLOGY_VERSION } from "@/lib/pulse/v2/event-ontology";
 import { Button } from "@/components/editorial/Button";
+import { Select, TextArea, TextField } from "@/components/editorial/Field";
+import { Tag } from "@/components/editorial/Tag";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export interface CodingBoundary {
   categoryId: string;
@@ -160,7 +164,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
         </div>
         <div className="coding-search-family-list" aria-label="Required search families">
           {packet.searchFamilies.map((family) => (
-            <span className="editorial-chip editorial-chip--blue" key={family}>{family}</span>
+            <Tag key={family}>{family}</Tag>
           ))}
         </div>
         {packet.evidence.map((evidence, index) => {
@@ -170,18 +174,15 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
           return (
             <article className="admin-card coding-evidence-card" key={evidence.id}>
               <div className="coding-evidence-meta">
-                <span className="editorial-chip">{evidence.channel}</span>
+                <Tag>{evidence.channel}</Tag>
                 <span>{evidence.sourceFamilyId}</span>
                 <span>{evidence.reportedDate ?? "Date not supplied"}</span>
               </div>
               <h3 className="coding-evidence-id">{evidence.id}</h3>
               <p className="admin-prose">{evidence.text}</p>
               <div className="admin-grid-2">
-                <div className="admin-field">
-                  <label className="admin-field-label" htmlFor={`access-${evidence.id}`}>Access</label>
-                  <select
+                <Select label="Access"
                     id={`access-${evidence.id}`}
-                    className="admin-select"
                     value={assessment.accessState}
                     onChange={(event) => {
                       const next = [...draft.evidenceAssessments];
@@ -192,13 +193,9 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                     <option value="accessible">Accessible</option>
                     <option value="metadata_only">Metadata only</option>
                     <option value="inaccessible">Inaccessible</option>
-                  </select>
-                </div>
-                <div className="admin-field">
-                  <label className="admin-field-label" htmlFor={`relevance-${evidence.id}`}>Date relevance</label>
-                  <select
+                  </Select>
+                <Select label="Date relevance"
                     id={`relevance-${evidence.id}`}
-                    className="admin-select"
                     value={assessment.dateRelevance}
                     onChange={(event) => {
                       const next = [...draft.evidenceAssessments];
@@ -209,12 +206,9 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                     <option value="undetermined">Undetermined</option>
                     <option value="relevant">Relevant</option>
                     <option value="not_relevant">Not relevant</option>
-                  </select>
-                </div>
+                  </Select>
               </div>
-              <div className="admin-field">
-                <label className="admin-field-label" htmlFor={`evidence-note-${evidence.id}`}>Assessment note</label>
-                <textarea
+              <TextArea label="Assessment note"
                   id={`evidence-note-${evidence.id}`}
                   className="admin-textarea coding-textarea-compact"
                   value={assessment.notes}
@@ -224,7 +218,6 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                     setDraft({ ...draft, evidenceAssessments: next });
                   }}
                 />
-              </div>
             </article>
           );
         })}
@@ -237,27 +230,19 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
             <h2 id="coding-form-title" className="admin-section-title">Code this country-day</h2>
           </div>
           <div className="admin-form">
-            <div className="admin-field">
-              <label className="admin-field-label" htmlFor="observation-state">Observation state</label>
-              <select
+            <Select label="Observation state"
                 id="observation-state"
-                className="admin-select"
                 value={draft.answer.observationState}
                 onChange={(event) => patchAnswer({ observationState: event.target.value as typeof draft.answer.observationState })}
               >
                 {PULSE_CODER_OBSERVATION_STATES.map((state) => <option key={state} value={state}>{state.replaceAll("_", " ")}</option>)}
-              </select>
-            </div>
-            <div className="admin-field">
-              <label className="admin-field-label" htmlFor="observation-rationale">Observation rationale</label>
-              <textarea
+              </Select>
+            <TextArea label="Observation rationale"
                 id="observation-rationale"
-                className="admin-textarea"
                 value={draft.answer.observationRationale}
                 onChange={(event) => patchAnswer({ observationRationale: event.target.value })}
                 required
               />
-            </div>
             <fieldset className="coding-fieldset">
               <legend className="admin-field-label">Packet outcome</legend>
               {PULSE_PACKET_OUTCOMES.map((outcome) => (
@@ -292,24 +277,15 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                     <Button variant="text" size="sm" onClick={() => patchAnswer({ events: draft.answer.events.filter((_, index) => index !== eventIndex) })}>Remove</Button>
                   </div>
                   <div className="admin-grid-2">
-                    <div className="admin-field">
-                      <label className="admin-field-label">Event ID</label>
-                      <input className="admin-input" value={codedEvent.eventId} onChange={(event) => updateEvent(eventIndex, { ...codedEvent, eventId: event.target.value })} />
-                    </div>
-                    <div className="admin-field">
-                      <label className="admin-field-label">Date precision</label>
-                      <select className="admin-select" value={codedEvent.datePrecision} onChange={(event) => updateEvent(eventIndex, { ...codedEvent, datePrecision: event.target.value as DraftEvent["datePrecision"] })}>
+                    <TextField label="Event ID" value={codedEvent.eventId} onChange={(event) => updateEvent(eventIndex, { ...codedEvent, eventId: event.target.value })} />
+                    <Select label="Date precision" value={codedEvent.datePrecision} onChange={(event) => updateEvent(eventIndex, { ...codedEvent, datePrecision: event.target.value as DraftEvent["datePrecision"] })}>
                         <option value="exact">Exact</option><option value="bounded">Bounded</option>
-                      </select>
-                    </div>
+                      </Select>
                   </div>
-                  <div className="admin-field">
-                    <label className="admin-field-label">Retrieval status</label>
-                    <select className="admin-select" value={codedEvent.retrievalStatus} onChange={(event) => updateEvent(eventIndex, { ...codedEvent, retrievalStatus: event.target.value as DraftEvent["retrievalStatus"] })}>
+                  <Select label="Retrieval status" value={codedEvent.retrievalStatus} onChange={(event) => updateEvent(eventIndex, { ...codedEvent, retrievalStatus: event.target.value as DraftEvent["retrievalStatus"] })}>
                       <option value="pulse_retained">Pulse retained</option>
                       <option value="audit_search_only">Audit search only</option>
-                    </select>
-                  </div>
+                    </Select>
                   <fieldset className="coding-fieldset">
                     <legend className="admin-field-label">Event evidence</legend>
                     {packet.evidence.map((item) => (
@@ -358,10 +334,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                       const boundary = boundaryById.get(label.categoryId);
                       return (
                         <div className="coding-label-card" key={`${label.facetId}-${labelIndex}`}>
-                          <div className="admin-field">
-                            <label className="admin-field-label">Category</label>
-                            <select
-                              className="admin-select"
+                          <Select label="Category"
                               value={label.categoryId}
                               onChange={(event) => {
                                 const labels = [...codedEvent.annotation.labels];
@@ -370,49 +343,40 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                               }}
                             >
                               {boundaries.map((item) => <option key={item.categoryId} value={item.categoryId}>{item.label} · {item.dimension}</option>)}
-                            </select>
-                          </div>
+                            </Select>
                           {boundary ? (
-                            <details className="coding-boundary" open>
-                              <summary>Read the boundary before assigning</summary>
+                            <Disclosure look="line" open summary={<>Read the boundary before assigning</>}>
                               <p>{boundary.operationalDefinition}</p>
-                              <dl>
-                                <dt>Include</dt><dd>{boundary.includeWhen}</dd>
-                                <dt>Exclude</dt><dd>{boundary.excludeWhen}</dd>
-                                <dt>Nearest confusion</dt><dd>{boundary.commonConfusion ?? "None named"}</dd>
-                              </dl>
-                            </details>
+                              <DefinitionRows
+            rows={[
+              { term: "Include", value: boundary.includeWhen },
+              { term: "Exclude", value: boundary.excludeWhen },
+              { term: "Nearest confusion", value: boundary.commonConfusion ?? "None named" },
+            ]}
+          />
+                            </Disclosure>
                           ) : null}
                           <div className="admin-grid-2">
-                            <div className="admin-field">
-                              <label className="admin-field-label">Effect</label>
-                              <select className="admin-select" value={label.effectDirection} onChange={(event) => {
+                            <Select label="Effect" value={label.effectDirection} onChange={(event) => {
                                 const labels = [...codedEvent.annotation.labels];
                                 labels[labelIndex] = { ...label, effectDirection: event.target.value as typeof label.effectDirection };
                                 updateEvent(eventIndex, { ...codedEvent, annotation: { ...codedEvent.annotation, labels } });
                               }}>
                                 {ONTOLOGY_EFFECT_DIRECTIONS.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-                              </select>
-                            </div>
-                            <div className="admin-field">
-                              <label className="admin-field-label">Severity</label>
-                              <select className="admin-select" value={label.severity} onChange={(event) => {
+                              </Select>
+                            <Select label="Severity" value={label.severity} onChange={(event) => {
                                 const labels = [...codedEvent.annotation.labels];
                                 labels[labelIndex] = { ...label, severity: event.target.value as typeof label.severity };
                                 updateEvent(eventIndex, { ...codedEvent, annotation: { ...codedEvent.annotation, labels } });
                               }}>
                                 {Object.keys(ONTOLOGY_SEVERITY_DESCRIPTORS).map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-                              </select>
-                            </div>
+                              </Select>
                           </div>
-                          <div className="admin-field">
-                            <label className="admin-field-label">Label rationale</label>
-                            <textarea className="admin-textarea coding-textarea-compact" value={label.rationale} onChange={(event) => {
+                          <TextArea label="Label rationale" className="admin-textarea coding-textarea-compact" value={label.rationale} onChange={(event) => {
                               const labels = [...codedEvent.annotation.labels];
                               labels[labelIndex] = { ...label, rationale: event.target.value, evidenceIds: codedEvent.evidenceIds };
                               updateEvent(eventIndex, { ...codedEvent, annotation: { ...codedEvent.annotation, labels } });
                             }} />
-                          </div>
                           <Button variant="text" size="sm" onClick={() => {
                             const labels = codedEvent.annotation.labels.filter((_, index) => index !== labelIndex);
                             updateEvent(eventIndex, { ...codedEvent, annotation: { ...codedEvent.annotation, labels } });
@@ -433,21 +397,12 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
               <p className="admin-section-intro">Use this path when evidence supports a possible event but the date, existence, or category cannot be assigned without forcing certainty.</p>
               {draft.answer.candidateEvents.map((candidate, index) => (
                 <article className="coding-candidate-card" key={`${candidate.candidateId}-${index}`}>
-                  <div className="admin-field">
-                    <label className="admin-field-label">Candidate ID</label>
-                    <input className="admin-input" value={candidate.candidateId} onChange={(event) => updateCandidate(index, { ...candidate, candidateId: event.target.value })} />
-                  </div>
-                  <div className="admin-field">
-                    <label className="admin-field-label">Candidate category</label>
-                    <select className="admin-select" value={candidate.candidateLabels[0]?.categoryId ?? ""} onChange={(event) => updateCandidate(index, { ...candidate, candidateLabels: [{ categoryId: event.target.value, reason: candidate.candidateLabels[0]?.reason ?? "" }] })}>
+                  <TextField label="Candidate ID" value={candidate.candidateId} onChange={(event) => updateCandidate(index, { ...candidate, candidateId: event.target.value })} />
+                  <Select label="Candidate category" value={candidate.candidateLabels[0]?.categoryId ?? ""} onChange={(event) => updateCandidate(index, { ...candidate, candidateLabels: [{ categoryId: event.target.value, reason: candidate.candidateLabels[0]?.reason ?? "" }] })}>
                       <option value="">Choose only if plausible</option>
                       {boundaries.map((item) => <option key={item.categoryId} value={item.categoryId}>{item.label}</option>)}
-                    </select>
-                  </div>
-                  <div className="admin-field">
-                    <label className="admin-field-label">Why only a candidate?</label>
-                    <textarea className="admin-textarea coding-textarea-compact" value={candidate.ambiguityReason} onChange={(event) => updateCandidate(index, { ...candidate, ambiguityReason: event.target.value, candidateLabels: candidate.candidateLabels.map((label) => ({ ...label, reason: event.target.value })) })} />
-                  </div>
+                    </Select>
+                  <TextArea label="Why only a candidate?" className="admin-textarea coding-textarea-compact" value={candidate.ambiguityReason} onChange={(event) => updateCandidate(index, { ...candidate, ambiguityReason: event.target.value, candidateLabels: candidate.candidateLabels.map((label) => ({ ...label, reason: event.target.value })) })} />
                   <fieldset className="coding-fieldset">
                     <legend className="admin-field-label">Candidate evidence</legend>
                     {packet.evidence.map((item) => <label className="coding-check-row" key={item.id}><input type="checkbox" checked={candidate.evidenceIds.includes(item.id)} onChange={() => updateCandidate(index, { ...candidate, evidenceIds: toggle(candidate.evidenceIds, item.id) })} /><span>{item.id}</span></label>)}
@@ -461,10 +416,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
               <legend className="admin-field-label">Excluded evidence</legend>
               {packet.evidence.map((item) => <label className="coding-check-row" key={item.id}><input type="checkbox" checked={draft.answer.excludedEvidenceIds.includes(item.id)} onChange={() => patchAnswer({ excludedEvidenceIds: toggle(draft.answer.excludedEvidenceIds, item.id) })} /><span>{item.id}</span></label>)}
             </fieldset>
-            <div className="admin-field">
-              <label className="admin-field-label" htmlFor="coder-notes">Coder notes</label>
-              <textarea id="coder-notes" className="admin-textarea" value={draft.answer.coderNotes} onChange={(event) => patchAnswer({ coderNotes: event.target.value })} />
-            </div>
+            <TextArea label="Coder notes" id="coder-notes" value={draft.answer.coderNotes} onChange={(event) => patchAnswer({ coderNotes: event.target.value })} />
             {errors.length ? (
               <div className="coding-validation-errors" role="alert">
                 <strong>Resolve before locking</strong>

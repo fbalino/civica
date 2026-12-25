@@ -12,7 +12,7 @@ export interface YearPoint {
   item?: ItemAttributes;
 }
 
-export interface YearRunProps {
+interface YearRunProps {
   /** Oldest first, one for each year. */
   points: readonly YearPoint[];
   color?: string;

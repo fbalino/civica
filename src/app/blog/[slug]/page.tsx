@@ -22,6 +22,7 @@ import { JsonLd } from "@/lib/seo/json-ld";
 import { buildArticle } from "@/lib/seo/jsonld";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { Tag } from "@/components/editorial/Tag";
 import "@/app/styles/routes/record.css";
 import "@/app/styles/routes/record-article.css";
 
@@ -64,23 +65,6 @@ export async function generateMetadata({
 function estimateReadTime(content: string): number {
   const words = content.split(/\s+/).length;
   return Math.max(1, Math.ceil(words / 250));
-}
-
-/** Map a category/tag to a tonal `.editorial-chip` modifier (mirrors the
- *  blog index). Deterministic so SSR/CSR agree. */
-function categoryTone(tag: string | undefined): string {
-  switch ((tag ?? "").toLowerCase()) {
-    case "data updates":
-    case "data":
-      return "editorial-chip--sage";
-    case "releases":
-      return "editorial-chip--sand";
-    case "methodology":
-    case "methodology notes":
-      return "editorial-chip--blue";
-    default:
-      return "editorial-chip--accent";
-  }
 }
 
 /** Flatten React children to plain text (for detecting placeholder blockquotes). */
@@ -466,13 +450,10 @@ export default async function BlogPostPage({
                     />
                   </div>
                   <div className="post-more-card-body">
-                    <span
-                      className={`editorial-chip post-more-card-cat ${categoryTone(
-                        p.tags[0]
-                      )}`}
+                    <Tag
                     >
                       {p.tags[0] ?? "Essay"}
-                    </span>
+                    </Tag>
                     <h4>{p.title}</h4>
                     <div className="post-more-card-by">
                       {p.author} &middot; {estimateReadTime(p.content)} min

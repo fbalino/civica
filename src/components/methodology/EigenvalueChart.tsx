@@ -396,24 +396,18 @@ export function EigenvalueChart({
         }}
         tableLabel="Show PCA figure data table"
       >
-        <DataTable aria-label="PCA eigenvalue scree figure data table">
-          <thead>
-            <tr>
-              <th scope="col">Principal component</th>
-              <th scope="col">Eigenvalue</th>
-              <th scope="col">Cumulative variance</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((datum) => (
-              <tr key={datum.pc}>
-                <th scope="row">{datum.pc}</th>
-                <td>{datum.eigenvalue.toFixed(3)}</td>
-                <td>{(datum.cumulative * 100).toFixed(1)}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          caption="PCA eigenvalue scree figure data table"
+          captionHidden
+          narrow="stack"
+          rows={data}
+          rowKey={(datum) => datum.pc}
+          columns={[
+            { id: "principal-component", label: "Principal component", cell: (datum) => datum.pc },
+            { id: "eigenvalue", label: "Eigenvalue", cell: (datum) => datum.eigenvalue.toFixed(3) },
+            { id: "cumulative-variance", label: "Cumulative variance", cell: (datum) => <>{(datum.cumulative * 100).toFixed(1)}%</> },
+          ]}
+        />
       </ResearchVisualizationDisclosure>
     </figure>
   );

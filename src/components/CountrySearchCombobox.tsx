@@ -9,7 +9,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CountryFlag } from "@/components/CountryFlag";
 import {
@@ -51,11 +51,6 @@ interface CountrySearchComboboxProps {
   hrefForCountry?: (country: CountrySearchOption) => string;
   onSelect?: (country: CountrySearchOption) => void;
   autoFocus?: boolean;
-  compact?: boolean;
-  showShortcut?: boolean;
-  enableShortcut?: boolean;
-  /** Optional trailing sliders/filter affordance (component spec §4). */
-  showFilterIcon?: boolean;
   className?: string;
 }
 
@@ -69,10 +64,6 @@ export function CountrySearchCombobox({
   hrefForCountry,
   onSelect,
   autoFocus = false,
-  compact = false,
-  showShortcut = false,
-  enableShortcut = false,
-  showFilterIcon = false,
   className,
 }: CountrySearchComboboxProps) {
   const router = useRouter();
@@ -114,26 +105,6 @@ export function CountrySearchCombobox({
     loadDirectory();
   }, [autoFocus, loadDirectory]);
 
-  useEffect(() => {
-    if (!enableShortcut) return;
-
-    function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (
-        event.key.toLowerCase() !== "k" ||
-        (!event.metaKey && !event.ctrlKey)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      inputRef.current?.focus();
-      setOpen(true);
-      loadDirectory();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [enableShortcut, loadDirectory]);
-
   const selectCountry = useCallback(
     (country: CountrySearchOption) => {
       setOpen(false);
@@ -174,26 +145,20 @@ export function CountrySearchCombobox({
 
   return (
     <div
-      className={[
-        "country-search",
-        compact ? "country-search--compact" : "",
-        className ?? "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={className ? `country-search ${className}` : "country-search"}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
       <div
-        className="country-search__field"
+        className="search-field"
         onPointerEnter={loadDirectory}
         onClick={() => {
           inputRef.current?.focus();
           setOpen(true);
         }}
       >
-        <Search className="country-search__icon" aria-hidden="true" />
+        <Search aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -217,15 +182,6 @@ export function CountrySearchCombobox({
           aria-label={ariaLabel}
           autoComplete="off"
         />
-        {showShortcut ? (
-          <kbd className="country-search__shortcut">⌘K</kbd>
-        ) : null}
-        {showFilterIcon ? (
-          <SlidersHorizontal
-            className="country-search__filter-icon"
-            aria-hidden="true"
-          />
-        ) : null}
       </div>
 
       {/* Mounted with the open field so the message is a change inside an

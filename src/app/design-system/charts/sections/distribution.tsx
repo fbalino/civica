@@ -207,20 +207,17 @@ function BarsInATable() {
   const largest = rows[0].area;
   return (
     <div>
-      <DataTable aria-label="Bars inside a table">
-        <thead>
-          <tr><th scope="col">Country</th><th scope="col" data-numeric="">Total area, km²</th><th scope="col" data-numeric="">Adults who can read</th></tr>
-        </thead>
-        <tbody>
-          {rows.map(({ slug, name, area, literacy }) => (
-            <tr key={slug}>
-              <th scope="row"><Link href={`/country/${slug}`}>{name}</Link></th>
-              <td data-numeric=""><BarCell value={area} max={largest}>{area.toLocaleString("en-US")}</BarCell></td>
-              <td data-numeric=""><BarCell value={literacy} max={100} open>{literacy.toFixed(1)}%</BarCell></td>
-            </tr>
-          ))}
-        </tbody>
-      </DataTable>
+      <DataTable
+        caption="Bars inside a table"
+        captionHidden
+        rows={rows}
+        rowKey={({ slug }) => slug}
+        columns={[
+          { id: "country", label: "Country", cell: ({ slug, name }) => (<Link href={`/country/${slug}`}>{name}</Link>) },
+          { id: "total-area-km", label: "Total area, km²", cell: ({ area }) => (<BarCell value={area} max={largest}>{area.toLocaleString("en-US")}</BarCell>) },
+          { id: "adults-who-can-read", label: "Adults who can read", cell: ({ literacy }) => (<BarCell value={literacy} max={100} open>{literacy.toFixed(1)}%</BarCell>) },
+        ]}
+      />
     </div>
   );
 }

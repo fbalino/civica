@@ -1006,7 +1006,7 @@ export const DERIVED_FIELD_READERS: readonly DerivedFieldReader[] = [
 
 export const SCALE_SUFFIX_ALLOWANCES: readonly ScaleSuffixAllowance[] = [
   {
-    file: "src/app/design-system/page.tsx",
+    file: "src/app/design-system/registry/notes.tsx",
     class: "design_system_demo",
     note: "The ValueOriginNote demo prints a Civica position on its 0 to 100 scale beside the Civica-calculation marker.",
     approvedBy: "CLM-020",

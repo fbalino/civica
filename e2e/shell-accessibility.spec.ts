@@ -322,7 +322,7 @@ test("without JavaScript every source dot stays a tab stop", async ({ browser })
 test("a wide table is a named region that scrolls with the arrow keys", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/policies", { waitUntil: "networkidle" });
-  const region = page.locator('.editorial-table-scroll[role="region"]').first();
+  const region = page.locator('.table-scroll[role="region"]').first();
   await expect(region).toHaveAccessibleName(/\w/);
   await region.focus();
   await page.keyboard.press("ArrowRight");

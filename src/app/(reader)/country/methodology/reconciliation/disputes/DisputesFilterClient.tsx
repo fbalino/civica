@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
-import { SingleSelectMenu } from "@/components/editorial/SingleSelectMenu";
 import type {
   PublicDisputeRow,
   PublicAuditLogRow,
@@ -31,6 +30,9 @@ import {
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Select, Filters } from "@/components/editorial/Field";
+import { Button } from "@/components/editorial/Button";
+import { Pagination } from "@/components/editorial/Pagination";
 
 const KIND_LABELS: Record<string, string> = {
   material_error: "Material error",
@@ -81,17 +83,6 @@ const SORT_LABELS: Record<DisputeSortKey, string> = {
   age: "Newest",
   oldest: "Oldest",
 };
-
-/** Which dropdown is currently open — enforces "one menu open at a time". */
-type OpenMenu =
-  | "sort"
-  | "kind"
-  | "factKey"
-  | "severity"
-  | "group"
-  | "sourcePair"
-  | "age"
-  | null;
 
 function formatDate(iso: string | null): string {
   if (!iso) return "—";
@@ -162,13 +153,11 @@ export function DisputesFilterClient({
   const severityBucket = query.severity ?? "";
   const ageBucket = query.age ?? "";
   const sort = query.sort;
-  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [auditCache, setAuditCache] = useState<
     Record<string, PublicAuditLogRow[] | "loading">
   >({});
   const [, startTransition] = useTransition();
-  const toolbarRef = useRef<HTMLDivElement>(null);
 
   function navigate(next: Partial<PublicDisputesPageQuery>) {
     const nextQuery: PublicDisputesPageQuery = {
@@ -178,29 +167,6 @@ export function DisputesFilterClient({
     };
     router.push(`${pathname}${publicDisputesSearch(nextQuery)}`);
   }
-
-  // Outside-click / Escape closes any open dropdown (SingleSelectMenu is
-  // caller-controlled, so the parent owns dismissal).
-  useEffect(() => {
-    if (!openMenu) return;
-    function onPointerDown(event: PointerEvent) {
-      if (
-        toolbarRef.current &&
-        !toolbarRef.current.contains(event.target as Node)
-      ) {
-        setOpenMenu(null);
-      }
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpenMenu(null);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [openMenu]);
 
   const hasActiveFilter =
     statusBucket !== "all" ||
@@ -295,101 +261,34 @@ export function DisputesFilterClient({
           ]}
         />
 
-        <div className="disputes-toolbar" ref={toolbarRef}>
-          <SingleSelectMenu
-            label="Sort"
-            ariaLabel="Sort disputes"
-            value={sort}
-            items={sortItems}
-            open={openMenu === "sort"}
-            onOpenChange={(o) => setOpenMenu(o ? "sort" : null)}
-            onSelect={(v) => {
+        <Filters label="Filter disputes">
+          <Select label="Sort" value={sort} options={sortItems} onValueChange={(v) => {
               navigate({ sort: v as DisputeSortKey });
-            }}
-            minWidth={130}
-          />
-          <SingleSelectMenu
-            label="Kind"
-            ariaLabel="Filter by dispute kind"
-            value={kind}
-            items={kindItems}
-            open={openMenu === "kind"}
-            onOpenChange={(o) => setOpenMenu(o ? "kind" : null)}
-            onSelect={(v) => {
+            }} />
+          <Select label="Kind" value={kind} options={kindItems} onValueChange={(v) => {
               navigate({ kind: v || undefined });
-            }}
-            minWidth={150}
-          />
-          <SingleSelectMenu
-            label="Fact-key"
-            ariaLabel="Filter by fact-key"
-            value={factKey}
-            items={factKeyItems}
-            open={openMenu === "factKey"}
-            onOpenChange={(o) => setOpenMenu(o ? "factKey" : null)}
-            onSelect={(v) => {
+            }} />
+          <Select label="Fact-key" value={factKey} options={factKeyItems} onValueChange={(v) => {
               navigate({ factKey: v || undefined });
-            }}
-            minWidth={170}
-          />
-          <SingleSelectMenu
-            label="Severity"
-            ariaLabel="Filter by severity"
-            value={severityBucket}
-            items={severityItems}
-            open={openMenu === "severity"}
-            onOpenChange={(o) => setOpenMenu(o ? "severity" : null)}
-            onSelect={(v) => {
+            }} />
+          <Select label="Severity" value={severityBucket} options={severityItems} onValueChange={(v) => {
               navigate({ severity: (v as SeverityBucket) || undefined });
-            }}
-            minWidth={140}
-          />
-          <SingleSelectMenu
-            label="Group"
-            ariaLabel="Filter by fact group"
-            value={group}
-            items={groupItems}
-            open={openMenu === "group"}
-            onOpenChange={(o) => setOpenMenu(o ? "group" : null)}
-            onSelect={(v) => {
+            }} />
+          <Select label="Group" value={group} options={groupItems} onValueChange={(v) => {
               navigate({ group: v || undefined });
-            }}
-            minWidth={120}
-          />
-          <SingleSelectMenu
-            label="Source pair"
-            ariaLabel="Filter by source pair"
-            value={sourcePair}
-            items={sourcePairItems}
-            open={openMenu === "sourcePair"}
-            onOpenChange={(o) => setOpenMenu(o ? "sourcePair" : null)}
-            onSelect={(v) => {
+            }} />
+          <Select label="Source pair" value={sourcePair} options={sourcePairItems} onValueChange={(v) => {
               navigate({ sourcePair: v || undefined });
-            }}
-            minWidth={180}
-          />
-          <SingleSelectMenu
-            label="Age"
-            ariaLabel="Filter by dispute age"
-            value={ageBucket}
-            items={ageItems}
-            open={openMenu === "age"}
-            onOpenChange={(o) => setOpenMenu(o ? "age" : null)}
-            onSelect={(v) => {
+            }} />
+          <Select label="Age" value={ageBucket} options={ageItems} onValueChange={(v) => {
               navigate({ age: (v as AgeBucket) || undefined });
-            }}
-            minWidth={120}
-          />
+            }} />
           {hasActiveFilter ? (
-            <button
-              type="button"
-              className="disputes-reset"
-              onClick={resetAll}
-            >
+            <Button variant="quiet" onClick={resetAll}>
               Reset filters
-            </button>
+            </Button>
           ) : null}
-        </div>
+        </Filters>
       </div>
 
       <p className="disputes-summary">
@@ -432,33 +331,7 @@ export function DisputesFilterClient({
         </div>
       )}
 
-      {totalGroups > DISPUTES_PAGE_SIZE ? (
-        <nav className="editorial-pagination" aria-label="Pagination">
-          {query.page > 1 ? (
-            <button
-              type="button"
-              onClick={() => navigate({ page: query.page - 1 })}
-              className="editorial-pagination-link"
-            >
-              ← Page {query.page - 1}
-            </button>
-          ) : (
-            <span>—</span>
-          )}
-          <span>Page {query.page}</span>
-          {query.page * DISPUTES_PAGE_SIZE < totalGroups ? (
-            <button
-              type="button"
-              onClick={() => navigate({ page: query.page + 1 })}
-              className="editorial-pagination-link"
-            >
-              Page {query.page + 1} →
-            </button>
-          ) : (
-            <span>—</span>
-          )}
-        </nav>
-      ) : null}
+      <Pagination page={query.page} pageCount={totalPages} onPage={(page) => navigate({ page })} />
     </>
   );
 }
@@ -647,8 +520,8 @@ function DisputeSubRow({
             <EmptyState title="Loading audit history…" />
           ) : auditState.length === 0 ? (
             <EmptyState title="No audit entries on this dispute.">
-<p>The audit log starts at 2026-05-05; pre-R.21 reviewer decisions are recoverable from the resolution metadata above.</p>
-</EmptyState>
+              <p>The audit log starts at 2026-05-05; pre-R.21 reviewer decisions are recoverable from the resolution metadata above.</p>
+            </EmptyState>
           ) : (
             <ul className="disputes-audit-list">
               {auditState.map((row) => (

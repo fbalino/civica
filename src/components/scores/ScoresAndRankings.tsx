@@ -20,7 +20,7 @@
  * result.
  */
 
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import { scoreFreshnessPresentation } from "@/components/scores/freshness-label";
@@ -97,8 +97,8 @@ export function ScoresAndRankingsView({
   }
 
   return (
-    <DataTable
-      className="editorial-data-table--compact"
+    <Table
+      compact
       aria-label={`Publisher measures for ${countryName}`}
     >
       <thead>
@@ -139,6 +139,6 @@ export function ScoresAndRankingsView({
           );
         })}
       </tbody>
-    </DataTable>
+    </Table>
   );
 }

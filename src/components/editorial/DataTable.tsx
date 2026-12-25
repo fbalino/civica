@@ -1,27 +1,95 @@
-import type { HTMLAttributes, ReactNode } from "react";
-import { TableScroll } from "@/components/editorial/TableScroll";
+import type { ComponentProps, ReactNode } from "react";
 
-export function DataTable({
-  children,
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableElement> & { children: ReactNode }) {
-  // The canonical `editorial-data-table` styling (cell padding, hairline
-  // borders, header typography) is ALWAYS applied; a caller-supplied
-  // className is additive, never a replacement — otherwise a page-level
-  // class silently strips the whole table system (bit the admin tables).
+import { DataValueState } from "@/components/DataValueState";
+import type { DataValueStatus } from "@/lib/data/value-state";
+import type { Sort, SortValue } from "@/lib/ui/table-order";
+
+import { SortableTable } from "./SortableTable";
+import { TableMarkup, type TableHeading, type TableLine } from "./TableMarkup";
+import { TableScroll } from "./TableScroll";
+
+export interface Column<Row> {
+  id: string;
+  label: string;
+  /** What this column holds for a row. Nothing (`null`) is shown as `absent`. */
+  cell: (row: Row) => ReactNode;
+  /** The value to order rows by. Gives the heading a button. */
+  sortValue?: (row: Row) => SortValue;
+  numeric?: boolean;
+  /** Under the label: the unit, the source. */
+  meta?: ReactNode;
+  /**
+   * What happens where there is no room for every column: 1 always stays, 3
+   * goes first, then 2. "Every column" above the table brings them back.
+   */
+  priority?: 1 | 2 | 3;
+  /** Which kind of absence an empty cell is. */
+  absent?: Exclude<DataValueStatus, "observed" | "disputed">;
+}
+
+export interface DataTableProps<Row> {
+  /** Says what the rows are. The table's name for everyone. */
+  caption: string;
+  /** Read it out, but do not print it: a heading above already says it. */
+  captionHidden?: boolean;
+  /** The first column names the row, and stays in view while the others scroll. */
+  columns: readonly Column<Row>[];
+  rows: readonly Row[];
+  rowKey: (row: Row) => string;
+  sort?: Sort;
+  /**
+   * On a phone: `scroll` keeps the columns, for figures read down a column.
+   * `stack` turns each row into a short list, for words read row by row.
+   */
+  narrow?: "scroll" | "stack";
+  compact?: boolean;
+  /** The row the page is about. */
+  selected?: string;
+  /** How many rows to start with, and what they are called, for "Show more". */
+  limit?: { rows: number; noun: string };
+}
+
+/**
+ * Rows of the same kind of thing, one value to a cell. The cells are drawn
+ * where the table is written, on the server if it is there; only their
+ * order and their number are handed to the browser.
+ */
+export function DataTable<Row>({ columns, rows, rowKey, sort, selected, narrow = "scroll", limit, ...look }: DataTableProps<Row>) {
+  const headings: TableHeading[] = columns.map(({ id, label, numeric = false, meta, priority = 1, sortValue }) => ({
+    id,
+    label,
+    numeric,
+    meta,
+    priority,
+    sortable: sortValue !== undefined,
+  }));
+  const lines: TableLine[] = rows.map((row) => {
+    const key = rowKey(row);
+    return {
+      key,
+      selected: key === selected,
+      cells: Object.fromEntries(
+        columns.map(({ id, cell, absent = "not_observed" }) => {
+          const content = cell(row);
+          const empty = content === null || content === undefined || content === "" || content === false;
+          return [id, empty ? <DataValueState status={absent} /> : content];
+        }),
+      ),
+      values: columns.map(({ sortValue }) => sortValue?.(row) ?? null),
+    };
+  });
+  const table = { ...look, headings, lines, narrow };
+  return headings.some((heading) => heading.sortable) || limit ? <SortableTable {...table} initial={sort ?? null} limit={limit} /> : <TableMarkup {...table} />;
+}
+
+/**
+ * The same look for a table written out by hand: merged headings, a row of
+ * totals, Markdown. Prefer DataTable, which also knows what to do on a phone.
+ */
+export function Table({ className, compact = false, ...props }: ComponentProps<"table"> & { compact?: boolean }) {
   return (
-    <TableScroll wrap>
-      <table
-        className={
-          className
-            ? `editorial-data-table ${className}`
-            : "editorial-data-table"
-        }
-        {...props}
-      >
-        {children}
-      </table>
+    <TableScroll>
+      <table className={["data-table", compact && "data-table--compact", className].filter(Boolean).join(" ")} {...props} />
     </TableScroll>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table } from "@/components/editorial/DataTable";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { getPulseCodingDashboard } from "@/lib/pulse/v2/coding-store";
 import { Button } from "@/components/editorial/Button";
@@ -39,7 +39,7 @@ export default async function PulseCodingDashboardPage() {
           an answer key.
         </div>
         <div className="admin-table-scroll">
-          <DataTable className="admin-table">
+          <Table>
             <thead>
               <tr>
                 <th>Study</th>
@@ -63,7 +63,7 @@ export default async function PulseCodingDashboardPage() {
                 </tr>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
         </div>
         <div className="admin-actions coding-dashboard-actions">
           <Button href="/admin/pulse-coding/participants" variant="secondary">
@@ -103,7 +103,7 @@ export default async function PulseCodingDashboardPage() {
         this workspace.
       </div>
       <div className="admin-table-scroll">
-        <DataTable className="admin-table">
+        <Table>
           <thead>
             <tr>
               <th>Packet</th>
@@ -140,7 +140,7 @@ export default async function PulseCodingDashboardPage() {
               </tr>
             ))}
           </tbody>
-        </DataTable>
+        </Table>
       </div>
     </>
   );

@@ -8,7 +8,7 @@ import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { EigenvalueChart } from "@/components/methodology/EigenvalueChart";
 import { civicaIndex } from "@/lib/content/site-state";
 import pcaAnalysis from "@/lib/ci/pca-analysis.generated.json";
-import { TableScroll } from "@/components/editorial/TableScroll";
+import { Table, DataTable } from "@/components/editorial/DataTable";
 import "@/app/styles/routes/index-methodology.css";
 
 export const metadata: Metadata = {
@@ -205,14 +205,13 @@ export default function PcaAppendixPage() {
             PC1 loadings, then rounded the result:
           </p>
 
-          <TableScroll>
-            <table>
+          <Table>
             <thead>
               <tr>
                 <th>Dimension</th>
-                <th className="editorial-td-num">Provisional</th>
-                <th className="editorial-td-num">PCA-suggested</th>
-                <th className="editorial-td-num">Adopted</th>
+                <th className="num">Provisional</th>
+                <th className="num">PCA-suggested</th>
+                <th className="num">Adopted</th>
               </tr>
             </thead>
             <tbody>
@@ -221,13 +220,13 @@ export default function PcaAppendixPage() {
                 return (
                   <tr key={r.dimension}>
                     <td>{r.label}</td>
-                    <td className="editorial-td-num">
+                    <td className="num">
                       {r.weightProvisional.toFixed(2)}
                     </td>
-                    <td className="editorial-td-num">
+                    <td className="num">
                       {r.weightSuggested.toFixed(3)}
                     </td>
-                    <td className="editorial-td-num">{adopted.toFixed(2)}</td>
+                    <td className="num">{adopted.toFixed(2)}</td>
                   </tr>
                 );
               })}
@@ -235,13 +234,12 @@ export default function PcaAppendixPage() {
                 <td>
                   <strong>Sum</strong>
                 </td>
-                <td className="editorial-td-num">1.00</td>
-                <td className="editorial-td-num">1.000</td>
-                <td className="editorial-td-num">1.00</td>
+                <td className="num">1.00</td>
+                <td className="num">1.000</td>
+                <td className="num">1.00</td>
               </tr>
             </tbody>
-            </table>
-          </TableScroll>
+            </Table>
 
           <p>
             In that historical recipe, the biggest revision is corruption control (0.20 →{" "}
@@ -277,15 +275,14 @@ export default function PcaAppendixPage() {
             Pearson correlations between the{" "}
             {civicaIndex.dimensionCount} normalized dimensions:
           </p>
-          <TableScroll>
-            <table>
+          <Table>
             <thead>
               <tr>
                 <th></th>
-                <th className="editorial-td-num">Demo. quality</th>
-                <th className="editorial-td-num">Rule of law</th>
-                <th className="editorial-td-num">Freedoms &amp; rights</th>
-                <th className="editorial-td-num">Corruption ctrl</th>
+                <th className="num">Demo. quality</th>
+                <th className="num">Rule of law</th>
+                <th className="num">Freedoms &amp; rights</th>
+                <th className="num">Corruption ctrl</th>
               </tr>
             </thead>
             <tbody>
@@ -294,19 +291,18 @@ export default function PcaAppendixPage() {
                   <td>
                     <strong>{r.dim}</strong>
                   </td>
-                  <td className="editorial-td-num">
+                  <td className="num">
                     {r.democratic_quality.toFixed(2)}
                   </td>
-                  <td className="editorial-td-num">{r.rule_of_law.toFixed(2)}</td>
-                  <td className="editorial-td-num">{r.freedom_rights.toFixed(2)}</td>
-                  <td className="editorial-td-num">
+                  <td className="num">{r.rule_of_law.toFixed(2)}</td>
+                  <td className="num">{r.freedom_rights.toFixed(2)}</td>
+                  <td className="num">
                     {r.corruption_control.toFixed(2)}
                   </td>
                 </tr>
               ))}
             </tbody>
-            </table>
-          </TableScroll>
+            </Table>
           <p>
             Every off-diagonal correlation in this cross-section is above{" "}
             {corrLow}. Rule of law and corruption control correlate at{" "}
@@ -326,34 +322,18 @@ export default function PcaAppendixPage() {
             PCA on the standardized panel (mean 0, variance 1 per
             dimension) yields these eigenvalues:
           </p>
-          <TableScroll>
-            <table>
-            <thead>
-              <tr>
-                <th>Component</th>
-                <th className="editorial-td-num">Eigenvalue</th>
-                <th className="editorial-td-num">Var. explained</th>
-                <th className="editorial-td-num">Cumulative</th>
-              </tr>
-            </thead>
-            <tbody>
-              {EIGENVALUES.map((r) => (
-                <tr key={r.pc}>
-                  <td>
-                    <strong>{r.pc}</strong>
-                  </td>
-                  <td className="editorial-td-num">{r.eigenvalue.toFixed(3)}</td>
-                  <td className="editorial-td-num">
-                    {(r.varExplained * 100).toFixed(1)}%
-                  </td>
-                  <td className="editorial-td-num">
-                    {(r.cumulative * 100).toFixed(1)}%
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            </table>
-          </TableScroll>
+          <DataTable
+            caption="Eigenvalues of the four components"
+            captionHidden
+            rows={EIGENVALUES}
+            rowKey={(r) => r.pc}
+            columns={[
+              { id: "component", label: "Component", cell: (r) => (<strong>{r.pc}</strong>) },
+              { id: "eigenvalue", label: "Eigenvalue", numeric: true, cell: (r) => r.eigenvalue.toFixed(3) },
+              { id: "var-explained", label: "Var. explained", numeric: true, cell: (r) => <>{(r.varExplained * 100).toFixed(1)}%</> },
+              { id: "cumulative", label: "Cumulative", numeric: true, cell: (r) => <>{(r.cumulative * 100).toFixed(1)}%</> },
+            ]}
+          />
           <p>
             Applied to this cross-section, the Kaiser criterion (retain
             components with eigenvalue &gt; 1) selects only PC1. The scree
@@ -379,30 +359,19 @@ export default function PcaAppendixPage() {
             How much each dimension contributes to each principal
             component:
           </p>
-          <TableScroll>
-            <table>
-            <thead>
-              <tr>
-                <th>Dimension</th>
-                <th className="editorial-td-num">PC1</th>
-                <th className="editorial-td-num">PC2</th>
-                <th className="editorial-td-num">PC3</th>
-                <th className="editorial-td-num">PC4</th>
-              </tr>
-            </thead>
-            <tbody>
-              {LOADINGS.map((r) => (
-                <tr key={r.dimension}>
-                  <td>{r.label}</td>
-                  <td className="editorial-td-num">{r.pc1.toFixed(3)}</td>
-                  <td className="editorial-td-num">{r.pc2.toFixed(3)}</td>
-                  <td className="editorial-td-num">{r.pc3.toFixed(3)}</td>
-                  <td className="editorial-td-num">{r.pc4.toFixed(3)}</td>
-                </tr>
-              ))}
-            </tbody>
-            </table>
-          </TableScroll>
+          <DataTable
+            caption="Loadings of each dimension on the four components"
+            captionHidden
+            rows={LOADINGS}
+            rowKey={(r) => r.dimension}
+            columns={[
+              { id: "dimension", label: "Dimension", cell: (r) => r.label },
+              { id: "pc1", label: "PC1", numeric: true, cell: (r) => r.pc1.toFixed(3) },
+              { id: "pc2", label: "PC2", numeric: true, cell: (r) => r.pc2.toFixed(3) },
+              { id: "pc3", label: "PC3", numeric: true, cell: (r) => r.pc3.toFixed(3) },
+              { id: "pc4", label: "PC4", numeric: true, cell: (r) => r.pc4.toFixed(3) },
+            ]}
+          />
           <p>
             On PC1, as selected by the Kaiser rule for this sample, the{" "}
             {civicaIndex.dimensionCount} loadings are tightly clustered

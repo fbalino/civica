@@ -45,7 +45,7 @@ for (const fragment of [
 }
 
 const sourceText = read("src/components/editorial/SourceText.tsx");
-for (const fragment of ['<bdi dir="auto"', "lang={languageTag}", "<Tag"]) {
+for (const fragment of ['<bdi dir="auto"', "lang={languageTag}", "source-text__label"]) {
   if (!sourceText.includes(fragment))
     errors.push(`SourceText direction/language disclosure is missing: ${fragment}`);
 }
@@ -91,7 +91,7 @@ for (const fragment of [
 
 const adoptedCollationPaths = [
   "src/components/country/CountryDirectory.tsx",
-  "src/components/editorial/SortableDataTable.tsx",
+  "src/lib/ui/table-order.ts",
   "src/components/leaders/WorldLeadersDirectoryClient.tsx",
   "src/components/atlas/AtlasStandaloneClient.tsx",
   "src/components/factbook/PartyBrowser.tsx",

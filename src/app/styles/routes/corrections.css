@@ -32,15 +32,8 @@
     margin-left: var(--s-1);
   }
 
-  .corr-select,
-  .corr-input,
-  .corr-textarea {
+  .corr-input {
     width: 100%;
-  }
-
-  .corr-textarea {
-    min-height: 160px; /* 160px — intentional minimum height, not spacing */
-    resize: vertical;
   }
 
   .corr-char-count {

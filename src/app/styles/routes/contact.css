@@ -19,32 +19,6 @@
   }
 
   /* ── Inputs ─────────────────────────────────────────────────────── */
-  .contact-input,
-  .contact-textarea {
-    width: 100%;
-  }
-
-  .contact-textarea {
-    min-height: 160px; /* 160px — intentional minimum height, not spacing */
-    resize: vertical;
-  }
-
-  .contact-textarea--compact {
-    min-height: calc(var(--s-12) * 3);
-  }
-
-  /* Inline per-field validation message. */
-  .contact-error {
-    margin-top: var(--s-1);
-    font-size: var(--text-14);
-    color: var(--status-danger);
-  }
-
-  /* Muted helper text under a field (e.g. "we accept a link, not a file"). */
-
-  .contact-field-hint a {
-    color: var(--ink-1);
-  }
 
   .contact-privacy-box {
     margin-top: var(--s-6);
@@ -66,41 +40,7 @@
     font-weight: var(--weight-head);
   }
 
-  .contact-consent {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--s-2);
-    margin-top: var(--s-4);
-    color: var(--ink-1);
-    cursor: pointer;
-  }
-
-  .contact-consent input {
-    flex: none;
-    margin-top: var(--s-half);
-    accent-color: var(--ink-1);
-  }
-
   /* ── Category chip row ──────────────────────────────────────────── */
-  .contact-chip-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
-  /* A clickable variant of .editorial-chip (which is normally a link/static).
-     Resets the button chrome so the chip reads as the canonical tinted chip. */
-  .contact-chip {
-    cursor: pointer;
-    appearance: none;
-    font: inherit;
-  }
-
-  /* Wrapper around the server-error Banner so it carries top spacing
-     without an inline style (the Banner primitive owns its own margins). */
-  .contact-alert {
-    margin-top: var(--s-4);
-  }
 
   .contact-validation-summary {
     margin-bottom: var(--s-4);
@@ -114,11 +54,6 @@
     flex-wrap: wrap;
     gap: var(--s-3);
     margin-top: var(--s-6);
-  }
-
-  .contact-required-hint {
-    font-size: var(--text-12);
-    color: var(--ink-2);
   }
 
   /* ── Success panel ──────────────────────────────────────────────── */

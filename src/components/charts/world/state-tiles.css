@@ -242,7 +242,7 @@
     align-items: center;
     gap: var(--s-2);
     font-size: var(--text-14);
-    line-height: 1.5rem;
+    line-height: var(--lead-text);
   }
 
   .state-tiles:not([data-view="map"]) .state-tile__mark {
@@ -266,7 +266,7 @@
     overflow: hidden;
     font-size: var(--text-14);
     font-weight: var(--weight-head);
-    line-height: 1.5rem;
+    line-height: var(--lead-text);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

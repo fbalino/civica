@@ -1,5 +1,6 @@
 import type { PulseCodingSubmissionEnvelope } from "@/lib/pulse/v2/coding-workspace";
 import { Tag } from "@/components/editorial/Tag";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export function SubmissionSummary({ submission, label }: { submission: PulseCodingSubmissionEnvelope; label: string }) {
   return (
@@ -11,13 +12,15 @@ export function SubmissionSummary({ submission, label }: { submission: PulseCodi
         </div>
         <Tag tone="success">Locked</Tag>
       </div>
-      <dl className="admin-kv">
-        <dt>Outcome</dt><dd>{submission.answer.packetOutcome.replaceAll("_", " ")}</dd>
-        <dt>Observation</dt><dd>{submission.answer.observationState.replaceAll("_", " ")}</dd>
-        <dt>Rationale</dt><dd>{submission.answer.observationRationale}</dd>
-        <dt>Events</dt><dd>{submission.answer.events.length}</dd>
-        <dt>Candidates</dt><dd>{submission.answer.candidateEvents.length}</dd>
-      </dl>
+      <DefinitionRows
+            rows={[
+              { term: "Outcome", value: submission.answer.packetOutcome.replaceAll("_", " ") },
+              { term: "Observation", value: submission.answer.observationState.replaceAll("_", " ") },
+              { term: "Rationale", value: submission.answer.observationRationale },
+              { term: "Events", value: submission.answer.events.length },
+              { term: "Candidates", value: submission.answer.candidateEvents.length },
+            ]}
+          />
       {submission.answer.events.map((event) => (
         <section className="coding-summary-event" key={event.eventId}>
           <h3 className="coding-subheading">{event.eventId}</h3>

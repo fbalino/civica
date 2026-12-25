@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table, DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { withOg } from "@/lib/og";
@@ -71,7 +71,7 @@ export default function LicensingPage() {
           <a href={RIGHTS_MANIFEST_PATH}>machine-readable JSON</a>.
         </p>
 
-        <DataTable>
+        <Table>
           <thead>
             <tr>
               <th>Source</th>
@@ -103,49 +103,36 @@ export default function LicensingPage() {
               );
             })}
           </tbody>
-        </DataTable>
+        </Table>
 
         <SectionHeader title="Bulk export decisions" />
-        <DataTable>
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Status</th>
-              <th>Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PRODUCT_RIGHTS.map((product) => (
-              <tr key={product.productId}>
-                <td>{product.routeOrArtifact}</td>
-                <td>{product.publicBulkExport}</td>
-                <td>{product.reason}</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          caption="What each product may publish"
+          captionHidden
+          narrow="stack"
+          rows={PRODUCT_RIGHTS}
+          rowKey={(product) => product.productId}
+          columns={[
+            { id: "product", label: "Product", cell: (product) => product.routeOrArtifact },
+            { id: "status", label: "Status", cell: (product) => product.publicBulkExport },
+            { id: "reason", label: "Reason", cell: (product) => product.reason },
+          ]}
+        />
 
         <SectionHeader title="Checked artifacts" />
-        <DataTable>
-          <thead>
-            <tr>
-              <th>Release</th>
-              <th>Artifact</th>
-              <th>Distributed</th>
-              <th>Excluded payloads</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RELEASE_ARTIFACT_RIGHTS.map((artifact) => (
-              <tr key={`${artifact.releaseId}:${artifact.artifactPath}`}>
-                <td>{artifact.releaseId}</td>
-                <td>{artifact.artifactPath}</td>
-                <td>{artifact.publicDistribution}</td>
-                <td>{artifact.excludedSourcePayloads.join(", ")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          caption="What each release distributes"
+          captionHidden
+          narrow="stack"
+          rows={RELEASE_ARTIFACT_RIGHTS}
+          rowKey={(artifact) => `${artifact.releaseId}:${artifact.artifactPath}`}
+          columns={[
+            { id: "release", label: "Release", cell: (artifact) => artifact.releaseId },
+            { id: "artifact", label: "Artifact", cell: (artifact) => artifact.artifactPath },
+            { id: "distributed", label: "Distributed", cell: (artifact) => artifact.publicDistribution },
+            { id: "excluded-payloads", label: "Excluded payloads", cell: (artifact) => artifact.excludedSourcePayloads.join(", ") },
+          ]}
+        />
       </section>
 
       <section id="source-licenses" className="editorial-section">
@@ -154,26 +141,19 @@ export default function LicensingPage() {
           dek="Civica keeps license and freshness metadata attached to source rows and reader-facing data points where that coverage exists today."
         />
 
-        <DataTable>
-          <thead>
-            <tr>
-              <th>Artifact class</th>
-              <th>Current permission posture</th>
-              <th>Governing basis</th>
-              <th>What to do</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RIGHTS_ARTIFACT_CLASSES.map((row) => (
-              <tr key={row.id}>
-                <td>{row.label}</td>
-                <td>{row.currentPermissionPosture}</td>
-                <td>{row.governingBasis}</td>
-                <td>{row.readerAction}</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          caption="What may be reused, by kind of artifact"
+          captionHidden
+          narrow="stack"
+          rows={RIGHTS_ARTIFACT_CLASSES}
+          rowKey={(row) => row.id}
+          columns={[
+            { id: "artifact-class", label: "Artifact class", cell: (row) => row.label },
+            { id: "current-permission-posture", label: "Current permission posture", cell: (row) => row.currentPermissionPosture },
+            { id: "governing-basis", label: "Governing basis", cell: (row) => row.governingBasis },
+            { id: "what-to-do", label: "What to do", cell: (row) => row.readerAction },
+          ]}
+        />
       </section>
 
       <section id="reuse" className="editorial-section">

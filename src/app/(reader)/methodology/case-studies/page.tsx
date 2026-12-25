@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { DataTable } from "@/components/editorial/DataTable";
+import { Table, DataTable } from "@/components/editorial/DataTable";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
@@ -98,7 +98,7 @@ export default function AtlasCaseStudiesPage() {
           <h3>Finding</h3>
           <p>{study.answer}</p>
 
-          <DataTable>
+          <Table>
             <caption>{study.table.caption}</caption>
             <thead>
               <tr>
@@ -116,7 +116,7 @@ export default function AtlasCaseStudiesPage() {
                 </tr>
               ))}
             </tbody>
-          </DataTable>
+          </Table>
 
           <h3>Method</h3>
           <p>{study.methods}</p>
@@ -147,26 +147,19 @@ export default function AtlasCaseStudiesPage() {
           <h3>Source rights</h3>
           <p>{study.rightsNote}</p>
           {study.sourceRights.length > 0 ? (
-            <DataTable>
-              <thead>
-                <tr>
-                  <th>Source</th>
-                  <th>License</th>
-                  <th>Review</th>
-                  <th>Public export</th>
-                </tr>
-              </thead>
-              <tbody>
-                {study.sourceRights.map((source) => (
-                  <tr key={String(source.sourceId)}>
-                    <td>{cell(source.sourceId)}</td>
-                    <td>{cell(source.licenseId)}</td>
-                    <td>{cell(source.reviewStatus)}</td>
-                    <td>{cell(source.publicExport)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <DataTable
+              caption="Sources, their licenses, and whether they may be exported"
+              captionHidden
+              narrow="stack"
+              rows={study.sourceRights}
+              rowKey={(source) => String(source.sourceId)}
+              columns={[
+                { id: "source", label: "Source", cell: (source) => cell(source.sourceId) },
+                { id: "license", label: "License", cell: (source) => cell(source.licenseId) },
+                { id: "review", label: "Review", cell: (source) => cell(source.reviewStatus) },
+                { id: "public-export", label: "Public export", cell: (source) => cell(source.publicExport) },
+              ]}
+            />
           ) : null}
 
           <h3>Limitations</h3>
