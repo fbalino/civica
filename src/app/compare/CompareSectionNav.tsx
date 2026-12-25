@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLandedSection } from "@/hooks/useLandedSection";
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -11,38 +11,14 @@ const SECTIONS = [
   { id: "elections", label: "Elections" },
   { id: "international", label: "International" },
 ];
+const SECTION_IDS = SECTIONS.map((section) => section.id);
 
 interface CompareSectionNavProps {
   countryLabels: string[];
 }
 
 export function CompareSectionNav({ countryLabels }: CompareSectionNavProps) {
-  const [active, setActive] = useState<string>("overview");
-
-  useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-    const handlers: Record<string, (entry: IntersectionObserverEntry) => void> =
-      {};
-
-    for (const section of SECTIONS) {
-      const el = document.getElementById(section.id);
-      if (!el) continue;
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              setActive(section.id);
-            }
-          }
-        },
-        { rootMargin: "-20% 0px -70% 0px", threshold: 0 },
-      );
-      observer.observe(el);
-      observers.push(observer);
-      handlers[section.id] = () => {};
-    }
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
+  const active = useLandedSection(SECTION_IDS);
 
   return (
     <nav className="compare-section-nav" aria-label="Compare sections">

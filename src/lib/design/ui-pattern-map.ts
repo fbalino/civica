@@ -109,7 +109,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Header-offset scroll clearance",
         kind: "token",
         tokens: ["--header-height", "--space-5"],
-        note: "html sets scroll-padding-top once in globals.css (doubled where a second bar docks under the header); elements add no header offset of their own.",
+        note: "html sets scroll-padding-top once in globals.css (plus --docked-bar-height where a second bar docks under the header); elements add no header offset of their own.",
       },
     ],
   },

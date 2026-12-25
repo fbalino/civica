@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useLandedSection } from "@/hooks/useLandedSection";
 import { ALPHABET } from "@/lib/data/glossary";
 
 interface GlossaryNavProps {
@@ -18,35 +19,11 @@ interface GlossaryNavProps {
  */
 export function GlossaryNav({ activeLetters }: GlossaryNavProps) {
   const present = new Set(activeLetters);
-  const [current, setCurrent] = useState<string>(activeLetters[0] ?? "");
-
-  useEffect(() => {
-    const groups = activeLetters
-      .map((letter) => document.getElementById(`letter-${letter}`))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (groups.length === 0) return;
-
-    function onScroll() {
-      // Account for the sticky header (56px) + the A–Z bar height, plus a
-      // little breathing room, when deciding which group is "current".
-      const probe = window.scrollY + 160;
-      let active = groups[0];
-      for (const group of groups) {
-        if (group.offsetTop <= probe) active = group;
-      }
-      const letter = active.id.replace("letter-", "");
-      setCurrent((prev) => (prev === letter ? prev : letter));
-    }
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [activeLetters]);
+  const ids = useMemo(
+    () => activeLetters.map((letter) => `letter-${letter}`),
+    [activeLetters],
+  );
+  const current = useLandedSection(ids);
 
   return (
     <nav className="glossary-azbar" aria-label="Alphabetical index">
@@ -60,7 +37,7 @@ export function GlossaryNav({ activeLetters }: GlossaryNavProps) {
               </a>
             );
           }
-          const isActive = letter === current;
+          const isActive = current === `letter-${letter}`;
           return (
             <a
               key={letter}
