@@ -157,6 +157,14 @@ export const UNUSED_RECORDS: Record<Exclude<FactRowStatus, "active">, string> = 
   demoted: "A reviewer chose another record",
 };
 
+/** The same as a state, for a change from one to another. */
+export const RECORD_USE: Record<FactRowStatus, string> = {
+  active: "in use",
+  rejected: "not used, it failed a check",
+  superseded: "not used, replaced by a newer record",
+  demoted: "not used, a reviewer chose another",
+};
+
 const RANGE = /^plausibility_envelope:[a-z0-9_]+:[-\d.e+]+:\[([-\d.]*),([-\d.]*)\]/i;
 
 /**
@@ -219,13 +227,20 @@ export const CORRECTION_STATUSES: Record<AtlasCorrectionStatus, string> = {
   rejected: "report not accepted",
 };
 
-/** The public fields of a fact's history, except those only a program reads. */
+/** The public fields of a fact's history. */
 export const CHANGED_FIELDS: Record<string, string> = {
   fact_value: "Value",
   fact_value_numeric: "Number",
   fact_unit: "Unit",
   fact_year: "Year",
+  value_json: "Details of the value",
+  value_status: "Whether there is a value",
+  value_status_reason: "Why there is no value",
   as_of: "Date",
+  source_id: "Publisher",
   source_url: "Link",
   upstream_vintage_label: "Edition",
+  methodology_version: "Civica’s method",
+  status: "Use of the record",
+  status_reason: "Reason for its use",
 };

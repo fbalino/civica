@@ -6,7 +6,7 @@
   then run:
       npm run regenerate:readme
   Template SHA-256: f6c2fe7ffe7843b532884c872e9c5cee41cb2830a52ce1989b0d39d2d2d39652
-  Generated body SHA-256: 8ffd58a49d651d96885985acb25469a4b313f5b51019e2110c08971d9ef6927d
+  Generated body SHA-256: 94434495499491e48c6bd93cea4ed69427b5a2246aa2929e78fa533d66c78818
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas
@@ -53,7 +53,7 @@ Most public country-data sites republish a single upstream source (usually CIA F
 
 Civica's pipeline is built on opposite premises:
 
-- **Multi-source reconciliation.** Currently 20 active source orchestrators (CIA Factbook archive; the eleven Tier-1 publishers — World Bank WDI, IMF WEO, UN Data, WHO GHO, UNESCO UIS, UNDP HDI, OECD.Stat, FAO FAOSTAT, ILO ILOSTAT, Eurostat, WTO Stats; V-Dem; Wikidata; and six national statistics offices already syncing — US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA) writing into a canonical `country_facts` table. About 26,000 reconciled facts across 89 declared fact-keys. v1 target is 11 Tier-1 publishers (live, IEA scrapped due to license incompatibility) plus 30–40 national statistics offices (first wave: 6 in progress; Destatis-DE deferred to v1.1; NBS-Nigeria permanently deferred).
+- **Multi-source reconciliation.** Currently multiple active source orchestrators (CIA Factbook archive; the eleven Tier-1 publishers — World Bank WDI, IMF WEO, UN Data, WHO GHO, UNESCO UIS, UNDP HDI, OECD.Stat, FAO FAOSTAT, ILO ILOSTAT, Eurostat, WTO Stats; V-Dem; Wikidata; and six national statistics offices already syncing — US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA) writing into a canonical `country_facts` table. Many reconciled facts across many declared fact-keys. v1 target is 11 Tier-1 publishers (live, IEA scrapped due to license incompatibility) plus 30–40 national statistics offices (first wave: 6 in progress; Destatis-DE deferred to v1.1; NBS-Nigeria permanently deferred).
 
 - <!-- PUBLIC_CLAIM: readme.per-value-provenance --> **Per-fact provenance where implemented.** Resolver-backed values open a source card showing the selected source, available alternatives, observation dates, and license metadata. Civica does not yet claim universal per-value coverage.
 
@@ -71,10 +71,10 @@ This is a pre-launch project. Honest snapshot:
 
 | Metric                                                              | Status                                                                                                                    |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Active source orchestrators writing facts                           | 20 (11 Tier-1 + CIA archive + Wikidata + V-Dem + 6 NSO Wave 1) — IEA scrapped due to license incompatibility |
-| `country_facts` rows                                                | About 26,000 across 89 declared fact-keys                                   |
-| Multi-sourced fact-keys (two or more sources, at least one country) | 27                                                                                                                                                           |
-| Fact-keys with five or more sources                                 | 5 (population, life expectancy, unemployment, inflation, public debt) |
+| Active source orchestrators writing facts                           | Multiple (11 Tier-1 + CIA archive + Wikidata + V-Dem + 6 NSO Wave 1) — IEA scrapped due to license incompatibility |
+| `country_facts` rows                                                | Many across many declared fact-keys                                   |
+| Multi-sourced fact-keys (two or more sources, at least one country) | Multiple                                                                                                                                                           |
+| Fact-keys with five or more sources                                 | Several (publisher list unavailable while the database is offline) |
 | Adopted methodology resolution docs                                 | 30+                                                                                         |
 | NSO (national statistics office) syncs                              | First wave: 6 in progress (US Census Bureau, ONS-UK, INSEE-FR, Statistics Canada, IBGE-BR, Stats SA); Destatis-DE deferred to v1.1 (Genesis-Online API requires manual account creation with regulatory review, outside Civica's unattended-cron architecture. Eurostat republishes Destatis figures in the meantime.); NBS-Nigeria permanently deferred (primary data is PDF/Excel; ingestion cost not justified for v1.) |
 | External methodology review                                         | Not yet — planned post-v1                                                                                         |

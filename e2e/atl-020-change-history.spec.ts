@@ -1,7 +1,8 @@
 /** ATL-020 — fixture-backed release-history reader journeys. */
 import type { Page } from "@playwright/test";
 
-import { expect, test, waitForReactHydration } from "./harness/fixtures";
+import { expect, test } from "./harness/fixtures";
+import { whenFigureAnswers } from "./harness/source-card";
 
 const FACT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const HISTORY_PATTERN = /\/api\/citations\/fact\/[^/]+\/history/;
@@ -73,7 +74,7 @@ async function openFirstFactHistory(page: Page) {
     waitUntil: "domcontentloaded",
   });
   const figure = page.locator("a.source-figure").first();
-  await waitForReactHydration(figure);
+  await whenFigureAnswers(figure);
   await figure.click();
   const card = page.getByRole("dialog");
   await expect(card).toBeVisible();
@@ -140,7 +141,8 @@ test("no recorded history is not presented as a missing entity", async ({
   });
 
   await openFirstFactHistory(page);
-  await expect(page.getByText("No change has been published.")).toBeVisible();
+  await expect(page.getByText("No change is on record.")).toBeVisible();
+  await expect(page.getByText(/Earlier ones are not shown/)).toBeVisible();
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
 });
 

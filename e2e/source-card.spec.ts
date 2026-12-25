@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test, waitForReactHydration } from "./harness/fixtures";
+import { auditAccessibility, formatA11yViolations } from "./harness/accessibility";
+import { expect, test } from "./harness/fixtures";
+import { whenFigureAnswers } from "./harness/source-card";
 
 /**
  * A figure and its source card, on the invented country of /design-system and
@@ -13,8 +15,16 @@ const card = (page: Page) => page.getByRole("dialog", { name: "Population" });
 
 async function open(page: Page) {
   await page.goto("/design-system");
-  await waitForReactHydration(figure(page));
+  await whenFigureAnswers(figure(page));
   await figure(page).scrollIntoViewIfNeeded();
+}
+
+/** What the audit finds in the open card. The page behind it has specs of its own. */
+async function problemsIn(page: Page, surface: "source-card" | "sheet") {
+  const { violations } = await auditAccessibility(page);
+  return formatA11yViolations(violations)
+    .split("\n")
+    .filter((line) => line.includes(surface));
 }
 
 test("a resting pointer opens the card, may enter it, and closes it by leaving", async ({ page }) => {
@@ -76,11 +86,28 @@ test("every step opens inside the card, which stays in the window", async ({ pag
   await figure(page).click();
   await card(page).getByText("Every step", { exact: true }).click();
   await expect(card(page).getByText("Which rule decided")).toBeVisible();
+  expect(await problemsIn(page, "source-card")).toEqual([]);
   // The words the reader pressed stay where they were, or the card would seem to jump.
   await expect(card(page).getByText("Every step", { exact: true })).toBeInViewport();
   const box = (await card(page).boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(620);
+});
+
+test("sweeping over a figure asks the server for nothing", async ({ page }) => {
+  const asked: string[] = [];
+  await page.route(/\/api\/facts\/.*\/panel$/, async (route) => {
+    asked.push(route.request().url());
+    await route.continue();
+  });
+  await page.goto("/country/uruguay");
+  await whenFigureAnswers(page.getByRole("link", { name: /^Population: / }).first());
+  // A figure whose sources are not held yet.
+  const box = (await page.getByRole("link", { name: /^GDP/ }).first().boundingBox())!;
+  await page.mouse.move(box.x + 4, box.y - 60);
+  await page.mouse.move(box.x + 4, box.y + 80, { steps: 12 });
+  await page.waitForTimeout(700);
+  expect(asked.filter((url) => url.includes("gdp"))).toEqual([]);
 });
 
 test("a phone gets a sheet with the same words and targets a finger can hit", async ({ browser, baseURL }) => {
@@ -91,6 +118,7 @@ test("a phone gets a sheet with the same words and targets a finger can hit", as
   const sheet = page.locator("dialog.sheet[open]");
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText("The newest measurement.");
+  expect(await problemsIn(page, "sheet")).toEqual([]);
   for (const link of await sheet.locator(".source-card__records a").all()) {
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(40);
   }
@@ -101,23 +129,25 @@ test("a phone gets a sheet with the same words and targets a finger can hit", as
 });
 
 test("a failed request keeps the figure and can be tried again", async ({ page }) => {
-  let requests = 0;
+  let failing = true;
+  let answered = 0;
   await page.route(/\/api\/facts\/.*\/panel$/, async (route) => {
-    requests += 1;
-    if (requests === 1) await route.fulfill({ status: 503, body: "{}" });
-    else await route.continue();
+    if (failing) return route.fulfill({ status: 503, body: "{}" });
+    answered += 1;
+    return route.continue();
   });
   await page.goto("/country/uruguay");
   const population = page.getByRole("link", { name: /^Population: / }).first();
-  await waitForReactHydration(population);
+  await whenFigureAnswers(population);
   await population.click();
   const dialog = page.getByRole("dialog", { name: "Population" });
   await expect(dialog.getByRole("alert")).toContainText("could not be loaded");
+  failing = false;
   await dialog.getByRole("button", { name: "Try again" }).click();
   await expect(dialog.getByText("World Bank").first()).toBeVisible();
-  // Asked once more, then kept: opening it again needs no request.
+  // The answer is kept: opening the card again needs no request.
   await page.keyboard.press("Escape");
   await population.click();
   await expect(dialog.getByText("World Bank").first()).toBeVisible();
-  expect(requests).toBe(2);
+  expect(answered).toBe(1);
 });

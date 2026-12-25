@@ -17,6 +17,9 @@ export type FactSourcePanelState =
   | { status: "error" }
   | { status: "ready"; panel: FactSourcePanel };
 
+/** A pointer that sweeps a column of figures opens each card for a moment. None of those may spend a request. */
+const SETTLE_MS = 150;
+
 const cache = new Map<string, FactSourcePanel>();
 
 async function fetchPanel(key: string, signal: AbortSignal): Promise<FactSourcePanel> {
@@ -42,16 +45,19 @@ export function useFactSourcePanel(jurisdictionId: string, factKey: string, open
   useEffect(() => {
     if (!open || cache.has(key)) return;
     const controller = new AbortController();
-    fetchPanel(key, controller.signal).then(
-      (panel) => {
-        cache.set(key, panel);
-        setSettled({ key, failed: false });
-      },
-      () => {
-        if (!controller.signal.aborted) setSettled({ key, failed: true });
-      },
-    );
+    const timer = setTimeout(() => {
+      fetchPanel(key, controller.signal).then(
+        (panel) => {
+          cache.set(key, panel);
+          setSettled({ key, failed: false });
+        },
+        () => {
+          if (!controller.signal.aborted) setSettled({ key, failed: true });
+        },
+      );
+    }, SETTLE_MS);
     return () => {
+      clearTimeout(timer);
       controller.abort();
       // A card that closes after a failure starts again when it reopens.
       setSettled(null);

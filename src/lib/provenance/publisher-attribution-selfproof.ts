@@ -198,6 +198,16 @@ export const PUBLISHER_ATTRIBUTION_SEEDED_MUTATIONS: readonly SeededMutation[] =
       ),
   },
   {
+    label: "a new page renders a SourceCard",
+    rule: "provenance-renderer-unregistered",
+    build: (clean) =>
+      withNewFile(
+        clean,
+        "src/components/example/NewReconciledFigure.tsx",
+        'import { SourceCard } from "@/components/sources/SourceCard";\nexport function NewReconciledFigure({ source }) {\n  return <SourceCard source={source} label="Population" value="4" />;\n}\n',
+      ),
+  },
+  {
     // The review regression of 2026-09-29: no SourceDot, no registered field.
     label: "a new badge prints a Civica position as Freedom House's score out of 100",
     rule: "scale-suffix-unregistered",
