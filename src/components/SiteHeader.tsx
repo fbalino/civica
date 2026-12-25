@@ -15,7 +15,7 @@ export function SiteHeader({
   logoSlotSmall?: ReactNode;
 }) {
   return (
-    <nav
+    <header
       id="site-header"
       style={{
         display: "flex",
@@ -87,6 +87,6 @@ export function SiteHeader({
         </Button>
         <MobileNav searchSlot={searchSlot} logoSlot={logoSlotSmall} />
       </div>
-    </nav>
+    </header>
   );
 }

@@ -77,8 +77,6 @@
 }
 .glossary-lettergroup {
   margin-bottom: var(--space-5);
-  /* offset anchor scroll so the sticky bars don't cover the heading */
-  scroll-margin-top: calc(var(--header-height, 0px) + 64px);
 }
 .glossary-letterhead {
   display: flex;
@@ -89,6 +87,7 @@
   margin-bottom: var(--space-2);
 }
 .glossary-letterhead-big {
+  margin: 0;
   font-family: var(--font-heading);
   font-weight: 300;
   font-size: var(--text-44);
@@ -111,7 +110,6 @@
 .glossary-term {
   padding: var(--space-5) 0;
   border-top: 1px solid var(--color-card-border);
-  scroll-margin-top: calc(var(--header-height, 0px) + 80px);
 }
 /* The first row (two columns) sits flush under the letterhead rule. */
 .glossary-term:nth-child(1),

@@ -98,7 +98,7 @@ Every image is either **meaningful** (descriptive `alt`) or **decorative** (`alt
 
 - **Screen-reader-only text**: use `.sr-only`; add `aria-hidden="true"` only when removing trap/ornamental elements from the accessibility tree.
 - **Flags (`<CountryFlag>`)**: required `decorative` prop (`true` whenever a visible country name sits beside it; `false` only for standalone flag legends).
-- **Portraits (`<LeaderPortrait>`)**: `alt="" aria-hidden` (name renders next to portrait; `<Tooltip>` exposes office/credit).
+- **Portraits (`<LeaderPortrait>`)**: `alt="" aria-hidden` (name renders next to portrait; `<Tooltip triggerRole="img">` exposes office/credit).
 - **Maps, charts & lightbox thumbs**: data visualizations (map, hemicycle, eigenvalue/trend/compass charts) carry `aria-label` or `<title>`/`<desc>` plus tabular equivalents; gallery thumbnails and lightboxes with adjacent captions use `alt=""`.
 - **Hero art, engravings & blog figures**: decorative (`alt="" aria-hidden="true"`), described once by the visible disclosure caption.
 - **Organization marks & icons**: org marks are meaningful only when unlabelled on a row; UI icons always carry `aria-hidden="true" focusable="false"`.
@@ -108,19 +108,30 @@ Every image is either **meaningful** (descriptive `alt`) or **decorative** (`alt
 - **Spacing & rules**: use `var(--space-*)` and `var(--border-hairline)` (`var(--border-hairline-retina)` where high-DPI sharpening is needed). The Explore menu consumes its semantic geometry tokens (`--width-navigation-summary`, `--measure-navigation-*`, `--aspect-*`, `--navigation-*`, `--stroke-icon-light`).
 - **Elevation**: use soft navy-tinted surfaces via `var(--elevation-raised-sm)`, `var(--elevation-raised)`, `var(--elevation-raised-hover)`, and `var(--elevation-overlay)` paired with 1px hairline borders. Legacy `--shadow-hard*` names alias soft values and remain for backwards compatibility.
 - **Shapes**: structural surfaces use `var(--radius-sm)` (4px) through `var(--radius-2xl)` (24px, default card `var(--radius-lg)`). Interactive pills and controls are fully rounded: buttons use `var(--radius-control)`, search inputs use `var(--radius-search)`, and **every chip, pill, and badge uses `var(--radius-chip)` (9999px)**.
-- **Stacking, motion & breakpoints**: use `--z-base` through `--z-toast`, `--duration-*` + `--ease-*` (legacy `--motion-*` aliases retained), `--header-height` (56px, e.g. `scroll-margin-top: calc(var(--header-height) + var(--space-5))`), and documented `@media` breakpoints matching `--bp-sm` (480px) through `--bp-2xl` (1280px).
+- **Stacking, motion & breakpoints**: use `--z-base` through `--z-toast`, `--duration-*` + `--ease-*` (legacy `--motion-*` aliases retained), `--header-height` (56px), and documented `@media` breakpoints matching `--bp-sm` (480px) through `--bp-2xl` (1280px).
+
+- **Clearance under sticky bars**: `html` sets `scroll-padding-top` once in `globals.css`, for `#anchors` and for items reached with Tab. A page that docks a second bar under the header is listed in the `html:has(...)` rule beside it. Elements add no header offset of their own.
+- **Theme and first paint**: the inline script from `src/lib/theme.ts` stamps `data-theme` in `<head>` before anything is drawn, and nothing animates on load. Anything that differs by theme is switched in CSS from `data-theme`, never chosen in a first render.
+- **Entrance motion**: `<Reveal>` and its siblings (`src/components/motion/Reveal.tsx`) reveal once 48px are on screen. Reduced motion changes only the starting state, never which element renders.
 
 ## Components
 
 Build with shared primitives before adding custom markup or CSS:
 
 - **`EditorialPage`, `SectionHeader`, `Banner`, `DataTable`, `SourceDot` / `SourceDotLegend`**: canonical structural and provenance primitives. Repeated rows (Factbook facts, Bills) share a single `SourceDotLegend`.
+- **Reaching source dots from the keyboard**: every value keeps its dot, and `<SourceDotNavigation>` (mounted once in the root layout) makes each table, section, or aside one tab stop. Arrow keys, Home, and End move between its dots; in a table, up and down stay in the column. Each dot is announced with its full provenance. Wrap a set of dots in `data-source-dot-group` when none of those elements fits. Without JavaScript every dot is its own tab stop.
+- **`TableScroll` (`src/components/editorial/TableScroll.tsx`)**: the only wrapper for a table that may be wider than its column; `DataTable` and `MarkdownContent` include it. While the table overflows, it is a named region that takes focus and scrolls with the arrow keys.
+- **`NavDropdown` (`src/components/NavDropdown.tsx`)**: every header dropdown. It opens on hover or with its button and closes on Escape; closed panels are not rendered. A section with its own page shows its label as a link with a separate chevron button.
+- **`PageLoading` / `Skeleton` (`src/components/PageLoading.tsx`)**: route loading states. They hold at least one viewport so the footer never jumps; pass `hero` when the page opens with a `PageHero`.
+- **`.skip-link`**: the first element of every page, visible on focus, leading to `#main-content`.
+- **`.source-note`**: add to small source-credit text outside `p`, `li`, and `td` so its links are underlined.
+- **`--color-on-accent`**: text on an accent or category fill. White in light mode, dark in dark mode, where those fills are light.
 - **Pills, chips & badges (2-size closed contract)**: every pill uses Archivo, `border-radius: var(--radius-chip)`, `line-height: 1.15`, mixed case, and one of two sizes:
   - **Small (`sm`)**: `var(--text-12)`, `padding: var(--chip-pad-y) var(--chip-pad-x)` — `<Chip>` / legacy `<Pill>` (`.ui-chip`, `src/components/editorial/Pill.tsx`), `.gov-badge` + `.gov-badge--{parl,pres,semi,mon,theo}`, `.factbook-meta-pill--government`, `.pulse-event-source-chip`, `.api-method-badge`. Tinted pills pair `var(--color-text-primary)` with `color-mix(in oklab, hue 16%, var(--color-page-bg))` background and `32%` border; gov pills anchor hue on the leading status dot.
   - **Medium (`md`)**: `var(--text-13)`, `padding: var(--chip-pad-y-md) var(--chip-pad-x-md)` — `<Chip size="md">`, `.editorial-chip` (plus tonal `--active` / `--sage` / `--sand` / `--rose` / `--blue` / `--accent`), `.constitution-country-chip`, `.constitution-topic-chip`, `.elsys-chip`, `.index-continent-chip`, `.record-tag-chip`.
 - **`Button` (`src/components/editorial/Button.tsx`)**: `.btn--primary`, `.btn--secondary`, `.btn--tertiary`, `.btn--text` across `.btn--sm` / `.btn--lg`.
 - **`SegmentedControl` (`src/components/editorial/SegmentedControl.tsx`)**: pill well for mutually exclusive toggles.
-- **Search fields (`CountrySearchCombobox`, `GlobalSearch`)**: full `--radius-search` with leading magnifier and `useJurisdictionDirectory` (use `directoryScope="sovereign"` where restricted).
+- **Search fields (`CountrySearchCombobox`, `GlobalSearch`)**: full `--radius-search` with leading magnifier and `useJurisdictionDirectory`; focus stays in the field while arrow keys move the active result, and an unmatched search says so (use `directoryScope="sovereign"` where restricted).
 - **`<CountryDirectory>` (`src/components/country/CountryDirectory.tsx`)**: canonical A–Z grid with exceptional-status suffixes only.
 - **`DataValueState` (`src/components/DataValueState.tsx`)**: canonical observed/disputed/absence chip rendering; never substitute `—` or `0` for absent values.
 - **`ValueOriginNote` (`src/components/provenance/ValueOriginNote.tsx`)**: publisher-attribution marker registered in `src/lib/provenance/publisher-attribution-registry.ts` and enforced by `npm run validate:publisher-attribution`.

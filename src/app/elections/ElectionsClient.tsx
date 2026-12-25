@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { SourceDot } from "@/components/SourceDot";
 import { Tooltip, InfoTip } from "@/components/editorial/Tooltip";
 import { Button } from "@/components/editorial/Button";
+import { Chip } from "@/components/editorial/Pill";
 import {
   CountrySearchCombobox,
   type CountrySearchOption,
@@ -260,7 +261,6 @@ export default function ElectionsClient({
         {/* Stats — matching Index page pattern. */}
         <Reveal
           as="div"
-          amount={0.4}
           className="index-stats-row"
           style={{ marginBottom: "var(--space-7)" }}
         >
@@ -295,7 +295,6 @@ export default function ElectionsClient({
         {/* Explainer link — how electoral systems turn votes into seats */}
         <Reveal
           as="a"
-          amount={0.4}
           href="/elections/systems"
           className="elections-explainer-link"
         >
@@ -314,7 +313,7 @@ export default function ElectionsClient({
           </span>
         </Reveal>
 
-        <Reveal as="aside" amount={0.3} className="editorial-banner editorial-banner--info">
+        <Reveal as="aside" className="editorial-banner editorial-banner--info">
           <strong>Date semantics:</strong> election dates are Gregorian calendar
           dates without a time of day or source time zone. UTC is used only to
           prevent browser date shifts; it does not mean the event occurs at
@@ -324,7 +323,6 @@ export default function ElectionsClient({
 
         <Reveal
           as="div"
-          amount={0.3}
           style={{
             display: "flex",
             gap: "var(--space-3)",
@@ -355,7 +353,6 @@ export default function ElectionsClient({
         {/* Filters */}
         <Reveal
           as="div"
-          amount={0.4}
           role="group"
           aria-labelledby="election-filter-label"
           style={{
@@ -440,7 +437,7 @@ export default function ElectionsClient({
         </p>
 
         {countryFilter && selectedCoverage && (
-          <Reveal as="aside" amount={0.2} className="editorial-banner">
+          <Reveal as="aside" className="editorial-banner">
             <strong>{countryFilter.name} coverage:</strong>{" "}
             {selectedCoverage.historicalRecords > 0
               ? `${selectedCoverage.historicalRecords} qualified historical ${selectedCoverage.historicalRecords === 1 ? "record" : "records"}`
@@ -466,7 +463,6 @@ export default function ElectionsClient({
         {filteredUpcoming.length > 0 && (
           <Reveal
             as="section"
-            amount={0.15}
             style={{ marginBottom: "var(--space-8)" }}
           >
             <div className="index-continent-header">
@@ -576,7 +572,6 @@ export default function ElectionsClient({
         {filteredUpcoming.length === 0 && (
           <Reveal
             as="section"
-            amount={0.15}
             style={{ marginBottom: "var(--space-8)" }}
           >
             <div className="index-continent-header">
@@ -596,7 +591,7 @@ export default function ElectionsClient({
 
         {/* Audited historical timeline. Result rows are an optional enhancement;
             absence is rendered as a research-coverage state, not a blank card. */}
-        <Reveal as="section" amount={0.1}>
+        <Reveal as="section">
           <div className="index-continent-header">
             <h2 className="index-continent-title">Historical Timeline</h2>
             <div className="index-continent-meta">
@@ -627,7 +622,7 @@ export default function ElectionsClient({
                     fontFamily: "var(--font-heading)",
                     fontSize: "var(--text-28)",
                     fontWeight: 400,
-                    color: "var(--color-text-20)",
+                    color: "var(--color-text-40)",
                     paddingLeft: 52,
                     marginBottom: "var(--space-5)",
                     marginTop: "var(--space-3)",
@@ -662,7 +657,7 @@ export default function ElectionsClient({
         </Reveal>
 
         {/* Audited corpus scope and source-rights posture. */}
-        <Reveal as="section" amount={0.2} className="elsys-sources">
+        <Reveal as="section" className="elsys-sources source-note">
           {coverage ? (
             <>
               <p>
@@ -791,19 +786,9 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
               {e.jurisdiction.name}
             </span>
           </div>
-          <span
-            className="gov-badge"
-            style={{
-              borderRadius: 999,
-              padding: "3px 10px",
-              background: isLegislative
-                ? "var(--color-branch-legislative-bg)"
-                : "var(--color-branch-executive-bg)",
-              color: dotColor,
-            }}
-          >
+          <Chip variant={isLegislative ? "blue" : "accent"}>
             {e.election.electionType}
-          </span>
+          </Chip>
         </div>
 
         <button

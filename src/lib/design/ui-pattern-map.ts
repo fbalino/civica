@@ -106,10 +106,10 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         note: "The --space-1..9 scale for all new spacing; no magic-number margins/padding.",
       },
       {
-        pattern: "Header-offset scroll margin",
+        pattern: "Header-offset scroll clearance",
         kind: "token",
         tokens: ["--header-height", "--space-5"],
-        note: "calc(var(--header-height) + var(--space-5)) for scroll-margin-top, not the magic 80px.",
+        note: "html sets scroll-padding-top once in globals.css (doubled where a second bar docks under the header); elements add no header offset of their own.",
       },
     ],
   },
@@ -332,7 +332,10 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
       {
         pattern: "Explore dropdown",
         kind: "composition",
-        primitives: ["src/components/ExploreMenuPanel.tsx"],
+        primitives: [
+          "src/components/NavDropdown.tsx",
+          "src/components/ExploreMenuPanel.tsx",
+        ],
         classes: ["explore-menu"],
         note: "Single Explore disclosure opens a standard grouped dropdown (Start with a place / Research tools) of plain text links; the eight hrefs live in exploreNavItems.ts and are consumed by desktop and mobile.",
       },

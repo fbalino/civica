@@ -23,7 +23,6 @@
   margin: 0 auto;
   padding: var(--space-7) var(--space-6);
   padding-bottom: 120px; /* clearance for the docked Civica AI drawer */
-  align-items: start;
 }
 
 /* ── Scroll column — every section stacked ─────────────────────── */
@@ -32,14 +31,12 @@
 }
 
 /* Each section is a chapter in the scroll. Hairline rules between them give
- * the long column visible chapter boundaries; `scroll-margin-top` keeps an
- * anchor jump from landing under the fixed header. Mirrors `.factbook-section`. */
+ * the long column visible chapter boundaries. Mirrors `.factbook-section`. */
 .civica-data-section {
   min-width: 0;
   padding-top: var(--space-8);
   padding-bottom: var(--space-7);
   border-bottom: 1px solid var(--color-stat-border);
-  scroll-margin-top: calc(var(--header-height) + var(--space-5));
 }
 .civica-data-section:first-child {
   padding-top: 0;
@@ -109,18 +106,6 @@
   max-width: none;
   margin: 0;
   padding: 0;
-}
-
-/* Anchor scroll offsets so an in-panel jump (e.g. #ci-score) doesn't land
- * under the fixed header. */
-.ci-country-detail-page--embedded #ci-score,
-.ci-country-detail-page--embedded #ci-dimensions,
-.ci-country-detail-page--embedded #ci-history,
-.ci-country-detail-page--embedded #ci-rank,
-.ci-country-detail-page--embedded #ci-pulse,
-.civica-data-anchor,
-#organizations--summary {
-  scroll-margin-top: calc(56px + var(--space-5));
 }
 
 /* The panel now owns the full pane width, so the dimension table and the

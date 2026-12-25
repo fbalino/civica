@@ -6,6 +6,7 @@ import { GlobalSearchWrapper } from "@/components/GlobalSearchWrapper";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SourceDotNavigation } from "@/components/SourceDotNavigation";
 import { OG_IMAGES } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildOrganization, buildWebSite } from "@/lib/seo/jsonld";
@@ -112,6 +113,9 @@ export default function RootLayout({
         />
       </head>
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         {/* Site-wide structured data: publisher Organization + WebSite. One
             <script type="application/ld+json"> per node. Next injects the
             metadata tags into <head> itself. */}
@@ -127,9 +131,12 @@ export default function RootLayout({
               logoSlotSmall={<CivicaLogo size={26} />}
             />
 
-            <main style={{ flex: 1 }}>{children}</main>
+            <main id="main-content" tabIndex={-1} style={{ flex: 1 }}>
+              {children}
+            </main>
 
             <SiteFooter />
+            <SourceDotNavigation />
             <CookieConsentBanner />
           </AnalyticsConsentProvider>
         </ThemeProvider>

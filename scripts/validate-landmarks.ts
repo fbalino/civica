@@ -29,7 +29,7 @@
  *   2. banner-contentinfo-misuse — a literal `role="banner"` or
  *      `role="contentinfo"` attribute anywhere outside the allowlist. Civica's
  *      site chrome (`SiteHeader.tsx`, `SiteFooter.tsx`) intentionally relies
- *      on implicit landmark roles from `<nav>`/`<footer>` element semantics
+ *      on implicit landmark roles from `<header>`/`<footer>` element semantics
  *      rather than manual role overrides, so the allowlist starts empty — any
  *      occurrence is new drift by construction.
  *
@@ -64,8 +64,8 @@ const NESTED_MAIN_EXEMPT_FILES = new Set<string>([
 ]);
 
 // Files permitted to declare role="banner" / role="contentinfo" manually.
-// Empty today: SiteHeader.tsx is a <nav>, SiteFooter.tsx is a <footer>
-// rendered as a sibling of the layout's <main> — both get correct implicit
+// Empty today: SiteHeader.tsx is a <header>, SiteFooter.tsx is a <footer>,
+// both rendered as siblings of the layout's <main> — both get correct implicit
 // landmark roles without an explicit role attribute.
 const BANNER_CONTENTINFO_ALLOWLIST = new Set<string>([]);
 

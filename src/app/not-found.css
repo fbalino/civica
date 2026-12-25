@@ -38,7 +38,11 @@
   height: auto;
   opacity: 0.85;
 }
-.not-found__engraving .civica-themed-image { aspect-ratio: 1; }
+/* The drawing sits on its own square of paper; fade that square into the page. */
+.not-found__engraving .civica-themed-image {
+  aspect-ratio: 1;
+  mask-image: radial-gradient(closest-side, black 70%, transparent);
+}
 
 /* ── Header block ───────────────────────────────────────────────────── */
 
@@ -132,11 +136,16 @@
   background: var(--color-card-bg);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-md);
-  text-decoration: none;
   text-align: start;
   transition:
     border-color var(--motion-fast) var(--motion-ease),
     background-color var(--motion-fast) var(--motion-ease);
+}
+
+/* Scoped to out-rank the shared underline for links inside editorial lists;
+   the card is the link, so its text needs no underline. */
+.not-found .not-found__grid .not-found__card {
+  text-decoration: none;
 }
 
 .not-found__card:hover {

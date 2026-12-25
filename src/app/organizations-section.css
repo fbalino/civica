@@ -10,14 +10,6 @@
  * --cat-* government/organization palette.
  */
 
-/* Anchor scroll offsets — the right-rail scroll-spy jumps to these ids.
-   (#organizations--summary also gets this offset from civica-data.css; we
-   restate #organizations--list here since this block no longer wraps in
-   .civica-data-anchor.) */
-#organizations--list {
-  scroll-margin-top: calc(56px + var(--space-5));
-}
-
 /* ---------------------------------------------------------------------------
  * Summary stat band
  * ------------------------------------------------------------------------- */

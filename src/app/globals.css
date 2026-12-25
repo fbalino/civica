@@ -679,7 +679,8 @@ html:root {
   --color-status-warn: oklch(73.84% 0.1197 77.5);
   --color-status-down: oklch(54.28% 0.1581 34.3);
   --color-on-warning: oklch(21.85% 0.0417 252.7);
-  --color-on-accent: oklch(100% 0 0);
+  /* Dark-mode accents and category fills are light, so text on them is dark. */
+  --color-on-accent: var(--color-page-bg);
 
   --tier-exceptional: oklch(66% 0.09 215); /* Deep Teal */
   --tier-strong: oklch(64% 0.11 155); /* Green */
@@ -751,10 +752,24 @@ html {
      sidebars, constitution outline), which this rule does not affect. */
   scroll-behavior: auto;
   scrollbar-gutter: stable;
+  /* One clearance for everything the browser scrolls to: `#anchors` and items
+     reached with Tab or Shift+Tab stop below the sticky header. Do not add a
+     header offset to an element's own `scroll-margin-top`; the two add up. */
+  scroll-padding-top: calc(var(--header-height) + var(--space-5));
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+}
+
+/* Pages with a second bar docked under the header. Each bar is about one more
+   header tall. */
+html:has(
+    .factbook-sticky-country-search,
+    .compare-section-nav,
+    .glossary-azbar
+  ) {
+  scroll-padding-top: calc(var(--header-height) * 2 + var(--space-5));
 }
 
 /* Civica mark (<CivicaLogo>). One static, browser-cached mask file painted in
@@ -871,6 +886,30 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* First stop on every page: lets keyboard readers pass the header. Off screen
+   until focused. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--spacing-page-x);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--color-text-primary);
+  color: var(--color-page-bg);
+  font-size: var(--text-14);
+  transform: translateY(calc(-100% - var(--space-5)));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* The skip link lands here; the whole page body needs no focus ring. */
+#main-content:focus-visible {
+  outline: none;
 }
 
 * {
@@ -995,6 +1034,18 @@ a {
 .source-dot:hover::after,
 .source-dot:focus-visible::after {
   display: block;
+}
+
+/* The tab stop of a group with more dots says how to reach them. */
+.source-dot[aria-describedby="source-dot-keys"]:focus-visible::after {
+  content: attr(data-source) "\A" attr(data-state) "\A" attr(data-date) "\A" attr(data-vintage) "\A" attr(data-rights) "\A" "Arrow keys: next source";
+}
+
+/* The dot is drawn small; this invisible square is what the pointer meets. */
+.source-dot::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--space-6)) / 2);
 }
 
 /* A legend-scoped dot gets its tooltip attributes once the page's script
@@ -1347,12 +1398,32 @@ a {
 
 .nav-dropdown {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .nav-dropdown-trigger {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+/* A section with its own landing page: the label is a link and the chevron
+   beside it is the menu button. */
+.nav-dropdown-link {
+  padding-inline-end: var(--space-1);
+}
+
+.nav-dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .nav-dropdown-chevron {
@@ -1363,11 +1434,14 @@ a {
   stroke-width: 1.75;
 }
 
+/* Mounted only while open (NavDropdown), so entry motion comes from
+   @starting-style: a short fade in. Exit is an instant unmount, which suits a
+   hover-dismissed menu. */
 .nav-dropdown-menu {
   position: absolute;
   top: 100%;
   left: 50%;
-  transform: translateX(-50%) translateY(var(--space-2));
+  transform: translateX(-50%);
   min-width: 17.5rem;
   padding: var(--space-3);
   border: 1px solid var(--color-card-border);
@@ -1375,17 +1449,13 @@ a {
   box-shadow: var(--shadow-hard);
   display: grid;
   gap: var(--space-1);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--duration-quick) var(--ease-smooth-out),
-    transform var(--duration-quick) var(--ease-smooth-out);
+  transition: opacity var(--motion-fast) var(--motion-ease-out);
   z-index: var(--z-popover);
 }
-@media (prefers-reduced-motion: reduce) {
+
+@starting-style {
   .nav-dropdown-menu {
-    transform: translateX(-50%);
-    transition: opacity var(--duration-quick) var(--ease-smooth-out);
+    opacity: 0;
   }
 }
 
@@ -1394,16 +1464,6 @@ a {
    above. */
 .nav-dropdown-menu:has(.nav-dropdown-group) {
   gap: var(--space-3);
-}
-
-.nav-dropdown:hover .nav-dropdown-menu,
-.nav-dropdown:focus-within .nav-dropdown-menu,
-/* JS-driven open state for the Explore dropdown (keeps aria-expanded truthful);
-   the :hover/:focus-within rules above remain the no-JS fallback. */
-.nav-dropdown-menu.explore-menu--open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
 }
 
 .nav-dropdown-group {
@@ -1454,19 +1514,6 @@ a {
    no imagery. Token-only.
    ============================================================ */
 
-/* The panel mounts already open (conditional render), so entry motion comes
-   from @starting-style: a short fade in. Exit is an instant unmount, which
-   is correct for a hover-dismissed menu. */
-.nav-dropdown-menu.explore-menu--open {
-  transition: opacity var(--motion-fast) var(--motion-ease-out);
-}
-
-@starting-style {
-  .nav-dropdown-menu.explore-menu--open {
-    opacity: 0;
-  }
-}
-
 .explore-item--active {
   color: var(--color-text-primary);
   background: var(--color-card-bg);
@@ -1476,10 +1523,6 @@ a {
 /* Static, always-open rendering for the /design-system showcase. */
 .explore-menu--static {
   position: static;
-  max-height: none;
-  overflow: visible;
-  opacity: 1;
-  pointer-events: auto;
   transform: none;
   width: max-content;
 }
@@ -2216,17 +2259,59 @@ a {
 @keyframes skeleton-pulse {
   0%,
   100% {
-    opacity: 0.4;
+    opacity: 0.9;
   }
   50% {
-    opacity: 0.15;
+    opacity: 0.5;
   }
 }
 
 .skeleton {
-  background: var(--color-card-bg);
+  background: var(--color-divider);
   border-radius: var(--radius-sm);
   animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+/* Route loading states (<PageLoading>, <Skeleton>). */
+.page-loading {
+  min-height: 100svh;
+}
+.page-loading__hero {
+  height: var(--hero-height);
+  border-radius: 0;
+}
+.page-loading__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-block: var(--space-6);
+}
+.skeleton--label {
+  width: 30%;
+  height: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.skeleton--title {
+  width: 60%;
+  height: var(--space-8);
+  margin-bottom: var(--space-5);
+}
+.skeleton--line {
+  width: 75%;
+  height: var(--space-5);
+  margin-bottom: var(--space-3);
+}
+.skeleton--control {
+  width: calc(var(--space-9) * 2);
+  height: var(--space-7);
+}
+.skeleton--row {
+  height: var(--space-9);
+  margin-bottom: var(--space-3);
+}
+.skeleton--card {
+  height: calc(var(--space-9) * 2);
+  margin-bottom: var(--space-4);
 }
 
 /* Rankings loading skeleton — a matrix of placeholder bars. Dimensions live
@@ -3838,7 +3923,6 @@ a {
   line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 46px 0 18px;
-  scroll-margin-top: 80px;
   color: var(--color-text-primary);
 }
 
@@ -4112,7 +4196,7 @@ a {
   height: 64px;
   border-radius: var(--radius-full);
   background: var(--color-accent);
-  color: #fbf8f3;
+  color: var(--color-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5556,6 +5640,13 @@ a {
   border-radius: var(--radius-lg);
   background: var(--color-surface-elevated);
   box-shadow: var(--shadow-hard-md);
+}
+.country-search__empty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-14);
 }
 .country-search__result {
   width: 100%;

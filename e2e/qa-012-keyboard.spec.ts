@@ -150,7 +150,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     await expect(seriesToggle).toBeFocused();
   });
 
-  test("organization membership maps expose member countries as keyboard links", async ({
+  test("organization membership maps are one picture, with member links in the list", async ({
     page,
   }) => {
     requireControlledFixtureDatabase();
@@ -158,7 +158,11 @@ test.describe("QA-012 — keyboard journeys", () => {
 
     const map = page.locator(".org-mini-map");
     await expect(map).toBeVisible();
-    const countryLink = map.getByRole("link").first();
+    // The map is announced as a single image, so nothing inside it takes focus.
+    await expect(map.getByRole("link")).toHaveCount(0);
+    await expect(map.locator("a, [tabindex]")).toHaveCount(0);
+
+    const countryLink = page.locator(".intl-mem-list--org a").first();
     await expect(countryLink).toHaveAttribute("href", /^\/country\//);
     await countryLink.focus();
     await expect(countryLink).toBeFocused();

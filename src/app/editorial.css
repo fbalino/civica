@@ -403,13 +403,6 @@
   line-height: 1.55;
   color: var(--color-text-primary);
 }
-.editorial-warning a {
-  color: var(--color-accent);
-  text-decoration: none;
-}
-.editorial-warning a:hover {
-  text-decoration: underline;
-}
 
 /* ── Banner callout primitive ───────────────────────────────────── */
 
@@ -442,8 +435,11 @@
 }
 
 /* Inline links preserve an editorial accent as an underline while the text
-   itself uses the readable foreground role on every banner surface. */
+   itself uses the readable foreground role on every banner surface. Small
+   source credits outside those wrappers opt in with `.source-note`. */
 .editorial-banner a:not(.btn),
+.editorial-warning a:not(.btn),
+.source-note a,
 .editorial-page :is(p, li, td, .editorial-tool-dek) a,
 .editorial-tool-page :is(p, li, td, .editorial-tool-dek) a,
 .editorial-footer-nav a,
@@ -459,10 +455,6 @@
 
 .editorial-section {
   margin-top: 36px; /* 36px — no exact token; between --space-7(32) and --space-8(48) */
-  scroll-margin-top: calc(var(--header-height) + var(--space-5));
-}
-.editorial-section :is(h2, h3, h4)[id] {
-  scroll-margin-top: calc(var(--header-height) + var(--space-5));
 }
 .editorial-section h2,
 .editorial-section .editorial-h2 {
@@ -1246,7 +1238,6 @@ legend.editorial-filter-label {
 /* ── Pulse event accordion cards ───────────────────────────────── */
 
 .pulse-event-card {
-  scroll-margin-top: calc(var(--header-height) + var(--space-5));
   padding: 0;
   overflow: hidden;
 }
@@ -1593,6 +1584,20 @@ legend.editorial-filter-label {
   line-height: 1;
   vertical-align: middle;
 }
+/* These two controls draw smaller than a fingertip. An invisible area around
+   them takes the tap; it is taller than wide so it stays clear of the value
+   beside it. */
+.fact-value-trigger,
+.editorial-infotip {
+  position: relative;
+}
+.fact-value-trigger::after,
+.editorial-infotip::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(50% - var(--space-5));
+  inset-inline: calc(50% - var(--space-5));
+}
 .fact-value-trigger:hover,
 .fact-value-trigger[aria-expanded="true"] {
   background: color-mix(in oklab, var(--color-accent) 7%, transparent);
@@ -1607,6 +1612,7 @@ legend.editorial-filter-label {
   margin-left: 0;
   cursor: pointer;
 }
+.fact-value-trigger .source-dot::before,
 .fact-value-trigger .source-dot::after {
   content: none;
 }
@@ -2077,7 +2083,6 @@ legend.editorial-filter-label {
 
 .api-endpoint {
   margin-bottom: var(--space-8);
-  scroll-margin-top: calc(var(--header-height) + var(--space-5));
 }
 
 .api-endpoint-head {
@@ -2643,11 +2648,11 @@ legend.editorial-filter-label {
   color: var(--color-text-40);
   line-height: var(--leading-normal);
 }
-.constitution-page-footer a {
+.constitution-page-footer > a {
   color: var(--color-accent);
   text-decoration: none;
 }
-.constitution-page-footer a:hover {
+.constitution-page-footer > a:hover {
   text-decoration: underline;
 }
 
@@ -3031,7 +3036,7 @@ legend.editorial-filter-label {
    <section id="sec-…"> elements (only parts carry a class), so they are
    matched structurally; :where() keeps the single-class specificity. */
 .constitution-reader-body > :where(section) {
-  scroll-margin-top: 88px;
+  scroll-margin-top: var(--space-5);
 }
 .constitution-reader-body > :where(section):focus {
   outline: none;
@@ -4023,11 +4028,6 @@ a.constitution-xref-card-country:hover {
 }
 
 .compare-section {
-  /* EXP-034: clears both sticky bars now stacked above section content — the
-     global header (var(--header-height)) plus the now-correctly-positioned
-     .compare-section-nav bar, whose rendered height is close to another
-     header-height (~56px), plus breathing room. */
-  scroll-margin-top: calc(var(--header-height) * 2 + var(--space-5));
   padding: var(--space-7) 0;
 }
 .compare-section-eyebrow {
@@ -4839,8 +4839,6 @@ a.constitution-xref-card-country:hover {
   color: var(--color-text-40);
 }
 .elsys-sources strong { color: var(--color-text-60); font-weight: 600; }
-.elsys-sources a { color: var(--color-accent); text-decoration: none; }
-.elsys-sources a:hover { text-decoration: underline; }
 
 /* Callout link from /elections to the explainer */
 .elections-explainer-link {
@@ -5322,9 +5320,6 @@ a.constitution-xref-card-country:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-7);
-}
-.country-directory__group {
-  scroll-margin-top: calc(var(--header-height) + var(--space-5));
 }
 .country-directory__heading {
   display: flex;

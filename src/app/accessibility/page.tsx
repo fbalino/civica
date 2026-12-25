@@ -73,6 +73,12 @@ export default function AccessibilityPage() {
             with JavaScript enabled for their full interaction.
           </p>
           <p>
+            From the keyboard, the first Tab on every page offers a link past the
+            header. The source dots in a table or section share one tab stop: press
+            Tab to reach the first dot, then use the arrow keys, Home, and End to
+            read the others.
+          </p>
+          <p>
             If a map, image, or optional model service fails, the surrounding country
             evidence remains available. Atlas retains its table alternative and local
             geometry fallback; country maps disclose an unavailable state rather than
