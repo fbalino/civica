@@ -10,7 +10,7 @@ export interface PageHeaderProps {
   /** The trail after Home. The last item is this page and has no `href`. */
   breadcrumbs?: readonly Crumb[];
   /** Art, only where it shows something the page is about. It needs a caption. */
-  plate?: { src: string; darkSrc?: string | null; caption: string };
+  plate?: { src: string; darkSrc?: string | null; caption?: string; size?: { width: number; height: number } };
   /** For a title of one or two words. */
   display?: boolean;
   /** Search and filters, under the text. */
@@ -54,7 +54,7 @@ export function PageHeader({
               {lede}
               {tools}
             </div>
-            <Plate {...plate} />
+            <Plate {...plate} priority />
           </>
         ) : (
           <>
