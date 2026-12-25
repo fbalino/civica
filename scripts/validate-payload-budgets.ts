@@ -2,9 +2,11 @@
  * Fails when a page sends more than its payload budget.
  *
  *   npm run validate:payload-budgets
- *     Checks every page `next build` prerendered. Needs no database: a page
- *     built without one is smaller, so the check can only be strict where the
- *     build had data (Vercel production and preview builds).
+ *     Checks every page `next build` prerendered. Needs no database, but a
+ *     page built without one is smaller, so the check is only strict on a
+ *     pull request's Vercel preview. A production build reports without
+ *     failing. Pages rendered on demand (country tabs, constitutions) are not
+ *     measured here.
  *
  *   npm run validate:payload-budgets -- --base-url=http://localhost:3000
  *     Requests every budgeted page, including the on-demand ones, from a
@@ -16,6 +18,7 @@ import path from "node:path";
 import {
   PAYLOAD_BUDGETS,
   PAYLOAD_BUDGET_VERSION,
+  payloadBudgetBlocksBuild,
   payloadBudgetErrors,
   type PayloadMeasurement,
 } from "@/lib/platform/payload-budget";
@@ -85,9 +88,10 @@ async function main() {
   }
   const errors = payloadBudgetErrors(measurements);
   if (errors.length > 0) {
-    throw new Error(
-      `Payload budget exceeded:\n${errors.map((error) => `- ${error}`).join("\n")}`,
-    );
+    const message = `Payload budget exceeded:\n${errors.map((error) => `- ${error}`).join("\n")}`;
+    if (payloadBudgetBlocksBuild(process.env)) throw new Error(message);
+    console.warn(`${message}\nReported only: a production deploy is not blocked by page size.`);
+    return;
   }
   console.log(
     `${PAYLOAD_BUDGET_VERSION}: ${measurements.length} pages are within their HTML and RSC limits.`,

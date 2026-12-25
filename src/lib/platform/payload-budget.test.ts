@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   DEFAULT_PAYLOAD_BUDGET,
   PAYLOAD_BUDGETS,
+  payloadBudgetBlocksBuild,
   payloadBudgetErrors,
   payloadBudgetFor,
 } from "./payload-budget";
@@ -42,4 +43,10 @@ test("each route has one entry, and every pattern names a sample it matches", ()
   for (const budget of PAYLOAD_BUDGETS) {
     if (budget.sample) assert.equal(payloadBudgetFor(budget.sample), budget);
   }
+});
+
+test("an oversized page blocks a pull request's preview but never a production deploy", () => {
+  assert.equal(payloadBudgetBlocksBuild({ VERCEL_ENV: "preview" }), true);
+  assert.equal(payloadBudgetBlocksBuild({}), true);
+  assert.equal(payloadBudgetBlocksBuild({ VERCEL_ENV: "production" }), false);
 });

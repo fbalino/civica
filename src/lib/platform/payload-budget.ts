@@ -26,9 +26,10 @@ export const DEFAULT_PAYLOAD_BUDGET: PayloadSize = { html: 300_000, rsc: 150_000
 
 /**
  * Pages that need more than the default, each about 15% above its measured
- * size on 2026-12-25; a pattern is measured on its largest known page. Lower a limit when a page shrinks. Raise one only with a
- * reason a reviewer can check; a page usually outgrows its limit because a
- * whole database row, or a field no reader sees, reached a client component.
+ * size on 2026-12-25; a pattern is measured on its largest known page. Lower a
+ * limit when a page shrinks. Raise one only with a reason a reviewer can
+ * check; a page usually outgrows its limit because a whole database row, or a
+ * field no reader sees, reached a client component.
  */
 export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/elections", html: 2_060_000, rsc: 370_000 },
@@ -77,6 +78,19 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
     sample: "/compare?c=united-states&c=india&c=brazil",
   },
 ];
+
+/**
+ * Whether an oversized page fails the build. A pull request's preview builds
+ * with live data and does fail, so a change that bloats a page is caught
+ * before it merges. The production build only reports: its code has passed
+ * that check, so what is left is growth in the data, which must never block a
+ * deploy (a hotfix above all).
+ */
+export function payloadBudgetBlocksBuild(
+  env: Readonly<Record<string, string | undefined>>,
+): boolean {
+  return env.VERCEL_ENV !== "production";
+}
 
 function routePattern(route: string): RegExp {
   return new RegExp(`^${route.replace(/\[[^\]]+\]/g, "[^/]+")}$`);
