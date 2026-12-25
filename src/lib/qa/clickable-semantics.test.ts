@@ -37,7 +37,7 @@ const KEYBOARD_ROLES = new Set([
  * These graphics are intentionally pointer-enhanced, never the only control:
  * MetricStripPlot owns one labelled, keyboard-operable container that moves between its circles.
  * The chart kit's MapStage is one labelled tab stop with arrow keys, first
- * letters and Enter, and its MapExplorer has a native country picker.
+ * letters and Enter, and its MapExplorer has a country search.
  */
 const KEYBOARD_EQUIVALENT_GRAPHICS = new Set([
   "src/components/outcomes/MetricStripPlot.tsx:circle",

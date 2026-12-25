@@ -313,6 +313,7 @@ const PARTIES: PartyPosition[] = [
     share: [41, 33, 14, 9, 3, 48, 27, 12, 30, 11, 26, 21, 7, 4][i],
   })),
   { id: "Cedar Independents", name: "Independents", country: { key: "cedar", name: "Cedar" }, position: null },
+  { id: "Dogwood Union", name: "Union", country: { key: "dogwood", name: "Dogwood" }, position: null },
   ...Array.from({ length: 80 }, (_, i) => {
     const group = `Country ${String.fromCharCode(68 + (i % 20))}`;
     return {

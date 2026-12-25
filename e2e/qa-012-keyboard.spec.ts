@@ -247,7 +247,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     needsRecords();
     await page.goto("/atlas", { waitUntil: "networkidle" });
     const map = page.locator("#atlas-map");
-    const finder = map.getByRole("combobox", { name: "Find a country" });
+    const finder = map.getByRole("combobox", { name: "Find a country on the map" });
     await waitForReactHydration(finder);
     await map.getByRole("application").focus();
     await page.keyboard.press("g");
@@ -258,7 +258,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     const next = await map.locator(".chart-readout__title").textContent();
     await page.keyboard.press("Enter");
     await expect(map.locator(".world-reading__name")).toHaveText(next ?? "");
-    await expect(finder).not.toHaveValue("");
+    await expect(map.getByRole("button", { name: `Clear ${next}` })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(map.locator(".chart-readout")).toHaveCount(0);
   });

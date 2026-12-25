@@ -1,4 +1,5 @@
 /** Elections, electoral systems, parties, leaders and organizations: what a reader can do on them. */
+import { chooseCountry } from "./harness/country-search";
 import { expect, measureHorizontalOverflow, test, needsRecords } from "./harness/fixtures";
 import type { Page } from "@playwright/test";
 
@@ -12,14 +13,6 @@ const PAGES = [
 ];
 
 const open = (page: Page, path: string) => page.goto(path, { waitUntil: "networkidle" });
-
-/** Chooses a country in a search on the page. */
-async function choose(page: Page, field: string, country: string) {
-  const search = page.getByRole("combobox", { name: field });
-  await search.click();
-  await search.fill(country);
-  await page.getByRole("option", { name: new RegExp(country) }).first().click();
-}
 
 for (const { path, records } of PAGES) {
   for (const width of [1440, 390]) {
@@ -39,7 +32,7 @@ for (const { path, records } of PAGES) {
 test("a country's elections open at the top and close again", async ({ page }) => {
   needsRecords();
   await open(page, "/elections");
-  await choose(page, "Find a country's elections", "Uruguay");
+  await chooseCountry(page, "Find a country's elections", "Uruguay");
   const panel = page.getByRole("region", { name: "Elections in Uruguay" });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole("link", { name: "Uruguay" }).first()).toHaveAttribute("href", "/country/uruguay");
@@ -88,12 +81,11 @@ test("the party picture changes country, and the table finds a party without its
   needsRecords();
   await open(page, "/parties");
   const figure = page.getByRole("figure", { name: /experts placed parties/ });
-  const country = figure.getByRole("combobox", { name: "Country" });
-  await country.selectOption({ label: "Germany" });
+  await chooseCountry(figure, "Find a country in the chart", "Germany");
   await expect(figure.getByRole("status").first()).toContainText(/^Germany: of \d+ placed parties/);
   await expect(figure.locator(".chart-label:visible", { hasText: /CDU|SPD/ }).first()).toBeVisible();
   // Its two parties carry one record between them, so neither is drawn and the page says why.
-  await country.selectOption({ label: "Slovenia" });
+  await chooseCountry(figure, "Find a country in the chart", "Slovenia");
   await expect(figure).toContainText("No party of Slovenia has a position that can be drawn");
   await expect(figure).toContainText("Social Democrats (SD): shares one coded record with another party");
   await page.getByRole("searchbox", { name: /Search parties/ }).fill("uruguay");
@@ -111,7 +103,7 @@ test("a leader is found by the name in their own alphabet", async ({ page }) => 
 
 test("one country's memberships separate no from not known", async ({ page }) => {
   await open(page, "/organizations");
-  await choose(page, "See one country's memberships", "Uruguay");
+  await chooseCountry(page, "See one country's memberships", "Uruguay");
   const table = page.getByRole("table");
   await expect(table.getByRole("row", { name: /^UN / })).toContainText("Member");
   await expect(table.getByRole("row", { name: /^EU / })).toContainText("Not a member");

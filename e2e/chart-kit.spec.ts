@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
+import { chooseCountry } from "./harness/country-search";
 import { partPath } from "./harness/design-system";
 import { expect, test, waitForReactHydration } from "./harness/fixtures";
 
@@ -125,12 +126,15 @@ test("with reduced motion no drawing is held back", async ({ page }) => {
 
 test("choosing another country names its parties and says which are left out", async ({ page }) => {
   const chart = (await open(page, "PartyScatter", "Example: one country’s parties among all the others"));
-  const country = chart.getByLabel("Country", { exact: true });
-  await waitForReactHydration(country);
-  await country.selectOption("cedar");
+  const field = "Find a country in the chart";
+  await waitForReactHydration(chart.getByRole("combobox", { name: field }));
+  await chooseCountry(chart, field, "Cedar");
   await expect(chart.locator(".chart-label:visible", { hasText: "Liberal Forum, 2017" })).toHaveCount(1);
   await expect(chart.getByRole("status")).toContainText("Cedar: 4 parties");
   await expect(chart).toContainText("Independents: no coded position");
+  // One with nothing to draw can be asked for too, and says why.
+  await chooseCountry(chart, field, "Dogwood");
+  await expect(chart.getByRole("status")).toContainText("No party of Dogwood has a position that can be drawn.");
 });
 
 test.describe("on a phone", () => {

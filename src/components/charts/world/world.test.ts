@@ -3,6 +3,7 @@ import "./ignore-assets";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -10,7 +11,8 @@ import { stackMarks } from "./ElectionCalendar";
 import { CoverageMatrix, ElectionCalendar, incomeLayer, MembershipMap, regimeLayer, WorldMap, type Contest, type Roster } from ".";
 import { gapStep } from "./CoverageMatrix";
 
-const render = (element: ReactElement) => renderToStaticMarkup(element);
+/** The country search asks for the router. */
+const render = (element: ReactElement) => renderToStaticMarkup(h(AppRouterContext.Provider, { value: {} as never }, element));
 /** Text as a reader meets it, tags removed. */
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 const tableOf = (html: string) => text(html.slice(html.indexOf("<table"), html.indexOf("</table>")));
@@ -93,7 +95,8 @@ test("names are in alphabetical order for a reader, not for a computer", () => {
 });
 
 test("shapes come from a file: no outline is in the page", () => {
-  assert.doesNotMatch(world(values), / d="/);
+  const icons = /<svg[^>]*class="lucide[^>]*>.*?<\/svg>/g;
+  assert.doesNotMatch(world(values).replaceAll(icons, ""), / d="/);
 });
 
 test("without scripts the map is drawn and no control promises what it cannot do", () => {

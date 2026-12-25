@@ -1,4 +1,5 @@
 /** EXP-022 — reduced-motion behavior across editorial, map, menu, and dialogs. */
+import { chooseCountry } from "./harness/country-search";
 import {
   needsRecords,
   test,
@@ -55,7 +56,7 @@ test.describe("EXP-022 — reduced motion", () => {
     await income.check({ force: true });
     await expect(brazil).not.toHaveAttribute("style", before ?? "");
     expect(await transitionDuration(brazil)).toBe("0s");
-    await map.getByRole("combobox", { name: "Find a country" }).selectOption("FRA");
+    await chooseCountry(map, "Find a country on the map", "France");
     await expect(map.locator(".world-reading__name")).toHaveText("France");
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

@@ -127,7 +127,7 @@ Contracts that a part's entry on `/design-system` does not show:
 - **Dates and numbers**: `formatPublicDate` and `formatPublicNumber` in `src/lib/i18n/presentation.ts`. Dates are UTC, and clock times say so.
 - **Color in charts**: a country chart is never black and grey. Amounts take `CHART_AMOUNT`, publishers `publisherColor()`, branches `BRANCH_COLORS`, parties their slot, and the country being read `CHART_SELECTED`. Ink is for words, rules, and majority lines.
 - **Parts no page uses yet** are listed under `waiting` in `scripts/dead-code-baseline.json` with the page they are for.
-- **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong.
+- **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong. On a map or a chart `onSelect` shows the choice in place; over a long table of countries it is `findCountry` on `DataTable`. A `Select` of countries only filters among other filters, or stands in a form that works without scripts.
 - **The header's links** live in `src/components/exploreNavItems.ts`, `src/components/indexNavItems.ts`, `src/components/methodologyNavItems.ts`, and `src/components/editorialNavItems.ts`, read by the wide bar and the phone menu alike.
 - **The almanac**: `src/lib/almanac/build.ts` puts every stored value in exactly one row, and `src/lib/almanac/plan.ts` says which subject a heading goes under.
 - **Charts**: import from `@/components/charts` or one of its families, which load their own styles. The headline states the finding, and the source stands with the figure.

@@ -1,7 +1,8 @@
 "use client";
 
+import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { IntentLink } from "@/components/IntentLink";
-import { useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { Button } from "@/components/editorial/Button";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
@@ -12,7 +13,6 @@ import { ControlStrip } from "./ControlStrip";
 import { useLayerChoice } from "./LayerChoice";
 import { hasPlace, viewFor, WORLD_VIEWS, type WorldView } from "./layout";
 import { MapStage, type MapFill, type MapGroup, type MapPlace } from "./MapStage";
-import { Select } from "@/components/editorial/Field";
 
 export interface KeyEntry extends MapGroup {
   /** Countries in the group that belong to the total. */
@@ -55,6 +55,8 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
   const interactive = useInteractive();
   const choice = useLayerChoice();
   const mapRef = useRef<HTMLDivElement>(null);
+  const findRef = useRef<HTMLInputElement>(null);
+  const options = useMemo(() => places.map(({ iso3, name, href }) => ({ slug: href?.split("/").at(-1) ?? iso3, iso3, name })), [places]);
   const [selected, setSelected] = useState<string | null>(defaultSelected ?? null);
   const [view, setView] = useState<WorldView>(defaultView);
   const [pinned, setPinned] = useState<string | null>(null);
@@ -103,16 +105,31 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
       </div>
       <div className="world__reading">
         <div className="world-finder">
-          <Select
-            inline
-            label="Find a country"
-            value={selected ?? ""}
-            options={[{ value: "", label: "None selected" }, ...places.map(({ iso3, name }) => ({ value: iso3, label: name }))]}
-            onValueChange={(iso3) => {
-              setSelected(iso3 || null);
-              if (iso3) setView(viewFor(iso3, view, mapRef.current?.clientWidth ?? 0));
+          <CountrySearchCombobox
+            fieldRef={findRef}
+            countries={options}
+            placeholder="Find a country"
+            ariaLabel="Find a country on the map"
+            onSelect={({ iso3 }) => {
+              if (!iso3) return;
+              setSelected(iso3);
+              setView(viewFor(iso3, view, mapRef.current?.clientWidth ?? 0));
             }}
           />
+          {place ? (
+            <Button
+              variant="quiet"
+              size="sm"
+              aria-label={`Clear ${place.name}`}
+              onClick={() => {
+                setSelected(null);
+                // The button leaves with what it cleared.
+                findRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              Clear
+            </Button>
+          ) : null}
         </div>
         <div className="world-reading" role="status" style={{ "--world-rows": (places[0]?.rows.length ?? 0) + (places[0]?.facts?.length ?? 0) } as CSSProperties}>
           {place ? (
@@ -131,7 +148,7 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
               ) : null}
             </>
           ) : interactive ? (
-            <p>Select a country on the map to read it here.</p>
+            <p>Select a country on the map, or find it by name, to read it here.</p>
           ) : null}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import "@/components/charts/world/ignore-assets";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -34,7 +35,7 @@ function party(country: string, name: string, more: Partial<BrowserParty> & { pl
 }
 const modelOf = (parties: BrowserParty[]) => buildPartyBrowserModel({ parties, withheldChambers: [], facets: partyBrowserFacets(parties) });
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-const positions = (parties: BrowserParty[]) => words(renderToStaticMarkup(createElement(PartyPositions, { parties })));
+const positions = (parties: BrowserParty[]) => words(renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, createElement(PartyPositions, { parties }))));
 
 test("a party in two chambers is one dot, sized by its share of the lower one", () => {
   const rows = [party("Aland", "Greens", { chamber: "Senate", chamberType: "upper", seatShare: 0.6, placed: [-1, 0.2, 2018] }), party("Aland", "Greens", { seatShare: 0.4, placed: [-1, 0.2, 2018] })];

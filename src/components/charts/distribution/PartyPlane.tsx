@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CHART_CONTEXT } from "@/lib/charts/palette";
 import type { Tick } from "@/lib/charts/scales";
 import { ChartReadout } from "../ChartReadout";
@@ -9,7 +10,6 @@ import { ChartKey, Legend } from "../Legend";
 import { PlotDot, PlotLabel } from "../marks";
 import { Plot } from "../Plot";
 import { HEIGHT, nameLayers, PLANE_LAYOUTS, RADIUS } from "./name-layers";
-import { Select } from "@/components/editorial/Field";
 
 /** A party whose position can be drawn, with everything a reader sees of it already in words. */
 export interface PlacedParty {
@@ -50,24 +50,20 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
   const { name: countryName = country, leftOut = "", finding } = countries.find(({ key }) => key === country) ?? {};
   const chosen = parties.filter((party) => party.country === country);
   const others = parties.filter((party) => party.country !== country);
+  const said = finding ?? (chosen.length > 0 ? `${countryName}: ${chosen.length} ${chosen.length === 1 ? "party" : "parties"} drawn.` : null);
   const layers = nameLayers(chosen.map((party) => ({ key: party.id, label: `${party.name}, ${party.values[2]}`, x: party.x, y: party.y, r: party.r })));
   const nameOf = new Map(countries.map(({ key, name }) => [key, name]));
   const axisNames = [x.label, y.label, "Coded for"];
   const byLabel = new Map(chosen.map((party) => [`${party.name}, ${party.values[2]}`, party]));
   // A country whose every position is left out can still be asked for, and says why.
-  const drawable = new Set(parties.map((party) => party.country));
-  const option = ({ key, name }: { key: string; name: string }) => <option key={key} value={key}>{name}</option>;
-  const empty = countries.filter(({ key }) => !drawable.has(key));
+  const options = useMemo(() => countries.map(({ key, name }) => ({ slug: key, name })), [countries]);
   return (
     <>
       <div className="chart-scatter__controls">
-        <Select inline label="Country" value={country} onValueChange={setCountry}>
-          {countries.filter(({ key }) => drawable.has(key)).map(option)}
-          {empty.length > 0 ? <optgroup label="No position to draw">{empty.map(option)}</optgroup> : null}
-        </Select>
+        <CountrySearchCombobox countries={options} placeholder="Find a country" ariaLabel="Find a country in the chart" onSelect={({ slug }) => setCountry(slug)} />
         <Legend items={[{ label: "Parties of other countries", color: CHART_CONTEXT, shape: "dot", value: others.length }]} />
       </div>
-      {finding ? <p className="chart-scatter__finding" role="status">{finding}</p> : null}
+      {said ? <p className="chart-scatter__finding" role="status">{said}</p> : null}
       <ChartReadout
         label={label}
         onLoad={onLoad}
@@ -101,7 +97,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
         )}
       </ChartReadout>
       {chosen.length === 0 || leftOut ? (
-        <div className="chart-figure__notes" role={finding ? undefined : "status"}>
+        <div className="chart-figure__notes" role={said ? undefined : "status"}>
           {chosen.length === 0 ? <p>No party of {countryName} has a position that can be drawn.</p> : null}
           {leftOut ? <p>Not drawn for {countryName}. {leftOut}.</p> : null}
         </div>

@@ -7,7 +7,7 @@ import { OTHER_NAMES } from "@/lib/jurisdictions/reader-names";
 export interface CountrySearchMatchable {
   slug: string;
   name: string;
-  iso2: string | null;
+  iso2?: string | null;
   iso3?: string | null;
   capital?: string | null;
 }

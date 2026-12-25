@@ -41,7 +41,7 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
     equivalent: "Table of every layer under the map, one row for each country",
     provenance: "Numbered notes with the publisher, edition, day read, and terms of each layer",
     missingness: "Map-eligible sovereign-state scope and explicit no-data rows",
-    keyboard: "Arrow keys move between countries on the map; a country selector and the table are the complete non-pointer path",
+    keyboard: "Arrow keys move between countries on the map; a country search and the table are the complete non-pointer path",
     dataAccess: "permitted-download",
     dataAccessPath: "/downloads/civica-atlas-2026-07-11.json.gz",
   },
