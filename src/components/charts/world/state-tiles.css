@@ -179,7 +179,8 @@
     line-height: 1;
   }
 
-  /* A code is there before its tile: until then it takes the page's own ink. */
+  /* A code is there before its tile: until then it takes the page's own ink. It
+     changes at once, because half way between two inks it would read on neither. */
   .state-tile__mark[data-empty] > .state-tile__code,
   [data-motion] .state-tile__code {
     color: var(--ink-1);
@@ -195,10 +196,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .state-tile__code {
-      transition: color var(--duration-base) var(--ease-out);
-    }
-
     .state-tiles__list > li {
       transition: opacity var(--duration-base) var(--ease-out);
     }
