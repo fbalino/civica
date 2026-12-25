@@ -1,7 +1,7 @@
 import { StripDistribution } from "@/components/charts/distribution";
 import { SourceDot } from "@/components/SourceDot";
 import { medianFinding } from "@/lib/country/data-findings";
-import type { EvidenceFieldRow } from "@/lib/db/queries-evidence-field";
+import type { EvidenceValue } from "@/lib/governance-evidence/measures";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 
@@ -15,19 +15,22 @@ const STRIPS = [
   { sourceId: "transparency_intl", indicatorId: "score", label: "Corruption Perceptions Index, Transparency International, 0 to 100", domain: [0, 100], format: undefined },
 ] as const;
 
+/** Every state's figures by measure ("vdem:v2x_libdem"), as `getGovernanceEvidenceWorld` reads them. */
+type World = Readonly<Record<string, readonly EvidenceValue[]>>;
+
 /** How many of the scales have the country on them. */
-export const scalesWith = (slug: string, field: readonly EvidenceFieldRow[]) =>
-  STRIPS.filter(({ sourceId, indicatorId }) => field.some((row) => row.slug === slug && row.sourceId === sourceId && row.indicatorId === indicatorId)).length;
+export const scalesWith = (slug: string, world: World) =>
+  STRIPS.filter(({ sourceId, indicatorId }) => world[`${sourceId}:${indicatorId}`]?.some(({ key }) => key === slug)).length;
 
 /**
  * The country among every sovereign state, measure by measure on each
  * publisher's scale. It shows a place and prints no rank.
  */
-export function AmongStates({ slug, countryName, year, field, retrieved }: {
+export function AmongStates({ slug, countryName, year, world, retrieved }: {
   slug: string;
   countryName: string;
   year: number;
-  field: readonly EvidenceFieldRow[];
+  world: World;
   retrieved: (sourceId: string) => string | null;
 }) {
   const strips = STRIPS.map(({ sourceId, indicatorId, label, domain, format }) => ({
@@ -35,7 +38,7 @@ export function AmongStates({ slug, countryName, year, field, retrieved }: {
     label,
     domain: [domain[0], domain[1]] as [number, number],
     format,
-    values: field.filter((row) => row.sourceId === sourceId && row.indicatorId === indicatorId).map((row) => ({ key: row.slug, name: row.name, value: row.value })),
+    values: (world[`${sourceId}:${indicatorId}`] ?? []).map(({ key, name, value }) => ({ key, name, value })),
   }));
   const finding = medianFinding(strips.map(({ values }) => ({ own: values.find(({ key }) => key === slug)?.value ?? null, values: values.map(({ value }) => value) })));
   return (

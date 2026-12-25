@@ -15,7 +15,7 @@ import {
 } from "@/lib/db/queries-country-source-dates";
 import { getScoresForJurisdiction } from "@/lib/db/queries-scores";
 import { isCiReleaseConsistencyError } from "@/lib/ci/release-selection";
-import { getEvidenceField } from "@/lib/db/queries-evidence-field";
+import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import {
   billsCoverageMessage,
@@ -176,7 +176,7 @@ export default async function CountryCivicaDataTab({
     sourceRows,
     conditionsReleaseResult,
     countrySourceDates,
-    evidenceFieldResult,
+    evidenceWorldResult,
     conditionsExtremesResult,
   ] = await Promise.all([
     // With a configured database any failed read aborts the cached render,
@@ -233,7 +233,7 @@ export default async function CountryCivicaDataTab({
       fallbackWithoutDatabase(() => new Map<string, Date>()),
     ),
     // Every sovereign state in the same frozen release, to place this one.
-    captureAtlasSurfaceQuery(() => getEvidenceField(), {
+    captureAtlasSurfaceQuery(() => getGovernanceEvidenceWorld(), {
       rethrow: isCachedRenderFailure,
     }),
     // The lowest and the highest state on each conditions figure.
@@ -281,7 +281,7 @@ export default async function CountryCivicaDataTab({
   // (APR-D179): a retrieval clock, never a publisher's date.
   const retrieved = (sourceId: string): string | null =>
     countrySourceDates.get(sourceId)?.toISOString() ?? null;
-  const evidenceField = atlasSurfaceQueryValue(evidenceFieldResult);
+  const evidenceWorld = atlasSurfaceQueryValue(evidenceWorldResult);
   const conditionsExtremes =
     atlasSurfaceQueryValue(conditionsExtremesResult) ?? [];
   const wikidataRetrievedAt = retrieved("wikidata");
@@ -340,7 +340,7 @@ export default async function CountryCivicaDataTab({
     ),
     rankings: (
       <>
-        {evidenceFieldResult.status === "unavailable" ? (
+        {evidenceWorldResult.status === "unavailable" ? (
           <Notice tone="warning">
             The figures of the other states are temporarily unavailable.
           </Notice>
@@ -349,7 +349,7 @@ export default async function CountryCivicaDataTab({
             slug={slug}
             countryName={jurisdiction.name}
             year={governanceEvidence.year}
-            field={evidenceField ?? []}
+            world={evidenceWorld ?? {}}
             retrieved={retrieved}
           />
         )}
@@ -462,7 +462,7 @@ export default async function CountryCivicaDataTab({
     governanceEvidenceResult.status === "available" && !governanceEvidence;
   const estimates =
     governanceEvidence?.rows.filter(({ value }) => value !== null).length ?? 0;
-  const scales = scalesWith(slug, evidenceField ?? []);
+  const scales = scalesWith(slug, evidenceWorld ?? {});
   const seriesHeld = (indicatorHistory ?? []).filter(
     ({ points }) => points.length > 0,
   );
@@ -534,7 +534,7 @@ export default async function CountryCivicaDataTab({
     absentById["governance-evidence"] = `No publisher in this release has a figure for ${place} in ${governanceEvidence.year}. That is their scope, and says nothing about the place.`;
   }
   if (
-    evidenceFieldResult.status === "available" &&
+    evidenceWorldResult.status === "available" &&
     scales === 0 &&
     scoresRowsResult.status === "available" &&
     !scoresRows?.length

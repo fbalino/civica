@@ -37,6 +37,7 @@ export const INDEX_PROTECTED_FILES: ReadonlyArray<{
   { path: "src/lib/db/queries-peer-grouping.ts", category: "input" },
   { path: "src/lib/db/queries-scores.ts", category: "input" },
   { path: "src/lib/db/queries-governance-evidence.ts", category: "input" },
+  { path: "src/lib/db/queries-governance-evidence-world.ts", category: "input" },
   { path: "src/lib/pulse/v2/country-resolver.ts", category: "input" },
   { path: "src/lib/pulse/v2/jurisdiction-entities.ts", category: "input" },
   { path: "src/lib/data/production-adapter-registry.ts", category: "input" },

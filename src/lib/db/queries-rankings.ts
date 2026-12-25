@@ -10,16 +10,10 @@ import { resultRows, toIso } from "./rows";
  * provenance (source id + retrieved date) so the page can render a
  * per-column `<SourceDot>`. Consumers sort client-side.
  *
- * Two provenance layers are unioned per country:
- *  - Structural / factbook facts from `country_facts`, deduped to one
- *    canonical row per (jurisdiction, fact_key) with the same DISTINCT ON
- *    rule as `rankCountriesByFact` (prefer status='active', then newest
- *    vintage) so a second source row can never inflate or repeat a value.
- *  - Governance scores from the beta Civica Index: the composite
- *    (`ci_composite_scores`) plus the four normalized 0-100 dimension
- *    scores (`ci_dimension_scores`), both pinned to `methodology_version =
- *    'beta'` at the latest available quarter (see the CI read-query
- *    invariant — a v1.0/beta mix double-counts).
+ * The figures are facts from `country_facts`, one canonical row per
+ * (jurisdiction, fact_key): DISTINCT ON prefers status='active', then the
+ * newest vintage, so a second source row can never inflate or repeat a value.
+ * No Civica Index score is read here.
  *
  * A metric a country lacks is simply absent from `metrics`; the UI renders
  * an em-dash. Only sovereign states are included.
