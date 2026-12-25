@@ -47,6 +47,20 @@
     text-wrap: pretty;
   }
 
+  /* Six ways on, three to a column, each with its words under it. */
+  @media (min-width: 768px) {
+    .home #holds .link-rows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-10);
+    }
+
+    .home #holds .link-rows > li {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+  }
+
   /* ── A few countries ─────────────────────────────────────────────── */
   .briefs {
     margin: 0;

@@ -78,7 +78,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
           {[...classes.values()].sort((a, b) => publisherOrder(a.label) - publisherOrder(b.label)).map(({ label, color, round }) => (
             <li key={label}><ClassMark color={color} round={round} /> {label}</li>
           ))}
-          <li><ClassMark color={null} /> Not classed by {classedBy}</li>
+          <li><ClassMark color={null} /> No {classedBy} class on record</li>
         </ul>
       ) : null}
       {[...groups].map(([each, entries]) => (
@@ -95,7 +95,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
               const statusLabel = country.status && country.status.label !== DEFAULT_STATUS_LABEL ? country.status.label : null;
               return (
                 <li key={country.id ?? country.slug}>
-                  <Link href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`} className="country-directory__item" data-apart={statusLabel ? "" : undefined} prefetch={false}>
+                  <Link href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`} className="country-directory__item" data-apart={country.status && country.status.type !== "sovereign_state" ? "" : undefined} prefetch={false}>
                     {country.classed === undefined ? (
                       <span className="country-directory__flag" aria-hidden="true">
                         <CountryFlag iso2={country.iso2} size={20} decorative />

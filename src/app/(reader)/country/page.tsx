@@ -5,6 +5,8 @@ import {
   FactbookAlmanac,
   type FactbookAlmanacCountry,
 } from "@/components/factbook/FactbookAlmanac";
+import { regimeYearWords } from "@/lib/atlas/layer-edition";
+import { readerName } from "@/lib/jurisdictions/reader-names";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/countries.css";
 
@@ -14,9 +16,9 @@ import "@/app/styles/routes/countries.css";
 // `.factbook-landing-*` classes in styles/shells.css.
 
 export const metadata: Metadata = {
-  title: "Countries & Areas — Reference Dossiers",
+  title: "Countries and territories",
   description:
-    "Browse reference dossiers for every country and territory on Earth: government, geography, people, and economy from the CIA World Factbook with Civica governance overlays.",
+    "Every country and territory from A to Z, with its status. Each page covers how the place is governed, who leads it, its people, and its economy, with the sources.",
   alternates: { canonical: "https://civicaatlas.org/country" },
 };
 
@@ -27,8 +29,9 @@ export const revalidate = 2592000;
 export default async function CountryIndexPage() {
   let countries: FactbookAlmanacCountry[] = [];
   let catalogAvailable = false;
+  let regimeYears = regimeYearWords({ upstreamVintageLabel: null });
   try {
-    const [rows, filterFacts] = await Promise.all([
+    const [rows, { facts: filterFacts, regimeEdition }] = await Promise.all([
       getReferenceJurisdictionList(),
       getAlmanacFilterFacts(),
     ]);
@@ -37,7 +40,7 @@ export default async function CountryIndexPage() {
       return {
         id: row.id,
         slug: row.slug,
-        name: row.name,
+        name: readerName(row.slug, row.name),
         iso2: row.iso2,
         iso3: row.iso3,
         capital: row.capital,
@@ -50,6 +53,7 @@ export default async function CountryIndexPage() {
         status: row.status,
       };
     });
+    regimeYears = regimeYearWords({ upstreamVintageLabel: regimeEdition });
     catalogAvailable = true;
   } catch (error) {
     // A failed read aborts the cached render (PLT-033). Without a configured
@@ -64,6 +68,7 @@ export default async function CountryIndexPage() {
     <FactbookAlmanac
       countries={countries}
       catalogAvailable={catalogAvailable}
+      regimeYears={regimeYears}
     />
   );
 }

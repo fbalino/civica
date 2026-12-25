@@ -3,6 +3,7 @@
 import { Button } from "@/components/editorial/Button";
 import { MultiSelect } from "@/components/editorial/MultiSelect";
 import { Toggle } from "@/components/editorial/Toggle";
+import { REGIME_CLASSES } from "@/lib/charts/palette";
 import { X } from "lucide-react";
 
 /* ── Filter model ───────────────────────────────────────────────────────
@@ -48,20 +49,15 @@ const INCOME_OPTIONS: FilterOption[] = [
   { value: "High income", label: "High income" },
 ];
 
-/* V-Dem Regimes of the World — canonical Title Case labels. */
-const REGIME_OPTIONS: FilterOption[] = [
-  { value: "Closed Autocracy", label: "Closed Autocracy" },
-  { value: "Electoral Autocracy", label: "Electoral Autocracy" },
-  { value: "Electoral Democracy", label: "Electoral Democracy" },
-  { value: "Liberal Democracy", label: "Liberal Democracy" },
-];
+/* V-Dem's classes in V-Dem's order, named as in the key over the list. */
+const REGIME_OPTIONS: FilterOption[] = REGIME_CLASSES.map(({ key, label }) => ({ value: key, label }));
 
 /* The hero's multi-select region chips are the region filter; the WB-region
    dropdown was a near-duplicate lens and is intentionally NOT rendered (the
    'region' FilterCategory stays in the model for URL compat). */
 const FILTER_GROUPS: FilterGroupDef[] = [
   { category: "income", legend: "Income group", options: INCOME_OPTIONS },
-  { category: "regime", legend: "Regime type", options: REGIME_OPTIONS },
+  { category: "regime", legend: "Regime", options: REGIME_OPTIONS },
 ];
 
 /** True when a country satisfies the active filters (AND across categories,

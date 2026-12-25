@@ -11,7 +11,7 @@ export interface ElectionRecord {
   eventSourceUrl: string | null;
 }
 
-export type VoteSource = "wikidata" | "cia_factbook";
+export type VoteSource = "wikidata" | "cia_factbook" | "ipu_parline";
 
 /** One day or month at the polls in one country. */
 export interface NextVote<Country> {
@@ -28,13 +28,24 @@ export interface NextVote<Country> {
   sources: readonly VoteSource[];
   /** The record of the event itself. */
   recordUrl: string | null;
+  /** Expected this month by an edition that is months old: it may be over, or moved. */
+  unconfirmed: boolean;
+}
+
+/** A vote due in a year, with no month on record. */
+export interface YearVote<Country> {
+  country: Country;
+  year: number;
+  /** "president", "legislature": in lower case, to stand after the country. */
+  office: string;
+  source: VoteSource;
 }
 
 export interface NextVotes<Country> {
   /** In date order. */
   dated: NextVote<Country>[];
   /** Countries with a vote due in a year, and no day or month on record for that year. */
-  yearOnly: { country: Country; year: number }[];
+  yearOnly: YearVote<Country>[];
 }
 
 interface Contest {
@@ -80,7 +91,8 @@ export function nextVotes<Country extends { id: string; name: string }>({ countr
       const kind = kindOf(election.electionType);
       return kind && election.electionDate ? [{ kind, date: election.electionDate.slice(0, 10), of: audit.temporalClass, from: audit.evidence.sourceId, url: eventSourceUrl }] : [];
     });
-    const dueYears = records.filter(({ of }) => of === "projection_due").map(({ date }) => year(date));
+    const due = records.filter(({ of, date }) => of === "projection_due" && ahead(year(date))).map(({ kind, date }) => ({ kind, year: year(date) }));
+    const dueYears = due.map((each) => each.year);
     const electedSince = records.some(({ kind, of, date }) => kind === "chamber" && of === "historical" && date > factbookEdition);
     const all = factbook.get(country.id) ?? [];
     const expected = all.filter(({ kind, date }) => ahead(date) && (kind === "executive" || !electedSince || dueYears.includes(year(date))));
@@ -93,7 +105,7 @@ export function nextVotes<Country extends { id: string; name: string }>({ countr
       if (same.length > 0) same.forEach((contest) => { contest.wikidata = { date, url }; });
       else contests.push({ kind, office: kind === "executive" ? "President" : "Legislature", voters: null, factbook: null, wikidata: { date, url } });
     }
-    return { country, chambers, contests, dueYears: dueYears.filter((due) => ahead(due)) };
+    return { country, chambers, contests, due };
   });
 
   const dated = read.flatMap(({ country, chambers, contests }) => {
@@ -105,16 +117,20 @@ export function nextVotes<Country extends { id: string; name: string }>({ countr
       const key = precision(date) === "day" ? date : ([...groups.keys()].find((each) => each.startsWith(date)) ?? date);
       groups.set(key, [...(groups.get(key) ?? []), contest]);
     }
-    return [...groups].map(([date, group]) => describe(country, date, group, chambers, today));
+    return [...groups].map(([date, group]) => describe(country, date, group, chambers, { today, factbookEdition }));
   });
   // A month with no day comes after the days of that month: it may be any of them.
   const end = (date: ChartDate) => chartDateInterval(date).end;
   dated.sort((a, b) => end(a.date) - end(b.date) || start(b.date) - start(a.date) || a.country.name.localeCompare(b.country.name, "en"));
 
-  const yearOnly = read.flatMap(({ country, contests, dueYears }) => {
+  const yearOnly = read.flatMap(({ country, contests, due }) => {
     const known = new Set(contests.filter((contest) => precision(shownDate(contest)) !== "year").map((contest) => year(shownDate(contest))));
-    const years = new Set([...contests.map((contest) => year(shownDate(contest))), ...dueYears]);
-    return [...years].filter((each) => !known.has(each)).map((each) => ({ country, year: each }));
+    const printed = contests.filter((contest) => precision(shownDate(contest)) === "year").map((contest) => ({ kind: contest.kind, office: contest.office.toLowerCase(), year: year(shownDate(contest)), source: "cia_factbook" as const }));
+    // The length of a term says that a legislature is due, not which chamber.
+    const worked = due.filter((each) => !printed.some(({ kind, year: same }) => kind === each.kind && same === each.year));
+    return [...Map.groupBy([...printed, ...worked.map(({ kind, year: when }) => ({ kind, office: kind === "chamber" ? "legislature" : "president", year: when, source: "ipu_parline" as const }))], (each) => each.year)]
+      .filter(([when]) => !known.has(when))
+      .map(([when, votes]) => ({ country, year: when, office: joinWords([...new Set(votes.map(({ office }) => office))]), source: votes[0].source }));
   });
   yearOnly.sort((a, b) => a.year - b.year || a.country.name.localeCompare(b.country.name, "en"));
   return { dated, yearOnly };
@@ -140,16 +156,17 @@ function votersOf(group: readonly Contest[]): string | null {
   return `${chambers}; the ${office} ${own === executive ? `by ${executive === "Voters" ? "the voters" : executive.toLowerCase()}` : own}`;
 }
 
-function describe<Country extends { name: string }>(country: Country, date: string, group: readonly Contest[], chambers: number, today: string): NextVote<Country> {
+function describe<Country extends { name: string }>(country: Country, date: string, group: readonly Contest[], chambers: number, { today, factbookEdition }: { today: string; factbookEdition: string }): NextVote<Country> {
   const recorded = group.find(({ wikidata }) => wikidata);
   const other = recorded?.factbook ?? null;
   const day = precision(date) === "day";
+  const unconfirmed = !recorded && !day && today.startsWith(date);
   let certainty: string;
   if (recorded) {
     const covers = other !== null && date.startsWith(String(other));
     certainty = `Tentative day, from Wikidata.${other === null ? "" : covers ? (precision(other) === "day" ? " The Factbook gives the same day." : " The Factbook gives the same month.") : ` Sources differ: the Factbook says ${formatChartDate(other)}.`}`;
   } else if (!day) {
-    certainty = today.startsWith(date) ? "This month, on a day not on record. From the Factbook." : "Month only, from the Factbook.";
+    certainty = unconfirmed ? `Expected this month, as of ${formatChartDate(factbookEdition.slice(0, 7))}. Not confirmed since.` : "Month only, from the Factbook.";
   } else {
     const without = group.filter((contest) => precision(shownDate(contest)) !== "day");
     certainty = without.length === 0 ? "Day from the Factbook." : `Day from the Factbook for the ${group.find((contest) => !without.includes(contest))!.office.toLowerCase()}; only the month for the rest.`;
@@ -163,5 +180,6 @@ function describe<Country extends { name: string }>(country: Country, date: stri
     certainty,
     sources: [...(recorded ? (["wikidata"] as const) : []), ...(group.some(({ factbook }) => factbook !== null) ? (["cia_factbook"] as const) : [])],
     recordUrl: recorded?.wikidata?.url ?? null,
+    unconfirmed,
   };
 }

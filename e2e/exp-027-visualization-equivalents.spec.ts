@@ -13,11 +13,11 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await page.goto("/atlas?layer=income", { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
 
-    const figure = page.getByRole("figure", { name: /^V-Dem counts/ });
+    const figure = page.getByRole("figure", { name: /states are high income in the World Bank’s groups$/ });
     await expect(figure.getByRole("application")).toBeVisible();
     await figure.locator(".chart-figure__source").scrollIntoViewIfNeeded();
     await expect(
-      figure.getByRole("link", { name: /Download the permitted Atlas release/ }),
+      figure.getByRole("link", { name: /Download the atlas data/ }),
     ).toHaveAttribute("href", "/downloads/civica-atlas-2026-07-11.json.gz");
 
     const tableToggle = figure.locator("summary", { hasText: "Show this chart as a table" });

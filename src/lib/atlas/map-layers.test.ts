@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { incomeLayer, regimeLayer } from "@/components/charts/world/layers";
-import { atlasLayerEdition } from "./layer-edition";
+import { atlasLayerEdition, regimeYearWords } from "./layer-edition";
 import { ATLAS_LAYER_KEYS } from "./map-layers";
 
 const data = { values: {}, source: "" };
@@ -29,4 +29,10 @@ test("the edition of a layer is said in words, and an unknown label as it is sto
   assert.equal(edition("WB Country Classifications FY2026"), "Classification for fiscal year 2026");
   assert.equal(edition("Something new"), "Something new");
   assert.equal(edition(null), "Edition not on record");
+});
+
+test("a class says which year it describes, and never the stored release date", () => {
+  assert.equal(regimeYearWords({ upstreamVintageLabel: "V-Dem v14 (via QoG CS Jan26)" }), "2022 or the nearest year with data");
+  assert.equal(regimeYearWords({ upstreamVintageLabel: "V-Dem v16" }), "a year its source file does not give");
+  assert.equal(regimeYearWords({ upstreamVintageLabel: null }), "a year its source file does not give");
 });

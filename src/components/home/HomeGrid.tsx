@@ -14,14 +14,14 @@ import { PageSection } from "@/components/editorial/PageSection";
 import { SourceComparison } from "@/components/sources/SourceComparison";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
-import { atlasLayerEdition } from "@/lib/atlas/layer-edition";
+import { atlasLayerEdition, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
-import { regimeMark } from "@/lib/country/regime-mark";
+import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { calendarDate } from "@/lib/elections/date-status";
-import type { NextVote } from "@/lib/elections/next-votes";
+import type { NextVote, YearVote } from "@/lib/elections/next-votes";
 import { loadHome, type CountryBrief, type HomeData, type HomeState } from "@/lib/home/load";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
@@ -37,7 +37,7 @@ const FIRST_VOTES = 8;
 const exampleNote = (sourceId: string) => (sourceId === "cia_factbook" ? sourceId : `example-${sourceId}`);
 
 /** Every publisher the page may cite. Each is numbered when it is first cited. */
-function publishersOf({ layers, example, leadersReadAt, wikidataElectionsReadAt, briefs }: HomeData) {
+function publishersOf({ layers, example, leadersReadAt, wikidataElectionsReadAt, termsReadAt, briefs }: HomeData) {
   const compared = Object.fromEntries(
     (example?.panel.rows ?? []).map((row): [string, PublisherSource] => [
       exampleNote(row.sourceId),
@@ -56,6 +56,7 @@ function publishersOf({ layers, example, leadersReadAt, wikidataElectionsReadAt,
     income: { source: "world_bank", name: "World Bank, income groups", edition: atlasLayerEdition(layers.income), retrievedAt: layers.income.lastSyncedAt, url: "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519" },
     leaders: { source: "wikidata", name: "Wikidata, officeholders", edition: "Current record", retrievedAt: leadersReadAt, url: "https://www.wikidata.org/" },
     wikidata: { source: "wikidata", name: "Wikidata, elections", edition: "Current record", retrievedAt: wikidataElectionsReadAt, url: "https://www.wikidata.org/" },
+    terms: { source: "ipu_parline", name: "IPU Parline, last elections and length of terms", edition: "Current record", retrievedAt: termsReadAt, url: "https://data.ipu.org/" },
     cia_factbook: { source: "cia_factbook", name: "CIA World Factbook", edition: "Archived edition of January 2026", retrievedAt: CIA_FACTBOOK_RETRIEVED_AT, url: "https://github.com/factbook/factbook.json" },
   } satisfies Record<string, PublisherSource>;
 }
@@ -64,6 +65,7 @@ const CALCULATIONS = {
   classes: "Civica counted the sovereign states in each class.",
   gap: CALCULATION_NOTES.gap,
   recent: "Civica counted the heads of government by the year they took office.",
+  due: "Civica added the length of a term to the last election to find the year the next one is due.",
 };
 
 /** A country's name with the mark of its class. The name says the country; the mark repeats what the tiles show. */
@@ -73,7 +75,7 @@ function Marked({ country: { name, slug, regime } }: { country: Pick<HomeState, 
     <span className="marked-country">
       <ClassMark color={classed?.color ?? null} round={classed?.round} />
       <Link href={`/country/${slug}`} prefetch={false}>{name}</Link>
-      <span className="sr-only">, {classed ? classed.label : "not coded by V-Dem"}</span>
+      <span className="sr-only">, {classed ? classed.label : NO_REGIME_CLASS}</span>
     </span>
   );
 }
@@ -116,6 +118,7 @@ export async function HomeGrid() {
 function AtlasHoldings({ catalogCount }: { catalogCount: number | null }) {
   return (
     <PageSection
+      id="holds"
       title="What the atlas holds"
       /* PUBLIC_CLAIM: home.visible-positioning */
       lead={
@@ -132,8 +135,6 @@ function AtlasHoldings({ catalogCount }: { catalogCount: number | null }) {
         rows={[
           { href: "/country", title: "Countries", text: "Institutions, leaders, people, and economy, with their sources." },
           { href: "/atlas", title: "World map", text: "Regimes and income groups, drawn where they are." },
-          { href: "/elections", title: "Elections", text: "Results, turnout, and the votes ahead." },
-          { href: "/leaders", title: "World leaders", text: "Every head of state and head of government on record." },
           { href: "/compare", title: "Compare", text: "Two countries, side by side." },
           /* PUBLIC_CLAIM: home.secondary-research */
           { href: "/governance-evidence", title: "Governance evidence", text: "The dashboard presents governance observations on their original scales. It does not average them into a Civica country ranking." },
@@ -157,9 +158,9 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
   };
   const compared = example ? notes.cite(...new Set(example.panel.rows.map(({ sourceId }) => exampleNote(sourceId))), "gap") : [];
   const gap = notes.cite("gap");
-  const briefly = briefs.map((brief) => ({ brief, office: notes.cite("leaders"), seats: brief.chamber?.source ? notes.cite(`seats-${brief.chamber.source.id}`) : [], vote: notes.cite(...(brief.nextVote?.sources ?? [])) }));
-  const governing = notes.cite("leaders", "recent");
-  const voting = notes.cite("wikidata", "cia_factbook");
+  const briefly = briefs.map((brief) => ({ brief, office: notes.cite("leaders"), seats: brief.chamber?.source ? notes.cite(`seats-${brief.chamber.source.id}`) : brief.chamber?.factbook ? notes.cite("cia_factbook") : [], vote: notes.cite(...(brief.nextVote?.sources ?? [])) }));
+  const governing = notes.cite("leaders", "cia_factbook", "recent");
+  const voting = notes.cite("wikidata", "cia_factbook", ...(votes.yearOnly.some(({ source }) => source === "ipu_parline") ? (["terms", "due"] as const) : []));
   const arrived = notes.cite("leaders");
   const listed = notes.list();
   const used = [...new Map([opening.regime, ...briefly.flatMap(({ office, seats, vote }) => [office, seats, vote])].flat().map((note) => [note.id, note])).values()];
@@ -169,6 +170,10 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
   const started = governments.people.filter(({ start }) => start !== null);
   const recent = started.filter(({ start }) => Number(String(start).slice(0, 4)) >= since).length;
   const publishers = example?.panel.comparison.sources ?? 0;
+  const { twoPresidents, succeeded } = governments.leftOut;
+  // A date nobody has confirmed for months does not stand among the dated votes.
+  const settled = votes.dated.filter(({ unconfirmed }) => !unconfirmed);
+  const unconfirmed = votes.dated.filter((vote) => vote.unconfirmed);
 
   return (
     <>
@@ -180,7 +185,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           layers={[
             regimeLayer({
               values: Object.fromEntries(states.map(({ iso3, regime }) => [iso3, regime])),
-              source: <>{atlasLayerEdition(layers.regime)}.<SourceMark notes={opening.regime} /> Round marks are the classes <span className="nowrap">V-Dem</span> calls democracies, square marks autocracies. Counted by Civica.<SourceMark notes={opening.counted} /></>,
+              source: <>{atlasLayerEdition(layers.regime)}. Each class is for {regimeYearWords(layers.regime)}.<SourceMark notes={opening.regime} /> Round marks are the classes <span className="nowrap">V-Dem</span> calls democracies, square marks autocracies. Counted by Civica.<SourceMark notes={opening.counted} /></>,
             }),
             incomeLayer({
               values: Object.fromEntries(states.map(({ iso3, income }) => [iso3, income])),
@@ -191,7 +196,8 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           <h1 id="home-title" className="page-header__title">How every country is governed</h1>
           <p className="home-atlas__lede">
             One tile is one sovereign state, whatever its size. The colour is the
-            class <span className="nowrap">V-Dem</span> gives its regime.
+            class <span className="nowrap">V-Dem</span> gave its regime for{" "}
+            {regimeYearWords(layers.regime)}.
             <SourceMark notes={opening.regime} /> World Bank income groups are one
             tap away.
             <SourceMark notes={opening.income} />
@@ -217,13 +223,13 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
       {briefs.length > 0 ? (
         <PageSection
           title={new Set(briefs.map(({ country }) => country.regime)).size === briefs.length && briefs.length === 4 ? "Four classes, four countries" : "How a few countries are governed"}
-          lead={<p>What each class looks like in practice: who holds the top offices, who is largest in the legislature, and what comes to a vote next.</p>}
+          lead={<p>One country from each class: who holds the top offices, who is largest in the legislature, and what comes to a vote next. The class is for {regimeYearWords(layers.regime)}, so it can be older than the government beside it.</p>}
         >
           {/* PROVENANCE_COVERAGE: home.country-card */}
           <CountryBriefs briefs={briefly.map(({ brief, office, seats, vote }) => briefWords(brief, { office: <SourceMark notes={office} />, seats: <SourceMark notes={seats} />, vote: <SourceMark notes={vote} /> }))} />
           <div className="home-source">
             <SourceLine notes={used} />
-            <p>A bar runs from the largest party to the smallest. The line marks a majority.</p>
+            <p>The coloured part of a bar is the largest party. The line marks a majority.</p>
           </div>
         </PageSection>
       ) : null}
@@ -234,9 +240,16 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           lead
           headingLevel={2}
           title={`${recent} of ${started.length} heads of government took office in ${since} or later`}
-          description={<>Each dot is one person now in office, over the year they arrived. The stronger dots are {since} or later.</>}
+          description={<>Each dot is one person Wikidata records in office on {formatChartDate(data.leadersReadAt)}, over the year they arrived. The stronger dots are {since} or later.</>}
           source={<SourceLine notes={governing} />}
-          notes={governments.leftOut.length > 0 ? <p>{joinWords(governments.leftOut)} {governments.leftOut.length === 1 ? "is" : "are"} left out: the record names two presidents at once.</p> : undefined}
+          notes={
+            twoPresidents.length + succeeded.length > 0 ? (
+              <Disclosure look="line" summary={`${twoPresidents.length + succeeded.length} countries are left out, because the record may be out of date`}>
+                {succeeded.length > 0 ? <p>The CIA World Factbook names somebody else, who took office on the same day or later, in {joinWords(succeeded)}.</p> : null}
+                {twoPresidents.length > 0 ? <p>Wikidata names two presidents at once in {joinWords(twoPresidents)}.</p> : null}
+              </Disclosure>
+            ) : undefined
+          }
           people={governments.people}
           asOf={data.leadersReadAt}
           named={4}
@@ -247,16 +260,19 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
       <div className="home-now">
         <section aria-labelledby="home-votes">
           <h2 id="home-votes">Next votes</h2>
-          <VoteTable caption="The next national votes" votes={votes.dated.slice(0, FIRST_VOTES)} />
-          {votes.dated.length > FIRST_VOTES ? (
-            <Disclosure look="line" summary={`${votes.dated.length - FIRST_VOTES} more votes by the end of ${votes.until}`}>
-              <VoteTable caption={`Later national votes, to the end of ${votes.until}`} votes={votes.dated.slice(FIRST_VOTES)} />
+          <VoteTable caption="The next national votes" votes={settled.slice(0, FIRST_VOTES)} />
+          {settled.length > FIRST_VOTES ? (
+            <Disclosure look="line" summary={`${settled.length - FIRST_VOTES} more votes by the end of ${votes.until}`}>
+              <VoteTable caption={`Later national votes, to the end of ${votes.until}`} votes={settled.slice(FIRST_VOTES)} />
             </Disclosure>
           ) : null}
-          {votes.yearOnly.length > 0 ? (
+          {unconfirmed.length > 0 ? (
             <p className="home-now__also">
-              {joinWords(votes.yearOnly.map(({ country }) => country.name))} also {votes.yearOnly.length === 1 ? "has" : "have"} a vote due in {votes.until}, with no month on record.
+              Expected this month, as of {formatChartDate(CIA_FACTBOOK_RETRIEVED_AT.slice(0, 7))}, and not confirmed since: {joinWords(unconfirmed.map(({ country, office }) => `${office} in ${country.name}`))}.
             </p>
+          ) : null}
+          {votes.yearOnly.length > 0 ? (
+            <p className="home-now__also">Due in {votes.until}, with no month on record: {dueByOffice(votes.yearOnly)}.</p>
           ) : null}
           <div className="home-source">
             <SourceLine notes={voting} />
@@ -269,7 +285,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
             {data.newInOffice.map(({ id, name, office, country, start, regime }) => (
               <li key={id}>
                 <b>{name}</b>
-                <time dateTime={start}>{formatChartDate(start)}</time>
+                <time dateTime={String(start)}>{formatChartDate(start)}</time>
                 <Marked country={{ ...country, regime }} />
                 <span>{office}</span>
               </li>
@@ -290,6 +306,10 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
     </>
   );
 }
+
+/** "A president in Fiji and Latvia; a legislature in Micronesia". */
+const dueByOffice = (votes: readonly YearVote<HomeState>[]) =>
+  [...Map.groupBy(votes, ({ office }) => office)].map(([office, due]) => `a ${office} in ${joinWords(due.map(({ country }) => country.name))}`).join("; ");
 
 function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVote<HomeState>[] }) {
   return (
@@ -330,7 +350,12 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
   if (offices.length === 0) facts.push({ label: "Head of state and government", value: null, detail: "Not on record", wide: true });
 
   if (chamber && !chamber.source) {
-    facts.push({ label: chamber.reading.name, value: null, detail: "Its seats are on file without a source, so they are not shown." });
+    const { factbook, reading } = chamber;
+    facts.push(
+      factbook
+        ? { label: reading.name, value: `${formatChartValue(factbook.total)} seats`, detail: <>{factbook.how ? `${factbook.how}. ` : null}No party count on record{marks.seats}</> }
+        : { label: reading.name, value: null, detail: "No seat count on record" },
+    );
   } else if (chamber) {
     const { reading } = chamber;
     const { blocs, held, problem, total } = readChamber(reading);

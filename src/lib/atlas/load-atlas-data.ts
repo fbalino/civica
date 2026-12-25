@@ -5,6 +5,7 @@ import { toIso } from "@/lib/db/rows";
 import { countryFacts, jurisdictions, sources } from "@/lib/db/schema";
 import { formatGovernmentDisplay } from "@/lib/text/clean";
 import { readCachedFieldFromRow } from "@/lib/factbook/reconcile/api";
+import { readerName } from "@/lib/jurisdictions/reader-names";
 import { jurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import type {
   AtlasCountry,
@@ -69,7 +70,7 @@ export async function loadAtlasCountries(): Promise<AtlasCountry[]> {
       id: row.iso3!.toLowerCase(),
       slug: row.slug,
       iso2: row.iso2,
-      name: row.name,
+      name: readerName(row.slug, row.name),
       region: CONTINENT_TO_REGION[row.continent || ""] || row.continent || "—",
       gov: government.label,
       govDetail: government.detail ?? null,

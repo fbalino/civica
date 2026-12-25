@@ -1823,8 +1823,8 @@
           "file": "src/lib/db/queries-elections.ts"
         },
         {
-          "symbol": "getFactbookVoteTexts",
-          "file": "src/lib/db/queries-factbook-votes.ts"
+          "symbol": "getFactbookGovernmentTexts",
+          "file": "src/lib/db/queries-factbook-government.ts"
         },
         {
           "symbol": "getChamberCompositions",
@@ -2179,5 +2179,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "f66bdf7812e485e7f8d9bc1aa39b505703e61f09458e44494c091cb944942a7f"
+  "semanticSha256": "d8425207a6a0dd27c9fccceef21c8ca8dc60955ef17b24ec97f513c0d5b045b9"
 }

@@ -79,7 +79,7 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       { symbol: "loadAtlasLayerData", file: "src/lib/atlas/load-atlas-data.ts" },
       { symbol: "getWorldLeadersDirectory", file: "src/lib/leaders/query.ts" },
       { symbol: "getQualifiedElections", file: "src/lib/db/queries-elections.ts" },
-      { symbol: "getFactbookVoteTexts", file: "src/lib/db/queries-factbook-votes.ts" },
+      { symbol: "getFactbookGovernmentTexts", file: "src/lib/db/queries-factbook-government.ts" },
       { symbol: "getChamberCompositions", file: "src/lib/db/queries-chamber-composition.ts" },
       { symbol: "getCanonicalFactsForJurisdiction", file: "src/lib/factbook/reconcile/api.ts" },
     ],

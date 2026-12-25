@@ -59,6 +59,10 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await parts.getByRole("radio", { name: "Europe" }).check({ force: true });
       await expect(map.locator(".world-frame")).toHaveAttribute("data-view", "europe");
 
+      // A state too small to see in this view opens the one it belongs to.
+      await finder.selectOption("NRU");
+      await expect(map.locator(".world-frame")).toHaveAttribute("data-view", "oceania");
+
       // From the reading to the comparison, and to the country.
       await finder.selectOption("FRA");
       await expect(reading.getByRole("link", { name: "Open France" })).toHaveAttribute("href", "/country/france");

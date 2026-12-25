@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { readFactbookDate, readFactbookVotes, type FactbookVoteText } from "./factbook-votes";
+import { readFactbookDate, readFactbookSeats, readFactbookVotes, type FactbookVoteText } from "./factbook-votes";
 import { nextVotes, type ElectionRecord } from "./next-votes";
 
 const HOUSE = { next: "June 2027", seats: "99 (all directly elected)", name: "House of Representatives (Cámara)" };
@@ -15,6 +15,7 @@ const text = (executive: Partial<FactbookVoteText["executive"]>, ...chambers: Fa
 test("reads only plain dates, no more exactly than they are printed", () => {
   assert.equal(readFactbookDate("10 August 2027"), "2027-08-10");
   assert.equal(readFactbookDate("June 2027"), "2027-06");
+  assert.equal(readFactbookDate("5 Sep 2025"), "2025-09-05");
   assert.equal(readFactbookDate("2027"), 2027);
   assert.equal(readFactbookDate("28 February 2027; note - the date was moved"), "2027-02-28");
   for (const vague of ["by January 2028", "fall 2026", "NA", "October 2028, with inauguration in January 2029", "no new date has been set for elections"]) {
@@ -88,12 +89,21 @@ test("the Factbook's date for a legislature elected since its last edition is no
 test("a vote known only by its year is counted apart, once a year", () => {
   const { dated, yearOnly } = run(text({ next: "2027", process: "president directly elected by popular vote" }), [record("2027-03-02", "legislative", "projection_due"), record("2028-03-02", "legislative", "projection_due")]);
   assert.deepEqual(dated, []);
-  assert.deepEqual(yearOnly.map(({ year }) => year), [2027, 2028]);
+  assert.deepEqual(yearOnly.map(({ year, office, source }) => [year, office, source]), [[2027, "president and legislature", "cia_factbook"], [2028, "legislature", "ipu_parline"]]);
   assert.deepEqual(run(text({}, HOUSE), [record("2027-03-02", "legislative", "projection_due")]).yearOnly, []);
 });
 
 test("past days are left out; a month that has begun may still hold the vote, and says so", () => {
   assert.deepEqual(run(text({ next: "24 December 2026", process: "president directly elected" })).dated, []);
   const [vote] = run(text({ next: "December 2026", process: "president directly elected" })).dated;
-  assert.match(vote.certainty, /^This month, on a day not on record/);
+  assert.equal(vote.certainty, "Expected this month, as of January 2026. Not confirmed since.");
+  assert.equal(vote.unconfirmed, true);
+  assert.equal(run(text({ next: "January 2027", process: "president directly elected" })).dated[0].unconfirmed, false);
+});
+
+test("a seat count comes with the Factbook's own words on how the seats are filled", () => {
+  assert.deepEqual(readFactbookSeats("3000 (all indirectly elected)"), { total: 3000, how: "All indirectly elected" });
+  assert.deepEqual(readFactbookSeats("99"), { total: 99, how: null });
+  assert.equal(readFactbookSeats("NA"), null);
+  assert.equal(readFactbookSeats(null), null);
 });

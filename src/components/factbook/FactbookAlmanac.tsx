@@ -155,9 +155,12 @@ function buildQuery(kind: Kind, regions: Set<RegionKey>, filters: FilterState): 
 export function FactbookAlmanac({
   countries,
   catalogAvailable,
+  regimeYears,
 }: {
   countries: ReadonlyArray<FactbookAlmanacCountry>;
   catalogAvailable: boolean;
+  /** Which year V-Dem's classes describe: "2022 or the nearest year with data". */
+  regimeYears: string;
 }) {
   const router = useRouter();
 
@@ -343,7 +346,7 @@ export function FactbookAlmanac({
           />
         )}
         <p className="factbook-almanac-source">
-          The mark is the class V-Dem gives a regime, and the income groups are the World Bank&rsquo;s. Their editions
+          The mark is V-Dem&rsquo;s class of the regime for {regimeYears}, and the income groups are the World Bank&rsquo;s. Their editions
           and terms are with the <Link href="/atlas#atlas-sources">world map</Link>. The status of a territory or a
           disputed area is explained, with its sources, on its own page.
         </p>

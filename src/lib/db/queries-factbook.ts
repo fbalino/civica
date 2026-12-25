@@ -25,6 +25,12 @@ export async function getCountryFacts(
   return query;
 }
 
+interface AlmanacFilterFacts {
+  region: string | null;
+  incomeGroup: string | null;
+  regimeType: string | null;
+}
+
 /**
  * Batch filter facts for the `/country` almanac index.
  *
@@ -39,24 +45,13 @@ export async function getCountryFacts(
  * design: this is a hot list path, not a citation-bearing surface (a
  * stale filter value only mis-buckets a card, never mis-cites a fact).
  */
-export async function getAlmanacFilterFacts(): Promise<
-  Record<
-    string,
-    {
-      region: string | null;
-      incomeGroup: string | null;
-      regimeType: string | null;
-    }
-  >
-> {
-  const out: Record<
-    string,
-    {
-      region: string | null;
-      incomeGroup: string | null;
-      regimeType: string | null;
-    }
-  > = {};
+export async function getAlmanacFilterFacts(): Promise<{
+  facts: Record<string, AlmanacFilterFacts>;
+  /** The edition the V-Dem classes come from, as stored. */
+  regimeEdition: string | null;
+}> {
+  const out: Record<string, AlmanacFilterFacts> = {};
+  let regimeEdition: string | null = null;
 
   const ensure = (id: string) => {
     let entry = out[id];
@@ -74,6 +69,7 @@ export async function getAlmanacFilterFacts(): Promise<
       jurisdictionId: countryFacts.jurisdictionId,
       factKey: countryFacts.factKey,
       factValue: countryFacts.factValue,
+      edition: countryFacts.upstreamVintageLabel,
     })
     .from(countryFacts)
     .where(
@@ -89,8 +85,11 @@ export async function getAlmanacFilterFacts(): Promise<
     if (row.factKey === "world_bank_region") entry.region = row.factValue;
     else if (row.factKey === "world_bank_income_group")
       entry.incomeGroup = row.factValue;
-    else if (row.factKey === "vdem_row") entry.regimeType = row.factValue;
+    else if (row.factKey === "vdem_row") {
+      entry.regimeType = row.factValue;
+      regimeEdition ??= row.edition;
+    }
   }
 
-  return out;
+  return { facts: out, regimeEdition };
 }

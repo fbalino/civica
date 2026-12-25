@@ -31,7 +31,8 @@ export function readFactbookDate(text: string): ChartDate | null {
   if (!match) return null;
   const [, day, month, year] = match;
   if (!month) return Number(year);
-  const index = MONTHS.indexOf(month.toLowerCase());
+  // "Sep" as well as "September".
+  const index = month.length < 3 ? -1 : MONTHS.findIndex((name) => name.startsWith(month.toLowerCase()));
   if (index < 0) return null;
   const stem = `${year}-${String(index + 1).padStart(2, "0")}`;
   return day ? `${stem}-${day.padStart(2, "0")}` : stem;
@@ -73,6 +74,12 @@ function chamberVoters(seats: string | null): { elected: boolean; voters: string
   if (direct + indirect === 0) return { elected: appointed === 0, voters: null };
   const rest = [direct > 0 && indirect > 0 ? seatsAre(indirect, "by indirect vote") : null, appointed > 0 ? seatsAre(appointed, "by appointment") : null].filter(Boolean);
   return { elected: true, voters: [direct > 0 ? "Voters" : "Indirect vote", ...rest].join("; ") };
+}
+
+/** "3000 (all indirectly elected)" as its number and its words. */
+export function readFactbookSeats(text: string | null): { total: number; how: string | null } | null {
+  const match = /^([\d,]+)(?:\s*\(([^)]+)\))?/.exec(stripHtml(text ?? "").trim());
+  return match ? { total: Number(match[1].replaceAll(",", "")), how: match[2] ? capital(match[2].trim()) : null } : null;
 }
 
 /** Every dated vote in the text of one country. */

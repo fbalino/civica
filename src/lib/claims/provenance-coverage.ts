@@ -76,9 +76,10 @@ export const PROVENANCE_RENDERER_CLASSES: readonly ProvenanceRendererClass[] = [
     label: "Homepage country answers",
     source: "point-of-use",
     vintage: "point-of-use",
-    rights: "point-of-use",
+    rights: "partial",
     implementationPaths: ["src/components/home/HomeGrid.tsx"],
-    exception: null,
+    exception:
+      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page",
   },
   {
     id: "home.records",
@@ -86,9 +87,10 @@ export const PROVENANCE_RENDERER_CLASSES: readonly ProvenanceRendererClass[] = [
     label: "Homepage state tiles, source comparison, officeholders, and next votes",
     source: "point-of-use",
     vintage: "point-of-use",
-    rights: "point-of-use",
+    rights: "partial",
     implementationPaths: ["src/components/home/HomeGrid.tsx"],
-    exception: null,
+    exception:
+      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page",
   },
   {
     id: "atlas.choropleth-layer",

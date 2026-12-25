@@ -7,15 +7,16 @@ import type { AtlasLayerData } from "@/lib/atlas/types";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { getChamberCompositions } from "@/lib/db/queries-chamber-composition";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
-import { getFactbookVoteTexts } from "@/lib/db/queries-factbook-votes";
+import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
-import { readFactbookVotes } from "@/lib/elections/factbook-votes";
-import { nextVotes, type NextVote } from "@/lib/elections/next-votes";
+import { readFactbookSeats, readFactbookVotes, type FactbookVoteText } from "@/lib/elections/factbook-votes";
+import { nextVotes, type NextVote, type YearVote } from "@/lib/elections/next-votes";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { buildFactSourcePanel } from "@/lib/factbook/reconcile/fact-panel-model";
+import { readerName } from "@/lib/jurisdictions/reader-names";
 import { getWorldLeadersDirectory } from "@/lib/leaders/query";
-import { governmentStarts, newInOffice, topOffices, type GovernmentStart, type NewInOffice, type TopOffice } from "./officeholders";
+import { governmentStarts, newInOffice, officeRecords, topOffices, type GovernmentStarts, type NewInOffice, type OfficeRecord, type TopOffice } from "./officeholders";
 
 /** One country from each of V-Dem's four classes, on four continents. */
 const BRIEF_COUNTRIES = ["germany", "mexico", "zimbabwe", "china"] as const;
@@ -35,8 +36,12 @@ export interface HomeState {
 export interface CountryBrief {
   country: HomeState;
   offices: TopOffice[];
-  /** The only chamber, or the lower one. `source` is null when the record does not say where its seats come from. */
-  chamber: { reading: Chamber; source: { id: string; retrievedAt: string | null } | null } | null;
+  /**
+   * The only chamber, or the lower one. `source` is null when the record does
+   * not say where its seats come from: then only the Factbook's own count can
+   * be shown, where it has one.
+   */
+  chamber: { reading: Chamber; source: { id: string; retrievedAt: string | null } | null; factbook: ReturnType<typeof readFactbookSeats> } | null;
   nextVote: NextVote<HomeState> | null;
 }
 
@@ -46,15 +51,17 @@ export interface HomeData {
   /** Null when Civica holds one record or none for the example. */
   example: { country: HomeState; panel: FactSourcePanel } | null;
   briefs: CountryBrief[];
-  governments: { people: GovernmentStart[]; leftOut: string[] };
+  governments: GovernmentStarts;
   newInOffice: (NewInOffice & { regime: string | null })[];
   /** The day the officeholder records were read. */
   leadersReadAt: string;
-  votes: { dated: NextVote<HomeState>[]; yearOnly: { country: HomeState; year: number }[]; until: number };
+  votes: { dated: NextVote<HomeState>[]; yearOnly: YearVote<HomeState>[]; until: number };
   wikidataElectionsReadAt: string | null;
+  /** The day the records that say how long a term is were read. */
+  termsReadAt: string | null;
 }
 
-async function briefOf(country: HomeState, leaders: Awaited<ReturnType<typeof getWorldLeadersDirectory>>, votes: readonly NextVote<HomeState>[]): Promise<CountryBrief> {
+async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], votes: readonly NextVote<HomeState>[], [single, lower]: FactbookVoteText["chambers"]): Promise<CountryBrief> {
   const [bodies, compositions] = await Promise.all([getLegislativeBodies(country.id), getChamberCompositions(country.id)]);
   const body = bodies.find(({ chamberType }) => chamberType === "lower") ?? (bodies.length === 1 ? bodies[0] : undefined);
   const composition = body && compositions.get(body.id);
@@ -76,6 +83,7 @@ async function briefOf(country: HomeState, leaders: Awaited<ReturnType<typeof ge
               composition.status !== "not_recorded" && composition.sourceRow?.sourceId
                 ? { id: composition.sourceRow.sourceId, retrievedAt: composition.sourceRow.sourceRetrievedAt?.toISOString() ?? null }
                 : null,
+            factbook: readFactbookSeats(lower?.seats ?? single?.seats ?? null),
           }
         : null,
   };
@@ -83,29 +91,30 @@ async function briefOf(country: HomeState, leaders: Awaited<ReturnType<typeof ge
 
 /** Everything the home page shows, from the live records. `today` is "2026-12-25". */
 export async function loadHome(today: string): Promise<HomeData> {
-  const [jurisdictions, layerData, leaders, elections, voteTexts] = await Promise.all([
+  const [jurisdictions, layerData, leaderRows, elections, factbookTexts] = await Promise.all([
     getAllJurisdictions(),
     loadAtlasLayerData(),
     // The same switch as /leaders: a roster held back there is not shown here.
     leaderRelease.publicationStatus === "ready" ? getWorldLeadersDirectory() : [],
     getQualifiedElections(),
-    getFactbookVoteTexts(),
+    getFactbookGovernmentTexts(),
   ]);
   const states = jurisdictions.flatMap(({ id, slug, iso3, name }): HomeState[] => {
     if (!iso3) return [];
     const values = layerData.values[iso3.toLowerCase()];
-    return [{ id, slug, iso3, name, regime: values?.regimeType ?? null, income: values?.incomeGroup ?? null }];
+    return [{ id, slug, iso3, name: readerName(slug, name), regime: values?.regimeType ?? null, income: values?.incomeGroup ?? null }];
   });
   const byId = new Map(states.map((state) => [state.id, state]));
   const bySlug = new Map(states.map((state) => [state.slug, state]));
 
   const votes = nextVotes({
     countries: states,
-    factbook: new Map([...voteTexts].map(([id, text]) => [id, readFactbookVotes(text)])),
+    factbook: new Map([...factbookTexts].map(([id, text]) => [id, readFactbookVotes(text)])),
     elections,
     factbookEdition: CIA_FACTBOOK_RETRIEVED_AT,
     today,
   });
+  const leaders = officeRecords(leaderRows.map((row) => ({ ...row, jurisdictionName: readerName(row.jurisdictionSlug, row.jurisdictionName) })), factbookTexts);
   const until = Number(today.slice(0, 4)) + 1;
 
   const exampleCountry = bySlug.get(EXAMPLE.slug);
@@ -116,15 +125,16 @@ export async function loadHome(today: string): Promise<HomeData> {
     states,
     layers: layerData.sources,
     example: exampleCountry && panel && panel.rows.length > 1 ? { country: exampleCountry, panel } : null,
-    briefs: await Promise.all(BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []).map((country) => briefOf(country, leaders, votes.dated))),
+    briefs: await Promise.all(BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []).map((country) => briefOf(country, leaders, votes.dated, factbookTexts.get(country.id)?.chambers ?? []))),
     governments: governmentStarts(leaders),
     newInOffice: newInOffice(leaders, { today, count: 8 }).map((entry) => ({ ...entry, regime: byId.get(entry.country.id)?.regime ?? null })),
-    leadersReadAt: leaders.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1)?.slice(0, 10) ?? today,
+    leadersReadAt: leaderRows.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1)?.slice(0, 10) ?? today,
     votes: {
       dated: votes.dated.filter(({ date }) => new Date(chartDateInterval(date).start).getUTCFullYear() <= until),
       yearOnly: votes.yearOnly.filter(({ year }) => year === until),
       until,
     },
     wikidataElectionsReadAt: elections.find(({ audit }) => audit.evidence.sourceId === "wikidata")?.audit.evidence.retrievedAt ?? null,
+    termsReadAt: elections.find(({ audit }) => audit.temporalClass === "projection_due")?.audit.evidence.retrievedAt ?? null,
   };
 }

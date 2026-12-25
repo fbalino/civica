@@ -39,17 +39,17 @@ test("summary is derived from the registry and explicitly not dataset-wide", () 
   );
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.total, 7);
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.complete, complete.length);
-  assert.equal(PROVENANCE_COVERAGE_SUMMARY.percent, 71);
+  assert.equal(PROVENANCE_COVERAGE_SUMMARY.percent, 43);
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.isDatasetWide, false);
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.datasetWideOwner, "DAT-005");
 });
 
-test("the incomplete ones are the bare catalog count and the facts read beside the map", () => {
+test("the incomplete ones are the catalog count, the home records whose terms wait at the foot of the page, and the facts read beside the map", () => {
   assert.deepEqual(
     PROVENANCE_RENDERER_CLASSES.filter((row) => !hasCompleteCompactProvenance(row)).map(
       (row) => row.id,
     ),
-    ["home.catalog-count", "atlas.hover-card"],
+    ["home.catalog-count", "home.country-card", "home.records", "atlas.hover-card"],
   );
 });
 

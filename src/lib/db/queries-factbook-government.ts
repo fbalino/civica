@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 
 import type { FactbookVoteText } from "@/lib/elections/factbook-votes";
+import type { FactbookHeadsText } from "@/lib/leaders/factbook-heads";
 import { db } from "./index";
 import { countryFactbookSections } from "./schema";
 
@@ -10,11 +11,11 @@ const field = (group: string, name: string) =>
   sql<string | null>`${countryFactbookSections.sectionData} -> ${group}::text -> ${name}::text ->> 'text'`;
 
 /**
- * What the CIA World Factbook prints about each country's next elections, by
- * jurisdiction id. Only these fields leave the database: the whole section is
+ * What the CIA World Factbook prints about each country's next elections and
+ * who holds its two top offices, by jurisdiction id. Only these fields leave the database: the whole section is
  * long.
  */
-export async function getFactbookVoteTexts(): Promise<Map<string, FactbookVoteText>> {
+export async function getFactbookGovernmentTexts(): Promise<Map<string, FactbookVoteText & { heads: FactbookHeadsText }>> {
   const chamber = (group: (typeof BODIES)[number]) => ({
     next: field(group, "expected date of next election"),
     seats: field(group, "number of seats"),
@@ -25,6 +26,8 @@ export async function getFactbookVoteTexts(): Promise<Map<string, FactbookVoteTe
       jurisdictionId: countryFactbookSections.jurisdictionId,
       executiveNext: field("Executive branch", "expected date of next election"),
       executiveProcess: field("Executive branch", "election/appointment process"),
+      headOfState: field("Executive branch", "chief of state"),
+      headOfGovernment: field("Executive branch", "head of government"),
       single: chamber(BODIES[0]),
       lower: chamber(BODIES[1]),
       upper: chamber(BODIES[2]),
@@ -32,9 +35,9 @@ export async function getFactbookVoteTexts(): Promise<Map<string, FactbookVoteTe
     .from(countryFactbookSections)
     .where(eq(countryFactbookSections.sectionName, "government"));
   return new Map(
-    rows.map(({ jurisdictionId, executiveNext, executiveProcess, single, lower, upper }) => [
+    rows.map(({ jurisdictionId, executiveNext, executiveProcess, headOfState, headOfGovernment, single, lower, upper }) => [
       jurisdictionId,
-      { executive: { next: executiveNext, process: executiveProcess }, chambers: [single, lower, upper] },
+      { executive: { next: executiveNext, process: executiveProcess }, chambers: [single, lower, upper], heads: { state: headOfState, government: headOfGovernment } },
     ]),
   );
 }

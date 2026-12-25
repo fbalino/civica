@@ -36,12 +36,18 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await expect(map.locator(".world-key__title")).toHaveText("Income, World Bank");
       await expect(map.getByRole("button", { name: /High income/ })).toBeVisible();
       expect(await map.locator("use[data-place]").count()).toBeGreaterThan(100);
-      // Each layer names its edition, and its note says when it was read and on what terms.
-      await expect(map.locator(".chart-figure__source")).toContainText(/fiscal year \d{4}/);
+      // The title is about the layer on show, and says so again when the layer changes.
+      await expect(map.getByRole("heading", { level: 2 })).toHaveText(/^\d+ of \d+ states are high income in the World Bank’s groups$/);
+      await expect(map.locator(".chart-figure__description")).toContainText(/fiscal year \d{4}/);
+      await layerSwitcher.getByRole("radio", { name: "Regime, V-Dem" }).check({ force: true });
+      await expect(map.getByRole("heading", { level: 2 })).toHaveText(/democracies/);
+      await expect(map.locator(".chart-figure__description")).toContainText("2022 or the nearest year with data");
+      await income.check({ force: true });
+      // Its note says when it was read and on what terms.
       const note = page.locator("#source-income");
       await expect(note).toContainText("World Bank");
       await expect(note).toContainText(/Read \w+ \d/);
-      await expect(note).toContainText("CC-BY");
+      await expect(note).toContainText("CC BY 4.0");
       if (process.env.ATL015_CAPTURE_DIR) {
         await page.screenshot({
           path: path.join(

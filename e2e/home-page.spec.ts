@@ -32,6 +32,22 @@ test("every number on the page leads to its note", async ({ page }) => {
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
+  test("a tile too small for its code is named before it is opened", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const tiles = page.locator(".state-tiles");
+    await waitForReactHydration(page.getByRole("radiogroup", { name: /^Arrange the \d+ states$/ }).getByRole("radio", { name: "Map" }));
+    await tiles.locator('[data-state="URY"]').tap();
+    const asked = tiles.locator(".state-tiles__asked");
+    await expect(asked).toContainText("Uruguay");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(asked.getByRole("link", { name: "Open Uruguay" })).toHaveAttribute("href", "/country/uruguay");
+    // A part of the world has room for the codes, and there a tile opens at once.
+    await page.getByRole("radiogroup", { name: "Part of the world" }).getByRole("radio", { name: "Americas" }).check({ force: true });
+    await expect(asked).toBeHidden();
+    await tiles.locator('[data-state="URY"]').tap();
+    await expect(page).toHaveURL(/\/country\/uruguay$/, { timeout: 30_000 });
+  });
+
   test("one country is open, the sources wait, and a mark opens them", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const briefs = page.locator(".briefs > li");
