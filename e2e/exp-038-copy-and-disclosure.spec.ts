@@ -4,6 +4,7 @@ import {
   setTheme,
   test,
   type Theme,
+  waitForReactHydration,
 } from "./harness/fixtures";
 
 for (const viewport of [
@@ -24,15 +25,15 @@ for (const viewport of [
       await setTheme(page, theme);
       await expect(
         page.getByRole("heading", {
-          name: "Start with a country. See its institutions, leaders, and source-linked facts.",
+          name: "Start with a country. See its institutions, leaders, and source-linked facts",
         }),
       ).toBeVisible();
       await expect(
         page.getByRole("heading", {
-          name: "Compare political systems and institutions on one map.",
+          name: "Compare political systems and institutions on one map",
         }),
       ).toBeVisible();
-      await expect(page.getByText("Independent & nonpartisan")).toBeVisible();
+      await expect(page.getByText("Independent and nonpartisan")).toBeVisible();
       expect((await measureHorizontalOverflow(page)).overflow).toBeLessThanOrEqual(
         1,
       );
@@ -215,6 +216,7 @@ test("correction routes use the dedicated intake while contact and GitHub remain
     page.getByRole("link", { name: "Open a ticket on GitHub" }),
   ).toHaveAttribute("href", "https://github.com/fbalino/civica/issues");
   const otherCategory = page.getByRole("button", { name: "Other" });
+  await waitForReactHydration(otherCategory);
   await otherCategory.click();
   await expect(otherCategory).toHaveAttribute("aria-pressed", "true");
 

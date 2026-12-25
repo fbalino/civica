@@ -1,5 +1,5 @@
 /** QA-016 — supported browsers and documented reader degradation paths. */
-import { expect, test } from "./harness/fixtures";
+import { expect, test, waitForReactHydration } from "./harness/fixtures";
 import { moreMenu } from "./harness/navigation";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
@@ -23,6 +23,7 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
     await expect(page.locator("h1").first()).toBeVisible();
 
     const { button, panel } = moreMenu(page);
+    await waitForReactHydration(button);
     await button.click();
     await expect(panel.getByRole("link", { name: "Leaders" })).toBeVisible();
     await page.keyboard.press("Escape");

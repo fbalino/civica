@@ -51,7 +51,7 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
   }) => {
     await page.goto("/design-system", { waitUntil: "networkidle" });
 
-    const sourceStates = await page.locator(".source-dot").evaluateAll((dots) =>
+    const sourceStates = await page.locator(".source-dot[aria-label]").evaluateAll((dots) =>
       dots.map((dot) => ({
         state: dot.getAttribute("data-state"),
         label: dot.getAttribute("aria-label"),

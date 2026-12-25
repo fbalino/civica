@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { expect, test } from "./harness/fixtures";
+import { expect, test, waitForReactHydration } from "./harness/fixtures";
 
 /**
  * What the chart kit does in the browser: how a mark is read, where the reading
@@ -78,7 +78,9 @@ test("with reduced motion no drawing is held back", async ({ page }) => {
 
 test("choosing another country names its parties and says which are left out", async ({ page }) => {
   const chart = figure(page, "Example: one country’s parties among all the others");
-  await chart.getByLabel("Country", { exact: true }).selectOption("cedar");
+  const country = chart.getByLabel("Country", { exact: true });
+  await waitForReactHydration(country);
+  await country.selectOption("cedar");
   await expect(chart.locator(".chart-label:visible", { hasText: "Liberal Forum, 2017" })).toHaveCount(1);
   await expect(chart.getByRole("status")).toContainText("Independents: no coded position");
 });
