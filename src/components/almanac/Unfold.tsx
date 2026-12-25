@@ -7,11 +7,12 @@ const REVEAL = "civica:reveal";
 
 /**
  * Opens whatever hides an element, so that a search result or a link can be
- * scrolled to. Call it before measuring: everything is open when it returns.
+ * scrolled to: every fold around it, its own when it is a folded theme, and
+ * the rest of a value that is cut short. Everything is open when it returns.
  */
 export function reveal(element: Element) {
-  const text = element.querySelector("[data-unfolds]") ?? element;
-  text.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true }));
+  const own = element.querySelector(element.matches("[data-fact]") ? "[data-unfolds]" : ':scope > .unfold[data-when="always"]');
+  (own ?? element).dispatchEvent(new CustomEvent(REVEAL, { bubbles: true }));
 }
 
 function useUnfold() {

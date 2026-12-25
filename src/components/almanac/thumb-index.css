@@ -109,7 +109,7 @@
       background: var(--rule-mid);
     }
 
-    .thumb-index__segment[data-current] > .thumb-index__name {
+    .thumb-index__segment:is([data-current], [data-covered]) > .thumb-index__name {
       visibility: hidden;
     }
 

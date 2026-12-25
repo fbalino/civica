@@ -16,6 +16,7 @@ import { regimeMark } from "@/lib/country/regime-mark";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { FactbookLightbox, type LightboxImage } from "./FactbookLightbox";
+import { Button } from "@/components/editorial/Button";
 
 const MapExplorerModal = dynamic(() => import("./MapExplorerModal").then((module) => module.MapExplorerModal), { ssr: false });
 
@@ -134,18 +135,18 @@ export function FactbookHeaderStrip({
   };
   const opens = [
     bounds ? (
-      <button key="map" ref={exploreRef} type="button" className="btn btn--text btn--sm" aria-label={`Explore the interactive map of ${countryName}`} onClick={() => setExploring(true)}>
+      <Button key="map" ref={exploreRef} variant="text" size="sm" aria-label={`Explore the interactive map of ${countryName}`} onClick={() => setExploring(true)}>
         Explore the map
-      </button>
+      </Button>
     ) : mapImages.length > 0 ? (
-      <button key="maps" type="button" className="btn btn--text btn--sm" aria-label={`Open ${mapImages.length} maps`} onClick={() => setGallery("map")}>
-        {mapImages.length} maps
-      </button>
+      <Button key="maps" variant="text" size="sm" aria-label={`Open ${mapImages.length} ${mapImages.length === 1 ? "map" : "maps"}`} onClick={() => setGallery("map")}>
+        {mapImages.length} {mapImages.length === 1 ? "map" : "maps"}
+      </Button>
     ) : null,
     photos.length > 0 ? (
-      <button key="photos" type="button" className="btn btn--text btn--sm" aria-label={`Open ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`} onClick={() => setGallery("photos")}>
+      <Button key="photos" variant="text" size="sm" aria-label={`Open ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`} onClick={() => setGallery("photos")}>
         {photos.length} {photos.length === 1 ? "photo" : "photos"}
-      </button>
+      </Button>
     ) : null,
   ];
 

@@ -13,10 +13,12 @@ interface AgeBarsProps {
 /** People by age: men to the left, women to the right, on one scale. */
 export function AgeBars({ groups }: AgeBarsProps) {
   const most = Math.max(...groups.flatMap(({ male, female }) => [male, female]));
+  // The longest number keeps its room beside the longest bar.
+  const digits = most.toLocaleString("en-US").length;
   const width = (count: number) => ({ "--age-share": round2(count / most) }) as CSSProperties;
   return (
     <ChartArrival className="age-bars">
-      <table style={{ "--age-men": CHART_CATEGORICAL[0], "--age-women": CHART_CATEGORICAL[3] } as CSSProperties}>
+      <table style={{ "--age-men": CHART_CATEGORICAL[0], "--age-women": CHART_CATEGORICAL[3], "--age-count": `${digits}ch` } as CSSProperties}>
         <thead>
           <tr>
             <th scope="col"><span className="sr-only">Age</span></th>

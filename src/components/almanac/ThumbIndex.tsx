@@ -88,7 +88,14 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
     const place = segment.offsetTop + clamp((line - box.top) / box.height, 0, 1) * segment.offsetHeight;
     const tab = tabRef.current.offsetHeight;
     hereRef.current.style.translate = `0 ${Math.round(place)}px`;
-    tabRef.current.style.translate = `0 ${Math.round(clamp(place - tab / 2, 0, strip.offsetHeight - tab))}px`;
+    const from = Math.round(clamp(place - tab / 2, 0, strip.offsetHeight - tab));
+    tabRef.current.style.translate = `0 ${from}px`;
+    // A name half under the dark tab reads as a mistake.
+    for (const each of segments()) {
+      const name = each.querySelector<HTMLElement>(".thumb-index__name > span");
+      const top = each.offsetTop + each.clientTop;
+      each.toggleAttribute("data-covered", name !== null && top < from + tab && top + name.offsetHeight + 16 > from);
+    }
     if (reached !== current) {
       setCurrent(reached);
       onReach?.(subjects[reached].id);

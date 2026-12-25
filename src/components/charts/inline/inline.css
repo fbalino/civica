@@ -7,8 +7,6 @@
     --inline-bar: var(--s-2);
     --inline-whole: var(--s-6);
     --inline-run: var(--s-10);
-    /* What stays free beside the longest age bar, for its number. */
-    --inline-count: 4.75rem;
   }
 
   .year-run,
@@ -204,12 +202,13 @@
     position: relative;
     color: var(--ink-2);
     font-size: var(--text-13);
+    white-space: nowrap;
   }
 
   .age-bars__bar {
     position: absolute;
     inset-block: var(--s-1);
-    width: calc((100% - var(--inline-count)) * var(--age-share));
+    width: calc((100% - var(--age-count) - var(--s-4)) * var(--age-share));
     background: var(--age-women);
   }
 
@@ -227,18 +226,14 @@
   }
 
   .age-bars td[data-side="men"] > span:last-child {
-    padding-inline-end: calc((100% - var(--inline-count)) * var(--age-share) + var(--s-2));
+    padding-inline-end: calc((100% - var(--age-count) - var(--s-4)) * var(--age-share) + var(--s-2));
   }
 
   .age-bars td[data-side="women"] > span:last-child {
-    padding-inline-start: calc((100% - var(--inline-count)) * var(--age-share) + var(--s-2));
+    padding-inline-start: calc((100% - var(--age-count) - var(--s-4)) * var(--age-share) + var(--s-2));
   }
 
   @container age-bars (max-width: 26rem) {
-    .age-bars table {
-      --inline-count: 4.25rem;
-    }
-
     .age-bars th:first-child {
       width: 3.5rem;
     }
