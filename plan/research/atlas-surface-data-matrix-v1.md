@@ -6,7 +6,7 @@
 
 **Machine-readable artifact:** `data/atlas-surface-data-matrix.v1.json`
 
-**Semantic SHA-256:** `94038755f4bd762686459cb7ef0c962e6b9f27d0d6782bff6cc8c99b59a53353`
+**Semantic SHA-256:** `10907ebeee7b5f16dfb7be822aa4c2e7b6e139d280b2614c975e34518fe65228`
 
 ## Scope
 

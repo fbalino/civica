@@ -58,6 +58,8 @@ export interface OrgDetail {
     coverage: "complete" | "selected";
     /** Null when the members come from the publisher's list, not a release. */
     release: { sourceId: string; version: string } | null;
+    /** The release name, or when the publisher's list was checked. */
+    vintage: string;
   };
 }
 

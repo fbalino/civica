@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import {
   getOrganizationBySlug,
-  getMemberCount,
   getOrgMemberCountryFallback,
   ORGANIZATIONS,
   ORG_TYPE_ORDER,
@@ -16,7 +15,6 @@ import {
 } from "@/components/atlas/organizations";
 import type { OrgDetail, OrgGroup } from "@/components/atlas/organizations";
 import { withOg } from "@/lib/og";
-import { ORGANIZATION_MEMBERSHIP_SOURCES } from "@/lib/organizations/membership-release";
 import { organizationRoster } from "@/lib/organizations/roster";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -99,17 +97,12 @@ export default async function OrgDetailPage({
       type: org.type,
       foundedYear: org.foundedYear,
       hqCountry: org.hqCountry ?? null,
-      memberCount: getMemberCount(org.id),
+      memberCount: roster.memberCount,
       description: org.description ?? null,
       extra: (org.extra ?? null) as Record<string, unknown> | null,
     },
     members,
-    membershipSource: {
-      ...ORGANIZATION_MEMBERSHIP_SOURCES[org.id],
-      coverage: roster.coverage,
-      retrievedAt: roster.retrievedAt,
-      release: roster.release,
-    },
+    membershipSource: { ...roster.source, coverage: roster.coverage },
   };
 
   const groups: OrgGroup[] = ORG_TYPE_ORDER.map((type) => ({
@@ -124,7 +117,7 @@ export default async function OrgDetailPage({
       type: o.type,
       foundedYear: o.foundedYear,
       hqCountry: o.hqCountry ?? null,
-      memberCount: getMemberCount(o.id),
+      memberCount: organizationRoster(o.id).memberCount,
     })),
   }));
 

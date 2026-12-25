@@ -40,6 +40,7 @@ function detail(coverage: "complete" | "selected", memberCount: number): OrgDeta
       retrievedAt: "2026-07-12T00:00:00.000Z",
       coverage,
       release: coverage === "complete" ? null : { sourceId: "civica_organization_roster_v1", version: "release/v1" },
+      vintage: "release/v1",
     },
   };
 }
@@ -70,42 +71,89 @@ test("a complete roster maps non-members and shows regional shares", async () =>
   assert.doesNotMatch(markup, /Not recorded here/);
 });
 
-test("Compare separates non-membership from an unrecorded membership", () => {
-  const country = (id: string, iso3: string) => ({
-    jurisdiction: { id, slug: id, name: id, iso2: null, iso3 },
-    seriesColor: "var(--series-a)",
-  });
-  const membership = (orgSlug: string, jurisdictionId: string) => ({
-    jurisdictionId,
-    orgId: orgSlug,
-    orgSlug,
-    orgName: orgSlug,
-    orgFullName: null,
-    orgType: "regional",
-    foundedYear: null,
-    joinDate: null,
-    endDate: null,
-    role: null,
-    status: "current",
-    disputed: false,
-    sourceUrl: null,
-    upstreamVintage: null,
-  });
+test("a complete roster dates its claim instead of calling the list current", async () => {
+  const markup = await render(detail("complete", 2));
+  assert.match(markup, /2 members as of 12 July 2026/);
+  assert.match(markup, /Every member as of 12 July 2026 is listed\./);
+  assert.doesNotMatch(markup, /[Ee]very current member/);
+});
+
+test("observers are not counted or mapped as members", async () => {
+  const value = detail("selected", 88);
+  value.members[1].role = "observer";
+  const markup = await render(value);
+  assert.match(markup, /2 of 88 members and observers recorded here/);
+  assert.match(markup, /Member or observer/);
+  assert.doesNotMatch(markup, /2 of 88 members recorded/);
+});
+
+const country = (id: string, iso3: string) => ({
+  jurisdiction: { id, slug: id, name: id, iso2: null, iso3 },
+  seriesColor: "var(--series-a)",
+});
+const stored = (orgSlug: string, jurisdictionId: string) => ({
+  jurisdictionId,
+  orgId: orgSlug,
+  orgSlug,
+  orgName: orgSlug,
+  orgFullName: null,
+  orgType: "regional",
+  foundedYear: null,
+  joinDate: "1948-01-01",
+  endDate: null,
+  role: null,
+  status: "current",
+  disputed: false,
+  sourceUrl: null,
+  upstreamVintage: null,
+});
+
+/** The Compare table as organization name -> one text per country. */
+function compareCells(
+  countries: ReturnType<typeof country>[],
+  memberships: ReturnType<typeof stored>[] = [],
+): Map<string, string[]> {
   const markup = renderToStaticMarkup(
-    createElement(CompareInternational, {
-      countries: [country("france", "FRA"), country("algeria", "DZA")],
-      memberships: [
-        membership("european-union", "france"),
-        membership("who", "france"),
-        membership("united-nations", "france"),
-      ],
-    }),
+    createElement(CompareInternational, { countries, memberships }),
   );
-  const cellsAfter = (org: string) =>
-    markup.slice(markup.indexOf(`compare-intl-org-primary">${org}<`));
-  assert.match(cellsAfter("european-union"), /^.*?Not a member/);
-  assert.match(cellsAfter("who"), /^.*?Not recorded/);
-  // Algeria's UN membership comes from the complete UN list.
-  assert.match(cellsAfter("united-nations").slice(0, 900), /Shared/);
-  assert.doesNotMatch(markup, />—</);
+  const rows = markup.split('<div class="compare-intl-org-primary">').slice(1);
+  return new Map(
+    rows.map((row) => [
+      row.slice(0, row.indexOf("<")),
+      [
+        ...row.matchAll(
+          /<span class="compare-intl-(?:member|nonmember)">(.*?)<\/span>/g,
+        ),
+      ].map((cell) => cell[1].replace(/<[^>]+>/g, "")),
+    ]),
+  );
+}
+
+test("Compare separates non-membership from an unrecorded membership", () => {
+  const cells = compareCells([country("france", "FRA"), country("algeria", "DZA")]);
+  assert.deepEqual(cells.get("EU"), ["Member · 1958 · Source", "Not a member"]);
+  assert.deepEqual(cells.get("WHO"), ["Member · Source", "Not recorded"]);
+});
+
+test("Compare lists the UN even when no compared country has a stored row", () => {
+  const cells = compareCells([country("algeria", "DZA"), country("malta", "MLT")]);
+  assert.deepEqual(cells.get("UN"), ["Member · Source", "Member · Source"]);
+});
+
+test("Compare shows a joined, a former and an observing country as what they are", () => {
+  const asean = compareCells([country("timor", "TLS"), country("indonesia", "IDN")]);
+  assert.deepEqual(asean.get("ASEAN"), [
+    "Member · 2025 · Source",
+    "Member · 1967 · Source",
+  ]);
+  // The stored row still says "current" until the next release is written.
+  const oas = compareCells(
+    [country("nicaragua", "NIC"), country("mexico", "MEX")],
+    [stored("oas", "nicaragua")],
+  );
+  assert.deepEqual(oas.get("oas"), [
+    "Withdrawn · 1948–2023 · Source",
+    "Member · 1948 · Source",
+  ]);
+  assert.match(oas.get("OIF")![1], /^Observer · 2014/);
 });

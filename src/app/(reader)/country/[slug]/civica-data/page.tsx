@@ -340,9 +340,9 @@ export default async function CountryCivicaDataTab({
     ? dedup(governanceEvidence.rows.map((row) => row.sourceId)).map(sourceEntry)
     : [];
 
-  // Government structure + leaders are Wikidata-derived; legislature seat
-  // composition is IPU Parline; bills carry their own per-source provenance;
-  // organizations are Wikidata-derived.
+  // Government structure + leaders are Wikidata-derived; the legislature
+  // section names each chamber's own source under its chart; bills carry their
+  // own per-source provenance; organizations come from the checked rosters.
   const governmentSources: SectionSource[] = orgChart
     ? [sourceEntry("wikidata")]
     : [];
@@ -355,7 +355,7 @@ export default async function CountryCivicaDataTab({
       ? dedup(bills.rows.map((b) => b.sourceId)).map(sourceEntry)
       : [];
   const organizationsSources: SectionSource[] = organizations?.memberships.length
-    ? [sourceEntry("wikidata")]
+    ? [sourceEntry("civica_organization_roster_v1")]
     : [];
   // Rankings rows carry the two publisher measures held in the frozen Index
   // release. The former Civica composite is preserved research and is not

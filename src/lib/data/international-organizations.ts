@@ -1022,10 +1022,6 @@ export function getOrganizationBySlug(slug: string): Organization | undefined {
   return ORGANIZATIONS.find((o) => o.slug === canonical || o.id === canonical);
 }
 
-export function getMembershipsForCountry(countryId: string): Membership[] {
-  return MEMBERSHIPS.filter((m) => m.countryId === countryId);
-}
-
 export function getMembersOfOrg(orgId: string): Membership[] {
   return MEMBERSHIPS.filter((m) => m.orgId === orgId);
 }
@@ -1041,24 +1037,4 @@ export function getMemberCount(orgId: string): number {
     ORGANIZATIONS.find((o) => o.id === orgId)?.memberCount ??
     MEMBERSHIPS.filter((m) => m.orgId === orgId).length
   );
-}
-
-export function getCoMembers(
-  countryId: string,
-): Array<{ countryId: string; sharedCount: number }> {
-  const myOrgs = new Set(
-    MEMBERSHIPS.filter(
-      (m) => m.countryId === countryId && m.status !== "withdrawn",
-    ).map((m) => m.orgId),
-  );
-  const counts = new Map<string, number>();
-  for (const m of MEMBERSHIPS) {
-    if (m.countryId === countryId || m.status === "withdrawn") continue;
-    if (myOrgs.has(m.orgId)) {
-      counts.set(m.countryId, (counts.get(m.countryId) || 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .map(([countryId, sharedCount]) => ({ countryId, sharedCount }))
-    .sort((a, b) => b.sharedCount - a.sharedCount);
 }

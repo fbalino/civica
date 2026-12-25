@@ -313,7 +313,9 @@ export async function FactbookOrganizations({
       <div className="org-section-source">
         <SourceDot
           source="civica_organization_roster_v1"
-          retrievedAt={memberships[0]?.sourceRetrievedAt ?? null}
+          retrievedAt={
+            memberships.find((m) => m.sourceId)?.sourceRetrievedAt ?? null
+          }
         />
         <span>
           Only source-backed relationships are shown. Some organization rosters

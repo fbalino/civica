@@ -456,7 +456,7 @@
         "role"
       ],
       "provenance": [
-        "Wikidata section source strip and last_sync_at."
+        "Per-membership publisher link and check date from the checked organization rosters."
       ],
       "coverage": [
         "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
@@ -2155,5 +2155,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "94038755f4bd762686459cb7ef0c962e6b9f27d0d6782bff6cc8c99b59a53353"
+  "semanticSha256": "10907ebeee7b5f16dfb7be822aa4c2e7b6e139d280b2614c975e34518fe65228"
 }

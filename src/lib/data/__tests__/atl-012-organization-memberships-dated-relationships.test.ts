@@ -33,12 +33,12 @@ import {
   MEMBERSHIPS,
   ORGANIZATIONS,
   getMembersOfOrg,
-  getMembershipsForCountry,
   getMemberCount,
   getOrganizationBySlug,
 } from "@/lib/data/international-organizations";
 import { organizations, organizationMemberships } from "@/lib/db/schema";
 import { ATLAS_SURFACE_DATA_MATRIX } from "@/lib/atlas/surface-data-matrix";
+import { countryMemberships } from "@/lib/organizations/roster";
 import { sourceRights } from "@/lib/rights/manifest";
 import {
   ORGANIZATION_MEMBERSHIP_RELEASE_VERSION,
@@ -132,13 +132,15 @@ test("ECOWAS current membership count reflects the post-withdrawal total (12), n
 
 test("the withdrawn relationship is visible from the country's own membership list, not just the org's", () => {
   for (const id of ["bfa", "mli", "ner"]) {
-    const memberships = getMembershipsForCountry(id);
-    const ecowasRow = memberships.find((m) => m.orgId === "ecowas");
+    const ecowasRow = countryMemberships(id).find(
+      (m) => m.organization.id === "ecowas",
+    );
     assert.ok(
       ecowasRow,
       `expected ${id} to still show an ECOWAS row (historical, not deleted)`,
     );
-    assert.equal(ecowasRow!.status, "withdrawn");
+    assert.equal(ecowasRow.member.status, "withdrawn");
+    assert.equal(ecowasRow.member.endYear, 2025);
   }
 });
 
@@ -186,10 +188,13 @@ test("the public international-memberships API releases status/endYear with exac
   const src = readFileSync(INTERNATIONAL_ROUTE, "utf8");
   assert.match(src, /getJurisdictionBySlug\(normalized\)/);
   assert.match(src, /jurisdiction\?\.iso3\?\.toLowerCase\(\)/);
-  assert.match(src, /status:\s*released\.status/);
-  assert.match(src, /endYear:\s*released\.endYear/);
-  assert.match(src, /upstreamVintage:\s*released\.upstreamVintage/);
-  assert.match(src, /coverage:\s*released\.source\.coverage/);
+  // The rosters are the one reader of memberships, so corrections reach the API.
+  assert.match(src, /countryMemberships\(countryId\)/);
+  assert.match(src, /status:\s*member\.status/);
+  assert.match(src, /endYear:\s*member\.endYear/);
+  assert.match(src, /upstreamVintage:\s*source\.vintage/);
+  assert.match(src, /retrievedAt:\s*source\.retrievedAt/);
+  assert.match(src, /\n\s*coverage,/);
 });
 
 test("the comparison renderer reads year-precision dates in UTC so western timezones cannot subtract a year", () => {

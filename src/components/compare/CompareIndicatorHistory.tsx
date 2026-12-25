@@ -240,8 +240,8 @@ export function CompareIndicatorHistory({
           const vintages = [
             ...new Set(
               series?.lineage.map((lineage) =>
-          readerReleaseLabel(lineage.upstreamRelease),
-        ) ?? [],
+                readerReleaseLabel(lineage.upstreamRelease),
+              ) ?? [],
             ),
           ];
           return (

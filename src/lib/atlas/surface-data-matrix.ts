@@ -1075,7 +1075,7 @@ const civicaModules: Array<{
     },
     storage: ["organizations", "organization_memberships"],
     fields: ["organization", "type", "join date", "role"],
-    source: "Wikidata section source strip and last_sync_at.",
+    source: "Per-membership publisher link and check date from the checked organization rosters.",
     relation: "excluded_surface_only",
     reason: "The current export excludes organizations and memberships.",
   },

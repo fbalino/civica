@@ -1,4 +1,5 @@
 import { eq, ne, asc, sql, and } from "drizzle-orm";
+import { countryMemberships } from "@/lib/organizations/roster";
 import { db } from "./index";
 import {
   organizations,
@@ -54,7 +55,8 @@ export interface OrgMembershipDetail {
   role: string | null;
   status: "current" | "former" | "withdrawn" | "suspended";
   disputed: boolean;
-  sourceId: string;
+  /** Null when the row comes from a publisher's list, not a stored release. */
+  sourceId: string | null;
   sourceUrl: string;
   sourceLicense: string;
   sourceRetrievedAt: string;
@@ -193,7 +195,7 @@ export async function getCountryOrganizationsData(
     role: r.role ?? null,
     status: r.status as "current" | "former" | "withdrawn" | "suspended",
     disputed: r.disputed,
-    sourceId: r.sourceId!,
+    sourceId: r.sourceId,
     sourceUrl: r.sourceUrl!,
     sourceLicense: r.sourceLicense!,
     sourceRetrievedAt: new Date(r.sourceRetrievedAt!).toISOString(),
@@ -260,7 +262,7 @@ export async function getCountryOrganizationsData(
 
   // 3. Orgs whose HQ this country hosts (e.g. France hosts UNESCO, OECD, …).
   const country = await db
-    .select({ slug: jurisdictions.slug })
+    .select({ slug: jurisdictions.slug, iso3: jurisdictions.iso3 })
     .from(jurisdictions)
     .where(eq(jurisdictions.id, jurisdictionId))
     .limit(1);
@@ -275,5 +277,54 @@ export async function getCountryOrganizationsData(
     hostsOrgs = hosted;
   }
 
-  return { memberships, coMembership, hostsOrgs };
+  return {
+    memberships: withCheckedRoster(memberships, country[0]?.iso3 ?? null),
+    coMembership,
+    hostsOrgs,
+  };
+}
+
+/**
+ * Stored rows brought up to the checked rosters. The rosters carry corrections
+ * the stored release predates (Nicaragua left the OAS in 2023) and the whole
+ * UN list, so they win where both speak and add what storage lacks.
+ */
+export function withCheckedRoster(
+  stored: readonly OrgMembershipDetail[],
+  iso3: string | null,
+): OrgMembershipDetail[] {
+  const byOrg = new Map(stored.map((row) => [row.orgSlug, row]));
+  const yearDate = (year: number | null) => (year ? `${year}-01-01` : null);
+  for (const entry of countryMemberships(iso3)) {
+    const { organization, organizationSlug, member, source } = entry;
+    const row = byOrg.get(organizationSlug);
+    byOrg.set(organizationSlug, {
+      orgId: row?.orgId ?? organization.id,
+      orgSlug: organizationSlug,
+      orgName: row?.orgName ?? organization.name,
+      orgFullName: row?.orgFullName ?? organization.fullName,
+      orgType: row?.orgType ?? organization.type,
+      foundedYear: row?.foundedYear ?? organization.foundedYear,
+      totalMembers: row?.totalMembers ?? organization.memberCount ?? null,
+      hqSlug: row?.hqSlug ?? null,
+      hqName: row?.hqName ?? null,
+      wikidataQid: row?.wikidataQid ?? null,
+      joinDate: yearDate(member.joinYear),
+      joinDatePrecision: member.joinYear ? "year" : "unknown",
+      endDate: yearDate(member.endYear),
+      endDatePrecision: member.endYear ? "year" : "unknown",
+      role: member.role,
+      status: member.status,
+      disputed: row?.disputed ?? false,
+      sourceId: source.release?.sourceId ?? null,
+      sourceUrl: source.url,
+      sourceLicense: source.license,
+      sourceRetrievedAt: source.retrievedAt,
+      upstreamVintage: source.vintage,
+    });
+  }
+  return [...byOrg.values()].sort(
+    (a, b) =>
+      a.orgType.localeCompare(b.orgType) || a.orgName.localeCompare(b.orgName),
+  );
 }

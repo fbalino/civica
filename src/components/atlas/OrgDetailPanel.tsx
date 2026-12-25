@@ -87,6 +87,11 @@ export function OrgDetailPanel({
   const observers = currentMembers.filter(
     (m) => (m.role ?? "").toLowerCase() === "observer",
   ).length;
+  // The Francophonie's published total counts observers, so its roster does.
+  const membersNoun = observers > 0 ? "members and observers" : "members";
+  const checkedOn = new Date(
+    detail.membershipSource.retrievedAt,
+  ).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
   const memberIds = new Set(currentMembers.map((m) => m.id));
   const memberById = new Map(currentMembers.map((m) => [m.id, m]));
@@ -118,8 +123,8 @@ export function OrgDetailPanel({
   const eyebrowTail = [foundedLine, hqLine].filter(Boolean).join(" · ");
   const membershipMapTitle = `${o.name} current membership map`;
   const membershipMapDescription = isComplete
-    ? `All ${highlightedCount} current members are highlighted. The member list below gives each country, its join year and role where recorded, and withdrawn memberships.`
-    : `${highlightedCount} of ${o.memberCount} members are recorded here and highlighted. Hatched countries are not recorded here and may be members. The list below names the recorded members.`;
+    ? `All ${highlightedCount} members as of ${checkedOn} are highlighted. The member list below gives each country, its join year and role where recorded, and withdrawn memberships.`
+    : `${highlightedCount} of ${o.memberCount} ${membersNoun} are recorded here and highlighted. Hatched countries are not recorded here and may be members. The list below names the recorded ${membersNoun}.`;
 
   const sortedMembers = [...detail.members].sort(
     (a, b) =>
@@ -168,7 +173,9 @@ export function OrgDetailPanel({
       >
         <Reveal as="div" className="org-stats" amount={0.4}>
           <div className="cell">
-            <div className="k">Members</div>
+            <div className="k">
+              {observers > 0 ? "Members and observers" : "Members"}
+            </div>
             <div className="v">{o.memberCount}</div>
           </div>
           <div className="cell">
@@ -192,13 +199,15 @@ export function OrgDetailPanel({
         <div className="intl-section-head">
           Membership map{" "}
           <span>
-            {highlightedCount} of {o.memberCount} members recorded here
+            {isComplete
+              ? `${highlightedCount} members as of ${checkedOn}`
+              : `${highlightedCount} of ${o.memberCount} ${membersNoun} recorded here`}
           </span>
         </div>
         {!isComplete ? (
           <p className="org-map-note">
-            Civica has checked {highlightedCount} of {o.memberCount} members so
-            far. A hatched country is not recorded here; it may still be a
+            Civica has checked {highlightedCount} of {o.memberCount}{" "}
+            {membersNoun} so far. A hatched country is not recorded here; it may still be a
             member.
           </p>
         ) : null}
@@ -308,7 +317,7 @@ export function OrgDetailPanel({
           <ul className="org-map-legend">
             <li>
               <span className="org-map-legend__member" aria-hidden="true" />
-              Member
+              {observers > 0 ? "Member or observer" : "Member"}
             </li>
             <li>
               <span
@@ -365,7 +374,8 @@ export function OrgDetailPanel({
         ) : null}
 
         <div className="intl-section-head">
-          {isComplete ? "Members" : "Members recorded here"}{" "}
+          {observers > 0 ? "Members and observers" : "Members"}
+          {isComplete ? "" : " recorded here"}{" "}
           <span>
             by join year where recorded
             {formerMembers.length > 0
@@ -444,9 +454,9 @@ export function OrgDetailPanel({
             />
           ) : null}
           <span>
-            {detail.membershipSource.coverage === "complete"
-              ? "Every current member is listed. "
-              : `${highlightedCount} of ${o.memberCount} members recorded here; an absent country may still be a member. `}
+            {isComplete
+              ? `Every member as of ${checkedOn} is listed. `
+              : `${highlightedCount} of ${o.memberCount} ${membersNoun} recorded here; an absent country may still be a member. `}
             Source:{" "}
             <a
               href={detail.membershipSource.url}
@@ -457,7 +467,7 @@ export function OrgDetailPanel({
             </a>
             {" · retrieved "}
             <time dateTime={detail.membershipSource.retrievedAt}>
-              July 2026
+              {checkedOn}
             </time>
             {" · "}
             {detail.membershipSource.license}.
@@ -472,14 +482,12 @@ export function OrgDetailPanel({
               label: detail.membershipSource.label,
               href: detail.membershipSource.url,
               retrievedAt: detail.membershipSource.retrievedAt,
-              upstreamVintage:
-                detail.membershipSource.release?.version ??
-                `publisher list checked ${detail.membershipSource.retrievedAt.slice(0, 10)}`,
+              upstreamVintage: detail.membershipSource.vintage,
             },
           ]}
           missingData={
-            detail.membershipSource.coverage === "complete"
-              ? "This checked release covers the organization roster; unmapped microstates are represented by markers when coordinates are available."
+            isComplete
+              ? "This roster names every member as of its check date; unmapped microstates are represented by markers when coordinates are available."
               : "This roster is partial. An absent country is not a non-membership claim, and no regional share is calculated from it."
           }
           dataAccess={{
