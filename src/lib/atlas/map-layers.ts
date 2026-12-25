@@ -70,9 +70,9 @@ export const ATLAS_LAYER_DESCRIPTION: Record<AtlasLayerKey, string> = {
 
 export const ATLAS_LAYER_MISSINGNESS: Record<AtlasLayerKey, string> = {
   regime:
-    "No data means no active V-Dem regime observation is retained for that map-eligible country; it does not assign a regime category.",
+    "No data means no active V-Dem regime observation is retained for that country; it does not assign a regime category.",
   income:
-    "No data means no active World Bank income-group observation is retained for that map-eligible country; it does not assign an income group.",
+    "No data means no active World Bank income-group observation is retained for that country; it does not assign an income group.",
 };
 
 /** Validate + normalize an arbitrary `?layer=` param. */
