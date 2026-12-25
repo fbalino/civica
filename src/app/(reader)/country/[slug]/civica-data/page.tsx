@@ -477,7 +477,9 @@ export default async function CountryCivicaDataTab({
         : NOTHING,
     conditions: conditionsHeld
       ? count(conditionsHeld, "figure", "figures")
-      : NOTHING,
+      : outsideRelease
+        ? "Not in this release"
+        : NOTHING,
     government: orgChart
       ? count(orgChart.officeholderCount, "person in office", "people in office")
       : NOTHING,
