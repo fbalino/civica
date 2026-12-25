@@ -38,6 +38,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Cron routes:** every `/api/cron/*` route uses `withCronJob()` for bearer auth (`CRON_SECRET`), durable idempotency, DB lease, and terminal outcome recording (`data/CRON-OPERATIONS.md`, `npm run validate:cron-safety`).
 - **Source-input manifests & exports:** `src/lib/data/source-input-manifest.ts` tracks release inputs (`npm run validate:source-input-manifest`). Clean-room reproduction (`data/CLEAN-ROOM-REPRODUCTION.md`) is verified by `npm run validate:clean-room`.
 
+## One reading of a fact across pages
+
+- When a country votes next: `getElectionOutlooks` (`src/lib/db/queries-election-outlook.ts`,
+  rule in `src/lib/country/elections.ts`). Home, the country page and its data
+  tab, `/elections`, and `/compare` read it and nothing else.
+- Who holds the two top posts, and whom the Factbook names instead:
+  `topPosts` (`src/lib/country/top-posts.ts`).
+- Corrected place names: the one list in `src/lib/jurisdictions/reader-names.ts`,
+  through `readerName` or `readerNameColumn`.
+- Dates are written "October 28, 2029" through `formatPublicDate` or `writtenDate`.
+
 ## Rights, Attribution & Prose Discipline
 
 - **Rights manifest:** `src/lib/rights/manifest.ts` (`/api/rights-manifest`, `/licensing#rights-manifest`) and `src/lib/claims/reuse-rights.ts` govern public reuse claims. Pending source terms never allow bulk export. Root `LICENSE` is all-rights-reserved (not open source); `NOTICE` records boundaries. Run `npm run validate:rights-manifest` and `npm run validate:rights-claims` after licensing/rights edits.
