@@ -24,6 +24,9 @@ const eslintConfig = defineConfig([
     ".playwright-cli/**",
     "test-results/**",
     "coverage/**",
+    // Third-party map worker, copied from maplibre-gl by
+    // scripts/sync-maplibre-worker.mjs. It is not owned source.
+    "public/vendor/**",
   ]),
 ]);
 
