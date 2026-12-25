@@ -38,6 +38,8 @@ export interface CiteAccordionProps {
   downloadSlug?: string;
   /** Optional dataset list for the BibTeX note + footer. */
   sourceNames?: string[];
+  /** The last section of a document: the row is that section's heading. */
+  heading?: boolean;
 }
 
 type Format = "apa" | "bibtex" | "chicago" | "json";
@@ -77,6 +79,7 @@ export function CiteAccordion({
   dataVintage,
   downloadSlug,
   sourceNames,
+  heading = false,
 }: CiteAccordionProps) {
   const [active, setActive] = useState<Format>("apa");
   const [copied, setCopied] = useState(false);
@@ -143,7 +146,7 @@ export function CiteAccordion({
   return (
     <Disclosure
       className="cite-accordion"
-      summary="Cite this page"
+      summary={heading ? <h2>Cite this page</h2> : "Cite this page"}
       meta="APA, BibTeX, Chicago, JSON"
       ref={dateWhenOpen}
       // The same early opening leaves an `open` attribute the server never sent.

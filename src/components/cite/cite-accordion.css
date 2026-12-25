@@ -1,6 +1,6 @@
 @layer features {
   /* Cite and embed accordion. */
-  .cite-accordion {
+  .cite-accordion:not(:has(> summary h2)) {
     margin: var(--s-6) 0 var(--s-3);
     border-top: var(--hair) solid var(--rule-hair);
   }
