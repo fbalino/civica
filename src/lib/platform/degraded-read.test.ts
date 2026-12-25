@@ -3,39 +3,46 @@ import test from "node:test";
 
 import { reportDegradedRead } from "./degraded-read";
 
-async function observe(databaseUrl: string | undefined) {
-  const original = { url: process.env.DATABASE_URL, error: console.error };
+const LINE = "[api.countries.slug.bills.sources] degraded_read";
+const EVENT = {
+  surface: "server",
+  routeId: "api.countries.slug.bills.sources",
+  errorCode: "route.degraded_read",
+};
+
+async function observe(environment: { NODE_ENV: string; DATABASE_URL?: string }) {
+  const original = { env: process.env, error: console.error };
   const lines: unknown[] = [];
   const events: unknown[] = [];
-  if (databaseUrl === undefined) delete process.env.DATABASE_URL;
-  else process.env.DATABASE_URL = databaseUrl;
+  process.env = { ...environment } as unknown as NodeJS.ProcessEnv;
   console.error = (...args: unknown[]) => lines.push(args.join(" "));
   try {
-    await reportDegradedRead("api/countries/[slug]/bills.sources", async (event) => {
+    // The monitoring write never settles, as in a database outage.
+    await reportDegradedRead("api/countries/[slug]/bills.sources", (event) => {
       events.push(event);
-      throw new Error("unreachable database");
-    }).catch(() => {});
+      return new Promise(() => {});
+    });
   } finally {
+    process.env = original.env;
     console.error = original.error;
-    if (original.url === undefined) delete process.env.DATABASE_URL;
-    else process.env.DATABASE_URL = original.url;
   }
   return { lines, events };
 }
 
-test("a failed read names its route in the log even when the record cannot be stored", async () => {
-  assert.deepEqual(await observe("postgres://fixture"), {
-    lines: ["[api.countries.slug.bills.sources] degraded_read"],
-    events: [
-      {
-        surface: "server",
-        routeId: "api.countries.slug.bills.sources",
-        errorCode: "route.degraded_read",
-      },
-    ],
-  });
+test("production logs and records a failed read without waiting on a dead database", async () => {
+  assert.deepEqual(
+    await observe({ NODE_ENV: "production", DATABASE_URL: "postgres://fixture" }),
+    { lines: [LINE], events: [EVENT] },
+  );
+});
+
+test("a development server logs but never writes a monitoring row", async () => {
+  assert.deepEqual(
+    await observe({ NODE_ENV: "development", DATABASE_URL: "postgres://fixture" }),
+    { lines: [LINE], events: [] },
+  );
 });
 
 test("the credential-free build stays quiet", async () => {
-  assert.deepEqual(await observe(undefined), { lines: [], events: [] });
+  assert.deepEqual(await observe({ NODE_ENV: "production" }), { lines: [], events: [] });
 });
