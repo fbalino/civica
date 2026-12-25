@@ -12,7 +12,7 @@ import { WorldMap } from "@/components/charts/world";
 import { Notice } from "@/components/editorial/Notice";
 import { MAP_COUNTRIES } from "@/lib/jurisdictions/map-countries";
 import directory from "@/lib/jurisdictions/directory.generated.json";
-import { CHART_CATEGORICAL } from "@/lib/charts";
+import { ELECTORAL_SYSTEM_COLORS } from "@/lib/charts";
 import { SystemSection } from "./SystemSection";
 import { SYSTEMS } from "./systems";
 import "@/app/styles/routes/politics.css";
@@ -133,13 +133,6 @@ const familyOf = (rule: ElectoralRule): SystemKey => SYSTEMS.find(({ rules }) =>
 
 const codeOf = new Map(directory.rows.map(({ slug, iso3 }) => [slug, iso3]));
 
-/**
- * The first six slots, because any two of them may touch on a map and stay apart
- * for colour-blind readers. The three commonest families take the ones the
- * parties of the diagrams leave free.
- */
-const FAMILY_COLORS = [3, 4, 5, 0, 1, 2].map((slot) => CHART_CATEGORICAL[slot]);
-
 /** Which family elects the lower or only chamber of each country. */
 function SystemsMap({ buckets, retrievedAt }: { buckets: Record<SystemKey, SystemCountry[]>; retrievedAt: string | null }) {
   const values = Object.fromEntries(
@@ -161,7 +154,7 @@ function SystemsMap({ buckets, retrievedAt }: { buckets: Record<SystemKey, Syste
           id: "electoral-system",
           label: "Electoral system, IPU Parline",
           subject: "Electoral system",
-          classes: SYSTEMS.map(({ key, tab }, i) => ({ key, label: tab, color: FAMILY_COLORS[i] })),
+          classes: SYSTEMS.map(({ key, tab }) => ({ key, label: tab, color: ELECTORAL_SYSTEM_COLORS[key] })),
           values,
           missingLabel: "Not classified",
           source: (

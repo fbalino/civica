@@ -5,12 +5,11 @@ import { useMemo, useState } from "react";
 import { NameColumns, NameGroups, type ListedName } from "@/components/editorial/NameGroups";
 import { EmptyState } from "@/components/editorial/Notice";
 import { SearchField } from "@/components/editorial/SearchField";
+import { plain } from "@/lib/almanac/find";
 import { membersByRegion, membershipNote, type OrgMember } from "./organizations";
 
 /** Up to here every region stands open: the whole list fits in a glance. */
 const OPEN_UP_TO = 60;
-
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en");
 
 const named = (members: readonly OrgMember[]): ListedName[] =>
   members.map((member) => ({ id: member.id, name: member.name, href: member.slug ? `/country/${member.slug}` : undefined, note: membershipNote(member) || undefined }));

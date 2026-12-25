@@ -36,6 +36,8 @@ test("a country's elections open at the top and close again", async ({ page }) =
   await expect(panel.getByRole("link", { name: "Uruguay" }).first()).toHaveAttribute("href", "/country/uruguay");
   await panel.getByRole("button", { name: "Close Uruguay" }).click();
   await expect(panel).toHaveCount(0);
+  // The button that closed it is gone, so the reader is back at the search.
+  await expect(page.getByRole("combobox", { name: "Find a country's elections" })).toBeFocused();
 });
 
 test("filters narrow the past votes and say how many are left", async ({ page }) => {
@@ -73,9 +75,15 @@ test("each rule in the comparison leads to its explanation", async ({ page }) =>
 
 test("the party picture changes country, and the table finds a party without its accents", async ({ page }) => {
   await open(page, "/parties");
-  const figure = page.getByRole("figure", { name: /Where experts placed/ });
-  await figure.getByRole("combobox", { name: "Country" }).selectOption({ label: "Germany" });
-  await expect(figure.locator(".chart-legend")).toContainText(/CDU|SPD|Greens/);
+  const figure = page.getByRole("figure", { name: /experts placed parties/ });
+  const country = figure.getByRole("combobox", { name: "Country" });
+  await country.selectOption({ label: "Germany" });
+  await expect(figure.getByRole("status").first()).toContainText(/^Germany: of \d+ placed parties/);
+  await expect(figure.locator(".chart-label:visible", { hasText: /CDU|SPD/ }).first()).toBeVisible();
+  // Its two parties carry one record between them, so neither is drawn and the page says why.
+  await country.selectOption({ label: "Slovenia" });
+  await expect(figure).toContainText("No party of Slovenia has a position that can be drawn");
+  await expect(figure).toContainText("Social Democrats (SD): shares one coded record with another party");
   await page.getByRole("searchbox", { name: /Search parties/ }).fill("uruguay");
   await expect(page.getByRole("status").filter({ hasText: /^Showing/ })).toContainText(/Showing \d+ of/);
   await expect(page.getByRole("table", { name: /Parties holding seats/ }).getByRole("row").nth(1)).toContainText("Uruguay");
@@ -95,6 +103,10 @@ test("one country's memberships separate no from not known", async ({ page }) =>
   await expect(table.getByRole("row", { name: /^UN / })).toContainText("Member");
   await expect(table.getByRole("row", { name: /^EU / })).toContainText("Not a member");
   await expect(table.getByRole("row", { name: /^NATO / })).toContainText("Not recorded");
+  await expect(page.getByText(/^Uruguay: on record as a member of \d+ of these 23 organizations/)).toBeVisible();
+  // The chosen country is a chip, not a bar across the page.
+  const chip = await page.getByRole("button", { name: "Clear Uruguay" }).boundingBox();
+  expect(chip!.width).toBeLessThan(200);
 });
 
 test("on a phone the other organizations stay behind a button, and choosing one goes there", async ({ page }) => {
@@ -106,4 +118,23 @@ test("on a phone the other organizations stay behind a button, and choosing one 
   await sheet.getByRole("link", { name: "NATO" }).click();
   await expect(page).toHaveURL(/\/organizations\/nato$/);
   await expect(sheet).toHaveCount(0);
+});
+
+test("a folded year starts no drawing until it is opened", async ({ page }) => {
+  await page.goto("/elections", { waitUntil: "commit" });
+  let most = 0;
+  for (let i = 0; i < 20; i += 1) {
+    most = Math.max(most, await page.evaluate(() => document.getAnimations().length));
+    await page.waitForTimeout(50);
+  }
+  // It was 1,300 while every folded year held its bars back.
+  expect(most).toBeLessThan(150);
+});
+
+test("a diagram unfolds under its family, and all of them are in the page", async ({ page }) => {
+  await open(page, "/elections/systems");
+  await expect(page.locator(".ballots-flow")).toHaveCount(7);
+  const family = page.locator("#fptp");
+  await family.getByText("How it counts").click();
+  await expect(family.getByRole("figure", { name: /First past the post: party A gets/ })).toBeVisible();
 });

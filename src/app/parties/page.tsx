@@ -35,12 +35,15 @@ export const metadata: Metadata = {
 
 export default async function PartiesPage() {
   const partyBrowserResult = await captureAtlasSurfaceQuery(
-    async () => buildPartyBrowserModel(await getPartiesForBrowser()),
+    async () => {
+      const data = await getPartiesForBrowser();
+      return { model: buildPartyBrowserModel(data), parties: data.parties };
+    },
     // A failed read aborts the cached render instead of caching an
     // unavailable browser (PLT-033).
     { rethrow: isCachedRenderFailure },
   );
-  const model = atlasSurfaceQueryValue(partyBrowserResult);
+  const { model, parties = [] } = atlasSurfaceQueryValue(partyBrowserResult) ?? {};
   const facets = model?.facets;
 
   return (
@@ -55,8 +58,8 @@ export default async function PartiesPage() {
               ? `${facets.chambers} chambers of ${model?.countries.length} countries`
               : "the world's legislatures"}
             , with the seats they hold. <span className="nowrap">V-Party&rsquo;s</span> experts placed{" "}
-            {facets?.distinctPartiesWithPosition ? `${formatPublicNumber(facets.distinctPartiesWithPosition)} of them` : "some of them"} on two
-            scales, in 2019 at the latest. A party may have moved since.
+            {facets?.placedParties ? `${formatPublicNumber(facets.placedParties)} of them` : "some of them"} on two scales between 2010 and 2019. A
+            party may have moved since.
           </>
         }
       />
@@ -68,12 +71,12 @@ export default async function PartiesPage() {
         ) : model && model.parties.length > 0 ? (
           <>
             <section className="politics-section politics-section--figure">
-              <PartyPositions model={model} />
+              <PartyPositions parties={parties} />
             </section>
             <section id="seats" className="politics-section">
               <SectionHeader
-                title="Every party with a seat"
-                dek="Seats come from IPU Parline and Wikidata, chamber by chamber. A party V-Party has not placed is listed without a position."
+                title="Parties on record, by seats"
+                dek={`Seats come from IPU Parline or Wikidata for ${model.facets.chambers - model.facets.chambersWithoutSource} chambers. For the other ${model.facets.chambersWithoutSource} the record names no source, and the row says so.`}
               />
               <PartyExplorer model={model} />
             </section>

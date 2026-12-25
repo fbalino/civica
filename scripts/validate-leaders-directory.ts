@@ -124,7 +124,7 @@ const sourceContracts: Array<[string, string[]]> = [
     "src/app/(reader)/leaders/page.tsx",
     [
       "it never means that a country has no leader",
-      "Each record shows the date Civica retrieved it from Wikidata",
+      "Civica read these records from Wikidata on",
     ],
   ],
 ];

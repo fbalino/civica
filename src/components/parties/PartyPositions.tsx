@@ -1,55 +1,56 @@
-import { PartyScatter, partyPositions, type PartyPosition } from "@/components/charts/distribution";
+import { PartyScatter, partyPositions } from "@/components/charts/distribution";
 import { SourceDot } from "@/components/SourceDot";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
-import { formatPublicNumber } from "@/lib/i18n/presentation";
-import { browserPartyRows, type PartyBrowserModel } from "@/lib/parties/browser-model";
+import type { BrowserParty } from "@/lib/db/queries-parties";
+import { partiesWithRecord, PARTY_SCALES } from "@/lib/parties/positions";
 
 /** Drawn first: a country where this many parties can be placed. */
 const ENOUGH = 4;
 
-/** Every party V-Party has placed, once: one seated in two chambers has a row for each, and is one party. */
-export function placedParties(model: PartyBrowserModel): PartyPosition[] {
-  const parties = new Map<string, PartyPosition>();
-  for (const row of browserPartyRows(model)) {
-    if (!row.position) continue;
-    const id = `${row.country.slug}|${row.partyName.toLowerCase()}`;
-    const share = (row.seatShare ?? 0) * 100;
-    if ((parties.get(id)?.share ?? -1) >= share) continue;
-    parties.set(id, {
-      id,
-      name: row.partyName,
-      country: { key: row.country.slug, name: row.country.name },
-      share,
-      color: sourcedPartyColor({ recordedColor: row.color, partyName: row.partyName, countryIso2: row.country.iso2 }) ?? undefined,
-      position: { x: row.position.economicLR, y: row.position.antiPlural, codedYear: row.position.codedYear },
-    });
-  }
-  return [...parties.values()];
-}
+const X = { title: "Economic position, −4 left to 4 right", label: "Economic, left to right", domain: PARTY_SCALES.x, ticks: [-4, -2, 0, 2, 4], format: { digits: 2 } } as const;
+const Y = { title: "Anti-pluralism, 0 to 1", label: "Anti-pluralism", domain: PARTY_SCALES.y, ticks: [0, 0.25, 0.5, 0.75, 1], format: { digits: 2 } } as const;
 
-const X = { title: "Economic position, −4 left to 4 right", label: "Economic, left to right", domain: [-4, 4], ticks: [-4, -2, 0, 2, 4], format: { digits: 2 } } as const;
-const Y = { title: "Anti-pluralism, 0 to 1", label: "Anti-pluralism", domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], format: { digits: 2 } } as const;
+type Drawn = ReturnType<typeof partyPositions>["drawn"];
 
 /** The country whose chamber the drawn parties fill most, so the first picture is nearly a whole parliament. */
-export function bestCovered(parties: readonly PartyPosition[]): string {
-  const { drawn } = partyPositions(parties, { scales: { x: X.domain, y: Y.domain } });
+export function bestCovered(drawn: Drawn): string {
   const countries = [...Map.groupBy(drawn, ({ country }) => country.key)].map(([key, own]) => ({ key, own: own.length, share: own.reduce((sum, { share = 0 }) => sum + share, 0) }));
   const full = countries.filter(({ own }) => own >= ENOUGH);
   const [best] = (full.length > 0 ? full : countries).sort((a, b) => b.share - a.share || a.key.localeCompare(b.key, "en"));
-  return best?.key ?? parties[0]?.country.key ?? "";
+  return best?.key ?? "";
+}
+
+/** What holds for the countries together: how many have parties on either side of the middle. */
+function spread(drawn: Drawn): string {
+  const several = [...Map.groupBy(drawn, ({ country }) => country.key).values()].filter((own) => own.length > 1);
+  const both = several.filter((own) => own.some(({ position }) => position.x < 0) && own.some(({ position }) => position.x > 0));
+  return several.length === 0
+    ? "Where experts placed the parties with seats"
+    : `In ${both.length} of ${several.length} countries, experts placed parties on both the economic left and right`;
+}
+
+const number = (value: number) => value.toFixed(2).replace("-", "−");
+
+/** One country in a sentence: who stands at each end, on the economy and on anti-pluralism. */
+export function countryFinding(country: string, parties: Drawn): string {
+  const byEconomy = [...parties].sort((a, b) => a.position.x - b.position.x);
+  const [left, right] = [byEconomy[0], byEconomy[byEconomy.length - 1]];
+  const most = parties.reduce((highest, party) => (party.position.y > highest.position.y ? party : highest));
+  if (parties.length === 1) return `${country}: one party is placed, ${left.name}, at ${number(left.position.x)} on the economy and ${number(left.position.y)} on anti-pluralism.`;
+  return `${country}: of ${parties.length} placed parties, ${left.name} stands furthest left on the economy, at ${number(left.position.x)}, and ${right.name} furthest right, at ${number(right.position.x)}. ${most.name} has the highest anti-pluralism, ${number(most.position.y)}.`;
 }
 
 /** Where V-Party's experts placed the parties that hold seats now, a country at a time. */
-export function PartyPositions({ model }: { model: PartyBrowserModel }) {
-  const parties = placedParties(model);
-  const unplaced = new Set(browserPartyRows(model).flatMap(({ position, country, partyName }) => (position ? [] : [`${country.slug}|${partyName.toLowerCase()}`]))).size;
-  const source = model.sources.find(({ id }) => id === "vparty");
+export function PartyPositions({ parties }: { parties: readonly BrowserParty[] }) {
+  const { positions } = partiesWithRecord(parties, ({ color, partyName, country }) => sourcedPartyColor({ recordedColor: color, partyName, countryIso2: country.iso2 }) ?? undefined);
+  const { drawn } = partyPositions(positions, { scales: PARTY_SCALES });
+  const source = parties.find(({ position }) => position)?.position?.source;
   return (
     <PartyScatter
       headingLevel={2}
       lead
       arrival="on-load"
-      title="Where experts placed each country’s parties, 2010 to 2019"
+      title={spread(drawn)}
       description={
         <>
           V-Party asks country experts about every party at each election. Across is economic policy, from left to right. Up is
@@ -64,11 +65,12 @@ export function PartyPositions({ model }: { model: PartyBrowserModel }) {
           downloaded here until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
         </>
       }
-      notes={<p>{formatPublicNumber(unplaced)} more parties with seats have no position Civica can match to V-Party. They are in the table of seats below.</p>}
-      parties={parties}
+      notes={<p>A party that sits in two chambers is one dot, with its share of the lower one.</p>}
+      parties={positions}
       x={X}
       y={Y}
-      initialCountry={bestCovered(parties)}
+      initialCountry={bestCovered(drawn)}
+      findingOf={countryFinding}
     />
   );
 }

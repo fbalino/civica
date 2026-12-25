@@ -37,7 +37,8 @@ export function AboutElections({ coverage }: { coverage: ElectionCoverage }) {
         <div className="prose-measure">
           <p>
             A bar shows seats, never votes. Its full width is the sum of the seats IPU Parline gives by party, added up by Civica, which can be
-            fewer than the chamber has. Turnout is International IDEA&rsquo;s share of registered voters.
+            fewer than the chamber has. Turnout is International IDEA&rsquo;s share of registered voters, and it counts general elections. IPU Parline
+            also dates the renewal of upper chambers that are appointed or chosen by other bodies; those have no turnout of their own here.
           </p>
         </div>
       </Disclosure>

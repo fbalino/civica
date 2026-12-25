@@ -5,18 +5,21 @@ import { SourceDot } from "@/components/SourceDot";
 import { ElectionCalendar, type Contest } from "@/components/charts/world";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import type { ElectionsPageModel, UpcomingElection } from "@/lib/elections/page-model";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { joinWords } from "@/lib/charts/words";
+import { plural } from "@/lib/text/plural";
 import { comparePublicLabels, formatPublicDate } from "@/lib/i18n/presentation";
 
 export const ESTIMATE_NOTE = "Civica adds the length of the term to the last election. No source has confirmed a date.";
 
-/** The calendar draws this many years after the present one. Later dates are listed under it. */
-const YEARS_AHEAD = 2;
+/** The calendar draws at most this many years, from the first with a vote ahead. Later dates are in its table. */
+const YEARS_DRAWN = 3;
 
 const typeWords = (type: string | null) => (type === "presidential" ? "Presidential" : "Legislative");
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+/** What voters, or those who choose for them, fill: a title must not let a president's election pass for a general one. */
+const officeWords = (type: string | null) => (type === "presidential" ? "for president" : "for the legislature");
 
-/** Dates a source gives, on a calendar: those ahead, and those gone by with no result yet. */
+/** The dates ahead that a source gives, on a calendar. Those gone by with no result are folded under it. */
 export function VoteCalendar({ model, today }: { model: ElectionsPageModel; today: string }) {
   const { countries, sources, datePassed } = model;
   const ahead = model.upcoming.filter(({ projected, date }) => !projected && date);
@@ -36,7 +39,10 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
   ];
   if (contests.length === 0) return null;
   const next = ahead[0];
-  const year = Number(today.slice(0, 4));
+  const yearOf = ({ date }: UpcomingElection) => Number(date!.slice(0, 4));
+  const first = next ? yearOf(next) : Number(today.slice(0, 4));
+  const near = ahead.filter((row) => yearOf(row) < first + YEARS_DRAWN);
+  const later = ahead.length - near.length;
   return (
     <ElectionCalendar
       headingLevel={2}
@@ -44,14 +50,15 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       arrival="on-load"
       title={
         next
-          ? `The next vote with a date on record is in ${countries[next.country].name}, on ${formatPublicDate(next.date!, "long")}`
+          ? `The next vote with a date is ${officeWords(next.type)} in ${countries[next.country].name}, on ${formatPublicDate(next.date!, "long")}`
           : "No vote ahead has a date on record"
       }
       description={
         <>
-          National elections a source gives a day for: {plural(ahead.length, "date")} ahead, {plural(datePassed.length, "date")} gone by without a
-          recorded result. The source calls {contests.every(({ basis }) => basis !== "Date from the source, not verified elsewhere") ? "every one" : "most"} of
-          them tentative, so check with the electoral authority before you rely on a day.
+          A source gives the day of {plural(ahead.length, "vote")} ahead
+          {later > 0 ? `; ${later === 1 ? "one, further out, is" : `${later}, further out, are`} only in the table` : ""}. It calls{" "}
+          {ahead.every(({ status }) => status === "tentative") ? "every one" : "most"} of them tentative, so check with the electoral authority before
+          you rely on a day. It does not say where an assembly, and not the voters, chooses the president.
         </>
       }
       source={
@@ -59,11 +66,27 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
           Source: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. {publisher ? <SourceDot {...publisher} /> : null}
         </>
       }
+      notes={datePassed.length > 0 ? <PassedDates model={model} /> : undefined}
       contests={contests}
-      from={String([...datePassed, ...ahead][0].date).slice(0, 4)}
-      to={String(year + YEARS_AHEAD + 1)}
-      marker={{ date: today, label: formatPublicDate(today, "short") }}
+      outside="table"
+      from={String(first)}
+      to={String(Math.max(first, ...near.map(yearOf)) + 1)}
+      marker={first === Number(today.slice(0, 4)) ? { date: today, label: formatPublicDate(today, "short") } : undefined}
     />
+  );
+}
+
+function PassedDates({ model: { countries, datePassed } }: { model: ElectionsPageModel }) {
+  return (
+    <Disclosure look="line" summary={`${plural(datePassed.length, "date")} went by without a result on record`}>
+      <ul className="passed-dates">
+        {datePassed.map(({ id, country, type, date }) => (
+          <li key={id}>
+            {date ? formatPublicDate(date, "short") : "Day not on record"}, <a href={`/country/${countries[country].slug}`}>{countries[country].name}</a>, {typeWords(type).toLowerCase()}
+          </li>
+        ))}
+      </ul>
+    </Disclosure>
   );
 }
 
@@ -71,7 +94,14 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
 export function TermsEnding({ model }: { model: ElectionsPageModel }) {
   const projected = model.upcoming.filter((row) => row.projected && row.date);
   const byYear = [...Map.groupBy(projected, ({ date }) => date!.slice(0, 4))].sort(([a], [b]) => a.localeCompare(b));
+  const { termOver, countries } = model;
   if (byYear.length === 0) return null;
+  const listed = (rows: readonly UpcomingElection[]) =>
+    rows
+      .map(({ id, country }) => ({ id, name: countries[country].name, href: `/country/${countries[country].slug}` }))
+      .sort((x, y) => comparePublicLabels(x.name, y.name));
+  // The estimates and the votes they start from are one reading of one source.
+  const readOn = model.sources.find(({ source }) => source === "ipu_parline")?.retrievedAt;
   const most = Math.max(...byYear.map(([, rows]) => rows.length));
   const fullest = byYear.flatMap(([year, rows]) => (rows.length === most ? [year] : []));
   return (
@@ -82,16 +112,9 @@ export function TermsEnding({ model }: { model: ElectionsPageModel }) {
       notes={
         <>
           <p>
-            For {projected.length} countries Civica holds no date, only the length of the term. {ESTIMATE_NOTE}{" "}
-            <InfoTip label="About this estimate" content="Where two chambers have different terms, the earlier year is shown. Early elections and delays are not foreseen." />
+            For {projected.length + termOver.length} countries Civica holds no date, only the length of the term. {ESTIMATE_NOTE}{" "}
+            <InfoTip label="About this estimate" content="Where two chambers have different terms, the year is the lower chamber’s. Early elections and delays are not foreseen." />
           </p>
-          {model.lapsedEstimates > 0 ? (
-            <p>
-              {model.lapsedEstimates === 1
-                ? "1 estimate is left out because its year has ended and Civica has no newer date."
-                : `${model.lapsedEstimates} estimates are left out because their year has ended and Civica has no newer date.`}
-            </p>
-          ) : null}
         </>
       }
       source={
@@ -100,16 +123,13 @@ export function TermsEnding({ model }: { model: ElectionsPageModel }) {
         </>
       }
     >
-      <NameGroups
-        groups={byYear.map(([year, rows]) => ({
-          id: year,
-          label: `Est. ${year}`,
-          count: plural(rows.length, "country", "countries"),
-          names: rows
-            .map(({ id, country }) => ({ id, name: model.countries[country].name, href: `/country/${model.countries[country].slug}` }))
-            .sort((x, y) => comparePublicLabels(x.name, y.name)),
-        }))}
-      />
+      {termOver.length > 0 ? (
+        <NameGroups
+          bars={false}
+          groups={[{ id: "over", label: "Term over", count: `${plural(termOver.length, "country", "countries")}, no newer vote on record${readOn ? ` on ${formatPublicDate(readOn, "short")}` : ""}`, names: listed(termOver) }]}
+        />
+      ) : null}
+      <NameGroups groups={byYear.map(([year, rows]) => ({ id: year, label: `Est. ${year}`, count: plural(rows.length, "country", "countries"), names: listed(rows) }))} />
     </FigureSection>
   );
 }

@@ -12,10 +12,12 @@ import {
 import {
   leaderDirectoryCountSummary,
   leaderDirectoryEntries,
+  leadersOnce,
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
 import { stripUndefined } from "@/lib/data/strip-undefined";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Notice, EmptyState } from "@/components/editorial/Notice";
 import directory from "@/lib/jurisdictions/directory.generated.json";
@@ -49,8 +51,9 @@ export default async function WorldLeadersDirectoryPage() {
   const counts = leaderDirectoryCountSummary(rows);
 
   const entries = leaderDirectoryEntries(rows);
-  const half = recentHalf(entries.flatMap(({ since }) => since ?? []));
-  const dated = entries.filter(({ since }) => since).length;
+  const leaders = leadersOnce(entries);
+  const starts = leaders.flatMap(({ since }) => since ?? []);
+  const half = recentHalf(starts);
   const readOn = entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1);
 
   return (
@@ -60,7 +63,7 @@ export default async function WorldLeadersDirectoryPage() {
         display
         description={
           publicationReady && available
-            ? `${counts.people.toLocaleString("en")} people lead ${counts.jurisdictions.toLocaleString("en")} countries and areas as heads of state or heads of government. Who they are, what they call the office, and since when.`
+            ? `The heads of state and heads of government on record for ${counts.jurisdictions.toLocaleString("en")} countries and areas: who they are, what they call the office, and since when.`
             : "Heads of state and heads of government: who they are, what they call the office, and since when."
         }
       />
@@ -85,29 +88,29 @@ export default async function WorldLeadersDirectoryPage() {
                   headingLevel={2}
                   lead
                   arrival="on-load"
-                  title={`${half.count} of the ${dated} leaders with a known start took office in ${half.year} or later`}
-                  description="One dot for each leader of a country, over the year they took office. The longest in office are named. A monarch of several countries has a dot for each, and someone who holds both offices has one, from the earlier start."
+                  title={`${half.count} of the ${starts.length} leaders with a known start took office in ${half.year} or later`}
+                  description="One dot for each leader, over the year they took office. Of those with a known start, the longest in office are named. Whoever holds two offices or leads several countries has one dot, from the earliest start."
                   source={
                     <>
                       Source: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. <SourceDot source="wikidata" retrievedAt={readOn} />
                     </>
                   }
                   asOf={readOn.slice(0, 10)}
-                  people={entries.map(({ key, personName, jurisdictionName, since }) => ({ id: key, name: personName, place: jurisdictionName, start: since ?? null }))}
+                  people={leaders.map(({ id, name, place, since }) => ({ id, name, place, start: since ?? null }))}
                 />
               </section>
             ) : null}
             <section className="politics-section">
               <SectionHeader
-                title="Everyone in office"
-                dek="Names stand as Wikidata writes them in English, with the leader’s own language beneath where it differs. You can search in either."
+                title="Leaders on record"
+                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.`}
               />
               <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
               <div className="politics-notes prose-measure">
                 <p>
-                  A missing date or name stays missing; it never means that a country has no leader. Acting, interim, and caretaker appear only
+                  A leader of several countries has an entry for each. Names stand as Wikidata writes them in English, with the leader&rsquo;s own language beneath where it differs. A missing date or name stays missing; it never means that a country has no leader. Acting, interim, and caretaker appear only
                   where the source&rsquo;s own title says so. People who share one office are marked as co-leadership. Where the source names
-                  several holders that contradict each other, the office is left out. Each record shows the date Civica retrieved it from Wikidata.
+                  several holders that contradict each other, the office is left out.
                 </p>
               </div>
             </section>

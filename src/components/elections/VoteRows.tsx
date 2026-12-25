@@ -4,7 +4,7 @@ import { SourceDot } from "@/components/SourceDot";
 import { BarCell } from "@/components/charts/distribution";
 import { SeatBarCell } from "@/components/charts/power";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import type { ElectionCountry, ElectionResult, ElectionSource, PastElection } from "@/lib/elections/page-model";
+import type { ChamberContest, ElectionCountry, ElectionResult, ElectionSource, PastElection } from "@/lib/elections/page-model";
 import "./vote-rows.css";
 
 /** Every dot on the page points at one shared description of its source. */
@@ -28,9 +28,37 @@ function Seats({ id, results }: { id: string; results: readonly ElectionResult[]
   );
 }
 
+/** A chamber and the rule that filled it, linked to the page that names the rule. */
+const ChamberName = ({ chamber, system }: ChamberContest) => (
+  <>
+    {chamber ?? "Legislature"}
+    {system ? (
+      <>
+        , <a href={system.url}>{system.label}</a>
+      </>
+    ) : null}
+  </>
+);
+
+function Turnout({ turnout, turnoutElsewhere, source }: Pick<PastElection, "turnout" | "turnoutElsewhere"> & { source: ElectionSource | null }) {
+  if (!turnout) {
+    return turnoutElsewhere ? (
+      <DataValueState status="not_observed" label="No separate turnout" reason="The recorded turnout belongs to the vote for the other chamber." />
+    ) : (
+      <DataValueState status="missing" label="No turnout on record" />
+    );
+  }
+  return (
+    <BarCell value={turnout.percent} max={100}>
+      {turnout.percent}% <span className="vote-rows__unit">voted</span> <ElectionSourceDot source={source} />
+    </BarCell>
+  );
+}
+
 /**
  * One past vote to a line: when, where and for what, how many voted, and who
- * holds the seats. On a phone the seats go under the rest.
+ * holds the seats. Where two chambers were elected on one day, each has its
+ * own bar, under its own name and system. On a phone the seats go under the rest.
  */
 export function VoteRows({
   rows,
@@ -47,10 +75,9 @@ export function VoteRows({
   const sourceAt = (index: number | null) => (index === null ? null : sources[index]);
   return (
     <ul className="vote-rows">
-      {rows.map(({ id, country: at, type, date, source, chamber, system, turnout, results = [], related = [] }) => {
+      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, contests = [] }) => {
         const country = countries[at];
-        const legislative = type === "legislative";
-        const contests = [{ id, chamber, results }, ...related].flatMap((contest) => (contest.results?.length ? [{ ...contest, results: contest.results }] : []));
+        const several = contests.length > 1;
         return (
           <li key={id} data-source-dot-group>
             <span className="vote-rows__date">
@@ -62,32 +89,23 @@ export function VoteRows({
                 <CountryFlag iso2={country.iso2} size={20} decorative />
                 <a href={`/country/${country.slug}`}>{country.name}</a>
               </span>
-              <span className="vote-rows__kind">
-                {legislative ? (chamber ?? "Legislature") : "President"}
-                {system ? (
-                  <>
-                    , <a href={system.url}>{system.label}</a>
-                  </>
-                ) : null}
-              </span>
+              <span className="vote-rows__kind">{type !== "legislative" ? "President" : several ? "Legislature, two chambers" : contests[0] ? <ChamberName {...contests[0]} /> : "Legislature"}</span>
             </span>
             <span className="vote-rows__turnout">
-              {turnout ? (
-                <BarCell value={turnout.percent} max={100}>
-                  {turnout.percent}% <span className="vote-rows__unit">voted</span> <ElectionSourceDot source={sourceAt(turnout.source)} />
-                </BarCell>
-              ) : (
-                <DataValueState status="missing" label="No turnout on record" />
-              )}
+              <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} source={sourceAt(turnout?.source ?? null)} />
             </span>
             <div className="vote-rows__seats">
               {contests.map((contest) => (
                 <div key={contest.id}>
-                  {contests.length > 1 && contest.chamber ? <span className="vote-rows__chamber">{contest.chamber}</span> : null}
-                  <Seats id={contest.id} results={contest.results} />
+                  {several ? (
+                    <span className="vote-rows__chamber">
+                      <ChamberName {...contest} />
+                    </span>
+                  ) : null}
+                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : <DataValueState status="missing" label="Seats by party not on record" />}
                 </div>
               ))}
-              {contests.length === 0 ? <DataValueState status="missing" label={legislative ? "Seats by party not on record" : "Winner not on record"} /> : null}
+              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? "Seats by party not on record" : "Winner not on record"} /> : null}
             </div>
           </li>
         );

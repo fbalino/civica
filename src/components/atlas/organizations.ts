@@ -63,6 +63,12 @@ export const ORGANIZATIONS_BY_KIND: readonly { type: OrgType; label: string; org
   ...ORG_TYPE_ORDER.filter((type) => type !== "un"),
 ].map((type) => ({ type, label: ORG_KIND[type], organizations: ORGANIZATIONS.filter((organization) => organization.type === type) }));
 
+export type OrgNoun = "members" | "members and observers";
+
+/** The Francophonie's published total counts observers, so its list does. */
+export const nounOf = (members: readonly Pick<OrgMember, "role" | "status">[]): OrgNoun =>
+  members.some(({ role, status }) => role === "observer" && status === "current") ? "members and observers" : "members";
+
 export interface OrganizationLine {
   slug: string;
   name: string;
@@ -70,6 +76,8 @@ export interface OrganizationLine {
   kind: string;
   foundedYear: number;
   memberCount: number;
+  /** What the organization's total counts, where that is more than members. */
+  noun: OrgNoun;
   complete: boolean;
   /** ISO alpha-3 in capitals, with what the record says: "Since 1995". */
   members: Record<string, string>;
@@ -93,6 +101,7 @@ export function organizationLines(): OrganizationLine[] {
       kind: ORG_KIND[organization.type],
       foundedYear: organization.foundedYear,
       memberCount,
+      noun: nounOf(members),
       complete: coverage === "complete",
       members: Object.fromEntries(members.map((member) => [member.countryId.toUpperCase(), membershipNote(member)])),
     };

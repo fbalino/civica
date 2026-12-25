@@ -40,3 +40,8 @@ test("an unknown start is an absence, and an interim title or a shared office is
   assert.match(text, /President of Aland interim/);
   assert.match(text, /Not on record/);
 });
+
+test("the day of reading stands in a row only where the rows differ", () => {
+  assert.doesNotMatch(words([entry({})]), /read Dec/);
+  assert.match(words([entry({}), entry({ key: "t2", sourceRetrievedAt: "2026-11-01T00:00:00.000Z" })]), /Wikidata .*?read Dec 8, 2026.*read Nov 1, 2026/);
+});

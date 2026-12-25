@@ -6,6 +6,7 @@ import {
   leadershipCapacityFromSourceLabel,
   leaderDirectoryCountSummary,
   leaderDirectoryEntries,
+  leadersOnce,
   recentHalf,
   type LeaderDirectoryInput,
 } from "./directory";
@@ -110,4 +111,11 @@ test("a name in the leader's language is kept only where it differs", () => {
   assert.equal(same.personNameForms, undefined);
   const [other] = leaderDirectoryEntries(annotateLeaderDirectory([input("ada", "head_of_state", { personNameForms: [form("Ада"), form("ada")] })]));
   assert.deepEqual(other.personNameForms, [{ value: "Ада", languageTag: "ru", languageLabel: "Russian" }]);
+});
+
+test("a monarch of many countries is one leader, from the earliest start", () => {
+  const crown = ["Aland", "Borduria", "Cascadia"].map((name, i) => input("charles", "head_of_state", { jurisdictionId: name, jurisdictionName: name, jurisdictionSlug: name.toLowerCase(), startDate: `202${2 + i}-09-08` }));
+  const prince = ["Dale", "Elba"].map((name) => input("prince", "head_of_state", { jurisdictionId: name, jurisdictionName: name, startDate: null }));
+  const leaders = leadersOnce(leaderDirectoryEntries(annotateLeaderDirectory([...crown, ...prince])));
+  assert.deepEqual(leaders.map(({ name, place, since }) => [name, place, since]), [["charles", "3 countries", "2022-09-08"], ["prince", "Dale and Elba", undefined]]);
 });

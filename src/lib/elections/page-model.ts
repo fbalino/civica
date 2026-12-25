@@ -19,8 +19,8 @@ export interface ElectionsPageModel {
   upcoming: UpcomingElection[];
   /** Source dates that have gone by without a recorded result. */
   datePassed: UpcomingElection[];
-  /** Term-length estimates left out because their year has ended. */
-  lapsedEstimates: number;
+  /** Term-length estimates that have gone by: the term is over and no newer vote is on record. */
+  termOver: UpcomingElection[];
   past: PastElection[];
 }
 
@@ -60,20 +60,23 @@ export interface ElectionResult {
   seats: number;
 }
 
-interface ChamberContest {
+/** One chamber's seats. Two chambers elected on one day differ in their system as well as their result. */
+export interface ChamberContest {
   id: string;
   /** The chamber elected, where the record names it: "National Assembly". */
   chamber?: string;
+  /** Electoral system, with the publisher page that names it. */
+  system?: { label: string; url: string };
   results?: ElectionResult[];
 }
 
 /** What a vote has no record of is left out, so that hundreds of rows do not each send a list of nulls. */
-export interface PastElection extends ElectionItem, ChamberContest {
-  /** Electoral system, with the publisher page that names it. */
-  system?: { label: string; url: string };
+export interface PastElection extends ElectionItem {
   turnout?: { percent: number; source: number | null };
-  /** Other chambers elected in the same event. */
-  related?: ChamberContest[];
+  /** The chambers a legislative vote filled, the lower or only one first. None for a president. */
+  contests?: ChamberContest[];
+  /** The turnout stored for this upper chamber is that of the general election, so it is left out. */
+  turnoutElsewhere?: true;
 }
 
 type ElectionInput = Omit<QualifiedElection, "statements">;
@@ -120,6 +123,11 @@ function chamberOf({ election }: ElectionInput): string | undefined {
   return /^\d{4}\s+(.+) election$/.exec(election.electionName ?? "")?.[1];
 }
 
+/** Upper or lower, from the code IPU Parline gives the chamber: "BS-UC01". A single chamber counts as lower there. */
+const chamberCode = ({ audit }: ElectionInput) => /-(LC|UC)\d+/.exec(audit.jurisdictionIdentity?.sourceRecordId ?? "")?.[1];
+/** The chamber's own id, which a past contest and the estimate of the next one share. */
+const bodyOf = ({ audit }: ElectionInput) => audit.chamberContestKey?.split("|").at(-1);
+
 /**
  * Build the page model from qualified elections in date order. The audit labels
  * dates relative to its own day; readers need them relative to `today`
@@ -163,8 +171,27 @@ export function buildElectionsPageModel(
     (row) => row.audit.primaryRowId,
   );
 
+  // International IDEA counts the voters of a general election. The importer
+  // gives that figure to every legislative row within 45 days of it, so an
+  // upper chamber that is appointed, or chosen later by other bodies, carries
+  // the turnout of a vote it took no part in.
+  const lowerVotes = new Set(
+    historical.filter((row) => chamberCode(row) === "LC").map((row) => `${row.jurisdiction.slug} ${row.election.electionDate}`),
+  );
+  const isOwnDay = (row: ElectionInput) =>
+    chamberCode(row) === "UC" && !lowerVotes.has(`${row.jurisdiction.slug} ${row.election.electionDate}`);
+
+  // One estimate stands for a country. It is the lower or only chamber's
+  // wherever there is one: an upper chamber often has a term of its own, and
+  // is not what readers mean by the next election. Two chambers due on one day
+  // are one estimate already, under whichever row the audit made primary.
+  const upperBodies = new Set(historical.filter((row) => chamberCode(row) === "UC").map(bodyOf));
+  const isProjection = (row: ElectionInput) => row.audit.temporalClass === "projection_due";
+  const isUpper = (row: ElectionInput) => upperBodies.has(bodyOf(row));
+  const lowerEstimates = new Set(rows.filter((row) => isProjection(row) && !isUpper(row) && row.audit.primaryRowId === row.election.id).map((row) => row.jurisdiction.slug));
+
   const future = splitByElectionDate(
-    upcomingElectionEvents(rows),
+    upcomingElectionEvents(rows.filter((row) => !(isProjection(row) && isUpper(row) && lowerEstimates.has(row.jurisdiction.slug)))),
     (row) => ({
       electionDate: row.election.electionDate,
       temporalClass: row.audit.temporalClass,
@@ -177,34 +204,41 @@ export function buildElectionsPageModel(
     status: row.audit.sourceEventStatus,
   });
 
+  const contest = (row: ElectionInput): ChamberContest => ({
+    id: row.election.id,
+    chamber: chamberOf(row),
+    system:
+      row.election.electoralSystem && row.audit.evidence.sourceId === "ipu_parline" && row.eventSourceUrl
+        ? { label: row.election.electoralSystem, url: row.eventSourceUrl }
+        : undefined,
+    results: resultRows(row),
+  });
+  // Only the year of an estimate is ever printed. Once the counted day is
+  // behind, "due in 2026" would point at a date that has gone by.
+  const isOver = (row: ElectionInput) => isProjection(row) && row.election.electionDate !== null && row.election.electionDate < today;
+
   return {
-    upcoming: future.ahead.map(dated),
+    upcoming: future.ahead.filter((row) => !isOver(row)).map(dated),
     datePassed: future.passed.map(dated),
-    lapsedEstimates: future.lapsedEstimates.length,
+    termOver: [...future.lapsedEstimates, ...future.ahead.filter(isOver)].map(dated),
     past: historical
       .filter((row) => row.audit.primaryRowId === row.election.id)
       .map((row) => ({
         ...item(row),
-        chamber: chamberOf(row),
-        system:
-          row.election.electoralSystem &&
-          row.audit.evidence.sourceId === "ipu_parline" &&
-          row.eventSourceUrl
-            ? { label: row.election.electoralSystem, url: row.eventSourceUrl }
-            : undefined,
         turnout:
-          row.election.turnoutPercent == null
+          row.election.turnoutPercent == null || isOwnDay(row)
             ? undefined
             : {
                 percent: row.election.turnoutPercent,
                 source: sourceIndex(row.audit.fieldEvidence.turnout),
               },
-        results: resultRows(row),
-        related: relatedByEvent.get(row.election.id)?.map((contest) => ({
-          id: contest.election.id,
-          chamber: chamberOf(contest),
-          results: resultRows(contest),
-        })),
+        turnoutElsewhere: (row.election.turnoutPercent != null && isOwnDay(row)) || undefined,
+        contests:
+          row.election.electionType === "legislative"
+            ? [row, ...(relatedByEvent.get(row.election.id) ?? [])]
+                .sort((a, b) => Number(isUpper(a)) - Number(isUpper(b)))
+                .map(contest)
+            : undefined,
       }))
       .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
     countries: countries.values,

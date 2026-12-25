@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 
 import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
@@ -15,6 +15,7 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import type { CountryElectionCoverage, ElectionsPageModel, PastElection, UpcomingElection } from "@/lib/elections/page-model";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { plural } from "@/lib/text/plural";
 import { ElectionSourceDot, SOURCE_SCOPE, VoteRows } from "@/components/elections/VoteRows";
 
 const REGIONS: Record<string, readonly string[]> = {
@@ -36,8 +37,7 @@ const OPEN_UP_TO = 40;
 /** Votes of one year on show at first. The rest of the year unfolds under them. */
 const FIRST = 12;
 
-const hasSeats = ({ results, related }: PastElection) => Boolean(results?.length || related?.some((contest) => contest.results?.length));
-const plural = (count: number, one: string) => `${formatPublicNumber(count)} ${count === 1 ? one : `${one}s`}`;
+const hasSeats = ({ contests = [] }: PastElection) => contests.some(({ results }) => results?.length);
 
 const NO_COVERAGE: CountryElectionCoverage = { historicalRecords: 0, sourceDatedFuture: 0, datePassed: 0, hasProjection: false, compiledResults: 0 };
 
@@ -60,6 +60,12 @@ export default function ElectionsClient({
   record?: ReactNode;
 }) {
   const [country, setCountry] = useState<CountrySearchOption | null>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const close = () => {
+    setCountry(null);
+    // The button that had the focus is gone; the next country is asked for here.
+    search.current?.focus();
+  };
   return (
     <>
       <PageHeader
@@ -72,7 +78,7 @@ export default function ElectionsClient({
           </>
         }
       >
-        <CountrySearchCombobox placeholder="Find a country&hellip;" ariaLabel="Find a country's elections" onSelect={setCountry} />
+        <CountrySearchCombobox fieldRef={search} placeholder="Find a country&hellip;" ariaLabel="Find a country's elections" onSelect={setCountry} />
       </PageHeader>
       <SectionNav
         items={[
@@ -86,11 +92,10 @@ export default function ElectionsClient({
         {elections ? (
           <>
             <SourceDotLegend scope={SOURCE_SCOPE} dots={elections.sources} />
-            <div aria-live="polite">
-              {country ? (
-                <CountryVotes country={country} coverage={countryCoverage[country.slug] ?? NO_COVERAGE} elections={elections} onClear={() => setCountry(null)} />
-              ) : null}
-            </div>
+            <p className="sr-only" role="status">
+              {country ? `Elections in ${country.name} are shown above the calendar.` : null}
+            </p>
+            {country ? <CountryVotes country={country} coverage={countryCoverage[country.slug] ?? NO_COVERAGE} elections={elections} onClear={close} /> : null}
             {next}
             <PastVotes elections={elections} />
           </>
@@ -107,10 +112,21 @@ export default function ElectionsClient({
 
 /** Everything on record for the country a reader asked for. */
 function CountryVotes({ country, coverage, elections, onClear }: { country: CountrySearchOption; coverage: CountryElectionCoverage; elections: ElectionsPageModel; onClear: () => void }) {
-  const { countries, sources, upcoming, datePassed, past } = elections;
+  const { countries, sources, upcoming, datePassed, termOver, past } = elections;
   const mine = <Row extends { country: number }>(rows: readonly Row[]) => rows.filter((row) => countries[row.country].slug === country.slug);
   const votes = mine(past);
-  const next = [...mine(datePassed).map((row) => ({ row, passed: true })), ...mine(upcoming).map((row) => ({ row, passed: false }))];
+  const next = [
+    ...mine(datePassed).map((row) => ({ row, basis: DATE_PASSED_LABEL })),
+    ...mine(termOver).map((row) => ({ row, basis: "Counted from the length of the term, which has run out. No newer vote is on record" })),
+    ...mine(upcoming).map((row) => ({
+      row,
+      basis: row.projected
+        ? "From the length of the term, no source has confirmed it"
+        : row.status === "tentative"
+          ? "Tentative date in the source"
+          : "Date from the source, not verified elsewhere",
+    })),
+  ];
   const nothing = votes.length === 0 && next.length === 0;
   return (
     <section className="politics-section" aria-label={`Elections in ${country.name}`}>
@@ -132,13 +148,13 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
           </Note>
           {next.length > 0 ? (
             <ul className="next-rows">
-              {next.map(({ row, passed }) => (
+              {next.map(({ row, basis }) => (
                 <li key={row.id} data-source-dot-group>
                   <b>{row.type === "presidential" ? "President" : "Legislature"}</b>
                   <span>
                     <NextDate row={row} /> <ElectionSourceDot source={row.source === null ? null : sources[row.source]} />
                   </span>
-                  <span>{passed ? DATE_PASSED_LABEL : row.projected ? "From the length of the term, no source has confirmed it" : row.status === "tentative" ? "Tentative date in the source" : "Date from the source, not verified elsewhere"}</span>
+                  <span>{basis}</span>
                 </li>
               ))}
             </ul>
@@ -177,7 +193,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
     <section id="past" className="politics-section">
       <SectionHeader
         title="Past votes"
-        dek={`${formatPublicNumber(past.length)} votes, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
+        dek={`${plural(past.length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
       />
       <Filters label="Filter past votes">
         <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...Object.keys(REGIONS).map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />

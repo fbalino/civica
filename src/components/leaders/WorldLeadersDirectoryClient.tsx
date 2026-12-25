@@ -11,6 +11,7 @@ import { SearchField } from "@/components/editorial/SearchField";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceText } from "@/components/editorial/SourceText";
 import { Tag } from "@/components/editorial/Tag";
+import { plain } from "@/lib/almanac/find";
 import type { EntryNameForm, LeaderEntry, LeaderEntryOffice } from "@/lib/leaders/directory";
 import { comparePublicLabels, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
@@ -22,7 +23,6 @@ const PAGE_SIZE = 20;
 
 export type LeaderListEntry = LeaderEntry & { iso2?: string };
 
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en");
 const searchText = ({ personName, personNameForms = [], jurisdictionName, offices }: LeaderListEntry) =>
   plain([personName, jurisdictionName, ...personNameForms.map(({ value }) => value), ...offices.flatMap(({ name, nameForms = [] }) => [name, ...nameForms.map(({ value }) => value)])].join(" "));
 
@@ -70,7 +70,8 @@ function Since({ since, offices }: { since: string; offices: readonly LeaderEntr
   );
 }
 
-const COLUMNS: Column<LeaderListEntry>[] = [
+/** The day of the record stands above the list where every record shares it, and in each row where they differ. */
+const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
   {
     id: "person",
     label: "Leader",
@@ -100,10 +101,8 @@ const COLUMNS: Column<LeaderListEntry>[] = [
     sortValue: ({ sourceRetrievedAt }) => sourceRetrievedAt,
     cell: ({ sourceId, sourceUrl, sourceRetrievedAt, personId }) => (
       <>
-        <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} />
-        <span className="data-table__meta">
-          retrieved {formatPublicDate(sourceRetrievedAt, "short")}, <a href={`/api/citations/person/${personId}`}>citable record</a>
-        </span>
+        <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} /> <a href={`/api/citations/person/${personId}`}>cite</a>
+        {oneReading ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "short")}</span>}
       </>
     ),
   },
@@ -115,13 +114,14 @@ const ROLES = [
   { value: "head_of_government", label: "Heads of government" },
 ];
 
-/** Everybody in office, to search in any alphabet, narrow, and sort. */
+/** Everybody on record, once for each country they lead, to search in any alphabet, narrow, and sort. */
 export function WorldLeadersDirectoryClient({ entries }: { entries: readonly LeaderListEntry[] }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState(ALL);
   const [continent, setContinent] = useState(ALL);
   const texts = useMemo(() => new Map(entries.map((entry) => [entry.key, searchText(entry)])), [entries]);
   const continents = useMemo(() => [...new Set(entries.flatMap((entry) => entry.continent ?? []))].sort(comparePublicLabels), [entries]);
+  const columns = useMemo(() => columnsFor(new Set(entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt.slice(0, 10))).size === 1), [entries]);
   const shown = useMemo(() => {
     const words = plain(query.trim()).split(/\s+/);
     return entries.filter(
@@ -140,21 +140,21 @@ export function WorldLeadersDirectoryClient({ entries }: { entries: readonly Lea
         <SegmentedControl ariaLabel="Role" value={role} options={ROLES} onChange={setRole} />
       </Filters>
       <p className="politics-count" role="status">
-        Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(entries.length)} leaders
+        Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(entries.length)} entries
       </p>
       {shown.length > 0 ? (
         <>
           <SourceDotLegend scope={SOURCE_SCOPE} dots={entries.map(({ sourceId, sourceRetrievedAt }) => ({ source: sourceId, retrievedAt: sourceRetrievedAt }))} />
           <DataTable
             key={`${query} ${role} ${continent}`}
-            caption="Heads of state and heads of government in office"
+            caption="Heads of state and heads of government on record"
             captionHidden
-            columns={COLUMNS}
+            columns={columns}
             rows={shown}
             rowKey={({ key }) => key}
             sort={{ by: "country", direction: "ascending" }}
             narrow="stack"
-            limit={{ rows: PAGE_SIZE, noun: "leaders" }}
+            limit={{ rows: PAGE_SIZE, noun: "entries" }}
           />
         </>
       ) : (

@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
-import { BarCell } from "@/components/charts/distribution";
+import { ChartArrival } from "@/components/charts";
+import { BarCell, exclusionText } from "@/components/charts/distribution";
 import { CountryFlag } from "@/components/CountryFlag";
 import { DataValueState } from "@/components/DataValueState";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
@@ -11,8 +12,10 @@ import { Disclosure } from "@/components/editorial/Disclosure";
 import { Checkbox, Filters, Select } from "@/components/editorial/Field";
 import { EmptyState, Note } from "@/components/editorial/Notice";
 import { SearchField } from "@/components/editorial/SearchField";
+import { plain } from "@/lib/almanac/find";
 import { sourceLabel } from "@/lib/data/sources";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { plural } from "@/lib/text/plural";
 import { CIVICA_CALCULATION_LABEL } from "@/lib/provenance/publisher-attribution";
 import { browserPartyRows, type BrowserPartyRow, type PartyBrowserModel } from "@/lib/parties/browser-model";
 
@@ -22,7 +25,7 @@ const ALL = "all";
 /** Rows drawn at first: the full list is close to a thousand. */
 const PAGE_SIZE = 25;
 
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en");
+const NO_SOURCE = <DataValueState status="missing" label="Source not recorded" />;
 
 /**
  * Who published this party's seats, read from the record of the chamber and
@@ -31,19 +34,32 @@ const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toL
  */
 function CompositionSource({ party }: { party: BrowserPartyRow }) {
   const source = party.seatsSource;
-  if (!source) return <DataValueState status="missing" label="Composition source not recorded" />;
+  if (!source) return NO_SOURCE;
   const retrieved = formatPublicDate(source.retrievedAt, "month");
   return (
     <>
-      <a href={source.url}>{sourceLabel(source.id)}</a> <SourceDot source={source.id} retrievedAt={source.retrievedAt} legendScope={SOURCE_SCOPE} />
-      <span className="data-table__meta">
-        retrieved {retrieved}, {source.license}
-      </span>
+      <a href={source.url}>{sourceLabel(source.id)}</a>, {retrieved}
+      <span className="data-table__meta party-licence">{source.license}</span>
     </>
   );
 }
 
 const NOT_PLACED = <DataValueState status="not_observed" label="Not placed" reason="V-Party has no position Civica can match to this party." />;
+const NO_PARTY = <DataValueState status="not_applicable" label="Not one party" />;
+
+/** V-Party's figure, or why there is none: the same verdict that keeps a party off the chart above. */
+function Position({ party, children }: { party: BrowserPartyRow; children: ReactNode }) {
+  if (party.position) return children;
+  if (party.group) return NO_PARTY;
+  if (!party.leftOut) return NOT_PLACED;
+  const { reason, codedYear } = party.leftOut;
+  return (
+    <>
+      <DataValueState status="not_observed" label="Not shown" />
+      <span className="data-table__meta">{exclusionText({ reason, party: { position: { codedYear } } })}</span>
+    </>
+  );
+}
 const NOT_RECORDED = <DataValueState status="not_observed" label="Not recorded" />;
 
 const COLUMNS: Column<BrowserPartyRow>[] = [
@@ -56,11 +72,23 @@ const COLUMNS: Column<BrowserPartyRow>[] = [
         {party.partyName}
         <span className="data-table__meta">
           <CountryFlag iso2={party.country.iso2} size={16} decorative /> <a href={`/country/${party.country.slug}`}>{party.country.name}</a>, {party.chamber}
+          {party.group ? ", not one party" : null}
         </span>
       </>
     ),
   },
-  { id: "seats", label: "Seats", numeric: true, sortValue: (party) => party.seatCount, cell: (party) => formatPublicNumber(party.seatCount) },
+  {
+    id: "seats",
+    label: "Seats",
+    numeric: true,
+    sortValue: (party) => party.seatCount,
+    cell: (party) => (
+      <>
+        {formatPublicNumber(party.seatCount)}{" "}
+        {party.seatsSource ? <SourceDot source={party.seatsSource.id} retrievedAt={party.seatsSource.retrievedAt} legendScope={SOURCE_SCOPE} /> : <span className="data-table__meta">no source</span>}
+      </>
+    ),
+  },
   {
     id: "share",
     label: "Share of the chamber",
@@ -80,15 +108,12 @@ const COLUMNS: Column<BrowserPartyRow>[] = [
     meta: "V-Party, −4 left to 4 right",
     numeric: true,
     sortValue: (party) => party.position?.economicLR ?? null,
-    cell: (party) =>
-      party.position ? (
-        <>
-          {party.position.economicLR.toFixed(2).replace("-", "−")}
-          <span className="data-table__meta">{`coded ${party.position.codedYear}`}</span>
-        </>
-      ) : (
-        NOT_PLACED
-      ),
+    cell: (party) => (
+      <Position party={party}>
+        {party.position?.economicLR.toFixed(2).replace("-", "−")}
+        <span className="data-table__meta">{`coded ${party.position?.codedYear}`}</span>
+      </Position>
+    ),
   },
   {
     id: "anti-pluralism",
@@ -97,7 +122,7 @@ const COLUMNS: Column<BrowserPartyRow>[] = [
     meta: "V-Party, 0 to 1",
     numeric: true,
     sortValue: (party) => party.position?.antiPlural ?? null,
-    cell: (party) => party.position?.antiPlural.toFixed(2) ?? NOT_PLACED,
+    cell: (party) => (party.position || !party.leftOut ? <Position party={party}>{party.position?.antiPlural.toFixed(2)}</Position> : <DataValueState status="not_observed" label="Not shown" />),
   },
   {
     id: "government",
@@ -133,6 +158,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
     });
   }, [parties, query, region, country, placed, governing]);
 
+  const groups = shown.filter(({ group }) => group).length;
+
   return (
     <>
       <Filters label="Filter parties">
@@ -147,16 +174,18 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
           }}
         />
         <Select label="Country" value={country} options={[{ value: ALL, label: "All countries" }, ...inRegion.map(({ slug, name }) => ({ value: slug, label: name }))]} onValueChange={setCountry} />
-        <Checkbox label="Placed by V-Party" checked={placed} onChange={(event) => setPlaced(event.target.checked)} />
+        <Checkbox label="With a V-Party position" checked={placed} onChange={(event) => setPlaced(event.target.checked)} />
         <Checkbox label="Recorded in government" checked={governing} onChange={(event) => setGoverning(event.target.checked)} />
       </Filters>
       <p className="politics-count" role="status">
-        Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(parties.length)} parties. A party in two chambers is listed once for each.
+        Showing {formatPublicNumber(shown.length)} of {formatPublicNumber(parties.length)} rows: {plural(shown.length - groups, "party", "parties")}
+        {groups > 0 ? ` and ${plural(groups, "row")} of independents or others` : ""}. A party in two chambers has a row in each.
       </p>
       {shown.length > 0 ? (
         <>
           <SourceDotLegend scope={SOURCE_SCOPE} dots={model.sources.map(({ id, retrievedAt }) => ({ source: id, retrievedAt }))} />
-          <DataTable
+          <ChartArrival>
+            <DataTable
             key={`${query} ${region} ${country} ${placed} ${governing}`}
             caption="Parties holding seats in a national chamber"
             captionHidden
@@ -164,8 +193,9 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
             rows={shown}
             rowKey={(party) => party.id}
             sort={{ by: "seats", direction: "descending" }}
-            limit={{ rows: PAGE_SIZE, noun: "parties" }}
+            limit={{ rows: PAGE_SIZE, noun: "rows" }}
           />
+          </ChartArrival>
         </>
       ) : (
         <EmptyState title="No party matches.">

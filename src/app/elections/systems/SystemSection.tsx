@@ -1,4 +1,4 @@
-import { ElectoralSystemDiagram } from "@/components/charts/power";
+import { ElectoralSystemDiagram, ruleOutcome } from "@/components/charts/power";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { NameColumns } from "@/components/editorial/NameGroups";
 import { Disclosure } from "@/components/editorial/Disclosure";
@@ -22,24 +22,26 @@ export function SystemSection({ system, countries, retrievedAt }: { system: Syst
   return (
     <section id={key} className="politics-section system">
       <SectionHeader title={name} dek={about} />
-      <div className="system__body">
-        {rules.map((rule) => (
-          <ElectoralSystemDiagram key={rule} id={rule} rule={rule} />
-        ))}
-        <div className="system__words">
-          <div>
-            <h3>What speaks for it</h3>
-            {list(advantages)}
-          </div>
-          <div>
-            <h3>What it costs</h3>
-            {list(tradeOffs)}
-          </div>
+      <div className="system__words">
+        <div>
+          <h3>What speaks for it</h3>
+          {list(advantages)}
+        </div>
+        <div>
+          <h3>What it costs</h3>
+          {list(tradeOffs)}
         </div>
       </div>
+      {rules.map((rule) => {
+        const { name: ruleName, outcome } = ruleOutcome(rule);
+        return (
+          <Disclosure key={rule} summary={rules.length > 1 ? `How ${ruleName.toLowerCase()} counts` : "How it counts"} meta={outcome}>
+            <ElectoralSystemDiagram id={rule} rule={rule} beside />
+          </Disclosure>
+        );
+      })}
       {countries && countries.length > 0 ? (
         <Disclosure
-          className="system__countries"
           summary={
             <>
               Used in {countries.length} {countries.length === 1 ? "country" : "countries"} <SourceDot source="ipu_parline" retrievedAt={retrievedAt} />

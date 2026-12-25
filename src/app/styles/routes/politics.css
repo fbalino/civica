@@ -33,9 +33,14 @@
   .politics-section > .editorial-section-header > h2,
   .politics-section__head > h2 {
     margin: 0;
-    font-size: var(--text-40);
+    font-size: var(--text-28);
     line-height: var(--lead-head);
     letter-spacing: var(--track-head);
+  }
+
+  /* What the page is about, where no figure can say it */
+  .politics-section--lead > .editorial-section-header > h2 {
+    font-size: var(--text-40);
   }
 
   .politics-section__head {
@@ -99,6 +104,12 @@
     color: var(--ink-2);
   }
 
+  .passed-dates {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   /* ── Years ─────────────────────────────────────────────────────────── */
   .politics-years {
     border-top: var(--hair) solid var(--ink-1);
@@ -121,21 +132,11 @@
     align-items: start;
   }
 
-  .system__body {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-8) var(--s-10);
-  }
-
   .system__words {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-6) var(--s-5);
-    align-content: start;
-  }
-
-  .system__words:nth-child(3) {
-    grid-column: 1 / -1;
+    gap: var(--s-6) var(--s-10);
+    margin-bottom: var(--s-5);
   }
 
   .system__words h3 {
@@ -159,11 +160,6 @@
     line-height: var(--lead-small);
   }
 
-  .system__countries {
-    margin-top: var(--s-6);
-    border-top: var(--hair) solid var(--rule-hair);
-  }
-
   .system__kind + .system__kind {
     margin-top: var(--s-4);
   }
@@ -185,6 +181,10 @@
 
   .politics-notes > .note {
     margin-bottom: var(--s-2);
+  }
+
+  .party-licence {
+    white-space: nowrap;
   }
 
   .withheld-chambers {
@@ -224,7 +224,24 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: var(--s-2) var(--s-4);
     align-items: center;
+    justify-items: start;
     margin-bottom: var(--s-5);
+  }
+
+  .org-find > :first-child {
+    justify-self: stretch;
+  }
+
+  .org-find > [role="status"] {
+    grid-column: 1 / -1;
+  }
+
+  .politics-source {
+    max-width: var(--width-text);
+    margin: var(--s-4) 0;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
   }
 
   .org-find > p {
@@ -292,6 +309,15 @@
     margin: 0;
   }
 
+  /* A finger needs more room than a line of text. */
+  @media (pointer: coarse) {
+    .org-list a,
+    .org-siblings a {
+      display: inline-block;
+      padding-block: var(--s-3);
+    }
+  }
+
   /* ── Narrower ──────────────────────────────────────────────────────── */
   @media (max-width: 960px) {
     .politics-section > .editorial-section-header,
@@ -300,7 +326,6 @@
       justify-items: start;
     }
 
-    .system__body,
     .org-find {
       grid-template-columns: minmax(0, 1fr);
     }

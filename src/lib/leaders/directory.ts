@@ -124,6 +124,25 @@ export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): Lea
   });
 }
 
+/** One person once, however many countries they lead: Charles III is one leader of fifteen. */
+export interface Leader {
+  id: string;
+  name: string;
+  /** The country, two joined by "and", or how many. */
+  place: string;
+  /** The earliest recorded start in any of them. */
+  since?: string;
+}
+
+export function leadersOnce(entries: readonly Pick<LeaderEntry, "personId" | "personName" | "jurisdictionName" | "since">[]): Leader[] {
+  return [...Map.groupBy(entries, ({ personId }) => personId)].map(([id, own]) => ({
+    id: id.slice(0, 8),
+    name: own[0].personName,
+    place: own.length > 2 ? `${own.length} countries` : own.map(({ jurisdictionName }) => jurisdictionName).join(" and "),
+    since: own.flatMap(({ since }) => since ?? []).sort()[0],
+  }));
+}
+
 /** The latest year in which at least half of the dated starts still lie: "207 of 325 took office in 2022 or later". */
 export function recentHalf(starts: readonly string[]): { year: number; count: number } | null {
   if (starts.length === 0) return null;

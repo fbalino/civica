@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { CompareInternational } from "@/components/compare/CompareInternational";
 import { getOrganizationBySlug } from "@/lib/data/international-organizations";
 import { organizationRoster } from "@/lib/organizations/roster";
-import { OrganizationDirectory } from "./OrganizationDirectory";
+import { membershipSummary, OrganizationDirectory } from "./OrganizationDirectory";
 import { OrgDetailPanel } from "./OrgDetailPanel";
 import { membershipNote, organizationLines, rosterMembers } from "./organizations";
 
@@ -27,12 +27,11 @@ const words = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/\s+/g
 
 test("a partial roster says so, calls nobody a non-member, and calculates no share", () => {
   const text = words(html("nato"));
-  assert.match(text, /This map is not complete: 7 of 32 members are on record/);
+  assert.match(text, /7 of 32 members are on record here A country that is not listed may still be a member/);
   assert.match(text, /A hatched country may be a member too/);
-  assert.match(text, /A country that is not listed may still be a member/);
   assert.match(text, /Not recorded/);
   assert.doesNotMatch(text, /Not a member/);
-  assert.doesNotMatch(text.slice(text.indexOf("Members listed here")), /\d%/);
+  assert.doesNotMatch(text.slice(text.indexOf("7 of 32")), /\d%/);
 });
 
 test("a complete roster maps non-members, dates its claim, and shows regional shares", () => {
@@ -48,6 +47,27 @@ test("observers are not called members", () => {
   assert.match(text, /7 of 88 members and observers are on record/);
   assert.match(text, /Member or observer on record/);
   assert.doesNotMatch(text, /of 88 members are/);
+});
+
+test("a partial list leads with its names, and the map is folded under them", () => {
+  const partial = html("nato");
+  assert.ok(partial.indexOf("name-groups") < partial.indexOf("The same list on a map"));
+  assert.ok(partial.indexOf("The same list on a map") < partial.indexOf("chart-figure"));
+  const complete = html("un");
+  assert.ok(complete.indexOf("chart-figure") < complete.indexOf("name-groups"));
+});
+
+test("one country's memberships are summed up with what is not known, never as a bare count", () => {
+  const lines = organizationLines();
+  const count = (iso3: string, summary = membershipSummary("It", iso3, lines)) => [...summary.matchAll(/\d+/g)].map(([number]) => Number(number));
+  assert.match(membershipSummary("Switzerland", "CHE", lines), /^Switzerland: on record as a member of \d+ of these 23 organizations, not a member of \d+, not recorded for \d+\.$/);
+  // Taiwan is in the WTO, whose list here is partial.
+  assert.match(membershipSummary("Taiwan", "TWN", lines), /not recorded for 1\d\./);
+  const [member, all, no, unknown] = count("CHE");
+  assert.equal(member + no + unknown, all);
+  assert.match(membershipSummary("Mali", "MLI", lines), /former member of 1/);
+  assert.match(membershipSummary("Mexico", "MEX", lines), /observer in 1/);
+  assert.equal(membershipSummary("Greenland", null, lines), "These lists are kept by state, so they do not say what Greenland belongs to.");
 });
 
 test("a withdrawn member keeps its years and is neither mapped nor counted", () => {
@@ -79,6 +99,7 @@ test("nobody on a roster is dropped when a region is missing", () => {
 test("the list of organizations says which rosters are complete", () => {
   const markup = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(OrganizationDirectory, { lines: organizationLines() })));
   assert.match(words(markup), /IMF International Monetary Fund 191 Economy and trade 1944 23 of 191/);
+  assert.match(words(markup), /Francophonie 88 members and observers Language/);
   assert.match(words(markup), /ECOWAS Economic Community of West African States 12 Regional organizations 1975 Every member/);
 });
 
