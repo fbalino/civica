@@ -5,8 +5,8 @@
   will be overwritten on the next regeneration. Edit the template,
   then run:
       npm run regenerate:readme
-  Template SHA-256: 9511e799608fac5966137ca102dd5c3e5b3896925701168537317cab11ef9bb9
-  Generated body SHA-256: 7d41c06e68c2e6d2f41b0f99a5d5b94f59e8af89d444bf7637f29375512355ae
+  Template SHA-256: 22b4c78b02b586af60940c56c57785194488e8050f6a1c6481f6df3185268513
+  Generated body SHA-256: 140b509d6cf60eff802cc84acb951194a4a24c5c69398578d40f294b7b774ac0
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas
@@ -193,10 +193,8 @@ npm run db:plan -- --id=<id> --live  # Zero-write plan + pre-change row counts
 npm run db:push                  # Refuses; db:push is not production history
 npm run seed:sources             # Seed the sources table
 npm run seed:factbook            # Import the CIA Factbook archive
-npm run sync:factbook:wdi        # World Bank WDI sync
-npm run sync:factbook:imf-weo    # IMF WEO sync
-npm run sync:factbook:un-data    # UN Data sync
-# ... one sync orchestrator per source; see package.json
+npm run sync:factbook -- wdi     # One country-fact source; add --dry-run to preview
+npm run sync:factbook -- --help  # The 21 sources and their flags
 npm run pulse:v2:all             # Run the full Pulse pipeline (ingest → cluster → classify → corroborate → score)
 npm run regenerate:readme        # Regenerate README.md from README.template.md
 npm run validate:claims-docs     # Claims-and-documentation CI gate (see below)
@@ -209,7 +207,7 @@ registered public-claim, mutable-number, route/anchor, API-example,
 methodology-fixture, experimental-label, and research-terminology checks. It reuses the existing focused
 validators rather than duplicating their logic — see
 `src/lib/ci/claims-docs-gate.ts` for the manifest and
-`.github/workflows/claims-docs.yml` for the CI wiring. It covers:
+`.github/workflows/ci.yml` for the CI wiring. It covers:
 
 - **Registry coverage + prohibited claim language** — `validate:public-claims`
 - **Numeric templates** — `validate:numeric-claims`, `validate:content-templates`
@@ -229,7 +227,7 @@ surface, editorial-illustration disclosure) before `next build`.
 
 Vercel production builds run this whole chain through `npm run build`; pull-request previews (not bare branch pushes) run only the Vercel-environment checks plus `next build`, because GitHub `verify` already runs the rest (see "Build and deploy pipeline" in [AGENTS.md](./AGENTS.md)).
 
-Full script reference: see [AGENTS.md](./AGENTS.md).
+Command guide: [docs/commands.md](./docs/commands.md).
 
 ## Contributing
 

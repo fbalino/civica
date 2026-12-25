@@ -5,6 +5,9 @@
 **Status:** blocked
 **Waivers:** none
 
+> Dated report. Its counts describe the site on the review date and are no
+> longer compared with the code.
+
 This report summarizes the checked operational evidence for PLT-025. It is not
 a production sign-off. The generated `civica-gate-readiness-report/v1` G4
 record remains blocked, and PLT-025 remains unchecked until every unwaived P0

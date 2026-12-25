@@ -19,7 +19,6 @@ cost telemetry, and dependent G4 release tasks prevent that claim.
 ## Verification
 
 ```sh
-npm run validate:operations-readiness
 npm run validate:route-inventory
 npm run validate:secrets
 npm run validate:secrets:history

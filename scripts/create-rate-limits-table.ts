@@ -2,7 +2,7 @@
  * create-rate-limits-table — additive, idempotent setup for the durable
  * (cross-instance) rate limiter.
  *
- *   Run with:  npm run migrate:rate-limits
+ *   Run with:  npx tsx scripts/create-rate-limits-table.ts
  *   Schema:    `rateLimits` in src/lib/db/schema.ts
  *   Consumer:  `checkDurableRateLimit()` in src/lib/api/rate-limit.ts
  *

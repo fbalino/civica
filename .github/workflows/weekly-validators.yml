@@ -1,0 +1,32 @@
+name: Civica weekly offline checks
+
+# Checks that no pull request waits for (ADR-2026-001). A failure here means a
+# record or a validator has drifted; it does not block a merge or a deploy.
+on:
+  schedule:
+    - cron: "20 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: civica-weekly-validators
+  cancel-in-progress: true
+
+jobs:
+  validators:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Use supported Node runtime
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run the offline checks no gate runs
+        run: npm run audit:validators

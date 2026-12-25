@@ -98,6 +98,7 @@ async function fileExists(relPath: string): Promise<boolean> {
 const CORE_DOC_SURFACES = ["README.md", "README.template.md", "AGENTS.md", "DESIGN.md"];
 const PROJECT_MEMORY_SURFACES = [
   "docs/agent-context/INDEX.md",
+  "docs/commands.md",
   "plan/current-handoff.md",
 ];
 const OPERATIONAL_REFERENCE_SURFACES = [...CORE_DOC_SURFACES, ...PROJECT_MEMORY_SURFACES];

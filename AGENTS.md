@@ -40,7 +40,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Page Caching & Build Pipeline
 
 - **Page caching (owner rule):** public DB-backed pages set `export const revalidate = 2592000;` (30-day safety net) and are refreshed on schedule by `operations.refresh-pages` (`npm run validate:cache-consistency`). Never set public pages to `revalidate = 0`. Country pages show per-country source dates (`src/lib/db/queries-country-source-dates.ts`), not global `sources.last_sync_at`.
-- **Build & CI:** Vercel runs `scripts/vercel-build.ts`; full builds run `npm run build` (`build:core` real provenance/rights/migration/platform/asset checks + `next build`), while PR previews run DB-bound gates + `next build` after GitHub `verify` runs `npm run lint`, `npm run typecheck`, `npm test`, `npm run build:ci`, and Playwright suites.
+- **Build & CI:** Vercel runs `scripts/vercel-build.ts`; full builds run `npm run build` (`build:core` real provenance/rights/migration/platform/asset checks + `next build`), while PR previews run DB-bound gates + `next build` after GitHub `verify` runs `npm run lint`, `npm run typecheck`, `npm test`, `npm run build:ci`, and Playwright suites. `docs/commands.md` lists the commands worth knowing; checks no gate runs go through `npm run audit:validators` (weekly in GitHub, non-blocking), and `npm run validate:dead-code` rejects new unreachable modules and unused exports.
 - **Core env vars:** `.env.example` is authoritative (`DATABASE_URL`, `CRON_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`, `ANTHROPIC_API_KEY_CHAT`, etc.). Never copy secrets into tracked files.
 
 ## Context & Memory Routing
