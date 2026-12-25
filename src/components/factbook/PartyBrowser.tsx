@@ -5,6 +5,7 @@ import type { LegislatureParty } from "@/lib/legislatures/chamber-view";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { EmptyState } from "@/components/editorial/Notice";
+import { Tag } from "@/components/editorial/Tag";
 
 /**
  * Party Browser — the deepened per-party view for the Civica Data → Legislature
@@ -166,9 +167,9 @@ export function PartyBrowser({
                   <span className="party-browser-name">
                     {p.name}
                     {hasCoalitionData && p.inCoalition && (
-                      <span className="party-browser-tag party-browser-tag--gov">
+                      <Tag>
                         In government
-                      </span>
+                      </Tag>
                     )}
                   </span>
                   <span className="party-browser-bar" aria-hidden="true">

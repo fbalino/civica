@@ -6,7 +6,7 @@ import type { PulseCodingPacketSnapshot } from "@/lib/pulse/v2/coding-workspace"
 import { PULSE_CODER_OBSERVATION_STATES, PULSE_PACKET_OUTCOMES } from "@/lib/pulse/v2/coder-protocol";
 import { ONTOLOGY_EFFECT_DIRECTIONS, ONTOLOGY_SEVERITY_DESCRIPTORS, PULSE_EVENT_ONTOLOGY_VERSION } from "@/lib/pulse/v2/event-ontology";
 import { Button } from "@/components/editorial/Button";
-import { Select, TextArea, TextField } from "@/components/editorial/Field";
+import { Select, TextArea, TextField, Checkbox, Radio } from "@/components/editorial/Field";
 import { Tag } from "@/components/editorial/Tag";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
@@ -246,16 +246,10 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
             <fieldset className="coding-fieldset">
               <legend className="admin-field-label">Packet outcome</legend>
               {PULSE_PACKET_OUTCOMES.map((outcome) => (
-                <label className="coding-radio-row" key={outcome}>
-                  <input
-                    type="radio"
-                    name="packet-outcome"
+                <Radio key={outcome} label={outcome.replaceAll("_", " ")} name="packet-outcome"
                     value={outcome}
                     checked={draft.answer.packetOutcome === outcome}
-                    onChange={() => patchAnswer({ packetOutcome: outcome })}
-                  />
-                  <span>{outcome.replaceAll("_", " ")}</span>
-                </label>
+                    onChange={() => patchAnswer({ packetOutcome: outcome })} />
               ))}
             </fieldset>
 
@@ -289,8 +283,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                   <fieldset className="coding-fieldset">
                     <legend className="admin-field-label">Event evidence</legend>
                     {packet.evidence.map((item) => (
-                      <label className="coding-check-row" key={item.id}>
-                        <input type="checkbox" checked={codedEvent.evidenceIds.includes(item.id)} onChange={() => {
+                      <Checkbox key={item.id} label={item.id} checked={codedEvent.evidenceIds.includes(item.id)} onChange={() => {
                           const evidenceIds = toggle(codedEvent.evidenceIds, item.id);
                           updateEvent(eventIndex, {
                             ...codedEvent,
@@ -304,8 +297,6 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                             },
                           });
                         }} />
-                        <span>{item.id}</span>
-                      </label>
                     ))}
                   </fieldset>
                   <div className="coding-labels">
@@ -405,7 +396,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                   <TextArea label="Why only a candidate?" className="admin-textarea coding-textarea-compact" value={candidate.ambiguityReason} onChange={(event) => updateCandidate(index, { ...candidate, ambiguityReason: event.target.value, candidateLabels: candidate.candidateLabels.map((label) => ({ ...label, reason: event.target.value })) })} />
                   <fieldset className="coding-fieldset">
                     <legend className="admin-field-label">Candidate evidence</legend>
-                    {packet.evidence.map((item) => <label className="coding-check-row" key={item.id}><input type="checkbox" checked={candidate.evidenceIds.includes(item.id)} onChange={() => updateCandidate(index, { ...candidate, evidenceIds: toggle(candidate.evidenceIds, item.id) })} /><span>{item.id}</span></label>)}
+                    {packet.evidence.map((item) => <Checkbox key={item.id} label={item.id} checked={candidate.evidenceIds.includes(item.id)} onChange={() => updateCandidate(index, { ...candidate, evidenceIds: toggle(candidate.evidenceIds, item.id) })} />)}
                   </fieldset>
                   <Button variant="text" size="sm" onClick={() => patchAnswer({ candidateEvents: draft.answer.candidateEvents.filter((_, candidateIndex) => candidateIndex !== index) })}>Remove candidate</Button>
                 </article>
@@ -414,7 +405,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
 
             <fieldset className="coding-fieldset">
               <legend className="admin-field-label">Excluded evidence</legend>
-              {packet.evidence.map((item) => <label className="coding-check-row" key={item.id}><input type="checkbox" checked={draft.answer.excludedEvidenceIds.includes(item.id)} onChange={() => patchAnswer({ excludedEvidenceIds: toggle(draft.answer.excludedEvidenceIds, item.id) })} /><span>{item.id}</span></label>)}
+              {packet.evidence.map((item) => <Checkbox key={item.id} label={item.id} checked={draft.answer.excludedEvidenceIds.includes(item.id)} onChange={() => patchAnswer({ excludedEvidenceIds: toggle(draft.answer.excludedEvidenceIds, item.id) })} />)}
             </fieldset>
             <TextArea label="Coder notes" id="coder-notes" value={draft.answer.coderNotes} onChange={(event) => patchAnswer({ coderNotes: event.target.value })} />
             {errors.length ? (

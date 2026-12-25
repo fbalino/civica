@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { nextSort, sortedOrder, type Sort } from "@/lib/ui/table-order";
 
 import type { DataTableProps } from "./DataTable";
+import { Select } from "./Field";
 import { ShowMore } from "./Pagination";
 import { TableMarkup, type TableMarkupProps } from "./TableMarkup";
 
@@ -55,26 +56,24 @@ export function SortableTable({ initial, headings, lines, limit, ...table }: Omi
       onSort={(heading) => change(nextSort(sort, heading.id, heading.numeric))}
       bodyRef={bodyRef}
       sortControl={
-        <label className="table-frame__sort">
-          Order by
-          <select
+        <div className="table-frame__sort">
+          <Select
+            inline
+            label="Order by"
             value={sort ? `${sort.by} ${sort.direction}` : ""}
-            onChange={(event) => {
-              const [by, direction] = event.target.value.split(" ");
+            options={[
+              ...(sort ? [] : [{ value: "", label: "As listed" }]),
+              ...sortable.flatMap(({ id, label, numeric }) => [
+                { value: `${id} ascending`, label: `${label}, ${numeric ? "lowest first" : "first to last"}` },
+                { value: `${id} descending`, label: `${label}, ${numeric ? "highest first" : "last to first"}` },
+              ]),
+            ]}
+            onValueChange={(value) => {
+              const [by, direction] = value.split(" ");
               change({ by, direction } as Sort);
             }}
-          >
-            {sort ? null : <option value="">As listed</option>}
-            {sortable.flatMap((heading) => [
-              <option key={`${heading.id}-up`} value={`${heading.id} ascending`}>
-                {heading.label}, {heading.numeric ? "lowest first" : "first to last"}
-              </option>,
-              <option key={`${heading.id}-down`} value={`${heading.id} descending`}>
-                {heading.label}, {heading.numeric ? "highest first" : "last to first"}
-              </option>,
-            ])}
-          </select>
-        </label>
+          />
+        </div>
       }
     />
   );

@@ -96,29 +96,6 @@
     max-width: 640px;
   }
 
-  .factbook-bill-tags {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    flex-wrap: wrap;
-    margin-top: var(--s-2);
-  }
-
-  .factbook-bill-tag {
-    display: inline-flex;
-    align-items: center;
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    line-height: var(--lead-head);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink-2);
-    background: var(--surface-page);
-    border: var(--hair) solid var(--rule-hair);
-    padding: var(--s-half) var(--s-2);
-    white-space: nowrap;
-  }
-
   .factbook-bill-meta {
     font-size: var(--text-12);
     color: var(--ink-3);

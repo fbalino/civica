@@ -162,9 +162,9 @@ test.describe("atlas (QA-010)", () => {
 
       // The layer-switcher SegmentedControl is a country-selection-adjacent
       // control: switching layers proves the map is interactive.
-      const layerSwitcher = page.getByRole("tablist", { name: "Map data layer" });
+      const layerSwitcher = page.getByRole("radiogroup", { name: "Map data layer" });
       await expect(layerSwitcher).toBeVisible();
-      await layerSwitcher.getByRole("tab", { name: "Regime (V-Dem)" }).click();
+      await layerSwitcher.getByRole("radio", { name: "Regime (V-Dem)" }).click();
       await expect(
         page.getByRole("img", { name: "World map colored by Regime type (V-Dem)" }),
       ).toBeVisible();

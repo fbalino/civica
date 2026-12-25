@@ -144,11 +144,10 @@ function EndpointSection({
   deprecatedBanner?: boolean;
 }) {
   const route = getRouteContract(routeId);
-  const methodModifier = `api-method-badge--${method.toLowerCase()}`;
   return (
     <section className="api-endpoint" id={id}>
       <div className="api-endpoint-head">
-        <span className={`api-method-badge ${methodModifier}`}>{method}</span>
+        <Tag>{method}</Tag>
         <code className="api-endpoint-path">{path}</code>
         {deprecatedBanner && <Tag tone="warning">Deprecated</Tag>}
       </div>

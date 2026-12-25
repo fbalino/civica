@@ -174,7 +174,9 @@
   container: table / inline-size;
 }
 
+/* Positioned, so words only read out stay inside it. */
 .table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -184,7 +186,7 @@
   overflow: visible;
 }
 
-.table-scroll[data-hidden-after] {
+.table-scroll[role="region"][data-hidden-after] {
   mask-image: linear-gradient(to left, transparent, black var(--s-10));
 }
 
@@ -228,6 +230,10 @@
   vertical-align: bottom;
 }
 
+.data-table tbody :is(th, td) {
+  background: var(--row-ground, transparent);
+}
+
 .data-table tbody th {
   font-weight: var(--weight-label);
 }
@@ -247,14 +253,17 @@
 }
 
 @media (hover: hover) {
-  .data-table tbody tr:hover > * {
-    background: var(--surface-sunken);
+  .data-table tbody tr:hover {
+    --row-ground: var(--surface-sunken);
   }
 }
 
 /* The row the page is about */
+.data-table tr[aria-current] {
+  --row-ground: var(--surface-sunken);
+}
+
 .data-table tr[aria-current] > * {
-  background: var(--surface-sunken);
   font-weight: var(--weight-head);
 }
 
@@ -304,10 +313,10 @@
   inset-inline-start: 0;
   max-width: 42vw;
   padding-inline-end: var(--s-3);
-  background: var(--surface-page);
+  background: var(--row-ground, var(--surface-page));
 }
 
-.table-scroll[data-hidden-before] tr > th:first-child {
+.table-scroll[role="region"][data-hidden-before] tr > th:first-child {
   box-shadow: inset calc(-1 * var(--hair)) 0 var(--rule-mid);
 }
 
@@ -326,7 +335,7 @@
   font-size: var(--text-14);
 }
 
-.table-frame__sort select {
+.table-frame__sort > .field {
   flex: 1;
 }
 
@@ -402,14 +411,17 @@
   }
 
   [data-narrow="stack"] .table-scroll tbody td {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: var(--s-3);
+    position: relative;
+    min-height: 1.75rem;
     padding-block: var(--s-half);
+    padding-inline-start: calc(var(--s-24) + var(--s-8));
   }
 
   [data-narrow="stack"] td::before {
     content: attr(data-label);
+    position: absolute;
+    inset-inline-start: 0;
+    width: calc(var(--s-24) + var(--s-6));
     color: var(--ink-3);
   }
 }

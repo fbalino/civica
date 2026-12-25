@@ -17,6 +17,7 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Checkbox } from "@/components/editorial/Field";
 
 export const metadata: Metadata = {
   title: "Application detail — Civica admin",
@@ -125,10 +126,7 @@ export default async function AdvisoryApplicationDetailPage({
         </p>
         <form method="post" action={`/api/admin/advisory-applications/${app.id}`} className="admin-action-form">
           <input type="hidden" name="intent" value="delete" />
-          <label>
-            <input type="checkbox" name="confirm" value="delete" required />{" "}
-            I understand this permanently deletes the application.
-          </label>
+          <Checkbox label="I understand this permanently deletes the application." name="confirm" value="delete" required />
           <Button type="submit" variant="secondary" size="sm">
             Delete application permanently
           </Button>

@@ -16,7 +16,6 @@ const EXPECTED_LAYERS = {
   "--z-popover": "40",
   "--z-tooltip": "50",
   "--z-overlay": "70",
-  "--z-modal-backdrop": "90",
   "--z-modal": "100",
   "--z-toast": "200",
 } as const;
@@ -37,7 +36,7 @@ async function expectDialogCoversHeader(
 }
 
 test.describe("EXP-024 — layer contract", () => {
-  test("desktop navigation, selects, and source tooltips use their named layers", async ({
+  test("desktop navigation and source tooltips use their named layers", async ({
     page,
     errors,
   }) => {
@@ -70,15 +69,6 @@ test.describe("EXP-024 — layer contract", () => {
       EXPECTED_LAYERS["--z-sticky"],
     );
 
-    await page.goto("/parties", { waitUntil: "networkidle" });
-    const select = page.getByRole("button", { name: "Filter by region" });
-    await waitForReactHydration(select);
-    await select.click();
-    await expect(page.getByRole("listbox", { name: "Filter by region" })).toHaveCSS(
-      "z-index",
-      EXPECTED_LAYERS["--z-popover"],
-    );
-
     await page.goto("/country/switzerland", { waitUntil: "networkidle" });
     const sourceDot = page.locator('.source-dot[role="img"]').first();
     await sourceDot.focus();
@@ -103,7 +93,7 @@ test.describe("EXP-024 — layer contract", () => {
     await waitForReactHydration(mapTrigger);
     await mapTrigger.click();
     await expectDialogCoversHeader(page, "Map of Switzerland");
-    await page.getByRole("button", { name: "Close map" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("dialog", { name: "Map of Switzerland" })).toHaveCount(0);
 
     const photoTrigger = page.getByRole("button", { name: /Open \d+ photos?/ });

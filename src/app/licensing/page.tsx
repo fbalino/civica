@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Table, DataTable } from "@/components/editorial/DataTable";
+import { DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { withOg } from "@/lib/og";
@@ -71,39 +71,30 @@ export default function LicensingPage() {
           <a href={RIGHTS_MANIFEST_PATH}>machine-readable JSON</a>.
         </p>
 
-        <Table>
-          <thead>
-            <tr>
-              <th>Source</th>
-              <th>License or status</th>
-              <th>Public export</th>
-              <th>Publisher</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SOURCE_RIGHTS.map((source) => {
-              const publisher = publisherLink(source);
-              return (
-                <tr key={source.sourceId}>
-                  <td>{source.sourceId}</td>
-                  <td>
-                    {source.licenseId} · {source.reviewStatus}
-                  </td>
-                  <td>{source.publicExport}</td>
-                  <td>
-                    <a
-                      href={publisher.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {publisher.label}
-                    </a>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
+        <DataTable
+          caption="Every source, its license, and whether Civica may export it"
+          captionHidden
+          narrow="stack"
+          rows={SOURCE_RIGHTS}
+          rowKey={(source) => source.sourceId}
+          columns={[
+            { id: "source", label: "Source", cell: (source) => source.sourceId },
+            { id: "license", label: "License or status", cell: (source) => `${source.licenseId} · ${source.reviewStatus}` },
+            { id: "export", label: "Public export", cell: (source) => source.publicExport },
+            {
+              id: "publisher",
+              label: "Publisher",
+              cell: (source) => {
+                const publisher = publisherLink(source);
+                return (
+                  <a href={publisher.href} target="_blank" rel="noopener noreferrer">
+                    {publisher.label}
+                  </a>
+                );
+              },
+            },
+          ]}
+        />
 
         <SectionHeader title="Bulk export decisions" />
         <DataTable

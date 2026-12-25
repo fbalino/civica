@@ -442,7 +442,7 @@ function SystemCard({
         </div>
         <div className="elsys-chips" id={countryListId}>
           {shown.length === 0 ? (
-            <span className="elsys-chip-more">
+            <span>
               No countries in IPU Parline&rsquo;s current classification.
             </span>
           ) : (
@@ -456,7 +456,7 @@ function SystemCard({
                       : `${c.name} (IPU Parline)`
                   }
                 >
-                  <Link href={`/country/${c.slug}`} className="elsys-chip">
+                  <Link href={`/country/${c.slug}`} className="link-plain nowrap">
                     <CountryFlag iso2={c.iso2} size={16} decorative />
                     {c.name}
                   </Link>

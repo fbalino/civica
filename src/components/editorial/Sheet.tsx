@@ -93,6 +93,7 @@ function usePull(ref: React.RefObject<HTMLDialogElement | null>, active: boolean
  */
 export function Sheet({ label, hideLabel = false, open, onClose, side = "bottom", actions, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   // Contents stay until the sheet has left the screen.
   const [present, setPresent] = useState(open);
   if (open && !present) setPresent(true);
@@ -101,7 +102,11 @@ export function Sheet({ label, hideLabel = false, open, onClose, side = "bottom"
     const dialog = ref.current;
     if (!dialog) return;
     if (open) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        // The way out first, whatever controls stand before it.
+        closeRef.current?.focus();
+      }
       return;
     }
     if (dialog.open) dialog.close();
@@ -147,7 +152,7 @@ export function Sheet({ label, hideLabel = false, open, onClose, side = "bottom"
         {hideLabel ? null : <p className="sheet__title">{label}</p>}
         <div className="sheet__actions">
           {actions}
-          <button type="button" className="icon-button" aria-label="Close" onClick={onClose}>
+          <button ref={closeRef} type="button" className="icon-button" aria-label="Close" onClick={onClose}>
             <X aria-hidden />
           </button>
         </div>

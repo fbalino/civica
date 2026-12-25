@@ -12,6 +12,7 @@ import { ConstitutionTopicPicker } from "./ConstitutionTopicPicker";
 import type { TopicCategory, TopicLeaf } from "@/lib/constitute/topics";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { Notice } from "@/components/editorial/Notice";
+import { Toggle } from "@/components/editorial/Toggle";
 
 interface ConstitutionCrossReferencePaneProps {
   categories: TopicCategory[];
@@ -174,18 +175,11 @@ export function ConstitutionCrossReferencePane({
       {activeChips.length > 0 ? (
         <div className="constitution-xref-active">
           <div className="constitution-xref-active-label">In this article</div>
-          <div className="constitution-xref-chips">
+          <div className="toggles">
             {activeChips.map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`constitution-topic-chip${
-                  key === selectedTopic ? " is-active" : ""
-                }`}
-                onClick={() => selectTopic(key)}
-              >
+              <Toggle key={key} on={key === selectedTopic} onClick={() => selectTopic(key)}>
                 {getTopicLabel(key)}
-              </button>
+              </Toggle>
             ))}
           </div>
         </div>

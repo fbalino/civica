@@ -224,7 +224,7 @@ export default function ContactClient() {
               </div>
             ) : null}
 
-            <FieldGroup legend="Category" row error={errors.subject}>
+            <FieldGroup className="field-group contact-field" legend="Category (required)" row error={errors.subject}>
               {SUBJECTS.map((s, i) => (
                 <Radio
                   key={s.value}

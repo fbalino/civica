@@ -154,7 +154,7 @@ export function AtlasStandaloneClient({
             two.
           </p>
         </div>
-        <Disclosure look="row" summary={<>Country controls{selectedCountry ? ` · ${selectedCountry.name}` : ""}</>}>
+        <Disclosure className="atlas-country-controls" summary={<>Country controls{selectedCountry ? ` · ${selectedCountry.name}` : ""}</>}>
           <div className="atlas-country-controls__body">
             <Select label="Select a country"
                 id="atlas-country-selector"

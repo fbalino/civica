@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import "./government-types-accordion.css";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 
 export type GovernmentTypeLeaf = {
   id: string;
@@ -531,19 +532,12 @@ export function GovernmentTypesAccordionExplorer({
           </>
         ) : null}
 
-        <div className="lens-switcher" role="tablist" aria-label="Government taxonomy lens">
-          {lensTabs.map((tab) => (
-            <Link
-              key={tab.id}
-              href={tab.href}
-              role="tab"
-              aria-selected={tab.active}
-              className={`lens-switch ${tab.active ? "is-active" : ""}`}
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel="Government taxonomy lens"
+          value={lensTabs.find((tab) => tab.active)?.id ?? lensTabs[0].id}
+          options={lensTabs.map((tab) => ({ value: tab.id, label: tab.label }))}
+          hrefFor={(id) => lensTabs.find((tab) => tab.id === id)?.href ?? ""}
+        />
 
         <div className="accordion-controls">
           <div className="accordion-controls-copy">

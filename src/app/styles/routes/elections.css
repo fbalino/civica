@@ -523,38 +523,10 @@
   .elsys-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-1); /* 6px */
+    gap: var(--s-2) var(--s-4);
+    font-size: var(--text-14);
     align-items: center;
   }
-
-  .elsys-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    padding: var(--s-1) var(--s-3);
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-page);
-    font-size: var(--text-13);
-    font-weight: var(--weight-label);
-    line-height: var(--lead-head);
-    color: var(--ink-2);
-    text-decoration: none;
-    transition: border-color var(--duration-quick) var(--ease-out),
-      color var(--duration-quick) var(--ease-out);
-  }
-
-  .elsys-chip:hover {
-    border-color: var(--ink-1);
-    color: var(--ink-1);
-  }
-
-  .elsys-chip-more {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-    text-decoration: none;
-  }
-
-  .elsys-chip-more:hover { color: var(--ink-1); }
 
   @media (max-width: 768px) {
     .elsys-body { grid-template-columns: 1fr; }

@@ -20,21 +20,16 @@
 import { test, expect } from "./harness/fixtures";
 
 test.describe("EXP-034 — /contact keyboard reachability", () => {
-  test("a keyboard user can tab from the first category chip through to the Name field with no trap", async ({
+  test("a keyboard user can tab from the categories to the Name field with no trap", async ({
     page,
   }) => {
     await page.goto("/contact");
 
-    const firstChip = page.getByRole("button", { name: "Data correction" });
-    await firstChip.focus();
-    await expect(firstChip).toBeFocused();
-
-    // Four more chips (Story tip, Partnership, Press, Other) sit between the
-    // first chip and the Name field in DOM/tab order; the 5th Tab lands on
-    // Name itself.
-    for (let i = 0; i < 5; i++) {
-      await page.keyboard.press("Tab");
-    }
+    // The five categories are one stop; arrow keys move between them.
+    await page.getByRole("radio", { name: "Data correction" }).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("radio", { name: "Story tip" })).toBeChecked();
+    await page.keyboard.press("Tab");
 
     const nameInput = page.getByLabel("Name");
     await expect(nameInput).toBeFocused();
@@ -56,23 +51,13 @@ test.describe("EXP-034 — /contact focus-on-error (client validation)", () => {
     await expect(summary).toHaveAttribute("role", "alert");
     await expect(summary).toContainText("Review the highlighted fields");
 
-    // The category group's aria-describedby resolves to a real, non-empty
-    // error element (the group is the described unit; the chip button
-    // inside it is the first focusable invalid control).
-    const group = page.locator('[role="group"][aria-describedby]');
-    const describedById = await group.getAttribute("aria-describedby");
-    expect(describedById).toBeTruthy();
-    const describedByEl = page.locator(`#${describedById}`);
-    await expect(describedByEl).toHaveText("Pick a category");
+    // The group of categories is described by its own error.
+    const group = page.getByRole("group", { name: /^Category/ });
+    await expect(group).toHaveAccessibleDescription("Pick a category");
 
     // (b) focus moved to the first invalid field in visual order — the
-    // first category chip — not left stranded on the submit button.
-    const active = await page.evaluate(() => ({
-      tag: document.activeElement?.tagName,
-      text: document.activeElement?.textContent?.trim(),
-    }));
-    expect(active.tag).toBe("BUTTON");
-    expect(active.text).toBe("Data correction");
+    // first category — not left stranded on the submit button.
+    await expect(page.getByRole("radio", { name: "Data correction" })).toBeFocused();
 
     expect(errors.pageErrors).toEqual([]);
   });
@@ -82,7 +67,7 @@ test.describe("EXP-034 — /contact focus-on-error (client validation)", () => {
   }) => {
     await page.goto("/contact");
 
-    await page.getByRole("button", { name: "Story tip" }).click();
+    await page.getByRole("radio", { name: "Story tip" }).check();
     await page.getByLabel("Name").fill("Jane Doe");
     await page.getByLabel("Email").fill("jane@example.com");
     // Message left empty — the only remaining invalid field.
@@ -102,7 +87,7 @@ test.describe("EXP-034 — /contact focus-on-error (client validation)", () => {
   }) => {
     await page.goto("/contact");
 
-    await page.getByRole("button", { name: "Press" }).click();
+    await page.getByRole("radio", { name: "Press" }).check();
     await page.getByLabel("Name").fill("Jane Doe");
     await page.getByLabel("Email").fill("jane@example.com");
     await page.getByLabel("Message").fill("too short");

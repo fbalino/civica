@@ -65,7 +65,6 @@
     "src/lib/ci/subgroup-fairness-inputs.ts#subgroupFairnessInputSha256",
     "src/lib/db/queries-conditions.ts#getCivicaConditionsComponentLedger",
     "src/lib/factbook/cabinet-term-repair.ts#planWriteCount",
-    "src/lib/factbook/reconcile/resolver.ts#METHODOLOGY_VERSION",
     "src/lib/jurisdictions/directory-asset.ts#JURISDICTION_DIRECTORY_ASSET_FILE_PATTERN",
     "src/lib/legislatures/composition-writer.ts#writeSourcedPartyLineageEvent",
     "src/lib/peer-grouping/index.ts#getRegimeAlternateLens",

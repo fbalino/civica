@@ -221,8 +221,8 @@ function renderBlogTable(lines: string[]): string {
   const rows = bodyLines.map(parsePipeTableRow);
 
   return [
-    '<div className="post-table-scroll">',
-    '<table className="post-table">',
+    '<div className="table-scroll">',
+    '<table className="data-table">',
     "<thead>",
     "<tr>",
     ...headers.map((header) => `<th>${escapeMdxText(header)}</th>`),

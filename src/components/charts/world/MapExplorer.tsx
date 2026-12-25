@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { useInteractive } from "../interactive";
@@ -9,6 +9,7 @@ import { ReadoutRows } from "../ReadoutBubble";
 import { ControlStrip } from "./ControlStrip";
 import { hasPlace, WORLD_VIEWS, type WorldView } from "./layout";
 import { MapStage, type MapFill, type MapGroup, type MapPlace } from "./MapStage";
+import { Select } from "@/components/editorial/Field";
 
 export interface KeyEntry extends MapGroup {
   /** Countries in the group that belong to the total. */
@@ -46,7 +47,6 @@ const colour = (fill: MapFill) => (fill === "land" ? "var(--world-land)" : fill)
 /** A world map with its views, its key and a place to read one country. */
 export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", focus, defaultSelected }: MapExplorerProps) {
   const interactive = useInteractive();
-  const finderId = useId();
   const [layerId, setLayerId] = useState(defaultLayer ?? layers[0].id);
   const [selected, setSelected] = useState<string | null>(defaultSelected ?? null);
   const [view, setView] = useState<WorldView>(defaultView);
@@ -94,19 +94,16 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
       </div>
       <div className="world__reading">
         <div className="world-finder">
-          <label htmlFor={finderId}>Find a country</label>
-          <select
-            id={finderId}
-            className="editorial-inline-select"
+          <Select
+            inline
+            label="Find a country"
             value={selected ?? ""}
-            onChange={(event) => {
-              setSelected(event.target.value || null);
+            options={[{ value: "", label: "None selected" }, ...places.map(({ iso3, name }) => ({ value: iso3, label: name }))]}
+            onValueChange={(iso3) => {
+              setSelected(iso3 || null);
               setView("world");
             }}
-          >
-            <option value="">None selected</option>
-            {places.map(({ iso3, name }) => <option key={iso3} value={iso3}>{name}</option>)}
-          </select>
+          />
         </div>
         <div className="world-reading" role="status" style={{ "--world-rows": places[0]?.rows.length ?? 0 } as CSSProperties}>
           {place ? (

@@ -373,12 +373,6 @@
     margin: 0;
   }
 
-  .record-tag-cloud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-
   .record-sidebar-colophon {
     font-style: italic;
     font-weight: var(--weight-head);

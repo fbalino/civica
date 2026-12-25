@@ -6,35 +6,18 @@
   }
 
   .pulse-event-accordion {
-    display: block;
+    border: 0;
+  }
+
+  .pulse-event-accordion > summary {
+    padding: var(--s-4) var(--s-5);
   }
 
   .pulse-event-summary {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--s-3);
     align-items: start;
-    padding: var(--s-4) var(--s-6) var(--s-4) var(--s-8);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .pulse-event-summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .pulse-event-summary::before {
-    content: "›";
-    position: absolute;
-    left: var(--s-2);
-    top: var(--s-4);
-    color: var(--ink-3);
-    transform: rotate(0deg);
-  }
-
-  .pulse-event-accordion[open] .pulse-event-summary::before {
-    transform: rotate(90deg);
   }
 
   .pulse-event-summary-main {

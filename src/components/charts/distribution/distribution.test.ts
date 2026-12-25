@@ -340,7 +340,7 @@ test("the party chart names the country's parties with their year and lists the 
   assert.match(html, /Party old: last coded in 1977/);
   assert.match(html, /4 of 6 parties are left out/);
   assert.equal(tableRows(html).length, 6);
-  assert.match(html, /<label[^>]*for="([^"]+)">Country<\/label><select[^>]*id="\1"/);
+  assert.match(html, /<label[^>]*for="([^"]+)">Country<\/label><span class="select"><select[^>]*id="\1"/);
 });
 
 test("a position outside the published scale is left out, not moved to its edge", () => {

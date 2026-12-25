@@ -19,6 +19,7 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Checkbox } from "@/components/editorial/Field";
 
 export const metadata: Metadata = {
   title: "Message detail — Civica admin",
@@ -147,10 +148,7 @@ export default async function MessageDetailPage({ params }: PageProps) {
           className="admin-action-form"
         >
           <input type="hidden" name="intent" value="delete" />
-          <label>
-            <input type="checkbox" name="confirm" value="delete" required />{" "}
-            I understand this permanently deletes the message.
-          </label>
+          <Checkbox label="I understand this permanently deletes the message." name="confirm" value="delete" required />
           <Button type="submit" variant="secondary" size="sm">
             Delete permanently
           </Button>

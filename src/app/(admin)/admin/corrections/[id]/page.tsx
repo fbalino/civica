@@ -12,7 +12,7 @@ import {
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
-import { Select, TextArea } from "@/components/editorial/Field";
+import { Select, TextArea, Checkbox } from "@/components/editorial/Field";
 import "@/app/styles/routes/corrections.css";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
@@ -175,18 +175,8 @@ export default async function AtlasCorrectionDetail({
               rows={5}
               defaultValue={report.internalNotes ?? ""}
             />
-          <label className="corr-privacy-label">
-            <input
-              type="checkbox"
-              name="redactSubmitter"
-              value="1"
-              className="corr-checkbox"
-            />
-            <span>
-              Redact optional name, email, and affiliation after a privacy
-              request while retaining the evidence report.
-            </span>
-          </label>
+          <Checkbox label="Redact optional name, email, and affiliation after a privacy request while retaining the evidence report." name="redactSubmitter"
+              value="1" />
           <Button type="submit" size="sm">
             Record triage
           </Button>

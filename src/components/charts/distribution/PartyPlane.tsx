@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { CHART_CONTEXT, CHART_FAINT, CHART_SELECTED } from "@/lib/charts/palette";
 import type { Tick } from "@/lib/charts/scales";
@@ -9,6 +9,7 @@ import { Legend } from "../Legend";
 import { PlotDot, PlotLabel } from "../marks";
 import { Plot } from "../Plot";
 import { HEIGHT, nameLayers, PLANE_LAYOUTS, RADIUS } from "./name-layers";
+import { Select } from "@/components/editorial/Field";
 
 /** A party whose position can be drawn, with everything a reader sees of it already in words. */
 export interface PlacedParty {
@@ -42,7 +43,6 @@ export interface PartyPlaneProps {
 
 /** The part of `PartyScatter` that changes with the chosen country. */
 export function PartyPlane({ label, parties, countries, initialCountry, x, y, onLoad }: PartyPlaneProps) {
-  const pickerId = useId();
   const [country, setCountry] = useState(initialCountry);
   const { name: countryName = country, leftOut = "" } = countries.find(({ key }) => key === country) ?? {};
   const chosen = parties.filter((party) => party.country === country);
@@ -53,10 +53,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
   return (
     <>
       <div className="chart-scatter__controls">
-        <label htmlFor={pickerId}>Country</label>
-        <select id={pickerId} value={country} onChange={(event) => setCountry(event.target.value)}>
-          {countries.map(({ key, name }) => <option key={key} value={key}>{name}</option>)}
-        </select>
+        <Select inline label="Country" value={country} options={countries.map(({ key, name }) => ({ value: key, label: name }))} onValueChange={setCountry} />
         <Legend
           items={[
             { label: `Parties of ${countryName}`, color: CHART_SELECTED, shape: "dot", value: chosen.length },

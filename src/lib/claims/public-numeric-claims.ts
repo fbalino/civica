@@ -989,7 +989,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "rankings.table-row-count",
       "src/app/rankings/RankingsMatrix.tsx",
       "/rankings/RankingsMatrix.tsx",
-      "${rows.length} jurisdictions · click a column header to re-sort",
+      "${rows.length} jurisdictions. Press a heading to order by it.",
       "RankingsMatrix receives the current getRankingsMatrix result rows",
     ),
     runtimeClaim(

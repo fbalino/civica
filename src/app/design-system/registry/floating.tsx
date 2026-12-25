@@ -1,3 +1,4 @@
+import { Button } from "@/components/editorial/Button";
 import { InfoTip, Tooltip } from "@/components/editorial/Tooltip";
 
 import { PopoverDemo, SheetDemo } from "./floating-demos";
@@ -17,9 +18,9 @@ export const floating: RegistryGroup = {
           state: "On a control",
           show: (
             <Tooltip content="Opens above, or below when there is no room.">
-              <button type="button" className="btn btn--secondary btn--sm">
+              <Button variant="secondary" size="sm">
                 Hover, focus, or tap
-              </button>
+              </Button>
             </Tooltip>
           ),
         },

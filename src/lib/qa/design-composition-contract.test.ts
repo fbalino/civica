@@ -76,6 +76,6 @@ test("country directory is sequential and does not use CSS multi-column flow", (
 test("a table is always the shared one, never wrapped twice", () => {
   const styles = source("src/app/styles/data.css");
   assert.match(styles, /\.data-table :is\(th, td\)\s*\{[^}]*text-align:\s*start/);
-  assert.match(styles, /\.data-table tbody tr:hover > \*/);
+  assert.match(styles, /\.data-table tbody tr:hover\s*\{[^}]*--row-ground/);
   assert.doesNotMatch(source("src/components/governance-change/GovernanceChangeExplorer.tsx"), /<TableScroll[^>]*>\s*<(?:Data)?Table/);
 });

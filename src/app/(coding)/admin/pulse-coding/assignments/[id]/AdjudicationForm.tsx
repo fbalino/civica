@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PULSE_ADJUDICATION_REASON_CODES, type PulseCoderAnswer } from "@/lib/pulse/v2/coder-protocol";
 import type { PulseCodingSubmissionEnvelope } from "@/lib/pulse/v2/coding-workspace";
 import { Button } from "@/components/editorial/Button";
-import { TextArea } from "@/components/editorial/Field";
+import { TextArea, Checkbox, Radio } from "@/components/editorial/Field";
 import { Tag } from "@/components/editorial/Tag";
 
 interface Props {
@@ -74,10 +74,7 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
           ["new", "Write a new annotation"],
           ["unresolved", "Leave unresolved"],
         ].map(([value, label]) => (
-          <label className="coding-radio-row" key={value}>
-            <input type="radio" name="adjudication-choice" checked={choice === value} onChange={() => setChoice(value as typeof choice)} />
-            <span>{label}</span>
-          </label>
+          <Radio key={value} label={label} name="adjudication-choice" checked={choice === value} onChange={() => setChoice(value as typeof choice)} />
         ))}
       </fieldset>
       {choice === "new" ? (
@@ -90,10 +87,7 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
         <legend className="admin-field-label">Reason codes</legend>
         <div className="coding-reason-grid">
           {PULSE_ADJUDICATION_REASON_CODES.map((code) => (
-            <label className="coding-check-row" key={code}>
-              <input type="checkbox" checked={reasonCodes.includes(code)} onChange={() => setReasonCodes(reasonCodes.includes(code) ? reasonCodes.filter((item) => item !== code) : [...reasonCodes, code])} />
-              <span>{code.replaceAll("_", " ")}</span>
-            </label>
+            <Checkbox key={code} label={code.replaceAll("_", " ")} checked={reasonCodes.includes(code)} onChange={() => setReasonCodes(reasonCodes.includes(code) ? reasonCodes.filter((item) => item !== code) : [...reasonCodes, code])} />
           ))}
         </div>
       </fieldset>

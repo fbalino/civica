@@ -829,23 +829,6 @@
     margin: 0;
   }
 
-  .coding-radio-row,
-  .coding-check-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--s-1);
-    padding: var(--s-1) 0;
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-1);
-  }
-
-  .coding-radio-row input,
-  .coding-check-row input {
-    margin-top: var(--s-half);
-    accent-color: var(--ink-1);
-  }
-
   .coding-builder {
     border-top: 1px solid var(--rule-hair);
     padding-top: var(--s-4);

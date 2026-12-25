@@ -17,7 +17,7 @@ const schema = read("src/lib/db/schema.ts");
 const apiSchemas = read("src/lib/api/contract/schemas.ts");
 const countryRoute = read("src/app/api/v1/countries/[code]/route.ts");
 const indicatorUi = read("src/components/ci/CountryTrendSection.tsx");
-const designSystem = read("src/app/design-system/page.tsx");
+const designSystem = read("src/app/design-system/registry/notes.tsx");
 const dictionary = read("data/schema-data-dictionary.v1.json");
 
 if (new Set(DATA_VALUE_STATUSES).size !== 7) errors.push("status registry must contain seven unique values");

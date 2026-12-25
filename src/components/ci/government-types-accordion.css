@@ -67,33 +67,6 @@
     line-height: var(--lead-text);
   }
 
-  .civica-govtypes .lens-switcher {
-    display: flex;
-    gap: var(--s-4);
-    flex-wrap: wrap;
-    margin-top: var(--s-8);
-    padding-bottom: var(--s-half);
-    border-bottom: 1px solid var(--rule-hair);
-  }
-
-  .civica-govtypes .lens-switch {
-    font-weight: var(--weight-label);
-    font-size: var(--text-13);
-    letter-spacing: 0;
-    color: var(--ink-3);
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    padding: var(--s-2) 0 var(--s-2);
-    margin-bottom: calc(-1 * var(--s-half));
-    text-decoration: none;
-  }
-
-  .civica-govtypes .lens-switch.is-active {
-    color: var(--ink-1);
-    border-bottom-color: var(--ink-1);
-  }
-
   .civica-govtypes .accordion-controls {
     margin-top: var(--s-8);
     display: flex;

@@ -26,15 +26,15 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
       await setTheme(page, theme);
 
-      const layerSwitcher = page.getByRole("tablist", {
+      const layerSwitcher = page.getByRole("radiogroup", {
         name: "Map data layer",
       });
       await expect(layerSwitcher).toBeVisible();
-      const income = layerSwitcher.getByRole("tab", {
+      const income = layerSwitcher.getByRole("radio", {
         name: "Income (World Bank)",
       });
       await waitForReactHydration(income);
-      await expect(income).toHaveAttribute("aria-selected", "true");
+      await expect(income).toBeChecked();
       const map = page.getByRole("img", {
         name: "World map colored by Income group (World Bank)",
       });
@@ -66,9 +66,9 @@ for (const viewport of [DESKTOP, MOBILE]) {
       });
       await tableHeading.scrollIntoViewIfNeeded();
       await expect(tableHeading).toBeVisible();
-      const tableDisclosure = page.getByText(
-        "Show every mapped country and its value in this layer",
-      );
+      const tableDisclosure = page.locator("summary", {
+        hasText: "Show every mapped country and its value in this layer",
+      });
       await tableDisclosure.focus();
       await page.keyboard.press("Enter");
       await expect(

@@ -5,6 +5,7 @@
 
   .rankings-col-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--s-half);
     justify-content: flex-end;

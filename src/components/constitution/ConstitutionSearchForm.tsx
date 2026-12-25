@@ -35,8 +35,8 @@ export function ConstitutionSearchForm({
         Search constitutional text
       </label>
       <div className="constitution-search-form__row">
-        <div className="constitution-search-form__field">
-          <Search className="constitution-search-form__icon" aria-hidden />
+        <div className="search-field">
+          <Search aria-hidden />
           <input
             id="constitution-search-query"
             name="q"

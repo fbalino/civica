@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { Button } from "@/components/editorial/Button";
-import { Table } from "@/components/editorial/DataTable";
+import { DataTable } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import {
@@ -234,44 +234,28 @@ function WindowResult({
         </Notice>
       ) : null}
 
-      <Table aria-label={`${series.label} source-native changes`}>
-        <thead>
-          <tr>
-            <th scope="col">
-              {result.status === "ranked" ? "Position" : "Order"}
-            </th>
-            <th scope="col">Country</th>
-            <th scope="col">{result.startYear}</th>
-            <th scope="col">{result.endYear}</th>
-            <th scope="col">Native change</th>
-            <th scope="col">Adjacent-endpoint range</th>
-            <th scope="col">Direction sensitivity</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visibleRows.map((row, index) => (
-            <tr key={row.jurisdictionSlug}>
-              <td>{result.status === "ranked" ? index + 1 : "—"}</td>
-              <th scope="row">
-                <Link href={`/country/${row.jurisdictionSlug}/civica-data#ci-long-run`}>
-                  {row.jurisdictionName}
-                </Link>
-              </th>
-              <td>{formatNativeValue(row.startValue)}</td>
-              <td>{formatNativeValue(row.endValue)}</td>
-              <td>{formatNativeDelta(row.rawDelta)}</td>
-              <td>
-                <EndpointRange row={row} />
-              </td>
-              <td>
-                {row.directionStable
-                  ? "Same direction"
-                  : "Direction changes"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+      <DataTable
+        caption={`${series.label} source-native changes`}
+        captionHidden
+        rows={visibleRows.map((row, index) => ({ row, position: index + 1 }))}
+        rowKey={({ row }) => row.jurisdictionSlug}
+        columns={[
+          {
+            id: "country",
+            label: "Country",
+            sortValue: ({ row }) => row.jurisdictionName,
+            cell: ({ row }) => <Link href={`/country/${row.jurisdictionSlug}/civica-data#ci-long-run`}>{row.jurisdictionName}</Link>,
+          },
+          ...(result.status === "ranked"
+            ? [{ id: "position", label: "Position", numeric: true, priority: 2, cell: ({ position }: { position: number }) => position } as const]
+            : []),
+          { id: "start", label: String(result.startYear), numeric: true, sortValue: ({ row }) => row.startValue, cell: ({ row }) => formatNativeValue(row.startValue) },
+          { id: "end", label: String(result.endYear), numeric: true, sortValue: ({ row }) => row.endValue, cell: ({ row }) => formatNativeValue(row.endValue) },
+          { id: "change", label: "Native change", numeric: true, sortValue: ({ row }) => row.rawDelta, cell: ({ row }) => formatNativeDelta(row.rawDelta) },
+          { id: "range", label: "Adjacent-endpoint range", priority: 3, cell: ({ row }) => <EndpointRange row={row} /> },
+          { id: "direction", label: "Direction sensitivity", priority: 2, cell: ({ row }) => (row.directionStable ? "Same direction" : "Direction changes") },
+        ]}
+      />
 
       <Note>
         Missing endpoint years exclude a country from this window; they

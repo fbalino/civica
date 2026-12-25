@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 interface FieldWords {
@@ -77,7 +76,6 @@ export function Select<Value extends string = string>({
           </option>
         ))}
       </select>
-      <ChevronDown aria-hidden />
     </span>,
   );
 }

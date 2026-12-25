@@ -602,22 +602,6 @@
     min-width: 0;
   }
 
-  .party-browser-tag {
-    display: inline-flex;
-    align-items: center;
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    line-height: var(--lead-head);
-    padding: var(--s-half) var(--s-2);
-    white-space: nowrap;
-  }
-
-  .party-browser-tag--gov {
-    background: color-mix(in oklab, var(--status-success) 16%, var(--surface-page));
-    border: var(--hair) solid color-mix(in oklab, var(--status-success) 32%, transparent);
-    color: var(--ink-1);
-  }
-
   .party-browser-bar {
     height: 4px;
     background: var(--surface-raised);

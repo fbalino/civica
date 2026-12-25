@@ -44,15 +44,15 @@ for (const theme of ["light", "dark"] as const satisfies Theme[]) {
       elements.map((element) => {
         const style = getComputedStyle(element);
         return {
-          padding: style.padding,
+          padding: style.paddingBlock,
           border: style.borderBottomColor,
           weight: style.fontWeight,
           align: style.textAlign,
         };
       }),
     );
-    expect(before[1].align).toBe("left");
-    expect(before[1].weight).toBe("400");
+    expect(before[0].align).toBe("start");
+    expect(before[0].weight).toBe("500");
     expect(new Set(before.map((cell) => cell.padding)).size).toBe(1);
     expect(new Set(before.map((cell) => cell.border)).size).toBe(1);
 

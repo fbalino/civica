@@ -116,16 +116,22 @@ export const notes: RegistryGroup = {
       file: "src/components/DataValueState.tsx",
       purpose: "Stands in place of a value that is not there, and says which kind of absence it is.",
       rule: "Every missing value uses it: never a dash, a blank, or a zero. Absence takes the pale hatch of the charts. A disputed value is still shown.",
-      examples: (["missing", "unknown", "not_applicable", "not_observed", "withheld"] as const)
-        .map((status) => ({ state: status, show: <DataValueState status={status} reason="An invented reason, for this page" /> }))
-        .concat({
-          state: "disputed" as never,
+      examples: [
+        { state: "observed: the value itself", show: <DataValueState status="observed">42</DataValueState> },
+        { state: "missing", show: <DataValueState status="missing" reason="An invented reason, for this page" /> },
+        { state: "unknown", show: <DataValueState status="unknown" reason="An invented reason, for this page" /> },
+        { state: "not_applicable", show: <DataValueState status="not_applicable" reason="An invented reason, for this page" /> },
+        { state: "not_observed", show: <DataValueState status="not_observed" reason="An invented reason, for this page" /> },
+        { state: "withheld", show: <DataValueState status="withheld" reason="An invented reason, for this page" /> },
+        {
+          state: "disputed",
           show: (
             <DataValueState status="disputed" reason="Two sources disagree">
               3.4 million
             </DataValueState>
           ),
-        }),
+        },
+      ],
     },
     {
       name: "ValueOriginNote",

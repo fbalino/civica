@@ -144,15 +144,10 @@ function DimensionRowView({
         {limited && row.limitedReason ? (
           <Tooltip
             content="This delta rests on thin evidence — read it as a provisional signal, not a confident score."
-            className="pulse-dimension-limited-tooltip"
           >
-            <span className="pulse-dimension-limited-tag">
-              <span
-                className="pulse-dimension-limited-dot"
-                aria-hidden="true"
-              />
+            <Tag tone="warning">
               Limited signal · {row.limitedReason}
-            </span>
+            </Tag>
           </Tooltip>
         ) : null}
       </div>

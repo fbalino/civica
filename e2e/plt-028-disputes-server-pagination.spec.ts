@@ -14,15 +14,14 @@ test("Public disputes keep filters and sort state in the server-query URL", asyn
     DISPUTES_RESPONSE_BUDGET_BYTES,
   );
 
-  const resolved = page.getByRole("tab", { name: "Resolved", exact: true });
+  const resolved = page.getByRole("radio", { name: "Resolved", exact: true });
   await waitForReactHydration(resolved);
   await resolved.click();
   await expect(page).toHaveURL(
     /\/country\/methodology\/reconciliation\/disputes\?status=resolved$/,
   );
 
-  await page.getByRole("button", { name: "Sort disputes" }).click();
-  await page.getByRole("option", { name: "Oldest" }).click();
+  await page.getByRole("combobox", { name: "Sort" }).selectOption({ label: "Oldest" });
   await expect(page).toHaveURL(
     /\?status=resolved&sort=oldest$/,
   );

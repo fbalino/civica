@@ -81,8 +81,10 @@ export function PulseEventDetailCard({
 
   return (
     <article id={`evt-${event.id}`} className="editorial-card pulse-event-card">
-      <details className="pulse-event-accordion">
-        <summary className="pulse-event-summary">
+      <Disclosure
+        className="pulse-event-accordion"
+        summary={
+          <span className="pulse-event-summary">
           <span className="pulse-event-summary-main">
             <span className="pulse-event-kicker">
               <span>{event.country.name}</span>
@@ -127,7 +129,9 @@ export function PulseEventDetailCard({
               <Tag>Auto-published</Tag>
             )}
           </span>
-        </summary>
+        </span>
+        }
+      >
 
         <div className="pulse-event-expanded">
           <div className="pulse-event-actions">
@@ -222,7 +226,7 @@ export function PulseEventDetailCard({
             </span>
           </footer>
         </div>
-      </details>
+      </Disclosure>
     </article>
   );
 }

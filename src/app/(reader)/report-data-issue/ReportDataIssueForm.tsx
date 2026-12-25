@@ -9,7 +9,8 @@ import {
 } from "@/lib/corrections/data-error-report";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
-import { TextField, Select, TextArea } from "@/components/editorial/Field";
+import { TextField, Select, TextArea, Checkbox, FieldGroup } from "@/components/editorial/Field";
+import { Notice } from "@/components/editorial/Notice";
 
 interface CountryOption {
   slug: string;
@@ -129,22 +130,20 @@ export function ReportDataIssueForm({
 
   if (receipt) {
     return (
-      <div className="corr-success-banner" role="status">
+      <Notice tone="success" live="status">
         <strong>Report acknowledged: {receipt.receipt}.</strong> Keep this
         receipt for follow-up. It confirms intake at{" "}
         {formatPublicDate(receipt.acknowledgedAt, "dateTime")}
         ; it is not a finding that the reported value is wrong and does not
         promise an email response.
-      </div>
+      </Notice>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="corr-form" noValidate>
+    <form onSubmit={handleSubmit} className="form" noValidate>
       {error ? (
-        <div className="corr-field-error" role="alert">
-          {error}
-        </div>
+        <Notice tone="danger" live="alert">{error}</Notice>
       ) : null}
 
       <div className="sr-only" aria-hidden="true">
@@ -158,8 +157,7 @@ export function ReportDataIssueForm({
         />
       </div>
 
-      <fieldset className="corr-fieldset">
-        <legend className="corr-legend">Exact published record</legend>
+      <FieldGroup legend="Exact published record">
 
         <Select label="Country or area" hint="When applicable"
             id="report-country"
@@ -227,20 +225,13 @@ export function ReportDataIssueForm({
             placeholder: "Copy the value exactly as displayed",
           },
         ].map((field) => (
-          <div className="corr-field" key={field.id}>
-            <label className="corr-label" htmlFor={field.id}>
-              {field.label} <span className="corr-required">*</span>
-            </label>
-            <input
-              id={field.id}
-              className="corr-input"
+          <TextField key={field.id} label={field.label} id={field.id}
               value={field.value}
               onChange={(event) => field.set(event.target.value)}
               placeholder={field.placeholder}
               maxLength={2_000}
               required
             />
-          </div>
         ))}
 
         <TextField label="Displayed source URL"
@@ -253,10 +244,9 @@ export function ReportDataIssueForm({
             maxLength={2_048}
             required
           />
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset className="corr-fieldset">
-        <legend className="corr-legend">Why it may be wrong</legend>
+      <FieldGroup legend="Why it may be wrong">
         <TextField label="Proposed value or wording" hint="Optional"
             id="report-proposed-value"
             value={proposedValue}
@@ -271,7 +261,7 @@ export function ReportDataIssueForm({
             onChange={(event) => setEvidenceUrl(event.target.value)}
             maxLength={2_048}
           />
-        <div className="corr-field">
+        <div>
           <TextArea label="Explanation"
             id="report-description"
             rows={7}
@@ -280,16 +270,13 @@ export function ReportDataIssueForm({
             maxLength={10_000}
             required
           />
-          <div className="corr-char-count">
+          <div className="field__hint">
             {description.length} / 10,000
           </div>
         </div>
-      </fieldset>
+      </FieldGroup>
 
-      <fieldset className="corr-fieldset">
-        <legend className="corr-legend">
-          Contact details <span className="corr-hint">(all optional)</span>
-        </legend>
+      <FieldGroup legend="Contact details" hint="All optional">
         <TextField label="Name"
             id="report-name"
             value={submitterName}
@@ -309,41 +296,23 @@ export function ReportDataIssueForm({
             onChange={(event) => setSubmitterAffiliation(event.target.value)}
             maxLength={300}
           />
-      </fieldset>
+      </FieldGroup>
 
-      <div className="corr-field corr-privacy-field">
-        <label className="corr-privacy-label">
-          <input
-            type="checkbox"
-            className="corr-checkbox"
-            checked={requestPrivacy}
-            onChange={(event) => setRequestPrivacy(event.target.checked)}
-          />
-          <span>
-            <strong>Keep the report private.</strong> Contact details are never
+      <div>
+        <Checkbox label={<><strong>Keep the report private.</strong> Contact details are never
             public. When selected, the report description and record
-            coordinates are also omitted from the public corrections log.
-          </span>
-        </label>
+            coordinates are also omitted from the public corrections log.</>} checked={requestPrivacy}
+            onChange={(event) => setRequestPrivacy(event.target.checked)} />
       </div>
 
-      <div className="corr-field corr-privacy-field">
-        <label className="corr-privacy-label">
-          <input
-            type="checkbox"
-            className="corr-checkbox"
-            checked={noticeAccepted}
-            onChange={(event) => setNoticeAccepted(event.target.checked)}
-            required
-          />
-          <span>
-            <strong>I accept the data-report notice.</strong> Civica stores the
+      <div>
+        <Checkbox label={<><strong>I accept the data-report notice.</strong> Civica stores the
             report, optional contact details, receipt, triage, and any linked
             correction history to investigate and preserve an accountable
             evidence trail. I will not submit secrets or unnecessary personal
-            data.
-          </span>
-        </label>
+            data.</>} checked={noticeAccepted}
+            onChange={(event) => setNoticeAccepted(event.target.checked)}
+            required />
       </div>
 
       <Button

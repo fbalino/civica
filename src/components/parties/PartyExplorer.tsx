@@ -403,11 +403,13 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       </div>
 
       <Note>
-        A governing party is recorded in{" "}
-        {formatPublicNumber(facets.chambersWithGovernment)} of{" "}
-        {formatPublicNumber(facets.chambers)} chambers. Everywhere else the
-        government role reads &ldquo;Not recorded&rdquo;, which does not mean
-        opposition.
+        <p>
+          A governing party is recorded in{" "}
+          {formatPublicNumber(facets.chambersWithGovernment)} of{" "}
+          {formatPublicNumber(facets.chambers)} chambers. Everywhere else the
+          government role reads &ldquo;Not recorded&rdquo;, which does not mean
+          opposition.
+        </p>
       </Note>
       <WithheldChambers chambers={withheldChambers} />
 

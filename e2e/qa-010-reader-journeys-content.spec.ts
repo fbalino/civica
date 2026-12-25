@@ -77,14 +77,14 @@ test.describe("methodology + citation (QA-010)", () => {
     await page.goto("/methodology");
     await expect(page.getByRole("heading", { level: 1, name: "Methodology" })).toBeVisible();
 
-    const trigger = page.locator("summary.cite-accordion-summary");
+    const trigger = page.locator("details.cite-accordion > summary");
     await expect(trigger).toContainText("Cite this page");
     await trigger.click();
 
-    const formats = page.getByRole("tablist").filter({ hasText: "APA" });
+    const formats = page.getByRole("radiogroup", { name: "Citation format" });
     await expect(formats).toBeVisible();
-    await expect(formats.getByRole("tab", { name: "APA" })).toBeVisible();
-    await expect(formats.getByRole("tab", { name: "BibTeX" })).toBeVisible();
+    await expect(formats.getByRole("radio", { name: "APA" })).toBeVisible();
+    await expect(formats.getByRole("radio", { name: "BibTeX" })).toBeVisible();
     await expect(page.locator("pre.cite-text")).not.toBeEmpty();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);

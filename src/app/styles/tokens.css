@@ -148,7 +148,6 @@
   --status-success: oklch(0.5 0.11 155);
   --status-warning: oklch(0.53 0.11 70);
   --status-danger: oklch(0.5 0.19 28);
-  --status-info: oklch(0.5 0.13 250);
   /* A feed that is running, or one fixed at a release. SourceDot says this by shape. */
   --source-live: oklch(0.53 0.1 158);
   --source-frozen: oklch(0.63 0.12 72);
@@ -256,7 +255,6 @@
   --status-success: oklch(0.72 0.13 155);
   --status-warning: oklch(0.78 0.12 78);
   --status-danger: oklch(0.7 0.16 25);
-  --status-info: oklch(0.73 0.11 245);
   --source-live: oklch(0.67 0.118 150);
   --source-frozen: oklch(0.74 0.12 77);
 

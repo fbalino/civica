@@ -13,6 +13,7 @@ import {
 import { FactbookBillAskButton } from "./FactbookBillAskButton";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Notice, Note } from "@/components/editorial/Notice";
+import { Tag } from "@/components/editorial/Tag";
 
 /**
  * Factbook · Bills (ATL-013)
@@ -260,10 +261,10 @@ export async function FactbookBills({
                 <p className="factbook-bill-summary">{b.summary}</p>
               )}
 
-              <div className="factbook-bill-tags">
-                <span className="factbook-bill-tag">{tag}</span>
+              <div className="tags">
+                <Tag>{tag}</Tag>
                 {chamberLabel && (
-                  <span className="factbook-bill-tag">{chamberLabel}</span>
+                  <Tag>{chamberLabel}</Tag>
                 )}
                 <SourceDot
                   source={b.sourceId}

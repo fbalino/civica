@@ -117,7 +117,7 @@ export function AlmanacFilters({
 
   return (
     <section className="almanac-filters" aria-label="Filter countries">
-      <div className="almanac-filters__bar">
+      <div className="toggles">
         {FILTER_GROUPS.map((group) => (
           <MultiSelect
             key={group.category}
@@ -130,7 +130,7 @@ export function AlmanacFilters({
       </div>
 
       {activePills.length > 0 && (
-        <div className="almanac-filters__pills">
+        <div className="toggles">
           {activePills.map((pill) => (
             <Toggle
               key={`${pill.category}:${pill.value}`}

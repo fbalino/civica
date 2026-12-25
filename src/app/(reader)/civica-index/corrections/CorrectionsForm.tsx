@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { civicaIndex, disputeSla } from "@/lib/content/site-state";
 import { Button } from "@/components/editorial/Button";
-import { Select, TextArea, TextField } from "@/components/editorial/Field";
+import { Select, TextArea, TextField, Checkbox, FieldGroup } from "@/components/editorial/Field";
+import { Notice } from "@/components/editorial/Notice";
 
 interface Country {
   slug: string;
@@ -85,16 +86,16 @@ export function CorrectionsForm({ countries, submitted }: Props) {
 
   if (done) {
     return (
-      <div className="corr-success-banner">
+      <Notice tone="success" live="status">
         <strong>Submission received.</strong> The best-effort initial-review target is {disputeSla.initialResponseDays} calendar days; it is not a guaranteed response window.
         Thank you for helping improve the Civica Index.
-      </div>
+      </Notice>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="corr-form" noValidate>
-      {error && <div className="corr-field-error" role="alert">{error}</div>}
+    <form onSubmit={handleSubmit} className="form" noValidate>
+      {error && <Notice tone="danger" live="alert">{error}</Notice>}
 
       <Select label="Category"
           id="category"
@@ -132,7 +133,7 @@ export function CorrectionsForm({ countries, submitted }: Props) {
           </Select>
       )}
 
-      <div className="corr-field">
+      <div>
         <TextArea label="Description"
           id="description"
           value={description}
@@ -141,11 +142,10 @@ export function CorrectionsForm({ countries, submitted }: Props) {
           placeholder="Describe the issue clearly — include the data point in question, the value you believe is wrong, and your suggested correction or source."
           required
         />
-        <div className="corr-char-count">{description.length} / 10,000</div>
+        <div className="field__hint">{description.length} / 10,000</div>
       </div>
 
-      <fieldset className="corr-fieldset">
-        <legend className="corr-legend">Your details <span className="corr-hint">(all optional)</span></legend>
+      <FieldGroup legend="Your details" hint="All optional">
         <TextField label="Name"
             id="submitterName"
             type="text"
@@ -170,22 +170,13 @@ export function CorrectionsForm({ countries, submitted }: Props) {
             placeholder="e.g. Researcher at X University, Ministry of Y"
             maxLength={300}
           />
-      </fieldset>
+      </FieldGroup>
 
-      <div className="corr-field corr-privacy-field">
-        <label className="corr-privacy-label">
-          <input
-            type="checkbox"
-            checked={requestPrivacy}
-            onChange={(e) => setRequestPrivacy(e.target.checked)}
-            className="corr-checkbox"
-          />
-          <span>
-            <strong>Request privacy.</strong> By default, submissions (except your email)
+      <div>
+        <Checkbox label={<><strong>Request privacy.</strong> By default, submissions (except your email)
             appear in the public corrections log below. Check this box to keep your
-            submission private. Your contact details are never publicly displayed either way.
-          </span>
-        </label>
+            submission private. Your contact details are never publicly displayed either way.</>} checked={requestPrivacy}
+            onChange={(e) => setRequestPrivacy(e.target.checked)} />
       </div>
 
       <Button type="submit" disabled={isPending} style={{ alignSelf: "flex-start" }}>

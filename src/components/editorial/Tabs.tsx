@@ -50,7 +50,7 @@ export function Tabs({ label, items, value, onChange }: { label: string; items: 
         ))}
       </div>
       {items.map((item) => (
-        <div key={item.id} className="tabs__panel" role="tabpanel" id={`${base}-${item.id}-panel`} aria-labelledby={`${base}-${item.id}`} hidden={item.id !== current}>
+        <div key={item.id} className="tabs__panel" role="tabpanel" id={`${base}-${item.id}-panel`} aria-labelledby={`${base}-${item.id}`} data-current={item.id === current || undefined}>
           {item.panel}
         </div>
       ))}

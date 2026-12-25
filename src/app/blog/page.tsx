@@ -228,7 +228,7 @@ export default function BlogIndex() {
               {posts.length > 0 && (
                 <div className="record-sidebar-block">
                   <h5 className="record-sidebar-heading">Topics</h5>
-                  <div className="record-tag-cloud">
+                  <div className="tags">
                     {Array.from(
                       new Set(posts.flatMap((p) => p.tags))
                     )

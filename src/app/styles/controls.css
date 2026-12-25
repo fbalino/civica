@@ -249,6 +249,13 @@
   border: 0;
 }
 
+/* A part of a form, under its own name */
+.field-group:has(> .field-group__stack > .field) > legend {
+  margin-bottom: var(--s-3);
+  font-size: var(--text-18);
+  font-weight: var(--weight-head);
+}
+
 .field-group__stack {
   display: grid;
   gap: var(--s-1);
@@ -258,6 +265,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-1) var(--s-5);
+}
+
+/* A form: one question under another, no wider than a line of text */
+.form {
+  display: grid;
+  gap: var(--s-5);
+  max-width: var(--width-text);
+}
+
+.form > .btn {
+  justify-self: start;
+}
+
+.form .field-group__stack:has(> .field) {
+  gap: var(--s-5);
+  margin-bottom: var(--s-4);
 }
 
 /* Shown, but not to be changed here */
@@ -285,12 +308,16 @@
   cursor: pointer;
 }
 
-.select > svg {
+.select::after {
+  content: "";
   position: absolute;
-  inset-inline-end: var(--s-3);
-  width: 1rem;
-  height: 1rem;
-  stroke-width: var(--stroke-icon);
+  inset-inline-end: var(--s-4);
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  translate: 0 -0.125rem;
+  rotate: 45deg;
   pointer-events: none;
 }
 
@@ -422,9 +449,9 @@
 }
 
 /* Without scripts every view is on show, one under the other. */
-@media (scripting: none) {
-  .tabs__panel[hidden] {
-    display: block;
+@media not (scripting: none) {
+  .tabs__panel:not([data-current]) {
+    display: none;
   }
 }
 
@@ -478,8 +505,12 @@
   background: var(--surface-sunken);
 }
 
+.disclosure--row > summary > .disclosure__summary {
+  flex: 1;
+  min-width: 0;
+}
+
 .disclosure__meta {
-  margin-inline-start: auto;
   color: var(--ink-3);
   font-size: var(--text-13);
   font-weight: var(--weight-text);
@@ -494,10 +525,6 @@
   background:
     linear-gradient(currentColor 0 0) center / 100% var(--hair) no-repeat,
     linear-gradient(currentColor 0 0) center / var(--hair) 100% no-repeat;
-}
-
-.disclosure--row > summary:not(:has(.disclosure__meta))::after {
-  margin-inline-start: auto;
 }
 
 .disclosure--row[open] > summary::after {
