@@ -161,6 +161,7 @@ export interface ScaleSuffixAllowance {
 }
 
 const CIVICA_DATA = "/country/[slug]/civica-data";
+const COUNTRY_SECTIONS_DIR = "src/app/(reader)/country/[slug]/_sections";
 
 export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurface[] = [
   {
@@ -428,6 +429,32 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     verification: "unit",
   },
   {
+    id: "country.opening-arithmetic",
+    summary:
+      "First country page: the seats a party is short of a majority and its share, the gap between two printed vote shares, higher or lower than ten years earlier, the lowest and highest year of a series, and the gap between publishers. Each carries the letter of its note, and the note says what Civica did.",
+    routes: ["/country/[slug]"],
+    files: [
+      `${COUNTRY_SECTIONS_DIR}/opening.tsx`,
+      `${COUNTRY_SECTIONS_DIR}/legislature.tsx`,
+      `${COUNTRY_SECTIONS_DIR}/elections.tsx`,
+      `${COUNTRY_SECTIONS_DIR}/evidence.tsx`,
+      `${COUNTRY_SECTIONS_DIR}/record.tsx`,
+      `${COUNTRY_SECTIONS_DIR}/differ.tsx`,
+    ],
+    origins: ["civica_calculation", "publisher_published"],
+    disclosure: "adjacent_statement",
+    evidence: [
+      { file: `${COUNTRY_SECTIONS_DIR}/opening.tsx`, mustContain: 'notes={cite(...seatSources, "majority")}' },
+      { file: `${COUNTRY_SECTIONS_DIR}/legislature.tsx`, mustContain: '"cia", "majority")' },
+      { file: `${COUNTRY_SECTIONS_DIR}/elections.tsx`, mustContain: 'notes={cite("margin")}' },
+      { file: `${COUNTRY_SECTIONS_DIR}/evidence.tsx`, mustContain: 'notes={cite("decade")}' },
+      { file: `${COUNTRY_SECTIONS_DIR}/evidence.tsx`, mustContain: 'notes={cite("vdem", "extremes")}' },
+      { file: `${COUNTRY_SECTIONS_DIR}/record.tsx`, mustContain: 'notes={cite("gap")}' },
+      { file: `${COUNTRY_SECTIONS_DIR}/differ.tsx`, mustContain: 'notes={cite("gap")}' },
+    ],
+    verification: "static",
+  },
+  {
     id: "legislature.seat-shares",
     summary:
       "Legislature and chamber composition: seat shares, the top-two share, and the majority line are Civica arithmetic on publisher seat counts.",
@@ -626,8 +653,16 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   {
     file: "src/app/(reader)/country/[slug]/page.tsx",
     class: "records_only",
-    note: "The publishers behind the page and the day each was last read for this country.",
+    note: "The publishers behind the page and the day each was last read for this country. Its parts are in _sections.",
   },
+  ...(["opening", "legislature", "elections", "evidence", "record", "differ"] as const).map(
+    (part): ProvenanceRenderer => ({
+      file: `${COUNTRY_SECTIONS_DIR}/${part}.tsx`,
+      class: "surface",
+      surfaceIds: ["country.opening-arithmetic"],
+      note: "Publishers' own figures under numbered notes; Civica's arithmetic under lettered ones.",
+    }),
+  ),
   {
     file: "src/components/governance-evidence/GovernanceEvidenceTable.tsx",
     class: "surface",

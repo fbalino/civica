@@ -17,6 +17,8 @@ export interface AlmanacProps {
   place: string;
   /** The stored Factbook sections of one place, by name. */
   sections: Readonly<Record<string, unknown>>;
+  /** Subjects the page prints whole before the Almanac, by id. They are not repeated. */
+  toldAbove?: readonly string[];
   /** The resolver's outcomes, for the keys in `ALMANAC_FACT_KEYS`. */
   facts?: ReconciledFacts;
   /** When the Factbook edition was archived. */
@@ -136,8 +138,8 @@ function SubjectSection({ subject, facts, retrievedAt, remark }: { subject: Subj
  * reconciles names its publisher; every other value is the Factbook's own, and
  * none is left out.
  */
-export function Almanac({ place, sections, facts = {}, retrievedAt, remarks }: AlmanacProps) {
-  const { subjects, count, missing } = buildAlmanac(sections);
+export function Almanac({ place, sections, toldAbove, facts = {}, retrievedAt, remarks }: AlmanacProps) {
+  const { subjects, count, missing } = buildAlmanac(sections, toldAbove);
   const gaps =
     missing.length > 0 ? (
       <p className="almanac-missing">

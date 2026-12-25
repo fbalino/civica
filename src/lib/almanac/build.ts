@@ -194,8 +194,11 @@ const DRAWN: ReadonlySet<Row["kind"]> = new Set(["composition", "ages", "amounts
  * stored sections by name. Every value it holds is in exactly one row; the
  * tests check that for every shape, and every place was checked once by hand.
  */
-export function buildAlmanac(sections: Readonly<Record<string, unknown>>): Almanac {
-  const subjects = placeEntries(sections).flatMap(({ plan, entries, elsewhere }): Subject[] => {
+export function buildAlmanac(sections: Readonly<Record<string, unknown>>, toldAbove: readonly string[] = []): Almanac {
+  const subjects = placeEntries(sections)
+    // A subject the page has already printed whole, under the same id.
+    .filter(({ plan }) => !toldAbove.includes(plan.id))
+    .flatMap(({ plan, entries, elsewhere }): Subject[] => {
     if (entries.length === 0 && elsewhere.length === 0) return [];
     let left = entries;
     const features = plan.features
@@ -225,7 +228,7 @@ export function buildAlmanac(sections: Readonly<Record<string, unknown>>): Alman
   return {
     subjects,
     count: subjects.reduce((sum, { count }) => sum + count, 0),
-    missing: ALMANAC_PLAN.filter(({ id }) => !subjects.some((subject) => subject.id === id)).map(({ id, title }) => ({ id, title })),
+    missing: ALMANAC_PLAN.filter(({ id }) => !toldAbove.includes(id) && !subjects.some((subject) => subject.id === id)).map(({ id, title }) => ({ id, title })),
   };
 }
 
