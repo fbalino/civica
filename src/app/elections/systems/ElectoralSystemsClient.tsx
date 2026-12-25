@@ -540,7 +540,6 @@ export default function ElectoralSystemsClient({
     <>
       <Reveal
         as="div"
-        amount={0.4}
         className="elsys-tabs"
       >
         <div
@@ -580,7 +579,7 @@ export default function ElectoralSystemsClient({
         aria-labelledby={`elsys-tab-${instanceId}-${active}`}
         tabIndex={0}
       >
-        <Stagger amount={0.1} key={active}>
+        <Stagger key={active}>
           <StaggerItem>
             <SystemCard
               copy={activeCopy}

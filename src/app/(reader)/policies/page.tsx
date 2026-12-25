@@ -69,7 +69,7 @@ export default function PoliciesPage() {
           <Link href="#notification">Notification</Link> below.
         </div>
 
-        <Reveal as="section" className="editorial-section" amount={0.15}>
+        <Reveal as="section" className="editorial-section">
           <MarkdownContent
             file="content/policies.md"
             stats={null}
@@ -77,7 +77,7 @@ export default function PoliciesPage() {
           />
         </Reveal>
 
-        <Reveal as="section" className="editorial-section" id="cite" amount={0.15}>
+        <Reveal as="section" className="editorial-section" id="cite">
           <h2>Cite this page</h2>
           <CiteAccordion
             subject="Civica Atlas — Research publication policies"

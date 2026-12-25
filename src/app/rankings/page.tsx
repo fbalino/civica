@@ -84,7 +84,7 @@ export default async function RankingsPage() {
             this as evidence that no source-reported reference measures exist.
           </Banner>
         ) : rows.length > 0 ? (
-          <Reveal as="section" amount={0.1}>
+          <Reveal as="section">
             <RankingsMatrix rows={rows} />
           </Reveal>
         ) : (

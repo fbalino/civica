@@ -44,9 +44,9 @@ test("reveal primitives render identical first markup with reduced motion on", a
       { as: "section", className: "c" },
       createElement(Inner, { as: "p" }, createElement(Id)),
     );
-  let observed: boolean | null = null;
+  const observed: Array<boolean | null> = [];
   function Page() {
-    observed = useReducedMotion();
+    observed.push(useReducedMotion());
     return createElement(
       "main",
       null,
@@ -57,12 +57,12 @@ test("reveal primitives render identical first markup with reduced motion on", a
   }
 
   const normal = renderToString(createElement(Page));
-  assert.equal(observed, false);
+  assert.equal(observed.at(-1), false);
 
   prefersReduced = true;
   for (const listener of listeners) listener();
   const reduced = renderToString(createElement(Page));
-  assert.equal(observed, true, "the preference must reach the components");
+  assert.equal(observed.at(-1), true, "the preference must reach the components");
 
   assert.equal(reduced, normal);
   assert.doesNotMatch(normal, /opacity:\s*0/, "nothing starts hidden");

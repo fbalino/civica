@@ -121,7 +121,7 @@ export function CountryDirectory({
   ));
 
   return animated ? (
-    <Reveal className="country-directory" amount={0.05}>
+    <Reveal className="country-directory">
       {rows}
     </Reveal>
   ) : (

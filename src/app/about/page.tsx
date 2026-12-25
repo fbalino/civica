@@ -142,7 +142,7 @@ export default async function AboutPage() {
       >
         {/* Intro paragraphs — markdown body, sliced to everything
             BEFORE the "How it works" section. */}
-      <Reveal as="section" className="editorial-section about-prose-intro" amount={0.15}>
+      <Reveal as="section" className="editorial-section about-prose-intro">
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
@@ -159,7 +159,7 @@ export default async function AboutPage() {
         }}
       />
 
-      <Reveal as="section" amount={0.12}>
+      <Reveal as="section">
         <h2 className="page-heading" style={{ marginBottom: 8 }}>
           What we do
         </h2>
@@ -327,7 +327,7 @@ export default async function AboutPage() {
 
       {/* "How it works" + "Methodology" prose — markdown body sliced
           to the range between those two anchors. */}
-      <Reveal as="section" className="editorial-section about-prose-howitworks" amount={0.12}>
+      <Reveal as="section" className="editorial-section about-prose-howitworks">
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
@@ -344,7 +344,7 @@ export default async function AboutPage() {
         }}
       />
 
-      <Reveal as="section" id="sources" amount={0.08}>
+      <Reveal as="section" id="sources">
         <h2 className="page-heading" style={{ marginBottom: 8 }}>
           Data sources
         </h2>
@@ -436,7 +436,7 @@ export default async function AboutPage() {
         }}
       />
 
-      <Reveal as="section" amount={0.12}>
+      <Reveal as="section">
         <h2 className="page-heading" style={{ marginBottom: 8 }}>
           Provenance
         </h2>
@@ -523,7 +523,7 @@ export default async function AboutPage() {
 
       {/* "Standing posture" + "Open and free" prose — markdown body
           sliced from `standing-posture` to end of file. */}
-      <Reveal as="section" className="editorial-section about-prose-outro" amount={0.12}>
+      <Reveal as="section" className="editorial-section about-prose-outro">
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
@@ -544,7 +544,6 @@ export default async function AboutPage() {
         as="section"
         id="project-disclosure"
         className="editorial-section"
-        amount={0.12}
       >
         <h2 className="page-heading">Project funding and independence</h2>
         {PROJECT_DISCLOSURE_PUBLIC_SECTIONS.map((section) => (

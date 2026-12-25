@@ -80,7 +80,7 @@ export default function PeerGroupingMethodologyPage() {
             prose source of truth for sections 1–14. Footnotes via GFM
             (remark-gfm). Per content-templating audit v1.0 §3.6 +
             v1.1 amendment §6.A. */}
-        <Reveal as="section" className="editorial-section" amount={0.15}>
+        <Reveal as="section" className="editorial-section">
           <MarkdownContent
             file="content/methodology-peer-grouping.md"
             stats={null}
@@ -88,7 +88,7 @@ export default function PeerGroupingMethodologyPage() {
           />
         </Reveal>
 
-        <Reveal as="section" className="editorial-section" id="cite" amount={0.15}>
+        <Reveal as="section" className="editorial-section" id="cite">
           <h2>Cite this page</h2>
           <CiteAccordion
             subject="Civica Atlas Methodology — Peer grouping"

@@ -40,6 +40,15 @@ const REVEAL_DURATION = 0.45;
 const STAGGER_STEP = 0.05;
 const REVEAL_DISTANCE = 12;
 
+/* Reveal once the first 48px are on screen. Never use a fraction of the
+   element: a tenth of a 9,000px table is taller than the window, so that table
+   would stay invisible however far the reader scrolls. */
+const REVEAL_VIEWPORT = {
+  once: true,
+  amount: "some",
+  margin: "0px 0px -48px 0px",
+} as const;
+
 /** True only on the client (false during SSR and the first hydration render).
  *  Lets us keep `opacity:0` out of the SSR/no-JS HTML so content is never
  *  trapped invisible. Implemented with `useSyncExternalStore` — the React-19
@@ -84,7 +93,6 @@ const itemVariants: Variants = {
 export function Reveal({
   as = "div",
   delay = 0,
-  amount = 0.25,
   className,
   children,
   ...rest
@@ -93,8 +101,6 @@ export function Reveal({
   as?: ElementType;
   /** Extra delay in seconds before this element animates. */
   delay?: number;
-  /** Fraction of the element that must be in view before it reveals. */
-  amount?: number;
   className?: string;
   children?: ReactNode;
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
@@ -110,7 +116,7 @@ export function Reveal({
       // opacity:0 in SSR). Post-mount: start hidden, then reveal on scroll-in.
       initial={animates ? { opacity: 0, y: REVEAL_DISTANCE } : false}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount }}
+      viewport={REVEAL_VIEWPORT}
       transition={{ duration: REVEAL_DURATION, ease: EASE_OUT, delay }}
       {...rest}
     >
@@ -125,14 +131,11 @@ export function Reveal({
    with <StaggerItem>. Parent and children MUST live in the same client tree. */
 export function Stagger({
   as = "div",
-  amount = 0.2,
   className,
   children,
   ...rest
 }: {
   as?: ElementType;
-  /** Fraction of the container in view before the sequence starts. */
-  amount?: number;
   className?: string;
   children?: ReactNode;
   /** Passthrough DOM attributes (id, role, aria-*, style, …). */
@@ -147,7 +150,7 @@ export function Stagger({
       variants={containerVariants}
       initial={animates ? "hidden" : false}
       whileInView="show"
-      viewport={{ once: true, amount }}
+      viewport={REVEAL_VIEWPORT}
       {...rest}
     >
       {children}
