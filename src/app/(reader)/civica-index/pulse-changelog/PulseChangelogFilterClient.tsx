@@ -2,7 +2,7 @@
 
 import { startTransition, useOptimistic } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { PulseEventDetailCard } from "@/components/pulse/PulseEventDetailCard";
+import { PulseEventDetailCard, type PulseEventCard } from "@/components/pulse/PulseEventDetailCard";
 import {
   PULSE_DIMENSIONS,
 } from "@/lib/pulse/v2/types";
@@ -10,7 +10,6 @@ import {
   DIMENSION_LABELS,
   SEVERITY_TIER_LABELS,
 } from "@/lib/pulse/v2/labels";
-import type { PulseV2ChangelogRow } from "@/lib/db/queries-pulse-v2";
 import {
   pulseChangelogSearch,
   type PulseChangelogPageQuery,
@@ -26,7 +25,7 @@ interface Country {
 }
 
 interface Props {
-  events: PulseV2ChangelogRow[];
+  events: PulseEventCard[];
   countries: Country[];
   query: PulseChangelogPageQuery;
   hasMore: boolean;

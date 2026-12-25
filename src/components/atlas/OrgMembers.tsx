@@ -6,24 +6,24 @@ import { NameColumns, NameGroups, type ListedName } from "@/components/editorial
 import { EmptyState } from "@/components/editorial/Notice";
 import { SearchField } from "@/components/editorial/SearchField";
 import { plain } from "@/lib/almanac/find";
-import { membersByRegion, membershipNote, type OrgMember } from "./org-members";
+import { membersByRegion, type ListedMember } from "./org-members";
 
 /** Up to here every region stands open: the whole list fits in a glance. */
 const OPEN_UP_TO = 60;
 
-const named = (members: readonly OrgMember[]): ListedName[] =>
-  members.map((member) => ({ id: member.id, name: member.name, href: member.slug ? `/country/${member.slug}` : undefined, note: membershipNote(member) || undefined }));
+const named = (members: readonly ListedMember[]): ListedName[] =>
+  members.map(({ name, slug, note }) => ({ id: name, name, href: slug ? `/country/${slug}` : undefined, note }));
 
 /**
  * The members, region by region, with a search across them. Shares of the
  * whole appear only for a complete list: from a partial one they would say
  * where Civica has looked.
  */
-export function OrgMembers({ current, former, complete, noun }: { current: readonly OrgMember[]; former: readonly OrgMember[]; complete: boolean; noun: string }) {
+export function OrgMembers({ current, former, complete, noun }: { current: readonly ListedMember[]; former: readonly ListedMember[]; complete: boolean; noun: string }) {
   const [query, setQuery] = useState("");
   const words = plain(query.trim()).split(/\s+/);
   const searching = query.trim() !== "";
-  const matches = (members: readonly OrgMember[]) => members.filter(({ name, region }) => words.every((word) => plain(`${name} ${region}`).includes(word)));
+  const matches = (members: readonly ListedMember[]) => members.filter(({ name, region }) => words.every((word) => plain(`${name} ${region}`).includes(word)));
   const regions = useMemo(() => membersByRegion(current), [current]);
   const found = matches(current);
   const foundFormer = matches(former);

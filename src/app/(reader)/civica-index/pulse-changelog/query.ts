@@ -1,3 +1,5 @@
+import type { PulseEventCard } from "@/components/pulse/PulseEventDetailCard";
+import type { PulseV2ChangelogRow } from "@/lib/db/queries-pulse-v2";
 import {
   PULSE_DIMENSIONS,
   type PulseDimension,
@@ -23,6 +25,16 @@ type SearchParamRecord = Record<string, SearchParamValue>;
 const COUNTRY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PAGE_NUMBER = /^[1-9][0-9]*$/;
 const MAX_PAGE = 40_000;
+
+/** The fields of a stored event that its card draws, and no others, for the browser. */
+export const pulseEventCard = ({
+  id, eventDate, country, category, dimension, severityTier, severityValue, classifierAgreement, classifierRuns,
+  corroborationConfidence, legacyInformationContextPresent, publicationOrigin, headline, description, aiSummary, sourceDetail,
+}: PulseV2ChangelogRow): PulseEventCard => ({
+  id, eventDate, country, category, dimension, severityTier, severityValue, classifierAgreement, classifierRuns,
+  corroborationConfidence, legacyInformationContextPresent, publicationOrigin, headline, description, aiSummary,
+  sourceDetail: sourceDetail.map(({ sourceId, sourceName, sourceType, sourceUrl }) => ({ sourceId, sourceName, sourceType, sourceUrl })),
+});
 
 function first(value: SearchParamValue): string | undefined {
   return Array.isArray(value) ? value[0] : value;

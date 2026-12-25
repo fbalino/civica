@@ -82,7 +82,8 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
           name,
           href,
           rows: [{ label: "Status", value: words[stateOf(iso3)] }],
-          note: members.get(iso3)?.note,
+          // Left out, rather than sent as nothing, for most of the world.
+          ...(members.get(iso3)?.note ? { note: members.get(iso3)?.note } : {}),
         }))}
         layers={[
           {

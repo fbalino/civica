@@ -7,7 +7,7 @@ import { contestOf, latestContests } from "./contests";
 import { comparePath, formsSentence, partnersFor, SUGGESTED_COMPARISONS, type ComparedPlace } from "./compared";
 import { COMPARE_MAX_COUNTRIES, COMPARE_MIN_COUNTRIES } from "./load-comparison";
 import { comparedMeasures, evidenceFinding, evidenceGaps, gapSentences, measuresApart, type CountryEvidence } from "./evidence";
-import { comparedSeries, historyFinding, historyPanels, historyRecords, historyYears, type CountryHistory } from "./history";
+import { comparedSeries, historyFinding, historyPanels, historyRecords, historyYears, yearRun, type CountryHistory } from "./history";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 
 const place = (slug: string, name: string, color: string): ComparedPlace => ({ id: slug, slug, name, iso2: null, iso3: null, color });
@@ -135,7 +135,7 @@ test("a country a publisher leaves out keeps its row and the reason", () => {
 
 const history = (own: ComparedPlace, points: [number, number][]): CountryHistory => ({
   place: own,
-  series: [{ sourceId: "vdem", indicator: "v2x_libdem", points: points.map(([year, value]) => ({ year, value })), releases: ["V-Dem v15"] }],
+  series: [{ sourceId: "vdem", indicator: "v2x_libdem", ...yearRun(points.map(([year, value]) => ({ year, value }))), releases: ["V-Dem v15"] }],
 });
 
 test("history keeps the publisher's own numbers and scale", () => {
@@ -159,6 +159,13 @@ test("history keeps the publisher's own numbers and scale", () => {
   assert.deepEqual(historyFinding(countries.slice(0, 1), panels, [1975, 2025]), { change: false, title: "Liberal democracy, year by year" });
 });
 
+test("a year without a value stays empty on its way to the browser, and zero stays a value", () => {
+  const points = [{ year: 2003, value: 0.4 }, { year: 2000, value: 0 }];
+  assert.deepEqual(yearRun(points), { firstYear: 2000, values: [0, null, null, 0.4] });
+  const countries = [history(arvenia, [[2003, 0.4], [2000, 0]])];
+  assert.deepEqual(historyPanels(countries)[0].values.arvenia, [{ year: 2000, value: 0 }, { year: 2003, value: 0.4 }]);
+});
+
 test("a country without a series is listed as having none", () => {
   const countries = [history(arvenia, [[1990, 0.1], [2000, 0.2]]), { place: brask, series: [] }];
   assert.deepEqual(historyRecords(countries, historyPanels(countries)).map(({ country, years, breaks, releases }) => [country.name, years, breaks, releases]), [
@@ -170,7 +177,7 @@ test("a country without a series is listed as having none", () => {
 
 test("an internal note never travels to the browser with a series", () => {
   const stored = [{ sourceId: "vdem", indicator: "v2x_libdem", dimension: "d", points: [], availability: [], lineage: [{ upstreamRelease: "vdem historical series retained before DAT-033", artifactHash: "x" }] }];
-  assert.deepEqual(comparedSeries(stored as never), [{ sourceId: "vdem", indicator: "v2x_libdem", points: [], releases: ["Publisher release not recorded"] }]);
+  assert.deepEqual(comparedSeries(stored as never), [{ sourceId: "vdem", indicator: "v2x_libdem", firstYear: 0, values: [], releases: ["Publisher release not recorded"] }]);
 });
 
 const vote = (id: string, electionDate: string, electionType: string, bodyId: string | null, results = 1, temporalClass = "historical") =>

@@ -6,16 +6,37 @@ import { seriesScale, type SeriesScale } from "@/lib/indicators/series-scale";
 import type { ComparedPlace } from "./compared";
 
 /** What the page sends to the browser of one stored series: what it draws and names, and nothing kept for the record. */
-export interface ComparedSeries extends Pick<IndicatorHistorySeries, "sourceId" | "indicator" | "points"> {
+export interface ComparedSeries extends Pick<IndicatorHistorySeries, "sourceId" | "indicator"> {
+  /**
+   * One value for each year from `firstYear` on, null where the publisher has
+   * none. Up to 235 years of three countries cross to the browser, and a year
+   * and two names beside every value weighed more than the values.
+   */
+  firstYear: number;
+  values: readonly (number | null)[];
   /** Publisher releases, as readers are told them. */
   releases: string[];
 }
+
+type Point = IndicatorHistorySeries["points"][number];
+
+/** Years and values as they travel; `pointsOf` reads them back. */
+export function yearRun(points: readonly Point[]): Pick<ComparedSeries, "firstYear" | "values"> {
+  const byYear = new Map(points.map(({ year, value }) => [year, value]));
+  const years = [...byYear.keys()];
+  const firstYear = years.length > 0 ? Math.min(...years) : 0;
+  return { firstYear, values: years.length > 0 ? Array.from({ length: Math.max(...years) - firstYear + 1 }, (_, i) => byYear.get(firstYear + i) ?? null) : [] };
+}
+
+/** The years with a published value, oldest first. */
+const pointsOf = ({ firstYear, values }: Pick<ComparedSeries, "firstYear" | "values">): Point[] =>
+  values.flatMap((value, i) => (value === null ? [] : [{ year: firstYear + i, value }]));
 
 export const comparedSeries = (series: readonly IndicatorHistorySeries[]): ComparedSeries[] =>
   series.map(({ sourceId, indicator, points, lineage }) => ({
     sourceId,
     indicator,
-    points,
+    ...yearRun(points),
     releases: [...new Set(lineage.map(({ upstreamRelease }) => readerReleaseLabel(upstreamRelease)))],
   }));
 
@@ -28,7 +49,7 @@ export interface HistoryPanel {
   entry: IndicatorHistoryCatalogEntry;
   scale: SeriesScale;
   /** Published values in the publisher's units, by country slug. */
-  values: Readonly<Record<string, ComparedSeries["points"]>>;
+  values: Readonly<Record<string, Point[]>>;
 }
 
 const seriesOf = ({ series }: CountryHistory, { sourceId, indicator }: Pick<IndicatorHistoryCatalogEntry, "sourceId" | "indicator">) =>
@@ -38,7 +59,12 @@ const seriesOf = ({ series }: CountryHistory, { sourceId, indicator }: Pick<Indi
 export function historyPanels(countries: readonly CountryHistory[]): HistoryPanel[] {
   return INDICATOR_HISTORY_CATALOG.flatMap((entry) => {
     const scale = seriesScale(entry.sourceId, entry.indicator);
-    const values = Object.fromEntries(countries.map((country) => [country.place.slug, seriesOf(country, entry)?.points ?? []]));
+    const values = Object.fromEntries(
+      countries.map((country) => {
+        const series = seriesOf(country, entry);
+        return [country.place.slug, series ? pointsOf(series) : []];
+      }),
+    );
     return scale && Object.values(values).some((points) => points.length > 1) ? [{ entry, scale, values }] : [];
   });
 }
@@ -99,7 +125,7 @@ export function historyRecords(countries: readonly CountryHistory[], panels: rea
   return panels.flatMap(({ entry }) =>
     countries.map((country) => {
       const series = seriesOf(country, entry);
-      const years = series?.points.map(({ year }) => year) ?? [];
+      const years = series ? pointsOf(series).map(({ year }) => year) : [];
       return {
         id: `${entry.sourceId}:${entry.indicator}:${country.place.slug}`,
         country: country.place,

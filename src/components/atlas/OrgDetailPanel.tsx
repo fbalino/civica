@@ -14,7 +14,7 @@ import { MAP_COUNTRIES } from "@/lib/jurisdictions/map-countries";
 import type { OrganizationRoster } from "@/lib/organizations/roster";
 import { OrgMembers } from "./OrgMembers";
 import { OrganizationsNav } from "./OrganizationsNav";
-import { membersByRegion, membershipNote, NO_REGION, type OrgMember } from "./org-members";
+import { listedMember, membersByRegion, membershipNote, NO_REGION, type OrgMember } from "./org-members";
 import { countryName, nounOf, ORG_KIND, ORGANIZATIONS_BY_KIND } from "./organizations";
 
 /** The part of the map to open on, where every member is in it. */
@@ -50,7 +50,7 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
       {source.release ? <SourceDot source={source.release.sourceId} retrievedAt={source.retrievedAt} upstreamVintage={source.vintage} /> : null}
     </>
   );
-  const list = <OrgMembers current={currentMembers} former={formerMembers} complete={complete} noun={noun} />;
+  const list = <OrgMembers current={currentMembers.map(listedMember)} former={formerMembers.map(listedMember)} complete={complete} noun={noun} />;
   const map = (
     <MembershipMap
       headingLevel={complete ? 2 : 3}

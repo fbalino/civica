@@ -5,6 +5,7 @@ import {
   parsePulseChangelogPageQuery,
   pulseChangelogPageOffset,
   pulseChangelogSearch,
+  pulseEventCard,
   requireBoundedPulseChangelogPage,
 } from "./query";
 
@@ -53,4 +54,17 @@ test("a 5,000-row changelog response cannot cross the initial client boundary", 
     requireBoundedPulseChangelogPage(Array.from({ length: 25 })).length,
     PULSE_CHANGELOG_PAGE_SIZE,
   );
+});
+
+test("the browser gets what a card draws, and none of the evidence identities behind it", () => {
+  const stored = {
+    id: "e1",
+    headline: "A headline",
+    versionIdentity: { classification: { inputIds: ["a"] } },
+    sourceDetail: [{ sourceId: "gdelt", sourceName: "GDELT", sourceType: "news", sourceUrl: "https://example.org", evidenceIdentity: { contentHash: "x" } }],
+  } as unknown as Parameters<typeof pulseEventCard>[0];
+  const sent = pulseEventCard(stored);
+  assert.deepEqual(sent.sourceDetail, [{ sourceId: "gdelt", sourceName: "GDELT", sourceType: "news", sourceUrl: "https://example.org" }]);
+  assert.equal(sent.headline, "A headline");
+  assert.doesNotMatch(JSON.stringify(sent), /versionIdentity|inputIds|contentHash/);
 });

@@ -17,6 +17,7 @@ import {
   PULSE_CHANGELOG_PAGE_SIZE,
   parsePulseChangelogPageQuery,
   pulseChangelogPageOffset,
+  pulseEventCard,
   requireBoundedPulseChangelogPage,
 } from "./query";
 import { formatPublicDate } from "@/lib/i18n/presentation";
@@ -133,7 +134,7 @@ export default async function PulseChangelogPage({
       </Disclosure>
 
         <PulseChangelogFilterClient
-          events={events}
+          events={events.map(pulseEventCard)}
           countries={countries}
           query={query}
           hasMore={hasMore}

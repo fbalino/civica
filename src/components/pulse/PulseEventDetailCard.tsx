@@ -24,6 +24,33 @@ import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Disclosure } from "@/components/editorial/Disclosure";
 
+/**
+ * What a card draws of an event. The stored row also carries the identity of
+ * its evidence and of every run, for the record and the public API; two thirds
+ * of the page would be those, which no reader sees.
+ */
+export interface PulseEventCard
+  extends Pick<
+    PulseV2ChangelogRow,
+    | "id"
+    | "eventDate"
+    | "country"
+    | "category"
+    | "dimension"
+    | "severityTier"
+    | "severityValue"
+    | "classifierAgreement"
+    | "classifierRuns"
+    | "corroborationConfidence"
+    | "legacyInformationContextPresent"
+    | "publicationOrigin"
+    | "headline"
+    | "description"
+    | "aiSummary"
+  > {
+  sourceDetail: Pick<PulseV2ChangelogRow["sourceDetail"][number], "sourceId" | "sourceName" | "sourceType" | "sourceUrl">[];
+}
+
 function formatEventDate(d: string): string {
   return formatPublicDate(d, "long");
 }
@@ -56,7 +83,7 @@ const severityWords = (...[tier, value]: [Parameters<typeof severityTierLabel>[0
 export function PulseEventDetailCard({
   event,
 }: {
-  event: PulseV2ChangelogRow;
+  event: PulseEventCard;
 }) {
   const paragraphs = cleanDescriptionParagraphs(
     event.description,
