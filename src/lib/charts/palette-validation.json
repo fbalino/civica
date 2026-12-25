@@ -1,0 +1,603 @@
+{
+  "validator": "dataviz validate_palette.js",
+  "validatedOn": "2026-12-25",
+  "command": "node validate_palette.js <colors> --mode <theme> --surface <surface> <arguments>",
+  "runs": [
+    {
+      "set": "regime",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "--pairs all",
+      "colors": [
+        "#055692",
+        "#119988",
+        "#b7772c",
+        "#823255"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #823255↔#055692 ΔE 10.8 (protan) · tritan 16.8",
+        "[PASS] Normal-vision floor worst all-pairs #823255↔#055692 ΔE 19.0 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "",
+      "colors": [
+        "#663c8c",
+        "#429a57",
+        "#803f13",
+        "#0f93cf",
+        "#676d0c",
+        "#bf6fa4",
+        "#3365b3",
+        "#ad7907"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #3365b3↔#bf6fa4 ΔE 9.9 (protan) · tritan 16.9",
+        "[PASS] Normal-vision floor worst adjacent #3365b3↔#bf6fa4 ΔE 21.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "--pairs all",
+      "colors": [
+        "#663c8c",
+        "#429a57",
+        "#803f13",
+        "#0f93cf"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #803f13↔#429a57 ΔE 16.6 (deutan) · tritan 4.7",
+        "[PASS] Normal-vision floor worst all-pairs #0f93cf↔#429a57 ΔE 18.5 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "party",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "",
+      "colors": [
+        "#663c8c",
+        "#429a57",
+        "#803f13",
+        "#0f93cf",
+        "#676d0c",
+        "#bf6fa4",
+        "#3365b3",
+        "#ad7907"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #3365b3↔#bf6fa4 ΔE 9.9 (protan) · tritan 16.9",
+        "[PASS] Normal-vision floor worst adjacent #3365b3↔#bf6fa4 ΔE 21.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "sequential",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "--ordinal",
+      "colors": [
+        "#93a7ba",
+        "#6b859b",
+        "#48627a",
+        "#2b4055",
+        "#14202d"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read light→dark",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #93a7ba at 2.32:1 vs surface",
+        "[PASS] Single hue hue spread 7°"
+      ]
+    },
+    {
+      "set": "below",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "--ordinal",
+      "colors": [
+        "#ba8b56",
+        "#7d4a14"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read light→dark",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #ba8b56 at 2.84:1 vs surface",
+        "[PASS] Single hue hue spread 7°"
+      ]
+    },
+    {
+      "set": "above",
+      "theme": "light",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#faf7f2",
+      "arguments": "--ordinal",
+      "colors": [
+        "#9388c5",
+        "#584691"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read light→dark",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #9388c5 at 2.99:1 vs surface",
+        "[PASS] Single hue hue spread 0°"
+      ]
+    },
+    {
+      "set": "regime",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "--pairs all",
+      "colors": [
+        "#055692",
+        "#119988",
+        "#b7772c",
+        "#823255"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #823255↔#055692 ΔE 10.8 (protan) · tritan 16.8",
+        "[PASS] Normal-vision floor worst all-pairs #823255↔#055692 ΔE 19.0 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "",
+      "colors": [
+        "#663c8c",
+        "#429a57",
+        "#803f13",
+        "#0f93cf",
+        "#676d0c",
+        "#bf6fa4",
+        "#3365b3",
+        "#ad7907"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #3365b3↔#bf6fa4 ΔE 9.9 (protan) · tritan 16.9",
+        "[PASS] Normal-vision floor worst adjacent #3365b3↔#bf6fa4 ΔE 21.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "--pairs all",
+      "colors": [
+        "#663c8c",
+        "#429a57",
+        "#803f13",
+        "#0f93cf"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #803f13↔#429a57 ΔE 16.6 (deutan) · tritan 4.7",
+        "[PASS] Normal-vision floor worst all-pairs #0f93cf↔#429a57 ΔE 18.5 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "party",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "",
+      "colors": [
+        "#663c8c",
+        "#429a57",
+        "#803f13",
+        "#0f93cf",
+        "#676d0c",
+        "#bf6fa4",
+        "#3365b3",
+        "#ad7907"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #3365b3↔#bf6fa4 ΔE 9.9 (protan) · tritan 16.9",
+        "[PASS] Normal-vision floor worst adjacent #3365b3↔#bf6fa4 ΔE 21.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "sequential",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "--ordinal",
+      "colors": [
+        "#93a7ba",
+        "#6b859b",
+        "#48627a",
+        "#2b4055",
+        "#14202d"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read light→dark",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #93a7ba at 2.48:1 vs surface",
+        "[PASS] Single hue hue spread 7°"
+      ]
+    },
+    {
+      "set": "below",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "--ordinal",
+      "colors": [
+        "#ba8b56",
+        "#7d4a14"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read light→dark",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #ba8b56 at 3.04:1 vs surface",
+        "[PASS] Single hue hue spread 7°"
+      ]
+    },
+    {
+      "set": "above",
+      "theme": "light",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#ffffff",
+      "arguments": "--ordinal",
+      "colors": [
+        "#9388c5",
+        "#584691"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read light→dark",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #9388c5 at 3.20:1 vs surface",
+        "[PASS] Single hue hue spread 0°"
+      ]
+    },
+    {
+      "set": "regime",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "--pairs all",
+      "colors": [
+        "#2a74af",
+        "#1fb09a",
+        "#ce8c46",
+        "#a35071"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #a35071↔#2a74af ΔE 10.3 (protan) · tritan 14.3",
+        "[PASS] Normal-vision floor worst all-pairs #a35071↔#2a74af ΔE 19.1 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "",
+      "colors": [
+        "#755baf",
+        "#5db069",
+        "#a35615",
+        "#34a8e5",
+        "#848935",
+        "#a14b84",
+        "#5280d1",
+        "#c29429"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #5280d1↔#a14b84 ΔE 11.9 (deutan) · tritan 13.4",
+        "[PASS] Normal-vision floor worst adjacent #5280d1↔#a14b84 ΔE 18.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "--pairs all",
+      "colors": [
+        "#755baf",
+        "#5db069",
+        "#a35615",
+        "#34a8e5"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #a35615↔#5db069 ΔE 14.9 (deutan) · tritan 4.8",
+        "[PASS] Normal-vision floor worst all-pairs #34a8e5↔#5db069 ΔE 18.7 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "party",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "",
+      "colors": [
+        "#755baf",
+        "#5db069",
+        "#a35615",
+        "#34a8e5",
+        "#848935",
+        "#a14b84",
+        "#5280d1",
+        "#c29429"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #5280d1↔#a14b84 ΔE 11.9 (deutan) · tritan 13.4",
+        "[PASS] Normal-vision floor worst adjacent #5280d1↔#a14b84 ΔE 18.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "sequential",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "--ordinal",
+      "colors": [
+        "#465768",
+        "#597288",
+        "#7e99af",
+        "#a7becf",
+        "#dce6ed"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read dark→light",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #465768 at 2.47:1 vs surface",
+        "[PASS] Single hue hue spread 11°"
+      ]
+    },
+    {
+      "set": "below",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "--ordinal",
+      "colors": [
+        "#966a3b",
+        "#daa663"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read dark→light",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #966a3b at 3.87:1 vs surface",
+        "[PASS] Single hue hue spread 6°"
+      ]
+    },
+    {
+      "set": "above",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-primary",
+      "surface": "#16140f",
+      "arguments": "--ordinal",
+      "colors": [
+        "#7669aa",
+        "#b2a7e6"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read dark→light",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #7669aa at 3.83:1 vs surface",
+        "[PASS] Single hue hue spread 0°"
+      ]
+    },
+    {
+      "set": "regime",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "--pairs all",
+      "colors": [
+        "#2a74af",
+        "#1fb09a",
+        "#ce8c46",
+        "#a35071"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #a35071↔#2a74af ΔE 10.3 (protan) · tritan 14.3",
+        "[PASS] Normal-vision floor worst all-pairs #a35071↔#2a74af ΔE 19.1 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "",
+      "colors": [
+        "#755baf",
+        "#5db069",
+        "#a35615",
+        "#34a8e5",
+        "#848935",
+        "#a14b84",
+        "#5280d1",
+        "#c29429"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #5280d1↔#a14b84 ΔE 11.9 (deutan) · tritan 13.4",
+        "[PASS] Normal-vision floor worst adjacent #5280d1↔#a14b84 ΔE 18.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "categorical",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "--pairs all",
+      "colors": [
+        "#755baf",
+        "#5db069",
+        "#a35615",
+        "#34a8e5"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 4 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 4 >= 0.1",
+        "[PASS] CVD separation worst all-pairs #a35615↔#5db069 ΔE 14.9 (deutan) · tritan 4.8",
+        "[PASS] Normal-vision floor worst all-pairs #34a8e5↔#5db069 ΔE 18.7 (normal)",
+        "[PASS] Contrast vs surface all 4 >= 3:1"
+      ]
+    },
+    {
+      "set": "party",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "",
+      "colors": [
+        "#755baf",
+        "#5db069",
+        "#a35615",
+        "#34a8e5",
+        "#848935",
+        "#a14b84",
+        "#5280d1",
+        "#c29429"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness band all 8 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 8 >= 0.1",
+        "[PASS] CVD separation worst adjacent #5280d1↔#a14b84 ΔE 11.9 (deutan) · tritan 13.4",
+        "[PASS] Normal-vision floor worst adjacent #5280d1↔#a14b84 ΔE 18.5 (normal)",
+        "[PASS] Contrast vs surface all 8 >= 3:1"
+      ]
+    },
+    {
+      "set": "sequential",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "--ordinal",
+      "colors": [
+        "#465768",
+        "#597288",
+        "#7e99af",
+        "#a7becf",
+        "#dce6ed"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read dark→light",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #465768 at 2.23:1 vs surface",
+        "[PASS] Single hue hue spread 11°"
+      ]
+    },
+    {
+      "set": "below",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "--ordinal",
+      "colors": [
+        "#966a3b",
+        "#daa663"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read dark→light",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #966a3b at 3.49:1 vs surface",
+        "[PASS] Single hue hue spread 6°"
+      ]
+    },
+    {
+      "set": "above",
+      "theme": "dark",
+      "surfaceRole": "--color-surface-secondary",
+      "surface": "#221e16",
+      "arguments": "--ordinal",
+      "colors": [
+        "#7669aa",
+        "#b2a7e6"
+      ],
+      "passed": true,
+      "report": [
+        "[PASS] Lightness monotone steps read dark→light",
+        "[PASS] Adjacent ΔL all gaps >= 0.06",
+        "[PASS] Light-end contrast #7669aa at 3.45:1 vs surface",
+        "[PASS] Single hue hue spread 0°"
+      ]
+    }
+  ]
+}

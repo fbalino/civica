@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import {
+  assignColors,
+  CHART_CATEGORICAL,
+  CHART_CONTEXT,
+  CHART_DIVERGING,
+  CHART_INTERVAL,
+  CHART_NEUTRAL,
+  CHART_PARTY,
+  CHART_SELECTED,
+  CHART_SEQUENTIAL,
+  REGIME_CLASSES,
+} from "./palette";
+import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, type Theme } from "./palette-audit";
+import validation from "./palette-validation.json";
+
+// Base tokens live in one of these files, depending on the stylesheet layout.
+const stylesheets = ["src/app/globals.css", "src/app/styles/tokens.css", "src/app/styles/charts.css"]
+  .filter((path) => existsSync(path))
+  .map((path) => readFileSync(path, "utf8"));
+
+const SETS = {
+  regime: REGIME_CLASSES.map((entry) => entry.color),
+  categorical: CHART_CATEGORICAL,
+  party: CHART_PARTY,
+  sequential: CHART_SEQUENTIAL,
+  below: [CHART_DIVERGING[1], CHART_DIVERGING[0]],
+  above: CHART_DIVERGING.slice(3),
+} as const;
+
+function themeColors(theme: Theme) {
+  const tokens = readTokens(stylesheets, theme);
+  const color = (reference: string) => readColor(tokens, reference.replace(/^var\(|\)$/g, ""));
+  return { tokens, color, surfaces: ["--color-surface-primary", "--color-surface-secondary"].map(color) };
+}
+
+const pairsOf = <T,>(items: readonly T[]) => items.flatMap((a, i) => items.slice(i + 1).map((b) => [a, b] as const));
+const neighboursOf = <T,>(items: readonly T[]) => items.slice(1).map((b, i) => [items[i], b] as const);
+
+for (const theme of ["light", "dark"] as const) {
+  const { tokens, color, surfaces } = themeColors(theme);
+
+  test(`${theme}: every mark colour stands 3:1 off the page and off a card, and is a real sRGB colour`, () => {
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
+      assert.ok(inGamut(color(reference)), `${reference} is outside sRGB`);
+      for (const surface of surfaces) {
+        const ratio = contrast(color(reference), surface);
+        assert.ok(ratio >= 3, `${reference} has ${ratio.toFixed(2)}:1`);
+      }
+    }
+  });
+
+  test(`${theme}: any two regime classes can touch on a map and still be told apart`, () => {
+    for (const [a, b] of pairsOf(SETS.regime.map(color))) {
+      assert.ok(difference(a, b) >= 15);
+      assert.ok(colorBlindDifference(a, b) >= 8);
+    }
+  });
+
+  test(`${theme}: neighbouring series stay distinct, and the first four stay distinct in any order`, () => {
+    for (const set of [SETS.categorical, SETS.party]) {
+      const colors = set.map(color);
+      for (const [a, b] of [...neighboursOf(colors), ...pairsOf(colors.slice(0, 4))]) {
+        assert.ok(difference(a, b) >= 15);
+        assert.ok(colorBlindDifference(a, b) >= 8);
+      }
+      for (const [a, b] of pairsOf(colors)) assert.ok(difference(a, b) >= 10, "two series look alike");
+    }
+  });
+
+  test(`${theme}: ramps change lightness steadily in one direction and clear the page`, () => {
+    const ramps = [CHART_SEQUENTIAL, CHART_DIVERGING.slice(0, 3), CHART_DIVERGING.slice(2)];
+    for (const ramp of ramps) {
+      const steps = neighboursOf(ramp.map((reference) => oklab(color(reference))[0])).map(([a, b]) => b - a);
+      assert.ok(steps.every((step) => Math.abs(step) >= 0.06 && Math.sign(step) === Math.sign(steps[0])));
+    }
+    for (const reference of [CHART_SEQUENTIAL[0], CHART_DIVERGING[1], CHART_DIVERGING[3]]) {
+      assert.ok(contrast(color(reference), surfaces[0]) >= 2, reference);
+    }
+  });
+
+  test(`${theme}: the two sides of a diverging scale weigh the same, so neither reads as the good one`, () => {
+    const lightness = CHART_DIVERGING.map((reference) => oklab(color(reference))[0]);
+    assert.ok(Math.abs(lightness[0] - lightness[4]) <= 0.03 && Math.abs(lightness[1] - lightness[3]) <= 0.03);
+  });
+
+  test(`${theme}: a label printed on any filled mark is readable`, () => {
+    const lightness = (name: string) => Number(tokens.get(name));
+    const grey = (value: number) => [value ** 3, value ** 3, value ** 3] as const;
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...CHART_SEQUENTIAL, CHART_NEUTRAL, CHART_SELECTED]) {
+      // The rule for `.chart-label[data-on-fill]` in charts.css.
+      const dark = oklab(color(reference))[0] < lightness("--chart-ink-turn");
+      const ratio = contrast(grey(lightness(dark ? "--chart-ink-high" : "--chart-ink-low")), color(reference));
+      assert.ok(ratio >= 4.5, `${reference} reaches only ${ratio.toFixed(2)}:1`);
+    }
+  });
+
+  test(`${theme}: an interval band shows on the page and never hides the value drawn on it`, () => {
+    for (const surface of surfaces) assert.ok(contrast(color(CHART_INTERVAL), surface) >= 1.8);
+    for (const value of [CHART_NEUTRAL, CHART_SELECTED]) assert.ok(contrast(color(value), color(CHART_INTERVAL)) >= 2.4);
+  });
+
+  test(`${theme}: the kept validator reports describe the colours in use`, () => {
+    for (const run of validation.runs.filter((candidate) => candidate.theme === theme)) {
+      const validated = SETS[run.set as keyof typeof SETS].slice(0, run.colors.length);
+      assert.deepEqual(validated.map((name) => toHex(color(name))), run.colors, `${run.set}: run the validator again`);
+      assert.equal(run.passed, true);
+    }
+  });
+}
+
+test("an entity keeps its colour when others are filtered out or sorted differently", () => {
+  const all = assignColors(["uruguay", "chile", "peru"]);
+  const visible = ["peru", "uruguay"].map((key) => all.colorOf(key));
+  assert.deepEqual(visible, [CHART_CATEGORICAL[2], CHART_CATEGORICAL[0]]);
+});
+
+test("changing the set repaints none of the entities that stay", () => {
+  const before = assignColors(["uruguay", "chile", "peru"]);
+  const after = assignColors(["peru", "chile", "brazil"], { previous: before });
+  assert.equal(after.colorOf("chile"), before.colorOf("chile"));
+  assert.equal(after.colorOf("peru"), before.colorOf("peru"));
+  assert.equal(after.colorOf("brazil"), CHART_CATEGORICAL[0]);
+});
+
+test("a ninth entity gets no invented hue", () => {
+  const names = Array.from({ length: 10 }, (_, i) => `party ${i}`);
+  const assigned = assignColors(names, { slots: CHART_PARTY });
+  assert.deepEqual(assigned.overflow, ["party 8", "party 9"]);
+  assert.equal(assigned.colorOf("party 9"), CHART_CONTEXT);
+  assert.equal(new Set(assigned.colored.map((key) => assigned.colorOf(key))).size, 8);
+});
