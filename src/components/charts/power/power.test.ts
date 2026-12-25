@@ -63,7 +63,7 @@ test("a bracket spans the seats the largest party is short, and only then", () =
 test("every party is listed under its chamber with its seats and its share", () => {
   const html = render(h(SeatChart, { ...text, chambers: [house] }));
   const list = html.match(/<ul class="seat-list">.*?<\/ul>/)?.[0] ?? "";
-  assert.match(words(list), /Broad Front 48 48\.5% National Party 29 29\.3% Other parties 22 22\.2%/);
+  assert.match(words(list), /Broad Front FA 48 48\.5% National Party PN 29 29\.3% Other parties 22 22\.2%/);
   assert.match(words(html), /99 seats/);
   // The second party's slot is pale, so its seats and its key have an edge.
   assert.equal(list.match(/data-edge=""/g)?.length, 1);

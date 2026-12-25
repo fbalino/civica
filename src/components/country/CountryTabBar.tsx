@@ -42,14 +42,14 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
   const landed = useLandedSection(PLACES);
   const section = pathname === base && landed !== TOP ? landed : null;
 
-  // The strip has reached the top edge: the reader is past the masthead.
+  // The masthead before the strip has gone: the reader is on the page itself.
   const navRef = useRef<HTMLElement>(null);
   const [docked, setDocked] = useState(false);
   useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const watch = new IntersectionObserver(([entry]) => setDocked(entry.intersectionRatio < 1 && entry.boundingClientRect.top <= 0), { rootMargin: "-1px 0px 0px 0px", threshold: [1] });
-    watch.observe(nav);
+    const masthead = navRef.current?.previousElementSibling;
+    if (!masthead) return;
+    const watch = new IntersectionObserver(([entry]) => setDocked(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0));
+    watch.observe(masthead);
     return () => watch.disconnect();
   }, []);
 
