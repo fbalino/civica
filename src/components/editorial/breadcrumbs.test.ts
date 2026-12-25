@@ -10,7 +10,7 @@ import { EditorialPage } from "./EditorialPage";
 
 test("a trail starts at Home, links ancestors, and marks the current page", () => {
   const html = renderToStaticMarkup(
-    createElement(EditorialPage, {
+    EditorialPage({
       breadcrumbs: [{ label: "About", href: "/about" }, { label: "Contact" }],
       children: null,
     }),
