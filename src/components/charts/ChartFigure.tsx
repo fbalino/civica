@@ -131,14 +131,15 @@ function Absence({ status, reason }: ChartAbsence) {
 }
 
 function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy: string }) {
-  const align = (column: number) => (table.columns[column]?.numeric ? "" : undefined);
+  // Only where it is set: a long table sends every attribute of every cell twice.
+  const align = (column: number) => (table.columns[column]?.numeric ? { "data-numeric": "" } : null);
   return (
     <Disclosure look="line" summary={<>Show this chart as a table</>}>
       <Table aria-labelledby={labelledBy}>
         <thead>
           <tr>
             {table.columns.map((column, i) => (
-              <th key={i} scope="col" data-numeric={align(i)}>{column.label}</th>
+              <th key={i} scope="col" {...align(i)}>{column.label}</th>
             ))}
           </tr>
         </thead>
@@ -149,7 +150,7 @@ function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy:
                 i === 0 ? (
                   <th key={i} scope="row">{cell}</th>
                 ) : (
-                  <td key={i} data-numeric={align(i)}>{cell}</td>
+                  <td key={i} {...align(i)}>{cell}</td>
                 ),
               )}
             </tr>

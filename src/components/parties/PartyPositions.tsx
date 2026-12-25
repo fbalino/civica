@@ -1,15 +1,17 @@
 import { PartyScatter, partyPositions, type PartyPosition } from "@/components/charts/distribution";
 import { SourceDot } from "@/components/SourceDot";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { browserPartyRows, type PartyBrowserModel } from "@/lib/parties/browser-model";
 
 /** Drawn first: a country where this many parties can be placed. */
 const ENOUGH = 4;
 
-/** One entry for each party: one seated in two chambers has a row for each, and is one party. */
+/** Every party V-Party has placed, once: one seated in two chambers has a row for each, and is one party. */
 export function placedParties(model: PartyBrowserModel): PartyPosition[] {
   const parties = new Map<string, PartyPosition>();
   for (const row of browserPartyRows(model)) {
+    if (!row.position) continue;
     const id = `${row.country.slug}|${row.partyName.toLowerCase()}`;
     const share = (row.seatShare ?? 0) * 100;
     if ((parties.get(id)?.share ?? -1) >= share) continue;
@@ -19,7 +21,7 @@ export function placedParties(model: PartyBrowserModel): PartyPosition[] {
       country: { key: row.country.slug, name: row.country.name },
       share,
       color: sourcedPartyColor({ recordedColor: row.color, partyName: row.partyName, countryIso2: row.country.iso2 }) ?? undefined,
-      position: row.position && { x: row.position.economicLR, y: row.position.antiPlural, codedYear: row.position.codedYear },
+      position: { x: row.position.economicLR, y: row.position.antiPlural, codedYear: row.position.codedYear },
     });
   }
   return [...parties.values()];
@@ -40,6 +42,7 @@ export function bestCovered(parties: readonly PartyPosition[]): string {
 /** Where V-Party's experts placed the parties that hold seats now, a country at a time. */
 export function PartyPositions({ model }: { model: PartyBrowserModel }) {
   const parties = placedParties(model);
+  const unplaced = new Set(browserPartyRows(model).flatMap(({ position, country, partyName }) => (position ? [] : [`${country.slug}|${partyName.toLowerCase()}`]))).size;
   const source = model.sources.find(({ id }) => id === "vparty");
   return (
     <PartyScatter
@@ -61,6 +64,7 @@ export function PartyPositions({ model }: { model: PartyBrowserModel }) {
           downloaded here until Civica has verified the reuse terms: see the <a href="/licensing#rights-manifest">source-rights policy</a>.
         </>
       }
+      notes={<p>{formatPublicNumber(unplaced)} more parties with seats have no position Civica can match to V-Party. They are in the table of seats below.</p>}
       parties={parties}
       x={X}
       y={Y}

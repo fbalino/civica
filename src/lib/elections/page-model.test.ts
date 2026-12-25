@@ -67,7 +67,7 @@ test("a chamber contest is listed under its event, never as a second event", () 
     [primary.rowId],
   );
   assert.deepEqual(
-    model.past[0].related.map((contest) => contest.id),
+    model.past[0].related?.map((contest) => contest.id),
     [related.rowId],
   );
   assert.deepEqual(

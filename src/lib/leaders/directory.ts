@@ -58,13 +58,21 @@ export interface LeaderDirectoryRow extends LeaderDirectoryInput {
 
 /** One of the two principal offices, as one person holds it. */
 export interface LeaderEntryOffice {
-  termId: string;
   type: PrincipalLeaderOfficeType;
   name: string;
-  nameForms?: LeaderNameForm[];
-  startDate: string | null;
-  capacity: LeadershipCapacity;
+  nameForms?: EntryNameForm[];
+  startDate?: string;
+  /** Only where the source's own title says acting, interim, or caretaker. */
+  capacity?: Exclude<LeadershipCapacity, "source_not_specified">;
 }
+
+/** A name in the publisher's own language, where it differs from the one shown. */
+export type EntryNameForm = Pick<LeaderNameForm, "value" | "languageTag" | "languageLabel">;
+
+const otherForms = (shown: string, forms: readonly LeaderNameForm[] = []): EntryNameForm[] | undefined => {
+  const other = [...new Map(forms.filter(({ value }) => value !== shown).map(({ value, languageTag, languageLabel }) => [`${languageTag} ${value}`, { value, languageTag, languageLabel }])).values()];
+  return other.length > 0 ? other : undefined;
+};
 
 /**
  * One person leading one country: what a line of /leaders shows, searches, and
@@ -74,13 +82,15 @@ export interface LeaderEntryOffice {
 export interface LeaderEntry
   extends Pick<
     LeaderDirectoryRow,
-    "personId" | "personName" | "personNameForms" | "jurisdictionName" | "jurisdictionSlug" | "continent" | "sourceId" | "sourceUrl" | "sourceRetrievedAt" | "coLeadership"
+    "personId" | "personName" | "jurisdictionName" | "jurisdictionSlug" | "continent" | "sourceId" | "sourceUrl" | "sourceRetrievedAt"
   > {
   key: string;
+  personNameForms?: EntryNameForm[];
+  coLeadership?: true;
   /** Head of state first. */
   offices: LeaderEntryOffice[];
   /** The earliest recorded start in either office. */
-  since: string | null;
+  since?: string;
 }
 
 export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): LeaderEntry[] {
@@ -88,22 +98,28 @@ export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): Lea
   return [...people.values()].map((terms) => {
     const [row] = terms;
     const offices = terms
-      .map((term) => ({ termId: term.termId, type: term.officeType, name: term.officeName, nameForms: term.officeNameForms, startDate: term.startDate, capacity: term.leadershipCapacity }))
+      .map((term) => ({
+        type: term.officeType,
+        name: term.officeName,
+        nameForms: otherForms(term.officeName, term.officeNameForms),
+        startDate: term.startDate ?? undefined,
+        capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,
+      }))
       .sort((a, b) => PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(a.type) - PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(b.type));
     return {
-      key: offices[0].termId,
+      key: `${row.jurisdictionSlug} ${row.personId.slice(0, 8)}`,
       personId: row.personId,
       personName: row.personName,
-      personNameForms: row.personNameForms,
+      personNameForms: otherForms(row.personName, row.personNameForms),
       jurisdictionName: row.jurisdictionName,
       jurisdictionSlug: row.jurisdictionSlug,
       continent: row.continent,
       sourceId: row.sourceId,
       sourceUrl: row.sourceUrl,
       sourceRetrievedAt: row.sourceRetrievedAt,
-      coLeadership: terms.some((term) => term.coLeadership),
+      coLeadership: terms.some((term) => term.coLeadership) || undefined,
       offices,
-      since: offices.flatMap(({ startDate }) => startDate ?? []).sort()[0] ?? null,
+      since: offices.flatMap(({ startDate }) => startDate ?? []).sort()[0],
     };
   });
 }

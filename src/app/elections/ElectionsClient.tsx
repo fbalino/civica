@@ -36,7 +36,7 @@ const OPEN_UP_TO = 40;
 /** Votes of one year on show at first. The rest of the year unfolds under them. */
 const FIRST = 12;
 
-const hasSeats = ({ results, related }: PastElection) => results.length > 0 || related.some((contest) => contest.results.length > 0);
+const hasSeats = ({ results, related }: PastElection) => Boolean(results?.length || related?.some((contest) => contest.results?.length));
 const plural = (count: number, one: string) => `${formatPublicNumber(count)} ${count === 1 ? one : `${one}s`}`;
 
 const NO_COVERAGE: CountryElectionCoverage = { historicalRecords: 0, sourceDatedFuture: 0, datePassed: 0, hasProjection: false, compiledResults: 0 };

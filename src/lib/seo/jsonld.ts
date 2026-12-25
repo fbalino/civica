@@ -15,6 +15,7 @@
 //  - Google retired the sitelinks searchbox, so WebSite deliberately carries
 //    NO `potentialAction`/SearchAction.
 
+import { stripUndefined } from "@/lib/data/strip-undefined";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { OG_DEFAULT_IMAGE_ABSOLUTE } from "@/lib/og";
 import { ACCESS_VS_REUSE_BOUNDARY } from "@/lib/claims/reuse-rights";
@@ -33,24 +34,6 @@ export const ORGANIZATION_ID = absoluteUrl("/#organization");
 export const WEBSITE_ID = absoluteUrl("/#website");
 
 export type JsonLdNode = Record<string, unknown>;
-
-/** Recursively drop keys whose value is `undefined` (schema.org consumers
- *  treat a present-but-empty key as noise; absence is cleaner). Arrays and
- *  nested objects are walked; `null` is preserved (callers don't emit it). */
-export function stripUndefined<T>(value: T): T {
-  if (Array.isArray(value)) {
-    return value.map((v) => stripUndefined(v)) as unknown as T;
-  }
-  if (value && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (v === undefined) continue;
-      out[k] = stripUndefined(v);
-    }
-    return out as T;
-  }
-  return value;
-}
 
 /** A `{ "@id": … }` reference to the publishing Organization node. */
 export function organizationRef(): JsonLdNode {

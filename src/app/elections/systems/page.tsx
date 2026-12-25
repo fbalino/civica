@@ -153,7 +153,7 @@ function SystemsMap({ buckets, retrievedAt }: { buckets: Record<SystemKey, Syste
       lead
       title={`${buckets[largest.key].length} of ${total} legislatures are elected by ${largest.name[0].toLowerCase()}${largest.name.slice(1)}`}
       description="The system that elects each country’s lower or only chamber. Select a system to see it alone, or a country to read it."
-      countries={MAP_COUNTRIES}
+      countries={MAP_COUNTRIES.filter(({ iso3, uncounted }) => !uncounted || values[iso3])}
       scopeLabel="Sovereign states"
       focus={largest.key}
       layers={[

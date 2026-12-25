@@ -56,24 +56,24 @@ export interface UpcomingElection extends ElectionItem {
 export interface ElectionResult {
   label: string;
   /** Only a colour a source gives the party. */
-  color: string | null;
+  color?: string;
   seats: number;
 }
 
-export interface PastElection extends ElectionItem {
+interface ChamberContest {
+  id: string;
   /** The chamber elected, where the record names it: "National Assembly". */
-  chamber: string | null;
+  chamber?: string;
+  results?: ElectionResult[];
+}
+
+/** What a vote has no record of is left out, so that hundreds of rows do not each send a list of nulls. */
+export interface PastElection extends ElectionItem, ChamberContest {
   /** Electoral system, with the publisher page that names it. */
-  system: { label: string; url: string } | null;
-  turnout: { percent: number; source: number | null } | null;
-  results: ElectionResult[];
-  /** Other chamber contests of the same event. */
-  related: Array<{
-    id: string;
-    chamber: string | null;
-    date: string | null;
-    results: ElectionResult[];
-  }>;
+  system?: { label: string; url: string };
+  turnout?: { percent: number; source: number | null };
+  /** Other chambers elected in the same event. */
+  related?: ChamberContest[];
 }
 
 type ElectionInput = Omit<QualifiedElection, "statements">;
@@ -94,28 +94,30 @@ function indexTable<T>(keyOf: (value: T) => string) {
 }
 
 /** Seats by party, largest first. A row without seats says nothing a reader can use. */
-function resultRows(row: ElectionInput): ElectionResult[] {
-  return row.results
+function resultRows(row: ElectionInput): ElectionResult[] | undefined {
+  const rows = row.results
     .flatMap((result) => {
       const partyName = result.partyName ?? result.candidateName;
       if (result.seatsWon === null) return [];
       return {
         label: result.candidateName || result.partyName || "Unknown",
-        color: sourcedPartyColor({
-          recordedColor: result.partyColor,
-          partyName,
-          countryIso2: row.jurisdiction.iso2,
-        }),
+        color:
+          sourcedPartyColor({
+            recordedColor: result.partyColor,
+            partyName,
+            countryIso2: row.jurisdiction.iso2,
+          }) ?? undefined,
         seats: result.seatsWon,
       };
     })
     .sort((a, b) => b.seats - a.seats);
+  return rows.length > 0 ? rows : undefined;
 }
 
 /** "2026 National Assembly election" names a chamber; "Presidential election" does not. */
-function chamberOf({ election }: ElectionInput): string | null {
-  if (election.electionType !== "legislative") return null;
-  return /^\d{4}\s+(.+) election$/.exec(election.electionName ?? "")?.[1] ?? null;
+function chamberOf({ election }: ElectionInput): string | undefined {
+  if (election.electionType !== "legislative") return undefined;
+  return /^\d{4}\s+(.+) election$/.exec(election.electionName ?? "")?.[1];
 }
 
 /**
@@ -189,19 +191,18 @@ export function buildElectionsPageModel(
           row.audit.evidence.sourceId === "ipu_parline" &&
           row.eventSourceUrl
             ? { label: row.election.electoralSystem, url: row.eventSourceUrl }
-            : null,
+            : undefined,
         turnout:
           row.election.turnoutPercent == null
-            ? null
+            ? undefined
             : {
                 percent: row.election.turnoutPercent,
                 source: sourceIndex(row.audit.fieldEvidence.turnout),
               },
         results: resultRows(row),
-        related: (relatedByEvent.get(row.election.id) ?? []).map((contest) => ({
+        related: relatedByEvent.get(row.election.id)?.map((contest) => ({
           id: contest.election.id,
           chamber: chamberOf(contest),
-          date: contest.election.electionDate,
           results: resultRows(contest),
         })),
       }))

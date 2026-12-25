@@ -27,7 +27,7 @@ interface MarkProps {
 }
 
 /** Marks a pale colour, so that charts.css can give it an edge. */
-const edge = (color: string | undefined) => (needsEdge(color) ? "" : undefined);
+const edge = (color: string | undefined) => (needsEdge(color) ? { "data-edge": "" } : null);
 const order = (at?: number) => (at === undefined ? undefined : ({ "--at": round2(at) } as CSSProperties));
 
 /** A line from `linePath`. Stops at gaps; its width does not stretch. */
@@ -39,7 +39,7 @@ export function PlotLine({ d, color = CHART_NEUTRAL, mark, at, quiet = false }: 
   if (!d) return null;
   return (
     <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
-      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} data-edge={edge(color)} style={{ ...order(at), "--chart-mark": color } as CSSProperties} />
+      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} {...edge(color)} style={{ ...order(at), "--chart-mark": color } as CSSProperties} />
     </svg>
   );
 }
@@ -87,7 +87,7 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
       r={r}
       style={style}
       data-mark={mark}
-      data-edge={edge(color)}
+      {...edge(color)}
       data-shifts={yNarrow === undefined ? undefined : ""}
       data-shrinks={rNarrow === undefined ? undefined : ""}
     />
@@ -134,7 +134,7 @@ export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color, mark, at, 
       fill={look === "fill" ? (color ?? CHART_NEUTRAL) : undefined}
       data-mark={mark}
       data-from={x0 > x1 ? "end" : undefined}
-      data-edge={edge(color)}
+      {...edge(color)}
       style={color && (look === "outline" || needsEdge(color)) ? ({ ...order(at), "--chart-mark": color } as CSSProperties) : order(at)}
     />
   );

@@ -89,7 +89,7 @@ test("one person in both offices is one entry, head of state first, from the ear
   );
   assert.deepEqual(entries.map(({ personId, since, offices }) => [personId, since, offices.map(({ type }) => type)]), [
     ["ada", "2014-08-28", ["head_of_state", "head_of_government"]],
-    ["ben", null, ["head_of_government"]],
+    ["ben", undefined, ["head_of_government"]],
   ]);
 });
 
@@ -102,4 +102,12 @@ test("the recent half is the latest year that at least half of the starts reach"
   assert.deepEqual(recentHalf(["1973-09-15", "2020-01-01", "2022-05-01", "2022-07-01", "2025-01-01"]), { year: 2022, count: 3 });
   assert.deepEqual(recentHalf(["2024-01-01"]), { year: 2024, count: 1 });
   assert.equal(recentHalf([]), null);
+});
+
+test("a name in the leader's language is kept only where it differs", () => {
+  const form = (value: string) => ({ value, languageTag: "ru", languageLabel: "Russian", nameRole: "native" });
+  const [same] = leaderDirectoryEntries(annotateLeaderDirectory([input("ada", "head_of_state", { personNameForms: [form("ada")] })]));
+  assert.equal(same.personNameForms, undefined);
+  const [other] = leaderDirectoryEntries(annotateLeaderDirectory([input("ada", "head_of_state", { personNameForms: [form("Ада"), form("ada")] })]));
+  assert.deepEqual(other.personNameForms, [{ value: "Ада", languageTag: "ru", languageLabel: "Russian" }]);
 });

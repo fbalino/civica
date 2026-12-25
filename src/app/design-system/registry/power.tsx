@@ -200,8 +200,7 @@ export const power: RegistryGroup = {
             />
           ),
         },
-        { state: "In a row of a list, SeatBarCell", show: <SeatBarCell chamber={house} /> },
-        { state: "SeatBarCell with the smaller parties folded", show: <SeatBarCell chamber={bundestag} /> },
+        { state: "In a row of a list, SeatBarCell", show: <SeatBarCell chamber={bundestag} /> },
       ],
     },
     {

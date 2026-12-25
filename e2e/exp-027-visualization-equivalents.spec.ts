@@ -79,7 +79,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await expect(figure).toContainText("cannot be downloaded here");
     await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
-    await expect(figure.getByRole("table")).toContainText("No, no coded position");
+    await expect(figure.getByRole("table")).toContainText(/No, last coded in \d{4}/);
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 

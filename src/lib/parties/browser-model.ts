@@ -22,7 +22,8 @@ export interface PartyBrowserModel {
     seats: number;
     /** Share of the chamber's recorded size, 0–1, to six decimals. */
     share: number | null;
-    coalition: RecordedCoalitionStatus;
+    /** Only where a governing role is recorded: it is for few of the rows. */
+    coalition?: Exclude<RecordedCoalitionStatus, "not_recorded">;
     chamber: number;
     position: {
       economicLR: number;
@@ -89,7 +90,7 @@ export function buildPartyBrowserModel({
       seats: party.seatCount,
       share:
         party.seatShare === null ? null : Number(party.seatShare.toFixed(6)),
-      coalition: party.coalitionStatus,
+      ...(party.coalitionStatus === "not_recorded" ? null : { coalition: party.coalitionStatus }),
       chamber: chambers.index({
         name: party.chamber,
         country: countries.index(party.country),
@@ -135,7 +136,7 @@ export function browserPartyRows(model: PartyBrowserModel): BrowserPartyRow[] {
       color: party.color,
       seatCount: party.seats,
       seatShare: party.share,
-      coalitionStatus: party.coalition,
+      coalitionStatus: party.coalition ?? "not_recorded",
       country: model.countries[chamber.country],
       chamber: chamber.name,
       seatsSource:

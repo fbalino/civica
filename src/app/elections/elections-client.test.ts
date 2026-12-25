@@ -20,7 +20,7 @@ const TODAY = "2026-12-25";
 const item = (name: string, date: string) => ({ id: `${name}-${date}`, country: NAMES.indexOf(name), type: "legislative", date, source: null });
 const dated = (name: string, date: string): Upcoming => ({ ...item(name, date), projected: false, status: "tentative" });
 const projected = (name: string, date: string): Upcoming => ({ ...item(name, date), projected: true, status: "projected" });
-const past = (name: string, date: string, more: Partial<Past> = {}): Past => ({ ...item(name, date), chamber: null, system: null, turnout: null, results: [], related: [], ...more });
+const past = (name: string, date: string, more: Partial<Past> = {}): Past => ({ ...item(name, date), ...more });
 
 const model = (more: Partial<Model>): Model => ({
   countries: NAMES.map((name) => ({ slug: name.toLowerCase(), name, iso2: null, continent: null })),
@@ -64,7 +64,7 @@ test("estimates whose year has ended are counted, not listed as past elections",
 test("a vote shows every party whole, largest first, and says seats where it means seats", () => {
   const name = "National People's Power Alliance of the Island Republic";
   const text = words(
-    page(model({ past: [past("Sri Lanka", "2024-11-14", { chamber: "Parliament", results: [{ label: name, color: null, seats: 159 }, { label: "Labour Party", color: null, seats: 1 }] })] })),
+    page(model({ past: [past("Sri Lanka", "2024-11-14", { chamber: "Parliament", results: [{ label: name, seats: 159 }, { label: "Labour Party", seats: 1 }] })] })),
   );
   assert.ok(text.includes(`${name} 159 Labour Party 1`), text);
   assert.match(text, /Nov 14 .*Sri Lanka Parliament/);

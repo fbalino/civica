@@ -46,7 +46,7 @@ test("a party in two chambers is one dot, sized by the chamber where it is large
 test("old and unplaced parties are left out with their reason, never given a dot", () => {
   const text = positions([party("Aland", "Greens", { placed: [-1, 0.2, 2018] }), party("Aland", "Old Guard", { placed: [2, 0.4, 1998] }), party("Aland", "Newcomers")]);
   assert.match(text, /Old Guard Aland 1998 No, last coded in 1998/);
-  assert.match(text, /Newcomers Aland No, no coded position/);
+  assert.match(text, /1 more parties with seats have no position Civica can match to V-Party/);
 });
 
 test("the picture opens on the parliament the placed parties fill most", () => {

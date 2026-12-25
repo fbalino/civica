@@ -11,7 +11,7 @@ import { SearchField } from "@/components/editorial/SearchField";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceText } from "@/components/editorial/SourceText";
 import { Tag } from "@/components/editorial/Tag";
-import type { LeaderEntry, LeaderEntryOffice, LeaderNameForm } from "@/lib/leaders/directory";
+import type { EntryNameForm, LeaderEntry, LeaderEntryOffice } from "@/lib/leaders/directory";
 import { comparePublicLabels, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
 /** Every dot references one shared legend of the page's few retrievals. */
@@ -20,7 +20,7 @@ const ALL = "all";
 /** Rows drawn at first. Search and filters go through all of them. */
 const PAGE_SIZE = 20;
 
-export type LeaderListEntry = LeaderEntry & { iso2: string | null };
+export type LeaderListEntry = LeaderEntry & { iso2?: string };
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en");
 const searchText = ({ personName, personNameForms = [], jurisdictionName, offices }: LeaderListEntry) =>
@@ -30,16 +30,14 @@ const ROLE: Record<LeaderEntryOffice["type"], string> = { head_of_state: "Head o
 const roleOf = (offices: readonly LeaderEntryOffice[]) => (offices.length > 1 ? "Head of state and of government" : ROLE[offices[0].type]);
 
 /** The same name as the publisher writes it in its own language, never translated by Civica. */
-function NameForms({ forms = [], shown }: { forms?: readonly LeaderNameForm[]; /** The name already on the line above. */ shown: string }) {
-  return forms
-    .filter(({ value }) => value !== shown)
-    .map(({ value, languageTag, languageLabel, nameRole }) => (
-      <span key={`${nameRole} ${languageTag} ${value}`} className="data-table__meta">
-        <SourceText languageTag={languageTag} label={` ${languageLabel}`}>
-          {value}
-        </SourceText>
-      </span>
-    ));
+function NameForms({ forms = [] }: { forms?: readonly EntryNameForm[] }) {
+  return forms.map(({ value, languageTag, languageLabel }) => (
+    <span key={`${languageTag} ${value}`} className="data-table__meta">
+      <SourceText languageTag={languageTag} label={` ${languageLabel}`}>
+        {value}
+      </SourceText>
+    </span>
+  ));
 }
 
 function Offices({ offices }: { offices: readonly LeaderEntryOffice[] }) {
@@ -48,8 +46,8 @@ function Offices({ offices }: { offices: readonly LeaderEntryOffice[] }) {
     <>
       {names.map((office) => (
         <span key={office.name} className="leader-office">
-          {office.name} {office.capacity === "source_not_specified" ? null : <Tag>{office.capacity}</Tag>}
-          <NameForms forms={office.nameForms} shown={office.name} />
+          {office.name} {office.capacity ? <Tag>{office.capacity}</Tag> : null}
+          <NameForms forms={office.nameForms} />
         </span>
       ))}
       <span className="data-table__meta">{roleOf(offices)}</span>
@@ -63,8 +61,8 @@ function Since({ since, offices }: { since: string; offices: readonly LeaderEntr
   return (
     <>
       {formatPublicDate(since, "short")}
-      {others.map(({ termId, type, startDate }) => (
-        <span key={termId} className="data-table__meta">
+      {others.map(({ type, startDate }) => (
+        <span key={type} className="data-table__meta">
           {startDate ? `${ROLE[type]} since ${formatPublicDate(startDate, "short")}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
         </span>
       ))}
@@ -80,7 +78,7 @@ const COLUMNS: Column<LeaderListEntry>[] = [
     cell: ({ personName, personNameForms, jurisdictionSlug, coLeadership }) => (
       <>
         <a href={`/country/${jurisdictionSlug}/civica-data#leaders`}>{personName}</a> {coLeadership ? <Tag>co-leadership</Tag> : null}
-        <NameForms forms={personNameForms} shown={personName} />
+        <NameForms forms={personNameForms} />
       </>
     ),
   },
@@ -90,12 +88,12 @@ const COLUMNS: Column<LeaderListEntry>[] = [
     sortValue: ({ jurisdictionName }) => jurisdictionName,
     cell: ({ jurisdictionName, jurisdictionSlug, iso2 }) => (
       <span className="nowrap-flag">
-        <CountryFlag iso2={iso2} size={20} decorative /> <a href={`/country/${jurisdictionSlug}`}>{jurisdictionName}</a>
+        <CountryFlag iso2={iso2 ?? null} size={20} decorative /> <a href={`/country/${jurisdictionSlug}`}>{jurisdictionName}</a>
       </span>
     ),
   },
   { id: "office", label: "Office", sortValue: ({ offices }) => offices[0].name, cell: ({ offices }) => <Offices offices={offices} /> },
-  { id: "since", label: "In office since", sortValue: ({ since }) => since, cell: ({ since, offices }) => (since ? <Since since={since} offices={offices} /> : null) },
+  { id: "since", label: "In office since", sortValue: ({ since }) => since ?? null, cell: ({ since, offices }) => (since ? <Since since={since} offices={offices} /> : null) },
   {
     id: "record",
     label: "Record",

@@ -15,6 +15,7 @@ import {
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
+import { stripUndefined } from "@/lib/data/strip-undefined";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Notice, EmptyState } from "@/components/editorial/Notice";
 import directory from "@/lib/jurisdictions/directory.generated.json";
@@ -49,7 +50,7 @@ export default async function WorldLeadersDirectoryPage() {
 
   const entries = leaderDirectoryEntries(rows);
   const half = recentHalf(entries.flatMap(({ since }) => since ?? []));
-  const dated = entries.filter(({ since }) => since !== null).length;
+  const dated = entries.filter(({ since }) => since).length;
   const readOn = entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1);
 
   return (
@@ -92,13 +93,7 @@ export default async function WorldLeadersDirectoryPage() {
                     </>
                   }
                   asOf={readOn.slice(0, 10)}
-                  people={entries.map(({ key, personName, jurisdictionName, offices, since }) => ({
-                    id: key,
-                    name: personName,
-                    office: offices[0].name,
-                    place: jurisdictionName,
-                    start: since,
-                  }))}
+                  people={entries.map(({ key, personName, jurisdictionName, since }) => ({ id: key, name: personName, place: jurisdictionName, start: since ?? null }))}
                 />
               </section>
             ) : null}
@@ -107,7 +102,7 @@ export default async function WorldLeadersDirectoryPage() {
                 title="Everyone in office"
                 dek="Names stand as Wikidata writes them in English, with the leader’s own language beneath where it differs. You can search in either."
               />
-              <WorldLeadersDirectoryClient entries={entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? null }))} />
+              <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
               <div className="politics-notes prose-measure">
                 <p>
                   A missing date or name stays missing; it never means that a country has no leader. Acting, interim, and caretaker appear only

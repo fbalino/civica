@@ -22,7 +22,7 @@ function Seats({ id, results }: { id: string; results: readonly ElectionResult[]
         id,
         name: "Seats by party",
         total: results.reduce((sum, { seats }) => sum + seats, 0),
-        parties: results.map(({ label, color, seats }, i) => ({ id: `${i} ${label}`, name: label, seats, color: color ?? undefined })),
+        parties: results.map(({ label, color, seats }, i) => ({ id: `${i} ${label}`, name: label, seats, color })),
       }}
     />
   );
@@ -47,10 +47,10 @@ export function VoteRows({
   const sourceAt = (index: number | null) => (index === null ? null : sources[index]);
   return (
     <ul className="vote-rows">
-      {rows.map(({ id, country: at, type, date, source, chamber, system, turnout, results, related }) => {
+      {rows.map(({ id, country: at, type, date, source, chamber, system, turnout, results = [], related = [] }) => {
         const country = countries[at];
         const legislative = type === "legislative";
-        const contests = [{ id, chamber, results }, ...related].filter((contest) => contest.results.length > 0);
+        const contests = [{ id, chamber, results }, ...related].flatMap((contest) => (contest.results?.length ? [{ ...contest, results: contest.results }] : []));
         return (
           <li key={id} data-source-dot-group>
             <span className="vote-rows__date">
