@@ -45,7 +45,8 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await expect(longitudinal).toContainText("Publisher vintage");
       await expect(
         longitudinal.locator('a[href*="indicator=rl.est"][href*="source=worldbank_wgi"]'),
-      ).toHaveCount(4);
+        // JSON and CSV for each country, and the data disclosure's own CSV.
+      ).toHaveCount(5);
 
       if (process.env.ATL014_CAPTURE_DIR) {
         await page.screenshot({
