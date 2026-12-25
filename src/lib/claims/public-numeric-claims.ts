@@ -904,7 +904,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "reconciliation.live-layer-totals",
       "src/app/(reader)/country/methodology/reconciliation/page.tsx",
       "/country/methodology/reconciliation",
-      "${stats.totalFacts.toLocaleString()} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources",
+      "${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources",
       "getSiteStats live database counters with count-free outage fallback",
     ),
     runtimeClaim(
@@ -974,7 +974,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "atlas-case-studies.recipe-input-rows",
       "src/app/(reader)/methodology/case-studies/page.tsx",
       "/methodology/case-studies",
-      "{recipe.inputRowCount.toLocaleString()} input rows frozen in release {report.release.id}",
+      "{formatPublicNumber(recipe.inputRowCount)} input rows frozen in release {report.release.id}",
       "checked case-studies.v1.json generated from the frozen Atlas release",
       "atlas-2026-07-11",
     ),
