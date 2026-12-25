@@ -58,7 +58,7 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
         description="Operator access to the review queues: Pulse events, data disputes, corrections, applications, and messages."
       />
       <div className="editorial-page form-page">
-        <section className="form-page__main" aria-label="Sign in">
+        <section className="form-page__main" aria-label="Your credentials">
         {/* EXP-034: tabIndex + autoFocus move focus to the error banner on
             load — this is a server-rendered POST-and-reload form, so the
             native `autofocus` HTML attribute (not JS) is what actually moves

@@ -17,7 +17,8 @@
 
   .api-endpoint > summary > .disclosure__summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    /* The last column is kept for a state, so every path starts on one line. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) var(--s-24);
     gap: 0 var(--s-6);
     align-items: baseline;
   }
@@ -35,6 +36,7 @@
   @media (max-width: 767px) {
     .api-endpoint > summary > .disclosure__summary {
       grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
     }
   }
 }

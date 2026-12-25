@@ -158,9 +158,9 @@ function EndpointSection({
           <code>
             {method} {path}
           </code>
+          {deprecatedBanner ? <Tag tone="warning">Deprecated</Tag> : null}
         </>
       }
-      meta={deprecatedBanner ? <Tag tone="warning">Deprecated</Tag> : undefined}
     >
       <p>{description}</p>
 

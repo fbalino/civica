@@ -41,10 +41,10 @@ type PublicExport = (typeof SOURCE_RIGHTS)[number]["publicExport"];
 
 /** The registry's own export states, as readers are told them. */
 const EXPORT_WORDS: Record<PublicExport, string> = {
-  allowed: "Allowed",
-  "pending-review": "Waiting for a terms review",
-  "non-commercial-only": "Non-commercial use only",
-  blocked: "Not allowed",
+  allowed: "Exported",
+  "pending-review": "Not exported: terms not reviewed yet",
+  "non-commercial-only": "Not exported: non-commercial terms",
+  blocked: "Not exported: redistribution not allowed",
 };
 
 const counts = Object.fromEntries(
@@ -158,7 +158,7 @@ export default function LicensingPage() {
 
         <BarList
           title={`${counts.allowed} of ${SOURCE_RIGHTS.length} sources are cleared for public export`}
-          description="Sources by what Civica may publish in bulk. Every other source is shown on the site and kept out of downloads."
+          description="Sources by what Civica may publish in bulk. The rest are kept out of downloads."
           source={<>Civica rights registry {RIGHTS_MANIFEST_VERSION}. Counted by Civica.</>}
           measure="Sources"
           rowName="Public export"

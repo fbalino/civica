@@ -35,7 +35,7 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
         }
       />
       <div className="editorial-page form-page">
-        <section className="form-page__main" aria-label="Sign in">
+        <section className="form-page__main" aria-label="Your credentials">
         {/* EXP-034: tabIndex + autoFocus move focus to the error banner on
             load (server-rendered POST-and-reload form, so the native
             `autofocus` HTML attribute does the work, not JS) — same pattern

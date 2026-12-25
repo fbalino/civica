@@ -279,7 +279,7 @@ export default function PcaAppendixPage() {
           <Table>
             <thead>
               <tr>
-                <th></th>
+                <th>Dimension</th>
                 <th className="num">Demo. quality</th>
                 <th className="num">Rule of law</th>
                 <th className="num">Freedoms &amp; rights</th>
