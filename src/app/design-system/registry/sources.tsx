@@ -11,7 +11,7 @@ import { SAMPLES } from "./sample-sources";
 import { OpenCard } from "./sources-demos";
 import type { RegistryGroup } from "./types";
 
-const { differ, family, forecast, same, years, words, review, unused, aside, measures } = SAMPLES;
+const { differ, family, forecast, same, years, words, review, unused, aside } = SAMPLES;
 
 /** Cited in the order the examples read, then listed: the same calls a page makes. */
 const notes = createSourceNotes({
@@ -126,7 +126,6 @@ export const sources: RegistryGroup = {
         { state: "row, in a SourceComparisonList", wide: true, show: <SourceComparisonList panels={[differ, family, same, years].map(({ panel }) => panel)} gapMark={<SourceMark notes={cited.comparison} />} /> },
         { state: "figure", wide: true, show: <SourceComparison size="figure" panel={family.panel} /> },
         { state: "figure, with a record that is not used", wide: true, show: <SourceComparison size="figure" panel={aside.panel} /> },
-        { state: "figure, with a record that measures something else", wide: true, show: <SourceComparison size="figure" panel={measures.panel} /> },
         { state: "figure, when the figures cannot share a scale", wide: true, show: <SourceComparison size="figure" panel={forecast.panel} /> },
       ],
     },
