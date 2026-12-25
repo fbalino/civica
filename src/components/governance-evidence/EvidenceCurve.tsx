@@ -42,7 +42,7 @@ const ends = ({ scale }: EvidenceMeasure) => {
  * One publisher's measure of the whole world, on the publisher's own scale. On
  * a country's page that country stands out and its interval crosses the others.
  */
-export function EvidenceCurve({ measure, world, states, country, row, retrievedAt, year, worldHref }: {
+export function EvidenceCurve({ measure, world, states, country, row, retrievedAt, year, worldHref, opens = false }: {
   measure: EvidenceMeasure;
   world: readonly EvidenceValue[];
   /** How many sovereign states the release covers. */
@@ -54,6 +54,8 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
   year: number;
   /** Where every country's figure can be read. */
   worldHref?: string;
+  /** The figure the page opens with. */
+  opens?: boolean;
 }) {
   const own = country && row ? evidenceValue(country, row) : null;
   const sorted = [...world].sort((a, b) => a.value - b.value);
@@ -68,6 +70,8 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
   return (
     <IntervalCurve
       beside
+      headingLevel={2}
+      arrival={opens ? "on-load" : undefined}
       id={measure.slug}
       title={title}
       description={

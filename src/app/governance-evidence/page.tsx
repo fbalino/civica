@@ -55,11 +55,12 @@ export default async function GovernanceEvidencePage() {
       </PageHeader>
 
       <div className="page evidence-figures">
-        {EVIDENCE_MEASURES.map((measure) => {
+        {EVIDENCE_MEASURES.map((measure, index) => {
           const [sourceId] = measure.id.split(":");
           return (
             <EvidenceCurve
               key={measure.id}
+              opens={index === 0}
               measure={measure}
               world={world[measure.id] ?? []}
               states={countries.length}

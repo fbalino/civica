@@ -90,11 +90,12 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
       </PageHeader>
 
       <div className="page evidence-figures">
-        {EVIDENCE_MEASURES.map((measure) => {
+        {EVIDENCE_MEASURES.map((measure, index) => {
           const row = editionOf.get(measure.id);
           return (
             <EvidenceCurve
               key={measure.id}
+              opens={index === 0}
               measure={measure}
               country={country}
               row={row}
@@ -108,6 +109,7 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
         })}
 
         <FigureSection
+          headingLevel={2}
           title="Read these together with care"
           notes={
             <p>

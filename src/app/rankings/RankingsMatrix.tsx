@@ -83,6 +83,7 @@ function Distribution({ rows, measure, here, onChoose }: {
     <section className="rankings-distribution" aria-label="Where every country falls">
       <Beeswarm
         beside
+        headingLevel={2}
         title={rankingFinding(measure, countries)}
         description={
           <>

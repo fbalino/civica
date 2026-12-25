@@ -195,6 +195,7 @@ function WindowResult({
       {story ? (
         <ChangeDumbbell
           beside
+          headingLevel={2}
           title={story.title}
           description={
             <>
@@ -224,6 +225,7 @@ function WindowResult({
       {story && view === "all" && typical !== null ? (
         <Beeswarm
           beside
+          headingLevel={2}
           title={`Half of the countries moved by ${formatChartValue(typical, format)} or less`}
           description={
             <p>
@@ -240,6 +242,7 @@ function WindowResult({
       ) : null}
 
       <FigureSection
+        headingLevel={2}
         id="every-change"
         title={
           story

@@ -225,7 +225,7 @@ function ComparisonSections({
   comparison: Comparison;
 }) {
   const places = countries.map(comparedPlace);
-  const unavailable = UNAVAILABLE_LABELS.flatMap(([key, label]) =>
+  const unavailableSections = UNAVAILABLE_LABELS.flatMap(([key, label]) =>
     comparison[key].status === "unavailable" ? [label] : [],
   );
   const facts = atlasSurfaceQueryValue(comparison.facts) ?? {};
@@ -243,11 +243,12 @@ function ComparisonSections({
     <>
       <SectionNav label="Compare sections" items={SECTIONS} />
       <div className="page compare-page">
-        {unavailable.length > 0 ? (
+        {unavailableSections.length > 0 ? (
           <Notice tone="warning">
             Some comparison data is temporarily unavailable:{" "}
-            {unavailable.join(", ")}. This does not mean the selected countries
-            have no records in those sections.
+            {unavailableSections.join(", ")}.
+            This does not mean the selected countries have no records in those
+            sections.
           </Notice>
         ) : null}
 
