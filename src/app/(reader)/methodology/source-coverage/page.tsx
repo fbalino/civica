@@ -183,9 +183,9 @@ export default function SourceCoveragePage() {
           <h2>Machine-readable report</h2>
           <p>
             The same checked rows and alert messages are available at{" "}
-            <Link href="/api/source-coverage">
+            <a href="/api/source-coverage">
               <code>/api/source-coverage</code>
-            </Link>
+            </a>
             . The separate{" "}
             <Link href="/methodology/provenance-coverage">
               fact provenance report

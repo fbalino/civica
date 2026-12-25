@@ -347,13 +347,13 @@ export default function ProvenanceCoveragePage() {
           <p>
             The same checked report, including every country and fact-key row,
             is available at{" "}
-            <Link href="/api/provenance-coverage">
+            <a href="/api/provenance-coverage">
               <code>/api/provenance-coverage</code>
-            </Link>
+            </a>
             . The complete policy and lineage audit is available at{" "}
-            <Link href="/api/reconciliation-audit">
+            <a href="/api/reconciliation-audit">
               <code>/api/reconciliation-audit</code>
-            </Link>
+            </a>
             . Regenerate them with <code>npm run generate:fact-coverage</code>{" "}
             and <code>npm run generate:reconciliation-audit</code>, then run the
             matching validation commands.

@@ -105,9 +105,9 @@ function DeprecationNote({ route }: { route: RouteContract }) {
       <strong>{entry.identifier}</strong> ({entry.kind}) is deprecated,
       sunsetting {formatPublicDate(route.deprecation.sunsetIso, "long")}. Replaced by{" "}
       {entry.replacedBy.join(", ")} — see{" "}
-      <Link href={route.deprecation.successor}>
+      <a href={route.deprecation.successor}>
         {route.deprecation.successor}
-      </Link>
+      </a>
       .{" "}
       {conditional ? (
         <>
@@ -169,9 +169,9 @@ function EndpointSection({
         <Notice tone="warning">
           This entire endpoint is deprecated, sunsetting{" "}
           {formatPublicDate(route.deprecation.sunsetIso, "long")}. Use{" "}
-          <Link href={route.deprecation.successor}>
+          <a href={route.deprecation.successor}>
             {route.deprecation.successor}
-          </Link>{" "}
+          </a>{" "}
           instead. Every response carries <code>Deprecation</code>/
           <code>Sunset</code>/<code>Link</code> headers.
         </Notice>
