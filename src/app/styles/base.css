@@ -36,6 +36,13 @@ html:has(.section-nav) {
   --docked-bar-height: var(--bar);
 }
 
+/* On a phone the contents of a document dock the same way. */
+@media (max-width: 768px) {
+  html:has(.page-header + .methodology-layout) {
+    --docked-bar-height: var(--bar);
+  }
+}
+
 /* The reset gives these the browser's monospace; Civica reserves that for
    literal code surfaces, which ask for --font-code themselves. */
 

@@ -2,12 +2,15 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useHiddenEdges } from "@/hooks/useHiddenEdges";
-import { useActiveSection } from "@/hooks/useActiveSection";
+import { useLandedSection } from "@/hooks/useLandedSection";
+import { revealTarget, useRevealTarget } from "@/hooks/useRevealTarget";
 import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 
 export interface ReaderSidebarItem {
   id: string;
   label: string;
+  /** The first of a group says its name, for a document with more parts than a reader can scan. */
+  group?: string;
 }
 
 interface ReaderSidebarProps {
@@ -28,7 +31,8 @@ export function ReaderSidebar({
   className,
 }: ReaderSidebarProps) {
   const ids = useMemo(() => items.map((i) => i.id), [items]);
-  const active = useActiveSection(ids);
+  const active = useLandedSection(ids);
+  useRevealTarget();
   // On a phone the list is one sliding row: it fades where there is more, and keeps the current entry in sight.
   const listRef = useRef<HTMLOListElement>(null);
   const { onScroll, attributes } = useHiddenEdges(listRef);
@@ -60,6 +64,7 @@ export function ReaderSidebar({
           const isActive = item.id === active;
           return (
             <li key={item.id}>
+              {item.group ? <p className="reader-sidebar-group">{item.group}</p> : null}
               <a
                 href={`#${item.id}`}
                 className={`reader-sidebar-link${isActive ? " is-active" : ""}`}
@@ -75,15 +80,10 @@ export function ReaderSidebar({
                   ) {
                     return;
                   }
-                  e.preventDefault();
-                  const el = document.getElementById(item.id);
+                  const el = revealTarget(item.id);
                   if (!el) return;
-                  const top =
-                    el.getBoundingClientRect().top + window.scrollY - (56 + 16);
-                  window.scrollTo({
-                    top,
-                    behavior: "instant" as ScrollBehavior,
-                  });
+                  e.preventDefault();
+                  el.scrollIntoView({ behavior: "instant" });
                   history.replaceState(null, "", `#${item.id}`);
                 }}
               >
