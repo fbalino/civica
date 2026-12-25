@@ -1,4 +1,14 @@
+import {
+  membershipWithoutRow,
+  type RecordedMembership,
+} from "@/lib/organizations/roster";
 import { CompareColumnHeader } from "./CompareColumnHeader";
+
+const WITHOUT_ROW_LABEL: Record<RecordedMembership, string> = {
+  member: "Member",
+  not_a_member: "Not a member",
+  not_recorded: "Not recorded",
+};
 
 interface Membership {
   jurisdictionId: string;
@@ -24,6 +34,7 @@ export interface CompareInternationalProps {
       slug: string;
       name: string;
       iso2: string | null;
+      iso3: string | null;
     };
     seriesColor: string;
   }>;
@@ -66,7 +77,6 @@ export function CompareInternational({
   memberships,
 }: CompareInternationalProps) {
   if (countries.length === 0) return null;
-  const countryIds = countries.map((c) => c.jurisdiction.id);
 
   // Group memberships by org, then within each group we know which countries belong.
   const orgIndex = new Map<
@@ -156,9 +166,14 @@ export function CompareInternational({
               {ORG_TYPE_LABELS[type] ?? type}
             </div>,
             ...orgs.flatMap((org) => {
-              const shared = countryIds.every(
-                (id) => org.byCountry.get(id)?.status === "current",
-              );
+              const withoutRow = (c: (typeof countries)[number]) =>
+                membershipWithoutRow(org.orgSlug, c.jurisdiction.iso3);
+              const shared = countries.every((c) => {
+                const row = org.byCountry.get(c.jurisdiction.id);
+                return row
+                  ? row.status === "current"
+                  : withoutRow(c) === "member";
+              });
               const rowCells: React.ReactNode[] = [
                 <div
                   key={`${org.orgId}-name`}
@@ -212,7 +227,15 @@ export function CompareInternational({
                         )}
                       </span>
                     ) : (
-                      <span className="compare-intl-nonmember">—</span>
+                      <span
+                        className={
+                          withoutRow(c) === "member"
+                            ? "compare-intl-member"
+                            : "compare-intl-nonmember"
+                        }
+                      >
+                        {WITHOUT_ROW_LABEL[withoutRow(c)]}
+                      </span>
                     )}
                   </div>,
                 );

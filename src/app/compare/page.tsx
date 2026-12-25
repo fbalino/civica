@@ -349,6 +349,7 @@ export default async function ComparePage({
         slug: jurisdiction.slug,
         name: jurisdiction.name,
         iso2: jurisdiction.iso2,
+        iso3: jurisdiction.iso3,
       },
       seriesColor: seriesColorFor(i),
     }),

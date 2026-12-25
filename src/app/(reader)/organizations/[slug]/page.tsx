@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import {
   getOrganizationBySlug,
-  getMembersOfOrg,
   getMemberCount,
   getOrgMemberCountryFallback,
   ORGANIZATIONS,
@@ -17,11 +16,8 @@ import {
 } from "@/components/atlas/organizations";
 import type { OrgDetail, OrgGroup } from "@/components/atlas/organizations";
 import { withOg } from "@/lib/og";
-import {
-  ORGANIZATION_MEMBERSHIP_RETRIEVED_AT,
-  ORGANIZATION_MEMBERSHIP_SOURCES,
-  releaseOrganizationMembership,
-} from "@/lib/organizations/membership-release";
+import { ORGANIZATION_MEMBERSHIP_SOURCES } from "@/lib/organizations/membership-release";
+import { organizationRoster } from "@/lib/organizations/roster";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -42,7 +38,11 @@ export async function generateMetadata({
   const org = getOrganizationBySlug(slug);
   if (!org) return { title: "Organization Not Found" };
   const title = `${org.name} — ${ORG_TYPE_LABEL[org.type]}`;
-  const description = `${org.fullName}: ${ORG_TYPE_LABEL[org.type].toLowerCase()} profile with membership map, regional breakdown, and full member list on Civica Atlas.`;
+  const description = `${org.fullName}: ${ORG_TYPE_LABEL[org.type].toLowerCase()} profile with ${
+    organizationRoster(org.id).coverage === "complete"
+      ? "its full member list, membership map, and regional breakdown"
+      : "the member countries recorded so far and their source"
+  } on Civica Atlas.`;
   return {
     title,
     description,
@@ -70,27 +70,25 @@ export default async function OrgDetailPage({
   if (!org) notFound();
 
   const { countries } = await loadAtlasData();
-  const membersRaw = getMembersOfOrg(org.id);
-  const members = membersRaw
+  const roster = organizationRoster(org.id);
+  const members = roster.members
     .map((m) => {
       const c = countries.find((x) => x.id === m.countryId);
       const fallback = c ? null : getOrgMemberCountryFallback(m.countryId);
       if (!c && !fallback) return null;
-      const released = releaseOrganizationMembership(m);
       return {
         id: c?.id ?? fallback!.id,
         name: c?.name ?? fallback!.name,
         slug: c?.slug ?? fallback!.slug,
         region: c?.region ?? fallback!.region,
-        joinYear: released.joinYear,
-        role: m.role ?? null,
+        joinYear: m.joinYear,
+        role: m.role,
         inAtlas: !!c,
-        status: released.status,
-        endYear: released.endYear,
+        status: m.status,
+        endYear: m.endYear,
       };
     })
-    .filter((m): m is NonNullable<typeof m> => m !== null)
-    .sort((a, b) => (a.joinYear ?? 0) - (b.joinYear ?? 0));
+    .filter((m): m is NonNullable<typeof m> => m !== null);
 
   const detail: OrgDetail = {
     organization: {
@@ -108,7 +106,8 @@ export default async function OrgDetailPage({
     members,
     membershipSource: {
       ...ORGANIZATION_MEMBERSHIP_SOURCES[org.id],
-      retrievedAt: ORGANIZATION_MEMBERSHIP_RETRIEVED_AT,
+      coverage: roster.coverage,
+      retrievedAt: roster.retrievedAt,
     },
   };
 

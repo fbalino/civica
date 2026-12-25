@@ -73,6 +73,14 @@ export function OrgDetailPanel({
   const currentMembers = detail.members.filter((m) => m.status !== "withdrawn");
   const formerMembers = detail.members.filter((m) => m.status === "withdrawn");
 
+  // A selected roster names only the members Civica has checked, so nothing
+  // may be inferred from who is missing: no shares, no "not a member".
+  const isComplete = detail.membershipSource.coverage === "complete";
+  const absentLabel = isComplete ? "Not a member" : "Not recorded here";
+  const absentFill = isComplete
+    ? "var(--atlas-paper-3)"
+    : "url(#organization-not-recorded)";
+
   const founding = currentMembers.filter(
     (m) => (m.role ?? "").toLowerCase() === "founding",
   ).length;
@@ -109,10 +117,14 @@ export function OrgDetailPanel({
   const hqLine = o.hqCountry ? `HQ ${o.hqCountry.toUpperCase()}` : null;
   const eyebrowTail = [foundedLine, hqLine].filter(Boolean).join(" · ");
   const membershipMapTitle = `${o.name} current membership map`;
-  const membershipMapDescription = `${highlightedCount} current members are highlighted. The full member list below supplies the country, join-year, role, and withdrawn-membership information without requiring map use.`;
+  const membershipMapDescription = isComplete
+    ? `All ${highlightedCount} current members are highlighted. The member list below gives each country, its join year and role where recorded, and withdrawn memberships.`
+    : `${highlightedCount} of ${o.memberCount} members are recorded here and highlighted. Hatched countries are not recorded here and may be members. The list below names the recorded members.`;
 
   const sortedMembers = [...detail.members].sort(
-    (a, b) => (a.joinYear ?? 9999) - (b.joinYear ?? 9999),
+    (a, b) =>
+      (a.joinYear ?? 9999) - (b.joinYear ?? 9999) ||
+      a.name.localeCompare(b.name, "en"),
   );
 
   return (
@@ -150,39 +162,46 @@ export function OrgDetailPanel({
         </div>
       </div>
 
-      <div className="org-detail-content">
+      <div
+        className="org-detail-content"
+        style={{ "--org-color": typeVar } as CSSProperties}
+      >
         <Reveal as="div" className="org-stats" amount={0.4}>
           <div className="cell">
             <div className="k">Members</div>
             <div className="v">{o.memberCount}</div>
           </div>
           <div className="cell">
-            <div className="k">Shown in Atlas</div>
+            <div className="k">Recorded here</div>
             <div className="v">{highlightedCount}</div>
           </div>
-          <div className="cell">
-            <div className="k">Founding shown</div>
-            <div className="v">{founding}</div>
-          </div>
-          {formerMembers.length > 0 ? (
-            <div className="cell">
-              <div className="k">Former members</div>
-              <div className="v">{formerMembers.length}</div>
-            </div>
-          ) : (
-            <div className="cell">
-              <div className="k">Observers shown</div>
-              <div className="v">{observers}</div>
-            </div>
+          {[
+            ["Founding, recorded here", founding],
+            ["Former members", formerMembers.length],
+            ["Observers, recorded here", observers],
+          ].map(([label, count]) =>
+            count ? (
+              <div className="cell" key={label}>
+                <div className="k">{label}</div>
+                <div className="v">{count}</div>
+              </div>
+            ) : null,
           )}
         </Reveal>
 
         <div className="intl-section-head">
           Membership map{" "}
           <span>
-            {highlightedCount} of {o.memberCount} members shown in Civica
+            {highlightedCount} of {o.memberCount} members recorded here
           </span>
         </div>
+        {!isComplete ? (
+          <p className="org-map-note">
+            Civica has checked {highlightedCount} of {o.memberCount} members so
+            far. A hatched country is not recorded here; it may still be a
+            member.
+          </p>
+        ) : null}
         <Reveal as="div" className="intl-panel intl-panel--map" amount={0.2}>
           <svg
             viewBox="0 100 2000 800"
@@ -193,6 +212,23 @@ export function OrgDetailPanel({
           >
             <title id="organization-membership-map-title">{membershipMapTitle}</title>
             <desc id="organization-membership-map-description">{membershipMapDescription}</desc>
+            <defs>
+              <pattern
+                id="organization-not-recorded"
+                width="8"
+                height="8"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(45)"
+              >
+                <rect width="8" height="8" fill="var(--atlas-paper-3)" />
+                <line
+                  y2="8"
+                  stroke="var(--atlas-muted)"
+                  strokeWidth="2"
+                  strokeOpacity="0.5"
+                />
+              </pattern>
+            </defs>
             {mapLoaded
               ? mapPaths.map((p, i) => {
                   const isMember = !!(p.id && memberIds.has(p.id));
@@ -203,7 +239,7 @@ export function OrgDetailPanel({
                       data-id={p.id || undefined}
                       className={isMember ? "member" : ""}
                       style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
+                        fill: isMember ? typeVar : absentFill,
                         stroke: "var(--atlas-paper)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
@@ -230,7 +266,7 @@ export function OrgDetailPanel({
                     <path
                       d={data.d}
                       style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
+                        fill: isMember ? typeVar : absentFill,
                         stroke: "var(--atlas-paper)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
@@ -269,10 +305,29 @@ export function OrgDetailPanel({
               ))}
             </g>
           </svg>
+          <ul className="org-map-legend">
+            <li>
+              <span className="org-map-legend__member" aria-hidden="true" />
+              Member
+            </li>
+            <li>
+              <span
+                className={
+                  isComplete
+                    ? "org-map-legend__absent"
+                    : "org-map-legend__absent org-map-legend__absent--unknown"
+                }
+                aria-hidden="true"
+              />
+              {absentLabel}
+            </li>
+          </ul>
         </Reveal>
 
+        {isComplete ? (
+        <>
         <div className="intl-section-head">
-          Regional distribution <span>share of shown members</span>
+          Regional distribution <span>share of members</span>
         </div>
         <Reveal
           as="div"
@@ -306,11 +361,13 @@ export function OrgDetailPanel({
             );
           })}
         </Reveal>
+        </>
+        ) : null}
 
         <div className="intl-section-head">
-          Members{" "}
+          {isComplete ? "Members" : "Members recorded here"}{" "}
           <span>
-            join year ascending
+            by join year where recorded
             {formerMembers.length > 0
               ? ` · ${formerMembers.length} no longer members`
               : ""}
@@ -386,8 +443,8 @@ export function OrgDetailPanel({
           />
           <span>
             {detail.membershipSource.coverage === "complete"
-              ? "Complete checked roster in this release. "
-              : "Selected checked memberships; an absent country is not a non-membership claim. "}
+              ? "Every current member is listed. "
+              : `${highlightedCount} of ${o.memberCount} members recorded here; an absent country may still be a member. `}
             Source:{" "}
             <a
               href={detail.membershipSource.url}
@@ -406,7 +463,7 @@ export function OrgDetailPanel({
         </div>
         <ResearchVisualizationDisclosure
           title={`${o.name} membership map`}
-          description="The highlighted map is a geographic index of the roster. The full member list above is the complete nonvisual equivalent."
+          description="The highlighted map is a geographic index of the roster. The member list above is its text equivalent."
           sources={[
             {
               id: "civica_organization_roster_v1",
@@ -419,7 +476,7 @@ export function OrgDetailPanel({
           missingData={
             detail.membershipSource.coverage === "complete"
               ? "This checked release covers the organization roster; unmapped microstates are represented by markers when coordinates are available."
-              : "This is a selected checked roster. An absent country is not a non-membership claim."
+              : "This roster is partial. An absent country is not a non-membership claim, and no regional share is calculated from it."
           }
           dataAccess={{
             kind: "withheld",
