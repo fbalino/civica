@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { SourceCard } from "@/components/sources/SourceCard";
-import { dated, minus, yearText } from "@/lib/almanac/amount";
+import { asSet, dated, yearText } from "@/lib/almanac/amount";
 import type { Leaf } from "@/lib/almanac/read";
 import { growthMethodologyTooltip } from "@/lib/data/growth-methodology";
 import { factFormat, factNumber } from "@/lib/factbook/reconcile/fact-format";
@@ -79,10 +79,10 @@ export function PrintedByFactbook({ leaf, facts, bySex = false }: { leaf: Leaf; 
   const printed = dated(leaf.text);
   return (
     <span className="almanac-by">
-      CIA World Factbook: {minus(printed.text)}
+      CIA World Factbook: {asSet(printed.text)}
       {printed.year ? `, ${yearText(printed)}` : null}
       {factbookBasis(leaf, facts)}
-      {bySex ? ". Of this:" : null}
+      {bySex ? "; of this:" : null}
     </span>
   );
 }

@@ -172,3 +172,11 @@ test("a cabinet puts the senior posts first and one person once", () => {
   const rows = [row("Ann Able", "Min. of Culture"), row("Bea Best", "Min. of Finance"), row("Cat Cole", "Min. of Foreign Affairs"), row("Dan DOVE, Dr.", "Min. of Civil Defense"), row("Bea Best", "Dep. Prime Min.")];
   assert.deepEqual(cabinetOf(rows).map(({ person, role }) => `${person}: ${role}`), ["Bea Best: Deputy Prime Minister; Finance", "Cat Cole: Foreign Affairs", "Ann Able: Culture", "Dan Dove: Civil Defense"]);
 });
+
+test("the Almanac writes every date month first, as the rest of the page does", () => {
+  none("dates", ({ slug, government }) => {
+    if (!government) return false;
+    const text = renderToStaticMarkup(createElement(Almanac, { place: slug, sections: { government }, facts: {}, retrievedAt: EDITION })).replace(/<[^>]+>/g, " ");
+    return text.match(/\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/)?.[0];
+  });
+});

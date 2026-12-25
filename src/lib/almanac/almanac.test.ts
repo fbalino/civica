@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { amount, dated, splitFigure } from "./amount";
+import { amount, dated, splitFigure, together } from "./amount";
 import { buildAlmanac, leavesInOrder } from "./build";
 import { readSection } from "./read";
 import { leavesOf, rowOf, type Row } from "./rows";
@@ -23,7 +23,7 @@ test("reads the text, the note beside it, and fields inside fields", () => {
 
 test("keeps paragraphs, decodes characters, and uses Civica's name for the Gulf of Mexico", () => {
   const [entry] = readSection("geography", { Coastline: text("Yamand&uacute;<br><br>Gulf of America, 10/27/2024") });
-  assert.equal(entry.leaves[0].text, "Yamandú\nGulf of Mexico, 27 October 2024");
+  assert.equal(entry.leaves[0].text, "Yamandú\nGulf of Mexico, October 27, 2024");
 });
 
 test("addresses keep their first letter", () => {
@@ -46,7 +46,7 @@ test("a figure is an amount only when it is the whole value", () => {
 
 test("a long value splits into a figure and its unit", () => {
   assert.deepEqual(splitFigure("8.5 micrograms per cubic meter"), ["8.5", "micrograms per cubic meter"]);
-  assert.deepEqual(splitFigure("25 August 1825 (from Brazil)"), ["25 August 1825", "from Brazil"]);
+  assert.deepEqual(splitFigure("August 25, 1825 (from Brazil)"), ["August 25, 1825", "from Brazil"]);
   assert.deepEqual(splitFigure("Cerro Catedral 514 m"), ["Cerro Catedral 514 m", ""]);
 });
 
@@ -165,4 +165,13 @@ test("only the latest year of a run is the fact Civica reconciles", () => {
   const row = subjects[0].themes[0].columns[0][0];
   assert.deepEqual(leavesOf(row).map(({ factKey }) => factKey), [undefined, "public_debt_pct_gdp"]);
   assert.deepEqual(printed(row), ["60% of GDP", "62% of GDP"]);
+});
+
+test("a number and its unit stay on one line, and the amount is still read from the plain text", () => {
+  assert.equal(together("Cerro Catedral 514 m"), "Cerro Catedral 514\u00a0m");
+  assert.equal(together("Argentina 541 km; Brazil 1,050 km"), "Argentina 541\u00a0km; Brazil 1,050\u00a0km");
+  assert.equal(together("total: 176,215 sq km"), "total: 176,215\u00a0sq\u00a0km");
+  assert.equal(together("$2.64 billion"), "$2.64\u00a0billion");
+  assert.equal(together("5 members in 3 chambers"), "5 members in 3 chambers");
+  assert.deepEqual(amount("$2.64 billion"), { value: 2.64e9, unit: "$" });
 });

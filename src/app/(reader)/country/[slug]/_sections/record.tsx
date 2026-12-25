@@ -154,7 +154,7 @@ export function recordSection({ name, iso2, iso3, official, status, government, 
           term,
           value: (
             <>
-              <SourceCard source={factSourceRefOf(output, key)} label={term} value={shown.display} href={href} />{unit ? ` ${unit}` : null} <span className="country-record__when">{saidBy(shown)}</span>
+              <SourceCard source={factSourceRefOf(output, key)} label={term} value={shown.display} href={href} />{unit ? `\u00a0${unit}` : null} <span className="country-record__when">{saidBy(shown)}</span>
               {marked(noteOfSource(output.canonical.sourceId))}
             </>
           ),
