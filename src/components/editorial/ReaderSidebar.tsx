@@ -35,7 +35,7 @@ export function ReaderSidebar({
   useRevealTarget();
   // A list longer than its rail, or a sliding row on a phone: it fades where there is more, and keeps the current entry in sight.
   const listRef = useRef<HTMLOListElement>(null);
-  const { onScroll, attributes } = useHiddenEdges(listRef);
+  const { onScroll, attributes } = useHiddenEdges(listRef, { down: true });
   useEffect(() => {
     const list = listRef.current;
     const link = list?.querySelector<HTMLElement>(".is-active");
