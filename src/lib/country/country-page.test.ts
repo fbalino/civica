@@ -70,6 +70,7 @@ test("the next election is the earliest from any source, and a published date st
   const { ahead } = electionLines([inHouse("House", "2024 House election", "2024-04-19", "historical"), inHouse("House", "Next House election", "2029-04-19", "projection_due")], { place: "Ardenia", today: "2026-12-25", edition: EDITION, chambers: HOUSES, factbookExpected: [expectation("executive", "Presidential election", "2027-07", "indirect"), expectation("lower", "House election", "2029-04")] });
   assert.deepEqual(ahead.map(({ name, date, state }) => [name, date, state]), [["Presidential election", "2027-07", "expected"], ["House election", "2029-04", "expected"]]);
   assert.equal(votesInWords(nextElections(ahead)), "Presidential election (indirect)");
+  assert.equal(votesInWords(["Presidential", "Parliamentary", "Senate"].map((name) => ({ ...ahead[0], how: null, name: `${name} election` })), true), "presidential, parliamentary and Senate elections");
 });
 
 test("an expectation falls once its office has voted again, and is due once its date is behind", () => {
@@ -148,6 +149,13 @@ test("a body filled on the day the Factbook gives an appointed one is that body,
   const government = { "Legislative branch": chamberEntry({ "legislature name": "Advisory Council", "number of seats": "194 (all appointed)", "most recent election date": "1 May 2025" }) };
   const how = (date: string) => outlookOf(government, [inHouse("House", "2025 House election", date, "historical")]).held[0].how;
   assert.deepEqual([how("2025-05-01"), how("2026-05-31")], [APPOINTED, null]);
+});
+
+test("a head of government a parliament or a committee chooses is not said to be voted for by the people", () => {
+  const next = (date: string, process: string) => factbookVotes({ "Executive branch": chamberEntry({ "expected date of next election": date, "election/appointment process": process }) }, "expected date of next election", true).map(({ name, how }) => [name, how]);
+  assert.deepEqual(next("president: March 2028 chancellor: May 2029", "president directly elected by simple-majority popular vote; following the federal election, the party with the most members usually elects the chancellor, who is appointed by the president"), [["Presidential election", null], ["Vote for chancellor", "indirect"]]);
+  assert.deepEqual(next("2029", "the monarchy is hereditary; following legislative elections, the Parliament usually elects the leader of the majority party as the prime minister"), [["Vote for head of government", "indirect"]]);
+  assert.deepEqual(next("chief executive: 2029", "chief executive chosen by a 400-member Election Committee for a 5-year term"), [["Vote for chief executive", "indirect"]]);
 });
 
 test("a president chosen by a parliament is not said to have been voted for, also where the Factbook dates no vote", () => {

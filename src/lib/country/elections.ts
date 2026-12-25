@@ -360,7 +360,7 @@ export function votesInWords(lines: readonly ElectionLine[], inside = false): st
   const said = how.map(({ how: by, names }) => {
     const elections = names.filter((name) => / election$/.test(name)).map((name) => name.replace(/ election$/, "")).sort((a, b) => Number(b === "Presidential") - Number(a === "Presidential"));
     const votes = names.filter((name) => !/ election$/.test(name));
-    const own = [...(elections.length > 0 ? [`${joinWords(elections)} election${elections.length > 1 ? "s" : ""}`] : []), ...votes.map(lowerFirst)];
+    const own = [...(elections.length > 0 ? [`${joinWords(elections.map((name, i) => (i === 0 ? name : insideSentence(name))))} election${elections.length > 1 ? "s" : ""}`] : []), ...votes.map(lowerFirst)];
     return `${joinWords(own)}${by ? ` (${by})` : ""}`;
   });
   const all = joinWords(said);

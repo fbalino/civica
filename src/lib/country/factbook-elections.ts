@@ -81,7 +81,7 @@ const OFFICE = /\b(president of (?:New Caledonia|(?:the )?Territorial Council)|T
 /** Which office the executive's vote fills, and whether voters fill it themselves. */
 function executiveVote(government: unknown, label: string | null, isOwnState: boolean): { name: string; how: string | null } {
   const process = lineOf(government, "Executive branch", "election/appointment process") ?? "";
-  const clauses = process.replace(/\s*\([^)]*\)/g, "").split(/;\s*/).filter((clause) => /\belected\b/i.test(clause) && !/^(?:previously|formerly|prior to)\b/i.test(clause));
+  const clauses = process.replace(/\s*\([^)]*\)/g, "").split(/;\s*/).filter((clause) => /\b(?:elected|elects|chosen by)\b/i.test(clause) && !/^(?:previously|formerly|prior to)\b/i.test(clause));
   const officeIn = (clause: string) => {
     // "Following elections, the monarch proposes as president…, who is elected by Congress": not a head of state.
     if (/^following\b/i.test(clause)) return "head of government";
@@ -90,9 +90,11 @@ function executiveVote(government: unknown, label: string | null, isOwnState: bo
   };
   // The vote for the president of France or of the United States is not a territory's own.
   const own = clauses.filter((clause) => isOwnState || !/French president|^president and vice president\b|National People/i.test(clause));
-  const clause = own.find((each) => label !== null && officeIn(each) === label) ?? (label === null || !isOwnState ? own[0] : undefined);
+  // "Following the parliamentary election, the largest party usually elects the chancellor" names the office after the verb.
+  const elects = (each: string) => label !== null && new RegExp(`\\belects [^,]*\\b${label}\\b`, "i").test(each);
+  const clause = own.find((each) => label !== null && (officeIn(each) === label || elects(each))) ?? (label === null || !isOwnState ? own[0] : undefined);
   const office = label === "gubernatorial" ? "governor" : (label ?? (clause ? officeIn(clause) : null));
-  const byAnotherBody = /\bindirectly elected\b|\belected (?:for [^,]*? )?by (?:(?:its|the|an?) )?(?:\p{Lu}|\d+-member|electoral college|members|and from)/u;
+  const byAnotherBody = /\bindirectly elected\b|\belects\b|\b(?:elected|chosen) (?:for [^,]*? )?by (?:(?:its|the|an?) )?(?:\p{Lu}|\d+-member|electoral college|members|and from)/u;
   const direct = clause === undefined || !byAnotherBody.test(clause);
   const how = direct ? null : /electors chosen from each state/i.test(clause) ? "through electors" : "indirect";
   if (office === "president" || office === "presidential" || office === "presidency") return { name: "Presidential election", how };
