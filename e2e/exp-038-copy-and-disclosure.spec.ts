@@ -1,4 +1,5 @@
 import {
+  needsRecords,
   expect,
   measureHorizontalOverflow,
   setTheme,
@@ -121,16 +122,6 @@ for (const viewport of [
       ),
     ).toBeVisible();
 
-    await page.goto("/governance-evidence/andorra", {
-      waitUntil: "domcontentloaded",
-    });
-    await expect(
-      page.getByText(
-        "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot",
-        { exact: false },
-      ),
-    ).toBeVisible();
-
     await page.goto("/licensing", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByText(
@@ -159,11 +150,6 @@ for (const viewport of [
         { exact: false },
       ),
     ).toBeVisible();
-
-    await page.goto("/country/andorra/constitution", {
-      waitUntil: "domcontentloaded",
-    });
-    await expect(page.locator("main")).toBeVisible();
 
     expect((await measureHorizontalOverflow(page)).overflow).toBeLessThanOrEqual(
       1,
@@ -205,10 +191,6 @@ test("correction routes use the dedicated intake while contact and GitHub remain
   await expect(
     page.getByRole("heading", { name: "Report a data issue", level: 1 }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("group", { name: "Exact published record" }),
-  ).toBeVisible();
-
   await page.goto("/contact", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: "Contact the editors" }),
@@ -235,5 +217,21 @@ test("correction routes use the dedicated intake while contact and GitHub remain
     page.getByRole("link", { name: "report form", exact: true }),
   ).toHaveAttribute("href", "/report-data-issue");
 
+  expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
+});
+
+test("a country's evidence says its release was put together later, and its error report names a record", async ({ page, errors }) => {
+  needsRecords();
+  await page.goto("/governance-evidence/andorra", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByText(
+      "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot",
+      { exact: false },
+    ),
+  ).toBeVisible();
+  await page.goto("/country/andorra/constitution", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("main")).toBeVisible();
+  await page.goto("/report-data-issue", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("group", { name: "Exact published record" })).toBeVisible();
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
 });

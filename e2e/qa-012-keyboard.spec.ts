@@ -1,5 +1,6 @@
 /** QA-012 — keyboard journeys for canonical shared controls. */
 import {
+  needsRecords,
   test,
   expect,
   VIEWPORTS,
@@ -9,13 +10,6 @@ import { moreMenu, phoneMenu } from "./harness/navigation";
 
 const DESKTOP = VIEWPORTS.find((viewport) => viewport.name === "desktop")!;
 const MOBILE = VIEWPORTS.find((viewport) => viewport.name === "small-mobile")!;
-
-function requireControlledFixtureDatabase(): void {
-  test.skip(
-    process.env.E2E_PERFORMANCE_FIXTURE_DB !== "1",
-    "This representative route needs the controlled read-only fixture database.",
-  );
-}
 
 test.describe("QA-012 — keyboard journeys", () => {
   test("desktop More disclosure opens with Enter and restores focus on Escape", async ({
@@ -55,7 +49,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("country search supports option selection entirely from the keyboard", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/", { waitUntil: "networkidle" });
     const search = page.getByRole("combobox", {
       name: "Search countries and areas",
@@ -73,7 +67,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("segmented controls use roving focus and arrow-key selection", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
     await page.goto("/atlas", { waitUntil: "networkidle" });
     const layers = page.getByRole("radiogroup", { name: "Color the map by" });
@@ -91,7 +85,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   });
 
   test("a filter is the browser's own select, named by its label", async ({ page }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/parties", { waitUntil: "networkidle" });
     const region = page.getByRole("group", { name: "Filter parties" }).getByRole("combobox", { name: "Region" });
     await waitForReactHydration(region);
@@ -104,7 +98,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("sortable data tables respond to Enter and expose their new sort direction", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/rankings", { waitUntil: "networkidle" });
 
     const countryHeader = page
@@ -122,7 +116,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("indicator histories are one tab stop, read year by year with the arrow keys", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/country/switzerland/civica-data?section=longitudinal", {
       waitUntil: "networkidle",
     });
@@ -147,7 +141,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("a constitution's contents move the reader, and the focus, to the article", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/country/switzerland/constitution", { waitUntil: "networkidle" });
     const link = page.getByRole("navigation", { name: /Contents of the constitution/ }).locator("a").nth(1);
     const target = (await link.getAttribute("href"))?.slice(1);
@@ -160,7 +154,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("on a phone the bar over a country's data opens the sections, and Escape gives the focus back", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/country/switzerland/civica-data", { waitUntil: "networkidle" });
     const bar = page.locator(".place-bar button");
@@ -179,7 +173,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   });
 
   test("the way to a comparison opens on the comparison", async ({ page }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/country/japan/constitution", { waitUntil: "networkidle" });
     await page.getByRole("link", { name: "Compare it by topic" }).click();
     await expect(page).toHaveURL(/\/constitution\/japan\?view=compare$/);
@@ -187,7 +181,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   });
 
   test("an organization's members are links in a list, whatever the map can do", async ({ page }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/organizations/eu", { waitUntil: "networkidle" });
     const member = page.locator(".name-columns").getByRole("link", { name: "Austria" });
     await member.focus();
@@ -199,7 +193,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("map and lightbox dialogs trap focus and restore their launchers", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/country/switzerland", { waitUntil: "networkidle" });
 
     const mapTrigger = page.getByRole("button", {
@@ -232,7 +226,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   });
 
   test("citation formats change with the arrow keys", async ({ page }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/country/switzerland", { waitUntil: "networkidle" });
     await page.locator("details.cite-accordion > summary").press("Enter");
 
@@ -250,7 +244,7 @@ test.describe("QA-012 — keyboard journeys", () => {
   test("the world map is one stop, moves by arrow and letter, and keeps what Enter chooses", async ({
     page,
   }) => {
-    requireControlledFixtureDatabase();
+    needsRecords();
     await page.goto("/atlas", { waitUntil: "networkidle" });
     const map = page.locator("#atlas-map");
     const finder = map.getByRole("combobox", { name: "Find a country" });

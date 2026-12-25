@@ -261,7 +261,7 @@ export function FactbookAlmanac({
   );
 
   return (
-    <div className="factbook-landing">
+    <div>
       <PageHeader
         titleId="factbook-hero-title"
         title="Countries and territories"

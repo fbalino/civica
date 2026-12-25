@@ -1,8 +1,8 @@
 /** The home page and the directory: what a reader can do with the live records. */
-import { expect, test, waitForReactHydration } from "./harness/fixtures";
+import { expect, test, waitForReactHydration, needsRecords } from "./harness/fixtures";
 
 test.beforeEach(() => {
-  test.skip(process.env.E2E_PERFORMANCE_FIXTURE_DB !== "1", "These pages need the controlled read-only fixture database.");
+  needsRecords();
 });
 
 test("the tiles move between a map, classes, and the alphabet, and by arrow keys", async ({ page, errors }) => {

@@ -25,7 +25,7 @@ export function ConstitutionReader({ constitution, sourceRetrievedAt }: {
   const guide = readingGuide(outline);
   const labels = Object.fromEntries([...guide.stops, ...guide.parts].flatMap(({ topics }) => topics.map((topic) => [topic, getTopicLabel(topic)])));
   return (
-    <div className="constitution-reader">
+    <div>
       <DocumentFacts constitution={constitution} sourceRetrievedAt={sourceRetrievedAt} articleCount={outline.articleCount} onlyArticles={outline.onlyArticles} words={wordCount(outline.sections)} />
       <div className="constitution-reader-layout">
         <ConstitutionGuide country={constitution.name} slug={constitution.slug} entries={guide.entries} topics={guide.topics} topicCount={guide.topicCount} />

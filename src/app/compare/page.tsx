@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { IntentLink } from "@/components/IntentLink";
 import { CompareChambers } from "@/components/compare/CompareChambers";
 import { CompareConditions } from "@/components/compare/CompareConditions";
 import { CompareElections } from "@/components/compare/CompareElections";
@@ -376,9 +377,9 @@ function ComparisonSections({
 
         <nav className="editorial-footer-nav" aria-label="Where to go next">
           {places.map(({ slug, name }) => (
-            <Link key={slug} href={`/country/${slug}`}>
+            <IntentLink key={slug} href={`/country/${slug}`}>
               {name}
-            </Link>
+            </IntentLink>
           ))}
           <Link href="/governance-evidence">Governance evidence for every country</Link>
           <Link href="/rankings">Every country, one measure at a time</Link>

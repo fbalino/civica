@@ -31,18 +31,16 @@ const LINK_TO_ANYWHERE = [
   "src/components/editorial/SegmentedControl.tsx",
 ];
 
-/**
- * Under Index change control, so they change with its next record. Each links
- * a page to the few countries it is about.
- */
-const NOT_YET = ["src/app/compare/page.tsx", "src/app/governance-evidence/[country]/page.tsx"];
-
 const isPrivate = (file: string) => /\/\((admin|coding|coding-auth)\)\//.test(file);
 /** Every opening `<Link …>` tag that says nothing about prefetching. */
 const plainLinks = (source: string) =>
   [...source.matchAll(/<Link\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/g)].map(([tag]) => tag).filter((tag) => !/\bprefetch=/.test(tag));
+/** Pages of their own under such a prefix, such as /country/methodology/reconciliation. */
+const WRITTEN_OUT = new Set(globSync("src/app/**/page.tsx").map((file) => file.replace(/^src\/app|\/page\.tsx$/g, "").replace(/\/\([^)]+\)/g, "")));
 const leadsOnDemand = (tag: string) =>
-  ON_DEMAND.some((prefix) => tag.includes(`\`${prefix}\${`)) || PATH_WRITERS.some((name) => tag.includes(`${name}(`));
+  ON_DEMAND.some((prefix) => tag.includes(`\`${prefix}\${`)) ||
+  PATH_WRITERS.some((name) => tag.includes(`${name}(`)) ||
+  [...tag.matchAll(/\bhref=(?:\{\s*)?["'`]([^"'`?#$]+)/g)].some(([, href]) => ON_DEMAND.some((prefix) => href.startsWith(prefix) && href !== prefix) && !WRITTEN_OUT.has(href));
 
 test("the routes rendered on their first visit are found", () => {
   for (const prefix of ["/country/", "/constitution/", "/organizations/", "/governance-evidence/", "/civica-conditions/releases/"]) {
@@ -50,11 +48,16 @@ test("the routes rendered on their first visit are found", () => {
   }
 });
 
+test("a link to such a page is known by its address, whether computed or written out", () => {
+  for (const tag of ["<Link href={`/country/${slug}`}>", '<Link className="link-plain" href="/country/uruguay">', '<Link href={"/country/uruguay/civica-data"}>', '<Link href="/organizations/nato#members">']) assert.ok(leadsOnDemand(tag), tag);
+  for (const tag of ['<Link href="/country">', '<Link href="/country/methodology/reconciliation">', '<Link href="/organizations">']) assert.ok(!leadsOnDemand(tag), tag);
+});
+
 test("no link in view renders a page that nobody opened", () => {
   const offenders = globSync("src/**/*.tsx")
     .filter((file) => !isPrivate(file) && plainLinks(read(file)).some(leadsOnDemand))
     .sort();
-  assert.deepEqual(offenders, NOT_YET, "use IntentLink, or prefetch={false} in a list of many");
+  assert.deepEqual(offenders, [], "use IntentLink, or prefetch={false} in a list of many");
 });
 
 test("shared parts that link to anywhere do not prefetch what is in view", () => {

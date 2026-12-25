@@ -88,7 +88,7 @@ function Lists({ slug, country, entries, topics, topicCount, current }: Constitu
   const [view, setView] = useState<View>("contents");
   const untitled = entries.some((entry) => entry.about !== null || entry.entries.some(({ about }) => about !== null));
   return (
-    <div className="constitution-guide__lists" data-view={view}>
+    <div data-view={view}>
       <SegmentedControl ariaLabel="Find your place by" value={view} options={VIEWS} onChange={setView} />
       <div data-list="contents">
         <Entries entries={entries} current={current} spread={entries.length <= FEW_PARTS} />
@@ -126,7 +126,7 @@ const Entry = memo(function Entry({ entry: { id, name, note, about, articles, en
       </a>
       {entries.length > 0 ? <Entries entries={entries} current={current} /> : null}
       {articles.length > 1 ? (
-        <ol className={titled ? "constitution-guide__articles" : "constitution-guide__numbers"} aria-label={`Articles in ${name}`}>
+        <ol className={titled ? undefined : "constitution-guide__numbers"} aria-label={`Articles in ${name}`}>
           {articles.map(({ id: at, number, title }) => (
             <li key={`${at} ${number}`}>
               <a href={`#${at}`} data-close="">

@@ -1,5 +1,6 @@
 /** Browser contract for the canonical page-width and country-directory system. */
 import {
+  needsRecords,
   test,
   expect,
   measureHorizontalOverflow,
@@ -16,6 +17,7 @@ for (const viewport of [
       page,
       errors,
     }) => {
+      needsRecords();
       await page.setViewportSize({
         width: viewport.width,
         height: viewport.height,
@@ -89,31 +91,33 @@ for (const viewport of [
   }
 }
 
-test("side columns take their widths from the shared tokens", async ({ page, errors }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const RAIL = 240;
-  const CONTEXT = 320;
-  for (const { route, shell, first, last } of [
-    { route: "/methodology", shell: ".methodology-layout", first: RAIL },
-    { route: "/country/andorra/constitution", shell: ".constitution-reader-layout", first: RAIL, last: CONTEXT },
-    { route: "/constitution/united-states", shell: ".constitution-reader-layout", first: RAIL, last: CONTEXT },
-  ]) {
+const RAIL = 240;
+const CONTEXT = 320;
+for (const { route, shell, first, last, records } of [
+  { route: "/methodology", shell: ".methodology-layout", first: RAIL, records: false },
+  { route: "/country/andorra/constitution", shell: ".constitution-reader-layout", first: RAIL, last: CONTEXT, records: true },
+  { route: "/constitution/united-states", shell: ".constitution-reader-layout", first: RAIL, last: CONTEXT, records: true },
+]) {
+  test(`${route} takes its side columns from the shared tokens`, async ({ page, errors }) => {
+    needsRecords(records);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route, { waitUntil: "domcontentloaded" });
     const element = page.locator(shell);
-    await expect(element, route).toBeVisible();
+    await expect(element).toBeVisible();
     const columns = await element.evaluate((node) =>
       getComputedStyle(node).gridTemplateColumns.split(" ").map(Number.parseFloat),
     );
-    if (first) expect(columns[0], `${route} ${shell}`).toBe(first);
-    if (last) expect(columns.at(-1), `${route} ${shell}`).toBe(last);
-  }
-  expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
-});
+    expect(columns[0]).toBe(first);
+    if (last) expect(columns.at(-1)).toBe(last);
+    expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
+  });
+}
 
 test("country reference shells use the compact rail at tablet width", async ({
   page,
   errors,
 }) => {
+  needsRecords();
   await page.setViewportSize({ width: 900, height: 900 });
 
   await page.goto("/country/andorra/constitution", {

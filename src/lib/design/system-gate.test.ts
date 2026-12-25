@@ -123,13 +123,26 @@ const BAD_PARTS: [jsx: string, rule: SystemRule][] = [
   ['<button type="button" onClick={go}>Go</button>', "plain-button"],
   ["<svg><motion.path d={line(points)} /></svg>", "chart-outside-kit"],
   ["<i style={{ transform: `scaleX(${share})` }} />", "chart-outside-kit"],
+  ['<i style={{ width: share + "%" }} />', "chart-outside-kit"],
+  ["<i style={{ width: pct(share) }} />", "chart-outside-kit"],
+  ["<i style={{ height: share * 2 }} />", "chart-outside-kit"],
+  ["<i style={{ flexGrow: share }} />", "chart-outside-kit"],
+  ["<svg><rect {...mark} /></svg>", "chart-outside-kit"],
+  ['<svg><g transform={`translate(${x} 0)`}><rect width="4" height="4" /></g></svg>', "chart-outside-kit"],
+  ['<div role="button" tabIndex={0} onClick={go}>Go</div>', "hand-made"],
+  ['<div role="table"><div role="row" /></div>', "hand-made"],
   ["<i style={{ background: `conic-gradient(red ${share}turn, blue 0)` }} />", "chart-outside-kit"],
 ];
 for (const [jsx, rule] of BAD_PARTS) {
   test(`${rule}: ${jsx}`, () => {
-    assert.deepEqual(rulesFor({ "src/components/parties/Bad.tsx": `export function Bad() { return ${jsx}; }` }), [rule]);
+    assert.deepEqual(rulesFor({ "src/components/parties/Bad.tsx": `const pct = (n) => \`\${n}%\`;\nexport function Bad() { return ${jsx}; }` }), [rule]);
   });
 }
+
+test("one drawing is one finding for its groups and labels, and one bar for its lengths", () => {
+  const code = "export function Bad() { return <><svg><g transform={at(x)}><text x={x}>a</text></g></svg><i style={{ left: `${x}%`, width: `${share}%` }} /></>; }";
+  assert.deepEqual(rulesFor({ "src/components/parties/Bad.tsx": code }), ["chart-outside-kit", "chart-outside-kit"]);
+});
 
 test("a drawing library outside the kit is a chart outside the kit", () => {
   const code = 'import { geoPath } from "d3-geo";';
@@ -143,7 +156,7 @@ test("icons, kit drawings, tests, and plain inputs are not findings", () => {
       "src/components/parties/Icon.tsx": 'export function Icon({ open }) { return <svg><path d={open ? "M0 0L4 4" : "M4 0L0 4"} /><rect x="1" width={8} /></svg>; }',
       "src/components/charts/time/Line.tsx": "function Line() { return <svg><path d={d} /></svg>; }",
       "src/components/parties/Icon.test.tsx": "render(<table />);",
-      "src/components/parties/Place.tsx": 'export function Place() { return <input type="hidden" style={{ left: x }} />; }',
+      "src/components/parties/Place.tsx": 'export function Place() { return <input type="hidden" style={{ left: x, width: size, height: open ? "100%" : undefined, flexGrow: 1 }} />; }',
     }),
     [],
   );

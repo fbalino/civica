@@ -133,46 +133,44 @@ export default async function PulseReviewQueuePage({
           <span className="admin-meta-sep">·</span>
           <span>{sla.legacyQuarantined} legacy quarantined</span>
         </p>
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Priority</th>
-                <th>Open</th>
-                <th>Escalation due</th>
-                <th>Past deadline</th>
-                <th>Oldest active age</th>
+        <Table>
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>Open</th>
+              <th>Escalation due</th>
+              <th>Past deadline</th>
+              <th>Oldest active age</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sla.byPriority.map((priority) => (
+              <tr key={priority.priority}>
+                <td>
+                  <Tag
+                    tone={
+                      priority.priority === "critical"
+                        ? "danger"
+                        : priority.priority === "urgent"
+                          ? "warning"
+                          : "none"
+                    }
+                  >
+                    {priority.priority}
+                  </Tag>
+                </td>
+                <td>{priority.open}</td>
+                <td>{priority.escalationDue}</td>
+                <td>{priority.breached}</td>
+                <td>
+                  {priority.oldestQueuedAt
+                    ? formatAge(priority.oldestQueuedAt, sla.generatedAt)
+                    : "None"}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {sla.byPriority.map((priority) => (
-                <tr key={priority.priority}>
-                  <td>
-                    <Tag
-                      tone={
-                        priority.priority === "critical"
-                          ? "danger"
-                          : priority.priority === "urgent"
-                            ? "warning"
-                            : "none"
-                      }
-                    >
-                      {priority.priority}
-                    </Tag>
-                  </td>
-                  <td>{priority.open}</td>
-                  <td>{priority.escalationDue}</td>
-                  <td>{priority.breached}</td>
-                  <td>
-                    {priority.oldestQueuedAt
-                      ? formatAge(priority.oldestQueuedAt, sla.generatedAt)
-                      : "None"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+            ))}
+          </tbody>
+        </Table>
         {!sla.dailyCompletenessEligible ? (
           <div className="admin-note">
             Daily-completeness wording is withheld while any review obligation
@@ -194,70 +192,68 @@ export default async function PulseReviewQueuePage({
           stub connector cannot appear operating without a successful latest
           retrieval, retained evidence, and registered rights.
         </p>
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Feed / state</th>
-                <th>Latest retrieval</th>
-                <th>Yield</th>
-                <th>Retained evidence</th>
-                <th>Observed scope / rights</th>
+        <Table>
+          <thead>
+            <tr>
+              <th>Feed / state</th>
+              <th>Latest retrieval</th>
+              <th>Yield</th>
+              <th>Retained evidence</th>
+              <th>Observed scope / rights</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sourceCoverage.feeds.map((feed) => (
+              <tr key={feed.feedId}>
+                <td>
+                  <span className="admin-row-primary">{feed.feedId}</span>
+                  <Tag
+                    tone={
+                      feed.state === "operating"
+                        ? "success"
+                        : feed.state === "degraded"
+                          ? "warning"
+                          : "none"
+                    }
+                  >
+                    {feed.state}
+                  </Tag>
+                </td>
+                <td>
+                  {formatTimestamp(feed.retrieval.latestAttemptAt)}
+                  <span className="admin-row-secondary">
+                    {feed.retrieval.successfulRuns} successful ·{" "}
+                    {feed.retrieval.failedRuns} failed
+                  </span>
+                </td>
+                <td>
+                  {feed.retrieval.latestFetched ?? "—"} fetched ·{" "}
+                  {feed.retrieval.latestYield ?? "—"} yielded ·{" "}
+                  {feed.retrieval.latestInserted ?? "—"} inserted
+                </td>
+                <td>
+                  {feed.evidence.retainedRows} rows
+                  <span className="admin-row-secondary">
+                    Latest {formatTimestamp(feed.evidence.lastDataAt)}
+                  </span>
+                </td>
+                <td>
+                  {feed.evidence.languages.join(", ") ||
+                    "No language observed"}
+                  {" · "}
+                  {feed.evidence.observedJurisdictions} jurisdictions
+                  <span className="admin-row-secondary">
+                    Rights{" "}
+                    {feed.rights
+                      .map(({ reviewStatus }) => reviewStatus)
+                      .join(", ") || "not registered"}
+                    . {feed.blindSpots.join(" ")}
+                  </span>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {sourceCoverage.feeds.map((feed) => (
-                <tr key={feed.feedId}>
-                  <td>
-                    <span className="admin-row-primary">{feed.feedId}</span>
-                    <Tag
-                      tone={
-                        feed.state === "operating"
-                          ? "success"
-                          : feed.state === "degraded"
-                            ? "warning"
-                            : "none"
-                      }
-                    >
-                      {feed.state}
-                    </Tag>
-                  </td>
-                  <td>
-                    {formatTimestamp(feed.retrieval.latestAttemptAt)}
-                    <span className="admin-row-secondary">
-                      {feed.retrieval.successfulRuns} successful ·{" "}
-                      {feed.retrieval.failedRuns} failed
-                    </span>
-                  </td>
-                  <td>
-                    {feed.retrieval.latestFetched ?? "—"} fetched ·{" "}
-                    {feed.retrieval.latestYield ?? "—"} yielded ·{" "}
-                    {feed.retrieval.latestInserted ?? "—"} inserted
-                  </td>
-                  <td>
-                    {feed.evidence.retainedRows} rows
-                    <span className="admin-row-secondary">
-                      Latest {formatTimestamp(feed.evidence.lastDataAt)}
-                    </span>
-                  </td>
-                  <td>
-                    {feed.evidence.languages.join(", ") ||
-                      "No language observed"}
-                    {" · "}
-                    {feed.evidence.observedJurisdictions} jurisdictions
-                    <span className="admin-row-secondary">
-                      Rights{" "}
-                      {feed.rights
-                        .map(({ reviewStatus }) => reviewStatus)
-                        .join(", ") || "not registered"}
-                      . {feed.blindSpots.join(" ")}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+            ))}
+          </tbody>
+        </Table>
       </section>
 
       <div className="admin-filters">
@@ -319,95 +315,93 @@ export default async function PulseReviewQueuePage({
           </p>
         </EmptyState>
       ) : (
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Country / headline</th>
-                <th>Dimension</th>
-                <th>Severity</th>
-                <th>Consensus</th>
-                <th className="num">SLA / age</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((event) => (
-                <AdminRow key={event.id}>
-                  <td>
-                    <Link
-                      href={`/admin/pulse-review/${event.id}`}
-                      className="admin-row-link"
-                    >
-                      <span className="admin-row-primary">
-                        {event.country.name}
-                        <span className="admin-cell-dots">
-                          {event.sourceIds.map((src) => (
-                            <SourceDot
-                              key={src}
-                              source={src}
-                              retrievedAt={null}
-                            />
-                          ))}
-                        </span>
+        <Table>
+          <thead>
+            <tr>
+              <th>Country / headline</th>
+              <th>Dimension</th>
+              <th>Severity</th>
+              <th>Consensus</th>
+              <th className="num">SLA / age</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((event) => (
+              <AdminRow key={event.id}>
+                <td>
+                  <Link
+                    href={`/admin/pulse-review/${event.id}`}
+                    className="admin-row-link"
+                  >
+                    <span className="admin-row-primary">
+                      {event.country.name}
+                      <span className="admin-cell-dots">
+                        {event.sourceIds.map((src) => (
+                          <SourceDot
+                            key={src}
+                            source={src}
+                            retrievedAt={null}
+                          />
+                        ))}
                       </span>
-                      <span className="admin-row-secondary">
-                        {event.headline}
-                      </span>
-                    </Link>
-                  </td>
-                  <td>
-                    <Tag>
-                      {DIMENSION_LABELS[event.dimension] ?? event.dimension}
-                    </Tag>
-                  </td>
-                  <td>
-                    <span className="admin-cell-chips">
-                      <Tag
-                      >
-                        {SEVERITY_LABELS[event.severityTier] ??
-                          event.severityTier}{" "}
-                        ·{" "}
-                        {event.severityValue > 0
-                          ? `+${event.severityValue}`
-                          : event.severityValue}
-                      </Tag>
-                      {event.pressFreedomScoreAtClassification != null ? (
-                        <Tag tone="warning">Legacy unversioned context</Tag>
-                      ) : null}
                     </span>
-                  </td>
-                  <td>
-                    {event.classifierAgreement === "all" ? (
-                      <Tag tone="success">3/3 agree</Tag>
-                    ) : event.classifierAgreement === "two_of_three" ? (
-                      <Tag>2/3 agree</Tag>
-                    ) : (
-                      <Tag tone="warning">No consensus</Tag>
-                    )}
-                  </td>
-                  <td className="num admin-cell-date">
-                    <Tag
-                      tone={
-                        event.complianceState.startsWith("breached")
-                          ? "danger"
-                          : event.complianceState === "escalation_due"
-                            ? "warning"
-                            : "none"
-                      }
-                    >
-                      {event.priority}
-                    </Tag>
                     <span className="admin-row-secondary">
-                      {formatAge(event.queuedAt, sla.generatedAt)} old · due{" "}
-                      {formatPublicDate(event.dueAt, "long")}
-                      {event.exceptionActive ? " · exception active" : ""}
+                      {event.headline}
                     </span>
-                  </td>
-                </AdminRow>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+                  </Link>
+                </td>
+                <td>
+                  <Tag>
+                    {DIMENSION_LABELS[event.dimension] ?? event.dimension}
+                  </Tag>
+                </td>
+                <td>
+                  <span className="admin-cell-chips">
+                    <Tag
+                    >
+                      {SEVERITY_LABELS[event.severityTier] ??
+                        event.severityTier}{" "}
+                      ·{" "}
+                      {event.severityValue > 0
+                        ? `+${event.severityValue}`
+                        : event.severityValue}
+                    </Tag>
+                    {event.pressFreedomScoreAtClassification != null ? (
+                      <Tag tone="warning">Legacy unversioned context</Tag>
+                    ) : null}
+                  </span>
+                </td>
+                <td>
+                  {event.classifierAgreement === "all" ? (
+                    <Tag tone="success">3/3 agree</Tag>
+                  ) : event.classifierAgreement === "two_of_three" ? (
+                    <Tag>2/3 agree</Tag>
+                  ) : (
+                    <Tag tone="warning">No consensus</Tag>
+                  )}
+                </td>
+                <td className="num admin-cell-date">
+                  <Tag
+                    tone={
+                      event.complianceState.startsWith("breached")
+                        ? "danger"
+                        : event.complianceState === "escalation_due"
+                          ? "warning"
+                          : "none"
+                    }
+                  >
+                    {event.priority}
+                  </Tag>
+                  <span className="admin-row-secondary">
+                    {formatAge(event.queuedAt, sla.generatedAt)} old · due{" "}
+                    {formatPublicDate(event.dueAt, "long")}
+                    {event.exceptionActive ? " · exception active" : ""}
+                  </span>
+                </td>
+              </AdminRow>
+            ))}
+          </tbody>
+        </Table>
       )}
 
       {totalPending > limit ? (

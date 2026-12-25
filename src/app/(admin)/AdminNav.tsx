@@ -114,7 +114,7 @@ export function AdminNav({ counts }: { counts: AdminCounts }) {
               }`}
               aria-current={isActive(pathname, s.href) ? "page" : undefined}
             >
-              <span className="admin-nav-label">{s.label}</span>
+              <span>{s.label}</span>
               <CountBadge count={s.count} attention={s.attention} />
             </Link>
           </li>
@@ -131,7 +131,7 @@ export function AdminNav({ counts }: { counts: AdminCounts }) {
                 isActive(pathname, "/admin/pulse-coding") ? " is-active" : ""
               }`}
             >
-              <span className="admin-nav-label">Independent coding</span>
+              <span>Independent coding</span>
               <CountBadge count={counts.codingReady} attention />
             </Link>
           </li>
@@ -149,7 +149,7 @@ export function AdminNav({ counts }: { counts: AdminCounts }) {
                   : ""
               }`}
             >
-              <span className="admin-nav-label">Audit log</span>
+              <span>Audit log</span>
             </Link>
           </li>
         </ul>

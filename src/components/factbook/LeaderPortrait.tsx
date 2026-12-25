@@ -5,32 +5,13 @@ import { wikimediaUrl } from "@/lib/data/country-photos";
 import { Tooltip } from "@/components/editorial/Tooltip";
 
 /*
- * LeaderPortrait — the portrait for a principal-leadership card.
+ * A leader's official portrait, from Wikimedia Commons by its stored file name.
  *
- * Renders the Wikidata P18 portrait (P2 enrichment) as an <img> built from the
- * stored Commons FILE NAME via wikimediaUrl(file, size) — the same
- * hotlink-the-CDN approach the country photo galleries use. Falls back to the
- * existing monogram avatar when:
- *   - photoFile is null (no free portrait for this leader), OR
- *   - the Commons file 404s / fails to load at render time.
+ * Without a file, or when the file does not load, the initials stand in the same
+ * square-cornered 4:5 frame. The picture is held at the top, where the face is.
+ * The tooltip gives the name, the office, and the photo credit the license asks for.
  *
- * FRAME: a rectangular, portrait-oriented (4:5, taller than wide) card with a
- * hairline border and a small rounded-rectangle radius (--radius-md) — NOT a
- * circle and NOT a hard square. Official portraits sit high in frame, so the
- * photo is `object-fit: cover` anchored `top center` to keep the head/face from
- * clipping. The monogram fallback fills the SAME rectangular frame so present
- * and absent portraits read consistently.
- *
- * HOVER: the portrait carries the canonical <Tooltip> primitive — an INSTANT,
- * design-system tooltip (no slow native `title`). It shows the person's name and
- * office, and, when a portrait is present, the photo credit line beneath (the
- * legally/ethically required attribution) — so credit is surfaced without an
- * ellipsised caption or a native-title delay. Keyboard-focusable and touch-
- * operable via the <Tooltip> trigger.
- *
- * Client component ONLY because the image needs an onError fallback; the
- * monogram path is otherwise identical to the prior server-rendered avatar,
- * so a leader without a portrait still renders the monogram (and its tooltip).
+ * It is a client component only for the image that fails to load.
  */
 
 function initialsOf(name: string): string {
@@ -81,7 +62,7 @@ export function LeaderPortrait({
   const tip = (
     <span className="lead-portrait-tip">
       <span className="lead-portrait-tip-name">{personName}</span>
-      {office && <span className="lead-portrait-tip-office">{office}</span>}
+      {office && <span>{office}</span>}
       {showPhoto && credit && (
         <span className="lead-portrait-tip-credit">{credit}</span>
       )}

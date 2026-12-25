@@ -31,7 +31,7 @@ export function Tabs({ label, items, value, onChange }: { label: string; items: 
     list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus();
   };
   return (
-    <div className="tabs">
+    <div>
       <div ref={list} className="tabs__list" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {items.map((item) => (
           <button

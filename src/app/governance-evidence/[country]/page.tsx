@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IntentLink } from "@/components/IntentLink";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/editorial/Button";
@@ -146,7 +147,7 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
         </FigureSection>
 
         <nav className="editorial-footer-nav" aria-label="Where to go next">
-          <Link href={`/country/${country.slug}`}>{country.name}</Link>
+          <IntentLink href={`/country/${country.slug}`}>{country.name}</IntentLink>
           <Link href="/governance-evidence">All countries</Link>
           <Link href="/governance-change">Change over time</Link>
           <Link href="/licensing#reuse">Rights and reuse</Link>

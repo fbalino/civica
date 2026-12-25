@@ -281,8 +281,8 @@ function BeeSwarm({
         ))}
       </g>
       <g
-        fontSize="10"
-        fontWeight={500}
+        fontSize="var(--text-12)"
+        fontWeight="var(--weight-label)"
         fill="var(--ink-3)"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >

@@ -25,21 +25,14 @@
  * against a production build with no database, so:
  *   - every rejection that must happen before any database read runs there;
  *   - the cases that reach body validation sit behind the durable rate
- *     limiter, whose store is PostgreSQL. They need the fixture database
- *     (E2E_PERFORMANCE_FIXTURE_DB=1) and are reported as skipped without it;
+ *     limiter, whose store is PostgreSQL. They call needsRecords() and are
+ *     reported as skipped without a database;
  *   - in their place, CI proves the same endpoints refuse the request while
  *     that limiter is unreachable, instead of serving it unprotected.
  */
-import { test, expect } from "./harness/fixtures";
+import { test, expect, needsRecords } from "./harness/fixtures";
 
 const hasFixtureDatabase = process.env.E2E_PERFORMANCE_FIXTURE_DB === "1";
-
-function requireFixtureDatabase(): void {
-  test.skip(
-    !hasFixtureDatabase,
-    "This route reads PostgreSQL before it answers; it needs the fixture database.",
-  );
-}
 
 test.describe("QA-005 — public route sanity (positive control)", () => {
   test("a public route that needs no database answers an anonymous reader", async ({
@@ -53,7 +46,7 @@ test.describe("QA-005 — public route sanity (positive control)", () => {
   test("a real public /api/v1 route succeeds, proving the harness itself is reachable", async ({
     request,
   }) => {
-    requireFixtureDatabase();
+    needsRecords();
     // DAT-031: country reads require an explicit as_of selection; this is
     // a param-validation contract, not an auth gate, and confirms the
     // baseline "server is up and public reads work" before we assert that
@@ -65,7 +58,7 @@ test.describe("QA-005 — public route sanity (positive control)", () => {
   test("the same public route without as_of fails closed on a validation contract, not a 500", async ({
     request,
   }) => {
-    requireFixtureDatabase();
+    needsRecords();
     const res = await request.get("/api/v1/countries");
     expect(res.status()).toBe(400);
     const body = await res.json();
@@ -162,7 +155,7 @@ test.describe("QA-005 — pulse-coding-session routes reject unauthenticated req
 });
 
 test.describe("QA-005 — public-mutation intake routes reject malformed bodies before any write", () => {
-  test.beforeEach(requireFixtureDatabase);
+  test.beforeEach(() => needsRecords());
 
   test("POST /api/contact with malformed JSON returns 400 (or a genuine 429), never 500 or a silent write", async ({
     request,
@@ -219,7 +212,7 @@ test.describe("QA-005 — public-mutation intake routes reject malformed bodies 
 });
 
 test.describe("QA-005 — /api/chat abuse-control validation rejects before any model call", () => {
-  test.beforeEach(requireFixtureDatabase);
+  test.beforeEach(() => needsRecords());
 
   test("an empty message is rejected 400 before the Anthropic client is invoked", async ({
     request,

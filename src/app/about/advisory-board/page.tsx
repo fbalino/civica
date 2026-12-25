@@ -12,8 +12,8 @@ import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Tag } from "@/components/editorial/Tag";
 import { Notice, EmptyState } from "@/components/editorial/Notice";
 
-// Cached for a day; the daily operations.refresh-pages job re-renders it
-// after the day's imports (PLT-033).
+// Served from the page cache, which operations.refresh-pages rebuilds. The 30
+// days are a safety net; "Page caching" in AGENTS.md has the rule.
 export const revalidate = 2592000;
 
 const STATUS_LABEL: Record<string, string> = {

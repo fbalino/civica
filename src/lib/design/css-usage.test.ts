@@ -73,6 +73,24 @@ test("a route using a class from a stylesheet it never loads is uncovered", () =
   ]);
 });
 
+test("a class written in a className that no stylesheet names is undefined", () => {
+  const page = `export default function Page({ open, tone, extra }) {
+    return <main className="shell gone-1">
+      <i className={\`gone-2 badge--\${tone} \${open ? "gone-3" : "shell"}\`} />
+      <i className={["shell", open && "gone-4", extra].filter(Boolean).join(" ")} />
+      <Menu triggerClassName={extra ?? "gone-5"} data-kind="not-a-class" />
+      <i className={open === "not-a-class" ? "shell" : undefined} />
+    </main>;
+  }`;
+  const report = analyze({ "src/app/layout.tsx": LAYOUT, "src/app/globals.css": ".shell{} .badge--sage{}", "src/app/page.tsx": page });
+  assert.deepEqual(report.undefined.map(({ className }) => className), ["gone-1", "gone-2", "gone-3", "gone-4", "gone-5"]);
+});
+
+test("a class a selector only looks for, as in :has(), is named", () => {
+  const report = analyze({ "src/app/layout.tsx": LAYOUT, "src/app/globals.css": ".shell:not(:has(.is-wide)){}", "src/app/page.tsx": 'export default () => <i className="is-wide" />;' });
+  assert.deepEqual(report.undefined, []);
+});
+
 test("stylesheets reached through a parent layout or a CSS @import count as loaded", () => {
   const report = analyze({
     "src/app/layout.tsx": LAYOUT,

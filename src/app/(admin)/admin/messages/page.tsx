@@ -124,49 +124,47 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
           </p>
         </EmptyState>
       ) : (
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>From / subject</th>
-                <th>Status</th>
-                <th className="num">Received</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((msg) => {
-                const msgStatus = (STATUSES as readonly string[]).includes(
-                  msg.status
-                )
-                  ? (msg.status as Status)
-                  : "new";
-                return (
-                  <AdminRow key={msg.id}>
-                    <td>
-                      <Link
-                        href={`/admin/messages/${msg.id}`}
-                        className="admin-row-link"
-                      >
-                        <span className="admin-row-primary">
-                          {msg.name} · {msg.subject}
-                        </span>
-                        <span className="admin-row-secondary">{msg.email}</span>
-                      </Link>
-                    </td>
-                    <td>
-                      <Tag tone={STATUS_VARIANT[msgStatus]}>
-                        {STATUS_LABELS[msgStatus]}
-                      </Tag>
-                    </td>
-                    <td className="num admin-cell-date">
-                      {formatPublicDate(msg.createdAt, "long")}
-                    </td>
-                  </AdminRow>
-                );
-              })}
-            </tbody>
-          </Table>
-        </div>
+        <Table>
+          <thead>
+            <tr>
+              <th>From / subject</th>
+              <th>Status</th>
+              <th className="num">Received</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((msg) => {
+              const msgStatus = (STATUSES as readonly string[]).includes(
+                msg.status
+              )
+                ? (msg.status as Status)
+                : "new";
+              return (
+                <AdminRow key={msg.id}>
+                  <td>
+                    <Link
+                      href={`/admin/messages/${msg.id}`}
+                      className="admin-row-link"
+                    >
+                      <span className="admin-row-primary">
+                        {msg.name} · {msg.subject}
+                      </span>
+                      <span className="admin-row-secondary">{msg.email}</span>
+                    </Link>
+                  </td>
+                  <td>
+                    <Tag tone={STATUS_VARIANT[msgStatus]}>
+                      {STATUS_LABELS[msgStatus]}
+                    </Tag>
+                  </td>
+                  <td className="num admin-cell-date">
+                    {formatPublicDate(msg.createdAt, "long")}
+                  </td>
+                </AdminRow>
+              );
+            })}
+          </tbody>
+        </Table>
       )}
 
       {totalMatching > limit ? (

@@ -25,11 +25,12 @@ authoritative `0041` migration.
 - All deployed cache behavior comes from `civica-cache-consistency/v1`:
   mutable API reads are `no-store`, checked artifacts must revalidate, and
   frozen releases use a new versioned URL instead of a purge or overwrite.
-  Database-backed public pages are cached for up to 24 hours (PLT-033); a
-  deployment prerenders the pages without a dynamic segment from the
-  configured database, and the daily `operations.refresh-pages` job
-  re-renders every page. After a production data repair, run that job
-  manually so readers do not wait for the next daily refresh.
+  Database-backed public pages stay in the page cache until
+  `operations.refresh-pages` rebuilds them: other pages every night, a country
+  when its records changed. A page nobody rebuilt for 30 days is rebuilt on
+  its next visit. A deployment prerenders the pages without a dynamic segment
+  from the configured database. After a production data repair, run that job
+  manually so readers do not wait for the night.
 - The staged migrations retain existing reader columns and do not delete rows,
   tables, or columns. The PLT-014 release migration changes named-score writer
   rules, so an old deployment is read-compatible only. Do not re-enable old

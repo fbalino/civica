@@ -1,5 +1,6 @@
 /** EXP-021 — contrast and non-color cues on canonical reader surfaces. */
 import {
+  needsRecords,
   test,
   expect,
   setTheme,
@@ -11,22 +12,24 @@ import {
   formatA11yViolations,
 } from "./harness/accessibility";
 
-const SCENARIOS = [
+/** `records`: without them the page has nothing to audit. */
+const SCENARIOS: { name: string; path: string; records?: boolean }[] = [
   { name: "design-system-states", path: "/design-system/notes" },
-  { name: "atlas-map", path: "/atlas" },
+  { name: "atlas-map", path: "/atlas", records: true },
   { name: "index-weights", path: "/civica-index/methodology" },
-  { name: "elections", path: "/elections" },
+  { name: "elections", path: "/elections", records: true },
   { name: "electoral-systems", path: "/elections/systems" },
-  { name: "parties", path: "/parties" },
-  { name: "leaders", path: "/leaders" },
+  { name: "parties", path: "/parties", records: true },
+  { name: "leaders", path: "/leaders", records: true },
   { name: "organizations", path: "/organizations" },
-  { name: "organization", path: "/organizations/nato" },
+  { name: "organization", path: "/organizations/nato", records: true },
   { name: "conditions-codebook", path: "/civica-conditions/methodology" },
   {
     name: "indicator-chart",
     path: "/country/switzerland/civica-data?section=longitudinal",
+    records: true,
   },
-] as const;
+];
 
 test.describe("EXP-021 — contrast and non-color communication", () => {
   for (const scenario of SCENARIOS) {
@@ -35,6 +38,7 @@ test.describe("EXP-021 — contrast and non-color communication", () => {
         page,
         errors,
       }, testInfo) => {
+        needsRecords(scenario.records);
         await page.goto(scenario.path, { waitUntil: "networkidle" });
         await setTheme(page, theme);
         await expect(page.locator("main")).toBeVisible();

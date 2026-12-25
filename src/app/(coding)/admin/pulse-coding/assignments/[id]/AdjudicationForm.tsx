@@ -59,7 +59,7 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
   }
 
   return (
-    <section className="admin-card coding-adjudication-form" aria-labelledby="adjudication-decision-title">
+    <section className="admin-card" aria-labelledby="adjudication-decision-title">
       <p className="admin-eyebrow">Separate adjudication</p>
       <h2 id="adjudication-decision-title" className="admin-section-title">Record an evidence-grounded disposition</h2>
       <p className="admin-section-intro">There is no majority-vote option. Select a supported raw submission, write a new annotation, or leave the packet unresolved.</p>

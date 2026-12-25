@@ -35,7 +35,7 @@ export function CodingNav({ role }: { role: PulseCodingRole }) {
                 className={`admin-nav-link${active ? " is-active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
-                <span className="admin-nav-label">{item.label}</span>
+                <span>{item.label}</span>
               </Link>
             </li>
           );

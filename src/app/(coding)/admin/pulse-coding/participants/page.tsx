@@ -55,22 +55,20 @@ export default async function PulseCodingParticipantsPage() {
       </section>
       <section className="admin-section" aria-labelledby="participants-title">
         <h2 id="participants-title" className="admin-section-title">Current participants</h2>
-        <div className="admin-table-scroll">
-          <Table>
-            <thead><tr><th>Pseudonym</th><th>Study</th><th>Role</th><th>Use</th><th>State</th></tr></thead>
-            <tbody>
-              {participants.map((participant) => (
-                <tr key={participant.id}>
-                  <td className="admin-row-primary">{participant.pseudonym}</td>
-                  <td>{participant.studyTitle}</td>
-                  <td>{participant.role}</td>
-                  <td><Tag tone={participant.useStatus === "dry_run_not_gold" ? "warning" : "none"}>{participant.useStatus}</Tag></td>
-                  <td><Tag tone={participant.status === "active" ? "success" : "none"}>{participant.status}</Tag></td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+        <Table>
+          <thead><tr><th>Pseudonym</th><th>Study</th><th>Role</th><th>Use</th><th>State</th></tr></thead>
+          <tbody>
+            {participants.map((participant) => (
+              <tr key={participant.id}>
+                <td className="admin-row-primary">{participant.pseudonym}</td>
+                <td>{participant.studyTitle}</td>
+                <td>{participant.role}</td>
+                <td><Tag tone={participant.useStatus === "dry_run_not_gold" ? "warning" : "none"}>{participant.useStatus}</Tag></td>
+                <td><Tag tone={participant.status === "active" ? "success" : "none"}>{participant.status}</Tag></td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       </section>
     </>
   );

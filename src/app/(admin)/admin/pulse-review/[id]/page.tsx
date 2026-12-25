@@ -249,37 +249,35 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
               {formatPublicDate(sla.dueAt, "dateTime")} · state {sla.state.replaceAll("_", " ")}.
             </p>
             {sla.events.length ? (
-              <div className="admin-table-scroll">
-                <Table>
-                  <thead>
-                    <tr>
-                      <th>Event</th>
-                      <th>Reason</th>
-                      <th>Recorded</th>
-                      <th>Expires</th>
+              <Table>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Reason</th>
+                    <th>Recorded</th>
+                    <th>Expires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sla.events.map((entry, index) => (
+                    <tr key={`${entry.kind}-${entry.effectiveAt}-${index}`}>
+                      <td>{entry.kind.replaceAll("_", " ")}</td>
+                      <td>
+                        {entry.reasonCode.replaceAll("_", " ")}
+                        <span className="admin-row-secondary">
+                          {entry.note}
+                        </span>
+                      </td>
+                      <td>{formatPublicDate(entry.effectiveAt, "dateTime")}</td>
+                      <td>
+                        {entry.expiresAt
+                          ? formatPublicDate(entry.expiresAt, "dateTime")
+                          : "Not applicable"}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {sla.events.map((entry, index) => (
-                      <tr key={`${entry.kind}-${entry.effectiveAt}-${index}`}>
-                        <td>{entry.kind.replaceAll("_", " ")}</td>
-                        <td>
-                          {entry.reasonCode.replaceAll("_", " ")}
-                          <span className="admin-row-secondary">
-                            {entry.note}
-                          </span>
-                        </td>
-                        <td>{formatPublicDate(entry.effectiveAt, "dateTime")}</td>
-                        <td>
-                          {entry.expiresAt
-                            ? formatPublicDate(entry.expiresAt, "dateTime")
-                            : "Not applicable"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
+                  ))}
+                </tbody>
+              </Table>
             ) : null}
             {event.reviewStatus === "pending" ? (
               <form

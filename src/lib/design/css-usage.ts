@@ -3,13 +3,15 @@
  *
  * The analysis walks the static import graph from every App Router entry file
  * and compares the class names each stylesheet defines with the string
- * literals reachable code contains. It answers three questions:
+ * literals reachable code contains. It answers four questions:
  *
  *   - unused:     a class no code names, so its rules can be deleted;
  *   - misplaced:  a class whose only users are outside the routes that load
  *                 the stylesheet (quarantined research CSS in a live bundle);
  *   - uncovered:  a class a route names that is defined only in stylesheets
- *                 that route never loads (the page would render unstyled).
+ *                 that route never loads (the page would render unstyled);
+ *   - undefined:  a class written in a `className` that no stylesheet names. A
+ *                 name that reaches `className` through a variable is not seen.
  *
  * `scripts/validate-css-usage.ts` runs it as a gate.
  */
@@ -27,6 +29,7 @@ export interface CssUsageReport {
   unused: ClassFinding[];
   misplaced: ClassFinding[];
   uncovered: { entry: string; className: string; definedIn: string[] }[];
+  undefined: { file: string; className: string }[];
   /** Stylesheets each App Router entry loads, ancestors' layouts included. */
   sheetsByEntry: Map<string, Set<string>>;
 }
@@ -74,10 +77,39 @@ interface ModuleFacts {
   words: Set<string>;
   /** Words from literals that read as a class list rather than prose. */
   classWords: Set<string>;
+  /** Whole class names written inside a `className`. */
+  written: Set<string>;
   /** Text before an interpolation: `rank` in `role--rank${n}`. */
   prefixes: Set<string>;
   /** Text after an interpolation: `--open` in `${base}--open`. */
   suffixes: Set<string>;
+}
+
+/** The whole names in a `className` value. One that touches an interpolation is only a part. */
+function writtenClasses(value: ts.Node): string[] {
+  if (ts.isStringLiteralLike(value)) return value.text.split(/\s+/).filter(Boolean);
+  if (ts.isTemplateExpression(value)) {
+    const parts = [value.head.text, ...value.templateSpans.map((span) => span.literal.text)];
+    return [
+      ...parts.flatMap((part, index) => {
+        const words = part.split(/\s+/);
+        if (index > 0) words.shift();
+        if (index < parts.length - 1) words.pop();
+        return words.filter(Boolean);
+      }),
+      ...value.templateSpans.flatMap((span) => writtenClasses(span.expression)),
+    ];
+  }
+  if (ts.isConditionalExpression(value)) return [value.whenTrue, value.whenFalse].flatMap(writtenClasses);
+  if (ts.isBinaryExpression(value)) {
+    const { kind } = value.operatorToken;
+    if (kind === ts.SyntaxKind.AmpersandAmpersandToken) return writtenClasses(value.right);
+    return kind === ts.SyntaxKind.BarBarToken || kind === ts.SyntaxKind.QuestionQuestionToken ? [value.left, value.right].flatMap(writtenClasses) : [];
+  }
+  // [a, open && "b"].filter(Boolean).join(" ")
+  if (ts.isCallExpression(value)) return ts.isPropertyAccessExpression(value.expression) ? writtenClasses(value.expression.expression) : [];
+  if (ts.isArrayLiteralExpression(value)) return value.elements.flatMap(writtenClasses);
+  return ts.isParenthesizedExpression(value) || (ts.isJsxExpression(value) && value.expression) ? writtenClasses(value.expression!) : [];
 }
 
 /** Imports plus every word a string literal or template in the module holds. */
@@ -89,7 +121,7 @@ export function readModuleFacts(file: string, text: string): ModuleFacts {
     false,
     file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
-  const facts: ModuleFacts = { imports: [], words: new Set(), classWords: new Set(), prefixes: new Set(), suffixes: new Set() };
+  const facts: ModuleFacts = { imports: [], words: new Set(), classWords: new Set(), written: new Set(), prefixes: new Set(), suffixes: new Set() };
   const addWords = (value: string) => {
     for (const match of value.matchAll(WORD_RE)) facts.words.add(match[0]);
     const tokens = value.split(/\s+/).filter(Boolean);
@@ -98,6 +130,10 @@ export function readModuleFacts(file: string, text: string): ModuleFacts {
     }
   };
   const visit = (node: ts.Node): void => {
+    // className, and triggerClassName and the like, which hand one on.
+    if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name) && /^className$|ClassName$/.test(node.name.text) && node.initializer) {
+      for (const name of writtenClasses(node.initializer)) facts.written.add(name);
+    }
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier &&
@@ -281,7 +317,18 @@ export function analyzeCssUsage(tree: SourceTree): CssUsageReport {
       }
     }
   }
-  return { unused, misplaced, uncovered, sheetsByEntry };
+
+  // Any mention in a selector counts here, also inside :not() and :has().
+  const named = new Set<string>();
+  for (const root of sheetRoots.values()) {
+    walkStyleRules(root, (rule) => {
+      for (const match of rule.selector.matchAll(CLASS_RE)) named.add(match[1]);
+    });
+  }
+  const undefinedClasses = [...facts].flatMap(([file, { written }]) =>
+    [...written].filter((className) => !named.has(className)).map((className) => ({ file, className })),
+  );
+  return { unused, misplaced, uncovered, undefined: undefinedClasses, sheetsByEntry };
 }
 
 /**

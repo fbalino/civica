@@ -72,8 +72,8 @@ import "@/components/almanac/almanac.css";
 import "@/components/factbook/legislature.css";
 import "@/components/conditions/conditions-country.css";
 
-// Cached for a day; the daily operations.refresh-pages job re-renders it
-// after the day's imports (PLT-033).
+// Served from the page cache, which operations.refresh-pages rebuilds. The 30
+// days are a safety net; "Page caching" in AGENTS.md has the rule.
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the

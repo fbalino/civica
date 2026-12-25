@@ -27,10 +27,12 @@ Both gates run in every build:
 
 | Command | Fails on |
 | --- | --- |
-| `npm run validate:design-tokens` | A token, animation, or class that nothing defines or nothing uses. A raw color, size, space, line, time, layer, or font. A shadow, a rounded corner, or capitals by CSS. A page stylesheet that sets a size of its own. A breakpoint that is not listed below. |
-| `npm run validate:design-system` | A shared component that `/design-system` does not show. A drawing made from data outside `src/components/charts`. A hand-made control, table, dialog, or tab list, or a bare button. A class or a block of CSS that repeats a shared one. Properties on `/design-system` that no longer match the source. |
+| `npm run validate:design-tokens` | A token, animation, or class that nothing defines or nothing uses. A raw color, space, border, time, layer, or font, in CSS, a `style`, or the type of an SVG label, and a token multiplied into a new type size or space. A shadow, a rounded corner, or capitals by CSS. A page stylesheet that sets a size of its own. A breakpoint that is not listed below. |
+| `npm run validate:design-system` | A shared component that `/design-system` does not show. A drawing made from data outside `src/components/charts`: SVG marks placed by a value, a canvas, or a box sized in percent, by a multiple, or by `flexGrow`. A hand-made control, table, dialog, or tab list, an element given the role of one, or a bare button. A class or a block of CSS that repeats a shared one. Properties on `/design-system` that no longer match the source. |
 
 What predates a rule is counted per file in `scripts/design-token-baseline.json` and `scripts/design-system-baseline.json`. Those counts only go down: fix some, then run the command with `-- --update-baseline`. `-- --list=<rule>` prints what is left. The few exceptions stand in `src/lib/design/system-gate.ts`, each with its reason.
+
+Four things still need a reviewer's eye: a class name that reaches `className` through a variable, a bar whose number goes to CSS as a custom property, a one-line text field written as `<input>`, and a component copied under another name.
 
 ## Stylesheets
 
@@ -115,7 +117,7 @@ Every image is either meaningful (a descriptive `alt`) or decorative (`alt=""`; 
 
 Contracts that a part's entry on `/design-system` does not show:
 
-- **Sources**: every value shows where it comes from. A figure chosen between publishers is a `SourceCard`; a page with numbered notes uses `SourceMark` and `createSourceNotes` (`src/lib/provenance/source-notes.ts`), cited in the page's own body and listed once at its foot; other pages use `SourceDot`. Never print a code, a field key, or the resolver's own wording: `src/lib/factbook/reconcile/reader-language.ts` is the one map from codes to words.
+- **Sources**: every value shows where it comes from. A figure chosen between publishers is a `SourceCard`; a page with numbered notes uses `SourceMark` and `createSourceNotes` (`src/lib/provenance/source-notes.ts`), cited in the page's own body and listed once at its foot; other pages use `SourceDot`. Never print a code, a field key, or the resolver's own wording: `src/lib/factbook/reconcile/reader-language.ts` is the one map from codes to words. One page prints field keys on purpose: `/methodology/provenance-coverage` documents the database, so each key stands there under the name of its fact.
 - **A number that is not the publisher's own** carries `ValueOriginNote`, registered in `src/lib/provenance/publisher-attribution-registry.ts` and enforced by `npm run validate:publisher-attribution`.
 - **Source dots and the keyboard**: `src/components/SourceDotNavigation.tsx`, mounted once, makes each table, section, or aside one tab stop with arrow keys inside. Put `data-source-dot-group` on each card of a long list.
 - **Absence**: `DataValueState` says which kind of absence it is. Never a dash, a blank, or a zero. An outage is a `Notice`, never an `EmptyState`.

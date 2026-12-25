@@ -1,5 +1,6 @@
 /** EXP-027 — reader research visuals keep a source, equivalent, and data path. */
 import {
+  needsRecords,
   expect,
   test,
   waitForReactHydration,
@@ -10,6 +11,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     await page.goto("/atlas?layer=income", { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
 
@@ -49,6 +51,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
   });
 
   test("the membership map carries its table, its limits, and the source's terms", async ({ page, errors }) => {
+    needsRecords();
     await page.goto("/organizations/nato", { waitUntil: "networkidle" });
     // The names lead on a partial list, and the map is folded under them.
     await expect(page.getByRole("heading", { level: 2, name: /^\d+ of 32 members are on record here/ })).toBeVisible();
@@ -63,6 +66,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
   });
 
   test("the party positions carry every party in a table, with why some are not drawn", async ({ page, errors }) => {
+    needsRecords();
     await page.goto("/parties", { waitUntil: "networkidle" });
     const figure = page.getByRole("figure", { name: /experts placed parties/ });
     await expect(figure).toContainText("cannot be downloaded here");
@@ -76,6 +80,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     await page.goto("/country/france/civica-data?section=legislature", {
       waitUntil: "networkidle",
     });
@@ -107,6 +112,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     await page.goto("/compare?c=france&c=japan", {
       waitUntil: "domcontentloaded",
     });

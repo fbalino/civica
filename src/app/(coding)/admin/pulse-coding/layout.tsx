@@ -17,7 +17,7 @@ export default async function PulseCodingLayout({
   if (!session) redirect("/admin/pulse-coding/sign-in");
 
   return (
-    <div className="admin-shell coding-shell">
+    <div className="admin-shell">
       <div className="admin-masthead">
         <Link href="/admin/pulse-coding">Independent coding</Link>
         <div className="admin-masthead-right">

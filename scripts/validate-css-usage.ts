@@ -40,11 +40,12 @@ const problems = [
   ...report.uncovered.map(
     ({ entry, className, definedIn }) => `uncovered: ${entry} uses .${className}, defined only in ${definedIn.join(", ")}, which it does not load`,
   ),
+  ...report.undefined.map(({ file, className }) => `undefined: ${file} writes .${className}, which no stylesheet names`),
 ];
 if (problems.length > 0) {
   console.error(`✗ CSS usage: ${problems.length} problem(s)\n`);
   for (const problem of problems) console.error(`  ${problem}`);
-  console.error("\nUnused rules: rerun with --prune. Misplaced or uncovered: move the rules, or import the stylesheet where the class is used.");
+  console.error("\nUnused rules: rerun with --prune. Misplaced or uncovered: move the rules, or import the stylesheet where the class is used. Undefined: use the class or component that has the rules, or delete the name.");
   process.exit(1);
 }
 console.log(`✓ CSS usage: every class is used where it loads, across ${report.sheetsByEntry.size} route entries.`);

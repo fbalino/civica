@@ -174,7 +174,7 @@ function dbPage(
   };
 }
 
-test("DB-dependent pages require the daily cache literal unless listed live", () => {
+test("DB-dependent pages require the 30-day cache literal unless listed live", () => {
   const observations: PageRouteObservation[] = [
     dbPage("src/app/hourly/page.tsx", { effectiveRevalidate: 3600 }),
     dbPage("src/app/still-zero/page.tsx", { effectiveRevalidate: 0 }),

@@ -65,9 +65,9 @@ export function CompareTimelineOverlay({ series }: { series: TimelineSeries[] })
           key={v}
           x={4}
           y={yAt(v) + 3}
-          fontSize="10"
+          fontSize="var(--text-12)"
           fill="var(--ink-3)"
-          fontWeight="500"
+          fontWeight="var(--weight-label)"
         >
           {v}
         </text>
@@ -93,9 +93,9 @@ export function CompareTimelineOverlay({ series }: { series: TimelineSeries[] })
         );
       })}
       <g
-        fontSize="10"
+        fontSize="var(--text-12)"
         fill="var(--ink-3)"
-        fontWeight="500"
+        fontWeight="var(--weight-label)"
       >
         {quarters.map((q, i) =>
           xLabelIdx.has(i) ? (

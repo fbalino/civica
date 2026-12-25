@@ -528,7 +528,7 @@ export function OutcomesExplorer({
         </h1>
 
         {/* Dek */}
-        <p className="editorial-page-subtitle">
+        <p>
           {isConditionsPage
             ? "Material conditions — human development, peace & security, and economic stability — are separate from governance. These charts show how conditions vary across countries and government types. Government type is one filter among many: history, geography, and external factors all matter."
             : "These charts show how country outcomes vary across government types. Differences here reflect history, geography, wealth, and dozens of other factors — not just institutional design. Read these as patterns to investigate, not conclusions."}

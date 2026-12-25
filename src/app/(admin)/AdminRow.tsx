@@ -10,5 +10,5 @@ export function AdminRow({
 }: {
   children: ReactNode;
 }) {
-  return <tr className="admin-row">{children}</tr>;
+  return <tr>{children}</tr>;
 }

@@ -38,33 +38,31 @@ export default async function PulseCodingDashboardPage() {
           the production Pulse review output. Study administration cannot define
           an answer key.
         </div>
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Study</th>
-                <th>State</th>
-                <th>Packets / people</th>
-                <th>Locked / compared</th>
-                <th>Terminal review</th>
+        <Table>
+          <thead>
+            <tr>
+              <th>Study</th>
+              <th>State</th>
+              <th>Packets / people</th>
+              <th>Locked / compared</th>
+              <th>Terminal review</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dashboard.studies.map((study) => (
+              <tr key={study.id}>
+                <td>
+                  <span className="admin-row-primary">{study.title}</span>
+                  <span className="admin-row-secondary">{study.purpose}</span>
+                </td>
+                <td><Tag tone={statusVariant(study.status)}>{study.status}</Tag></td>
+                <td>{study.packets} packets · {study.participants} participants</td>
+                <td>{study.lockedCoderAssignments} locks · {study.comparisons} comparisons</td>
+                <td>{study.adjudicated} adjudicated · {study.unresolved} unresolved</td>
               </tr>
-            </thead>
-            <tbody>
-              {dashboard.studies.map((study) => (
-                <tr key={study.id}>
-                  <td>
-                    <span className="admin-row-primary">{study.title}</span>
-                    <span className="admin-row-secondary">{study.purpose}</span>
-                  </td>
-                  <td><Tag tone={statusVariant(study.status)}>{study.status}</Tag></td>
-                  <td>{study.packets} packets · {study.participants} participants</td>
-                  <td>{study.lockedCoderAssignments} locks · {study.comparisons} comparisons</td>
-                  <td>{study.adjudicated} adjudicated · {study.unresolved} unresolved</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+            ))}
+          </tbody>
+        </Table>
         <div className="admin-actions coding-dashboard-actions">
           <Button href="/admin/pulse-coding/participants" variant="secondary">
             Manage access
@@ -102,46 +100,44 @@ export default async function PulseCodingDashboardPage() {
         approvals, numeric effects, and purported gold answers are not present in
         this workspace.
       </div>
-      <div className="admin-table-scroll">
-        <Table>
-          <thead>
-            <tr>
-              <th>Packet</th>
-              <th>Sampled date</th>
-              <th>Method</th>
-              <th>Your state</th>
-              <th><span className="sr-only">Open</span></th>
+      <Table>
+        <thead>
+          <tr>
+            <th>Packet</th>
+            <th>Sampled date</th>
+            <th>Method</th>
+            <th>Your state</th>
+            <th><span className="sr-only">Open</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {dashboard.assignments.map((assignment) => (
+            <tr key={assignment.assignmentId}>
+              <td>
+                <span className="admin-row-primary">{assignment.country}</span>
+                <span className="admin-row-secondary">
+                  {assignment.iso3 ?? "Synthetic pilot"} · {assignment.packetKey}
+                </span>
+              </td>
+              <td>{assignment.date}</td>
+              <td>
+                <span className="admin-row-secondary">{assignment.codebookVersion}</span>
+                <span className="admin-row-secondary">{assignment.ontologyVersion}</span>
+              </td>
+              <td><Tag tone={statusVariant(assignment.status)}>{assignment.status}</Tag></td>
+              <td>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  href={`/admin/pulse-coding/assignments/${assignment.assignmentId}`}
+                >
+                  {assignment.status === "locked" ? "View" : isCoder ? "Code" : "Open"}
+                </Button>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {dashboard.assignments.map((assignment) => (
-              <tr key={assignment.assignmentId}>
-                <td>
-                  <span className="admin-row-primary">{assignment.country}</span>
-                  <span className="admin-row-secondary">
-                    {assignment.iso3 ?? "Synthetic pilot"} · {assignment.packetKey}
-                  </span>
-                </td>
-                <td>{assignment.date}</td>
-                <td>
-                  <span className="admin-row-secondary">{assignment.codebookVersion}</span>
-                  <span className="admin-row-secondary">{assignment.ontologyVersion}</span>
-                </td>
-                <td><Tag tone={statusVariant(assignment.status)}>{assignment.status}</Tag></td>
-                <td>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    href={`/admin/pulse-coding/assignments/${assignment.assignmentId}`}
-                  >
-                    {assignment.status === "locked" ? "View" : isCoder ? "Code" : "Open"}
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
+          ))}
+        </tbody>
+      </Table>
     </>
   );
 }

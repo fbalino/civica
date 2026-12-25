@@ -97,12 +97,11 @@ function hasRawColor(property: string, value: string): boolean {
   );
 }
 
-/** Rings and inset lines are lines. An offset or a blur is a shadow. */
+/** Rings and inset lines are lines. An offset outside or a blur is a shadow. */
 function castsShadow(value: string): boolean {
   return value.split(/,(?![^(]*\))/).some((layer) => {
-    if (/\binset\b/.test(layer)) return false;
     const [x, y, blur] = (layer.replace(/\([^)]*\)/g, " ").match(/-?[\d.]+(?:px|r?em)?(?![\w%])/g) ?? []).map(parseFloat);
-    return (x ?? 0) !== 0 || (y ?? 0) !== 0 || (blur ?? 0) !== 0;
+    return (blur ?? 0) !== 0 || (!/\binset\b/.test(layer) && ((x ?? 0) !== 0 || (y ?? 0) !== 0));
   });
 }
 
@@ -117,7 +116,9 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
     broken.push("raw-font-family");
   }
   if (property === "font-size" && !isKeyword) {
-    if (rawLengths(value, /^(?:0\w*|1em)$/).length > 0 || /\d%|(?:small|medium|large)\b/.test(literal)) broken.push("raw-font-size");
+    // calc(var(--text-14) * 1.13) is a size of its own as much as 15.8px is, unless two tokens bound it.
+    const scaled = /[*/]\s*[\d.]|[\d.]\s*\*/.test(literal) && !/^clamp\(\s*var\(--text-\d+\),.*,\s*var\(--text-\d+\)\s*\)$/.test(value.trim());
+    if (rawLengths(value, /^(?:0\w*|1em)$/).length > 0 || /\d%|(?:small|medium|large)\b/.test(literal) || scaled) broken.push("raw-font-size");
   }
   if (property === "font" && !isKeyword) {
     if (rawLengths(value, /^$/).length > 0) broken.push("raw-font-size");
@@ -127,7 +128,8 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
   if (property === "line-height" && !isKeyword && !/^1$/.test(literal) && /\d/.test(literal)) broken.push("raw-leading");
   if (property === "letter-spacing" && !isKeyword && rawLengths(value, /^0\w*$/).length > 0) broken.push("raw-tracking");
   if (/^(?:padding|margin)(?:-\w+)*$|^(?:row-|column-)?gap$/.test(property)) {
-    if (rawLengths(value, /^-?(?:0\w*|1px)$/).length > 0) broken.push("raw-spacing");
+    // Twice a step is still the scale; 3.37 times one is not.
+    if (rawLengths(value, /^-?(?:0\w*|1px)$/).length > 0 || /\)\s*[*/]\s*-?\d*\.\d|\d*\.\d+\s*\*\s*\(/.test(literal)) broken.push("raw-spacing");
   }
   if (/^(?:border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?|outline|column-rule)(?:-width)?$/.test(property) && !isKeyword) {
     if (rawLengths(value, /^0\w*$/).length > 0) broken.push("raw-line");
@@ -136,7 +138,7 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
   if (property === "z-index" && /^[1-9]\d*$/.test(literal)) broken.push("raw-layer");
   if (/^border(?:-\w+)*-radius$/.test(property) && !isKeyword && /[\d.]+(?:px|r?em|%)/.test(literal)) broken.push("raw-radius");
   if ((property === "box-shadow" && castsShadow(literal)) || (/^(?:backdrop-)?filter$/.test(property) && /drop-shadow\(/.test(literal))) broken.push("shadow");
-  if (property === "text-transform" && /\buppercase\b/.test(literal)) broken.push("uppercase");
+  if ((property === "text-transform" && /\buppercase\b/.test(literal)) || (/^font-variant(?:-caps)?$/.test(property) && /-caps\b|\bunicase\b/.test(literal))) broken.push("uppercase");
   if (/^(?:transition|animation)(?:-duration|-delay|-timing-function)?$/.test(property) && !isKeyword) {
     const durations = (literal.match(DURATION) ?? []).filter((time) => !/^0(?:\.0+)?m?s$/.test(time));
     if (durations.length > 0 || EASING.test(literal)) broken.push("raw-motion");
@@ -244,6 +246,7 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.to
 const SVG_COLOR_ATTRIBUTES = new Set(["fill", "stroke", "color", "stopColor", "floodColor"]);
 
 /** Font keys mean type wherever they appear, so any object holding one is checked. */
+const SVG_TYPE_ATTRIBUTES = new Set(["fontSize", "fontFamily", "fontWeight", "letterSpacing"]);
 const FONT_KEY = /^(?:font(?:Size|Family|Weight)?|lineHeight|letterSpacing)$/;
 
 /** The expression inside parentheses, `as`, `satisfies`, and `!`. */
@@ -286,10 +289,10 @@ function propertyName(property: ts.ObjectLiteralElementLike): string | null {
 }
 
 type FunctionNode = ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration | ts.MethodDeclaration;
-const isFunctionNode = (node: ts.Node): node is FunctionNode =>
+export const isFunctionNode = (node: ts.Node): node is FunctionNode =>
   ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node);
 
-function returnedExpressions(node: FunctionNode): ts.Expression[] {
+export function returnedExpressions(node: FunctionNode): ts.Expression[] {
   if (!node.body) return [];
   if (!ts.isBlock(node.body)) return [node.body];
   const found: ts.Expression[] = [];
@@ -307,7 +310,7 @@ function returnedExpressions(node: FunctionNode): ts.Expression[] {
  * found however it reaches `style=`. Scopes are ignored: every declaration
  * with the name counts.
  */
-class LocalNames {
+export class LocalNames {
   private readonly values = new Map<string, (ts.Expression | FunctionNode)[]>();
 
   constructor(source: ts.SourceFile) {
@@ -383,8 +386,8 @@ function checkSource(file: string, text: string, names: Names, findings: TokenFi
     findings.push({ rule, file, line: lineOf(node), sample: sample.replace(/\s+/g, " ").slice(0, 120) });
   };
 
-  const checkProperty = (property: ts.PropertyAssignment, name: string): void => {
-    for (const literal of branches(property.initializer)) {
+  const checkProperty = (property: ts.PropertyAssignment | ts.JsxAttribute, name: string, held: ts.Expression): void => {
+    for (const literal of branches(held)) {
       const value = staticValue(literal);
       if (value === null) continue;
       const css = kebab(name);
@@ -412,7 +415,7 @@ function checkSource(file: string, text: string, names: Names, findings: TokenFi
       const name = propertyName(property);
       if (!name || name.startsWith("--") || !ts.isPropertyAssignment(property)) continue;
       if (staticValue(property.initializer) !== null) hasStatic = true;
-      checkProperty(property, name);
+      checkProperty(property, name, property.initializer);
     }
     styleObjects.set(object, hasStatic);
     return hasStatic;
@@ -452,6 +455,13 @@ function checkSource(file: string, text: string, names: Names, findings: TokenFi
       const expression = node.initializer && ts.isJsxExpression(node.initializer) ? node.initializer.expression : undefined;
       if (/^style$|Style$/.test(node.name.text) && expression) {
         if (checkStyleExpression(expression)) report("inline-style", node, node.getText(source));
+      }
+      if (SVG_TYPE_ATTRIBUTES.has(node.name.text) && (expression ?? node.initializer)) {
+        const held = expression ?? node.initializer!;
+        // A bare number in an SVG attribute is a length.
+        if (ts.isStringLiteral(held) && /^[\d.]+$/.test(held.text) && node.name.text !== "fontWeight") {
+          for (const rule of checkDeclaration(kebab(node.name.text), `${held.text}px`)) report(rule, node, node.getText(source));
+        } else if (ts.isExpression(held)) checkProperty(node, node.name.text, held);
       }
       if (SVG_COLOR_ATTRIBUTES.has(node.name.text) && node.initializer && ts.isStringLiteral(node.initializer)) {
         if (NAMED_COLORS.has(node.initializer.text.toLowerCase())) report("raw-color", node, node.getText(source));
@@ -510,7 +520,7 @@ function checkSource(file: string, text: string, names: Names, findings: TokenFi
     if (styleObjects.has(object)) continue;
     for (const property of object.properties) {
       const name = propertyName(property);
-      if (name && FONT_KEY.test(name) && ts.isPropertyAssignment(property)) checkProperty(property, name);
+      if (name && FONT_KEY.test(name) && ts.isPropertyAssignment(property)) checkProperty(property, name, property.initializer);
     }
   }
 }

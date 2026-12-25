@@ -119,7 +119,7 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
   ];
 
   return (
-    <Table className="country-evidence-coverage-table">
+    <Table>
       <thead>
         <tr>
           <th>What is counted</th>

@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { IntentLink } from "@/components/IntentLink";
 import { SeatMeter } from "@/components/charts/inline";
 import { LocatorMap } from "@/components/charts/world";
 import { AnswerStrip } from "@/components/country/AnswerStrip";
@@ -240,7 +239,7 @@ export const country: RegistryGroup = {
           state: "With a link to the rest",
           wide: true,
           show: (
-            <CountrySection id="sample-government" title="Government" more={<Link href="/country/uruguay/civica-data">Leaders in detail</Link>}>
+            <CountrySection id="sample-government" title="Government" more={<IntentLink href="/country/uruguay/civica-data">Leaders in detail</IntentLink>}>
               <FigureSection title="The cabinet" notes={<p>Four posts, besides the two highest.</p>}>
                 <NameList people={SAMPLE_CABINET} />
               </FigureSection>

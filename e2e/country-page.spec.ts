@@ -15,7 +15,7 @@ const PLACES = ["uruguay", "austria", "somalia", "holy-see-vatican-city", "saint
 async function open(page: Page, slug: string, hash = "") {
   const response = await page.goto(`/country/${slug}${hash}`);
   // Another anchor of the page already open has no response of its own.
-  test.skip(response !== null && response.status() !== 200, "needs country records");
+  if (response) expect(response.status(), slug).toBe(200);
   await waitForReactHydration(page.getByRole("navigation", { name: "Country sections" }).getByRole("link").first());
 }
 

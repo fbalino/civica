@@ -56,6 +56,15 @@ const BUILD_GATES = [
   "validate:blog-media",
   "validate:alt-text-policy",
   "validate:landmarks",
+  // The Index: what changed is on record, and the checks that record declares.
+  "validate:index-change-control",
+  "validate:ci-current-release",
+  "validate:ci-ranking",
+  "validate:ci-release-selection",
+  "validate:ci-research-panel",
+  "validate:ci-series-provenance",
+  "validate:index-disposition",
+  "validate:index-quarantine",
 ] as const;
 
 /** The `prebuild:ci` gates, which `npm run build:ci` runs before the build set. */

@@ -1,5 +1,6 @@
 /** EXP-024 — named document layers and real collision behaviour. */
 import {
+  needsRecords,
   test,
   expect,
   VIEWPORTS,
@@ -67,7 +68,7 @@ test.describe("EXP-024 — layer contract", () => {
       EXPECTED_LAYERS["--z-sticky"],
     );
 
-    await page.goto("/country/switzerland", { waitUntil: "networkidle" });
+    await page.goto("/design-system/sources", { waitUntil: "networkidle" });
     const sourceDot = page.locator('.source-dot[role="img"]').first();
     await sourceDot.focus();
     await expect(sourceDot).toHaveCSS("outline-style", "solid");
@@ -82,6 +83,7 @@ test.describe("EXP-024 — layer contract", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
     await page.goto("/country/switzerland", { waitUntil: "networkidle" });
 

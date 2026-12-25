@@ -312,7 +312,7 @@ function Markers({ places, groups, groupOf, isolated, view, selected, active }: 
   const fills = fillsOf(groups);
   const codes = places.map(({ iso3 }) => iso3);
   return (
-    <div className="world-markers" aria-hidden="true">
+    <div aria-hidden="true">
       {MAP_TIERS.map((tier) => (
         <Fragment key={tier}>
           {smallStates(view, tier, codes).map(({ iso3, dx, dy }) => {
