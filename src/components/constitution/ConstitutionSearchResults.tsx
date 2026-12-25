@@ -70,7 +70,7 @@ export function ConstitutionSearchResults({
         </p>
       </div>
 
-      <div className="constitution-search-results__list">
+      <div>
         {response.data.map((result) => (
           <ConstitutionPassageCard key={result.passageId} result={result} />
         ))}

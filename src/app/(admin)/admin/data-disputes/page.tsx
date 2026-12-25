@@ -390,81 +390,79 @@ export default async function DataDisputesQueuePage({
           </p>
         </EmptyState>
       ) : (
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Country / fact</th>
-                <th>Kind</th>
-                <th>Severity</th>
-                <th>Status</th>
-                <th className="num">Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((g) => {
-                const lead = g.lead;
-                const pairs = g.members.length;
-                return (
-                  <AdminRow key={g.key}>
-                    <td>
-                      <Link
-                        href={`/admin/data-disputes/${lead.id}`}
-                        className="admin-row-link"
-                      >
-                        <span className="admin-row-primary">
-                          {g.country.name} · {g.factKey}
-                        </span>
-                        <span className="admin-row-secondary">
-                          {pairs > 1
-                            ? `${pairs} source pairs · ${g.sourceIds.join(", ")}`
-                            : (lead.description ??
-                              `${
-                                KIND_LABELS[lead.disputeKind] ?? "Dispute"
-                              } · Group ${g.factGroup}`)}
-                        </span>
-                      </Link>
-                    </td>
-                    <td>
-                      <span className="admin-cell-chips">
-                        <Tag
-                          tone={KIND_VARIANT[lead.disputeKind] ?? "none"}
-                        >
-                          {KIND_LABELS[lead.disputeKind] ?? lead.disputeKind}
-                        </Tag>
-                        {pairs > 1 ? <Tag>×{pairs}</Tag> : null}
-                        {g.hasReviewerNotes ? (
-                          <Tag>note</Tag>
-                        ) : null}
+        <Table>
+          <thead>
+            <tr>
+              <th>Country / fact</th>
+              <th>Kind</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th className="num">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => {
+              const lead = g.lead;
+              const pairs = g.members.length;
+              return (
+                <AdminRow key={g.key}>
+                  <td>
+                    <Link
+                      href={`/admin/data-disputes/${lead.id}`}
+                      className="admin-row-link"
+                    >
+                      <span className="admin-row-primary">
+                        {g.country.name} · {g.factKey}
                       </span>
-                    </td>
-                    <td>
-                      {lead.severity.severity != null ? (
-                        <Tag tone={severityBadgeVariant(lead.severity)}>
-                          {formatSeverity(lead.severity)}
-                        </Tag>
-                      ) : (
-                        <span className="admin-cell-arrow">—</span>
-                      )}
-                    </td>
-                    <td>
-                      {lead.status === "open" ? (
-                        <Tag tone="warning">Open</Tag>
-                      ) : lead.status === "in_review" ? (
-                        <Tag>In review</Tag>
-                      ) : (
-                        <Tag>{lead.status.replaceAll("_", " ")}</Tag>
-                      )}
-                    </td>
-                    <td className="num admin-cell-date">
-                      {formatPublicDate(lead.createdAt, "long")}
-                    </td>
-                  </AdminRow>
-                );
-              })}
-            </tbody>
-          </Table>
-        </div>
+                      <span className="admin-row-secondary">
+                        {pairs > 1
+                          ? `${pairs} source pairs · ${g.sourceIds.join(", ")}`
+                          : (lead.description ??
+                            `${
+                              KIND_LABELS[lead.disputeKind] ?? "Dispute"
+                            } · Group ${g.factGroup}`)}
+                      </span>
+                    </Link>
+                  </td>
+                  <td>
+                    <span className="admin-cell-chips">
+                      <Tag
+                        tone={KIND_VARIANT[lead.disputeKind] ?? "none"}
+                      >
+                        {KIND_LABELS[lead.disputeKind] ?? lead.disputeKind}
+                      </Tag>
+                      {pairs > 1 ? <Tag>×{pairs}</Tag> : null}
+                      {g.hasReviewerNotes ? (
+                        <Tag>note</Tag>
+                      ) : null}
+                    </span>
+                  </td>
+                  <td>
+                    {lead.severity.severity != null ? (
+                      <Tag tone={severityBadgeVariant(lead.severity)}>
+                        {formatSeverity(lead.severity)}
+                      </Tag>
+                    ) : (
+                      <span className="admin-cell-arrow">—</span>
+                    )}
+                  </td>
+                  <td>
+                    {lead.status === "open" ? (
+                      <Tag tone="warning">Open</Tag>
+                    ) : lead.status === "in_review" ? (
+                      <Tag>In review</Tag>
+                    ) : (
+                      <Tag>{lead.status.replaceAll("_", " ")}</Tag>
+                    )}
+                  </td>
+                  <td className="num admin-cell-date">
+                    {formatPublicDate(lead.createdAt, "long")}
+                  </td>
+                </AdminRow>
+              );
+            })}
+          </tbody>
+        </Table>
       )}
 
       {totalGroups > limit ? (

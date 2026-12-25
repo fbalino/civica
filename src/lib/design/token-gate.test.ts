@@ -42,6 +42,10 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   [".a { font-size: .7rem; }", "raw-font-size"],
   [".a { font-size: max(11px, 1em); }", "raw-font-size"],
   [".a { font: 600 14px var(--font-body); }", "raw-font-size"],
+  [".a { font-size: calc(var(--text-12) * 1.13); }", "raw-font-size"],
+  [".a { gap: calc(var(--s-2) * 3.37); }", "raw-spacing"],
+  [".a { font-variant-caps: all-small-caps; }", "uppercase"],
+  [".a { box-shadow: inset 0 9px 30px var(--ink-1); }", "shadow"],
   [".a { font-family: Georgia, serif; }", "raw-font-family"],
   [".a { font-weight: 600; }", "raw-font-weight"],
   [".a { line-height: 1.55; }", "raw-leading"],
@@ -258,4 +262,27 @@ test("a record raised by hand or started over is caught, and a moved file is not
   assert.deepEqual(raisedSince(before, { "raw-line": { "moved/a.css": 2, "b.css": 1 }, shadow: {}, "new-rule": { "a.css": 9 } }), []);
   assert.deepEqual(raisedSince(before, { "raw-line": { "a.css": 4 }, shadow: {} }), [{ rule: "raw-line", from: 3, to: 4 }]);
   assert.deepEqual(raisedSince(before, { "raw-line": { "a.css": 2 } }), [{ rule: "shadow", from: 0, to: Infinity }]);
+});
+
+const BAD_SVG_TYPE: [attribute: string, rule: RuleId][] = [
+  ['fontSize="9"', "raw-font-size"],
+  ["fontSize={9}", "raw-font-size"],
+  ['fontFamily="Georgia"', "raw-font-family"],
+  ['fontWeight="600"', "raw-font-weight"],
+  ['letterSpacing="2"', "raw-tracking"],
+];
+for (const [attribute, rule] of BAD_SVG_TYPE) {
+  test(`${rule}: <text ${attribute}>`, () => {
+    assert.deepEqual(rulesFor({ "src/components/a.tsx": `export const A = () => <text ${attribute}>x</text>;` }), [rule]);
+  });
+}
+
+test("type from tokens, scaled steps, and a size held between two tokens are not findings", () => {
+  assert.deepEqual(
+    gate({
+      "src/components/a.tsx": 'export const A = ({ size }) => <><text fontSize="var(--text-12)">x</text><text fontSize={size}>x</text></>;',
+      "src/components/a.css": ".a { margin: calc(-1 * var(--s-2)); padding-inline: max(var(--s-2), calc(50% - var(--s-2) / 2)); font-size: clamp(var(--text-12), calc(var(--s-2) * 0.8), var(--text-12)); box-shadow: inset 0 -1px 0 var(--ink-1); }",
+    }),
+    [],
+  );
 });

@@ -89,7 +89,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
           )}
         />
       </div>
-      <div className="constitution-compare__passages">
+      <div>
         {known ? (
           <>
             <h2>{known.label}</h2>

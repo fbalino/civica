@@ -101,7 +101,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
                     ) : (
                       <ClassMark color={country.classed?.color ?? null} round={country.classed?.round} />
                     )}
-                    <span className="country-directory__name">
+                    <span>
                       <span className="country-directory__label">{country.name}</span>
                       {country.classed ? <span className="sr-only">, {country.classed.label}</span> : null}
                       {statusLabel ? (

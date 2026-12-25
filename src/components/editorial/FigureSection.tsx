@@ -31,7 +31,7 @@ export function FigureSection({ id, title, headingLevel = 3, notes, tools, child
       <header className="figure-section__words">
         <Heading>{title}</Heading>
         {notes ? <div className="figure-section__notes">{notes}</div> : null}
-        {tools ? <div className="figure-section__tools">{tools}</div> : null}
+        {tools ? <div>{tools}</div> : null}
       </header>
       <div className="figure-section__figure">
         {children}

@@ -12,6 +12,7 @@ import ts from "typescript";
 
 import type { Finding, GateFile } from "./ratchet";
 import { readRegistry } from "./registry-source";
+import { isFunctionNode, LocalNames, returnedExpressions } from "./token-gate";
 
 export const SYSTEM_RULES = {
   "unregistered": "This component is shared, but /design-system does not show it. Add an entry in src/app/design-system/registry, or keep it private to its folder.",
@@ -66,6 +67,9 @@ export const INSTEAD: Readonly<Record<string, string>> = {
   dialog: "Sheet",
   progress: "a form of the chart kit",
   meter: "SeatMeter or another form of the chart kit",
+  "role button": "Button or Toggle",
+  "role table": "DataTable or Table",
+  "role grid": "DataTable or Table",
   "role dialog": "Popover or Sheet",
   "role alertdialog": "Sheet",
   "role tablist": "Tabs",
@@ -289,8 +293,11 @@ function checkRegistry(files: readonly GateFile[], modules: ReadonlyMap<string, 
 }
 
 const SHAPES = new Set(["path", "rect", "circle", "ellipse", "line", "polyline", "polygon"]);
+/** They hold or name marks. They count where no mark of the same drawing does. */
+const HOLDERS = new Set(["g", "use", "text"]);
 const GEOMETRY = new Set(["d", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "points", "transform", "strokeDasharray", "strokeDashoffset"]);
 const EXTENT = /^(?:width|height|left|right|top|bottom|inlineSize|blockSize|insetInlineStart|insetInlineEnd|flexBasis|flexGrow|--[\w-]+)$/;
+const LENGTH_OF_A_BAR = /^(?:width|height|inlineSize|blockSize|flexBasis|flexGrow|flex)$/;
 /** Drawings that carry no data, with the reason. */
 export const NOT_CHARTS: Readonly<Record<string, string>> = {
   "src/components/BrandMark.tsx": "The mark in the header.",
@@ -310,33 +317,67 @@ function isComputed(node: ts.Node): boolean {
   return computed;
 }
 
+const percent = (text: string) => /^\s*%/.test(text);
+
+/** Whether a value is a share of something, worked out at runtime: `${n}%`, `n + "%"`, or a helper that returns one. */
+function isComputedShare(expression: ts.Expression, locals: LocalNames): boolean {
+  return locals
+    .resolve(expression)
+    .flatMap((node) => (isFunctionNode(node) ? returnedExpressions(node) : [node]))
+    .some(
+      (node) =>
+        (ts.isTemplateExpression(node) && node.templateSpans.some((span) => percent(span.literal.text))) ||
+        (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken && ts.isStringLiteralLike(node.right) && percent(node.right.text)),
+    );
+}
+
+/** `value * 2`: an amount turned into a length. */
+function isScaled(expression: ts.Expression, locals: LocalNames): boolean {
+  return locals.resolve(expression).some((node) => ts.isBinaryExpression(node) && [ts.SyntaxKind.AsteriskToken, ts.SyntaxKind.SlashToken].includes(node.operatorToken.kind) && isComputed(node));
+}
+
 function checkCharts(mod: Module, findings: SystemFinding[]): void {
   if (mod.path.startsWith(KIT) || mod.path in NOT_CHARTS) return;
   const { source } = mod;
+  const locals = new LocalNames(source);
   const report = (node: ts.Node, sample: string) =>
     findings.push({ rule: "chart-outside-kit", file: mod.path, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1, sample: sample.replace(/\s+/g, " ").slice(0, 100) });
+  const drawings = new Set<ts.Node>();
+  const holders: ts.Node[] = [];
+  const drawingOf = (node: ts.Node): ts.Node => (!node.parent || (ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === "svg") ? node : drawingOf(node.parent));
   const visit = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       // motion.path is a path.
       const tag = node.tagName.getText(source).replace(/^(?:motion|m)\./, "");
       if (tag === "canvas") report(node, "<canvas>");
-      if (SHAPES.has(tag)) {
+      if (SHAPES.has(tag) || HOLDERS.has(tag)) {
         // An icon is written out; a mark is placed by its data.
         const placed = node.attributes.properties.some(
           (entry) =>
-            ts.isJsxAttribute(entry) &&
-            GEOMETRY.has(entry.name.getText(source)) &&
-            entry.initializer !== undefined &&
-            ts.isJsxExpression(entry.initializer) &&
-            entry.initializer.expression !== undefined &&
-            isComputed(entry.initializer.expression),
+            // {...mark} can place it as well as x={mark.x}.
+            ts.isJsxSpreadAttribute(entry) ||
+            (GEOMETRY.has(entry.name.getText(source)) &&
+              entry.initializer !== undefined &&
+              ts.isJsxExpression(entry.initializer) &&
+              entry.initializer.expression !== undefined &&
+              isComputed(entry.initializer.expression)),
         );
-        if (placed) report(node, node.getText(source));
+        if (placed && SHAPES.has(tag)) {
+          report(node, node.getText(source));
+          drawings.add(drawingOf(node));
+        } else if (placed) holders.push(node);
       }
     }
-    // A bar drawn with a box: width: `${share}%`
-    if (ts.isPropertyAssignment(node) && EXTENT.test(node.name.getText(source).replace(/^["'\[]+|["'\]]+$/g, "")) && ts.isTemplateExpression(node.initializer)) {
-      if (node.initializer.templateSpans.some((span) => span.literal.text.startsWith("%"))) report(node, node.getText(source));
+    // A bar drawn with a box: width: `${share}%`, height: value * 2, or flexGrow: value.
+    // One style object draws one mark, however many of its lengths come from the data.
+    if (ts.isObjectLiteralExpression(node)) {
+      const bar = node.properties.find((property) => {
+        if (!ts.isPropertyAssignment(property)) return false;
+        const name = property.name.getText(source).replace(/^["'\[]+|["'\]]+$/g, "");
+        const value = property.initializer;
+        return (EXTENT.test(name) && isComputedShare(value, locals)) || (LENGTH_OF_A_BAR.test(name) && isScaled(value, locals)) || (/^flex(?:Grow)?$/.test(name) && isComputed(value));
+      });
+      if (bar) report(bar, bar.getText(source));
     }
     // A bar stretched from its data, or a pie.
     if ((ts.isTemplateExpression(node) && /scale[XY]?\($/.test(node.head.text)) || (ts.isTemplateLiteralToken(node) && /conic-gradient\(/.test(node.text)) || (ts.isStringLiteral(node) && /conic-gradient\(/.test(node.text))) {
@@ -348,6 +389,12 @@ function checkCharts(mod: Module, findings: SystemFinding[]): void {
     ts.forEachChild(node, visit);
   };
   visit(source);
+  for (const node of holders) {
+    const drawing = drawingOf(node);
+    if (drawings.has(drawing)) continue;
+    drawings.add(drawing);
+    report(node, node.getText(source));
+  }
 }
 
 function checkElements(mod: Module, findings: SystemFinding[], allowed: Set<string>): void {
@@ -361,9 +408,11 @@ function checkElements(mod: Module, findings: SystemFinding[], allowed: Set<stri
         return match && ts.isJsxAttribute(match) ? (match.initializer?.getText(source) ?? "") : "";
       };
       const tag = node.tagName.getText(source);
+      // No Button fits inside a drawing; checkCharts sends those to the kit.
+      const isMark = SHAPES.has(tag) || HOLDERS.has(tag);
       /** Every value an attribute can take, also behind a condition. */
       const words = (name: string) => [...attribute(name).matchAll(/["'`]([\w-]+)["'`]/g)].map((match) => match[1]);
-      const found = [tag, ...words("type").map((type) => `${tag} ${type}`), ...words("role").map((role) => `role ${role}`)].filter((key) => Object.hasOwn(INSTEAD, key));
+      const found = [tag, ...words("type").map((type) => `${tag} ${type}`), ...words("role").filter((role) => !isMark || role !== "button").map((role) => `role ${role}`)].filter((key) => Object.hasOwn(INSTEAD, key));
       if (attribute("popover") || node.attributes.properties.some((entry) => ts.isJsxAttribute(entry) && entry.name.getText(source) === "popover")) found.push("popover");
       // .icon-button is a shared class with an entry of its own.
       if (tag === "button" && !mod.path.startsWith(KIT) && !mod.path.startsWith(DESIGN_SYSTEM) && !/["'`\s]icon-button["'`\s]/.test(attribute("className"))) {

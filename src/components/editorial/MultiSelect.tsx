@@ -26,7 +26,7 @@ export function MultiSelect<Value extends string>({
   return (
     <Popover
       label={label}
-      triggerClassName={`btn btn--secondary${size === "sm" ? " btn--sm" : ""} multi-select`}
+      triggerClassName={`btn btn--secondary${size === "sm" ? " btn--sm" : ""}`}
       sides={["below", "above"]}
       trigger={
         <>

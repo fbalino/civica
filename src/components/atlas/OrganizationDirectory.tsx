@@ -19,7 +19,7 @@ function Membership({ line, iso3 }: { line: OrganizationLine; iso3: string }) {
   if (note !== undefined) {
     const ended = note.startsWith("Withdrawn") || note.startsWith("Observer");
     return (
-      <span className="org-membership">
+      <span>
         <b>{ended ? note.split(",")[0] : "Member"}</b>
         <span className="data-table__meta">{ended ? note.split(", ")[1] : note}</span>
       </span>

@@ -29,7 +29,7 @@ export function ChamberSource({ chamber, named = false }: { chamber: Legislature
   }
   const label = sourceLabel(source.id);
   return (
-    <p className="factbook-legislature-source source-note">
+    <p className="factbook-legislature-source">
       <SourceDot source={source.id} retrievedAt={source.retrievedAt} />
       <span>
         {subject}:{" "}

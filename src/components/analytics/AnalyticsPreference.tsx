@@ -33,7 +33,7 @@ export function AnalyticsPreference() {
             Stop excluding this browser
           </Button>
         </div>
-        <p className="analytics-preference__note">
+        <p>
           {internalMarked
             ? "This browser was marked with the ?internal link. The mark is stored per site address, so it applies here only."
             : "This address is a development or preview origin, which is excluded automatically."}
@@ -74,7 +74,7 @@ export function AnalyticsPreference() {
         </Button>
       </div>
       {decided ? (
-        <p className="analytics-preference__note">
+        <p>
           This choice is stored in this browser only, under{" "}
           <code>civica.analytics-consent</code>. Clearing your site data resets
           it, and you will be asked again.

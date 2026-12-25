@@ -272,7 +272,7 @@ export function CivicaAIDrawer({
           <div
             id="civica-ai-drawer-body"
             ref={bodyRef}
-            className="civica-chat-scroll factbook-drawer__body"
+            className="factbook-drawer__body"
           >
             <p className="factbook-drawer-verification">Verify important facts</p>
             {messages.map((m) => (

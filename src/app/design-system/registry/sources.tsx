@@ -114,7 +114,7 @@ export const sources: RegistryGroup = {
         {
           state: "inline",
           show: (
-            <ul className="ds-list">
+            <ul>
               {[differ, same, years, forecast, words].map(({ panel }) => (
                 <li key={panel.factKey}>
                   {panel.comparison.title}: <SourceComparison size="inline" panel={panel} />
@@ -194,7 +194,7 @@ export const sources: RegistryGroup = {
           show: (
             <>
               <SourceDotLegend scope="ds-demo" dots={[{ source: "world_bank", retrievedAt: "2026-06-01" }]} />
-              <dl className="factbook-fact-list">
+              <dl>
                 {["Land", "Water"].map((label) => (
                   <div key={label}>
                     <dt>{label}</dt>

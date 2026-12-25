@@ -133,53 +133,51 @@ export default async function AdvisoryApplicationsQueuePage({
           </p>
         </EmptyState>
       ) : (
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Applicant</th>
-                <th>Expertise</th>
-                <th>Status</th>
-                <th className="num">Received</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((app) => {
-                const appStatus = (STATUSES as readonly string[]).includes(
-                  app.status
-                )
-                  ? (app.status as Status)
-                  : "new";
-                return (
-                  <AdminRow key={app.id}>
-                    <td>
-                      <Link
-                        href={`/admin/advisory-applications/${app.id}`}
-                        className="admin-row-link"
-                      >
-                        <span className="admin-row-primary">{app.name}</span>
-                        <span className="admin-row-secondary">
-                          {app.role} · {app.institution}
-                        </span>
-                      </Link>
-                    </td>
-                    <td>
-                      <Tag>{app.expertiseArea}</Tag>
-                    </td>
-                    <td>
-                      <Tag tone={STATUS_VARIANT[appStatus]}>
-                        {STATUS_LABELS[appStatus]}
-                      </Tag>
-                    </td>
-                    <td className="num admin-cell-date">
-                      {formatPublicDate(app.createdAt, "long")}
-                    </td>
-                  </AdminRow>
-                );
-              })}
-            </tbody>
-          </Table>
-        </div>
+        <Table>
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Expertise</th>
+              <th>Status</th>
+              <th className="num">Received</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((app) => {
+              const appStatus = (STATUSES as readonly string[]).includes(
+                app.status
+              )
+                ? (app.status as Status)
+                : "new";
+              return (
+                <AdminRow key={app.id}>
+                  <td>
+                    <Link
+                      href={`/admin/advisory-applications/${app.id}`}
+                      className="admin-row-link"
+                    >
+                      <span className="admin-row-primary">{app.name}</span>
+                      <span className="admin-row-secondary">
+                        {app.role} · {app.institution}
+                      </span>
+                    </Link>
+                  </td>
+                  <td>
+                    <Tag>{app.expertiseArea}</Tag>
+                  </td>
+                  <td>
+                    <Tag tone={STATUS_VARIANT[appStatus]}>
+                      {STATUS_LABELS[appStatus]}
+                    </Tag>
+                  </td>
+                  <td className="num admin-cell-date">
+                    {formatPublicDate(app.createdAt, "long")}
+                  </td>
+                </AdminRow>
+              );
+            })}
+          </tbody>
+        </Table>
       )}
 
       {totalMatching > limit ? (

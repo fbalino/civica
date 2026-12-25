@@ -59,7 +59,7 @@ export function Entry({ entry }: { entry: RegistryEntry }) {
         {examples.map((example) => (
           <div className={example.wide ? "ds-example ds-example--wide" : "ds-example"} key={example.state}>
             <p className="ds-example__state">{example.state}</p>
-            <div className="ds-example__show">{example.show}</div>
+            <div>{example.show}</div>
           </div>
         ))}
       </div>

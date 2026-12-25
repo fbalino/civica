@@ -165,7 +165,7 @@ export const pages: RegistryGroup = {
           wide: true,
           show: (
             <PageSection title="Legislature" lead={<p>What a reader needs for all of the figures below.</p>}>
-              <FigureSection title="The first finding" notes={<p>Its notes.</p>}><div className="ds-frame">The figure</div></FigureSection>
+              <FigureSection title="The first finding" notes={<p>Its notes.</p>}><div>The figure</div></FigureSection>
             </PageSection>
           ),
         },
@@ -200,7 +200,7 @@ export const pages: RegistryGroup = {
           wide: true,
           show: <BarList lead title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
         },
-        { state: "Above, for a figure that needs the width", wide: true, show: <FigureSection wide title="The words stand over the figure" notes={<p>For maps and wide tables.</p>}><div className="ds-frame">The figure</div></FigureSection> },
+        { state: "Above, for a figure that needs the width", wide: true, show: <FigureSection wide title="The words stand over the figure" notes={<p>For maps and wide tables.</p>}><div>The figure</div></FigureSection> },
       ],
     },
     {

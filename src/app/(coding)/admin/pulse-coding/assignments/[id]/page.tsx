@@ -40,7 +40,7 @@ export default async function PulseCodingAssignmentPage({ params }: PageProps) {
         <span className="admin-breadcrumbs-sep" aria-hidden>/</span>
         <span>{workspace.packet.jurisdiction.name} · {workspace.packet.date}</span>
       </nav>
-      <header className="admin-page-head coding-packet-head">
+      <header className="admin-page-head">
         <p className="admin-eyebrow">{workspace.assignment.slot.replaceAll("_", " ")} · {workspace.packet.analysisStatus.replaceAll("_", " ")}</p>
         <h1 className="admin-title">{workspace.packet.jurisdiction.name} — {workspace.packet.date}</h1>
         <p className="admin-subtitle">

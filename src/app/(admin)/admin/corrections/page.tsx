@@ -158,58 +158,56 @@ export default async function AtlasCorrectionsQueue({
       </div>
 
       {rows.length ? (
-        <div className="admin-table-scroll">
-          <Table>
-            <thead>
-              <tr>
-                <th>Report</th>
-                <th>Record</th>
-                <th>Status</th>
-                <th>Received</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const rowStatus = (STATUSES as readonly string[]).includes(
-                  row.status,
-                )
-                  ? (row.status as Status)
-                  : "open";
-                return (
-                  <AdminRow key={row.id}>
-                    <td>
-                      <Link
-                        href={`/admin/corrections/${row.id}`}
-                        className="admin-row-link"
-                      >
-                        <span className="admin-row-primary">
-                          {row.acknowledgmentCode}
-                        </span>
-                        <span className="admin-row-secondary">
-                          {row.entityType}
-                        </span>
-                      </Link>
-                    </td>
-                    <td>
-                      <span className="admin-row-primary">{row.entityId}</span>
-                      <span className="admin-row-secondary">
-                        {row.fieldPath}
+        <Table>
+          <thead>
+            <tr>
+              <th>Report</th>
+              <th>Record</th>
+              <th>Status</th>
+              <th>Received</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const rowStatus = (STATUSES as readonly string[]).includes(
+                row.status,
+              )
+                ? (row.status as Status)
+                : "open";
+              return (
+                <AdminRow key={row.id}>
+                  <td>
+                    <Link
+                      href={`/admin/corrections/${row.id}`}
+                      className="admin-row-link"
+                    >
+                      <span className="admin-row-primary">
+                        {row.acknowledgmentCode}
                       </span>
-                    </td>
-                    <td>
-                      <Tag tone={STATUS_VARIANTS[rowStatus]}>
-                        {STATUS_LABELS[rowStatus]}
-                      </Tag>
-                    </td>
-                    <td>
-                      {formatPublicDate(row.submittedAt, "long")}
-                    </td>
-                  </AdminRow>
-                );
-              })}
-            </tbody>
-          </Table>
-        </div>
+                      <span className="admin-row-secondary">
+                        {row.entityType}
+                      </span>
+                    </Link>
+                  </td>
+                  <td>
+                    <span className="admin-row-primary">{row.entityId}</span>
+                    <span className="admin-row-secondary">
+                      {row.fieldPath}
+                    </span>
+                  </td>
+                  <td>
+                    <Tag tone={STATUS_VARIANTS[rowStatus]}>
+                      {STATUS_LABELS[rowStatus]}
+                    </Tag>
+                  </td>
+                  <td>
+                    {formatPublicDate(row.submittedAt, "long")}
+                  </td>
+                </AdminRow>
+              );
+            })}
+          </tbody>
+        </Table>
       ) : (
         <EmptyState title="No Atlas reports">
           <p>

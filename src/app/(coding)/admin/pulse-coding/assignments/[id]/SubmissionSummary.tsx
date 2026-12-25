@@ -4,7 +4,7 @@ import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export function SubmissionSummary({ submission, label }: { submission: PulseCodingSubmissionEnvelope; label: string }) {
   return (
-    <article className="admin-card coding-submission-summary">
+    <article className="admin-card">
       <div className="coding-builder-head">
         <div>
           <p className="admin-eyebrow">{label}</p>

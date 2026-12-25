@@ -215,7 +215,7 @@ function HistoryChart({
             y={yAt(tick)}
             textAnchor="end"
             dominantBaseline="middle"
-            fontSize="10"
+            fontSize="var(--text-12)"
             fill="currentColor"
             fillOpacity="0.35"
           >
@@ -256,7 +256,7 @@ function HistoryChart({
             x={xAt(i)}
             y={PAD.top + chartH + 16}
             textAnchor="middle"
-            fontSize="9"
+            fontSize="var(--text-12)"
             fill="currentColor"
             fillOpacity="0.35"
           >
@@ -402,7 +402,6 @@ function PulseEventCard({ event }: { event: PulseEvent }) {
           </div>
         ) : null}
         <div
-          className={event.severity >= 0 ? "impact-pos" : "impact-neg"}
           style={{ color: pulseImpactColor(event.severity) }}
         >
           {event.isActive
@@ -726,7 +725,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
             {pulseV2 ? <PulseDimensionalDeltas data={pulseV2} /> : null}
           </div>
         ) : (
-          <div className="cv-card" style={{ marginBottom: "var(--s-6)" }}>
+          <div style={{ marginBottom: "var(--s-6)" }}>
             <EmptyState title="Insufficient data for the governance index.">
               <p>Missing: {unavailableDimensionLabels.join(", ")}.</p>
             </EmptyState>
@@ -735,14 +734,14 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
 
         {dimensions.length > 0 ? (
           <section id="ci-dimensions">
-            <div className="ci-country-section-eyebrow">
+            <div>
               <span>
                 Civica Index breakdown · {renderedDimensionCount} governance
                 dimensions
               </span>
               <small>weights empirically derived · source-specific inputs</small>
             </div>
-            <h3 className="ci-country-section-title">
+            <h3>
               How the {ciScoreData ? Math.round(ciScoreData.score) : "score"} is
               calculated.
             </h3>
@@ -752,7 +751,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
 
         <section id="ci-history" className="ci-country-two-col">
           <div className="ci-country-panel">
-            <div className="ci-country-section-eyebrow">
+            <div>
               History · quarterly CI trend
             </div>
             <h3 className="ci-country-panel-title">
@@ -820,7 +819,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
           </div>
 
           <div id="ci-rank" className="ci-country-panel">
-            <div className="ci-country-section-eyebrow">Regional rank</div>
+            <div>Regional rank</div>
             <h3 className="ci-country-panel-title">
               Where {jurisdiction.name} sits against peers.
             </h3>
@@ -941,7 +940,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
         <CountryTrendSection slug={slug} />
 
         <section id="ci-pulse">
-          <div className="ci-country-section-eyebrow">
+          <div>
             <span>Pulse changelog · classified events</span>
             <small>
               {pulseEvents.length > 0
@@ -951,7 +950,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
                 : `trailing ${SCORE_WINDOW_DAYS} days`}
             </small>
           </div>
-          <h3 className="ci-country-section-title">
+          <h3>
             Recent classified governance events.
           </h3>
           {pulseEvents.length > 0 ? (
@@ -961,7 +960,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
               ))}
             </div>
           ) : (
-            <div className="cv-card">
+            <div>
               <EmptyState title={`No published Pulse events were detected for ${jurisdiction.name} in the current evidence window.`}>
                 <p>
                 This is not evidence that
@@ -980,7 +979,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
         {score === null &&
         dimensions.length === 0 &&
         pulseEvents.length === 0 ? (
-          <div className="cv-card">
+          <div>
             <EmptyState title={`Civica Index data for ${jurisdiction.name} has not yet been scored.`} />
           </div>
         ) : null}

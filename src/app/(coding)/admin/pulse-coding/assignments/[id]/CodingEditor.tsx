@@ -153,7 +153,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
 
   return (
     <div className="coding-workspace-grid">
-      <section className="coding-evidence-pane" aria-labelledby="evidence-title">
+      <section aria-labelledby="evidence-title">
         <div className="coding-pane-head">
           <p className="admin-eyebrow">Frozen packet</p>
           <h2 id="evidence-title" className="admin-section-title">Evidence</h2>
@@ -223,7 +223,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
         })}
       </section>
 
-      <section className="coding-form-pane" aria-labelledby="coding-form-title">
+      <section aria-labelledby="coding-form-title">
         <div className="coding-sticky-form">
           <div className="coding-pane-head">
             <p className="admin-eyebrow">Independent response</p>
@@ -299,7 +299,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                         }} />
                     ))}
                   </fieldset>
-                  <div className="coding-labels">
+                  <div>
                     <div className="coding-builder-head">
                       <h4 className="coding-subheading">Ontology labels</h4>
                       <Button
