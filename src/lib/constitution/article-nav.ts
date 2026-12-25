@@ -62,6 +62,8 @@ export interface ConstitutionOutline {
   entries: OutlineEntry[];
   /** Numbered articles in the whole text. */
   articleCount: number;
+  /** Everything counted is called an article. False where sections or amendments are in the count. */
+  onlyArticles: boolean;
 }
 
 const NUMERAL = String.raw`(?:\d+|[IVXLCDM]+)(?:[\s.-]?(?:[A-Z]|bis|ter|quater|quinquies)\b|-\d+\b)?`;
@@ -205,11 +207,13 @@ export function buildConstitutionOutline(articles: readonly ConstitutionArticle[
   let part: Building | null = null;
   let entry: Building | null = null;
   let articleCount = 0;
+  let onlyArticles = true;
 
   const open = (id: string, heading: Heading): Building => ({ id, number: heading.number, title: heading.title, articles: [], entries: [], noun: null, numbers: [], seen: new Map() });
   /** Counts one article in everything that holds it. */
   const count = (noun: string | null, number: string, ...holders: (Building | null)[]) => {
     articleCount += 1;
+    if (noun !== "article" && noun !== "art") onlyArticles = false;
     for (const holder of holders) {
       if (!holder) continue;
       holder.noun ??= noun;
@@ -271,7 +275,7 @@ export function buildConstitutionOutline(articles: readonly ConstitutionArticle[
   // "Article I" over seven numbered sections is a heading, not a number beside a text.
   for (const [opened, index] of openedAt) if (opened.articles.length > 0) sections[index].kind = "heading";
 
-  return { sections, entries: roots.map(finish), articleCount };
+  return { sections, entries: roots.map(finish), articleCount, onlyArticles };
 }
 
 /** Ids of every heading in the outline, in the order of the text. */

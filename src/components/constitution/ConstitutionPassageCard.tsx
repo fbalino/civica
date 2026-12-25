@@ -5,6 +5,7 @@ import { SourceDot } from "@/components/SourceDot";
 import { Tag } from "@/components/editorial/Tag";
 import { getTopicLabel } from "@/lib/constitute/topics";
 import type { ConstitutionSearchResult } from "@/lib/constitution/search-contract";
+import { displayPassage } from "@/lib/constitution/search-display";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 function documentDate({ documentNature, year, yearUpdated, dateLabel }: ConstitutionSearchResult["constitution"]): string | null {
@@ -21,6 +22,9 @@ const TOPICS = 4;
 export function ConstitutionPassageCard({ result: { passageId, jurisdiction, constitution, passage, provenance, readerUrl, citationUrl } }: { result: ConstitutionSearchResult }) {
   const headingId = `constitution-passage-${passageId.replace(/[^a-zA-Z0-9_-]+/g, "-")}`;
   const date = documentDate(constitution);
+  const { title, within, excerpt } = displayPassage(passage);
+  // "Chapter II" alone says nothing: what Constitute says the passage is about tells it apart.
+  const about = /^(?:chapter|title|part|section)\s+[\dIVXLC]+$/i.test(title) ? passage.topicKeys.slice(0, 2).map(getTopicLabel).join(", ") : "";
   return (
     <article className="constitution-search-result" aria-labelledby={headingId}>
       <header>
@@ -33,13 +37,18 @@ export function ConstitutionPassageCard({ result: { passageId, jurisdiction, con
       </header>
       <div>
         <p className="constitution-search-result__article">
-          <Link href={readerUrl}>{passage.headingLabel ?? "Constitutional provision"}</Link>
+          <Link href={readerUrl}>{title}</Link>
+          {within || about ? <span>{within ?? about}</span> : null}
         </p>
-        <blockquote>
-          {passage.highlightSegments.map((segment, index) =>
-            segment.highlighted ? <mark key={`${passageId}-${index}`}>{segment.text}</mark> : <span key={`${passageId}-${index}`}>{segment.text}</span>,
-          )}
-        </blockquote>
+        {excerpt ? (
+          <blockquote>
+            {excerpt.map((segment, index) =>
+              segment.highlighted ? <mark key={`${passageId}-${index}`}>{segment.text}</mark> : <span key={`${passageId}-${index}`}>{segment.text}</span>,
+            )}
+          </blockquote>
+        ) : (
+          <p>The words are in this heading.</p>
+        )}
         <ul className="constitution-search-result__links">
           {passage.topicKeys.slice(0, TOPICS).map((topic) => (
             <li key={topic}><Link href={constitutionReaderPath([jurisdiction.slug], { topic })}>Compare: {getTopicLabel(topic)}</Link></li>

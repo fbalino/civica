@@ -101,3 +101,9 @@ test("every heading and every topic leads to a section that is on the page", () 
   assert.ok(outlineIds(entries).every((id) => ids.has(id)));
   assert.deepEqual([...topicPlaces(sections)], [["amend", ["sec-section-1", "sec-section-3"]], ["relig", ["sec-section-3"]]]);
 });
+
+test("the count is called articles only where the text calls everything it numbers an article", () => {
+  assert.equal(outline(section("<h2>Chapter I. The State</h2>"), section("<h3>Article 1</h3>"), section("<h3>Article 2</h3>")).onlyArticles, true);
+  // The United States: seven articles of numbered sections, then amendments.
+  assert.equal(outline(section("<h2>Article I</h2>"), section("<h3>Section 1</h3>"), section("<h2>Amendments</h2>"), section("<h3>Amendment I</h3>")).onlyArticles, false);
+});

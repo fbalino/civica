@@ -98,8 +98,8 @@ export default async function ConstitutionSearchPage({
               : "RATE_LIMIT_UNAVAILABLE",
           message:
             rateLimit.status === "limited"
-              ? "Rate limit exceeded. Try again shortly."
-              : "Request protection is temporarily unavailable.",
+              ? "There were many searches from this connection. Please wait a moment and try again."
+              : "The search could not start. Please try again in a few minutes. Every constitution can still be opened by country.",
         };
       } else {
         response = await searchConstitutionPassages(input);

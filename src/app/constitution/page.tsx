@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { ConstitutionFooter } from "@/components/constitution/ConstitutionFooter";
 import { ConstitutionLanding } from "@/components/constitution/ConstitutionLanding";
-import { OpenConstitution } from "@/components/constitution/OpenConstitution";
+import { ConstitutionSearchForm } from "@/components/constitution/ConstitutionSearchForm";
 import { Notice } from "@/components/editorial/Notice";
 import { PageHeader } from "@/components/PageHeader";
 import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
 import { getAllSources } from "@/lib/db/queries-sources";
-import directory from "@/lib/jurisdictions/directory.generated.json";
+import { getTopicStarts } from "@/lib/db/queries-constitution";
+import { FEATURED_TOPICS } from "@/lib/constitution/featured-topics";
 import { withOg } from "@/lib/og";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/constitution.css";
@@ -38,11 +39,11 @@ export default async function ConstitutionPage() {
     () => null,
   );
   const sources = await readOrCredentialFreeFallback(() => getAllSources(), () => []);
+  const starts = await readOrCredentialFreeFallback(
+    () => getTopicStarts(FEATURED_TOPICS),
+    () => new Map(),
+  );
   const countries = catalog ?? [];
-  const startSlug =
-    countries.find((c) => c.slug === "united-states")?.slug ??
-    countries[0]?.slug ??
-    "";
 
   return (
     <>
@@ -53,14 +54,13 @@ export default async function ConstitutionPage() {
         description={
           <>
             {catalog === null ? "National constitutions" : <span>{countries.length} national constitutions</span>}{" "}
-            in English, in full, from the Constitute Project. Open one, search
-            them all, or set the answers to one question side by side.
+            in English, in full, from the Constitute Project. Search them all,
+            set the answers to one question side by side, or{" "}
+            <a href="#countries">open one country&rsquo;s</a>.
           </>
         }
       >
-        <OpenConstitution
-          without={directory.rows.flatMap(({ slug }) => (countries.some((c) => c.slug === slug) ? [] : [slug]))}
-        />
+        <ConstitutionSearchForm />
       </PageHeader>
       <EditorialPage width="full">
         {catalog === null ? (
@@ -71,7 +71,7 @@ export default async function ConstitutionPage() {
         ) : (
           <ConstitutionLanding
             countries={countries}
-            startSlug={startSlug}
+            starts={starts}
             sourceRetrievedAt={sources.find(({ id }) => id === "constitute_project")?.lastSyncAt ?? null}
           />
         )}

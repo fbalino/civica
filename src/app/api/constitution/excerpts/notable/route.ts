@@ -4,9 +4,8 @@
  * Companion to `/api/constitution/excerpts` for the single-country state of the
  * Constitution Explorer. When the reader has selected only one country, the
  * cross-reference pane still wants to show how OTHER constitutions treat the
- * chosen topic — this returns a few "notable peers" (the countries with the
- * largest excerpt for the topic, so the comparison shows substance rather than
- * one-line stubs), excluding the reader's own country.
+ * chosen topic — this returns the most populous countries with a passage on
+ * it, each with its longest, excluding the reader's own country.
  *
  * Response: `{ topicKey, topicLabel, countries: TopicExcerptCountry[] }`.
  * Pure indexed lookup, display-only, non-commercial (Constitute CC BY-NC 3.0).

@@ -13,6 +13,7 @@ import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-i
 import { getJurisdictionRow } from "@/lib/db/queries-jurisdictions";
 import { withOg } from "@/lib/og";
 import { absoluteUrl } from "@/lib/site";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import "@/app/styles/routes/constitution.css";
 
 // Served from the page cache. operations.refresh-pages rebuilds it only when
@@ -48,15 +49,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: true },
     };
   }
-  const title = `${country.name} constitution`;
+  const title = `Constitution of ${inSentence(country.name)}`;
   const url = absoluteUrl(constitutionReaderPath([slug]));
   return {
     title,
-    description: `Read the constitution of ${country.name} in full and compare, topic by topic, how other countries handle the same constitutional question. Text from the Constitute Project.`,
+    description: `Read the constitution of ${inSentence(country.name)} in full and compare, topic by topic, how other countries handle the same constitutional question. Text from the Constitute Project.`,
     alternates: { canonical: url },
     openGraph: withOg({
       title: `${title} · Civica Atlas`,
-      description: `Read and compare the constitution of ${country.name} in full, topic by topic.`,
+      description: `Read and compare the constitution of ${inSentence(country.name)} in full, topic by topic.`,
       url,
     }),
   };
@@ -87,7 +88,7 @@ export default async function ConstitutionReaderPage({ params }: Props) {
     <>
       <PageHeader
         breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]}
-        title={constitution.name}
+        title={`Constitution of ${inSentence(constitution.name)}`}
         description="Read the constitution in full, or take one of its topics and see what other countries say about the same thing."
       />
       <EditorialPage width="full">

@@ -21,10 +21,11 @@ interface ConstitutionExplorerProps {
 /**
  * Two ways into one constitution: read it, or take a question from it to other
  * countries. The address says which question and which countries (`?topic=`,
- * `?c=`), and they are read here, so every reader shares one cached page.
+ * `?c=`), or only that the reader came to compare (`?view=compare`). It is
+ * read here, so every reader shares one cached page.
  */
 export function ConstitutionExplorer(props: ConstitutionExplorerProps) {
-  const still = <Views {...props} slugs={[props.slug]} topic={null} />;
+  const still = <Views {...props} slugs={[props.slug]} topic={null} compare={false} />;
   return (
     <Suspense fallback={still}>
       <FromAddress {...props} />
@@ -34,12 +35,13 @@ export function ConstitutionExplorer(props: ConstitutionExplorerProps) {
 
 function FromAddress(props: ConstitutionExplorerProps) {
   const indexed = useMemo(() => props.countries.map(({ slug }) => slug), [props.countries]);
-  return <Views {...props} slugs={useComparedCountries(props.slug, indexed)} topic={useSearchParams().get("topic")} />;
+  const address = useSearchParams();
+  return <Views {...props} slugs={useComparedCountries(props.slug, indexed)} topic={address.get("topic")} compare={address.get("view") === "compare"} />;
 }
 
-function Views({ slug, countries, present, sourceRetrievedAt, children, slugs, topic }: ConstitutionExplorerProps & { slugs: string[]; topic: string | null }) {
-  // An address that names a question or a second country opens on the comparison.
-  const asked = topic !== null || slugs.length > 1 ? `${topic} ${slugs.join(" ")}` : null;
+function Views({ slug, countries, present, sourceRetrievedAt, children, slugs, topic, compare }: ConstitutionExplorerProps & { slugs: string[]; topic: string | null; compare: boolean }) {
+  // An address that names a question, a second country, or the comparison opens on it.
+  const asked = compare || topic !== null || slugs.length > 1 ? `${topic} ${slugs.join(" ")}` : null;
   const [view, setView] = useState({ id: asked ? "compare" : "read", asked });
   if (asked !== view.asked) setView({ id: asked ? "compare" : view.id, asked });
   return (

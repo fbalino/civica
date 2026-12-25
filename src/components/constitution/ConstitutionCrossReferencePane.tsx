@@ -19,6 +19,7 @@ import { constitutionReaderPath, DEFAULT_MAX_SLUGS } from "@/lib/constitution/sl
 import type { TopicExcerptCountry } from "@/lib/db/queries-constitution";
 import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";
 import { absoluteUrl } from "@/lib/site";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import { TopicFinder } from "./TopicFinder";
 
 const { categories, leaves } = getTopicTaxonomy();
@@ -47,13 +48,15 @@ const go = (path: string) => window.history.pushState(null, "", path);
 
 /**
  * One question, and what each constitution says about it, side by side. With
- * no second country chosen it sets the three longest answers from elsewhere
- * beside the one being read. The passages are Civica's own index of the
+ * no second country chosen it sets the answers of the three most populous
+ * countries that have one beside the one being read. The passages are Civica's own index of the
  * Constitute texts, never a live call.
  */
 export function ConstitutionCrossReferencePane({ slug, slugs, countries, present, topic, sourceRetrievedAt }: ConstitutionCrossReferencePaneProps) {
   const known = topic === null ? undefined : LEAF.get(topic);
   const here = useMemo(() => new Set(present), [present]);
+  // A reader without a question is offered ones this constitution answers.
+  const first = useMemo(() => [...new Set([...FEATURED_TOPICS, ...present])].filter((key) => here.has(key) && LEAF.has(key)).slice(0, FEATURED_TOPICS.length), [here, present]);
   const nameOf = useMemo(() => new Map(countries.map((country) => [country.slug, country.name])), [countries]);
   const link = (key: string) => {
     const path = constitutionReaderPath(slugs, { topic: key });
@@ -72,7 +75,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
     <div className="constitution-compare" data-chosen={known ? "" : undefined}>
       <div className="constitution-compare__topics" id="constitution-topics">
         <h2>Topics</h2>
-        <p className="constitution-guide__note">Civica’s index has no passage of {nameOf.get(slug)}’s constitution for the topics in grey. It misses some that stand inside numbered clauses.</p>
+        <p className="constitution-guide__note">Civica’s index has no passage of this constitution for the topics in grey. It misses some that stand inside numbered clauses.</p>
         <TopicFinder
           key={known?.categoryKey}
           label="Find a topic to compare"
@@ -100,7 +103,7 @@ export function ConstitutionCrossReferencePane({ slug, slugs, countries, present
             title="Choose a topic to see how constitutions answer it"
             action={
               <ul className="constitution-compare__first">
-                {FEATURED_TOPICS.map((key) => (
+                {first.map((key) => (
                   <li key={key}><a {...link(key)}>{LEAF.get(key)?.label}</a></li>
                 ))}
               </ul>
@@ -179,7 +182,7 @@ function Passages({ slug, slugs, nameOf, topic, topicLabel, sourceRetrievedAt }:
   const { chosen, others } = loaded;
   return (
     <>
-      {others.length > 0 ? <p className="constitution-compare__others">Beside {nameOf.get(slug)}: the longest passages on this topic from other constitutions. Add a country above to choose your own.</p> : null}
+      {others.length > 0 ? <p className="constitution-compare__others">Beside {inSentence(nameOf.get(slug) ?? slug)}: the most populous countries with a passage on this topic. Add a country above to choose your own.</p> : null}
       <div className="constitution-columns" data-count={slugs.length + others.length}>
         {slugs.map((each) => {
           const entry = chosen.find((country) => country.slug === each);

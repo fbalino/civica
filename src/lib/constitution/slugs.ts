@@ -41,12 +41,14 @@ export function parseCountrySlugs(
  */
 export function constitutionReaderPath(
   slugs: readonly string[],
-  options: { topic?: string; anchorId?: string } = {},
+  options: { topic?: string; anchorId?: string; view?: "compare" } = {},
 ): string {
   const [primary, ...peers] = slugs;
   if (!primary) return "/constitution";
   const query = new URLSearchParams(peers.map((slug) => ["c", slug]));
   if (options.topic) query.set("topic", options.topic);
+  // A topic or a second country opens the comparison by itself.
+  else if (options.view && peers.length === 0) query.set("view", options.view);
   const search = query.size > 0 ? `?${query}` : "";
   const hash = options.anchorId
     ? `#${encodeURIComponent(options.anchorId)}`

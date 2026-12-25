@@ -28,6 +28,11 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0 var(--s-6);
+    margin-bottom: var(--s-5);
+  }
+
+  .constitution-heading-row > .constitution-heading {
+    margin-bottom: 0;
   }
 
   /* ── Contents, text, margin ──────────────────────────────────────── */
@@ -579,7 +584,6 @@
   }
 
   /* ── The landing page ────────────────────────────────────────────── */
-  .constitution-landing__search > h2,
   .constitution-landing__figure > h2 {
     margin: 0 0 var(--s-4);
     padding-top: var(--s-4);
@@ -588,8 +592,13 @@
     letter-spacing: var(--track-head);
   }
 
-  .constitution-landing__figure {
+  .constitution-landing__figure + .constitution-landing__figure {
     margin-top: var(--s-24);
+  }
+
+  .constitution-landing__open {
+    max-width: var(--width-text);
+    margin-bottom: var(--s-6);
   }
 
   .constitution-landing__topics {
@@ -609,6 +618,14 @@
     letter-spacing: var(--track-sub);
     line-height: var(--lead-snug);
     text-decoration: none;
+  }
+
+  .constitution-landing__topics a > span {
+    display: block;
+    margin-top: var(--s-1);
+    color: var(--ink-3);
+    font-size: var(--text-14);
+    letter-spacing: normal;
   }
 
   .constitution-landing__topics a:hover {
@@ -703,6 +720,18 @@
 
   .constitution-search-result__article > a {
     color: var(--ink-1);
+  }
+
+  .constitution-search-result__article > span {
+    margin-left: var(--s-3);
+    color: var(--ink-3);
+    font-size: var(--text-14);
+    font-weight: var(--weight-text);
+  }
+
+  .constitution-search-result__article + p {
+    margin: 0;
+    color: var(--ink-2);
   }
 
   .constitution-search-result blockquote {

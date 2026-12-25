@@ -134,7 +134,7 @@ export default async function CountryConstitutionTab({
         <h2 id="constitution-heading" className="constitution-heading">
           Full constitutional text
         </h2>
-        <Button variant="secondary" arrow href={constitutionReaderPath([slug])}>
+        <Button variant="secondary" arrow href={constitutionReaderPath([slug], { view: "compare" })}>
           Compare it by topic
         </Button>
       </div>

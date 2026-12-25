@@ -6,6 +6,9 @@ import { Button } from "@/components/editorial/Button";
 import { Notice } from "@/components/editorial/Notice";
 import { ConstitutionPassageCard } from "./ConstitutionPassageCard";
 
+/** The search works, and could not use what it was given. */
+const ASKED_WRONG: ReadonlySet<ConstitutionSearchErrorResponse["error"]> = new Set(["invalid_request", "query_not_searchable", "jurisdiction_not_covered", "cursor_stale"]);
+
 interface ConstitutionSearchResultsProps {
   response?: ConstitutionSearchResponse | null;
   error?: ConstitutionSearchErrorResponse | null;
@@ -18,7 +21,8 @@ export function ConstitutionSearchResults({
   if (error) {
     return (
       <Notice tone="danger" live="alert">
-          <strong>Constitution search is unavailable.</strong> {error.message}
+          {ASKED_WRONG.has(error.error) ? null : <strong>Constitution search is unavailable. </strong>}
+          {error.message}
         </Notice>
     );
   }

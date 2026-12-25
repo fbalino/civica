@@ -23,14 +23,14 @@ export function ConstitutionReader({ constitution, sourceRetrievedAt }: {
 }) {
   const outline = buildConstitutionOutline(constitution.articles);
   const guide = readingGuide(outline);
-  const labels = Object.fromEntries(guide.stops.flatMap(({ topics }) => topics.map((topic) => [topic, getTopicLabel(topic)])));
+  const labels = Object.fromEntries([...guide.stops, ...guide.parts].flatMap(({ topics }) => topics.map((topic) => [topic, getTopicLabel(topic)])));
   return (
     <div className="constitution-reader">
-      <DocumentFacts constitution={constitution} sourceRetrievedAt={sourceRetrievedAt} articleCount={outline.articleCount} words={wordCount(outline.sections)} />
+      <DocumentFacts constitution={constitution} sourceRetrievedAt={sourceRetrievedAt} articleCount={outline.articleCount} onlyArticles={outline.onlyArticles} words={wordCount(outline.sections)} />
       <div className="constitution-reader-layout">
         <ConstitutionGuide country={constitution.name} slug={constitution.slug} entries={guide.entries} topics={guide.topics} topicCount={guide.topicCount} />
         <ConstitutionReaderBody sections={outline.sections} />
-        <ConstitutionMargin slug={constitution.slug} stops={guide.stops} labels={labels} />
+        <ConstitutionMargin slug={constitution.slug} stops={guide.stops} parts={guide.parts} labels={labels} />
       </div>
     </div>
   );
@@ -40,10 +40,11 @@ function wordCount(sections: readonly RenderableSection[]): number {
   return sections.reduce((sum, { html }) => sum + (html.replace(/<[^>]*>/g, " ").match(/[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu)?.length ?? 0), 0);
 }
 
-function DocumentFacts({ constitution: { constituteProjectId, year, yearUpdated }, sourceRetrievedAt, articleCount, words }: {
+function DocumentFacts({ constitution: { constituteProjectId, year, yearUpdated }, sourceRetrievedAt, articleCount, onlyArticles, words }: {
   constitution: Pick<ConstitutionDetail, "constituteProjectId" | "year" | "yearUpdated">;
   sourceRetrievedAt: string | null;
   articleCount: number;
+  onlyArticles: boolean;
   words: number;
 }) {
   const composite = constitutionDocumentContext(constituteProjectId ?? "", year, yearUpdated).documentNature === "publisher-composite-collection";
@@ -59,7 +60,7 @@ function DocumentFacts({ constitution: { constituteProjectId, year, yearUpdated 
             <StatPair label="Last amendment in this text" value={amended} absence={year === null ? "Not on record" : "None recorded"} />
           </>
         )}
-        {articleCount > 0 ? <StatPair label="Articles" value={formatPublicNumber(articleCount)} note="Counted by Civica from the headings" /> : null}
+        {articleCount > 0 ? <StatPair label={onlyArticles ? "Articles" : "Numbered provisions"} value={formatPublicNumber(articleCount)} note={onlyArticles ? "Counted by Civica from the headings" : "Articles, sections, and the like, counted by Civica"} /> : null}
         <StatPair label="Length" value={`${formatPublicNumber(words)} words`} note="Counted by Civica in this text" />
       </StatPairs>
       <p className="constitution-facts__source">
