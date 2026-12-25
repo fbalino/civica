@@ -7,9 +7,8 @@
  * On hover (desktop)
  * or click (any input), opens the alternate-values panel. The
  * panel is rendered via a React portal into `document.body` so
- * it can't be clipped by ancestor `overflow: hidden` containers
- * — important for the atlas masthead where `.cm-fact-text` uses
- * `display: -webkit-box; overflow: hidden` for line-clamping.
+ * it can't be clipped by ancestor `overflow: hidden` containers,
+ * such as a line-clamped value.
  *
  * Interaction model:
  *   - Hover the trigger → panel opens after small delay.

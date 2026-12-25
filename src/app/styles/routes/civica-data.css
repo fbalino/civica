@@ -186,7 +186,7 @@
     max-width: 640px;
     margin-top: var(--space-2);
     font-family: var(--font-body);
-    font-size: var(--text-12, var(--text-12));
+    font-size: var(--text-12);
     color: var(--color-text-muted);
     letter-spacing: var(--tracking-wider);
     text-transform: uppercase;

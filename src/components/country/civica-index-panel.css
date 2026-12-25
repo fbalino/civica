@@ -438,7 +438,7 @@
    * Empty / loading states
    * ---------------------------------------------------------------- */
   .ci-country-empty-copy {
-    font-family: var(--font-body, var(--font-body));
+    font-family: var(--font-body);
     font-size: var(--text-15);
     color: var(--color-text-tertiary);
     margin: 0;

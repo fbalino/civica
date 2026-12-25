@@ -185,7 +185,7 @@ export function SingleSelectMenu({
           padding: "10px 12px",
           borderRadius: "var(--radius-sm)",
           border: "1px solid var(--color-border-default)",
-          background: "var(--color-surface-tertiary, var(--color-surface-secondary))",
+          background: "var(--color-surface-tertiary)",
           color: "var(--color-text-primary)",
           fontFamily: "var(--font-body)",
           fontSize: "var(--text-14)",

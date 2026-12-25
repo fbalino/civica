@@ -170,7 +170,7 @@
     justify-content: center;
     width: 16px;
     height: 16px;
-    border: 1px solid var(--color-border-strong, var(--color-border-default));
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
     font-size: var(--text-12);
     line-height: 1;

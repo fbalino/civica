@@ -79,8 +79,7 @@ export function SiteHeader({
       {/* Right: Theme toggle + Explore CTA (desktop) + hamburger (mobile) */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <ThemeToggle />
-        {/* Primary CTA — desktop only; mobile users get the hamburger menu instead.
-            */}
+        {/* Primary CTA — desktop only; phones get the hamburger menu instead. */}
         <Button variant="primary" arrow href="/country" className="site-header__cta">
           Explore Countries
         </Button>

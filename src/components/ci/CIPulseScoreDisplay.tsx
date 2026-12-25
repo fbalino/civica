@@ -258,7 +258,7 @@ function ScorePane({
       <p
         style={{
           margin: 0,
-          fontFamily: "var(--font-body, var(--font-body))",
+          fontFamily: "var(--font-body)",
           fontSize: "var(--text-14)",
           lineHeight: "var(--leading-relaxed)",
           color: "var(--color-text-muted)",
