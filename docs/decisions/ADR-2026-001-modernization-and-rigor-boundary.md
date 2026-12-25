@@ -25,5 +25,5 @@ By December 2026, Civica's core production site and daily country-data imports r
 ## Consequences
 
 - Dependabot security updates and UI/asset modernization are unblocked without sacrificing provenance, rights, security, or database/API correctness.
-- Every unit test runs once in CI rather than 2x–4x inside nested scripts, while real route-authorization Playwright tests (`qa-005`) become mandatory in CI.
+- Every unit test runs once in CI rather than 2x–4x inside nested scripts, while real route-authorization Playwright tests (`qa-005`) become mandatory in CI. As of 2026-12-25 the cases that need no database are mandatory, together with a check that write and chat routes refuse service without their rate limiter; the eight cases that read PostgreSQL first join them once CI has a fixture database.
 - Re-enabling Pulse later requires fixing GDELT retrieval, updating retired voter CLI models (`grok-4.7`), and confirming Kimi credentials.
