@@ -36,7 +36,7 @@
    * Dimension score table
    * ---------------------------------------------------------------- */
   .ci-country-dimensions {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
     display: grid;
     grid-template-columns: 1fr;
@@ -116,7 +116,7 @@
   }
 
   .ci-country-panel {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     padding: var(--s-8) var(--s-8);
   }
@@ -181,7 +181,7 @@
     align-items: baseline;
     gap: var(--s-4);
     padding: var(--s-2) 0;
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .ci-country-rank-row:last-child {
@@ -231,7 +231,7 @@
     font-size: var(--text-12);
     color: var(--ink-3);
     text-decoration: none;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-2) var(--s-3);
   }
 
@@ -239,7 +239,7 @@
    * Meta grid (right panel — capital, population, quarter, etc.)
    * ---------------------------------------------------------------- */
   .ci-country-meta-grid {
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     padding-top: var(--s-4);
     display: grid;
     gap: var(--s-2);
@@ -281,7 +281,7 @@
     flex-direction: column;
     gap: 1px;
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
     margin-bottom: var(--s-12);
   }
@@ -387,7 +387,7 @@
     display: flex;
     gap: var(--s-4);
     flex-wrap: wrap;
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     padding-top: var(--s-6);
     font-weight: var(--weight-label);
     font-size: var(--text-13);

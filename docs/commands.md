@@ -12,7 +12,9 @@ exists.
 | `npm test` | Run the unit tests once |
 | `npm run typecheck` | Check types |
 | `npm run validate:lint` | Lint; fails on any new error |
-| `npm run validate:design-tokens` | Find new hard-coded colors, sizes or fonts |
+| `npm run validate:design-tokens` | Find new hard-coded colors, sizes, times or layers, and tokens or CSS nothing uses |
+| `npm run validate:design-system` | Find a part made twice, missing from `/design-system`, or a chart drawn outside the kit |
+| `npm run generate:design-system` | Refresh the names and properties `/design-system` prints, after changing a component |
 | `npm run validate:dead-code` | Find modules nothing reaches and exports nothing uses |
 | `npm run build:ci` | Run every gate and the production build without credentials |
 | `npm run test:e2e` | Run the browser tests |

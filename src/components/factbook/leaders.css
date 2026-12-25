@@ -46,7 +46,7 @@
     gap: var(--s-4);
     align-items: start;
     padding: var(--s-4) var(--s-6);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     /* NOTE: no `overflow: hidden` here — it would clip the credit tooltip at the
        card edge. The accent rail is drawn with an inset radius instead. */
@@ -70,7 +70,7 @@
     position: relative;
     width: var(--lead-portrait-w, 96px);
     height: var(--lead-portrait-h, 120px);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: color-mix(in oklab, var(--lead-accent, var(--ink-1)) 10%, var(--surface-page));
     display: flex;
     align-items: center;
@@ -210,7 +210,7 @@
     gap: var(--s-half);
     padding: var(--s-half) var(--s-1);
     background: color-mix(in oklab, var(--lead-accent, var(--ink-1)) 12%, var(--surface-page));
-    border: 1px solid color-mix(in oklab, var(--lead-accent, var(--ink-1)) 30%, transparent);
+    border: var(--hair) solid color-mix(in oklab, var(--lead-accent, var(--ink-1)) 30%, transparent);
     color: var(--ink-1);
     font-size: var(--text-12);
     font-weight: var(--weight-label);
@@ -236,7 +236,7 @@
     height: var(--s-1);
     border-radius: var(--radius-mark);
     flex: none;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
   }
 
   .lead-card-source {
@@ -254,7 +254,7 @@
 
   /* ---- Tenure timeline ---------------------------------------------------- */
   .lead-timeline {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     padding: var(--s-6);
     display: flex;
@@ -379,7 +379,7 @@
   .lead-rows {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
   }
 
@@ -390,7 +390,7 @@
     gap: var(--s-2);
     padding: var(--s-2) var(--s-3);
     background: var(--surface-raised);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .lead-row:first-child {

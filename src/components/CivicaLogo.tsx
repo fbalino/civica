@@ -3,7 +3,7 @@
 // page ships the mark's geometry in its HTML or RSC payload. The `.civica-logo`
 // class in styles/chrome.css fills the mask with `--ink-1`, which keeps the mark
 // themed in light and dark mode. The mask is derived from the master artwork
-// `public/civica-logo.svg`; see DESIGN.md "Civica logo".
+// `public/civica-logo.svg`; scripts/generate-civica-logo-mask.mjs.
 
 type Props = {
   size?: number;

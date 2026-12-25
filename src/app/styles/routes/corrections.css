@@ -2,11 +2,11 @@
 
   /* Public corrections log (below the form). */
   .corr-log-row {
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     padding: var(--s-4) 0;
   }
 
-  .corr-log-row:last-child { border-bottom: 1px solid var(--rule-hair); }
+  .corr-log-row:last-child { border-bottom: var(--hair) solid var(--rule-hair); }
 
   .corr-log-meta {
     font-size: var(--text-12);
@@ -39,6 +39,6 @@
 
   .corr-resolution-note {
     padding-top: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 }

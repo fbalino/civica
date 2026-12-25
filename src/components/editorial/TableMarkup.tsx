@@ -39,14 +39,16 @@ export interface TableMarkupProps {
 const SORT_ICON = { ascending: ArrowUp, descending: ArrowDown };
 
 /**
- * What DataTable draws. The roles repeat what the elements already mean,
- * because a stacked table is not laid out as one and some browsers then forget
- * that it is a table.
+ * What DataTable draws. In a stacked table the roles repeat what the elements
+ * already mean, because it is not laid out as a table and some browsers then
+ * forget that it is one. A cell carries only the attributes it has: a long
+ * table drawn on the server sends every one of them twice.
  */
 export function TableMarkup({ caption, captionHidden = false, compact = false, narrow, headings, lines, sort, onSort, bodyRef, sortControl }: TableMarkupProps) {
+  const role = (name: string) => (narrow === "stack" ? { role: name } : null);
   const cellProps = ({ numeric, priority }: TableHeading) => ({
-    className: numeric ? "num" : undefined,
-    "data-priority": priority === 1 ? undefined : priority,
+    ...(numeric ? { className: "num" } : null),
+    ...(priority === 1 ? null : { "data-priority": priority }),
   });
   return (
     <div className="table-frame" data-narrow={narrow}>
@@ -57,15 +59,15 @@ export function TableMarkup({ caption, captionHidden = false, compact = false, n
         </label>
       ) : null}
       <TableScroll>
-        <table role="table" className={compact ? "data-table data-table--compact" : "data-table"}>
+        <table {...role("table")} className={compact ? "data-table data-table--compact" : "data-table"}>
           <caption className={captionHidden ? "sr-only" : undefined}>{caption}</caption>
-          <thead role="rowgroup">
-            <tr role="row">
+          <thead {...role("rowgroup")}>
+            <tr {...role("row")}>
               {headings.map((heading) => {
                 const direction = sort?.by === heading.id ? sort.direction : undefined;
                 const Icon = direction ? SORT_ICON[direction] : null;
                 return (
-                  <th key={heading.id} role="columnheader" scope="col" aria-sort={direction} {...cellProps(heading)}>
+                  <th key={heading.id} {...role("columnheader")} scope="col" {...(direction ? { "aria-sort": direction } : null)} {...cellProps(heading)}>
                     {heading.sortable && onSort ? (
                       <button type="button" className="data-table__sort" onClick={() => onSort(heading)}>
                         {heading.label}
@@ -80,16 +82,16 @@ export function TableMarkup({ caption, captionHidden = false, compact = false, n
               })}
             </tr>
           </thead>
-          <tbody role="rowgroup" ref={bodyRef}>
+          <tbody {...role("rowgroup")} ref={bodyRef}>
             {lines.map((line) => (
-              <tr key={line.key} role="row" data-row={line.key} aria-current={line.selected || undefined}>
+              <tr key={line.key} data-row={line.key} {...role("row")} {...(line.selected ? { "aria-current": true } : null)}>
                 {headings.map((heading, index) =>
                   index === 0 ? (
-                    <th key={heading.id} role="rowheader" scope="row" {...cellProps(heading)}>
+                    <th key={heading.id} {...role("rowheader")} scope="row" {...cellProps(heading)}>
                       {line.cells[heading.id]}
                     </th>
                   ) : (
-                    <td key={heading.id} role="cell" data-label={narrow === "stack" ? heading.label : undefined} {...cellProps(heading)}>
+                    <td key={heading.id} {...role("cell")} {...(narrow === "stack" ? { "data-label": heading.label } : null)} {...cellProps(heading)}>
                       {line.cells[heading.id]}
                     </td>
                   ),

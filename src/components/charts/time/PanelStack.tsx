@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { Axis } from "@/components/charts";
+import { Axis } from "../Axis";
 import type { TickedScale } from "@/lib/charts";
 
 /*

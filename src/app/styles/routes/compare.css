@@ -13,7 +13,7 @@
 
   .ci-compare-picker-card {
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     border-top: 3px solid var(--series-1);
     padding: var(--s-4) var(--s-5);
     min-height: 196px;
@@ -45,7 +45,7 @@
     margin-top: auto;
     align-self: flex-start;
     background: transparent;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     color: var(--ink-2);
     font-weight: var(--weight-head);
     font-size: var(--text-13);
@@ -140,7 +140,7 @@
   .compare-chamber-placeholder {
     padding: var(--s-12) var(--s-4);
     background: var(--surface-page);
-    border: 1px dashed var(--rule-hair);
+    border: var(--hair) dashed var(--rule-hair);
     font-size: var(--text-12);
     color: var(--ink-3);
     text-align: center;
@@ -170,7 +170,7 @@
 
   .compare-election-card {
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-3) var(--s-4);
     display: flex;
     flex-direction: column;
@@ -250,7 +250,7 @@
   .compare-elections-placeholder {
     padding: var(--s-12) var(--s-4);
     background: var(--surface-page);
-    border: 1px dashed var(--rule-hair);
+    border: var(--hair) dashed var(--rule-hair);
     font-size: var(--text-12);
     color: var(--ink-3);
     text-align: center;
@@ -277,7 +277,7 @@
     color: var(--ink-1);
     background: var(--surface-raised);
     padding: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .compare-intl-orgname {
@@ -337,7 +337,7 @@
     flex-wrap: wrap;
     padding-top: var(--s-12);
     margin-top: var(--s-12);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     font-size: var(--text-12);
     color: var(--ink-3);
     align-items: center;

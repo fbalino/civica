@@ -10,7 +10,7 @@
     line-height: var(--lead-small);
     color: var(--ink-1);
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-3) var(--s-3);
     margin: var(--s-3) 0;
     white-space: pre-wrap;

@@ -15,7 +15,7 @@ for (const theme of ["light", "dark"] as const satisfies Theme[]) {
     page,
     errors,
   }) => {
-    await page.goto("/design-system", { waitUntil: "domcontentloaded" });
+    await page.goto("/design-system/sources", { waitUntil: "domcontentloaded" });
     await setTheme(page, theme);
 
     const liveDot = page.locator('[data-source="Wikidata"]').first();

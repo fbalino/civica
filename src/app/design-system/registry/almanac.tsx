@@ -1,13 +1,13 @@
 import { Almanac } from "@/components/almanac/Almanac";
 import { LongText, Unfold } from "@/components/almanac/Unfold";
-import { AgeBars, AmountBars, PartsBar, YearRun } from "@/components/charts/inline";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
-import sample from "./almanac-sample.json";
+import sample from "./fixtures/almanac.json";
 import type { RegistryGroup } from "./types";
 
 export const almanac: RegistryGroup = {
   id: "almanac",
   title: "The almanac",
+  intro: "The Factbook of one place, as something to move around in. It is whole without scripts and on paper.",
   entries: [
     {
       name: "Almanac",
@@ -26,7 +26,8 @@ export const almanac: RegistryGroup = {
       name: "ThumbIndex",
       file: "src/components/almanac/ThumbIndex.tsx",
       purpose: "Subjects cut into the edge of a long page, like the tabs of a dictionary.",
-      rule: "For reference pages far longer than a SectionNav can hold. Put it first inside a .thumb-indexed container. Rest on it to open the list, press to go, drag to scrub, or use the arrow keys. A phone shows a thin picture of it, so give the reader a sheet with the same links there. It stands beside the almanac above.",
+      rule: "For reference pages far longer than a SectionNav can hold. Put it first inside a .thumb-indexed container. Rest on it to open the list, press to go, drag to scrub, or use the arrow keys. A phone shows a thin picture of it, so give the reader a sheet with the same links there.",
+      seenAt: "In the margin beside the almanac above.",
       examples: [],
     },
     {
@@ -58,44 +59,6 @@ export const almanac: RegistryGroup = {
             </div>
           ),
         },
-      ],
-    },
-    {
-      name: "YearRun",
-      file: "src/components/charts/inline/YearRun.tsx",
-      purpose: "A few years of one measure, every value printed.",
-      rule: "Up to about six years in a row or a cell. The height shows shape only, so never compare two of them; for that use IndicatorPanels. Years that do not follow each other are not joined.",
-      examples: [
-        { state: "Consecutive years", show: <YearRun points={[{ year: 2022, value: 7.9, text: "7.9%" }, { year: 2023, value: 8.4, text: "8.4%" }, { year: 2024, value: 8.5, text: "8.5%" }]} /> },
-        { state: "A year is missing", show: <YearRun points={[{ year: 2020, value: 12, text: "$12bn" }, { year: 2021, value: 14, text: "$14bn" }, { year: 2024, value: 13, text: "$13bn" }]} /> },
-      ],
-    },
-    {
-      name: "PartsBar",
-      file: "src/components/charts/inline/PartsBar.tsx",
-      purpose: "The parts of one whole as a single bar, each named with its value.",
-      rule: "Only when the parts are of one year and one whole; otherwise use AmountBars. What the source leaves out is drawn pale and named, without a number.",
-      examples: [
-        { state: "With a part the source leaves out", show: <PartsBar whole={100} rest="Partners not listed" parts={[{ name: "China", value: 21, text: "21%" }, { name: "Brazil", value: 17, text: "17%" }, { name: "Other", value: 8, text: "8%", other: true }]} /> },
-      ],
-    },
-    {
-      name: "AmountBars",
-      file: "src/components/charts/inline/AmountBars.tsx",
-      purpose: "Amounts under one another from a shared zero.",
-      rule: "For a handful of values inside a row. Give 100 as the end for percentages. For a figure of its own, use BarList.",
-      examples: [
-        { state: "Percentages", show: <AmountBars max={100} rows={[{ name: "Male", value: 98.6, text: "98.6%" }, { name: "Female", value: 99.2, text: "99.2%" }]} /> },
-        { state: "Some below zero", show: <AmountBars max={100} rows={[{ name: "Household consumption", value: 66.8, text: "66.8%" }, { name: "Imports", value: -22.9, text: "−22.9%" }]} /> },
-      ],
-    },
-    {
-      name: "AgeBars",
-      file: "src/components/charts/inline/AgeBars.tsx",
-      purpose: "People by age, men to the left and women to the right.",
-      rule: "Counts on one scale, oldest first.",
-      examples: [
-        { state: "Three groups", show: <AgeBars groups={[{ name: "65 and over", share: "15.7%", male: 218242, female: 318855 }, { name: "15–64", share: "65.4%", male: 1112622, female: 1128418 }, { name: "0–14", share: "18.9%", male: 329268, female: 317925 }]} /> },
       ],
     },
   ],

@@ -20,7 +20,7 @@
     /* Coasts, so that a pale class still stands off the page. */
     --world-coast: drop-shadow(0 0 0.5px var(--rule-mid));
     --world-key-row: 40px;
-    --world-key-columns: minmax(0, 1fr) 3ch 4rem;
+    --world-key-columns: minmax(0, 1fr) 4ch 4rem;
     --world-cell: 40px;
     --world-cell-narrow: 36px;
     --world-cell-min: 28px;

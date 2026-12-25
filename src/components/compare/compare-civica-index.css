@@ -9,7 +9,7 @@
 
   .compare-ci-card {
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     border-top: 3px solid var(--series-1);
     padding: var(--s-5);
     display: flex;
@@ -44,7 +44,7 @@
     margin: var(--s-8) 0;
     padding: var(--s-6);
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
   }
 
   .compare-ci-eyebrow {
@@ -78,7 +78,7 @@
 
   .dim-compare {
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
     margin-top: var(--s-4);
   }
@@ -97,7 +97,7 @@
     background: var(--surface-raised);
     color: var(--ink-3);
     font-size: var(--text-12);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .dim-compare-header .hdr-dot {
@@ -106,7 +106,7 @@
     margin-left: var(--s-1); vertical-align: middle;
   }
 
-  .dim-compare-row { border-bottom: 1px solid var(--rule-hair); }
+  .dim-compare-row { border-bottom: var(--hair) solid var(--rule-hair); }
 
   .dim-compare-row:last-child { border-bottom: none; }
 
@@ -151,7 +151,7 @@
 
   .h2h-card {
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-5);
   }
 

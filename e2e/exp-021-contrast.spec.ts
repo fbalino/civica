@@ -12,7 +12,7 @@ import {
 } from "./harness/accessibility";
 
 const SCENARIOS = [
-  { name: "design-system-states", path: "/design-system" },
+  { name: "design-system-states", path: "/design-system/notes" },
   { name: "atlas-map", path: "/atlas" },
   { name: "index-weights", path: "/civica-index/methodology" },
   { name: "electoral-systems", path: "/elections/systems" },
@@ -52,7 +52,7 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
     page,
     errors,
   }) => {
-    await page.goto("/design-system", { waitUntil: "networkidle" });
+    await page.goto("/design-system/sources", { waitUntil: "networkidle" });
 
     const sourceStates = await page.locator(".source-dot[aria-label]").evaluateAll((dots) =>
       dots.map((dot) => ({
@@ -82,6 +82,7 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
       expect(sourceState.label).toContain("rights:");
     }
 
+    await page.goto("/design-system/actions", { waitUntil: "networkidle" });
     const primaryButton = page.getByRole("button", { name: "Compare", exact: true }).first();
     await waitForReactHydration(primaryButton);
     await primaryButton.focus();
@@ -94,9 +95,9 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
   test("a seeded low-contrast semantic token is caught by the browser audit", async ({
     page,
   }) => {
-    await page.goto("/design-system", { waitUntil: "networkidle" });
+    await page.goto("/design-system/notes", { waitUntil: "networkidle" });
     await page.addStyleTag({
-      content: ":root { --ink-1: var(--surface-page) !important; }",
+      content: ":root { --ink-1: var(--rule-hair) !important; }",
     });
 
     const audit = await auditAccessibility(page);

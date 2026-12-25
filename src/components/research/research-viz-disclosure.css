@@ -3,7 +3,7 @@
   .research-viz-disclosure {
     margin-top: var(--s-3);
     padding: var(--s-3);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
   }
 

@@ -56,7 +56,7 @@
 
   .map-explorer-foot {
     padding: var(--s-1) var(--s-3);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     font-size: var(--text-12);
     color: var(--ink-3);
   }

@@ -10,6 +10,7 @@
 import postcss, { type Root } from "postcss";
 import ts from "typescript";
 
+import type { Finding, GateFile } from "./ratchet";
 import { isTokenBlock, readTokenModel, TOKEN_STYLESHEET, type TokenModel } from "./token-model";
 
 /** Widths a media query may use, in px. Mirrored in DESIGN.md. */
@@ -18,7 +19,7 @@ export const BREAKPOINTS = [480, 640, 768, 960, 1200, 1280] as const;
 export const RULES = {
   "undefined-token": "This var() points at a token nothing defines, so the declaration is dropped.",
   "unread-token": "Nothing reads this token. Delete it, or use it.",
-  "theme-gap": "This colour role has one value in both themes. Give it a dark value, or move it to the @theme-independent block and say why.",
+  "theme-gap": "This colour has a value in one theme only, or the same in both. Give it both, or move it to the @theme-independent block and say why.",
   "color-space": "Mix colours `in oklab`. Other spaces shift the hue of a tint.",
   "raw-color": "Use a colour from tokens.css: var(--ink-*), var(--surface-*), var(--series-*). Raw colours live only in its token blocks.",
   "raw-font-family": "There is one family, inherited from body. Use var(--font-code) for code.",
@@ -27,10 +28,15 @@ export const RULES = {
   "raw-leading": "Use var(--lead-*).",
   "raw-tracking": "Use var(--track-*).",
   "raw-spacing": "Use var(--s-*) for padding, margin, and gap.",
+  "raw-line": "Lines are var(--hair) or var(--stroke) wide.",
+  "raw-layer": "Use var(--z-*).",
+  "page-size": "A page sets no size of its own. Use the grid (--page, --margin, --width-text, --rail, --rail-compact, --context, --plate), or give the component the size.",
   "raw-radius": "Corners are square. Only a mark that stands for a point is round: var(--radius-mark).",
   "shadow": "Nothing casts a shadow. Use a line, var(--hair) solid var(--rule-hair), or an inset ring.",
   "uppercase": "Write the label in sentence case.",
   "keyframes": "Animations use the shared keyframes in src/app/styles/motion.css.",
+  "undefined-keyframes": "Nothing defines these keyframes, so nothing moves.",
+  "unread-keyframes": "No animation uses these keyframes. Delete them, or use them.",
   "raw-motion": "Use var(--duration-*) and var(--ease-*).",
   "breakpoint": `Media queries use ${BREAKPOINTS.join(", ")}px, or the 1px complement.`,
   "inline-style": "Move fixed styling to a class. Keep style= for values computed at runtime.",
@@ -38,17 +44,7 @@ export const RULES = {
 
 export type RuleId = keyof typeof RULES;
 
-export interface Finding {
-  rule: RuleId;
-  file: string;
-  line: number;
-  sample: string;
-}
-
-export interface GateFile {
-  path: string;
-  text: string;
-}
+export type TokenFinding = Finding<RuleId>;
 
 /** Tokens kept although nothing reads them yet, with the reason. */
 export const KEPT_TOKENS: Readonly<Record<string, string>> = {};
@@ -57,11 +53,10 @@ export const KEPT_TOKENS: Readonly<Record<string, string>> = {};
 const KEYFRAMES_STYLESHEET = "src/app/styles/motion.css";
 
 /** Places where listing a token is documentation, not use. */
-const CATALOGUE_FILES = [/^src\/app\/design-system\/page\.tsx$/, /^src\/lib\/design\//];
+const CATALOGUE_FILES = [/^src\/app\/design-system\//, /^src\/lib\/design\//];
 
 /** Files whose raw colours are data for something CSS cannot reach. */
 const RAW_COLOR_EXEMPT = [
-  /^src\/app\/design-system\//, // the reference page shows literals on purpose
   /^src\/lib\/og/, // share images are baked outside the browser
 ];
 
@@ -132,6 +127,11 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
   if (/^(?:padding|margin)(?:-\w+)*$|^(?:row-|column-)?gap$/.test(property)) {
     if (rawLengths(value, /^-?(?:0\w*|1px)$/).length > 0) broken.push("raw-spacing");
   }
+  if (/^(?:border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?|outline|column-rule)(?:-width)?$/.test(property) && !isKeyword) {
+    if (rawLengths(value, /^0\w*$/).length > 0) broken.push("raw-line");
+  }
+  // 0 and -1 say "in the page" and "behind it"; anything above has a name.
+  if (property === "z-index" && /^[1-9]\d*$/.test(literal)) broken.push("raw-layer");
   if (/^border(?:-\w+)*-radius$/.test(property) && !isKeyword && /[\d.]+(?:px|r?em|%)/.test(literal)) broken.push("raw-radius");
   if (property === "box-shadow" && castsShadow(literal)) broken.push("shadow");
   if (property === "text-transform" && /\buppercase\b/.test(literal)) broken.push("uppercase");
@@ -140,6 +140,15 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
     if (durations.length > 0 || EASING.test(literal)) broken.push("raw-motion");
   }
   return broken;
+}
+
+const SIZE_PROPERTY = /^(?:(?:min|max)-)?(?:width|height|inline-size|block-size)$|^grid(?:-(?:auto|template))?-(?:columns|rows)$|^(?:top|right|bottom|left|inset(?:-\w+)*)$|^flex(?:-basis)?$/;
+/** The stylesheet of a page, as opposed to a shared one or a component's. */
+const PAGE_STYLESHEET = /^src\/app\/(?!styles\/[^/]+\.css$)/;
+
+/** A size written out in the stylesheet of a page. */
+function hasPageSize(property: string, value: string): boolean {
+  return SIZE_PROPERTY.test(property) && rawLengths(value, /^-?(?:0\w*|1px)$/).length > 0;
 }
 
 /* ── CSS ────────────────────────────────────────────────────────── */
@@ -165,7 +174,24 @@ interface Names {
   defined: Map<string, { file: string; line: number }>;
   used: Map<string, { file: string; line: number }[]>;
   mentioned: Set<string>;
+  keyframes: { defined: Map<string, { file: string; line: number }>; used: { name: string; file: string; line: number }[]; passed: Set<string> };
 }
+
+/** The keyframes an `animation` or `animation-name` value asks for. */
+function animationNames(property: string, value: string): string[] {
+  if (!/^animation(?:-name)?$/.test(property)) return [];
+  return value
+    .split(/,(?![^(]*\))/)
+    .map((layer) =>
+      literalPart(layer)
+        .replace(/\([^)]*\)/g, " ")
+        .split(/\s+/)
+        .find((word) => /^[a-z][\w-]*$/i.test(word) && !ANIMATION_KEYWORD.test(word)),
+    )
+    .filter((name): name is string => name !== undefined);
+}
+const ANIMATION_KEYWORD =
+  /^(?:none|inherit|initial|unset|revert|infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused|auto|linear|ease|ease-in|ease-out|ease-in-out|steps|cubic-bezier|calc|min|max)$/;
 
 function noteUse(names: Names, name: string, file: string, line: number): void {
   const uses = names.used.get(name) ?? [];
@@ -174,7 +200,7 @@ function noteUse(names: Names, name: string, file: string, line: number): void {
 }
 
 /** `firstLine` is where the CSS starts in its file. */
-function checkStylesheet(file: string, root: Root, names: Names, findings: Finding[], firstLine = 1): void {
+function checkStylesheet(file: string, root: Root, names: Names, findings: TokenFinding[], firstLine = 1): void {
   const isTokenFile = file === TOKEN_STYLESHEET;
   const lineOf = (node: postcss.Node) => (node.source?.start?.line ?? 1) + firstLine - 1;
   root.walkAtRules("media", (rule) => {
@@ -182,11 +208,10 @@ function checkStylesheet(file: string, root: Root, names: Names, findings: Findi
       findings.push({ rule: "breakpoint", file, line: lineOf(rule), sample: `@media ${rule.params}` });
     }
   });
-  if (file !== KEYFRAMES_STYLESHEET) {
-    root.walkAtRules("keyframes", (rule) => {
-      findings.push({ rule: "keyframes", file, line: lineOf(rule), sample: `@keyframes ${rule.params}` });
-    });
-  }
+  root.walkAtRules("keyframes", (rule) => {
+    names.keyframes.defined.set(rule.params, { file, line: lineOf(rule) });
+    if (file !== KEYFRAMES_STYLESHEET) findings.push({ rule: "keyframes", file, line: lineOf(rule), sample: `@keyframes ${rule.params}` });
+  });
   root.walkDecls((declaration) => {
     const { prop, value } = declaration;
     const line = lineOf(declaration);
@@ -196,6 +221,12 @@ function checkStylesheet(file: string, root: Root, names: Names, findings: Findi
     if (prop.startsWith("--") && !names.defined.has(prop)) names.defined.set(prop, { file, line });
     for (const name of varNames(value)) {
       noteUse(names, name, file, line);
+    }
+    // `--enter: enter-grow` hands a name on to an animation elsewhere.
+    if (prop.startsWith("--")) names.keyframes.passed.add(value.trim());
+    for (const name of animationNames(prop, value)) names.keyframes.used.push({ name, file, line });
+    if (PAGE_STYLESHEET.test(file) && hasPageSize(prop, value)) {
+      findings.push({ rule: "page-size", file, line, sample: `${prop}: ${value.replace(/\s+/g, " ")}` });
     }
     for (const rule of checkDeclaration(prop, value)) {
       if (rule === "raw-color" && isTokenFile && prop.startsWith("--") && isTokenBlock(parent)) continue;
@@ -337,7 +368,7 @@ function styleElementText(node: ts.JsxElement, locals: LocalNames): ts.Node[] {
     .filter((candidate) => cssText(candidate) !== null);
 }
 
-function checkSource(file: string, text: string, names: Names, findings: Finding[]): void {
+function checkSource(file: string, text: string, names: Names, findings: TokenFinding[]): void {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const lineOf = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const isCatalogue = CATALOGUE_FILES.some((pattern) => pattern.test(file));
@@ -484,7 +515,7 @@ function checkSource(file: string, text: string, names: Names, findings: Finding
 
 /* ── Whole-system rules ─────────────────────────────────────────── */
 
-function checkTokens(model: TokenModel, names: Names, findings: Finding[]): void {
+function checkTokens(model: TokenModel, names: Names, findings: TokenFinding[]): void {
   for (const [name, uses] of names.used) {
     if (names.defined.has(name)) continue;
     for (const { file, line } of uses) findings.push({ rule: "undefined-token", file, line, sample: `var(${name})` });
@@ -492,6 +523,15 @@ function checkTokens(model: TokenModel, names: Names, findings: Finding[]): void
   for (const [name, { file, line }] of names.defined) {
     if (!file.endsWith(".css") || names.used.has(name) || names.mentioned.has(name) || name in KEPT_TOKENS) continue;
     findings.push({ rule: "unread-token", file, line, sample: name });
+  }
+  for (const { name, file, line } of names.keyframes.used) {
+    if (!names.keyframes.defined.has(name)) findings.push({ rule: "undefined-keyframes", file, line, sample: `animation: ${name}` });
+  }
+  for (const [name, { file, line }] of names.keyframes.defined) {
+    if (!names.keyframes.passed.has(name) && !names.keyframes.used.some((use) => use.name === name)) findings.push({ rule: "unread-keyframes", file, line, sample: `@keyframes ${name}` });
+  }
+  for (const name of model.dark.keys()) {
+    if (!model.light.has(name)) findings.push({ rule: "theme-gap", file: TOKEN_STYLESHEET, line: 0, sample: `${name} is dark only` });
   }
   for (const name of model.light.keys()) {
     if (model.themeIndependent.has(name)) continue;
@@ -502,9 +542,9 @@ function checkTokens(model: TokenModel, names: Names, findings: Finding[]): void
   }
 }
 
-export function runTokenGate(files: readonly GateFile[]): Finding[] {
-  const findings: Finding[] = [];
-  const names: Names = { defined: new Map(), used: new Map(), mentioned: new Set() };
+export function runTokenGate(files: readonly GateFile[]): TokenFinding[] {
+  const findings: TokenFinding[] = [];
+  const names: Names = { defined: new Map(), used: new Map(), mentioned: new Set(), keyframes: { defined: new Map(), used: [], passed: new Set() } };
   let model: TokenModel | null = null;
   for (const { path, text } of files) {
     if (TEST_FILE.test(path)) continue;
@@ -519,51 +559,4 @@ export function runTokenGate(files: readonly GateFile[]): Finding[] {
   if (!model) throw new Error(`${TOKEN_STYLESHEET} is missing from the gate's input`);
   checkTokens(model, names, findings);
   return findings;
-}
-
-/* ── Baseline ───────────────────────────────────────────────────── */
-
-/**
- * Findings allowed per rule and file. A file that is not listed allows none.
- * A rule that is not listed is new: --update-baseline records it once.
- */
-export type Baseline = Partial<Record<RuleId, Record<string, number>>>;
-
-export function countFindings(findings: readonly Finding[]): Baseline {
-  const counts: Baseline = {};
-  for (const { rule, file } of findings) {
-    const files = (counts[rule] ??= {});
-    files[file] = (files[file] ?? 0) + 1;
-  }
-  return counts;
-}
-
-export interface BaselineComparison {
-  /** New findings: a count above the baseline for that rule and file. */
-  regressions: { rule: RuleId; file: string; count: number; allowed: number }[];
-  /** How many findings the baseline still allows that no longer exist. */
-  improvements: number;
-  /** The baseline to write: known rules lowered, new rules recorded. */
-  lowered: Baseline;
-}
-
-/** Once a rule is listed its counts only go down, and `{}` stays at zero. */
-export function compareWithBaseline(current: Baseline, baseline: Baseline): BaselineComparison {
-  const regressions: BaselineComparison["regressions"] = [];
-  const lowered: Baseline = {};
-  let improvements = 0;
-  for (const rule of Object.keys(RULES) as RuleId[]) {
-    const now = current[rule] ?? {};
-    const allowed = baseline[rule] ?? {};
-    const next: Record<string, number> = (lowered[rule] = baseline[rule] ? {} : now);
-    for (const [file, count] of Object.entries(now)) {
-      if (count > (allowed[file] ?? 0)) regressions.push({ rule, file, count, allowed: allowed[file] ?? 0 });
-    }
-    for (const [file, limit] of Object.entries(allowed)) {
-      const kept = Math.min(limit, now[file] ?? 0);
-      improvements += limit - kept;
-      if (kept > 0) next[file] = kept;
-    }
-  }
-  return { regressions, improvements, lowered };
 }

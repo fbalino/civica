@@ -4,7 +4,7 @@
 
   /* The bordered card the form (and the success panel) sits inside. */
   .contact-card {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     padding: var(--s-8);
   }
@@ -23,7 +23,7 @@
   .contact-privacy-box {
     margin-top: var(--s-6);
     padding: var(--s-4);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-sunken);
     color: var(--ink-2);
     font-size: var(--text-14);

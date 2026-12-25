@@ -33,7 +33,7 @@
   .civica-chat-msg-av {
     width: 24px;
     height: 24px;
-    border: 1px solid var(--ink-1);
+    border: var(--hair) solid var(--ink-1);
     display: grid;
     place-items: center;
     font-size: var(--text-12);
@@ -66,7 +66,7 @@
      visually separable from the AI bubble at a glance. */
   .civica-chat-msg--drawer .civica-chat-msg-bub {
     padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
   }
 
@@ -94,7 +94,7 @@
   .civica-chat-msg-cite {
     font-size: var(--text-12);
     color: var(--ink-3);
-    border-left: 2px solid var(--ink-1);
+    border-left: var(--stroke) solid var(--ink-1);
     padding-left: var(--s-2);
     margin-top: var(--s-1);
   }
@@ -201,7 +201,7 @@
     padding: var(--s-2) var(--s-3);
     margin: var(--s-2) 0;
     overflow-x: auto;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     white-space: pre;
   }
 
@@ -212,7 +212,7 @@
   }
 
   .civica-chat-msg-md blockquote {
-    border-left: 2px solid var(--ink-1);
+    border-left: var(--stroke) solid var(--ink-1);
     padding-left: var(--s-2);
     margin: var(--s-2) 0;
     color: var(--ink-2);
@@ -221,7 +221,7 @@
 
   .civica-chat-msg-md hr {
     border: 0;
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     margin: var(--s-3) 0;
   }
 

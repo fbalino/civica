@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { auditAccessibility, formatA11yViolations } from "./harness/accessibility";
+import { partPath } from "./harness/design-system";
 import { expect, test } from "./harness/fixtures";
 import { whenFigureAnswers } from "./harness/source-card";
 
@@ -14,7 +15,7 @@ const figure = (page: Page) => page.getByRole("link", { name: NAME });
 const card = (page: Page) => page.getByRole("dialog", { name: "Population" });
 
 async function open(page: Page) {
-  await page.goto("/design-system");
+  await page.goto(partPath("SourceCard"));
   await whenFigureAnswers(figure(page));
   await figure(page).scrollIntoViewIfNeeded();
 }

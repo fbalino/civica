@@ -47,7 +47,7 @@
     gap: var(--s-2);
     padding: var(--s-3);
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
   }
 
   .conditions-country-card-head {

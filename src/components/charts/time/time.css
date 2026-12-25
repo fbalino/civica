@@ -343,7 +343,7 @@
     .event-steps__mark,
     .event-steps li:is([data-state="later"], [data-state="unknown"]) > .event-steps__mark {
       position: relative;
-      z-index: 1;
+      z-index: var(--z-base);
       width: var(--chart-key);
       height: var(--chart-key);
       border-radius: var(--radius-mark);

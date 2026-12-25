@@ -1,0 +1,3758 @@
+{
+ "groups": [
+  {
+   "id": "pages",
+   "title": "Page layout",
+   "intro": "What a page is built on. Every one of them sits on the same grid, so its left edge meets the header and the footer. DESIGN.md says which to pick.",
+   "parts": [
+    {
+     "name": "PageHeader",
+     "purpose": "The heading of a page: a statement, and beside it a sentence or a picture."
+    },
+    {
+     "name": "EditorialPage",
+     "purpose": "A page on the grid, under its heading."
+    },
+    {
+     "name": "MethodologyLayout",
+     "purpose": "A document with its contents on the left and its text on the right."
+    },
+    {
+     "name": "ReaderSidebar",
+     "purpose": "The contents beside a document."
+    },
+    {
+     "name": "SectionNav",
+     "purpose": "The sections of a long page, in one strip that stays at the top edge."
+    },
+    {
+     "name": "SectionHeader",
+     "purpose": "The heading of a section, and a sentence when the title cannot carry it."
+    },
+    {
+     "name": "FigureSection",
+     "purpose": "A finding and its notes beside the figure that shows it."
+    },
+    {
+     "name": "Breadcrumbs",
+     "purpose": "The way back up, starting at Home."
+    },
+    {
+     "name": "SmartBreadcrumbs",
+     "purpose": "The same trail, read from the address."
+    },
+    {
+     "name": "Plate",
+     "purpose": "Art, framed and captioned."
+    },
+    {
+     "name": "MarkdownContent",
+     "purpose": "Prose from content/, with the site's own figures filled in."
+    }
+   ]
+  },
+  {
+   "id": "site",
+   "title": "The site around a page",
+   "intro": "What every page stands in. A page never draws any of this itself.",
+   "parts": [
+    {
+     "name": "SiteHeader",
+     "purpose": "The bar at the top: where to go, search, and the theme."
+    },
+    {
+     "name": "SiteFooter",
+     "purpose": "What the header does not offer, and the sources Civica uses."
+    },
+    {
+     "name": "skip-link",
+     "purpose": "Takes a keyboard past the header."
+    },
+    {
+     "name": "BrandMark",
+     "purpose": "The mark: six tiles, as on the world map."
+    },
+    {
+     "name": "CivicaLogo",
+     "purpose": "The earlier mark, a globe."
+    },
+    {
+     "name": "CookieConsentPanel",
+     "purpose": "Asks once whether Civica may count which pages get opened."
+    }
+   ]
+  },
+  {
+   "id": "actions",
+   "title": "Buttons and links",
+   "intro": "What a reader presses, and what leads somewhere.",
+   "parts": [
+    {
+     "name": "Button",
+     "purpose": "Something to press. With an address it is a link that looks the same."
+    },
+    {
+     "name": "icon-button",
+     "purpose": "A square the size of a fingertip around one icon."
+    },
+    {
+     "name": "Links",
+     "purpose": "Words that lead somewhere."
+    },
+    {
+     "name": "IntentLink",
+     "purpose": "A link that fetches its page only when a reader reaches for it."
+    }
+   ]
+  },
+  {
+   "id": "controls",
+   "title": "Choosing and filling in",
+   "intro": "Every way to choose, filter, search, or write something. Each has a label, works from the keyboard, and is large enough for a finger.",
+   "parts": [
+    {
+     "name": "SegmentedControl",
+     "purpose": "One choice of two to five, all on show."
+    },
+    {
+     "name": "Tabs",
+     "purpose": "Several views of one thing in one place, one at a time."
+    },
+    {
+     "name": "Toggle",
+     "purpose": "On or off, filled while on."
+    },
+    {
+     "name": "Select",
+     "purpose": "One choice from a list."
+    },
+    {
+     "name": "MultiSelect",
+     "purpose": "Several choices from a list, in a card."
+    },
+    {
+     "name": "SearchField",
+     "purpose": "Finds something in what is on the page."
+    },
+    {
+     "name": "CountrySearchCombobox",
+     "purpose": "Every search for a country."
+    },
+    {
+     "name": "TextField",
+     "purpose": "A short answer."
+    },
+    {
+     "name": "TextArea",
+     "purpose": "A long answer."
+    },
+    {
+     "name": "Checkbox",
+     "purpose": "Yes or no, or several that may all be true."
+    },
+    {
+     "name": "Radio",
+     "purpose": "One of several, each with its explanation."
+    },
+    {
+     "name": "FieldGroup",
+     "purpose": "Fields or choices that answer one question."
+    },
+    {
+     "name": "Filters",
+     "purpose": "The controls that narrow what is below them."
+    }
+   ]
+  },
+  {
+   "id": "tables",
+   "title": "Tables",
+   "intro": "One table for the whole site, and what goes with a long one.",
+   "parts": [
+    {
+     "name": "DataTable",
+     "purpose": "Rows of the same kind of thing, one value to a cell."
+    },
+    {
+     "name": "Table",
+     "purpose": "The same look for a table written out by hand."
+    },
+    {
+     "name": "Pagination",
+     "purpose": "Moves through a list too long for one page."
+    },
+    {
+     "name": "ShowMore",
+     "purpose": "Brings the rest of a list into place, and says how much is on show."
+    }
+   ]
+  },
+  {
+   "id": "facts",
+   "title": "Facts and what is folded away",
+   "intro": "For one thing with its properties, and for what a reader may want but did not come for.",
+   "parts": [
+    {
+     "name": "DefinitionRows",
+     "purpose": "Names on the left, their values on the right."
+    },
+    {
+     "name": "Disclosure",
+     "purpose": "Something a reader may want, folded until asked for."
+    },
+    {
+     "name": "CiteAccordion",
+     "purpose": "The citation of this page in four formats."
+    },
+    {
+     "name": "SourceText",
+     "purpose": "Words kept in the language they were published in."
+    },
+    {
+     "name": "Skeleton",
+     "purpose": "Stands where something a reader just asked for will be."
+    },
+    {
+     "name": "ResearchVisualizationDisclosure",
+     "purpose": "The source, the gaps, and the way to the data of a drawing that is not from the chart kit."
+    }
+   ]
+  },
+  {
+   "id": "notes",
+   "title": "Names, notes, and gaps",
+   "intro": "Short words about a thing, a page, or a value that is not there. None of them judges a country.",
+   "parts": [
+    {
+     "name": "Tag",
+     "purpose": "One or two words that name what something is."
+    },
+    {
+     "name": "Notice",
+     "purpose": "Something about the state of this page that changes how to read it."
+    },
+    {
+     "name": "Note",
+     "purpose": "An aside that belongs to what is above it."
+    },
+    {
+     "name": "EmptyState",
+     "purpose": "What stands where a list or a figure would be when there is none."
+    },
+    {
+     "name": "DataValueState",
+     "purpose": "Stands in place of a value that is not there, and says which kind of absence it is."
+    },
+    {
+     "name": "ValueOriginNote",
+     "purpose": "Says that a value beside a publisher’s name is not the publisher’s own figure."
+    },
+    {
+     "name": "ScorePosition",
+     "purpose": "Where a research-beta estimate falls on its scale, with its input-variation range."
+    },
+    {
+     "name": "reader-states",
+     "purpose": "What a part of a page says when its records are loading, absent, broken, incomplete, old, or disputed."
+    }
+   ]
+  },
+  {
+   "id": "floating",
+   "title": "Over the page",
+   "intro": "What opens over the page. From smallest to largest: words, a card, a sheet. All of them close with Escape and give the focus back.",
+   "parts": [
+    {
+     "name": "Tooltip",
+     "purpose": "The words behind an icon or a mark, at once on hover, focus, or tap."
+    },
+    {
+     "name": "InfoTip",
+     "purpose": "A small “i” that explains the value or label it follows."
+    },
+    {
+     "name": "Popover",
+     "purpose": "A card about one thing on the page, opened from that thing."
+    },
+    {
+     "name": "Sheet",
+     "purpose": "The one surface that covers the page and must be closed before going on."
+    }
+   ]
+  },
+  {
+   "id": "sources",
+   "title": "Sources",
+   "intro": "Where a figure comes from, what other publishers say, and why this one is shown. Every figure on the site carries one of these.",
+   "parts": [
+    {
+     "name": "SourceCard",
+     "purpose": "A reconciled figure, and the card that says where it comes from and why this one is shown."
+    },
+    {
+     "name": "SourceComparison",
+     "purpose": "How several publishers give one fact, how far apart they are, and why one of them is shown."
+    },
+    {
+     "name": "SourceMark",
+     "purpose": "The number of a publisher's note, or the letter of a Civica calculation, after a value or a sentence."
+    },
+    {
+     "name": "SourceNotes",
+     "purpose": "The notes themselves: all of them at the foot of the page, or a line of them under one figure."
+    },
+    {
+     "name": "SourceDot",
+     "purpose": "The source of one value, on a page or in a table that has no numbered notes."
+    }
+   ]
+  },
+  {
+   "id": "country",
+   "title": "Country pages",
+   "intro": "The parts of a page about one country, and the ways to find one. The page stays neutral: the one colour is the small mark of the class a publisher gives.",
+   "parts": [
+    {
+     "name": "CountryMasthead",
+     "purpose": "The top of a country page: its name as large as the column allows, its class, where it lies, and its picture."
+    },
+    {
+     "name": "AnswerStrip",
+     "purpose": "The four things a reader most often comes for, before anything else."
+    },
+    {
+     "name": "StatPair",
+     "purpose": "A label over its figure."
+    },
+    {
+     "name": "ClassMark",
+     "purpose": "The small mark of a class beside words."
+    },
+    {
+     "name": "CountryDirectory",
+     "purpose": "Countries from A to Z."
+    },
+    {
+     "name": "LetterPicker",
+     "purpose": "The alphabet, each letter large enough for a finger."
+    },
+    {
+     "name": "CountryTabBar",
+     "purpose": "The three pages of a country."
+    },
+    {
+     "name": "CountryFlag",
+     "purpose": "A country's flag."
+    },
+    {
+     "name": "JurisdictionStatusDisclosure",
+     "purpose": "What kind of place this is, and who says so."
+    }
+   ]
+  },
+  {
+   "id": "almanac",
+   "title": "The almanac",
+   "intro": "The Factbook of one place, as something to move around in. It is whole without scripts and on paper.",
+   "parts": [
+    {
+     "name": "Almanac",
+     "purpose": "Everything the CIA World Factbook prints about one place, as something to move around in."
+    },
+    {
+     "name": "ThumbIndex",
+     "purpose": "Subjects cut into the edge of a long page, like the tabs of a dictionary."
+    },
+    {
+     "name": "LongText",
+     "purpose": "Text that keeps two lines until a reader asks for the rest."
+    },
+    {
+     "name": "Unfold",
+     "purpose": "A part of a page that opens on request."
+    }
+   ]
+  },
+  {
+   "id": "figures",
+   "title": "What every chart is made of",
+   "intro": "The frame, axes, marks, key, and motion that all charts share. Use a finished form when there is one. When there is none, build it here from these parts, and add it to the kit before a page uses it.",
+   "parts": [
+    {
+     "name": "ChartFigure",
+     "purpose": "The frame of every chart: the finding, how to read it, the drawing, its source, and its table."
+    },
+    {
+     "name": "PlotLine",
+     "purpose": "The marks. One shape always means one thing."
+    },
+    {
+     "name": "Plot",
+     "purpose": "A drawing area with its axes, as wide as the space it gets."
+    },
+    {
+     "name": "RowPlot",
+     "purpose": "One line for each thing: its name, a strip, its value."
+    },
+    {
+     "name": "Legend",
+     "purpose": "Names every colour and shape in a figure."
+    },
+    {
+     "name": "ChartArrival",
+     "purpose": "Lets a drawing build itself once, when it is first seen."
+    }
+   ]
+  },
+  {
+   "id": "rows",
+   "title": "Small figures",
+   "intro": "Drawings that fit in a line of text, a cell, or a row. Each prints every value it draws, so the words are its table, and the page names the publisher beside it.",
+   "parts": [
+    {
+     "name": "Sparkline",
+     "purpose": "The shape of a long series, in a cell."
+    },
+    {
+     "name": "YearRun",
+     "purpose": "A few years of one measure, every value printed."
+    },
+    {
+     "name": "PartsBar",
+     "purpose": "The parts of one whole as a single bar, each named with its value."
+    },
+    {
+     "name": "AmountBars",
+     "purpose": "Amounts under one another from a shared zero."
+    },
+    {
+     "name": "AgeBars",
+     "purpose": "People by age, men to the left and women to the right."
+    },
+    {
+     "name": "SeatMeter",
+     "purpose": "One party's seats in one chamber, against the line where a majority starts."
+    },
+    {
+     "name": "BarCell",
+     "purpose": "A bar behind the number in a cell."
+    },
+    {
+     "name": "EventSteps",
+     "purpose": "How far something has come through a fixed order of stages."
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "title": "Change over time",
+   "intro": "Time runs left to right on one axis, and a line stops where the publisher has no value. Each publisher keeps its own full scale.",
+   "parts": [
+    {
+     "name": "IndicatorPanels",
+     "purpose": "One or a few countries on several publishers' scales, one panel for each."
+    },
+    {
+     "name": "ChangeDumbbell",
+     "purpose": "Many countries at two dates, sorted by how much they changed."
+    },
+    {
+     "name": "ChangeSlope",
+     "purpose": "A few countries at two dates, to see who passed whom."
+    },
+    {
+     "name": "TenureTimeline",
+     "purpose": "How long each person has been in office."
+    },
+    {
+     "name": "TenureOverview",
+     "purpose": "Everyone in office at once, over the year they took it."
+    },
+    {
+     "name": "EventTrajectories",
+     "purpose": "What several measures did before and after one event."
+    }
+   ]
+  },
+  {
+   "id": "distribution",
+   "title": "Countries, values, and shares",
+   "intro": "One value for each country, or the parts of a whole. Each publisher keeps its own scale, and the country the page is about stands out.",
+   "parts": [
+    {
+     "name": "IntervalRows",
+     "purpose": "Countries on one publisher's scale, each with the publisher's interval."
+    },
+    {
+     "name": "MeasureRows",
+     "purpose": "Several publishers' measures, each on its own scale."
+    },
+    {
+     "name": "Beeswarm",
+     "purpose": "Every country as a dot on one measure, with one of them named."
+    },
+    {
+     "name": "StripDistribution",
+     "purpose": "Where one country stands on several measures, one line for each."
+    },
+    {
+     "name": "PartyScatter",
+     "purpose": "Parties on two coded measures, one country's named among all the others."
+    },
+    {
+     "name": "BarList",
+     "purpose": "Amounts from zero, longest first."
+    },
+    {
+     "name": "WeightsBar",
+     "purpose": "The weights of a method, as parts of one hundred."
+    },
+    {
+     "name": "AreaCompare",
+     "purpose": "Sizes as squares on one scale."
+    },
+    {
+     "name": "ScreeChart",
+     "purpose": "How much of the variance each principal component carries."
+    }
+   ]
+  },
+  {
+   "id": "power",
+   "title": "Who holds power",
+   "intro": "Seats, votes, appointments, and the rules that turn votes into seats.",
+   "parts": [
+    {
+     "name": "SeatChart",
+     "purpose": "Who holds the seats of a chamber, and whether anyone has a majority."
+    },
+    {
+     "name": "SeatBar",
+     "purpose": "A chamber as one bar."
+    },
+    {
+     "name": "ElectionRounds",
+     "purpose": "The shares of the vote in one or two rounds."
+    },
+    {
+     "name": "GovernmentMap",
+     "purpose": "Who elects, appoints, or approves whom."
+    },
+    {
+     "name": "ElectoralSystemDiagram",
+     "purpose": "How one electoral rule turns the same votes into seats."
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "title": "The world and its records",
+   "intro": "Classes on a map, members of an organization, gaps in the record, and the election calendar. A map always says who counted, and what it does not count.",
+   "parts": [
+    {
+     "name": "WorldMap",
+     "purpose": "Countries coloured by the class a publisher gives them."
+    },
+    {
+     "name": "StateTiles",
+     "purpose": "One tile for one sovereign state, whatever its size, on a map, by class, or from A to Z."
+    },
+    {
+     "name": "MembershipMap",
+     "purpose": "Who belongs to an organization."
+    },
+    {
+     "name": "LocatorMap",
+     "purpose": "Where a country lies."
+    },
+    {
+     "name": "CoverageMatrix",
+     "purpose": "Where Civica's own record has gaps."
+    },
+    {
+     "name": "ElectionCalendar",
+     "purpose": "Elections over months, each drawn only as exactly as its date is known."
+    }
+   ]
+  }
+ ],
+ "props": {
+  "AgeBars": {
+   "props": [
+    {
+     "name": "groups",
+     "type": "readonly { name: string; share: string; male: number; female: number; item?: ItemAttributes }[]",
+     "required": true,
+     "note": "Oldest first, as a population pyramid is read."
+    }
+   ]
+  },
+  "Almanac": {
+   "props": [
+    {
+     "name": "place",
+     "type": "string",
+     "required": true,
+     "note": "The place, for sentences about what is missing."
+    },
+    {
+     "name": "sections",
+     "type": "Readonly<Record<string, unknown>>",
+     "required": true,
+     "note": "The stored Factbook sections of one place, by name."
+    },
+    {
+     "name": "facts",
+     "type": "ReconciledFacts",
+     "default": "{}",
+     "note": "The resolver's outcomes, for the keys in `ALMANAC_FACT_KEYS`."
+    },
+    {
+     "name": "retrievedAt",
+     "type": "string",
+     "required": true,
+     "note": "When the Factbook edition was archived."
+    },
+    {
+     "name": "remarks",
+     "type": "Readonly<Record<string, ReactNode>>",
+     "note": "Something to say at the top of a subject, by its id."
+    }
+   ]
+  },
+  "AmountBars": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly InlineAmount[]",
+     "required": true
+    },
+    {
+     "name": "max",
+     "type": "number",
+     "note": "The end of every track. Give 100 for percentages; without it the largest amount fills the track."
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL"
+    }
+   ]
+  },
+  "AnswerStrip": {
+   "props": [
+    {
+     "name": "answers",
+     "type": "readonly [Answer, Answer, Answer, Answer]",
+     "required": true
+    },
+    {
+     "name": "source",
+     "type": "ReactNode"
+    }
+   ]
+  },
+  "AreaCompare": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly AreaRow[]",
+     "required": true,
+     "note": "In display order."
+    },
+    {
+     "name": "selected",
+     "type": "string",
+     "note": "The place the others are measured against."
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat",
+     "default": "{ unit: \"km²\" }",
+     "note": "Default: km², no decimals."
+    },
+    {
+     "name": "missing",
+     "type": "readonly { label: string; reason: string }[]",
+     "default": "[]"
+    }
+   ],
+   "figure": true
+  },
+  "BarCell": {
+   "props": [
+    {
+     "name": "value",
+     "type": "number | null",
+     "required": true
+    },
+    {
+     "name": "max",
+     "type": "number",
+     "required": true,
+     "note": "The end of the track: the column's largest value, or the count it is part of."
+    },
+    {
+     "name": "open",
+     "type": "boolean",
+     "default": "false",
+     "note": "Outline the rest of the track, for coverage."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The value in words or figures. The bar itself is hidden from assistive technology."
+    }
+   ]
+  },
+  "BarList": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "What the bars measure, with the unit. Heads the axis and the value column."
+    },
+    {
+     "name": "rowName",
+     "type": "string",
+     "required": true,
+     "note": "What the rows are, for the table: \"Country\", \"Party\"."
+    },
+    {
+     "name": "rows",
+     "type": "readonly BarRow[]",
+     "required": true,
+     "note": "In display order."
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat"
+    },
+    {
+     "name": "outOf",
+     "type": "number",
+     "note": "The count every bar is part of. Bars then run to it, the rest of each stays an open outline, and values read \"6 of 194\". Rows with another base belong in another figure."
+    },
+    {
+     "name": "rule",
+     "type": "{ value: number; label: string }",
+     "note": "A reference value through all rows. Its label carries its number."
+    },
+    {
+     "name": "limit",
+     "type": "number",
+     "default": "rows.length",
+     "note": "Draw only the first rows, and the selected one. The table keeps them all."
+    },
+    {
+     "name": "selected",
+     "type": "string"
+    }
+   ],
+   "figure": true
+  },
+  "Beeswarm": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "The measure, with its unit. Heads the axis."
+    },
+    {
+     "name": "values",
+     "type": "readonly CountryValue[]",
+     "required": true
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat"
+    },
+    {
+     "name": "domain",
+     "type": "readonly [number, number]",
+     "note": "A publisher's full range. Left out, round numbers around the values."
+    },
+    {
+     "name": "ticks",
+     "type": "readonly number[]"
+    },
+    {
+     "name": "selected",
+     "type": "string",
+     "required": true,
+     "note": "Key of the country the figure is about."
+    },
+    {
+     "name": "population",
+     "type": "{ count: number; name: string }",
+     "required": true,
+     "note": "Everyone who could have a value, such as 194 sovereign states."
+    },
+    {
+     "name": "radius",
+     "type": "number",
+     "default": "4",
+     "note": "Dot radius in pixels."
+    }
+   ],
+   "figure": true
+  },
+  "BrandMark": {
+   "props": []
+  },
+  "Breadcrumbs": {
+   "props": [
+    {
+     "name": "items",
+     "type": "readonly Crumb[]",
+     "required": true
+    }
+   ]
+  },
+  "Button": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "variant",
+     "type": "\"text\" | \"primary\" | \"secondary\" | \"quiet\" | \"danger\"",
+     "default": "\"primary\"",
+     "note": "`primary`: the one thing to do here. `secondary`: any other action. `quiet`: an action in a dense tool. `danger`: removes or rejects. `text`: looks like a link, for the way on from a section."
+    },
+    {
+     "name": "size",
+     "type": "\"md\" | \"sm\"",
+     "default": "\"md\""
+    },
+    {
+     "name": "arrow",
+     "type": "boolean",
+     "default": "false",
+     "note": "An arrow after the words: this leads to another page."
+    },
+    {
+     "name": "busy",
+     "type": "boolean"
+    },
+    {
+     "name": "href",
+     "type": "string"
+    }
+   ],
+   "attributes": true
+  },
+  "ChangeDumbbell": {
+   "props": [
+    {
+     "name": "items",
+     "type": "readonly ChangeItem[]",
+     "required": true
+    },
+    {
+     "name": "dates",
+     "type": "readonly [earlier: string, later: string]",
+     "required": true,
+     "note": "The two dates, as readers should see them."
+    },
+    {
+     "name": "scale",
+     "type": "{ range: readonly [low: number, high: number]; ticks?: readonly number[]; title: string; ends?: readonly [low: string, high: string]; }",
+     "required": true
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat & { digits: number }",
+     "required": true,
+     "note": "Decimals are fixed, so that values and changes are printed alike."
+    },
+    {
+     "name": "order",
+     "type": "\"change\" | \"given\"",
+     "note": "`change` puts the largest rise first. Default."
+    },
+    {
+     "name": "rangeName",
+     "type": "string",
+     "note": "What `range` on an item is: \"Range with neighbouring years\"."
+    },
+    {
+     "name": "itemName",
+     "type": "string",
+     "note": "Heading of the first column of the table. Default \"Country\"."
+    }
+   ],
+   "figure": true
+  },
+  "ChangeSlope": {
+   "props": [
+    {
+     "name": "items",
+     "type": "readonly ChangeItem[]",
+     "required": true
+    },
+    {
+     "name": "dates",
+     "type": "readonly [earlier: string, later: string]",
+     "required": true,
+     "note": "The two dates, as readers should see them."
+    },
+    {
+     "name": "scale",
+     "type": "{ range: readonly [low: number, high: number]; ticks?: readonly number[]; title: string; ends?: readonly [low: string, high: string]; }",
+     "required": true
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat & { digits: number }",
+     "required": true,
+     "note": "Decimals are fixed, so that values and changes are printed alike."
+    },
+    {
+     "name": "order",
+     "type": "\"change\" | \"given\"",
+     "note": "`change` puts the largest rise first. Default."
+    },
+    {
+     "name": "rangeName",
+     "type": "string",
+     "note": "What `range` on an item is: \"Range with neighbouring years\"."
+    },
+    {
+     "name": "itemName",
+     "type": "string",
+     "note": "Heading of the first column of the table. Default \"Country\"."
+    }
+   ],
+   "figure": true
+  },
+  "ChartArrival": {
+   "props": [
+    {
+     "name": "className",
+     "type": "string"
+    },
+    {
+     "name": "onLoad",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "ChartFigure": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string"
+    },
+    {
+     "name": "title",
+     "type": "string",
+     "required": true,
+     "note": "The finding, as a sentence. For an absent chart, what it would show."
+    },
+    {
+     "name": "headingLevel",
+     "type": "2 | 3 | 4",
+     "default": "3"
+    },
+    {
+     "name": "description",
+     "type": "ReactNode",
+     "required": true,
+     "note": "What is plotted, in which unit, and how to read it."
+    },
+    {
+     "name": "source",
+     "type": "ReactNode",
+     "required": true,
+     "note": "Publisher, release and terms. Pass the caller's `<SourceDot>` and, where a number is Civica arithmetic, `<ValueOriginNote>`: the file that renders them stays the one registered for publisher attribution."
+    },
+    {
+     "name": "notes",
+     "type": "ReactNode",
+     "note": "Limits a reader must know: what is missing, left out or unnamed."
+    },
+    {
+     "name": "arrival",
+     "type": "\"in-view\" | \"on-load\"",
+     "note": "When the drawing builds itself. `in-view`, the default, is the first time it scrolls into sight. Use `on-load` for the figure a page opens with."
+    },
+    {
+     "name": "beside",
+     "type": "boolean",
+     "default": "false",
+     "note": "The words stand beside the drawing on a wide page, as in `FigureSection`."
+    },
+    {
+     "name": "legend",
+     "type": "ReactNode"
+    },
+    {
+     "name": "table",
+     "type": "ChartTable | { href: string; label: string }",
+     "note": "The full text equivalent, or a link to one already on the page."
+    },
+    {
+     "name": "marks",
+     "type": "readonly ChartMark[]",
+     "note": "What a reader can point at, in reading order. Omit for a static chart."
+    },
+    {
+     "name": "startAt",
+     "type": "string",
+     "note": "Id of the mark the keyboard starts from, when the figure is about one."
+    },
+    {
+     "name": "dimOthers",
+     "type": "boolean",
+     "note": "Fade everything else while one mark is read. For parts of a whole and dense dots."
+    },
+    {
+     "name": "offChart",
+     "type": "ReactNode",
+     "note": "What belongs to the figure and has no place on its axes, such as people without a start date. It stands under the drawing, out of the pointer's way."
+    },
+    {
+     "name": "ownStage",
+     "type": "boolean",
+     "note": "The children bring their own `ChartReadout`, because readers can change what is drawn."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode"
+    },
+    {
+     "name": "absence",
+     "type": "ChartAbsence"
+    }
+   ]
+  },
+  "Checkbox": {
+   "props": [
+    {
+     "name": "label",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "hint",
+     "type": "ReactNode"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "CiteAccordion": {
+   "props": [
+    {
+     "name": "subject",
+     "type": "string",
+     "required": true,
+     "note": "Country / subject of the page being cited."
+    },
+    {
+     "name": "pageTitle",
+     "type": "string",
+     "required": true,
+     "note": "Friendly tab/page title — \"Structure\", \"Scores & Rankings\", etc."
+    },
+    {
+     "name": "url",
+     "type": "string",
+     "note": "Canonical URL (origin + path). Defaults to current page."
+    },
+    {
+     "name": "dataVintage",
+     "type": "Date | string | null",
+     "note": "The data's real vintage / `last_sync_at` for this page — drives the citation's publication date (the year in APA/BibTeX/Chicago). Accepts a `Date` or an ISO-ish string (\"2026-05-05\", \"2024-12-31\", or any value `new Date()` parses). When omitted/null/unparseable the citation shows \"n.d.\" rather than fabricating today's date as the data's vintage. The access date (today) is shown separately. Pass the real handle wherever one exists (e.g. a quarterly cut date or `composite.calculatedAt`); leave unset only when the page truly has no dated data yet."
+    },
+    {
+     "name": "downloadSlug",
+     "type": "string",
+     "note": "Slug used by the data download endpoint (`/api/v1/countries/<slug>`)."
+    },
+    {
+     "name": "sourceNames",
+     "type": "string[]",
+     "note": "Optional dataset list for the BibTeX note + footer."
+    }
+   ]
+  },
+  "CivicaLogo": {
+   "props": [
+    {
+     "name": "size",
+     "type": "number",
+     "default": "28"
+    },
+    {
+     "name": "title",
+     "type": "string",
+     "default": "\"Civica\""
+    },
+    {
+     "name": "className",
+     "type": "string"
+    }
+   ]
+  },
+  "ClassMark": {
+   "props": [
+    {
+     "name": "color",
+     "type": "string | null",
+     "required": true
+    },
+    {
+     "name": "round",
+     "type": "boolean",
+     "default": "false"
+    }
+   ]
+  },
+  "CookieConsentPanel": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "onDecide",
+     "type": "(decision: AnalyticsConsentDecision) => void"
+    }
+   ]
+  },
+  "CountryDirectory": {
+   "props": [
+    {
+     "name": "countries",
+     "type": "ReadonlyArray<CountryDirectoryEntry>",
+     "required": true
+    },
+    {
+     "name": "hrefPrefix",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "filtered",
+     "type": "boolean",
+     "default": "false",
+     "note": "The list is the result of a search or a filter: a phone then shows all of it instead of one letter."
+    },
+    {
+     "name": "classedBy",
+     "type": "string",
+     "note": "Who gives the classes, for the key over the list: \"V-Dem\". Only with `classed` entries."
+    }
+   ]
+  },
+  "CountryFlag": {
+   "props": [
+    {
+     "name": "iso2",
+     "type": "string | null",
+     "required": true
+    },
+    {
+     "name": "size",
+     "type": "number",
+     "default": "32"
+    },
+    {
+     "name": "className",
+     "type": "string"
+    },
+    {
+     "name": "decorative",
+     "type": "boolean",
+     "default": "true",
+     "note": "Alt-text mode (DESIGN.md \"Alternative text\"). Defaults to `true` (decorative: `alt=\"\" aria-hidden`) because a visible country name sits adjacent at essentially every current call site. Pass `decorative={false}` for the rare standalone flag with no adjacent name (e.g. a bare legend key) to get a descriptive `Flag of {ISO2}` alt. The default keeps flags on Index-change-control-protected surfaces (e.g. RankingsMatrix) accessible without editing those files."
+    }
+   ]
+  },
+  "CountryMasthead": {
+   "props": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "breadcrumbs",
+     "type": "readonly Crumb[]",
+     "required": true
+    },
+    {
+     "name": "classed",
+     "type": "{ label: ReactNode; color: string; round?: boolean; by?: ReactNode }",
+     "note": "The class a publisher gives the country, with the one spot of colour on the page. Leave it out where no publisher classes the place."
+    },
+    {
+     "name": "summary",
+     "type": "ReactNode",
+     "note": "How the country is governed, in a line or two."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "note": "`StatPairs`, status, official names."
+    },
+    {
+     "name": "locator",
+     "type": "ReactNode",
+     "note": "`LocatorMap`, and what opens from it."
+    },
+    {
+     "name": "plate",
+     "type": "ReactNode",
+     "note": "The country's picture: a `Plate`."
+    },
+    {
+     "name": "nameAs",
+     "type": "\"h1\" | \"p\"",
+     "default": "\"h1\"",
+     "note": "Only the design system passes another tag, to show a masthead that is not one."
+    }
+   ]
+  },
+  "CountrySearchCombobox": {
+   "props": [
+    {
+     "name": "countries",
+     "type": "ReadonlyArray<CountrySearchOption>",
+     "note": "Explicit options. Omit to search the shared site-wide jurisdiction directory, which is fetched once (lazily, on first use) and never serialized into the page. Pass a list only for a page-specific subset."
+    },
+    {
+     "name": "excludeSlugs",
+     "type": "readonly string[]",
+     "note": "Countries to leave out of the results (already chosen elsewhere)."
+    },
+    {
+     "name": "directoryScope",
+     "type": "\"all\" | \"sovereign\"",
+     "default": "\"all\"",
+     "note": "Directory universe when `countries` is omitted. Defaults to \"all\"."
+    },
+    {
+     "name": "placeholder",
+     "type": "string",
+     "default": "\"Search countries...\""
+    },
+    {
+     "name": "ariaLabel",
+     "type": "string",
+     "default": "\"Search countries\""
+    },
+    {
+     "name": "countryPathPrefix",
+     "type": "string",
+     "default": "\"/country\""
+    },
+    {
+     "name": "hrefForCountry",
+     "type": "(country: CountrySearchOption) => string"
+    },
+    {
+     "name": "onSelect",
+     "type": "(country: CountrySearchOption) => void"
+    },
+    {
+     "name": "autoFocus",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "className",
+     "type": "string"
+    }
+   ]
+  },
+  "CountryTabBar": {
+   "props": [
+    {
+     "name": "slug",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "CoverageMatrix": {
+   "props": [
+    {
+     "name": "unit",
+     "type": "string",
+     "required": true,
+     "note": "What is counted, in the plural: \"states\"."
+    },
+    {
+     "name": "groupLabel",
+     "type": "string",
+     "required": true,
+     "note": "Heading of the group column in the table: \"Continent\"."
+    },
+    {
+     "name": "groups",
+     "type": "readonly MatrixGroup[]",
+     "required": true
+    },
+    {
+     "name": "fields",
+     "type": "readonly { id: string; label: string }[]",
+     "required": true
+    }
+   ],
+   "figure": true
+  },
+  "DataTable": {
+   "props": [
+    {
+     "name": "caption",
+     "type": "string",
+     "required": true,
+     "note": "Says what the rows are. The table's name for everyone."
+    },
+    {
+     "name": "captionHidden",
+     "type": "boolean",
+     "note": "Read it out, but do not print it: a heading above already says it."
+    },
+    {
+     "name": "columns",
+     "type": "readonly Column<Row>[]",
+     "required": true,
+     "note": "The first column names the row, and stays in view while the others scroll."
+    },
+    {
+     "name": "rows",
+     "type": "readonly Row[]",
+     "required": true
+    },
+    {
+     "name": "rowKey",
+     "type": "(row: Row) => string",
+     "required": true
+    },
+    {
+     "name": "sort",
+     "type": "Sort"
+    },
+    {
+     "name": "narrow",
+     "type": "\"scroll\" | \"stack\"",
+     "default": "\"scroll\"",
+     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row."
+    },
+    {
+     "name": "compact",
+     "type": "boolean"
+    },
+    {
+     "name": "selected",
+     "type": "string",
+     "note": "The row the page is about."
+    },
+    {
+     "name": "limit",
+     "type": "{ rows: number; noun: string }",
+     "note": "How many rows to start with, and what they are called, for \"Show more\"."
+    }
+   ]
+  },
+  "DataValueState": {
+   "props": [
+    {
+     "name": "status",
+     "type": "\"observed\" | \"missing\" | \"unknown\" | \"not_applicable\" | \"not_observed\" | \"disputed\" | \"withheld\"",
+     "required": true
+    },
+    {
+     "name": "reason",
+     "type": "string | null",
+     "note": "Why, for this value. Read out after the words."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "note": "Other words for the same absence, where the page has its own."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode"
+    }
+   ]
+  },
+  "DefinitionRows": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly DefinitionRow[]",
+     "required": true
+    },
+    {
+     "name": "columns",
+     "type": "2 | 1",
+     "default": "1"
+    }
+   ]
+  },
+  "Disclosure": {
+   "props": [
+    {
+     "name": "summary",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "meta",
+     "type": "ReactNode",
+     "note": "At the end of the row: how many, how old."
+    },
+    {
+     "name": "look",
+     "type": "\"line\" | \"row\"",
+     "default": "\"row\"",
+     "note": "`row` spans the column, for a list of them. `line` is a few words under a figure."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "EditorialPage": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "width",
+     "type": "\"text\" | \"full\"",
+     "default": "\"text\"",
+     "note": "Both sit on the page grid. \"text\" keeps the whole column at reading width, for a page that is only prose; \"full\" lets tables and figures use the grid while paragraphs keep their measure. Documents with contents on the left use `<MethodologyLayout>` instead. DESIGN.md, \"Picking the layout\"."
+    },
+    {
+     "name": "className",
+     "type": "string",
+     "note": "Override the wrapper className entirely. When set, the default `editorial-page` class and `width` modifier are NOT applied — legacy pages that ship their own layout pass their custom class here for backwards compatibility."
+    },
+    {
+     "name": "breadcrumbs",
+     "type": "readonly Crumb[]",
+     "note": "The trail after Home. The last item is this page and has no `href`."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode"
+    },
+    {
+     "name": "meta",
+     "type": "ReactNode"
+    },
+    {
+     "name": "footer",
+     "type": "ReactNode"
+    }
+   ]
+  },
+  "ElectionCalendar": {
+   "props": [
+    {
+     "name": "contests",
+     "type": "readonly Contest[]",
+     "required": true
+    },
+    {
+     "name": "from",
+     "type": "ChartDate",
+     "required": true,
+     "note": "The axis runs from the start of `from` to the start of `to`. Contests outside it are listed below."
+    },
+    {
+     "name": "to",
+     "type": "ChartDate",
+     "required": true
+    },
+    {
+     "name": "marker",
+     "type": "{ date: ChartDate; label: string }",
+     "note": "The day the records were read, with a label that says so: \"Read on Dec 24, 2026\". Contests before it are drawn as past."
+    }
+   ],
+   "figure": true
+  },
+  "ElectionRounds": {
+   "props": [
+    {
+     "name": "first",
+     "type": "Round",
+     "required": true
+    },
+    {
+     "name": "runoff",
+     "type": "Round",
+     "required": true
+    },
+    {
+     "name": "elected",
+     "type": "string",
+     "note": "Id of the person the source reports as elected."
+    }
+   ],
+   "figure": true
+  },
+  "ElectoralSystemDiagram": {
+   "props": [
+    {
+     "name": "rule",
+     "type": "\"list\" | \"plurality\" | \"two-round\" | \"ranked\" | \"mixed-compensatory\" | \"mixed-parallel\" | \"block\"",
+     "required": true
+    }
+   ],
+   "figure": true
+  },
+  "EmptyState": {
+   "props": [
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "action",
+     "type": "ReactNode"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode"
+    }
+   ]
+  },
+  "EventSteps": {
+   "props": [
+    {
+     "name": "steps",
+     "type": "readonly string[]",
+     "required": true,
+     "note": "The ordered stages, the same for every item on the page."
+    },
+    {
+     "name": "current",
+     "type": "number | null",
+     "required": true,
+     "note": "Position of the current stage, or null when the record does not say."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "What moves through the stages, for screen readers: \"Progress of the Clean Water Bill\"."
+    }
+   ]
+  },
+  "EventTrajectories": {
+   "props": [
+    {
+     "name": "event",
+     "type": "string",
+     "required": true,
+     "note": "What day 0 is: \"Coup, Feb 1, 2021\"."
+    },
+    {
+     "name": "rows",
+     "type": "readonly { id: string; label: string; samples: readonly TrajectorySample[] }[]",
+     "required": true,
+     "note": "One panel per measure, all on one scale."
+    },
+    {
+     "name": "range",
+     "type": "readonly [low: number, high: number]",
+     "required": true,
+     "note": "The full range the method allows."
+    },
+    {
+     "name": "threshold",
+     "type": "number",
+     "required": true,
+     "note": "Values within this distance of zero count as no change. Drawn as a band."
+    },
+    {
+     "name": "window",
+     "type": "{ from: number; to: number; label: string }",
+     "note": "Days the reading is judged on, shaded and named."
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat",
+     "default": "{ digits: 1 }"
+    }
+   ],
+   "figure": true
+  },
+  "FieldGroup": {
+   "props": [
+    {
+     "name": "legend",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "legendHidden",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "hint",
+     "type": "ReactNode"
+    },
+    {
+     "name": "error",
+     "type": "ReactNode"
+    },
+    {
+     "name": "row",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "FigureSection": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string"
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The finding, as a sentence."
+    },
+    {
+     "name": "headingLevel",
+     "type": "2 | 3",
+     "default": "3"
+    },
+    {
+     "name": "notes",
+     "type": "ReactNode",
+     "note": "What to know before reading the figure: scope, method, limits."
+    },
+    {
+     "name": "tools",
+     "type": "ReactNode",
+     "note": "Choices that change the figure, under the notes."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The figure or figures."
+    },
+    {
+     "name": "source",
+     "type": "ReactNode",
+     "note": "Sources and calculations, under the figure."
+    },
+    {
+     "name": "wide",
+     "type": "boolean",
+     "default": "false",
+     "note": "For a map or a table that needs the whole width: the words go above it."
+    }
+   ]
+  },
+  "Filters": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "GovernmentMap": {
+   "props": [
+    {
+     "name": "bodies",
+     "type": "readonly GovernmentBody[]",
+     "required": true
+    },
+    {
+     "name": "powers",
+     "type": "readonly GovernmentPower[]",
+     "required": true,
+     "note": "Only powers a source states. A body nobody fills and without an `origin` says so."
+    }
+   ],
+   "figure": true
+  },
+  "IndicatorPanels": {
+   "props": [
+    {
+     "name": "countries",
+     "type": "readonly PanelCountry[]",
+     "required": true,
+     "note": "One country: ink, with its latest value in large type. Several: one colour each, named at the line ends."
+    },
+    {
+     "name": "panels",
+     "type": "readonly IndicatorPanel[]",
+     "required": true
+    },
+    {
+     "name": "years",
+     "type": "readonly [number, number]",
+     "note": "First and last year drawn. Default: every year any panel holds. The table always has them all."
+    },
+    {
+     "name": "periods",
+     "type": "readonly { from: number; to: number; label: string }[]",
+     "default": "[]",
+     "note": "Stretches of history a reader needs, shaded in every panel."
+    }
+   ],
+   "figure": true
+  },
+  "InfoTip": {
+   "props": [
+    {
+     "name": "content",
+     "type": "ReactNode",
+     "required": true,
+     "note": "One sentence, for instance how Civica worked out an estimate."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "default": "\"More information\"",
+     "note": "Name of the button."
+    }
+   ]
+  },
+  "IntentLink": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "IntervalRows": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "What the estimate measures, with its unit. Heads the shared axis."
+    },
+    {
+     "name": "scale",
+     "type": "NativeScale",
+     "required": true
+    },
+    {
+     "name": "intervalName",
+     "type": "string",
+     "required": true,
+     "note": "As the publisher calls it, such as \"90% interval\"."
+    },
+    {
+     "name": "rows",
+     "type": "readonly Estimate[]",
+     "required": true,
+     "note": "In display order."
+    },
+    {
+     "name": "selected",
+     "type": "string",
+     "note": "Id of the country the figure is about."
+    }
+   ],
+   "figure": true
+  },
+  "JurisdictionStatusDisclosure": {
+   "props": [
+    {
+     "name": "status",
+     "type": "JurisdictionStatusPresentation",
+     "required": true
+    },
+    {
+     "name": "placement",
+     "type": "\"surface\" | \"hero\"",
+     "default": "\"surface\""
+    }
+   ]
+  },
+  "Legend": {
+   "props": [
+    {
+     "name": "items",
+     "type": "readonly LegendItem[]",
+     "required": true
+    },
+    {
+     "name": "title",
+     "type": "string"
+    }
+   ]
+  },
+  "LetterPicker": {
+   "props": [
+    {
+     "name": "available",
+     "type": "ReadonlySet<string>",
+     "required": true,
+     "note": "Letters that have something under them. The rest stay in place and cannot be pressed."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "What the letters lead to: \"Countries by first letter\"."
+    },
+    {
+     "name": "value",
+     "type": "string"
+    },
+    {
+     "name": "onChange",
+     "type": "(letter: string) => void"
+    },
+    {
+     "name": "hrefFor",
+     "type": "(letter: string) => string"
+    }
+   ]
+  },
+  "LocatorMap": {
+   "props": [
+    {
+     "name": "iso3",
+     "type": "string | null",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "LongText": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "MarkdownContent": {
+   "props": [
+    {
+     "name": "file",
+     "type": "string",
+     "required": true,
+     "note": "Path to the markdown file, relative to the project root. Example: `\"content/data-approach.md\"`."
+    },
+    {
+     "name": "state",
+     "type": "Record<string, unknown>",
+     "default": "{}",
+     "note": "Typed project-state from `src/lib/content/site-state.ts`. Pass the named exports the page needs (`{ civicaIndex, pulse, ... }`), not the whole module — this both narrows the substitution surface and keeps the bundler from tree-shake-resisting unused fields."
+    },
+    {
+     "name": "stats",
+     "type": "Record<string, unknown> | null",
+     "default": "null",
+     "note": "Live DB-driven counters from `getSiteStats()`. Pass `null` when the consumer's try/catch hit the catch branch (DB unreachable)."
+    },
+    {
+     "name": "ctx",
+     "type": "Record<string, unknown>",
+     "default": "{}",
+     "note": "Pre-computed helpers (joined lists, formatted strings, conjunction-aware prose). Per Phase 5 §3.2, list-formatting logic lives at the call site, not in template syntax."
+    },
+    {
+     "name": "slice",
+     "type": "{ from?: string; to?: string }",
+     "note": "Render only a slice of the markdown file, between two heading anchors. Both bounds are optional. `from` is inclusive (the heading itself starts the slice); `to` is exclusive (rendering stops at the line before the matching heading). Heading anchors use the `## Heading {#id}` syntax recognised by `remark-civica-anchors`. Use this when a page interleaves markdown body content with TSX-only rich components (cards, charts) and you want the markdown to be the prose source of truth without splitting into multiple files. Per content-templating audit v1.1 amendment 6.D (added during Phase 3.1 about-page migration to preserve the original section ordering on /about — intro → cards → how-it-works → ... → standing-posture → access-and-reuse)."
+    },
+    {
+     "name": "warnOnUnresolved",
+     "type": "boolean",
+     "default": "true",
+     "note": "When true, log a warning to the server console for every unresolved `{{path}}` marker. Default true. The validation script (`npm run validate:content-templates`) is the authoritative drift detector; this is a lightweight runtime signal in dev."
+    }
+   ]
+  },
+  "MeasureRows": {
+   "props": [
+    {
+     "name": "measures",
+     "type": "readonly Measure[]",
+     "required": true
+    },
+    {
+     "name": "intervalName",
+     "type": "string",
+     "required": true,
+     "note": "Covers every publisher's own, such as \"Publisher’s interval\"."
+    }
+   ],
+   "figure": true
+  },
+  "MembershipMap": {
+   "props": [
+    {
+     "name": "description",
+     "type": "FigureText[\"description\"]"
+    },
+    {
+     "name": "countries",
+     "type": "readonly MapCountry[]",
+     "required": true
+    },
+    {
+     "name": "scopeLabel",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "roster",
+     "type": "Roster",
+     "required": true
+    },
+    {
+     "name": "defaultView",
+     "type": "\"world\" | \"africa\" | \"asia\" | \"europe\" | \"north-america\" | \"caribbean\" | \"south-america\" | \"oceania\""
+    }
+   ],
+   "figure": true
+  },
+  "MethodologyLayout": {
+   "props": [
+    {
+     "name": "items",
+     "type": "ReadonlyArray<ReaderSidebarItem>",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "className",
+     "type": "string"
+    },
+    {
+     "name": "contentClassName",
+     "type": "string"
+    }
+   ]
+  },
+  "MultiSelect": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "options",
+     "type": "readonly SelectOption<Value>[]",
+     "required": true
+    },
+    {
+     "name": "selected",
+     "type": "ReadonlySet<Value>",
+     "required": true
+    },
+    {
+     "name": "onToggle",
+     "type": "(value: Value) => void",
+     "required": true
+    },
+    {
+     "name": "onClear",
+     "type": "() => void"
+    }
+   ]
+  },
+  "Note": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "Notice": {
+   "props": [
+    {
+     "name": "tone",
+     "type": "\"danger\" | \"success\" | \"warning\"",
+     "required": true
+    },
+    {
+     "name": "title",
+     "type": "ReactNode"
+    },
+    {
+     "name": "live",
+     "type": "\"alert\" | \"status\"",
+     "note": "It appears after something the reader did: `alert` interrupts, `status` waits."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "PageHeader": {
+   "props": [
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "description",
+     "type": "ReactNode",
+     "note": "One or two sentences: what the page holds and where it comes from."
+    },
+    {
+     "name": "breadcrumbs",
+     "type": "readonly Crumb[]",
+     "note": "The trail after Home. The last item is this page and has no `href`."
+    },
+    {
+     "name": "plate",
+     "type": "{ src: string; darkSrc?: string | null; caption: string }",
+     "note": "Art, only where it shows something the page is about. It needs a caption."
+    },
+    {
+     "name": "display",
+     "type": "boolean",
+     "default": "false",
+     "note": "For a title of one or two words."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "note": "Search and filters, under the text."
+    },
+    {
+     "name": "titleId",
+     "type": "string",
+     "default": "\"page-header-title\""
+    },
+    {
+     "name": "titleAs",
+     "type": "\"h1\" | \"p\"",
+     "default": "\"h1\"",
+     "note": "Only /design-system passes another tag, to show a header that is not one."
+    }
+   ]
+  },
+  "Pagination": {
+   "props": [
+    {
+     "name": "page",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "pageCount",
+     "type": "number",
+     "note": "Leave it out when only the next page is known about, and say `hasNext`."
+    },
+    {
+     "name": "hasNext",
+     "type": "boolean",
+     "default": "pageCount !== undefined && page < pageCount"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "default": "\"Pages\""
+    },
+    {
+     "name": "busy",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "hrefFor",
+     "type": "(page: number) => string"
+    },
+    {
+     "name": "onPage",
+     "type": "(page: number) => void"
+    }
+   ]
+  },
+  "PartsBar": {
+   "props": [
+    {
+     "name": "parts",
+     "type": "readonly InlinePart[]",
+     "required": true,
+     "note": "Largest first."
+    },
+    {
+     "name": "whole",
+     "type": "number",
+     "required": true,
+     "note": "What the full width stands for, in the unit of the values."
+    },
+    {
+     "name": "rest",
+     "type": "string | null",
+     "default": "null",
+     "note": "Names what the source leaves out, when it is more than rounding. The bar shows how much; no publisher printed a number for it."
+    },
+    {
+     "name": "item",
+     "type": "ItemAttributes",
+     "note": "For one text that lists all the parts."
+    }
+   ]
+  },
+  "PartyScatter": {
+   "props": [
+    {
+     "name": "parties",
+     "type": "readonly PartyPosition[]",
+     "required": true,
+     "note": "The title must hold for every country, because readers can change it."
+    },
+    {
+     "name": "x",
+     "type": "PartyAxis",
+     "required": true
+    },
+    {
+     "name": "y",
+     "type": "PartyAxis",
+     "required": true
+    },
+    {
+     "name": "initialCountry",
+     "type": "string",
+     "required": true,
+     "note": "Country shown first, by key. Readers can pick another."
+    },
+    {
+     "name": "earliestYear",
+     "type": "number",
+     "default": "EARLIEST_CODED_YEAR"
+    }
+   ],
+   "figure": true
+  },
+  "Plate": {
+   "props": [
+    {
+     "name": "src",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "darkSrc",
+     "type": "string | null",
+     "default": "null",
+     "note": "Shown instead of `src` in the dark theme."
+    },
+    {
+     "name": "caption",
+     "type": "string | null",
+     "note": "What the picture shows. Pass `darkCaption` when the dark one differs."
+    },
+    {
+     "name": "darkCaption",
+     "type": "string | null"
+    },
+    {
+     "name": "kind",
+     "type": "\"illustration\" | \"image\"",
+     "default": "\"illustration\"",
+     "note": "\"image\" for art made to look photographic."
+    }
+   ]
+  },
+  "Plot": {
+   "props": [
+    {
+     "name": "height",
+     "type": "number",
+     "required": true,
+     "note": "Plot height in pixels, without axes."
+    },
+    {
+     "name": "heightNarrow",
+     "type": "number",
+     "default": "height",
+     "note": "Height in the narrow layout, when dots need more room."
+    },
+    {
+     "name": "x",
+     "type": "AxisSpec"
+    },
+    {
+     "name": "y",
+     "type": "AxisSpec"
+    },
+    {
+     "name": "rules",
+     "type": "readonly PlotRule[]",
+     "default": "[]"
+    },
+    {
+     "name": "spans",
+     "type": "readonly PlotSpan[]",
+     "default": "[]"
+    },
+    {
+     "name": "endLabels",
+     "type": "readonly EndLabel[]",
+     "default": "[]"
+    },
+    {
+     "name": "start",
+     "type": "number | Gutter",
+     "default": "y ? axisGutter(y.scale) : 0",
+     "note": "Room left of the plot, in pixels. Give plots in a stack the same, so that they line up. Default: what the y axis needs."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "note": "Panel heading, for small multiples."
+    },
+    {
+     "name": "labels",
+     "type": "ReactNode",
+     "note": "`PlotLabel`s, drawn over the marks."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "Svg marks."
+    }
+   ]
+  },
+  "PlotAnchor": {
+   "props": [
+    {
+     "name": "x",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "mark",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "PlotArea": {
+   "props": [
+    {
+     "name": "mark",
+     "type": "string"
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL",
+     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+    },
+    {
+     "name": "at",
+     "type": "number",
+     "default": "1"
+    },
+    {
+     "name": "d",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "wash",
+     "type": "boolean",
+     "default": "false",
+     "note": "Tinted, so lines and other areas stay visible through it."
+    }
+   ]
+  },
+  "PlotBar": {
+   "props": [
+    {
+     "name": "x0",
+     "type": "number",
+     "required": true,
+     "note": "Two edges. A bar for an amount starts at the scale's zero, and grows from `x0`."
+    },
+    {
+     "name": "x1",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "y0",
+     "type": "number",
+     "default": "0"
+    },
+    {
+     "name": "y1",
+     "type": "number",
+     "default": "100"
+    },
+    {
+     "name": "thickness",
+     "type": "number",
+     "note": "Fixed thickness in pixels, centred between y0 and y1."
+    },
+    {
+     "name": "look",
+     "type": "\"fill\" | \"outline\"",
+     "default": "\"fill\"",
+     "note": "`outline`: recorded as absent, or not settled. Default `fill`."
+    },
+    {
+     "name": "mark",
+     "type": "string"
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+    },
+    {
+     "name": "at",
+     "type": "number"
+    }
+   ]
+  },
+  "PlotDiamond": {
+   "props": [
+    {
+     "name": "mark",
+     "type": "string"
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL",
+     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+    },
+    {
+     "name": "at",
+     "type": "number"
+    },
+    {
+     "name": "x",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "default": "50"
+    },
+    {
+     "name": "r",
+     "type": "number",
+     "default": "6",
+     "note": "Radius in pixels. Default 5."
+    },
+    {
+     "name": "hollow",
+     "type": "boolean",
+     "default": "false",
+     "note": "An outline, for an earlier value or an estimate."
+    }
+   ]
+  },
+  "PlotDot": {
+   "props": [
+    {
+     "name": "x",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "default": "50"
+    },
+    {
+     "name": "yNarrow",
+     "type": "number",
+     "note": "Position in the narrow layout, when it differs (see `responsiveSwarm`)."
+    },
+    {
+     "name": "r",
+     "type": "number",
+     "default": "5",
+     "note": "Radius in pixels. Default 5."
+    },
+    {
+     "name": "rNarrow",
+     "type": "number",
+     "note": "Radius in the narrow layout, when that is tighter."
+    },
+    {
+     "name": "hollow",
+     "type": "boolean",
+     "default": "false",
+     "note": "An outline, for an earlier value or an estimate."
+    },
+    {
+     "name": "mark",
+     "type": "string"
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL",
+     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+    },
+    {
+     "name": "at",
+     "type": "number"
+    }
+   ]
+  },
+  "PlotLabel": {
+   "props": [
+    {
+     "name": "x",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "yNarrow",
+     "type": "number"
+    },
+    {
+     "name": "dx",
+     "type": "number",
+     "default": "0",
+     "note": "Pixel offsets from the position, as returned by `placeLabels`."
+    },
+    {
+     "name": "dy",
+     "type": "number",
+     "default": "0"
+    },
+    {
+     "name": "align",
+     "type": "\"center\" | \"start\" | \"end\"",
+     "default": "\"center\""
+    },
+    {
+     "name": "soft",
+     "type": "boolean",
+     "default": "false",
+     "note": "Quieter text, for labels that only support others."
+    },
+    {
+     "name": "onFill",
+     "type": "string",
+     "note": "The colour of the mark this text is printed on. Picks a readable ink in both themes."
+    },
+    {
+     "name": "wideOnly",
+     "type": "boolean",
+     "default": "false",
+     "note": "Hide in the narrow layout. The name must then be in the legend, the notes or the reading."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "PlotLine": {
+   "props": [
+    {
+     "name": "mark",
+     "type": "string"
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL",
+     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+    },
+    {
+     "name": "at",
+     "type": "number"
+    },
+    {
+     "name": "d",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "quiet",
+     "type": "boolean",
+     "default": "false",
+     "note": "Thinner, for series that only give context."
+    }
+   ]
+  },
+  "Popover": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the card for a screen reader."
+    },
+    {
+     "name": "trigger",
+     "type": "ReactNode",
+     "required": true,
+     "note": "What the trigger shows."
+    },
+    {
+     "name": "triggerClassName",
+     "type": "string"
+    },
+    {
+     "name": "triggerLabel",
+     "type": "string",
+     "note": "Name of the trigger, when what it shows does not say enough."
+    },
+    {
+     "name": "href",
+     "type": "string",
+     "note": "Where the trigger leads without scripts, or in a new tab. Makes it a link."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The card. Pressing anything in it marked `data-close` closes it."
+    },
+    {
+     "name": "hover",
+     "type": "boolean",
+     "default": "false",
+     "note": "Also open when a mouse rests on the trigger. A click then pins it."
+    },
+    {
+     "name": "sides",
+     "type": "readonly Side[]",
+     "default": "DEFAULT_SIDES"
+    },
+    {
+     "name": "onOpenChange",
+     "type": "(open: boolean) => void",
+     "note": "Called when it opens and closes, for instance to fetch its contents."
+    }
+   ]
+  },
+  "Radio": {
+   "props": [
+    {
+     "name": "label",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "hint",
+     "type": "ReactNode"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "ReaderSidebar": {
+   "props": [
+    {
+     "name": "items",
+     "type": "ReadonlyArray<ReaderSidebarItem>",
+     "required": true
+    },
+    {
+     "name": "countries",
+     "type": "ReadonlyArray<CountrySearchOption>",
+     "default": "[]"
+    },
+    {
+     "name": "countryPathPrefix",
+     "type": "string",
+     "default": "\"/country\""
+    },
+    {
+     "name": "searchPlaceholder",
+     "type": "string",
+     "default": "\"Jump to country...\""
+    },
+    {
+     "name": "searchAriaLabel",
+     "type": "string",
+     "default": "\"Jump to a country\""
+    },
+    {
+     "name": "className",
+     "type": "string"
+    }
+   ]
+  },
+  "ResearchVisualizationDisclosure": {
+   "props": [
+    {
+     "name": "title",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "description",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "sources",
+     "type": "readonly ResearchVisualizationSource[]",
+     "required": true
+    },
+    {
+     "name": "missingData",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "dataAccess",
+     "type": "ResearchVisualizationDataAccess",
+     "required": true
+    },
+    {
+     "name": "tableLabel",
+     "type": "string",
+     "default": "\"Show data table alternative\""
+    },
+    {
+     "name": "children",
+     "type": "ReactNode"
+    }
+   ]
+  },
+  "RowPlot": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly PlotRow[]",
+     "required": true
+    },
+    {
+     "name": "x",
+     "type": "AxisSpec",
+     "note": "One scale shared by every row."
+    },
+    {
+     "name": "rule",
+     "type": "{ at: number; label: string; over?: boolean }",
+     "note": "A threshold through every row, named under the last one. It passes behind the marks, or `over` bars that would hide it."
+    },
+    {
+     "name": "rowHeight",
+     "type": "number",
+     "default": "24",
+     "note": "Strip height in pixels. Default 24."
+    },
+    {
+     "name": "valueTitle",
+     "type": "string",
+     "note": "Heading of the value column."
+    },
+    {
+     "name": "narrow",
+     "type": "\"line\" | \"stack\"",
+     "default": "rows.some((row) => row.ends) ? \"stack\" : \"line\"",
+     "note": "The narrow layout. `line` keeps name, strip and value on one line; `stack` puts the strip under the other two, for long names. Default `line`, or `stack` for rows with their own ends."
+    }
+   ]
+  },
+  "ScorePosition": {
+   "props": [
+    {
+     "name": "value",
+     "type": "number | null",
+     "required": true,
+     "note": "Numeric estimate to place on the scale. `null` renders an empty track."
+    },
+    {
+     "name": "lower",
+     "type": "number | null",
+     "default": "null",
+     "note": "Optional lower edge of an input-variation or uncertainty range."
+    },
+    {
+     "name": "upper",
+     "type": "number | null",
+     "default": "null",
+     "note": "Optional upper edge of an input-variation or uncertainty range."
+    },
+    {
+     "name": "min",
+     "type": "number",
+     "default": "0"
+    },
+    {
+     "name": "max",
+     "type": "number",
+     "default": "100"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Accessible name for the estimate represented by the marker."
+    },
+    {
+     "name": "compact",
+     "type": "boolean",
+     "default": "false",
+     "note": "Hide the numeric endpoints in space-constrained surfaces."
+    }
+   ]
+  },
+  "ScreeChart": {
+   "props": [
+    {
+     "name": "components",
+     "type": "readonly PrincipalComponent[]",
+     "required": true,
+     "note": "In component order."
+    },
+    {
+     "name": "threshold",
+     "type": "number",
+     "default": "1",
+     "note": "Eigenvalue above which a component is kept. Kaiser's rule is 1."
+    }
+   ],
+   "figure": true
+  },
+  "SearchField": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "SeatBar": {
+   "props": [
+    {
+     "name": "chamber",
+     "type": "Chamber",
+     "required": true
+    }
+   ],
+   "figure": true
+  },
+  "SeatChart": {
+   "props": [
+    {
+     "name": "chambers",
+     "type": "readonly [Chamber] | readonly [Chamber, Chamber]",
+     "required": true,
+     "note": "One chamber, or two that are compared at the same seat size."
+    },
+    {
+     "name": "form",
+     "type": "\"hemicycle\" | \"grid\"",
+     "default": "\"hemicycle\"",
+     "note": "`grid` suits small chambers and tight spaces. Default `hemicycle`."
+    }
+   ],
+   "figure": true
+  },
+  "SeatMeter": {
+   "props": [
+    {
+     "name": "name",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The chamber, or whatever holds the seats."
+    },
+    {
+     "name": "held",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "total",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_PARTY[0]",
+     "note": "The party's own colour on this page. Default: the first party slot."
+    }
+   ]
+  },
+  "SectionHeader": {
+   "props": [
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "dek",
+     "type": "ReactNode",
+     "note": "One sentence, only if the title cannot carry it."
+    }
+   ]
+  },
+  "SectionNav": {
+   "props": [
+    {
+     "name": "items",
+     "type": "readonly SectionNavItem[]",
+     "required": true
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "default": "\"On this page\""
+    },
+    {
+     "name": "lead",
+     "type": "ReactNode",
+     "note": "What the page is about, first in the strip and leading back to its top: a country's mark and name."
+    }
+   ]
+  },
+  "SegmentedControl": {
+   "props": [
+    {
+     "name": "ariaLabel",
+     "type": "string",
+     "required": true,
+     "note": "What is being chosen."
+    },
+    {
+     "name": "labelShown",
+     "type": "boolean",
+     "default": "false",
+     "note": "Print it before the choices."
+    },
+    {
+     "name": "value",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "options",
+     "type": "ReadonlyArray<SegmentedOption<T>>",
+     "required": true
+    },
+    {
+     "name": "className",
+     "type": "string"
+    },
+    {
+     "name": "onChange",
+     "type": "(value: T) => void"
+    },
+    {
+     "name": "hrefFor",
+     "type": "(value: T) => string"
+    }
+   ]
+  },
+  "Select": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "labelHidden",
+     "type": "boolean",
+     "note": "Read it out, but do not print it. Only where the control says it itself."
+    },
+    {
+     "name": "hint",
+     "type": "ReactNode",
+     "note": "What a good answer looks like. Stays on show while the reader types."
+    },
+    {
+     "name": "error",
+     "type": "ReactNode",
+     "note": "What is wrong and how to put it right."
+    },
+    {
+     "name": "inline",
+     "type": "boolean",
+     "note": "The label before the control instead of above it, for a row of filters."
+    },
+    {
+     "name": "options",
+     "type": "readonly SelectOption<Value>[]",
+     "default": "[]"
+    },
+    {
+     "name": "onValueChange",
+     "type": "(value: Value) => void"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "Sheet": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the dialog. Shown at its top unless `hideLabel`."
+    },
+    {
+     "name": "hideLabel",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "open",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "name": "onClose",
+     "type": "() => void",
+     "required": true,
+     "note": "The reader asked to close it. Set `open` to false in response."
+    },
+    {
+     "name": "side",
+     "type": "\"full\" | \"end\" | \"bottom\"",
+     "default": "\"bottom\"",
+     "note": "`bottom`: choices or details, on a phone. `end`: a tool that stays beside the page. `full`: a map or a picture that needs the whole window."
+    },
+    {
+     "name": "actions",
+     "type": "ReactNode",
+     "note": "Controls beside the close button."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "Pressing anything in it marked `data-close` closes the sheet."
+    }
+   ]
+  },
+  "ShowMore": {
+   "props": [
+    {
+     "name": "shown",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "total",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "noun",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "busy",
+     "type": "boolean",
+     "default": "false"
+    },
+    {
+     "name": "onMore",
+     "type": "() => void",
+     "required": true
+    }
+   ]
+  },
+  "SiteFooter": {
+   "props": []
+  },
+  "SiteHeader": {
+   "props": []
+  },
+  "Skeleton": {
+   "props": [
+    {
+     "name": "lines",
+     "type": "number",
+     "default": "3"
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "default": "\"Loading\""
+    }
+   ]
+  },
+  "SmartBreadcrumbs": {
+   "props": []
+  },
+  "SourceCard": {
+   "props": [
+    {
+     "name": "source",
+     "type": "FactSourceRef",
+     "required": true,
+     "note": "From `factSourceRefOf(output, factKey)`."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "What the figure is, as the page calls it: \"Population\"."
+    },
+    {
+     "name": "value",
+     "type": "string",
+     "required": true,
+     "note": "The figure as the page prints it."
+    },
+    {
+     "name": "place",
+     "type": "string",
+     "note": "Said with the label where the page is about several countries."
+    },
+    {
+     "name": "href",
+     "type": "string",
+     "default": "METHOD_PAGE",
+     "note": "Where the figure leads without scripts: its full comparison on this page, when there is one."
+    },
+    {
+     "name": "panel",
+     "type": "FactSourcePanel",
+     "note": "Records already at hand, so that nothing is fetched."
+    }
+   ]
+  },
+  "SourceComparison": {
+   "props": [
+    {
+     "name": "panel",
+     "type": "FactSourcePanel",
+     "required": true,
+     "note": "From `buildFactSourcePanel(factKey, output)`."
+    },
+    {
+     "name": "size",
+     "type": "\"figure\" | \"row\" | \"inline\"",
+     "required": true,
+     "note": "`inline`: a few words beside a value. `row`: a line in a list that opens to the figure. `figure`: the records on one scale, with the reason."
+    },
+    {
+     "name": "href",
+     "type": "string",
+     "note": "`inline`: the full comparison on this page."
+    },
+    {
+     "name": "open",
+     "type": "boolean",
+     "note": "`row`: open from the start."
+    },
+    {
+     "name": "gapMark",
+     "type": "ReactNode",
+     "note": "The page's `SourceMark` for the gap, which is Civica's arithmetic. Without it the words say so."
+    },
+    {
+     "name": "source",
+     "type": "ReactNode",
+     "note": "The page's own line of sources. Without it the publishers are named."
+    }
+   ]
+  },
+  "SourceComparisonList": {
+   "props": [
+    {
+     "name": "panels",
+     "type": "readonly FactSourcePanel[]",
+     "required": true
+    },
+    {
+     "name": "gapMark",
+     "type": "ReactNode"
+    },
+    {
+     "name": "headingLevel",
+     "type": "3 | 4",
+     "default": "3"
+    }
+   ]
+  },
+  "SourceDot": {
+   "props": [
+    {
+     "name": "source",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "retrievedAt",
+     "type": "string | Date | null | undefined",
+     "required": true
+    },
+    {
+     "name": "state",
+     "type": "\"unknown\" | \"live\" | \"frozen\" | \"experimental\"",
+     "note": "Defaults to the source's registered live/frozen state."
+    },
+    {
+     "name": "upstreamVintage",
+     "type": "string | null",
+     "note": "Publisher vintage when this surface has one; absence stays explicit."
+    },
+    {
+     "name": "rights",
+     "type": "SourceRightsDisclosure",
+     "note": "Optional row-specific terms; otherwise the compact registry is used."
+    },
+    {
+     "name": "legendScope",
+     "type": "string",
+     "note": "Reference a `<SourceDotLegend scope=…>` description instead of repeating the full disclosure on this dot."
+    }
+   ]
+  },
+  "SourceDotLegend": {
+   "props": [
+    {
+     "name": "scope",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "dots",
+     "type": "SourceDotInput[]",
+     "required": true
+    }
+   ]
+  },
+  "SourceLine": {
+   "props": [
+    {
+     "name": "notes",
+     "type": "readonly SourceNote[]",
+     "required": true
+    }
+   ]
+  },
+  "SourceMark": {
+   "props": [
+    {
+     "name": "notes",
+     "type": "readonly SourceNote[]",
+     "required": true
+    }
+   ]
+  },
+  "SourceNotes": {
+   "props": [
+    {
+     "name": "notes",
+     "type": "SourceNoteList",
+     "required": true
+    },
+    {
+     "name": "headingLevel",
+     "type": "2 | 3 | 4",
+     "default": "3"
+    }
+   ]
+  },
+  "SourceText": {
+   "props": [
+    {
+     "name": "children",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "languageTag",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "label",
+     "type": "string"
+    },
+    {
+     "name": "className",
+     "type": "string"
+    }
+   ]
+  },
+  "Sparkline": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "The measure, for the sentence that replaces the drawing: \"Rule of Law\"."
+    },
+    {
+     "name": "points",
+     "type": "readonly YearValue[]",
+     "required": true
+    },
+    {
+     "name": "years",
+     "type": "readonly [first: number, last: number]",
+     "required": true,
+     "note": "The same years for every row of the table."
+    },
+    {
+     "name": "range",
+     "type": "readonly [low: number, high: number]",
+     "required": true,
+     "note": "The publisher's full range, the same for every row."
+    },
+    {
+     "name": "format",
+     "type": "ValueFormat"
+    },
+    {
+     "name": "cadence",
+     "type": "number",
+     "default": "1",
+     "note": "Longest step in years that still draws a line. Default 1."
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL"
+    }
+   ]
+  },
+  "StatPair": {
+   "props": [
+    {
+     "name": "label",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "value",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The figure, with its source card when Civica reconciles it. Null prints `absence`, so a missing figure is never dropped in silence."
+    },
+    {
+     "name": "absence",
+     "type": "string",
+     "default": "\"No source\""
+    },
+    {
+     "name": "note",
+     "type": "ReactNode",
+     "note": "The publisher and year, or what the figure counts."
+    }
+   ]
+  },
+  "StatPairs": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "StateTiles": {
+   "props": [
+    {
+     "name": "states",
+     "type": "readonly TileState[]",
+     "required": true,
+     "note": "Every sovereign state, once."
+    },
+    {
+     "name": "layers",
+     "type": "readonly [MapLayer, ...MapLayer[]]",
+     "required": true,
+     "note": "Publishers' classes to colour by. The first is shown first."
+    },
+    {
+     "name": "defaultView",
+     "type": "\"map\" | \"class\" | \"a-z\"",
+     "default": "\"map\""
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "note": "The heading and the words that go with the tiles, above their key."
+    }
+   ]
+  },
+  "StripDistribution": {
+   "props": [
+    {
+     "name": "selected",
+     "type": "{ key: string; name: string }",
+     "required": true,
+     "note": "The country the figure is about."
+    },
+    {
+     "name": "strips",
+     "type": "readonly Strip[]",
+     "required": true
+    },
+    {
+     "name": "population",
+     "type": "{ count: number; name: string }",
+     "required": true,
+     "note": "Everyone who could have a value, such as 194 sovereign states."
+    }
+   ],
+   "figure": true
+  },
+  "Table": {
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    },
+    {
+     "name": "compact",
+     "type": "boolean",
+     "default": "false"
+    }
+   ],
+   "attributes": true
+  },
+  "Tabs": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "items",
+     "type": "readonly TabItem[]",
+     "required": true
+    },
+    {
+     "name": "value",
+     "type": "string"
+    },
+    {
+     "name": "onChange",
+     "type": "(id: string) => void"
+    }
+   ]
+  },
+  "Tag": {
+   "props": [
+    {
+     "name": "tone",
+     "type": "\"danger\" | \"none\" | \"success\" | \"warning\"",
+     "default": "\"none\""
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "TenureOverview": {
+   "props": [
+    {
+     "name": "people",
+     "type": "readonly OfficeHolder[]",
+     "required": true
+    },
+    {
+     "name": "asOf",
+     "type": "string",
+     "required": true,
+     "note": "The day the record was read, \"2026-12-08\". Lines end here, not at today's date."
+    },
+    {
+     "name": "named",
+     "type": "number",
+     "default": "8"
+    }
+   ],
+   "figure": true
+  },
+  "TenureTimeline": {
+   "props": [
+    {
+     "name": "people",
+     "type": "readonly OfficeHolder[]",
+     "required": true
+    },
+    {
+     "name": "asOf",
+     "type": "string",
+     "required": true,
+     "note": "The day the record was read, \"2026-12-08\". Lines end here, not at today's date."
+    }
+   ],
+   "figure": true
+  },
+  "TextArea": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "labelHidden",
+     "type": "boolean",
+     "note": "Read it out, but do not print it. Only where the control says it itself."
+    },
+    {
+     "name": "hint",
+     "type": "ReactNode",
+     "note": "What a good answer looks like. Stays on show while the reader types."
+    },
+    {
+     "name": "error",
+     "type": "ReactNode",
+     "note": "What is wrong and how to put it right."
+    },
+    {
+     "name": "inline",
+     "type": "boolean",
+     "note": "The label before the control instead of above it, for a row of filters."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "TextField": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "labelHidden",
+     "type": "boolean",
+     "note": "Read it out, but do not print it. Only where the control says it itself."
+    },
+    {
+     "name": "hint",
+     "type": "ReactNode",
+     "note": "What a good answer looks like. Stays on show while the reader types."
+    },
+    {
+     "name": "error",
+     "type": "ReactNode",
+     "note": "What is wrong and how to put it right."
+    },
+    {
+     "name": "inline",
+     "type": "boolean",
+     "note": "The label before the control instead of above it, for a row of filters."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode | undefined"
+    }
+   ],
+   "attributes": true
+  },
+  "ThumbIndex": {
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the landmark: \"Almanac subjects\"."
+    },
+    {
+     "name": "subjects",
+     "type": "readonly ThumbSubject[]",
+     "required": true
+    },
+    {
+     "name": "unit",
+     "type": "readonly [one: string, many: string]",
+     "required": true,
+     "note": "What is counted, one and many: [\"fact\", \"facts\"]."
+    },
+    {
+     "name": "markLabel",
+     "type": "string",
+     "note": "What a dot means, for the key: \"Sources differ\"."
+    },
+    {
+     "name": "matches",
+     "type": "readonly { subject: string; at: number }[]",
+     "default": "[]",
+     "note": "Results of a search, as places in the index. While there are any, everything else steps back."
+    },
+    {
+     "name": "onReach",
+     "type": "(subject: string) => void",
+     "note": "Told when the reader moves into another subject."
+    },
+    {
+     "name": "onVisit",
+     "type": "(id: string) => void",
+     "note": "Told before the page goes to a subject or theme, to open what is folded."
+    }
+   ]
+  },
+  "Toggle": {
+   "props": [
+    {
+     "name": "on",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "className",
+     "type": "string"
+    },
+    {
+     "name": "href",
+     "type": "string"
+    }
+   ],
+   "attributes": true
+  },
+  "Tooltip": {
+   "props": [
+    {
+     "name": "content",
+     "type": "ReactNode",
+     "required": true,
+     "note": "A few words. Anything a reader must press or read twice goes in a Popover."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "className",
+     "type": "string"
+    },
+    {
+     "name": "triggerStyle",
+     "type": "CSSProperties",
+     "note": "Runtime geometry, for a hover column laid over a drawing."
+    },
+    {
+     "name": "ariaLabel",
+     "type": "string",
+     "note": "Name for a trigger that holds nothing focusable of its own."
+    },
+    {
+     "name": "triggerRole",
+     "type": "\"button\" | \"img\"",
+     "default": "\"button\"",
+     "note": "What such a trigger is: something to press, or a drawing with a reading."
+    }
+   ]
+  },
+  "Unfold": {
+   "props": [
+    {
+     "name": "when",
+     "type": "\"always\" | \"phone\"",
+     "default": "\"always\""
+    },
+    {
+     "name": "heading",
+     "type": "4 | 5",
+     "note": "The heading level of the part, when the button is its heading."
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "note": "That heading alone, without the count beside it, for a search."
+    },
+    {
+     "name": "closedLabel",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "openLabel",
+     "type": "ReactNode",
+     "default": "closedLabel"
+    },
+    {
+     "name": "about",
+     "type": "ReactNode",
+     "note": "A line about the contents, shown while it is closed."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
+  "ValueOriginNote": {
+   "props": [
+    {
+     "name": "origin",
+     "type": "DisplayedValueOrigin",
+     "required": true
+    }
+   ]
+  },
+  "WeightsBar": {
+   "props": [
+    {
+     "name": "weights",
+     "type": "readonly Weight[]",
+     "required": true
+    }
+   ],
+   "figure": true
+  },
+  "WorldMap": {
+   "props": [
+    {
+     "name": "source",
+     "type": "ReactNode",
+     "note": "Anything to say after the sources of the layers."
+    },
+    {
+     "name": "countries",
+     "type": "readonly MapCountry[]",
+     "required": true,
+     "note": "Every country the map speaks about. The rest of the land is drawn plain."
+    },
+    {
+     "name": "scopeLabel",
+     "type": "string",
+     "required": true,
+     "note": "What the counted countries are, such as \"Sovereign states\"."
+    },
+    {
+     "name": "layers",
+     "type": "readonly [MapLayer, ...MapLayer[]]",
+     "required": true,
+     "note": "The first one is shown first, unless `defaultLayer` names another."
+    },
+    {
+     "name": "defaultLayer",
+     "type": "string"
+    },
+    {
+     "name": "defaultView",
+     "type": "\"world\" | \"africa\" | \"asia\" | \"europe\" | \"north-america\" | \"caribbean\" | \"south-america\" | \"oceania\""
+    },
+    {
+     "name": "focus",
+     "type": "string",
+     "note": "The class the title is about, by key. Where the world is wider than the screen, the map opens on the part that holds most of it."
+    },
+    {
+     "name": "defaultSelected",
+     "type": "string"
+    }
+   ],
+   "figure": true
+  },
+  "YearRun": {
+   "props": [
+    {
+     "name": "points",
+     "type": "readonly YearPoint[]",
+     "required": true,
+     "note": "Oldest first, one for each year."
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_NEUTRAL"
+    }
+   ]
+  }
+ }
+}

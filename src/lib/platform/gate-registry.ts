@@ -14,6 +14,8 @@ import {
  */
 
 const BUILD_GATES = [
+  "validate:design-tokens",
+  "validate:design-system",
   "validate:authoritative-migrations",
   "validate:migrations",
   "validate:migration-preflight",

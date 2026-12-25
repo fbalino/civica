@@ -7,7 +7,7 @@ import { parse } from "node-html-parser";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import sample from "@/app/design-system/registry/almanac-sample.json";
+import sample from "@/app/design-system/registry/fixtures/almanac.json";
 import { buildAlmanac, leavesInOrder } from "@/lib/almanac/build";
 import { findFacts, type FactPlace } from "@/lib/almanac/find";
 import { Almanac } from "./Almanac";

@@ -100,6 +100,7 @@ export const PRIVACY_DATA_FLOWS: readonly PrivacyDataFlow[] = [
       "src/lib/analytics/internal-traffic.ts",
       "src/components/analytics/AnalyticsConsent.tsx",
       "src/components/analytics/CookieConsentBanner.tsx",
+      "src/components/analytics/CookieConsentPanel.tsx",
     ],
     publicSummary: true,
   },

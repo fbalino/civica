@@ -60,7 +60,7 @@
     gap: var(--s-4);
     align-items: start;
     padding: var(--s-4) var(--s-6);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     transition: box-shadow 120ms ease, border-color 120ms ease;
   }
@@ -120,7 +120,7 @@
   .factbook-bill-dot {
     width: 10px;
     height: 10px;
-    border: 1px solid var(--ink-3);
+    border: var(--hair) solid var(--ink-3);
     border-radius: var(--radius-mark);
     background: var(--surface-page);
     flex-shrink: 0;
@@ -279,7 +279,7 @@
     min-width: 0;
     padding-top: var(--s-12);
     padding-bottom: var(--s-8);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .civica-data-section:first-child {
@@ -330,7 +330,7 @@
   .civica-data-sources {
     margin-top: var(--s-12);
     padding-top: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .civica-data-sources-label {
@@ -355,7 +355,7 @@
     align-items: center;
     gap: var(--s-1);
     padding: var(--s-1) var(--s-2);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     font-size: var(--text-13);
   }

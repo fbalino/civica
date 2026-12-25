@@ -418,7 +418,7 @@
   gap: var(--s-4);
   padding: var(--s-4) var(--s-6);
   background: var(--surface-raised);
-  border: 1px solid var(--rule-hair);
+  border: var(--hair) solid var(--rule-hair);
 }
 
 .cookie-consent__copy {

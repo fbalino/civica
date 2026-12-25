@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
-import { auditAccessibility, formatA11yViolations } from "./harness/accessibility";
-import { expect, setTheme, test, waitForReactHydration } from "./harness/fixtures";
+import { partPath } from "./harness/design-system";
+import { expect, test, waitForReactHydration } from "./harness/fixtures";
 
 /**
  * What the shared controls do in a browser: focus, keys, closing, and where
@@ -9,13 +9,15 @@ import { expect, setTheme, test, waitForReactHydration } from "./harness/fixture
  * database. What they render is covered by the unit tests beside them.
  */
 const entry = (page: Page, name: string) => page.locator(`article#${name}`);
+const open = async (page: Page, name: string) => {
+  await page.goto(partPath(name));
+  return entry(page, name);
+};
 const PHONE = { width: 390, height: 844 };
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/design-system");
-});
-
 test.describe("Popover", () => {
+  test.beforeEach(({ page }) => open(page, "Popover").then(() => undefined));
+
   const card = (page: Page) => page.getByRole("dialog", { name: "Where this figure comes from" });
 
   test("a key opens it, Tab goes through it and on, and Escape gives the focus back", async ({ page }) => {
@@ -86,9 +88,9 @@ test.describe("Popover", () => {
 });
 
 test("a Sheet holds the focus, gives Escape to a card inside it first, and returns the focus", async ({ page }) => {
-  const open = entry(page, "Sheet").getByRole("button", { name: "Open end" });
-  await waitForReactHydration(open);
-  await open.click();
+  const opener = (await open(page, "Sheet")).getByRole("button", { name: "Open end" });
+  await waitForReactHydration(opener);
+  await opener.click();
   const sheet = page.getByRole("dialog", { name: "Filters" });
   await expect(sheet.getByRole("button", { name: "Close" })).toBeFocused();
   await sheet.getByRole("button", { name: "Press" }).press("Enter");
@@ -99,10 +101,11 @@ test("a Sheet holds the focus, gives Escape to a card inside it first, and retur
   await expect(sheet).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
-  await expect(open).toBeFocused();
+  await expect(opener).toBeFocused();
 });
 
 test("a Tooltip describes the control inside it and makes a bare mark a stop", async ({ page }) => {
+  await open(page, "Tooltip");
   const [control, mark] = [entry(page, "Tooltip").getByRole("button"), entry(page, "Tooltip").getByRole("img")];
   await waitForReactHydration(control);
   await control.focus();
@@ -115,6 +118,7 @@ test("a Tooltip describes the control inside it and makes a bare mark a stop", a
 });
 
 test("a table orders its rows, keeps gaps last, and gives back the columns that left", async ({ page }) => {
+  await open(page, "DataTable");
   const table = entry(page, "DataTable").getByRole("table", { name: "Four invented countries" });
   const names = () => table.locator("tbody th").allTextContents();
   const people = table.getByRole("button", { name: "People" });
@@ -136,6 +140,7 @@ test("a table orders its rows, keeps gaps last, and gives back the columns that 
 });
 
 test("one choice of a few moves with the arrow keys, and tabs show their panel", async ({ page }) => {
+  await open(page, "SegmentedControl");
   const views = entry(page, "SegmentedControl").getByRole("radiogroup", { name: "Arrange by" });
   await waitForReactHydration(views.getByRole("radio").first());
   await views.getByRole("radio", { name: "Map" }).focus();
@@ -150,7 +155,7 @@ test("one choice of a few moves with the arrow keys, and tabs show their panel",
 });
 
 test("a field is named by its label and described by its hint or its error", async ({ page }) => {
-  const field = entry(page, "TextField");
+  const field = await open(page, "TextField");
   await expect(field.getByRole("textbox", { name: "Link to the source" })).toHaveAccessibleDescription("The page where the publisher prints the figure.");
   const email = field.getByRole("textbox", { name: "Email (required)" });
   await expect(email).toHaveAccessibleDescription(/^Write the whole address/);
@@ -160,23 +165,11 @@ test("a field is named by its label and described by its hint or its error", asy
 test("without scripts every view of Tabs is on show, and columns still come back", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/design-system");
+  await open(page, "Tabs");
   await expect(entry(page, "Tabs").getByText("Some seats from districts, some from lists.")).toBeVisible();
+  await open(page, "DataTable");
   const narrow = entry(page, "DataTable").locator(".table-frame").nth(1);
   await narrow.getByRole("checkbox").check();
   await expect(narrow.getByRole("columnheader", { name: "Capital" })).toBeVisible();
   await context.close();
 });
-
-for (const theme of ["light", "dark"] as const) {
-  for (const width of [1440, 390]) {
-    test(`the shared components have no accessibility violations, ${theme}, ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await setTheme(page, theme);
-      for (const group of ["actions", "controls", "tables", "facts", "notes", "floating"]) {
-        const audit = await auditAccessibility(page, `#${group}`);
-        expect(audit.violations, `${group}\n${formatA11yViolations(audit.violations)}`).toEqual([]);
-      }
-    });
-  }
-}

@@ -114,7 +114,7 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 1px;
     background: var(--rule-hair);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
     margin: var(--s-12) 0;
   }
@@ -173,7 +173,7 @@
   }
 
   .civica-govtypes .dist-plot-wrap {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     padding: var(--s-8) var(--s-12) var(--s-6);
     margin-bottom: var(--s-12);
@@ -213,7 +213,7 @@
   }
 
   .civica-govtypes .gov-list {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--rule-hair);
     overflow: hidden;
     display: grid;
@@ -379,7 +379,7 @@
   }
 
   .civica-govtypes .panel {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     padding: var(--s-6) var(--s-8);
   }
@@ -404,7 +404,7 @@
     color: var(--ink-3);
     margin-top: var(--s-4);
     padding-top: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .civica-govtypes .panel-note a {
@@ -415,7 +415,7 @@
   .civica-govtypes .gov-footer {
     margin: var(--s-12) 0 var(--s-16);
     padding: var(--s-8) 0 0;
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     display: flex;
     justify-content: space-between;
     gap: var(--s-6);

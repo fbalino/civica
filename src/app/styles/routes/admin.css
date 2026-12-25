@@ -24,7 +24,7 @@
     gap: var(--s-4);
     flex-wrap: wrap;
     padding: var(--s-4) 0;
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
     margin-bottom: var(--s-8);
   }
 
@@ -112,7 +112,7 @@
     justify-content: space-between;
     gap: var(--s-2);
     padding: var(--s-2) var(--s-3);
-    border-left: 2px solid transparent;
+    border-left: var(--stroke) solid transparent;
     color: var(--ink-2);
     font-size: var(--text-16);
     line-height: var(--lead-text);
@@ -149,7 +149,7 @@
     font-weight: var(--weight-label);
     font-variant-numeric: tabular-nums;
     line-height: var(--lead-text);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     color: var(--ink-2);
   }
@@ -168,7 +168,7 @@
   .admin-nav-secondary {
     margin-top: var(--s-6);
     padding-top: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   /* ── Content column ───────────────────────────────────────────────────────── */
@@ -338,7 +338,7 @@
     font-size: var(--text-14);
     color: var(--ink-2);
     padding-top: var(--s-3);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .admin-pagination a {
@@ -352,7 +352,7 @@
 
   /* ── Detail surfaces ──────────────────────────────────────────────────────── */
   .admin-card {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     padding: var(--s-6);
     margin-bottom: var(--s-6);
@@ -427,7 +427,7 @@
 
   /* Callout note (banner-adjacent, quieter). */
   .admin-note {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     border-left: 3px solid var(--ink-1);
     background: color-mix(in oklab, var(--ink-1) 5%, var(--surface-page));
     padding: var(--s-3) var(--s-4);
@@ -468,14 +468,14 @@
   .admin-textarea {
     font-size: max(var(--text-16), var(--text-16));
     padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     color: var(--ink-1);
     width: 100%;
   }
 
   .admin-textarea:focus-visible {
-    outline: 2px solid var(--ink-1);
+    outline: var(--stroke) solid var(--ink-1);
     outline-offset: 1px;
     border-color: var(--ink-1);
   }
@@ -489,7 +489,7 @@
   .admin-input-inline {
     font-size: max(var(--text-16), var(--text-16));
     padding: var(--s-1) var(--s-2);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     color: var(--ink-1);
   }
@@ -539,7 +539,7 @@
   }
 
   .admin-timeline-item {
-    border-left: 2px solid var(--rule-hair);
+    border-left: var(--stroke) solid var(--rule-hair);
     padding-left: var(--s-3);
   }
 
@@ -585,7 +585,7 @@
     align-items: center;
     gap: var(--s-2);
     flex-wrap: wrap;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-2) var(--s-3);
     font-size: var(--text-16);
   }
@@ -608,7 +608,7 @@
   }
 
   .admin-run-card {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     padding: var(--s-3);
   }
@@ -670,7 +670,7 @@
   .admin-signin-card {
     width: 100%;
     max-width: 420px;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     padding: var(--s-12);
   }
@@ -824,18 +824,18 @@
   }
 
   .coding-fieldset {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-3);
     margin: 0;
   }
 
   .coding-builder {
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     padding-top: var(--s-4);
   }
 
   .coding-builder--candidate {
-    border: 1px solid color-mix(in oklab, var(--status-warning) 28%, var(--rule-hair));
+    border: var(--hair) solid color-mix(in oklab, var(--status-warning) 28%, var(--rule-hair));
     padding: var(--s-4);
     background: color-mix(in oklab, var(--status-warning) 7%, var(--surface-page));
   }
@@ -851,7 +851,7 @@
   .coding-event-card,
   .coding-candidate-card,
   .coding-label-card {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-3);
     margin-top: var(--s-3);
     background: var(--surface-page);
@@ -862,7 +862,7 @@
   }
 
   .coding-validation-errors {
-    border: 1px solid color-mix(in oklab, var(--status-danger) 35%, var(--rule-hair));
+    border: var(--hair) solid color-mix(in oklab, var(--status-danger) 35%, var(--rule-hair));
     background: color-mix(in oklab, var(--status-danger) 8%, var(--surface-page));
     padding: var(--s-3);
     font-size: var(--text-13);
@@ -884,7 +884,7 @@
   }
 
   .coding-summary-event {
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     margin-top: var(--s-3);
     padding-top: var(--s-3);
   }
@@ -925,7 +925,7 @@
     display: block;
     margin-top: var(--s-2);
     padding: var(--s-2);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     overflow-wrap: anywhere;
   }
@@ -962,7 +962,7 @@
 
     .admin-nav-link {
       border-left: 0;
-      border: 1px solid var(--rule-hair);
+      border: var(--hair) solid var(--rule-hair);
       padding: var(--s-1) var(--s-2);
     }
 

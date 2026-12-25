@@ -1,95 +1,14 @@
 import Link from "next/link";
-import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislatureChart";
-import { SectionHeader } from "@/components/editorial/SectionHeader";
-import { Button } from "@/components/editorial/Button";
-import { SourceDot } from "@/components/SourceDot";
-import { DataValueState } from "@/components/DataValueState";
-import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
+
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { PageHeader } from "@/components/PageHeader";
-import { Plate } from "@/components/Plate";
-import { SectionNav } from "@/components/SectionNav";
-import { IndicatorTrendChartDemo } from "./IndicatorTrendChartDemo";
-import { IdeologyCompassDemo } from "./IdeologyCompassDemo";
-import { Foundations } from "./Foundations";
-import { REGISTRY } from "./registry";
-import { RegistrySections } from "./registry/RegistrySection";
-import { CountryDirectory } from "@/components/country/CountryDirectory";
-import { SourceText } from "@/components/editorial/SourceText";
-import { Note, Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/design-system.css";
-import "@/app/styles/routes/factbook.css";
-import "@/components/factbook/legislature.css";
 
-/** Its examples run the real resolver, whose module can reach the database. */
-export const revalidate = 2592000;
+import { CATALOGUE } from "./catalogue";
+import { GroupLinks } from "./GroupLinks";
+import { PartIndex } from "./PartIndex";
 
-const STACKING_LAYERS = [
-  { token: "--z-base", purpose: "Document content and local artwork" },
-  { token: "--z-rule", purpose: "Local rules and anchored controls" },
-  { token: "--z-sticky", purpose: "Persistent headers and sticky rails" },
-  { token: "--z-popover", purpose: "Menus, selects, and transient drawers" },
-  { token: "--z-tooltip", purpose: "Focused or pointer-following detail" },
-  { token: "--z-overlay", purpose: "Non-modal overlay panels" },
-  { token: "--z-modal", purpose: "Modal dialogs and lightboxes" },
-  { token: "--z-toast", purpose: "System-wide transient notices" },
-] as const;
-
-const SAMPLE_CHAMBER = {
-  id: "sample-lower",
-  slot: "lower" as const,
-  name: "Sample Country · National Assembly",
-  total: 150,
-  withheldReason: null,
-  governingPartyIds: [],
-  source: null,
-  parties: [
-    {
-      id: "civic-alliance",
-      name: "Civic Alliance",
-      seats: 46,
-      color: "var(--party-1)",
-    },
-    {
-      id: "national-union",
-      name: "National Union",
-      seats: 38,
-      color: "var(--party-2)",
-    },
-    {
-      id: "green-list",
-      name: "Green List",
-      seats: 25,
-      color: "var(--party-3)",
-    },
-    {
-      id: "liberal-forum",
-      name: "Liberal Forum",
-      seats: 22,
-      color: "var(--party-4)",
-    },
-    {
-      id: "independents",
-      name: "Independents",
-      // 46+38+25+22+15 = 146 of 150: the four remaining seats demonstrate the
-      // unattributed ("No party reported") seat state.
-      seats: 15,
-      color: "var(--party-5)",
-    },
-  ],
-};
-
-const SECTIONS = [
-  { id: "colour", label: "Colour" },
-  { id: "type", label: "Type" },
-  { id: "space", label: "Space" },
-  { id: "motion", label: "Motion" },
-  { id: "headings", label: "Page headings" },
-  ...REGISTRY.map(({ id, title }) => ({ id, label: title })),
-  { id: "components", label: "Components" },
-  { id: "layers", label: "Layer order" },
-  { id: "words", label: "Words" },
-];
-
+/** The whole system by name. Nothing here is drawn, so the page stays small; each group shows its parts live. */
 export default function DesignSystemPage() {
   return (
     <div className="ds-page">
@@ -99,300 +18,28 @@ export default function DesignSystemPage() {
         titleId="design-system-title"
         description={
           <>
-            Everything a Civica page is made of, shown with the parts the site
-            itself uses. A page that needs something else gets it added here
-            first. The rules are in{" "}
-            <Link href="https://github.com/fbalino/civica/blob/main/DESIGN.md">DESIGN.md</Link>;
-            every chart is in the <Link href="/design-system/charts">chart kit</Link>.
+            Everything a Civica page is made of, shown with the parts the site itself uses. A page that needs something else
+            gets it added here first. The rules are in <Link href="https://github.com/fbalino/civica/blob/main/DESIGN.md">DESIGN.md</Link>.
           </>
         }
       />
-      <SectionNav items={SECTIONS} />
-
       <div className="page">
-        <Foundations />
-
-        <section className="ds-section" id="headings">
-          <h2>Page headings</h2>
-          <p className="ds-note">
-            <code>&lt;PageHeader&gt;</code> opens every page: a title, and beside
-            it a sentence or a plate. Nothing goes above the title but the
-            breadcrumbs, and nothing goes behind it. <code>display</code> is for
-            a title of one or two words. Search and filters go in as children.
-          </p>
-          <div className="ds-frame">
-            <PageHeader
-              titleAs="p"
-              titleId="ds-header-plain"
-              breadcrumbs={[{ label: "Methodology", href: "/methodology" }, { label: "Source coverage" }]}
-              title="A title that says what the page holds"
-              description="One or two sentences on what is here and where it comes from."
-            >
-              <CountrySearchCombobox countries={[]} placeholder="Find a country" ariaLabel="Demonstration search" />
-            </PageHeader>
-          </div>
-          <h3 className="ds-sub">Plate</h3>
-          <p className="ds-note">
-            Art appears framed and captioned, never behind words. The caption
-            always says that it is AI-assisted and links to the imagery policy.
-          </p>
-          <div className="ds-plate">
-            <Plate
-              src="/hero-art/pages/home-governance-evidence.webp"
-              darkSrc="/hero-art/pages/home-governance-evidence-dark.webp"
-              caption="A reading room with an armillary sphere and open atlases"
-            />
-          </div>
+        <section className="ds-section">
+          <h2>How it is built</h2>
+          <DefinitionRows
+            rows={[
+              { term: "Tokens", value: <><Link href="/design-system/tokens">Every colour, size, and time</Link>, once. Nothing else writes a value.</> },
+              { term: "Components", value: "One implementation of each control, table, note, and card." },
+              { term: "Chart kit", value: "One frame, one set of marks, and finished forms. No chart is drawn outside it." },
+              { term: "Pages", value: "They arrange what is above, and add no look of their own." },
+            ]}
+          />
         </section>
-
-        <RegistrySections />
-
-        <section className="ds-section" id="components">
-          <h2>Components</h2>
-          <div className="ds-comp-grid">
-
-            <div className="ds-comp ds-comp--wide" id="analytics-consent">
-              <h4>Analytics consent bar</h4>
-              <p className="ds-component-note">
-                The consent bar shown once to a reader who has not yet chosen
-                whether to allow product analytics. It is bottom-fixed in
-                production (<code>--z-toast</code>); the static example below
-                shows the panel itself. Accept and decline carry equal weight,
-                and nothing loads while it is open. Live component:{" "}
-                <code>CookieConsentBanner</code>; reader control:{" "}
-                <code>AnalyticsPreference</code> on <code>/privacy#analytics</code>.
-              </p>
-              <div className="cookie-consent__panel">
-                <div className="cookie-consent__copy">
-                  <p className="cookie-consent__title">
-                    Help us see which parts of the atlas get used
-                  </p>
-                  <p className="cookie-consent__body">
-                    With your permission, Civica measures which pages readers
-                    open, so we know where to put the next round of work.
-                  </p>
-                </div>
-                <div className="cookie-consent__actions">
-                  <Button variant="primary" size="sm">
-                    Allow
-                  </Button>
-                  <Button variant="secondary" size="sm">
-                    Decline
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            <div className="ds-comp ds-comp--wide" id="atlas-data-states">
-              <h4>Atlas reader data states</h4>
-              <p className="ds-component-note">
-                A fulfilled empty result, an unavailable query, partial data,
-                freshness, disputes, and missing provenance each keep their own
-                reader meaning. These examples reuse the canonical Notice, Note,
-                DataValueState, and SourceDot primitives.
-              </p>
-              <div style={{ display: "grid", gap: "var(--s-2)" }}>
-                <div data-atlas-surface-state="loading" aria-busy="true">
-                  <Note>
-                    Loading current source records…
-                  </Note>
-                </div>
-                <div data-atlas-surface-state="empty">
-                  <Note>
-                    No source-backed records are currently compiled. This is a
-                    coverage state, not a claim that the underlying institution
-                    or activity does not exist.
-                  </Note>
-                </div>
-                <div data-atlas-surface-state="error">
-                  <Notice tone="warning">
-                    Source records are temporarily unavailable. Civica keeps
-                    the module visible rather than presenting an outage as an
-                    empty result.
-                  </Notice>
-                </div>
-                <div data-atlas-surface-state="partial">
-                  <Notice tone="warning">
-                    Some source records are available; the unavailable input is
-                    identified rather than omitted from the interpretation.
-                  </Notice>
-                </div>
-                <div data-atlas-surface-state="stale">
-                  <Note>
-                    Frozen source vintage <SourceDot source="cia_factbook" retrievedAt="2026-01-23" />
-                  </Note>
-                </div>
-                <div data-atlas-surface-state="disputed">
-                  <Notice tone="warning">
-                    Reported value <DataValueState status="disputed" reason="Source records conflict." />
-                  </Notice>
-                </div>
-                <div data-atlas-surface-state="no-source">
-                  <Notice tone="warning">
-                    Provenance <DataValueState status="unknown" reason="No usable source metadata is available." />
-                  </Notice>
-                </div>
-              </div>
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Section header</h4>
-              <SectionHeader
-                title="Readable structure."
-                dek="The same SectionHeader primitive used across reader and methodology pages."
-              />
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Country directory</h4>
-              <p
-                style={{
-                  margin: "0 0 var(--s-3)",
-                  fontSize: "var(--text-13)",
-                  color: "var(--ink-3)",
-                  maxWidth: "48ch",
-                }}
-              >
-                Shared A&ndash;Z country directory used by the country catalog
-                and Governance Evidence. Callers provide the destination; the
-                grouping, flags, region signals, and responsive columns remain
-                identical.
-              </p>
-              <CountryDirectory
-                hrefPrefix="/country"
-                countries={[
-                  {
-                    slug: "andorra",
-                    name: "Andorra",
-                    iso2: "AD",
-                    continent: "Europe",
-                  },
-                  {
-                    slug: "barbados",
-                    name: "Barbados",
-                    iso2: "BB",
-                    continent: "North America",
-                  },
-                  {
-                    slug: "denmark",
-                    name: "Denmark",
-                    iso2: "DK",
-                    continent: "Europe",
-                  },
-                  {
-                    slug: "guyana",
-                    name: "Guyana",
-                    iso2: "GY",
-                    continent: "South America",
-                  },
-                  {
-                    slug: "japan",
-                    name: "Japan",
-                    iso2: "JP",
-                    continent: "Asia",
-                  },
-                  {
-                    slug: "holy-see-vatican-city",
-                    name: "Vatican City",
-                    iso2: "VA",
-                    continent: "Europe",
-                  },
-                ]}
-              />
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Hemicycle (canonical FactbookLegislatureChart)</h4>
-              <p className="ds-component-note">
-                Seats the composition source does not assign to a party are
-                drawn as open neutral seats and counted in a &ldquo;No party
-                reported&rdquo; key under the chamber. They never take a party
-                colour and are not dimmed with the party rows. A party with no
-                recorded colour takes the next free party slot
-                (<code>--party-1</code> to <code>--party-8</code>). When the stored rows cannot
-                be the current members, every seat stays neutral and the reason
-                is printed instead of a party list. This sample reports 146
-                party seats in a 150-seat chamber.
-              </p>
-              <FactbookLegislatureChart
-                chamber={SAMPLE_CHAMBER}
-                houseLabel="Lower house"
-                countryName="Sample Country"
-              />
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Long-run indicator trend (IndicatorTrendChart)</h4>
-              <IndicatorTrendChartDemo />
-            </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Ideology compass (IdeologyCompass)</h4>
-              <IdeologyCompassDemo />
-            </div>
-          </div>
+        <section className="ds-section" id="parts">
+          <h2>Every part</h2>
+          <PartIndex groups={CATALOGUE.groups.map(({ id, title, parts }) => ({ id, title, parts }))} />
         </section>
-
-        <section className="ds-section" id="layers">
-          <h2>Layer order</h2>
-          <p className="ds-note">
-            A lower layer cannot cover a higher one. Every surface that floats
-            over the page uses this scale.
-          </p>
-          <ol className="ds-layer-scale" aria-label="Document layer order">
-            {STACKING_LAYERS.map((layer) => (
-              <li key={layer.token} className="ds-layer-row">
-                <code>{layer.token}</code>
-                <span>{layer.purpose}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="ds-section" id="words">
-          <h2>Words</h2>
-          <p className="ds-note">
-            Write like a journalist who knows the subject: factual, short, and
-            without adjectives that carry no fact. &ldquo;France is a
-            semi-presidential republic. The president and the prime minister
-            share executive power.&rdquo;
-          </p>
-          <div className="ds-comp ds-comp--wide">
-            <h4>Source-form text and bidirectional stress fixture</h4>
-            <p>
-              The interface is English. Recorded source text keeps its language
-              and automatic direction; the adjacent label states what is known
-              without implying a Civica translation.
-            </p>
-            <div className="ds-row">
-              <SourceText
-                languageTag="ar"
-                label="Official source form · Arabic · not translated"
-              >
-                الجمهورية التونسية
-              </SourceText>
-              <SourceText
-                languageTag="he"
-                label="Official source form · Hebrew · not translated"
-              >
-                מדינת ישראל
-              </SourceText>
-              <SourceText
-                languageTag="ja"
-                label="Official source form · Japanese · not translated"
-              >
-                日本国
-              </SourceText>
-              <SourceText
-                languageTag="es-UY"
-                label="Official source form · Spanish · not translated"
-              >
-                República Oriental del Uruguay — denominación oficial
-                conservada exactamente como fue publicada por la fuente
-              </SourceText>
-            </div>
-          </div>
-        </section>
+        <GroupLinks at="" />
       </div>
     </div>
   );

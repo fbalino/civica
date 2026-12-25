@@ -4,7 +4,6 @@
  */
 import "./charts.css";
 
-export { Axis } from "./Axis";
 export { ChartArrival } from "./arrival";
 export { ChartFigure, type ChartAbsence, type ChartTable, type FigureText } from "./ChartFigure";
 export { Legend, type LegendItem } from "./Legend";

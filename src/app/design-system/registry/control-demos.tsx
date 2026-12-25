@@ -13,7 +13,7 @@ const REGIONS = ["Africa", "Americas", "Asia", "Europe", "Oceania"].map((label) 
 export function SegmentedDemo({ links = false, many = false }: { links?: boolean; many?: boolean }) {
   const [value, setValue] = useState(many ? "World" : "Map");
   return links ? (
-    <SegmentedControl ariaLabel="View" labelShown value="List" options={VIEWS} hrefFor={() => "/design-system#SegmentedControl"} />
+    <SegmentedControl ariaLabel="View" labelShown value="List" options={VIEWS} hrefFor={() => "/design-system/controls#SegmentedControl"} />
   ) : (
     <SegmentedControl ariaLabel={many ? "Part of the world" : "Arrange by"} value={value} options={many ? PARTS : VIEWS} onChange={setValue} />
   );

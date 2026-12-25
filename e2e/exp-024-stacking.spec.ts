@@ -41,10 +41,8 @@ test.describe("EXP-024 — layer contract", () => {
     errors,
   }) => {
     await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
-    await page.goto("/design-system", { waitUntil: "networkidle" });
-    const layerReference = page.getByRole("list", { name: "Document layer order" });
-    await expect(layerReference).toBeVisible();
-    await expect(layerReference.getByText("--z-modal", { exact: true })).toBeVisible();
+    await page.goto("/design-system/tokens#layers", { waitUntil: "networkidle" });
+    await expect(page.locator("#layers").getByText("--z-modal", { exact: true })).toBeVisible();
 
     await page.goto("/", { waitUntil: "networkidle" });
 

@@ -26,7 +26,7 @@
   .meth-weights-bar {
     display: flex;
     margin: var(--s-2) 0 var(--s-8);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     border-top: 0;
   }
 
@@ -40,7 +40,7 @@
     font-size: var(--text-12);
     color: var(--ink-1);
     min-width: 80px;
-    border-right: 1px solid var(--rule-hair);
+    border-right: var(--hair) solid var(--rule-hair);
   }
 
   .meth-weight-slice:last-child {
@@ -62,7 +62,7 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 1px;
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
     margin: var(--s-6) 0 var(--s-12);
   }
@@ -103,7 +103,7 @@
     margin: var(--s-4) 0 var(--s-6);
     padding: var(--s-3);
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
   }
 
   .meth-figure svg {

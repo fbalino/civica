@@ -1,4 +1,5 @@
 import { DataValueState } from "@/components/DataValueState";
+import { SourceDot } from "@/components/SourceDot";
 import { Button } from "@/components/editorial/Button";
 import { EmptyState, Note, Notice } from "@/components/editorial/Notice";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
@@ -10,6 +11,7 @@ import type { RegistryGroup } from "./types";
 export const notes: RegistryGroup = {
   id: "notes",
   title: "Names, notes, and gaps",
+  intro: "Short words about a thing, a page, or a value that is not there. None of them judges a country.",
   entries: [
     {
       name: "Tag",
@@ -168,6 +170,51 @@ export const notes: RegistryGroup = {
         {
           state: "compact, with a range",
           show: <ScorePosition value={71} lower={66} upper={76} label="Example Civica Index estimate" compact />,
+        },
+      ],
+    },
+    {
+      name: "reader-states",
+      file: "src/lib/atlas/surface-data-matrix.ts",
+      purpose: "What a part of a page says when its records are loading, absent, broken, incomplete, old, or disputed.",
+      rule: "Each state keeps its own reader meaning, and none looks like another. An outage never reads as an empty result, and a gap in Civica never reads as a fact about a country.",
+      examples: [
+        {
+          state: "All seven, with the parts above",
+          wide: true,
+          show: (
+            <ul className="ds-states" id="atlas-data-states">
+              <li data-atlas-surface-state="loading" aria-busy="true">
+                <Note>Loading current source records.</Note>
+              </li>
+              <li data-atlas-surface-state="empty">
+                <EmptyState title="Civica holds no records of this yet.">
+                  <p>This does not say that the institution or the activity does not exist.</p>
+                </EmptyState>
+              </li>
+              <li data-atlas-surface-state="error">
+                <Notice tone="warning">Source records are temporarily unavailable. This is an outage, not an empty result.</Notice>
+              </li>
+              <li data-atlas-surface-state="partial">
+                <Notice tone="warning">Some source records are here. The one that is missing is named, not left out.</Notice>
+              </li>
+              <li data-atlas-surface-state="stale">
+                <Note>
+                  From a fixed edition <SourceDot source="cia_factbook" retrievedAt="2026-01-23" />
+                </Note>
+              </li>
+              <li data-atlas-surface-state="disputed">
+                <Notice tone="warning">
+                  Reported value <DataValueState status="disputed" reason="Source records conflict." />
+                </Notice>
+              </li>
+              <li data-atlas-surface-state="no-source">
+                <Notice tone="warning">
+                  Provenance <DataValueState status="unknown" reason="No usable source metadata is available." />
+                </Notice>
+              </li>
+            </ul>
+          ),
         },
       ],
     },

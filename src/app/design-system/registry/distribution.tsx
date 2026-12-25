@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import {
   AreaCompare,
-  BarCell,
   BarList,
   Beeswarm,
   IntervalRows,
@@ -14,11 +13,11 @@ import {
   type Measure,
   type PartyPosition,
 } from "@/components/charts/distribution";
-import { DataTable } from "@/components/editorial/DataTable";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
 import domainCoverage from "@/lib/provenance/domain-coverage.generated.json";
-import { DATA, FactbookSource, ruleOfLaw, STATES, WGI_RANGE, WgiSource } from "./data";
+import { DATA, FactbookSource, ruleOfLaw, STATES, WGI_RANGE, WgiSource } from "./chart-data";
+import type { RegistryGroup } from "./types";
 
 const [WGI_LOW, WGI_HIGH] = WGI_RANGE;
 const INVENTED = "Invented values, to show the form. They describe no real country, publisher or party.";
@@ -153,19 +152,6 @@ function UruguayAmongNeighbours() {
   );
 }
 
-function UruguayAmongAll() {
-  return (
-    <StripDistribution
-      title="The same measure as one line"
-      description="Life expectancy again, in one line. For pages that show several measures in a row."
-      source={FactbookSource}
-      selected={{ key: "uruguay", name: "Uruguay" }}
-      population={STATES}
-      strips={[{ id: "life", label: "Life expectancy at birth, years", format: { digits: 1 }, values: lifeExpectancy }]}
-    />
-  );
-}
-
 function GdpBars() {
   return (
     <BarList
@@ -199,26 +185,6 @@ function CoverageBars() {
         .sort((a, b) => a.jurisdictionsCovered - b.jurisdictionsCovered)
         .map(({ id, label, jurisdictionsCovered }) => ({ id, label, value: jurisdictionsCovered }))}
     />
-  );
-}
-
-function BarsInATable() {
-  const rows = [...DATA.southAmerica].sort((a, b) => b.area - a.area).slice(0, 5);
-  const largest = rows[0].area;
-  return (
-    <div>
-      <DataTable
-        caption="Bars inside a table"
-        captionHidden
-        rows={rows}
-        rowKey={({ slug }) => slug}
-        columns={[
-          { id: "country", label: "Country", cell: ({ slug, name }) => (<Link href={`/country/${slug}`}>{name}</Link>) },
-          { id: "total-area-km", label: "Total area, km²", cell: ({ area }) => (<BarCell value={area} max={largest}>{area.toLocaleString("en-US")}</BarCell>) },
-          { id: "adults-who-can-read", label: "Adults who can read", cell: ({ literacy }) => (<BarCell value={literacy} max={100} open>{literacy.toFixed(1)}%</BarCell>) },
-        ]}
-      />
-    </div>
   );
 }
 
@@ -284,7 +250,7 @@ const PARTIES: PartyPosition[] = [
     position: { x, y, codedYear },
   })),
   { id: "Cedar Independents", name: "Independents", country: { key: "cedar", name: "Cedar" }, position: null },
-  ...Array.from({ length: 160 }, (_, i) => {
+  ...Array.from({ length: 80 }, (_, i) => {
     const group = `Country ${String.fromCharCode(68 + (i % 20))}`;
     return {
       id: `other ${i}`,
@@ -309,22 +275,81 @@ function Parties() {
   );
 }
 
-export function DistributionSection() {
-  return (
-    <>
-      <RuleOfLaw />
-      <OneCountryManyPublishers />
-      <div className="chart-gallery__wide"><FewCountriesManyPublishers /></div>
-      <div className="chart-gallery__wide"><LifeExpectancySwarm /></div>
-      <UruguayAmongNeighbours />
-      <UruguayAmongAll />
-      <div className="chart-gallery__wide"><Parties /></div>
-      <div className="chart-gallery__wide"><Areas /></div>
-      <GdpBars />
-      <CoverageBars />
-      <IndexWeights />
-      <BarsInATable />
-      <div className="chart-gallery__wide"><Scree /></div>
-    </>
-  );
-}
+export const distribution: RegistryGroup = {
+  id: "distribution",
+  title: "Countries, values, and shares",
+  intro: "One value for each country, or the parts of a whole. Each publisher keeps its own scale, and the country the page is about stands out.",
+  entries: [
+    {
+      name: "IntervalRows",
+      file: "src/components/charts/distribution/IntervalRows.tsx",
+      purpose: "Countries on one publisher's scale, each with the publisher's interval.",
+      rule: "Whenever the publisher gives an interval. Where two overlap, say that the order is uncertain. Without intervals, use BarList for amounts or Beeswarm for many countries.",
+      examples: [{ state: "One country picked out", show: <RuleOfLaw /> }],
+    },
+    {
+      name: "MeasureRows",
+      file: "src/components/charts/distribution/IntervalRows.tsx",
+      purpose: "Several publishers' measures, each on its own scale.",
+      rule: "Countries are compared inside one publisher's scale, and the scales are never lined up with each other. Say what each end means, as the publisher does.",
+      examples: [
+        { state: "One country", show: <OneCountryManyPublishers /> },
+        { state: "Three countries, one without a value", wide: true, show: <FewCountriesManyPublishers /> },
+      ],
+    },
+    {
+      name: "Beeswarm",
+      file: "src/components/charts/distribution/Beeswarm.tsx",
+      purpose: "Every country as a dot on one measure, with one of them named.",
+      rule: "To show where a country stands among all others. Say how many there are and how many have no value.",
+      examples: [{ state: "One country among all sovereign states", wide: true, show: <LifeExpectancySwarm /> }],
+    },
+    {
+      name: "StripDistribution",
+      file: "src/components/charts/distribution/StripDistribution.tsx",
+      purpose: "Where one country stands on several measures, one line for each.",
+      rule: "Flatter than a Beeswarm, for several measures in a column. Both extremes are named.",
+      examples: [
+        { state: "Three measures", show: <UruguayAmongNeighbours /> },
+      ],
+    },
+    {
+      name: "PartyScatter",
+      file: "src/components/charts/distribution/PartyScatter.tsx",
+      purpose: "Parties on two coded measures, one country's named among all the others.",
+      rule: "Every position carries the year it was coded for. None coded before 2010 or shared between parties is drawn, and the figure says how many were left out.",
+      examples: [{ state: "With a country to choose", wide: true, show: <Parties /> }],
+    },
+    {
+      name: "BarList",
+      file: "src/components/charts/distribution/BarList.tsx",
+      purpose: "Amounts from zero, longest first.",
+      rule: "For amounts that can be added: money, people, seats, counts. Never for a score that has no zero. With outOf the track is the whole. In a row of the almanac, use AmountBars.",
+      examples: [
+        { state: "limit and selected", show: <GdpBars /> },
+        { state: "outOf", show: <CoverageBars /> },
+      ],
+    },
+    {
+      name: "WeightsBar",
+      file: "src/components/charts/distribution/WeightsBar.tsx",
+      purpose: "The weights of a method, as parts of one hundred.",
+      rule: "On methodology pages, for a method Civica set itself.",
+      examples: [{ state: "Four weights", show: <IndexWeights /> }],
+    },
+    {
+      name: "AreaCompare",
+      file: "src/components/charts/distribution/AreaCompare.tsx",
+      purpose: "Sizes as squares on one scale.",
+      rule: "Only for land or another real area. A reader judges squares poorly, so every value is printed.",
+      examples: [{ state: "Smallest to largest", wide: true, show: <Areas /> }],
+    },
+    {
+      name: "ScreeChart",
+      file: "src/components/charts/distribution/ScreeChart.tsx",
+      purpose: "How much of the variance each principal component carries.",
+      rule: "For the appendix of a method.",
+      examples: [{ state: "Four components", show: <Scree /> }],
+    },
+  ],
+};

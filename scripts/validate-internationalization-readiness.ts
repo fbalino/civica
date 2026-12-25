@@ -103,7 +103,7 @@ for (const path of adoptedCollationPaths) {
     errors.push(`${path} does not use the public collation contract`);
 }
 
-const designSystem = read("src/app/design-system/page.tsx");
+const designSystem = read("src/app/design-system/registry/facts.tsx");
 for (const fragment of [
   'languageTag="ar"',
   'languageTag="he"',

@@ -3,21 +3,16 @@ import Link from "next/link";
 import {
   ChangeDumbbell,
   ChangeSlope,
-  EventSteps,
   EventTrajectories,
   IndicatorPanels,
-  Sparkline,
   TenureOverview,
   TenureTimeline,
   type IndicatorPanel,
   type YearValue,
 } from "@/components/charts/time";
-import { ChartArrival } from "@/components/charts";
-import { DataTable } from "@/components/editorial/DataTable";
-import { BILLS_STAGE_LABELS } from "@/lib/bills/coverage";
-import { formatChartValue } from "@/lib/charts";
-import { ruleOfLaw, WGI_RANGE, WgiSource } from "./data";
-import leaders from "./time-fixtures.json";
+import { ruleOfLaw, WGI_RANGE, WgiSource } from "./chart-data";
+import leaders from "./fixtures/leaders.json";
+import type { RegistryGroup } from "./types";
 
 /*
  * Real figures use World Bank and Wikidata values, whose terms allow it. The
@@ -102,16 +97,14 @@ const PANELS: IndicatorPanel[] = [
 
 function OneCountry() {
   return (
-    <div className="chart-gallery__wide">
-      <IndicatorPanels
-        title="An invented country on five publishers’ own scales"
-        description="Each panel keeps the full scale its publisher defines. The line stops where a year has no value, and a late series shows where it begins."
-        source={INVENTED}
-        countries={[{ key: "example", label: "Example" }]}
-        panels={PANELS}
-        periods={[{ from: 1978, to: 1999, label: "Emergency law, 1978 to 1999" }]}
-      />
-    </div>
+    <IndicatorPanels
+      title="An invented country on five publishers’ own scales"
+      description="Each panel keeps the full scale its publisher defines. The line stops where a year has no value, and a late series shows where it begins."
+      source={INVENTED}
+      countries={[{ key: "example", label: "Example" }]}
+      panels={PANELS}
+      periods={[{ from: 1978, to: 1999, label: "Emergency law, 1978 to 1999" }]}
+    />
   );
 }
 
@@ -121,27 +114,25 @@ function SeveralCountries() {
   const y2024 = (country: (typeof ruleOfLaw)[number]) =>
     country.years.map((row) => (row.year === 2024 ? { ...row, low: country.y2024.low, high: country.y2024.high } : row));
   return (
-    <div className="chart-gallery__wide">
-      <IndicatorPanels
-        title="Venezuela has moved away from Uruguay and Chile"
-        description="Three countries on the World Bank’s own scale. Names stand beside the ends of their lines."
-        source={WgiSource}
-        countries={compared.map(({ slug, name }) => ({ key: slug, label: name }))}
-        panels={[
-          {
-            id: "rl",
-            measure: "Rule of Law",
-            publisher: "World Bank, Worldwide Governance Indicators",
-            range: WGI_RANGE,
-            reading: "Higher means stronger rule of law",
-            format: WGI_FORMAT,
-            intervalName: "90% interval",
-            values: Object.fromEntries(compared.map((country) => [country.slug, y2024(country)])),
-          },
-        ]}
-        notes={<p>Civica holds the publisher’s interval for 2024 only.</p>}
-      />
-    </div>
+    <IndicatorPanels
+      title="Venezuela has moved away from Uruguay and Chile"
+      description="Three countries on the World Bank’s own scale. Names stand beside the ends of their lines."
+      source={WgiSource}
+      countries={compared.map(({ slug, name }) => ({ key: slug, label: name }))}
+      panels={[
+        {
+          id: "rl",
+          measure: "Rule of Law",
+          publisher: "World Bank, Worldwide Governance Indicators",
+          range: WGI_RANGE,
+          reading: "Higher means stronger rule of law",
+          format: WGI_FORMAT,
+          intervalName: "90% interval",
+          values: Object.fromEntries(compared.map((country) => [country.slug, y2024(country)])),
+        },
+      ]}
+      notes={<p>Civica holds the publisher’s interval for 2024 only.</p>}
+    />
   );
 }
 
@@ -216,15 +207,13 @@ function Overview() {
   const starts = heads.flatMap(({ start }) => (start === null ? [] : [Number(String(start).slice(0, 4))]));
   const [dated, recent] = [starts.length, starts.filter((year) => year >= 2022).length];
   return (
-    <div className="chart-gallery__wide">
-      <TenureOverview
-        title={`${recent} of ${dated} heads of state took office in 2022 or later`}
-        description="One dot for each country’s head of state, over the year they took office. A monarch of several countries has a dot for each."
-        source={LeaderSource}
-        people={heads}
-        asOf={leaders.asOf}
-      />
-    </div>
+    <TenureOverview
+      title={`${recent} of ${dated} heads of state took office in 2022 or later`}
+      description="One dot for each country’s head of state, over the year they took office. A monarch of several countries has a dot for each."
+      source={LeaderSource}
+      people={heads}
+      asOf={leaders.asOf}
+    />
   );
 }
 
@@ -264,81 +253,78 @@ const samples = (values: readonly number[]) => values.map((value, i) => ({ day: 
 
 function Trajectories() {
   return (
-    <div className="chart-gallery__wide">
-      <EventTrajectories
-        title="An invented event moves one measure and leaves another alone"
-        description="Points added or taken away, from −15 to 10, before and after one event. Each dot is a day that was sampled; the line only joins them."
-        source={INVENTED}
-        event="Day 0, the event"
-        range={[-15, 10]}
-        threshold={1}
-        window={{ from: -30, to: 90, label: "Days −30 to +90, the stretch that is judged" }}
-        rows={[
-          { id: "a", label: "First measure", samples: samples([0, 0.2, -0.4, -0.8, -6.2, -9.8, -11.4, -10.6, -8.1, -6, -4.4, -3.1, -2.2]) },
-          { id: "b", label: "Second measure", samples: samples([0.1, 0.3, 0.2, 0.1, -0.4, -0.6, -0.7, -0.5, -0.3, -0.2, 0, 0.1, 0.1]) },
-          { id: "c", label: "Third measure", samples: [] },
-        ]}
-      />
-    </div>
+    <EventTrajectories
+      title="An invented event moves one measure and leaves another alone"
+      description="Points added or taken away, from −15 to 10, before and after one event. Each dot is a day that was sampled; the line only joins them."
+      source={INVENTED}
+      event="Day 0, the event"
+      range={[-15, 10]}
+      threshold={1}
+      window={{ from: -30, to: 90, label: "Days −30 to +90, the stretch that is judged" }}
+      rows={[
+        { id: "a", label: "First measure", samples: samples([0, 0.2, -0.4, -0.8, -6.2, -9.8, -11.4, -10.6, -8.1, -6, -4.4, -3.1, -2.2]) },
+        { id: "b", label: "Second measure", samples: samples([0.1, 0.3, 0.2, 0.1, -0.4, -0.6, -0.7, -0.5, -0.3, -0.2, 0, 0.1, 0.1]) },
+        { id: "c", label: "Third measure", samples: [] },
+      ]}
+    />
   );
 }
 
-const BILLS = [
-  { name: "Example water bill", current: 2 },
-  { name: "Example schools bill", current: 4 },
-  { name: "Example archives bill", current: null },
-];
-
-function Stages() {
-  return (
-    <div className="chart-gallery__wide chart-gallery">
-      {BILLS.map(({ name, current }) => (
-        <div key={name}>
-          <h4>{name}</h4>
-          <EventSteps steps={BILLS_STAGE_LABELS} current={current} label={`Progress of the ${name.toLowerCase()}`} />
-        </div>
-      ))}
-      <p className="chart-gallery__wide">Invented bills, for this page only.</p>
-    </div>
-  );
-}
-
-function Sparklines() {
-  const rows = [...ruleOfLaw].sort((a, b) => b.y2024.value - a.y2024.value);
-  return (
-    <div>
-      <ChartArrival>
-        <DataTable
-          caption="Rule of Law, 1996 to 2024"
-          captionHidden
-          rows={rows}
-          rowKey={({ slug }) => slug}
-          columns={[
-            { id: "country", label: "Country", cell: ({ name }) => name },
-            { id: "rule-of-law-1996-to-2024", label: "Rule of Law, 1996 to 2024", cell: ({ years }) => (<Sparkline label="Rule of Law" points={years} years={[1996, 2024]} range={WGI_RANGE} format={WGI_FORMAT} />) },
-            { id: "2024", label: "2024", cell: ({ y2024 }) => formatChartValue(y2024.value, WGI_FORMAT) },
-          ]}
-        />
-      </ChartArrival>
-      <p className="chart-gallery__caption">{WgiSource} Every line uses the publisher’s full scale, −2.5 to 2.5. The hairline is zero.</p>
-    </div>
-  );
-}
-
-export function TimeSection() {
-  return (
-    <>
-      <OneCountry />
-      <SeveralCountries />
-      <Dumbbell />
-      <Slope />
-      <RangedDumbbell />
-      <Precision />
-      <Overview />
-      <OneList />
-      <Trajectories />
-      <Sparklines />
-      <Stages />
-    </>
-  );
-}
+export const time: RegistryGroup = {
+  id: "time",
+  title: "Change over time",
+  intro: "Time runs left to right on one axis, and a line stops where the publisher has no value. Each publisher keeps its own full scale.",
+  entries: [
+    {
+      name: "IndicatorPanels",
+      file: "src/components/charts/time/IndicatorPanels.tsx",
+      purpose: "One or a few countries on several publishers' scales, one panel for each.",
+      rule: "Never put two publishers on one axis. A panel keeps the whole scale its publisher defines, says which end means what, and names its publisher. A withheld or missing series keeps its panel and gives the reason. For a cell in a table, use Sparkline.",
+      examples: [
+        { state: "One country, five publishers: gaps, intervals, a late start, a withheld series", wide: true, show: <OneCountry /> },
+        { state: "Three countries, one publisher", wide: true, show: <SeveralCountries /> },
+      ],
+    },
+    {
+      name: "ChangeDumbbell",
+      file: "src/components/charts/time/Change.tsx",
+      purpose: "Many countries at two dates, sorted by how much they changed.",
+      rule: "For ten or more. Changes are worked out before rounding. The colour marks a direction and never says that it is good.",
+      examples: [
+        { state: "Two dates, with one country picked out", show: <Dumbbell /> },
+        { state: "With the range of each change, and an earlier value missing", show: <RangedDumbbell /> },
+      ],
+    },
+    {
+      name: "ChangeSlope",
+      file: "src/components/charts/time/Change.tsx",
+      purpose: "A few countries at two dates, to see who passed whom.",
+      rule: "Up to about eight, so that every name has room. For more, use ChangeDumbbell.",
+      examples: [{ state: "Seven countries", show: <Slope /> }],
+    },
+    {
+      name: "TenureTimeline",
+      file: "src/components/charts/time/Tenure.tsx",
+      purpose: "How long each person has been in office.",
+      rule: "One row for each person, longest first. A start is drawn only as exactly as it was recorded, and a person without one gets no bar. Always say which day it was read.",
+      examples: [
+        { state: "Starts known to the day, the month, the year, and not at all", show: <Precision /> },
+        { state: "One continent", show: <OneList /> },
+      ],
+    },
+    {
+      name: "TenureOverview",
+      file: "src/components/charts/time/Tenure.tsx",
+      purpose: "Everyone in office at once, over the year they took it.",
+      rule: "For more people than rows can hold. The longest in office are named.",
+      examples: [{ state: "Every head of state", wide: true, show: <Overview /> }],
+    },
+    {
+      name: "EventTrajectories",
+      file: "src/components/charts/time/EventTrajectories.tsx",
+      purpose: "What several measures did before and after one event.",
+      rule: "For research pages. Each dot is a day that was sampled and the line only joins them. Show the window that is judged and the threshold.",
+      examples: [{ state: "Three measures, one without samples", wide: true, show: <Trajectories /> }],
+    },
+  ],
+};

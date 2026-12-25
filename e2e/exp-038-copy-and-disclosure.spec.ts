@@ -215,10 +215,10 @@ test("correction routes use the dedicated intake while contact and GitHub remain
   await expect(
     page.getByRole("link", { name: "Open a ticket on GitHub" }),
   ).toHaveAttribute("href", "https://github.com/fbalino/civica/issues");
-  const otherCategory = page.getByRole("button", { name: "Other" });
+  const otherCategory = page.getByRole("radio", { name: "Other" });
   await waitForReactHydration(otherCategory);
-  await otherCategory.click();
-  await expect(otherCategory).toHaveAttribute("aria-pressed", "true");
+  await otherCategory.check();
+  await expect(otherCategory).toBeChecked();
 
   const nameInput = page.getByLabel(/^Name/);
   const emailInput = page.getByLabel(/^Email/);

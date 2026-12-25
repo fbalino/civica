@@ -38,12 +38,12 @@ for (const viewport of [DESKTOP, MOBILE]) {
       errors,
     }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.goto("/design-system#atlas-data-states", {
+      await page.goto("/design-system/notes#reader-states", {
         waitUntil: "domcontentloaded",
       });
       await setTheme(page, theme);
 
-      const register = page.locator("#atlas-data-states");
+      const register = page.locator("#reader-states");
       await expect(register).toBeVisible();
       await expect(register).toContainText("reader meaning");
 

@@ -31,6 +31,7 @@ const listed = notes.list();
 export const sources: RegistryGroup = {
   id: "sources",
   title: "Sources",
+  intro: "Where a figure comes from, what other publishers say, and why this one is shown. Every figure on the site carries one of these.",
   entries: [
     {
       name: "SourceCard",
@@ -89,6 +90,7 @@ export const sources: RegistryGroup = {
     },
     {
       name: "SourceComparison",
+      covers: ["SourceComparisonList"],
       file: "src/components/sources/SourceComparison.tsx",
       purpose: "How several publishers give one fact, how far apart they are, and why one of them is shown.",
       rule: "inline beside a value, row in a list of facts, figure for a fact worth a chart. All three read one panel. A gap compares only figures for the same year, measured the same way, and carries the page's letter for Civica's arithmetic. Agreement is described, never scored.",
@@ -130,6 +132,7 @@ export const sources: RegistryGroup = {
     },
     {
       name: "SourceNotes",
+      covers: ["SourceLine"],
       file: "src/components/sources/SourceNotes.tsx",
       purpose: "The notes themselves: all of them at the foot of the page, or a line of them under one figure.",
       rule: "One SourceNotes on a page, last. SourceLine goes under a figure or a section and repeats only the notes used there.",
@@ -140,6 +143,7 @@ export const sources: RegistryGroup = {
     },
     {
       name: "SourceDot",
+      covers: ["SourceDotLegend"],
       file: "src/components/SourceDot.tsx",
       purpose: "The source of one value, on a page or in a table that has no numbered notes.",
       rule: "A filled square is a source that is still updated, an open one a fixed edition. The words are on hover, focus and tap, and in its accessible name. In a table or section the dots are one tab stop, with arrow keys between them. A long list repeats one SourceDotLegend instead of the words on every dot.",

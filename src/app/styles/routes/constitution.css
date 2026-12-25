@@ -19,7 +19,7 @@
     justify-content: space-between;
     padding-top: var(--s-8);
     margin-top: var(--s-12);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     font-size: var(--text-13);
     color: var(--ink-3);
     line-height: var(--lead-text);
@@ -92,7 +92,7 @@
   .constitution-reader-header {
     padding-bottom: var(--s-3);
     margin-bottom: var(--s-4);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-reader-meta {
@@ -199,7 +199,7 @@
     list-style: none;
     margin: var(--s-half) 0 var(--s-1);
     padding: 0 0 0 var(--s-2);
-    border-left: 1px solid var(--rule-hair);
+    border-left: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-reader-nav-article {
@@ -261,7 +261,7 @@
     font-size: var(--text-22);
     letter-spacing: var(--track-sub);
     padding-bottom: var(--s-1);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-reader-body > :where(section) h3 {
@@ -312,7 +312,7 @@
   .constitution-xref-active {
     margin-bottom: var(--s-3);
     padding-bottom: var(--s-3);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-xref-active-label {
@@ -330,7 +330,7 @@
     align-items: center;
     gap: var(--s-2);
     padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
   }
 
@@ -371,11 +371,11 @@
   .constitution-topic-results {
     max-height: 320px;
     overflow-y: auto;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-topic-category {
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-topic-category:last-child {
@@ -427,7 +427,7 @@
   }
 
   .constitution-xref-card {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     padding: var(--s-3);
   }
@@ -582,7 +582,7 @@
   .constitution-xref-notable {
     margin-top: var(--s-2);
     padding-top: var(--s-3);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     display: flex;
     flex-direction: column;
     gap: var(--s-2);
@@ -638,7 +638,7 @@
     align-items: center;
     gap: var(--s-2);
     padding: var(--s-3);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
     text-decoration: none;
     transition: border-color 0.12s ease;
@@ -682,7 +682,7 @@
   .constitution-landing-search {
     max-width: calc(var(--s-16) * 10);
     padding: var(--s-6);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
   }
 
@@ -707,7 +707,7 @@
     gap: var(--s-2);
     min-width: 0;
     padding: 0 var(--s-4);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
   }
 
@@ -757,7 +757,7 @@
   .constitution-search-form__filter input {
     min-height: calc(var(--s-12) - var(--s-1));
     padding: 0 var(--s-3);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     outline: 0;
     background: var(--surface-page);
     color: var(--ink-1);
@@ -797,7 +797,7 @@
   .constitution-search-results__summary {
     padding-bottom: var(--s-4);
     margin-bottom: var(--s-4);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .constitution-search-results__summary h2 {
@@ -822,7 +822,7 @@
 
   .constitution-search-result {
     padding: var(--s-6);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
   }
 
@@ -884,7 +884,7 @@
     justify-content: space-between;
     gap: var(--s-2) var(--s-4);
     padding-top: var(--s-3);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     font-size: var(--text-12);
     line-height: var(--lead-text);
     color: var(--ink-3);
@@ -927,7 +927,7 @@
       max-height: none;
       margin-top: var(--s-6);
       padding-top: var(--s-6);
-      border-top: 1px solid var(--rule-hair);
+      border-top: var(--hair) solid var(--rule-hair);
     }
   }
 
@@ -941,7 +941,7 @@
       max-height: none;
       margin-bottom: var(--s-4);
       padding-bottom: var(--s-4);
-      border-bottom: 1px solid var(--rule-hair);
+      border-bottom: var(--hair) solid var(--rule-hair);
     }
     .constitution-reader-nav-title {
       display: none;
@@ -954,7 +954,7 @@
       width: 100%;
       min-height: calc(var(--s-12) - var(--s-1));
       padding: var(--s-2) var(--s-3);
-      border: 1px solid var(--rule-hair);
+      border: var(--hair) solid var(--rule-hair);
       background: var(--surface-raised);
       color: var(--ink-1);
       font-size: var(--text-13);

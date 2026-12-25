@@ -87,8 +87,6 @@ jobs:
         run: npm run validate:ci-workflow
       - name: Audit production dependencies
         run: npm run validate:deps
-      - name: Validate design tokens
-        run: npm run validate:design-tokens
       - name: Lint owned source
         run: npm run validate:lint
       - name: Type-check source and generated route types
@@ -149,6 +147,10 @@ jobs:
         env:
           E2E_WEBSERVER_CMD: npm run start
         run: npm run test:e2e:a11y
+      - name: Every shared component and chart, in both themes
+        env:
+          E2E_WEBSERVER_CMD: npm run start
+        run: npm run test:e2e:design-system
       - name: Production reader performance budgets
         env:
           E2E_WEBSERVER_CMD: npm run start

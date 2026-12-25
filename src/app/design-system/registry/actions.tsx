@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Printer } from "lucide-react";
 
 import { Button } from "@/components/editorial/Button";
+import { IntentLink } from "@/components/IntentLink";
 
 import type { RegistryGroup } from "./types";
 
 export const actions: RegistryGroup = {
   id: "actions",
   title: "Buttons and links",
+  intro: "What a reader presses, and what leads somewhere.",
   entries: [
     {
       name: "Button",
@@ -111,6 +113,13 @@ export const actions: RegistryGroup = {
           ),
         },
       ],
+    },
+    {
+      name: "IntentLink",
+      file: "src/components/IntentLink.tsx",
+      purpose: "A link that fetches its page only when a reader reaches for it.",
+      rule: "For the header, the footer, and any other block of many links. Elsewhere use next/link. It looks like every other link.",
+      examples: [{ state: "Default", show: <IntentLink href="/methodology">Methodology</IntentLink> }],
     },
   ],
 };

@@ -23,7 +23,7 @@
     align-items: baseline;
     gap: var(--s-4);
     padding-bottom: var(--s-4);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
     margin-bottom: var(--s-5);
   }
 
@@ -148,7 +148,7 @@
   .elsys-sources {
     margin-top: var(--s-8);
     padding-top: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
     font-size: var(--text-13);
     line-height: var(--lead-text);
     color: var(--ink-3);
@@ -163,7 +163,7 @@
     gap: var(--s-4);
     padding: var(--s-4) var(--s-6);
     margin-bottom: var(--s-8);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-page);
     text-decoration: none;
     transition: border-color var(--duration-base) var(--ease-out),
@@ -229,13 +229,13 @@
   /* Card shell */
   .elsys-card {
     background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
   }
 
   .elsys-card-head {
     padding: var(--s-6);
-    border-bottom: 1px solid var(--rule-hair);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
   .elsys-card-name {
@@ -260,7 +260,7 @@
 
   .elsys-explain {
     padding: var(--s-6);
-    border-right: 1px solid var(--rule-hair);
+    border-right: var(--hair) solid var(--rule-hair);
   }
 
   .elsys-visual {
@@ -404,7 +404,7 @@
   }
 
   .elsys-panel {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-3);
     background: var(--surface-raised);
   }
@@ -433,7 +433,7 @@
   .elsys-note {
     margin-top: var(--s-3);
     padding: var(--s-3);
-    border: 1px solid color-mix(in oklab, var(--ink-1) 28%, transparent);
+    border: var(--hair) solid color-mix(in oklab, var(--ink-1) 28%, transparent);
     background: color-mix(in oklab, var(--ink-1) 10%, var(--surface-page));
     font-size: var(--text-13);
     line-height: var(--lead-text);
@@ -447,7 +447,7 @@
     gap: var(--s-4);
     flex-wrap: wrap;
     padding: var(--s-4) var(--s-6);
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .elsys-count-block {
@@ -486,7 +486,7 @@
     .elsys-body { grid-template-columns: 1fr; }
     .elsys-explain {
       border-right: none;
-      border-bottom: 1px solid var(--rule-hair);
+      border-bottom: var(--hair) solid var(--rule-hair);
     }
     .elsys-proscons { grid-template-columns: 1fr 1fr; }
   }
@@ -560,12 +560,12 @@
   .elections-event::before {
     content: "";
     position: absolute;
-    z-index: 1;
+    z-index: var(--z-base);
     top: 6px;
     left: 14px;
     width: 14px;
     height: 14px;
-    border: 2px solid var(--election-branch);
+    border: var(--stroke) solid var(--election-branch);
     border-radius: var(--radius-mark);
     background: var(--surface-page);
   }
@@ -601,7 +601,7 @@
   }
   .elections-event__system {
     padding: var(--s-half) var(--s-2);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     color: var(--ink-2);
     font-size: var(--text-12);
   }

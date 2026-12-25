@@ -41,7 +41,7 @@
     font-weight: var(--weight-label);
     font-size: var(--text-12);
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-4) var(--s-6);
     overflow-x: auto;
     color: var(--ink-2);
@@ -51,7 +51,7 @@
 
   .api-info-card {
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-4) var(--s-6);
   }
 
@@ -89,7 +89,7 @@
 
 
   .api-params {
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     overflow: hidden;
     margin: 0 0 var(--s-4);
   }
@@ -99,7 +99,7 @@
     gap: var(--s-4);
     padding: var(--s-2) var(--s-4);
     align-items: baseline;
-    border-top: 1px solid var(--rule-hair);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .api-params__row:first-child {

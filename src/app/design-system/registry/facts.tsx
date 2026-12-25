@@ -3,12 +3,14 @@ import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { Skeleton } from "@/components/editorial/Skeleton";
 import { SourceText } from "@/components/editorial/SourceText";
+import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 
 import type { RegistryGroup } from "./types";
 
 export const facts: RegistryGroup = {
   id: "facts",
   title: "Facts and what is folded away",
+  intro: "For one thing with its properties, and for what a reader may want but did not come for.",
   entries: [
     {
       name: "DefinitionRows",
@@ -83,6 +85,30 @@ export const facts: RegistryGroup = {
             </SourceText>
           ),
         },
+        {
+          state: "Hebrew",
+          show: (
+            <SourceText languageTag="he" label="Official source form, Hebrew, not translated">
+              מדינת ישראל
+            </SourceText>
+          ),
+        },
+        {
+          state: "Japanese",
+          show: (
+            <SourceText languageTag="ja" label="Official source form, Japanese, not translated">
+              日本国
+            </SourceText>
+          ),
+        },
+        {
+          state: "Longer than its line",
+          show: (
+            <SourceText languageTag="es-UY" label="Official source form, Spanish, not translated">
+              República Oriental del Uruguay, denominación oficial conservada exactamente como fue publicada por la fuente
+            </SourceText>
+          ),
+        },
       ],
     },
     {
@@ -91,6 +117,27 @@ export const facts: RegistryGroup = {
       purpose: "Stands where something a reader just asked for will be.",
       rule: "Only after a press, in a part of the page. A page’s first view is never a Skeleton: its server HTML is complete.",
       examples: [{ state: "Three lines", show: <Skeleton label="An example, nothing is loading" /> }],
+    },
+    {
+      name: "ResearchVisualizationDisclosure",
+      file: "src/components/research/ResearchVisualizationDisclosure.tsx",
+      purpose: "The source, the gaps, and the way to the data of a drawing that is not from the chart kit.",
+      rule: "A kit figure carries all of this itself. Use it only under a drawing that predates the kit, and drop it when the drawing goes.",
+      examples: [
+        {
+          state: "With data on the same page",
+          wide: true,
+          show: (
+            <ResearchVisualizationDisclosure
+              title="Example drawing"
+              description="An invented drawing, to show the words that go with one."
+              sources={[{ id: "world_bank", label: "World Bank", retrievedAt: "2026-10-02", upstreamVintage: "Edition of the third quarter of 2026" }]}
+              missingData="Years without a value are left open."
+              dataAccess={{ kind: "on_page", href: "#ResearchVisualizationDisclosure", label: "The table under the drawing" }}
+            />
+          ),
+        },
+      ],
     },
   ],
 };

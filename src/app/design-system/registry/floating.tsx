@@ -7,6 +7,7 @@ import type { RegistryGroup } from "./types";
 export const floating: RegistryGroup = {
   id: "floating",
   title: "Over the page",
+  intro: "What opens over the page. From smallest to largest: words, a card, a sheet. All of them close with Escape and give the focus back.",
   entries: [
     {
       name: "Tooltip",

@@ -18,6 +18,7 @@ const PLACES = [
 export const controls: RegistryGroup = {
   id: "controls",
   title: "Choosing and filling in",
+  intro: "Every way to choose, filter, search, or write something. Each has a label, works from the keyboard, and is large enough for a finger.",
   entries: [
     {
       name: "SegmentedControl",
@@ -54,13 +55,13 @@ export const controls: RegistryGroup = {
           state: "On, off, and one to take away",
           show: (
             <div className="toggles">
-              <Toggle on href="/design-system#Toggle">
+              <Toggle on href="/design-system/controls#Toggle">
                 Parliaments
               </Toggle>
-              <Toggle on={false} href="/design-system#Toggle">
+              <Toggle on={false} href="/design-system/controls#Toggle">
                 Presidents
               </Toggle>
-              <Toggle on href="/design-system#Toggle" aria-label="Take away the filter Uruguay">
+              <Toggle on href="/design-system/controls#Toggle" aria-label="Take away the filter Uruguay">
                 Uruguay
                 <X aria-hidden />
               </Toggle>

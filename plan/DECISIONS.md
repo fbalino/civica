@@ -1589,3 +1589,27 @@ rounded corners, capitals set by CSS, and keyframes outside
 `src/app/styles/motion.css`, and it allows raw colours only in token blocks.
 The Index presentation files touched by the token change need one
 change-control record before release.
+
+**One design system (owner, 2026-12-25):** every visual value and component
+exists once, in the order tokens, components, chart kit, page patterns, pages.
+A page contains no colour, size, spacing, easing, or chart drawing of its own.
+What is missing is added to the system and shown on `/design-system` first.
+
+- `/design-system` is drawn from a registry of the real components
+  (`src/app/design-system/registry/`), one page for each group. Token values
+  are read from `src/app/styles/tokens.css`, and each component's properties
+  from its TypeScript types. It replaces the hand-written page, the separate
+  chart gallery, and the EXP-002 pattern map
+  (`src/lib/design/ui-pattern-map.ts`), which repeated the same list by hand.
+- `DESIGN.md` keeps the rules that apply everywhere. The rule for using one
+  component stands in its registry entry only.
+- Two build gates hold this: `npm run validate:design-tokens` and
+  `npm run validate:design-system`. The second fails on a shared component
+  missing from the registry, a drawing made from data outside the chart kit, a
+  hand-made control or a class that repeats a shared one, and a block of CSS
+  copied between stylesheets. Findings older than a rule are counted per file
+  in a baseline that only goes down, so they are the list of what the page
+  rebuilds still owe.
+- `/parties`, the Index appendix, the Pulse backtest, the Atlas map, and the
+  other drawings listed there keep their old charts until their pages are
+  rebuilt with the kit.

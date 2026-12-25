@@ -288,7 +288,7 @@
   .atlas-indicator-legend__chip {
     width: 14px;
     height: 10px;
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     display: inline-block;
   }
 
@@ -327,7 +327,7 @@
   .atlas-hints {
     pointer-events: auto;
     background: color-mix(in oklab, var(--surface-raised) 90%, transparent);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-1) var(--s-3); max-width: 100%;
     backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
   }
@@ -337,7 +337,7 @@
   }
 
   .atlas-hints .cta .k {
-    border: 1px solid var(--rule-hair); padding: 1px var(--s-1); color: var(--ink-2); margin: 0 var(--s-half);
+    border: var(--hair) solid var(--rule-hair); padding: 1px var(--s-1); color: var(--ink-2); margin: 0 var(--s-half);
   }
 
   .atlas-hints .cta--mobile { display: none; }
@@ -355,7 +355,7 @@
     background: transparent; color: var(--ink-1); border: 0;
     width: 40px; height: 40px;
     font-size: var(--text-16); font-weight: var(--weight-label);
-    cursor: pointer; border-bottom: 1px solid var(--rule-hair);
+    cursor: pointer; border-bottom: var(--hair) solid var(--rule-hair);
     transition:
       background var(--duration-quick) var(--ease-out),
       transform var(--duration-quick) var(--ease-out);

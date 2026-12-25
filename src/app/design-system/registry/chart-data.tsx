@@ -1,6 +1,6 @@
 import { formatChartDate } from "@/lib/charts";
 import directory from "@/lib/jurisdictions/directory.generated.json";
-import excerpt from "../fixtures.json";
+import excerpt from "./fixtures/charts.json";
 
 export const CAPTURED = formatChartDate(excerpt.captured.date);
 

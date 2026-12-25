@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { partPath } from "./harness/design-system";
 import { expect, measureHorizontalOverflow, test, waitForReactHydration } from "./harness/fixtures";
 
 /**
@@ -13,7 +14,7 @@ const finder = (page: Page) => page.getByRole("searchbox", { name: "Find a fact"
 const tiles = (page: Page) => page.locator(".state-tiles");
 
 async function open(page: Page, hash: string) {
-  await page.goto(`/design-system#${hash}`, { waitUntil: "load" });
+  await page.goto(`/design-system/almanac#${hash}`, { waitUntil: "load" });
   await waitForReactHydration(finder(page));
 }
 
@@ -94,7 +95,8 @@ test("a phone opens each subject on its main figures and lists the subjects in a
 
 test("state tiles keep every state in every arrangement, and arrows move between them", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await open(page, "StateTiles");
+  await page.goto(partPath("StateTiles"), { waitUntil: "load" });
+  await waitForReactHydration(tiles(page).getByRole("link").first());
   const links = tiles(page).locator("a.state-tile");
   const names = async () => (await links.allTextContents()).sort();
   const onTheMap = await names();
@@ -111,10 +113,11 @@ test("state tiles keep every state in every arrangement, and arrows move between
 test("without scripts the almanac is whole and its index is a list of links", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/design-system");
+  await page.goto(partPath("Almanac"));
   await expect(index(page).getByRole("link", { name: /^Government/ })).toBeVisible();
   await expect(page.getByText("Courts of Appeal; District Courts")).toBeVisible();
   await expect(finder(page)).toBeHidden();
+  await page.goto(partPath("StateTiles"));
   await expect(tiles(page).getByRole("link", { name: /^Uruguay/ })).toBeAttached();
   await context.close();
 });

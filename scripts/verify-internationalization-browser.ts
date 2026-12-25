@@ -45,15 +45,13 @@ async function main() {
       });
       const page = await context.newPage();
       for (const theme of themes) {
-        await page.goto(`${baseUrl}/design-system`, {
+        await page.goto(`${baseUrl}/design-system/facts`, {
           waitUntil: "networkidle",
         });
         await setTheme(page, theme);
-        const fixtureHeading = page.getByRole("heading", {
-          name: "Source-form text and bidirectional stress fixture",
-        });
+        const fixtureHeading = page.getByRole("heading", { name: "SourceText" });
         await fixtureHeading.scrollIntoViewIfNeeded();
-        const fixturePanel = fixtureHeading.locator("..");
+        const fixturePanel = page.locator("#SourceText");
 
         const fixture = page.locator(".source-text");
         const visibleSourceForms = await fixture.count();

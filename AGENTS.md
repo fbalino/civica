@@ -6,11 +6,13 @@ Civica Atlas (`civicaatlas.org`) is a provenance-first comparative reference to 
 
 ## Design System (Non-Negotiable)
 
-- Read `DESIGN.md` before any UI work and inspect `/design-system` as the visual reference.
-- Never hard-code design values in components or page CSS — use the roles and scales in `src/app/styles/tokens.css` (`--surface-*`, `--ink-*`, `--rule-*`, `--text-*`, `--s-*`, and the data colours by role). Run `npm run validate:design-tokens` before every UI commit; its baseline only goes down.
+- Read `DESIGN.md` before any UI work. `/design-system` (source: `src/app/design-system/registry/`) shows every token, component, and chart live, with its states, its properties, and the rule for using it.
+- Everything exists once: tokens, then components, then the chart kit, then pages. A page contains no colour, size, spacing, easing, or chart drawing of its own. If something is missing, add it to the system and to the registry first, then use it.
+- Never hard-code design values: use the roles and scales in `src/app/styles/tokens.css` (`--surface-*`, `--ink-*`, `--rule-*`, `--text-*`, `--s-*`, `--hair`, `--stroke`, `--z-*`, and the data colours by role).
+- Before every UI commit run `npm run validate:design-tokens` and `npm run validate:design-system`. Both are build gates, and their baselines only go down. After adding a component or changing its properties, run `npm run generate:design-system`.
 - Stylesheets are layered (DESIGN.md, "Stylesheets"): shared styles in `src/app/styles/`, one route's styles in `src/app/styles/routes/`, one component's styles beside the component. Import them where they are used, never in the root layout.
 - The look is Swiss (owner decision, 2026-12-25, APR-D181): one typeface (Civica Grotesk), a neutral page, square corners, thin lines, no shadows, no capitals by CSS, no label above a page title. Colour belongs to data and is never a verdict. Reserve `--font-code` strictly for literal code/API snippets.
-- Build on shared primitives: `<PageHeader>`, `<Plate>`, `<SectionNav>`, `<EditorialPage>`, `<SectionHeader>`, `<Notice>`, `<Note>`, `<Tag>`, `<Button>`, `<SegmentedControl>`, `<Select>`, `<DataTable>`, `<Popover>`, `<Sheet>`, and `<SourceDot>` (`src/components/SourceDot.tsx`). Every chart comes from the kit in `src/components/charts`. Compose the shared shell and primitive classes rather than page-local `<style>` blocks.
+- Shared components live in `src/components/editorial/`, `src/components/sources/`, `src/components/country/`, `src/components/almanac/`, and beside them in `src/components/`; every chart comes from the kit in `src/components/charts/`. Compose them rather than writing a `<style>` block, a class, or an element that repeats one.
 - Maintain `html { scrollbar-gutter: stable; }` in `src/app/styles/base.css`.
 - Footer invariants: preserve links to Blog, API Docs, Design System, Status Page (`https://statuspage.incident.io/civica-atlas`), Licensing, Contact, and GitHub.
 

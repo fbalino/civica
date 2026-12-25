@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  checkDeclaration,
-  compareWithBaseline,
-  countFindings,
-  runTokenGate,
-  type Finding,
-  type RuleId,
-} from "./token-gate";
+import { compareWithBaseline, countFindings } from "./ratchet";
+import { checkDeclaration, RULES, runTokenGate, type RuleId, type TokenFinding } from "./token-gate";
 import { TOKEN_STYLESHEET } from "./token-model";
 
 const TOKENS = `
@@ -18,7 +12,7 @@ const TOKENS = `
 `;
 const CLEAN = ".ok { color: var(--ink-1); font-size: var(--text-12); padding: var(--s-2); }";
 
-function gate(files: Record<string, string>): Finding[] {
+function gate(files: Record<string, string>): TokenFinding[] {
   return runTokenGate(
     Object.entries({ [TOKEN_STYLESHEET]: TOKENS, "src/app/clean.css": CLEAN, ...files }).map(([path, text]) => ({ path, text })),
   );
@@ -61,6 +55,17 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   [".a { box-shadow: 0 0 0 1px var(--ink-1), 0 4px 0 var(--ink-1); }", "shadow"],
   [".a { text-transform: uppercase; }", "uppercase"],
   ["@keyframes mine { to { opacity: 0; } }", "keyframes"],
+  ["@keyframes mine { to { opacity: 0; } }", "unread-keyframes"],
+  [".a { animation: gone var(--duration-base) both; }", "undefined-keyframes"],
+  [".a { animation-name: none, gone; }", "undefined-keyframes"],
+  [".a { border: 1px solid var(--ink-1); }", "raw-line"],
+  [".a { border-top-width: 0.125rem; }", "raw-line"],
+  [".a { border-inline-start: 3px solid; }", "raw-line"],
+  [".a { outline: 2px solid var(--ink-1); }", "raw-line"],
+  [".a { z-index: 3; }", "raw-layer"],
+  [".a { max-width: 48ch; }", "page-size"],
+  [".a { grid-template-columns: 220px minmax(0, 1fr); }", "page-size"],
+  [".a { top: -3px; }", "page-size"],
   [".a { transition: opacity 120ms ease; }", "raw-motion"],
   ["@media (max-width: 733px) { .a { margin: 0; } }", "breakpoint"],
   ["@media (max-width: 60rem) { .a { margin: 0; } }", "breakpoint"],
@@ -78,11 +83,30 @@ test("geometry, keywords, and documented breakpoints are not findings", () => {
     .d { box-shadow: inset 0 -2px var(--ink-1); outline: 0; }
     .e { box-shadow: 0 0 0 2px var(--ink-1); color: oklab(from var(--ink-1) l 0 0); }
     .b { color: currentColor; background: transparent url("/img/#red.png"); font-size: inherit; transition: none; }
-    .c { transform: scale(0.97); width: 13px; animation-delay: 0s; }
+    .c { transform: scale(0.97); width: 13px; animation-delay: 0s; z-index: -1; }
+    .f { border: var(--hair, 0) solid; border-color: currentColor; border-spacing: 2px; outline-offset: 2px; width: 100%; }
     @media (max-width: 767px) { .a { margin: 0; } }
     @media (min-width: 769px) and (max-width: 1200px) { .a { margin: 0; } }
   `;
-  assert.deepEqual(gate({ "src/app/good.css": css }), []);
+  assert.deepEqual(gate({ "src/components/good.css": css }).map(({ rule, sample }) => `${rule} ${sample}`), ["undefined-token var(--hair)"]);
+});
+
+test("a component may state its own size; a page takes it from the grid", () => {
+  const css = ".a { width: 13rem; }";
+  assert.deepEqual(gate({ "src/components/a.css": css, "src/app/styles/shells.css": css }), []);
+  assert.deepEqual(rulesFor({ "src/app/styles/routes/a.css": css }), ["page-size"]);
+});
+
+test("shared keyframes count as used wherever an animation names them", () => {
+  const motion = "@keyframes enter-fade { from { opacity: 0; } }";
+  const css = ".a { animation: enter-fade var(--duration-base, 0s) backwards; }";
+  assert.deepEqual(rulesFor({ "src/app/styles/motion.css": motion, "src/components/a.css": css }), ["undefined-token"]);
+  assert.deepEqual(rulesFor({ "src/app/styles/motion.css": motion }), ["unread-keyframes"]);
+});
+
+test("a colour defined for the dark theme alone is a gap", () => {
+  const css = `${TOKENS}\n[data-theme="dark"] { --ink-9: oklch(0.9 0 0); }`;
+  assert.ok(rulesFor({ [TOKEN_STYLESHEET]: css, "src/components/a.css": ".a { color: var(--ink-9); }" }).includes("theme-gap"));
 });
 
 const BAD_TSX: [sample: string, rule: RuleId][] = [
@@ -205,7 +229,7 @@ test("the baseline blocks increases and new files, and only ever goes down", () 
     { rule: "raw-spacing", file: "a.css", line: 1, sample: "" },
     { rule: "raw-spacing", file: "new.css", line: 1, sample: "" },
   ]);
-  const { regressions, improvements, lowered } = compareWithBaseline(current, baseline);
+  const { regressions, improvements, lowered } = compareWithBaseline(Object.keys(RULES) as RuleId[], current, baseline);
   assert.deepEqual(regressions, [{ rule: "raw-spacing", file: "new.css", count: 1, allowed: 0 }]);
   assert.equal(improvements, 4);
   assert.deepEqual(lowered["raw-spacing"], { "a.css": 1 });
@@ -216,7 +240,7 @@ test("a rule already at zero cannot be re-recorded; a new rule is recorded once"
     { rule: "raw-color", file: "a.css", line: 1, sample: "" },
     { rule: "raw-motion", file: "a.css", line: 1, sample: "" },
   ]);
-  const { regressions, lowered } = compareWithBaseline(current, { "raw-color": {} });
+  const { regressions, lowered } = compareWithBaseline(Object.keys(RULES) as RuleId[], current, { "raw-color": {} });
   assert.deepEqual(regressions.map((regression) => regression.rule), ["raw-color", "raw-motion"]);
   assert.deepEqual(lowered["raw-color"], {});
   assert.deepEqual(lowered["raw-motion"], { "a.css": 1 });

@@ -240,7 +240,7 @@ test.describe("country search", () => {
 });
 
 test("source dots in one section share a tab stop and answer to arrow keys", async ({ page }) => {
-  await page.goto("/design-system", { waitUntil: "networkidle" });
+  await page.goto("/design-system/sources", { waitUntil: "networkidle" });
   const dots = page.locator(".source-dot[tabindex]");
   const total = await dots.count();
   expect(total).toBeGreaterThan(3);
@@ -314,7 +314,7 @@ test("source dots are the next Tab from the row or card the reader is on", async
 test("without JavaScript every source dot stays a tab stop", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/design-system");
+  await page.goto("/design-system/sources");
   await expect(page.locator('.source-dot[tabindex="-1"]')).toHaveCount(0);
   await context.close();
 });
@@ -376,8 +376,9 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
 
 test("party names stay readable in a column of any width", async ({ page }) => {
   // Compare puts two or three party browsers side by side.
-  await openHydrated(page, "/design-system");
+  await openHydrated(page, "/compare?c=uruguay&c=france");
   const browser = page.locator(".party-browser").first();
+  test.skip((await browser.count()) === 0, "needs party records");
   for (const width of [168, 224, 373, 568, 1100]) {
     const result = await browser.evaluate((element, columnWidth) => {
       (element as HTMLElement).style.width = `${columnWidth}px`;

@@ -7,7 +7,7 @@
  *     - src/lib/content/markdown/remark-civica-anchors.ts — heading
  *       anchor-id syntax (`## Heading {#anchor-id}`)
  *     - scripts/validate-content-templates.ts — build-time verifier
- *     - DESIGN.md "Editorial layout classes" — global classes the
+ *     - src/app/styles/shells.css — the shared classes the
  *       rendered markdown elements inherit typography from
  *
  * Reads a `content/*.md` file at server-render time, resolves

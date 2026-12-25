@@ -9,7 +9,7 @@
     flex-direction: column;
     gap: var(--s-2);
     padding: var(--s-4);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     background: var(--surface-raised);
   }
 

@@ -34,6 +34,7 @@ const table = { rows: PLACES, rowKey: (row: Place) => row.name };
 export const tables: RegistryGroup = {
   id: "tables",
   title: "Tables",
+  intro: "One table for the whole site, and what goes with a long one.",
   entries: [
     {
       name: "DataTable",

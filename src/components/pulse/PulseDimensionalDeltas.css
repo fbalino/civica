@@ -81,7 +81,7 @@
     height: var(--s-1);
     flex-shrink: 0;
     border-radius: var(--radius-mark);
-    border: 1px solid var(--ink-3);
+    border: var(--hair) solid var(--ink-3);
     background: transparent;
   }
 

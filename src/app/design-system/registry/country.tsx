@@ -1,23 +1,23 @@
 import { SeatMeter } from "@/components/charts/inline";
-import { BarList } from "@/components/charts/distribution";
-import { incomeLayer, LocatorMap, StateTiles } from "@/components/charts/world";
+import { LocatorMap } from "@/components/charts/world";
 import { AnswerStrip } from "@/components/country/AnswerStrip";
 import { ClassMark } from "@/components/country/ClassMark";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
+import { CountryFlag } from "@/components/CountryFlag";
 import { CountryMasthead } from "@/components/country/CountryMasthead";
+import { CountryTabBar } from "@/components/country/CountryTabBar";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
-import { FigureSection } from "@/components/editorial/FigureSection";
 import { Plate } from "@/components/Plate";
 import directory from "@/lib/jurisdictions/directory.generated.json";
-import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
+import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
+import type { JurisdictionStatusLabel, JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import { JURISDICTION_STATUS_SOURCES, JURISDICTION_STATUS_VERSION } from "@/lib/jurisdictions/status-taxonomy";
 import { chamberAnswer } from "@/lib/country/chamber-answer";
 import { darkEngravingCaption, engravingCaption } from "@/lib/data/engraving-captions";
 import { regimeMark } from "@/lib/country/regime-mark";
-import fixtures from "../charts/sections/world-fixtures.json";
 import { LetterPickerDemo } from "./country-demos";
 import type { RegistryGroup } from "./types";
 
-const STATES = directory.rows.flatMap(({ iso3, name, slug, statusType }) => (statusType === "sovereign_state" && iso3 ? [{ iso3, name, href: `/country/${slug}` }] : []));
 /** Invented places, so that no country is given a class it does not have. */
 const SAMPLE_PLACES = (
   [
@@ -26,6 +26,17 @@ const SAMPLE_PLACES = (
     ["Eastmark", "Electoral Democracy"], ["Junipera", "Electoral Democracy"],
   ] as const
 ).map(([name, regime, status]) => ({ slug: `#${name}`, name, iso2: null, classed: regimeMark(regime), status: status ? ({ label: status } as JurisdictionStatusLabel) : undefined }));
+const AVALON: JurisdictionStatusPresentation = {
+  version: JURISDICTION_STATUS_VERSION,
+  type: "dependency_or_territory",
+  label: "Dependency or territory",
+  note: "The Avalon Isles are invented. Here stands what the place is and how it relates to the state that administers it.",
+  reviewedAt: "2026-07-10",
+  administeringJurisdictionIso3: null,
+  disputed: false,
+  includeInSovereignStateCounts: false,
+  sources: [{ id: "un_member_states", label: JURISDICTION_STATUS_SOURCES.un_member_states.label, url: JURISDICTION_STATUS_SOURCES.un_member_states.url }],
+};
 const FLAGGED = directory.rows.filter(({ slug }) => ["andorra", "aruba", "barbados", "bermuda"].includes(slug)).map(({ slug, name, iso2 }) => ({ slug, name, iso2 }));
 
 const chamber = (name: string, total: number, green: number, union: number) => ({
@@ -35,13 +46,6 @@ const chamber = (name: string, total: number, green: number, union: number) => (
   parties: [{ id: "green", name: "Green List", seats: green }, { id: "union", name: "National Union", seats: union }],
 });
 const CHAMBERS = chamberAnswer([chamber("Senate", 31, 16, 9), chamber("House", 99, 48, 29)])!;
-
-const SEATS = [
-  { id: "a", label: "Green List", value: 62 },
-  { id: "b", label: "National Union", value: 48 },
-  { id: "c", label: "Liberal Forum", value: 25 },
-  { id: "d", label: "Independents", value: 15 },
-];
 
 const plate = <Plate src="/engravings/countries/ury.webp" darkSrc="/engravings/countries/ury-dark.webp" caption={engravingCaption("ury")} darkCaption={darkEngravingCaption("ury")} />;
 const figures = (
@@ -53,8 +57,9 @@ const figures = (
 );
 
 export const country: RegistryGroup = {
-  id: "country-pages",
+  id: "country",
   title: "Country pages",
+  intro: "The parts of a page about one country, and the ways to find one. The page stays neutral: the one colour is the small mark of the class a publisher gives.",
   entries: [
     {
       name: "CountryMasthead",
@@ -137,32 +142,12 @@ export const country: RegistryGroup = {
       ],
     },
     {
-      name: "SeatMeter",
-      file: "src/components/charts/inline/SeatMeter.tsx",
-      purpose: "One party's seats in one chamber, against the line where a majority starts.",
-      rule: "For a cell or a card. To show who holds the other seats, use SeatBar or SeatChart.",
-      examples: [
-        { state: "Short of a majority", show: <SeatMeter name="Representatives" held={48} total={99} /> },
-        { state: "A majority", show: <SeatMeter name="Senate" held={16} total={31} color="var(--party-2)" /> },
-      ],
-    },
-    {
       name: "StatPair",
+      covers: ["StatPairs"],
       file: "src/components/country/StatPair.tsx",
       purpose: "A label over its figure.",
       rule: "Inside StatPairs, for up to about six figures that belong together. Pass a SourceCard as the value of a reconciled figure. A missing value is never dropped: it says so in its place.",
       examples: [{ state: "Present, with a note, and missing", wide: true, show: figures }],
-    },
-    {
-      name: "LocatorMap",
-      file: "src/components/charts/world/LocatorMap.tsx",
-      purpose: "Where a country lies.",
-      rule: "Beside a name, never for data: a WorldMap colours countries by value. A country too small to see is ringed.",
-      examples: [
-        { state: "In a continent", show: <div className="ds-narrow"><LocatorMap iso3="TCD" name="Chad" /></div> },
-        { state: "Too small to see", show: <div className="ds-narrow"><LocatorMap iso3="MLT" name="Malta" /></div> },
-        { state: "Across two continents", show: <div className="ds-narrow"><LocatorMap iso3="RUS" name="Russia" /></div> },
-      ],
     },
     {
       name: "ClassMark",
@@ -194,7 +179,7 @@ export const country: RegistryGroup = {
         {
           state: "With classes. These places are invented",
           wide: true,
-          show: <CountryDirectory hrefPrefix="/design-system" classedBy="V-Dem" countries={SAMPLE_PLACES} />,
+          show: <CountryDirectory hrefPrefix="/design-system/country" classedBy="V-Dem" countries={SAMPLE_PLACES} />,
         },
         { state: "With flags, filtered", wide: true, show: <CountryDirectory hrefPrefix="/country" filtered countries={FLAGGED} /> },
       ],
@@ -207,68 +192,36 @@ export const country: RegistryGroup = {
       examples: [{ state: "One letter at a time", wide: true, show: <LetterPickerDemo /> }],
     },
     {
-      name: "StateTiles",
-      file: "src/components/charts/world/StateTiles.tsx",
-      purpose: "One tile for one sovereign state, whatever its size, on a map, by class, or from A to Z.",
-      rule: "For a page about all states at once, where small ones matter as much as large ones. Use WorldMap to show where things are, and CountryDirectory when territories belong in the list. It takes the same layers as WorldMap.",
+      name: "CountryTabBar",
+      file: "src/components/country/CountryTabBar.tsx",
+      purpose: "The three pages of a country.",
+      rule: "Under the masthead. Each tab is a page with its own address, so this is links and not Tabs.",
+      examples: [{ state: "Nothing is current here, because this is not one of the three", wide: true, show: <CountryTabBar slug="uruguay" /> }],
+    },
+    {
+      name: "CountryFlag",
+      file: "src/components/CountryFlag.tsx",
+      purpose: "A country's flag.",
+      rule: "Beside the name, in lists where a flag is found faster than a word. It never stands in for the name.",
       examples: [
         {
-          state: "By World Bank income group. On a phone it shows the world, one part of it, one class, or one letter",
-          wide: true,
+          state: "Beside a name; a place without one keeps its room",
           show: (
-            <StateTiles
-              states={STATES}
-              layers={[incomeLayer({ values: fixtures.incomeGroup.byIso3, source: `World Bank, ${fixtures.incomeGroup.release}. Civica counted the states in each group.` })]}
-            >
-              <p>One tile is one sovereign state, whatever its size.</p>
-            </StateTiles>
+            <div className="ds-row">
+              <CountryFlag iso2="UY" size={24} /> Uruguay
+              <CountryFlag iso2="JP" size={24} /> Japan
+              <CountryFlag iso2={null} size={24} /> Ardenia
+            </div>
           ),
         },
       ],
     },
     {
-      name: "FigureSection",
-      file: "src/components/editorial/FigureSection.tsx",
-      purpose: "A finding and its notes beside the figure that shows it.",
-      rule: "One finding for each section. The words stay in view while a long figure passes. Set wide for a map or a table that needs the whole page.",
-      examples: [
-        {
-          state: "Beside",
-          wide: true,
-          show: (
-            <FigureSection
-              title="Two of the four samples hold most of the seats"
-              notes={<><p>What to know before reading the figure.</p><p>Limits belong here too.</p></>}
-              source="Invented figures."
-            >
-              <BarList title="Seats by party" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />
-            </FigureSection>
-          ),
-        },
-        {
-          state: "One kit figure, with beside",
-          wide: true,
-          show: <BarList beside title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
-        },
-        { state: "Above, for a figure that needs the width", wide: true, show: <FigureSection wide title="The words stand over the figure" notes={<p>For maps and wide tables.</p>}><div className="ds-frame">The figure</div></FigureSection> },
-      ],
-    },
-    {
-      name: "SectionNav",
-      file: "src/components/SectionNav.tsx",
-      purpose: "The sections of a long page, in one strip that stays at the top edge.",
-      rule: "One at most on a page, under its heading. It marks the section being read and keeps that link in view. The live one is at the top of this page. For the tabs of a country, which are pages of their own, use CountryTabBar.",
-      examples: [],
-    },
-    {
-      name: "Plate",
-      file: "src/components/Plate.tsx",
-      purpose: "Art, framed and captioned.",
-      rule: "The only way art appears. Never behind words, and only where it shows something the page is about. The caption always says that the picture is AI-assisted and links to the imagery policy.",
-      examples: [
-        { state: "With a caption", show: plate },
-        { state: "Without one, the disclosure stays", show: <Plate src="/hero-art/pages/home-governance-evidence.webp" darkSrc="/hero-art/pages/home-governance-evidence-dark.webp" /> },
-      ],
+      name: "JurisdictionStatusDisclosure",
+      file: "src/components/jurisdiction/JurisdictionStatusDisclosure.tsx",
+      purpose: "What kind of place this is, and who says so.",
+      rule: "Wherever a place that is not a sovereign state is shown beside ones that are. The words come from the jurisdiction-status contract and are never written by hand.",
+      examples: [{ state: "Press for the scope and its sources", show: <JurisdictionStatusDisclosure status={AVALON} /> }],
     },
   ],
 };

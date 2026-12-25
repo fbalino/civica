@@ -30,10 +30,6 @@ const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string
   { script: "validate:ci-gates", runs: "tsx scripts/run-gates.ts ci" },
   { script: "validate:ci-workflow", runs: "tsx scripts/validate-ci-workflow.ts" },
   { script: "validate:deps", runs: "npm audit --audit-level=critical --omit=dev" },
-  {
-    script: "validate:design-tokens",
-    runs: "npm run validate:css-usage && tsx scripts/validate-design-tokens.ts",
-  },
   { script: "validate:lint", runs: "tsx scripts/validate-lint.ts" },
   // Route types are generated first, so this covers everything the type pass
   // inside `next build` covers; the CI build skips that pass.
@@ -58,6 +54,10 @@ const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string
     runs: "playwright test e2e/shell-accessibility.spec.ts e2e/qa-012-accessibility.spec.ts e2e/qa-012-keyboard.spec.ts e2e/exp-033-atlas-accessibility.spec.ts e2e/exp-034-forms-keyboard.spec.ts",
   },
   {
+    script: "test:e2e:design-system",
+    runs: "playwright test e2e/design-system.spec.ts e2e/components.spec.ts e2e/page-patterns.spec.ts e2e/chart-kit.spec.ts",
+  },
+  {
     script: "test:e2e:performance",
     runs: "playwright test e2e/qa-014-performance.spec.ts --workers=1 --retries=0",
   },
@@ -77,8 +77,6 @@ export const REQUIRED_CI_COMMANDS: readonly string[] = REQUIRED_CHECKS.map(
 
 /** Scripts CI reaches indirectly: chained checks, the server the browser suites start, and the build entry points. */
 const SUPPORTING_SCRIPTS: readonly { script: string; runs: string }[] = [
-  // Reads stylesheets and source only, so it is safe in the image-free `static` job.
-  { script: "validate:css-usage", runs: "tsx scripts/validate-css-usage.ts" },
   { script: "start", runs: "next start" },
   { script: "build", runs: "npm run build:core" },
   { script: "build:ci", runs: "npm run --ignore-scripts build" },
@@ -106,7 +104,6 @@ const IMAGE_FREE_COMMANDS: readonly string[] = [
   INSTALL,
   "npm run validate:ci-workflow",
   "npm run validate:deps",
-  "npm run validate:design-tokens",
   "npm run validate:lint",
   "npm run typecheck",
 ];

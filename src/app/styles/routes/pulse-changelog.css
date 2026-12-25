@@ -79,7 +79,7 @@
 
   .pulse-event-ai-summary {
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     border-left: 3px solid var(--ink-1);
     padding: var(--s-3);
     margin: 0 0 var(--s-3);
@@ -105,7 +105,7 @@
     gap: var(--s-2);
     margin-top: var(--s-1);
     padding-left: var(--s-3);
-    border-left: 2px solid var(--rule-hair);
+    border-left: var(--stroke) solid var(--rule-hair);
     font-size: var(--text-14);
     line-height: var(--lead-text);
     color: var(--ink-2);
@@ -128,7 +128,7 @@
     gap: var(--s-1);
     padding: var(--s-half) var(--s-2);
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     font-size: var(--text-12);
     line-height: var(--lead-head);
   }
@@ -152,7 +152,7 @@
 
   .pulse-event-classifier-run {
     background: var(--surface-raised);
-    border: 1px solid var(--rule-hair);
+    border: var(--hair) solid var(--rule-hair);
     padding: var(--s-2) var(--s-3);
   }
 

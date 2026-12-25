@@ -33,9 +33,9 @@
   --text-40: 2.5rem;
   --text-56: 3.5rem;
   --text-88: 5.5rem;
-  /* A country's name, the largest thing on the site, and the height it may fill. */
+  /* A country's name, the largest thing on the site. */
   --text-poster: 15.5rem;
-  --poster-block: 22rem;
+  --poster-block: 22rem; /* The height a country's name may fill */
 
   --weight-text: 400;
   --weight-label: 500;
@@ -67,41 +67,39 @@
   --s-24: 6rem;
 
   /* The page grid: one page width, one margin, and the tracks inside it. */
-  --page: 90rem;
-  --margin: var(--s-10);
-  --width-text: 44rem;
-  --rail: 15rem;
-  --rail-compact: 12.5rem;
-  --context: 20rem;
-  --plate: 30rem;
-  --bar: 3.5rem;
+  --page: 90rem; /* The widest a page gets */
+  --margin: var(--s-10); /* At each side of it */
+  --width-text: 44rem; /* Running text */
+  --rail: 15rem; /* Contents beside a document */
+  --rail-compact: 12.5rem; /* The same, on a smaller screen */
+  --context: 20rem; /* A column of notes, or the narrowest card */
+  --plate: 30rem; /* A picture beside a heading */
+  --bar: 3.5rem; /* The height of the header and of a docked strip */
 
-  /* Corners are square. Only a mark that stands for a point is round. */
-  --radius-mark: 50%;
-  --hair: 1px;
-  --stroke: 2px;
-  --stroke-icon: 1.7;
+  /* Lines and shape. Corners are square. */
+  --radius-mark: 50%; /* Only a mark that stands for a point is round */
+  --hair: 1px; /* Separates, and outlines a control */
+  --stroke: 2px; /* Starts a section, marks the current tab, shows the focus */
+  --stroke-icon: 1.7; /* The lines of an icon */
 
-  /* quick: hover and press. base: popovers, dimming. slow: arrivals, sheets.
-     draw: the first drawing of a figure, once. Things that arrive ease out;
-     things that travel or are drawn ease in and out. */
-  --duration-quick: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 340ms;
-  --duration-draw: 700ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  /* Only for what turns or drifts without an end */
-  --ease-steady: linear;
+  /* Motion */
+  --duration-quick: 120ms; /* Hover and press */
+  --duration-base: 200ms; /* Popovers, dimming */
+  --duration-slow: 340ms; /* Arrivals, sheets */
+  --duration-draw: 700ms; /* The first drawing of a figure, once */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* What arrives */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* What travels or is drawn */
+  --ease-steady: linear; /* What turns or drifts without an end */
 
-  --z-base: 1;
-  --z-rule: 5;
-  --z-sticky: 20;
-  --z-popover: 40;
-  --z-tooltip: 50;
-  --z-overlay: 70;
-  --z-modal: 100;
-  --z-toast: 200;
+  /* Layers. A lower one cannot cover a higher one. */
+  --z-base: 1; /* Content over its own artwork */
+  --z-rule: 5; /* A docked strip, and controls that belong to one place */
+  --z-sticky: 20; /* The header */
+  --z-popover: 40; /* Menus, lists, and cards */
+  --z-tooltip: 50; /* Words that follow the pointer or the focus */
+  --z-overlay: 70; /* A panel over the page that does not block it */
+  --z-modal: 100; /* What must be closed before going on */
+  --z-toast: 200; /* A message of the site itself */
 }
 
 @media (max-width: 767px) {

@@ -1,17 +1,19 @@
 import type { Locator, Page } from "@playwright/test";
 
+import { partPath } from "./harness/design-system";
 import { expect, test, waitForReactHydration } from "./harness/fixtures";
 
 /**
  * What the chart kit does in the browser: how a mark is read, where the reading
  * stands, and how a drawing builds itself. The forms themselves are covered by
- * the unit tests beside them; this uses the gallery at /design-system/charts.
+ * the unit tests beside them; this uses the chart pages of /design-system.
  */
 const figure = (page: Page, title: string | RegExp) => page.locator("figure.chart-figure").filter({ has: page.getByRole("heading", { name: title }) });
 const reader = (chart: Locator) => chart.getByRole("slider");
 const readout = (chart: Locator) => chart.locator(".chart-readout");
 
 const RULE_OF_LAW = "Rule of law: only Uruguay and Chile lie wholly above zero";
+const INCOME = "Guyana has by far the highest GDP per person in South America";
 const PANELS = "An invented country on five publishers’ own scales";
 const WORLD = "Most low-income states are in Africa";
 
@@ -28,12 +30,14 @@ const covered = (chart: Locator) =>
       .map((word) => word.textContent);
   });
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/design-system/charts");
-});
+const open = async (page: Page, form: string, title: string | RegExp) => {
+  // Without its anchor, so that the page starts at the top.
+  await page.goto(partPath(form).split("#")[0]);
+  return figure(page, title);
+};
 
 test("a chart is one tab stop that says each mark and closes with Escape", async ({ page }) => {
-  const chart = figure(page, RULE_OF_LAW);
+  const chart = (await open(page, "IntervalRows", RULE_OF_LAW));
   await expect(reader(chart)).toHaveCount(1);
   await expect(chart.locator('.chart-stage [tabindex="0"]')).toHaveCount(1);
   await reader(chart).focus();
@@ -48,7 +52,7 @@ test("a chart is one tab stop that says each mark and closes with Escape", async
 });
 
 test("pointing at a withheld panel reads nobody else's data", async ({ page }) => {
-  const chart = figure(page, PANELS);
+  const chart = (await open(page, "IndicatorPanels", PANELS));
   const plot = chart.locator(".chart-plot__area").first();
   await plot.hover();
   await expect(readout(chart)).toContainText("Institutions index");
@@ -57,7 +61,8 @@ test("pointing at a withheld panel reads nobody else's data", async ({ page }) =
 });
 
 test("a drawing waits until it is seen, builds once and leaves nothing hidden", async ({ page }) => {
-  const stage = figure(page, RULE_OF_LAW).locator(".chart-stage");
+  // The first figure of a page is seen at once, so this takes one further down.
+  const stage = (await open(page, "BarList", INCOME)).locator(".chart-stage");
   await expect(stage).toHaveAttribute("data-motion", "wait");
   // The answer does not wait for the drawing.
   await expect(stage.getByText("Uruguay", { exact: true })).toHaveCSS("opacity", "1");
@@ -71,13 +76,12 @@ test("a drawing waits until it is seen, builds once and leaves nothing hidden", 
 
 test("with reduced motion no drawing is held back", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(reader(figure(page, RULE_OF_LAW))).toHaveCount(1);
+  await expect(reader((await open(page, "IntervalRows", RULE_OF_LAW)))).toHaveCount(1);
   await expect(page.locator('[data-motion="wait"]')).toHaveCount(0);
 });
 
 test("choosing another country names its parties and says which are left out", async ({ page }) => {
-  const chart = figure(page, "Example: one country’s parties among all the others");
+  const chart = (await open(page, "PartyScatter", "Example: one country’s parties among all the others"));
   const country = chart.getByLabel("Country", { exact: true });
   await waitForReactHydration(country);
   await country.selectOption("cedar");
@@ -89,7 +93,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("a tap docks the reading under the chart, and the map opens on the class in its title", async ({ page }) => {
-    const chart = figure(page, "Venezuela has moved away from Uruguay and Chile");
+    const chart = (await open(page, "IndicatorPanels", "Venezuela has moved away from Uruguay and Chile"));
     const plot = chart.locator(".chart-plot__area");
     await plot.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await plot.tap();
@@ -97,7 +101,7 @@ test.describe("on a phone", () => {
     const [stage, bubble] = [await chart.locator(".chart-stage").boundingBox(), await readout(chart).boundingBox()];
     expect(bubble?.y).toBeGreaterThanOrEqual((stage?.y ?? 0) + (stage?.height ?? 0));
 
-    const map = figure(page, WORLD);
+    const map = (await open(page, "WorldMap", WORLD));
     await map.scrollIntoViewIfNeeded();
     const visible = () =>
       map.locator(".world-scroller").evaluate((scroller) => {

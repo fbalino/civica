@@ -545,6 +545,10 @@
   text-underline-offset: 0.2em;
 }
 
+.disclosure--line .disclosure__meta {
+  margin-inline-start: var(--s-2);
+}
+
 .disclosure--line > summary:hover {
   color: var(--ink-1);
   text-decoration-color: currentColor;

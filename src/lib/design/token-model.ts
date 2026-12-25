@@ -14,6 +14,8 @@ export interface TokenModel {
   /** Roles in a block whose comment starts with `@theme-independent`. */
   themeIndependent: ReadonlySet<string>;
   lines: ReadonlyMap<string, number>;
+  /** The comment at the end of a token's own line: what it is for. */
+  notes: ReadonlyMap<string, string>;
   /** The value with every `var()` replaced by what it points at. */
   resolve: (name: string, theme: Theme) => string;
 }
@@ -34,6 +36,7 @@ export function readTokenModel(css: string | Root): TokenModel {
   const dark = new Map<string, string>();
   const themeIndependent = new Set<string>();
   const lines = new Map<string, number>();
+  const notes = new Map<string, string>();
 
   for (const node of root.nodes) {
     // Media-scoped overrides adjust a scale; they never define a token.
@@ -43,6 +46,8 @@ export function readTokenModel(css: string | Root): TokenModel {
     const note = node.prev();
     const independent = note?.type === "comment" && note.text.startsWith("@theme-independent");
     node.each((child) => {
+      const before = child.prev();
+      if (child.type === "comment" && before?.type === "decl" && !(child.raws.before ?? "").includes("\n")) notes.set(before.prop, child.text);
       if (child.type !== "decl" || !child.prop.startsWith("--")) return;
       const { prop, value } = child as Declaration;
       target.set(prop, value.replace(/\s+/g, " ").trim());
@@ -57,5 +62,5 @@ export function readTokenModel(css: string | Root): TokenModel {
     if (value === undefined) throw new Error(`unknown token ${name}`);
     return value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (_, inner: string) => resolve(inner, theme, [...seen, name]));
   };
-  return { light, dark, themeIndependent, lines, resolve: (name, theme) => resolve(name, theme) };
+  return { light, dark, themeIndependent, lines, notes, resolve: (name, theme) => resolve(name, theme) };
 }

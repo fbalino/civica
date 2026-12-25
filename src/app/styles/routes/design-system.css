@@ -1,7 +1,6 @@
+/* The /design-system reference. It shows the system, so it adds as little of
+   its own as it can, and takes every size from the page grid. */
 @layer routes {
-
-  /* The /design-system reference page. It shows the system, so it adds as
-     little of its own as it can. */
   .ds-section {
     margin-top: var(--s-24);
     padding-top: var(--s-4);
@@ -18,11 +17,6 @@
     letter-spacing: var(--track-head);
   }
 
-  .ds-sub {
-    margin: var(--s-10) 0 var(--s-2);
-    font-size: var(--text-22);
-  }
-
   .ds-note {
     max-width: var(--width-text);
     margin: 0 0 var(--s-6);
@@ -32,12 +26,15 @@
   .ds-page code {
     font-family: var(--font-code);
     font-size: var(--text-13);
+    overflow-wrap: anywhere;
   }
 
-  .ds-family {
+  /* Words on the left, what they are about on the right */
+  .ds-family,
+  .ds-entry {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: var(--s-4) var(--s-8);
+    gap: var(--s-6) var(--s-10);
     padding-block: var(--s-4) var(--s-6);
     border-top: var(--hair) solid var(--rule-hair);
   }
@@ -54,129 +51,73 @@
     line-height: var(--lead-small);
   }
 
-  .ds-swatches {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: var(--s-4) var(--s-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ds-swatches > li::before {
-    content: "";
-    display: block;
-    height: var(--s-12);
-    margin-bottom: var(--s-1);
-    background: var(--swatch);
-    box-shadow: inset 0 0 0 var(--hair) var(--rule-hair);
-  }
-
-  .ds-type,
-  .ds-space {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ds-type > li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 9rem 5rem;
-    gap: var(--s-4);
-    align-items: baseline;
-    padding-block: var(--s-2);
-    border-bottom: var(--hair) solid var(--rule-hair);
-  }
-
-  .ds-type__sample {
-    overflow: hidden;
-    font-size: var(--sample);
-    font-weight: var(--weight-head);
-    line-height: var(--lead-head);
-    letter-spacing: var(--track-head);
-    white-space: nowrap;
-  }
-
-  .ds-space > li {
-    display: grid;
-    grid-template-columns: 6rem 5rem minmax(0, 1fr);
+  /* The index of parts */
+  .ds-find {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    padding-block: var(--s-1);
-    border-bottom: var(--hair) solid var(--rule-hair);
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+
+  .ds-find > .search-field {
+    flex: 0 1 var(--plate);
+  }
+
+  .ds-find > p {
+    margin: 0;
+    color: var(--ink-2);
     font-size: var(--text-14);
   }
 
-  .ds-space i {
-    width: var(--sample);
-    height: var(--s-3);
-    background: var(--mark);
+  @media (scripting: none) {
+    .ds-find {
+      display: none;
+    }
   }
 
-  .ds-values {
-    columns: 2;
-    column-gap: var(--s-10);
-    margin: var(--s-6) 0 0;
-  }
-
-  .ds-values > div {
+  .ds-parts,
+  .ds-pages > ul {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: var(--s-4);
-    padding-block: var(--s-2);
-    border-bottom: var(--hair) solid var(--rule-hair);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--context)), 1fr));
+    gap: var(--s-3) var(--s-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-parts > li {
+    display: grid;
+    align-content: start;
+    justify-items: start;
     font-size: var(--text-14);
     line-height: var(--lead-small);
-    break-inside: avoid;
   }
 
-  .ds-values dd {
-    margin: 0;
+  .ds-parts span {
     color: var(--ink-2);
-    overflow-wrap: anywhere;
   }
 
-  .ds-frame {
-    border: var(--hair) solid var(--rule-hair);
-  }
-
-  .ds-plate {
-    max-width: var(--plate);
-  }
-
-  /* Stacking contract */
-  .ds-layer-scale {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ds-layer-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: var(--s-3);
-    align-items: baseline;
-    padding: var(--s-2) 0;
-    border-bottom: var(--hair) solid var(--rule-hair);
-    color: var(--ink-2);
+  .ds-pages {
+    margin-top: var(--s-24);
+    padding-top: var(--s-4);
+    border-top: var(--stroke) solid var(--ink-1);
     font-size: var(--text-14);
-    line-height: var(--lead-text);
   }
 
-  .ds-layer-row code {
-    color: var(--ink-1);
-    font-family: var(--font-code);
-    font-size: var(--text-13);
+  .ds-pages > ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--rail)), 1fr));
+    gap: var(--s-1) var(--s-8);
   }
 
-  /* The registry: what a component is for beside the component itself */
+  .ds-pages a[aria-current] {
+    font-weight: var(--weight-head);
+  }
+
+  /* One part: what it is for beside the part itself */
   .ds-entry {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: var(--s-6) var(--s-10);
-    padding-block: var(--s-6) var(--s-12);
-    border-top: var(--hair) solid var(--ink-1);
+    padding-block: var(--s-6) var(--s-16);
+    border-top-color: var(--ink-1);
   }
 
   .ds-entry__about {
@@ -192,20 +133,20 @@
     margin: 0;
   }
 
-  .ds-entry__about > h3 {
+  .ds-entry__about > h2 {
+    color: var(--ink-1);
     font-size: var(--text-22);
+    overflow-wrap: anywhere;
   }
 
   .ds-entry__file {
-    overflow-wrap: anywhere;
     color: var(--ink-3);
-    font-size: var(--text-12);
   }
 
   .ds-entry__examples {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: var(--s-6) var(--s-8);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--context)), 1fr));
+    gap: var(--s-8);
     align-content: start;
   }
 
@@ -218,14 +159,21 @@
   }
 
   .ds-example__state {
-    margin: 0 0 var(--s-2);
+    margin: 0 0 var(--s-3);
     color: var(--ink-3);
     font-size: var(--text-13);
   }
 
+  .ds-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
   /* As wide as a phone */
   .ds-narrow {
-    max-width: 22rem;
+    max-width: var(--context);
   }
 
   .ds-example__mark {
@@ -237,53 +185,90 @@
 
   /* A card laid open, as wide as the one that floats */
   .ds-open-card {
-    max-width: 22rem;
+    max-width: var(--context);
     padding: var(--s-4);
     border: var(--hair) solid var(--ink-1);
     background: var(--surface-raised);
-    color: var(--ink-1);
     font-size: var(--text-14);
     line-height: var(--lead-small);
   }
 
-  /* Component cells */
-  .ds-comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-4); }
-
-  .ds-comp { border: 1px solid var(--rule-hair); padding: var(--s-6); background: var(--surface-raised); }
-
-  .ds-comp--wide { grid-column: 1 / -1; }
-
-  .ds-comp h4 { font-weight: var(--weight-label);
-    font-size: var(--text-12); color: var(--ink-3);
-    margin: 0 0 var(--s-3);
+  .ds-states {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .ds-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+  /* Tokens */
+  .ds-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--rail) / 1.5), 1fr));
+    gap: var(--s-4) var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-  .ds-component-note {
-    max-width: 58ch;
-    margin: 0 0 var(--s-4);
+  .ds-swatch {
+    display: block;
+    height: var(--s-16);
+    margin-bottom: var(--s-1);
+    border: var(--hair) solid var(--rule-hair);
+    background:
+      linear-gradient(to right, var(--swatch-light) 50%, var(--swatch-dark) 50%) content-box,
+      linear-gradient(to right, var(--ground-light) 50%, var(--ground-dark) 50%);
+    padding: var(--s-2);
+  }
+
+  .ds-type,
+  .ds-space {
+    margin: 0 0 var(--s-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-type > li,
+  .ds-space > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
     font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
+  }
+
+  .ds-type__sample {
+    flex: 1 1 var(--rail);
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--sample);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-head);
+    white-space: nowrap;
+  }
+
+  .ds-space > li > code {
+    width: calc(var(--rail) / 2);
+  }
+
+  .ds-space > li > span {
+    width: calc(var(--rail) / 3);
+  }
+
+  .ds-space i {
+    width: var(--sample);
+    height: var(--s-3);
+    background: var(--mark);
   }
 
   @media (max-width: 768px) {
     .ds-entry,
     .ds-family {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .ds-values {
-      columns: 1;
-    }
-
-    .ds-type > li {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .ds-type > li > :last-child {
-      display: none;
     }
   }
 }
