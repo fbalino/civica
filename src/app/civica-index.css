@@ -1218,7 +1218,7 @@
 .wb-lede {
   font-family: var(--font-body);
   font-size: var(--text-14);
-  color: var(--color-text-55);
+  color: var(--color-text-muted);
   margin: 0;
   max-width: 560px; /* 560px — layout literal, no token */
 }

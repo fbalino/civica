@@ -165,7 +165,7 @@ export function CompareInternational({
                   className="compare-intl-cell compare-intl-orgname"
                   style={{
                     background: shared
-                      ? "color-mix(in oklch, var(--color-accent) 8%, var(--color-bg))"
+                      ? "color-mix(in oklab, var(--color-accent) 8%, var(--color-bg))"
                       : "var(--color-bg)",
                   }}
                 >
@@ -185,7 +185,7 @@ export function CompareInternational({
                     className="compare-intl-cell"
                     style={{
                       background: shared
-                        ? "color-mix(in oklch, var(--color-accent) 8%, var(--color-bg))"
+                        ? "color-mix(in oklab, var(--color-accent) 8%, var(--color-bg))"
                         : "var(--color-bg)",
                     }}
                   >

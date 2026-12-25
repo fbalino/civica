@@ -390,7 +390,7 @@
 
 .editorial-warning {
   background: color-mix(
-    in oklch,
+    in oklab,
     var(--color-status-warning) 10%,
     var(--color-page-bg) 90%
   );
@@ -422,22 +422,22 @@
 }
 
 .editorial-banner--warn {
-  background: color-mix(in oklch, var(--color-status-warning) 10%, var(--color-page-bg) 90%);
+  background: color-mix(in oklab, var(--color-status-warning) 10%, var(--color-page-bg) 90%);
   border-color: var(--color-status-warning);
 }
 
 .editorial-banner--success {
-  background: color-mix(in oklch, var(--color-status-success) 10%, var(--color-page-bg) 90%);
+  background: color-mix(in oklab, var(--color-status-success) 10%, var(--color-page-bg) 90%);
   border-color: var(--color-status-success);
 }
 
 .editorial-banner--danger {
-  background: color-mix(in oklch, var(--color-status-danger) 10%, var(--color-page-bg) 90%);
+  background: color-mix(in oklab, var(--color-status-danger) 10%, var(--color-page-bg) 90%);
   border-color: var(--color-status-danger);
 }
 
 .editorial-banner--info {
-  background: color-mix(in oklch, var(--color-status-info) 10%, var(--color-page-bg) 90%);
+  background: color-mix(in oklab, var(--color-status-info) 10%, var(--color-page-bg) 90%);
   border-color: var(--color-status-info);
 }
 
@@ -1027,7 +1027,7 @@ legend.editorial-filter-label {
 .editorial-chip--active {
   border-color: var(--color-accent);
   background: color-mix(
-    in oklch,
+    in oklab,
     var(--color-accent) 14%,
     var(--color-page-bg) 86%
   );
@@ -2541,7 +2541,7 @@ legend.editorial-filter-label {
 
 .research-viz-disclosure__description {
   margin: 0 0 var(--space-3);
-  color: var(--color-text-55);
+  color: var(--color-text-muted);
   font-size: var(--text-14);
   line-height: var(--leading-relaxed);
 }
@@ -2874,7 +2874,7 @@ legend.editorial-filter-label {
 }
 .constitution-add__option-added {
   font-family: var(--font-body);
-  font-size: var(--text-11, 11px);
+  font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-accent);
@@ -5404,7 +5404,7 @@ a.constitution-xref-card-country:hover {
   display: block;
   color: var(--color-text-muted);
   font-family: var(--font-body);
-  font-size: var(--text-11);
+  font-size: var(--text-12);
   line-height: var(--leading-normal);
   white-space: nowrap;
   overflow: hidden;

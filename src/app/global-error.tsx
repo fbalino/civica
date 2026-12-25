@@ -4,7 +4,8 @@
  * PLT-026 — root error boundary. Replaces the whole document (including the
  * root layout) when the layout itself throws, so it must render its own
  * <html>/<body>. Kept minimal and inline-styled with design tokens because no
- * app CSS or providers are guaranteed to have loaded at this point. Carries a
+ * app CSS or providers are guaranteed to have loaded at this point. The button
+ * pair therefore falls back to system colours when the tokens are absent. Carries a
  * robots noindex so a transient failure is never indexed.
  */
 import { useEffect } from "react";
@@ -63,8 +64,8 @@ export default function GlobalError({
               borderRadius: "999px",
               border: "none",
               cursor: "pointer",
-              background: "var(--color-ink-navy)",
-              color: "var(--color-page-bg)",
+              background: "var(--color-text-primary, CanvasText)",
+              color: "var(--color-page-bg, Canvas)",
               fontSize: "1rem",
             }}
           >

@@ -652,27 +652,30 @@ html:root {
   --color-status-danger: var(--color-danger);
   --color-status-info: var(--color-info);
 
-  /* Government hues need readable dark-surface foregrounds rather than the
-     light theme's deeper editorial signals. */
-  --color-gov-presidential: var(--color-accent);
-  --color-gov-parliamentary: var(--color-status-info);
-  --color-gov-semi-presidential: var(--series-b);
-  --color-gov-theocratic: var(--color-status-success);
-  --color-gov-absolute: var(--color-status-warning);
-  --color-gov-other: var(--color-text-muted);
-  --gov-parl: var(--color-status-info);
-  --gov-pres: var(--color-accent);
-  --gov-semi: var(--series-b);
-  --gov-mon: var(--color-status-warning);
-  --gov-abs: var(--color-status-danger);
-  --gov-theo: var(--color-status-success);
-  --gov-one: var(--color-text-secondary);
-  --gov-mil: var(--color-text-secondary);
-  --gov-other: var(--color-text-muted);
-  --color-branch-executive: var(--color-accent);
-  --color-branch-legislative: var(--color-status-info);
-  --color-branch-judicial: var(--color-status-success);
-  --color-branch-monarchy: var(--series-b);
+  /* Categorical hues own their dark values. Each keeps the hue family it has
+     on paper and is lifted for contrast on dark surfaces; none may alias a
+     status or series token, because two categories then collapse into one
+     colour. src/lib/design/categorical-colors.test.ts keeps every pair at
+     least 0.06 apart in OKLab in both themes. */
+  --color-gov-presidential: oklch(69% 0.13 45);
+  --color-gov-parliamentary: oklch(70% 0.13 260);
+  --color-gov-semi-presidential: oklch(72% 0.13 300);
+  --color-gov-theocratic: oklch(68% 0.14 145);
+  --color-gov-absolute: oklch(75% 0.14 75);
+  --color-gov-other: oklch(71.42% 0.0258 85.8);
+  --gov-parl: oklch(70% 0.13 260); /* Azure */
+  --gov-pres: oklch(69% 0.13 45); /* Terracotta */
+  --gov-semi: oklch(72% 0.13 300); /* Violet */
+  --gov-mon: oklch(75% 0.14 75); /* Gold */
+  --gov-abs: oklch(65% 0.18 25); /* Rose */
+  --gov-theo: oklch(68% 0.14 145); /* Leaf */
+  --gov-one: oklch(76% 0.075 284); /* Indigo */
+  --gov-mil: oklch(82% 0.035 258); /* Slate */
+  --gov-other: oklch(71.42% 0.0258 85.8); /* Steel */
+  --color-branch-executive: oklch(69% 0.13 45);
+  --color-branch-legislative: oklch(70% 0.13 260);
+  --color-branch-judicial: oklch(68% 0.14 145);
+  --color-branch-monarchy: oklch(72% 0.13 300);
 
   --color-status-active: oklch(67.2% 0.1178 149.8);
   --color-status-idle: oklch(79.99% 0.0221 86.0);
@@ -909,7 +912,16 @@ h6 {
   font-weight: var(--font-weight-regular);
   font-optical-sizing: auto;
   text-wrap: balance;
+  /* Body leading is a reading measure; a wrapped heading set at that value
+     reads as separate lines. */
+  line-height: var(--leading-tight);
   color: var(--color-text-primary);
+}
+
+/* The reset sizes <small> relative to its parent, which falls under the 12px
+   floor inside 14px table cells. */
+small {
+  font-size: var(--text-12);
 }
 
 dialog,

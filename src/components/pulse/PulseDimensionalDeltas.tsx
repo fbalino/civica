@@ -195,7 +195,7 @@ function DimensionRowView({
                 style={{
                   fontFamily: "var(--font-body)",
                   fontSize: "var(--text-14)",
-                  color: "var(--color-text-55)",
+                  color: "var(--color-text-muted)",
                   lineHeight: 1.4,
                   display: "flex",
                   gap: 8,
@@ -221,7 +221,7 @@ function DimensionRowView({
                   className="pulse-dimension-event-link"
                   style={{
                     minWidth: 0,
-                    color: "var(--color-text-55)",
+                    color: "var(--color-text-muted)",
                     textDecoration: "none",
                     borderBottom: "1px dotted var(--color-card-border)",
                     overflowWrap: "anywhere",
@@ -359,7 +359,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
             margin: "8px 0 12px",
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-15)",
-            color: "var(--color-text-55)",
+            color: "var(--color-text-muted)",
             lineHeight: 1.5,
           }}
         >

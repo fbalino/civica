@@ -261,7 +261,7 @@ function ScorePane({
           fontFamily: "var(--font-body-sans, var(--font-body))",
           fontSize: "var(--text-14)",
           lineHeight: "var(--leading-relaxed)",
-          color: "var(--color-text-55)",
+          color: "var(--color-text-muted)",
         }}
       >
         {footer}
