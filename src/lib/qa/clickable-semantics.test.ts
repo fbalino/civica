@@ -35,11 +35,13 @@ const KEYBOARD_ROLES = new Set([
 
 /**
  * These graphics are intentionally pointer-enhanced, never the only control:
- * the Atlas owns a synchronized native country list and MetricStripPlot owns
- * one labelled, keyboard-operable container that moves between its circles.
+ * the Atlas owns a synchronized native country list, the organization map sits
+ * above a member list with the same country links, and MetricStripPlot owns one
+ * labelled, keyboard-operable container that moves between its circles.
  */
 const KEYBOARD_EQUIVALENT_GRAPHICS = new Set([
   "src/components/atlas/AtlasWorldMap.tsx:path",
+  "src/components/atlas/OrgDetailPanel.tsx:path",
   "src/components/outcomes/MetricStripPlot.tsx:circle",
 ]);
 

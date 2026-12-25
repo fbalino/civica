@@ -3,12 +3,14 @@
 import { useMemo } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type Country, WORLD_PATHS } from "./data";
 import { buildNeIdMap, proj } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
 import { Reveal } from "@/components/motion/Reveal";
 import {
   type OrgDetail,
+  type OrgMember,
   ORG_TYPE_COLOR,
   ORG_TYPE_LABEL,
 } from "./organizations";
@@ -61,6 +63,11 @@ export function OrgDetailPanel({
 }) {
   const neIdMap = useMemo(() => buildNeIdMap(countries), [countries]);
   const { mapPaths, mapLoaded } = useMapPaths(countries, neIdMap);
+
+  const router = useRouter();
+  const openMember = (member: OrgMember | undefined) => {
+    if (member?.inAtlas) router.push(`/country/${member.slug}`);
+  };
 
   const o = detail.organization;
   const typeVar = ORG_TYPE_COLOR[o.type];
@@ -151,7 +158,7 @@ export function OrgDetailPanel({
       </div>
 
       <div className="org-detail-content">
-        <Reveal as="div" className="org-stats" amount={0.4}>
+        <Reveal as="div" className="org-stats">
           <div className="cell">
             <div className="k">Members</div>
             <div className="v">{o.memberCount}</div>
@@ -183,7 +190,7 @@ export function OrgDetailPanel({
             {highlightedCount} of {o.memberCount} members shown in Civica
           </span>
         </div>
-        <Reveal as="div" className="intl-panel intl-panel--map" amount={0.2}>
+        <Reveal as="div" className="intl-panel intl-panel--map">
           <svg
             viewBox="0 100 2000 800"
             preserveAspectRatio="xMidYMid meet"
@@ -191,14 +198,18 @@ export function OrgDetailPanel({
             role="img"
             aria-labelledby="organization-membership-map-title organization-membership-map-description"
           >
+            {/* One picture to assistive technology. Clicking a country is a
+                pointer shortcut; the member list below holds the links. */}
             <title id="organization-membership-map-title">{membershipMapTitle}</title>
             <desc id="organization-membership-map-description">{membershipMapDescription}</desc>
             {mapLoaded
               ? mapPaths.map((p, i) => {
                   const isMember = !!(p.id && memberIds.has(p.id));
                   const member = p.id ? memberById.get(p.id) : undefined;
-                  const path = (
+                  return (
                     <path
+                      key={i}
+                      onClick={() => openMember(member)}
                       d={p.d}
                       data-id={p.id || undefined}
                       className={isMember ? "member" : ""}
@@ -207,47 +218,27 @@ export function OrgDetailPanel({
                         stroke: "var(--atlas-paper)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
-                        cursor: isMember && p.id ? "pointer" : "default",
+                        cursor: member?.inAtlas ? "pointer" : "default",
                       }}
                     />
-                  );
-                  return member?.inAtlas ? (
-                    <a
-                      key={i}
-                      href={`/country/${member.slug}`}
-                      aria-label={`Open ${member.name}`}
-                    >
-                      {path}
-                    </a>
-                  ) : (
-                    <g key={i}>{path}</g>
                   );
                 })
               : Object.entries(WORLD_PATHS).map(([id, data]) => {
                   const isMember = memberIds.has(id);
                   const member = memberById.get(id);
-                  const path = (
+                  return (
                     <path
+                      key={id}
+                      onClick={() => openMember(member)}
                       d={data.d}
                       style={{
                         fill: isMember ? typeVar : "var(--atlas-paper-3)",
                         stroke: "var(--atlas-paper)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
-                        cursor: isMember ? "pointer" : "default",
+                        cursor: member?.inAtlas ? "pointer" : "default",
                       }}
                     />
-                  );
-                  return member?.inAtlas ? (
-                    <a
-                      key={id}
-                      href={`/country/${member.slug}`}
-                      aria-label={`Open ${member.name}`}
-                    >
-                      {path}
-                    </a>
-                  ) : (
-                    <g key={id}>{path}</g>
                   );
                 })}
             <g className="org-map-markers" aria-hidden="true">
@@ -277,7 +268,6 @@ export function OrgDetailPanel({
         <Reveal
           as="div"
           className="org-region-grid"
-          amount={0.3}
           style={
             {
               "--org-region-cols":
@@ -319,7 +309,6 @@ export function OrgDetailPanel({
         <Reveal
           as="div"
           className="intl-mem-list intl-mem-list--org"
-          amount={0.1}
         >
           <div className="intl-mem-group">
             {sortedMembers.map((m) => {
@@ -379,7 +368,7 @@ export function OrgDetailPanel({
           </div>
         </Reveal>
 
-        <div className="org-section-source">
+        <div className="org-section-source source-note">
           <SourceDot
             source="civica_organization_roster_v1"
             retrievedAt={detail.membershipSource.retrievedAt}
