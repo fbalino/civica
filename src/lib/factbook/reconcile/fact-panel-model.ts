@@ -18,7 +18,9 @@ import {
   buildFactEvidenceSummary,
   lineageForFactRow,
 } from "./fact-evidence-summary";
+import { factFormat, factNumber } from "./fact-format";
 import { formatPublisherDate, storedPublisherDate } from "./publisher-date";
+import { describeSources, shownWhen, sourcesDiffer } from "./source-comparison";
 import type { FactRow, ResolverOutput } from "./types";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 
@@ -35,6 +37,10 @@ export interface FactSourceRef {
   canonicalRowId: string | null;
   canonicalRetrievedAt: string | null;
   isDisputed: boolean;
+  /** The year or month shown, so a card has its headline before its sources. */
+  when: string | null;
+  /** Two measurements for the year shown differ after rounding. */
+  differs: boolean;
 }
 
 export function factSourceRefOf(
@@ -49,57 +55,9 @@ export function factSourceRefOf(
     canonicalRowId: output.canonical?.id ?? null,
     canonicalRetrievedAt: output.canonical?.retrievedAt ?? null,
     isDisputed: output.isDisputed,
+    when: shownWhen(output),
+    differs: sourcesDiffer(output, factKey),
   };
-}
-
-function formatNumeric(v: number, factKey: string): string {
-  // Percentages (rate_pct, _pct, _pct_gdp, growth_rate, inflation_rate,
-  // and other rate-shaped fact-keys whose envelope.isPercent is true).
-  // The `_pct_gdp` fiscal indicators store the raw percentage value
-  // (e.g. 55 for 55% of GDP), not a decimal.
-  if (
-    factKey.endsWith("_pct") ||
-    factKey.endsWith("_pct_gdp") ||
-    factKey.includes("rate_pct") ||
-    factKey === "gdp_real_growth_rate" ||
-    factKey === "inflation_rate" ||
-    factKey === "population_growth_rate" ||
-    factKey === "birth_rate" ||
-    factKey === "death_rate" ||
-    factKey === "fertility_rate"
-  ) {
-    return `${v.toFixed(1)}%`;
-  }
-  if (factKey.includes("usd_billions")) {
-    if (v >= 1000) return `$${(v / 1000).toFixed(2)}T`;
-    return `$${v.toLocaleString("en-US", { maximumFractionDigits: 1 })}B`;
-  }
-  // GDP per capita is a USD figure that should NOT be scaled to T/B/M
-  // (always in the $1k–$200k range). Check before the generic `_usd`
-  // bucket since per-capita keys also end with `_usd`.
-  if (factKey === "gdp_per_capita_usd" || factKey === "gni_per_capita_ppp_usd") {
-    return `$${v.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-  }
-  // USD totals (raw dollars) — exports/imports/current account balance/
-  // budget/forex reserves. Display with $-sign + B/T scale where useful.
-  if (factKey.endsWith("_usd")) {
-    const abs = Math.abs(v);
-    if (abs >= 1_000_000_000_000)
-      return `${v < 0 ? "-" : ""}$${(abs / 1_000_000_000_000).toFixed(2)}T`;
-    if (abs >= 1_000_000_000)
-      return `${v < 0 ? "-" : ""}$${(abs / 1_000_000_000).toFixed(1)}B`;
-    if (abs >= 1_000_000)
-      return `${v < 0 ? "-" : ""}$${(abs / 1_000_000).toFixed(1)}M`;
-    return `${v < 0 ? "-" : ""}$${abs.toLocaleString("en-US", {
-      maximumFractionDigits: 0,
-    })}`;
-  }
-  if (factKey === "population_total" || factKey === "population") {
-    if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(2)}B`;
-    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-    return v.toLocaleString("en-US");
-  }
-  return v.toLocaleString("en-US");
 }
 
 /**
@@ -113,18 +71,11 @@ export function formatFactRowValue(row: FactRow, factKey: string): string {
 }
 
 function formatValue(row: FactRow, factKey: string): string {
-  // Prefer the upstream display string when it looks formatted —
-  // CIA prose has commas + (year est.) tags that are informative.
-  // Wikidata / WB / IMF / Eurostat raw values like "190886311" or
-  // "-1.34293072157739" are plain numbers; use the numeric
-  // formatter instead. Allow optional leading minus to catch
-  // negative growth rates.
-  if (row.factValue) {
-    const looksRaw = /^-?\d+(\.\d+)?$/.test(row.factValue.trim());
-    if (!looksRaw) return row.factValue;
-  }
-  if (row.factValueNumeric === null) return row.factValue ?? "—";
-  return formatNumeric(row.factValueNumeric, factKey);
+  // The Factbook prints its year and "est." with the number; those stay. A
+  // bare number from an API gets its commas, currency, or percent here.
+  if (row.factValue && !/^-?\d+(\.\d+)?$/.test(row.factValue.trim())) return row.factValue;
+  const number = factNumber({ ...row, factKey });
+  return number === null ? (row.factValue ?? "—") : factFormat(factKey).value(number);
 }
 
 function formatAsOf(row: FactRow): string {
@@ -159,16 +110,9 @@ export function buildFactSourcePanel(
   const canonicalId = resolverOutput.canonical?.id ?? null;
   const evidence = buildFactEvidenceSummary(resolverOutput, jurisdictionIso3);
 
-  // Order rows: canonical first, then other active, then rejected.
-  const ordered = [...resolverOutput.all].sort((a, b) => {
-    if (a.id === canonicalId) return -1;
-    if (b.id === canonicalId) return 1;
-    if (a.status !== b.status) {
-      if (a.status === "active") return -1;
-      if (b.status === "active") return 1;
-    }
-    // Most recent retrieved first as final tiebreak.
-    return b.retrievedAt.localeCompare(a.retrievedAt);
+  const { rows, comparison } = describeSources(resolverOutput, factKey, jurisdictionIso3, {
+    urlOf: buildSourceUrl,
+    nameOf: sourceName,
   });
 
   return {
@@ -188,7 +132,7 @@ export function buildFactSourcePanel(
       code: step.code,
       detail: step.detail,
     })),
-    rows: ordered.map((row) => {
+    rows: rows.map(({ row, reader }) => {
       const value = formatValue(row, factKey);
       const lineage = lineageForFactRow(row, factKey, jurisdictionIso3);
       return {
@@ -211,8 +155,10 @@ export function buildFactSourcePanel(
         producingFamily: lineage.familyId,
         relationship: lineage.relationship,
         independentEligible: lineage.independentEligible,
+        ...reader,
       };
     }),
+    comparison,
     methodology: {
       version: reconciliation.version.replace(/-beta$/, ""),
       isBeta: reconciliation.status === "beta",

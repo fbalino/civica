@@ -37,6 +37,49 @@ export const zFactSourcePanelRow = z
     producingFamily: z.string(),
     relationship: z.string(),
     independentEligible: z.boolean(),
+    /* What readers see. Built by `reconcile/source-comparison.ts`; the stored
+       codes and reasons above stay as they are. */
+    sourceId: z.string(),
+    publisher: z.string(),
+    role: z.enum(["shown", "measurement", "forecast", "not_used"]),
+    display: z.string(),
+    number: z.number().nullable(),
+    /** The year the publisher prints beside the value. */
+    year: z.number().int().nullable(),
+    when: z.string(),
+    /** Prices or growth basis, when publishers of this fact differ in it. */
+    basis: z.string().nullable(),
+    remark: z.string().nullable(),
+    pageUrl: z.string().nullable(),
+    fileUrl: z.string().nullable(),
+    edition: z.string().nullable(),
+  })
+  .strict();
+
+/** How the records of one fact stand to each other, in words for readers. */
+export const zFactSourceComparison = z
+  .object({
+    title: z.string(),
+    unit: z.string().nullable(),
+    choice: z.object({ code: z.string(), sentence: z.string() }).strict(),
+    steps: z.array(z.object({ code: z.string(), title: z.string(), sentence: z.string() }).strict()),
+    /**
+     * `apart` and `same` compare measurements printed for the year shown, on
+     * the same basis. The other kinds say why there is no gap to give.
+     */
+    spread: z
+      .object({
+        kind: z.enum(["apart", "same", "years", "basis", "words", "alone"]),
+        amount: z.string().nullable(),
+        share: z.number().nullable(),
+        year: z.number().int().nullable(),
+        /** Measurements compared, the shown one included. */
+        count: z.number().int(),
+      })
+      .strict(),
+    differs: z.boolean(),
+    sources: z.number().int(),
+    forecasts: z.number().int(),
   })
   .strict();
 
@@ -65,6 +108,7 @@ export const zFactSourcePanel = z
       z.object({ code: z.string(), detail: z.string() }).strict(),
     ),
     rows: z.array(zFactSourcePanelRow),
+    comparison: zFactSourceComparison,
     methodology: z
       .object({ version: z.string(), isBeta: z.boolean() })
       .strict(),
@@ -72,3 +116,5 @@ export const zFactSourcePanel = z
   .strict();
 
 export type FactSourcePanel = z.infer<typeof zFactSourcePanel>;
+export type FactSourcePanelRow = z.infer<typeof zFactSourcePanelRow>;
+export type FactSourceComparison = z.infer<typeof zFactSourceComparison>;

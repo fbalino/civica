@@ -85,9 +85,11 @@ test("the page-level source reference carries no reconciliation rows", () => {
     "canonicalRowId",
     "canonicalSourceId",
     "canonicalValueNumeric",
+    "differs",
     "factKey",
     "isDisputed",
     "jurisdictionId",
+    "when",
   ]);
   assert.equal(ref.canonicalSourceId, "world_bank");
   assert.equal(ref.isDisputed, true);
@@ -109,7 +111,7 @@ test("the panel document orders and labels every source row", () => {
   const [canonical, imf, rejected] = panel.rows;
   assert.equal(canonical.isCanonical, true);
   assert.equal(canonical.sourceLabel, "World Bank");
-  assert.equal(canonical.value, "3.4M");
+  assert.equal(canonical.value, "3,422,794");
   assert.equal(imf.isProjected, true);
   assert.equal(rejected.isRejected, true);
   assert.equal(rejected.statusReason, "Outside the plausibility envelope.");

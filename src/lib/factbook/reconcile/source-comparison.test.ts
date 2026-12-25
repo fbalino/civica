@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { zFactSourcePanel } from "@/lib/api/contract/fact-source-panel";
+import { getFactKey } from "./fact-keys";
+import { buildFactSourcePanel, factSourceRefOf } from "./fact-panel-model";
+import { CHOICES_BY_REASON, PUBLISHER_IDS, type ChoiceCode } from "./reader-language";
+import { resolveFromRows } from "./resolver";
+import type { FactRow, ResolverOutput } from "./types";
+
+let counter = 0;
+function record(sourceId: string, partial: Partial<FactRow> = {}): FactRow {
+  counter += 1;
+  return {
+    id: `row-${counter}`,
+    jurisdictionId: "sample",
+    factKey: "population_total",
+    factGroup: "B",
+    category: "demographics",
+    sourceId,
+    sourceUrl: "https://example.org/a-page",
+    wikidataQid: null,
+    wikidataPid: null,
+    wikidataRank: null,
+    // Good enough for the reference check, which only Wikidata has to pass.
+    references: [{ url: "https://www.worldbank.org/" }],
+    factValue: null,
+    factValueNumeric: 1_000_000,
+    factUnit: null,
+    factYear: 2024,
+    valueJson: null,
+    asOf: "2024-01-01",
+    dataVintageYear: null,
+    retrievedAt: "2026-01-01T00:00:00Z",
+    upstreamVintageLabel: null,
+    methodologyVersion: "v0.3-beta",
+    status: "active",
+    statusReason: null,
+    sourceNote: null,
+    valueType: "measured",
+    growthMethodology: null,
+    ...partial,
+  };
+}
+
+/** The real resolver, then the panel a reader would open. */
+function open(factKey: string, records: FactRow[], iso3: string | null = null) {
+  const def = getFactKey(factKey)!;
+  const rows = records.map((row) => ({ ...row, factKey, factGroup: def.group }));
+  const output: ResolverOutput = {
+    jurisdictionId: "sample",
+    jurisdictionIso3: iso3,
+    factKey,
+    isDisputed: false,
+    ...resolveFromRows(rows, def, iso3),
+  };
+  return { output, panel: zFactSourcePanel.parse(buildFactSourcePanel(factKey, output)) };
+}
+const choice = (factKey: string, records: FactRow[], iso3?: string) => open(factKey, records, iso3 ?? null).panel.comparison.choice;
+
+test("the rule a card names is the rule the resolver applied, for every pair of publishers", () => {
+  const wrong: string[] = [];
+  let ties = 0;
+  for (const factKey of ["population_total", "infant_mortality_per_1000", "unemployment_rate_pct", "gdp_nominal_usd_billions"]) {
+    const value = { factValueNumeric: factKey === "population_total" ? 2_000_000 : 10 };
+    for (const iso3 of [null, "FRA", "BRA"]) {
+      for (const a of PUBLISHER_IDS) {
+        for (const b of PUBLISHER_IDS) {
+          if (a >= b) continue;
+          const { output, panel } = open(factKey, [record(a, value), record(b, value)], iso3);
+          const winner = output.canonical!.sourceId;
+          const { code } = panel.comparison.choice;
+          ties += 1;
+          // Equal dates: only the order of publishers can have decided.
+          if (code !== "publisher_order" && code !== "alphabetical") wrong.push(`${factKey} ${iso3} ${a}/${b}: ${code}`);
+          // Equal rank is the only case the alphabet decides, and then it does.
+          if (code === "alphabetical" && winner !== a) wrong.push(`${factKey} ${iso3} ${a}/${b}: ${winner} is not first in the alphabet`);
+          // Later data outranks any publisher order.
+          const loser = winner === a ? b : a;
+          const later = open(factKey, [
+            record(winner, value),
+            record(loser, { ...value, asOf: "2025-01-01", factYear: 2025 }),
+          ], iso3);
+          if (later.output.canonical!.sourceId !== loser || later.panel.comparison.choice.code !== "newest") {
+            wrong.push(`${factKey} ${iso3} ${a}/${b}: newer ${loser} gives ${later.panel.comparison.choice.code}`);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(ties > 2_000, `only ${ties} pairs`);
+  assert.deepEqual(wrong.slice(0, 10), []);
+});
+
+test("the order of publishers is the resolver's, branch by branch", () => {
+  // What equal dates cannot show: a first name in the alphabet wins either way.
+  const source = readFileSync(new URL("./resolver.ts", import.meta.url), "utf8");
+  const body = source.slice(source.indexOf("function sourcePrecedenceRank("), source.indexOf("Predicates and helpers"));
+  const ranks = [...body.matchAll(/if \((.+?)\) return (\d);/g)].map(([, when, rank]) => `${when} ${rank}`);
+  assert.deepEqual(ranks, [
+    "isNsoForJurisdiction(row.sourceId, jurisdictionIso3) 0",
+    'row.sourceId === "cia_factbook" 5',
+    'row.sourceId === "wikidata" 4',
+    'row.sourceId === "un_data" 1',
+    'lineage.relationship === "originator" 1',
+    'lineage.relationship === "republisher" 2',
+    'lineage.relationship === "compilation" 3',
+  ]);
+});
+
+test("rank and alphabet are told apart: a renamed record changes an alphabetical choice only", () => {
+  // The UN and the WHO rank equally for infant mortality; un_data comes first.
+  assert.equal(choice("infant_mortality_per_1000", [record("un_data", { factValueNumeric: 5.9 }), record("who_gho", { factValueNumeric: 6.2 })]).code, "alphabetical");
+  assert.equal(choice("infant_mortality_per_1000", [record("un_data", { factValueNumeric: 5.9 }), record("world_bank", { factValueNumeric: 6.2 })]).code, "publisher_order");
+});
+
+test("every choice stays within what its stored reason can mean", () => {
+  const cases: [ChoiceCode, string, FactRow[]][] = [
+    ["only", "population_total", [record("world_bank")]],
+    ["newest", "population_total", [record("world_bank", { asOf: "2025-01-01" }), record("un_data")]],
+    ["publisher_order", "population_total", [record("un_data"), record("world_bank")]],
+    ["alphabetical", "gdp_nominal_usd_billions", [record("world_bank", { factValueNumeric: 80 }), record("imf_weo", { factValueNumeric: 81 })]],
+    ["forecast", "population_total", [record("imf_weo", { valueType: "projected", asOf: "2031-01-01" })]],
+    ["held_back", "population_total", [record("cia_factbook"), record("world_bank", { asOf: "2025-01-01", factValueNumeric: 90_000_000 })]],
+    [
+      "comparable_growth",
+      "gdp_real_growth_rate",
+      [
+        record("world_bank", { factValueNumeric: 2.3, growthMethodology: "annual_yoy" }),
+        record("ibge_br", { factValueNumeric: 1.9, asOf: "2024-06-30", growthMethodology: "four_quarter_accumulated_yoy" }),
+      ],
+    ],
+    ["agreement", "capital", [record("cia_factbook", { factValue: "Sampleton", factValueNumeric: null }), record("wikidata", { factValue: "Sampleton", factValueNumeric: null })]],
+    ["factbook_fixed", "capital", [record("cia_factbook", { factValue: "Sampleton", factValueNumeric: null }), record("wikidata", { factValue: "Old Sampleton", factValueNumeric: null })]],
+    ["factbook_text", "electoral_system", [record("cia_factbook", { factValue: "One", factValueNumeric: null }), record("wikidata", { factValue: "Two", factValueNumeric: null })]],
+    ["other_record", "capital", [record("un_data", { factValue: "One", factValueNumeric: null }), record("wikidata", { factValue: "Two", factValueNumeric: null, wikidataRank: "preferred" })]],
+    ["none", "population_total", [record("cia_factbook", { factValueNumeric: 9e12 })]],
+  ];
+  for (const [expected, factKey, records] of cases) {
+    const { output, panel } = open(factKey, records);
+    assert.equal(panel.comparison.choice.code, expected, `${expected}: ${output.decisionReason}`);
+    assert.ok(CHOICES_BY_REASON[output.decisionReason].includes(expected), `${output.decisionReason} cannot mean ${expected}`);
+  }
+  const tested = new Set(cases.map(([code]) => code));
+  const all = new Set(Object.values(CHOICES_BY_REASON).flat());
+  // A release that kept only its winners never goes through the resolver again.
+  assert.deepEqual([...all].filter((code) => !tested.has(code)), ["legacy"]);
+});
+
+test("a release that kept only its winner says so", () => {
+  const { output } = open("population_total", [record("world_bank")]);
+  const panel = buildFactSourcePanel("population_total", {
+    ...output,
+    decisionReason: "canonical_only_legacy",
+    decisionTrace: [{ code: "canonical_selection", outcome: "canonical_only_legacy_selection", detail: "", sourceIds: [] }],
+  });
+  assert.match(panel.comparison.choice.sentence, /older release/);
+  assert.equal(panel.comparison.steps.length, 1);
+});
+
+test("an estimate published ahead of its data is explained, not called older", () => {
+  const { sentence } = choice("population_total", [
+    record("world_bank", { asOf: "2025-01-01" }),
+    record("cia_factbook", { asOf: "2025-01-01", dataVintageYear: 2024, factValueNumeric: 1_019_000 }),
+  ]);
+  assert.equal(sentence, "The newest measurement. The Factbook also prints 2025, but its estimate rests on 2024 data.");
+});
+
+test("a single measurement is called the only one held just when the Factbook is among the records", () => {
+  assert.equal(choice("population_total", [record("cia_factbook")]).sentence, "The only measurement Civica holds.");
+  assert.equal(choice("population_total", [record("world_bank")]).sentence, "The only measurement in this comparison.");
+});
+
+test("a gap compares measurements printed for the year shown, on one basis, after rounding", () => {
+  const spread = (factKey: string, records: FactRow[]) => open(factKey, records).panel.comparison.spread;
+  const shown = record("world_bank", { asOf: "2025-01-01" });
+
+  const apart = spread("population_total", [shown, record("cia_factbook", { asOf: "2025-01-01", dataVintageYear: 2024, factValueNumeric: 1_019_000 }), record("un_data")]);
+  assert.deepEqual([apart.kind, apart.amount, apart.year, apart.count], ["apart", "1.9%", 2025, 2]);
+
+  assert.equal(spread("population_total", [shown, record("un_data")]).kind, "years");
+  assert.equal(spread("population_total", [shown, record("imf_weo", { asOf: "2031-01-01", valueType: "projected" })]).kind, "alone");
+  assert.equal(spread("birth_rate", [record("un_data", { factValueNumeric: 9.83 }), record("world_bank", { factValueNumeric: 9.84 })]).kind, "same");
+  assert.equal(spread("life_expectancy_years", [record("un_data", { factValueNumeric: 78.29 }), record("cia_factbook", { factValueNumeric: 78.9 })]).amount, "0.6 years");
+  assert.equal(spread("unemployment_rate_pct", [record("ilo_ilostat", { factValueNumeric: 7.5 }), record("cia_factbook", { factValueNumeric: 8.5 })]).amount, "1.0 points");
+  // Dollars of another year are another measure.
+  assert.equal(spread("gdp_per_capita_usd", [record("world_bank", { factValueNumeric: 38_315 }), record("cia_factbook", { factValueNumeric: 32_000 })]).kind, "basis");
+  assert.equal(spread("capital", [record("cia_factbook", { factValue: "A", factValueNumeric: null }), record("wikidata", { factValue: "B", factValueNumeric: null })]).kind, "words");
+});
+
+test("the mark on the page and the card say the same", () => {
+  const records = [record("world_bank", { asOf: "2025-01-01" }), record("cia_factbook", { asOf: "2025-01-01", dataVintageYear: 2024, factValueNumeric: 1_019_000 })];
+  const { output, panel } = open("population_total", records);
+  assert.equal(factSourceRefOf(output).differs, true);
+  assert.equal(panel.comparison.differs, true);
+  assert.equal(factSourceRefOf(output).when, "2025");
+  assert.equal(factSourceRefOf(open("population_total", records.slice(0, 1)).output).differs, false);
+});
+
+test("a record the resolver does not use is kept, explained, and left out of the count and the gap", () => {
+  const { panel } = open("population_total", [
+    record("world_bank"),
+    record("un_data", { status: "demoted", statusReason: "demoted_by_dispute_42", factValueNumeric: 1_500_000 }),
+    record("cia_factbook", { status: "rejected", statusReason: "plausibility_envelope:population_total:9e+12:[0,10000000000]", factValueNumeric: 9_000_000 }),
+  ]);
+  assert.deepEqual(panel.rows.map((row) => row.role), ["shown", "not_used", "not_used"]);
+  assert.equal(panel.comparison.sources, 1);
+  assert.equal(panel.comparison.spread.kind, "alone");
+  const remarks = Object.fromEntries(panel.rows.map((row) => [row.sourceId, row.remark]));
+  assert.equal(remarks.un_data, "A reviewer chose another record");
+  assert.equal(remarks.cia_factbook, "Outside the range this fact can take, 0 to 10,000,000,000");
+});
+
+test("records from one producer say so, and a compilation is never called independent", () => {
+  const { panel } = open("life_expectancy_years", [
+    record("un_data", { factValueNumeric: 78.29 }),
+    record("world_bank", { factValueNumeric: 78.29 }),
+    record("undp_hdi", { factValueNumeric: 78.1, asOf: "2023-01-01" }),
+    record("wikidata", { factValueNumeric: 78, asOf: "2022-01-01" }),
+  ]);
+  assert.deepEqual(
+    panel.rows.map((row) => [row.publisher, row.remark]),
+    [["United Nations", null], ["World Bank", "Repeats the UN’s figure"], ["UNDP", "Same producer as the UN"], ["Wikidata", null]],
+  );
+});
+
+test("figures are read as printed, not as the seven digits the number column keeps", () => {
+  const { panel } = open("population_total", [
+    record("world_bank", { factValue: "341784857", factValueNumeric: 341_784_860, asOf: "2025-01-01" }),
+    record("cia_factbook", { factValue: "338,016,259 (2025 est.)", factValueNumeric: 338_016_260 }),
+    record("imf_weo", { factValue: "347.742", factValueNumeric: 347_742_020, asOf: "2031-01-01", valueType: "projected" }),
+  ]);
+  assert.deepEqual(
+    Object.fromEntries(panel.rows.map((row) => [row.sourceId, row.display])),
+    { world_bank: "341,784,857", cia_factbook: "338,016,259", imf_weo: "347,742,000" },
+  );
+});
+
+test("a coded fact shows its name, never its code", () => {
+  const { panel } = open("vdem_row", [record("vdem", { factValue: "Liberal Democracy", factValueNumeric: 9 })]);
+  assert.equal(panel.rows[0].display, "Liberal Democracy");
+  assert.equal(panel.rows[0].number, null);
+});
+
+test("a publisher's name opens a page, and a data file is offered as a file", () => {
+  const file = "https://population.un.org/wpp/assets/WPP2024.csv.gz";
+  const { panel } = open("population_total", [record("un_data", { sourceUrl: file }), record("cia_factbook", { sourceUrl: "https://www.cia.gov/the-world-factbook/countries/x/" })]);
+  const [un, cia] = panel.rows;
+  assert.deepEqual([un.pageUrl, un.fileUrl], ["https://population.un.org/wpp/", file]);
+  assert.match(cia.pageUrl!, /github\.com\/factbook/);
+});
