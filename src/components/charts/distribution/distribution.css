@@ -209,6 +209,18 @@
     }
   }
 
+  /* Two or three places in the columns of the table that goes with them */
+  .chart-stage > .chart-areas[data-columns] {
+    display: grid;
+    grid-template-columns: repeat(var(--chart-count), minmax(0, 1fr));
+    align-items: end;
+    gap: 0;
+  }
+
+  .chart-areas[data-columns] {
+    --unit: min((100cqi / var(--chart-count) - var(--s-6)) / var(--chart-widest), var(--area-tall) / var(--chart-tallest));
+  }
+
   .chart-areas__name,
   .chart-areas__value {
     font-size: var(--text-13);

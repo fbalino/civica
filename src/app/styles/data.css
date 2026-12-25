@@ -441,6 +441,88 @@
   }
 }
 
+/* Two or three things side by side. The first column is as wide as the words
+   beside a figure, so the rest starts where the figures of the page start. */
+[data-narrow="columns"] .data-table {
+  table-layout: fixed;
+}
+
+[data-narrow="columns"] .data-table :is(th, td) {
+  padding-inline: 0 var(--s-6);
+  overflow-wrap: break-word;
+}
+
+[data-narrow="columns"] .data-table tr > :first-child {
+  width: 25%;
+}
+
+[data-narrow="columns"] .data-table tbody th {
+  color: var(--ink-2);
+  font-weight: var(--weight-text);
+}
+
+[data-narrow="columns"] .data-table thead th {
+  color: var(--ink-1);
+  font-size: var(--text-16);
+}
+
+/* On a phone the things stay side by side, and the row's name stands over them. */
+@container table (max-width: 40rem) {
+  [data-narrow="columns"] :is(table, caption, thead, tbody, th, td) {
+    display: block;
+  }
+
+  [data-narrow="columns"] tr {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--s-3);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  /* A bar is as wide as its column, however narrow that is. */
+  [data-narrow="columns"] .data-table {
+    --bar-cell: 0;
+  }
+
+  [data-narrow="columns"] .data-table tr > :is(th, td, :first-child) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  [data-narrow="columns"] thead {
+    position: sticky;
+    z-index: var(--z-base);
+    top: var(--docked-bar-height, 0);
+    background: var(--surface-page);
+  }
+
+  [data-narrow="columns"] thead tr {
+    padding-block: var(--s-2);
+    border-bottom-color: var(--ink-1);
+  }
+
+  [data-narrow="columns"] .table-scroll thead tr > th {
+    position: static;
+    font-size: var(--text-14);
+  }
+
+  [data-narrow="columns"] .table-scroll thead tr > :first-child {
+    position: absolute;
+    width: var(--hair);
+    height: var(--hair);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-narrow="columns"] .data-table tbody tr > th {
+    grid-column: 1 / -1;
+    margin-bottom: var(--s-1);
+    font-size: var(--text-13);
+  }
+}
+
 /* ── The rest of a list ─────────────────────────────────────────────── */
 .pagination {
   display: flex;

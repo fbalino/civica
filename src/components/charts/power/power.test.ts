@@ -231,6 +231,9 @@ test("seats are one size across the figures of a comparison", () => {
     render(h(SeatChart, { ...text, chambers: [senate], alongside: [house] })),
   ];
   assert.deepEqual(vars(first), vars(second));
+  // A small arc may not hold the number of seats, so it stands with the name.
+  assert.match(words(second), /Senate 31 seats/);
+  assert.doesNotMatch(second, /seat-chamber__count/);
   // Only its own chamber is drawn.
   assert.equal(seatsOf(second, "fa"), 16);
   assert.doesNotMatch(second, /National Party/);

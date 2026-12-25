@@ -44,6 +44,11 @@
     justify-content: center;
   }
 
+  /* One figure of several in columns: the list keeps the width of its column. */
+  .seat-chart__chambers[data-count="column"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .seat-chamber + .seat-chamber {
     margin-top: var(--s-8);
   }
@@ -178,6 +183,17 @@
   .seat-list > li > span:last-child {
     color: var(--ink-2);
     text-align: end;
+  }
+
+  /* Three chambers side by side on a tablet: the names need the room. The table has the shares. */
+  @container chart (max-width: 239.98px) {
+    .seat-list > li {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .seat-list > li > span:last-child {
+      display: none;
+    }
   }
 
   .seat-label {

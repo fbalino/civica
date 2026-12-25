@@ -14,6 +14,7 @@ import {
   type Measure,
   type PartyPosition,
 } from "@/components/charts/distribution";
+import { CHART_CATEGORICAL } from "@/lib/charts";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
@@ -272,6 +273,18 @@ function Areas() {
   );
 }
 
+function AreaColumns() {
+  return (
+    <AreaCompare
+      columns
+      title="Bolivia is 6.2 times the size of Uruguay"
+      description="Total area in km². Each place stands over its own column of a table."
+      source={FactbookSource}
+      rows={DATA.southAmerica.filter(({ slug }) => ["uruguay", "bolivia"].includes(slug)).map(({ slug, name, area }, i) => ({ id: slug, label: name, area, iso3: jurisdictionOf(slug), color: CHART_CATEGORICAL[i] }))}
+    />
+  );
+}
+
 /* Invented parties. V-Party values stay out until their reuse terms are settled. */
 const NAMED: [country: string, name: string, x: number, y: number, codedYear: number][] = [
   ["Alder", "Workers’ Front", -1.9, 0.07, 2019],
@@ -409,7 +422,10 @@ export const distribution: RegistryGroup = {
       file: "src/components/charts/distribution/AreaCompare.tsx",
       purpose: "Sizes of countries as their own outlines on one scale, or of anything else as squares.",
       rule: "Only for land or another real area. A reader judges squares poorly, so every value is printed.",
-      examples: [{ state: "Smallest to largest", wide: true, show: <Areas /> }],
+      examples: [
+        { state: "Smallest to largest", wide: true, show: <Areas /> },
+        { state: "columns, each place in the colour it has on its page", wide: true, show: <AreaColumns /> },
+      ],
     },
     {
       name: "ScreeChart",

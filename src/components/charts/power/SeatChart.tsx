@@ -47,9 +47,9 @@ export function SeatChart({ chambers, form = "hemicycle", alongside = [], ...tex
   return (
     <ChartFigure {...text} table={table} marks={marks} offChart={problems} dimOthers>
       <div className="seat-chart">
-        <div className="seat-chart__chambers" data-count={alongside.length > 0 ? undefined : plans.length} data-form={form} style={style}>
+        <div className="seat-chart__chambers" data-count={alongside.length > 0 ? "column" : plans.length} data-form={form} style={style}>
           {readings.map((reading, i) => (
-            <ChamberDrawing key={reading.id} id={`${base}${i}`} reading={reading} plan={plans[i]} colorOf={colorOf} />
+            <ChamberDrawing key={reading.id} id={`${base}${i}`} reading={reading} plan={plans[i]} colorOf={colorOf} countBeside={alongside.length > 0 || plans[i].plan.hollow === null} />
           ))}
         </div>
       </div>
@@ -57,7 +57,8 @@ export function SeatChart({ chambers, form = "hemicycle", alongside = [], ...tex
   );
 }
 
-function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"] }) {
+/** `countBeside`: the number of seats stands with the name, where the arc may be too small to hold it. */
+function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf, countBeside }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"]; countBeside: boolean }) {
   const { name, total } = reading;
   const count = `${formatChartValue(total)} ${total === 1 ? "seat" : "seats"}`;
   const groups = drawnBlocs(reading).map((bloc) => ({
@@ -75,7 +76,7 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
     <div className="seat-chamber" style={style}>
       <div className="seat-chamber__name">
         {name}
-        {plan.hollow ? null : <span> {count}</span>}
+        {countBeside ? <span> {count}</span> : null}
       </div>
       <div className="seat-chamber__stage">
         <div className="seat-chamber__drawing">
@@ -97,7 +98,7 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
             <Bracket plan={plan} reading={reading} />
           </svg>
           <div aria-hidden="true">
-            {plan.hollow ? (
+            {plan.hollow && !countBeside ? (
               <span className="seat-chamber__count" style={{ ...place(plan, { x: plan.hollow.cx, y: plan.height }), "--seats-hollow": plan.hollow.radius } as CSSProperties}>
                 <b>{formatChartValue(total)}</b> {total === 1 ? "seat" : "seats"}
               </span>

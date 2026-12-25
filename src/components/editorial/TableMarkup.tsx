@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
-import type { ReactNode, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 import type { Sort, SortValue } from "@/lib/ui/table-order";
 
@@ -26,7 +26,7 @@ export interface TableMarkupProps {
   caption: string;
   captionHidden?: boolean;
   compact?: boolean;
-  narrow: "scroll" | "stack";
+  narrow: "scroll" | "stack" | "columns";
   headings: readonly TableHeading[];
   lines: readonly TableLine[];
   /** Rows after this many wait for "Show more". Without scripts they show. */
@@ -41,19 +41,19 @@ export interface TableMarkupProps {
 const SORT_ICON = { ascending: ArrowUp, descending: ArrowDown };
 
 /**
- * What DataTable draws. In a stacked table the roles repeat what the elements
- * already mean, because it is not laid out as a table and some browsers then
+ * What DataTable draws. Where a phone lays the rows out anew the roles repeat what the elements
+ * already mean, because it is then not laid out as a table and some browsers
  * forget that it is one. A cell carries only the attributes it has: a long
  * table drawn on the server sends every one of them twice.
  */
 export function TableMarkup({ caption, captionHidden = false, compact = false, narrow, headings, lines, inSight = Infinity, sort, onSort, bodyRef, sortControl }: TableMarkupProps) {
-  const role = (name: string) => (narrow === "stack" ? { role: name } : null);
+  const role = (name: string) => (narrow === "scroll" ? null : { role: name });
   const cellProps = ({ numeric, priority }: TableHeading) => ({
     ...(numeric ? { className: "num" } : null),
     ...(priority === 1 ? null : { "data-priority": priority }),
   });
   return (
-    <div className="table-frame" data-narrow={narrow}>
+    <div className="table-frame" data-narrow={narrow} style={narrow === "columns" ? ({ "--columns": headings.length - 1 } as CSSProperties) : undefined}>
       {narrow === "stack" ? sortControl : null}
       {headings.some((heading) => heading.priority > 1) ? (
         <label className="table-frame__all">

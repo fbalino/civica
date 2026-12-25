@@ -644,6 +644,12 @@
      "name": "color",
      "type": "string",
      "default": "CHART_AMOUNT"
+    },
+    {
+     "name": "stacked",
+     "type": "boolean",
+     "default": "false",
+     "note": "The bar under its words, for long names in a narrow column."
     }
    ]
   },
@@ -672,6 +678,12 @@
      "name": "selected",
      "type": "string",
      "note": "The place the others are measured against."
+    },
+    {
+     "name": "columns",
+     "type": "boolean",
+     "default": "false",
+     "note": "In columns of one width, for two or three places whose tables stand in the same columns."
     },
     {
      "name": "format",
@@ -1410,9 +1422,9 @@
     },
     {
      "name": "narrow",
-     "type": "\"scroll\" | \"stack\"",
+     "type": "\"scroll\" | \"stack\" | \"columns\"",
      "default": "\"scroll\"",
-     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row."
+     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row. `columns` keeps two or three things side by side, with the name of the row above them. On a wide page its columns are equal and start where a figure does, so tables and figures of one comparison line up."
     },
     {
      "name": "compact",

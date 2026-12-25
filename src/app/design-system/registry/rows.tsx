@@ -75,6 +75,7 @@ export const rows: RegistryGroup = {
       rule: "For a handful of values inside a row. Give 100 as the end for percentages. For a figure of its own, use BarList.",
       examples: [
         { state: "Percentages", show: <AmountBars max={100} rows={[{ name: "Male", value: 98.6, text: "98.6%" }, { name: "Female", value: 99.2, text: "99.2%" }]} /> },
+        { state: "stacked, for long names in a narrow column", show: <div className="ds-narrow"><AmountBars stacked max={100} rows={[{ name: "Household consumption expenditure", value: 66.8, text: "66.8%" }, { name: "Government consumption", value: 18.4, text: "18.4%" }]} /></div> },
         { state: "Some below zero", show: <AmountBars max={100} rows={[{ name: "Household consumption", value: 66.8, text: "66.8%" }, { name: "Imports", value: -22.9, text: "−22.9%" }]} /> },
       ],
     },

@@ -143,6 +143,33 @@
     }
   }
 
+  .amount-bars--stacked li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--s-half);
+    padding-block: var(--s-1);
+  }
+
+  .amount-bars--stacked .chart-svg {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  /* Three things side by side on a phone: the amount goes under its name, too. */
+  @container amount-bars (max-width: 12rem) {
+    .amount-bars--stacked li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .amount-bars--stacked b {
+      grid-row: 2;
+      text-align: start;
+    }
+
+    .amount-bars--stacked .chart-svg {
+      grid-row: 3;
+    }
+  }
+
   .amount-bars .chart-svg {
     width: 100%;
     height: var(--inline-bar);
