@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
 import { SeatChart, type Chamber } from "@/components/charts/power";
+import { readChamber } from "@/components/charts/power/chamber";
 import { DefinitionRows, type DefinitionRow } from "@/components/editorial/DefinitionRows";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { Note, Notice } from "@/components/editorial/Notice";
@@ -49,6 +50,7 @@ export async function FactbookLegislature({
   const chambers = data ? [data.lower, ...(data.upper ? [data.upper] : [])] : [];
   const drawn = chambersOfLegislature(data);
   const answer = chamberAnswer(drawn);
+  const hasParties = drawn.some((chamber) => readChamber(chamber).held !== null);
   const governing = chambers.flatMap((chamber) =>
     chamber.parties.filter(({ id }) => chamber.governingPartyIds.includes(id)).map(({ name }) => name),
   );
@@ -106,7 +108,7 @@ export async function FactbookLegislature({
           description={
             <>
               {answer ? <p>{answer.detail}</p> : null}
-              <p>One dot is one seat, at the same size in both chambers. A party without a recorded colour takes one of Civica&rsquo;s.</p>
+              <p>One dot is one seat{drawn.length > 1 ? ", at the same size in both chambers" : ""}.{hasParties ? " A party without a recorded colour takes one of Civica\u2019s." : null}</p>
               {governing.length > 0 ? <p>Recorded as in government: {joinWords([...new Set(governing)])}.</p> : null}
             </>
           }
@@ -114,10 +116,7 @@ export async function FactbookLegislature({
           source={
             <>
               {chambers.map((chamber) => (
-                <Fragment key={chamber.id}>
-                  {chambers.length > 1 ? `${chamber.name}. ` : null}
-                  <ChamberSource chamber={chamber} />
-                </Fragment>
+                <ChamberSource key={chamber.id} chamber={chamber} named={chambers.length > 1} />
               ))}
             </>
           }
