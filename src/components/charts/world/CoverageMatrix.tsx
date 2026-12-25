@@ -36,6 +36,9 @@ const GAP_STEPS = [
 /** Every cell has a line around it and prints its number, so one missing record can be a whisper. */
 const COLORS = [undefined, ...CHART_TINTS, CHART_SEQUENTIAL[1], CHART_SEQUENTIAL[3]];
 
+/** Groups that fit as columns on a phone. */
+const SIDE_BY_SIDE = 7;
+
 /** 0 when nothing is missing, then 1 to 4 by the share that is. */
 export const gapStep = (missing: number, size: number): number =>
   missing === 0 ? 0 : GAP_STEPS.findIndex(({ upTo }, i) => i > 0 && missing / size <= upTo + 1e-9);
@@ -43,7 +46,8 @@ export const gapStep = (missing: number, size: number): number =>
 /**
  * What a collection still lacks, by group and field. The shade and the number
  * are both what is missing, so a full collection is a blank grid. It grades
- * the records, not the groups. The narrow layout turns the grid on its side.
+ * the records, not the groups. The narrow layout turns the grid on its side,
+ * unless there are too many groups to stand beside one another.
  */
 export function CoverageMatrix({ unit, groupLabel, groups, fields, ...text }: CoverageMatrixProps) {
   const cells = groups.flatMap((group, row) =>
@@ -78,7 +82,7 @@ export function CoverageMatrix({ unit, groupLabel, groups, fields, ...text }: Co
         ],
       }))}
     >
-      <div className="world-matrix" style={{ "--world-groups": groups.length, "--world-fields": fields.length } as CSSProperties} aria-hidden="true">
+      <div className="world-matrix" data-turns={groups.length <= SIDE_BY_SIDE ? "" : undefined} style={{ "--world-groups": groups.length, "--world-fields": fields.length } as CSSProperties} aria-hidden="true">
         {fields.map((field, column) => (
           <div key={field.id} className="world-matrix__field" style={{ "--world-at": column + 2 } as CSSProperties}>{field.label}</div>
         ))}

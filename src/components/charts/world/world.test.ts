@@ -121,6 +121,13 @@ const matrix = (held: number) =>
     }),
   );
 
+test("a matrix turns on its side for a phone only while its groups fit beside one another", () => {
+  const groups = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `g${i}`, label: `Group ${i}`, size: 3, held: { one: 2 } }));
+  const draw = (count: number) => render(h(CoverageMatrix, { title: "A finding", description: "What is drawn.", source: "Civica.", unit: "facts", groupLabel: "Subject", groups: groups(count), fields: [{ id: "one", label: "On record" }] }));
+  assert.match(draw(6), /world-matrix" data-turns/);
+  assert.doesNotMatch(draw(11), /data-turns/);
+});
+
 test("the matrix prints and shades what is missing, and its table what is held", () => {
   assert.match(matrix(34), /data-step="3"[^>]*><i[^>]*><\/i><span[^>]*>20<\/span>/);
   assert.match(tableOf(matrix(34)), /Africa 54 34/);

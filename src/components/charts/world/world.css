@@ -616,11 +616,11 @@
   }
 
   @container chart (max-width: 619.98px) {
-    .world-matrix {
+    .world-matrix[data-turns] {
       grid-template-columns: minmax(var(--world-field-column), 1fr) repeat(var(--world-groups), minmax(max-content, 1fr));
     }
 
-    .world-matrix__field {
+    [data-turns] > .world-matrix__field {
       grid-row: var(--world-at);
       grid-column: 1;
       align-self: center;
@@ -629,7 +629,7 @@
       text-align: left;
     }
 
-    .world-matrix__group {
+    [data-turns] > .world-matrix__group {
       grid-row: 1;
       grid-column: var(--world-at);
       align-self: end;
@@ -639,19 +639,19 @@
       text-align: center;
     }
 
-    .world-matrix__group > [data-short] {
+    [data-turns] > .world-matrix__group > [data-short] {
       display: inline;
     }
 
-    .world-matrix__group > [data-full] {
+    [data-turns] > .world-matrix__group > [data-full] {
       display: none;
     }
 
-    .world-matrix__size {
+    [data-turns] > .world-matrix__size {
       display: block;
     }
 
-    .world-matrix__cell {
+    [data-turns] > .world-matrix__cell {
       grid-row: var(--world-column);
       grid-column: var(--world-row);
       min-width: var(--world-cell-min);
@@ -661,7 +661,7 @@
 
   /* Too narrow for the heads side by side: stand them up. */
   @container chart (max-width: 339.98px) {
-    .world-matrix__group {
+    [data-turns] > .world-matrix__group {
       justify-self: center;
       writing-mode: vertical-rl;
       transform: rotate(180deg);
