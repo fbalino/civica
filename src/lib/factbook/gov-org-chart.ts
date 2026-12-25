@@ -35,7 +35,7 @@ import {
   isUnlistedRosterOffice,
   publishedTermStartDate,
 } from "@/lib/factbook/cabinet-roster";
-import { officeTitle } from "@/lib/country/leaders";
+import { highestOf, isOvertaken, officeTitle, partyInOffice } from "@/lib/country/leaders";
 import { POST_WORDS, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 import { titleCaseTitle } from "@/lib/text/title-case";
 
@@ -155,6 +155,8 @@ export interface BuildGovStructureInput {
   isQid?: (name: string) => boolean;
   /** The two highest posts as every page reads them. Without it the raw rows stand. */
   posts?: TopPosts;
+  /** The day printed on the roster of the other posts. */
+  rosterDay?: string | null;
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
@@ -235,7 +237,7 @@ function compareHolders(a: CurrentHolder, b: CurrentHolder): number {
  * both names where the sources differ, everybody who holds the post together,
  * or nobody once the term is over.
  */
-function readTopPosts({ offices, currentTerms }: BuildGovStructureInput, posts: TopPosts): Pick<BuildGovStructureInput, "offices" | "currentTerms"> & { told: GovRole[] } {
+function readTopPosts({ offices, currentTerms, rosterDay = null }: BuildGovStructureInput, posts: TopPosts): Pick<BuildGovStructureInput, "offices" | "currentTerms"> & { told: GovRole[] } {
   const told: GovRole[] = [];
   const replaced = new Set<string>();
   for (const type of Object.keys(POST_WORDS) as TopPost[]) {
@@ -253,10 +255,21 @@ function readTopPosts({ offices, currentTerms }: BuildGovStructureInput, posts: 
       party: (!post?.other && post?.holder.party) || undefined,
       rank: 0,
       vacant: !post,
-      ...(post?.other ? { differ: true } : null),
+      ...(post?.other || post?.instead ? { differ: true } : null),
     });
   }
-  return { offices: offices.filter(({ id }) => !replaced.has(id)), currentTerms: currentTerms.filter(({ term }) => !replaced.has(term.officeId)), told };
+  // The Factbook gives one person both posts under one title: one card, as for the raw rows.
+  const [first, second] = told;
+  if (first?.holderName && first.holderName === second?.holderName) told.splice(0, 2, { ...first, title: "Head of State and Government" });
+  // An older roster can list a president as the vice president they were.
+  const highest = highestOf(Object.values(posts));
+  const officeOf = new Map(offices.map((office) => [office.id, office]));
+  const left = currentTerms.filter(({ term, person }) => {
+    const office = officeOf.get(term.officeId);
+    return office && isOvertaken({ personName: person.name, officeName: office.name, officeType: office.officeType }, highest, rosterDay);
+  });
+  for (const { term } of left) if (!currentTerms.some((other) => other.term.officeId === term.officeId && !left.includes(other))) replaced.add(term.officeId);
+  return { offices: offices.filter(({ id }) => !replaced.has(id)), currentTerms: currentTerms.filter((each) => !replaced.has(each.term.officeId) && !left.includes(each)), told };
 }
 
 // ─── Builder ─────────────────────────────────────────────────────────────────
@@ -295,7 +308,7 @@ export function buildGovStructure(
           t.term.startDate ?? null,
         ),
       ),
-      party: t.term.partyName ?? undefined,
+      party: partyInOffice(t.term.partyName ?? null, t.term.startDate ? String(yearOf(t.term.startDate)) : null) ?? undefined,
       partyColor: t.term.partyColor ?? undefined,
     });
     holdersByOffice.set(t.term.officeId, list);
@@ -559,6 +572,7 @@ export function buildOrgChartFromGovernmentStructure(
   offices: GovOfficeInput[],
   currentTerms: GovTermInput[],
   posts?: TopPosts,
+  rosterDay?: string | null,
 ): GovStructure | null {
-  return buildGovStructure({ bodies, offices, currentTerms, posts });
+  return buildGovStructure({ bodies, offices, currentTerms, posts, rosterDay });
 }

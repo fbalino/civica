@@ -16,7 +16,8 @@ import {
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
-import { factbookNames, lapsedInWords, lapsedPosts, POST_WORDS, topPosts } from "@/lib/country/top-posts";
+import { highestOf } from "@/lib/country/leaders";
+import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, topPosts } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
@@ -57,15 +58,25 @@ export default async function WorldLeadersDirectoryPage() {
   const read = [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].map(([id, own]) => {
     const government = factbook.get(id)?.government;
     const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), government, today);
-    return { id, slug: own[0].jurisdictionSlug, name: own[0].jurisdictionName, named: factbookNames(posts), lapsed: lapsedPosts(posts, government, today) };
+    return { id, slug: own[0].jurisdictionSlug, name: own[0].jurisdictionName, posts, named: factbookNames(posts), lapsed: lapsedPosts(posts, government, today) };
   });
   const named = new Map(read.map(({ slug, named: names }) => [slug, names]));
   // Somebody whose term is over leads nobody: the country is named under the list instead.
   const lapsed = read.filter((place) => place.lapsed.length > 0);
-  const inOffice = rows.filter(({ jurisdictionId, officeType }) => !lapsed.some((place) => place.id === jurisdictionId && place.lapsed.some(({ type }) => type === officeType)));
+  const older = new Map(read.flatMap(({ id, posts }) => (posts.head_of_state?.outdated ? [[id, posts.head_of_state.outdated] as const] : [])));
+  const inOffice = rows.filter(({ jurisdictionId, officeType }) => !(officeType === "head_of_government" && older.has(jurisdictionId)) && !lapsed.some((place) => place.id === jurisdictionId && place.lapsed.some(({ type }) => type === officeType)));
   const counts = leaderDirectoryCountSummary(inOffice);
-  const entries = leaderDirectoryEntries(inOffice).map((entry) => {
-    const otherwise = named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [];
+  const jurisdictionOf = new Map(read.map(({ id, slug }) => [slug, id]));
+  const postsOf = new Map(read.map(({ id, posts }) => [id, posts]));
+  /** The Factbook's day for the same person, which confirms or corrects a first of the month. */
+  const dayOf = ({ jurisdictionId, officeType, personName }: LeaderDirectoryRow) => {
+    const post = postsOf.get(jurisdictionId)?.[officeType] ?? null;
+    return highestOf([post]).find(({ person }) => personName.startsWith(person))?.since ?? null;
+  };
+  const entries = leaderDirectoryEntries(inOffice, dayOf).map((entry) => {
+    const otherwise = [...new Set(named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [])];
+    const outdated = entry.offices.some(({ type }) => type === "head_of_state") ? older.get(jurisdictionOf.get(entry.jurisdictionSlug) ?? "") : undefined;
+    if (outdated) otherwise.push(outdatedInWords(outdated));
     return otherwise.length > 0 ? { ...entry, otherwise } : entry;
   });
   const contradicted = [...named.values()].filter((posts) => posts.length > 0).length;

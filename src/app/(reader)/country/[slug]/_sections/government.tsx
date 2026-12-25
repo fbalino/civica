@@ -127,7 +127,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
       ) : null}
       {people.length > 0 ? (
         <FigureSection
-          title="The cabinet"
+          title={people.length === 1 ? "Also in the government" : "The cabinet"}
           notes={
             <p>
               {isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}

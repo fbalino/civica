@@ -75,6 +75,8 @@ export interface FactbookPost {
   since: string | null;
   /** The last day of the term, for posts the source gives a period: "2026-03-31". */
   until: string | null;
+  /** The others it names for a post they hold together: "and Co-prince Archbishop Ana Sample". */
+  together?: readonly Pick<FactbookPost, "person" | "since">[];
 }
 
 /** The words a post can end with, as the Factbook prints them. */
@@ -132,7 +134,22 @@ export function postOf(government: unknown, field: "chief of state" | "head of g
   const [who, since = ""] = line.split(/\s*\(since /);
   const read = titleAndName(who.replace(/^co-chiefs of state /, ""));
   if (!read || /^(?:Vice|Deputy)\b/.test(read.title) || !isName(read.name)) return null;
-  return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null };
+  const together = coHolders(read.title, text);
+  return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null, ...(together.length > 0 ? { together } : null) };
+}
+
+/** An honorific between the post and the name: "Co-prince Archbishop Joan-Enric VIVES i Sicilia". */
+const CLERICAL = /^(?:Archbishop|Bishop) /;
+
+/** The other holders of a "co-" post, each under the same title in a clause of its own. */
+function coHolders(title: string, text: string): Pick<FactbookPost, "person" | "since">[] {
+  if (!/^co-/i.test(title)) return [];
+  return text.split(/\s*;\s*/).slice(1).flatMap((clause) => {
+    const [who, since = ""] = clause.replace(/^and /, "").split(/\s*\(since /);
+    const name = who.startsWith(`${title} `) ? who.slice(title.length + 1).replace(CLERICAL, "") : "";
+    // "Vives i Sicilia": the Catalan "i" joins two family names.
+    return name && isName(name.replace(/ i (?=\p{Lu})/gu, " ")) ? [{ person: personInWords(name), since: whenIn(since) }] : [];
+  });
 }
 
 export interface FactbookChamber {

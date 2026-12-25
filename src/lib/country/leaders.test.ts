@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cabinetOf, lastChange, postToday, postWithoutPlace, roleInWords, type LeaderRow } from "./leaders";
+import { cabinetOf, isOvertaken, lastChange, postToday, postWithoutPlace, roleInWords, settlePosts, startAsKnown, type LeaderRow } from "./leaders";
 
 const EDITION = "2026-01-23";
 const row = (personName: string, startDate: string | null, more: Partial<LeaderRow> = {}): LeaderRow => ({ personName, startDate, officeName: "Prime Minister of Ardenia", officeType: "head_of_government", partyName: null, endDate: null, isCurrent: true, ...more });
@@ -74,6 +74,46 @@ test("the record before is one that came earlier in the same post", () => {
 test("posts and roles read without the place and without abbreviations", () => {
   assert.deepEqual(["monarch of Ardenia", "Prime Minister of the State of Ardenia", "President of the Council of Ministers", "Head of Government"].map(postWithoutPlace), ["Monarch", "Prime Minister", "President of the Council of Ministers", "Head of Government"]);
   assert.deepEqual(["Min. of Labor & Social Affairs", "Vice Pres.", "Min. for the Environment", "Min. Without Portfolio", "Sec. of State for Defense"].map(roleInWords), ["Labor and Social Affairs", "Vice President", "Environment", "Minister Without Portfolio", "Secretary of State for Defense"]);
+});
+
+test("holders of a co-post from different days all stand, and the last to come is the last change", () => {
+  const rows = [row("Ana Sample", "2025-03-09", { officeType: "head_of_state", officeName: "French co-prince of Ardenia" }), row("Tom Example", "2017-05-01", { officeType: "head_of_state", officeName: "French co-prince of Ardenia" })];
+  const printed = (second: string) => ({ title: "Co-prince", person: "Tom Example", since: "2017-05-14", until: null, together: [{ person: second, since: "2025-03-09" }] });
+  const agreed = postToday(rows, "head_of_state", printed("Ana Sample"), EDITION);
+  assert.deepEqual([agreed?.holder.person, agreed?.instead, agreed?.each?.map(({ since }) => since)], ["Tom Example and Ana Sample", undefined, ["2017-05-14", "2025-03-09"]]);
+  assert.deepEqual([lastChange([agreed])?.holder.person, lastChange([agreed])?.holder.since], ["Ana Sample", "2025-03-09"]);
+  // Where the Factbook names somebody else for one of them, nobody can say when the post last changed.
+  assert.equal(lastChange([postToday(rows, "head_of_state", printed("Mia Other"), EDITION)]), null);
+});
+
+test("a start is no more exact than the record knows it", () => {
+  assert.deepEqual([startAsKnown("2024-01-01"), startAsKnown("2024-01-01", "2024-01-22"), startAsKnown("2023-01-01", "2023-01-01"), startAsKnown("2017-05-01", "2017-05-14"), startAsKnown("2017-05-01"), startAsKnown("2017-05-14"), startAsKnown(null)], ["2024", "2024", "2023-01-01", "2017-05", "2017-05-01", "2017-05-14", null]);
+  const dated = today([row("Ana Sample", "2024-01-01")], "Ana Sample", "2024-01-22");
+  assert.deepEqual([dated?.holder.since, dated?.datedBy], ["2024-01-22", "cia"]);
+  // Known only to the year, the one post may have changed hands after the other.
+  assert.equal(lastChange([today([row("Ana Sample", "2024-01-01")], null), today([row("Tom Example", "2024-06-01")], null)]), null);
+});
+
+test("an older president is told as an old record, and never as a second one", () => {
+  const post = (person: string, since: string, title = "President of Ardenia") => postToday([row(person, since, { officeName: title })], "head_of_government", null, EDITION);
+  const { head, state } = settlePosts(post("Ana Sample", "2016-04-06"), post("Tom Example", "2026-05-24"));
+  assert.deepEqual([head, state?.holder.person, state?.outdated?.holder.person], [null, "Tom Example", "Ana Sample"]);
+  // A prime minister in office before the president is no contradiction.
+  assert.equal(settlePosts(post("Ana Sample", "2016-04-06", "Prime Minister of Ardenia"), post("Tom Example", "2026-05-24")).head?.holder.person, "Ana Sample");
+});
+
+test("a roster row its holder has left for a higher post is no post of today", () => {
+  const seat = (personName: string, officeName: string, officeType = "cabinet") => row(personName, null, { officeName, officeType });
+  const rows = [seat("Guy SAMPLE", "Vice Pres.", "deputy_head"), seat("Ana Example", "Min. of Finance"), seat("Leo Third", "Min. of Health")];
+  const highest = [{ person: "Guy Sample", post: "President", party: null, since: "2026-01-01" }, { person: "Ana Example", post: "Prime Minister", party: null, since: "2026-02-01" }];
+  assert.deepEqual(cabinetOf(rows, highest, "2025-04-10").map(({ person }) => person), ["Leo Third"]);
+  // On a roster made since, a prime minister can hold a ministry too, but no president is a vice president.
+  assert.deepEqual(cabinetOf(rows, highest, "2026-06-01").map(({ person }) => person), ["Ana Example", "Leo Third"]);
+  // The highest posts are told from dated sources: an older roster adds no second president. Those of other bodies stay.
+  const official = (officeName: string) => isOvertaken(seat("Eva Else", officeName, "official"), highest, "2025-04-10");
+  assert.deepEqual(["Pres., Swiss Confederation", "Head of Govt.", "Head of State (Co-Prince)", "Pres., Senate", "Pres., Supreme Court", "Chair, Swiss National Bank"].map(official), [true, true, true, false, false, false]);
+  // A single name in common is not the same person.
+  assert.equal(cabinetOf([seat("Ana Sample", "Vice Pres.", "deputy_head")], highest, "2025-04-10").length, 1);
 });
 
 test("a cabinet is the current one, without the two highest posts", () => {

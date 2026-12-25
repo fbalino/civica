@@ -14,11 +14,12 @@ import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
 import { writtenDate } from "@/lib/country/dates";
 import { measureSeries } from "@/lib/country/evidence";
 import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes } from "@/lib/country/factbook-government";
-import { cabinetOf, postToday, type Holder, type PostToday } from "@/lib/country/leaders";
+import { cabinetOf, highestOf, type Holder, type PostToday } from "@/lib/country/leaders";
 import { officialNames } from "@/lib/country/names";
 import { readGovernment } from "@/lib/country/powers";
 import { remarksOn } from "@/lib/country/remarks";
 import { capitalsInWords, peopleInWords, placeInWords } from "@/lib/country/sentence";
+import { topPosts } from "@/lib/country/top-posts";
 import { getCountryBounds } from "@/lib/data/country-bounds";
 import { getCountryGallery, wikimediaUrl } from "@/lib/data/country-photos";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
@@ -148,8 +149,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   // Who holds the two highest posts, from both sources that name them.
   const leaders = atlasSurfaceQueryValue(leadersResult) ?? [];
   const chief = postOf(government, "chief of state");
-  const head = postToday(leaders, "head_of_government", postOf(government, "head of government"), CIA_FACTBOOK_RETRIEVED_AT, today);
-  const state = postToday(leaders, "head_of_state", chief, CIA_FACTBOOK_RETRIEVED_AT, today);
+  const { head_of_government: head, head_of_state: state } = topPosts(leaders, government, today);
   const reading = readGovernment(government, { headOfState: state ? inBox(state) : undefined, headOfGovernment: head ? inBox(head) : undefined, headOfGovernmentPost: head?.holder.post, onePerson: head !== null && state !== null && head.holder.person === state.holder.person });
   const remarks = remarksOn(government);
   const related = COVERED_IN_PARTS[slug] ?? [];
@@ -244,7 +244,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   };
   const parts = [
     governmentSection(
-      { name, slug, government, reading, remarks: remarks.others, isOwnState, posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders, [head, state].flatMap((post) => (post ? [post.holder.person] : []))), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
+      { name, slug, government, reading, remarks: remarks.others, isOwnState, posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders, highestOf([head, state]), roster?.rosterUpdated ?? null), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
       cite,
     ),
     legislatureSection({ name, slug, chambers, seatSources, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),

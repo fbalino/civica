@@ -12,6 +12,7 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceText } from "@/components/editorial/SourceText";
 import { Tag } from "@/components/editorial/Tag";
 import { plain } from "@/lib/almanac/find";
+import { writtenDate } from "@/lib/country/dates";
 import type { EntryNameForm, LeaderEntry, LeaderEntryOffice } from "@/lib/leaders/directory";
 import { comparePublicLabels, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
@@ -60,10 +61,10 @@ function Since({ since, offices }: { since: string; offices: readonly LeaderEntr
   const others = offices.filter(({ startDate }) => startDate !== since);
   return (
     <>
-      {formatPublicDate(since, "long")}
+      {writtenDate(since)}
       {others.map(({ type, startDate }) => (
         <span key={type} className="data-table__meta">
-          {startDate ? `${ROLE[type]} since ${formatPublicDate(startDate, "long")}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
+          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
         </span>
       ))}
     </>

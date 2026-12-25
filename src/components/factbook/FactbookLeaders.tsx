@@ -12,7 +12,7 @@ import {
 } from "@/lib/factbook/cabinet-roster";
 import {
   formatRosterDate,
-  getCabinetRosterProvenance,
+  type CabinetRosterProvenance,
 } from "@/lib/factbook/cabinet-roster-provenance";
 import {
   buildOtherOfficeBranches,
@@ -22,8 +22,9 @@ import {
   type PersonMedia,
 } from "@/lib/factbook/leader-branches";
 import { tenureFinding } from "@/lib/country/data-findings";
-import { officeTitle } from "@/lib/country/leaders";
-import { factbookNames, lapsedInWords, lapsedPosts, POST_WORDS, topPosts } from "@/lib/country/top-posts";
+import { writtenDate } from "@/lib/country/dates";
+import { highestOf, isOvertaken, officeTitle, partyInOffice, sharedTitle, startAsKnown } from "@/lib/country/leaders";
+import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
@@ -52,6 +53,8 @@ interface FactbookLeadersProps {
   retrievedAt?: string | null;
   /** The Factbook's lines on the two highest posts, to read beside the record. */
   factbook: unknown;
+  /** The roster of the other posts. Null where there is none, or it could not be read: then nothing is said of where they come from. */
+  roster: CabinetRosterProvenance | null;
   /** A route-level prefetch preserves an outage separately from an empty roster. */
   initialRows?: LeaderRow[] | null;
 }
@@ -108,6 +111,7 @@ export async function FactbookLeaders({
   countrySlug,
   retrievedAt,
   factbook,
+  roster,
   initialRows,
 }: FactbookLeadersProps) {
   let rows: LeaderRow[];
@@ -150,10 +154,16 @@ export async function FactbookLeaders({
   const named = factbookNames(posts);
   // Somebody whose term is over is no longer in office, and nobody on record followed.
   const lapsed = lapsedPosts(posts, factbook, today);
-  const groups = groupByPerson(rows);
-  // Soft-fails to null: a lookup outage drops the roster credit, never the
-  // section, and never produces a claim about where the offices came from.
-  const roster = await getCabinetRosterProvenance({ jurisdictionId });
+  const highest = highestOf(Object.values(posts));
+  /** A post Wikidata gives to a body, where the Factbook names a person: that person stands here, under the Factbook's name. */
+  const bodies = (Object.keys(posts) as TopPost[]).flatMap((type) => (posts[type]?.body ? [{ type, body: posts[type].body, holder: posts[type].holder }] : []));
+  const outdated = posts.head_of_state?.outdated;
+  const groups = groupByPerson(
+    [
+      ...bodies.map(({ type, holder }): LeaderRow => ({ personName: holder.person, officeName: holder.post, officeType: type, partyName: null, partyColor: null, startDate: holder.since, endDate: null, isCurrent: true, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null })),
+      ...rows.filter((row) => !(row.isCurrent && row.officeType === "head_of_government" && outdated) && !(row.isCurrent && bodies.some(({ type, body }) => type === row.officeType && body === row.personName)) && !(row.isCurrent && isOvertaken(row, highest, roster?.rosterUpdated ?? null))),
+    ].map((row) => readTop(row, posts)),
+  );
   const rosterUpdated = formatRosterDate(roster?.rosterUpdated ?? null);
   const rosterStale = Boolean(roster?.hasRosterRows && isCabinetRosterStale(roster.rosterUpdated));
 
@@ -174,15 +184,21 @@ export async function FactbookLeaders({
   }));
   const dated = people.flatMap(({ name, start }) => (start ? [{ name, start }] : []));
   const branches = buildOtherOfficeBranches(groups);
+  const otherPosts = branches.reduce((sum, { rows: own }) => sum + own.length, 0);
   const asOf = retrievedAt?.slice(0, 10) ?? null;
-  const wikidata = <>Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} /></>;
+  const datedByFactbook = Object.values(posts).some((post) => post?.datedBy === "cia" && post.source === "wikidata");
+  const factbookDot = <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} />;
+  const wikidata = bodies.length > 0
+    ? <>{postNames(bodies.map(({ type }) => type))}: CIA World Factbook {factbookDot}{principals.length > 1 ? <>. Others: Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} /></> : null}</>
+    : <>Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} />{datedByFactbook ? <>, with a first day from the CIA World Factbook {factbookDot}</> : null}</>;
 
   const both = principals.length === 1 && principals[0].offices.length > 1;
-  const finding = named.length > 0
+  const finding = named.length > bodies.length
     ? `The sources differ on who is ${joinWords(named.map(({ type }) => POST_WORDS[type]))}`
     : both ? `${principals[0].personName} is both head of state and head of government` : null;
-  const otherNames = named.length > 0 ? <p>{named.map(({ words }) => words).join(" ")} The people shown are Wikidata&rsquo;s. <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></p> : null;
+  const otherNames = named.length > 0 ? <p>{[...new Set(named.map(({ words }) => words))].join(" ")} {bodies.length === 0 ? "The people shown are Wikidata\u2019s. " : null}<SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></p> : null;
   const ended = lapsed.length > 0 ? <Note>{lapsed.map(lapsedInWords).join(" ")} Nobody is on record in the post since. <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></Note> : null;
+  const older = outdated ? <Note>{outdatedInWords(outdated)} <SourceDot source={outdated.source === "cia" ? "cia_factbook" : "wikidata"} retrievedAt={outdated.source === "cia" ? CIA_FACTBOOK_RETRIEVED_AT : retrievedAt} /></Note> : null;
   const download = <a href={`/api/countries/${encodeURIComponent(countrySlug)}/leaders`} download>Download officeholder rows, current and former, as JSON</a>;
   const portraitOf = ({ personName, offices, media }: (typeof principals)[number]) => (
     <LeaderPortrait photoFile={media.photoUrl} personName={personName} office={officeOf(offices)} credit={media.photoUrl ? portraitCredit(media) : null} />
@@ -224,7 +240,7 @@ export async function FactbookLeaders({
                     <p>{officeOf(principal.offices)}</p>
                     <h4>{principal.personName}</h4>
                     {party ? <p>{party}</p> : null}
-                    <p>{start ? `In office since ${formatPublicDate(start, "long")}` : "No start date on record"}</p>
+                    <p>{start ? `In office since ${writtenDate(start)}` : "No start date on record"}</p>
                     {born ? <p>{born}</p> : null}
                   </div>
                 </li>
@@ -234,10 +250,11 @@ export async function FactbookLeaders({
         </FigureSection>
       ) : null}
       {ended}
+      {older}
 
       {branches.length > 0 ? (
         <FigureSection
-          title={roster?.hasRosterRows ? "The cabinet and other posts" : "Other posts"}
+          title={otherPosts === 1 ? "Another post on record" : roster?.hasRosterRows ? "The cabinet and other posts" : "Other posts"}
           notes={
             <>
               {roster?.hasRosterRows ? <p>The roster gives no appointment dates, so none is shown.</p> : null}
@@ -258,7 +275,7 @@ export async function FactbookLeaders({
             ) : undefined
           }
         >
-          <Unfold when="narrow" closedLabel={`Show the ${branches.reduce((sum, { rows: posts }) => sum + posts.length, 0)} names and posts`} openLabel="Fold the names and posts">
+          <Unfold when="narrow" closedLabel={otherPosts === 1 ? "Show the name and post" : `Show the ${otherPosts} names and posts`} openLabel="Fold the names and posts">
             {branches.map(({ label, rows: posts }) => (
               <div key={label} className="lead-branch">
                 {branches.length > 1 ? <h4>{label}</h4> : null}
@@ -270,6 +287,20 @@ export async function FactbookLeaders({
       ) : null}
     </>
   );
+}
+
+/** "Head of state and head of government". */
+function postNames(types: readonly TopPost[]): string {
+  const words = joinWords(types.map((type) => POST_WORDS[type]));
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** One of the two highest posts with its start and its title as every page reads them. Co-holders share a title, and a stored first of January can mean a year. */
+function readTop(row: LeaderRow, posts: TopPosts): LeaderRow {
+  const post = row.isCurrent && (row.officeType === "head_of_state" || row.officeType === "head_of_government") ? posts[row.officeType] : null;
+  if (!post) return row;
+  const own = highestOf([post]).find(({ person }) => row.personName.startsWith(person));
+  return { ...row, startDate: own?.since ?? startAsKnown(row.startDate), officeName: post.each ? sharedTitle(row.officeName) : row.officeName, partyName: partyInOffice(row.partyName, row.startDate) };
 }
 
 const officeOf = (offices: readonly OfficeStint[]) => (offices.length > 1 ? "Head of state and government" : titleCaseTitle(officeTitle(offices[0].officeName, offices[0].officeType)));
