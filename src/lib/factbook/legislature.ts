@@ -1,7 +1,10 @@
 import { resolvePartyColor } from "@/lib/data/party-colors";
 import { getCountryElections } from "@/lib/db/queries-elections";
 import { getLegislatureRecords } from "@/lib/db/queries-government";
-import { legislativeElectionTiming } from "@/lib/elections/calendar";
+import {
+  latestLegislativeElection,
+  nextLegislativeElection,
+} from "@/lib/elections/calendar";
 
 export interface LegislatureParty {
   id: string;
@@ -120,8 +123,9 @@ export async function getLegislatureForJurisdiction(
     return null;
   }
 
-  const { latest: latestPast, next: futureElection } =
-    legislativeElectionTiming(await getCountryElections(jurisdictionId));
+  const elections = await getCountryElections(jurisdictionId);
+  const latestPast = latestLegislativeElection(elections, bodies);
+  const futureElection = nextLegislativeElection(elections);
   const futureAudit = futureElection?.audit ?? null;
 
   let nextElection: string | null = null;

@@ -4,7 +4,10 @@ import { partyCompositionRuns } from "@/lib/db/schema";
 import { isEligibleElectionField } from "@/lib/elections/corpus-audit-runtime";
 import { getCountryElections } from "@/lib/db/queries-elections";
 import { getLegislatureRecords } from "@/lib/db/queries-government";
-import { legislativeElectionTiming } from "@/lib/elections/calendar";
+import {
+  latestLegislativeElection,
+  nextLegislativeElection,
+} from "@/lib/elections/calendar";
 import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
 
 /**
@@ -45,6 +48,8 @@ export interface LegislatureKeyFacts {
   electoralSystem: string | null;
   /** Voter turnout of the most recent legislative election, 0–100. */
   turnoutPercent: number | null;
+  /** The chamber those two facts describe, when the country has several. */
+  electionChamber: string | null;
   /** Four-digit year of the most recent past legislative election. */
   lastElectionYear: string | null;
   /** Display name of that election, e.g. "2025 German federal election". */
@@ -139,11 +144,11 @@ export async function getLegislatureContext(
 
   // 2. Electoral system + turnout from the most recent PAST legislative
   //    election. `election_type` casing varies ("legislative" / "Legislative")
-  //    so we match case-insensitively. `body_id` is unpopulated today, so we
-  //    scope to the jurisdiction and treat the fact as legislature-level.
-  const { latest: past, next } = legislativeElectionTiming(
-    await getCountryElections(jurisdictionId),
-  );
+  //    so we match case-insensitively. A row belongs to one chamber, named
+  //    beside its facts when the country has more than one.
+  const elections = await getCountryElections(jurisdictionId);
+  const past = latestLegislativeElection(elections, bodies);
+  const next = nextLegislativeElection(elections);
   const nextAudit = next?.audit ?? null;
   const pastAudit = past?.audit ?? null;
 
@@ -181,6 +186,10 @@ export async function getLegislatureContext(
       turnoutPercent:
         past?.election.turnoutPercent != null
           ? Number(past.election.turnoutPercent)
+          : null,
+      electionChamber:
+        bodies.length > 1
+          ? (bodies.find(({ id }) => id === past?.election.bodyId)?.name ?? null)
           : null,
       lastElectionYear: yearOf(past?.election.electionDate),
       lastElectionName: past?.election.electionName ?? null,
