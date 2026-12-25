@@ -106,7 +106,10 @@ const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
     sortValue: ({ sourceRetrievedAt }) => sourceRetrievedAt,
     cell: ({ sourceId, sourceUrl, sourceRetrievedAt, personId }) => (
       <>
-        <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} /> <a href={`/api/citations/person/${personId}`}>cite</a>
+        {/* On two lines the links would stand too close to touch. */}
+        <span className="nowrap">
+          <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} /> <a href={`/api/citations/person/${personId}`}>cite</a>
+        </span>
         {oneReading ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "long")}</span>}
       </>
     ),

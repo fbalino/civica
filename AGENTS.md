@@ -45,10 +45,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   tab, `/elections`, and `/compare` read it and nothing else.
 - Who holds the two top posts, and whom the Factbook names instead:
   `topPosts` (`src/lib/country/top-posts.ts`). `lapsedPosts` names those whose
-  term is over: they are in no list of people in office.
+  term is over: they are in no list of people in office. A page or list that
+  goes through stored rows takes the first day of each from `startInPost`.
 - Who controls a legislature: `whoControls` (`src/lib/country/chamber-answer.ts`).
-  Seats that no publisher signs are drawn and claim nothing, and nobody is
+  Seats that no publisher signs are withheld with one sentence, the result of a
+  partial or overtaken vote is told in the past with its date, and nobody is
   "short of a majority" while unreported seats could make one.
+- What a country page says that changes with the day alone belongs in
+  `readingOn` (`src/lib/platform/page-clock.ts`), or the nightly job will not
+  rebuild the page when the day comes.
 - Corrected place names: the one list in `src/lib/jurisdictions/reader-names.ts`,
   through `readerName` or `readerNameColumn`.
 - Dates are written "October 28, 2029" through `formatPublicDate` or `writtenDate`.
