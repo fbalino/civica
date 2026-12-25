@@ -32,7 +32,7 @@ test("every suggested comparison names places in the directory and fits the page
 test("a country is never suggested to itself, and its own pair comes first", () => {
   assert.equal(partnersFor("argentina")[0], "uruguay");
   assert.ok(!partnersFor("japan").includes("japan"));
-  assert.equal(new Set(partnersFor("chad")).size, 4);
+  assert.equal(new Set(partnersFor("chad")).size, 3);
   assert.equal(comparePath(["uruguay", "argentina"]), "/compare?c=uruguay&c=argentina");
   assert.equal(comparePath([]), "/compare");
 });

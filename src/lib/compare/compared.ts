@@ -41,7 +41,7 @@ export const SUGGESTED_COMPARISONS: readonly SuggestedComparison[] = [
 ];
 
 /** Partners for a reader who has chosen one country: the pairs it stands in, then the best known. */
-export function partnersFor(slug: string, count = 4): string[] {
+export function partnersFor(slug: string, count = 3): string[] {
   const paired = SUGGESTED_COMPARISONS.filter(({ slugs }) => slugs.includes(slug)).flatMap(({ slugs }) => slugs);
   const all = [...paired, ...SUGGESTED_COMPARISONS.flatMap(({ slugs }) => slugs)];
   return [...new Set(all)].filter((candidate) => candidate !== slug).slice(0, count);
