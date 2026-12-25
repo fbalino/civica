@@ -131,7 +131,9 @@ export default function RootLayout({
               logoSlotSmall={<CivicaLogo size={26} />}
             />
 
-            <main id="main-content" tabIndex={-1} style={{ flex: 1 }}>
+            {/* No tabIndex: a focusable <main> would take focus on every click
+                in the page, and the next Tab would jump back to its start. */}
+            <main id="main-content" style={{ flex: 1 }}>
               {children}
             </main>
 

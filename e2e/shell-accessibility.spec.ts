@@ -75,7 +75,25 @@ test("the skip link is the first stop and leads past the header", async ({ page 
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#main-content")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#main-content :focus")).toHaveCount(1);
+});
+
+test("Tab continues from the place the reader clicked", async ({ page }) => {
+  await page.goto("/about", { waitUntil: "networkidle" });
+  const paragraph = page.locator("#sources p").first();
+  await paragraph.scrollIntoViewIfNeeded();
+  await paragraph.click({ position: { x: 2, y: 2 } });
+  await page.keyboard.press("Tab");
+  const follows = await paragraph.evaluate(
+    (element) =>
+      element.contains(document.activeElement) ||
+      Boolean(
+        element.compareDocumentPosition(document.activeElement!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+  );
+  expect(follows).toBe(true);
 });
 
 test("header menus open from the keyboard, toggle, and close on Escape", async ({ page }) => {

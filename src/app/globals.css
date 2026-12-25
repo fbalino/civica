@@ -907,11 +907,6 @@ body {
   transform: none;
 }
 
-/* The skip link lands here; the whole page body needs no focus ring. */
-#main-content:focus-visible {
-  outline: none;
-}
-
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
