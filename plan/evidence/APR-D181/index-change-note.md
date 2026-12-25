@@ -61,14 +61,15 @@ field.
 - The Governance Evidence dashboard shows every state on each publisher's own
   scale, and each country has its own page. The retired embed links there.
 - The Civica Data tab places a country among all states, measure by measure. It
-  prints no rank and marks the medians as Civica's.
+  prints no rank and marks the medians as Civica's. Its Government headline and
+  its list of leaders read the two top posts by the rule of the country page.
 - `RankingsMatrix.tsx` shows one measure at a time. For a country a reader
   looks up, it prints a place on that publisher's measure, "by Civica's count".
   The earlier table printed no place. No Index score appears there.
-- `tiers.ts` and `dimension-colors.ts` name colours of the new palette. No page
+- `tiers.ts` and `dimension-colors.ts` name colors of the new palette. No page
   uses the tiers. `dimensionLabel`, which nothing called, is gone.
 - `map-layers.ts` keeps the two publisher layers and their notes on gaps; their
-  classes and colours come from the chart kit.
+  classes and colors come from the chart kit.
 - `governance-evidence.ts` words one more uncertainty status: the publisher's
   file has no interval for this country.
 
@@ -78,6 +79,8 @@ field.
 `content/methodology-pca-appendix.md` names the chart that draws its figure. The
 Index status page opens with a plain summary of the recorded result: no version
 was recommended, and the reader test and the outside review have not been done.
+`content/data-approach.md` and `content/methodology-pulse.md` each write one date
+as the rest of the site does.
 
 ## Release and migration
 

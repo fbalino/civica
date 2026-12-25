@@ -47133,7 +47133,7 @@
       "fromVersion": "civica-index-chip-classes-v71",
       "toVersion": "civica-index-swiss-design-v72",
       "parentSnapshotSha256": "3c18aac8f3af380a622ebf287c060a56c21b14765289b32723293b7fb3a5a465",
-      "snapshotSha256": "cef09b6d8f448f4deaacfcd374cfe225d9c8bcf447b1caa83e2f0dd9e33c6234",
+      "snapshotSha256": "463ca18a4e79ce0420ddc715c6e6b9372b6a29932bd7c8227d11150aa27cb52c",
       "categories": [
         "input",
         "band_or_rank",
@@ -47173,6 +47173,7 @@
         "src/app/api/v1/index/by-government-type/route.ts",
         "src/app/api/v1/index/compare/route.ts",
         "src/app/api/v1/index/methodology/route.ts",
+        "content/methodology-pulse.md",
         "content/methodology-pca-appendix.md",
         "content/data-approach.md"
       ],
@@ -47655,7 +47656,7 @@
         {
           "path": "src/app/(reader)/country/[slug]/civica-data/page.tsx",
           "category": "presentation",
-          "sha256": "262e122f3b20997d5d58106bebfcfe753fe487b5b9be5a96fff61890040360ae"
+          "sha256": "0fcaae89f9fa06be76638fef704208cde69c4eff6122b598b816b83d2f40ff95"
         },
         {
           "path": "src/app/compare/page.tsx",
@@ -47765,7 +47766,7 @@
         {
           "path": "content/methodology-pulse.md",
           "category": "presentation",
-          "sha256": "5e00ea75a26065299e508b4c94006ad95d28628c99b68a8f72958b08289caabc"
+          "sha256": "e94dff0af850ab5a2113a077098faa00ef9f4417d558b31a192c4c4186d8c350"
         },
         {
           "path": "content/methodology-pca-appendix.md",
@@ -47775,32 +47776,32 @@
         {
           "path": "content/data-approach.md",
           "category": "presentation",
-          "sha256": "556bc1945164d2f52162889ed1b30f8dd914c8daf047f12011a029b297fc04e2"
+          "sha256": "4e880f4bcc4e84fed42da164de5bc38b6e8fc812b1a983e595f5678f941cc21e"
         }
       ],
       "evidence": {
         "documentation": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "b94abab7ccef949b5fb6f6fb8748bd1dad0f3df0a92ba366a586617fd44a477d"
+            "sha256": "0b2a70b9c7a2c591c57c83dc7c87725769a9e2f7102fdde4178e8d0d7c942ad2"
           }
         ],
         "registry": [
           {
             "path": "src/lib/provenance/publisher-attribution-registry.ts",
-            "sha256": "8a5b49f62cc54700d01d4cd188defde9964c7e7cc6914ca3130b7828b235777b"
+            "sha256": "a45a51cf05fc7b40cdc912059a8443af0290ed61f239ab0752035a5263e55759"
           }
         ],
         "release_note": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "b94abab7ccef949b5fb6f6fb8748bd1dad0f3df0a92ba366a586617fd44a477d"
+            "sha256": "0b2a70b9c7a2c591c57c83dc7c87725769a9e2f7102fdde4178e8d0d7c942ad2"
           }
         ],
         "migration_plan": [
           {
             "path": "plan/evidence/APR-D181/index-change-note.md",
-            "sha256": "b94abab7ccef949b5fb6f6fb8748bd1dad0f3df0a92ba366a586617fd44a477d"
+            "sha256": "0b2a70b9c7a2c591c57c83dc7c87725769a9e2f7102fdde4178e8d0d7c942ad2"
           }
         ],
         "golden_test": [
@@ -47831,5 +47832,5 @@
       ]
     }
   ],
-  "currentSnapshotSha256": "cef09b6d8f448f4deaacfcd374cfe225d9c8bcf447b1caa83e2f0dd9e33c6234"
+  "currentSnapshotSha256": "463ca18a4e79ce0420ddc715c6e6b9372b6a29932bd7c8227d11150aa27cb52c"
 }
