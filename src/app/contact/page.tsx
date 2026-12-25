@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ContactClient from "./ContactClient";
 import { withOg } from "@/lib/og";
-import "@/app/styles/routes/contact.css";
+import "@/app/styles/routes/forms.css";
 
 export const metadata: Metadata = {
   title: "Contact the editors",

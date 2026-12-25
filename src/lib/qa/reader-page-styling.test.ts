@@ -56,7 +56,7 @@ test("reader-style document pages compose the shared editorial shell", () => {
     const src = readFileSync(page, "utf8");
     const hasContainer =
       src.includes("EditorialPage") ||
-      src.includes("methodology-layout") ||
+      src.includes("<MethodologyLayout") ||
       /editorial-page/.test(src);
     assert.ok(hasContainer, `${page}: missing a canonical editorial container`);
     assert.ok(
@@ -68,13 +68,17 @@ test("reader-style document pages compose the shared editorial shell", () => {
 
 test("legal/policy document pages use the methodology sidebar shell", () => {
   // DESIGN.md: legal / policy / ANY multi-section document page uses
-  // methodology-layout + ReaderSidebar (1200px, left sidebar) — not a bare
-  // narrow column.
-  for (const page of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx"]) {
+  // MethodologyLayout, whose contents stand on the left — not a bare column.
+  for (const page of [
+    "src/app/privacy/page.tsx",
+    "src/app/terms/page.tsx",
+    "src/app/licensing/page.tsx",
+    "src/app/accessibility/page.tsx",
+  ]) {
     const src = readFileSync(page, "utf8");
     assert.ok(
-      src.includes("methodology-layout") && src.includes("ReaderSidebar"),
-      `${page}: multi-section document must use methodology-layout + ReaderSidebar`,
+      /<MethodologyLayout\s+header=/.test(src),
+      `${page}: multi-section document must use MethodologyLayout, which brings the heading and the contents`,
     );
   }
 });

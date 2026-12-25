@@ -3,8 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/editorial/Button";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { Tag } from "@/components/editorial/Tag";
+import { PageHeader } from "@/components/PageHeader";
 import { Notice } from "@/components/editorial/Notice";
 import { FieldGroup, Radio, TextArea, TextField } from "@/components/editorial/Field";
 
@@ -51,12 +50,9 @@ function validate(values: FormValues): FieldErrors {
 
 function SuccessPanel({ onReset }: { onReset: () => void }) {
   return (
-    <div className="contact-card" role="status" aria-live="polite">
-      <div className="contact-success-head">
-        <Tag tone="success">Message received</Tag>
-      </div>
-      <h2 className="contact-success-title">Thanks &mdash; we&rsquo;ve got it.</h2>
-      <p className="contact-success-body">
+    <div role="status" aria-live="polite">
+      <h2>Thanks &mdash; we&rsquo;ve got it.</h2>
+      <p>
         Messages are reviewed manually. We&rsquo;ll get back to you as soon as
         possible. For urgent data corrections, use the dedicated{" "}
         <Link href="/report-data-issue">report form</Link>.
@@ -64,15 +60,6 @@ function SuccessPanel({ onReset }: { onReset: () => void }) {
       <Button variant="secondary" size="sm" onClick={onReset}>
         Send another
       </Button>
-    </div>
-  );
-}
-
-function InfoTile({ label, body }: { label: string; body: React.ReactNode }) {
-  return (
-    <div className="cv-card">
-      <div className="contact-tile-label">{label}</div>
-      <p className="contact-tile-body">{body}</p>
     </div>
   );
 }
@@ -171,35 +158,26 @@ export default function ContactClient() {
   };
 
   return (
-    <EditorialPage
-      breadcrumbs={[{ label: "About", href: "/about" }, { label: "Contact" }]}
-      title="Contact the editors"
-    >
-      <section className="editorial-section">
-        <p className="editorial-page-subtitle">
-          Send a data correction, research question, press inquiry, or
-          collaboration proposal. Fernando Baliño reviews submissions manually.
-        </p>
-      </section>
-
-      <section className="editorial-section">
+    <>
+      <PageHeader
+        title="Contact the editors"
+        breadcrumbs={[{ label: "About", href: "/about" }, { label: "Contact" }]}
+        description={
+          <>
+            Send a data correction, research question, press inquiry, or collaboration proposal. Fernando Baliño
+            reviews submissions manually.
+          </>
+        }
+      />
+      <div className="editorial-page form-page">
+      <section className="form-page__main" aria-label="Message">
         {state === "success" ? (
           <SuccessPanel onReset={reset} />
         ) : (
-          <form className="contact-card" onSubmit={submit} noValidate>
+          <form className="form" onSubmit={submit} noValidate>
             {/* Honeypot — visually hidden, off the tab order, hidden from AT.
                 Humans never fill it; bots do, and the API drops those. */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                width: "1px",
-                height: "1px",
-                overflow: "hidden",
-                clip: "rect(0 0 0 0)",
-                whiteSpace: "nowrap",
-              }}
-            >
+            <div aria-hidden="true" className="sr-only">
               <label htmlFor="contact-website">
                 Leave this field empty
                 <input
@@ -216,15 +194,14 @@ export default function ContactClient() {
             {Object.keys(errors).length > 0 ? (
               <div
                 role="alert"
-                className="contact-validation-summary"
-                tabIndex={-1}
+                  tabIndex={-1}
                 ref={summaryRef}
               >
                 <Notice tone="danger">Review the highlighted fields before submitting.</Notice>
               </div>
             ) : null}
 
-            <FieldGroup className="field-group contact-field" legend="Category (required)" row error={errors.subject}>
+            <FieldGroup className="field-group" legend="Category (required)" row error={errors.subject}>
               {SUBJECTS.map((s, i) => (
                 <Radio
                   key={s.value}
@@ -237,9 +214,8 @@ export default function ContactClient() {
               ))}
             </FieldGroup>
 
-            <div className="contact-field contact-row">
-              <div>
-                <TextField
+            <div className="form-pairs">
+              <TextField
                 label="Name"
                 required
                 error={errors.name}
@@ -247,9 +223,7 @@ export default function ContactClient() {
                   value={values.name}
                   onChange={handleChange("name")}
               />
-              </div>
-              <div>
-                <TextField
+              <TextField
                 label="Email"
                 required
                 error={errors.email}
@@ -258,11 +232,9 @@ export default function ContactClient() {
                   value={values.email}
                   onChange={handleChange("email")}
               />
-              </div>
             </div>
 
-            <div className="contact-field">
-              <TextArea
+            <TextArea
                 label="Message"
                 required
                 error={errors.message}
@@ -270,62 +242,43 @@ export default function ContactClient() {
                 value={values.message}
                 onChange={handleChange("message")}
               />
-            </div>
 
             {state === "error" && serverError && (
               <Notice tone="danger" live="alert">{serverError}</Notice>
             )}
 
-            <div className="contact-form-foot">
-              <Button
+            <Button
                 type="submit"
                 variant="primary"
                 busy={state === "submitting"}
               >
                 {state === "submitting" ? "Sending…" : "Send message"}
               </Button>
-            </div>
           </form>
         )}
       </section>
 
-      <section className="editorial-section">
-        <div className="contact-tiles">
-          <InfoTile
-            label="Response"
-            body={
-              <>
-                Messages are reviewed manually. We&rsquo;ll get back to you as
-                soon as possible.
-              </>
-            }
-          />
-          <InfoTile
-            label="Developers · API"
-            body={
-              <>
-                Use the open <Link href="/api-docs">public API</Link> &mdash; no auth
-                required.
-              </>
-            }
-          />
-          <InfoTile
-            label="Bugs · GitHub"
-            body={
-              <>
-                <a
-                  href="https://github.com/fbalino/civica/issues"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open a ticket on GitHub
-                </a>{" "}
-                with the URL and a screenshot.
-              </>
-            }
-          />
-        </div>
-      </section>
-    </EditorialPage>
+      <aside className="form-page__aside" aria-label="Other ways">
+        <h2>Response</h2>
+        <p>Messages are reviewed manually. We&rsquo;ll get back to you as soon as possible.</p>
+        <h2>A wrong figure or name</h2>
+        <p>
+          The <Link href="/report-data-issue">data report form</Link> keeps the record, field, release, and source
+          together.
+        </p>
+        <h2>Developers</h2>
+        <p>
+          Use the open <Link href="/api-docs">public API</Link> &mdash; no auth required.
+        </p>
+        <h2>Bugs</h2>
+        <p>
+          <a href="https://github.com/fbalino/civica/issues" target="_blank" rel="noopener noreferrer">
+            Open a ticket on GitHub
+          </a>{" "}
+          with the URL and a screenshot.
+        </p>
+      </aside>
+      </div>
+    </>
   );
 }

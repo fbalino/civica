@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AnalyticsPreference } from "@/components/analytics/AnalyticsPreference";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { DataTable } from "@/components/editorial/DataTable";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import {
-  ReaderSidebar,
-  type ReaderSidebarItem,
-} from "@/components/editorial/ReaderSidebar";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { withOg } from "@/lib/og";
 import {
@@ -48,28 +45,26 @@ const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
 
 export default function PrivacyPage() {
   return (
-    <EditorialPage className="methodology-layout">
-      <ReaderSidebar items={SIDEBAR_ITEMS} className="methodology-sidebar" />
-
-      <article className="methodology-content">
-        <SmartBreadcrumbs />
-        <h1 className="editorial-page-title">Privacy Policy</h1>
-        <p className="editorial-page-meta">Last updated: August 23, 2026</p>
-        <p className="editorial-page-subtitle">
-          Civica Atlas is a public reference site. There are no visitor
-          accounts, no sign-up, and no advertising trackers. The one analytics
-          tool the site uses does nothing at all unless you allow it. This
-          page explains, in plain language, the small amount of information
-          the site touches and why.
-        </p>
-
-        <section className="editorial-section">
-          <Note>
+    <MethodologyLayout
+      header={{
+        title: "Privacy Policy",
+        breadcrumbs: [{ label: "Privacy" }],
+        description: (
+          <>
+            Civica Atlas is a public reference site. There are no visitor accounts, no sign-up, and
+            no advertising trackers. The one analytics tool the site uses does nothing at all unless you allow it. This page explains,
+            in plain language, the small amount of information the site touches and why.
+          </>
+        ),
+      }}
+      facts={["Last updated: August 23, 2026"]}
+      items={SIDEBAR_ITEMS}
+    >
+      <Note>
             This is a plain-language summary of how the site works today, not
             formal legal boilerplate. If a specific practice changes, this
             page changes with it.
           </Note>
-        </section>
 
         <section id="no-accounts" className="editorial-section">
           <SectionHeader
@@ -343,7 +338,8 @@ export default function PrivacyPage() {
             dek="This table states current behavior, including places where a provider controls retention or no automatic deletion period exists."
           />
 
-          <DataTable
+          <Disclosure summary="Readers and what they send" meta={`${PUBLIC_PRIVACY_DATA_FLOWS.length} flows`}>
+            <DataTable
             caption="Reader and voluntary-submission data flows"
             narrow="stack"
             rows={PUBLIC_PRIVACY_DATA_FLOWS}
@@ -355,9 +351,13 @@ export default function PrivacyPage() {
               { id: "retention-and-deletion", label: "Retention and deletion", cell: (flow) => (<>{flow.retention} {flow.deletion}</>) },
             ]}
           />
+          </Disclosure>
 
-          <h3>Internal operational and reviewer records</h3>
-          <DataTable
+          <Disclosure
+            summary={<h3>Internal operational and reviewer records</h3>}
+            meta={`${PRIVACY_DATA_FLOWS.filter((flow) => !flow.publicSummary).length} flows`}
+          >
+            <DataTable
             caption="Internal operational and reviewer data flows"
             narrow="stack"
             rows={PRIVACY_DATA_FLOWS.filter((flow) => !flow.publicSummary)}
@@ -368,6 +368,7 @@ export default function PrivacyPage() {
               { id: "retention-and-deletion", label: "Retention and deletion", cell: (flow) => (<>{flow.retention} {flow.deletion}</>) },
             ]}
           />
+          </Disclosure>
 
           <p className="editorial-page-meta">
             Inventory {PRIVACY_DATA_HANDLING_VERSION}; effective{" "}
@@ -411,7 +412,6 @@ export default function PrivacyPage() {
           <Link href="/licensing">Licensing</Link>
           <Link href="/contact">Contact</Link>
         </footer>
-      </article>
-    </EditorialPage>
+      </MethodologyLayout>
   );
 }

@@ -1,156 +1,40 @@
+/* Code on /api-docs and /methodology/case-studies, and the row of an endpoint. */
 @layer routes {
-  /* ── API documentation surface ──────────────────────────────────
-   * Used exclusively by /api-docs. Companion to <MethodologyLayout>
-   * with contentClassName="methodology-content--wide" — the wide
-   * variant gives endpoint code blocks and parameter rows room
-   * without clamping to the 800px reader column.
-   *
-   * Used by: src/app/api-docs/page.tsx
-   * ─────────────────────────────────────────────────────────────── */
-  .api-endpoint {
-    margin-bottom: var(--s-12);
-  }
-
-  .api-endpoint-head {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    margin-bottom: var(--s-3);
-  }
-
-  .api-endpoint-path {
-    min-width: 0;
-    font-family: var(--font-code);
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-  }
-
-  .api-endpoint-desc {
-    font-weight: var(--weight-label);
-  }
-
-  .api-section-label {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin: 0 0 var(--s-2);
-  }
-
   .api-code-block {
-    font-family: var(--font-code);
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
-    background: var(--surface-raised);
+    max-height: 70dvh;
+    margin: var(--s-2) 0 var(--s-4);
+    padding: var(--s-4);
     border: var(--hair) solid var(--rule-hair);
-    padding: var(--s-4) var(--s-6);
-    overflow-x: auto;
-    color: var(--ink-2);
+    background: var(--surface-raised);
+    color: var(--ink-1);
+    font-family: var(--font-code);
+    font-size: var(--text-13);
     line-height: var(--lead-text);
-    margin: 0;
+    white-space: pre-wrap;
+    overflow: auto;
+    overflow-wrap: anywhere;
   }
 
-  .api-info-card {
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
-    padding: var(--s-4) var(--s-6);
-  }
-
-  .api-info-card__row {
-    margin-top: var(--s-4);
-  }
-
-  .api-info-card__row:first-child {
-    margin-top: 0;
-  }
-
-  .api-info-card__body {
-    font-weight: var(--weight-label);
-  }
-
-  .api-info-card__body code {
-    font-family: var(--font-code);
-    font-weight: var(--weight-label);
-  }
-
-  .api-info-card__value {
-    font-family: var(--font-code);
-    font-weight: var(--weight-label);
-    font-size: var(--text-14);
-    color: var(--ink-1);
-  }
-
-  .api-info-card__link {
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-  }
-
-
-  .api-params {
-    border: var(--hair) solid var(--rule-hair);
-    overflow: hidden;
-    margin: 0 0 var(--s-4);
-  }
-
-  .api-params__row {
-    display: flex;
-    gap: var(--s-4);
-    padding: var(--s-2) var(--s-4);
+  .api-endpoint > summary > .disclosure__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 0 var(--s-6);
     align-items: baseline;
-    border-top: var(--hair) solid var(--rule-hair);
   }
 
-  .api-params__row:first-child {
-    border-top: 0;
-  }
-
-  .api-params__name {
-    font-family: var(--font-code);
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-    min-width: 140px;
-  }
-
-  .api-params__type {
-    font-family: var(--font-code);
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
+  .api-endpoint > summary code {
+    padding: 0;
+    background: none;
     color: var(--ink-2);
-    min-width: 60px;
+    font-family: var(--font-code);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+    overflow-wrap: anywhere;
   }
 
-  .api-params__desc {
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
-    color: var(--ink-2);
-  }
-
-  .api-example-heading {
-    color: var(--ink-1);
-    margin: var(--s-6) 0 var(--s-2);
-  }
-
-  .api-example-heading:first-of-type {
-    margin-top: 0;
-  }
-
-  .api-intro {
-    font-weight: var(--weight-label);
-  }
-
-  .api-accent-rule {
-    width: 40px;
-    height: 2px;
-    background: var(--accent);
-    margin: 0 0 var(--s-8);
-  }
-
-  .api-section-divider {
-    height: 1px;
-    background: var(--rule-hair);
-    margin: var(--s-12) 0;
-    border: 0;
+  @media (max-width: 767px) {
+    .api-endpoint > summary > .disclosure__summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }

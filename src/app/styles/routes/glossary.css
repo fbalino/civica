@@ -1,103 +1,68 @@
+/* /glossary: a letter on the left, its terms on the right, one to a line. */
 @layer routes {
-  /* /glossary: an A to Z strip that stays at the top, and terms by letter. */
-  .glossary-page {
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: 0 var(--margin);
-  }
-
-  /* ── Glossary body ───────────────────────────────────────────── */
-  .glossary-body {
-    padding: var(--s-6) 0 var(--s-16);
-  }
-
-  .glossary-lettergroup {
-    margin-bottom: var(--s-10);
-  }
-
-  .glossary-letterhead {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s-4);
-    padding: var(--s-4) 0 0;
-    border-top: var(--hair) solid var(--ink-1);
-  }
-
-  .glossary-letterhead-big {
-    margin: 0;
-    font-weight: var(--weight-head);
-    font-size: var(--text-40);
-    line-height: 1;
-    color: var(--ink-1);
-  }
-
-  .glossary-letterhead-count {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .glossary-terms {
+  .glossary-letter {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-    gap: var(--s-2) var(--s-10);
-    padding-top: var(--s-3);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
+    gap: var(--s-4) var(--s-8);
+    margin-bottom: var(--s-12);
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .glossary-letter > h2 {
+    position: sticky;
+    top: calc(var(--docked-bar-height, 0px) + var(--s-2));
+    align-self: start;
+    margin: 0;
+    padding-top: var(--s-4);
+    font-size: var(--text-88);
+    line-height: 1;
+    letter-spacing: var(--track-display);
   }
 
   .glossary-term {
-    padding: var(--s-4) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--s-1) var(--s-8);
+    padding-block: var(--s-4);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
-  .glossary-term h3 {
-    font-weight: var(--weight-head);
-    font-size: var(--text-22);
-    letter-spacing: var(--track-sub);
-    margin: 0 0 var(--s-2);
-    color: var(--ink-1);
+  .glossary-term:first-child {
+    border-top: 0;
   }
 
-  .glossary-term p {
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
-    margin: 0 0 var(--s-3);
-  }
-
-  .glossary-seealso {
-    font-size: var(--text-13);
-    color: var(--ink-3);
+  .glossary-term :is(h3, p) {
     margin: 0;
   }
 
-  .glossary-seealso a {
-    font-weight: var(--weight-label);
+  .glossary-term h3 {
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
   }
 
-  /* ── Source attribution line (muted, sits below the definition) ── */
-  .glossary-source {
-    font-size: var(--text-12);
-    line-height: var(--lead-small);
+  .glossary-term header > p {
     color: var(--ink-3);
-    margin: 0 0 var(--s-2);
+    font-size: var(--text-13);
   }
 
-  .glossary-source a {
-    color: var(--ink-3);
-    font-weight: var(--weight-label);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-    text-decoration-color: var(--rule-hair);
+  .glossary-term .glossary-term__notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-6);
+    margin-top: var(--s-2);
+    color: var(--ink-2);
+    font-size: var(--text-13);
   }
 
-  .glossary-source a:hover {
-    color: var(--ink-1);
-    text-decoration-color: currentColor;
-  }
+  @media (max-width: 767px) {
+    .glossary-letter,
+    .glossary-term {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
-  /* ── Mobile ──────────────────────────────────────────────────── */
-  @media (max-width: 768px) {
-    .glossary-terms {
-      grid-template-columns: 1fr;
-      gap: 0;
+    .glossary-letter > h2 {
+      position: static;
+      font-size: var(--text-56);
     }
   }
 }

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SourceDot } from "@/components/SourceDot";
-import { PageHeader } from "@/components/PageHeader";
+import { DataTable } from "@/components/editorial/DataTable";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { LinkRows } from "@/components/editorial/LinkRows";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
+import type { FoldOptions } from "@/lib/content/markdown/rehype-folds";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { PROVENANCE_COVERAGE_SUMMARY } from "@/lib/claims/provenance-coverage";
 import { prettyDisplayValue } from "@/lib/data/humanize-label";
@@ -88,6 +94,19 @@ const SOURCE_DESCRIPTIONS: Record<string, string> = {
     "WTO Stats — international trade statistics from the World Trade Organization, focused on merchandise trade flows and tariff data.",
 };
 
+const SECTIONS: ReaderSidebarItem[] = [
+  { id: "what-it-is", label: "What it is" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "methodology", label: "Methodology" },
+  { id: "sources", label: "Data sources" },
+  { id: "provenance", label: "Provenance" },
+  { id: "standing-posture", label: "Standing posture" },
+  { id: "language", label: "Language scope" },
+  { id: "open-and-free", label: "Access and reuse" },
+  { id: "ai-use", label: "Models and agents" },
+  { id: "project-disclosure", label: "Funding and independence" },
+];
+
 export default async function AboutPage() {
   let dbSources: Awaited<ReturnType<typeof getAllSources>> = [];
   try {
@@ -102,340 +121,115 @@ export default async function AboutPage() {
     name: source.name,
     license: prettyDisplayValue(source.license),
     retrievedAt: source.lastSyncAt ? source.lastSyncAt.toISOString() : null,
-    description:
-      SOURCE_DESCRIPTIONS[source.id] ??
-      "Data source integrated into the Civica pipeline.",
+    description: SOURCE_DESCRIPTIONS[source.id] ?? null,
   }));
 
-  // The pure-prose intro + "How it works" + "Methodology" + "Standing
-  // posture" + "Access and reuse" sections live in content/about.md.
-  // The 3-card "What we do" grid, the DB-driven sources grid, and
-  // the provenance-dot legend stay in TSX because they're either
-  // bespoke layout or live data, not prose. Per
-  // ~/civica/plan/content-templating-audit-v1.md §3.1.
+  // The prose lives in content/about.md; what is live data or a list of links stays here.
   const state = { civicaIndex, pulse };
 
+  const prose = (slice: { from?: string; to?: string }, fold?: FoldOptions) => (
+    <section className="editorial-section">
+      <MarkdownContent
+        file="content/about.md"
+        state={state as unknown as Record<string, unknown>}
+        stats={null}
+        slice={slice}
+        fold={fold}
+      />
+    </section>
+  );
+
   return (
-    <>
-      <PageHeader
-        titleId="about-hero-title"
-        display
-        title="About Civica Atlas"
-        description={
-          <>
-            A provenance-first comparative reference to how every country is
-            governed.
-          </>
-        }
-        plate={{
+    <MethodologyLayout
+      header={{
+        title: "About Civica Atlas",
+        description: "A provenance-first comparative reference to how every country is governed.",
+        plate: {
           src: "/hero-art/pages/home-governance-evidence.webp",
           darkSrc: "/hero-art/pages/home-governance-evidence-dark.webp",
           caption: "A reading room with an armillary sphere and open atlases",
-        }}
-      />
-
-      <div
-        className="editorial-page"
-        style={{
-          paddingBottom: "var(--s-16)",
-        }}
-      >
-        {/* Intro paragraphs — markdown body, sliced to everything
-            BEFORE the "How it works" section. */}
-      <section className="editorial-section about-prose-intro">
+        },
+      }}
+      items={SECTIONS}
+    >
+      <section id="what-it-is" className="editorial-section">
+        <h2>What it is</h2>
+        {/* Everything before "How it works" in content/about.md. */}
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
           stats={null}
           slice={{ to: "how-it-works" }}
         />
-      </section>
-
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
-
-      <section>
-        <h2 className="page-heading" style={{ marginBottom: "var(--s-2)" }}>
-          What we do
-        </h2>
-        <p
-          style={{
-            fontSize: "var(--text-16)",
-            color: "var(--ink-2)",
-            lineHeight: "var(--lead-text)",
-            marginBottom: "var(--s-6)",
-            maxWidth: 720,
-          }}
-        >
-          The country atlas is Civica&rsquo;s primary publication. The Index and
-          Pulse are secondary research experiments, shown here with their beta
-          status and limitations.
-        </p>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: 1,
-            background: "var(--surface-raised)",
-            overflow: "hidden",
-            marginBottom: "var(--s-6)",
-          }}
-        >
-          <div
-            style={{
-              background: "var(--surface-page)",
-              padding: "var(--s-5) var(--s-6)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-2)",
-            }}
-          >
-            <h3
-              style={{
-                fontSize: "var(--text-18)",
-                fontWeight: "var(--weight-head)",
-                margin: 0,
-                color: "var(--ink-1)",
-              }}
-            >
-              <Link
-                href="/country"
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                Country Profiles
-              </Link>
-            </h3>
-            <p
-              style={{
-                fontSize: "var(--text-16)",
-                color: "var(--ink-2)",
-                lineHeight: "var(--lead-text)",
-                margin: 0,
-              }}
-            >
-              Country dossiers — geography, demographics, government, economy,
-              energy, environment, military, and more. Each fact is reconciled
-              across multiple named sources where coverage exists, with source,
-              freshness, and license context attached where available.
-            </p>
-          </div>
-
-          <div
-            style={{
-              background: "var(--surface-page)",
-              padding: "var(--s-5) var(--s-6)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-2)",
-            }}
-          >
-            <h3
-              style={{
-                fontSize: "var(--text-18)",
-                fontWeight: "var(--weight-head)",
-                margin: 0,
-                color: "var(--ink-1)",
-              }}
-            >
-              <Link
-                href="/governance-evidence"
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                Governance Evidence
-              </Link>
-            </h3>
-            <p
-              style={{
-                fontSize: "var(--text-16)",
-                color: "var(--ink-2)",
-                lineHeight: "var(--lead-text)",
-                margin: 0,
-              }}
-            >
-              A source-native dashboard for comparing established governance
-              indicators without averaging them into a Civica country score or
-              rank. The former composite is preserved as versioned research;
-              material outcomes remain on the separate{" "}
-              <Link href="/civica-conditions">Civica Conditions</Link> layer.
-            </p>
-          </div>
-
-          <div
-            style={{
-              background: "var(--surface-page)",
-              padding: "var(--s-5) var(--s-6)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-2)",
-            }}
-          >
-            <h3
-              style={{
-                fontSize: "var(--text-18)",
-                fontWeight: "var(--weight-head)",
-                margin: 0,
-                color: "var(--ink-1)",
-              }}
-            >
-              <Link
-                href="/civica-index/pulse-changelog"
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                Civica Pulse
-              </Link>
-            </h3>
-            <p
-              style={{
-                fontSize: "var(--text-16)",
-                color: "var(--ink-2)",
-                lineHeight: "var(--lead-text)",
-                margin: 0,
-              }}
-            >
-              An experimental governance-event ledger with model-assisted
-              classification. The public feed reflects the most recent completed
-              run and does not establish a continuous measure of governance
-              change. Numeric effects remain experimental pending representative
-              validation and independent review.
-              {pulse.status === "beta" ? " Currently in BETA." : ""}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
-
-      {/* "How it works" + "Methodology" prose — markdown body sliced
-          to the range between those two anchors. */}
-      <section className="editorial-section about-prose-howitworks">
-        <MarkdownContent
-          file="content/about.md"
-          state={state as unknown as Record<string, unknown>}
-          stats={null}
-          slice={{ from: "how-it-works", to: "standing-posture" }}
+        <LinkRows
+          label="What Civica publishes"
+          rows={[
+            {
+              href: "/country",
+              title: "Country profiles",
+              text: "Geography, demographics, government, economy, energy, environment, military, and more. Each fact is reconciled across multiple named sources where coverage exists, with source, freshness, and license context attached where available.",
+            },
+            {
+              href: "/governance-evidence",
+              title: "Governance evidence",
+              text: "A source-native dashboard for comparing established governance indicators without averaging them into a Civica country score or rank. The former composite is preserved as versioned research.",
+            },
+            {
+              href: "/civica-conditions",
+              title: "Civica Conditions",
+              text: "Material outcomes, kept on a layer of their own.",
+            },
+            {
+              href: "/civica-index/pulse-changelog",
+              title: "Civica Pulse",
+              text: "An experimental governance-event ledger with model-assisted classification. The public feed reflects the most recent completed run and does not establish a continuous measure of governance change. Numeric effects remain experimental pending representative validation and independent review.",
+              meta: pulse.status === "beta" ? "Beta" : undefined,
+            },
+          ]}
         />
       </section>
 
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
+      {prose({ from: "how-it-works", to: "standing-posture" })}
 
-      <section id="sources">
-        <h2 className="page-heading" style={{ marginBottom: "var(--s-2)" }}>
-          Data sources
-        </h2>
-        <p
-          style={{
-            fontSize: "var(--text-16)",
-            color: "var(--ink-3)",
-            lineHeight: "var(--lead-text)",
-            marginBottom: "var(--s-6)",
-          }}
-        >
+      <section id="sources" className="editorial-section">
+        <h2>Data sources</h2>
+        <p>
           {sourcesForDisplay.length > 0
             ? `Civica currently catalogues ${sourcesForDisplay.length} source records. `
             : "Civica catalogues named source records as the database is available. "}
           Reader surfaces show source and freshness context where the underlying
           record carries it.
         </p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
-            gap: 1,
-            background: "var(--surface-raised)",
-            overflow: "visible",
-          }}
-        >
-          {sourcesForDisplay.map((source) => (
-            <div
-              key={source.id}
-              style={{
-                background: "var(--surface-page)",
-                padding: "var(--s-5) var(--s-6)",
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--s-2)",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "var(--s-2)" }}>
-                <h3
-                  style={{
-                    fontSize: "var(--text-18)",
-                    fontWeight: "var(--weight-head)",
-                    margin: 0,
-                    color: "var(--ink-1)",
-                  }}
-                >
-                  {source.name}
-                </h3>
-                <SourceDot
-                  source={source.id}
-                  retrievedAt={source.retrievedAt}
-                />
-              </div>
-              <p
-                style={{
-                  fontSize: "var(--text-16)",
-                  color: "var(--ink-2)",
-                  lineHeight: "var(--lead-text)",
-                  margin: 0,
-                }}
-              >
-                {source.description}
-              </p>
-              <span
-                style={{
-                  fontWeight: "var(--weight-label)",
-                  fontSize: "var(--text-12)",
-                  color: "var(--ink-2)",
-                }}
-              >
-                {source.license}
-              </span>
-            </div>
-          ))}
-        </div>
+        {sourcesForDisplay.length > 0 ? (
+          <Disclosure summary="Every source, what it gives, and on what terms" meta={sourcesForDisplay.length}>
+            <DataTable
+              caption="Source records"
+              captionHidden
+              narrow="stack"
+              rows={sourcesForDisplay}
+              rowKey={({ id }) => id}
+              columns={[
+                {
+                  id: "source",
+                  label: "Source",
+                  cell: ({ id, name, retrievedAt }) => (
+                    <>
+                      {name} <SourceDot source={id} retrievedAt={retrievedAt} />
+                    </>
+                  ),
+                },
+                { id: "gives", label: "What it gives", cell: ({ description }) => description, absent: "missing" },
+                { id: "terms", label: "Terms", cell: ({ license }) => license },
+              ]}
+            />
+          </Disclosure>
+        ) : null}
       </section>
 
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
-
-      <section>
-        <h2 className="page-heading" style={{ marginBottom: "var(--s-2)" }}>
-          Provenance
-        </h2>
+      <section id="provenance" className="editorial-section">
+        <h2>Provenance</h2>
         {/* PUBLIC_CLAIM: methodology.provenance-coverage */}
-        <p
-          style={{
-            fontSize: "var(--text-16)",
-            color: "var(--ink-2)",
-            lineHeight: "var(--lead-text)",
-            marginBottom: "var(--s-5)",
-            maxWidth: 720,
-          }}
-        >
+        <p>
           Source indicators appear on supported resolver-backed facts and data
           tables; compact summaries do not all expose the same detail. The
           current audit finds {PROVENANCE_COVERAGE_SUMMARY.complete} of{" "}
@@ -447,96 +241,35 @@ export default async function AboutPage() {
           </Link>
           .
         </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-3)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)" }}>
-            <span
-              className="source-dot source-dot--live"
-              data-source=""
-              data-date=""
-            />
-            <span
-              style={{
-                fontSize: "var(--text-16)",
-                color: "var(--ink-2)",
-              }}
-            >
-              Filled square: a source that is still updated
-            </span>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)" }}>
-            <span
-              className="source-dot source-dot--frozen"
-              data-source=""
-              data-date=""
-            />
-            <span
-              style={{
-                fontSize: "var(--text-16)",
-                color: "var(--ink-2)",
-              }}
-            >
-              Open square: a fixed edition, such as the CIA World Factbook
-              archive of January 2026
-            </span>
-          </div>
-          <div
-            style={{
-              fontSize: "var(--text-14)",
-              color: "var(--ink-3)",
-              marginTop: "var(--s-2)",
-              maxWidth: 720,
-            }}
-          >
-            A figure Civica chose between publishers opens a card of its own.
-            Point at it, tap it, or press Enter to see why it was chosen, what
-            the other publishers give and for which year, the editions and
-            their terms, and whether the figure is under review. Two dots after
-            a figure mean that two publishers differ for the same year.
-          </div>
-        </div>
-      </section>
-
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
-
-      {/* "Standing posture" + "Open and free" prose — markdown body
-          sliced from `standing-posture` to end of file. */}
-      <section className="editorial-section about-prose-outro">
-        <MarkdownContent
-          file="content/about.md"
-          state={state as unknown as Record<string, unknown>}
-          stats={null}
-          slice={{ from: "standing-posture" }}
+        <DefinitionRows
+          rows={[
+            { term: <SourceMarkKey state="live" />, key: "live", value: "Filled square: a source that is still updated" },
+            {
+              term: <SourceMarkKey state="frozen" />,
+              key: "frozen",
+              value: "Open square: a fixed edition, such as the CIA World Factbook archive of January 2026",
+            },
+            {
+              term: "A figure you can press",
+              value:
+                "A figure Civica chose between publishers opens a card of its own. Point at it, tap it, or press Enter to see why it was chosen, what the other publishers give and for which year, the editions and their terms, and whether the figure is under review.",
+            },
+            { term: "Two dots after a figure", value: "Two publishers differ for the same year." },
+          ]}
         />
       </section>
 
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
+      {prose({ from: "standing-posture" }, { keep: 1, words: 60, open: ["standing-posture"] })}
 
-      <section
-        id="project-disclosure"
-        className="editorial-section"
-      >
-        <h2 className="page-heading">Project funding and independence</h2>
-        {PROJECT_DISCLOSURE_PUBLIC_SECTIONS.map((section) => (
-          <section
-            key={section.id}
-            aria-labelledby={`project-disclosure-${section.id}`}
-          >
-            <h3 id={`project-disclosure-${section.id}`}>{section.heading}</h3>
-            <p>{section.text}</p>
-          </section>
-        ))}
+      <section id="project-disclosure" className="editorial-section">
+        <h2>Project funding and independence</h2>
+        <DefinitionRows
+          rows={PROJECT_DISCLOSURE_PUBLIC_SECTIONS.map((section) => ({
+            key: section.id,
+            term: <span id={`project-disclosure-${section.id}`}>{section.heading}</span>,
+            value: section.text,
+          }))}
+        />
         <p>
           Effective {PROJECT_DISCLOSURE.effectiveOn}. The next scheduled review
           is {PROJECT_DISCLOSURE.nextScheduledReviewOn}; the record is also
@@ -554,20 +287,16 @@ export default async function AboutPage() {
         </p>
       </section>
 
-      <div
-        style={{
-          height: 1,
-          background: "var(--rule-hair)",
-          margin: "var(--s-16) 0",
-        }}
-      />
-
       <footer className="editorial-footer-nav">
-        <Link href="/about/advisory-board">Advisory board →</Link>
-        <Link href="/civica-index/methodology">Civica Index methodology →</Link>
-        <Link href="/methodology">Methodology overview →</Link>
+        <Link href="/about/advisory-board">Advisory board</Link>
+        <Link href="/civica-index/methodology">Civica Index methodology</Link>
+        <Link href="/methodology">Methodology overview</Link>
       </footer>
-      </div>
-    </>
+    </MethodologyLayout>
   );
 }
+
+/** The square SourceDot draws, without a source behind it. */
+const SourceMarkKey = ({ state }: { state: "live" | "frozen" }) => (
+  <span className={`source-dot source-dot--${state}`} aria-hidden="true" />
+);

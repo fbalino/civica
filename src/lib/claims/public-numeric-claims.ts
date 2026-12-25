@@ -733,6 +733,34 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "checked fact-coverage.generated.json produced from the live database",
     ),
     runtimeClaim(
+      "provenance-report.single-source-finding",
+      "src/app/(reader)/methodology/provenance-coverage/page.tsx",
+      "/methodology/provenance-coverage",
+      "${number.format(report.facts.oneSource)} of ${number.format(report.facts.total)} facts rest on a single source",
+      "checked fact-coverage.generated.json produced from the live database",
+    ),
+    runtimeClaim(
+      "provenance-report.second-producer-finding",
+      "src/app/(reader)/methodology/provenance-coverage/page.tsx",
+      "/methodology/provenance-coverage",
+      "${compared.length} of ${report.byFactKey.length} fact keys have a second independent producer",
+      "checked fact-coverage.generated.json produced from the live database",
+    ),
+    runtimeClaim(
+      "provenance-report.country-rows",
+      "src/app/(reader)/methodology/provenance-coverage/page.tsx",
+      "/methodology/provenance-coverage",
+      "{number.format(report.byCountry.length)} countries and areas have at least one fact",
+      "checked fact-coverage.generated.json produced from the live database",
+    ),
+    runtimeClaim(
+      "licensing.cleared-sources",
+      "src/app/licensing/page.tsx",
+      "/licensing",
+      "${counts.allowed} of ${SOURCE_RIGHTS.length} sources are cleared for public export",
+      "counted from SOURCE_RIGHTS in src/lib/rights/manifest.ts",
+    ),
+    runtimeClaim(
       "provenance-report.statement-coverage",
       "src/app/(reader)/methodology/provenance-coverage/page.tsx",
       "/methodology/provenance-coverage",
@@ -899,6 +927,13 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "/country/methodology/reconciliation",
       "{tier1Shipped.length} active publishers",
       "site-state shipped Tier-1 publisher roster",
+    ),
+    runtimeClaim(
+      "reconciliation.live-comparisons",
+      "src/app/(reader)/country/methodology/reconciliation/page.tsx",
+      "/country/methodology/reconciliation",
+      "The same comparison for {others.length} more facts",
+      "loadMethodExamples: the listed facts that have a record when the page is built; the section is left out when none has",
     ),
     runtimeClaim(
       "reconciliation.live-layer-totals",

@@ -98,9 +98,13 @@ test.describe("API docs (QA-010)", () => {
     await expect(
       page.locator("#endpoints").getByRole("heading", { level: 2, name: "Endpoints" }),
     ).toBeVisible();
-    expect(
-      await page.locator("#endpoints .api-endpoint-path").count(),
-    ).toBeGreaterThan(0);
+    expect(await page.locator("#endpoints .api-endpoint > summary code").count()).toBeGreaterThan(0);
+
+    // The contents lead into a folded endpoint and open it.
+    await page.getByRole("complementary", { name: "Page sections" }).getByRole("link", { name: "List countries" }).click();
+    const endpoint = page.locator("details.api-endpoint", { has: page.locator("#countries") });
+    await expect(endpoint).toHaveJSProperty("open", true);
+    await expect(endpoint.getByRole("table", { name: "Parameters" })).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

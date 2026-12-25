@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ApplyClient from "./ApplyClient";
 import { withOg } from "@/lib/og";
-import "@/app/styles/routes/contact.css";
+import "@/app/styles/routes/forms.css";
 
 export const metadata: Metadata = {
   title: "Apply to the Advisory Board",

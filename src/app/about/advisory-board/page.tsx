@@ -3,9 +3,7 @@ import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { advisoryBoardMembers } from "@/lib/db/schema";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { Button } from "@/components/editorial/Button";
 import { advisoryBoard } from "@/lib/content/site-state";
 import { ADVISORY_BOARD_CHARTER } from "@/lib/research/advisory-board-charter";
@@ -70,21 +68,20 @@ export default async function AdvisoryBoardPage() {
   const status = STATUS_LABEL[advisoryBoard.status] ?? advisoryBoard.status;
 
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <SmartBreadcrumbs />
-
-        <h1 className="editorial-page-title">Advisory board charter</h1>
-        <p className="editorial-page-subtitle">
-          Independent advice with a narrow remit, disclosed conflicts, and no implied endorsement.
-        </p>
-        <div className="editorial-page-meta">
-          <Tag>{status}</Tag>
-          <span>{charter.schemaVersion}</span>
-          <span>Effective {charter.effectiveOn}</span>
-        </div>
-
-        {/* PUBLIC_CLAIM: advisory.independent-review-plan */}
+    <MethodologyLayout
+      header={{
+        title: "Advisory board charter",
+        breadcrumbs: [{ label: "About", href: "/about" }, { label: "Advisory board" }],
+        description: "Independent advice with a narrow remit, disclosed conflicts, and no implied endorsement.",
+      }}
+      facts={[
+        status,
+        charter.schemaVersion,
+        <>Effective {charter.effectiveOn}</>,
+      ]}
+      items={SECTIONS}
+    >
+      {/* PUBLIC_CLAIM: advisory.independent-review-plan */}
         <Notice tone="warning">
           <strong>{status}.</strong> An application or invitation is not membership. Recruitment does not mean a board exists, a review has occurred, or any scholar endorses Civica.
         </Notice>
@@ -177,7 +174,6 @@ export default async function AdvisoryBoardPage() {
           <Link href="/about">← About Civica Atlas</Link>
           <Link href="/policies">Research publication policies →</Link>
         </footer>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }

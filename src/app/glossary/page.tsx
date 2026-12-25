@@ -8,7 +8,7 @@ import {
 } from "@/lib/data/glossary";
 import { SectionNav } from "@/components/SectionNav";
 import { PageHeader } from "@/components/PageHeader";
-import { Tag } from "@/components/editorial/Tag";
+import { Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/glossary.css";
 
 const TITLE = "Glossary of Governance Terms";
@@ -59,82 +59,61 @@ export default function GlossaryPage() {
 
       <SectionNav label="Alphabetical index" items={letters} />
 
-      <div className="glossary-page">
-        <div className="glossary-body">
-          {groups.map((group) => (
-            <section
-              key={group.letter}
-              id={`letter-${group.letter}`}
-              className="glossary-lettergroup"
-            >
-              <div className="glossary-letterhead">
-                <h2 className="glossary-letterhead-big">{group.letter}</h2>
-                <span className="glossary-letterhead-count">
-                  {group.terms.length}{" "}
-                  {group.terms.length === 1 ? "term" : "terms"}
-                </span>
-              </div>
-              <div className="glossary-terms">
-                {group.terms.map((term) => (
-                  <article
-                    key={term.id}
-                    id={term.id}
-                    className="glossary-term"
-                  >
-                    <h3>
-                      {term.term}
-                      {term.tag ? (
-                        <Tag>{term.tag}</Tag>
-                      ) : null}
-                    </h3>
+      <div className="page">
+        {groups.map((group) => (
+          <section key={group.letter} id={`letter-${group.letter}`} className="glossary-letter">
+            <h2>{group.letter}</h2>
+            <div>
+              {group.terms.map((term) => (
+                <article key={term.id} id={term.id} className="glossary-term">
+                  <header>
+                    <h3>{term.term}</h3>
+                    {term.tag ? <p>{term.tag}</p> : null}
+                  </header>
+                  <div>
                     <p>{term.definition}</p>
-                    {term.source ? (
-                      <p className="glossary-source">
-                        Source:{" "}
-                        {term.source.url ? (
-                          term.source.url.startsWith("/") ? (
-                            <Link href={term.source.url}>{term.source.name}</Link>
+                    <p className="glossary-term__notes">
+                      {term.source ? (
+                        <span>
+                          Source:{" "}
+                          {term.source.url ? (
+                            term.source.url.startsWith("/") ? (
+                              <Link href={term.source.url}>{term.source.name}</Link>
+                            ) : (
+                              <a href={term.source.url} target="_blank" rel="noreferrer">
+                                {term.source.name}
+                              </a>
+                            )
                           ) : (
-                            <a
-                              href={term.source.url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {term.source.name}
-                            </a>
-                          )
-                        ) : (
-                          term.source.name
-                        )}
-                      </p>
-                    ) : null}
-                    {term.seeAlso && term.seeAlso.length > 0 ? (
-                      <p className="glossary-seealso">
-                        See also:{" "}
-                        {term.seeAlso.map((link, i) => (
-                          <Fragment key={link.href + link.label}>
-                            {i > 0 ? " · " : null}
-                            <SeeAlsoLink link={link} />
-                          </Fragment>
-                        ))}
-                      </p>
-                    ) : null}
-                  </article>
-                ))}
-              </div>
-            </section>
-          ))}
+                            term.source.name
+                          )}
+                        </span>
+                      ) : null}
+                      {term.seeAlso && term.seeAlso.length > 0 ? (
+                        <span>
+                          See also:{" "}
+                          {term.seeAlso.map((link, i) => (
+                            <Fragment key={link.href + link.label}>
+                              {i > 0 ? ", " : null}
+                              <SeeAlsoLink link={link} />
+                            </Fragment>
+                          ))}
+                        </span>
+                      ) : null}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
 
-          <p
-            className="glossary-seealso"
-            style={{ marginTop: "var(--s-8)" }}
-          >
-            {termCount} terms. Definitions are written for general readers in our
-            own words and paraphrase the cited reference for each entry; for the
-            precise measures behind the Civica Index, see the{" "}
-            <Link href="/civica-index/methodology">Index methodology</Link>.
-          </p>
-        </div>
+        <Note>
+          {termCount} terms. Definitions are written for general readers in our
+          own words and paraphrase the cited reference for each entry; for the
+          precise measures behind the Civica Index, see the{" "}
+          <Link href="/civica-index/methodology">Index methodology</Link>.
+        </Note>
       </div>
     </>
   );
