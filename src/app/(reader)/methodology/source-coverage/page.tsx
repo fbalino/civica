@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
-import { BarCell, BarList } from "@/components/charts/distribution";
+import { BarList } from "@/components/charts/distribution";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import rawReport from "@/lib/provenance/domain-coverage.generated.json";
@@ -145,7 +145,7 @@ export default function SourceCoveragePage() {
                 { id: "field", label: "Field", cell: (metric) => metric.label },
                 { id: "complete", label: "Complete", numeric: true, cell: (metric) => number.format(metric.complete) },
                 { id: "total", label: "Total", numeric: true, cell: (metric) => number.format(metric.total) },
-                { id: "share", label: "Share", numeric: true, cell: (metric) => (<BarCell value={metric.percent} max={100} open>{metric.percent.toFixed(1)}%</BarCell>) },
+                { id: "share", label: "Share", numeric: true, cell: (metric) => <>{metric.percent.toFixed(1)}%</> },
               ]}
             />
             <h4>Source families and freshness</h4>

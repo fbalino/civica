@@ -81,7 +81,7 @@ test("in-scope component witnesses retain the primitives their contracts rely on
     ],
     "pca-eigenvalue": ["<ScreeChart", "source={", "notes=", "Download PCA figure CSV"],
     "pulse-backtest-trajectories": [
-      "<EventTrajectories",
+      "<CaseTrajectories",
       "source={",
       "notes=",
       "/licensing#rights-manifest",

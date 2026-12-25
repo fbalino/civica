@@ -5,7 +5,7 @@ import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
-import { EventTrajectories } from "@/components/charts/time";
+import { CaseTrajectories } from "./CaseTrajectories";
 import { formatChartValue } from "@/lib/charts";
 import {
   getBacktestSnapshot,
@@ -86,7 +86,7 @@ function CaseBody({ caseRow }: { caseRow: BacktestSnapshotCase }) {
     <>
       <p>{caseRow.description}</p>
       {caseRow.latest && rows.length > 0 ? (
-        <EventTrajectories
+        <CaseTrajectories
           headingLevel={4}
           title={findingOf(rows)}
           description="Diagnostic delta of each dimension, sampled every 30 days from −180 to +360 around the event. This is the earlier harness, not a current-production evaluation."

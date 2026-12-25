@@ -6,7 +6,7 @@ import { Disclosure } from "@/components/editorial/Disclosure";
 import { LinkRows } from "@/components/editorial/LinkRows";
 import { ReadOn } from "@/components/content/ReadOn";
 import { SourceSteps } from "@/components/sources/SourceSteps";
-import { SourceComparison } from "@/components/sources/SourceComparison";
+import { LiveComparison } from "./LiveComparison";
 import { loadMethodExamples, type LoadedMethodExample } from "@/lib/factbook/reconcile/method-examples";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
@@ -217,7 +217,7 @@ export default async function ReconciliationMethodologyPage() {
         {lead ? (
           <div className="reconciliation-lead">
             <h3>{lead.place}, on today’s records</h3>
-            <SourceComparison panel={lead.panel} size="figure" />
+            <LiveComparison panel={lead.panel} size="figure" />
           </div>
         ) : null}
         <p>
@@ -276,7 +276,7 @@ export default async function ReconciliationMethodologyPage() {
                     Frozen example<span className="sr-only"> for {place}: {shows}</span>
                   </a>
                 </header>
-                <SourceComparison panel={panel} size="row" id={`today-${frozen}`} />
+                <LiveComparison panel={panel} size="row" id={`today-${frozen}`} />
               </section>
             ))}
           </div>

@@ -3,7 +3,8 @@
  * them today. The page also keeps eight worked examples frozen at the first
  * vintage; each fact here points to the frozen example of the same fact, and
  * the two are never mixed. Nothing here says which source wins: the resolver
- * does, and the comparison prints its reason.
+ * does, and the comparison prints its reason. Five are enough to show the
+ * rules at work; each adds about 12 kB to the page.
  */
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { getJurisdictionsBySlugs } from "@/lib/db/queries-jurisdictions";
@@ -25,9 +26,6 @@ export const METHOD_EXAMPLES: readonly MethodExample[] = [
   { slug: "argentina", place: "Argentina", factKey: "inflation_rate", shows: "A swing so wide it could be an error", frozen: "example-argentina-inflation" },
   { slug: "united-states", place: "United States", factKey: "life_expectancy_years", shows: "The subject’s authority and the newest figure", frozen: "example-usa-life-expectancy" },
   { slug: "brazil", place: "Brazil", factKey: "gdp_real_growth_rate", shows: "Growth measured in different ways", frozen: "example-growth-methodology" },
-  { slug: "united-kingdom", place: "United Kingdom", factKey: "inflation_rate", shows: "A national office that publishes first", frozen: "example-uk-inflation" },
-  { slug: "south-africa", place: "South Africa", factKey: "unemployment_rate_pct", shows: "A figure read from a published report", frozen: "example-sa-unemployment" },
-  { slug: "argentina", place: "Argentina", factKey: "population_total", shows: "Forecasts and estimates beside measurements", frozen: "example-imf-projection" },
   { slug: "marshall-islands", place: "Marshall Islands", factKey: "population_total", shows: "A dispute a reviewer settled", frozen: "example-marshall-islands" },
 ];
 

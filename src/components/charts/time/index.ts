@@ -7,7 +7,7 @@ import "./time.css";
 
 export { ChangeDumbbell, ChangeSlope } from "./Change";
 export { EventSteps } from "./EventSteps";
-export { EventTrajectories } from "./EventTrajectories";
+export { EventTrajectories, type EventTrajectoriesProps } from "./EventTrajectories";
 export { IndicatorPanels, type IndicatorPanel } from "./IndicatorPanels";
 export { Sparkline } from "./Sparkline";
 export { TenureOverview, TenureTimeline } from "./Tenure";

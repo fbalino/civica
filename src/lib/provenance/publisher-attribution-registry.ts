@@ -419,7 +419,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     files: [
       "src/components/sources/SourceCardBody.tsx",
       "src/components/sources/SourceComparison.tsx",
-      "src/app/(reader)/country/methodology/reconciliation/page.tsx",
+      "src/app/(reader)/country/methodology/reconciliation/LiveComparison.tsx",
     ],
     origins: ["civica_calculation", "publisher_published"],
     disclosure: "adjacent_statement",
@@ -504,10 +504,10 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Publisher-native difference between two years.",
   },
   {
-    file: "src/app/(reader)/country/methodology/reconciliation/page.tsx",
+    file: "src/app/(reader)/country/methodology/reconciliation/LiveComparison.tsx",
     class: "surface",
     surfaceIds: ["source-comparison.gap"],
-    note: "Eight facts as Civica holds them now, each in the shared comparison, which prints the publishers' own figures and marks the gap.",
+    note: "Five facts as Civica holds them now, each in the shared comparison, which prints the publishers' own figures and marks the gap.",
   },
   { file: "src/app/about/page.tsx", class: "records_only", note: "Source list with names and retrieval dots." },
   { file: "src/app/design-system/registry/notes.tsx", class: "design_system_demo", note: "A fixed source, as one of the reader states." },

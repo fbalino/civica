@@ -44,7 +44,7 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000 },
   { route: "/parties", html: 980_000, rsc: 430_000 },
   { route: "/leaders", html: 865_000, rsc: 345_000 },
-  { route: "/civica-index/methodology/pulse/backtest", html: 760_000, rsc: 430_000 },
+  { route: "/civica-index/methodology/pulse/backtest", html: 580_000, rsc: 120_000 },
   { route: "/rankings", html: 720_000, rsc: 220_000 },
   { route: "/api-docs", html: 640_000, rsc: 285_000 },
   { route: "/atlas", html: 435_000, rsc: 105_000 },
