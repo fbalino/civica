@@ -8,11 +8,11 @@ export interface MapClass {
   key: string;
   label: string;
   color: string;
-  /** Sets the class apart by shape as well as colour, where the publisher's own names fall into two kinds. */
+  /** Sets the class apart by shape as well as color, where the publisher's own names fall into two kinds. */
   round?: boolean;
 }
 
-/** One way to colour the map: a publisher's classes, never a score of Civica's. */
+/** One way to color the map: a publisher's classes, never a score of Civica's. */
 export interface MapLayer {
   id: string;
   /** Short name for the switch and the table, with the publisher in it. */

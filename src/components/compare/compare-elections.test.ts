@@ -40,3 +40,11 @@ test("each chamber's vote has its own row, and a bar runs to all the seats the v
   assert.match(markup, /July 2027<\/b>.*Presidential election \(indirect\), expected by the CIA World Factbook.*No date and no estimate/);
   assert.doesNotMatch(markup, /The one before|contest-other|contest-none/);
 });
+
+test("a vote without a result keeps its day, and a day known for one office is not lent to another", () => {
+  const vote = (id: string, name: string, date: string) => ({ election: { id, electionName: name, electionDate: date, electionType: id === "p" ? "presidential" : "legislative", bodyId: id, turnoutPercent: null }, audit: { temporalClass: "source_dated_upcoming" } }) as unknown as QualifiedElection;
+  const outlook = electionLines([vote("p", "2029 presidential election", "2029-10-28")], { place: "Arvenia", today: "2026-12-25", factbookExpected: [{ office: "lower", name: "House election", date: "2029-10", about: null, how: null, counted: false }] });
+  const markup = renderToStaticMarkup(createElement(CompareElections, { countries: [{ place: place("arvenia", "Arvenia"), chambers: [{ id: "house", chamberType: "lower" }], electionAvailability: { status: "available", rows: [election("h", "house", "House election", [])], outlook } }] }));
+  assert.match(markup, /Voted on October 27, 2024\. The election record holds no result by party\./);
+  assert.match(markup, /October 28, 2029<\/b>.*?Presidential and House elections, on record, may change; only the month is known for the House election/);
+});

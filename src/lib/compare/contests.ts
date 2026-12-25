@@ -28,11 +28,23 @@ export function contestOf({ election: { electionType, bodyId } }: Pick<Qualified
   return chamber.chamberType?.toLowerCase() === "upper" ? "upper" : "lower";
 }
 
-/** The latest vote with compiled results for each kind of office, from rows in date order. */
-export function latestContests<Row extends Pick<QualifiedElection, "election" | "audit" | "results">>(rows: readonly Row[], chambers: readonly StoredChamber[]): Partial<Record<ContestKind, Row>> {
-  const latest: Partial<Record<ContestKind, Row>> = {};
+export interface LatestVotes<Row> {
+  /** The latest vote for each kind of office whose result the election record holds. */
+  latest: Partial<Record<ContestKind, Row>>;
+  /** The latest vote of all, where the record holds its day and no result. */
+  open: Partial<Record<ContestKind, Row>>;
+}
+
+/** The latest votes for each kind of office, from rows in date order. */
+export function latestContests<Row extends Pick<QualifiedElection, "election" | "audit" | "results">>(rows: readonly Row[], chambers: readonly StoredChamber[]): LatestVotes<Row> {
+  const [latest, open]: Partial<Record<ContestKind, Row>>[] = [{}, {}];
   for (const row of rows) {
-    if (row.audit.temporalClass === "historical" && row.results.length > 0) latest[contestOf(row, chambers)] = row;
+    if (row.audit.temporalClass !== "historical") continue;
+    const kind = contestOf(row, chambers);
+    if (row.results.length > 0) {
+      latest[kind] = row;
+      delete open[kind];
+    } else open[kind] = row;
   }
-  return latest;
+  return { latest, open };
 }

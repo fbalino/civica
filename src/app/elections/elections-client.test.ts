@@ -76,7 +76,7 @@ test("a vote shows every party whole, largest first, and says seats where it mea
 test("what is not on record is said for each vote, and a president's winner is not a party's seats", () => {
   const text = words(page(model({ past: [past("Kenya", "2022-08-09", { type: "presidential" }), past("Zambia", "2021-08-12")] })));
   assert.match(text, /Kenya President No turnout on record.*?Winner not on record/);
-  assert.match(text, /Zambia Legislature No turnout on record.*?Seats by party not on record/);
+  assert.match(text, /Zambia Legislature No turnout on record.*?No result by party in the election record/);
 });
 
 test("every past vote is in the page, the newest year open and the others folded", () => {
@@ -110,8 +110,8 @@ test("the vote ahead names its office, and two votes of one day are two marks", 
   const both = [{ ...dated("Kenya", "2027-08-10", "August 10, 2027"), id: "p", votes: "Presidential election", branch: "executive" as const }, { ...dated("Zambia", "2027-08-10", "August 10, 2027"), id: "l" }];
   const html = render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [...both, dated("Sri Lanka", "2036-01-01", "January 1, 2036")] }) }));
   assert.match(words(html), /The next vote on record is in Kenya, on August 10, 2027: presidential election/);
-  const shifts = [...html.matchAll(/<g transform="translate\((-?\d+) 0\)">/g)].map(([, shift]) => Number(shift));
-  assert.deepEqual(shifts.sort((a, b) => a - b), [-6, 6]);
+  // One stands over the other. Beside it, it would point at another day.
+  assert.deepEqual([...html.matchAll(/<g transform="translate\(([^)]+)\)">/g)].map(([, shift]) => shift), ["0 -11"]);
   // The calendar starts with the first vote ahead; one ten years out is in the table alone.
   assert.doesNotMatch(html, /<b>2026<\/b>|<b>2036<\/b>/);
   assert.match(words(html), /one, further out, is only in the table/);
@@ -125,7 +125,12 @@ test("two chambers of one day each show their own name, system, and seats, or sa
   ];
   const text = words(page(model({ past: [past("Kenya", "2024-01-01", { contests })] })));
   assert.match(text, /Kenya Legislature, two chambers/);
-  assert.match(text, /Congress, List PR Reds 7 Senate, Parallel \(MMM\) Seats by party not on record/);
+  assert.match(text, /Congress, List PR Reds 7 Senate, Parallel \(MMM\) No result by party in the election record/);
+});
+
+test("a vote without a result points to the seats the country's page draws, and to nothing where it draws none", () => {
+  const seated = page(model({ past: [past("Kenya", "2026-06-01", { contests: [{ id: "low", chamber: "Congress", seated: true }] }), past("Zambia", "2026-05-01", { contests: [{ id: "z", chamber: "Assembly" }] })] }));
+  assert.deepEqual([...seated.matchAll(/href="([^"]+#legislature)"[^>]*>([^<]+)</g)].map(([, href, label]) => [href, label]), [["/country/kenya#legislature", "Its seats today"]]);
 });
 
 test("a turnout that belongs to another vote is not printed, and what is missing is said in plain words", () => {

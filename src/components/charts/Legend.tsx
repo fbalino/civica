@@ -14,8 +14,21 @@ export interface LegendItem {
   layouts?: readonly Layout[];
 }
 
+/** The small mark that stands for one kind of mark in a chart, in its key or beside a name. */
+export function ChartKey({ shape = "box", color }: Pick<LegendItem, "shape" | "color">) {
+  return (
+    <span
+      className="chart-key"
+      data-shape={shape}
+      data-edge={needsEdge(color) ? "" : undefined}
+      style={color ? ({ "--chart-mark": color } as CSSProperties) : undefined}
+      aria-hidden="true"
+    />
+  );
+}
+
 /**
- * Names every colour in a chart. Leave it out when there is one series, or
+ * Names every color in a chart. Leave it out when there is one series, or
  * when each mark is named beside it.
  */
 export function Legend({ items, title }: { items: readonly LegendItem[]; title?: string }) {
@@ -27,13 +40,7 @@ export function Legend({ items, title }: { items: readonly LegendItem[]; title?:
       <ul>
         {items.map(({ label, color, shape = "box", value, layouts = LAYOUTS }, i) => layouts.length === 0 ? null : (
           <li key={i} data-layouts={layoutsAttribute(layouts)}>
-            <span
-              className="chart-key"
-              data-shape={shape}
-              data-edge={needsEdge(color) ? "" : undefined}
-              style={color ? ({ "--chart-mark": color } as CSSProperties) : undefined}
-              aria-hidden="true"
-            />
+            <ChartKey shape={shape} color={color} />
             <span className="chart-legend__name">{label}</span>
             {value === undefined ? null : <span className="chart-legend__value">{value}</span>}
           </li>

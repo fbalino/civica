@@ -1,5 +1,5 @@
 import { joinWords } from "@/lib/charts/words";
-import { isUnconfirmed, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { isUnconfirmed, monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 
 /** The three publishers behind the dates of votes ahead. */
 export type VoteSource = "wikidata" | "cia_factbook" | "ipu_parline";
@@ -47,8 +47,8 @@ function certaintyOf(day: readonly ElectionLine[], unconfirmed: boolean): string
   if (unconfirmed) return "Expected this month, and not confirmed since.";
   const said = [`${capital(remarkOn(first) ?? "")}.`];
   if (first.state === "dated" && first.factbook && !first.also) said.push(`The CIA World Factbook gives the same ${first.factbook.date.length === 10 ? "day" : first.factbook.date.length === 7 ? "month" : "year"}.`);
-  const less = day.filter(({ date }) => date.length < first.date.length);
-  if (less.length > 0) said.push(`Only the month is known for the ${votesInWords(less, true)}.`);
+  const less = monthOnly(day);
+  if (less) said.push(`${capital(less)}.`);
   return said.join(" ");
 }
 

@@ -36,7 +36,7 @@ import {
 } from "./layout";
 import { nearestPoint, nextByLetter, stepFrom, type Direction } from "./navigate";
 
-/** `hatch` is the no-data pattern. `land` is a country with nothing to colour. */
+/** `hatch` is the no-data pattern. `land` is a country with nothing to color. */
 export type MapFill = "hatch" | "land" | (string & {});
 
 export interface MapGroup {
@@ -60,7 +60,7 @@ export interface MapStageProps {
   /** In alphabetical order. */
   places: readonly MapPlace[];
   groups: readonly MapGroup[];
-  /** Id of the group that colours each country, by ISO3 code. */
+  /** Id of the group that colors each country, by ISO3 code. */
   groupOf: Readonly<Record<string, string>>;
   view: WorldView;
   /** Only this group keeps its strength. */
@@ -79,7 +79,7 @@ const isDirection = (key: string): key is Direction => /^Arrow(Up|Down|Left|Righ
 
 /**
  * The drawing shared by every world chart. Shapes come from one cached file and
- * take their colour here, so the server sends a finished map and a page with
+ * take their color here, so the server sends a finished map and a page with
  * two maps loads them once. Names, borders and markers keep their size in
  * every view.
  *
@@ -250,7 +250,7 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, selec
   );
 }
 
-type Coloured = Pick<MapStageProps, "places" | "groups" | "groupOf" | "isolated">;
+type Colored = Pick<MapStageProps, "places" | "groups" | "groupOf" | "isolated">;
 
 const dimmed = (group: string, isolated: string | null) => (isolated !== null && group !== isolated ? "" : undefined);
 /** Classes arrive one after another, in the order of the key. */
@@ -258,13 +258,13 @@ const arriving = (groups: readonly MapGroup[], group: string) =>
   ({ "--at": Math.round((Math.max(0, groups.findIndex(({ id }) => id === group)) / groups.length) * 100) / 100 }) as CSSProperties;
 const fillsOf = (groups: readonly MapGroup[]) => new Map(groups.map(({ id, fill }) => [id, fill]));
 
-/** Undefined leaves a country in the plain land colour of world.css. */
+/** Undefined leaves a country in the plain land color of world.css. */
 function paint(fills: ReadonlyMap<string, MapFill>, group: string | undefined, hatch: string): string | undefined {
   const fill = group === undefined ? undefined : fills.get(group);
   return fill === "hatch" ? hatch : fill === "land" ? undefined : fill;
 }
 
-const Countries = memo(function Countries({ places, groups, groupOf, isolated, hatch }: Coloured & { hatch: string }) {
+const Countries = memo(function Countries({ places, groups, groupOf, isolated, hatch }: Colored & { hatch: string }) {
   const fills = fillsOf(groups);
   const listed = new Set(places.map(({ iso3 }) => iso3));
   return (
@@ -274,7 +274,7 @@ const Countries = memo(function Countries({ places, groups, groupOf, isolated, h
         {["other", ...allPlaces.filter((iso3) => !listed.has(iso3))].map((id) => <use key={id} href={shape(id)} />)}
       </g>
       <g className="world-countries">
-        {/* One flat list, keyed by country, so that a change of layer recolours each shape where it is. */}
+        {/* One flat list, keyed by country, so that a change of layer recolors each shape where it is. */}
         {places.map(({ iso3 }) => (
           <use
             key={iso3}
@@ -290,7 +290,7 @@ const Countries = memo(function Countries({ places, groups, groupOf, isolated, h
   );
 });
 
-const Names = memo(function Names({ places, groups, groupOf, isolated, view }: Coloured & { view: WorldView }) {
+const Names = memo(function Names({ places, groups, groupOf, isolated, view }: Colored & { view: WorldView }) {
   const fills = fillsOf(groups);
   return (
     <div className="chart-labels world-names" aria-hidden="true">
@@ -308,7 +308,7 @@ const Names = memo(function Names({ places, groups, groupOf, isolated, view }: C
   );
 });
 
-function Markers({ places, groups, groupOf, isolated, view, selected, active }: Coloured & { view: WorldView; selected: string | null; active?: string }) {
+function Markers({ places, groups, groupOf, isolated, view, selected, active }: Colored & { view: WorldView; selected: string | null; active?: string }) {
   const fills = fillsOf(groups);
   const codes = places.map(({ iso3 }) => iso3);
   return (

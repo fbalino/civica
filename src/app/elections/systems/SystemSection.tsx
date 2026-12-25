@@ -36,7 +36,7 @@ export function SystemSection({ system, countries, retrievedAt }: { system: Syst
         const { name: ruleName, outcome } = ruleOutcome(rule);
         return (
           <Disclosure key={rule} summary={rules.length > 1 ? `How ${ruleName.toLowerCase()} counts` : "How it counts"} meta={outcome}>
-            <ElectoralSystemDiagram id={rule} rule={rule} beside />
+            <ElectoralSystemDiagram id={`how-${rule}`} rule={rule} beside />
           </Disclosure>
         );
       })}

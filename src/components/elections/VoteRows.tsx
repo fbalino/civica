@@ -14,6 +14,9 @@ export function ElectionSourceDot({ source }: { source: ElectionSource | null })
   return source ? <SourceDot {...source} legendScope={SOURCE_SCOPE} /> : null;
 }
 
+/** Said of this record alone: another publisher may give the seats of the chamber. */
+const NO_RESULT = "No result by party in the election record";
+
 /** Seats the source gives by party. Their sum is the width of the bar. */
 function Seats({ id, results }: { id: string; results: readonly ElectionResult[] }) {
   return (
@@ -102,10 +105,11 @@ export function VoteRows({
                       <ChamberName {...contest} />
                     </span>
                   ) : null}
-                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : <DataValueState status="missing" label="Seats by party not on record" />}
+                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : <DataValueState status="missing" label={NO_RESULT} />}{" "}
+                  {contest.seated ? <a href={`/country/${country.slug}#legislature`}>Its seats today</a> : null}
                 </div>
               ))}
-              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? "Seats by party not on record" : "Winner not on record"} /> : null}
+              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? NO_RESULT : "Winner not on record"} /> : null}
             </div>
           </li>
         );

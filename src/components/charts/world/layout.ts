@@ -141,7 +141,7 @@ const DIRECTIONS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) 
 /**
  * Countries too small to see in a view, as markers. A marker stands at its
  * place, or beside it: at most one and a half times its width away, and never on another
- * country, which would lend that one a colour that is not its own. No marker
+ * country, which would lend that one a color that is not its own. No marker
  * overlaps another or sits on the middle of a country that is drawn. Where
  * they crowd, the smallest states keep theirs and the others are left to the
  * closer views. `dx` and `dy` are pixels from the country's place, worked out

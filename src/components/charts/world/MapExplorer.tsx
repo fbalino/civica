@@ -47,7 +47,7 @@ export interface MapExplorerProps {
 
 const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
 
-const colour = (fill: MapFill) => (fill === "land" ? "var(--world-land)" : fill);
+const color = (fill: MapFill) => (fill === "land" ? "var(--world-land)" : fill);
 
 /** A world map with its views, its key and a place to read one country. */
 export function MapExplorer({ label, places, layers, totalLabel, defaultView = "world", defaultSelected, compareAt }: MapExplorerProps) {
@@ -82,7 +82,7 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
               value={layer.id}
               options={layers.map((each) => ({ value: each.id, label: each.label ?? each.id }))}
               onChange={choice.choose}
-              ariaLabel="Colour the map by"
+              ariaLabel="Color the map by"
             />
           </ControlStrip>
         ) : null}
@@ -154,7 +154,7 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
                   className="world-key__bar"
                   data-enter="grow"
                   data-shape={fill === "hatch" ? "hatch" : undefined}
-                  style={{ "--chart-mark": colour(fill), "--world-share": count / most } as CSSProperties}
+                  style={{ "--chart-mark": color(fill), "--world-share": count / most } as CSSProperties}
                   aria-hidden="true"
                 />
               </button>
@@ -178,7 +178,7 @@ function KeySwatch({ fill, round }: { fill: MapFill | "quiet"; round?: boolean }
     <span
       className="chart-key"
       data-shape={shape}
-      style={{ "--chart-mark": fill === "quiet" ? "var(--world-quiet)" : colour(fill) } as CSSProperties}
+      style={{ "--chart-mark": fill === "quiet" ? "var(--world-quiet)" : color(fill) } as CSSProperties}
       aria-hidden="true"
     />
   );

@@ -1,11 +1,11 @@
 /*
- * World charts. Colours are the kit's `--chart-*` roles; the ones below only
+ * World charts. Colors are the kit's `--chart-*` roles; the ones below only
  * say how plain land is drawn. MapStage sets the `--world-*` numbers.
  */
 @layer features {
   :root,
   [data-theme="dark"] {
-    /* A country the map speaks about, with nothing to colour. */
+    /* A country the map speaks about, with nothing to color. */
     --world-land: color-mix(in oklab, var(--mark-soft) 38%, var(--surface-page));
     /* Land the map says nothing about. */
     --world-quiet: color-mix(in oklab, var(--mark-soft) 13%, var(--surface-page));
@@ -56,8 +56,50 @@
     stroke: var(--rule-mid);
   }
 
-  .world-calendar__month {
-    transform: translateY(-12px);
+  /* On a phone a year of dates has no room for its names: they stand in a list by month. */
+  .world-agenda {
+    display: none;
+  }
+
+  .chart-figure .world-agenda :is(ul, p) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chart-figure .world-agenda li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    margin: 0;
+    padding: var(--s-2) 0;
+    border-top: var(--hair) solid var(--rule-hair);
+    color: var(--ink-2);
+  }
+
+  .world-agenda__votes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    color: var(--ink-1);
+  }
+
+  .world-agenda__votes > span {
+    display: inline-flex;
+    gap: var(--s-2);
+  }
+
+  .world-agenda .chart-key {
+    max-width: var(--chart-key);
+  }
+
+  @container chart (max-width: 479.98px) {
+    .world-calendar__drawing {
+      display: none;
+    }
+
+    .world-agenda {
+      display: block;
+    }
   }
 
   @media (max-width: 767px) {
@@ -594,7 +636,7 @@
       transition: opacity var(--duration-base) var(--ease-out);
     }
 
-    /* From one layer's colour to the next, country by country. */
+    /* From one layer's color to the next, country by country. */
     .world-countries > use,
     .world-marker {
       transition:

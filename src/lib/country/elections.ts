@@ -263,6 +263,15 @@ const REMARK: Readonly<Record<ElectionLine["state"], string | null>> = {
 /** Of a vote no other source on record dates, who does. */
 export const remarkOn = ({ state, source, also }: ElectionLine): string | null => (state === "held" && source === FACTBOOK ? "dated by the CIA World Factbook" : also ? `on record, while the Factbook gives ${datedWords(also)}` : REMARK[state]);
 
+/**
+ * "only the month is known for the Senate election": said beside a day that a
+ * source gives for one of several votes, so that the others do not borrow it.
+ */
+export function monthOnly(day: readonly ElectionLine[]): string | null {
+  const less = day.filter(({ date }) => date.length < day[0].date.length);
+  return less.length > 0 ? `only the month is known for the ${votesInWords(less, true)}` : null;
+}
+
 /** The date as every page writes it, and "Est. 2031" for Civica's own count. */
 export const whenInWords = (line: ElectionLine): string => (line.state === "estimate" ? `Est. ${line.date}` : datedWords(line));
 
@@ -284,4 +293,12 @@ export function votesInWords(lines: readonly ElectionLine[], inside = false): st
   });
   const all = joinWords(said);
   return inside ? insideSentence(all) : all.charAt(0).toUpperCase() + all.slice(1);
+}
+
+/** The votes of the next date on record. One known only by its year may fall before a dated one of that year. */
+export function thenInWords(lead: ElectionLine, later: readonly ElectionLine[]): string {
+  const [{ date, state }] = later;
+  const votes = votesInWords(later, true);
+  const estimate = state === "estimate" ? " (an estimate)" : "";
+  return date.length === 4 && lead.date.startsWith(date) ? `Also in ${date}: ${votes}${estimate}.` : `After it: ${votes}, ${datedWords(later[0])}${estimate}.`;
 }

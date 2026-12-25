@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAllChamberCompositions } from "@/lib/db/queries-chamber-composition";
 import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import ElectionsClient from "./ElectionsClient";
@@ -37,9 +38,10 @@ export default async function ElectionsPage() {
   const today = calendarDate(new Date());
   const elections = await readOrCredentialFreeFallback(
     async () => {
-      const rows = await getQualifiedElections();
+      const [rows, compositions] = await Promise.all([getQualifiedElections(), getAllChamberCompositions()]);
+      const seated = new Set([...compositions].flatMap(([id, { status, sourceRow }]) => (status === "reported" && sourceRow?.sourceId ? [id] : [])));
       const outlooks = [...(await getElectionOutlooks({ rows, today })).values()];
-      return stripUndefined(buildElectionsPageModel(rows, { outlooks, today }));
+      return stripUndefined(buildElectionsPageModel(rows, { outlooks, today, seated }));
     },
     () => null,
   );

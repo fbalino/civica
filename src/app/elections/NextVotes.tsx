@@ -19,6 +19,8 @@ const yearOf = ({ date }: UpcomingElection) => Number(date.slice(0, 4));
 /** A day or a month, and not "by January 2028", which is no date in January. */
 const hasPlace = ({ date, loose }: UpcomingElection) => date.length > 4 && !loose;
 
+const withPartly = (basis: string, { partly }: UpcomingElection) => (partly ? `${basis}; ${partly}` : basis);
+
 /** The days and months ahead that a source gives, on a calendar. Those gone by with no result are folded under it. */
 export function VoteCalendar({ model, today }: { model: ElectionsPageModel; today: string }) {
   const { countries, sources } = model;
@@ -32,7 +34,7 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
     branch: row.branch,
     date: row.date,
     tentative: true,
-    ...(row.also ? { basis: "Wikidata, may change", elsewhere: [{ date: row.also, source: "The CIA World Factbook" }] } : { basis: row.remark.charAt(0).toUpperCase() + row.remark.slice(1) }),
+    ...(row.also ? { basis: withPartly("Wikidata, may change", row), elsewhere: [{ date: row.also, source: "The CIA World Factbook" }] } : { basis: withPartly(row.remark.charAt(0).toUpperCase() + row.remark.slice(1), row) }),
   }));
   if (contests.length === 0) return null;
   // A month that has begun and that nobody has confirmed since the edition was archived may be over.
@@ -70,7 +72,7 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       outside="table"
       from={String(first)}
       to={String(Math.max(first, ...near.map(yearOf)) + 1)}
-      marker={first === Number(today.slice(0, 4)) ? { date: today, label: formatPublicDate(today, "long") } : undefined}
+      marker={first === Number(today.slice(0, 4)) ? { date: today, label: `As of ${formatPublicDate(today, "long")}` } : undefined}
     />
   );
 }

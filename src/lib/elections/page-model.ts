@@ -1,7 +1,7 @@
 import type { ElectionOutlook } from "@/lib/db/queries-election-outlook";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
-import { isUnconfirmed, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { isUnconfirmed, monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { hasElectionDatePassed } from "./date-status";
 import { borrowedTurnouts, chamberCode } from "./turnout";
 import {
@@ -61,6 +61,8 @@ export interface UpcomingElection extends ElectionItem {
   projected?: true;
   /** Another source's date for the same vote. */
   also?: string;
+  /** Which of the votes share only the month with the date, in words. */
+  partly?: string;
   /** The word before the date is part of it: "by January 2028" is no date in January. */
   loose?: true;
   /** Expected this month by an edition that is months old. */
@@ -72,7 +74,7 @@ export interface UpcomingElection extends ElectionItem {
 /** One party's seats. The stored percentages are shares of these seats, never of votes, so they stay out. */
 export interface ElectionResult {
   label: string;
-  /** Only a colour a source gives the party. */
+  /** Only a color a source gives the party. */
   color?: string;
   seats: number;
 }
@@ -85,6 +87,8 @@ export interface ChamberContest {
   /** Electoral system, with the publisher page that names it. */
   system?: { label: string; url: string };
   results?: ElectionResult[];
+  /** The record holds no result of this vote, and the country's page draws the seats of the chamber it filled. */
+  seated?: true;
 }
 
 /** What a vote has no record of is left out, so that hundreds of rows do not each send a list of nulls. */
@@ -152,7 +156,7 @@ const bodyOf = ({ audit }: ElectionInput) => audit.chamberContestKey?.split("|")
  */
 export function buildElectionsPageModel(
   rows: readonly ElectionInput[],
-  { outlooks, today }: { outlooks: readonly ElectionOutlook[]; today: string },
+  { outlooks, today, seated = new Set() }: { outlooks: readonly ElectionOutlook[]; today: string; /** Ids of the chambers whose seats by party a publisher gives. */ seated?: ReadonlySet<string> },
 ): ElectionsPageModel {
   const countries = indexTable<ElectionCountry>((country) => country.slug);
   const sources = indexTable<ElectionSource>(
@@ -206,6 +210,7 @@ export function buildElectionsPageModel(
       branch: lines.some(({ office }) => office === "executive") ? "executive" : "legislative",
       ...(first.state === "estimate" ? { projected: true } : null),
       ...(first.also ? { also: first.also.date } : null),
+      ...(monthOnly(lines) ? { partly: monthOnly(lines)! } : null),
       ...(first.about ? { loose: true } : null),
       ...(isUnconfirmed(first, today) ? { unconfirmed: true } : null),
       ...(isState ? null : { territory: true }),
@@ -217,8 +222,11 @@ export function buildElectionsPageModel(
       // A month comes after the days of that month: it may be any of them. So does a year.
       .sort((a, b) => a.date.padEnd(10, "~").localeCompare(b.date.padEnd(10, "~")) || countries.values[a.country].name.localeCompare(countries.values[b.country].name, "en"));
 
+  /** The latest vote for each chamber, whose seats are the ones of today. */
+  const newest = new Map(historical.toSorted((a, b) => (a.election.electionDate ?? "").localeCompare(b.election.electionDate ?? "")).map((row) => [row.election.bodyId, row.election.id]));
   const contest = (row: ElectionInput): ChamberContest => ({
     id: row.election.id,
+    seated: (row.election.bodyId && row.results.every(({ seatsWon }) => seatsWon === null) && seated.has(row.election.bodyId) && newest.get(row.election.bodyId) === row.election.id) || undefined,
     chamber: chamberOf(row),
     system:
       row.election.electoralSystem && row.audit.evidence.sourceId === "ipu_parline" && row.eventSourceUrl

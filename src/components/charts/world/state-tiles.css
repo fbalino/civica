@@ -171,7 +171,7 @@
   .state-tile__code {
     grid-area: 1 / 1;
     z-index: var(--z-base);
-    /* As every label on a chart fill: the ink that reads on this colour. */
+    /* As every label on a chart fill: the ink that reads on this color. */
     color: oklab(from var(--chart-fill) clamp(var(--chart-ink-low), (var(--chart-ink-turn) - l) * 1000, var(--chart-ink-high)) 0 0);
     font-size: var(--text-12);
     font-weight: var(--weight-head);

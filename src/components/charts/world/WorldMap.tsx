@@ -14,7 +14,7 @@ export interface MapCountry {
   name: string;
   /** Its page, linked from the reading and the table. */
   href?: string;
-  /** Coloured and listed, but left out of every count, as with Taiwan among sovereign states. */
+  /** Colored and listed, but left out of every count, as with Taiwan among sovereign states. */
   uncounted?: boolean;
   /** For a page about the map: more about the country, in a reading that is then a band under the map. */
   facts?: MapPlace["facts"];

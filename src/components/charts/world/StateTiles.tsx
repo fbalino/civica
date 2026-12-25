@@ -30,7 +30,7 @@ export type TileView = "map" | "class" | "a-z";
 export interface StateTilesProps {
   /** Every sovereign state, once. */
   states: readonly TileState[];
-  /** Publishers' classes to colour by. The first is shown first. */
+  /** Publishers' classes to color by. The first is shown first. */
   layers: readonly [MapLayer, ...MapLayer[]];
   defaultView?: TileView;
   /** `on-load` for the tiles a page opens with: they arrive class by class from the first frame. As on every figure. */
@@ -199,7 +199,7 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
               value={layer.id}
               options={layers.map(({ id, label }) => ({ value: id, label }))}
               onChange={(id) => (view === "class" ? arrange(() => { setLayerId(id); setPicked(null); }) : (setLayerId(id), setPicked(null)))}
-              ariaLabel="Colour the tiles by"
+              ariaLabel="Color the tiles by"
             />
           </ControlStrip>
         ) : (

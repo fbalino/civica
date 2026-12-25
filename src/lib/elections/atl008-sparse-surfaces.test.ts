@@ -21,7 +21,7 @@ test("Compare isolates election availability and discloses date-only semantics",
     /No time of day or source timezone is\s+recorded/,
   );
   assert.match(component, /Election records are temporarily unavailable/);
-  assert.match(component, /results are not\s+compiled/);
+  assert.match(component, /The election record holds/);
   assert.doesNotMatch(component, /e\.election\.electoralSystem/);
 });
 

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { stackMarks } from "./ElectionCalendar";
 import { CoverageMatrix, ElectionCalendar, incomeLayer, MembershipMap, regimeLayer, WorldMap, type Contest, type Roster } from ".";
 import { gapStep } from "./CoverageMatrix";
 
@@ -39,7 +40,7 @@ test("the key counts every state once, and leaves out what is not counted", () =
   assert.match(text(html), /Taiwan is drawn but not counted/);
 });
 
-test("a country with no value is hatched, never given a class colour", () => {
+test("a country with no value is hatched, never given a class color", () => {
   const html = world(values);
   assert.match(html, /<use href="\/world\.svg#TUV" data-place="TUV"[^>]*style="fill:url\(#hatch\w+\)/);
   assert.match(html, /<use href="\/world\.svg#URY" data-place="URY"[^>]*style="fill:var\(--class-lib\)/);
@@ -211,6 +212,22 @@ test("a day is a dot, a month is a bar as long as the month, a year is never dra
   assert.match(text(year), /Only the year is known 2028, 1 contest Aland legislative/);
 });
 
+test("votes that share a month or a day stand on top of each other, and every mark stays inside its own date", () => {
+  const votes = ["A", "B", "C", "D", "E", "F", "G"].map((id) => contest(id, "2028-03"));
+  const html = calendar([...votes, contest("H", "2028-03-05"), contest("I", "2028-03-05"), contest("J", "2028-04")]);
+  const bars = [...html.matchAll(/<g transform="translate\(([-\d.]+) ([-\d.]+)\)"><rect[^>]*x="([\d.]+)%" width="([\d.]+)%"/g)].map(([, dx, dy, from, width]) => ({ dx: Number(dx), dy: Number(dy), from: Number(from), to: Number(from) + Number(width) }));
+  assert.equal(bars.length, 8);
+  assert.ok(bars.every(({ dx }) => dx === 0));
+  // March is days 61 to 91 of 366, and April the 30 after it.
+  assert.ok(bars.every(({ from, to }, i) => (i < 7 ? from >= 16.38 && to <= 24.87 : from >= 24.86 && to <= 33.07)), JSON.stringify(bars));
+  assert.equal(new Set(bars.slice(0, 7).map(({ dy }) => dy)).size, 7, "no bar hides another");
+  assert.doesNotMatch(html, /translate\((?!0 )/);
+  const up = stackMarks([contest("H", "2028-03-05"), contest("I", "2028-03-05")]);
+  assert.ok(up.get("I")! - up.get("H")! >= 10, "a dot is ten pixels across");
+  // On a phone the same votes are a list, a line for each month.
+  assert.match(text(html), /Mar 5 H 5 I A B C D E F G Apr J/);
+});
+
 test("a contest outside the calendar is listed with its date, not dropped", () => {
   const html = text(calendar([contest("Aland", "2028-05-07"), contest("Borduria", "2032-11-02")]));
   assert.match(html, /Outside the calendar 2032, 1 contest Borduria legislative, November 2(?!, 2032)/);
@@ -231,7 +248,7 @@ test("sources that agree are named, and nothing says they disagree", () => {
   assert.match(tableOf(html), /Tentative source date\. Wikidata: May 7, 2028/);
 });
 
-test("a contest with a branch takes its colour, and a past one stays pale", () => {
+test("a contest with a branch takes its color, and a past one stays pale", () => {
   const html = calendar([contest("Aland", "2028-05-07", { branch: "legislative" }), contest("Borduria", "2028-06-07", { branch: "executive", contest: "Presidential" })]);
   assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-leg\)/);
   assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-exec\)/);

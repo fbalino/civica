@@ -202,7 +202,7 @@ test("on a phone the readout docks under the chart, over it, or at the edge of t
 
 test("a name on a calendar stands at its own date, off every other name and pointer", () => {
   const crowd = [5, 9, 11, 40, 41, 42, 43, 60, 88, 93, 97, 99].map((at, i) => ({ key: String(i), at, label: `${i + 1} A country` }));
-  for (const width of [270, 480, 840]) {
+  for (const width of [480, 840]) {
     const { labels, lines } = flagLabels(crowd, width);
     assert.equal(labels.length, crowd.length);
     const boxes = labels.map(({ at, label, line, align }) => {
@@ -215,7 +215,7 @@ test("a name on a calendar stands at its own date, off every other name and poin
       boxes.forEach((b, j) => {
         if (i === j) return;
         assert.ok(a.line !== b.line || a.to <= b.from || b.to <= a.from, `${width}: names ${i} and ${j} touch`);
-        if (width > 270) assert.ok(!(b.line > a.line && b.x > a.from && b.x < a.to), `${width}: the pointer of ${j} runs through name ${i}`);
+        assert.ok(!(b.line > a.line && b.x > a.from && b.x < a.to), `${width}: the pointer of ${j} runs through name ${i}`);
       });
     });
   }

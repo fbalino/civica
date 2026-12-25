@@ -140,13 +140,13 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
           </Note>
           {next.length > 0 ? (
             <ul className="next-rows">
-              {next.map(({ id, votes: what, when, remark, source }) => (
+              {next.map(({ id, votes: what, when, remark, partly, source }) => (
                 <li key={id} data-source-dot-group>
                   <b>{sentenceCase(when)}</b>
                   <span>
                     {what} <ElectionSourceDot source={source === null ? null : sources[source]} />
                   </span>
-                  <span>{sentenceCase(remark)}</span>
+                  <span>{sentenceCase(partly ? `${remark}; ${partly}` : remark)}</span>
                 </li>
               ))}
             </ul>

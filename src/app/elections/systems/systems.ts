@@ -66,7 +66,7 @@ export const SYSTEMS: readonly SystemCopy[] = [
     rules: ["ranked"],
     about:
       "Voters number the candidates. The alternative vote uses the ranking to find a majority in a district with one seat. The single transferable vote uses it in districts with several seats, where the result comes close to proportional.",
-    advantages: ["Voters can back a favourite and still count", "A winner needs broad support", "Less reason to vote tactically"],
+    advantages: ["Voters can back a favorite and still count", "A winner needs broad support", "Less reason to vote tactically"],
     tradeOffs: ["Counting takes longer", "Voters are asked for more", "Large districts loosen the tie to one place"],
   },
   {

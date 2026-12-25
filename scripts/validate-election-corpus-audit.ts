@@ -332,7 +332,9 @@ if (
   errors.push("unsupported worldwide election claim remains public");
 const guardedSurfaces = [
   ["src/lib/db/queries-elections.ts", "isAuditedPublicElection"],
-  ["src/components/compare/CompareElections.tsx", "temporalClass"],
+  // Compare takes its past votes from one reading, which keeps to the audited ones.
+  ["src/components/compare/CompareElections.tsx", "latestContests"],
+  ["src/lib/compare/contests.ts", "temporalClass"],
   ["src/app/elections/page.tsx", "getQualifiedElections"],
   ["src/app/api/v1/elections/route.ts", "getQualifiedElections"],
   ["src/lib/compare/load-comparison.ts", "getQualifiedElections"],

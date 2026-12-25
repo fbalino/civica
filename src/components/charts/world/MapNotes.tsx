@@ -2,7 +2,7 @@ import { joinWords } from "@/lib/charts/words";
 import { byName, type MapCountry } from "./WorldMap";
 
 /** What every map owes its reader about how it was drawn. */
-export function MapNotes({ countries, strays = 0 }: { countries: readonly MapCountry[]; /** Entries with no shape to colour. */ strays?: number }) {
+export function MapNotes({ countries, strays = 0 }: { countries: readonly MapCountry[]; /** Entries with no shape to color. */ strays?: number }) {
   const apart = countries.filter(({ uncounted }) => uncounted).sort(byName).map(({ name }) => name);
   return (
     <p>
