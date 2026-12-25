@@ -40,22 +40,11 @@
 import {
   useLayoutEffect,
   useRef,
-  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { themedDecorativeImageStyle } from "@/components/ThemedDecorativeImage";
-
-/** True only on the client (false during SSR + first hydration render). Lets us
- *  keep the transform off the SSR HTML so first paint matches the resting pose. */
-const emptySubscribe = () => () => {};
-function useHasMounted(): boolean {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true, // client
-    () => false, // server
-  );
-}
+import { useHasMounted } from "./Reveal";
 
 /* Max downward drift, as a % of the image's own height, at intensity 1. The CSS
    over-scan is 20% (±10% headroom), so any value < 20 keeps the drift inside the

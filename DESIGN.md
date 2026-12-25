@@ -120,6 +120,9 @@ Build with shared primitives before adding custom markup or CSS:
   - **Medium (`md`)**: `var(--text-13)`, `padding: var(--chip-pad-y-md) var(--chip-pad-x-md)` — `<Chip size="md">`, `.editorial-chip` (plus tonal `--active` / `--sage` / `--sand` / `--rose` / `--blue` / `--accent`), `.constitution-country-chip`, `.constitution-topic-chip`, `.elsys-chip`, `.index-continent-chip`, `.record-tag-chip`.
 - **`Button` (`src/components/editorial/Button.tsx`)**: `.btn--primary`, `.btn--secondary`, `.btn--tertiary`, `.btn--text` across `.btn--sm` / `.btn--lg`.
 - **`SegmentedControl` (`src/components/editorial/SegmentedControl.tsx`)**: pill well for mutually exclusive toggles.
+- **`FilterChip` (`src/components/editorial/FilterChip.tsx`)**: one choice in a filter row (`.editorial-chip`). Pass `href` when the filter lives in the URL, `onClick` when the page filters in place.
+- **`FieldLabel` (`src/components/editorial/FieldLabel.tsx`)**: label above a form field, with the required mark.
+- **Dates and numbers (`src/lib/i18n/presentation.ts`)**: `formatPublicDate(value, "short" | "long" | "month" | "dateTime")` and `formatPublicNumber(value)`. Dates are UTC and clock times say so.
 - **Search fields (`CountrySearchCombobox`, `GlobalSearch`)**: full `--radius-search` with leading magnifier and `useJurisdictionDirectory` (use `directoryScope="sovereign"` where restricted).
 - **`<CountryDirectory>` (`src/components/country/CountryDirectory.tsx`)**: canonical A–Z grid with exceptional-status suffixes only.
 - **`DataValueState` (`src/components/DataValueState.tsx`)**: canonical observed/disputed/absence chip rendering; never substitute `—` or `0` for absent values.

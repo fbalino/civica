@@ -21,6 +21,7 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { MobileNav } from "@/components/MobileNav";
 import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
+import { FilterChip } from "@/components/editorial/FilterChip";
 
 import "./design-system.css";
 
@@ -798,12 +799,10 @@ export default function DesignSystemPage() {
             <div className="ds-comp">
               <h4>Filter chips</h4>
               <div className="ds-row">
-                <button type="button" className="editorial-chip editorial-chip--active">
-                  All
-                </button>
-                <button type="button" className="editorial-chip">Europe</button>
-                <button type="button" className="editorial-chip">Parliamentary</button>
-                <button type="button" className="editorial-chip">Monarchy</button>
+                <FilterChip active href="/design-system">All</FilterChip>
+                <FilterChip active={false} href="/design-system">Europe</FilterChip>
+                <FilterChip active={false} href="/design-system">Parliamentary</FilterChip>
+                <FilterChip active={false} href="/design-system">Monarchy</FilterChip>
               </div>
             </div>
 

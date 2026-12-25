@@ -42,7 +42,7 @@ const REVEAL_DISTANCE = 12;
  *  trapped invisible. Implemented with `useSyncExternalStore` — the React-19
  *  recommended way to read a client-only flag without a setState-in-effect. */
 const emptySubscribe = () => () => {};
-function useHasMounted(): boolean {
+export function useHasMounted(): boolean {
   return useSyncExternalStore(
     emptySubscribe,
     () => true, // client snapshot

@@ -14,6 +14,7 @@ import {
   type AdvisoryApplicationField,
   type AdvisoryApplicationInput,
 } from "@/lib/research/advisory-application";
+import { FieldLabel } from "@/components/editorial/FieldLabel";
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
@@ -28,23 +29,6 @@ const EMPTY: AdvisoryApplicationInput = {
   cvUrl: "",
   consent: false,
 };
-
-function FieldLabel({
-  htmlFor,
-  children,
-  required,
-}: {
-  htmlFor: string;
-  children: React.ReactNode;
-  required?: boolean;
-}) {
-  return (
-    <label htmlFor={htmlFor} className="contact-label">
-      {children}
-      {required ? <span className="contact-label__required">*</span> : null}
-    </label>
-  );
-}
 
 function SuccessPanel() {
   return (

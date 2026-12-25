@@ -14,29 +14,7 @@ import {
   pulseChangelogSearch,
   type PulseChangelogPageQuery,
 } from "./query";
-
-function FilterChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={
-        active ? "editorial-chip editorial-chip--active" : "editorial-chip"
-      }
-    >
-      {children}
-    </button>
-  );
-}
+import { FilterChip } from "@/components/editorial/FilterChip";
 
 interface Country {
   slug: string;
