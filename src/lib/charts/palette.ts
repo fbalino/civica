@@ -67,6 +67,12 @@ export function needsEdge(color: string | undefined): boolean {
   return lightness !== undefined && (lightness > 0.63 || lightness < 0.4);
 }
 
+/** Black as a party's own colour. On a dark page it is the page's light ink: an edge around black there would read as an empty seat. */
+export const sourcedPartyColor = (color: string): string => {
+  const measured = hueOf(color);
+  return measured && measured.lightness < 0.25 && measured.chroma < 0.04 ? "var(--ink-1)" : color;
+};
+
 /** How much of something, least to most. One hue. */
 export const CHART_SEQUENTIAL = [
   "var(--seq-1)",
