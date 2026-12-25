@@ -17,8 +17,8 @@
  *      ("Free (100/100)") and accept the current rows, and every seeded
  *      source mutation must introduce an issue with its own scan rule. A
  *      broken rule can therefore never report a clean repository.
- *   2. The real scan over every application source file, the rendered-module
- *      ledger, the master checklist, follow-ups, decisions, the frozen
+ *   2. The real scan over every application source file, the import
+ *      graph of the site, the master checklist, follow-ups, decisions, the frozen
  *      Conditions parameter contract, SCORE_ROW_IDS, and the baseline.
  *
  * It never opens a database connection and runs no test files, so it is safe

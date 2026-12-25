@@ -28,6 +28,7 @@ import {
   type PublisherAttributionScanIssue,
   type PublisherAttributionScanRule,
 } from "./publisher-attribution-scan";
+import { readModuleGraph, siteModules } from "../qa/module-graph";
 
 export const PUBLISHER_ATTRIBUTION_BASELINE_PATH = "scripts/publisher-attribution-baseline.json";
 export const PUBLISHER_ATTRIBUTION_FOLLOW_UPS_PATH = "plan/evidence/CLM-020/follow-ups.md";
@@ -51,12 +52,9 @@ export function readPublisherAttributionScanInput(
   const sources = new Map<string, string>();
   for (const file of listSourceFiles(root, "src")) sources.set(file, read(file));
   for (const [repoPath, source] of overrides) sources.set(repoPath, source);
-  const ledger = JSON.parse(read("data/rendered-module-ledger.v1.json")) as {
-    entries: Array<{ moduleSource: string }>;
-  };
   return {
     sources,
-    renderedModuleSources: new Set(ledger.entries.map((entry) => entry.moduleSource)),
+    renderedModuleSources: siteModules(readModuleGraph(root)),
     masterChecklist: read("plan/MASTER-CHECKLIST.md"),
     followUps: read(PUBLISHER_ATTRIBUTION_FOLLOW_UPS_PATH),
     decisions: read("plan/DECISIONS.md"),
@@ -179,7 +177,7 @@ export const PUBLISHER_ATTRIBUTION_SEEDED_MUTATIONS: readonly SeededMutation[] =
     }),
   },
   {
-    label: "the ledger mounts a component classified not_rendered",
+    label: "a page imports a component classified not_rendered",
     rule: "allowlist-condition-failed",
     build: (clean) => ({
       ...clean,

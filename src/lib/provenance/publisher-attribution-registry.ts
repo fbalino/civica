@@ -137,11 +137,11 @@ export interface LiveCheckException {
  * condition:
  * - `civica_calculation_surface`: every named surface lists the file, is a
  *   Civica calculation, has a visible disclosure, and carries no exception;
- * - `not_rendered`: the rendered-module ledger does not mount the file, and
+ * - `not_rendered`: no page, layout or route imports the file, and
  *   every application file that imports it is classified not_rendered too;
  * - `design_system_demo`: a /design-system file that shows the scale beside
  *   the ValueOriginNote marker;
- * - `tooling`: the ledger does not mount the file, and only other tooling
+ * - `tooling`: the site does not import the file, and only other tooling
  *   imports it (scripts and tests are outside the scan).
  */
 export type ScaleSuffixAllowanceClass =

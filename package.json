@@ -508,6 +508,7 @@
     "validate:atlas-review-packet": "tsx scripts/generate-atlas-review-packet.ts && tsx scripts/validate-atlas-review-packet.ts",
     "validate:index-review-packet": "npm run validate:governance-evidence-review-packet && tsx scripts/validate-index-review-packet.ts",
     "validate:lint": "tsx scripts/validate-lint.ts",
+    "validate:dead-code": "tsx scripts/validate-dead-code.ts",
     "validate:secrets": "tsx scripts/scan-secrets.ts",
     "validate:secrets:history": "tsx scripts/scan-secrets.ts --history",
     "validate:deps": "npm audit --audit-level=critical --omit=dev",
