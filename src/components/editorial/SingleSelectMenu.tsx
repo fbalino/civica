@@ -175,7 +175,7 @@ export function SingleSelectMenu({
         onKeyDown={handleTriggerKeyDown}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={ariaLabel}
+        aria-label={`${ariaLabel}: ${summary}`}
         style={{
           width: "100%",
           display: "flex",
@@ -204,6 +204,7 @@ export function SingleSelectMenu({
           {summary}
         </span>
         <span
+          aria-hidden="true"
           style={{
             fontFamily: "var(--font-body)",
             color: "var(--color-text-40)",

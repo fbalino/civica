@@ -13,9 +13,8 @@ interface GlossaryNavProps {
  * `#letter-X` group anchor; unused letters render dimmed and inert. As the
  * reader scrolls, the strip highlights the letter group nearest the top.
  *
- * Smooth-scroll is handled by the browser via `scroll-behavior` + the anchor
- * `scroll-margin-top` set in glossary.css, so clicking a letter lands the group
- * heading just below the two sticky bars.
+ * Letters are plain anchors; `scroll-padding-top` on the root (globals.css)
+ * lands the group heading just below the two sticky bars.
  */
 export function GlossaryNav({ activeLetters }: GlossaryNavProps) {
   const present = new Set(activeLetters);

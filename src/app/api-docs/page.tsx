@@ -167,7 +167,7 @@ function EndpointSection({
 
       {parameters && parameters.length > 0 && (
         <>
-          <h4 className="api-section-label">Parameters</h4>
+          <h3 className="api-section-label">Parameters</h3>
           <div className="api-params">
             {parameters.map((param) => (
               <div key={param.name} className="api-params__row">
@@ -180,7 +180,7 @@ function EndpointSection({
         </>
       )}
 
-      <h4 className="api-section-label">Illustrative Example Response</h4>
+      <h3 className="api-section-label">Illustrative Example Response</h3>
       <p className="api-info-card__body">
         Values and totals shown below are illustrative; live responses may
         differ. The shape is generated from, and validated against, the same
@@ -245,11 +245,11 @@ export default function ApiDocsPage() {
 
         <div className="api-info-card">
           <div className="api-info-card__row">
-            <h3 className="api-section-label">Base URL</h3>
+            <h2 className="api-section-label">Base URL</h2>
             <code className="api-info-card__value">{BASE_URL}</code>
           </div>
           <div className="api-info-card__row">
-            <h3 className="api-section-label">Rate Limits</h3>
+            <h2 className="api-section-label">Rate Limits</h2>
             <p className="api-info-card__body">
               Every <code>/api/v1/*</code> GET uses a shared, PostgreSQL-backed
               counter and allows {countriesRoute.rateLimit?.max} requests per{" "}
@@ -268,7 +268,7 @@ export default function ApiDocsPage() {
             </p>
           </div>
           <div className="api-info-card__row">
-            <h3 className="api-section-label">CORS</h3>
+            <h2 className="api-section-label">CORS</h2>
             <p className="api-info-card__body">
               Every <code>/api/v1/*</code> endpoint supports cross-origin
               requests (<code>Access-Control-Allow-Origin: *</code>). The bulk{" "}
@@ -278,7 +278,7 @@ export default function ApiDocsPage() {
             </p>
           </div>
           <div className="api-info-card__row">
-            <h3 className="api-section-label">API Status</h3>
+            <h2 className="api-section-label">API Status</h2>
             <a
               href="https://statuspage.incident.io/civica-atlas"
               target="_blank"
@@ -302,7 +302,7 @@ export default function ApiDocsPage() {
             </a>
           </div>
           <div className="api-info-card__row">
-            <h3 className="api-section-label">Value availability</h3>
+            <h2 className="api-section-label">Value availability</h2>
             <p className="api-info-card__body">
               Country-detail facts include a matching <code>valueStatus</code>
               entry. Its closed states are <code>observed</code>,{" "}

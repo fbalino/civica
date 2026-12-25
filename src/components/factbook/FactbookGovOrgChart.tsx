@@ -129,7 +129,7 @@ function BranchColumn({ branch }: { branch: GovBranch }) {
       style={{ ["--govstruct-accent" as string]: accent }}
     >
       <header className="govstruct-branch-head">
-        <h4 className="govstruct-branch-label">{branch.label}</h4>
+        <h3 className="govstruct-branch-label">{branch.label}</h3>
         {branch.summary && (
           <p className="govstruct-branch-summary">{branch.summary}</p>
         )}
@@ -198,7 +198,7 @@ function ChamberBlock({ chamber }: { chamber: GovChamber }) {
     >
       <header className="govstruct-chamber-head">
         <div className="govstruct-chamber-headline">
-          <h5 className="govstruct-chamber-name">{chamber.name}</h5>
+          <h4 className="govstruct-chamber-name">{chamber.name}</h4>
           {chamber.chamberLabel && (
             <p className="govstruct-chamber-tag">{chamber.chamberLabel}</p>
           )}

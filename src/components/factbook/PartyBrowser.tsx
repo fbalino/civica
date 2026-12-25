@@ -162,11 +162,6 @@ export function PartyBrowser({
                   type="button"
                   className="party-browser-rowmain"
                   aria-pressed={isDimmed}
-                  aria-label={
-                    isDimmed
-                      ? `Show ${p.name} in the hemicycle`
-                      : `Dim ${p.name} in the hemicycle`
-                  }
                   onClick={() => onToggleDim(p.id)}
                 >
                   <span
@@ -193,10 +188,14 @@ export function PartyBrowser({
                   </span>
                   <span className="party-browser-figs">
                     <span className="party-browser-seats">{p.seats}</span>
+                    <span className="sr-only"> seats, </span>
                     <span className="party-browser-pct">
                       {p.share.toFixed(1)}%
                     </span>
                   </span>
+                  {/* The row's visible text is its name; `aria-pressed` says
+                      whether the party is dimmed. */}
+                  <span className="sr-only">, dim in the hemicycle</span>
                 </button>
                 </Tooltip>
                 <button
