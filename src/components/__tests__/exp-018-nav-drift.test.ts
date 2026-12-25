@@ -54,7 +54,7 @@ test("the header's visible links and its More menu add up to what the phone list
 test("both surfaces import and render the shared lists whole", () => {
   const lists = {
     "NavLinks.tsx": [header, ["PRIMARY_NAV_ITEMS", "MORE_NAV_ITEMS", "INDEX_NAV_ITEMS", "METHODOLOGY_NAV_ITEMS", "EDITORIAL_NAV_ITEMS"]],
-    "MobileNav.tsx": [phone, ["EXPLORE_NAV_ITEMS", "INDEX_NAV_ITEMS", "METHODOLOGY_NAV_ITEMS", "EDITORIAL_NAV_ITEMS"]],
+    "MobileNav.tsx": [phone, ["PRIMARY_NAV_ITEMS", "MORE_NAV_ITEMS", "INDEX_NAV_ITEMS", "METHODOLOGY_NAV_ITEMS", "EDITORIAL_NAV_ITEMS"]],
   } as const;
   for (const [file, [src, names]] of Object.entries(lists)) {
     for (const name of names) {
@@ -62,6 +62,13 @@ test("both surfaces import and render the shared lists whole", () => {
       assert.ok(renders(src, name), `${file} must render ${name} whole`);
     }
   }
+});
+
+test("the phone lists come in the header's order, under the header's names", () => {
+  const order = (src: string) => [...src.matchAll(/=\{(\w+_NAV_ITEMS)\}/g)].map((match) => match[1]);
+  assert.deepEqual(order(phone).slice(1), order(header));
+  const titles = [...phone.matchAll(/<MenuSection title="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(titles, [...header.matchAll(/<NavDropdown label="([^"]+)"/g)].map((match) => match[1]));
 });
 
 test("neither surface types a shared destination or overrides a link's name", () => {

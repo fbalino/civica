@@ -11,22 +11,44 @@ export interface CountrySearchMatchable {
 
 export const COUNTRY_SEARCH_RESULT_LIMIT = 8;
 
-/** Case-insensitive match on name, capital, ISO-2, or ISO-3; at most 8. */
+/** Lower case, without accents, so "cote" finds Côte d'Ivoire. */
+const plain = (text: string | null | undefined) =>
+  (text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** A later word of the text starts with the query: "guinea" in "Papua New Guinea". */
+const startsAWord = (text: string, query: string) =>
+  text.split(/[^\p{L}\p{N}]+/u).some((word, i, words) => words.slice(i).join(" ").startsWith(query));
+
+/** How well a country answers a query. Lower is better; null is no match. */
+function matchRank(country: CountrySearchMatchable, query: string): number | null {
+  const name = plain(country.name);
+  if (name === query || name.startsWith(query)) return 0;
+  if (startsAWord(name, query)) return 1;
+  if ([country.iso2, country.iso3].some((code) => plain(code) === query)) return 2;
+  if (startsAWord(plain(country.capital), query)) return 3;
+  // From three letters on; "ma" would find a third of the world.
+  return query.length > 2 && name.includes(query) ? 4 : null;
+}
+
+/**
+ * The countries that answer a query, best first: the start of the name, the
+ * start of a word in it, an ISO code, the capital, then letters inside the
+ * name. Equal answers keep the order of the list. At most 8.
+ */
 export function filterCountryOptions<T extends CountrySearchMatchable>(
   countries: ReadonlyArray<T>,
   query: string,
 ): T[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
+  const wanted = plain(query.trim());
+  if (!wanted) return [];
   return countries
-    .filter(
-      (country) =>
-        country.name.toLowerCase().includes(q) ||
-        country.capital?.toLowerCase().includes(q) ||
-        country.iso2?.toLowerCase().includes(q) ||
-        country.iso3?.toLowerCase().includes(q),
-    )
-    .slice(0, COUNTRY_SEARCH_RESULT_LIMIT);
+    .flatMap((country) => {
+      const rank = matchRank(country, wanted);
+      return rank === null ? [] : [{ country, rank }];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, COUNTRY_SEARCH_RESULT_LIMIT)
+    .map(({ country }) => country);
 }
 
 /** Pull an index into the valid range of `length` results (0 when empty). */

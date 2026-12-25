@@ -3,7 +3,7 @@
 import { IntentLink } from "@/components/IntentLink";
 import { usePathname } from "next/navigation";
 import { EDITORIAL_NAV_ITEMS } from "@/components/editorialNavItems";
-import { EXPLORE_NAV_ITEMS } from "@/components/exploreNavItems";
+import { MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from "@/components/exploreNavItems";
 import { INDEX_NAV_ITEMS } from "@/components/indexNavItems";
 import { METHODOLOGY_NAV_ITEMS } from "@/components/methodologyNavItems";
 import { isNavItemActive } from "@/components/navActiveState";
@@ -11,7 +11,7 @@ import { useHeaderPanel } from "@/components/useHeaderPanel";
 
 type Item = { href: string; label: string };
 
-/** The phone menu: every destination in the header, one list, under the bar. */
+/** The phone menu: the header's links under the same names, in the same order. */
 export function MobileNav() {
   const { open, toggle, buttonRef, panelRef } = useHeaderPanel({ covers: true });
   return (
@@ -32,9 +32,11 @@ export function MobileNav() {
       {open ? (
         <div ref={panelRef} id="site-menu" className="header-panel site-menu">
           <nav aria-label="Main">
-            <MenuLinks items={EXPLORE_NAV_ITEMS} />
-            <MenuSection title="Governance Evidence" items={INDEX_NAV_ITEMS} />
+            <MenuLinks items={PRIMARY_NAV_ITEMS} />
+            <MenuSection title="Evidence" items={INDEX_NAV_ITEMS} />
             <MenuSection title="Methodology" href="/methodology" items={METHODOLOGY_NAV_ITEMS} />
+            <p className="site-menu__more">More</p>
+            <MenuLinks items={MORE_NAV_ITEMS} />
             <MenuLinks items={EDITORIAL_NAV_ITEMS} />
           </nav>
         </div>

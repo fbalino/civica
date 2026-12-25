@@ -139,12 +139,15 @@
   align-items: center;
 }
 
+/* The arrow stands as close to its word as in a menu without a page, and the
+   rest of the target reaches into the gap after it. */
 .nav-dropdown-toggle {
   display: inline-grid;
-  place-items: center;
+  place-items: center start;
   width: var(--s-6);
   height: var(--bar);
-  padding: 0;
+  margin-inline-end: calc(-1 * var(--s-2));
+  padding: 0 0 0 var(--s-1);
   border: 0;
   background: none;
   color: var(--ink-3);
@@ -224,6 +227,12 @@
   max-width: var(--width-text);
 }
 
+/* The panel grows around its results, so nothing hangs over its lower edge. */
+.header-panel .country-search__results {
+  position: static;
+  margin-top: var(--s-2);
+}
+
 .menu-button {
   display: inline-flex;
   align-items: center;
@@ -267,6 +276,25 @@
   font-weight: var(--weight-label);
   text-decoration: none;
   cursor: pointer;
+}
+
+/* What the header keeps under "More": smaller, two to a line. */
+.site-menu__more {
+  margin: var(--s-6) 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-14);
+}
+
+.site-menu__more ~ ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-4);
+}
+
+.site-menu__more ~ ul a {
+  min-height: 2.75rem;
+  font-size: var(--text-16);
+  font-weight: var(--weight-text);
 }
 
 .site-menu a[aria-current="page"] {

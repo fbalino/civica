@@ -23,14 +23,18 @@ function focusSection(section: HTMLElement) {
  */
 export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
   const pathname = usePathname();
-  // The page the panel was opened on: arriving at another one closes it.
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const open = openedOn === pathname;
+  const [open, setOpen] = useState(false);
+  // Arriving at another page closes it for good: Back must not open it again.
+  const [seenOn, setSeenOn] = useState(pathname);
+  if (seenOn !== pathname) {
+    setSeenOn(pathname);
+    setOpen(false);
+  }
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const close = () => {
-    setOpenedOn(null);
+    setOpen(false);
     buttonRef.current?.focus();
   };
 
@@ -40,19 +44,19 @@ export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
       // An open list of results takes the first Escape for itself.
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
-      setOpenedOn(null);
+      setOpen(false);
       buttonRef.current?.focus();
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!panelRef.current?.contains(target) && !buttonRef.current?.contains(target)) setOpenedOn(null);
+      if (!panelRef.current?.contains(target) && !buttonRef.current?.contains(target)) setOpen(false);
     };
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.("a");
       if (!link || !panelRef.current?.contains(link) || link.target) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (link.origin !== location.origin || link.pathname !== location.pathname) return;
-      setOpenedOn(null);
+      setOpen(false);
       const section = link.hash ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
       // After the page behind the panel is reachable again.
       requestAnimationFrame(() => (section ? focusSection(section) : buttonRef.current?.focus()));
@@ -70,19 +74,21 @@ export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
   useEffect(() => {
     if (!open || !covers) return;
     const covered = [...document.querySelectorAll<HTMLElement>(COVERED)];
-    const overflow = document.body.style.overflow;
+    // The root, not the body: `html` clips its own overflow, so nothing set on the body reaches the viewport.
+    const page = document.documentElement;
+    const overflow = page.style.overflow;
     covered.forEach((element) => (element.inert = true));
-    document.body.style.overflow = "hidden";
+    page.style.overflow = "hidden";
     return () => {
       covered.forEach((element) => (element.inert = false));
-      document.body.style.overflow = overflow;
+      page.style.overflow = overflow;
     };
   }, [open, covers]);
 
   return {
     open,
-    toggle: () => (open ? close() : setOpenedOn(pathname)),
-    show: () => setOpenedOn(pathname),
+    toggle: () => (open ? close() : setOpen(true)),
+    show: () => setOpen(true),
     buttonRef,
     panelRef,
   };

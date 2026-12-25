@@ -184,6 +184,37 @@ test("a phone-menu link to the page you are on closes the menu", async ({ page }
   await expect(page.locator("#main-content")).not.toHaveAttribute("inert");
 });
 
+test("Back does not open the phone menu again or lock the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/privacy", { waitUntil: "networkidle" });
+  const { button, panel } = phoneMenu(page);
+  await waitForReactHydration(button);
+  await button.click();
+  await panel.getByRole("link", { name: "Glossary", exact: true }).click();
+  await page.waitForURL("**/glossary");
+  await expect(panel).toHaveCount(0);
+  await page.goBack();
+  await page.waitForURL("**/privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator("#main-content")).not.toHaveAttribute("inert");
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+});
+
+test("the page stays put behind the open phone menu", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.goto("/privacy", { waitUntil: "networkidle" });
+  const { button, panel } = phoneMenu(page);
+  await waitForReactHydration(button);
+  await button.click();
+  await expect(panel).toBeVisible();
+  await page.mouse.move(300, 20);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test.describe("country search", () => {
   const open = async (page: Page) => {
     await page.goto("/", { waitUntil: "networkidle" });
@@ -210,6 +241,23 @@ test.describe("country search", () => {
     await page.keyboard.press("Tab");
     await expect(options).toHaveCount(0);
     await expect(field).not.toBeFocused();
+  });
+
+  test("Enter before the list has arrived opens the country once it does", async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/jurisdiction-directory/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/about", { waitUntil: "networkidle" });
+    const button = page.getByRole("button", { name: "Find a country" });
+    await waitForReactHydration(button);
+    await button.click();
+    await page.locator("#site-search").getByRole("combobox").fill("uru");
+    await page.keyboard.press("Enter");
+    release();
+    await page.waitForURL("**/country/uruguay");
   });
 
   test("says when nothing matches, and Escape keeps the typed text", async ({ page }) => {

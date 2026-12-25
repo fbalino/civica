@@ -72,6 +72,8 @@ export function CountrySearchCombobox({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
+  // Enter pressed before the directory arrived; answered when it does.
+  const [waiting, setWaiting] = useState(false);
   const directory = useJurisdictionDirectory(
     directoryScope,
     explicitCountries === undefined,
@@ -122,6 +124,16 @@ export function CountrySearchCombobox({
     [countryPathPrefix, hrefForCountry, onSelect, router],
   );
 
+  const best = filtered[activeIdx];
+  useEffect(() => {
+    if (!waiting || countries.length === 0) return;
+    const answer = setTimeout(() => {
+      setWaiting(false);
+      if (best) selectCountry(best);
+    });
+    return () => clearTimeout(answer);
+  }, [waiting, countries, best, selectCountry]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -134,6 +146,10 @@ export function CountrySearchCombobox({
     } else if (event.key === "Enter" && listOpen) {
       event.preventDefault();
       selectCountry(filtered[activeIdx]);
+    } else if (event.key === "Enter" && query.trim() !== "" && countries.length === 0) {
+      event.preventDefault();
+      setWaiting(true);
+      loadDirectory();
     } else if (event.key === "Escape" && (listOpen || noMatches)) {
       // The first Escape closes only this list: it keeps the typed text and
       // does not reach a surrounding dialog such as the full-screen menu.
@@ -147,7 +163,9 @@ export function CountrySearchCombobox({
     <div
       className={className ? `country-search ${className}` : "country-search"}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        setOpen(false);
+        setWaiting(false);
       }}
     >
       <div
@@ -166,6 +184,7 @@ export function CountrySearchCombobox({
           placeholder={placeholder}
           onChange={(event) => {
             setQuery(event.target.value);
+            setWaiting(false);
             setSelectedIdx(0);
             setOpen(true);
           }}

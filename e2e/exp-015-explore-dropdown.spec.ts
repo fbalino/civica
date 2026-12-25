@@ -61,16 +61,19 @@ for (const theme of THEMES) {
     await expect(button).toHaveAttribute("aria-expanded", "true");
     await expect(panel).toBeVisible();
 
-    const links = panel.locator("nav > ul").first().getByRole("link");
-    expect(await paths(links)).toEqual(EXPLORE_NAV_ITEMS.map((item) => item.href));
+    const links = panel.locator("nav > ul").getByRole("link");
+    expect(await paths(links)).toEqual([...EXPLORE_NAV_ITEMS, ...EDITORIAL_NAV_ITEMS].map((item) => item.href));
 
     const audit = await auditAccessibility(page, "#site-menu");
     expect(audit.violations, formatA11yViolations(audit.violations)).toEqual([]);
 
     // The page behind is out of reach: past the last link comes the browser.
-    for (const index of EXPLORE_NAV_ITEMS.keys()) {
+    // Every link on show, and the two sections that open.
+    const stops = panel.locator("a:visible, summary");
+    const count = await stops.count();
+    for (let index = 0; index < count; index += 1) {
       await page.keyboard.press("Tab");
-      await expect(links.nth(index)).toBeFocused();
+      await expect(stops.nth(index)).toBeFocused();
     }
     await panel.locator("a:visible").last().focus();
     await page.keyboard.press("Tab");
