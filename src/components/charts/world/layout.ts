@@ -29,7 +29,7 @@ export const MAP_ASPECT = Math.round((PLANE_WIDTH / PLANE_HEIGHT) * 1e4) / 1e4;
 interface Extent { x: number; y: number; width: number; height: number }
 
 /** The part of the plane that holds a stretch of the globe, in degrees. Goes east from `west`. */
-function extent(west: number, south: number, east: number, north: number): Extent {
+export function extent(west: number, south: number, east: number, north: number): Extent {
   const from = fromCentre(west);
   const points = Array.from({ length: 11 }, (_, i) => i / 10).flatMap((t) => {
     const lat = south + t * (north - south);

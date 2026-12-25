@@ -6,40 +6,24 @@
     display: inline-flex;
     align-items: center;
     margin: 0;
-    line-height: 1;
   }
 
+  /* The same quiet line as a figure with its sources: there is more behind the word. */
   .jurisdiction-status-disclosure__trigger {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
     margin: 0;
     padding: 0;
     border: 0;
-    background: transparent;
+    background: none;
     color: inherit;
     font: inherit;
-    line-height: 1;
+    text-align: start;
+    text-decoration: underline dotted var(--rule-mid);
+    text-underline-offset: 0.3em;
     cursor: pointer;
-    transition: transform var(--duration-quick) var(--ease-out);
   }
 
-  .jurisdiction-status-disclosure__trigger:focus-visible {
-    outline: var(--stroke) solid var(--ink-1);
-    outline-offset: 2px;
-  }
-
-  .jurisdiction-status-disclosure__hint {
-    color: var(--ink-3);
-    font-size: var(--text-12);
-    transition: color var(--duration-quick) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .jurisdiction-status-disclosure__trigger:hover .jurisdiction-status-disclosure__hint {
-      color: var(--ink-1);
-    }
+  .jurisdiction-status-disclosure__trigger:hover {
+    text-decoration-color: currentColor;
   }
 
   .jurisdiction-status-disclosure__meta {

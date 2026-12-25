@@ -1,3 +1,4 @@
+import { formatPopulation } from "@/lib/i18n/presentation";
 import { formatGovernmentType } from "@/lib/text/clean";
 import {
   countReferenceJurisdictions,
@@ -31,16 +32,6 @@ type FeaturedCountryRow = Awaited<
   ReturnType<typeof getJurisdictionsBySlugs>
 >[number];
 
-/** Human-readable population (e.g. "123.3M", "1.41B"). Null-safe. */
-function formatPopulation(pop: number | string | null): string | null {
-  const n = typeof pop === "string" ? Number(pop) : pop;
-  if (n == null || !Number.isFinite(n) || n <= 0) return null;
-  if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
-  return String(Math.round(n));
-}
-
 /** The CIA World Factbook's type, never the reconstructed regime class: see GovernmentTaxonomyBlock. */
 function govLabel(row: FeaturedCountryRow): string | null {
   return formatGovernmentType(row.governmentType) || null;
@@ -54,12 +45,12 @@ function buildCardStats(
   const stats: CountryCardStat[] = [];
   const gov = govLabel(row);
   if (gov) stats.push({ label: "Government type", value: gov });
-  const pop = formatPopulation(
+  const people = Number(
     readFreshCachedFieldFromRow(row, "population_total", {
       now: cacheReadAt,
     }).value,
   );
-  if (pop) stats.push({ label: "Population", value: pop });
+  if (people > 0) stats.push({ label: "Population", value: formatPopulation(people) });
   return stats;
 }
 

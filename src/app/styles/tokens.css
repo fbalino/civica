@@ -156,6 +156,8 @@
   --mark: oklch(0.33 0.012 260);
   --mark-soft: oklch(0.64 0.01 260);
   --interval: oklch(0.76 0.02 255);
+  /* Land around the one country a small map points at */
+  --land: oklch(0.78 0.004 260);
   /* Nothing to show is a pale field or a hatch, never a step of a scale */
   --nodata: oklch(0.905 0.004 260);
   --nodata-line: oklch(0.62 0.01 260);
@@ -260,6 +262,7 @@
   --mark: oklch(0.8 0.006 260);
   --mark-soft: oklch(0.55 0.01 260);
   --interval: oklch(0.41 0.015 255);
+  --land: oklch(0.43 0.008 260);
   --nodata: oklch(0.3 0.008 260);
   --nodata-line: oklch(0.55 0.01 260);
 

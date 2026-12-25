@@ -1,6 +1,6 @@
 /**
  * EXP-032 — the country Constitution tab shares the canonical three-tab shell
- * (country search + sidebar + body geometry) with the Factbook and Civica Data
+ * (sidebar + body geometry) with the Factbook and Civica Data
  * tabs, and does not duplicate the country name in a heading. The standalone
  * Constitution Explorer keeps its own in-column outline.
  *
@@ -18,12 +18,11 @@ const ISLAND = "src/components/constitution/ConstitutionHashFocus.tsx";
 
 test("the constitution tab composes the shared country-tab shell", () => {
   const src = readFileSync(TAB, "utf8");
-  // Same wrapper, grid, left rail, search and sidebar as the other two tabs.
+  // Same wrapper, grid, left rail and sidebar as the other two tabs.
   for (const token of [
     "factbook-tab",
     "civica-data-body",
     "factbook-left-rail",
-    "CountryJumpSearch",
     "FactbookSidebar",
   ]) {
     assert.match(src, new RegExp(token), `constitution tab missing ${token}`);

@@ -14,72 +14,22 @@
     }
   }
 
-  .factbook-sticky-country-search {
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: var(--z-sticky);
-    display: none;
-    border-bottom: var(--hair) solid var(--rule-hair);
-    background: color-mix(in oklab, var(--surface-page) 96%, transparent);
-    backdrop-filter: blur(var(--s-1));
-    transform: translateY(calc(-1 * var(--s-16)));
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      transform var(--duration-quick) var(--ease-out),
-      opacity var(--duration-quick) var(--ease-out);
+  /* The record behind the masthead, on the first of a country's pages */
+  .country-record {
+    margin-top: var(--s-8);
+    font-size: var(--text-14);
   }
 
-  .factbook-sticky-country-search.is-visible,
-  .factbook-sticky-country-search:focus-within {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .factbook-sticky-country-search__inner {
-    display: grid;
-    grid-template-columns:
-      var(--rail)
-      minmax(0, 1fr)
-      var(--context);
-    gap: var(--s-8);
-    align-items: center;
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: var(--s-2) var(--margin);
-  }
-
-  .factbook-sticky-country-search__country {
-    min-width: 0;
+  .country-record__name {
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
   }
 
-  .factbook-sticky-country-search__country span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  @media (min-width: 769px) {
-    .factbook-sticky-country-search {
-      display: block;
-    }
-  }
-
-  @media (max-width: 1200px) and (min-width: 769px) {
-    .factbook-sticky-country-search__inner {
-      grid-template-columns: var(--rail-compact) minmax(0, 1fr);
-      gap: var(--s-6);
-    }
+  .country-record__opens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
   }
 
   .factbook-tab {
@@ -90,28 +40,5 @@
      inside can only travel as far as this box reaches. */
   .factbook-left-rail {
     min-width: 0;
-  }
-
-  /* === Mobile (<= 768px): single column, no sticky =========================== */
-  @media (max-width: 768px) {
-    .factbook-sticky-country-search {
-      display: block;
-    }
-    .factbook-sticky-country-search__inner {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: var(--s-2);
-      padding: var(--s-2) var(--margin);
-    }
-    .factbook-sticky-country-search__country {
-      gap: var(--s-1);
-      font-size: var(--text-16);
-    }
-    .factbook-sticky-country-search .country-search__results {
-      position: fixed;
-      top: var(--bar);
-      left: var(--s-3);
-      right: var(--s-3);
-    }
-
   }
 }

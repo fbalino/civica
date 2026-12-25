@@ -5,20 +5,21 @@ import { locatorOf } from "./locator";
 import "./locator-map.css";
 
 /**
- * Where a country lies: its part of the world pale, the country in ink. For a
+ * Where a country lies: its part of the world in grey, the whole country in ink. For a
  * masthead or a card, never for data. It shows nothing for a code the world
  * map does not draw.
  */
 export function LocatorMap({ iso3, name }: { iso3: string | null; name: string }) {
   const locator = iso3 ? locatorOf(iso3) : null;
   if (!iso3 || !locator) return null;
-  const { frame, around, mark } = locator;
+  const { frame, around, mark, runsOn } = locator;
   const unit = frame.width / 100;
   return (
     <svg
       className="locator-map"
       viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
       style={{ "--locator-shape": `${frame.width} / ${frame.height}` } as CSSProperties}
+      data-runs-on={runsOn ? "" : undefined}
       role="img"
       aria-label={`${name} on a map of ${locator.region}`}
     >

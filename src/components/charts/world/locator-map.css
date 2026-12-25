@@ -1,12 +1,22 @@
+/* `--locator-fade` is FADE in locator.ts: no country being located stands in it. */
 @layer features {
   .locator-map {
+    --locator-fade: 10%;
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: var(--locator-shape);
-    fill: var(--nodata);
+    fill: var(--land);
     stroke: var(--surface-page);
     stroke-width: 0.7px;
+  }
+
+  /* Land that runs on past the picture fades out; it never ends in a straight cut. */
+  .locator-map[data-runs-on] {
+    mask:
+      linear-gradient(to right, transparent, var(--ink-1) var(--locator-fade), var(--ink-1) calc(100% - var(--locator-fade)), transparent),
+      linear-gradient(transparent, var(--ink-1) var(--locator-fade), var(--ink-1) calc(100% - var(--locator-fade)), transparent);
+    mask-composite: intersect;
   }
 
   .locator-map__here {

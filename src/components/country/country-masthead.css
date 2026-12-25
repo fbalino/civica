@@ -81,26 +81,6 @@
     max-height: 12rem;
   }
 
-  .masthead__opens {
-    display: grid;
-    justify-items: start;
-  }
-
-  .masthead__official {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s-2);
-    font-size: var(--text-14);
-    line-height: var(--lead-small);
-    overflow-wrap: anywhere;
-  }
-
-  .masthead__notice {
-    color: var(--ink-3);
-    font-size: var(--text-13);
-    line-height: var(--lead-small);
-  }
-
   .masthead__words {
     display: grid;
     gap: var(--s-3);

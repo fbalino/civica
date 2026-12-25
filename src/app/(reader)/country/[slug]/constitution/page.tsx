@@ -6,7 +6,6 @@ import {
   ConstitutionReaderBody,
   ConstitutionReaderHeader,
 } from "@/components/constitution/ConstitutionReader";
-import { CountryJumpSearch } from "@/components/country/CountryJumpSearch";
 import { FactbookSidebar } from "@/components/factbook/FactbookSidebar";
 import { buildArticleNav } from "@/lib/constitution/article-nav";
 import { withOg } from "@/lib/og";
@@ -94,16 +93,6 @@ export default async function CountryConstitutionTab({
   // Constitute Project, not the source-wide sync time.
   const sourceRetrievedAt = constitution?.lastFetched ?? null;
 
-  // Shared country search — identical position/component to the Factbook and
-  // Civica Data tabs (owner mandate 2026-07-05: the country tabs must not
-  // drift apart). The masthead <h1> in the shared layout is the ONLY H1; this
-  // tab's headings are <h2> and never repeat the country name.
-  const jumpSearch = (
-    <CountryJumpSearch
-      country={{ name: jurisdiction.name, iso2: jurisdiction.iso2 }}
-    />
-  );
-
   // ── Empty or unavailable state ───────────────────────────────────────
   if (!constitution) {
     const unavailable = constitutionResult.status === "unavailable";
@@ -111,7 +100,6 @@ export default async function CountryConstitutionTab({
       <div className="factbook-tab">
         <div className="civica-data-body">
           <div className="factbook-left-rail">
-            {jumpSearch}
             <FactbookSidebar
               items={[{ id: "constitution", label: "Constitution" }]}
             />
@@ -180,7 +168,6 @@ export default async function CountryConstitutionTab({
     <div className="factbook-tab">
       <div className="civica-data-body">
         <div className="factbook-left-rail">
-          {jumpSearch}
           <FactbookSidebar items={sidebarItems} />
         </div>
         <section

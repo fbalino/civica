@@ -44,6 +44,11 @@ function sentenceCase(input: string): string {
   return input.charAt(0).toUpperCase() + input.slice(1);
 }
 
+/** A form of government in one line, in the source's own words: the first clause, without its legal footnotes. */
+export function governmentInWords(raw: string | null | undefined): string {
+  return sentenceCase(normalizeGovernmentText(raw).split(/;|\s-\s(?=reference)/i)[0].trim());
+}
+
 function looksLikeCountryPrefix(segment: string, countryName: string): boolean {
   const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const left = normalize(segment);

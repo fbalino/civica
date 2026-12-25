@@ -23,6 +23,19 @@ export function formatPublicNumber(
   );
 }
 
+const COMPACT = [
+  { from: 999_500_000, unit: 1e9, digits: 2, suffix: "B" },
+  { from: 999_950, unit: 1e6, digits: 1, suffix: "M" },
+  { from: 1e3, unit: 1e3, digits: 0, suffix: "K" },
+] as const;
+
+/** A count of people at a glance: "1.41B", "3.4M", "640K". The same place prints the same words on every page. */
+export function formatPopulation(value: number): string {
+  const size = COMPACT.find(({ from }) => value >= from);
+  if (!size) return formatPublicNumber(Math.round(value));
+  return `${(value / size.unit).toFixed(size.digits)}${size.suffix}`;
+}
+
 const DATE_WITHOUT_ZONE =
   /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?$/;
 

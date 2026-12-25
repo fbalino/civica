@@ -8,8 +8,8 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import { fromCentre, PLANE_HEIGHT, PLANE_WIDTH, toPlane, unproject } from "./projection";
 
 /**
- * Makes the two checked files the world charts read: `world.svg`, the shapes,
- * and `places.json`, one anchor per country. Runs only from `generate.ts` and
+ * Makes the checked files the world charts read: `world.svg`, the shapes,
+ * `places.json`, one anchor per country, and `boxes.json`, how far each reaches. Runs only from `generate.ts` and
  * the test; nothing here reaches a page.
  */
 
@@ -119,6 +119,32 @@ function inside(ring: Point[], x: number, y: number): boolean {
   return result;
 }
 
+type Box = [left: number, top: number, right: number, bottom: number];
+
+const boxOf = (ring: Point[]): Box => {
+  const [xs, ys] = [ring.map(([x]) => x), ring.map(([, y]) => y)];
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+};
+const around = (a: Box, b: Box): Box => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+const gap = (a: Box, b: Box) => Math.max(0, a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+
+/**
+ * The box a reader would call the country: its largest piece and every real
+ * piece near it. Alaska belongs to the United States here; French Guiana, an
+ * ocean away from France, does not.
+ */
+function mainBox(sized: readonly { ring: Point[]; area: number }[]): Box {
+  let box = boxOf(sized[0].ring);
+  const reach = Math.max(box[2] - box[0], box[3] - box[1]);
+  let rest = sized.slice(1).filter(({ area }) => area >= sized[0].area / 400).map(({ ring }) => boxOf(ring));
+  for (let near = rest; near.length > 0; ) {
+    near = rest.filter((piece) => gap(box, piece) <= reach);
+    rest = rest.filter((piece) => !near.includes(piece));
+    box = near.reduce(around, box);
+  }
+  return box;
+}
+
 /** A name is about this many times wider than it is tall. */
 const LABEL_SHAPE = 3.5;
 
@@ -188,7 +214,11 @@ function graticule(): string {
 const TOLERANCE = 2;
 const SPECK = 30;
 
-export function buildWorld(): { svg: string; places: Record<string, [x: number, y: number, area: number, label: number]> } {
+export function buildWorld(): {
+  svg: string;
+  places: Record<string, [x: number, y: number, area: number, label: number]>;
+  boxes: Record<string, Box>;
+} {
   const alpha3 = (shape: CountryShape) => {
     const number = String(shape.id ?? "").padStart(3, "0");
     const code = BY_NAME[shape.properties.name] ?? ALSO_ALPHA3[number] ?? ISO_NUMERIC_TO_ALPHA3[number]?.toUpperCase();
@@ -213,12 +243,14 @@ export function buildWorld(): { svg: string; places: Record<string, [x: number, 
   if (lost.length > 0) throw new Error(`No geometry for ${lost.join(", ")}`);
 
   const places: Record<string, [number, number, number, number]> = {};
+  const boxes: Record<string, Box> = {};
   const paths: string[] = [];
   for (const [code, all] of [...byCode].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const sized = all.map((ring) => ({ ring, area: Math.abs(signedArea(ring)) })).sort((a, b) => b.area - a.area);
     const { at: centre, width } = labelBox(sized[0].ring);
     const at = PLACED_AT[code] ? toPlane(fromCentre(PLACED_AT[code][0]), PLACED_AT[code][1]) : centre;
     places[code] = [at[0], at[1], Math.round(Math.abs(all.reduce((sum, ring) => sum + signedArea(ring), 0))), width];
+    boxes[code] = PLACED_AT[code] ? [at[0], at[1], at[0], at[1]] : mainBox(sized);
     const kept = sized.filter(({ ring, area }, i) => ring.length > 2 && (i === 0 || area >= SPECK)).map(({ ring }) => ring);
     if (kept.length > 0) paths.push(`<path id="${code}" vector-effect="non-scaling-stroke" d="${pathOf(kept)}"/>`);
   }
@@ -231,8 +263,9 @@ export function buildWorld(): { svg: string; places: Record<string, [x: number, 
     ...paths,
     "</svg>\n",
   ].join("\n");
-  return { svg, places };
+  return { svg, places, boxes };
 }
 
+/** One place per line, so a change to one country reads as one line. */
 export const placesFile = (places: Record<string, readonly number[]>): string =>
   `{\n${Object.entries(places).map(([code, place]) => `  "${code}": ${JSON.stringify(place)}`).join(",\n")}\n}\n`;

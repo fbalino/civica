@@ -195,8 +195,8 @@ export const country: RegistryGroup = {
       name: "CountryTabBar",
       file: "src/components/country/CountryTabBar.tsx",
       purpose: "The three pages of a country.",
-      rule: "Under the masthead. Each tab is a page with its own address, so this is links and not Tabs.",
-      examples: [{ state: "Nothing is current here, because this is not one of the three", wide: true, show: <CountryTabBar slug="uruguay" /> }],
+      rule: "Under the masthead, and then docked at the top edge, so a long page keeps its name. Each tab is a page with its own address, so this is links and not Tabs.",
+      examples: [{ state: "Nothing is current here, because this is not one of the three", wide: true, show: <CountryTabBar slug="uruguay" name="Uruguay" mark={{ color: "var(--class-lib)", round: true }} /> }],
     },
     {
       name: "CountryFlag",

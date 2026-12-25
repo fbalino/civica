@@ -1,3 +1,4 @@
+import { formatPopulation } from "@/lib/i18n/presentation";
 import { and, asc, desc, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { toIso } from "@/lib/db/rows";
@@ -23,13 +24,7 @@ const CONTINENT_TO_REGION: Record<string, string> = {
   Antarctica: "Oceania",
 };
 
-function formatPop(n: number | null): string {
-  if (!n) return "—";
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(0)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return n.toLocaleString();
-}
+const populationWords = (value: number | null) => (value ? formatPopulation(value) : "—");
 
 /**
  * Every map-eligible sovereign state (populated, with an ISO alpha-3 code),
@@ -79,7 +74,7 @@ export async function loadAtlasCountries(): Promise<AtlasCountry[]> {
       gov: government.label,
       govDetail: government.detail ?? null,
       capital: readCachedFieldFromRow(row, "capital") || "—",
-      pop: formatPop(readCachedFieldFromRow(row, "population_total")),
+      pop: populationWords(readCachedFieldFromRow(row, "population_total")),
       status: jurisdictionStatusLabel(row),
     };
   });

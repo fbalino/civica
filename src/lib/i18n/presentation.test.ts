@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   comparePublicLabels,
+  formatPopulation,
   formatPublicDate,
   formatPublicNumber,
   PUBLIC_COLLATION_VERSION,
@@ -144,4 +145,18 @@ test("name-form records reject unknown fields and unsupported translation claims
       .success,
     false,
   );
+});
+
+test("a population is rounded the same way everywhere, and never into the wrong unit", () => {
+  for (const [value, words] of [
+    [1_409_128_296, "1.41B"],
+    [999_999_999, "1.00B"],
+    [123_294_513, "123.3M"],
+    [3_384_688, "3.4M"],
+    [999_970, "1.0M"],
+    [640_064, "640K"],
+    [812, "812"],
+  ] as const) {
+    assert.equal(formatPopulation(value), words);
+  }
 });

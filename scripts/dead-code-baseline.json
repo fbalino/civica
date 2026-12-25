@@ -40,6 +40,7 @@
     "src/lib/ci/monte-carlo.ts": "Index v1 method, protected by change control",
     "src/lib/ci/tiers.ts": "Index v1 method, protected by change control",
     "src/lib/constitution/sanitize-html.security-cases.ts": "Loaded by URL in a child process from sanitize-html.test.ts",
+    "src/lib/data/government-category.ts": "Per-country outcomes explorer, deferred; kept until the owner decides",
     "src/lib/data/territory-iso2.ts": "Mapping used by the registered territory ISO-2 repair",
     "src/lib/db/live-readonly.ts": "Guard that keeps database tests from writing to production",
     "src/lib/design/oklab.ts": "Colour maths behind the categorical-colour contract (src/lib/design/categorical-colors.test.ts)",

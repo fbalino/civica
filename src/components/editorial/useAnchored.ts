@@ -7,7 +7,7 @@ import { placeFloating, type Side } from "@/lib/ui/placement";
 const MARGIN = 8;
 
 /** The strips a page may dock at the top, as in styles/base.css. */
-const DOCKED = "[data-docked], .section-nav:not(.section-nav--static), .factbook-sticky-country-search";
+const DOCKED = "[data-docked], .section-nav";
 
 /** Where the free part of the window starts: under the strip, once it is stuck. */
 function windowTop(): number {

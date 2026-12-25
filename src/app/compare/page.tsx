@@ -6,10 +6,8 @@ import {
   type SelectedCountryCard,
 } from "./CompareCountrySelector";
 import { SectionNav } from "@/components/SectionNav";
-import {
-  CompareOverview,
-  formatNumber,
-} from "@/components/compare/CompareOverview";
+import { CompareOverview } from "@/components/compare/CompareOverview";
+import { formatPopulation } from "@/lib/i18n/presentation";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
 import { CompareChambers } from "@/components/compare/CompareChambers";
 import { CompareElections } from "@/components/compare/CompareElections";
@@ -150,7 +148,7 @@ export default async function ComparePage({
         // The CIA type, never the reconstructed regime class: see GovernmentTaxonomyBlock.
         governmentType: formatGovernmentType(jurisdiction.governmentType) || null,
         continent: jurisdiction.continent ?? null,
-        populationLabel: popN != null && popN > 0 ? formatNumber(popN) : null,
+        populationLabel: popN != null && popN > 0 ? formatPopulation(popN) : null,
       };
     },
   );

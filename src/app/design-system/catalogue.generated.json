@@ -1289,6 +1289,22 @@
      "name": "slug",
      "type": "string",
      "required": true
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "mark",
+     "type": "{ color: string; round?: boolean }",
+     "note": "The country's class, as in its masthead. Leave it out where no publisher classes the place."
+    },
+    {
+     "name": "ask",
+     "type": "boolean",
+     "default": "false",
+     "note": "A button that opens `CivicaAIDrawer`. Only where the page has one."
     }
    ]
   },
@@ -1806,11 +1822,6 @@
      "name": "status",
      "type": "JurisdictionStatusPresentation",
      "required": true
-    },
-    {
-     "name": "placement",
-     "type": "\"surface\" | \"hero\"",
-     "default": "\"surface\""
     }
    ]
   },

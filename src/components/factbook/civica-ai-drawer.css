@@ -12,50 +12,6 @@
 
      On mobile (≤768px) the gap collapses and the drawer becomes a
      bottom-anchored sheet with no left/right margin. */
-  .factbook-drawer-launcher-wrap {
-    position: fixed;
-    right: max(var(--s-4), env(safe-area-inset-right));
-    bottom: max(var(--s-4), env(safe-area-inset-bottom));
-    z-index: var(--z-popover);
-  }
-
-  .factbook-drawer-launcher {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    padding: var(--s-2) var(--s-3);
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    color: var(--ink-1);
-    font-size: var(--text-13);
-    font-weight: var(--weight-label);
-    line-height: 1;
-    cursor: pointer;
-    transition:
-      background-color var(--duration-quick) var(--ease-out),
-      border-color var(--duration-quick) var(--ease-out),
-      box-shadow var(--duration-quick) var(--ease-out),
-      transform var(--duration-quick) var(--ease-out);
-  }
-
-  .factbook-drawer-launcher__icon {
-    width: var(--s-3);
-    height: var(--s-3);
-    color: var(--ink-1);
-    flex-shrink: 0;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .factbook-drawer-launcher:hover {
-      border-color: var(--ink-1);
-    }
-  }
-
-  .factbook-drawer-launcher:focus-visible {
-    outline: var(--stroke) solid var(--ink-1);
-    outline-offset: 2px;
-  }
-
   .factbook-drawer {
     position: fixed;
     bottom: max(var(--s-4), env(safe-area-inset-bottom));
@@ -262,13 +218,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .factbook-drawer-launcher,
     .factbook-drawer__suggestion,
     .factbook-drawer__icon-btn,
     .factbook-drawer__send {
       transition: none;
     }
-    .factbook-drawer-launcher:active,
     .factbook-drawer__icon-btn:active,
     .factbook-drawer__send:not(:disabled):active {
       transform: none;
@@ -276,27 +230,6 @@
   }
 
   @media (max-width: 768px) {
-
-    /* Mobile: drawer becomes a slim floating bar when opened; at rest on
-       scrollY=0 the launcher stays tucked away so hero tiles remain completely
-       unobstructed, then glides in smoothly once the reader scrolls past. */
-    .factbook-drawer-launcher-wrap {
-      right: max(var(--s-3), env(safe-area-inset-right));
-      bottom: max(var(--s-3), env(safe-area-inset-bottom));
-      transition:
-        opacity var(--duration-quick) var(--ease-out),
-        transform var(--duration-quick) var(--ease-out);
-    }
-    .factbook-drawer-launcher-wrap[data-scrolled="false"] {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(var(--s-2));
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .factbook-drawer-launcher-wrap {
-        transition: none;
-      }
-    }
     .factbook-drawer {
       width: calc(100vw - var(--s-3));
       left: 50%;

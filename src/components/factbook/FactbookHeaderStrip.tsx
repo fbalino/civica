@@ -1,17 +1,20 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
 import { SourceCard } from "@/components/sources/SourceCard";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Plate } from "@/components/Plate";
-import { LocatorMap } from "@/components/charts/world/LocatorMap";
 import { CountryMasthead } from "@/components/country/CountryMasthead";
+import { CountryTabBar } from "@/components/country/CountryTabBar";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { SourceText } from "@/components/editorial/SourceText";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
 import type { CountryBounds } from "@/lib/data/country-bounds";
 import { formatGdp } from "@/lib/data/format-gdp";
+import { formatPopulation } from "@/lib/i18n/presentation";
 import { regimeMark } from "@/lib/country/regime-mark";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
@@ -28,10 +31,12 @@ interface FactbookHeaderStripProps {
    *  English display name never fabricates a source form. */
   officialNameForms?: { value: string; languageTag: string }[];
   iso2: string | null;
-  iso3: string | null;
+  /** `LocatorMap`, drawn on the server: its shapes are no part of the page's scripts. */
+  locator?: ReactNode;
   /** V-Dem's class, as stored, the record it comes from, and V-Dem's edition:
    *  the record's own date is the month of that release, not the year observed. */
   regime?: { value: string; source: FactSourceRef; edition: string | null } | null;
+  /** The Factbook's form of government, in a line. The Almanac has its whole text. */
   governmentTypeLabel: string;
   jurisdictionStatus: JurisdictionStatusPresentation;
   population: number | null;
@@ -60,30 +65,7 @@ interface FactbookHeaderStripProps {
   /** Optional dark-mode caption when the dark engraving depicts a different scene. */
   heroDarkCaption?: string | null;
   /** Says when a masthead figure was chosen between several sources. */
-  reconciliationNotice?: React.ReactNode;
-  /** The post-hero navigation row — the 3-tab <CountryTabBar> on the unified
-   *  /country/[slug] page (Factbook · Civica Data · Constitution). */
-  nav?: React.ReactNode;
-}
-
-function formatPop(n: number | null): string | null {
-  if (n == null) return null;
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return n.toLocaleString("en-US");
-}
-
-function splitGovernmentTypeLabel(label: string): {
-  value: string;
-  note: string | null;
-} {
-  const [value, ...noteParts] = label.split(";").map((part) => part.trim());
-  const note = noteParts.join("; ").trim();
-  return {
-    value: value || label,
-    note: note || null,
-  };
+  reconciliationNotice?: ReactNode;
 }
 
 /** A masthead figure and its sources. Null, and the pair says so, when no source is on record. */
@@ -91,14 +73,17 @@ const figure = (label: string, value: string | null, source: FactSourceRef | nul
   value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} /> : value;
 
 /**
- * Brings a country's records to its masthead, with what opens from it: the
- * interactive map and the photographs.
+ * The top every page of a country shares: its masthead, and the strip that
+ * leads to its three pages. The Factbook page goes on with the record behind
+ * the masthead: official names, status, how the figures were chosen, and the
+ * maps and photographs.
  */
 export function FactbookHeaderStrip({
+  slug,
   countryName,
   officialNameForms = [],
   iso2,
-  iso3,
+  locator = null,
   regime = null,
   governmentTypeLabel,
   jurisdictionStatus,
@@ -116,18 +101,19 @@ export function FactbookHeaderStrip({
   heroCaption = null,
   heroDarkCaption = null,
   reconciliationNotice,
-  nav,
 }: FactbookHeaderStripProps) {
-  const [gallery, setGallery] = useState<"map" | "photos" | null>(null);
+  // The kind stays while the gallery closes, so its last picture is not swapped on the way out.
+  const [gallery, setGallery] = useState<{ kind: "map" | "photos"; open: boolean }>({ kind: "photos", open: false });
   const [exploring, setExploring] = useState(false);
+  const onFactbook = usePathname() === `/country/${slug}`;
   const exploreRef = useRef<HTMLButtonElement>(null);
 
   // The resolver's pick, when there is one: `population` and `gdp` are cache
   // columns that can lag it by a day. GDP facts are in billions of dollars.
-  const popStr = formatPop(populationResolver?.canonicalValueNumeric ?? population);
+  const people = populationResolver?.canonicalValueNumeric ?? population;
+  const popStr = people == null ? null : formatPopulation(people);
   const gdpBillions = gdpResolver?.canonicalValueNumeric ?? null;
   const gdpStr = formatGdp(gdpBillions !== null ? gdpBillions * 1_000_000_000 : gdp);
-  const government = splitGovernmentTypeLabel(governmentTypeLabel);
   const mark = regimeMark(regime?.value);
 
   const closeMap = () => {
@@ -140,16 +126,24 @@ export function FactbookHeaderStrip({
         Interactive map
       </Button>
     ) : mapImages.length > 0 ? (
-      <Button key="maps" variant="text" size="sm" aria-label={`Open ${mapImages.length} ${mapImages.length === 1 ? "map" : "maps"}`} onClick={() => setGallery("map")}>
+      <Button key="maps" variant="text" size="sm" aria-label={`Open ${mapImages.length} ${mapImages.length === 1 ? "map" : "maps"}`} onClick={() => setGallery({ kind: "map", open: true })}>
         {mapImages.length} {mapImages.length === 1 ? "map" : "maps"}
       </Button>
     ) : null,
     photos.length > 0 ? (
-      <Button key="photos" variant="text" size="sm" aria-label={`Open ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`} onClick={() => setGallery("photos")}>
+      <Button key="photos" variant="text" size="sm" aria-label={`Open ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`} onClick={() => setGallery({ kind: "photos", open: true })}>
         {photos.length} {photos.length === 1 ? "photo" : "photos"}
       </Button>
     ) : null,
   ];
+
+  const status = <JurisdictionStatusDisclosure status={jurisdictionStatus} />;
+  const names = officialNameForms.map((form, i) => (
+    <span key={`${form.languageTag}-${form.value}`}>
+      {i > 0 ? ", " : null}
+      <SourceText languageTag={form.languageTag}>{form.value}</SourceText>
+    </span>
+  ));
 
   return (
     <>
@@ -167,19 +161,9 @@ export function FactbookHeaderStrip({
             : undefined
         }
         summary={
-          government.value ? (
-            <p>
-              {government.value}
-              {government.note ? `; ${government.note}` : null}
-            </p>
-          ) : null
+governmentTypeLabel ? <p>{governmentTypeLabel}</p> : null
         }
-        locator={
-          <>
-            <LocatorMap iso3={iso3} name={countryName} />
-            {opens.some(Boolean) ? <div className="masthead__opens">{opens}</div> : null}
-          </>
-        }
+        locator={locator}
         plate={
           engravingSrc ? (
             <Plate
@@ -192,37 +176,39 @@ export function FactbookHeaderStrip({
           ) : null
         }
       >
-        <p className="masthead__official">
-          <CountryFlag iso2={iso2} size={20} decorative />
-          {officialNameForms.length > 0 ? (
-            <span>
-              <span className="masthead__by">Official name{officialNameForms.length > 1 ? "s" : ""}: </span>
-              {officialNameForms.map((form, i) => (
-                <span key={`${form.languageTag}-${form.value}`}>
-                  {i > 0 ? ", " : null}
-                  <SourceText languageTag={form.languageTag}>{form.value}</SourceText>
-                </span>
-              ))}
-            </span>
-          ) : null}
-        </p>
         <StatPairs>
           <StatPair label="Population" value={figure("Population", popStr, populationResolver)} />
           <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} />
-          <StatPair label="Status" value={<JurisdictionStatusDisclosure status={jurisdictionStatus} placement="hero" />} />
+          {/* A place that is not a sovereign state says so before anything else is read about it. */}
+          {jurisdictionStatus.includeInSovereignStateCounts ? null : <StatPair label="Status" value={status} />}
         </StatPairs>
-        {reconciliationNotice ? <p className="masthead__notice">{reconciliationNotice}</p> : null}
       </CountryMasthead>
 
-      {nav}
+      <CountryTabBar slug={slug} name={countryName} mark={mark ?? undefined} ask />
+
+      {onFactbook ? (
+        <div className="page country-record">
+          <DefinitionRows
+            columns={2}
+            rows={[
+              ...(names.length > 0
+                ? [{ term: names.length > 1 ? "Official names" : "Official name", value: <span className="country-record__name"><CountryFlag iso2={iso2} size={20} decorative />{" "}<span>{names}</span></span> }]
+                : []),
+              ...(jurisdictionStatus.includeInSovereignStateCounts ? [{ term: "Status", value: status }] : []),
+              ...(reconciliationNotice ? [{ term: "Figures", value: reconciliationNotice }] : []),
+              ...(opens.some(Boolean) ? [{ term: "Maps and photos", value: <span className="country-record__opens">{opens}</span> }] : []),
+            ]}
+          />
+        </div>
+      ) : null}
 
       {bounds && exploring ? <MapExplorerModal bounds={bounds} countryName={countryName} mapboxAvailable={mapboxAvailable} onClose={closeMap} /> : null}
       <FactbookLightbox
-        open={gallery !== null}
-        mode={gallery ?? "photos"}
-        images={gallery === "map" ? mapImages : photos}
+        open={gallery.open}
+        mode={gallery.kind}
+        images={gallery.kind === "map" ? mapImages : photos}
         initialIndex={0}
-        onClose={() => setGallery(null)}
+        onClose={() => setGallery(({ kind }) => ({ kind, open: false }))}
       />
     </>
   );

@@ -11,7 +11,7 @@ export const COLOR_FAMILIES: readonly TokenFamily[] = [
   { title: "Lines", use: "Hair separates. Mid outlines a control. A section starts under a line of ink.", match: /^--rule/ },
   { title: "The chosen control", use: "The pressed button in a set, the primary action.", match: /^--accent/ },
   { title: "The one being read", use: "The country, party, or point a figure is about.", match: /^--here/ },
-  { title: "Marks without identity", use: "Values, context, intervals, and nothing to show. Most charts need only these.", match: /^--(?:mark|interval|nodata)/ },
+  { title: "Marks without identity", use: "Values, context, intervals, plain land, and nothing to show. Most charts need only these.", match: /^--(?:mark|interval|nodata|land)/ },
   { title: "Regimes of the World", use: "V-Dem's four classes, on world maps, their keys, and the small mark beside a country's name.", match: /^--class/ },
   { title: "Constitutional form", use: "Forms of government as the CIA Factbook words them. Names, in no order.", match: /^--form/ },
   { title: "Branches of government", use: "Voters, executive, legislature, courts.", match: /^--branch/ },

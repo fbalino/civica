@@ -5,7 +5,7 @@ import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { CountryFlag } from "@/components/CountryFlag";
 import { sourceLabel } from "@/lib/data/sources";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
-import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
 
 /**
  * Multi-column sortable rankings table. Every column is one metric Civica
@@ -27,14 +27,6 @@ type MetricColumn = {
 };
 
 // ── Formatters (design-system: Inter tabular figures) ──
-const compactNumber = (n: number): string => {
-  if (n >= 1e9) return `${(n / 1e9).toFixed(n >= 1e10 ? 0 : 2)}B`;
-  if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
-  return formatPublicNumber(Math.round(n));
-};
-
-const formatPopulation = (n: number) => compactNumber(n);
 const formatGdp = (n: number) => {
   if (n >= 1e12) return `$${(n / 1e12).toFixed(1)}T`;
   if (n >= 1e9) return `$${(n / 1e9).toFixed(0)}B`;

@@ -7,20 +7,7 @@ import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { SourceCard } from "@/components/sources/SourceCard";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { CompareColumnHeader } from "./CompareColumnHeader";
-import { formatPublicNumber } from "@/lib/i18n/presentation";
-
-/**
- * Shared population/large-number formatter. Exported so the /compare
- * picker cards and the overview row format the same resolver-canonical
- * value identically — otherwise the picker and the table below it
- * disagree on a country's population.
- */
-export function formatNumber(n: number): string {
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return formatPublicNumber(n);
-}
+import { formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
 
 interface Jurisdiction {
   slug: string;
@@ -122,7 +109,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
     },
     {
       label: "Population",
-      values: resolved.map((r) => (r.popN != null ? formatNumber(r.popN) : null)),
+      values: resolved.map((r) => (r.popN != null ? formatPopulation(r.popN) : null)),
       factKey: "population_total",
     },
     {

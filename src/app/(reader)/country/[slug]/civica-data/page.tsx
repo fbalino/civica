@@ -29,7 +29,6 @@ import {
   CivicaDataSections,
   type CivicaDataSectionItem,
 } from "@/components/country/CivicaDataSections";
-import { CountryJumpSearch } from "@/components/country/CountryJumpSearch";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
@@ -121,10 +120,7 @@ export async function generateMetadata({
 // documented section stays in the navigation: an unavailable query and a
 // successful empty result render distinct visible states rather than causing a
 // section to disappear.
-// The masthead, tab bar, reconciliation notice, and AI drawer live in the shared
-// layout. The "jump to country" search + its sticky-bar handoff render here via
-// <CountryJumpSearch> — a normal-flow field above the left sidebar that scrolls away,
-// so the sticky bar never shows alongside it.
+// The masthead, the strip of tabs, and the AI drawer live in the shared layout.
 
 type SectionId =
   | "evidence-coverage"
@@ -550,9 +546,6 @@ export default async function CountryCivicaDataTab({
     <div className="factbook-tab">
       <div className="civica-data-body">
         <div className="factbook-left-rail">
-          <CountryJumpSearch
-            country={{ name: jurisdiction.name, iso2: jurisdiction.iso2 }}
-          />
           <FactbookSidebar items={sidebarItems} />
         </div>
 

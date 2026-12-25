@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageSquareText } from "lucide-react";
 import { CivicaChatMessage } from "@/components/civica-chat/CivicaChatMessage";
 import { onCivicaAsk } from "@/lib/shell/events";
 import "./civica-ai-drawer.css";
@@ -33,8 +32,7 @@ const DEFAULT_SUGGESTIONS = [
 ];
 
 // Granola-style chat drawer.
-// - Empty & closed: compact floating trigger pill at bottom-right so the
-//   initial fold headings (desktop) and hero tiles (mobile) stay clear.
+// - Empty & closed: nothing. The button in CountryTabBar opens it.
 // - Empty & open: floating input bar with dismiss button & Escape close.
 // - Active (>=1 message): handle bar on top, conversation, suggestions, input.
 // - Minimised: handle bar + input ONLY (body and suggestions hidden).
@@ -49,12 +47,12 @@ export function CivicaAIDrawer({
   const [messages, setMessages] = useState<Message[]>([]);
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const launcherRef = useRef<HTMLButtonElement | null>(null);
+  /** What the reader pressed to open it. */
+  const openerRef = useRef<HTMLElement | null>(null);
   const countrySlug = threadKey.startsWith("country:")
     ? threadKey.slice("country:".length)
     : "";
@@ -184,6 +182,7 @@ export function CivicaAIDrawer({
 
   useEffect(() => {
     return onCivicaAsk(({ question, autoSend }) => {
+      openerRef.current = document.activeElement as HTMLElement | null;
       setDraft(question);
       setOpen(true);
       setCollapsed(false);
@@ -195,48 +194,13 @@ export function CivicaAIDrawer({
   const isEmpty = messages.length === 0;
   const showBody = !isEmpty && !collapsed;
 
-  const openDrawer = () => {
-    setOpen(true);
-    setCollapsed(false);
-    requestAnimationFrame(() => inputRef.current?.focus());
-  };
-
   const closeEmptyDrawer = () => {
     setOpen(false);
-    requestAnimationFrame(() => launcherRef.current?.focus());
+    requestAnimationFrame(() => openerRef.current?.focus());
   };
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 120);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  if (isEmpty && !open) {
-    return (
-      <div
-        className="factbook-drawer-launcher-wrap"
-        data-scrolled={scrolled ? "true" : "false"}
-      >
-        <button
-          ref={launcherRef}
-          type="button"
-          className="factbook-drawer-launcher"
-          aria-expanded={false}
-          aria-label={`Ask Civica AI about ${countryName}`}
-          onClick={openDrawer}
-        >
-          <MessageSquareText
-            className="factbook-drawer-launcher__icon"
-            aria-hidden="true"
-            focusable="false"
-          />
-          <span>Ask Civica AI</span>
-        </button>
-      </div>
-    );
-  }
+  // `CountryTabBar` has the button that opens it, so it never lies over the page unasked.
+  if (isEmpty && !open) return null;
 
   return (
     <aside

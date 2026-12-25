@@ -128,9 +128,57 @@
   background: var(--surface-page);
 }
 
-/* Tabs that lead to other pages stay with the heading above them. */
-.section-nav--static {
-  position: static;
+/* A country's strip ends in a button, which stays put while the links slide. */
+.section-nav--country {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+  padding-inline: max(var(--margin), calc(50% - var(--page) / 2 + var(--margin)));
+}
+
+.section-nav--country > .section-nav__track {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.section-nav__tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: var(--bar);
+  min-width: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.section-nav__tool:hover {
+  color: var(--ink-1);
+}
+
+.section-nav__tool > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: var(--stroke-icon);
+}
+
+/* The icon alone, named for a screen reader, on a phone. Without scripts it could do nothing. */
+@media (max-width: 767px) {
+  .section-nav__tool > span {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .section-nav__tool {
+    display: none;
+  }
 }
 
 .section-nav__track {
@@ -164,6 +212,12 @@
   font-size: var(--text-14);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.section-nav__lead > span:last-child {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .section-nav a.section-nav__lead {

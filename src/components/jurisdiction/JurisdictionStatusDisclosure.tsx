@@ -5,24 +5,13 @@ import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-
 import "./jurisdiction-status.css";
 
 /** What kind of place this is, and the sources and scope behind that word. */
-export function JurisdictionStatusDisclosure({
-  status,
-  placement = "surface",
-}: {
-  status: JurisdictionStatusPresentation;
-  placement?: "surface" | "hero";
-}) {
+export function JurisdictionStatusDisclosure({ status }: { status: JurisdictionStatusPresentation }) {
   return (
-    <span className={`jurisdiction-status-disclosure jurisdiction-status-disclosure--${placement}`}>
+    <span className="jurisdiction-status-disclosure">
       <Popover
         label={`${status.label} scope and sources`}
         triggerClassName="jurisdiction-status-disclosure__trigger"
-        trigger={
-          <>
-            {status.label}
-            <span className="jurisdiction-status-disclosure__hint">Scope &amp; sources</span>
-          </>
-        }
+        trigger={status.label}
       >
         <p>{status.note}</p>
         {status.administeringJurisdictionIso3 ? (

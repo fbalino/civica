@@ -22,13 +22,12 @@ import {
 } from "@/lib/seo/jsonld";
 import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
 import { CivicaAIDrawer } from "@/components/factbook/CivicaAIDrawer";
-import { CountryTabBar } from "@/components/country/CountryTabBar";
+import { LocatorMap } from "@/components/charts/world/LocatorMap";
 import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { db } from "@/lib/db";
 import { getCurrentEntityNameForms } from "@/lib/i18n/name-form-store";
-import { classifyGovernment } from "@/lib/data/government-category";
-import { formatGovernmentType } from "@/lib/text/clean";
+import { governmentInWords } from "@/lib/text/clean";
 import { getCountryGallery, wikimediaUrl } from "@/lib/data/country-photos";
 import { getCountryBounds } from "@/lib/data/country-bounds";
 import {
@@ -36,7 +35,6 @@ import {
   territoryHeroPhoto,
 } from "@/lib/data/country-hero-photos";
 import { fallbackWithoutDatabase, rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { Tag } from "@/components/editorial/Tag";
 import "@/app/styles/routes/country.css";
 
 function galleryCaption(p: { caption: string; license?: string }): string {
@@ -108,13 +106,7 @@ export default async function CountryLayout({
 
   const regime = headerFacts["vdem_row"];
 
-  const govLabel =
-    formatGovernmentType(
-      jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType,
-    ) ||
-    classifyGovernment(
-      jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType,
-    ).label;
+  const govLabel = governmentInWords(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType);
 
   // Gallery: Wikimedia photos + map assets. Slug lookup covers media for
   // territory pages without changing reconciliation identity fields.
@@ -234,7 +226,7 @@ export default async function CountryLayout({
         countryName={jurisdiction.name}
         officialNameForms={officialNameForms}
         iso2={jurisdiction.iso2}
-        iso3={jurisdiction.iso3}
+        locator={<LocatorMap iso3={jurisdiction.iso3} name={jurisdiction.name} />}
         regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row"), edition: editionWords(regime.canonical.upstreamVintageLabel)?.split(",")[0] ?? null } : null}
         governmentTypeLabel={govLabel}
         jurisdictionStatus={jurisdiction.jurisdictionStatus}
@@ -274,37 +266,16 @@ export default async function CountryLayout({
             headerFacts["gdp_ppp_usd_billions"].canonical.sourceId !==
               "cia_factbook") ? (
             <>
-              Some figures reconciled across multiple sources via Civica&apos;s
-              methodology{" "}
-              <span className="nowrap">
-                ({reconciliation.version.replace(/-beta$/, "")}
-                {reconciliation.status === "beta" ? (
-                  <>
-                    {" "}
-                    <Tag >Beta</Tag>
-                  </>
-                ) : null}
-                ).
-              </span>{" "}
-              <Link
-                href="/country/methodology/reconciliation"
-               
-              >
-                Methodology
+              Some are reconciled across several sources, by{" "}
+              <Link href="/country/methodology/reconciliation">
+                Civica&rsquo;s methodology, {reconciliation.version.replace(/-beta$/, "")}
               </Link>
+              {reconciliation.status === "beta" ? " (beta)" : null}.
             </>
           ) : null
         }
-        nav={<CountryTabBar slug={slug} />}
       />
 
-      {/* The "jump to another country" search + its sticky-bar handoff now
-       *  live INSIDE each tab via <CountryJumpSearch> (a normal-flow field at
-       *  the top of the tab content + a sentinel + the shared sticky bar). The
-       *  layout no longer owns the sentinel or the sticky bar, so the reveal
-       *  is driven by the in-content field's own position — identical on every
-       *  tab, and guaranteed one-at-a-time. Each tab fetches its own country
-       *  list and renders the component. */}
       {children}
 
       <CivicaAIDrawer

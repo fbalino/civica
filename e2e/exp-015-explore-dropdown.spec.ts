@@ -67,7 +67,6 @@ for (const theme of THEMES) {
     const audit = await auditAccessibility(page, "#site-menu");
     expect(audit.violations, formatA11yViolations(audit.violations)).toEqual([]);
 
-    // The page behind is out of reach: past the last link comes the browser.
     // Every link on show, and the two sections that open.
     const stops = panel.locator("a:visible, summary");
     const count = await stops.count();
@@ -75,7 +74,7 @@ for (const theme of THEMES) {
       await page.keyboard.press("Tab");
       await expect(stops.nth(index)).toBeFocused();
     }
-    await panel.locator("a:visible").last().focus();
+    // The page behind is out of reach: past the last link comes the browser.
     await page.keyboard.press("Tab");
     expect(
       await page.evaluate(() => Boolean(document.activeElement?.closest("#main-content, .site-footer"))),

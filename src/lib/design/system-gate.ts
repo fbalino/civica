@@ -47,7 +47,6 @@ export const NOT_SHOWN: Readonly<Record<string, string>> = {
   TableScroll: "The frame of DataTable and Table, and shown there.",
   CivicaDataSections: "The sections of one page.",
   CountryEvidenceCoverage: "One section of one page.",
-  CountryJumpSearch: "CountrySearchCombobox, placed on two tabs of a country.",
 };
 
 /* ── What a page may not write itself ───────────────────────────── */
