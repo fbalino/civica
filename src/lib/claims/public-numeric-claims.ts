@@ -1050,8 +1050,8 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
     ),
     runtimeClaim(
       "constitution.indexed-count",
-      "src/components/constitution/ConstitutionLanding.tsx",
-      "component:constitution/ConstitutionLanding",
+      "src/app/constitution/page.tsx",
+      "/constitution",
       "{countries.length} national constitutions",
       "live indexed constitution rows with explicit catalog-outage state",
     ),

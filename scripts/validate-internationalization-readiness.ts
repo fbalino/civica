@@ -115,15 +115,12 @@ for (const fragment of [
     errors.push(`design-system stress fixture is missing: ${fragment}`);
 }
 
+// Said once over the passages of a search, not under each of them.
 const constitution = read(
-  "src/components/constitution/ConstitutionPassageCard.tsx",
+  "src/components/constitution/ConstitutionSearchResults.tsx",
 );
-if (
-  !constitution.includes(
-    "English text supplied by Constitute; original language and translation",
-  )
-) {
-  errors.push("constitution passage lacks visible language/translation status");
+if (!/original language and\s+translation status are not verified/.test(constitution)) {
+  errors.push("constitution search lacks visible language/translation status");
 }
 
 if (errors.length) {

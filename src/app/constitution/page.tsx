@@ -7,6 +7,7 @@ import { Notice } from "@/components/editorial/Notice";
 import { PageHeader } from "@/components/PageHeader";
 import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
 import { getAllSources } from "@/lib/db/queries-sources";
+import directory from "@/lib/jurisdictions/directory.generated.json";
 import { withOg } from "@/lib/og";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/constitution.css";
@@ -51,14 +52,14 @@ export default async function ConstitutionPage() {
         display
         description={
           <>
-            {catalog === null ? "National" : `${countries.length} national`} constitutions in English, in full,
-            from the Constitute Project. Open one, search them all, or set the
-            answers to one question side by side.
+            {catalog === null ? "National constitutions" : <span>{countries.length} national constitutions</span>}{" "}
+            in English, in full, from the Constitute Project. Open one, search
+            them all, or set the answers to one question side by side.
           </>
         }
       >
         <OpenConstitution
-          countries={countries.map(({ slug, name, iso2, iso3 }) => ({ slug, name, iso2, iso3 }))}
+          without={directory.rows.flatMap(({ slug }) => (countries.some((c) => c.slug === slug) ? [] : [slug]))}
         />
       </PageHeader>
       <EditorialPage width="full">

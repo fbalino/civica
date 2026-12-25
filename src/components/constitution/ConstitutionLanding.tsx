@@ -70,6 +70,7 @@ export function ConstitutionLanding({ countries, startSlug, sourceRetrievedAt }:
             notes={countries.some(({ slug }) => slug === COMPOSITE) ? <p>The United Kingdom is left out: its text here is a collection of laws from 1215 to 2013.</p> : undefined}
             measure="Year enacted"
             format={{ year: true }}
+            radius={3}
             values={dated}
             population={{ count: total, name: "constitutions" }}
           />

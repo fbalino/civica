@@ -290,7 +290,6 @@ export default async function CountryCivicaDataTab({
           />
           <Disclosure
             summary="Each measure in full: what it covers, its edition, and the publisher’s file"
-            meta={`${governanceEvidence.rows.length} rows`}
           >
             <GovernanceEvidenceTable
               countryName={jurisdiction.name}

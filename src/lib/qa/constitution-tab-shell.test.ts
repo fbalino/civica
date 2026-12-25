@@ -17,7 +17,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 test("the tab and the Explorer draw one shared reader, inside the shared page grid", () => {
   for (const page of [TAB, EXPLORER]) {
     assert.match(read(page), /<ConstitutionReader\b/, page);
-    assert.doesNotMatch(read(page), /buildConstitutionOutline|dangerouslySetInnerHTML/, page);
+    assert.doesNotMatch(read(page), /buildConstitutionOutline|ConstitutionReaderBody/, page);
   }
   assert.match(read(TAB), /className="page"/);
   assert.doesNotMatch(read(TAB), /editorial-page--full/);
