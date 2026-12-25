@@ -6,6 +6,6 @@ import { SourceComparison, type SourceComparisonProps } from "@/components/sourc
  * The shared comparison, given only its records. The page holds several, and
  * this way each is sent once as HTML and once as a short list of records.
  */
-export function LiveComparison(props: Pick<SourceComparisonProps, "panel" | "size" | "id">) {
+export function LiveComparison(props: Pick<SourceComparisonProps, "panel" | "place" | "size" | "id">) {
   return <SourceComparison {...props} />;
 }

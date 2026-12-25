@@ -19,7 +19,7 @@ import {
   disputeSla,
 } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/reconciliation.css";
 
@@ -106,7 +106,7 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   { id: "what-this-is", label: "What this is" },
-  { id: "today", label: "On today’s records" },
+  { id: "live-examples", label: "The rules at work" },
   { id: "scope", label: "Scope" },
   { id: "sources", label: "Sources" },
   { id: "resolver", label: "The resolver" },
@@ -154,8 +154,12 @@ export default async function ReconciliationMethodologyPage() {
   // at src/app/(reader)/methodology/approach/page.tsx.
   let stats: SiteStats | null = null;
   let examples: LoadedMethodExample[] = [];
+  let heldOn = "";
   try {
-    [stats, examples] = await Promise.all([getSiteStats(), loadMethodExamples()]);
+    const [siteStats, live] = await Promise.all([getSiteStats(), loadMethodExamples()]);
+    stats = siteStats;
+    examples = live.examples;
+    heldOn = formatPublicDate(live.readAt.toISOString(), "long");
   } catch (error) {
     // With a configured database a failed read aborts the cached render so
     // the last good page stays served (PLT-033).
@@ -207,7 +211,7 @@ export default async function ReconciliationMethodologyPage() {
         <>First v1 vintage {reconciliation.firstVintage}</>,
         <>Updated {reconciliation.lastUpdated}</>,
       ]}
-      items={examples.length > 0 ? SECTIONS : SECTIONS.filter(({ id }) => id !== "today")}
+      items={examples.length > 0 ? SECTIONS : SECTIONS.filter(({ id }) => id !== "live-examples")}
     >
       <section className="editorial-section" id="what-this-is">
         <h2>What this is</h2>
@@ -216,8 +220,8 @@ export default async function ReconciliationMethodologyPage() {
         </p>
         {lead ? (
           <div className="reconciliation-lead">
-            <h3>{lead.place}, on today’s records</h3>
-            <LiveComparison panel={lead.panel} size="figure" />
+            <h3>{lead.place}. Records held on {heldOn}</h3>
+            <LiveComparison panel={lead.panel} place={lead.place} size="figure" />
           </div>
         ) : null}
         <p>
@@ -257,12 +261,12 @@ export default async function ReconciliationMethodologyPage() {
       </section>
 
       {others.length > 0 ? (
-        <section className="editorial-section" id="today">
-          <h2>The rules on today’s records</h2>
+        <section className="editorial-section" id="live-examples">
+          <h2>The rules at work</h2>
           <p>
             The same comparison for {others.length} more facts, each of them hard in its own way. The resolver chose
-            every figure below from the records Civica held when this page was last built, and the sentence beside
-            each comparison is its reason. The worked examples further down are different: they are frozen at{" "}
+            every figure below from the records held on {heldOn}, and the sentence beside each comparison is its
+            reason. The worked examples further down are different: they are frozen at{" "}
             {reconciliation.firstVintage}, so their figures can differ from these.
           </p>
           <div className="reconciliation-examples">
@@ -276,7 +280,7 @@ export default async function ReconciliationMethodologyPage() {
                     Frozen example<span className="sr-only"> for {place}: {shows}</span>
                   </a>
                 </header>
-                <LiveComparison panel={panel} size="row" id={`today-${frozen}`} />
+                <LiveComparison panel={panel} place={place} size="row" id={`live-${frozen}`} />
               </section>
             ))}
           </div>
@@ -1028,7 +1032,6 @@ export default async function ReconciliationMethodologyPage() {
           (<code>fact_year &gt; current_year → projected</code>) at
           sync time per publisher.
         </p>
-        <ReadOn subject="Measurement vs projection">
         <p>
           Because of this partition, the alternates panel always
           shows the IMF projection alongside the canonical
@@ -1036,7 +1039,6 @@ export default async function ReconciliationMethodologyPage() {
           Example 6 above (Argentina population) is the canonical
           illustration.
         </p>
-        </ReadOn>
       </section>
 
       <section className="editorial-section" id="cia-vintage">
