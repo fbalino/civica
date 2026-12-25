@@ -26,16 +26,14 @@ const baseline = readJson(baselinePath) as DeadCodeBaseline;
 const { scripts } = readJson(path.join(root, "package.json")) as { scripts: Record<string, string> };
 const graph = readModuleGraph(root);
 const { added, resolved } = compareDeadCode(findDeadCode(graph, scripts), baseline);
-// Only the parts it registers: what they are built from follows them.
-const registered = new Set(readRegistry(readSource()).map(({ file }) => file));
-const shown = onlyInGallery(graph, scripts).filter((file) => registered.has(file));
+const shown = onlyInGallery(graph, readRegistry(readSource()));
 const waiting = baseline.waiting ?? {};
-const unexplained = shown.filter((file) => !(file in waiting));
-const arrived = Object.keys(waiting).filter((file) => !shown.includes(file));
+const unexplained = shown.filter((part) => !(part in waiting));
+const arrived = Object.keys(waiting).filter((part) => !shown.includes(part));
 
 if (process.argv.includes("--update-baseline")) {
   for (const file of resolved.modules) delete baseline.modules[file];
-  for (const file of arrived) delete waiting[file];
+  for (const part of arrived) delete waiting[part];
   baseline.exports = baseline.exports.filter((entry) => !resolved.exports.includes(entry));
   writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
   console.log(`Removed ${resolved.modules.length + resolved.exports.length} baseline entries.`);
@@ -46,8 +44,8 @@ if (process.argv.includes("--update-baseline")) {
 }
 
 if (added.modules.length > 0 || added.exports.length > 0 || unexplained.length > 0) {
-  for (const file of unexplained) {
-    console.error(`✗ ${file}: only /design-system uses it. Name the page that waits for it under "waiting" in the baseline`);
+  for (const part of unexplained) {
+    console.error(`✗ ${part}: only /design-system uses it. Name the page that waits for it under "waiting" in the baseline`);
   }
   for (const file of added.modules) {
     console.error(`✗ ${file}: no page, route, npm command or script reaches it`);

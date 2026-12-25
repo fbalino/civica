@@ -13,7 +13,6 @@ import {
   BarList,
   Beeswarm,
   IntervalCurve,
-  IntervalRows,
   MeasureRows,
   partyPositions,
   PartyScatter,
@@ -21,6 +20,7 @@ import {
   StripDistribution,
   DividedBar,
   WeightsBar,
+  type Measure,
   type PartyPosition,
 } from ".";
 import { timesText } from "./AreaCompare";
@@ -187,21 +187,23 @@ test("strips keep separate scales, count their states and mark the median as Civ
 
 const scale = { low: -2.5, high: 2.5, format: { digits: 2 } };
 
-test("interval rows print the estimate and interval in the table and never invent either", () => {
+const estimates = (...rows: Measure["estimates"]): Measure => ({ id: "m", label: "Estimate", publisher: "A bank, 2024", scale, estimates: rows });
+
+test("a measure prints the estimate and interval of each country in the table and never invents either", () => {
   const html = render(
-    h(IntervalRows, {
+    h(MeasureRows, {
       ...text,
-      measure: "Estimate",
       intervalName: "90% interval",
-      scale,
-      rows: [
-        { id: "a", label: "Aland", value: 1, interval: { low: 0.5, high: 1.5 } },
-        { id: "b", label: "Borduria", value: -1 },
-        { id: "c", label: "Syldavia", value: null, absence: "not covered in 2024" },
+      measures: [
+        estimates(
+          { id: "a", label: "Aland", value: 1, interval: { low: 0.5, high: 1.5 } },
+          { id: "b", label: "Borduria", value: -1 },
+          { id: "c", label: "Syldavia", value: null, absence: "not covered in 2024" },
+        ),
       ],
     }),
   );
-  assert.deepEqual(tableRows(html), [
+  assert.deepEqual(tableRows(html).map((row) => row.slice(2, 5)), [
     ["Aland", "1.00", "0.50 to 1.50"],
     ["Borduria", "−1.00", "None held"],
     ["Syldavia", "No value", ""],
@@ -213,7 +215,7 @@ test("interval rows print the estimate and interval in the table and never inven
 });
 
 test("an interval past the publisher's nominal range widens the scale instead of leaving the plot", () => {
-  const html = render(h(IntervalRows, { ...text, measure: "Estimate", intervalName: "90% interval", scale, rows: [{ id: "a", label: "Aland", value: -2.4, interval: { low: -2.8, high: -2 } }] }));
+  const html = render(h(MeasureRows, { ...text, intervalName: "90% interval", measures: [estimates({ id: "a", label: "Aland", value: -2.4, interval: { low: -2.8, high: -2 } })] }));
   assert.match(html, /<rect[^>]*x="0%"/);
 });
 

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import {
   ChangeDumbbell,
-  ChangeSlope,
   EventTrajectories,
   IndicatorPanels,
   TenureOverview,
@@ -183,20 +182,6 @@ function RangedDumbbell() {
   );
 }
 
-function Slope() {
-  return (
-    <ChangeSlope
-      title="Uruguay passed Chile between 2004 and 2024"
-      description="The same estimates for seven countries. Crossing lines are countries that changed places."
-      source={WgiSource}
-      dates={["2004", "2024"]}
-      items={change.filter(({ id }) => ["uruguay", "chile", "guyana", "brazil", "peru", "bolivia", "venezuela"].includes(id))}
-      scale={WGI_SCALE}
-      format={WGI_FORMAT}
-    />
-  );
-}
-
 const people = leaders.headsOfState.map(([slug, country, name, start]) => ({
   id: slug as string,
   place: country as string,
@@ -334,13 +319,6 @@ export const time: RegistryGroup = {
         { state: "Two dates, with one country picked out", show: <Dumbbell /> },
         { state: "byDirection, with the range of each change and an earlier value missing", show: <RangedDumbbell /> },
       ],
-    },
-    {
-      name: "ChangeSlope",
-      file: "src/components/charts/time/Change.tsx",
-      purpose: "A few countries at two dates, to see who passed whom.",
-      rule: "Up to about eight, so that every name has room. For more, use ChangeDumbbell.",
-      examples: [{ state: "Seven countries", show: <Slope /> }],
     },
     {
       name: "TenureTimeline",

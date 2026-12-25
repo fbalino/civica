@@ -1,4 +1,4 @@
-import type { Measure } from "@/components/charts/distribution/IntervalRows";
+import type { Measure } from "@/components/charts/distribution/MeasureRows";
 import type { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import { EVIDENCE_MEASURES, evidenceAbsence, evidenceValue, type EvidenceMeasure } from "@/lib/governance-evidence/measures";
 import { joinWords } from "@/lib/charts/words";

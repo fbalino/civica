@@ -15,9 +15,18 @@ export interface ModuleExport {
   usedInFile: boolean;
 }
 
+export interface HandedOn {
+  /** The name it goes by here; "*" for `export * from`. */
+  as: string;
+  target: string;
+  name: string;
+}
+
 export interface ModuleNode {
-  /** Imported file -> imported names; "*" means any name may be used. */
+  /** Imported file -> the names used here; "*" means any name may be used, and none that they are only handed on. */
   imports: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Names it hands on, as an index file does. */
+  handsOn: readonly HandedOn[];
   exports: readonly ModuleExport[];
   /** Repository paths written as string literals, such as a spawned script. */
   namedFiles: readonly string[];
@@ -91,6 +100,7 @@ function readModule(
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const imports = new Map<string, Set<string>>();
   const exported: string[] = [];
+  const handsOn: HandedOn[] = [];
   const mentions = new Map<string, number>();
   const namedFiles = new Set<string>();
 
@@ -118,12 +128,14 @@ function readModule(
       const named = clause && ts.isNamedExports(clause) ? clause.elements : [];
       exported.push(...named.map((element) => element.name.text));
       if (statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)) {
-        recordUse(
-          statement.moduleSpecifier.text,
-          named.length > 0
-            ? named.map((element) => (element.propertyName ?? element.name).text)
-            : ["*"],
-        );
+        // Reached, but handing on is not using.
+        recordUse(statement.moduleSpecifier.text, []);
+        const target = resolve(file, statement.moduleSpecifier.text);
+        if (target) {
+          // `export * as name` hands on everything under one name.
+          const all = clause && ts.isNamespaceExport(clause) ? clause.name.text : "*";
+          handsOn.push(...(named.length > 0 ? named.map((element) => ({ as: element.name.text, target, name: (element.propertyName ?? element.name).text })) : [{ as: all, target, name: "*" }]));
+        }
       }
     } else if (ts.isExportAssignment(statement)) {
       exported.push("default");
@@ -185,9 +197,36 @@ function readModule(
 
   return {
     imports,
+    handsOn,
     exports: exported.map((name) => ({ name, usedInFile: (mentions.get(name) ?? 0) > 1 })),
     namedFiles: [...namedFiles],
   };
+}
+
+/**
+ * What is used of each module: the names that `files` import, followed through
+ * index files to the module that defines them. "*" means any name may be used.
+ */
+export function usedNames(graph: ModuleGraph, files: Iterable<string>): Map<string, Set<string>> {
+  const used = new Map<string, Set<string>>();
+  const mark = (file: string, name: string) => {
+    const names = used.get(file) ?? new Set<string>();
+    if (names.has(name)) return;
+    used.set(file, names.add(name));
+    for (const { as, target, name: own } of graph.get(file)?.handsOn ?? []) {
+      if (name === "*" || as === name) mark(target, own);
+      // `export *` does not say which file has the name.
+      else if (as === "*") mark(target, name);
+    }
+  };
+  for (const file of files) {
+    const node = graph.get(file);
+    if (!node) continue;
+    for (const [target, names] of node.imports) for (const name of names) mark(target, name);
+    // Node loads a file given by name, such as a test reporter, by its default export.
+    for (const target of node.namedFiles) mark(target, "default");
+  }
+  return used;
 }
 
 /** Every module reached from `entries` by following imports. */

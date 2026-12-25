@@ -67,56 +67,6 @@ function absences(estimates: readonly Estimate[]): string | undefined {
   return [...reasons].map(([reason, names]) => `${[...names].join(", ")}: ${reason}.`).join(" ") || undefined;
 }
 
-export interface IntervalRowsProps extends FigureText {
-  /** What the estimate measures, with its unit. Heads the shared axis. */
-  measure: string;
-  scale: NativeScale;
-  /** As the publisher calls it, such as "90% interval". */
-  intervalName: string;
-  /** In display order. */
-  rows: readonly Estimate[];
-  /** Id of the country the figure is about. */
-  selected?: string;
-}
-
-/** One publisher's estimates for many countries, on one shared native scale. */
-export function IntervalRows({ measure, scale: native, intervalName, rows, selected, notes, ...text }: IntervalRowsProps) {
-  const { format } = native;
-  const scale = nativeScale(native, spanOf(rows));
-  return (
-    <ChartFigure
-      {...text}
-      legend={estimateKey(rows, intervalName)}
-      notes={figureNotes(notes, absences(rows))}
-      table={{
-        columns: [{ label: "Country" }, { label: "Estimate", numeric: true }, { label: intervalName, numeric: true }],
-        rows: rows.map((row) => ({ id: row.id, cells: [nameCell(row), valueText(row, format), intervalWords(row, format)] })),
-      }}
-      marks={rows.map((row) => ({
-        id: row.id,
-        title: row.label,
-        rows:
-          row.value === null
-            ? [{ label: "Estimate", value: NO_VALUE }]
-            : [{ label: "Estimate", value: valueText(row, format) }, { label: intervalName, value: intervalWords(row, format) }],
-        note: row.value === null ? row.absence : undefined,
-      }))}
-      startAt={selected}
-    >
-      <RowPlot
-        x={{ scale, title: measure }}
-        rows={rows.map((row) => ({
-          id: row.id,
-          label: row.label,
-          value: valueText(row, format),
-          selected: row.id === selected,
-          marks: <EstimateMarks estimate={row} scale={scale} color={row.id === selected ? CHART_SELECTED : CHART_AMOUNT} />,
-        }))}
-      />
-    </ChartFigure>
-  );
-}
-
 /** One publisher's measure, with its estimate for each country in question. */
 export interface Measure {
   id: string;

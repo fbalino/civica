@@ -2,11 +2,11 @@
  * Dead-code gate: finds modules nothing can reach and exports nothing uses.
  *
  * A module is dead when no page, route, npm command or other script reaches it
- * outside the tests. An export is dead when no other file imports it and its
- * own file never mentions it again. An `export` keyword on something used only
+ * outside the tests. An export is dead when no other file imports it, itself or
+ * through an index file, and its own file never mentions it again. An `export` keyword on something used only
  * inside its file is untidy, not dead, and is not reported.
  */
-import { isNextEntry, isTestFile, reachableModules, type ModuleGraph } from "./module-graph";
+import { isNextEntry, isTestFile, reachableModules, siteModules, usedNames, type ModuleGraph } from "./module-graph";
 
 export interface DeadCode {
   modules: string[];
@@ -18,20 +18,27 @@ export interface DeadCodeBaseline {
   /** Unreachable module -> why it stays. */
   modules: Record<string, string>;
   exports: string[];
-  /** Component that only /design-system shows -> the page that waits for it. */
+  /** `path#name` of a component that only /design-system shows -> the page that waits for it. */
   waiting?: Record<string, string>;
 }
 
 const GALLERY = "src/app/design-system/";
 
 /**
- * Components that no page uses and only /design-system imports. An entry in the
- * registry is a promise of a user, not one.
+ * Components that /design-system shows and no page uses, as `path#name`. An
+ * entry in the registry is a promise of a user, not one, and neither is an
+ * index file or a test. One that its own file mentions again counts as used.
  */
-export function onlyInGallery(graph: ModuleGraph, npmScripts: Readonly<Record<string, string>>): string[] {
-  const pages: ModuleGraph = new Map([...graph].map(([file, node]) => [file, file.startsWith(GALLERY) ? { ...node, imports: new Map(), namedFiles: [] } : node]));
-  const dead = new Set(findDeadCode(graph, npmScripts).modules);
-  return findDeadCode(pages, npmScripts).modules.filter((file) => file.startsWith("src/components/") && !dead.has(file));
+export function onlyInGallery(graph: ModuleGraph, parts: readonly { name: string; file: string }[]): string[] {
+  const outside: ModuleGraph = new Map([...graph].filter(([file]) => !file.startsWith(GALLERY)));
+  const used = usedNames(outside, [...siteModules(outside)].filter((file) => !isTestFile(file)));
+  return parts
+    .filter(({ name, file }) => {
+      const names = used.get(file);
+      return graph.get(file)?.exports.some((own) => own.name === name && !own.usedInFile) && !names?.has(name) && !names?.has("*");
+    })
+    .map(({ name, file }) => `${file}#${name}`)
+    .sort();
 }
 
 export interface DeadCodeComparison {
@@ -64,18 +71,7 @@ export function findDeadCode(
     reached = reachableModules(graph, [...reached, ...started]);
   }
 
-  const used = new Map<string, Set<string>>();
-  const markUsed = (target: string, names: Iterable<string>) => {
-    const known = used.get(target) ?? new Set<string>();
-    for (const name of names) known.add(name);
-    used.set(target, known);
-  };
-  for (const node of graph.values()) {
-    for (const [target, names] of node.imports) markUsed(target, names);
-    // Node loads a file given by name, such as a test reporter, by its default export.
-    for (const target of node.namedFiles) markUsed(target, ["default"]);
-  }
-
+  const used = usedNames(graph, graph.keys());
   const modules: string[] = [];
   const exports: string[] = [];
   for (const [file, node] of graph) {

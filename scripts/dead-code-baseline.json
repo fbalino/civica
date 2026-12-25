@@ -83,6 +83,7 @@
     "src/lib/rights/manifest.ts#RIGHTS_MANIFEST_PAGE_PATH"
   ],
   "waiting": {
-    "src/components/research/ResearchVisualizationDisclosure.tsx": "Retired Index panel (CivicaIndexPanel), kept until the owner decides"
+    "src/components/charts/time/Sparkline.tsx#Sparkline": "/rankings, /leaders: a trend beside each value in the table (layout recipes of the redesign, 2026-12-25)",
+    "src/components/research/ResearchVisualizationDisclosure.tsx#ResearchVisualizationDisclosure": "Retired Index panel (CivicaIndexPanel), kept until the owner decides"
   }
 }

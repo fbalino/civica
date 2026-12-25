@@ -56,20 +56,13 @@ export interface PlotProps {
 
 const GUTTER_GAP = 8;
 /** Widest an end label gets before it wraps, in pixels. */
-export const END_LABEL_MAX = { wide: 170, narrow: 92 } as const;
+const END_LABEL_MAX = { wide: 170, narrow: 92 } as const;
 /** Between the last line of one end label and the first of the next, when any of them wraps. */
 const END_LABEL_GAP = 5;
 
 /** Room beside a plot for the widest vertical tick label of any of these scales, in pixels. */
 export const axisGutter = (...scales: readonly TickedScale[]): number =>
   Math.max(0, ...scales.flatMap(({ ticks }) => ticks.map(({ label }) => estimateTextWidth(label)))) + GUTTER_GAP;
-
-/** Height a stack of end labels needs when each may wrap at `maxWidth`. */
-export function endStack(labels: readonly string[], maxWidth: number): number {
-  const lines = labels.map((label) => linesOf(label, maxWidth));
-  const gap = lines.some((count) => count > 1) ? END_LABEL_GAP : 0;
-  return lines.reduce((sum, count) => sum + count * CHART_TEXT.line + gap, 0);
-}
 
 const linesOf = (label: string, maxWidth: number) => Math.ceil((estimateTextWidth(label) * 1.05) / maxWidth);
 
