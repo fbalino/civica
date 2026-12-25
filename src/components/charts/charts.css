@@ -25,6 +25,8 @@
     --chart-edge-high: 0.58;
     /* How light a mark becomes that a dark page would swallow. */
     --chart-lifted: 0.76;
+    /* And no darker than this in a reading, which is dark in both themes. */
+    --chart-tip-low: 0.62;
 
     --chart-faint: color-mix(in oklab, var(--mark-soft) 60%, var(--surface-page));
     --chart-highlight: color-mix(in oklab, var(--mark-soft) 12%, transparent);
@@ -49,7 +51,6 @@
     --chart-values: 7rem;
     --chart-title-width: 44ch;
     --chart-text-width: 68ch;
-    --chart-note-width: 76ch;
     --chart-hatch: repeating-linear-gradient(135deg, var(--nodata) 0 4px, var(--nodata-line) 4px 5px);
     --chart-halo: 0 0 2px var(--surface-page), 0 0 2px var(--surface-page), 0 0 3px var(--surface-page), 0 0 3px var(--surface-page);
     --chart-rule-dash: 6 4;
@@ -175,7 +176,7 @@
   .chart-figure__notes,
   .chart-figure__source {
     margin-top: var(--s-3);
-    max-width: var(--chart-note-width);
+    max-width: var(--width-note);
     font-size: var(--text-13);
   }
 
@@ -270,7 +271,7 @@
     box-shadow: inset 0 0 0 var(--hair) var(--chart-edge);
   }
 
-  [data-theme="dark"] .chart-key[data-edge] {
+  [data-theme="dark"] .chart-key[data-edge]:not([data-shape="ring"], [data-shape="frame"]) {
     background: var(--chart-edge);
   }
 
@@ -284,6 +285,17 @@
     height: var(--chart-key-thin);
   }
 
+  /* In a reading, where a dark color that stands off the page would sink. */
+  .chart-readout .chart-key.chart-key.chart-key {
+    background: oklch(from var(--chart-mark) max(l, var(--chart-tip-low)) c h);
+  }
+
+  .chart-key[data-shape="band"] {
+    display: block;
+    width: auto;
+    height: var(--s-1);
+  }
+
   .chart-key[data-shape="dot"],
   .chart-key[data-shape="ring"] {
     border-radius: var(--radius-mark);
@@ -291,7 +303,7 @@
 
   .chart-key[data-shape="ring"] {
     background: none;
-    box-shadow: inset 0 0 0 var(--chart-line) var(--chart-mark);
+    box-shadow: inset 0 0 0 var(--chart-line) var(--chart-edge, var(--chart-mark));
   }
 
   .chart-key[data-shape="interval"] {
@@ -303,11 +315,22 @@
     width: var(--chart-key-long);
     height: var(--s-2);
     background: none;
-    box-shadow: inset 0 0 0 var(--hair) var(--chart-mark);
+    box-shadow: inset 0 0 0 var(--hair) var(--chart-edge, var(--chart-mark));
   }
 
   .chart-key[data-shape="tick"] {
     width: var(--chart-line);
+  }
+
+  .chart-key[data-shape="outlined"] {
+    box-shadow: inset 0 0 0 var(--hair) var(--rule-mid);
+  }
+
+  /* As `ClassMark` where a publisher gives no class. */
+  .chart-key[data-shape="gap"] {
+    background: var(--chart-hatch);
+    box-shadow: inset 0 0 0 var(--hair) var(--ink-3);
+    transform: rotate(45deg) scale(0.8);
   }
 
   .chart-key[data-shape="hatch"],
@@ -597,6 +620,14 @@
     text-shadow: var(--chart-halo);
   }
 
+  .chart-label[data-ground="page"] {
+    background: var(--surface-page);
+  }
+
+  .chart-label[data-ground="wash"] {
+    background: color-mix(in oklab, var(--surface-page) 80%, transparent);
+  }
+
   .chart-label[data-align="start"] {
     transform: translate(var(--chart-dx), calc(-50% + var(--chart-dy)));
   }
@@ -763,6 +794,11 @@
     font-size: var(--chart-text);
     line-height: var(--chart-text-line);
     color: var(--ink-2);
+  }
+
+  .chart-row__title,
+  .chart-row__scale {
+    display: none;
   }
 
   .chart-row__track {
@@ -1044,11 +1080,11 @@
       font-size: var(--text-13);
     }
 
-    .chart-rows__grid[data-narrow="stack"] {
+    .chart-rows__grid:is([data-narrow="stack"], [data-narrow="card"]) {
       --chart-columns: minmax(0, 1fr) auto;
     }
 
-    .chart-rows__grid[data-narrow="stack"] :is(.chart-rows__scale, .chart-row__strip, .chart-row__ends) {
+    .chart-rows__grid:is([data-narrow="stack"], [data-narrow="card"]) :is(.chart-rows__scale, .chart-row__strip, .chart-row__ends) {
       grid-column: 1 / -1;
     }
 
@@ -1057,7 +1093,7 @@
       grid-column: 1 / -1;
     }
 
-    .chart-rows__grid[data-narrow="stack"] .chart-row__strip {
+    .chart-rows__grid:is([data-narrow="stack"], [data-narrow="card"]) .chart-row__strip {
       min-height: var(--chart-row-stacked);
     }
 
@@ -1069,6 +1105,30 @@
     .chart-rows__grid[data-narrow="stack"] .chart-row__value {
       grid-row: 1;
       grid-column: 2;
+    }
+
+    /* A card, what it is worth, its bar, and under the bar the scale. */
+    .chart-rows__grid[data-narrow="card"] > .chart-rows__head {
+      display: none;
+    }
+
+    .chart-rows__grid[data-narrow="card"] .chart-row {
+      padding-block: var(--s-2) var(--s-4);
+    }
+
+    .chart-rows__grid[data-narrow="card"] :is(.chart-row__label, .chart-row__value, .chart-row__scale) {
+      display: block;
+      grid-column: 1 / -1;
+      text-align: start;
+    }
+
+    .chart-rows__grid[data-narrow="card"] .chart-row__value {
+      grid-row: 2;
+    }
+
+    .chart-row__title {
+      display: inline;
+      color: var(--ink-2);
     }
   }
 }

@@ -1,9 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { ChartKey } from "@/components/charts";
 import { CountryFlag } from "@/components/CountryFlag";
 import type { Column } from "@/components/editorial/DataTable";
 import type { ComparedPlace } from "@/lib/compare/compared";
-import { needsEdge } from "@/lib/charts/palette";
 
 /** One thing compared: its name and what it is for each country, in their order. */
 export interface CompareRow {
@@ -32,7 +32,7 @@ export function compareColumns(countries: readonly ComparedPlace[], what: string
 
 /** The line under a name, in the color the country has in every figure of the page. */
 function CompareKey({ color }: Pick<ComparedPlace, "color">) {
-  return <span className="compare-key" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} />;
+  return <span className="compare-key"><ChartKey shape="band" color={color} /></span>;
 }
 
 /**

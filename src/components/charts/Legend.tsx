@@ -6,15 +6,18 @@ import { LAYOUTS, layoutsAttribute, type Layout } from "@/lib/charts/labels";
 export interface LegendItem {
   label: ReactNode;
   color?: string;
-  /** Mirror the mark: a box for bars and areas, a line for lines. Default box. */
-  shape?: "box" | "line" | "dot" | "ring" | "interval" | "frame" | "tick" | "hatch";
+  /**
+   * Mirror the mark: a box for bars and areas, a line for lines. `band` runs under a whole name, `outlined` is
+   * land without a value, and `gap` is the diamond of a country without a class. Default box.
+   */
+  shape?: "box" | "line" | "band" | "dot" | "ring" | "interval" | "frame" | "tick" | "hatch" | "outlined" | "gap";
   /** A count or value printed after the name. */
   value?: ReactNode;
   /** Layouts that need the entry. Leave out the ones where the drawing itself carries the whole name. Default: all. */
   layouts?: readonly Layout[];
 }
 
-/** The small mark that stands for one kind of mark in a chart, in its key or beside a name. */
+/** The small mark that stands for one kind of mark in a chart, in its key or beside a name. The only place that draws one. */
 export function ChartKey({ shape = "box", color }: Pick<LegendItem, "shape" | "color">) {
   return (
     <span

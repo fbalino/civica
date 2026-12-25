@@ -3,13 +3,13 @@
 import { X } from "lucide-react";
 import { IntentLink } from "@/components/IntentLink";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition, type CSSProperties } from "react";
+import { useEffect, useRef, useTransition } from "react";
 
+import { ChartKey } from "@/components/charts";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { Button } from "@/components/editorial/Button";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
-import { needsEdge } from "@/lib/charts/palette";
 import { COMPARISON_COLORS, comparePath } from "@/lib/compare/compared";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 
@@ -57,7 +57,7 @@ export function CompareCountrySelector({ selected }: { selected: readonly Select
         if (!country && index > selected.length) return null;
         return (
           <div key={country?.slug ?? ask} className="compare-slot" data-country={country?.slug}>
-            <span className="compare-key" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} />
+            <span className="compare-key"><ChartKey shape="band" color={color} /></span>
             {country ? (
               <>
                 <div className="compare-slot__name">

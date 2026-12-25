@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ChartArrival, ChartFigure, Legend, Plot, PlotArea, PlotBar, PlotDiamond, PlotDot, PlotLabel, PlotLine, RowPlot } from "@/components/charts";
+import { ChartArrival, ChartFigure, ChartKey, Legend, Plot, PlotArea, PlotBar, PlotDiamond, PlotDot, PlotLabel, PlotLine, RowPlot } from "@/components/charts";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import { formatChartValue, joinWords, linearScale, placeLabels } from "@/lib/charts";
 import { DATA, FactbookSource } from "./chart-data";
@@ -196,6 +196,17 @@ export const figures: RegistryGroup = {
       ],
     },
     {
+      name: "ChartKey",
+      file: "src/components/charts/Legend.tsx",
+      purpose: "The small mark that ties a name in a list, a row, or a reading to its color in a drawing.",
+      rule: "The only way to draw a key. It gives a pale color its edge, and lightens a dark one in the dark reading. In a figure use Legend, which prints the names too.",
+      examples: [
+        { state: "Beside a name", show: <div className="ds-row"><ChartKey shape="dot" color="var(--party-1)" /> Green List</div> },
+        { state: "A pale color, with its edge", show: <div className="ds-row"><ChartKey color="var(--series-2)" /> Japan</div> },
+        { state: "Under a name, as over the columns of a comparison", show: <><b>Uruguay</b><ChartKey shape="band" color="var(--series-1)" /></> },
+      ],
+    },
+    {
       name: "Legend",
       file: "src/components/charts/Legend.tsx",
       purpose: "Names every color and shape in a figure.",
@@ -212,7 +223,11 @@ export const figures: RegistryGroup = {
                 { label: "Value", color: "var(--mark)", shape: "dot" },
                 { label: "Earlier value", color: "var(--mark)", shape: "ring" },
                 { label: "Interval", color: "var(--interval)", shape: "interval" },
+                { label: "Month, not settled", color: "var(--mark)", shape: "frame" },
+                { label: "Another source’s date", color: "var(--mark)", shape: "tick" },
                 { label: "No data", shape: "hatch" },
+                { label: "Land without a value", color: "var(--land)", shape: "outlined" },
+                { label: "No class on record", shape: "gap" },
               ]}
             />
           ),

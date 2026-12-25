@@ -6,13 +6,7 @@
   /* The color a country has in every figure of the page, under its name */
   .compare-key {
     display: block;
-    height: var(--s-1);
     margin-top: var(--s-2);
-    background: var(--chart-mark);
-  }
-
-  .compare-key[data-edge] {
-    border: var(--hair) solid var(--chart-edge);
   }
 
   /* ── Choosing ──────────────────────────────────────────────────────── */
