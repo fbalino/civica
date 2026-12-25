@@ -30,15 +30,15 @@ function sourceFiles(directory: string): string[] {
 }
 
 test("EXP-024: the design system documents a strictly ordered shared layer scale", () => {
-  const globals = readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
+  const tokens = readFileSync(path.join(ROOT, "app/styles/tokens.css"), "utf8");
   const designSystem = readFileSync(
     path.join(ROOT, "app/design-system/page.tsx"),
     "utf8",
   );
 
   const values = STACK_TOKENS.map((token) => {
-    const match = globals.match(new RegExp(`${token}:\\s*(\\d+)`));
-    assert.ok(match, `missing ${token} in globals.css`);
+    const match = tokens.match(new RegExp(`${token}:\\s*(\\d+)`));
+    assert.ok(match, `missing ${token} in tokens.css`);
     assert.match(designSystem, new RegExp(`token: "${token}"`));
     return Number(match[1]);
   });

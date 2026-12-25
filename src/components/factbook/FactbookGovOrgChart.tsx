@@ -42,7 +42,7 @@ const BRANCH_ACCENT: Record<GovBranchKind, string> = {
   executive: "var(--color-branch-executive)",
   legislative: "var(--color-branch-legislative)",
   judicial: "var(--color-branch-judicial)",
-  other: "var(--color-text-40)",
+  other: "var(--color-text-muted)",
 };
 
 export async function FactbookGovOrgChart({ chart, countryName }: Props) {

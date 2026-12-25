@@ -11,7 +11,7 @@
 /* The delta number on a limited-signal row reads as provisional, not
  * authoritative: muted color + lighter weight than a confident score. */
 .pulse-dimension-value--limited {
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-weight: var(--font-weight-regular);
 }
 
@@ -28,7 +28,7 @@
   max-width: 100%;
 }
 
-/* Small qualifier label sitting under the dimension name. Inter,
+/* Small qualifier label sitting under the dimension name. Archivo,
  * small-caps eyebrow treatment — never monospace. Block-level flex so
  * it drops onto its own line beneath the dimension name. */
 .pulse-dimension-limited-tag {
@@ -41,7 +41,7 @@
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 /* Hollow dot marking the qualifier as a provenance-weak signal. */
@@ -50,6 +50,6 @@
   height: var(--space-2);
   flex-shrink: 0;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-text-30);
+  border: 1px solid var(--color-text-muted);
   background: transparent;
 }

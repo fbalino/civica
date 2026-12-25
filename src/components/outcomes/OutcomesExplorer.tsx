@@ -131,7 +131,7 @@ function FilterMenu({
           fontSize: "var(--text-12)",
           letterSpacing: "var(--tracking-caps)",
           textTransform: "uppercase",
-          color: "var(--color-text-30)",
+          color: "var(--color-text-muted)",
           marginBottom: 6,
         }}
       >
@@ -149,8 +149,8 @@ function FilterMenu({
           gap: 12,
           padding: "10px 12px",
           borderRadius: "var(--radius-md)",
-          border: "1px solid var(--color-card-border)",
-          background: "var(--color-select-bg, var(--color-surface-elevated))",
+          border: "1px solid var(--color-border-default)",
+          background: "var(--color-surface-tertiary, var(--color-surface-secondary))",
           color: "var(--color-text-primary)",
           fontFamily: "var(--font-body)",
           fontSize: "var(--text-14)",
@@ -170,7 +170,7 @@ function FilterMenu({
         <span
           style={{
             fontFamily: "var(--font-body)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             transition: "transform var(--duration-quick) var(--ease-smooth-out)",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
           }}
@@ -187,8 +187,8 @@ function FilterMenu({
             zIndex: "var(--z-popover)",
             minWidth: "100%",
             maxWidth: 320,
-            background: "var(--color-card-bg)",
-            border: "1px solid var(--color-card-border)",
+            background: "var(--color-surface-secondary)",
+            border: "1px solid var(--color-border-default)",
             borderRadius: "var(--radius-md)",
             boxShadow: "var(--elevation-overlay)",
             padding: "12px",
@@ -210,7 +210,7 @@ function FilterMenu({
                 fontSize: "var(--text-12)",
                 letterSpacing: "var(--tracking-caps)",
                 textTransform: "uppercase",
-                color: "var(--color-text-30)",
+                color: "var(--color-text-muted)",
               }}
             >
               {label}
@@ -244,9 +244,9 @@ function FilterMenu({
                   gap: 10,
                   cursor: "pointer",
                   padding: "4px 0",
-                  fontFamily: "var(--font-body-sans)",
+                  fontFamily: "var(--font-body)",
                   fontSize: "var(--text-14)",
-                  color: "var(--color-text-60)",
+                  color: "var(--color-text-secondary)",
                 }}
               >
                 <input
@@ -278,7 +278,7 @@ function TaxonomyGlossaryCard({
     <Tooltip content={title} triggerStyle={{ display: "block" }}>
       <div
         style={{
-          borderLeft: "1px solid var(--color-card-border)",
+          borderLeft: "1px solid var(--color-border-default)",
           paddingLeft: 14,
         }}
       >
@@ -298,9 +298,9 @@ function TaxonomyGlossaryCard({
         <p
           style={{
             margin: 0,
-            fontFamily: "var(--font-body-sans)",
+            fontFamily: "var(--font-body)",
             fontSize: "var(--text-14)",
-            color: "var(--color-text-50)",
+            color: "var(--color-text-tertiary)",
             lineHeight: 1.55,
           }}
         >
@@ -375,10 +375,10 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
         width: 320,
         maxHeight: "calc(100vh - 100px)",
         overflowY: "auto",
-        background: "var(--color-card-bg)",
-        borderLeft: "1px solid var(--color-card-border)",
-        borderTop: "1px solid var(--color-card-border)",
-        borderBottom: "1px solid var(--color-card-border)",
+        background: "var(--color-surface-secondary)",
+        borderLeft: "1px solid var(--color-border-default)",
+        borderTop: "1px solid var(--color-border-default)",
+        borderBottom: "1px solid var(--color-border-default)",
         borderRadius: "var(--radius-md) 0 0 var(--radius-md)",
         padding: "24px 20px",
         zIndex: "var(--z-modal)",
@@ -392,8 +392,8 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
         right: 0,
         maxHeight: "60vh",
         overflowY: "auto",
-        background: "var(--color-card-bg)",
-        borderTop: "1px solid var(--color-card-border)",
+        background: "var(--color-surface-secondary)",
+        borderTop: "1px solid var(--color-border-default)",
         borderRadius: "var(--radius-md) var(--radius-md) 0 0",
         padding: "20px 20px 32px",
         zIndex: "var(--z-modal)",
@@ -453,7 +453,7 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
               fontSize: "var(--text-18)",
               padding: "0 0 0 8px",
               lineHeight: 1,
@@ -469,8 +469,8 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
             alignItems: "center",
             padding: "var(--chip-pad-y) var(--chip-pad-x)",
             borderRadius: "var(--radius-chip)",
-            border: "1px solid var(--color-stat-border)",
-            background: "var(--color-surface-elevated)",
+            border: "1px solid var(--color-border-subtle)",
+            background: "var(--color-surface-secondary)",
             fontFamily: "var(--font-body)",
             fontWeight: "var(--font-weight-medium)" as React.CSSProperties["fontWeight"],
             fontSize: "var(--text-12)",
@@ -498,7 +498,7 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
               <span
                 style={{
                   fontSize: "var(--text-14)",
-                  color: "var(--color-text-40)",
+                  color: "var(--color-text-muted)",
                   marginLeft: 6,
                 }}
               >
@@ -508,9 +508,9 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
           </div>
           <div
             style={{
-              fontFamily: "var(--font-body-sans)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--text-13)",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
             }}
           >
             {detail.metricName}
@@ -525,12 +525,12 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
               gap: 6,
               padding: "var(--chip-pad-y-md) var(--chip-pad-x-md)",
               borderRadius: "var(--radius-chip)",
-              background: "var(--color-surface-elevated)",
-              border: "1px solid var(--color-stat-border)",
+              background: "var(--color-surface-secondary)",
+              border: "1px solid var(--color-border-subtle)",
               fontFamily: "var(--font-body)",
               fontWeight: "var(--font-weight-medium)" as React.CSSProperties["fontWeight"],
               fontSize: "var(--text-13)",
-              color: "var(--color-text-60)",
+              color: "var(--color-text-secondary)",
               marginBottom: 20,
             }}
           >
@@ -1013,9 +1013,9 @@ export function OutcomesExplorer({
         <div
           style={{
             maxWidth: 760,
-            border: "1px solid var(--color-card-border)",
+            border: "1px solid var(--color-border-default)",
             borderRadius: "var(--radius-sm)",
-            background: "var(--color-surface-elevated)",
+            background: "var(--color-surface-secondary)",
             padding: "14px 16px",
             marginBottom: 24,
           }}
@@ -1027,7 +1027,7 @@ export function OutcomesExplorer({
               fontSize: "var(--text-12)",
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "var(--color-text-30)",
+              color: "var(--color-text-muted)",
               marginBottom: 10,
             }}
           >
@@ -1059,9 +1059,9 @@ export function OutcomesExplorer({
           <p
             style={{
               margin: "12px 0 0",
-              fontFamily: "var(--font-body-sans)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--text-14)",
-              color: "var(--color-text-50)",
+              color: "var(--color-text-tertiary)",
               lineHeight: 1.55,
             }}
           >
@@ -1089,7 +1089,7 @@ export function OutcomesExplorer({
                   fontSize: "var(--text-12)",
                   letterSpacing: "var(--tracking-caps)",
                   textTransform: "uppercase",
-                  color: "var(--color-text-30)",
+                  color: "var(--color-text-muted)",
                   marginBottom: 6,
                 }}
               >
@@ -1104,8 +1104,8 @@ export function OutcomesExplorer({
                   gap: "var(--space-1)",
                   padding: "var(--space-1)",
                   borderRadius: "var(--radius-control)",
-                  border: "1px solid var(--color-card-border)",
-                  background: "var(--color-select-bg)",
+                  border: "1px solid var(--color-border-default)",
+                  background: "var(--color-surface-tertiary)",
                 }}
               >
                 {metrics.map((m) => (
@@ -1122,8 +1122,8 @@ export function OutcomesExplorer({
                           : "transparent",
                       color:
                         metricId === m.id
-                          ? "var(--color-bg)"
-                          : "var(--color-text-60)",
+                          ? "var(--color-surface-primary)"
+                          : "var(--color-text-secondary)",
                       border: "none",
                       fontFamily: "var(--font-body)",
                       fontSize: "var(--text-13)",
@@ -1231,9 +1231,9 @@ export function OutcomesExplorer({
               alignItems: "center",
               gap: 8,
               cursor: "pointer",
-              fontFamily: "var(--font-body-sans)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--text-14)",
-              color: "var(--color-text-50)",
+              color: "var(--color-text-tertiary)",
               padding: "7px 0",
             }}
           >
@@ -1287,10 +1287,10 @@ export function OutcomesExplorer({
                     <div key={m.id}>
                       <div
                         style={{
-                          fontFamily: "var(--font-body-sans)",
+                          fontFamily: "var(--font-body)",
                           fontSize: "var(--text-13)",
                           fontWeight: 600,
-                          color: "var(--color-text-50)",
+                          color: "var(--color-text-tertiary)",
                           letterSpacing: "var(--tracking-caps)",
                           textTransform: "uppercase",
                           marginBottom: 8,
@@ -1354,7 +1354,7 @@ export function OutcomesExplorer({
             style={{
               marginTop: 20,
               paddingTop: 16,
-              borderTop: "1px solid var(--color-divider)",
+              borderTop: "1px solid var(--color-border-default)",
               display: "flex",
               justifyContent: "space-between",
               flexWrap: "wrap",
@@ -1363,9 +1363,9 @@ export function OutcomesExplorer({
           >
             <p
               style={{
-                fontFamily: "var(--font-body-sans)",
+                fontFamily: "var(--font-body)",
                 fontSize: "var(--text-13)",
-                color: "var(--color-text-40)",
+                color: "var(--color-text-muted)",
                 lineHeight: "var(--leading-relaxed)",
                 maxWidth: 560,
                 margin: 0,
@@ -1379,7 +1379,7 @@ export function OutcomesExplorer({
                 fontFamily: "var(--font-body)",
                 fontWeight: "var(--font-weight-medium)" as React.CSSProperties["fontWeight"],
                 fontSize: "var(--text-12)",
-                color: "var(--color-text-25)",
+                color: "var(--color-text-tertiary)",
                 letterSpacing: "var(--tracking-caps)",
                 textTransform: "uppercase",
                 margin: 0,
@@ -1395,7 +1395,7 @@ export function OutcomesExplorer({
         <div
           style={{
             marginTop: 40,
-            borderTop: "1px solid var(--color-divider)",
+            borderTop: "1px solid var(--color-border-default)",
             paddingTop: 20,
           }}
         >
@@ -1407,9 +1407,9 @@ export function OutcomesExplorer({
               background: "none",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--font-body-sans)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--text-14)",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
               padding: 0,
               display: "flex",
               alignItems: "center",
@@ -1435,9 +1435,9 @@ export function OutcomesExplorer({
               style={{
                 marginTop: 16,
                 paddingLeft: 20,
-                fontFamily: "var(--font-body-sans)",
+                fontFamily: "var(--font-body)",
                 fontSize: "var(--text-14)",
-                color: "var(--color-text-50)",
+                color: "var(--color-text-tertiary)",
                 lineHeight: "var(--leading-relaxed)",
                 maxWidth: 680,
               }}

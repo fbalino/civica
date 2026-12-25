@@ -162,7 +162,7 @@ export function SingleSelectMenu({
           fontSize: "var(--text-12)",
           letterSpacing: "var(--tracking-caps)",
           textTransform: "uppercase",
-          color: "var(--color-text-30)",
+          color: "var(--color-text-muted)",
           marginBottom: 6,
         }}
       >
@@ -184,8 +184,8 @@ export function SingleSelectMenu({
           gap: 12,
           padding: "10px 12px",
           borderRadius: "var(--radius-sm)",
-          border: "1px solid var(--color-card-border)",
-          background: "var(--color-select-bg, var(--color-surface-elevated))",
+          border: "1px solid var(--color-border-default)",
+          background: "var(--color-surface-tertiary, var(--color-surface-secondary))",
           color: "var(--color-text-primary)",
           fontFamily: "var(--font-body)",
           fontSize: "var(--text-14)",
@@ -206,7 +206,7 @@ export function SingleSelectMenu({
         <span
           style={{
             fontFamily: "var(--font-body)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             transition: "transform 140ms ease",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
           }}
@@ -225,8 +225,8 @@ export function SingleSelectMenu({
             zIndex: "var(--z-popover)",
             minWidth: "100%",
             maxWidth: 320,
-            background: "var(--color-card-bg)",
-            border: "1px solid var(--color-card-border)",
+            background: "var(--color-surface-secondary)",
+            border: "1px solid var(--color-border-default)",
             borderRadius: "var(--radius-sm)",
             boxShadow: "var(--shadow-dark)",
             padding: "8px",
@@ -263,11 +263,11 @@ export function SingleSelectMenu({
                     borderRadius: "var(--radius-sm)",
                     border: "none",
                     background: active
-                      ? "var(--color-surface-elevated)"
+                      ? "var(--color-surface-secondary)"
                       : "transparent",
                     color: active
                       ? "var(--color-text-primary)"
-                      : "var(--color-text-60)",
+                      : "var(--color-text-secondary)",
                     fontFamily: "var(--font-body)",
                     fontSize: "var(--text-14)",
                     fontVariantNumeric: tabularNums ? "tabular-nums" : "normal",

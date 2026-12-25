@@ -16,7 +16,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-6);
   align-items: stretch;
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 /* Country landmark engraving as the masthead backdrop — full-bleed (edge to
@@ -69,9 +69,9 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    var(--color-bg) 0%,
-    color-mix(in oklab, var(--color-bg) 88%, transparent) 22%,
-    color-mix(in oklab, var(--color-bg) 38%, transparent) 42%,
+    var(--color-surface-primary) 0%,
+    color-mix(in oklab, var(--color-surface-primary) 88%, transparent) 22%,
+    color-mix(in oklab, var(--color-surface-primary) 38%, transparent) 42%,
     transparent 62%
   );
   pointer-events: none;
@@ -102,7 +102,7 @@
   row-gap: var(--space-1);
   max-width: none;
   margin: var(--space-3) 0 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   text-align: right;
   pointer-events: none;
 }
@@ -119,19 +119,19 @@
 .factbook-hero-caption-label {
   flex: 0 0 auto;
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .factbook-hero-caption-text {
   font-size: var(--text-13);
   font-style: italic;
   line-height: var(--leading-snug);
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
 }
 .factbook-hero-caption-link {
   flex: 0 0 auto;
   pointer-events: auto;
   font-size: var(--text-12);
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -208,7 +208,7 @@
   display: inline-block;
   width: 1px;
   height: var(--text-16);
-  background-color: var(--color-divider);
+  background-color: var(--color-border-default);
   margin-right: var(--space-5);
   vertical-align: middle;
   align-self: center;
@@ -222,19 +222,19 @@
   font-family: var(--font-body);
   font-size: var(--text-15);
   line-height: 1;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 .factbook-meta-pill__dot {
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background: var(--color-text-40);
+  background: var(--color-text-muted);
   align-self: center;
   flex-shrink: 0;
 }
 .factbook-meta-pill__label {
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-size: var(--text-15);
 }
 .factbook-meta-pill--government {
@@ -267,13 +267,13 @@
 }
 .factbook-meta-pill--government:not(.factbook-meta-pill--gov-neutral) {
   color: var(--color-text-primary);
-  background: color-mix(in oklab, var(--factbook-gov-color) 16%, var(--color-page-bg));
+  background: color-mix(in oklab, var(--factbook-gov-color) 16%, var(--color-surface-primary));
   border-color: color-mix(in oklab, var(--factbook-gov-color) 32%, transparent);
 }
 .factbook-meta-pill--gov-neutral {
   color: var(--color-text-secondary);
   background: var(--color-surface-secondary);
-  border-color: var(--color-card-border);
+  border-color: var(--color-border-default);
 }
 .factbook-meta-pill--government > .factbook-meta-pill__dot {
   background: var(--factbook-gov-color, currentColor);
@@ -304,7 +304,7 @@
   border: 0;
   border-radius: var(--radius-chip);
   background: transparent;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   line-height: var(--leading-none);
   cursor: help;
 }
@@ -330,10 +330,10 @@
   display: none;
   width: min(28rem, calc(100vw - var(--space-8)));
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-tooltip-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  background: var(--color-tooltip-bg);
-  color: var(--color-tooltip-text);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-14);
   line-height: var(--leading-normal);
@@ -377,7 +377,7 @@
   position: relative;
   width: 200px;
   height: 140px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard);
   background: var(--color-surface-primary);
@@ -443,13 +443,13 @@
   left: 0;
   right: 0;
   padding: var(--space-2) var(--space-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
-  color: var(--color-text-60);
-  border-top: 1px solid var(--color-stat-border);
-  background: color-mix(in oklab, var(--color-bg) 95%, transparent);
+  color: var(--color-text-secondary);
+  border-top: 1px solid var(--color-border-subtle);
+  background: color-mix(in oklab, var(--color-surface-primary) 95%, transparent);
   text-align: left;
 }
 
@@ -458,7 +458,7 @@
   min-width: 0;
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: var(--tracking-wide);
   text-align: left;
   text-wrap: pretty;
@@ -467,7 +467,7 @@
 /* The inline "Beta" tag in the reconciliation notice is the <BetaChip>
    component (canonical sand <Chip>). Its former dedicated class was removed. */
 .factbook-reconciliation-notice__link {
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   text-decoration: underline;
   text-underline-offset: var(--space-1);
   white-space: nowrap;
@@ -508,15 +508,15 @@
   left: 0;
   z-index: var(--z-sticky);
   display: none;
-  border-bottom: 1px solid var(--color-card-border);
-  background: color-mix(in oklab, var(--color-bg) 96%, transparent);
+  border-bottom: 1px solid var(--color-border-default);
+  background: color-mix(in oklab, var(--color-surface-primary) 96%, transparent);
   backdrop-filter: blur(var(--space-2));
   transform: translateY(calc(-1 * var(--space-9)));
   opacity: 0;
   pointer-events: none;
   transition:
-    transform var(--motion-fast) var(--motion-ease-out),
-    opacity var(--motion-fast) var(--motion-ease-out);
+    transform var(--duration-micro) var(--ease-expo-out),
+    opacity var(--duration-micro) var(--ease-expo-out);
 }
 .factbook-sticky-country-search.is-visible,
 .factbook-sticky-country-search:focus-within {
@@ -629,9 +629,9 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: var(--border-hairline-retina) solid var(--color-card-border);
+  border: var(--border-hairline-retina) solid var(--color-border-default);
   border-radius: var(--radius-control);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   box-shadow: var(--elevation-overlay);
   color: var(--color-text-primary);
   font-family: var(--font-body);
@@ -671,8 +671,8 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(720px, calc(100vw - var(--space-6)));
-  background: var(--color-surface-elevated);
-  border: var(--border-hairline-retina) solid var(--color-card-border);
+  background: var(--color-surface-secondary);
+  border: var(--border-hairline-retina) solid var(--color-border-default);
   border-radius: var(--radius-2xl);
   box-shadow: var(--elevation-overlay);
   z-index: var(--z-popover);
@@ -707,7 +707,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-bottom: var(--border-hairline) solid var(--color-stat-border);
+  border-bottom: var(--border-hairline) solid var(--color-border-subtle);
   flex-shrink: 0;
 }
 .factbook-drawer--collapsed .factbook-drawer__handle {
@@ -730,12 +730,12 @@
   height: var(--space-2);
   border-radius: var(--radius-full);
   background: var(--color-source-live);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-success) 20%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-status-success) 20%, transparent);
   flex-shrink: 0;
 }
 .factbook-drawer__status-dot.is-streaming {
-  background: var(--color-warn);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-warn) 30%, transparent);
+  background: var(--color-status-warning);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-status-warning) 30%, transparent);
 }
 .factbook-drawer__brand {
   font-family: var(--font-body);
@@ -743,11 +743,11 @@
   font-size: var(--text-12);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .factbook-drawer__summary {
   font-size: var(--text-13);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   flex: 1;
 }
 .factbook-drawer__body {
@@ -768,12 +768,12 @@
 }
 .factbook-drawer__suggestion {
   background: none;
-  border: var(--border-hairline) solid var(--color-stat-border);
+  border: var(--border-hairline) solid var(--color-border-subtle);
   border-radius: var(--radius-control);
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-13);
   cursor: pointer;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-family: inherit;
   transition:
     background-color var(--duration-quick) var(--ease-smooth-out),
@@ -797,7 +797,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
-  border-top: var(--border-hairline) solid var(--color-stat-border);
+  border-top: var(--border-hairline) solid var(--color-border-subtle);
   flex-shrink: 0;
 }
 .factbook-drawer--input-only .factbook-drawer__form {
@@ -821,7 +821,7 @@
   border: none;
   border-radius: var(--radius-full);
   background: transparent;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-size: var(--text-16);
   line-height: 1;
   cursor: pointer;
@@ -866,7 +866,7 @@
 @media (hover: hover) and (pointer: fine) {
   .factbook-drawer__send:not(:disabled):hover {
     background: var(--color-text-primary);
-    color: var(--color-bg);
+    color: var(--color-surface-primary);
   }
 }
 .factbook-drawer__send:not(:disabled):active {
@@ -875,7 +875,7 @@
 
 .factbook-drawer-verification {
   margin: 0;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
@@ -974,7 +974,7 @@
   display: block;
   border: var(--border-hairline) solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   box-shadow: var(--elevation-overlay);
 }
 .factbook-lightbox__caption {
@@ -1218,7 +1218,7 @@
     position: static;
     max-height: none;
     overflow-y: visible;
-    border: 1px solid var(--color-stat-border);
+    border: 1px solid var(--color-border-subtle);
     padding: var(--space-4);
     background: color-mix(in oklab, var(--color-text-primary) 2%, transparent);
   }
@@ -1267,7 +1267,7 @@
 .factbook-section {
   padding-top: var(--space-8);
   padding-bottom: var(--space-7);
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
   scroll-margin-top: calc(56px + var(--space-5));
 }
 .factbook-section:first-child { padding-top: 0; }
@@ -1307,20 +1307,20 @@
 }
 .factbook-fact-list > div {
   padding: calc(var(--space-3) + var(--space-1)) 0;
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .factbook-fact-list dt {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-bottom: var(--space-2);
 }
 .factbook-fact-list dd {
   font-family: var(--font-body);
   font-size: var(--text-15);
   line-height: var(--leading-relaxed);
-  color: var(--color-text-85);
+  color: var(--color-text-body);
   margin: 0;
 }
 .factbook-fact-list dd strong {
@@ -1331,7 +1331,7 @@
   text-align: center;
   font-family: var(--font-body);
   font-size: var(--text-15);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 .factbook-value-source-lock {
@@ -1358,7 +1358,7 @@
   align-items: start;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
   font-size: var(--text-13);
 }
 .factbook-source-row--last {
@@ -1366,14 +1366,14 @@
 }
 .factbook-source-row__name {
   min-width: 0;
-  color: var(--color-text-85);
+  color: var(--color-text-body);
   line-height: var(--leading-normal);
 }
 .factbook-source-row__name .source-dot {
   vertical-align: middle;
 }
 .factbook-source-row__date {
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-normal);
@@ -1396,20 +1396,20 @@
   gap: var(--space-5);
   align-items: start;
   padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard);
   background: var(--color-surface-primary);
   transition: box-shadow 120ms ease, border-color 120ms ease;
 }
 .factbook-bill:hover {
-  border-color: color-mix(in oklab, var(--color-text-primary) 22%, var(--color-card-border));
+  border-color: color-mix(in oklab, var(--color-text-primary) 22%, var(--color-border-default));
   box-shadow: var(--shadow-hard-md);
 }
 .factbook-bill-idx {
   font-family: var(--font-heading);
   font-size: var(--text-32);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: var(--tracking-tighter);
   line-height: 1;
 }
@@ -1426,7 +1426,7 @@
 .factbook-bill-summary {
   font-family: var(--font-body);
   font-size: var(--text-15);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   line-height: var(--leading-relaxed);
   margin: var(--space-3) 0 0;
   max-width: 640px;
@@ -1447,19 +1447,19 @@
   line-height: 1.15;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--color-text-60);
-  background: var(--color-page-bg);
-  border: var(--border-hairline) solid var(--color-card-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-primary);
+  border: var(--border-hairline) solid var(--color-border-default);
   border-radius: var(--radius-chip);
   padding: var(--chip-pad-y) var(--chip-pad-x);
   white-space: nowrap;
 }
 .factbook-bill-meta {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .factbook-bill-timeline {
   display: flex;
@@ -1477,9 +1477,9 @@
 .factbook-bill-dot {
   width: 10px;
   height: 10px;
-  border: 1px solid var(--color-text-40);
+  border: 1px solid var(--color-text-muted);
   border-radius: 50%;
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   flex-shrink: 0;
 }
 .factbook-bill-dot.is-done {
@@ -1490,22 +1490,22 @@
   background: var(--color-accent);
   border-color: var(--color-accent);
   box-shadow:
-    0 0 0 3px var(--color-bg),
+    0 0 0 3px var(--color-surface-primary),
     0 0 0 4px var(--color-accent);
 }
 .factbook-bill-line {
   flex: 1;
   height: 1px;
-  background: var(--color-stat-border);
+  background: var(--color-border-subtle);
 }
 .factbook-bill-tlabs {
   display: flex;
   justify-content: space-between;
   max-width: 640px;
   margin-top: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12, var(--text-12));
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
 }
@@ -1516,17 +1516,17 @@
   max-width: 640px;
   overflow: hidden;
 }
-.factbook-bill-vote-yes { background: var(--color-success); }
-.factbook-bill-vote-no { background: var(--color-danger); }
-.factbook-bill-vote-abs { background: var(--color-stat-border); }
+.factbook-bill-vote-yes { background: var(--color-status-success); }
+.factbook-bill-vote-no { background: var(--color-status-danger); }
+.factbook-bill-vote-abs { background: var(--color-border-subtle); }
 .factbook-bill-vote-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: var(--space-2);
   margin-top: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   max-width: 640px;
@@ -1553,7 +1553,7 @@
   text-decoration: none;
   white-space: nowrap;
   padding: var(--space-3) var(--space-4);
-  border: var(--border-hairline) solid var(--color-card-border);
+  border: var(--border-hairline) solid var(--color-border-default);
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text-primary);
@@ -1567,8 +1567,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .factbook-bill-btn:hover {
-    background: color-mix(in oklab, var(--color-text-primary) 6%, var(--color-page-bg));
-    border-color: color-mix(in oklab, var(--color-text-primary) 24%, var(--color-card-border));
+    background: color-mix(in oklab, var(--color-text-primary) 6%, var(--color-surface-primary));
+    border-color: color-mix(in oklab, var(--color-text-primary) 24%, var(--color-border-default));
   }
 }
 .factbook-bill-btn:active {
@@ -1577,7 +1577,7 @@
 .factbook-bill-btn--primary {
   background: var(--color-text-primary);
   border-color: transparent;
-  color: var(--color-page-bg);
+  color: var(--color-surface-primary);
   box-shadow: var(--elevation-raised-sm);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1661,11 +1661,11 @@
   /* Multi-stop eased left-protecting wash over editorial artwork. */
   background: linear-gradient(
     to right,
-    var(--color-bg) 0%,
-    color-mix(in oklab, var(--color-bg) 90%, transparent) 22%,
-    color-mix(in oklab, var(--color-bg) 68%, transparent) 40%,
-    color-mix(in oklab, var(--color-bg) 28%, transparent) 60%,
-    color-mix(in oklab, var(--color-bg) 6%, transparent) 78%,
+    var(--color-surface-primary) 0%,
+    color-mix(in oklab, var(--color-surface-primary) 90%, transparent) 22%,
+    color-mix(in oklab, var(--color-surface-primary) 68%, transparent) 40%,
+    color-mix(in oklab, var(--color-surface-primary) 28%, transparent) 60%,
+    color-mix(in oklab, var(--color-surface-primary) 6%, transparent) 78%,
     transparent 92%
   );
 }
@@ -1759,10 +1759,10 @@
 .factbook-landing-hero--centered .factbook-hero-scrim {
   background: radial-gradient(
     115% 85% at 50% 34%,
-    color-mix(in oklab, var(--color-bg) 56%, transparent) 0%,
-    color-mix(in oklab, var(--color-bg) 36%, transparent) 46%,
-    color-mix(in oklab, var(--color-bg) 74%, transparent) 78%,
-    var(--color-bg) 100%
+    color-mix(in oklab, var(--color-surface-primary) 56%, transparent) 0%,
+    color-mix(in oklab, var(--color-surface-primary) 36%, transparent) 46%,
+    color-mix(in oklab, var(--color-surface-primary) 74%, transparent) 78%,
+    var(--color-surface-primary) 100%
   );
 }
 .factbook-landing-hero--centered .factbook-hero-inner {
@@ -1790,7 +1790,7 @@
 }
 .factbook-region-chip:hover {
   transform: translateY(-1px);
-  border-color: var(--color-text-30);
+  border-color: var(--color-text-muted);
 }
 /* ── Almanac index ── */
 .factbook-almanac {
@@ -1860,7 +1860,7 @@
   padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
   border: var(--border-hairline) solid var(--color-border-default);
   border-radius: var(--radius-chip);
-  background: color-mix(in oklab, var(--color-bg) 92%, transparent);
+  background: color-mix(in oklab, var(--color-surface-primary) 92%, transparent);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-13);
@@ -1876,7 +1876,7 @@
 }
 .almanac-dd__trigger.is-active {
   border-color: var(--color-accent);
-  background: color-mix(in oklab, var(--color-accent) 8%, var(--color-bg));
+  background: color-mix(in oklab, var(--color-accent) 8%, var(--color-surface-primary));
 }
 .almanac-dd__count {
   display: inline-flex;
@@ -1894,7 +1894,7 @@
 }
 .almanac-dd__caret {
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   line-height: 1;
 }
 .almanac-dd__menu {
@@ -1906,7 +1906,7 @@
   padding: var(--space-2);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg); /* menus keep surface radii */
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   box-shadow: var(--shadow-hard-lg);
 }
 .almanac-dd__option {
@@ -1925,7 +1925,7 @@
   cursor: pointer;
 }
 .almanac-dd__option:hover {
-  background: var(--color-card-hover-bg);
+  background: var(--color-surface-hover);
 }
 .almanac-dd__option.is-selected {
   font-weight: 600;
@@ -1941,7 +1941,7 @@
   font-size: var(--text-12);
   line-height: 1;
   color: var(--color-on-accent);
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   flex-shrink: 0;
 }
 .almanac-dd__option.is-selected .almanac-dd__check {
@@ -2009,11 +2009,11 @@
   transition: background 120ms ease, color 120ms ease;
 }
 a.factbook-alpha:hover {
-  background: var(--color-select-bg);
+  background: var(--color-surface-tertiary);
   color: var(--color-text-primary);
 }
 .factbook-alpha--empty {
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   opacity: 0.45;
   pointer-events: none;
 }
@@ -2057,7 +2057,7 @@ a.factbook-alpha:hover {
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .factbook-legislature-name {
   font-family: var(--font-heading);
@@ -2071,7 +2071,7 @@ a.factbook-alpha:hover {
 .factbook-legislature-sub {
   font-family: var(--font-body);
   font-size: var(--text-14);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   margin-top: 6px;
 }
 .factbook-legislature-stage {
@@ -2079,14 +2079,14 @@ a.factbook-alpha:hover {
   position: relative;
 }
 .factbook-legislature-empty {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   text-align: center;
   padding: 60px 16px;
-  border: 1px dashed var(--color-stat-border);
+  border: 1px dashed var(--color-border-subtle);
 }
 svg.factbook-legislature-hemi {
   width: 100%;
@@ -2128,7 +2128,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   font-family: var(--font-body);
   font-size: var(--text-14);
   line-height: var(--leading-snug);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 .factbook-legislature-key-swatch {
@@ -2156,7 +2156,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   pointer-events: none;
   z-index: var(--z-tooltip);
   background: var(--color-text-primary);
-  color: var(--color-bg);
+  color: var(--color-surface-primary);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-text-primary);
   border-radius: var(--radius-md);
@@ -2167,11 +2167,11 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
 }
 .factbook-legislature-tip-name { font-weight: 500; }
 .factbook-legislature-tip-seat {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--color-bg) 75%, transparent);
+  color: color-mix(in oklab, var(--color-surface-primary) 75%, transparent);
   margin-top: 2px;
 }
 
@@ -2179,19 +2179,19 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
 .factbook-legislature-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   margin-top: 18px;
 }
 .factbook-legislature-stat {
   padding: 14px 18px;
-  border-right: 1px solid var(--color-stat-border);
+  border-right: 1px solid var(--color-border-subtle);
   min-width: 0;
 }
 .factbook-legislature-stat:last-child { border-right: 0; }
 .factbook-legislature-stat-key {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
 }
@@ -2216,37 +2216,37 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
 .factbook-legislature-divider {
   position: relative;
   margin: 36px 0 22px;
-  border-top: 1px solid var(--color-stat-border);
+  border-top: 1px solid var(--color-border-subtle);
 }
 .factbook-legislature-divider-label {
   position: absolute;
   top: -10px;
   left: 0;
   padding-right: 14px;
-  background: var(--color-bg);
-  font-family: var(--font-mono);
+  background: var(--color-surface-primary);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 /* Coalition + next-election ribbon at the bottom */
 .factbook-legislature-ribbon {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   margin-top: var(--space-3);
 }
 .factbook-legislature-ribbon-cell {
   padding: 14px 18px;
-  border-right: 1px solid var(--color-stat-border);
+  border-right: 1px solid var(--color-border-subtle);
 }
 .factbook-legislature-ribbon-cell:last-child { border-right: 0; }
 .factbook-legislature-ribbon-key {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
 }
@@ -2269,10 +2269,10 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   }
   .factbook-legislature-stat {
     border-right: 0;
-    border-bottom: 1px solid var(--color-stat-border);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
   .factbook-legislature-stat:nth-child(odd) {
-    border-right: 1px solid var(--color-stat-border);
+    border-right: 1px solid var(--color-border-subtle);
   }
   .factbook-legislature-stat:nth-last-child(-n + 2) {
     border-bottom: 0;
@@ -2282,7 +2282,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   }
   .factbook-legislature-ribbon-cell {
     border-right: 0;
-    border-bottom: 1px solid var(--color-stat-border);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
   .factbook-legislature-ribbon-cell:last-child { border-bottom: 0; }
 }
@@ -2302,12 +2302,12 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   gap: var(--space-5);
   align-items: center;
   padding: var(--space-3) 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
-  border-bottom: 1px solid var(--color-stat-border);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .factbook-outcomes-graph-head > :nth-child(3),
 .factbook-outcomes-graph-head > :nth-child(4),
@@ -2320,7 +2320,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   gap: var(--space-5);
   align-items: center;
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
   /* Fixed height so all rows align like a real table — labels that
      overflow the cell get ellipsis (with a title-attr tooltip from the
      component for full text). */
@@ -2351,9 +2351,9 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   text-overflow: ellipsis;
 }
 .factbook-outcomes-unit {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: var(--tracking-wider);
   text-transform: lowercase;
 }
@@ -2372,7 +2372,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   top: -2px;
   bottom: -2px;
   width: 1px;
-  background: var(--color-text-60);
+  background: var(--color-text-secondary);
   transform: translateX(-50%);
 }
 .factbook-outcomes-dot {
@@ -2389,7 +2389,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
 /* (peer min/max labels removed — kept the band visually clean per the
    user's reference. Reintroduce here if we want tooltips later.) */
 .factbook-outcomes-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-14);
   color: var(--color-text-primary);
   text-align: right;
@@ -2401,12 +2401,12 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
 }
 .factbook-outcomes-asof {
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .factbook-outcomes-rank {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   text-align: right;
   min-width: 56px;
 }
@@ -2414,11 +2414,11 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   padding: 2px 6px;
   border: 1px solid var(--ramp-indicator-4);
   background: color-mix(in oklab, var(--ramp-indicator-2) 22%, transparent);
@@ -2546,7 +2546,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   display: inline-flex;
   align-items: center;
   min-height: var(--space-6);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   text-decoration: none;
 }
 .country-map-attribution a:hover,
@@ -2565,14 +2565,14 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   gap: 4px;
   padding: 3px 8px;
   border-radius: var(--radius-md);
-  background: color-mix(in oklab, var(--color-bg) 88%, transparent);
+  background: color-mix(in oklab, var(--color-surface-primary) 88%, transparent);
   border: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-12);
   font-weight: 600;
   opacity: 0;
-  transition: opacity var(--motion-fast, 0.15s) ease;
+  transition: opacity var(--duration-micro, 0.15s) ease;
   pointer-events: none;
 }
 .country-map-activation:hover .country-map-explore-hint,
@@ -2598,7 +2598,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   height: min(760px, 92vh);
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard-lg);
@@ -2610,7 +2610,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-border-default);
 }
 .map-explorer-title {
   font-family: var(--font-heading);
@@ -2628,7 +2628,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   height: 32px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-default);
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   color: var(--color-text-primary);
   cursor: pointer;
   font-size: var(--text-14);
@@ -2645,10 +2645,10 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
 }
 .map-explorer-foot {
   padding: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-border-default);
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 /* 3D view (inside the modal) */
@@ -2668,7 +2668,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   padding: 7px 12px;
   border-radius: var(--radius-control);
   border: var(--border-hairline) solid var(--color-border-default);
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-12);
@@ -2698,7 +2698,7 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   display: grid;
   place-items: center;
   padding: var(--space-6);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: var(--text-14);
   text-align: center;

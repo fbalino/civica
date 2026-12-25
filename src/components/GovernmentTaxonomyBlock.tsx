@@ -27,10 +27,10 @@ function TaxonomyRow({
     >
       <div
         style={{
-          fontFamily: "var(--font-mono)",
-          fontWeight: "var(--font-weight-mono)",
+          fontFamily: "var(--font-body)",
+          fontWeight: "var(--font-weight-medium)",
           fontSize: compact ? "var(--text-12)" : "var(--text-12)",
-          color: "var(--color-text-30)",
+          color: "var(--color-text-muted)",
           letterSpacing: "0.08em",
           textTransform: "uppercase",
         }}
@@ -39,7 +39,7 @@ function TaxonomyRow({
       </div>
       <div
         style={{
-          fontFamily: "var(--font-body-sans)",
+          fontFamily: "var(--font-body)",
           fontSize: compact ? "var(--text-13)" : "var(--text-14)",
           lineHeight: 1.45,
           color: "var(--color-text-primary)",
@@ -87,19 +87,19 @@ export function GovernmentTaxonomyBlock({
   return (
     <div
       style={{
-        border: "1px solid var(--color-card-border)",
+        border: "1px solid var(--color-border-default)",
         borderRadius: "var(--radius-sm)",
         padding: compact ? "12px 14px" : "16px 18px",
-        background: "var(--color-surface-elevated)",
+        background: "var(--color-surface-secondary)",
       }}
     >
       {showTitle ? (
         <div
           style={{
-            fontFamily: "var(--font-mono)",
-            fontWeight: "var(--font-weight-mono)",
+            fontFamily: "var(--font-body)",
+            fontWeight: "var(--font-weight-medium)",
             fontSize: compact ? "var(--text-12)" : "var(--text-12)",
-            color: "var(--color-text-30)",
+            color: "var(--color-text-muted)",
             letterSpacing: "0.1em",
             textTransform: "uppercase",
             marginBottom: compact ? 10 : 12,
@@ -124,10 +124,10 @@ export function GovernmentTaxonomyBlock({
         <p
           style={{
             margin: compact ? "10px 0 0" : "12px 0 0",
-            fontFamily: "var(--font-body-sans)",
+            fontFamily: "var(--font-body)",
             fontSize: compact ? "var(--text-12)" : "var(--text-13)",
             lineHeight: 1.45,
-            color: "var(--color-text-50)",
+            color: "var(--color-text-tertiary)",
           }}
         >
           {classification.overrideNote}

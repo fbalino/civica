@@ -16,8 +16,8 @@
  *   2. FALLBACK — free, keyless OpenFreeMap (OpenMapTiles/positron), recolored in
  *      place by `recolorCivicaMap`. Used automatically when the env var is unset.
  *
- * Palette is READ FROM THE LIVE CSS CUSTOM PROPERTIES (`--color-bg`,
- * `--color-text-primary`, `--color-divider`, `--color-accent`, …) at build/recolor
+ * Palette is READ FROM THE LIVE CSS CUSTOM PROPERTIES (`--color-surface-primary`,
+ * `--color-text-primary`, `--color-border-default`, `--color-accent`, …) at build/recolor
  * time, so the map automatically matches the site's current light/dark theme and
  * any future palette change. The only non-token values are the cartographic
  * fallback palette in `civica-map-fallback-palette.json`; it is structured map
@@ -223,10 +223,10 @@ export function readCivicaMapPalette(
   const root = document.documentElement;
   const fallback = fallbackCivicaMapPalette(isDark);
   return {
-    paper: readVar(root, "--color-bg", fallback.paper),
+    paper: readVar(root, "--color-surface-primary", fallback.paper),
     ink: readVar(root, "--color-text-primary", fallback.ink),
-    muted: readVar(root, "--color-text-40", fallback.muted),
-    rule: readVar(root, "--color-divider", fallback.rule),
+    muted: readVar(root, "--color-text-muted", fallback.muted),
+    rule: readVar(root, "--color-border-default", fallback.rule),
     accent: readVar(root, "--color-accent", fallback.accent),
     water: normalizeColorForMapLibre(fallback.water, fallback.water),
     green: normalizeColorForMapLibre(fallback.green, fallback.green),

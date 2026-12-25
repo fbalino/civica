@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div
       style={{
-        maxWidth: "var(--max-w-content)",
+        maxWidth: "var(--width-page-standard)",
         margin: "0 auto",
         padding: "var(--spacing-section-y) var(--spacing-page-x)",
       }}

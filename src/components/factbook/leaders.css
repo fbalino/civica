@@ -34,9 +34,9 @@
   gap: var(--space-4);
 }
 .lead-stat {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
-  background: var(--color-card-bg);
+  background: var(--color-surface-secondary);
   padding: var(--space-4) var(--space-5);
   min-width: 0;
 }
@@ -46,7 +46,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin: 0 0 var(--space-2);
 }
 .lead-stat-v {
@@ -60,12 +60,12 @@
 .lead-stat-unit {
   font-family: var(--font-heading);
   font-size: var(--text-15);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
 }
 .lead-stat-sub {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-top: var(--space-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -84,7 +84,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -106,10 +106,10 @@
   gap: var(--space-5);
   align-items: start;
   padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard);
-  background: var(--color-card-bg);
+  background: var(--color-surface-secondary);
   /* NOTE: no `overflow: hidden` here — it would clip the credit tooltip at the
      card edge. The accent rail is drawn with an inset radius instead. */
 }
@@ -139,8 +139,8 @@
   width: var(--lead-portrait-w, 96px);
   height: var(--lead-portrait-h, 120px);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-stat-border);
-  background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 10%, var(--color-bg));
+  border: 1px solid var(--color-border-subtle);
+  background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 10%, var(--color-surface-primary));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,7 +171,7 @@
    The multi-line body rendered inside the canonical inverted <Tooltip> for a
    leader portrait: name (emphasised), office, and — when a photo shows — the
    photo credit. Colors ride the tooltip's inverted surface, so name/office use
-   the tooltip foreground (--color-page-bg) and the credit is a dimmed mix of
+   the tooltip foreground (--color-surface-primary) and the credit is a dimmed mix of
    it. Tokens only. */
 .lead-portrait-tip {
   display: flex;
@@ -188,14 +188,14 @@
   font-family: var(--font-body);
   font-size: var(--text-12);
   line-height: 1.3;
-  color: color-mix(in oklab, var(--color-page-bg) 80%, transparent);
+  color: color-mix(in oklab, var(--color-surface-primary) 80%, transparent);
 }
 .lead-portrait-tip-credit {
   margin-top: var(--space-1);
   font-family: var(--font-body);
   font-size: var(--text-12);
   line-height: 1.35;
-  color: color-mix(in oklab, var(--color-page-bg) 65%, transparent);
+  color: color-mix(in oklab, var(--color-surface-primary) 65%, transparent);
 }
 
 .lead-card-body {
@@ -248,7 +248,7 @@
 .lead-since {
   font-family: var(--font-body);
   font-size: var(--text-14);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
 }
 .lead-since-date {
   color: var(--color-text-primary);
@@ -258,7 +258,7 @@
 .lead-born {
   font-family: var(--font-body);
   font-size: var(--text-14);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
 }
 .lead-born-date {
   color: var(--color-text-primary);
@@ -275,7 +275,7 @@
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 12%, var(--color-page-bg));
+  background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 12%, var(--color-surface-primary));
   border: 1px solid color-mix(in oklab, var(--lead-accent, var(--color-accent)) 30%, transparent);
   color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), black 28%);
   font-family: var(--font-body);
@@ -294,14 +294,14 @@
   gap: var(--space-2);
   font-family: var(--font-body);
   font-size: var(--text-14);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
 }
 .lead-party-dot {
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-full);
   flex: none;
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
 }
 .lead-card-source {
   position: absolute;
@@ -313,15 +313,15 @@
 .lead-dual-note {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
 /* ---- Tenure timeline ---------------------------------------------------- */
 .lead-timeline {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  background: var(--color-card-bg);
+  background: var(--color-surface-secondary);
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
@@ -330,7 +330,7 @@
 .lead-timeline-caption {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 .lead-timeline-rows {
@@ -362,14 +362,14 @@
 .lead-tl-office {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-left: var(--space-2);
   font-weight: var(--font-weight-regular);
 }
 .lead-tl-years {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex: none;
@@ -397,7 +397,7 @@
   justify-content: space-between;
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -434,13 +434,13 @@
 .lead-branch-count {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-weight: var(--font-weight-regular);
 }
 .lead-rows {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -450,8 +450,8 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: var(--color-card-bg);
-  border-top: 1px solid var(--color-stat-border);
+  background: var(--color-surface-secondary);
+  border-top: 1px solid var(--color-border-subtle);
 }
 .lead-row:first-child {
   border-top: 0;
@@ -493,7 +493,7 @@
 .lead-row-office {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -504,13 +504,13 @@
   gap: var(--space-2);
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 .lead-row-since {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -519,7 +519,7 @@
 .lead-foot {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin: 0;
   display: flex;
   align-items: center;

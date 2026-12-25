@@ -36,7 +36,7 @@ export default function GlobalError({
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "var(--color-page-bg)",
+          background: "var(--color-surface-primary)",
           color: "var(--color-text-primary)",
           fontFamily: "var(--font-body, ui-sans-serif, system-ui, sans-serif)",
         }}
@@ -65,7 +65,7 @@ export default function GlobalError({
               border: "none",
               cursor: "pointer",
               background: "var(--color-text-primary, CanvasText)",
-              color: "var(--color-page-bg, Canvas)",
+              color: "var(--color-surface-primary, Canvas)",
               fontSize: "1rem",
             }}
           >

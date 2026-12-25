@@ -40,7 +40,7 @@ function toCanonicalChamber(
       id: party.id,
       name: party.partyName,
       seats: party.seatCount ?? 0,
-      color: party.partyColor ?? "var(--color-text-40)",
+      color: party.partyColor ?? "var(--color-text-muted)",
     })),
   };
 }

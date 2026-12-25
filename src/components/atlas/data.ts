@@ -8,7 +8,7 @@
 //   yellow → var(--gov-mon)     monarchy gold
 //   purple → var(--gov-semi)    semi-presidential purple
 //   teal   → var(--tier-exceptional) deep-teal state token
-//   gray   → var(--color-text-40)  muted neutral, flips with theme
+//   gray   → var(--color-text-muted)  muted neutral, flips with theme
 //   orange → var(--gov-mil)     military orange-brick
 //   black  → var(--color-text-primary)  inverts to cream on dark bg, fixing
 //             the dark-mode invisibility of the original fixed oklch value
@@ -19,7 +19,7 @@ export const PARTY_COLORS: Record<string, string> = {
   yellow: "var(--gov-mon)",
   purple: "var(--gov-semi)",
   teal:   "var(--tier-exceptional)",
-  gray:   "var(--color-text-40)",
+  gray:   "var(--color-text-muted)",
   orange: "var(--gov-mil)",
   black:  "var(--color-text-primary)",
 };

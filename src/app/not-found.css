@@ -43,7 +43,7 @@
 /* ── Header block ───────────────────────────────────────────────────── */
 
 .not-found__eyebrow {
-  /* .editorial-eyebrow already sets the small-caps Inter register; this only
+  /* .editorial-eyebrow already sets the small-caps Archivo register; this only
      centers the eyebrow's implicit block box within the column. */
   margin-inline: auto;
   color: var(--color-text-primary);
@@ -90,7 +90,7 @@
 /* ── Destination grid ───────────────────────────────────────────────── */
 
 .not-found__destinations {
-  border-top: 1px solid var(--color-card-border);
+  border-top: 1px solid var(--color-border-default);
   padding-top: var(--space-8);
 }
 
@@ -129,21 +129,21 @@
   display: block;
   height: 100%;
   padding: var(--space-4) var(--space-5);
-  background: var(--color-card-bg);
-  border: 1px solid var(--color-card-border);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   text-decoration: none;
   text-align: start;
   transition:
-    border-color var(--motion-fast) var(--motion-ease),
-    background-color var(--motion-fast) var(--motion-ease);
+    border-color var(--duration-micro) var(--ease-smooth-out),
+    background-color var(--duration-micro) var(--ease-smooth-out);
 }
 
 .not-found__card:hover {
   border-color: color-mix(
     in oklab,
     var(--color-text-primary) 24%,
-    var(--color-card-border)
+    var(--color-border-default)
   );
 }
 

@@ -203,8 +203,8 @@ export function OrgDetailPanel({
                       data-id={p.id || undefined}
                       className={isMember ? "member" : ""}
                       style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
-                        stroke: "var(--atlas-paper)",
+                        fill: isMember ? typeVar : "var(--color-surface-tertiary)",
+                        stroke: "var(--color-surface-primary)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
                         cursor: isMember && p.id ? "pointer" : "default",
@@ -230,8 +230,8 @@ export function OrgDetailPanel({
                     <path
                       d={data.d}
                       style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
-                        stroke: "var(--atlas-paper)",
+                        fill: isMember ? typeVar : "var(--color-surface-tertiary)",
+                        stroke: "var(--color-surface-primary)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
                         cursor: isMember ? "pointer" : "default",
@@ -261,7 +261,7 @@ export function OrgDetailPanel({
                   className="member-marker"
                   style={{
                     fill: typeVar,
-                    stroke: "var(--atlas-paper)",
+                    stroke: "var(--color-surface-primary)",
                     strokeWidth: 3,
                     cursor: "default",
                   }}

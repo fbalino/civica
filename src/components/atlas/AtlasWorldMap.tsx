@@ -493,7 +493,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                 cx="1"
                 cy="1"
                 r="0.6"
-                fill="var(--atlas-muted)"
+                fill="var(--color-text-muted)"
                 opacity="0.18"
               />
             </pattern>
@@ -509,7 +509,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
             />
             {/* Graticule */}
             <g
-              stroke="var(--atlas-rule-2)"
+              stroke="var(--color-border-subtle)"
               strokeWidth="1"
               fill="none"
               pointerEvents="none"
@@ -547,7 +547,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                   key={i}
                   d={p.d}
                   fill={baseFill}
-                  stroke="var(--atlas-ink)"
+                  stroke="var(--color-text-primary)"
                   strokeWidth={p.country ? "0.8" : "0.5"}
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
@@ -646,7 +646,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                     data-cy={p.centroid[1]}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fontFamily="var(--font-mono)"
+                    fontFamily="var(--font-body)"
                     fontWeight={600}
                   >
                     {p.id!.toUpperCase()}

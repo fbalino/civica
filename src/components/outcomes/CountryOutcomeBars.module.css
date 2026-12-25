@@ -42,11 +42,11 @@
 }
 
 .cob__eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 .cob__eyebrow b {
@@ -69,14 +69,14 @@
   z-index: 1;
   margin: 0 0 var(--space-3);
   padding: var(--space-3) 0 var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-text-60);
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-stat-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-primary);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 /* ---- Row ----------------------------------------------------------------- */
@@ -85,7 +85,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-5) 0 var(--space-6);
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
   position: relative;
   transition: background 160ms ease;
 }
@@ -105,7 +105,7 @@
   bottom: var(--space-5);
   left: 0;
   width: 2px;
-  background: var(--gov-accent, var(--color-card-border));
+  background: var(--gov-accent, var(--color-border-default));
   border-radius: 1px;
   opacity: 0.7;
 }
@@ -135,9 +135,9 @@
 }
 
 .cob__unit {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-left: var(--space-3);
   letter-spacing: 0.02em;
 }
@@ -146,11 +146,11 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-left: var(--space-4);
   white-space: nowrap;
 }
@@ -172,7 +172,7 @@
 }
 
 .cob__number {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-22);
   letter-spacing: -0.01em;
@@ -192,12 +192,12 @@
   gap: var(--space-2);
   padding: 3px 9px;
   border-radius: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   background: color-mix(in oklab, var(--ramp-indicator-2) 24%, transparent);
   border: 1px solid color-mix(in oklab, var(--ramp-indicator-4) 45%, transparent);
 }
@@ -222,14 +222,14 @@
   align-items: center;
   gap: var(--space-2);
   padding: 2px 8px;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-text-60);
-  background: var(--color-surface-elevated);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
   white-space: nowrap;
 }
 
@@ -244,12 +244,12 @@
   display: inline-block;
   margin-left: var(--space-3);
   padding: 1px 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-warn);
-  border: 1px solid color-mix(in oklab, var(--color-warn) 50%, transparent);
+  color: var(--color-status-warning);
+  border: 1px solid color-mix(in oklab, var(--color-status-warning) 50%, transparent);
   border-radius: 2px;
   white-space: nowrap;
 }
@@ -269,8 +269,8 @@
   right: 0;
   transform: translateY(-50%);
   height: 12px;
-  border-top: 1px dashed var(--color-stat-border);
-  border-bottom: 1px dashed var(--color-stat-border);
+  border-top: 1px dashed var(--color-border-subtle);
+  border-bottom: 1px dashed var(--color-border-subtle);
 }
 
 /*
@@ -298,7 +298,7 @@
   width: 2px;
   left: var(--peer-median);
   transform: translateX(-50%);
-  background: var(--color-text-60);
+  background: var(--color-text-secondary);
   border-radius: 1px;
 }
 
@@ -307,9 +307,9 @@
   top: calc(100% + 4px);
   left: var(--peer-median);
   transform: translateX(-50%);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -340,7 +340,7 @@
   width: 12px;
   height: 12px;
   background: var(--ramp-indicator-5);
-  border: 2px solid var(--color-bg);
+  border: 2px solid var(--color-surface-primary);
   border-radius: 50%;
   transform: translateX(-50%);
   box-shadow:
@@ -383,9 +383,9 @@
   inset: auto 0 -18px 0;
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: 0.04em;
   pointer-events: none;
   text-transform: none;
@@ -406,20 +406,20 @@
   font-style: italic;
   font-size: var(--text-18);
   line-height: 1.45;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   max-width: 62ch;
 }
 
 /* ---- No-data modifier ---------------------------------------------------- */
 .cob__row--no-data .cob__number,
 .cob__row--no-data .cob__rank {
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 .cob__row--no-data .cob__band {
   background: repeating-linear-gradient(
     45deg,
-    var(--color-surface-elevated) 0 6px,
+    var(--color-surface-secondary) 0 6px,
     transparent 6px 12px
   );
   border-style: dashed;
@@ -439,7 +439,7 @@
 }
 
 .cob__footer a {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: 0.12em;
   text-transform: uppercase;

@@ -23,11 +23,11 @@ export function SiteHeader({
         justifyContent: "space-between",
         padding: "0 var(--spacing-page-x)",
         height: 56,
-        borderBottom: "1px solid var(--color-divider)",
+        borderBottom: "1px solid var(--color-border-default)",
         position: "sticky",
         top: 0,
         zIndex: "var(--z-sticky)",
-        background: "var(--color-bg-nav)",
+        background: "var(--color-surface-nav)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
       }}
@@ -64,7 +64,7 @@ export function SiteHeader({
 
       {/* Center: Atlas controls or NavLinks */}
       <div
-        className="hidden md:flex"
+        className="site-header__nav"
         style={{
           flex: 1,
           justifyContent: "center",
@@ -80,8 +80,7 @@ export function SiteHeader({
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <ThemeToggle />
         {/* Primary CTA — desktop only; mobile users get the hamburger menu instead.
-            Uses a dedicated class (not Tailwind `hidden`) because `.btn`'s own
-            `display` is unlayered and would override a layered utility. */}
+            */}
         <Button variant="primary" arrow href="/country" className="site-header__cta">
           Explore Countries
         </Button>

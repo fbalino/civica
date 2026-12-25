@@ -8,8 +8,8 @@
   gap: var(--space-4);
   margin: 0 0 28px;
   padding: 18px 20px; /* matches .editorial-filter-bar */
-  background: var(--color-card-bg);
-  border: 1px solid var(--color-card-border);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
 }
 .ci-filter-bar-rows {
@@ -36,7 +36,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .ci-filter-select-wrap {
   display: flex;
@@ -45,9 +45,9 @@
   min-width: 0;
 }
 .ci-filter-select {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-control);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-14);
@@ -62,10 +62,10 @@
 }
 .ci-filter-clear {
   align-self: flex-end;
-  border: var(--border-hairline) solid var(--color-card-border);
+  border: var(--border-hairline) solid var(--color-border-default);
   border-radius: var(--radius-control);
-  background: var(--color-page-bg);
-  color: var(--color-text-60);
+  background: var(--color-surface-primary);
+  color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-14);
   font-weight: var(--font-weight-medium);
@@ -150,24 +150,24 @@
    large top pad (the header owns that space); lens tabs sit right under it. */
 .civica-govtypes .page-hero { padding: var(--space-6) 0 var(--space-7); }
 .civica-govtypes .breadcrumb {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wide);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   margin-bottom: 18px; /* 18px — no exact token; between --space-5(16) and --space-6(24) */
 }
 .civica-govtypes .breadcrumb a {
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   text-decoration: none;
 }
 .civica-govtypes .page-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   margin-bottom: 14px; /* 14px — no exact token; between --space-4(12) and --space-5(16) */
 }
 .civica-govtypes .page-title {
@@ -181,7 +181,7 @@
 }
 .civica-govtypes .page-lede {
   font-size: var(--text-18);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   max-width: 720px; /* 720px — layout literal, no token */
   line-height: 1.6;
 }
@@ -192,14 +192,14 @@
   flex-wrap: wrap;
   margin-top: var(--space-7);
   padding-bottom: 2px;
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-border-default);
 }
 .civica-govtypes .lens-switch {
   font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-13);
   letter-spacing: 0;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
@@ -224,27 +224,27 @@
   max-width: 720px; /* 720px — layout literal, no token */
 }
 .civica-govtypes .accordion-controls-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: 0.12em; /* 0.12em — no exact token; between --tracking-wider(0.08) and --tracking-caps(0.15) */
   text-transform: uppercase;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   margin-bottom: var(--space-3);
 }
 .civica-govtypes .accordion-controls-note {
   margin: 0;
   font-size: var(--text-13);
   line-height: 1.55;
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
 }
 .civica-govtypes .accordion-action {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   background: transparent;
   border: none;
   padding: 0;
@@ -258,25 +258,25 @@
 .civica-govtypes .taxonomy-explainer {
   margin-top: 22px; /* 22px — no exact token; between --space-6(24) */
   max-width: 820px; /* 820px — layout literal, no token */
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   padding: var(--space-5) 18px; /* 18px — no exact token */
 }
 .civica-govtypes .taxonomy-explainer-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   margin-bottom: 10px; /* 10px — no exact token */
 }
 .civica-govtypes .taxonomy-explainer p {
   margin: 0 0 10px; /* 10px — no exact token */
   font-size: var(--text-13);
   line-height: 1.55;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
 }
 .civica-govtypes .taxonomy-explainer p:last-child {
   margin-bottom: 0;
@@ -286,26 +286,26 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1px;
-  background: var(--color-divider);
-  border: 1px solid var(--color-card-border);
+  background: var(--color-border-default);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
   overflow: hidden;
   margin: var(--space-8) 0;
 }
 .civica-govtypes .callout {
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   padding: var(--space-6) 26px; /* 26px — no exact token */
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .civica-govtypes .callout-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
 }
 .civica-govtypes .callout-value {
   font-family: var(--font-heading);
@@ -315,20 +315,20 @@
   line-height: 1;
 }
 .civica-govtypes .callout-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-top: var(--space-2);
 }
 
 .civica-govtypes .section-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   margin-bottom: 14px; /* 14px — no exact token */
 }
 .civica-govtypes .section-eyebrow.no-margin { margin-bottom: 6px; }
@@ -349,9 +349,9 @@
 }
 
 .civica-govtypes .dist-plot-wrap {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   padding: var(--space-7) var(--space-8) 28px; /* 28px — no exact token */
   margin-bottom: var(--space-8);
 }
@@ -364,10 +364,10 @@
   flex-wrap: wrap;
 }
 .civica-govtypes .dist-plot-axis-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   letter-spacing: 0.1em; /* 0.1em — no exact token; between --tracking-wider(0.08) and --tracking-caps(0.15) */
   text-transform: uppercase;
 }
@@ -378,11 +378,11 @@
   gap: 0;
 }
 .civica-govtypes .dist-plot-helper {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   text-transform: uppercase;
 }
 .civica-govtypes .dist-plot {
@@ -390,9 +390,9 @@
   height: auto;
 }
 .civica-govtypes .gov-list {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  background: var(--color-divider);
+  background: var(--color-border-default);
   overflow: hidden;
   display: grid;
   gap: 1px;
@@ -400,7 +400,7 @@
 }
 .civica-govtypes .gov-list-header,
 .civica-govtypes .gov-list-row {
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   padding: var(--space-5) 28px; /* 28px — no exact token */
   display: grid;
   grid-template-columns: 6px minmax(0, 1.8fr) 120px minmax(0, 1.5fr) 120px 100px;
@@ -408,12 +408,12 @@
   align-items: center;
 }
 .civica-govtypes .gov-list-header {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   padding: 14px 28px; /* 14px/28px — no exact token */
 }
 .civica-govtypes .gov-list-header .right,
@@ -444,7 +444,7 @@
   border: none;
   padding: 0;
   background: transparent;
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -458,7 +458,7 @@
   width: 12px;
   height: 1px;
   display: inline-block;
-  background: var(--color-divider);
+  background: var(--color-border-default);
   flex-shrink: 0;
 }
 .civica-govtypes .gov-list-row.is-subtype .gov-name {
@@ -471,10 +471,10 @@
   min-width: 0;
 }
 .civica-govtypes .gov-examples {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -487,17 +487,17 @@
   line-height: 1;
 }
 .civica-govtypes .gov-count small {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
-  color: var(--color-text-25);
+  color: var(--color-text-tertiary);
   display: block;
   margin-top: 2px;
 }
 .civica-govtypes .gov-spread-bar {
   position: relative;
   height: 20px;
-  background: var(--color-divider);
+  background: var(--color-border-default);
   border-radius: 2px; /* 2px — sub-token hairline; scale bottoms out at --radius-sm(4) */
   overflow: visible;
 }
@@ -515,10 +515,10 @@
   background: var(--color-text-primary);
 }
 .civica-govtypes .gov-spread-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   margin-top: 6px;
   display: flex;
   justify-content: space-between;
@@ -535,9 +535,9 @@
   height: 36px; /* 36px — layout literal, no token */
 }
 .civica-govtypes .gov-traj-empty {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-25);
+  color: var(--color-text-tertiary);
 }
 
 .civica-govtypes .detail-grid {
@@ -547,9 +547,9 @@
   margin-bottom: 60px; /* 60px — no exact token */
 }
 .civica-govtypes .panel {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   padding: 28px var(--space-7); /* 28px — no exact token */
 }
 .civica-govtypes .panel h3 {
@@ -561,19 +561,19 @@
   margin-bottom: var(--space-3);
 }
 .civica-govtypes .panel-lede {
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   margin-bottom: 18px; /* 18px — no exact token */
   font-size: var(--text-14);
 }
 .civica-govtypes .panel-note {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   letter-spacing: 0.04em; /* 0.04em — no exact token; between --tracking-wide(0.03) and --tracking-wider(0.08) */
   margin-top: var(--space-5);
   padding-top: var(--space-5);
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-border-default);
 }
 .civica-govtypes .panel-note a {
   color: var(--color-accent);
@@ -583,16 +583,16 @@
 .civica-govtypes .gov-footer {
   margin: var(--space-8) 0 60px; /* 60px — no exact token */
   padding: var(--space-7) 0 0;
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-border-default);
   display: flex;
   justify-content: space-between;
   gap: var(--space-6);
   flex-wrap: wrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
 }
 .civica-govtypes .gov-footer a {
   color: var(--color-accent);
@@ -602,7 +602,7 @@
 .civica-govtypes .empty-state {
   padding: 80px 0; /* 80px — no exact token */
   text-align: center;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .civica-govtypes .empty-state p {
   margin-bottom: var(--space-3);
@@ -610,14 +610,14 @@
   font-size: var(--text-18);
 }
 .civica-govtypes .empty-state .empty-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-25);
+  color: var(--color-text-tertiary);
 }
 .civica-govtypes .empty-state a {
   color: var(--color-accent);
   text-decoration: none;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   margin-top: var(--space-6);
   display: inline-block;
@@ -651,7 +651,7 @@
 .wb {
   margin-top: var(--space-8);
   padding-top: 28px; /* 28px — no exact token */
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-border-default);
 }
 
 /* ── Corrections form (/civica-index/corrections) ───────────────────
@@ -660,7 +660,7 @@
  * src/app/(reader)/civica-index/corrections/page.tsx — those classes had
  * no real stylesheet home, so the form rendered browser-default. Restyled
  * on the canonical contact-form pattern (see src/app/contact/contact.css):
- * Inter small-caps labels, hairline-bordered fully-rounded inputs, token
+ * Archivo small-caps labels, hairline-bordered fully-rounded inputs, token
  * focus rings, and status-token error/success states. Token-only.
  * ─────────────────────────────────────────────────────────────────── */
 
@@ -689,14 +689,14 @@
   gap: var(--space-2);
 }
 
-/* Canonical small-caps label: Inter + uppercase + letter-spacing. */
+/* Canonical small-caps label: Archivo + uppercase + letter-spacing. */
 .corr-label {
   font-family: var(--font-body);
   font-weight: var(--font-weight-semibold);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .corr-required {
   color: var(--color-accent);
@@ -706,7 +706,7 @@
   font-family: var(--font-body);
   font-size: var(--text-12);
   font-style: italic;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   text-transform: none;
   letter-spacing: var(--tracking-normal);
   margin-left: var(--space-2);
@@ -717,8 +717,8 @@
 .corr-textarea {
   width: 100%;
   box-sizing: border-box;
-  background: var(--color-select-bg);
-  border: 1px solid var(--color-card-border);
+  background: var(--color-surface-tertiary);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-search);
   padding: var(--space-3) var(--space-4);
   color: var(--color-text-primary);
@@ -727,8 +727,8 @@
   line-height: var(--leading-normal);
   outline: none;
   transition:
-    border-color var(--motion-fast) var(--motion-ease-out),
-    box-shadow var(--motion-fast) var(--motion-ease-out);
+    border-color var(--duration-micro) var(--ease-expo-out),
+    box-shadow var(--duration-micro) var(--ease-expo-out);
 }
 .corr-textarea {
   min-height: 160px; /* 160px — intentional minimum height, not spacing */
@@ -737,7 +737,7 @@
 }
 .corr-input::placeholder,
 .corr-textarea::placeholder {
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
 }
 .corr-select:focus,
 .corr-input:focus,
@@ -748,12 +748,12 @@
 .corr-char-count {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   text-align: right;
 }
 
 .corr-fieldset {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   padding: var(--space-5) var(--space-5) var(--space-3);
   margin: 0;
@@ -767,7 +767,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   padding: 0 var(--space-2);
 }
 
@@ -779,7 +779,7 @@
   font-family: var(--font-body);
   font-size: var(--text-13);
   line-height: var(--leading-normal);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 .corr-checkbox {
@@ -789,7 +789,7 @@
 }
 
 .corr-field-error {
-  background: color-mix(in oklab, var(--color-status-danger) 10%, var(--color-page-bg) 90%);
+  background: color-mix(in oklab, var(--color-status-danger) 10%, var(--color-surface-primary) 90%);
   border: 1px solid var(--color-status-danger);
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
@@ -798,7 +798,7 @@
   color: var(--color-text-primary);
 }
 .corr-success-banner {
-  background: color-mix(in oklab, var(--color-status-success) 10%, var(--color-page-bg) 90%);
+  background: color-mix(in oklab, var(--color-status-success) 10%, var(--color-surface-primary) 90%);
   border: 1px solid var(--color-status-success);
   border-radius: var(--radius-md);
   padding: var(--space-5) var(--space-6);
@@ -811,15 +811,15 @@
 
 /* Public corrections log (below the form). */
 .corr-log-row {
-  border-top: 1px solid var(--color-card-border);
+  border-top: 1px solid var(--color-border-default);
   padding: var(--space-5) 0;
 }
-.corr-log-row:last-child { border-bottom: 1px solid var(--color-card-border); }
+.corr-log-row:last-child { border-bottom: 1px solid var(--color-border-default); }
 .corr-log-meta {
   font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wide);
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -830,7 +830,7 @@
   font-family: var(--font-body);
   font-size: var(--text-14);
   line-height: var(--leading-normal);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   margin: 0 0 var(--space-3);
 }
 .corr-log-disposition {
@@ -838,8 +838,8 @@
   font-size: var(--text-13);
   line-height: var(--leading-normal);
   color: var(--color-text-primary);
-  background: var(--color-grid-cell);
-  border-left: 3px solid var(--color-card-border);
+  background: var(--color-surface-primary);
+  border-left: 3px solid var(--color-border-default);
   padding: var(--space-3) var(--space-4);
   margin-top: var(--space-3);
 }
@@ -850,10 +850,10 @@
 .corr-resolution-note {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-top: var(--space-7);
   padding-top: var(--space-5);
-  border-top: 1px solid var(--color-card-border);
+  border-top: 1px solid var(--color-border-default);
 }
 
 /* ── Editorial filter-bar native <select> (used on
@@ -865,9 +865,9 @@
  * tinted filter chips beside it.
  * ─────────────────────────────────────────────────────────────────── */
 .editorial-filter-select {
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-control);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-14);
@@ -875,7 +875,7 @@
   padding: var(--space-2) var(--space-4);
   max-width: 100%;
   cursor: pointer;
-  transition: border-color var(--motion-fast) var(--motion-ease-out);
+  transition: border-color var(--duration-micro) var(--ease-expo-out);
 }
 .editorial-filter-select:focus {
   outline: none;

@@ -195,8 +195,8 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
             <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.3" />
           </pattern>
         </defs>
-        <rect width={vw} height={vh} fill="var(--color-surface-elevated)" />
-        <rect width={vw} height={vh} fill={`url(#dots-${slug})`} style={{ color: "var(--color-text-40)" }} />
+        <rect width={vw} height={vh} fill="var(--color-surface-secondary)" />
+        <rect width={vw} height={vh} fill={`url(#dots-${slug})`} style={{ color: "var(--color-text-muted)" }} />
         <g transform="translate(300 360)" style={{ color: "var(--color-text-primary)" }}>
           <g fill="none" stroke="currentColor" strokeWidth="1.2">
             <path d="M -220 0 A 220 220 0 0 1 220 0" />
@@ -229,8 +229,8 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
             <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.28" />
           </pattern>
         </defs>
-        <rect width={vw} height={vh} fill="var(--color-surface-elevated)" />
-        <rect width={vw} height={vh} fill={`url(#dotsH-${slug})`} style={{ color: "var(--color-text-40)" }} />
+        <rect width={vw} height={vh} fill="var(--color-surface-secondary)" />
+        <rect width={vw} height={vh} fill={`url(#dotsH-${slug})`} style={{ color: "var(--color-text-muted)" }} />
         <g transform="translate(600 430)" style={{ color: "var(--color-text-primary)" }}>
           <g fill="none" stroke="currentColor" strokeWidth="1.2">
             <path d="M -440 0 A 440 440 0 0 1 440 0" />
@@ -260,7 +260,7 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
       style={{ width: "100%", height: "100%", display: "block" }}
       aria-hidden="true"
     >
-      <rect width={vw} height={vh} fill="var(--color-surface-elevated)" />
+      <rect width={vw} height={vh} fill="var(--color-surface-secondary)" />
       <g transform={`translate(200 ${shapeType === 1 ? 170 : shapeType === 2 ? 170 : 220})`}
          style={{ color: "var(--color-text-primary)" }}>
         {shapeType === 0 && generateCardHemicycle(rand)}

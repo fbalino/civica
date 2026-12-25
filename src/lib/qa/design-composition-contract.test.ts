@@ -15,6 +15,7 @@ function source(path: string): string {
 }
 
 test("four canonical outer widths and named structural tracks drive layouts", () => {
+  const tokens = source("src/app/styles/tokens.css");
   const globals = source("src/app/globals.css");
   const editorial = source("src/app/editorial.css");
   const factbook = source("src/app/factbook.css");
@@ -27,7 +28,7 @@ test("four canonical outer widths and named structural tracks drive layouts", ()
     ["--width-reference-content", "1280px"],
   ] as const;
   const declaredOuterWidthTokens = [
-    ...globals.matchAll(
+    ...tokens.matchAll(
       /^\s*(--width-(?:page-[a-z-]+|reference-content))\s*:/gm,
     ),
   ].map((match) => match[1]);
@@ -38,7 +39,7 @@ test("four canonical outer widths and named structural tracks drive layouts", ()
   );
   for (const [token, value] of expectedOuterWidths) {
     assert.match(
-      globals,
+      tokens,
       new RegExp(`${token}:\\s*${value};`),
       `${token} must retain its canonical value`,
     );
@@ -56,7 +57,7 @@ test("four canonical outer widths and named structural tracks drive layouts", ()
     "--width-record-rail",
     "--width-record-body",
   ]) {
-    assert.match(globals, new RegExp(`${token}:`), `${token} is not defined`);
+    assert.match(tokens, new RegExp(`${token}:`), `${token} is not defined`);
   }
 
   assert.match(

@@ -33,7 +33,7 @@ const ORG_TYPE_COLORS: Record<string, string> = {
   regional: "var(--cat-regional)",
   trade: "var(--cat-trade)",
   cultural: "var(--cat-cultural)",
-  other: "var(--color-text-40)",
+  other: "var(--color-text-muted)",
 };
 
 const ORG_TYPE_ORDER = [

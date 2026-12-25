@@ -7,14 +7,14 @@
      - <PartyBrowser>          → .party-browser*
 
    Visual language matches the existing `.factbook-legislature-*` blocks in
-   factbook.css: 1px hairline grids on `--color-stat-border`, Inter uppercase
+   factbook.css: 1px hairline grids on `--color-border-subtle`, Archivo uppercase
    small-caps keys, Source-Serif values, tabular-nums on numerics. Labels use
-   var(--font-body) (Inter) per the design system — never monospace.
+   var(--font-body) (Archivo) per the design system — never monospace.
    ========================================================================= */
 
 /* ---- Key-facts strip ---------------------------------------------------- */
 .legislature-keyfacts {
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   margin-bottom: var(--space-6);
 }
 .legislature-keyfacts-grid {
@@ -26,8 +26,8 @@
   flex-direction: column;
   gap: 3px;
   padding: 14px 18px;
-  border-right: 1px solid var(--color-stat-border);
-  border-bottom: 1px solid var(--color-stat-border);
+  border-right: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
   min-width: 0;
 }
 .legislature-keyfact-key {
@@ -36,7 +36,7 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .legislature-keyfact-val {
   font-family: var(--font-heading);
@@ -50,7 +50,7 @@
 .legislature-keyfact-sub {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   line-height: 1.25;
 }
 .legislature-keyfacts-source {
@@ -64,7 +64,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 
 /* ---- Chamber composition (above the hemicycle) -------------------------- */
@@ -77,9 +77,9 @@
 
 /* Government / opposition balance bar */
 .chamber-comp-balance {
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   padding: 14px 16px 16px;
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
 }
 .chamber-comp-balance-head {
   display: flex;
@@ -94,7 +94,7 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .chamber-comp-majority {
   font-family: var(--font-body);
@@ -105,26 +105,26 @@
   white-space: nowrap;
 }
 .chamber-comp-majority.is-maj {
-  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-page-bg));
+  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
   border: 1px solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
   color: color-mix(in oklab, var(--color-status-success), black 32%);
 }
 .chamber-comp-majority.is-min {
-  background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-page-bg));
+  background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-surface-primary));
   border: 1px solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
   color: color-mix(in oklab, var(--color-status-warning), black 32%);
 }
 .chamber-comp-bar {
   position: relative;
   height: 14px;
-  border: 1px solid var(--color-stat-border);
-  background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-bg));
+  border: 1px solid var(--color-border-subtle);
+  background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-surface-primary));
   overflow: hidden;
 }
 .chamber-comp-bar-gov {
   position: absolute;
   inset: 0 auto 0 0;
-  background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-bg));
+  background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-surface-primary));
 }
 .chamber-comp-bar-maj {
   position: absolute;
@@ -145,7 +145,7 @@
   gap: 7px;
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   position: relative;
   padding-left: 16px;
 }
@@ -159,11 +159,11 @@
   border-radius: var(--radius-sm);
 }
 .chamber-comp-leg--gov::before {
-  background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-bg));
+  background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-surface-primary));
 }
 .chamber-comp-leg--opp::before {
-  background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-bg));
-  border: 1px solid var(--color-stat-border);
+  background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-surface-primary));
+  border: 1px solid var(--color-border-subtle);
 }
 .chamber-comp-leg strong {
   font-weight: var(--font-weight-semibold);
@@ -171,7 +171,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chamber-comp-leg-sub {
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-size: var(--text-12);
 }
 
@@ -179,14 +179,14 @@
 .chamber-comp-concentration {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
 }
 .chamber-comp-conc-cell {
   display: flex;
   flex-direction: column;
   gap: 3px;
   padding: 12px 16px;
-  border-right: 1px solid var(--color-stat-border);
+  border-right: 1px solid var(--color-border-subtle);
   min-width: 0;
 }
 .chamber-comp-conc-cell:last-child {
@@ -198,7 +198,7 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .chamber-comp-conc-val {
   font-family: var(--font-heading);
@@ -212,24 +212,24 @@
 .chamber-comp-conc-sub {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 /* ---- Party browser (below the hemicycle) -------------------------------- */
 .party-browser {
   margin-top: 18px;
-  border: 1px solid var(--color-stat-border);
-  background: var(--color-bg);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-primary);
 }
 .party-browser-empty {
   margin-top: 18px;
-  border: 1px dashed var(--color-stat-border);
+  border: 1px dashed var(--color-border-subtle);
   padding: 28px 16px;
   text-align: center;
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .party-browser-head {
   display: flex;
@@ -237,7 +237,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: 12px 16px;
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .party-browser-headings {
   display: flex;
@@ -254,7 +254,7 @@
 .party-browser-hint {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   line-height: 1.3;
 }
 .party-browser-controls {
@@ -268,7 +268,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 .party-browser-sort {
@@ -276,8 +276,8 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1);
-  background: var(--color-select-bg);
-  border: var(--border-hairline) solid var(--color-card-border);
+  background: var(--color-surface-tertiary);
+  border: var(--border-hairline) solid var(--color-border-default);
   border-radius: var(--radius-control);
 }
 .party-browser-sort-btn {
@@ -288,7 +288,7 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   cursor: pointer;
   transition:
     background var(--duration-quick) var(--ease-smooth-out),
@@ -302,7 +302,7 @@
 }
 .party-browser-sort-btn.is-active {
   background: var(--color-text-primary);
-  color: var(--color-bg);
+  color: var(--color-surface-primary);
   box-shadow: var(--elevation-raised-sm);
 }
 
@@ -312,7 +312,7 @@
   padding: 4px 0;
 }
 .party-browser-item + .party-browser-item {
-  border-top: 1px solid var(--color-stat-border);
+  border-top: 1px solid var(--color-border-subtle);
 }
 .party-browser-row {
   display: flex;
@@ -350,11 +350,11 @@
   text-align: left;
   cursor: pointer;
   font: inherit;
-  transition: background var(--motion-fast) var(--motion-ease),
-    opacity var(--motion-fast) var(--motion-ease);
+  transition: background var(--duration-micro) var(--ease-smooth-out),
+    opacity var(--duration-micro) var(--ease-smooth-out);
 }
 .party-browser-rowmain:hover {
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
 }
 .party-browser-swatch {
   width: 12px;
@@ -386,15 +386,15 @@
   white-space: nowrap;
 }
 .party-browser-tag--gov {
-  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-page-bg));
+  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
   border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
   color: var(--color-text-primary);
 }
 .party-browser-bar {
   height: 4px;
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   position: relative;
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
 }
 .party-browser-bar-fill {
   position: absolute;
@@ -417,7 +417,7 @@
 .party-browser-pct {
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 .party-browser-expand {
@@ -427,21 +427,21 @@
   width: 38px;
   flex-shrink: 0;
   border: 0;
-  border-left: 1px solid var(--color-stat-border);
+  border-left: 1px solid var(--color-border-subtle);
   background: transparent;
   cursor: pointer;
-  transition: background var(--motion-fast) var(--motion-ease);
+  transition: background var(--duration-micro) var(--ease-smooth-out);
 }
 .party-browser-expand:hover {
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
 }
 .party-browser-chevron {
   width: 8px;
   height: 8px;
-  border-right: 1.5px solid var(--color-text-60);
-  border-bottom: 1.5px solid var(--color-text-60);
+  border-right: 1.5px solid var(--color-text-secondary);
+  border-bottom: 1.5px solid var(--color-text-secondary);
   transform: rotate(45deg);
-  transition: transform var(--motion-base) var(--motion-ease);
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
   margin-top: -3px;
 }
 .party-browser-chevron[data-open="true"] {
@@ -452,8 +452,8 @@
 /* Expanded detail panel */
 .party-browser-detail {
   padding: 0 16px 14px 42px;
-  background: color-mix(in oklab, var(--color-surface-elevated) 55%, var(--color-bg));
-  border-top: 1px solid var(--color-stat-border);
+  background: color-mix(in oklab, var(--color-surface-secondary) 55%, var(--color-surface-primary));
+  border-top: 1px solid var(--color-border-subtle);
 }
 .party-browser-detail-grid {
   display: grid;
@@ -473,7 +473,7 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .party-browser-detail-val {
   font-family: var(--font-body);
@@ -484,7 +484,7 @@
 }
 .party-browser-detail-sub {
   font-weight: var(--font-weight-regular);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-size: var(--text-12);
 }
 .party-browser-detail-foot {
@@ -500,14 +500,14 @@
   padding: 3px 10px;
 }
 .party-browser-status--gov {
-  background: color-mix(in oklab, var(--color-status-success) 14%, var(--color-page-bg));
+  background: color-mix(in oklab, var(--color-status-success) 14%, var(--color-surface-primary));
   border: 1px solid color-mix(in oklab, var(--color-status-success) 30%, transparent);
   color: color-mix(in oklab, var(--color-status-success), black 32%);
 }
 .party-browser-status--opp {
-  background: var(--color-page-bg);
-  border: 1px solid var(--color-card-border);
-  color: var(--color-text-60);
+  background: var(--color-surface-primary);
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
 }
 
 /* ---- Responsive --------------------------------------------------------- */
@@ -517,7 +517,7 @@
   }
   .chamber-comp-conc-cell {
     border-right: 0;
-    border-bottom: 1px solid var(--color-stat-border);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
   .chamber-comp-conc-cell:last-child {
     border-bottom: 0;

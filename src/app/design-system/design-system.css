@@ -3,7 +3,7 @@
    vocabulary, no hardcoded hex, no blur. */
 
 .ds-page {
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   color: var(--color-text-primary);
   font-family: var(--font-body);
   min-height: 100vh;
@@ -20,7 +20,7 @@
   gap: var(--space-4);
   padding: var(--space-4) var(--spacing-page-x);
   border-bottom: 1px solid var(--color-border-default);
-  background: var(--color-bg-nav);
+  background: var(--color-surface-nav);
 }
 .ds-brand {
   font-family: var(--font-heading);
@@ -39,7 +39,7 @@
 }
 .ds-grow { flex: 1; }
 
-.ds-main { max-width: var(--max-w-content); margin: 0 auto; padding: var(--space-8) var(--spacing-page-x) var(--space-9); }
+.ds-main { max-width: var(--width-page-standard); margin: 0 auto; padding: var(--space-8) var(--spacing-page-x) var(--space-9); }
 
 .ds-directive {
   border: 1px solid var(--color-border-default);
@@ -52,7 +52,7 @@
   font-size: var(--text-15);
   line-height: var(--leading-normal);
   color: var(--color-text-secondary);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
 }
 .ds-directive strong { color: var(--color-text-primary); }
 .ds-directive a {
@@ -73,8 +73,8 @@
   margin-bottom: var(--space-7);
 }
 .ds-section-head .num {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
   color: var(--color-accent);
   letter-spacing: var(--tracking-caps);
@@ -96,8 +96,8 @@
   text-align: right;
 }
 .ds-sub {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
   color: var(--color-text-muted);
   letter-spacing: var(--tracking-caps);
@@ -114,14 +114,14 @@
 .ds-swatch {
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   overflow: hidden;
 }
 .ds-swatch .chip { height: 64px; border-bottom: 1px solid var(--color-border-default); }
 .ds-swatch .meta { padding: var(--space-3) var(--space-4); }
 .ds-swatch .var {
   font-family: var(--font-code); /* literal token name (var(--color-…)) — code-like */
-  font-weight: var(--font-weight-mono);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
   color: var(--color-text-primary);
   word-break: break-all;
@@ -163,7 +163,7 @@
   align-items: baseline;
   padding: var(--space-3) var(--space-4);
   border-inline-start: var(--border-hairline) solid var(--color-accent);
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-14);
@@ -182,12 +182,12 @@
   gap: var(--space-6);
   align-items: baseline;
   padding: var(--space-5) 0;
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .ds-type-row .lab,
 .ds-type-row .spec {
   font-family: var(--font-code); /* literal type spec (e.g. "ui-monospace · 12") — code-like */
-  font-weight: var(--font-weight-mono);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
   color: var(--color-text-muted);
 }
@@ -195,25 +195,25 @@
 
 /* Spacing / radii / shadows */
 .ds-space-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) 0; }
-.ds-space-row .label { font-family: var(--font-code); font-weight: var(--font-weight-mono); font-size: var(--text-13); width: 86px; color: var(--color-text-secondary); }
+.ds-space-row .label { font-family: var(--font-code); font-weight: var(--font-weight-medium); font-size: var(--text-13); width: 86px; color: var(--color-text-secondary); }
 .ds-space-row .bar { height: 14px; background: var(--color-accent); border-radius: var(--radius-sm); }
 
 .ds-tiles { display: flex; flex-wrap: wrap; gap: var(--space-5); }
 .ds-tile {
   width: 110px; height: 90px;
-  background: var(--color-surface-elevated);
+  background: var(--color-surface-secondary);
   border: 1px solid var(--color-border-default);
   display: flex; align-items: flex-end; padding: var(--space-3);
-  font-family: var(--font-code); font-weight: var(--font-weight-mono); /* literal token (r-md, soft) */
+  font-family: var(--font-code); font-weight: var(--font-weight-medium); /* literal token (r-md, soft) */
   font-size: var(--text-12); color: var(--color-text-muted);
 }
 
 /* Component cells */
 .ds-comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-5); }
-.ds-comp { border: 1px solid var(--color-border-default); border-radius: var(--radius-md); padding: var(--space-6); background: var(--color-surface-elevated); }
+.ds-comp { border: 1px solid var(--color-border-default); border-radius: var(--radius-md); padding: var(--space-6); background: var(--color-surface-secondary); }
 .ds-comp--wide { grid-column: 1 / -1; }
 .ds-comp h4 {
-  font-family: var(--font-mono); font-weight: var(--font-weight-mono);
+  font-family: var(--font-body); font-weight: var(--font-weight-medium);
   font-size: var(--text-12); letter-spacing: var(--tracking-caps);
   text-transform: uppercase; color: var(--color-text-muted);
   margin: 0 0 var(--space-4);
@@ -221,15 +221,15 @@
 .ds-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 
 /* Country card sample */
-.ds-card { border: 1px solid var(--color-card-border); border-radius: var(--radius-md); background: var(--color-card-bg); box-shadow: var(--shadow-hard); padding: var(--space-5) var(--space-6); }
+.ds-card { border: 1px solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-surface-secondary); box-shadow: var(--shadow-hard); padding: var(--space-5) var(--space-6); }
 .ds-card .nm { font-family: var(--font-heading); font-size: var(--text-22); font-weight: var(--font-weight-medium); }
-.ds-card .meta { font-family: var(--font-mono); font-weight: var(--font-weight-mono); font-size: var(--text-12); color: var(--color-text-muted); margin-top: var(--space-1); }
+.ds-card .meta { font-family: var(--font-body); font-weight: var(--font-weight-medium); font-size: var(--text-12); color: var(--color-text-muted); margin-top: var(--space-1); }
 .ds-card .foot { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-5); }
 .ds-score { font-family: var(--font-heading); font-size: var(--text-32); font-weight: var(--font-weight-medium); line-height: 1; }
 
 /* Footer */
 .ds-foot {
-  font-family: var(--font-mono); font-weight: var(--font-weight-mono);
+  font-family: var(--font-body); font-weight: var(--font-weight-medium);
   font-size: var(--text-12); color: var(--color-text-muted);
   letter-spacing: var(--tracking-caps); text-transform: uppercase;
   border-top: 1px solid var(--color-border-default); padding-top: var(--space-6);

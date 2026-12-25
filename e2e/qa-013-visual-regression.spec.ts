@@ -145,7 +145,7 @@ test.describe("QA-013 / EXP-025 — canonical visual baselines", () => {
       });
       await page.evaluate(() => {
         document.documentElement.style.setProperty(
-          "--color-bg",
+          "--color-surface-primary",
           "var(--color-ink)",
         );
       });

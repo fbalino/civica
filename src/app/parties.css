@@ -25,7 +25,7 @@
   overflow: visible;
 }
 
-/* SVG text classes — Inter throughout; quadrant + tick captions are muted
+/* SVG text classes — Archivo throughout; quadrant + tick captions are muted
    uppercase small-caps, axis labels sentence-case. Sizes come from tokens via
    the `font-size` CSS property on the <text> class (SVG honours it), so no
    pixel font sizes appear in the TSX. */
@@ -134,7 +134,7 @@
   font-family: var(--font-body);
   font-size: var(--text-12);
   line-height: var(--leading-relaxed);
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
   text-align: center;
 }
 
@@ -143,9 +143,9 @@
 .parties-compass-panel {
   margin: 0 0 var(--space-8);
   padding: var(--space-6);
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  background: var(--color-card-bg);
+  background: var(--color-surface-secondary);
 }
 
 /* ── Filter row (SingleSelectMenu / editorial-chip siblings) ─────────── */
@@ -186,7 +186,7 @@
 .parties-result-count {
   font-family: var(--font-body);
   font-size: var(--text-13);
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
 }
 
 /* Pager row under the table when the list is capped to the first page. */
@@ -259,7 +259,7 @@
   gap: var(--space-1);
   font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
   white-space: nowrap;
 }
 
@@ -277,11 +277,11 @@
 .parties-source-footnote {
   margin: var(--space-8) 0 0;
   padding-top: var(--space-5);
-  border-top: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-border-default);
   font-family: var(--font-body);
   font-size: var(--text-13);
   line-height: var(--leading-relaxed);
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
 }
 
 .parties-source-footnote a {

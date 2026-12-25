@@ -76,7 +76,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Display / editorial headings",
         kind: "token",
         tokens: ["--font-heading", "--text-56", "--tracking-tight"],
-        note: "Source Serif 4 via --font-heading; canonical H1 is --text-56. --font-serif is a deprecated alias.",
+        note: "Newsreader via --font-heading; canonical H1 is --text-56.",
       },
       {
         pattern: "Body / interface text, eyebrows, numeric UI",
@@ -86,13 +86,13 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
           "--font-weight-semibold",
           "--tracking-caps",
         ],
-        note: "Inter via --font-body. Eyebrows = Inter uppercase + --tracking-caps; aligned numbers = Inter tabular-nums. Never monospace.",
+        note: "Archivo via --font-body. Eyebrows = Archivo uppercase + --tracking-caps; aligned numbers = Archivo tabular-nums. Never monospace.",
       },
       {
         pattern: "Literal code / API snippets",
         kind: "token",
         tokens: ["--font-code"],
-        note: "Monospace via --font-code ONLY for code/curl/endpoint paths. Legacy --font-mono is repointed to Inter as a safety net.",
+        note: "Monospace via --font-code ONLY for code/curl/endpoint paths.",
       },
     ],
   },
@@ -120,8 +120,8 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Surface / text / border roles",
         kind: "token",
         tokens: [
-          "--color-bg",
           "--color-surface-primary",
+          "--color-surface-secondary",
           "--color-text-primary",
           "--color-text-secondary",
           "--color-border-default",
@@ -140,13 +140,6 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         kind: "token",
         tokens: ["--gov-parl", "--gov-pres", "--ramp-indicator-1", "--tier-failed"],
         note: "Government hues via --gov-*; neutral country scores via --ramp-indicator-*; --tier-* reserved for non-country state UI.",
-      },
-      {
-        pattern: "Legacy numeric text-alpha tokens",
-        kind: "approved-exception",
-        tokens: ["--color-text-primary"],
-        note: "--color-text-85/-60/-50 etc. are preserved for legacy code; new work uses the semantic role names. Ratcheting is EXP-003.",
-        followUpTaskId: "EXP-003",
       },
     ],
   },
@@ -176,7 +169,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         kind: "primitive",
         primitives: ["src/components/CountrySearchCombobox.tsx"],
         tokens: ["--radius-search"],
-        note: "Fully rounded (--radius-search) leading-magnifier Inter search box; canonical site-wide.",
+        note: "Fully rounded (--radius-search) leading-magnifier Archivo search box; canonical site-wide.",
       },
       {
         pattern: "Single-select filter popover",
@@ -202,7 +195,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         kind: "primitive",
         primitives: ["src/components/country/CountryTabBar.tsx"],
         tokens: ["--font-body"],
-        note: "Inter body text, normal casing (Structure/Bills/Leaders). No Roman numerals or monospace tabs.",
+        note: "Archivo body text, normal casing (Structure/Bills/Leaders). No Roman numerals or monospace tabs.",
       },
       {
         pattern: "Mutually-exclusive view toggles",
@@ -219,7 +212,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Structured data tables",
         kind: "primitive",
         primitives: ["src/components/editorial/DataTable.tsx"],
-        note: "DataTable primitive; aligned numeric columns use Inter tabular-nums.",
+        note: "DataTable primitive; aligned numeric columns use Archivo tabular-nums.",
       },
       {
         pattern: "Editorial prose tables",
@@ -368,7 +361,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
       {
         pattern: "Motion / transitions",
         kind: "token",
-        tokens: ["--motion-base", "--motion-ease-out"],
+        tokens: ["--duration-fast", "--ease-expo-out"],
         note: "Motion + easing tokens; all nonessential motion respects prefers-reduced-motion (see EXP-022).",
         followUpTaskId: "EXP-022",
       },
@@ -432,7 +425,7 @@ const STYLESHEETS = [
 ];
 
 /** Files that may define design tokens (`--x: …`). */
-const TOKEN_SOURCES = ["src/app/globals.css", "src/app/atlas.css"];
+const TOKEN_SOURCES = ["src/app/styles/tokens.css"];
 
 export interface UiPatternMapDeps {
   readFile: (path: string) => string;

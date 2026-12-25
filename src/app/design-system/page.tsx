@@ -45,35 +45,32 @@ const tokenGroup = (
 // token editor and its mutable registry have been removed; these entries only
 // identify the live CSS variables demonstrated below.
 const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
-  tokenGroup("surface", "Surface palette", [
-    "--color-bg",
-    "--color-surface-elevated",
-    "--color-select-bg",
+  tokenGroup("surface", "Surfaces", [
+    "--color-surface-primary",
+    "--color-surface-secondary",
+    "--color-surface-tertiary",
+    "--color-surface-hover",
+  ]),
+  tokenGroup("text", "Text", [
     "--color-text-primary",
-    "--color-text-60",
-    "--color-text-50",
-    "--color-text-40",
-    "--color-text-30",
-    "--color-divider",
-    "--color-stat-border",
-    "--color-card-bg",
-    "--color-card-border",
-    "--color-card-hover-bg",
-    "--color-card-hover-border",
-    "--color-tooltip-bg",
-    "--color-tooltip-text",
-    "--color-tooltip-border",
-    "--color-grid-bg",
-    "--color-grid-cell",
-    "--color-grid-cell-hover",
-    "--color-grid-row-hover",
+    "--color-text-body",
+    "--color-text-secondary",
+    "--color-text-tertiary",
+    "--color-text-muted",
+    "--color-text-faint",
+  ]),
+  tokenGroup("border", "Borders", [
+    "--color-border-default",
+    "--color-border-subtle",
+    "--color-border-hover",
+    "--color-border-strong",
   ]),
   tokenGroup("accent", "Accent", ["--color-accent"]),
   tokenGroup("signal", "Signal colors", [
-    "--color-success",
-    "--color-warn",
-    "--color-danger",
-    "--color-info",
+    "--color-status-success",
+    "--color-status-warning",
+    "--color-status-danger",
+    "--color-status-info",
   ]),
   tokenGroup("indicator-ramp", "Indicator ramp (choropleth)", [
     "--ramp-indicator-1",
@@ -98,7 +95,6 @@ const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
     "--color-branch-executive",
     "--color-branch-legislative",
     "--color-branch-judicial",
-    "--color-branch-monarchy",
   ]),
   tokenGroup("peer", "Peer-grouping lenses", [
     "--peer-region-eap",
@@ -120,16 +116,6 @@ const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
   tokenGroup("source", "Source provenance", [
     "--color-source-live",
     "--color-source-frozen",
-  ]),
-  tokenGroup("atlas", "Atlas map", [
-    "--atlas-rule",
-    "--atlas-rule-2",
-    "--atlas-ocean",
-    "--atlas-land",
-    "--atlas-land-dim",
-    "--atlas-land-hover",
-    "--atlas-land-selected",
-    "--atlas-accent-soft",
   ]),
   tokenGroup("spacing", "Spacing", [
     "--space-1",
@@ -229,7 +215,6 @@ const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
     "--shadow-hard-md",
     "--shadow-hard-lg",
     "--shadow-dark",
-    "--elevation-border",
     "--elevation-raised-sm",
     "--elevation-raised",
     "--elevation-raised-hover",
@@ -239,33 +224,19 @@ const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
     "motion",
     "Motion",
     [
-      "--motion-fast",
-      "--motion-base",
-      "--motion-slow",
-      "--motion-slower",
-      "--duration-stagger",
       "--duration-micro",
       "--duration-quick",
       "--duration-fast",
       "--duration-medium",
       "--duration-slow",
-      "--duration-very-slow",
-      "--distance-sm",
       "--scale-press",
     ],
     {
-      "--motion-fast": "120ms",
-      "--motion-base": "180ms",
-      "--motion-slow": "300ms",
-      "--motion-slower": "500ms",
-      "--duration-stagger": "50ms",
       "--duration-micro": "100ms",
       "--duration-quick": "150ms",
       "--duration-fast": "200ms",
       "--duration-medium": "300ms",
       "--duration-slow": "450ms",
-      "--duration-very-slow": "700ms",
-      "--distance-sm": "12px",
       "--scale-press": "0.97",
     },
   ),
@@ -290,6 +261,8 @@ const groupById = (id: string): DesignTokenGroup | undefined =>
 /** Color groups rendered as live swatch grids (in display order). */
 const COLOR_GROUP_IDS = [
   "surface",
+  "text",
+  "border",
   "accent",
   "signal",
   "gov",
@@ -297,7 +270,6 @@ const COLOR_GROUP_IDS = [
   "peer",
   "legislature",
   "source",
-  "atlas",
 ] as const;
 
 const TYPE_SCALE = [
@@ -421,7 +393,7 @@ const SAMPLE_CHAMBER = {
       // 46+38+25+22+15 = 146 of 150: the four remaining seats demonstrate the
       // unattributed ("No party reported") seat state.
       seats: 15,
-      color: "var(--color-text-40)",
+      color: "var(--color-text-muted)",
     },
   ],
 };
@@ -856,7 +828,7 @@ export default function DesignSystemPage() {
                 style={{
                   display: "flex",
                   gap: "var(--space-5)",
-                  borderBottom: "1px solid var(--color-card-border)",
+                  borderBottom: "1px solid var(--color-border-default)",
                 }}
               >
                 {["Overview", "Data", "Compare", "Methodology"].map((label) => (
@@ -1027,7 +999,7 @@ export default function DesignSystemPage() {
                 <div className="foot">
                   <span
                     style={{
-                      fontFamily: "var(--font-mono)",
+                      fontFamily: "var(--font-body)",
                       fontSize: "var(--text-12)",
                       color: "var(--color-text-muted)",
                     }}
@@ -1349,18 +1321,18 @@ export default function DesignSystemPage() {
           >
             <div
               style={{
-                borderLeft: "2px solid var(--color-success)",
+                borderLeft: "2px solid var(--color-status-success)",
                 padding: "var(--space-3) var(--space-5)",
               }}
             >
               <div
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: "var(--font-weight-mono)",
+                  fontFamily: "var(--font-body)",
+                  fontWeight: "var(--font-weight-medium)",
                   fontSize: "var(--text-12)",
                   letterSpacing: "var(--tracking-caps)",
                   textTransform: "uppercase",
-                  color: "var(--color-success)",
+                  color: "var(--color-status-success)",
                 }}
               >
                 Do
@@ -1379,18 +1351,18 @@ export default function DesignSystemPage() {
             </div>
             <div
               style={{
-                borderLeft: "2px solid var(--color-danger)",
+                borderLeft: "2px solid var(--color-status-danger)",
                 padding: "var(--space-3) var(--space-5)",
               }}
             >
               <div
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: "var(--font-weight-mono)",
+                  fontFamily: "var(--font-body)",
+                  fontWeight: "var(--font-weight-medium)",
                   fontSize: "var(--text-12)",
                   letterSpacing: "var(--tracking-caps)",
                   textTransform: "uppercase",
-                  color: "var(--color-danger)",
+                  color: "var(--color-status-danger)",
                 }}
               >
                 Don&apos;t

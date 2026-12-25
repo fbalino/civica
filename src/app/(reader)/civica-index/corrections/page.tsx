@@ -171,7 +171,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
         <CorrectionsForm countries={countries} submitted={submitted} />
       </section>
 
-      <hr style={{ border: "none", borderTop: "1px solid var(--color-card-border)", margin: "var(--space-8) 0" }} />
+      <hr style={{ border: "none", borderTop: "1px solid var(--color-border-default)", margin: "var(--space-8) 0" }} />
 
       {/* Public log */}
       <section className="editorial-section">

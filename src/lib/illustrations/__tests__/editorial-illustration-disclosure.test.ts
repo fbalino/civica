@@ -124,7 +124,7 @@ const PASSING_CAPTION_CSS = `
 }
 .factbook-hero-caption-link {
   pointer-events: auto;
-  color: var(--color-text-50);
+  color: var(--color-text-tertiary);
 }
 .factbook-hero-caption-link:hover {
   color: var(--color-accent);

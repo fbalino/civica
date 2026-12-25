@@ -600,7 +600,7 @@ export default async function ReconciliationMethodologyPage() {
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             fontStyle: "italic",
             margin: "var(--space-2) 0 var(--space-5)",
           }}

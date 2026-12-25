@@ -428,7 +428,7 @@ export function MetricStripPlot({
           {rows.map((govType, ri) => {
             const isNoData = govType === NO_DATA_LANE;
             const govCat = isNoData
-              ? { key: "other", label: "No data", color: "var(--color-text-40)" }
+              ? { key: "other", label: "No data", color: "var(--color-text-muted)" }
               : classifyGovernment(govType);
             const band = govTypeBands[govType];
             const rowY = MARGIN.top + ri * ROW_H;
@@ -444,7 +444,7 @@ export function MetricStripPlot({
                   height={ROW_H}
                   fill={
                     ri % 2 === 0
-                      ? "var(--color-surface-elevated)"
+                      ? "var(--color-surface-secondary)"
                       : "transparent"
                   }
                   opacity={0.4}
@@ -459,7 +459,7 @@ export function MetricStripPlot({
                   style={{
                     fill: govCat.color,
                     fontSize: "var(--text-13)",
-                    fontFamily: "var(--font-body-sans)",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 500,
                   }}
                 >
@@ -474,9 +474,9 @@ export function MetricStripPlot({
                     textAnchor="end"
                     dominantBaseline="middle"
                     style={{
-                      fill: "var(--color-text-30)",
+                      fill: "var(--color-text-muted)",
                       fontSize: "var(--text-12)",
-                      fontFamily: "var(--font-body-sans)",
+                      fontFamily: "var(--font-body)",
                     }}
                   >
                     n={band.count}
@@ -517,7 +517,7 @@ export function MetricStripPlot({
                   x2={SVG_W - MARGIN.right}
                   y1={rowY + ROW_H}
                   y2={rowY + ROW_H}
-                  stroke="var(--color-card-border)"
+                  stroke="var(--color-border-default)"
                   strokeWidth={0.5}
                   opacity={0.5}
                 />
@@ -533,7 +533,7 @@ export function MetricStripPlot({
               x2={MARGIN.left + CHART_W}
               y1={MARGIN.top + rows.length * ROW_H + 8}
               y2={MARGIN.top + rows.length * ROW_H + 8}
-              stroke="var(--color-card-border)"
+              stroke="var(--color-border-default)"
               strokeWidth={1}
             />
             {/* Tick marks and labels */}
@@ -547,7 +547,7 @@ export function MetricStripPlot({
                     x2={cx}
                     y1={axisY}
                     y2={axisY + 5}
-                    stroke="var(--color-text-40)"
+                    stroke="var(--color-text-muted)"
                     strokeWidth={1}
                   />
                   <text
@@ -555,10 +555,10 @@ export function MetricStripPlot({
                     y={axisY + 18}
                     textAnchor="middle"
                     style={{
-                      fill: "var(--color-text-40)",
+                      fill: "var(--color-text-muted)",
                       fontSize: "var(--text-12)",
-                      fontFamily: "var(--font-mono)",
-                      fontWeight: "var(--font-weight-mono)",
+                      fontFamily: "var(--font-body)",
+                      fontWeight: "var(--font-weight-medium)",
                     }}
                   >
                     {tick.toLocaleString(undefined, {
@@ -575,9 +575,9 @@ export function MetricStripPlot({
                 y={MARGIN.top + rows.length * ROW_H + 38}
                 textAnchor="middle"
                 style={{
-                  fill: "var(--color-text-30)",
+                  fill: "var(--color-text-muted)",
                   fontSize: "var(--text-12)",
-                  fontFamily: "var(--font-body-sans)",
+                  fontFamily: "var(--font-body)",
                   letterSpacing: "0.08em",
                 }}
               >
@@ -593,7 +593,7 @@ export function MetricStripPlot({
               if (!dot) return null;
 
               const govCat = isNoData
-                ? { color: "var(--color-text-40)" }
+                ? { color: "var(--color-text-muted)" }
                 : classifyGovernment(dot.govType);
 
               const isHighlighted =
@@ -679,12 +679,12 @@ export function MetricStripPlot({
         >
           <div
             style={{
-              fill: "var(--color-text-25)",
+              fill: "var(--color-text-tertiary)",
               fontSize: "var(--text-12)",
-              fontFamily: "var(--font-body-sans)",
+              fontFamily: "var(--font-body)",
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "var(--color-text-25)",
+              color: "var(--color-text-tertiary)",
             }}
           >
             Source: {(metricDef.sourceName ?? metricDef.name).toUpperCase()} ·
@@ -695,10 +695,10 @@ export function MetricStripPlot({
             <div
               style={{
                 fontSize: "var(--text-12)",
-                fontFamily: "var(--font-body-sans)",
+                fontFamily: "var(--font-body)",
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
-                color: "var(--color-text-25)",
+                color: "var(--color-text-tertiary)",
                 textAlign: "right",
               }}
             >
@@ -726,8 +726,8 @@ export function MetricStripPlot({
                 transform: "translateY(-50%)",
                 pointerEvents: "none",
                 zIndex: "var(--z-tooltip)",
-                background: "var(--color-tooltip-bg)",
-                border: "1px solid var(--color-tooltip-border)",
+                background: "var(--color-surface-secondary)",
+                border: "1px solid var(--color-border-default)",
                 borderRadius: "var(--radius-sm)",
                 padding: "8px 10px",
                 minWidth: 160,
@@ -737,7 +737,7 @@ export function MetricStripPlot({
             >
               <div
                 style={{
-                  fontFamily: "var(--font-body-sans)",
+                  fontFamily: "var(--font-body)",
                   fontWeight: 600,
                   fontSize: "var(--text-14)",
                   color: "var(--color-text-primary)",
@@ -748,8 +748,8 @@ export function MetricStripPlot({
               </div>
               <div
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: "var(--font-weight-mono)" as React.CSSProperties["fontWeight"],
+                  fontFamily: "var(--font-body)",
+                  fontWeight: "var(--font-weight-medium)" as React.CSSProperties["fontWeight"],
                   fontSize: "var(--text-15)",
                   color: "var(--color-accent)",
                   marginBottom: 4,
@@ -763,8 +763,8 @@ export function MetricStripPlot({
                   gap: 8,
                   flexWrap: "wrap",
                   fontSize: "var(--text-12)",
-                  color: "var(--color-text-40)",
-                  fontFamily: "var(--font-body-sans)",
+                  color: "var(--color-text-muted)",
+                  fontFamily: "var(--font-body)",
                 }}
               >
                 <span>{dot.asOfYear}</span>
@@ -774,7 +774,7 @@ export function MetricStripPlot({
                   </span>
                 )}
                 {dot.isStale && (
-                  <span style={{ color: "var(--color-text-30)" }}>
+                  <span style={{ color: "var(--color-text-muted)" }}>
                     (stale data)
                   </span>
                 )}
@@ -783,8 +783,8 @@ export function MetricStripPlot({
                 style={{
                   marginTop: 4,
                   fontSize: "var(--text-12)",
-                  color: "var(--color-text-30)",
-                  fontFamily: "var(--font-body-sans)",
+                  color: "var(--color-text-muted)",
+                  fontFamily: "var(--font-body)",
                 }}
               >
                 {formatGovernmentType(dot.govType)}
@@ -800,8 +800,8 @@ export function MetricStripPlot({
           style={{
             marginTop: 8,
             fontSize: "var(--text-13)",
-            color: "var(--color-text-40)",
-            fontFamily: "var(--font-body-sans)",
+            color: "var(--color-text-muted)",
+            fontFamily: "var(--font-body)",
             fontStyle: "italic",
             lineHeight: 1.5,
           }}

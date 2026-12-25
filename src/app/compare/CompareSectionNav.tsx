@@ -49,7 +49,7 @@ export function CompareSectionNav({ countryLabels }: CompareSectionNavProps) {
       <div className="compare-section-nav-inner">
         <div className="compare-section-nav-countries" aria-hidden="true">
           {countryLabels.length === 0 ? (
-            <span style={{ color: "var(--color-text-25)" }}>
+            <span style={{ color: "var(--color-text-tertiary)" }}>
               Select countries
             </span>
           ) : (

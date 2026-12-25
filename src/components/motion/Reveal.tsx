@@ -20,7 +20,7 @@
  *     fires even for elements already on screen at load.
  *   • `whileInView` + `once` for scroll reveals — they end visible, never re-hide.
  *   • Animate ONLY transform + opacity (GPU-friendly).
- *   • Timing mirrors the design tokens: --motion-ease-out = cubic-bezier(.16,1,.3,1).
+ *   • Timing mirrors the design tokens --ease-smooth-out and --duration-slow.
  */
 
 import {
@@ -30,8 +30,8 @@ import {
 } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-/* Canonical timing — kept in sync with --ease-smooth-out / --duration-slow /
-   --duration-stagger / --distance-sm in globals.css. (Motion needs JS values.) */
+/* Motion needs JS values, so the first two repeat --ease-smooth-out and
+   --duration-slow from src/app/styles/tokens.css. */
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const REVEAL_DURATION = 0.45;
 const STAGGER_STEP = 0.05;

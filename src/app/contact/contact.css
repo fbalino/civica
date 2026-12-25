@@ -10,8 +10,8 @@
 
 /* The bordered card the form (and the success panel) sits inside. */
 .contact-card {
-  border: 1px solid var(--color-card-border);
-  background: var(--color-card-bg);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-secondary);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard);
   padding: var(--space-7);
@@ -26,7 +26,7 @@
   margin-top: var(--space-5);
 }
 
-/* Canonical small-caps label: Inter + uppercase + letter-spacing. */
+/* Canonical small-caps label: Archivo + uppercase + letter-spacing. */
 .contact-label {
   display: block;
   margin-bottom: var(--space-3);
@@ -35,7 +35,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .contact-label__required {
   color: var(--color-accent);
@@ -47,8 +47,8 @@
 .contact-input,
 .contact-textarea {
   width: 100%;
-  background: var(--color-select-bg);
-  border: 1px solid var(--color-card-border);
+  background: var(--color-surface-tertiary);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-control);
   padding: var(--space-3) var(--space-4);
   color: var(--color-text-primary);
@@ -57,8 +57,8 @@
   line-height: var(--leading-normal);
   outline: none;
   transition:
-    border-color var(--motion-fast) var(--motion-ease-out),
-    box-shadow var(--motion-fast) var(--motion-ease-out);
+    border-color var(--duration-micro) var(--ease-expo-out),
+    box-shadow var(--duration-micro) var(--ease-expo-out);
 }
 .contact-textarea {
   min-height: 160px; /* 160px — intentional minimum height, not spacing */
@@ -70,7 +70,7 @@
 }
 .contact-input::placeholder,
 .contact-textarea::placeholder {
-  color: var(--color-text-30);
+  color: var(--color-text-muted);
 }
 .contact-input:focus,
 .contact-textarea:focus {
@@ -96,7 +96,7 @@
   font-family: var(--font-body);
   font-size: var(--text-13);
   line-height: var(--leading-normal);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .contact-field-hint a {
   color: var(--color-accent);
@@ -105,10 +105,10 @@
 .contact-privacy-box {
   margin-top: var(--space-6);
   padding: var(--space-5);
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  background: var(--color-card-hover-bg);
-  color: var(--color-text-60);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-14);
   line-height: var(--leading-normal);
@@ -181,7 +181,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-25);
+  color: var(--color-text-tertiary);
 }
 
 /* ── Success panel ──────────────────────────────────────────────── */
@@ -198,7 +198,7 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .contact-success-title {
   font-family: var(--font-heading);
@@ -212,7 +212,7 @@
   font-family: var(--font-body);
   font-size: var(--text-15);
   line-height: var(--leading-relaxed);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   margin: 0 0 var(--space-5);
 }
 
@@ -230,17 +230,17 @@
   font-size: var(--text-12);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
 }
 .contact-tile-body {
   margin: var(--space-3) 0 0;
   font-family: var(--font-body);
   font-size: var(--text-15);
   line-height: var(--leading-relaxed);
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
 }
 .contact-tile-body strong {
-  color: var(--color-text-85);
+  color: var(--color-text-body);
 }
 .contact-tile-body a {
   color: var(--color-text-primary);

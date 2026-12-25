@@ -365,7 +365,7 @@ export default function ElectionsClient({
             flexWrap: "wrap",
             alignItems: "center",
             paddingTop: "var(--space-6)",
-            borderTop: "1px solid var(--color-divider)",
+            borderTop: "1px solid var(--color-border-default)",
           }}
         >
           <span id="election-filter-label" className="sr-only">
@@ -400,7 +400,7 @@ export default function ElectionsClient({
                 ...(typeFilter === t
                   ? {
                       background: "var(--color-accent)",
-                      color: "var(--color-bg)",
+                      color: "var(--color-surface-primary)",
                       borderColor: "var(--color-accent)",
                     }
                   : {}),
@@ -521,7 +521,7 @@ export default function ElectionsClient({
                             <span
                               className="index-card-datum"
                               style={{
-                                color: "var(--color-text-40)",
+                                color: "var(--color-text-muted)",
                                 fontStyle: "italic",
                               }}
                             >
@@ -616,7 +616,7 @@ export default function ElectionsClient({
                 top: 0,
                 bottom: 0,
                 width: 2,
-                background: "var(--color-divider)",
+                background: "var(--color-border-default)",
               }}
             />
 
@@ -627,7 +627,7 @@ export default function ElectionsClient({
                     fontFamily: "var(--font-heading)",
                     fontSize: "var(--text-28)",
                     fontWeight: 400,
-                    color: "var(--color-text-20)",
+                    color: "var(--color-text-faint)",
                     paddingLeft: 52,
                     marginBottom: "var(--space-5)",
                     marginTop: "var(--space-3)",
@@ -646,7 +646,7 @@ export default function ElectionsClient({
                 style={{
                   fontFamily: "var(--font-body)",
                   fontSize: "var(--text-15)",
-                  color: "var(--color-text-25)",
+                  color: "var(--color-text-tertiary)",
                   padding: "40px 0",
                   textAlign: "center",
                 }}
@@ -754,7 +754,7 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
           height: 14,
           borderRadius: "50%",
           border: `2px solid ${dotColor}`,
-          background: "var(--color-bg)",
+          background: "var(--color-surface-primary)",
           zIndex: 1,
         }}
       />
@@ -822,7 +822,7 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-15)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             display: "flex",
             gap: "var(--space-5)",
             flexWrap: "wrap",
@@ -851,9 +851,9 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-12)",
-                color: "var(--color-text-25)",
+                color: "var(--color-text-tertiary)",
                 padding: "3px 8px",
-                border: "1px solid var(--color-card-border)",
+                border: "1px solid var(--color-border-default)",
                 borderRadius: "var(--radius-sm)",
               }}
             >
@@ -871,7 +871,7 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-12)",
-                color: "var(--color-text-25)",
+                color: "var(--color-text-tertiary)",
                 textTransform: "uppercase",
                 letterSpacing: "var(--tracking-wide)",
                 marginBottom: "var(--space-2)",
@@ -908,7 +908,7 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
             <div
               style={{
                 height: 8,
-                background: "var(--color-card-border)",
+                background: "var(--color-border-default)",
                 borderRadius: "var(--radius-sm)",
                 overflow: "hidden",
               }}
@@ -1007,7 +1007,7 @@ function ResultsBar({
                 style={{
                   fontFamily: "var(--font-body)",
                   fontSize: "var(--text-14)",
-                  color: "var(--color-text-85)",
+                  color: "var(--color-text-body)",
                   width: 140,
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -1024,7 +1024,7 @@ function ResultsBar({
               style={{
                 flex: 1,
                 height: 16,
-                background: "var(--color-card-border)",
+                background: "var(--color-border-default)",
                 borderRadius: "var(--radius-sm)",
                 overflow: "hidden",
                 position: "relative",
@@ -1044,7 +1044,7 @@ function ResultsBar({
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-12)",
-                color: "var(--color-text-40)",
+                color: "var(--color-text-muted)",
                 width: 44,
                 textAlign: "right",
                 flexShrink: 0,
@@ -1057,7 +1057,7 @@ function ResultsBar({
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-12)",
-                color: "var(--color-text-25)",
+                color: "var(--color-text-tertiary)",
                 width: 50,
                 textAlign: "right",
                 flexShrink: 0,

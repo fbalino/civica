@@ -25,25 +25,25 @@
 .govstruct-branch {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  background: var(--color-card-bg);
+  background: var(--color-surface-secondary);
   box-shadow: var(--shadow-hard);
   overflow: hidden;
 }
 
-/* Branch heading band — a thin coloured top rule + small-caps Inter label. */
+/* Branch heading band — a thin coloured top rule + small-caps Archivo label. */
 .govstruct-branch-head {
   position: relative;
   padding: var(--space-4) var(--space-4) var(--space-3);
-  border-bottom: 1px solid var(--color-stat-border);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .govstruct-branch-head::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  background: var(--govstruct-accent, var(--color-text-40));
+  background: var(--govstruct-accent, var(--color-text-muted));
 }
 .govstruct-branch-label {
   margin: 0;
@@ -75,14 +75,14 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
 }
 /* The principal head card carries the branch accent and a touch more weight. */
 .govstruct-role--rank0 {
-  border-color: color-mix(in oklab, var(--govstruct-accent) 40%, var(--color-stat-border));
-  background: color-mix(in oklab, var(--govstruct-accent) 5%, var(--color-bg));
+  border-color: color-mix(in oklab, var(--govstruct-accent) 40%, var(--color-border-subtle));
+  background: color-mix(in oklab, var(--govstruct-accent) 5%, var(--color-surface-primary));
 }
 /* Deputy / leadership cards are indented one notch. */
 .govstruct-role--rank1 {
@@ -101,7 +101,7 @@
   align-self: stretch;
   min-height: 1.75rem;
   border-radius: var(--radius-full);
-  background: var(--govstruct-accent, var(--color-text-40));
+  background: var(--govstruct-accent, var(--color-text-muted));
 }
 .govstruct-role--rank2 .govstruct-role-tick {
   background: color-mix(in oklab, var(--govstruct-accent) 50%, transparent);
@@ -171,15 +171,15 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-full);
-  background: var(--color-text-40);
+  background: var(--color-text-muted);
   flex: 0 0 auto;
 }
 
 /* ── Chamber / court block (legislative & judicial named bodies) ──────────── */
 .govstruct-chamber {
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: var(--color-surface-primary);
   overflow: hidden;
 }
 .govstruct-chamber-head {
@@ -191,7 +191,7 @@
   border-bottom: 1px solid transparent;
 }
 .govstruct-chamber--has-roles .govstruct-chamber-head {
-  border-bottom-color: var(--color-stat-border);
+  border-bottom-color: var(--color-border-subtle);
 }
 .govstruct-chamber-headline {
   min-width: 0;
@@ -256,7 +256,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-stat-border);
+  border-top: 1px solid var(--color-border-subtle);
 }
 .govstruct-legend {
   display: flex;
@@ -292,7 +292,7 @@
 /* ── Empty state ─────────────────────────────────────────────────────────── */
 .govstruct--empty {
   padding: var(--space-5);
-  border: 1px dashed var(--color-card-border);
+  border: 1px dashed var(--color-border-default);
   border-radius: var(--radius-lg);
   text-align: center;
 }

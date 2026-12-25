@@ -6,7 +6,7 @@ source: src/app/globals.css
 canonical_preview: /design-system
 tokens:
   color:
-    bg: var(--color-bg)
+    bg: var(--color-surface-primary)
     surface_primary: var(--color-surface-primary)
     surface_secondary: var(--color-surface-secondary)
     text_primary: var(--color-text-primary)
@@ -66,15 +66,15 @@ Any page that does not feel like an extension of `/design-system` is off-system.
 
 ## Colors
 
-Core surface, text, signal, and editorial palette tokens in `src/app/globals.css` are defined in perceptual **OKLCH** across light (`#FAF7F2` paper / `#0B1B2D` ink) and dark (`data-theme="dark"`) themes. Always reference role tokens (`var(--color-bg)`, `var(--color-surface-primary)`, `var(--color-surface-secondary)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-text-muted)`, `var(--color-border-default)`, `var(--color-accent)`, `var(--color-image-outline)`, `var(--color-status-*)`, and `--gov-*`). Hex, `rgb`, `rgba`, and raw `oklch` literals are allowed only inside token-definition blocks and `<DesignSystemSwatch>`.
+Core surface, text, signal, and editorial palette tokens in `src/app/globals.css` are defined in perceptual **OKLCH** across light (`#FAF7F2` paper / `#0B1B2D` ink) and dark (`data-theme="dark"`) themes. Always reference role tokens (`var(--color-surface-primary)`, `var(--color-surface-primary)`, `var(--color-surface-secondary)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-text-muted)`, `var(--color-border-default)`, `var(--color-accent)`, `var(--color-image-outline)`, `var(--color-status-*)`, and `--gov-*`). Hex, `rgb`, `rgba`, and raw `oklch` literals are allowed only inside token-definition blocks and `<DesignSystemSwatch>`.
 
-Legacy numeric text suffixes (`--color-text-85` through `--color-text-20`) do not reflect exact alpha percentages and are kept for backwards compatibility only; use `var(--color-text-primary)`, `var(--color-text-secondary)`, and `var(--color-text-muted)` in new code.
+Legacy numeric text suffixes (`--color-text-body` through `--color-text-faint`) do not reflect exact alpha percentages and are kept for backwards compatibility only; use `var(--color-text-primary)`, `var(--color-text-secondary)`, and `var(--color-text-muted)` in new code.
 
 ## Typography
 
-Use Newsreader for display and country/editorial headings through **`var(--font-heading)`** (light `--font-weight-light` for hero and country masthead titles; `--font-weight-regular` for H2 and lower editorial headings; `--font-serif` is a deprecated alias). Canonical page H1 size is `var(--text-56)` except `/blog`, which keeps its editorial nameplate.
+Use Newsreader for display and country/editorial headings through **`var(--font-heading)`** (light `--font-weight-light` for hero and country masthead titles; `--font-weight-regular` for H2 and lower editorial headings; `--font-heading` is a deprecated alias). Canonical page H1 size is `var(--text-56)` except `/blog`, which keeps its editorial nameplate.
 
-Use Archivo for body/interface text through **`var(--font-body)`** (`--font-sans` and `--font-body-sans` are deprecated aliases). **Monospace (`var(--font-code)`) is reserved for literal code/API snippets only** — never for labels, IDs, source/meta rows, eyebrows, tabs, or readable data (`--font-mono` resolves to Archivo as a safety net). Eyebrow labels use Archivo + `text-transform: uppercase` + `--tracking-*`; aligned numeric columns use Archivo + `font-variant-numeric: tabular-nums`.
+Use Archivo for body/interface text through **`var(--font-body)`** (`--font-body` and `--font-body` are deprecated aliases). **Monospace (`var(--font-code)`) is reserved for literal code/API snippets only** — never for labels, IDs, source/meta rows, eyebrows, tabs, or readable data (`--font-body` resolves to Archivo as a safety net). Eyebrow labels use Archivo + `text-transform: uppercase` + `--tracking-*`; aligned numeric columns use Archivo + `font-variant-numeric: tabular-nums`.
 
 - **Sizes, weights, leading, tracking**: always consume `var(--text-*)`, named weights (`--font-weight-light` through `--font-weight-bold`), the calibrated `--leading-*` tokens (`--leading-none` 1.2 through `--leading-loose` 2.1), and `--tracking-*` instead of raw pixel, weight, or em values.
 
@@ -116,7 +116,7 @@ Build with shared primitives before adding custom markup or CSS:
 
 - **`EditorialPage`, `SectionHeader`, `Banner`, `DataTable`, `SourceDot` / `SourceDotLegend`**: canonical structural and provenance primitives. Repeated rows (Factbook facts, Bills) share a single `SourceDotLegend`.
 - **Pills, chips & badges (2-size closed contract)**: every pill uses Archivo, `border-radius: var(--radius-chip)`, `line-height: 1.15`, mixed case, and one of two sizes:
-  - **Small (`sm`)**: `var(--text-12)`, `padding: var(--chip-pad-y) var(--chip-pad-x)` — `<Chip>` / legacy `<Pill>` (`.ui-chip`, `src/components/editorial/Pill.tsx`), `.gov-badge` + `.gov-badge--{parl,pres,semi,mon,theo}`, `.factbook-meta-pill--government`, `.pulse-event-source-chip`, `.api-method-badge`. Tinted pills pair `var(--color-text-primary)` with `color-mix(in oklab, hue 16%, var(--color-page-bg))` background and `32%` border; gov pills anchor hue on the leading status dot.
+  - **Small (`sm`)**: `var(--text-12)`, `padding: var(--chip-pad-y) var(--chip-pad-x)` — `<Chip>` / legacy `<Pill>` (`.ui-chip`, `src/components/editorial/Pill.tsx`), `.gov-badge` + `.gov-badge--{parl,pres,semi,mon,theo}`, `.factbook-meta-pill--government`, `.pulse-event-source-chip`, `.api-method-badge`. Tinted pills pair `var(--color-text-primary)` with `color-mix(in oklab, hue 16%, var(--color-surface-primary))` background and `32%` border; gov pills anchor hue on the leading status dot.
   - **Medium (`md`)**: `var(--text-13)`, `padding: var(--chip-pad-y-md) var(--chip-pad-x-md)` — `<Chip size="md">`, `.editorial-chip` (plus tonal `--active` / `--sage` / `--sand` / `--rose` / `--blue` / `--accent`), `.constitution-country-chip`, `.constitution-topic-chip`, `.elsys-chip`, `.index-continent-chip`, `.record-tag-chip`.
 - **`Button` (`src/components/editorial/Button.tsx`)**: `.btn--primary`, `.btn--secondary`, `.btn--tertiary`, `.btn--text` across `.btn--sm` / `.btn--lg`.
 - **`SegmentedControl` (`src/components/editorial/SegmentedControl.tsx`)**: pill well for mutually exclusive toggles.

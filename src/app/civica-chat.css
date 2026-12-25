@@ -50,7 +50,7 @@
   border: 1px solid var(--color-text-primary);
   display: grid;
   place-items: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   flex-shrink: 0;
   text-transform: uppercase;
@@ -59,16 +59,16 @@
 }
 .civica-chat-msg-av--ai {
   background: var(--color-text-primary);
-  color: var(--color-bg);
+  color: var(--color-surface-primary);
 }
 
 /* === Role label (drawer only — replaces the avatar) ====================== */
 .civica-chat-msg-role {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   margin-bottom: var(--space-2);
 }
 
@@ -77,7 +77,7 @@
   font-family: var(--font-body);
   font-size: var(--text-14);
   line-height: var(--leading-normal);
-  color: var(--color-text-85);
+  color: var(--color-text-body);
   min-width: 0; /* allow long words/URLs to wrap inside flex children */
 }
 
@@ -85,13 +85,13 @@
    visually separable from the AI bubble at a glance. */
 .civica-chat-msg--drawer .civica-chat-msg-bub {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-stat-border);
-  background: var(--color-bg);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-primary);
   border-radius: var(--radius-sm, 4px);
 }
 .civica-chat-msg--drawer.civica-chat-msg--user .civica-chat-msg-bub {
   background: var(--color-text-primary);
-  color: var(--color-bg);
+  color: var(--color-surface-primary);
   border-color: var(--color-text-primary);
 }
 
@@ -105,16 +105,16 @@
 .civica-chat-msg-lead {
   font-family: var(--font-heading);
   font-size: var(--text-15);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-style: italic;
   margin-bottom: var(--space-2);
 }
 
 /* === Citation chip (after bubble) ======================================== */
 .civica-chat-msg-cite {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   border-left: 2px solid var(--color-accent);
   padding-left: var(--space-3);
   margin-top: var(--space-2);
@@ -123,7 +123,7 @@
 
 /* === "Thinking…" placeholder ============================================= */
 .civica-chat-msg-thinking {
-  color: var(--color-text-40);
+  color: var(--color-text-muted);
   font-style: italic;
   margin: 0;
 }
@@ -203,20 +203,20 @@
 }
 
 .civica-chat-msg-md code {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-13);
   background: color-mix(in oklab, var(--color-text-primary) 6%, transparent);
   padding: 1px 4px;
   border-radius: var(--radius-sm);
 }
 .civica-chat-msg-md pre {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-13);
   background: color-mix(in oklab, var(--color-text-primary) 6%, transparent);
   padding: var(--space-3) var(--space-4);
   margin: var(--space-3) 0;
   overflow-x: auto;
-  border: 1px solid var(--color-stat-border);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   white-space: pre;
 }
@@ -230,27 +230,27 @@
   border-left: 2px solid var(--color-accent);
   padding-left: var(--space-3);
   margin: var(--space-3) 0;
-  color: var(--color-text-60);
+  color: var(--color-text-secondary);
   font-style: italic;
 }
 
 .civica-chat-msg-md hr {
   border: 0;
-  border-top: 1px solid var(--color-stat-border);
+  border-top: 1px solid var(--color-border-subtle);
   margin: var(--space-4) 0;
 }
 
 /* When the user bubble is the ink-fill, recolour markdown so links and
    strongs don't disappear into the dark background. */
 .civica-chat-msg--drawer.civica-chat-msg--user .civica-chat-msg-md a {
-  color: var(--color-bg);
-  text-decoration-color: color-mix(in oklab, var(--color-bg) 60%, transparent);
+  color: var(--color-surface-primary);
+  text-decoration-color: color-mix(in oklab, var(--color-surface-primary) 60%, transparent);
 }
 .civica-chat-msg--drawer.civica-chat-msg--user .civica-chat-msg-md strong {
-  color: var(--color-bg);
+  color: var(--color-surface-primary);
 }
 .civica-chat-msg--drawer.civica-chat-msg--user .civica-chat-msg-md code,
 .civica-chat-msg--drawer.civica-chat-msg--user .civica-chat-msg-md pre {
-  background: color-mix(in oklab, var(--color-bg) 18%, transparent);
-  border-color: color-mix(in oklab, var(--color-bg) 24%, transparent);
+  background: color-mix(in oklab, var(--color-surface-primary) 18%, transparent);
+  border-color: color-mix(in oklab, var(--color-surface-primary) 24%, transparent);
 }

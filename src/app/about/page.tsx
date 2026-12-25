@@ -154,7 +154,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
@@ -167,7 +167,7 @@ export default async function AboutPage() {
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-15)",
-            color: "var(--color-text-50)",
+            color: "var(--color-text-tertiary)",
             lineHeight: "var(--leading-normal)",
             marginBottom: 24,
             maxWidth: 720,
@@ -183,7 +183,7 @@ export default async function AboutPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
             gap: 1,
-            background: "var(--color-grid-bg)",
+            background: "var(--color-surface-secondary)",
             borderRadius: "var(--radius-sm)",
             overflow: "hidden",
             marginBottom: 24,
@@ -191,7 +191,7 @@ export default async function AboutPage() {
         >
           <div
             style={{
-              background: "var(--color-bg)",
+              background: "var(--color-surface-primary)",
               padding: "20px 24px",
               display: "flex",
               flexDirection: "column",
@@ -218,7 +218,7 @@ export default async function AboutPage() {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-15)",
-                color: "var(--color-text-50)",
+                color: "var(--color-text-tertiary)",
                 lineHeight: "var(--leading-normal)",
                 margin: 0,
               }}
@@ -232,7 +232,7 @@ export default async function AboutPage() {
 
           <div
             style={{
-              background: "var(--color-bg)",
+              background: "var(--color-surface-primary)",
               padding: "20px 24px",
               display: "flex",
               flexDirection: "column",
@@ -259,7 +259,7 @@ export default async function AboutPage() {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-15)",
-                color: "var(--color-text-50)",
+                color: "var(--color-text-tertiary)",
                 lineHeight: "var(--leading-normal)",
                 margin: 0,
               }}
@@ -274,7 +274,7 @@ export default async function AboutPage() {
 
           <div
             style={{
-              background: "var(--color-bg)",
+              background: "var(--color-surface-primary)",
               padding: "20px 24px",
               display: "flex",
               flexDirection: "column",
@@ -301,7 +301,7 @@ export default async function AboutPage() {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-15)",
-                color: "var(--color-text-50)",
+                color: "var(--color-text-tertiary)",
                 lineHeight: "var(--leading-normal)",
                 margin: 0,
               }}
@@ -320,7 +320,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
@@ -339,7 +339,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
@@ -352,7 +352,7 @@ export default async function AboutPage() {
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-15)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             lineHeight: "var(--leading-normal)",
             marginBottom: 24,
           }}
@@ -368,7 +368,7 @@ export default async function AboutPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
             gap: 1,
-            background: "var(--color-grid-bg)",
+            background: "var(--color-surface-secondary)",
             borderRadius: "var(--radius-sm)",
             overflow: "visible",
           }}
@@ -377,7 +377,7 @@ export default async function AboutPage() {
             <div
               key={source.id}
               style={{
-                background: "var(--color-bg)",
+                background: "var(--color-surface-primary)",
                 padding: "20px 24px",
                 display: "flex",
                 flexDirection: "column",
@@ -405,7 +405,7 @@ export default async function AboutPage() {
                 style={{
                   fontFamily: "var(--font-body)",
                   fontSize: "var(--text-15)",
-                  color: "var(--color-text-50)",
+                  color: "var(--color-text-tertiary)",
                   lineHeight: "var(--leading-normal)",
                   margin: 0,
                 }}
@@ -414,10 +414,10 @@ export default async function AboutPage() {
               </p>
               <span
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: "var(--font-weight-mono)",
+                  fontFamily: "var(--font-body)",
+                  fontWeight: "var(--font-weight-medium)",
                   fontSize: "var(--text-12)",
-                  color: "var(--color-text-25)",
+                  color: "var(--color-text-tertiary)",
                   letterSpacing: "var(--tracking-wide)",
                 }}
               >
@@ -431,7 +431,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
@@ -445,7 +445,7 @@ export default async function AboutPage() {
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-15)",
-            color: "var(--color-text-50)",
+            color: "var(--color-text-tertiary)",
             lineHeight: "var(--leading-normal)",
             marginBottom: 20,
             maxWidth: 720,
@@ -473,7 +473,7 @@ export default async function AboutPage() {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-15)",
-                color: "var(--color-text-50)",
+                color: "var(--color-text-tertiary)",
               }}
             >
               Green dot &mdash; live or regularly updated source
@@ -489,7 +489,7 @@ export default async function AboutPage() {
               style={{
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-15)",
-                color: "var(--color-text-50)",
+                color: "var(--color-text-tertiary)",
               }}
             >
               Amber dot &mdash; frozen archive (CIA World Factbook, January
@@ -500,7 +500,7 @@ export default async function AboutPage() {
             style={{
               fontFamily: "var(--font-body)",
               fontSize: "var(--text-14)",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
               marginTop: 8,
               maxWidth: 720,
             }}
@@ -516,7 +516,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
@@ -535,7 +535,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
@@ -576,7 +576,7 @@ export default async function AboutPage() {
       <div
         style={{
           height: 1,
-          background: "var(--color-divider)",
+          background: "var(--color-border-default)",
           margin: "var(--spacing-section-y) 0",
         }}
       />
