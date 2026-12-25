@@ -63,6 +63,8 @@ test.describe("QA-012 — keyboard journeys", () => {
     await waitForReactHydration(search);
     await search.focus();
     await search.fill("Switzerland");
+    // The list of countries is fetched on first focus.
+    await expect(page.getByRole("option", { name: /Switzerland/ })).toBeVisible();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/country\/switzerland$/);
