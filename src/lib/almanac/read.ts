@@ -49,7 +49,9 @@ export function plainText(raw: string): string {
   return normalizeGeographicNames(decodeHtmlEntities(raw.replace(BREAKS, "\n").replace(TAGS, "")))
     .replace(/[^\S\n]+/g, " ")
     .replace(/ ?\n[\n ]*/g, "\n")
-    .replace(/^\s*(?:note|description):\s*/i, "")
+    .replace(/^\s*(?:note(?: ?1)?|description) ?:\s*/i, "")
+    // "note 2:" in the middle of a text starts another remark.
+    .replace(/[;.]?\s+note ?\d ?:\s*/gi, "\n")
     .replace(/\b((?:19|20)\d\d)-(\d{2}|(?:19|20)\d\d)\b/g, "$1–$2")
     .replace(/(\d)-(?=\d+(?:\.\d+)? (?:years|percent|%))/g, "$1–")
     .replace(/(^|[\s([])"/g, "$1“")

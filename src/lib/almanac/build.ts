@@ -33,6 +33,8 @@ export interface Subject {
   themes: Theme[];
   /** Headings the Factbook files here too, printed once under another subject. */
   elsewhere: { id: string; label: string; href: string; subject: string }[];
+  /** Headings the page prints whole before the Almanac, by the id they have here. */
+  above: { id: string; label: string }[];
 }
 
 export interface Almanac {
@@ -193,6 +195,8 @@ const DRAWN: ReadonlySet<Row["kind"]> = new Set(["composition", "ages", "amounts
  * The Factbook of one place as subjects, themes and rows. `sections` holds the
  * stored sections by name. Every value it holds is in exactly one row; the
  * tests check that for every shape, and every place was checked once by hand.
+ * `toldAbove` names what the page has already printed whole: a subject, or one
+ * heading of a subject, which then leaves its name and a way back.
  */
 export function buildAlmanac(sections: Readonly<Record<string, unknown>>, toldAbove: readonly string[] = []): Almanac {
   const subjects = placeEntries(sections)
@@ -200,7 +204,8 @@ export function buildAlmanac(sections: Readonly<Record<string, unknown>>, toldAb
     .filter(({ plan }) => !toldAbove.includes(plan.id))
     .flatMap(({ plan, entries, elsewhere }): Subject[] => {
     if (entries.length === 0 && elsewhere.length === 0) return [];
-    let left = entries;
+    const above = entries.filter(({ id }) => toldAbove.includes(id));
+    let left = entries.filter((entry) => !above.includes(entry));
     const features = plan.features
       .flatMap((name) => left.filter((entry) => entry.name === name).map((entry) => ({ entry, row: rowOf(entry) })))
       .filter(({ row }) => DRAWN.has(row.kind))
@@ -217,11 +222,12 @@ export function buildAlmanac(sections: Readonly<Record<string, unknown>>, toldAb
       {
         id: plan.id,
         title: plan.title,
-        count: factCount(entries.flatMap(({ leaves }) => leaves)),
+        count: factCount(entries.filter((entry) => !above.includes(entry)).flatMap(({ leaves }) => leaves)),
         lead,
         features: features.map(({ row }) => row),
         themes: themesOf(plan, left),
         elsewhere,
+        above: above.map(({ id, label }) => ({ id, label })),
       },
     ];
   });

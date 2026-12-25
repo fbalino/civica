@@ -17,8 +17,10 @@ export interface AlmanacProps {
   place: string;
   /** The stored Factbook sections of one place, by name. */
   sections: Readonly<Record<string, unknown>>;
-  /** Subjects the page prints whole before the Almanac, by id. They are not repeated. */
+  /** Subjects and headings the page prints whole before the Almanac, by id. They are not repeated. */
   toldAbove?: readonly string[];
+  /** Where those headings are: `{ href: "#courts", label: "Courts" }`. */
+  aboveIn?: { href: string; label: string };
   /** The resolver's outcomes, for the keys in `ALMANAC_FACT_KEYS`. */
   facts?: ReconciledFacts;
   /** When the Factbook edition was archived. */
@@ -90,11 +92,17 @@ function ThemeSection({ theme, facts, subject }: { theme: Theme; facts: Reconcil
   );
 }
 
-function SubjectSection({ subject, facts, retrievedAt, remark }: { subject: Subject; facts: ReconciledFacts; retrievedAt: string; remark?: ReactNode }) {
-  const { id, title, count, lead, features, themes, elsewhere } = subject;
+function SubjectSection({ subject, facts, retrievedAt, remark, aboveIn }: { subject: Subject; facts: ReconciledFacts; retrievedAt: string; remark?: ReactNode } & Pick<AlmanacProps, "aboveIn">) {
+  const { id, title, count, lead, features, themes, elsewhere, above } = subject;
   const rest = (
     <>
       {themes.map((theme) => <ThemeSection key={theme.id} theme={theme} facts={facts} subject={title} />)}
+      {above.length > 0 ? (
+        <p className="almanac-elsewhere">
+          Printed above{aboveIn ? <>, in <a href={aboveIn.href}>{aboveIn.label}</a></> : null}:{" "}
+          {above.map((entry, i) => <span key={entry.id} id={entry.id}>{i > 0 ? ", " : null}{entry.label}</span>)}.
+        </p>
+      ) : null}
       {elsewhere.length > 0 ? (
         <p className="almanac-elsewhere">
           The Factbook also files here:{" "}
@@ -110,7 +118,7 @@ function SubjectSection({ subject, facts, retrievedAt, remark }: { subject: Subj
     </>
   );
   const opens = lead.length + features.length > 0;
-  const more = themes.length + elsewhere.length > 0;
+  const more = themes.length + elsewhere.length + above.length > 0;
   return (
     <section className="almanac-subject" id={id} aria-labelledby={`${id}--title`}>
       <header>
@@ -124,7 +132,7 @@ function SubjectSection({ subject, facts, retrievedAt, remark }: { subject: Subj
       {lead.length > 0 ? <dl className="almanac-leads">{lead.map((figure) => <AlmanacLead key={figure.leaf.id} figure={figure} facts={facts} />)}</dl> : null}
       {features.length > 0 ? <dl className="almanac-features" data-single={features.length === 1 ? "" : undefined}>{features.map((row) => <AlmanacFeature key={row.id} row={row} facts={facts} />)}</dl> : null}
       {opens && more ? (
-        <Unfold when="phone" closedLabel={themes.some(({ folded }) => folded) ? "Show the rest by theme" : `Show all ${counted(count)}`} openLabel="Show fewer">{rest}</Unfold>
+        <Unfold when="narrow" closedLabel={themes.some(({ folded }) => folded) ? "Show the rest by theme" : `Show all ${counted(count)}`} openLabel="Show fewer">{rest}</Unfold>
       ) : (
         rest
       )}
@@ -138,7 +146,7 @@ function SubjectSection({ subject, facts, retrievedAt, remark }: { subject: Subj
  * reconciles names its publisher; every other value is the Factbook's own, and
  * none is left out.
  */
-export function Almanac({ place, sections, toldAbove, facts = {}, retrievedAt, remarks }: AlmanacProps) {
+export function Almanac({ place, sections, toldAbove, aboveIn, facts = {}, retrievedAt, remarks }: AlmanacProps) {
   const { subjects, count, missing } = buildAlmanac(sections, toldAbove);
   const gaps =
     missing.length > 0 ? (
@@ -157,7 +165,7 @@ export function Almanac({ place, sections, toldAbove, facts = {}, retrievedAt, r
   return (
     <AlmanacReader subjects={subjects.map((subject) => thumbSubject(subject, facts))} count={count}>
       {subjects.map((subject) => (
-        <SubjectSection key={subject.id} subject={subject} facts={facts} retrievedAt={retrievedAt} remark={remarks?.[subject.id]} />
+        <SubjectSection key={subject.id} subject={subject} facts={facts} retrievedAt={retrievedAt} remark={remarks?.[subject.id]} aboveIn={aboveIn} />
       ))}
       {gaps}
     </AlmanacReader>
