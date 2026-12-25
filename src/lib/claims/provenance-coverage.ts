@@ -6,7 +6,9 @@
  * on the four CLM-019 audit surfaces: home, Atlas, rankings, and embeds.
  * A renderer counts as complete only when source, date/vintage, and rights
  * context are available on that compact surface itself. A downstream country
- * link is useful, but it does not count as point-of-use coverage.
+ * link is useful, but it does not count as point-of-use coverage. A numbered
+ * note on the same page counts while the notes stand open, as on the Atlas; on
+ * the home page a phone folds them, so there they count as partial.
  *
  * DAT-005 publishes the separate dataset-wide statement/fact-key coverage
  * report. Do not present this class-level percentage as a percentage of
@@ -79,7 +81,7 @@ export const PROVENANCE_RENDERER_CLASSES: readonly ProvenanceRendererClass[] = [
     rights: "partial",
     implementationPaths: ["src/components/home/HomeGrid.tsx"],
     exception:
-      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page",
+      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page, which a phone folds",
   },
   {
     id: "home.records",
@@ -90,7 +92,7 @@ export const PROVENANCE_RENDERER_CLASSES: readonly ProvenanceRendererClass[] = [
     rights: "partial",
     implementationPaths: ["src/components/home/HomeGrid.tsx"],
     exception:
-      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page",
+      "publisher and edition stand with each figure, but its reuse terms are only in the numbered sources at the foot of the page, which a phone folds",
   },
   {
     id: "atlas.choropleth-layer",

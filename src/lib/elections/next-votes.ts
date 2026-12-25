@@ -91,7 +91,7 @@ export function nextVotes<Country extends { id: string; name: string }>({ countr
       const kind = kindOf(election.electionType);
       return kind && election.electionDate ? [{ kind, date: election.electionDate.slice(0, 10), of: audit.temporalClass, from: audit.evidence.sourceId, url: eventSourceUrl }] : [];
     });
-    const due = records.filter(({ of, date }) => of === "projection_due" && ahead(year(date))).map(({ kind, date }) => ({ kind, year: year(date) }));
+    const due = records.filter(({ of, from, date }) => of === "projection_due" && from === "ipu_parline" && ahead(year(date))).map(({ kind, date }) => ({ kind, year: year(date) }));
     const dueYears = due.map((each) => each.year);
     const electedSince = records.some(({ kind, of, date }) => kind === "chamber" && of === "historical" && date > factbookEdition);
     const all = factbook.get(country.id) ?? [];

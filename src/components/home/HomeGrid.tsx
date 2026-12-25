@@ -244,7 +244,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           source={<SourceLine notes={governing} />}
           notes={
             twoPresidents.length + succeeded.length > 0 ? (
-              <Disclosure look="line" summary={`${twoPresidents.length + succeeded.length} countries are left out, because the record may be out of date`}>
+              <Disclosure look="line" summary={`${twoPresidents.length + succeeded.length} countries are left out, because the records disagree`}>
                 {succeeded.length > 0 ? <p>The CIA World Factbook names somebody else, who took office on the same day or later, in {joinWords(succeeded)}.</p> : null}
                 {twoPresidents.length > 0 ? <p>Wikidata names two presidents at once in {joinWords(twoPresidents)}.</p> : null}
               </Disclosure>
