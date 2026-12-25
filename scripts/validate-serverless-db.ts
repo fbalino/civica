@@ -60,16 +60,20 @@ if (!errors.length) {
   const packageJson = JSON.parse(read(files.packageJson)) as { scripts?: Record<string, string> };
 
   for (const token of [
-    "civica-serverless-db-http/v1",
+    "civica-serverless-db-http/v2",
     "SERVERLESS_DB_HTTP_TIMEOUT_MS = 10_000",
+    "SERVERLESS_DB_MAX_CONCURRENT_REQUESTS = 4",
     "createBoundedServerlessDbFetch",
-    "There is deliberately no retry loop here",
+    "createServerlessDbTransport",
+    "isRefusedBeforeStatement",
+    "This function sends one request, once",
   ]) {
     if (!transport.includes(token)) errors.push(`serverless transport omits ${token}`);
   }
   for (const token of [
     "neonConfig.fetchFunction",
     "createBoundedServerlessDbFetch",
+    "createServerlessDbTransport",
     "createServerlessSql",
     "installServerlessDbTransport",
   ]) {
@@ -81,14 +85,14 @@ if (!errors.length) {
     if (!cron.includes(token)) errors.push(`cron boundary omits ${token}`);
   }
   for (const token of [
-    "civica-serverless-db-http/v1",
-    "non-interactive", "It never automatically", "withCronJob()", "Verified 2026-07-18",
+    "civica-serverless-db-http/v2",
+    "non-interactive", "It never sends again", "withCronJob()", "Verified 2026-07-18", "Verified 2026-12-25",
   ]) {
     if (!docs.includes(token)) errors.push(`serverless database documentation omits ${token}`);
   }
   for (const [key, expected] of Object.entries({
     task: "PLT-023",
-    contract: "civica-serverless-db-http/v1",
+    contract: "civica-serverless-db-http/v2",
     status: "implemented-and-locally-validated",
   })) {
     if (evidence[key] !== expected) errors.push(`PLT-023 evidence ${key} drifted`);
@@ -113,4 +117,4 @@ if (errors.length) {
   throw new Error(`Serverless database contract failed:\n${errors.map((error) => `- ${error}`).join("\n")}`);
 }
 
-console.log("civica-serverless-db-http/v1: bounded Neon HTTP transport, atomicity limits, and durable retry ownership pass static validation.");
+console.log("civica-serverless-db-http/v2: bounded and limited Neon HTTP transport, atomicity limits, and retry ownership pass static validation.");

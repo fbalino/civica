@@ -3,7 +3,7 @@ import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 import {
   createBoundedServerlessDbFetch,
-  SERVERLESS_DB_HTTP_TIMEOUT_MS,
+  createServerlessDbTransport,
 } from "./serverless";
 
 /** The Civica Drizzle client type, shared so helpers (e.g. the live-read-only
@@ -11,24 +11,24 @@ import {
 export type CivicaDb = NeonHttpDatabase<typeof schema>;
 
 let _db: NeonHttpDatabase<typeof schema> | null = null;
-let serverlessFetchInstalled = false;
+/** On the installed function itself: two copies of this module must not wrap each other's. */
+const TRANSPORT = Symbol.for("civica.serverless-db.transport");
 
 /**
- * Install one timeout-aware HTTP transport for the Neon driver in this
- * process. The transport has no automatic retry because a timed-out write has
- * an unknown commit outcome; durable idempotency must decide any replay.
+ * Install the one HTTP transport for the Neon driver in this process:
+ * `serverless.ts` limits how many requests are out at once, bounds each one,
+ * and sends again only what the database refused before running anything.
  */
 export function installServerlessDbTransport(): void {
-  if (serverlessFetchInstalled) return;
   const fetchImpl = neonConfig.fetchFunction ?? globalThis.fetch;
   if (typeof fetchImpl !== "function") {
     throw new Error("A Fetch-compatible implementation is required for the Neon HTTP driver");
   }
-  neonConfig.fetchFunction = createBoundedServerlessDbFetch(
-    fetchImpl,
-    SERVERLESS_DB_HTTP_TIMEOUT_MS,
+  if (TRANSPORT in fetchImpl) return;
+  neonConfig.fetchFunction = Object.assign(
+    createServerlessDbTransport({ send: createBoundedServerlessDbFetch(fetchImpl) }),
+    { [TRANSPORT]: true },
   );
-  serverlessFetchInstalled = true;
 }
 
 /** Use this factory for every serverless HTTP Neon client, including raw SQL. */

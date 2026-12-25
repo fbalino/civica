@@ -99,5 +99,5 @@ test("serverless database fetch hands the driver the complete response", async (
 test("serverless database timeout remains a bounded operational constant", () => {
   assert.equal(SERVERLESS_DB_HTTP_TIMEOUT_MS, 10_000);
   assert.equal(SERVERLESS_DB_HTTP_BODY_TIMEOUT_MS, 30_000);
-  assert.equal(SERVERLESS_DB_OPERATION_CONTRACT_VERSION, "civica-serverless-db-http/v1");
+  assert.equal(SERVERLESS_DB_OPERATION_CONTRACT_VERSION, "civica-serverless-db-http/v2");
 });

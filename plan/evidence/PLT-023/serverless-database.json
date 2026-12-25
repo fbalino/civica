@@ -1,13 +1,15 @@
 {
   "task": "PLT-023",
-  "contract": "civica-serverless-db-http/v1",
+  "contract": "civica-serverless-db-http/v2",
   "status": "implemented-and-locally-validated",
   "implementedAt": "2026-07-18",
+  "amendedAt": "2026-12-25",
   "scope": {
     "transport": "Every request-serving Neon client is created by the shared HTTP factory, which adds a fresh 10-second timeout and preserves caller cancellation.",
-    "retrySafety": "The HTTP transport makes one attempt only. Uncertain writes never retry at transport level; durable cron replay remains behind the existing idempotency, lease, and fence boundary.",
+    "retrySafety": "The HTTP transport sends a request again only after PgBouncer refused it before giving it a server connection (server_login_retry), for at most 25 seconds. Uncertain writes never retry at transport level; durable cron replay remains behind the existing idempotency, lease, and fence boundary.",
     "atomicity": "Server routes use one-shot HTTP operations. Coupled writes must be one statement, a database function, or a Neon non-interactive transaction batch; interactive sessions are not used.",
-    "failureInjection": "Focused unit tests inject timeout, transient transport failure, and caller cancellation without connecting to Neon."
+    "concurrency": "One server process has at most 4 requests at the database at a time; others wait in order for at most 20 seconds and are never sent if they give up.",
+    "failureInjection": "Focused unit tests inject timeout, transient transport failure, caller cancellation, a burst, and each kind of refusal without connecting to Neon."
   },
   "primarySources": [
     {
