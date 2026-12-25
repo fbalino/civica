@@ -23,6 +23,8 @@ export interface SourceComparisonProps {
   href?: string;
   /** `row`: open from the start. */
   open?: boolean;
+  /** `row`: its anchor, where one page compares the same fact for several countries. */
+  id?: string;
   /** The page's `SourceMark` for the gap, which is Civica's arithmetic. Without it the words say so. */
   gapMark?: ReactNode;
   /** The page's own line of sources. Without it the publishers are named. */
@@ -34,13 +36,13 @@ export interface SourceComparisonProps {
  * three sizes read the same panel, so they cannot disagree. Agreement is
  * described and never scored.
  */
-export function SourceComparison({ panel, size, href, open, gapMark, source }: SourceComparisonProps) {
+export function SourceComparison({ panel, size, href, open, id, gapMark, source }: SourceComparisonProps) {
   if (size === "inline") return <Inline panel={panel} href={href} gapMark={gapMark} />;
   if (size === "figure") return <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={3} />;
   const { comparison, factKey } = panel;
   const shown = panel.rows.find((row) => row.role === "shown");
   return (
-    <details className="source-row" id={comparisonId(factKey)} open={open}>
+    <details className="source-row" id={id ?? comparisonId(factKey)} open={open}>
       <summary>
         <b>{comparison.title}</b>
         <span className="source-row__value">{shown?.display ?? "No value"}</span>

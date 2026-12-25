@@ -457,10 +457,6 @@
     color: var(--ink-2);
   }
 
-  .source-list {
-    container: comparisons / inline-size;
-  }
-
   .source-list > :is(h3, h4) {
     margin: var(--s-6) 0 var(--s-2);
     font-size: var(--text-14);
@@ -469,6 +465,7 @@
   }
 
   .source-row {
+    container: comparisons / inline-size;
     border-top: var(--hair) solid var(--rule-hair);
   }
 

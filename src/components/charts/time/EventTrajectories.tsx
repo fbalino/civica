@@ -110,7 +110,13 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
               key={id}
               title={label}
               headroom={row === drawn[0]}
-              aside={peak ? <><div className="time-latest">{signed(peak.value)}</div><div className="time-panel__detail">furthest from zero, {dayText(peak.day).toLowerCase()}</div></> : undefined}
+              aside={
+                peak === null ? undefined : peak.value === 0 ? (
+                  <><div className="time-latest">0</div><div className="time-panel__detail">on every sampled day</div></>
+                ) : (
+                  <><div className="time-latest">{signed(peak.value)}</div><div className="time-panel__detail">furthest from zero, {dayText(peak.day).toLowerCase()}</div></>
+                )
+              }
             >
               {peak === null ? (
                 <div className="time-panel__absent">No samples kept.</div>
@@ -130,7 +136,7 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
                   {days.map((day) => <PlotAnchor key={day} x={x(day)} mark={`${day}`} />)}
                   <PlotLine d={path.d} color={CHART_AMOUNT} />
                   {path.points.filter(({ row: sample }) => sample.day !== peak.day).map((point) => <PlotDot key={point.x} x={point.x} y={point.y} r={2} at={point.x / 100} />)}
-                  <PlotDot x={x(peak.day)} y={y(peak.value)} r={4.5} at={1} />
+                  <PlotDot x={x(peak.day)} y={y(peak.value)} r={peak.value === 0 ? 2 : 4.5} at={1} />
                 </Plot>
               )}
             </Panel>
