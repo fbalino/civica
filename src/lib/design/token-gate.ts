@@ -115,10 +115,10 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
   if (property === "font-family" && !isKeyword && /[a-z"']/i.test(value.replace(/var\([^)]*\)/g, ""))) {
     broken.push("raw-font-family");
   }
-  // A size kept between two tokens may be worked out from its container.
-  if (property === "font-size" && !isKeyword && !/^clamp\(\s*var\(--text-\d+\)\s*,\s*calc\([^,]*var\(.*,\s*var\(--text-\d+\)\s*\)$/.test(value.trim())) {
-    // calc(var(--text-14) * 1.13) is a size of its own as much as 15.8px is.
-    if (rawLengths(value, /^(?:0\w*|1em)$/).length > 0 || /\d%|(?:small|medium|large)\b|[*/]\s*[\d.]|[\d.]\s*\*/.test(literal)) broken.push("raw-font-size");
+  if (property === "font-size" && !isKeyword) {
+    // calc(var(--text-14) * 1.13) is a size of its own as much as 15.8px is, unless two tokens bound it.
+    const scaled = /[*/]\s*[\d.]|[\d.]\s*\*/.test(literal) && !/^clamp\(\s*var\(--text-\d+\),.*,\s*var\(--text-\d+\)\s*\)$/.test(value.trim());
+    if (rawLengths(value, /^(?:0\w*|1em)$/).length > 0 || /\d%|(?:small|medium|large)\b/.test(literal) || scaled) broken.push("raw-font-size");
   }
   if (property === "font" && !isKeyword) {
     if (rawLengths(value, /^$/).length > 0) broken.push("raw-font-size");

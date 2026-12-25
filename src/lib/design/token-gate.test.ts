@@ -50,6 +50,7 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   [".a { font-weight: 600; }", "raw-font-weight"],
   [".a { line-height: 1.55; }", "raw-leading"],
   [".a { letter-spacing: 0.06em; }", "raw-tracking"],
+  [".a { font-size: clamp(var(--text-12), calc(3vw + var(--s-2)), var(--text-12)); }", "raw-font-size"],
   [".a { padding: 13px; }", "raw-spacing"],
   [".a { margin: 0 0 14px; }", "raw-spacing"],
   [".a { gap: 0.5rem; }", "raw-spacing"],

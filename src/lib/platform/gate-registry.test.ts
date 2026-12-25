@@ -3,11 +3,18 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { CLAIMS_DOCS_GATE_MANIFEST } from "../ci/claims-docs-gate";
-import { GATE_SETS, INDEX_CHECKS_NOT_RUN, buildCoreRuns } from "./gate-registry";
+import { planValidators } from "../qa/validator-plan";
+import { GATE_SETS, buildCoreRuns } from "./gate-registry";
 
 const scripts = (
   JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }
 ).scripts;
+
+/** Checks the newest Index record declares that run weekly and block nothing, each with its reason. */
+const INDEX_CHECKS_RUN_WEEKLY: Readonly<Record<string, string>> = {
+  "validate:governance-evidence-review-packet":
+    "The frozen reviewer packet holds the hashes of product code from before the redesign. It passes again with its next edition, and becomes a gate then.",
+};
 
 test("every gate is a real package script and runs once per set", () => {
   for (const [name, { gates }] of Object.entries(GATE_SETS)) {
@@ -43,8 +50,10 @@ test("the build runs the Index change record and every check its newest entry de
   assert.deepEqual(
     // The claims gate is the set of its own checks.
     declared.filter((check) => check !== "validate:claims-docs" && !gates.includes(check)),
-    Object.keys(INDEX_CHECKS_NOT_RUN),
+    Object.keys(INDEX_CHECKS_RUN_WEEKLY),
   );
+  const { scheduled } = planValidators(process.cwd());
+  for (const check of Object.keys(INDEX_CHECKS_RUN_WEEKLY)) assert.ok(scheduled.includes(check), `${check} runs nowhere`);
 });
 
 test("the ci set is prebuild:ci plus the whole build set", () => {

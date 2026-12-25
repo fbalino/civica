@@ -67,12 +67,6 @@ const BUILD_GATES = [
   "validate:index-quarantine",
 ] as const;
 
-/** Checks the newest Index record declares that no gate runs, each with its reason. */
-export const INDEX_CHECKS_NOT_RUN: Readonly<Record<string, string>> = {
-  "validate:governance-evidence-review-packet":
-    "The frozen reviewer packet holds the hashes of product code from before the redesign. It passes again with its next edition.",
-};
-
 /** The `prebuild:ci` gates, which `npm run build:ci` runs before the build set. */
 const CI_PREBUILD_GATES = [
   "validate:env -- --context=ci",
