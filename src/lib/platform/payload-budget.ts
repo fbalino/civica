@@ -54,16 +54,21 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/country", html: 310_000, rsc: 125_000 },
   { route: "/organizations/[slug]", html: 275_000, rsc: 46_000, sample: "/organizations/un" },
   { route: "/country/[slug]", html: 560_000, rsc: 295_000, sample: "/country/india" },
+  // Draws every state on four publishers' scales and the whole of the longest
+  // series, and carries a table for each figure. The figures of the other
+  // states travel three times: as ticks, as readings, and as table rows.
   {
     route: "/country/[slug]/civica-data",
-    html: 620_000,
-    rsc: 260_000,
+    html: 1_270_000,
+    rsc: 735_000,
     sample: "/country/india/civica-data",
   },
+  // The same reader as /constitution/[country], now with the clause numbers of
+  // the text and the topics beside each article.
   {
     route: "/country/[slug]/constitution",
-    html: 1_950_000,
-    rsc: 875_000,
+    html: 2_230_000,
+    rsc: 1_135_000,
     sample: "/country/india/constitution",
   },
   {
