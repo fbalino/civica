@@ -1,6 +1,6 @@
 # The jobs below run at the same time; `verify` is the one required check and
 # passes only when all of them succeeded. Inside one job, steps stop at the first
-# failure, except that the gates step always runs and reports every gate. The
+# failed step; the gates are one step, which runs and reports all of them. The
 # rules this file must follow are in src/lib/platform/ci-workflow-contract.ts
 # (`npm run validate:ci-workflow`).
 #
