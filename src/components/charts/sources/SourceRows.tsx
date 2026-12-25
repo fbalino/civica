@@ -1,4 +1,4 @@
-import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
+import type { ComparedPanel } from "@/lib/factbook/reconcile/compared-panel";
 import { publisherColor } from "@/lib/charts/palette";
 import { PlotDiamond, PlotDot, RowPlot } from "..";
 import { families, isForecast, onOneScale, type PlacedRow } from "./records";
@@ -17,7 +17,7 @@ function Bracket({ place }: { place: "first" | "middle" | "last" }) {
  * Every record on a line of its own, on one scale. Records of one producer
  * stand together and are joined, so that they never look like separate support.
  */
-export function SourceRows({ panel }: { panel: Pick<FactSourcePanel, "rows" | "comparison"> }) {
+export function SourceRows({ panel }: { panel: Pick<ComparedPanel, "rows" | "comparison"> }) {
   const scale = onOneScale(panel);
   if (!scale) return null;
   const groups = families(scale.rows);

@@ -1,0 +1,31 @@
+@layer features {
+  .name-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0 var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .name-list > li {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding-block: var(--s-2);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .name-list > li > span {
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 640px) {
+    .name-list > li {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+  }
+}

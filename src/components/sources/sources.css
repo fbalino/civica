@@ -457,6 +457,11 @@
     color: var(--ink-2);
   }
 
+  /* After a link, far enough from it to be pressed on its own. */
+  .source-inline > a + .source-mark {
+    margin-inline-start: var(--s-3);
+  }
+
   .source-list {
     container: comparisons / inline-size;
   }
@@ -470,6 +475,11 @@
 
   .source-row {
     border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  /* A link lands on the line that names the fact, not under it. */
+  .source-row__body {
+    scroll-margin-top: var(--s-12);
   }
 
   .source-row:last-child {

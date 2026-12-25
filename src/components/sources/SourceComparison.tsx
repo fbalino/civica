@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { SourceKey, SourceRows } from "@/components/charts/sources";
 import { ChartFigure, type ChartTable } from "@/components/charts";
 import { DataTable, type Column } from "@/components/editorial/DataTable";
-import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
 import { joinWords } from "@/lib/charts/words";
+import type { ComparedPanel, ComparedRow } from "@/lib/factbook/reconcile/compared-panel";
 import { bySpread } from "@/lib/factbook/reconcile/comparison-order";
 import { possessive, publisherWords, RELATIONSHIPS } from "@/lib/factbook/reconcile/reader-language";
 import type { SourceRelationship } from "@/lib/factbook/reconcile/source-independence";
@@ -13,7 +13,7 @@ import "./sources.css";
 
 export interface SourceComparisonProps {
   /** From `buildFactSourcePanel(factKey, output)`. */
-  panel: FactSourcePanel;
+  panel: ComparedPanel;
   /**
    * `inline`: a few words beside a value. `row`: a line in a list that opens
    * to the figure. `figure`: the records on one scale, with the reason.
@@ -40,7 +40,7 @@ export function SourceComparison({ panel, size, href, open, gapMark, source }: S
   const { comparison, factKey } = panel;
   const shown = panel.rows.find((row) => row.role === "shown");
   return (
-    <details className="source-row" id={comparisonId(factKey)} open={open}>
+    <details className="source-row" open={open}>
       <summary>
         <b>{comparison.title}</b>
         <span className="source-row__value">{shown?.display ?? "No value"}</span>
@@ -50,7 +50,10 @@ export function SourceComparison({ panel, size, href, open, gapMark, source }: S
         </span>
         <span>{SPREADS[comparison.spread.kind](panel)}</span>
       </summary>
-      <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={4} />
+      {/* The anchor is inside the fold, so a link to it opens the row, without scripts too. */}
+      <div id={comparisonId(factKey)} className="source-row__body">
+        <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={4} />
+      </div>
     </details>
   );
 }
@@ -59,13 +62,13 @@ export function SourceComparison({ panel, size, href, open, gapMark, source }: S
 export const comparisonId = (factKey: string) => `sources-${factKey.replaceAll("_", "-")}`;
 
 /** Every figure compared for that year is one producer's, so none of them confirms or contradicts another. */
-function fromOneProducer({ rows, comparison: { spread } }: FactSourcePanel): boolean {
+function fromOneProducer({ rows, comparison: { spread } }: ComparedPanel): boolean {
   const compared = rows.filter(({ role, year }) => (role === "shown" || role === "measurement") && year === spread.year);
   return compared.every(({ independentEligible, producingFamily }) => independentEligible && producingFamily === compared[0]?.producingFamily);
 }
-const origin = (panel: FactSourcePanel) => (fromOneProducer(panel) ? ", one producer" : "");
+const origin = (panel: ComparedPanel) => (fromOneProducer(panel) ? ", one producer" : "");
 
-const SPREADS: Record<FactSourcePanel["comparison"]["spread"]["kind"], (panel: FactSourcePanel) => string> = {
+const SPREADS: Record<ComparedPanel["comparison"]["spread"]["kind"], (panel: ComparedPanel) => string> = {
   apart: (panel) => `${panel.comparison.spread.amount} apart${origin(panel)}`,
   same: (panel) => `The same in ${panel.comparison.spread.year}${origin(panel)}`,
   years: () => "Different years",
@@ -96,7 +99,7 @@ function Inline({ panel: { comparison }, href, gapMark }: Pick<SourceComparisonP
   );
 }
 
-const ROLES: Record<FactSourcePanelRow["role"], string> = {
+const ROLES: Record<ComparedRow["role"], string> = {
   shown: "Shown",
   measurement: "Also held",
   forecast: "Forecast, kept apart",
@@ -104,13 +107,13 @@ const ROLES: Record<FactSourcePanelRow["role"], string> = {
 };
 
 /** Who made the figure. A record's own remark says when it repeats another, or why it is not used. */
-function originOf(row: FactSourcePanelRow): string {
+function originOf(row: ComparedRow): string {
   const origin = RELATIONSHIPS[row.relationship as SourceRelationship];
   if (row.role === "not_used" || row.independentEligible) return row.remark ?? origin;
   return row.remark?.includes(origin) ? row.remark : [origin, row.remark].filter(Boolean).join(". ");
 }
 
-const RECORD_COLUMNS: readonly Column<FactSourcePanelRow>[] = [
+const RECORD_COLUMNS: readonly Column<ComparedRow>[] = [
   {
     id: "source",
     label: "Source",
@@ -134,7 +137,7 @@ const RECORD_COLUMNS: readonly Column<FactSourcePanelRow>[] = [
 ];
 
 /** The same columns for the chart's own table and for the one that stands alone when there is no chart. */
-const chartTable = (rows: readonly FactSourcePanelRow[]): ChartTable => ({
+const chartTable = (rows: readonly ComparedRow[]): ChartTable => ({
   columns: RECORD_COLUMNS.map(({ label, numeric }) => ({ label, numeric })),
   rows: rows.map((row) => ({ id: row.id, cells: RECORD_COLUMNS.map((column) => column.cell(row)) })),
 });
@@ -199,7 +202,7 @@ function Figure({ panel, gapMark, source, headingLevel }: Pick<SourceComparisonP
  * differ, widest gap first; those that agree after rounding; those that cannot
  * be compared, because the years or the measures differ.
  */
-            export function SourceComparisonList({ panels, gapMark, headingLevel = 3 }: { panels: readonly FactSourcePanel[]; gapMark?: ReactNode; headingLevel?: 3 | 4 }) {
+            export function SourceComparisonList({ panels, gapMark, headingLevel = 3 }: { panels: readonly ComparedPanel[]; gapMark?: ReactNode; headingLevel?: 3 | 4 }) {
   const Heading = `h${headingLevel}` as const;
   const { apart, same, other } = bySpread(panels);
   const groups = [

@@ -47,7 +47,7 @@ test("only V-Dem's own classes have a mark", () => {
 
 test("an answer nobody holds keeps its place", () => {
   const none = { question: "Next national election", answer: null, absence: "No national elections" };
-  const strip = render(h(AnswerStrip, { answers: [{ question: "Who governs", answer: "Ana" }, { question: "Last transfer of power", answer: null }, { question: "Who controls the legislature", answer: null }, none] }));
+  const strip = render(h(AnswerStrip, { answers: [{ question: "Who governs", answer: "Ana" }, { question: "Last change at the top", answer: null }, { question: "Who controls the legislature", answer: null }, none] }));
   assert.equal(strip.querySelectorAll("dt").length, 4);
   assert.match(strip.textContent, /Not on record/);
   assert.match(strip.textContent, /No national elections/);

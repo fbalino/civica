@@ -17,6 +17,8 @@ export interface Seating {
 
 /** How far the majority line runs past the seats, in seat widths. */
 export const TICK = 0.55;
+/** How wide the space inside an arc must be, in seat widths, to hold both the count of seats and a tick over it. */
+const ROOM_FOR_TICK = 3.4;
 
 export function seating(total: number, form: SeatForm): Seating {
   return form === "grid" ? gridSeating(total) : arcSeating(total);
@@ -35,7 +37,9 @@ function arcSeating(total: number): Seating {
     const [foot, head] = [at(radius, angle), at(radius + TICK, angle)];
     const inner = Math.min(...layout.seats.map((seat) => polar(seat).radius)) - 0.5;
     const [near, far] = [at(inner, angle), at(Math.max(0, inner - TICK), angle)];
-    majority = { d: `M${near.x} ${near.y}L${far.x} ${far.y}M${foot.x} ${foot.y}L${head.x} ${head.y}`, label: head };
+    // In a small arc the inner tick would run into the count of seats that stands there.
+    const inside = inner >= ROOM_FOR_TICK ? `M${near.x} ${near.y}L${far.x} ${far.y}` : "";
+    majority = { d: `${inside}M${foot.x} ${foot.y}L${head.x} ${head.y}`, label: head };
   }
   const radii = layout.seats.map((seat) => polar(seat).radius);
   return {

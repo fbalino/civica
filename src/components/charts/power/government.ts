@@ -17,7 +17,7 @@ export interface GovernmentBody {
 /** One sourced power: `by` does `verb` to `body`. */
 export interface GovernmentPower {
   by: string;
-  verb: "elects" | "nominates" | "appoints" | "approves" | "confirms" | "advises on";
+  verb: "elects" | "selects" | "nominates" | "appoints" | "approves" | "confirms" | "advises on";
   body: string;
   /** The rest of the sentence: "on one ballot, with a runoff if no majority". */
   how?: string;
@@ -78,7 +78,7 @@ const ORDER: readonly GovernmentBody["kind"][] = ["electorate", "head_of_state",
 
 /**
  * Lays the bodies out in rows, each below the ones that fill it, with the
- * electorate on top. All rows share the same columns, so the boxes line up. Every body acts through one line that leaves its lower
+ * electorate on top and the bodies without a line at the foot. All rows share the same columns, so the boxes line up. Every body acts through one line that leaves its lower
  * edge and branches to the bodies it helps to fill. Lines run only between
  * rows and between boxes, so they never cross one, and the words stand where a
  * line arrives. Powers may run back up or loop.
@@ -196,6 +196,11 @@ function rowsOf(bodies: readonly GovernmentBody[], powers: readonly GovernmentPo
     return value;
   };
   for (const { id } of bodies) visit(id);
+  // A place in the map reads as rank, so a body no line reaches or leaves stands at the foot. A head of state keeps the first row.
+  const last = Math.max(...rank.values());
+  for (const { id, kind } of bodies) {
+    if (kind !== "electorate" && kind !== "head_of_state" && !powers.some(({ by, body }) => by === id || body === id)) rank.set(id, last);
+  }
   const levels = [...new Set(rank.values())].sort((a, b) => a - b);
   const perRow = bodies.some(({ id }) => powers.filter(({ body }) => body === id).length > 2) ? COLUMNS.wordy : COLUMNS.usual;
   return levels.flatMap((level) => {

@@ -150,6 +150,11 @@
     letter-spacing: var(--track-head);
   }
 
+  /* What the drawing calls the party where there is no room for its name. */
+  .seat-list .seat-list__short {
+    color: var(--ink-3);
+  }
+
   .seat-list {
     margin: var(--s-6) 0 0;
     padding: 0;

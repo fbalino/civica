@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { SeatMeter } from "@/components/charts/inline";
 import { LocatorMap } from "@/components/charts/world";
 import { AnswerStrip } from "@/components/country/AnswerStrip";
@@ -5,6 +7,9 @@ import { ClassMark } from "@/components/country/ClassMark";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CountryMasthead } from "@/components/country/CountryMasthead";
+import { CountrySection } from "@/components/country/CountrySection";
+import { NameList } from "@/components/country/NameList";
+import { FigureSection } from "@/components/editorial/FigureSection";
 import { CountryTabBar } from "@/components/country/CountryTabBar";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
 import { Plate } from "@/components/Plate";
@@ -37,6 +42,12 @@ const AVALON: JurisdictionStatusPresentation = {
   includeInSovereignStateCounts: false,
   sources: [{ id: "un_member_states", label: JURISDICTION_STATUS_SOURCES.un_member_states.label, url: JURISDICTION_STATUS_SOURCES.un_member_states.url }],
 };
+const SAMPLE_CABINET = [
+  { name: "Ana Sample", role: "Vice President" },
+  { name: "Leo Example", role: "Economy and Finance" },
+  { name: "Mia Placeholder", role: "Public Health" },
+  { name: "Tom Specimen", role: "Labour and Social Security" },
+];
 const FLAGGED = directory.rows.filter(({ slug }) => ["andorra", "aruba", "barbados", "bermuda"].includes(slug)).map(({ slug, name, iso2 }) => ({ slug, name, iso2 }));
 
 const chamber = (name: string, total: number, green: number, union: number) => ({
@@ -46,6 +57,8 @@ const chamber = (name: string, total: number, green: number, union: number) => (
   parties: [{ id: "green", name: "Green List", seats: green }, { id: "union", name: "National Union", seats: union }],
 });
 const CHAMBERS = chamberAnswer([chamber("Senate", 31, 16, 9), chamber("House", 99, 48, 29)])!;
+
+const SPLIT = chamberAnswer([chamber("House", 99, 52, 40), chamber("Senate", 31, 9, 14)])!;
 
 const plate = <Plate src="/engravings/countries/ury.webp" darkSrc="/engravings/countries/ury-dark.webp" caption={engravingCaption("ury")} darkCaption={darkEngravingCaption("ury")} />;
 const figures = (
@@ -103,7 +116,7 @@ export const country: RegistryGroup = {
       name: "AnswerStrip",
       file: "src/components/country/AnswerStrip.tsx",
       purpose: "The four things a reader most often comes for, before anything else.",
-      rule: "Directly under the masthead, always four, always in this order: who governs, the last transfer of power, who controls the legislature, the next national election. An answer Civica does not hold says so. chamberAnswer() in src/lib/country writes the third one. The people and parties here are invented.",
+      rule: "Directly under the masthead, always four, always in this order: who governs, the last transfer of power, who controls the legislature, the next national election. An answer Civica does not hold says so. Where a head of state and a head of government are two people, both are named at one size. chamberAnswer() in src/lib/country writes the third one. The people and parties here are invented.",
       examples: [
         {
           state: "All four",
@@ -112,7 +125,7 @@ export const country: RegistryGroup = {
             <AnswerStrip
               answers={[
                 { question: "Who governs", answer: "Ana Sample", detail: "President, Green List. Head of state and head of government since March 1, 2025." },
-                { question: "Last transfer of power", answer: "March 1, 2025", detail: "From Luis Example of the National Union, after the 2024 election." },
+                { question: "Last change at the top", answer: "March 1, 2025", detail: "From Luis Example of the National Union, after the 2024 election." },
                 {
                   question: "Who controls the General Assembly",
                   answer: CHAMBERS.headline,
@@ -126,13 +139,32 @@ export const country: RegistryGroup = {
           ),
         },
         {
+          state: "Two people in the two highest posts, and a different leader in each chamber",
+          wide: true,
+          show: (
+            <AnswerStrip
+              answers={[
+                { question: "Who governs", answer: "Ana Sample", detail: "Prime Minister, Green List. Head of government since March 1, 2025.", also: { answer: "Leo Example", detail: "King. Head of state since June 4, 2001." } },
+                { question: "Last change at the top", answer: "March 1, 2025", detail: "Ana Sample became Prime Minister." },
+                {
+                  question: "Who controls the Parliament",
+                  answer: SPLIT.headline,
+                  figure: SPLIT.seats.map(({ id, party, held, total }) => <SeatMeter key={id} name={party} held={held} total={total} />),
+                  detail: SPLIT.detail,
+                },
+                { question: "Next national election", answer: "2029", detail: "The year is an estimate from the length of the term." },
+              ]}
+            />
+          ),
+        },
+        {
           state: "A place without a legislature or a national election",
           wide: true,
           show: (
             <AnswerStrip
               answers={[
                 { question: "Who governs", answer: "Sam Example", detail: "Administrator, appointed." },
-                { question: "Last transfer of power", answer: null },
+                { question: "Last change at the top", answer: null },
                 { question: "Who controls the legislature", answer: null, absence: "No legislature" },
                 { question: "Next national election", answer: null, absence: "No national elections" },
               ]}
@@ -195,8 +227,44 @@ export const country: RegistryGroup = {
       name: "CountryTabBar",
       file: "src/components/country/CountryTabBar.tsx",
       purpose: "The three pages of a country.",
-      rule: "Under the masthead, and then docked at the top edge, so a long page keeps its name. Each tab is a page with its own address, so this is links and not Tabs.",
+      rule: "Under the masthead, and then docked at the top edge, so a long page keeps its name. Each tab is a page with its own address, so this is links and not Tabs. On the first page the sections in COUNTRY_SECTIONS follow behind a rule, in the same strip.",
       examples: [{ state: "Nothing is current here, because this is not one of the three", wide: true, show: <CountryTabBar slug="uruguay" name="Uruguay" mark={{ color: "var(--class-lib)", round: true }} /> }],
+    },
+    {
+      name: "CountrySection",
+      file: "src/components/country/CountrySection.tsx",
+      purpose: "One part of a country's page, under a heavy rule and a large title.",
+      rule: "Its id and its place in the strip come from COUNTRY_SECTIONS. Kit figures with `beside`, and FigureSection, go straight inside. Every country has every part: where there is nothing on record, pass `absent` and the part takes one line.",
+      examples: [
+        {
+          state: "With a link to the rest",
+          wide: true,
+          show: (
+            <CountrySection id="sample-government" title="Government" more={<Link href="/country/uruguay/civica-data">Leaders in detail</Link>}>
+              <FigureSection title="The cabinet" notes={<p>Four posts, besides the two highest.</p>}>
+                <NameList people={SAMPLE_CABINET} />
+              </FigureSection>
+            </CountrySection>
+          ),
+        },
+        {
+          state: "Nothing on record, twice in a row",
+          wide: true,
+          show: (
+            <>
+              <CountrySection id="sample-legislature" title="Legislature" absent="No source on record names a legislature for the Avalon Isles." />
+              <CountrySection id="sample-elections" title="Elections" absent="No source on record dates an election for the Avalon Isles." />
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      name: "NameList",
+      file: "src/components/country/NameList.tsx",
+      purpose: "People and the posts they hold.",
+      rule: "For a cabinet or another list of posts, in the order of its source. About eight at first; the rest go in a Disclosure. For anything to compare or sort, use DataTable.",
+      examples: [{ state: "In as many columns as fit", wide: true, show: <NameList people={SAMPLE_CABINET} /> }],
     },
     {
       name: "CountryFlag",

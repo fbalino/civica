@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { editionWords } from "@/lib/factbook/reconcile/reader-language";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
-import { reconciliation } from "@/lib/content/site-state";
 import {
   darkEngravingCaption,
   engravingCaption,
@@ -22,26 +20,20 @@ import {
 } from "@/lib/seo/jsonld";
 import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
 import { CivicaAIDrawer } from "@/components/factbook/CivicaAIDrawer";
+import { locatorOf } from "@/components/charts/world/locator";
 import { LocatorMap } from "@/components/charts/world/LocatorMap";
-import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
-import { db } from "@/lib/db";
-import { getCurrentEntityNameForms } from "@/lib/i18n/name-form-store";
+import { factFormat } from "@/lib/factbook/reconcile/fact-format";
+import { getFactbookSections } from "@/lib/db/queries-factbook";
+import { readGovernment } from "@/lib/country/powers";
+import { systemInWords } from "@/lib/country/sentence";
 import { governmentInWords } from "@/lib/text/clean";
-import { getCountryGallery, wikimediaUrl } from "@/lib/data/country-photos";
-import { getCountryBounds } from "@/lib/data/country-bounds";
 import {
   countryHeroPhoto,
   territoryHeroPhoto,
 } from "@/lib/data/country-hero-photos";
-import { fallbackWithoutDatabase, rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/country.css";
-
-function galleryCaption(p: { caption: string; license?: string }): string {
-  const license =
-    p.license && p.license !== "Wikimedia Commons" ? ` · ${p.license}` : "";
-  return `${p.caption}${license} · Wikimedia Commons`;
-}
 
 export async function generateMetadata({
   params,
@@ -88,11 +80,13 @@ export default async function CountryLayout({
   const jurisdiction = await getJurisdictionBySlug(slug);
   if (!jurisdiction) notFound();
 
-  // The masthead's three reconciled facts.
+  // The masthead's reconciled facts.
   const headerFacts = await getCanonicalFactsForJurisdiction(jurisdiction.id, [
     "population_total",
     "gdp_ppp_usd_billions",
     "vdem_row",
+    "area_total_km2",
+    "life_expectancy_years",
   ]).catch(
     // A failed read aborts the cached render (PLT-033).
     fallbackWithoutDatabase(
@@ -106,37 +100,18 @@ export default async function CountryLayout({
 
   const regime = headerFacts["vdem_row"];
 
+  /** One of them as the page prints it. A total of zero is a rounded one. */
+  const shownFact = (key: "area_total_km2" | "life_expectancy_years") => {
+    const output = headerFacts[key];
+    const number = output?.canonical?.factValueNumeric;
+    return output && number ? { value: factFormat(key).value(number), source: factSourceRefOf(output, key) } : null;
+  };
+
+  // The Factbook tab reads the same sections, once for both.
+  const sections = await getFactbookSections(jurisdiction.id).catch(fallbackWithoutDatabase(() => []));
+  const system = systemInWords(readGovernment(sections.find(({ sectionName }) => sectionName === "government")?.sectionData));
+
   const govLabel = governmentInWords(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType);
-
-  // Gallery: Wikimedia photos + map assets. Slug lookup covers media for
-  // territory pages without changing reconciliation identity fields.
-  const gallery = getCountryGallery({
-    iso3: jurisdiction.iso3,
-    slug: jurisdiction.slug,
-  });
-  // alt="" (decorative): the lightbox renders `caption` as a visible caption
-  // immediately beside the enlarged image (FactbookLightbox.tsx), so a
-  // matching `alt` would announce the same sentence twice (DESIGN.md
-  // "Alternative text").
-  const mapImages: LightboxImage[] = gallery
-    ? gallery.mapImages.map((p) => ({
-        src: wikimediaUrl(p.file, 1200),
-        alt: "",
-        caption: galleryCaption(p),
-      }))
-    : [];
-  const photos: LightboxImage[] = gallery
-    ? gallery.photos.map((p) => ({
-        src: wikimediaUrl(p.file, 1200),
-        alt: "",
-        caption: galleryCaption(p),
-      }))
-    : [];
-
-  // Bounding box + centroid for the masthead's live interactive map (falls back
-  // to the static locator tile when a country has no bounds entry).
-  const bounds = getCountryBounds(jurisdiction.iso3);
-  const mapboxAvailable = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN);
 
   const engravingCode = jurisdiction.iso3
     ? jurisdiction.iso3.toLowerCase()
@@ -182,24 +157,6 @@ export default async function CountryLayout({
   // Structured data: Home → Countries & areas → {Name} breadcrumb, plus a
   // Country node only for the closed sovereign-state class and a neutral Place
   // for other sourced jurisdiction types. No extra DB query is required.
-  // EXP-029: stored, source-backed official name forms for the masthead.
-  // Absent forms stay absent — never derived from the English display name.
-  let officialNameForms: { value: string; languageTag: string }[] = [];
-  try {
-    const storedForms = await getCurrentEntityNameForms(
-      db,
-      "jurisdiction",
-      jurisdiction.id,
-    );
-    officialNameForms = storedForms
-      .filter((form) => form.nameRole === "official")
-      .map((form) => ({ value: form.value, languageTag: form.languageTag }));
-  } catch (error) {
-    // A failed read aborts the cached render (PLT-033). Without a configured
-    // database the masthead renders without source forms; nothing is implied.
-    rethrowDatabaseFailure(error);
-  }
-
   const countryPath = `/country/${slug}`;
   const seoNodes: JsonLdNode[] = [
     buildBreadcrumbList([
@@ -224,11 +181,12 @@ export default async function CountryLayout({
       <FactbookHeaderStrip
         slug={slug}
         countryName={jurisdiction.name}
-        officialNameForms={officialNameForms}
-        iso2={jurisdiction.iso2}
-        locator={<LocatorMap iso3={jurisdiction.iso3} name={jurisdiction.name} />}
+        locator={jurisdiction.iso3 && locatorOf(jurisdiction.iso3) ? <LocatorMap iso3={jurisdiction.iso3} name={jurisdiction.name} /> : null}
         regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row"), edition: editionWords(regime.canonical.upstreamVintageLabel)?.split(",")[0] ?? null } : null}
         governmentTypeLabel={govLabel}
+        system={system}
+        area={shownFact("area_total_km2")}
+        lifeExpectancy={shownFact("life_expectancy_years")}
         jurisdictionStatus={jurisdiction.jurisdictionStatus}
         population={jurisdiction.population}
         gdp={
@@ -249,31 +207,11 @@ export default async function CountryLayout({
               )
             : null
         }
-        mapImages={mapImages}
-        photos={photos}
-        bounds={bounds}
-        mapboxAvailable={mapboxAvailable}
         engravingSrc={countryHeroSrc}
         engravingDarkSrc={countryHeroDarkSrc}
         heroArtKind={photoHero ? (photoHero.kind ?? "watercolor") : "engraving"}
         heroCaption={heroCaption}
         heroDarkCaption={heroDarkCaption}
-        reconciliationNotice={
-          (headerFacts["population_total"]?.canonical &&
-            headerFacts["population_total"].canonical.sourceId !==
-              "cia_factbook") ||
-          (headerFacts["gdp_ppp_usd_billions"]?.canonical &&
-            headerFacts["gdp_ppp_usd_billions"].canonical.sourceId !==
-              "cia_factbook") ? (
-            <>
-              Some are reconciled across several sources, by{" "}
-              <Link href="/country/methodology/reconciliation">
-                Civica&rsquo;s methodology, {reconciliation.version.replace(/-beta$/, "")}
-              </Link>
-              {reconciliation.status === "beta" ? " (beta)" : null}.
-            </>
-          ) : null
-        }
       />
 
       {children}

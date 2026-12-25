@@ -43,7 +43,7 @@ for (const row of ATLAS_SURFACE_DATA_MATRIX.rows) {
 // The plan is what the Almanac draws, and the Factbook page draws the Almanac.
 const factbookPage = readFileSync("src/app/(reader)/country/[slug]/page.tsx", "utf8");
 assert.match(factbookPage, /<Almanac\b/, "the Factbook page no longer renders the Almanac");
-assert.match(readFileSync("src/components/almanac/Almanac.tsx", "utf8"), /buildAlmanac\(sections\)/, "the Almanac no longer builds its subjects from the plan");
+assert.match(readFileSync("src/components/almanac/Almanac.tsx", "utf8"), /buildAlmanac\(sections\b/, "the Almanac no longer builds its subjects from the plan");
 const factbookSubjects = new Set(ALMANAC_PLAN.map(({ id }) => id));
 for (const row of ATLAS_SURFACE_DATA_MATRIX.rows.filter(
   ({ id }) =>

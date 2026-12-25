@@ -2,16 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageSquareText } from "lucide-react";
+import { useLandedSection } from "@/hooks/useLandedSection";
 import { useHiddenEdges } from "@/hooks/useHiddenEdges";
+import { COUNTRY_SECTIONS } from "@/lib/country/sections";
 import { dispatchCivicaAsk } from "@/lib/shell/events";
 import { ClassMark } from "./ClassMark";
+
+/** The page itself comes first: above its first section, the reader is in none. */
+const TOP = "main-content";
+const PLACES = [TOP, ...COUNTRY_SECTIONS.map(({ id }) => id)];
 
 /**
  * The three pages of a country, in a strip that stays at the top edge and says
  * whose they are. It looks like `<SectionNav>` but moves between pages. A long
  * country page always keeps its name and the way to its other two in sight.
+ * On the first page its sections follow in the same strip, so a page never has
+ * two of them.
  */
 export function CountryTabBar({ slug, name, mark, ask = false }: {
   slug: string;
@@ -31,15 +39,41 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
     { href: `${base}/constitution`, label: "Constitution", active: pathname.startsWith(`${base}/constitution`) },
   ];
 
+  const landed = useLandedSection(PLACES);
+  const section = pathname === base && landed !== TOP ? landed : null;
+
+  // The masthead before the strip has gone: the reader is on the page itself.
+  const navRef = useRef<HTMLElement>(null);
+  const [docked, setDocked] = useState(false);
+  useEffect(() => {
+    const masthead = navRef.current?.previousElementSibling;
+    if (!masthead) return;
+    const watch = new IntersectionObserver(([entry]) => setDocked(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0));
+    watch.observe(masthead);
+    return () => watch.disconnect();
+  }, []);
+
   // After a long name the page being read can stand outside a phone's strip.
   useEffect(() => {
     const track = trackRef.current;
-    const link = track?.querySelector<HTMLElement>("[aria-current]");
-    if (track && link && link.offsetLeft + link.offsetWidth > track.clientWidth) track.scrollTo({ left: link.offsetLeft - track.clientWidth / 2 });
-  }, [pathname]);
+    if (!track) return;
+    const reading = track.querySelector<HTMLElement>('[aria-current="location"]');
+    if (reading) {
+      track.scrollTo({ left: reading.offsetLeft - (track.clientWidth - reading.offsetWidth) / 2 });
+      return;
+    }
+    // Between the masthead and the first section, a narrow strip starts on the sections of the page.
+    const sections = track.querySelector<HTMLElement>(".section-nav__within");
+    if (docked && sections && track.scrollWidth > track.clientWidth) {
+      track.scrollTo({ left: sections.offsetLeft - track.offsetLeft });
+      return;
+    }
+    const link = track.querySelector<HTMLElement>("[aria-current]");
+    track.scrollTo({ left: link && link.offsetLeft + link.offsetWidth > track.clientWidth ? link.offsetLeft - track.clientWidth / 2 : 0 });
+  }, [pathname, section, docked]);
 
   return (
-    <nav aria-label="Country sections" className="section-nav section-nav--country" {...attributes}>
+    <nav ref={navRef} aria-label="Country sections" className="section-nav section-nav--country" {...attributes}>
       <ul ref={trackRef} className="section-nav__track" onScroll={onScroll}>
         <li>
           <a href="#main-content" className="section-nav__lead">
@@ -54,6 +88,15 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
             </Link>
           </li>
         ))}
+        {pathname === base
+          ? COUNTRY_SECTIONS.map(({ id, label }, i) => (
+              <li key={id} className={i === 0 ? "section-nav__within" : undefined}>
+                <a href={`#${id}`} aria-current={id === section ? "location" : undefined}>
+                  {label}
+                </a>
+              </li>
+            ))
+          : null}
       </ul>
       {ask ? (
         <button type="button" className="section-nav__tool" aria-label={`Ask Civica AI about ${name}`} onClick={() => dispatchCivicaAsk("", { autoSend: false })}>

@@ -1,18 +1,91 @@
 @layer routes {
-  .country-factbook {
-    padding-top: var(--s-12);
+  /* The four answers stand right under the strip, as its first line. */
+  .country-page {
+    padding-top: 0;
   }
 
-  .country-factbook > h2 {
+  .country-record {
+    margin-top: var(--s-16);
+    font-size: var(--text-14);
+  }
+
+  .country-record__lead {
+    max-width: var(--width-text);
     margin: 0 0 var(--s-6);
-    padding-top: var(--s-4);
-    border-top: var(--stroke) solid var(--ink-1);
-    font-size: var(--text-40);
-    letter-spacing: var(--track-head);
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+    letter-spacing: var(--track-sub);
+    text-wrap: pretty;
   }
 
-  .editorial-section > .country-sources {
-    max-width: none;
+  /* A figure keeps its marks: none of them starts a line of its own. */
+  .country-record__figure {
+    white-space: nowrap;
+  }
+
+  .country-record__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .country-record__names {
+    display: grid;
+  }
+
+  /* A long name wraps as words, and its mark follows the last of them. */
+  .country-record__names .source-text {
+    display: inline;
+  }
+
+  .country-record__when {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .country-record__opens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+
+  .country-record__method {
+    display: grid;
+    gap: var(--s-1);
+    padding-top: var(--s-3);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .country-record__method > p {
+    margin: 0;
+  }
+
+  .country-prose {
+    columns: 2 22rem;
+    column-gap: var(--s-8);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
+  }
+
+  .country-prose > p {
+    margin: 0 0 var(--s-4);
+    max-width: var(--width-text);
+  }
+
+  .country-sources__title {
+    margin: var(--s-8) 0 var(--s-3);
+    font-size: var(--text-18);
+  }
+
+  .country-cite {
+    margin-top: var(--s-8);
+    scroll-margin-top: var(--s-4);
+  }
+
+  .country-sources {
+    margin: 0;
     padding: 0;
     columns: 20rem;
     column-gap: var(--s-10);

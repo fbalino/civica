@@ -1,0 +1,289 @@
+import { plainText, readSection } from "@/lib/almanac/read";
+
+/**
+ * Reads the few lines of the Factbook's Government section that a country page
+ * needs as data: who holds the two highest posts, how many seats a chamber
+ * has, and what the last presidential votes were. Everything else stays text.
+ * A line that does not have the expected shape is left out, never repaired.
+ */
+
+type Stored = Readonly<Record<string, unknown>>;
+
+const isRecord = (value: unknown): value is Stored => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** One field of a heading, as display text: `fieldOf(government, "Executive branch", "cabinet")`. */
+export function fieldOf(government: unknown, heading: string, field?: string): string | null {
+  const entry = isRecord(government) ? government[heading] : undefined;
+  if (!isRecord(entry)) return null;
+  const value = field === undefined ? entry : entry[field];
+  const text = isRecord(value) ? value.text : value;
+  return typeof text === "string" && text.trim() ? plainText(text) || null : null;
+}
+
+/** The same field as one line, for reading by pattern. */
+export const lineOf = (government: unknown, heading: string, field?: string): string | null =>
+  fieldOf(government, heading, field)?.replace(/\s+/g, " ") ?? null;
+
+const NUMERAL = /^[IVX]+$/;
+/** Small words inside a name: "Alexander van der Bellen". */
+const PARTICLE = /^(?:der|den|de|da|do|dos|das|del|of|al|bin|ibn)$/i;
+
+/** "Yamandú ORSI Martínez" as people write it. The Factbook prints the family name in capitals. */
+export function personInWords(name: string): string {
+  const words = name.split(" ");
+  return words
+    .map((word, i) => {
+      // "Charles III", but "XI Jinping" is a name.
+      if (i > 0 && i === words.length - 1 && NUMERAL.test(word)) return word;
+      if (i > 0 && PARTICLE.test(word) && word === word.toUpperCase()) return word.toLowerCase();
+      return word
+        .split("-")
+        .map((part) =>
+          /\p{Lu}{2}/u.test(part) && part === part.toUpperCase()
+            ? part.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase())
+            : part,
+        )
+        .join("-");
+    })
+    .join(" ");
+}
+
+/** The words of a name that the Factbook prints in capitals: the family name. */
+const familyName = (name: string) =>
+  personInWords(
+    name
+      .split(" ")
+      .map((word) => word.replace(/,$/, ""))
+      .filter((word) => word.length > 1 && /\p{L}{2}/u.test(word) && word === word.toUpperCase())
+      .join(" "),
+  );
+
+export const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** "1 March 2025" as 2025-03-01. Null for anything less exact. */
+export function isoDateOf(text: string): string | null {
+  const [, day, month, year] = text.match(/\b(\d{1,2}) ([A-Z][a-z]+) ((?:19|20)\d\d)\b/) ?? [];
+  const index = MONTHS.indexOf((month ?? "").toLowerCase());
+  return index < 0 ? null : `${year}-${String(index + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+export interface FactbookPost {
+  /** The post, in the source's words: "Crown Prince and Prime Minister". Empty where it prints the name alone. */
+  title: string;
+  person: string;
+  /** The day the source gives, or its month or year: "2025-03-01", "2025-09" or "1997". They compare as text. */
+  since: string | null;
+  /** The last day of the term, for posts the source gives a period: "2026-03-31". */
+  until: string | null;
+}
+
+/** The words a post can end with, as the Factbook prints them. */
+const POST = new Set(["President", "Minister", "King", "Queen", "Emperor", "Sultan", "Amir", "Emir", "Prince", "Co-prince", "Duke", "Chancellor", "Premier", "Governor", "Administrator", "Executive", "Pope", "Chair", "Chairperson", "Chairman", "Chairwoman", "State", "Council", "Government", "Assembly", "Ministers", "Polynesia", "China", "Spain", "Taoiseach", "Mayor", "Leader", "Confederation", "Presidency", "Regent", "Homeland", "Forces", "City"]);
+/** A rank before the name. It is no part of either. */
+const RANK = /^(?:Gen|Capt|Col|Sr|Dr)\.$|^(?:Sir|General|Air|Vice-Marshal)$/;
+const inCapitals = (word: string) => /\p{Lu}{2}/u.test(word) && word === word.toUpperCase();
+/** Small words of a name: "Abd al-Fattah", "Ousmane ould Sample". */
+const INSIDE_NAME = /^(?:al|el|bin|ibn|ibni|bint|der|den|de|da|do|dos|das|del|di|du|van|von|la|le|ould|and|of|the|y|e)$|^(?:al|el|d|o)[-’']/i;
+
+/** Whether the words can be a person's name, and nothing else of the sentence came along. */
+export const isName = (words: string) => {
+  const each = words.split(" ");
+  return each.length <= 9 && words.length <= 60 && /\p{L}{2}/u.test(words) && /^\p{Lu}/u.test(words) && each.every((word) => /^[“(]?\p{Lu}/u.test(word) || INSIDE_NAME.test(word)) && !/\b(?:for|Affairs|Commission|Committee|Council|Minister|President|Assembly|Presidency)\b/.test(words);
+};
+
+/**
+ * "Crown Prince and Prime Minister MUHAMMAD bin Salman" as its title and its
+ * name. The title ends with its last known word before the family name, which
+ * the source prints in capitals. A line without a title is only a name.
+ */
+function titleAndName(who: string): { title: string; name: string } | null {
+  const words = who.split(" ");
+  const first = words.findIndex((word) => POST.has(word));
+  if (first < 0) return { title: "", name: who };
+  const family = words.findIndex((word, i) => i > first && inCapitals(word));
+  const before = family < 0 ? words.length : family;
+  let end = words.reduce((last, word, i) => (i < before && POST.has(word) ? i : last), first) + 1;
+  // "Secretary of State for Foreign and Political Affairs".
+  const remit = words.slice(end).join(" ").match(/^for (?:[A-Z][a-z]+ |and )+Affairs(?= )/)?.[0];
+  if (remit) end += remit.split(" ").length;
+  // "King Sultan IBRAHIM": the second is a style the king had before.
+  if (words[end - 2] === "King" && words[end - 1] === "Sultan") end -= 1;
+  const title = words.slice(0, end).join(" ");
+  while (RANK.test(words[end] ?? "")) end += 1;
+  const name = words.slice(end).join(" ");
+  return name ? { title, name } : null;
+}
+
+function whenIn(text: string): string | null {
+  const day = isoDateOf(text);
+  if (day) return day;
+  const [, month, year] = text.match(/(?:\b([A-Z][a-z]+) )?\b((?:19|20)\d\d)\b/) ?? [];
+  if (!year) return null;
+  const index = MONTHS.indexOf((month ?? "").toLowerCase());
+  return index < 0 ? year : `${year}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/** Null when the source names nobody, says the post is vacant, or gives a deputy in its place. */
+export function postOf(government: unknown, field: "chief of state" | "head of government"): FactbookPost | null {
+  const text = lineOf(government, "Executive branch", field);
+  if (!text || /\bvacant\b/i.test(text)) return null;
+  const until = text.match(/\(for the period [^)]*?[-–] ?(\d{1,2} [A-Z][a-z]+ \d{4})\)/)?.[1];
+  const line = text.replace(/\s*\((?!since\b)[^)]*\)/g, "").trim().split(/\s*[;,]/)[0];
+  const [who, since = ""] = line.split(/\s*\(since /);
+  const read = titleAndName(who.replace(/^co-chiefs of state /, ""));
+  if (!read || /^(?:Vice|Deputy)\b/.test(read.title) || !isName(read.name)) return null;
+  return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null };
+}
+
+export interface FactbookChamber {
+  /** In English, as the source gives it first. */
+  name: string;
+  seats: number;
+  /** Only when the source says how all of them are filled. */
+  filled: "directly" | "indirectly" | "by appointment" | null;
+  /** Seats the source says voters fill directly. */
+  direct: number;
+  /** The source's words when they are filled in several ways: "15 directly elected; 7 appointed". */
+  mix: string | null;
+  term: string | null;
+  women: string | null;
+  slot: "lower" | "upper" | "only";
+}
+
+const CHAMBERS = [
+  ["Legislative branch - lower chamber", "lower"],
+  ["Legislative branch - upper chamber", "upper"],
+  ["Legislative branch", "only"],
+] as const;
+
+/** The anchor of the Factbook's own list of parties and seats in the Almanac, when it has one. */
+export function partyListAnchor(government: unknown): string | null {
+  for (const [heading] of CHAMBERS) {
+    if (!lineOf(government, heading, "parties elected and seats per party")) continue;
+    const entry = readSection("government", government).find(({ name }) => name === heading.toLowerCase());
+    return entry ? `#${entry.id}` : null;
+  }
+  return null;
+}
+
+/** A name without its local form: "General Assembly (Asamblea General)", or "Parlement - Parliament". */
+export function englishName(name: string): string {
+  // "Cocos (Keeling) Islands Shire Council" keeps its brackets: they stand inside the name.
+  const parts = name.replace(/\s*\(.*\)$/, "").replace(/^The /, "").replace(/ or \p{Lu}[\p{L}]*$/u, "").split(/ [-–] /);
+  const own = (parts.find((part) => /\b(?:Parliament|Assembly|Congress|Council)\b/.test(part)) ?? parts[0]).trim();
+  // A few entries give the name in French alone.
+  return own.replace(/^Parlement\b.*$/, "Parliament").replace(/^Législature nationale$/, "National Legislature");
+}
+
+export function chambersOf(government: unknown): FactbookChamber[] {
+  return CHAMBERS.flatMap(([heading, slot]): FactbookChamber[] => {
+    const seats = lineOf(government, heading, "number of seats");
+    const name = lineOf(government, heading, slot === "only" ? "legislature name" : "chamber name");
+    const count = Number(seats?.match(/^[\d,]+/)?.[0].replaceAll(",", ""));
+    if (!seats || !name || !(count > 0)) return [];
+    const how = seats.match(/^[\d,]+ \((?:all )?(directly elected|indirectly elected|appointed)\)$/)?.[1];
+    // The Holy See's commission is its cabinet too, and only that line says who fills it.
+    const named = !how && lineOf(government, "Executive branch", "cabinet")?.startsWith(`${englishName(name)} appointed by `) ? "appointed" : how;
+    const mix = seats.match(/\(([^)]*\d[^)]*)\)$/)?.[1] ?? null;
+    return [
+      {
+        direct: how === "directly elected" ? count : Number(mix?.match(/(\d[\d,]*) directly elected/)?.[1].replaceAll(",", "") ?? 0),
+        mix,
+        name: englishName(name),
+        seats: count,
+        filled: named === "directly elected" ? "directly" : named === "indirectly elected" ? "indirectly" : named === "appointed" ? "by appointment" : null,
+        term: lineOf(government, heading, "term in office"),
+        women: lineOf(government, heading, "percentage of women in chamber"),
+        slot,
+      },
+    ];
+  });
+}
+
+export interface CandidateShare {
+  id: string;
+  name: string;
+  /** Family name, for small screens. */
+  short: string;
+  party: string | null;
+  /** Percent of the vote, as printed. */
+  share: number;
+  /** The source's own remainder: "other", or votes for nobody. */
+  remainder: boolean;
+}
+
+export interface PresidentialVote {
+  year: number;
+  /** The office as the source names it: "president", or "governor" in some territories. */
+  office: string;
+  /** The first round, or the only one. */
+  first: CandidateShare[];
+  runoff: CandidateShare[] | null;
+  /** Id of the person the source says was elected. */
+  elected: string | null;
+}
+
+const idOf = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** "A (X) 46.2%, B (Y) 28.2%, other 8.7%". Null unless every word of the list is accounted for. */
+function sharesIn(list: string): CandidateShare[] | null {
+  const shares: CandidateShare[] = [];
+  const rest = list.replace(/\s*[,;]?\s*([^%()]+?)\s*(?:\(([^)]*)\))?\s*(\d+(?:\.\d+)?)\s?%/gy, (_, name: string, party: string | undefined, share: string) => {
+    const words = name.trim();
+    const nobody = words.match(/^(others?|invalid|neither|blank|none)\b/i)?.[1];
+    const remainder = nobody !== undefined;
+    const shown = nobody ? `${nobody.charAt(0).toUpperCase()}${nobody.slice(1).toLowerCase()}` : personInWords(words);
+    shares.push({
+      id: idOf(nobody ?? words),
+      name: shown,
+      short: remainder ? shown : familyName(words) || shown,
+      party: party?.trim() || null,
+      share: Number(share),
+      remainder,
+    });
+    return "";
+  });
+  const sum = shares.reduce((total, { share }) => total + share, 0);
+  const people = shares.filter(({ remainder }) => !remainder);
+  const honest = people.length >= 2 && sum <= 100.5 && new Set(shares.map(({ id }) => id)).size === shares.length && people.every(({ name }) => /\p{L}{2}/u.test(name) && !/\d/.test(name));
+  return honest && /^[\s.,;]*$/.test(rest) ? shares : null;
+}
+
+/**
+ * The presidential votes whose shares the Factbook prints in full, newest
+ * first. Votes inside a parliament or an electoral college are not among them.
+ */
+export function presidentialVotes(government: unknown): PresidentialVote[] {
+  const text = lineOf(government, "Executive branch", "election results");
+  if (!text) return [];
+  const parts = text.split(/(?:^|\s)((?:19|20)\d\d)\s?:\s*/).slice(1);
+  const votes: PresidentialVote[] = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const body = parts[i + 1].replace(/;?\s*note\s*[-–:].*$/i, "").trim();
+    const [, winner, office] = body.match(/^(.+?) (?:re)?elected (president|governor)\b/) ?? [];
+    if (!winner) continue;
+    const listAfter = (label: RegExp) => {
+      const found = body.match(new RegExp(`; percent(?:age)? of (?:the )?(?:popular |valid )?votes?(?: cast)?${label.source} ?- ?(.+?)(?=; percent(?:age)? of|$)`));
+      return found ? sharesIn(found[1]) : null;
+    };
+    const one = listAfter(/ in (?:the )?first round/);
+    const two = listAfter(/ in (?:the )?second round/);
+    const only = listAfter(/(?: in one round)?/);
+    // A runoff without its first round, or the other way round, is half a story: it is left to the text.
+    const known = new Set(one?.map(({ id }) => id));
+    const joined = two?.every(({ id, remainder }) => remainder || known.has(id));
+    const rounds = one && two && joined ? { first: one, runoff: two } : only && !/second round|runoff/.test(body) ? { first: only, runoff: null } : null;
+    if (!rounds) continue;
+    const last = rounds.runoff ?? rounds.first;
+    const wanted = idOf(winner);
+    votes.push({ year: Number(parts[i]), office, ...rounds, elected: last.find(({ id }) => id === wanted)?.id ?? null });
+  }
+  return votes.sort((a, b) => b.year - a.year);
+}
+
+/** The days of the newest vote's rounds, when the source prints them: "27 October 2024, with a runoff on 24 November 2024". */
+export function presidentialVoteDates(government: unknown): { first: string; runoff: string | null } | null {
+  const text = lineOf(government, "Executive branch", "most recent election date");
+  const [, first, runoff] = text?.match(/^(\d{1,2} [A-Z][a-z]+ \d{4})(?:,? (?:with a )?(?:a )?runoff(?: held)?(?: on)? (\d{1,2} [A-Z][a-z]+ \d{4}))?/) ?? [];
+  return first ? { first, runoff: runoff ?? null } : null;
+}

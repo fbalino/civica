@@ -28,15 +28,25 @@ function useUnfold() {
 }
 
 /**
- * Text that keeps two lines until a reader asks for the rest. Only for text
- * that is always longer than that. Without scripts and on paper it is whole.
+ * Text that keeps two lines until a reader asks for the rest. Where two lines
+ * hold all of it there is nothing to ask for, so no button. Without scripts
+ * and on paper it is whole.
  */
 export function LongText({ children, name }: { children: ReactNode; /** What the text is about, for the button's name. */ name: string }) {
   const { ref, open, toggle } = useUnfold();
   const id = useId();
+  const body = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(false);
+  useEffect(() => {
+    const text = body.current;
+    if (!text || open) return;
+    const sizes = new ResizeObserver(() => setFits(text.scrollHeight <= text.clientHeight + 1));
+    sizes.observe(text);
+    return () => sizes.disconnect();
+  }, [open]);
   return (
-    <div ref={ref} className="long-text" data-unfolds="" data-open={open ? "" : undefined}>
-      <div id={id} className="long-text__body">{children}</div>
+    <div ref={ref} className="long-text" data-unfolds="" data-open={open ? "" : undefined} data-fits={fits && !open ? "" : undefined}>
+      <div ref={body} id={id} className="long-text__body">{children}</div>
       <button type="button" className="long-text__more" aria-expanded={open} aria-controls={id} aria-label={`${open ? "Show less" : "Show all"}: ${name}`} onClick={toggle}>
         {open ? "Show less" : "Show all"}
       </button>
@@ -46,10 +56,11 @@ export function LongText({ children, name }: { children: ReactNode; /** What the
 
 /**
  * Part of a page that opens on request, under a button that says what is in it.
- * `when="phone"` folds it only on a phone. Without scripts and on paper it is open.
+ * `when="narrow"` folds it only on phones and tablets, where one column makes a
+ * long page twice as long. Without scripts and on paper it is open.
  */
 export function Unfold({ when = "always", heading, name, closedLabel, openLabel = closedLabel, about, children }: {
-  when?: "always" | "phone";
+  when?: "always" | "narrow";
   /** The heading level of the part, when the button is its heading. */
   heading?: 4 | 5;
   /** That heading alone, without the count beside it, for a search. */

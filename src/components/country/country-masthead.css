@@ -105,6 +105,7 @@
     color: var(--ink-3);
     font-size: var(--text-13);
     font-weight: var(--weight-text);
+    white-space: nowrap;
   }
 
   .masthead__summary {
@@ -118,7 +119,6 @@
   .masthead__summary--first {
     margin-top: 0;
     color: var(--ink-1);
-    font-weight: var(--weight-head);
   }
 
   .masthead__summary > p::first-letter {
@@ -166,8 +166,18 @@
       gap: 0;
     }
 
+    /* The map keeps to the side, so the answers under the masthead come sooner. */
+    .masthead__text:has(> .masthead__locator) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s-4);
+    }
+
+    .masthead__locator {
+      width: 4.5rem;
+    }
+
     .masthead__plate {
-      margin-top: var(--s-8);
+      margin-top: var(--s-6);
     }
 
     .masthead__summary {

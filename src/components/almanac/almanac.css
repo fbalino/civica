@@ -480,6 +480,10 @@
       display: block;
     }
 
+    .long-text[data-fits] > .long-text__more {
+      display: none;
+    }
+
     .unfold[data-when="always"] .unfold__button {
       display: flex;
       align-items: baseline;
@@ -621,9 +625,9 @@
     }
   }
 
-  /* A phone opens each subject on its main figures; the rest is one tap away. */
-  @media screen and (scripting: enabled) and (max-width: 767px) {
-    .unfold[data-when="phone"] > .unfold__button {
+  /* Phones and tablets open each subject on its main figures; the rest is one tap away. */
+  @media screen and (scripting: enabled) and (max-width: 960px) {
+    .unfold[data-when="narrow"] > .unfold__button {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -635,7 +639,7 @@
       font-weight: var(--weight-label);
     }
 
-    .unfold[data-when="phone"]:not([data-open]) > .unfold__body {
+    .unfold[data-when="narrow"]:not([data-open]) > .unfold__body {
       display: none;
     }
   }

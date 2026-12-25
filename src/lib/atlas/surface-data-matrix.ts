@@ -898,6 +898,61 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
   }),
   ...factbookRows,
   row({
+    id: "country.opening",
+    kind: "country_module",
+    route: "/country/[slug]",
+    renderer: "src/app/(reader)/country/[slug]/page.tsx",
+    dataAccess: [
+      { symbol: "getLeaderTimeline", file: "src/lib/db/queries-government.ts" },
+      { symbol: "getLegislatureForJurisdiction", file: "src/lib/factbook/legislature.ts" },
+      { symbol: "getLegislatureContext", file: "src/lib/db/queries-legislature.ts" },
+      { symbol: "getCountryElections", file: "src/lib/db/queries-elections.ts" },
+      { symbol: "getIndicatorHistoryForCountry", file: "src/lib/db/queries-indicators.ts" },
+      { symbol: "getGovernanceEvidence", file: "src/lib/db/queries-governance-evidence.ts" },
+      { symbol: "getCanonicalFactsForJurisdiction", file: "src/lib/factbook/reconcile/api.ts" },
+      { symbol: "getFactbookSections", file: "src/lib/db/queries-factbook.ts" },
+    ],
+    storage: [
+      "government_bodies/offices/terms/persons",
+      "legislature_parties/party_composition_runs",
+      "elections/election_results",
+      "indicator_history",
+      "ci_research_panel_rows",
+      "country_facts",
+      "country_factbook_sections.government/introduction",
+    ],
+    fields: [
+      "who governs and since when",
+      "powers the Factbook states",
+      "cabinet, courts, constitution",
+      "seats by party",
+      "presidential votes and election dates",
+      "five publisher-native measures",
+      "facts with several measurements",
+    ],
+    provenance: [
+      "Numbered notes name each publisher, edition, and day read; lettered notes say what Civica calculated; reconciled figures open their full source comparison.",
+    ],
+    coverage: [
+      "All 253 places. Powers are drawn only from closed phrases of the Factbook; any other clause stays in its own words.",
+    ],
+    states: serverStates({
+      empty:
+        "A part with nothing on record keeps its address and says so in one line; a failed read aborts the cached render, or shows a notice without a database.",
+    }),
+    tests: [
+      "src/lib/country/powers.test.ts",
+      "src/lib/country/factbook-government.test.ts",
+      "src/lib/country/leaders.test.ts",
+      "src/lib/country/country-page.test.ts",
+    ],
+    testGap: null,
+    owner: "Country Factbook",
+    releaseRelation: "excluded_surface_only",
+    releaseReason:
+      "Party seats, elections, and publisher indices carry their own terms and stay out of the Atlas export; the page is presentation only.",
+  }),
+  row({
     id: "country.factbook.sources-and-citation",
     kind: "country_module",
     route: "/country/[slug]",
