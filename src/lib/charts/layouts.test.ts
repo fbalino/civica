@@ -192,8 +192,10 @@ test("the readout never covers the chart's own words", () => {
   assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, words: [everywhere] }), { left: 96, top: 410, docked: true });
 });
 
-test("on a phone the readout docks under the chart, or at the edge of the screen when that is off it", () => {
+test("on a phone the readout docks under the chart, over it, or at the edge of the screen", () => {
   assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, docked: true }), { left: 0, top: 410, docked: true });
   assert.deepEqual(placeReadout(dotAt(100, 200), bubble, { ...paper, end: 1400, docked: true }), { left: 0, top: 530, docked: true });
+  const above = { ...paper, room: { ...paper.room, top: -200 }, end: 580, docked: true };
+  assert.deepEqual(placeReadout(dotAt(100, 200), bubble, above), { left: 0, top: -70, docked: true });
   assert.deepEqual(placeReadout(dotAt(100, 560), bubble, { ...paper, end: 1400, docked: true }), { left: 0, top: 10, docked: true });
 });

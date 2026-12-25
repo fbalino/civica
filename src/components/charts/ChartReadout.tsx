@@ -33,7 +33,10 @@ const relativeTo = (origin: DOMRect, { left, right, top, bottom }: DOMRect): Box
   bottom: bottom - origin.top,
 });
 
-/** Where everything stands now: the marks on screen, and the words a readout must not cover. */
+/** What the rows of a chart draw. A reader compares them, so a reading of one row must not lie on another. */
+const ROW_MARKS = ".chart-row .chart-dot, .chart-row .chart-bar--fill";
+
+/** Where everything stands now: the marks on screen, and the words and rows a readout must not cover. */
 function measure(root: HTMLElement, ids: ReadonlySet<string>): { hits: HitBox[]; words: Box[] } {
   const origin = root.getBoundingClientRect();
   const zones = new Map<Element, Box>();
@@ -55,6 +58,7 @@ function measure(root: HTMLElement, ids: ReadonlySet<string>): { hits: HitBox[];
     const box = range.getBoundingClientRect();
     if (box.width > 0) words.push(relativeTo(origin, box));
   }
+  for (const element of root.querySelectorAll(ROW_MARKS)) words.push(relativeTo(origin, element.getBoundingClientRect()));
   return { hits, words };
 }
 

@@ -76,7 +76,12 @@
   container: world / inline-size;
 }
 
-.world-pane:focus-visible {
+.world-scroller:focus-visible {
+  outline: none;
+}
+
+/* On the pane, because the scroller fades at its edges and would fade the ring too. */
+.world-pane:has(> .world-scroller:focus-visible) {
   outline: var(--chart-line) solid var(--color-accent);
   outline-offset: var(--space-3);
 }

@@ -858,6 +858,10 @@ span.chart-layer {
   .chart-stage [data-mark] {
     transition: opacity var(--chart-quick) var(--chart-ease-out);
   }
+
+  .chart-label[data-on-fill] {
+    transition: color var(--chart-base) var(--chart-ease-out);
+  }
 }
 
 /* ── How a drawing builds itself ───────────────────────────────────── */
@@ -911,6 +915,12 @@ span.chart-layer {
   --chart-enter: chart-sweep;
   --chart-enter-time: var(--chart-draw);
   --chart-enter-ease: var(--chart-ease-in-out);
+}
+
+/* A name printed on a fill is there before the fill: until then it takes the page's own ink. */
+[data-motion] .chart-label[data-on-fill] {
+  color: var(--color-text-primary);
+  text-shadow: var(--chart-halo);
 }
 
 @keyframes chart-fade {

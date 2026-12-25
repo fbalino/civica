@@ -200,7 +200,7 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const current = reading?.iso3 ?? start();
     if (!current) return;
     if (isDirection(event.key)) {
@@ -226,11 +226,6 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
     <div
       ref={paneRef}
       className="world-pane"
-      role={interactive ? "application" : "group"}
-      aria-label={label}
-      aria-roledescription={interactive ? "interactive map" : undefined}
-      aria-describedby={interactive ? hintId : undefined}
-      tabIndex={interactive ? 0 : undefined}
       {...(view === "world" ? edges : null)}
       style={{
         "--world-min": `${WORLD_MIN_WIDTH}px`,
@@ -243,14 +238,24 @@ export function MapStage({ label, places, groups, groupOf, view, isolated, centr
       onPointerMove={onPointerMove}
       onPointerLeave={close}
       onClick={(event) => onSelect(countryAt(event, TOUCH_REACH))}
-      onKeyDown={onKeyDown}
-      onFocus={(event) => {
-        const first = event.target === event.currentTarget && event.currentTarget.matches(":focus-visible") ? start() : undefined;
-        if (first) read(first);
-      }}
-      onBlur={close}
     >
-      <div ref={scrollerRef} className="world-scroller" data-view={view} onScroll={onScroll}>
+      <div
+        ref={scrollerRef}
+        className="world-scroller"
+        data-view={view}
+        role={interactive ? "application" : "group"}
+        aria-label={label}
+        aria-roledescription={interactive ? "interactive map" : undefined}
+        aria-describedby={interactive ? hintId : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        onScroll={onScroll}
+        onKeyDown={onKeyDown}
+        onFocus={(event) => {
+          const first = event.currentTarget.matches(":focus-visible") ? start() : undefined;
+          if (first) read(first);
+        }}
+        onBlur={close}
+      >
         <div ref={canvasRef} className="world-canvas">
           <svg className="world-svg" viewBox={`0 0 ${PLANE_WIDTH} ${PLANE_HEIGHT}`} aria-hidden="true" focusable="false">
             <HatchPattern id={hatchId} scale={PLANE_WIDTH / (interactive ? canvasWidth(view, paneWidth) : HATCH_PIXELS)} />

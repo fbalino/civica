@@ -112,6 +112,20 @@ test("tick labels stand at their values, and a gridline goes where its label goe
   assert.deepEqual(lines, labels.map(({ at, layouts }) => ({ at, layouts })));
 });
 
+test("a shaded stretch and the names at line ends stand where they are asked to", () => {
+  const html = render(
+    h(Plot, {
+      height: 200,
+      spans: [{ kind: "period", from: 20, to: 45, label: "Period" }],
+      endLabels: [{ key: "a", label: "Aland", y: 25, color: "red" }, { key: "b", label: "Borduria", y: 27, color: "red" }],
+      children: null,
+    }),
+  );
+  assert.match(html, /data-kind="period" style="left:20%;width:25%"/);
+  // 25 and 27 of 200 pixels are 4 apart; two lines of 16 need 16, shared evenly around 52.
+  assert.deepEqual([...html.matchAll(/class="chart-end-label" style="--chart-y:([\d.]+)%/g)].map(([, y]) => Number(y)), [22, 30]);
+});
+
 test("a rule stands at its value and is named under the rows", () => {
   const html = render(h(RowPlot, { x: { scale: x }, rows: [row("a", 7)], rule: { at: x(4), label: "Threshold, 4" } }));
   assert.match(html, /<g class="chart-rule"><line x1="40%" x2="40%"/);

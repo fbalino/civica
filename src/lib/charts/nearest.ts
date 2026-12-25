@@ -61,11 +61,11 @@ const TALL = 96;
  * beside its mark where it covers none of the chart's words: above a mark,
  * below it, or to its side; beside a mark as tall as the plot. Where every
  * place would cover a name, a number or an axis, and always on a phone, it
- * docks under the chart, or at the edge of the screen when the chart is
- * taller than that.
+ * docks under the chart, or over it when the screen ends there. A chart that
+ * fills the whole screen leaves only the edge of the screen.
  *
- * `room` is the visible area, `words` the boxes of the chart's own text and
- * `end` the lower edge of the chart.
+ * `room` is the visible area, `words` the boxes it must not cover and `end` the
+ * lower edge of the chart, whose upper edge is 0.
  */
 export function placeReadout(
   mark: Box,
@@ -93,8 +93,9 @@ export function placeReadout(
     return words.every((word) => word.right <= left || word.left >= right || word.bottom <= top || word.top >= bottom);
   });
   if (free) return { ...free, docked: false };
-  const under = Math.min(end + GAP, room.bottom - readout.height - GAP);
+  const [over, foot] = [-GAP - readout.height, room.bottom - readout.height - GAP];
   // At the foot of the screen it would hide a mark that is read there.
-  const top = under < mark.bottom + GAP && under + readout.height > mark.top - GAP && under < end ? room.top + GAP : under;
+  const edge = foot < mark.bottom + GAP && foot + readout.height > mark.top - GAP ? room.top + GAP : foot;
+  const top = end + GAP <= foot ? end + GAP : over >= room.top ? over : edge;
   return { left: docked ? 0 : within(mark.left), top: Math.round(top), docked: true };
 }

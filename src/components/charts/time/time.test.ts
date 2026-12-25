@@ -420,6 +420,7 @@ test("a sparkline says its first and last value, and has no tab stop", () => {
 test("a sparkline keeps the given years and range, so rows compare", () => {
   const html = render(h(Sparkline, { label: "Score", points: [{ year: 2010, value: 50 }, { year: 2011, value: 100 }], years: [2000, 2020], range: [0, 100] }));
   assert.match(html, /d="M50(\.\d+)? 50L55(\.\d+)? 0"/);
+  assert.match(html, /<circle class="chart-dot" cx="55[\d.]*%" cy="0%" r="3"/, "the last value ends the line");
 });
 
 test("a sparkline is not joined across an empty year", () => {

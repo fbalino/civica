@@ -5,6 +5,7 @@ import {
   CHART_CATEGORICAL,
   CHART_CONTEXT,
   CHART_DIVERGING,
+  CHART_FAINT,
   CHART_INTERVAL,
   CHART_NEUTRAL,
   CHART_PARTY,
@@ -51,6 +52,7 @@ export function PaletteSection() {
           { color: CHART_NEUTRAL, label: "Value" },
           { color: CHART_SELECTED, label: "Selected" },
           { color: CHART_CONTEXT, label: "Context" },
+          { color: CHART_FAINT, label: "Crowd behind names" },
           { color: CHART_INTERVAL, label: "Interval" },
         ]}
       />

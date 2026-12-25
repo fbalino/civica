@@ -156,7 +156,8 @@ const calendar = (contests: Contest[]) =>
 
 test("a day is a dot, a month is a bar as long as the month, a year is never drawn", () => {
   const day = calendar([contest("Aland", "2028-01-01")]);
-  assert.match(day, /<circle/);
+  // The 366th of 731 days, drawn at its middle.
+  assert.match(day, /<circle class="chart-dot" cx="50%"/);
   assert.doesNotMatch(day, /<rect/);
   const month = calendar([contest("Aland", "2028-01")]);
   assert.match(month, /<rect[^>]*x="49\.93%" width="4\.24%"/);

@@ -486,6 +486,11 @@
   border-left-color: var(--chart-selected);
 }
 
+/* While one body is read, the lines of the others step back. */
+.chart-stage[data-reading] :is(.govmap-track, .govmap-riser, .govmap-pass, .govmap-rail, .govmap-arrival > .govmap-arrow):not([data-active], [data-active] > *) {
+  opacity: var(--chart-dimmed);
+}
+
 .govmap-body[data-active] {
   border-color: var(--chart-selected);
 }

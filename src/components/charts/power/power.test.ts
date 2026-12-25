@@ -121,6 +121,7 @@ test("each round stacks to one hundred, the finalists from opposite ends and the
   const bars = (column: string) => [...column.matchAll(/ y="([\d.]+)%" height="([\d.]+)%"[^>]*data-mark="(\w)"/g)].map(([, y, height, id]) => [id, Number(y), Number(height)]);
   assert.deepEqual(bars(first), [["o", 0, 46.2], ["j", 46.2, 16.9], ["x", 63.1, 8.7], ["d", 71.8, 28.2]]);
   assert.deepEqual(bars(runoff), [["o", 0, 52.1], ["d", 52.1, 47.9]]);
+  assert.match(html, /<path class="chart-area rounds__band"[^>]* d="M0 71\.8C50 71\.8 50 52\.1 100 52\.1V100C50 100 50 100 0 100Z"[^>]* data-mark="d"/);
 });
 
 test("shares that cannot be right are not drawn", () => {
@@ -162,6 +163,16 @@ test("everything a government map draws is also in its table", () => {
   }));
   assert.match(tableOf(html), /Assembly The electorate elects Five-year terms; Senate: 31 seats; House: 99 seats/);
   assert.match(html, /<div style="flex-grow:31"><b>31<\/b>/);
+});
+
+test("boxes and lines stand where the layout puts them", () => {
+  const html = render(h(GovernmentMap, {
+    ...text,
+    bodies: [{ id: "e", kind: "electorate", name: "Voters" }, { id: "p", kind: "executive", name: "President" }, { id: "a", kind: "legislature", name: "Assembly" }],
+    powers: [{ by: "e", verb: "elects", body: "p" }, { by: "e", verb: "elects", body: "a" }],
+  }));
+  assert.deepEqual([...html.matchAll(/<div class="govmap-cell" style="margin-left:([\d.]+)%;width:([\d.]+)%">/g)].map(([, left, width]) => [Number(left), Number(width)]), [[0, 100], [0, 47.5], [52.5, 47.5]]);
+  assert.deepEqual([...html.matchAll(/<div class="govmap-arrival"[^>]*margin-left:([\d.]+)%/g)].map(([, left]) => Number(left)), [1.5, 54]);
 });
 
 test("advice does not fill a body", () => {
