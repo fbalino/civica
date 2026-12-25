@@ -112,9 +112,9 @@ test.describe("source/provenance (QA-010)", () => {
   }) => {
     await page.goto(`/country/${SAMPLE_COUNTRY_SLUG}`);
     // SourceDot renders role="img" aria-label="Source: <label>, <date>".
-    await expect(page.locator(".source-mark a").first()).toBeVisible();
-    const lost = await page.evaluate(() => [...document.querySelectorAll('.source-mark a, .source-line a[href^="#"]')].map((link) => link.getAttribute("href")!).filter((href) => !document.querySelector(`#sources [id="${href.slice(1)}"]`)));
-    expect(lost).toEqual([]);
+    const dots = page.getByRole("img", { name: /^Source:/ });
+    await expect(dots.first()).toBeVisible();
+    expect(await dots.count()).toBeGreaterThan(0);
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
@@ -124,9 +124,9 @@ test.describe("source/provenance (QA-010)", () => {
     errors,
   }) => {
     await page.goto(`/country/${SAMPLE_COUNTRY_SLUG}/civica-data`);
-    const dots = page.getByRole("img", { name: /^Source:/ });
-    await expect(dots.first()).toBeVisible();
-    expect(await dots.count()).toBeGreaterThan(0);
+    await expect(page.locator(".source-mark a").first()).toBeVisible();
+    const lost = await page.evaluate(() => [...document.querySelectorAll('.source-mark a, .source-line a[href^="#"]')].map((link) => link.getAttribute("href")!).filter((href) => !document.querySelector(`#sources [id="${href.slice(1)}"]`)));
+    expect(lost).toEqual([]);
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

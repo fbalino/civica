@@ -93,6 +93,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
   const people = cabinet.map(({ person, role }) => ({ name: person, role }));
   const empty = !drawn && !leaders && inWords.length + people.length + others.length === 0;
   const more = people.length - FIRST_NAMES;
+  const crowded = cabinet.flatMap(({ person, all }) => (all ? [{ name: person, role: all }] : []));
   const source = () => <SourceLine notes={cite("cia")} />;
   return (
     <CountrySection
@@ -139,7 +140,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
           title={people.length === 0 ? "Other posts on record" : people.length === 1 ? "Also in the government" : "The cabinet"}
           notes={
             <p>
-              {people.length === 0 ? null : isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}
+              {people.length === 0 ? (rosterDate ? `As listed on ${rosterDate}.` : null) : isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}
               {isRosterOld ? " The list is more than a year old, so recent changes may be missing." : null}
               {rosterBefore ? ` ${rosterBefore}` : null}
               {isRoster ? " The roster gives no appointment dates." : null}
@@ -153,6 +154,11 @@ export function governmentSection({ name, slug, government, reading, remarks, is
           {more > 0 ? (
             <Disclosure summary="The other members" meta={more}>
               <NameList people={people.slice(FIRST_NAMES)} />
+            </Disclosure>
+          ) : null}
+          {crowded.length > 0 ? (
+            <Disclosure summary="Everybody with more than two posts, in full" meta={crowded.length}>
+              <NameList people={crowded} />
             </Disclosure>
           ) : null}
           {others.map(({ label, people: held }) => (

@@ -365,11 +365,7 @@
     list-style: none;
   }
 
-  /* The number stays beside a name that takes two lines. */
   .source-line > li {
-    display: flex;
-    gap: var(--s-1);
-    align-items: baseline;
     max-width: var(--width-text);
   }
 
@@ -377,6 +373,13 @@
   @media (pointer: coarse) {
     .source-line {
       row-gap: 0;
+    }
+
+    /* The number stays beside a name that takes two lines. */
+    .source-line > li {
+      display: flex;
+      gap: var(--s-1);
+      align-items: baseline;
     }
   }
 

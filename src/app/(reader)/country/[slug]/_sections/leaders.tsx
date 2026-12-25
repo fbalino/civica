@@ -46,7 +46,7 @@ export function leadersFigure({ principals, posts, readOn }: {
       <p>Portraits are from Wikimedia Commons, only where one is free to use. <IntentLink href="/leaders">Every country’s leaders, by time in office</IntentLink></p>
     </>
   );
-  const source = <SourceLine notes={cite(...sources, ...(named.length > 0 ? (["cia"] as const) : []))} />;
+  const source = <SourceLine notes={cite(...(named.length > 0 ? sources.add("cia") : sources))} />;
   const portrait = ({ name, office, media }: Principal) => <LeaderPortrait photoFile={media.photoUrl} personName={name} office={office} credit={creditOf(media)} />;
   const born = ({ media }: Principal) => (media.dateOfBirth ? `Born ${formatPublicDate(media.dateOfBirth, "long")}` : null);
   if (isTimed && readOn) {
