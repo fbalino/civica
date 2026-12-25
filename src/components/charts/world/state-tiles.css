@@ -175,7 +175,9 @@
     line-height: 1;
   }
 
-  .state-tile__mark[data-empty] > .state-tile__code {
+  /* A code is there before its tile: until then it takes the page's own ink. */
+  .state-tile__mark[data-empty] > .state-tile__code,
+  [data-motion] .state-tile__code {
     color: var(--ink-1);
   }
 
@@ -189,6 +191,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .state-tile__code {
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
     .state-tiles__list > li {
       transition: opacity var(--duration-base) var(--ease-out);
     }
@@ -302,6 +308,21 @@
 
     .state-tiles[data-view="map"]:not([data-region="world"]) .state-tile__code {
       display: block;
+    }
+
+    /* The widest part of the world leaves little room for a code. */
+    .state-tiles[data-view="map"]:not([data-region="world"]) .state-tile__code {
+      letter-spacing: var(--track-display);
+    }
+
+    .state-tiles[data-view="map"]:not([data-region="world"]) .state-tile__mark:not([data-round]) > .state-tile__fill {
+      width: 94%;
+      height: 94%;
+    }
+
+    .state-tiles[data-view="map"]:not([data-region="world"]) .state-tile__mark[data-round] > .state-tile__fill {
+      width: 100%;
+      height: 100%;
     }
 
     .state-tiles[data-view="map"]:not([data-region="world"]) .state-tiles__list {

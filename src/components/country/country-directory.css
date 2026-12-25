@@ -94,7 +94,17 @@
     font-size: var(--text-13);
   }
 
+  @media (max-width: 960px) {
+    .country-directory__entries {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    }
+  }
+
   @media (max-width: 767px) {
+    .country-directory__entries {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .country-directory__group {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -32,6 +32,8 @@ export interface StateTilesProps {
   /** Publishers' classes to colour by. The first is shown first. */
   layers: readonly [MapLayer, ...MapLayer[]];
   defaultView?: TileView;
+  /** `on-load` for the tiles a page opens with: they arrive class by class from the first frame. As on every figure. */
+  arrival?: "in-view" | "on-load";
   /** The heading and the words that go with the tiles, above their key. */
   children?: ReactNode;
 }
@@ -69,7 +71,7 @@ const timing = (token: string) => {
  * so nothing has to be loaded to change between them, and the tiles travel to
  * their new places.
  */
-export function StateTiles({ states, layers, defaultView = "map", children }: StateTilesProps) {
+export function StateTiles({ states, layers, defaultView = "map", arrival, children }: StateTilesProps) {
   const base = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -227,6 +229,7 @@ export function StateTiles({ states, layers, defaultView = "map", children }: St
         <ul
           ref={listRef}
           className="state-tiles__list"
+          data-motion={arrival === "on-load" ? "run" : undefined}
           aria-label={`${sorted.length} sovereign states`}
           aria-describedby={`${base}hint`}
           onPointerMove={onPointerMove}

@@ -3472,6 +3472,11 @@
      "default": "\"map\""
     },
     {
+     "name": "arrival",
+     "type": "\"in-view\" | \"on-load\"",
+     "note": "`on-load` for the tiles a page opens with: they arrive class by class from the first frame. As on every figure."
+    },
+    {
      "name": "children",
      "type": "ReactNode",
      "note": "The heading and the words that go with the tiles, above their key."
