@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
-import { ChartFigure, type FigureText } from "@/components/charts";
-import { assignColors, CHART_CONTEXT, formatChartValue, partySlotsBeside } from "@/lib/charts";
-import { bandShape, roundsLayout, type Round, type RoundSegment } from "./rounds";
+import { ChartFigure, Legend, type FigureText } from "@/components/charts";
+import { assignColors, CHART_CONTEXT, formatChartValue, LAYOUTS, needsEdge, partySlotsBeside, round2 } from "@/lib/charts";
+import { bandShape, roundsLayout, type NamePlace, type Round, type RoundSegment } from "./rounds";
 
 export interface ElectionRoundsProps extends FigureText {
   first: Round;
@@ -32,30 +32,39 @@ export function ElectionRounds({ first, runoff, elected, notes, ...text }: Elect
     const share = round.shares.find((row) => row.id === id)?.share;
     return share === undefined ? "not listed" : percent(share);
   };
-  const column = (segments: readonly RoundSegment[], side: "first" | "runoff") => (
-    <>
-      <div className="rounds__names" data-side={side} aria-hidden="true">
-        {segments.map(({ id, name, short, share, labelAt }) => (
-          <div key={id} className="rounds__name" data-mark={id} data-elected={side === "runoff" && id === elected ? "" : undefined} style={{ top: `${labelAt}px` }}>
-            <b>{percent(share)}</b>
-            {short ? <><span className="power-narrow">{short}</span><span className="power-wide">{name}</span></> : <span>{name}</span>}
-          </div>
-        ))}
-        <svg className="rounds__leaders" width="12" height={layout.height} aria-hidden="true" focusable="false">
-          {segments.map(({ id, y0, y1, labelAt }) => {
-            const middle = ((y0 + y1) / 200) * layout.height;
-            const [bar, name] = side === "first" ? [12, 0] : [0, 12];
-            return <line key={id} x1={name} x2={bar} y1={labelAt} y2={Math.round(middle * 100) / 100} />;
-          })}
-        </svg>
-      </div>
-      <svg className="rounds__column" data-side={side} width="100%" height="100%" aria-hidden="true" focusable="false">
-        {segments.map(({ id, y0, y1 }) => (
-          <rect key={id} className="chart-bar chart-bar--fill" data-enter="rise" data-from={y1 === 100 ? undefined : "end"} style={{ "--at": side === "first" ? 0 : 0.8 } as CSSProperties} x="0" width="100%" y={`${y0}%`} height={`${Math.max(0, y1 - y0).toFixed(2)}%`} fill={colors.get(id)} data-mark={id} />
-        ))}
-      </svg>
-    </>
+  const seat = ({ at, align }: NamePlace): CSSProperties => (align === "start" ? { left: `${at}%` } : { right: `${round2(100 - at)}%` });
+  const names = (segments: readonly RoundSegment[], side: "first" | "runoff") => (
+    <div className="rounds__names" data-side={side} aria-hidden="true">
+      {LAYOUTS.flatMap((layout) =>
+        segments.map(({ id, name, short, share, names: { [layout]: place } }) =>
+          place ? (
+            <div key={`${layout} ${id}`} className="rounds__name chart-layer" data-layouts={layout} data-align={place.align} data-mark={id} data-elected={side === "runoff" && id === elected ? "" : undefined} style={seat(place)}>
+              <span>{layout === "narrow" ? (short ?? name) : name}{side === "runoff" && id === elected ? ", elected" : ""}</span>
+              <b>{percent(share)}</b>
+            </div>
+          ) : null,
+        ),
+      )}
+    </div>
   );
+  const bar = (segments: readonly RoundSegment[], side: "first" | "runoff") => (
+    <svg className="rounds__bar" data-side={side} width="100%" height="100%" aria-hidden="true" focusable="false">
+      {segments.map(({ id, x0, x1 }) => {
+        const color = colors.get(id);
+        const place = { x: `${x0}%`, width: `${round2(Math.max(0, x1 - x0))}%` };
+        // The first round is uncovered as one bar; the runoff's shares grow from both ends and meet.
+        const enters = side === "first" ? { "data-enter": "sweep" } : { "data-enter": "grow", "data-from": x1 === 100 ? "end" : undefined };
+        return (
+          <g key={id} data-mark={id}>
+            <rect className="chart-bar chart-bar--fill" {...enters} data-edge={needsEdge(color) ? "" : undefined} style={{ "--at": side === "first" ? 0 : 0.8, "--chart-mark": color } as CSSProperties} {...place} y="0" height="100%" fill={color} />
+            {side === "runoff" && id === elected ? <rect className="rounds__won" data-enter="fade" style={{ "--at": 1 } as CSSProperties} {...place} y="100%" /> : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+  // A name without room over its part of the bar is listed instead, in the layout that lacks it.
+  const unplaced = layout.first.map((row) => ({ ...row, missing: LAYOUTS.filter((layout) => !row.names[layout]) }));
   return (
     <ChartFigure
       {...text}
@@ -84,19 +93,19 @@ export function ElectionRounds({ first, runoff, elected, notes, ...text }: Elect
       }}
     >
       <div className="rounds">
-        <div className="rounds__grid rounds__heads">
-          {[first, runoff].map(({ name, date }) => (
-            <div key={name}><b>{name}</b>{date ? <span>{date}</span> : null}</div>
-          ))}
-        </div>
-        <div className="rounds__grid rounds__plot" style={{ height: `${layout.height}px` }}>
-          {column(layout.first, "first")}
+        <div className="rounds__head"><b>{first.name}</b>{first.date ? `, ${first.date}` : null}</div>
+        {names(layout.first, "first")}
+        <div className="rounds__plot">
+          {bar(layout.first, "first")}
           <svg className="rounds__bands" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" focusable="false">
             {layout.bands.map((band) => <path key={band.id} className="chart-area rounds__band" style={{ "--at": 0.4 } as CSSProperties} d={bandShape(band)} fill={colors.get(band.id)} data-mark={band.id} />)}
           </svg>
-          {column(layout.runoff, "runoff")}
-          <div className="rounds__half" aria-hidden="true"><span>50%</span></div>
+          <div className="rounds__between"><b>{runoff.name}</b>{runoff.date ? `, ${runoff.date}` : null}</div>
+          {bar(layout.runoff, "runoff")}
+          <div className="rounds__half" aria-hidden="true"><span>Half the vote</span></div>
         </div>
+        {names(layout.runoff, "runoff")}
+        <Legend title={`Also in the ${first.name.toLowerCase()}`} items={unplaced.map(({ id, name, share, missing }) => ({ label: name, color: colors.get(id), value: percent(share), layouts: missing }))} />
       </div>
     </ChartFigure>
   );

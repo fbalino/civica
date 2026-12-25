@@ -48,12 +48,12 @@ test("long text and folded themes are whole in the server's page, behind named b
   assert.match(page.textContent, /Supreme Court of Justice/);
 });
 
-test("the index is a landmark of plain links, with one stop for the keyboard", () => {
+test("the index leaves the server as a landmark of plain links, every one a stop for the keyboard", () => {
   const nav = page.querySelector("nav")!;
   assert.equal(nav.getAttribute("aria-label"), "Almanac subjects");
   const links = nav.querySelectorAll("a");
   for (const link of links) assert.ok(ids.includes(link.getAttribute("href")!.slice(1)), link.getAttribute("href"));
-  assert.equal(links.filter((link) => link.getAttribute("tabindex") === "0").length, 1);
+  assert.equal(links.filter((link) => link.getAttribute("tabindex")).length, 0, "arrow keys need scripts");
   assert.equal(nav.querySelectorAll("[aria-current]").length, 1);
   assert.equal(nav.querySelector(".thumb-index__strip")!.getAttribute("aria-hidden"), "true");
 });

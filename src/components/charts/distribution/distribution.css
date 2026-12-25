@@ -8,6 +8,7 @@
     --strip-tick: 1.25;
     --strip-tick-strong: 3;
     --area-side: clamp(120px, 17cqi, 220px);
+    --area-tall: 300px;
     --bar-cell: 7rem;
   }
 
@@ -134,6 +135,26 @@
     aspect-ratio: 1;
     margin-bottom: var(--s-2);
     background: var(--chart-mark);
+  }
+
+  /* One unit of the map is `--unit` for every country: as large as the row, its
+     height, and on a phone the largest country, allow. */
+  .chart-areas[data-outlines] {
+    --gaps: calc(var(--chart-count) * (var(--s-4) + 3.5rem) * 0.5);
+    --unit: min((100cqi - var(--gaps)) / var(--chart-across), var(--area-tall) / var(--chart-tallest));
+  }
+
+  .chart-areas__outline {
+    display: block;
+    width: calc(var(--chart-wide) * var(--unit));
+    margin-bottom: var(--s-2);
+    fill: var(--chart-mark);
+  }
+
+  @container chart (max-width: 767.98px) {
+    .chart-areas[data-outlines] {
+      --unit: min(60cqi / var(--chart-widest), var(--area-tall) / var(--chart-tallest));
+    }
   }
 
   .chart-areas__name,

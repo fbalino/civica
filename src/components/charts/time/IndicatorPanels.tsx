@@ -20,7 +20,6 @@ import {
   assignColors,
   bandPath,
   CHART_INTERVAL,
-  CHART_NEUTRAL,
   estimateTextWidth,
   formatChartValue,
   LAYOUT_WIDTH,
@@ -28,6 +27,7 @@ import {
   joinWords,
   layoutsAttribute,
   linePath,
+  publisherColor,
   tickLayouts,
   timeScale,
   type LinearScale,
@@ -52,6 +52,8 @@ export interface IndicatorPanel {
   publisher: string;
   /** The caller's `<SourceDot>` or `<ValueOriginNote>`, set beside the publisher. */
   provenance?: ReactNode;
+  /** For a publisher without a colour of its own. Default: the one `publisherColor` gives. */
+  color?: string;
   /** The full range the publisher defines, never the range of the data. */
   range: readonly [low: number, high: number];
   /** What the ends mean: "Higher means stronger rule of law". */
@@ -70,7 +72,7 @@ export interface IndicatorPanel {
 }
 
 export interface IndicatorPanelsProps extends FigureText {
-  /** One country: ink, with its latest value in large type. Several: one colour each, named at the line ends. */
+  /** One country: each publisher's own colour, with the latest value in large type. Several: one colour each, named at the line ends. */
   countries: readonly PanelCountry[];
   panels: readonly IndicatorPanel[];
   /** First and last year drawn. Default: every year any panel holds. The table always has them all. */
@@ -120,7 +122,7 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
       const rows = window ? rowsIn(values, window) : [];
       return {
         country,
-        color: single ? CHART_NEUTRAL : (country.color ?? palette.colorOf(country.key)),
+        color: single ? (panel.color ?? publisherColor(panel.publisher)) : (country.color ?? palette.colorOf(country.key)),
         rows,
         observed: rows.filter(isObserved),
         all: rowsIn(values, ALL_YEARS).filter(isObserved),
@@ -154,7 +156,7 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
           <Legend
             items={
               single
-                ? [{ label: "Published value", color: CHART_NEUTRAL, shape: "line" }, { label: "Publisher’s interval", color: CHART_INTERVAL }]
+                ? [{ label: "Publisher’s interval", color: CHART_INTERVAL }]
                 : [{ label: "Publisher’s interval, in the country’s colour", color: CHART_INTERVAL }]
             }
           />

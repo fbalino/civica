@@ -13,6 +13,7 @@ import {
   type Measure,
   type PartyPosition,
 } from "@/components/charts/distribution";
+import directory from "@/lib/jurisdictions/directory.generated.json";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
 import domainCoverage from "@/lib/provenance/domain-coverage.generated.json";
@@ -20,6 +21,7 @@ import { DATA, FactbookSource, ruleOfLaw, STATES, WGI_RANGE, WgiSource } from ".
 import type { RegistryGroup } from "./types";
 
 const [WGI_LOW, WGI_HIGH] = WGI_RANGE;
+const jurisdictionOf = (slug: string) => directory.rows.find((row) => row.slug === slug)?.iso3 ?? undefined;
 const INVENTED = "Invented values, to show the form. They describe no real country, publisher or party.";
 
 const lifeExpectancy = DATA.lifeExpectancy.map(([key, name, , value]) => ({ key: String(key), name: String(name), value: Number(value) }));
@@ -214,10 +216,10 @@ function Areas() {
   return (
     <AreaCompare
       title="Brazil is 48 times the size of Uruguay"
-      description="Total area in km², land and inland water. Every square is drawn to the same scale."
+      description="Total area in km², land and inland water. Every outline is drawn to the same scale, from an equal-area map."
       source={FactbookSource}
       selected="uruguay"
-      rows={[...DATA.southAmerica].sort((a, b) => a.area - b.area).map(({ slug, name, area }) => ({ id: slug, label: name, href: `/country/${slug}`, area }))}
+      rows={[...DATA.southAmerica].sort((a, b) => a.area - b.area).map(({ slug, name, area }) => ({ id: slug, label: name, href: `/country/${slug}`, area, iso3: jurisdictionOf(slug) }))}
     />
   );
 }
@@ -243,11 +245,12 @@ const NAMED: [country: string, name: string, x: number, y: number, codedYear: nu
 const wave = (i: number, step: number) => (Math.sin(i * step) + Math.sin(i * step * 2.7)) / 2;
 
 const PARTIES: PartyPosition[] = [
-  ...NAMED.map(([name, party, x, y, codedYear]) => ({
+  ...NAMED.map(([name, party, x, y, codedYear], i) => ({
     id: `${name} ${party}`,
     name: party,
     country: { key: name.toLowerCase(), name },
     position: { x, y, codedYear },
+    share: [41, 33, 14, 9, 3, 48, 27, 12, 30, 11, 26, 21, 7, 4][i],
   })),
   { id: "Cedar Independents", name: "Independents", country: { key: "cedar", name: "Cedar" }, position: null },
   ...Array.from({ length: 80 }, (_, i) => {
@@ -255,6 +258,7 @@ const PARTIES: PartyPosition[] = [
     return {
       id: `other ${i}`,
       name: `Party ${i + 1}`,
+      share: Math.round(4 + 38 * Math.abs(wave(i, 1.9))),
       country: { key: group.toLowerCase(), name: group },
       position: { x: Number((wave(i, 1.31) * 3.4).toFixed(2)), y: Number((Math.abs(wave(i + 7, 2.17)) ** 1.5).toFixed(2)), codedYear: 2011 + (i % 9) },
     };
@@ -340,7 +344,7 @@ export const distribution: RegistryGroup = {
     {
       name: "AreaCompare",
       file: "src/components/charts/distribution/AreaCompare.tsx",
-      purpose: "Sizes as squares on one scale.",
+      purpose: "Sizes of countries as their own outlines on one scale, or of anything else as squares.",
       rule: "Only for land or another real area. A reader judges squares poorly, so every value is printed.",
       examples: [{ state: "Smallest to largest", wide: true, show: <Areas /> }],
     },

@@ -1,4 +1,4 @@
-import "@/components/charts/ignore-css";
+import "../world/ignore-assets";
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -350,7 +350,7 @@ test("a position outside the published scale is left out, not moved to its edge"
 });
 
 test("a party whose name has no room gets a number and a place in the key, and nothing covers a named dot", () => {
-  const named = [0, 1, 2, 3, 4, 5].map((i) => ({ key: String(i), label: `A party with a long name ${i}, 2019`, x: 20 + i * 9, y: 50 + (i % 2) * 2 }));
+  const named = [0, 1, 2, 3, 4, 5].map((i) => ({ key: String(i), label: `A party with a long name ${i}, 2019`, x: 20 + i * 9, y: 50 + (i % 2) * 2, r: 6 }));
   const layers = nameLayers(named);
   for (const [layout, width] of [["narrow", 222], ["wide", 432], ["roomy", 792]] as const) {
     const { labels, key } = layers[layout];
@@ -371,7 +371,7 @@ test("a party whose name has no room gets a number and a place in the key, and n
 });
 
 test("every number in the key is also in the plot, even in a pile", () => {
-  for (const layer of Object.values(nameLayers(Array.from({ length: 12 }, (_, i) => ({ key: String(i), label: `Party ${i}, 2019`, x: 50 + i / 10, y: 50 }))))) {
+  for (const layer of Object.values(nameLayers(Array.from({ length: 12 }, (_, i) => ({ key: String(i), label: `Party ${i}, 2019`, x: 50 + i / 10, y: 50, r: 6 }))))) {
     const inPlot = layer.labels.map(({ label }) => label).filter((label) => /^\d+$/.test(label));
     assert.deepEqual(inPlot.map(Number).sort((a, b) => a - b), layer.key.map((_, i) => i + 1));
     assert.equal(layer.labels.length, 12);

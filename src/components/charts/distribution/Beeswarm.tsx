@@ -35,6 +35,8 @@ export interface BeeswarmProps extends FigureText {
 }
 
 const LINE = CHART_TEXT.line;
+/** How much larger the country the figure is about is, in pixels. */
+const HERE = 3;
 /** Between the names and the topmost dot. */
 const CLEAR = 6;
 
@@ -48,8 +50,8 @@ interface Layout {
 }
 
 /**
- * Every country as one dot, exactly at its value. The selected country and
- * both extremes are named above the swarm, each with a line down to its dot.
+ * Every country as one dot, exactly at its value. The selected country is a
+ * larger dot on a coloured line; it and both extremes are named above the swarm, each with a line down to its dot.
  */
 export function Beeswarm({ measure, values, format, domain, ticks, selected, population, radius = 4, notes, ...text }: BeeswarmProps) {
   const summary = summarize(values);
@@ -60,7 +62,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
   const { sorted, median, lowest, highest } = summary;
   const print = (value: number) => formatChartValue(value, format);
   const x = linearScale({ domain: domain ?? spread(lowest[0].value, highest[0].value), nice: !domain, ticks });
-  const swarm = responsiveSwarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: radius })), { first: selected });
+  const swarm = responsiveSwarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? radius + HERE : radius })), { first: selected });
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
   // The selected country is named once, and equal values have one end.
@@ -129,12 +131,12 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
           <g key={name} className="chart-layer" data-layouts={name}>
             <RuleLine axis="x" at={middle} from={under} />
             {names.map(({ key, at, pointer }) => (
-              <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${pointer}%`} y2={`${dot(key)}%`} />
+              <line key={key} className={key === selected ? "chart-pointer chart-pointer--here" : "chart-pointer"} x1={`${at}%`} x2={`${at}%`} y1={`${pointer}%`} y2={`${dot(key)}%`} />
             ))}
           </g>
         ))}
         {[...sorted.filter((item) => item !== chosen), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={radius} color={key === selected ? CHART_SELECTED : CHART_CONTEXT} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
+          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} color={key === selected ? CHART_SELECTED : CHART_CONTEXT} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
         ))}
       </Plot>
     </ChartFigure>

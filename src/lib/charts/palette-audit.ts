@@ -37,10 +37,11 @@ export function readColor(tokens: ReadonlyMap<string, string>, name: string): Tr
   if (reference) return readColor(tokens, reference[1]);
   const match = OKLCH.exec(value);
   if (!match) throw new Error(`${name} is not a plain OKLCH colour: ${value}`);
-  const lightness = Number(match[1]) / (match[2] ? 100 : 1);
   const hue = (Number(match[4]) * Math.PI) / 180;
-  const a = Number(match[3]) * Math.cos(hue);
-  const b = Number(match[3]) * Math.sin(hue);
+  return fromOklab(Number(match[1]) / (match[2] ? 100 : 1), Number(match[3]) * Math.cos(hue), Number(match[3]) * Math.sin(hue));
+}
+
+function fromOklab(lightness: number, a: number, b: number): Triple {
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -49,6 +50,12 @@ export function readColor(tokens: ReadonlyMap<string, string>, name: string): Tr
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ];
+}
+
+/** The same hue and chroma at a lightness inside the two given, as the relative colour in charts.css works it out. */
+export function withLightness(color: Triple, low: number, high: number): Triple {
+  const [l, a, b] = oklab(color);
+  return fromOklab(Math.max(low, Math.min(high, l)), a, b);
 }
 
 const clamp = (channel: number) => Math.max(0, Math.min(1, channel));

@@ -6,6 +6,7 @@ import validation from "@/lib/charts/palette-validation.json";
 import { chamberColors, readChamber, UNATTRIBUTED_ID, type Chamber } from "./chamber";
 import { DISTRICTS, highestAverages, majorityCount, mixedCount, PARTIES, SEATS, seatsUnder, total, VOTES, type ElectoralRule } from "./electoral";
 import { layoutGovernment, listGovernment, type GovernmentBody, type GovernmentMapLayout, type GovernmentPower } from "./government";
+import { estimateTextWidth, LAYOUT_WIDTH } from "@/lib/charts";
 import { roundsLayout, type Round, type RoundsLayout } from "./rounds";
 import { planChambers, seating } from "./seating";
 
@@ -105,26 +106,33 @@ const drawn = (layout: ReturnType<typeof roundsLayout>): RoundsLayout => {
 test("finalists grow from opposite ends, with everyone else between them", () => {
   const { first, runoff, bands } = drawn(roundsLayout(round("First round", { talvi: 12.8, lacalle: 29.7, martinez: 40.7, others: 16.8 }), round("Runoff", { lacalle: 50.6, martinez: 49.4 })));
   assert.deepEqual(first.map(({ id }) => id), ["martinez", "others", "talvi", "lacalle"]);
-  assert.equal(first[0].y0, 0);
-  assert.equal(first[3].y1, 100);
+  assert.equal(first[0].x0, 0);
+  assert.equal(first[3].x1, 100);
   assert.deepEqual(runoff.map(({ id }) => id), ["martinez", "lacalle"]);
-  assert.ok(runoff[1].y0 < 50, "the winner is the one across the middle");
+  assert.ok(runoff[1].x0 < 50, "the winner is the one across the middle");
   assert.deepEqual(bands.map(({ id }) => id), ["martinez", "lacalle"]);
 });
 
-test("every candidate has room for a label, however small the share", () => {
+test("the finalists are always named, and names between them never touch", () => {
   const many = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`Candidate number ${i}`, i === 0 ? 48 : 4]));
-  const { first, height } = drawn(roundsLayout(round("First round", many), round("Runoff", { "Candidate number 0": 55, "Candidate number 1": 45 })));
+  const { first } = drawn(roundsLayout(round("First round", many), round("Runoff", { "Candidate number 0": 55, "Candidate number 1": 45 })));
   assert.equal(first.length, 14);
-  first.forEach(({ labelAt }, i) => {
-    assert.ok(labelAt > 0 && labelAt < height);
-    if (i > 0) assert.ok(labelAt - first[i - 1].labelAt >= 36, `labels ${i - 1} and ${i} touch`);
-  });
+  for (const layout of ["narrow", "wide", "roomy"] as const) {
+    const width = LAYOUT_WIDTH[layout];
+    assert.deepEqual([first[0].names[layout], first[13].names[layout]], [{ at: 0, align: "start" }, { at: 100, align: "end" }]);
+    const spans = first.flatMap(({ name, names: { [layout]: place } }) => {
+      if (!place) return [];
+      const size = Math.min(estimateTextWidth(name, 13), width / 2);
+      const at = (place.at / 100) * width;
+      return [place.align === "start" ? [at, at + size] : [at - size, at]];
+    });
+    spans.slice(1).forEach(([from], i) => assert.ok(from >= spans[i][1], `${layout}: names ${i} and ${i + 1} touch`));
+  }
 });
 
 test("a vote the source leaves out stays empty, and shares over 100 are refused", () => {
   const { first, unlisted } = drawn(roundsLayout(round("First round", { a: 45, b: 30 }), round("Runoff", { a: 52, b: 48 })));
-  assert.deepEqual([first[0].y1, first[1].y0], [45, 70]);
+  assert.deepEqual([first[0].x1, first[1].x0], [45, 70]);
   assert.deepEqual(unlisted, [{ round: "First round", share: 25 }]);
   const refused = roundsLayout(round("First round", { a: 70, b: 60 }), round("Runoff", { a: 52, b: 48 }));
   assert.match("problem" in refused ? refused.problem : "", /first round add up to 130/);

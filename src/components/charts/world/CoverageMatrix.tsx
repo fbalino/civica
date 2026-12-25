@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { CHART_SEQUENTIAL } from "@/lib/charts/palette";
+import { CHART_SEQUENTIAL, CHART_TINTS } from "@/lib/charts/palette";
 import { ChartFigure, type FigureText } from "../ChartFigure";
 import { Legend } from "../Legend";
 import { PlotLabel } from "../marks";
@@ -33,7 +33,8 @@ const GAP_STEPS = [
   { upTo: 1, label: "More than half" },
 ] as const;
 
-const COLORS = [undefined, ...CHART_SEQUENTIAL.slice(0, 4)];
+/** Every cell has a line around it and prints its number, so one missing record can be a whisper. */
+const COLORS = [undefined, ...CHART_TINTS, CHART_SEQUENTIAL[1], CHART_SEQUENTIAL[3]];
 
 /** 0 when nothing is missing, then 1 to 4 by the share that is. */
 export const gapStep = (missing: number, size: number): number =>

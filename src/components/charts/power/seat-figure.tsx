@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Legend, type ChartMark, type ChartTable, type LegendItem } from "@/components/charts";
-import { CHART_CONTEXT, formatChartValue, LAYOUTS, type Layout } from "@/lib/charts";
+import { CHART_CONTEXT, formatChartValue, LAYOUTS, needsEdge, type Layout } from "@/lib/charts";
 import { chamberColors, readChamber, seatShare, type Bloc, type Chamber, type ChamberReading } from "./chamber";
 
 const OPEN = "var(--rule-mid)";
@@ -89,27 +89,42 @@ export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
   };
 }
 
-/**
- * The blocs with their seats, less the ones whose whole name the drawing
- * already prints in a layout. Parties that share the context colour are
- * counted together.
- */
-export function SeatLegend({ reading, colorOf, printed }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"]; printed(id: string): readonly Layout[] }) {
+/** Parties that share the context colour are counted together; the table names them all. */
+function listed(reading: ChamberReading, colorOf: SeatFigure["colorOf"]): Pick<Bloc, "id" | "name" | "kind" | "seats">[] {
   const blocs = drawnBlocs(reading);
   const parties = blocs.filter(({ kind }) => kind === "party");
   const small = parties.filter((bloc) => colorOf(bloc) === CHART_CONTEXT);
+  const together = { ...small[0], id: "smaller-parties", name: `${small.length} smaller parties`, seats: small.reduce((sum, { seats }) => sum + seats, 0) };
+  return [...parties.filter((bloc) => !small.includes(bloc)), ...(small.length > 1 ? [together] : small), ...blocs.filter(({ kind }) => kind !== "party")];
+}
+
+/** Every party of a chamber on a line of its own: its mark, its seats, and its share. The key and the figures in one. */
+export function SeatList({ reading, colorOf }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"] }) {
+  return (
+    <ul className="seat-list">
+      {listed(reading, colorOf).map((bloc) => {
+        const color = colorOf(bloc);
+        return (
+          <li key={bloc.id} data-mark={bloc.id}>
+            <span className="chart-key" data-shape={color ? "dot" : "ring"} data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color ?? OPEN } as CSSProperties} aria-hidden="true" />
+            <span>{bloc.name}</span>
+            <b>{formatChartValue(bloc.seats)}</b>
+            <span>{bloc.id === NOT_SHOWN.id ? null : seatShare(bloc.seats, reading.total)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * The blocs with their seats, less the ones whose whole name the drawing
+ * already prints in a layout.
+ */
+export function SeatLegend({ reading, colorOf, printed }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"]; printed(id: string): readonly Layout[] }) {
   const item = (bloc: Pick<Bloc, "id" | "name" | "kind" | "seats">): LegendItem => {
     const color = colorOf(bloc);
     return { label: bloc.name, color: color ?? OPEN, shape: color ? "box" : "ring", value: formatChartValue(bloc.seats), layouts: LAYOUTS.filter((layout) => !printed(bloc.id).includes(layout)) };
   };
-  const together = { ...small[0], id: "smaller-parties", name: `${small.length} smaller parties`, seats: small.reduce((sum, { seats }) => sum + seats, 0) };
-  return (
-    <Legend
-      items={[
-        ...parties.filter((bloc) => !small.includes(bloc)),
-        ...(small.length > 1 ? [together] : small),
-        ...blocs.filter(({ kind }) => kind !== "party"),
-      ].map(item)}
-    />
-  );
+  return <Legend items={listed(reading, colorOf).map(item)} />;
 }

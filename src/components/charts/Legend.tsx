@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { needsEdge } from "@/lib/charts/palette";
 import { LAYOUTS, layoutsAttribute, type Layout } from "@/lib/charts/labels";
 
 export interface LegendItem {
@@ -29,6 +30,7 @@ export function Legend({ items, title }: { items: readonly LegendItem[]; title?:
             <span
               className="chart-key"
               data-shape={shape}
+              data-edge={needsEdge(color) ? "" : undefined}
               style={color ? ({ "--chart-mark": color } as CSSProperties) : undefined}
               aria-hidden="true"
             />

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ChartFigure, PlotBar, RowPlot, type RowPlotProps, type FigureText } from "@/components/charts";
-import { CHART_CONTEXT, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, linearScale, niceTicks, type ValueFormat } from "@/lib/charts";
+import { CHART_AMOUNT, CHART_AMOUNT_SOFT, CHART_SELECTED, formatChartValue, linearScale, niceTicks, type ValueFormat } from "@/lib/charts";
 import { figureNotes, nameCell, tickFormat } from "./figure";
 
 export interface BarRow {
@@ -53,7 +53,7 @@ export function BarList({ measure, rowName, rows, format, outOf, rule, limit = r
         ? formatChartValue(value, format)
         : `${formatChartValue(value)} of ${formatChartValue(outOf)}`;
   /** Where one row is the subject, the others step back. */
-  const colorOf = ({ id }: BarRow) => (drawn.some((row) => row.id === selected) ? (id === selected ? CHART_SELECTED : CHART_CONTEXT) : CHART_NEUTRAL);
+  const colorOf = ({ id }: BarRow) => (drawn.some((row) => row.id === selected) ? (id === selected ? CHART_SELECTED : CHART_AMOUNT_SOFT) : CHART_AMOUNT);
   const absent = rows.filter(({ value }) => value === null);
   const at: RowPlotProps["rule"] = rule && { at: scale(rule.value), label: rule.label, over: true };
   return (
@@ -129,7 +129,7 @@ export function BarCell({ value, max, open = false, children }: {
       {value === null ? null : (
         <svg className="chart-svg" width="100%" height="8" aria-hidden="true" focusable="false">
           {open ? <PlotBar x0={0} x1={100} thickness={6} look="outline" /> : null}
-          <PlotBar x0={0} x1={Math.min(100, (Math.max(0, value) / max) * 100)} thickness={6} />
+          <PlotBar x0={0} x1={Math.min(100, (Math.max(0, value) / max) * 100)} thickness={6} color={CHART_AMOUNT} />
         </svg>
       )}
     </span>

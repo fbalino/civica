@@ -7,15 +7,16 @@ export type SeatForm = "hemicycle" | "grid";
 export interface Seating {
   width: number;
   height: number;
-  /** In reading order, left to right. `angle` is the seat's turn from upright, in degrees. */
+  /** In reading order, left to right. `angle` is where a seat stands on the arc, in degrees from upright. */
   seats: { x: number; y: number; angle: number }[];
-  /** Where a majority is complete, right after the last seat it needs: a tick above the arc, or a full line through a grid. Null for a single seat. */
+  /** Where a majority is complete, right after the last seat it needs: a tick outside the arc and one inside it, or a full line through a grid. Null for a single seat. */
   majority: { d: string; label: { x: number; y: number } } | null;
   /** Room inside the arc, in units. Null for a grid. */
   hollow: { cx: number; cy: number; radius: number } | null;
 }
 
-const TICK = 0.55;
+/** How far the majority line runs past the seats, in seat widths. */
+export const TICK = 0.55;
 
 export function seating(total: number, form: SeatForm): Seating {
   return form === "grid" ? gridSeating(total) : arcSeating(total);
@@ -29,9 +30,12 @@ function arcSeating(total: number): Seating {
   const at = (radius: number, angle: number) => ({ x: round2(cx + Math.cos(angle) * radius), y: round2(cy - Math.sin(angle) * radius) });
   let majority: Seating["majority"] = null;
   if (layout.majority) {
+    // Outside the arc and inside it, never over a seat: rows part at slightly different angles.
     const { radius, angle } = polar(layout.majority.top);
     const [foot, head] = [at(radius, angle), at(radius + TICK, angle)];
-    majority = { d: `M${foot.x} ${foot.y}L${head.x} ${head.y}`, label: head };
+    const inner = Math.min(...layout.seats.map((seat) => polar(seat).radius)) - 0.5;
+    const [near, far] = [at(inner, angle), at(Math.max(0, inner - TICK), angle)];
+    majority = { d: `M${near.x} ${near.y}L${far.x} ${far.y}M${foot.x} ${foot.y}L${head.x} ${head.y}`, label: head };
   }
   const radii = layout.seats.map((seat) => polar(seat).radius);
   return {

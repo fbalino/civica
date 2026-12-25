@@ -509,7 +509,7 @@
     },
     {
      "name": "AreaCompare",
-     "purpose": "Sizes as squares on one scale."
+     "purpose": "Sizes of countries as their own outlines on one scale, or of anything else as squares."
     },
     {
      "name": "ScreeChart",
@@ -635,7 +635,7 @@
     {
      "name": "color",
      "type": "string",
-     "default": "CHART_NEUTRAL"
+     "default": "CHART_AMOUNT"
     }
    ]
   },
@@ -1737,7 +1737,7 @@
      "name": "countries",
      "type": "readonly PanelCountry[]",
      "required": true,
-     "note": "One country: ink, with its latest value in large type. Several: one colour each, named at the line ends."
+     "note": "One country: each publisher's own colour, with the latest value in large type. Several: one colour each, named at the line ends."
     },
     {
      "name": "panels",
@@ -3306,7 +3306,7 @@
     {
      "name": "color",
      "type": "string",
-     "default": "CHART_NEUTRAL"
+     "default": "CHART_AMOUNT"
     }
    ]
   },
@@ -3761,7 +3761,7 @@
     {
      "name": "color",
      "type": "string",
-     "default": "CHART_NEUTRAL"
+     "default": "CHART_AMOUNT"
     }
    ]
   }

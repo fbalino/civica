@@ -1,5 +1,5 @@
 import { ChartFigure, PlotBar, RowPlot, type FigureText } from "@/components/charts";
-import { CHART_CONTEXT, CHART_NEUTRAL, formatChartValue, linearScale } from "@/lib/charts";
+import { CHART_CONTEXT, CHART_AMOUNT, formatChartValue, linearScale } from "@/lib/charts";
 import { figureNotes } from "./figure";
 
 export interface PrincipalComponent {
@@ -73,7 +73,7 @@ export function ScreeChart({ components, threshold = 1, notes, ...text }: ScreeC
             marks: (
               <>
                 <PlotBar x0={0} x1={upTo(i - 1)} thickness={4} color={CHART_CONTEXT} />
-                <PlotBar x0={upTo(i - 1)} x1={upTo(i)} thickness={12} color={CHART_NEUTRAL} />
+                <PlotBar x0={upTo(i - 1)} x1={upTo(i)} thickness={12} color={CHART_AMOUNT} />
               </>
             ),
           }))}

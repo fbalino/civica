@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ChartFigure, Legend, PlotBar, PlotDot, RowPlot, type LegendItem, type FigureText } from "@/components/charts";
-import { CHART_INTERVAL, CHART_NEUTRAL, CHART_SELECTED, formatChartValue, joinWords, type LinearScale, type ValueFormat } from "@/lib/charts";
+import { CHART_INTERVAL, CHART_AMOUNT, CHART_CONTEXT, CHART_SELECTED, formatChartValue, joinWords, publisherColor, type LinearScale, type ValueFormat } from "@/lib/charts";
 import { figureNotes, intervalText, nameCell, nativeScale, tickFormat, type NativeScale } from "./figure";
 
 /** One publisher's estimate for one country. */
@@ -24,15 +24,21 @@ const NO_INTERVAL = "None held";
 const spanOf = (estimates: readonly Estimate[]) =>
   estimates.flatMap(({ value, interval }) => [...(value === null ? [] : [value]), ...(interval ? [interval.low, interval.high] : [])]);
 
-function EstimateMarks({ estimate: { value, interval }, scale, selected = false }: { estimate: Estimate; scale: LinearScale; selected?: boolean }) {
+function EstimateMarks({ estimate: { value, interval }, scale, color }: { estimate: Estimate; scale: LinearScale; color: string }) {
   if (value === null) return null;
   return (
     <>
       {interval ? <PlotBar x0={scale(interval.low)} x1={scale(interval.high)} thickness={10} color={CHART_INTERVAL} /> : null}
-      <PlotDot x={scale(value)} r={selected ? 6 : 5} color={selected ? CHART_SELECTED : CHART_NEUTRAL} />
+      <PlotDot x={scale(value)} r={color === CHART_SELECTED ? 6 : 5} color={color} />
     </>
   );
 }
+
+/** Each publisher in its own colour, as on every page. */
+const colorOf = (publisher: string) => {
+  const own = publisherColor(publisher);
+  return own === CHART_CONTEXT ? CHART_AMOUNT : own;
+};
 
 const valueText = ({ value }: Estimate, format?: ValueFormat) => (value === null ? NO_VALUE : formatChartValue(value, format));
 
@@ -43,7 +49,7 @@ function intervalWords({ value, interval }: Estimate, format?: ValueFormat) {
 function estimateKey(estimates: readonly Estimate[], intervalName: string): ReactNode {
   if (!estimates.some(({ interval }) => interval)) return undefined;
   const items: LegendItem[] = [
-    { label: "Estimate", color: CHART_NEUTRAL, shape: "dot" },
+    { label: "Estimate", color: CHART_AMOUNT, shape: "dot" },
     { label: intervalName, color: CHART_INTERVAL, shape: "interval" },
   ];
   return <Legend items={items} />;
@@ -101,7 +107,7 @@ export function IntervalRows({ measure, scale: native, intervalName, rows, selec
           label: row.label,
           value: valueText(row, format),
           selected: row.id === selected,
-          marks: <EstimateMarks estimate={row} scale={scale} selected={row.id === selected} />,
+          marks: <EstimateMarks estimate={row} scale={scale} color={row.id === selected ? CHART_SELECTED : CHART_AMOUNT} />,
         }))}
       />
     </ChartFigure>
@@ -214,7 +220,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
               label: <TwoLines first={label} second={<>{publisher} {provenance}</>} />,
               value: <TwoLines first={valueText(estimate, native.format)} second={estimate.value === null ? undefined : estimate.interval ? intervalWords(estimate, native.format) : "no interval held"} />,
               ends: { low: endLabel(low, native.lowMeans), high: endLabel(high, native.highMeans) },
-              marks: <EstimateMarks estimate={estimate} scale={scale} />,
+              marks: <EstimateMarks estimate={estimate} scale={scale} color={colorOf(publisher)} />,
             };
           })}
         />
@@ -231,7 +237,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
                     id: estimate.id,
                     label: estimate.label,
                     value: valueText(estimate, native.format),
-                    marks: <EstimateMarks estimate={estimate} scale={scale} />,
+                    marks: <EstimateMarks estimate={estimate} scale={scale} color={colorOf(publisher)} />,
                   }))}
                 />}
               </div>

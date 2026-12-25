@@ -5,19 +5,18 @@
 @layer features {
   :root {
     --power-line: 1.5px;
-    --power-dash: 3 3;
     --power-readable: 0.7;
     --seat-headroom: 44px;
     --seat-between: 48px;
-    --rounds-names: 76px;
-    --rounds-names-wide: 140px;
-    --rounds-column: 40px;
-    --rounds-column-wide: 64px;
-    --rounds-width: 760px;
-    --rounds-band: 0.3;
+    --rounds-names: 48px;
+    --rounds-bar: 48px;
+    --rounds-gap: 72px;
+    --rounds-band: 0.18;
+    --govmap-branch: 5px;
     --govmap-lane-width: 12px;
     --govmap-elbow: 18px;
     --govmap-arrow: 5px;
+    --govmap-line: 2px;
     --ballots-bar-height: 32px;
     --ballots-column-height: 104px;
     --ballots-width: 640px;
@@ -30,10 +29,6 @@
     container: chart / inline-size;
     font-size: var(--chart-text);
     line-height: var(--chart-text-line);
-  }
-
-  .power-narrow {
-    display: none;
   }
 
   /* ── Chambers ──────────────────────────────────────────────────────── */
@@ -94,23 +89,34 @@
     overflow: visible;
   }
 
-  /* A bench is a short line as thick as it is deep: DEPTH in SeatChart.tsx. */
+  /* A seat is the round end of a line too short to see: twice RADIUS in SeatChart.tsx. */
   .seat-bloc {
     fill: none;
     stroke: var(--chart-mark);
-    stroke-width: 0.8;
+    stroke-linecap: round;
+    stroke-width: 0.84;
   }
 
-  /* Fills the gaps between benches for the pointer, so a party reads as one block. */
+  /* A pale seat is drawn a little smaller, over one in the colour of its edge. */
+  .seat-bloc[data-edge] {
+    stroke-width: 0.75;
+  }
+
+  .seat-bloc__edge {
+    stroke: var(--chart-edge);
+    stroke-width: 0.84;
+  }
+
+  /* Fills the gaps between seats for the pointer, so a party reads as one block. */
   .seat-bloc__reach {
     stroke: transparent;
-    stroke-width: 1.15;
+    stroke-width: 1.4;
   }
 
   /* A seat with no reported party is open; it never borrows a colour. */
   .seat-bloc--open {
     stroke: var(--rule-mid);
-    stroke-width: var(--hair);
+    stroke-width: var(--power-line);
     pointer-events: all;
   }
 
@@ -124,15 +130,54 @@
   .seat-bracket {
     fill: none;
     stroke: var(--ink-1);
-    stroke-width: var(--chart-line);
-  }
-
-  .seat-bracket {
     stroke-width: var(--power-line);
   }
 
-  .seat-bracket--missing {
-    stroke-dasharray: var(--power-dash);
+  /* How large the chamber is, in the room its arc leaves. */
+  .seat-chamber__count {
+    position: absolute;
+    color: var(--ink-2);
+    text-align: center;
+    transform: translate(-50%, -100%);
+  }
+
+  .seat-chamber__count > b {
+    display: block;
+    color: var(--ink-1);
+    font-size: clamp(var(--text-16), calc(var(--seat) * var(--seats-hollow) * 0.55), var(--text-40));
+    font-weight: var(--weight-head);
+    line-height: 1;
+    letter-spacing: var(--track-head);
+  }
+
+  .seat-list {
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    border-top: var(--hair) solid var(--rule-hair);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    list-style: none;
+  }
+
+  .seat-list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 3.5rem;
+    align-items: baseline;
+    column-gap: var(--s-3);
+    margin: 0;
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seat-list b {
+    font-weight: var(--weight-head);
+  }
+
+  .seat-list > li > span:last-child {
+    color: var(--ink-2);
+    text-align: end;
   }
 
   .seat-label {
@@ -160,9 +205,8 @@
     display: none;
   }
 
-  /* The key of an open seat is square, like the seat. */
-  .seat-chamber .chart-key[data-shape="ring"] {
-    box-shadow: inset 0 0 0 var(--hair) var(--chart-mark);
+  .seat-label > b {
+    font-weight: var(--weight-head);
   }
 
   .chart-figure .seat-problem {
@@ -189,127 +233,127 @@
       padding-inline: var(--own-left) var(--own-right);
     }
 
-    .seat-chart__chambers[data-count="2"] .seat-chamber > .chart-legend {
+    .seat-chart__chambers[data-count="2"] .seat-chamber > .seat-list {
       width: 0;
       min-width: 100%;
     }
   }
 
   /* ── Two rounds ────────────────────────────────────────────────────── */
-  .rounds__grid {
-    --rounds-room: var(--rounds-names-wide);
-    --rounds-bar: var(--rounds-column-wide);
-    position: relative;
-    display: grid;
-    grid-template-columns:
-      calc(var(--rounds-room) + var(--s-4)) var(--rounds-bar) minmax(0, 1fr)
-      var(--rounds-bar) calc(var(--rounds-room) + var(--s-4));
-    max-width: var(--rounds-width);
-    margin-inline: auto;
-  }
-
-  .rounds__heads {
+  .rounds__head {
     margin-bottom: var(--s-3);
     font-size: var(--text-13);
     line-height: var(--lead-small);
   }
 
-  .rounds__heads b {
-    display: block;
+  :is(.rounds__head, .rounds__between) > b {
     font-weight: var(--weight-head);
     color: var(--ink-1);
   }
 
-  /* Each heading ends flush with its own column. */
-  .rounds__heads > :first-child {
-    grid-column: 1 / 3;
-    text-align: right;
-  }
-
-  .rounds__heads > :last-child {
-    grid-column: 4 / 6;
-  }
-
-  .rounds__plot > svg {
-    display: block;
-    overflow: visible;
-  }
-
+  /* A long name wraps away from its bar. */
   .rounds__names {
     position: relative;
-  }
-
-  /* The runoff column is drawn before its names. */
-  .rounds__names[data-side="runoff"] {
-    order: 1;
+    height: var(--rounds-names);
   }
 
   .rounds__name {
     position: absolute;
-    width: var(--rounds-room);
+    max-width: 50%;
+    font-size: var(--text-13);
+    line-height: var(--chart-text-line);
     color: var(--ink-1);
-    transform: translateY(-50%);
   }
 
   .rounds__names[data-side="first"] > .rounds__name {
-    left: 0;
-    text-align: right;
+    bottom: var(--s-1);
   }
 
   .rounds__names[data-side="runoff"] > .rounds__name {
-    right: 0;
+    top: var(--s-2);
+  }
+
+  .rounds__name[data-align="end"] {
+    text-align: end;
+  }
+
+  .rounds__name > :is(b, span) {
+    display: block;
   }
 
   .rounds__name > b {
-    display: block;
-    font-size: var(--text-14);
+    font-size: var(--text-16);
     font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
     font-variant-numeric: tabular-nums;
   }
 
-  .rounds__name[data-elected] {
+  .rounds__name[data-elected] > span {
     font-weight: var(--weight-head);
   }
 
-  /* Both rounds of one candidate. */
+  .rounds__plot {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--rounds-bar) var(--rounds-gap) var(--rounds-bar);
+  }
+
+  .rounds__plot > svg {
+    display: block;
+    grid-column: 1;
+    overflow: visible;
+  }
+
+  .rounds__bar[data-side="first"] {
+    grid-row: 1;
+  }
+
+  .rounds__bands {
+    grid-row: 2;
+  }
+
+  .rounds__bar[data-side="runoff"] {
+    grid-row: 3;
+  }
+
+  /* One candidate from the first round to the second. */
   .rounds__band {
     fill-opacity: var(--rounds-band);
   }
 
-  .rounds__leaders {
-    position: absolute;
-    top: 0;
-    overflow: visible;
+  .rounds__between {
+    grid-area: 2 / 1;
+    align-self: center;
+    justify-self: start;
+    max-width: 45%;
+    padding-inline-start: var(--s-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-snug);
+    text-shadow: var(--chart-halo);
   }
 
-  .rounds__names[data-side="first"] > .rounds__leaders {
-    right: 0;
-  }
-
-  .rounds__names[data-side="runoff"] > .rounds__leaders {
-    left: 0;
-  }
-
-  .rounds__leaders > line {
-    stroke: var(--rule-mid);
+  .rounds__won {
+    height: var(--chart-key-thin);
+    fill: var(--ink-1);
+    transform: translateY(var(--chart-gap));
   }
 
   .rounds__half {
     position: absolute;
-    top: 50%;
-    right: calc(var(--rounds-room) + var(--s-4));
-    left: calc(var(--rounds-room) + var(--s-4));
-    border-top: var(--power-line) solid var(--ink-1);
+    inset-block: 0;
+    left: 50%;
+    border-left: var(--power-line) dashed var(--ink-1);
     pointer-events: none;
   }
 
   .rounds__half > span {
     position: absolute;
-    bottom: var(--s-half);
-    left: 50%;
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    transform: translateX(-50%);
+    top: 50%;
+    left: var(--s-2);
+    font-size: var(--text-13);
+    white-space: nowrap;
+    text-shadow: var(--chart-halo);
+    transform: translateY(-50%);
   }
 
   /* ── Government map ────────────────────────────────────────────────── */
@@ -336,8 +380,8 @@
   .govmap-body {
     padding: var(--s-2) var(--s-3) var(--s-3);
     border: var(--hair) solid var(--rule-mid);
-    border-top: var(--chart-gap) solid var(--ink-1);
-    background: var(--surface-page);
+    border-top: var(--govmap-branch) solid var(--chart-mark);
+    background: var(--surface-raised);
     color: var(--ink-2);
   }
 
@@ -365,29 +409,29 @@
 
   .govmap-body__chambers {
     display: flex;
-    gap: var(--chart-gap);
+    flex-wrap: wrap;
+    gap: var(--s-2);
     margin-top: var(--s-2);
   }
 
   .govmap-body__chambers > div {
-    flex-basis: 0;
-    min-width: min-content;
+    flex: 1 1 6rem;
+    padding: var(--s-1) var(--s-2) var(--s-2);
+    border: var(--hair) solid var(--rule-hair);
+    border-top: var(--stroke) solid var(--chart-mark);
+    background: var(--surface-page);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
   }
 
-  .govmap-body__chambers b,
-  .govmap-body__chambers span {
+  .govmap-body__chambers :is(b, span) {
     display: block;
   }
 
   .govmap-body__chambers b {
-    padding: var(--s-half) var(--s-2);
-    background: var(--mark);
     font-weight: var(--weight-head);
-    color: var(--surface-page);
-  }
-
-  .govmap-body__chambers span {
-    margin-top: var(--s-half);
+    line-height: var(--lead-snug);
+    color: var(--ink-1);
   }
 
   .govmap-channel {
@@ -406,17 +450,17 @@
   .govmap-pass,
   .govmap-arrow,
   .govmap-rail {
-    border: 0 solid var(--mark);
+    border: 0 solid var(--chart-mark);
   }
 
   .govmap-track {
     position: absolute;
-    border-top-width: var(--power-line);
+    border-top-width: var(--govmap-line);
   }
 
   .govmap-riser {
     position: absolute;
-    border-left-width: var(--power-line);
+    border-left-width: var(--govmap-line);
   }
 
   .govmap-track::before,
@@ -428,16 +472,16 @@
   }
 
   .govmap-track::before {
-    inset: calc(-1 * var(--power-line) - var(--chart-line) * 2) 0 calc(-1 * var(--chart-line) * 2);
+    inset: calc(-1 * var(--govmap-line) - var(--chart-line) * 2) 0 calc(-1 * var(--chart-line) * 2);
   }
 
   .govmap-riser::before {
-    inset: 0 calc(-1 * var(--chart-line) * 2) 0 calc(-1 * var(--power-line) - var(--chart-line) * 2);
+    inset: 0 calc(-1 * var(--chart-line) * 2) 0 calc(-1 * var(--govmap-line) - var(--chart-line) * 2);
   }
 
   .govmap-pass {
     width: 0;
-    border-left-width: var(--power-line);
+    border-left-width: var(--govmap-line);
   }
 
   .govmap-arrival {
@@ -456,7 +500,7 @@
     position: absolute;
     inset-block: 0;
     left: 0;
-    border-left-width: var(--power-line);
+    border-left-width: var(--govmap-line);
   }
 
   .govmap-arrow::after,
@@ -468,22 +512,9 @@
 
   .govmap-arrow::after {
     bottom: 0;
-    left: calc(var(--power-line) / -2 - var(--govmap-arrow));
+    left: calc(var(--govmap-line) / -2 - var(--govmap-arrow));
     border-bottom-width: 0;
-    border-top: calc(var(--govmap-arrow) * 1.6) solid var(--mark);
-  }
-
-  :is(.govmap-track, .govmap-riser, .govmap-pass, .govmap-rail)[data-active],
-  .govmap-arrival[data-active] > .govmap-arrow {
-    border-color: var(--ink-1);
-  }
-
-  .govmap-arrival[data-active] > .govmap-arrow::after {
-    border-top-color: var(--ink-1);
-  }
-
-  .govmap-rail--in[data-active]::after {
-    border-left-color: var(--ink-1);
+    border-top: calc(var(--govmap-arrow) * 1.6) solid var(--chart-mark);
   }
 
   /* While one body is read, the lines of the others step back. */
@@ -492,7 +523,8 @@
   }
 
   .govmap-body[data-active] {
-    border-color: var(--ink-1);
+    border-inline-color: var(--ink-1);
+    border-bottom-color: var(--ink-1);
   }
 
   /* The same map as a column. Lanes run left of the text, nearest first. */
@@ -533,27 +565,27 @@
   .govmap-rail--above {
     top: 0;
     height: var(--govmap-turn);
-    border-left-width: var(--power-line);
+    border-left-width: var(--govmap-line);
   }
 
   .govmap-rail--below {
     top: var(--govmap-turn);
     bottom: 0;
-    border-left-width: var(--power-line);
+    border-left-width: var(--govmap-line);
   }
 
   .govmap-rail--in,
   .govmap-rail--out {
     top: var(--govmap-turn);
     width: calc((var(--govmap-lane) + 1) * var(--govmap-lane-width) + var(--govmap-elbow) - var(--govmap-lane-width));
-    border-top-width: var(--power-line);
+    border-top-width: var(--govmap-line);
   }
 
   .govmap-rail--in::after {
-    top: calc(-1 * var(--power-line) / 2 - var(--govmap-arrow));
+    top: calc(-1 * var(--govmap-line) / 2 - var(--govmap-arrow));
     right: 0;
     border-right-width: 0;
-    border-left: calc(var(--govmap-arrow) * 1.6) solid var(--mark);
+    border-left: calc(var(--govmap-arrow) * 1.6) solid var(--chart-mark);
   }
 
   @container chart (max-width: 639.98px) {
@@ -709,19 +741,12 @@
   }
 
   /* Names stay readable while another party or candidate is being read. */
-  .chart-stage[data-reading][data-dim-others] :is(.seat-label, .rounds__name)[data-mark]:not([data-active]) {
+  .chart-stage[data-reading][data-dim-others] :is(.seat-label, .seat-list > li, .rounds__name)[data-mark]:not([data-active]) {
     opacity: var(--power-readable);
   }
 
   /* ── Narrow layout ─────────────────────────────────────────────────── */
   @container chart (max-width: 479.98px) {
-    .power-narrow {
-      display: inline;
-    }
-
-    .power-wide {
-      display: none;
-    }
 
     .seat-chart__chambers {
       --seat: min(
@@ -742,15 +767,10 @@
       display: block;
     }
 
-    .rounds__grid {
-      --rounds-room: var(--rounds-names);
-      --rounds-bar: var(--rounds-column);
-    }
   }
 
   @media (forced-colors: active) {
-    .ballots-flow i,
-    .govmap-body__chambers b {
+    .ballots-flow i {
       forced-color-adjust: none;
     }
   }

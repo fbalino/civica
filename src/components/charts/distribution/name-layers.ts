@@ -11,8 +11,12 @@ export const PLANE_LAYOUTS = ["roomy", "wide", "narrow"] as const satisfies read
 /** Room the y axis takes, with its longest usual tick ("0.75"). */
 const GUTTER = 48;
 
+/** The area of a dot is the party's share of the seats. */
+export const radiusOf = (share: number | undefined, plain: number): number => (share === undefined ? plain : Math.round(Math.max(3, Math.min(20, 2.4 * Math.sqrt(share))) * 10) / 10);
+
 interface Named {
   key: string;
+  r: number;
   label: string;
   x: number;
   y: number;
@@ -29,7 +33,7 @@ function layerFor(layout: Layout, targets: readonly Named[]): NameLayer {
   // placeLabels knows two widths. A plot this much wider is one with that much less gutter.
   const gutter = layout === "roomy" ? GUTTER - (LAYOUT_WIDTH.roomy - LAYOUT_WIDTH.wide) : GUTTER;
   const place = (order: readonly Named[]) =>
-    placeLabels(order.map((target) => ({ ...target, r: RADIUS.chosen })), { height: HEIGHT, gutter }).placed.filter(({ wideOnly }) => layout !== "narrow" || !wideOnly);
+    placeLabels(order.map((target) => ({ ...target })), { height: HEIGHT, gutter }).placed.filter(({ wideOnly }) => layout !== "narrow" || !wideOnly);
   const byX = [...targets].sort((a, b) => a.x - b.x || a.y - b.y);
   const byY = [...targets].sort((a, b) => a.y - b.y);
   // Earlier labels take the free space, so another order can fit more of them.
@@ -47,7 +51,7 @@ function layerFor(layout: Layout, targets: readonly Named[]): NameLayer {
       const forced = numbered.flatMap((target, i): PlacedLabel[] =>
         labels.some(({ key }) => key === target.key)
           ? []
-          : [{ key: target.key, label: String(i + 1), x: target.x, y: target.y, dx: RADIUS.chosen + 3, dy: 0, align: "start", wideOnly: false }],
+          : [{ key: target.key, label: String(i + 1), x: target.x, y: target.y, dx: target.r + 3, dy: 0, align: "start", wideOnly: false }],
       );
       return { labels: [...labels, ...forced], key: numbered.map(({ label }) => label) };
     }

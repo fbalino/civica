@@ -26,10 +26,48 @@
     --world-cell-min: 28px;
     --world-group-column: 12rem;
     --world-field-column: 5.5rem;
-    --world-contest-column: 18rem;
     --world-year-column: 10rem;
     --world-list-column: 14rem;
     --world-reading-row: 1.5rem;
+  }
+
+  /* ── Calendar ──────────────────────────────────────────────────────── */
+  .world-calendar {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .world-calendar__year {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: end;
+  }
+
+  /* Level with the line of its year, over the names of the months. */
+  .world-calendar__year > b {
+    padding-bottom: calc(var(--chart-text-line) + var(--s-2));
+    font-size: var(--text-16);
+    font-weight: var(--weight-head);
+    line-height: var(--chart-text-line);
+    color: var(--ink-1);
+  }
+
+  .world-calendar__line {
+    stroke: var(--rule-mid);
+  }
+
+  .world-calendar__month {
+    transform: translateY(-12px);
+  }
+
+  @media (max-width: 767px) {
+    .world-calendar__year {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .world-calendar__year > b {
+      padding-bottom: var(--s-1);
+    }
   }
 
   /* ── Map and its panels ────────────────────────────────────────────── */
@@ -564,10 +602,6 @@
 
     .world-reading {
       margin-top: var(--s-1);
-    }
-
-    .world-calendar .chart-rows__grid {
-      --chart-names: var(--world-contest-column);
     }
 
     .world-year {

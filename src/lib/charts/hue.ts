@@ -1,5 +1,5 @@
-/** Hue and chroma of a `#rgb` or `#rrggbb` colour in OKLCH, or null for any other notation. */
-export function hueOf(color: string): { hue: number; chroma: number } | null {
+/** Lightness, hue and chroma of a `#rgb` or `#rrggbb` colour in OKLCH, or null for any other notation. */
+export function hueOf(color: string): { lightness: number; hue: number; chroma: number } | null {
   const digits = /^#(?:([\da-f]{3})|([\da-f]{6}))$/i.exec(color.trim());
   if (!digits) return null;
   const hex = digits[2] ?? [...digits[1]].map((digit) => digit + digit).join("");
@@ -12,7 +12,8 @@ export function hueOf(color: string): { hue: number; chroma: number } | null {
   const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return { hue: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360, chroma: Math.hypot(a, b) };
+  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  return { lightness, hue: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360, chroma: Math.hypot(a, b) };
 }
 
 /** Degrees between two hues, the short way round. */

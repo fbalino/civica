@@ -13,7 +13,7 @@ import {
 } from "@/components/charts";
 import {
   CHART_CONTEXT,
-  CHART_NEUTRAL,
+  CHART_AMOUNT,
   CHART_SELECTED,
   CHART_TEXT,
   estimateTextWidth,
@@ -55,7 +55,7 @@ function changeFigure({ items, dates, format, order, rangeName = "Range of the c
   const { drawn, missing } = changesOf(items, order);
   const chosen = drawn.find(({ selected }) => selected);
   /** Where one item is the subject, the others step back. */
-  const colorOf = (item: ChangeItem) => (chosen === undefined ? CHART_NEUTRAL : item.selected ? CHART_SELECTED : CHART_CONTEXT);
+  const colorOf = (item: ChangeItem) => (chosen === undefined ? CHART_AMOUNT : item.selected ? CHART_SELECTED : CHART_CONTEXT);
   const print = (value: number) => formatChartValue(value, format);
   const signed = (value: number) => formatChartValue(value, { ...format, signed: true });
   const span = ({ range }: ChangeItem) => (range ? `${signed(range.low)} to ${signed(range.high)}` : null);
@@ -136,9 +136,9 @@ export function ChangeDumbbell(props: ChangeFigureProps) {
       legend={
         <Legend
           items={[
-            { label: props.dates[0], color: CHART_NEUTRAL, shape: "ring" },
-            { label: props.dates[1], color: CHART_NEUTRAL, shape: "dot" },
-            ...(ranged ? [{ label: props.rangeName ?? "Range of the change", color: CHART_NEUTRAL, shape: "line" as const }] : []),
+            { label: props.dates[0], color: CHART_AMOUNT, shape: "ring" },
+            { label: props.dates[1], color: CHART_AMOUNT, shape: "dot" },
+            ...(ranged ? [{ label: props.rangeName ?? "Range of the change", color: CHART_AMOUNT, shape: "line" as const }] : []),
           ]}
         />
       }

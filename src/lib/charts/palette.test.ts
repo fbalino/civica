@@ -13,12 +13,14 @@ import {
   CHART_SELECTED,
   CHART_SEQUENTIAL,
   BRANCH_COLORS,
+  CHART_TINTS,
+  needsEdge,
   partySlotsBeside,
   PUBLISHER_COLORS,
   publisherColor,
   REGIME_CLASSES,
 } from "./palette";
-import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, type Theme } from "./palette-audit";
+import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, withLightness, type Theme } from "./palette-audit";
 import validation from "./palette-validation.json";
 
 // Colours come from the tokens; the kit's own sheet says when a label turns.
@@ -47,11 +49,14 @@ const neighboursOf = <T,>(items: readonly T[]) => items.slice(1).map((b, i) => [
 for (const theme of ["light", "dark"] as const) {
   const { tokens, color, surfaces } = themeColors(theme);
 
-  test(`${theme}: every mark colour stands 3:1 off the page and off a card, and is a real sRGB colour`, () => {
+  test(`${theme}: every mark colour, or the edge the kit gives a pale one, stands 3:1 off the page and off a card`, () => {
+    // As charts.css works the edge out: the same hue, moved inside these two lightnesses.
+    const [low, high] = ["--chart-edge-low", "--chart-edge-high"].map((name) => Number(tokens.get(name)));
     for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
       assert.ok(inGamut(color(reference)), `${reference} is outside sRGB`);
+      const seen = needsEdge(reference) ? withLightness(color(reference), low, high) : color(reference);
       for (const surface of surfaces) {
-        const ratio = contrast(color(reference), surface);
+        const ratio = contrast(seen, surface);
         assert.ok(ratio >= 3, `${reference} has ${ratio.toFixed(2)}:1`);
       }
     }
@@ -91,6 +96,13 @@ for (const theme of ["light", "dark"] as const) {
     for (const reference of [CHART_SEQUENTIAL[0], CHART_DIVERGING[1], CHART_DIVERGING[3]]) {
       assert.ok(contrast(color(reference), surfaces[0]) >= 2, reference);
     }
+  });
+
+  test(`${theme}: the two tints lead into the ramp, and ink reads on them`, () => {
+    const steps = [...CHART_TINTS, CHART_SEQUENTIAL[0]].map((reference) => oklab(color(reference))[0]);
+    const page = oklab(surfaces[0])[0];
+    assert.ok(Math.abs(steps[0] - page) >= 0.04 && Math.abs(steps[1] - page) > Math.abs(steps[0] - page) && Math.abs(steps[2] - page) > Math.abs(steps[1] - page));
+    for (const tint of CHART_TINTS) assert.ok(contrast(color("var(--ink-1)"), color(tint)) >= 7, tint);
   });
 
   test(`${theme}: the two sides of a diverging scale weigh the same, so neither reads as the good one`, () => {
@@ -133,6 +145,11 @@ test("every party slot steps aside for a sourced colour that looks like it, in e
     }
   }
   assert.deepEqual(partySlotsBeside([undefined, CHART_PARTY[2]]), CHART_PARTY.filter((slot) => slot !== CHART_PARTY[2]));
+});
+
+test("a pale colour from a source gets an edge, and a dark one does not", () => {
+  assert.ok(needsEdge("#ffed00") && needsEdge("var(--party-2)"));
+  assert.ok(!needsEdge("#0b2a6f") && !needsEdge("var(--party-1)") && !needsEdge(undefined));
 });
 
 test("an entity keeps its colour when others are filtered out or sorted differently", () => {

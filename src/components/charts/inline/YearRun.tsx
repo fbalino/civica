@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { ChartArrival, PlotDot, PlotLine } from "@/components/charts";
-import { CHART_NEUTRAL, linePath } from "@/lib/charts";
+import { CHART_AMOUNT, linePath } from "@/lib/charts";
 import type { ItemAttributes } from "./item";
 
 export interface YearPoint {
@@ -26,7 +26,7 @@ const PAD = 14;
  * shows only the shape between the lowest and the highest value. Years that do
  * not follow each other are not joined.
  */
-export function YearRun({ points, color = CHART_NEUTRAL }: YearRunProps) {
+export function YearRun({ points, color = CHART_AMOUNT }: YearRunProps) {
   const values = points.map(({ value }) => value);
   const [low, high] = [Math.min(...values), Math.max(...values)];
   const x = (index: number) => ((index + 0.5) / points.length) * 100;

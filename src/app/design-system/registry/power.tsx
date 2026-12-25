@@ -116,7 +116,7 @@ export const power: RegistryGroup = {
       name: "SeatChart",
       file: "src/components/charts/power/SeatChart.tsx",
       purpose: "Who holds the seats of a chamber, and whether anyone has a majority.",
-      rule: "One block is one seat, and two chambers share one block size. The largest party stands at the left, which says nothing about its politics. Seats the source gives to nobody stay open and are counted. Pass withheld when the parties may not be shown: the seats stay and the reason is printed. In a list, use SeatBar.",
+      rule: "One dot is one seat, and two chambers share one size of dot. The largest party stands at the left, which says nothing about its politics. Seats the source gives to nobody stay open and are counted. Pass withheld when the parties may not be shown: the seats stay and the reason is printed. In a list, use SeatBar.",
       examples: [
         {
           state: "Two chambers, with a seat the source leaves open",
@@ -124,7 +124,7 @@ export const power: RegistryGroup = {
           show: (
             <SeatChart
               title="Uruguay’s Broad Front holds the Senate and falls two seats short in the House"
-              description="Each block is one seat, the same size in both chambers. Parties run from the largest at the left, which says nothing about their politics."
+              description="Each dot is one seat, the same size in both chambers. Parties run from the largest at the left, which says nothing about their politics."
               source={uruguaySource}
               notes={<p>The source counts parties for 30 of the 31 Senate seats. The last one is left open.</p>}
               chambers={[house, senate]}

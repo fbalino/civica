@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ChartArrival, PlotBar } from "@/components/charts";
-import { CHART_NEUTRAL } from "@/lib/charts";
+import { CHART_AMOUNT } from "@/lib/charts";
 import type { ItemAttributes } from "./item";
 
 export interface InlineAmount {
@@ -22,7 +22,7 @@ interface AmountBarsProps {
 }
 
 /** Amounts under one another from a shared zero. Amounts below zero run the other way, as an outline. */
-export function AmountBars({ rows, max, color = CHART_NEUTRAL }: AmountBarsProps) {
+export function AmountBars({ rows, max, color = CHART_AMOUNT }: AmountBarsProps) {
   const values = rows.map(({ value }) => value);
   const high = Math.max(max ?? 0, ...values, 0);
   const low = Math.min(...values, 0);

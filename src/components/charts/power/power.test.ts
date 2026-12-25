@@ -25,9 +25,9 @@ const house: Chamber = {
 };
 const senate: Chamber = { id: "senate", name: "Senate", total: 31, parties: [{ id: "fa", name: "Broad Front", short: "FA", seats: 16 }] };
 
-/** Seats drawn for a party: one stroke, or one outline, each. */
+/** Seats drawn for a party: one dot, or one ring, each. */
 const seatsOf = (html: string, id: string) =>
-  [...html.matchAll(new RegExp(`<g class="seat-bloc" data-mark="${id}"[^>]*><path[^>]* d="([^"]+)"|<path class="seat-bloc seat-bloc--open" data-mark="${id}"[^>]* d="([^"]+)"`, "g"))]
+  [...html.matchAll(new RegExp(`<g class="seat-bloc" data-mark="${id}"[^>]*>(?:<use[^>]*></use>)*<path[^>]* d="([^"]+)"|<path class="seat-bloc seat-bloc--open" data-mark="${id}"[^>]* d="([^"]+)"`, "g"))]
     .flatMap(([, filled, open]) => (filled ?? open).match(/M/g) ?? []).length;
 
 test("two chambers draw every seat, mark a majority and share one entry per party", () => {
@@ -44,27 +44,30 @@ test("two chambers draw every seat, mark a majority and share one entry per part
 test("seats stand where the layout puts them, from the largest party at the left", () => {
   const html = render(h(SeatChart, { ...text, form: "grid", chambers: [senate] }));
   // Three rows, filled column by column: the 16th seat opens the sixth column and the first empty one follows it.
-  assert.match(html, /<g class="seat-bloc" data-mark="fa"[^>]*><path[^>]* d="M0\.1 0\.5l0\.8 0M0\.1 1\.5l0\.8 0M0\.1 2\.5l0\.8 0M1\.1 0\.5l0\.8 0[^"]*M5\.1 0\.5l0\.8 0"/);
-  assert.match(html, /<path class="seat-bloc seat-bloc--open" data-mark="no-party-reported"[^>]* d="M5\.1 1\.1L5\.9 1\.1 5\.9 1\.9 5\.1 1\.9Z/);
+  assert.match(html, /<g class="seat-bloc" data-mark="fa"[^>]*>.*?<path[^>]* d="M0\.5 0\.5h\.01M0\.5 1\.5h\.01M0\.5 2\.5h\.01M1\.5 0\.5h\.01[^"]*M5\.5 0\.5h\.01"/);
+  assert.match(html, /<path class="seat-bloc seat-bloc--open" data-mark="no-party-reported"[^>]* d="M5\.08 1\.5a0\.42 0\.42 0 1 0 0\.84 0/);
   // The line steps round the 16th seat, the last one a majority needs.
   assert.match(html, /<path class="seat-majority" d="M6 -0\.55V1H5V3"/);
 });
 
-test("the bracket stops at the seats held and the majority line comes after the ones still needed", () => {
+test("a bracket spans the seats the largest party is short, and only then", () => {
   const html = render(h(SeatChart, { ...text, chambers: [house] }));
-  const [held] = [...html.matchAll(/<path class="seat-bracket" d="M[-\d. ]+A[-\d. ]+ 0 0 1 ([\d.]+) /g)].map(([, x]) => Number(x));
-  const [missing] = [...html.matchAll(/<path class="seat-bracket seat-bracket--missing" d="M([\d.]+) [\d.]+A[-\d. ]+ 0 0 1 ([\d.]+) /g)].map(([, from, to]) => [Number(from), Number(to)]);
-  assert.equal(missing[0], held);
-  assert.ok(missing[1] - held > 0.15, `two seats short must show, got ${missing[1] - held} seat widths`);
-  assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [senate] })), /seat-bracket--missing/);
+  const [, from] = html.match(/<path class="seat-bracket"[^>]* d="M([\d.]+) /) ?? [];
+  const [, to] = html.match(/<path class="seat-bracket"[^>]* 0 0 1 ([\d.]+) /) ?? [];
+  assert.ok(Number(to) - Number(from) > 0.15, `two seats short must show, got ${Number(to) - Number(from)} seat widths`);
+  // It ends at the head of the majority line.
+  assert.match(html, new RegExp(`class="seat-majority" d="[^"]*L${to} `));
+  assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [senate] })), /seat-bracket/);
 });
 
-test("the key keeps every party a layout does not name in full beside its seats", () => {
+test("every party is listed under its chamber with its seats and its share", () => {
   const html = render(h(SeatChart, { ...text, chambers: [house] }));
-  const key = html.match(/<div class="chart-legend".*?<\/ul>/)?.[0] ?? "";
-  assert.match(words(key), /Broad Front 48 National Party 29 Other parties 22/);
-  assert.match(key, /<div class="chart-legend" data-layouts="narrow">/, "wide drawings name all three themselves");
-  for (const name of ["Broad Front 48", "National Party 29", "Other parties 22"]) assert.match(html, new RegExp(`data-layout="wide"[^>]*>${name}<`));
+  const list = html.match(/<ul class="seat-list">.*?<\/ul>/)?.[0] ?? "";
+  assert.match(words(list), /Broad Front 48 48\.5% National Party 29 29\.3% Other parties 22 22\.2%/);
+  assert.match(words(html), /99 seats/);
+  // The second party's slot is pale, so its seats and its key have an edge.
+  assert.equal(list.match(/data-edge=""/g)?.length, 1);
+  assert.match(html, /seat-bloc__edge/);
 });
 
 test("an impossible composition shows open seats and the reason, and names no party", () => {
@@ -108,8 +111,12 @@ const rounds = {
 
 test("both rounds print every share beside its candidate, with none kept for wide screens", () => {
   const html = render(h(ElectionRounds, { ...text, ...rounds, elected: "o" }));
-  const names = [...html.matchAll(/<div class="rounds__name"[^>]*><b>([^<]+)<\/b>/g)].map(([, share]) => share);
-  assert.deepEqual(names, ["46.2%", "16.9%", "8.7%", "28.2%", "52.1%", "47.9%"]);
+  const names = [...html.matchAll(/<div class="rounds__name chart-layer" data-layouts="(\w+)"[^>]*><span>[^<]*<\/span><b>([^<]+)<\/b>/g)];
+  const shares = (layout: string) => names.filter(([, at]) => at === layout).map(([, , share]) => share);
+  assert.deepEqual(shares("roomy"), ["46.2%", "16.9%", "8.7%", "28.2%", "52.1%", "47.9%"]);
+  // What a phone has no room for over the bar is listed under it.
+  const listed = html.slice(html.indexOf('class="chart-legend"'), html.indexOf("<table"));
+  for (const share of ["46.2%", "16.9%", "8.7%", "28.2%"]) assert.ok(shares("narrow").includes(share) || listed.includes(share), share);
   assert.match(html, /do not show where other voters went/);
   assert.match(tableOf(html), /Yamandú Orsi, elected 46.2% 52.1%/);
   assert.match(tableOf(html), /Andrés Ojeda 16.9% not listed/);
@@ -117,11 +124,11 @@ test("both rounds print every share beside its candidate, with none kept for wid
 
 test("each round stacks to one hundred, the finalists from opposite ends and the first round at the left", () => {
   const html = render(h(ElectionRounds, { ...text, ...rounds }));
-  const [first, runoff] = html.split('data-side="runoff"').length > 2 ? [html.split('class="rounds__column" data-side="first"')[1].split("</svg>")[0], html.split('class="rounds__column" data-side="runoff"')[1].split("</svg>")[0]] : ["", ""];
-  const bars = (column: string) => [...column.matchAll(/ y="([\d.]+)%" height="([\d.]+)%"[^>]*data-mark="(\w)"/g)].map(([, y, height, id]) => [id, Number(y), Number(height)]);
+  const [first, runoff] = html.includes("rounds__bar") ? [html.split('class="rounds__bar" data-side="first"')[1].split("</svg>")[0], html.split('class="rounds__bar" data-side="runoff"')[1].split("</svg>")[0]] : ["", ""];
+  const bars = (column: string) => [...column.matchAll(/<g data-mark="(\w)"><rect[^>]* x="([\d.]+)%" width="([\d.]+)%"/g)].map(([, id, x, width]) => [id, Number(x), Number(width)]);
   assert.deepEqual(bars(first), [["o", 0, 46.2], ["j", 46.2, 16.9], ["x", 63.1, 8.7], ["d", 71.8, 28.2]]);
   assert.deepEqual(bars(runoff), [["o", 0, 52.1], ["d", 52.1, 47.9]]);
-  assert.match(html, /<path class="chart-area rounds__band"[^>]* d="M0 71\.8C50 71\.8 50 52\.1 100 52\.1V100C50 100 50 100 0 100Z"[^>]* data-mark="d"/);
+  assert.match(html, /<path class="chart-area rounds__band"[^>]* d="M71\.8 0L52\.1 100H100L100 0Z"[^>]* data-mark="d"/);
 });
 
 test("shares that cannot be right are not drawn", () => {
@@ -162,7 +169,7 @@ test("everything a government map draws is also in its table", () => {
     powers: [{ by: "e", verb: "elects", body: "a" }],
   }));
   assert.match(tableOf(html), /Assembly The electorate elects Five-year terms; Senate: 31 seats; House: 99 seats/);
-  assert.match(html, /<div style="flex-grow:31"><b>31<\/b>/);
+  assert.match(html, /<b>Senate<\/b><span>31 seats<\/span>/);
 });
 
 test("boxes and lines stand where the layout puts them", () => {

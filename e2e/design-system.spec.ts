@@ -13,6 +13,10 @@ for (const path of DESIGN_SYSTEM_PATHS) {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
+      // A map or a set of tiles becomes one tab stop with arrow keys when its scripts run.
+      const last = page.locator("#main-content :is(a, button)").last();
+      if ((await last.count()) > 0) await waitForReactHydration(last);
+      for (const interactive of await page.locator(".world").all()) await expect(interactive).toHaveAttribute("data-interactive");
       for (const theme of ["light", "dark"] as const) {
         await setTheme(page, theme);
         const { violations } = await auditAccessibility(page);

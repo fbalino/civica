@@ -1,8 +1,9 @@
 import { ChartFigure, type FigureText } from "@/components/charts";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
-import { formatChartValue, linearScale, type ValueFormat } from "@/lib/charts";
+import { assignColors, formatChartValue, linearScale, partySlotsBeside, type ValueFormat } from "@/lib/charts";
 import { figureNotes, tickFormat } from "./figure";
 import { EARLIEST_CODED_YEAR, exclusionText, partyPositions, type PartyPosition } from "./party-positions";
+import { RADIUS, radiusOf } from "./name-layers";
 import { PartyPlane, type PlacedParty } from "./PartyPlane";
 
 export interface PartyAxis {
@@ -28,8 +29,8 @@ export interface PartyScatterProps extends FigureText {
 
 /**
  * Coded party positions, read one country at a time. The chosen country's
- * parties are named with the year they were coded; every other party stays as a
- * small dot for context. Parties that cannot be placed honestly are left out
+ * parties have their colours and are named with the year they were coded; every
+ * other party stays pale, for context. Parties that cannot be placed honestly are left out
  * and listed.
  *
  * Everything is worked out and formatted here, on the server; only the plane,
@@ -46,8 +47,18 @@ export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earl
     .sort((a, b) => comparePublicLabels(a.name, b.name));
   const x = linearScale({ ...xAxis, format: tickFormat(xAxis.format) });
   const y = linearScale({ ...yAxis, format: tickFormat(yAxis.format), axis: "y" });
-  const placed: PlacedParty[] = drawn.map(({ id, name, country, position }) => ({
+  const sized = drawn.every(({ share }) => share !== undefined);
+  const colors = new Map(
+    countries.flatMap(({ key }) => {
+      const own = drawn.filter(({ country }) => country.key === key).sort((a, b) => (b.share ?? 0) - (a.share ?? 0));
+      const slots = assignColors(own.filter(({ color }) => !color).map(({ id }) => id), { slots: partySlotsBeside(own.map(({ color }) => color)) });
+      return own.map(({ id, color }) => [id, color ?? slots.colorOf(id)] as const);
+    }),
+  );
+  const placed: PlacedParty[] = drawn.map(({ id, name, country, position, share }) => ({
     id,
+    color: colors.get(id) as string,
+    r: radiusOf(sized ? share : undefined, RADIUS.chosen),
     name,
     country: country.key,
     x: x(position.x),
@@ -62,6 +73,7 @@ export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earl
       ownStage
       notes={figureNotes(
         notes,
+        sized && "The area of a dot is the party’s share of the seats today; its position is from the year beside its name.",
         excluded.length > 0 &&
           `${excluded.length} of ${drawn.length + excluded.length} parties ${excluded.length === 1 ? "is" : "are"} left out: positions coded before ${earliestYear}, records shared by several parties, positions outside the published scale, and parties with no coded position. The table gives the reason for each.`,
       )}

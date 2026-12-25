@@ -254,3 +254,46 @@ export function stackLabels(labels: readonly ValueLabel[], width: number): { lin
   });
   return { lines: lines.length, labels: placed };
 }
+
+export interface FlagLabel extends ValueLabel {
+  /** 0 is the line next to the marks. */
+  line: number;
+  align: "start" | "end";
+}
+
+const POLE = 4;
+
+/**
+ * Names dates along a line like flags on poles: each starts right at its own
+ * pointer and takes the lowest line where nothing is in its way, so a name is
+ * never far from its date. Where the plot ends too soon a name hangs to the
+ * left of its pointer. No name lies over another, and none over a pointer that
+ * runs past it while there is any way to avoid that; on a phone with a crowded
+ * year a pointer may pass behind a name, which keeps its halo.
+ */
+export function flagLabels(labels: readonly ValueLabel[], width: number): { lines: number; labels: FlagLabel[] } {
+  const all = labels.map((label) => ({ label, x: (label.at / 100) * width, size: widthOf(label) + POLE + SPACE / 2 })).sort((a, b) => a.x - b.x);
+  type Flag = (typeof all)[number];
+  const left = new Set(all.filter(({ x, size }) => x + size > width + SPACE / 2));
+  const reach = (item: Flag) => (left.has(item) ? [item.x - item.size, item.x] : [item.x, item.x + item.size]);
+  /** The pointer of the other would run through this name, so the name goes above it. */
+  const over = (item: Flag, other: Flag) => item !== other && other.x >= reach(item)[0] && other.x <= reach(item)[1] && (other.x !== item.x || all.indexOf(other) > all.indexOf(item));
+  // Two names that each cross the other's pointer: the first hangs left as well, where it has room.
+  for (let before = -1; before !== left.size; ) {
+    before = left.size;
+    for (const item of all) if (!left.has(item) && item.x >= item.size && [...left].some((other) => over(item, other) && over(other, item))) left.add(item);
+  }
+  const lineOf = new Map<Flag, number>();
+  for (let waiting = [...all].reverse(); waiting.length > 0; ) {
+    const next = waiting.find((item) => !waiting.some((other) => over(item, other))) ?? waiting[0];
+    waiting = waiting.filter((item) => item !== next);
+    const [from, to] = reach(next);
+    let line = 1 + Math.max(-1, ...[...lineOf].flatMap(([other, at]) => (over(next, other) ? [at] : [])));
+    while ([...lineOf].some(([other, at]) => at === line && reach(other)[0] < to && from < reach(other)[1])) line += 1;
+    lineOf.set(next, line);
+  }
+  return {
+    lines: 1 + Math.max(-1, ...lineOf.values()),
+    labels: all.map((item) => ({ ...item.label, line: lineOf.get(item) as number, align: left.has(item) ? "end" : "start" })),
+  };
+}

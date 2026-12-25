@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { beeswarm } from "./beeswarm";
 import { hemicycleLayout } from "./hemicycle";
-import { fittingTicks, placeLabels, spreadLabels, type LabelTarget } from "./labels";
+import { fittingTicks, flagLabels, placeLabels, spreadLabels, type LabelTarget } from "./labels";
 import { estimateTextWidth } from "./measure";
 import { nearestHit, placeReadout } from "./nearest";
 
@@ -198,4 +198,25 @@ test("on a phone the readout docks under the chart, over it, or at the edge of t
   const above = { ...paper, room: { ...paper.room, top: -200 }, end: 580, docked: true };
   assert.deepEqual(placeReadout(dotAt(100, 200), bubble, above), { left: 0, top: -70, docked: true });
   assert.deepEqual(placeReadout(dotAt(100, 560), bubble, { ...paper, end: 1400, docked: true }), { left: 0, top: 10, docked: true });
+});
+
+test("a name on a calendar stands at its own date, off every other name and pointer", () => {
+  const crowd = [5, 9, 11, 40, 41, 42, 43, 60, 88, 93, 97, 99].map((at, i) => ({ key: String(i), at, label: `${i + 1} A country` }));
+  for (const width of [270, 480, 840]) {
+    const { labels, lines } = flagLabels(crowd, width);
+    assert.equal(labels.length, crowd.length);
+    const boxes = labels.map(({ at, label, line, align }) => {
+      const x = (at / 100) * width;
+      const size = estimateTextWidth(label) + 4;
+      return { x, line, from: align === "start" ? x : x - size, to: align === "start" ? x + size : x };
+    });
+    boxes.forEach((a, i) => {
+      assert.ok(a.line < lines && a.from >= 0 && a.to <= width + 7, `${width}: name ${i} leaves the plot`);
+      boxes.forEach((b, j) => {
+        if (i === j) return;
+        assert.ok(a.line !== b.line || a.to <= b.from || b.to <= a.from, `${width}: names ${i} and ${j} touch`);
+        if (width > 270) assert.ok(!(b.line > a.line && b.x > a.from && b.x < a.to), `${width}: the pointer of ${j} runs through name ${i}`);
+      });
+    });
+  }
 });

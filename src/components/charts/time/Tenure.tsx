@@ -11,9 +11,10 @@ import {
   type FigureText,
 } from "@/components/charts";
 import {
-  CHART_CONTEXT,
   CHART_INTERVAL,
-  CHART_NEUTRAL,
+  CHART_AMOUNT,
+  CHART_AMOUNT_SOFT,
+  CHART_AMOUNT_STRONG,
   CHART_SELECTED,
   CHART_TEXT,
   chartDateInterval,
@@ -106,8 +107,8 @@ export function TenureTimeline(props: TenureProps) {
           <Legend
             title="Start recorded to the"
             items={[
-              ...(precisions.has("day") ? [{ label: "day", shape: "dot" as const }] : []),
-              ...(precisions.has("month") ? [{ label: "month", shape: "ring" as const }] : []),
+              ...(precisions.has("day") ? [{ label: "day", color: CHART_AMOUNT, shape: "dot" as const }] : []),
+              ...(precisions.has("month") ? [{ label: "month", color: CHART_AMOUNT, shape: "ring" as const }] : []),
               ...(precisions.has("year") ? [{ label: "year", color: CHART_INTERVAL, shape: "interval" as const }] : []),
             ]}
           />
@@ -121,7 +122,7 @@ export function TenureTimeline(props: TenureProps) {
         valueTitle="In office since"
         rows={dated.map((person) => {
           const start = x.span(person.start);
-          const color = person.selected ? CHART_SELECTED : CHART_NEUTRAL;
+          const color = person.selected ? CHART_SELECTED : CHART_AMOUNT;
           const until = Math.min(start.to, 100);
           const from = { day: start.from, month: (start.from + until) / 2, year: until }[start.precision];
           return {
@@ -136,7 +137,7 @@ export function TenureTimeline(props: TenureProps) {
             selected: person.selected,
             marks: (
               <>
-                <PlotBar x0={from} x1={100} thickness={4} color={color} />
+                <PlotBar x0={from} x1={100} thickness={8} color={color} />
                 {start.precision === "year" ? (
                   <PlotBar x0={start.from} x1={until} thickness={10} color={CHART_INTERVAL} />
                 ) : (
@@ -224,7 +225,7 @@ export function TenureOverview({ named = 8, ...props }: TenureProps & { /** How 
               yNarrow={narrow.y(pile)}
               r={wide.r + (mine ? 1.5 : 0)}
               rNarrow={narrow.r + (mine ? 1.5 : 0)}
-              color={mine ? CHART_SELECTED : calledOut.has(pile.id) ? CHART_NEUTRAL : CHART_CONTEXT}
+              color={mine ? CHART_SELECTED : calledOut.has(pile.id) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
               mark={pile.id}
               at={mine ? 1 : (pile.year - firstYear) / years}
             />

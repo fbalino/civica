@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CHART_CONTEXT, CHART_FAINT, CHART_SELECTED } from "@/lib/charts/palette";
+import { CHART_CONTEXT, CHART_FAINT } from "@/lib/charts/palette";
 import type { Tick } from "@/lib/charts/scales";
 import { ChartReadout } from "../ChartReadout";
 import { Legend } from "../Legend";
@@ -17,6 +17,9 @@ export interface PlacedParty {
   name: string;
   /** Country key. */
   country: string;
+  color: string;
+  /** Radius in pixels while its country is the one being read. */
+  r: number;
   /** Plot units. */
   x: number;
   y: number;
@@ -47,7 +50,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
   const { name: countryName = country, leftOut = "" } = countries.find(({ key }) => key === country) ?? {};
   const chosen = parties.filter((party) => party.country === country);
   const others = parties.filter((party) => party.country !== country);
-  const layers = nameLayers(chosen.map((party) => ({ key: party.id, label: `${party.name}, ${party.values[2]}`, x: party.x, y: party.y })));
+  const layers = nameLayers(chosen.map((party) => ({ key: party.id, label: `${party.name}, ${party.values[2]}`, x: party.x, y: party.y, r: party.r })));
   const nameOf = new Map(countries.map(({ key, name }) => [key, name]));
   const axisNames = [x.label, y.label, "Coded for"];
   return (
@@ -56,7 +59,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
         <Select inline label="Country" value={country} options={countries.map(({ key, name }) => ({ value: key, label: name }))} onValueChange={setCountry} />
         <Legend
           items={[
-            { label: `Parties of ${countryName}`, color: CHART_SELECTED, shape: "dot", value: chosen.length },
+            ...chosen.map(({ name, color }) => ({ label: name, color, shape: "dot" as const })),
             { label: "Parties elsewhere", color: CHART_CONTEXT, shape: "dot", value: others.length },
           ]}
         />
@@ -82,8 +85,8 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
             </span>
           ))}
         >
-          {others.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={RADIUS.other} color={CHART_FAINT} mark={party.id} />)}
-          {chosen.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={RADIUS.chosen} color={CHART_SELECTED} mark={party.id} at={1} />)}
+          {others.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={party.r === RADIUS.chosen ? RADIUS.other : party.r * 0.7} color={CHART_FAINT} mark={party.id} />)}
+          {chosen.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={party.r} color={party.color} mark={party.id} at={1} />)}
         </Plot>
         {PLANE_LAYOUTS.map((name) =>
           layers[name].key.length > 0 ? (

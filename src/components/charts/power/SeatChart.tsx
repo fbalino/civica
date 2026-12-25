@@ -1,10 +1,10 @@
 import { useId, type CSSProperties } from "react";
 
 import { ChartFigure, type FigureText } from "@/components/charts";
-import { formatChartValue, round2, type Layout } from "@/lib/charts";
+import { formatChartValue, needsEdge, round2 } from "@/lib/charts";
 import { majorityLabel, type Chamber, type ChamberReading } from "./chamber";
-import { drawnBlocs, seatFigure, SeatLegend, type SeatFigure } from "./seat-figure";
-import { planChambers, SEAT_MAX, type BlocLabel, type ChamberPlan, type SeatForm, type Seating } from "./seating";
+import { drawnBlocs, seatFigure, SeatList, type SeatFigure } from "./seat-figure";
+import { planChambers, SEAT_MAX, TICK, type BlocLabel, type ChamberPlan, type SeatForm, type Seating } from "./seating";
 
 export interface SeatChartProps extends FigureText {
   /** One chamber, or two that are compared at the same seat size. */
@@ -14,9 +14,9 @@ export interface SeatChartProps extends FigureText {
 }
 
 /**
- * Every seat of a chamber, grouped by party from the largest at the left. The
- * tick follows the last seat a majority needs. The bracket inside the arc runs
- * over the seats the largest party holds and on, dashed, to that point.
+ * Every seat of a chamber, grouped by party from the largest at the left, with
+ * the parties listed under it. Two ticks follow the last seat a majority
+ * needs; the bracket over the arc spans the seats the largest party is short.
  */
 export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartProps) {
   const base = useId().replace(/\W/g, "");
@@ -48,17 +48,12 @@ export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartPr
 
 function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"] }) {
   const { name, total } = reading;
+  const count = `${formatChartValue(total)} ${total === 1 ? "seat" : "seats"}`;
   const groups = drawnBlocs(reading).map((bloc) => ({
     bloc,
     seats: plan.seats.slice(bloc.from, bloc.from + bloc.seats),
     color: colorOf(bloc),
   }));
-  const across = plan.hollow ? 0.32 : 0.4;
-  const printed = (bloc: string): Layout[] => {
-    const whole = `${reading.blocs.find((each) => each.id === bloc)?.name} `;
-    const has = (labels: readonly BlocLabel[]) => labels.some((label) => label.id === bloc && label.text.startsWith(whole));
-    return [...(has(narrow.labels) ? (["narrow"] as const) : []), ...(has(wide.labels) ? (["wide", "roomy"] as const) : [])];
-  };
   const style = {
     "--seats-wide": plan.width,
     "--seats-high": plan.height,
@@ -68,7 +63,8 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
   return (
     <div className="seat-chamber" style={style}>
       <div className="seat-chamber__name">
-        {name} <span>{formatChartValue(total)} {total === 1 ? "seat" : "seats"}</span>
+        {name}
+        {plan.hollow ? null : <span> {count}</span>}
       </div>
       <div className="seat-chamber__stage">
         <div className="seat-chamber__drawing">
@@ -77,18 +73,24 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
               const at = { "--at": round2(bloc.from / total) };
               // One path for a whole bloc: a chamber of 800 seats is a handful of elements.
               return color ? (
-                <g key={bloc.id} className="seat-bloc" data-mark={bloc.id} data-enter="pop" style={{ ...at, "--chart-mark": color } as CSSProperties}>
-                  <path id={`${id}b${i}`} d={seats.map((seat) => bench(seat, across)).join("")} />
+                <g key={bloc.id} className="seat-bloc" data-mark={bloc.id} data-edge={needsEdge(color) ? "" : undefined} data-enter="pop" style={{ ...at, "--chart-mark": color } as CSSProperties}>
                   <use className="seat-bloc__reach" href={`#${id}b${i}`} />
+                  {needsEdge(color) ? <use className="seat-bloc__edge" href={`#${id}b${i}`} /> : null}
+                  <path id={`${id}b${i}`} d={seats.map(seatDot).join("")} />
                 </g>
               ) : (
-                <path key={bloc.id} className="seat-bloc seat-bloc--open" data-mark={bloc.id} data-enter="fade" style={at as CSSProperties} d={seats.map((seat) => openBench(seat, across)).join("")} />
+                <path key={bloc.id} className="seat-bloc seat-bloc--open" data-mark={bloc.id} data-enter="fade" style={at as CSSProperties} d={seats.map(openSeat).join("")} />
               );
             })}
             {plan.majority ? <path className="seat-majority" d={plan.majority.d} data-enter="fade" style={{ "--at": 1 } as CSSProperties} /> : null}
             <Bracket plan={plan} reading={reading} />
           </svg>
           <div aria-hidden="true">
+            {plan.hollow ? (
+              <span className="seat-chamber__count" style={{ ...place(plan, { x: plan.hollow.cx, y: plan.height }), "--seats-hollow": plan.hollow.radius } as CSSProperties}>
+                <b>{formatChartValue(total)}</b> {total === 1 ? "seat" : "seats"}
+              </span>
+            ) : null}
             {plan.majority ? (
               <span className="seat-label seat-label--majority" style={place(plan, plan.majority.label)}>{majorityLabel(reading)}</span>
             ) : null}
@@ -97,7 +99,7 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
           </div>
         </div>
       </div>
-      <SeatLegend reading={reading} colorOf={colorOf} printed={printed} />
+      <SeatList reading={reading} colorOf={colorOf} />
     </div>
   );
 }
@@ -110,53 +112,35 @@ const place = ({ width, height }: Seating, { x, y }: { x: number; y: number }): 
 function BlocName({ plan, label, layout }: { plan: Seating; label: BlocLabel; layout: "narrow" | "wide" }) {
   return (
     <span className="seat-label" data-align={label.align} data-layout={layout} data-mark={label.id} style={{ ...place(plan, label), "--dx": `${label.dx}px`, "--dy": `${label.dy}px` } as CSSProperties}>
-      {label.text}
+      {label.text.slice(0, label.text.lastIndexOf(" ") + 1)}
+      <b>{label.text.slice(label.text.lastIndexOf(" ") + 1)}</b>
     </span>
   );
 }
 
-/**
- * The held seats, then what is missing up to a majority, as an arc inside the
- * hollow. It is a scale of the whole chamber, so two seats short always show:
- * seats in different rows can stand at almost the same angle.
- */
-function Bracket({ plan: { hollow }, reading: { held, needed, total } }: { plan: Seating; reading: ChamberReading }) {
-  if (!hollow || held === null || hollow.radius < 1.4) return null;
-  const radius = hollow.radius - 0.3;
-  const turnAfter = (count: number) => (count / total) * 180 - 90;
-  const point = (turn: number, reach = radius) => {
-    const angle = (turn * Math.PI) / 180;
-    return `${round2(hollow.cx + Math.sin(angle) * reach)} ${round2(hollow.cy - Math.cos(angle) * reach)}`;
+/** Over the arc, from the last seat held to the majority line: the seats the largest party is short. */
+function Bracket({ plan: { hollow, width, majority }, reading: { held, needed, total } }: { plan: Seating; reading: ChamberReading }) {
+  if (!hollow || !majority || held === null || held >= needed) return null;
+  const [inner, outer] = [width / 2 + 0.1, width / 2 + TICK - 0.1];
+  const point = (share: number, reach: number) => {
+    const angle = Math.PI * (1 - share);
+    return `${round2(hollow.cx + Math.cos(angle) * reach)} ${round2(hollow.cy - Math.sin(angle) * reach)}`;
   };
-  const arc = (from: number, to: number) => `M${point(from)}A${round2(radius)} ${round2(radius)} 0 0 1 ${point(to)}`;
-  const [end, line] = [turnAfter(held), turnAfter(needed)];
   return (
-    <g data-enter="fade" style={{ "--at": 1 } as CSSProperties}>
-      <path className="seat-bracket" d={`${arc(-90, end)}M${point(end, radius + 0.15)}L${point(end, radius - 0.15)}`} />
-      <path className="seat-majority" d={`M${point(line, radius + 0.25)}L${point(line, radius - 0.35)}`} />
-      {end < line ? <path className="seat-bracket seat-bracket--missing" d={arc(end, line)} /> : null}
-    </g>
+    <path
+      className="seat-bracket"
+      data-enter="fade"
+      style={{ "--at": 1 } as CSSProperties}
+      d={`M${point(held / total, inner)}L${point(held / total, outer)}A${round2(outer)} ${round2(outer)} 0 0 1 ${majority.label.x} ${majority.label.y}`}
+    />
   );
 }
 
-/** Depth of a bench, in seat widths. `.seat-bloc` strokes with it. */
-const DEPTH = 0.8;
+/** Half a seat, in seat widths. `.seat-bloc` strokes with twice this. */
+const RADIUS = 0.42;
 
-const turned = ({ angle }: Seating["seats"][number]) => {
-  const turn = (angle * Math.PI) / 180;
-  return { cos: Math.cos(turn), sin: Math.sin(turn) };
-};
-
-/** An upright bench turned to face the floor, or a square in a grid: a short line as thick as the bench is deep. */
-function bench(seat: Seating["seats"][number], across: number): string {
-  const { cos, sin } = turned(seat);
-  return `M${round2(seat.x - across * cos)} ${round2(seat.y - across * sin)}l${round2(2 * across * cos)} ${round2(2 * across * sin)}`;
-}
-
-/** The same bench as an outline. */
-function openBench(seat: Seating["seats"][number], across: number): string {
-  const { cos, sin } = turned(seat);
-  const corner = (dx: number, dy: number) => `${round2(seat.x + dx * cos - dy * sin)} ${round2(seat.y + dx * sin + dy * cos)}`;
-  const deep = DEPTH / 2;
-  return `M${corner(-across, -deep)}L${corner(across, -deep)} ${corner(across, deep)} ${corner(-across, deep)}Z`;
-}
+type Seat = Seating["seats"][number];
+/** A line too short to see, whose round ends make it a dot. */
+const seatDot = ({ x, y }: Seat) => `M${x} ${y}h.01`;
+/** The same dot as an outline. */
+const openSeat = ({ x, y }: Seat) => `M${round2(x - RADIUS)} ${y}a${RADIUS} ${RADIUS} 0 1 0 ${2 * RADIUS} 0a${RADIUS} ${RADIUS} 0 1 0 ${-2 * RADIUS} 0`;

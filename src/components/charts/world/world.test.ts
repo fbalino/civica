@@ -156,11 +156,13 @@ const calendar = (contests: Contest[]) =>
 
 test("a day is a dot, a month is a bar as long as the month, a year is never drawn", () => {
   const day = calendar([contest("Aland", "2028-01-01")]);
-  // The 366th of 731 days, drawn at its middle.
-  assert.match(day, /<circle class="chart-dot" cx="50%"/);
+  // The first of 366 days, drawn at its middle, on the line of its year.
+  assert.match(day, /<circle class="chart-dot" cx="0\.14%"/);
   assert.doesNotMatch(day, /<rect/);
+  assert.equal(day.match(/class="world-calendar__year"/g)?.length, 2, "2027 and 2028 each have a line");
+  assert.match(text(day), /1 Aland/);
   const month = calendar([contest("Aland", "2028-01")]);
-  assert.match(month, /<rect[^>]*x="49\.93%" width="4\.24%"/);
+  assert.match(month, /<rect[^>]*x="0%" width="8\.47%"/);
   assert.doesNotMatch(month, /<circle/);
   const year = calendar([contest("Aland", 2028)]);
   assert.doesNotMatch(year, /<circle|<rect/);
@@ -175,8 +177,8 @@ test("a contest outside the calendar is listed with its date, not dropped", () =
 test("sources that disagree are named with their dates", () => {
   const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] })]);
   assert.match(text(html), /Sources disagree on one date Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: Jun 4, 2028\./);
-  // 2028-06-04 is 520 of 731 days along; the middle of that day is drawn.
-  assert.match(html, /<line class="world-other-date"[^>]* x1="71\.21%"/);
+  // June 4 is 155 of 366 days along; the middle of that day is drawn.
+  assert.match(html, /<line class="world-other-date"[^>]* x1="42\.49%"/);
   assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: Jun 4, 2028/);
 });
 
@@ -197,6 +199,6 @@ test("a tentative date is an open mark, a past one is pale, and the key says bot
   assert.match(html, /<circle class="chart-dot chart-dot--hollow" [^>]*--chart-mark:var\(--mark\)/);
   assert.match(html, /<rect class="chart-bar chart-bar--outline"/);
   assert.match(text(html), /Day on record Day on record, tentative Month on record, tentative Past when read/);
-  // The marker is 365 of 731 days along.
-  assert.match(html, /style="left:49\.93%">Read on Jan 1, 2028</);
+  // The marker stands at the start of its own year.
+  assert.match(html, /style="left:0%"[^>]*>Read on Jan 1, 2028<|data-edge="start"[^>]*>Read on Jan 1, 2028</);
 });

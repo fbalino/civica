@@ -1,5 +1,5 @@
 import { PlotDot, PlotLine } from "@/components/charts";
-import { CHART_NEUTRAL, formatChartValue, linearScale, linePath, timeScale, type ValueFormat } from "@/lib/charts";
+import { CHART_AMOUNT, formatChartValue, linearScale, linePath, timeScale, type ValueFormat } from "@/lib/charts";
 import { isObserved, rowsIn, type YearValue } from "./years";
 
 export interface SparklineProps {
@@ -21,7 +21,7 @@ export interface SparklineProps {
  * latest value in the next column. A hairline marks zero when the range
  * crosses it.
  */
-export function Sparkline({ label, points, years, range, format, cadence = 1, color = CHART_NEUTRAL }: SparklineProps) {
+export function Sparkline({ label, points, years, range, format, cadence = 1, color = CHART_AMOUNT }: SparklineProps) {
   const rows = rowsIn(points, years);
   const observed = rows.filter(isObserved);
   if (observed.length === 0) return <span className="time-spark" data-empty="">No values</span>;

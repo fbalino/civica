@@ -9,7 +9,7 @@ import {
   PlotLine,
   type FigureText,
 } from "@/components/charts";
-import { CHART_NEUTRAL, formatChartValue, joinWords, linearScale, linePath, type ValueFormat } from "@/lib/charts";
+import { CHART_AMOUNT, formatChartValue, joinWords, linearScale, linePath, type ValueFormat } from "@/lib/charts";
 import { Panel, PanelStack } from "./PanelStack";
 
 export interface TrajectorySample {
@@ -128,7 +128,7 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
                   <g className="chart-grid">{y.ticks.map(({ at }) => <line key={at} x1="0" x2="100%" y1={`${at}%`} y2={`${at}%`} />)}</g>
                   {onAxis ? <line className="time-event" x1={`${x(0)}%`} x2={`${x(0)}%`} y1="0" y2="100%" /> : null}
                   {days.map((day) => <PlotAnchor key={day} x={x(day)} mark={`${day}`} />)}
-                  <PlotLine d={path.d} color={CHART_NEUTRAL} />
+                  <PlotLine d={path.d} color={CHART_AMOUNT} />
                   {path.points.filter(({ row: sample }) => sample.day !== peak.day).map((point) => <PlotDot key={point.x} x={point.x} y={point.y} r={2} at={point.x / 100} />)}
                   <PlotDot x={x(peak.day)} y={y(peak.value)} r={4.5} at={1} />
                 </Plot>

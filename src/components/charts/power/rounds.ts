@@ -1,4 +1,4 @@
-import { estimateTextWidth, formatChartValue, round2, spreadLabels } from "@/lib/charts";
+import { estimateTextWidth, formatChartValue, LAYOUT_WIDTH, round2, type Layout } from "@/lib/charts";
 
 export interface RoundShare {
   id: string;
@@ -19,16 +19,21 @@ export interface Round {
   shares: readonly RoundShare[];
 }
 
+/** Where a name stands over its part of the bar, in plot units. */
+export interface NamePlace {
+  at: number;
+  align: "start" | "end";
+}
+
 export interface RoundSegment extends RoundShare {
-  /** Edges in plot units from the top. */
-  y0: number;
-  y1: number;
-  /** Centre of the label, in pixels from the top. */
-  labelAt: number;
+  /** Edges in plot units from the left. */
+  x0: number;
+  x1: number;
+  /** Null where the name has no room; it is then listed under the bars. */
+  names: Record<Layout, NamePlace | null>;
 }
 
 export interface RoundsLayout {
-  height: number;
   first: RoundSegment[];
   runoff: RoundSegment[];
   /** Candidates of both rounds, with the edges their band joins. */
@@ -37,18 +42,17 @@ export interface RoundsLayout {
   unlisted: { round: string; share: number }[];
 }
 
-const MIN_HEIGHT = 300;
-const LINE = 16;
-/** Room a name has beside its column in each layout, in pixels. Mirrored by `--rounds-names` in power.css. */
-const NAME_ROOM = { narrow: 76, wide: 140 } as const;
+/** Type size of a name in rounds.css, and the least space between two. */
+const NAME_SIZE = 13;
+const GAP = 14;
 
 /**
- * Two stacked columns on one scale of 0 to 100. The two leading finalists grow
- * from opposite ends, so whoever crosses the middle of the runoff column has
- * more than half. Eliminated candidates sit between them, where they were.
+ * Two bars on one scale of 0 to 100. The two leading finalists grow from
+ * opposite ends, so whoever crosses the middle of the runoff bar has more than
+ * half. Eliminated candidates sit between them, where they were.
  *
- * Every candidate gets a label at its own size: a sliver keeps its share, and
- * the drawing grows taller when there are many.
+ * The finalists are always named at their ends. Between them a name starts
+ * where its part does, or as near to it as the names before it allow.
  */
 export function roundsLayout(first: Round, runoff: Round): RoundsLayout | { problem: string } {
   for (const round of [first, runoff]) {
@@ -66,31 +70,24 @@ export function roundsLayout(first: Round, runoff: Round): RoundsLayout | { prob
     id === challenger ? 1e6 : order.includes(id) ? order.indexOf(id) - 1e6 : remainder ? 1e3 : -share;
   const sorted = (round: Round) => [...round.shares].sort((a, b) => rank(a) - rank(b));
 
-  const lines = (text: string, room: number) => Math.ceil(estimateTextWidth(text) / room);
-  const size = ({ name, short }: RoundShare) =>
-    LINE * (1 + Math.max(lines(short ?? name, NAME_ROOM.narrow), lines(name, NAME_ROOM.wide))) + 4;
-  const needed = (round: Round) => round.shares.reduce((sum, row) => sum + size(row), 0);
-  const height = Math.max(MIN_HEIGHT, needed(first), needed(runoff));
-
   const column = (round: Round): RoundSegment[] => {
     const rows = sorted(round);
     const sum = rows.reduce((total, { share }) => total + share, 0);
     const scale = 100 / Math.max(100, sum);
-    let y = 0;
+    let x = 0;
     const segments = rows.map((row) => {
-      const y0 = y;
-      y += row.share * scale;
-      return { ...row, y0: round2(y0), y1: round2(y) };
+      const x0 = x;
+      x += row.share * scale;
+      return { ...row, x0: round2(x0), x1: round2(x) };
     });
     // Votes the source leaves out stay in the middle: the challenger still grows from the far end.
     const last = segments[segments.length - 1];
     if (last.id === challenger) {
-      const shift = 100 - y;
-      last.y0 = round2(last.y0 + shift);
-      last.y1 = 100;
+      last.x0 = round2(last.x0 + 100 - x);
+      last.x1 = 100;
     }
-    const centres = spreadLabels(segments.map((row) => ({ key: row.id, at: ((row.y0 + row.y1) / 200) * height, size: size(row) })), height);
-    return segments.map((row) => ({ ...row, labelAt: centres.get(row.id) as number }));
+    const places = { narrow: placeNames(segments, "narrow", challenger), wide: placeNames(segments, "wide", challenger), roomy: placeNames(segments, "roomy", challenger) };
+    return segments.map((row) => ({ ...row, names: { narrow: places.narrow.get(row.id) ?? null, wide: places.wide.get(row.id) ?? null, roomy: places.roomy.get(row.id) ?? null } }));
   };
   const [one, two] = [column(first), column(runoff)];
   const unlisted = [first, runoff].flatMap(({ name, shares }) => {
@@ -98,17 +95,36 @@ export function roundsLayout(first: Round, runoff: Round): RoundsLayout | { prob
     return share > 0.5 ? [{ round: name, share }] : [];
   });
   return {
-    height,
     unlisted,
     first: one,
     runoff: two,
     bands: two.flatMap((to) => {
       const from = one.find(({ id }) => id === to.id);
-      return from ? [{ id: to.id, from: [from.y0, from.y1] as [number, number], to: [to.y0, to.y1] as [number, number] }] : [];
+      return from ? [{ id: to.id, from: [from.x0, from.x1] as [number, number], to: [to.x0, to.x1] as [number, number] }] : [];
     }),
   };
 }
 
-/** The band between two columns, for a box of 100 by 100. */
-export const bandShape = ({ from, to }: RoundsLayout["bands"][number]) =>
-  `M0 ${from[0]}C50 ${from[0]} 50 ${to[0]} 100 ${to[0]}V${to[1]}C50 ${to[1]} 50 ${from[1]} 0 ${from[1]}Z`;
+function placeNames(segments: readonly (RoundShare & { x0: number })[], layout: Layout, challenger: string | undefined): Map<string, NamePlace> {
+  const width = LAYOUT_WIDTH[layout];
+  const room = ({ name, short, share }: RoundShare) =>
+    Math.max(estimateTextWidth(layout === "narrow" ? (short ?? name) : name, NAME_SIZE), estimateTextWidth(formatChartValue(share, { digits: 1, unit: "%" }), NAME_SIZE + 3));
+  const places = new Map<string, NamePlace>();
+  const last = segments.find(({ id }) => id === challenger);
+  // Two finalists may each take half the bar and wrap in it.
+  if (last) places.set(last.id, { at: 100, align: "end" });
+  const end = width - (last ? Math.min(room(last), width / 2) + GAP : 0);
+  let free = 0;
+  segments.forEach((row, i) => {
+    if (row.id === challenger) return;
+    const start = Math.max(free, (row.x0 / 100) * width);
+    const size = i === 0 ? Math.min(room(row), width / 2) : room(row);
+    if (i > 0 && start + size > end) return;
+    places.set(row.id, { at: round2((start / width) * 100), align: "start" });
+    free = start + size + GAP;
+  });
+  return places;
+}
+
+/** The band between the two bars, for a box of 100 by 100. */
+export const bandShape = ({ from, to }: RoundsLayout["bands"][number]) => `M${from[0]} 0L${to[0]} 100H${to[1]}L${from[1]} 0Z`;

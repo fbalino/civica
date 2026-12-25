@@ -1,4 +1,4 @@
-import { CHART_NEUTRAL } from "@/lib/charts/palette";
+import { CHART_AMOUNT } from "@/lib/charts/palette";
 import { ChartFigure, type FigureText } from "../ChartFigure";
 import type { WorldView } from "./layout";
 import { MapExplorer } from "./MapExplorer";
@@ -83,7 +83,7 @@ export function MembershipMap({ description, source, notes, countries, scopeLabe
           {
             id: "membership",
             entries: [
-              { id: "member", label: words.member, fill: CHART_NEUTRAL, count: held },
+              { id: "member", label: words.member, fill: CHART_AMOUNT, count: held },
               { id: "absent", label: words.absent, fill: partial ? "hatch" : "land", count: counted.length - held },
             ],
             groups: Object.fromEntries(sorted.map(({ iso3 }) => [iso3, stateOf(iso3)])),

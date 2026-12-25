@@ -32,7 +32,7 @@ export const CHART_PARTY = [
 ] as const;
 
 /** Hue of each party slot in OKLCH degrees, about the same in both themes. */
-const PARTY_HUES = [250, 95, 17, 186, 300, 126, 346, 60] as const;
+const PARTY_HUES = [250, 107, 21, 192, 314, 125, 340, 60] as const;
 /** Nearer than this, two hues of similar lightness read as one party. */
 const SAME_HUE = 28;
 
@@ -50,6 +50,16 @@ export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
   );
 }
 
+/** Slots that are too pale for a light page on their own. */
+const PALE: ReadonlySet<string> = new Set(["var(--series-2)", "var(--series-4)", "var(--party-2)", "var(--party-4)"]);
+
+/**
+ * Whether a mark of this colour needs an edge to stand off a light page: a pale
+ * slot, or a pale colour a source gives a party. charts.css darkens the edge
+ * from the colour itself; in the dark theme it falls together with the mark.
+ */
+export const needsEdge = (color: string | undefined): boolean => color !== undefined && (PALE.has(color) || (hueOf(color)?.lightness ?? 0) > 0.63);
+
 /** How much of something, least to most. One hue. */
 export const CHART_SEQUENTIAL = [
   "var(--seq-1)",
@@ -58,6 +68,14 @@ export const CHART_SEQUENTIAL = [
   "var(--seq-4)",
   "var(--seq-5)",
 ] as const;
+
+/** The two steps under the first, only for cells with a line around them that print their number. */
+export const CHART_TINTS = ["var(--seq-tint-1)", "var(--seq-tint-2)"] as const;
+/** An amount with no other identity: the bars of a list, a share of a whole, an area. */
+export const CHART_AMOUNT = "var(--seq-3)";
+/** The same, where a stronger one stands beside it. */
+export const CHART_AMOUNT_SOFT = "var(--seq-1)";
+export const CHART_AMOUNT_STRONG = "var(--seq-4)";
 
 /** Below and above a named reference value. Neither side is the good one. */
 export const CHART_DIVERGING = [
