@@ -119,7 +119,10 @@ test("a roster row its holder has left for a higher post is no post of today", (
 
 test("a cabinet is the current one, without the two highest posts", () => {
   const rows = [row("Ana Sample", "2025-01-01"), row("Leo Example", null, { officeType: "cabinet", officeName: "Min. of Health" }), row("Tom Before", null, { officeType: "cabinet", officeName: "Min. of Health", isCurrent: false })];
-  assert.deepEqual(cabinetOf(rows), [{ person: "Leo Example", role: "Health" }]);
+  assert.deepEqual(cabinetOf(rows), [{ person: "Leo Example", role: "Health", all: null }]);
+  // Two posts stand under a name. The rest are counted there, and all of them are kept.
+  const busy = ["Min. of Health", "Min. of Culture", "Min. of Sport"].map((officeName) => row("Leo Example", null, { officeType: "cabinet", officeName }));
+  assert.deepEqual(cabinetOf(busy), [{ person: "Leo Example", role: "Health; Culture; 1 more", all: "Health; Culture; Sport" }]);
 });
 
 test("the one before held the same post: no stand-in of a crown, and no president filed as premier too", () => {

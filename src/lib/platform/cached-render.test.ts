@@ -83,10 +83,7 @@ test("a successful read is returned unchanged either way", async () => {
  */
 const CACHED_PAGE_DEPENDENCIES = [
   "src/app/(reader)/country/[slug]/layout.tsx",
-  "src/components/ci/CountryTrendSection.tsx",
   "src/components/factbook/FactbookBills.tsx",
-  "src/components/factbook/FactbookLeaders.tsx",
-  "src/components/factbook/FactbookLegislature.tsx",
   "src/components/home/HomeGrid.tsx",
   "src/components/scores/ScoresAndRankings.tsx",
   "src/lib/factbook/cabinet-roster-provenance.ts",

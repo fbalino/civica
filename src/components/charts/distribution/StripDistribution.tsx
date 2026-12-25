@@ -3,10 +3,12 @@ import type { CSSProperties, ReactNode } from "react";
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type ChartMark, type ChartMarkRow, type FigureText } from "@/components/charts";
 import {
   CHART_CONTEXT,
+  CHART_INTERVAL,
   CHART_NEUTRAL,
   CHART_SELECTED,
   CHART_TEXT,
   formatChartValue,
+  joinWords,
   LAYOUT_WIDTH,
   linearScale,
   round2,
@@ -14,13 +16,15 @@ import {
   type ValueFormat,
   type ValueLabel,
 } from "@/lib/charts";
-import { figureNotes } from "./figure";
+import { figureNotes, intervalText } from "./figure";
 import { extremeText, summarize, type CountryValue } from "./summary";
 
 export interface Strip {
   id: string;
   /** The measure, with its unit in words: "Life expectancy at birth, years". */
   label: string;
+  /** The caller's `<SourceMark>`, set after the measure. */
+  provenance?: ReactNode;
   values: readonly CountryValue[];
   format?: ValueFormat;
   /**
@@ -28,6 +32,12 @@ export interface Strip {
    * other measure from its lowest value to its highest, both printed.
    */
   domain?: readonly [number, number];
+  /** Values above this stand at the end of the strip, and the figure names each of them: one hyperinflation would press all others against the start. */
+  drawTo?: number;
+  /** The range the publisher gives around the figure of the selected country. */
+  interval?: { low: number; high: number };
+  /** The year of the selected country's figure, where it is not the one the others are of. */
+  when?: string;
 }
 
 export interface StripDistributionProps extends FigureText {
@@ -38,9 +48,17 @@ export interface StripDistributionProps extends FigureText {
   population: { count: number; name: string };
 }
 
+/** The figure of the selected country with what belongs to it: "0.95 (0.70 to 1.20)", "2.0% in 2022". */
+const ownText = (value: number, { format, interval, when }: Strip) => `${formatChartValue(value, format)}${interval ? ` (${intervalText(interval, format)})` : ""}${when ? ` in ${when}` : ""}`;
+const beyondOf = ({ values, drawTo = Infinity }: Strip) => values.filter(({ value }) => value > drawTo).sort((a, b) => b.value - a.value);
+/** A rate that can fall below zero needs its zero: a small rise and a small fall stand side by side. */
+const crossesZero = ({ values, format, domain }: Strip) => format?.unit === "%" && Math.min(...(domain ?? []), ...values.map(({ value }) => value)) < 0;
+
 const LINE = CHART_TEXT.line;
 /** `--strip-top` and `--strip-height` in distribution.css are the same two. */
 const TICKS = { top: LINE + 5, height: 22 };
+/** As `--strip-reach`: how far the chosen tick, the range, and zero stand out. */
+const REACH = 4;
 const BELOW = TICKS.top + TICKS.height + 6;
 
 /**
@@ -57,9 +75,10 @@ export function StripDistribution({ selected, strips, population, notes, ...text
     mark.rows.push(row);
     readings.set(key, mark);
   };
-  for (const { label, values, format } of strips) {
+  for (const strip of strips) {
+    const { label, values, format } = strip;
     // Along the first strip that has the country, so that the reading moves across the drawing and does not jump.
-    for (const { key, name, value } of [...values].sort((a, b) => a.value - b.value)) note(key, name, { label, value: formatChartValue(value, format) });
+    for (const { key, name, value } of [...values].sort((a, b) => a.value - b.value)) note(key, name, { label, value: key === selected.key ? ownText(value, strip) : formatChartValue(value, format) });
   }
   const marks = [...readings.values()];
   const lacking = strips.filter(({ values }) => !values.some(({ key }) => key === selected.key));
@@ -72,19 +91,28 @@ export function StripDistribution({ selected, strips, population, notes, ...text
             { label: selected.name, color: CHART_SELECTED, shape: "line" },
             { label: `Other ${population.name}`, color: CHART_CONTEXT, shape: "line" },
             { label: "Median, calculated by Civica", color: CHART_NEUTRAL, shape: "ring" },
+            ...(strips.some(({ interval }) => interval) ? [{ label: "Publisher’s range", color: CHART_INTERVAL, shape: "interval" as const }] : []),
+            ...(strips.some(crossesZero) ? [{ label: "Zero", color: "var(--ink-1)", shape: "line" as const }] : []),
           ]}
         />
       }
-      notes={figureNotes(notes, lacking.length > 0 && `${selected.name} has no value for: ${lacking.map(({ label }) => label).join("; ")}.`)}
+      notes={figureNotes(
+        notes,
+        ...strips.map((strip) => {
+          const beyond = beyondOf(strip);
+          return beyond.length > 0 && `${strip.label}. Past the end of the line, above ${formatChartValue(strip.drawTo as number, strip.format)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${formatChartValue(value, strip.format)}`))}.`;
+        }),
+        lacking.length > 0 && `${selected.name} has no value for: ${lacking.map(({ label }) => label).join("; ")}.`,
+      )}
       table={{
         columns: [{ label: "Country" }, ...strips.map(({ label }) => ({ label, numeric: true }))],
         rows: marks.map(({ id, title }) => ({
           id,
           cells: [
             title,
-            ...strips.map(({ values, format }) => {
-              const held = values.find(({ key }) => key === id);
-              return held ? formatChartValue(held.value, format) : "No value";
+            ...strips.map((strip) => {
+              const held = strip.values.find(({ key }) => key === id);
+              return held ? (id === selected.key ? ownText(held.value, strip) : formatChartValue(held.value, strip.format)) : "No value";
             }),
           ],
         })),
@@ -99,12 +127,13 @@ export function StripDistribution({ selected, strips, population, notes, ...text
   );
 }
 
-function StripPlot({ strip: { label, values, format, domain }, selected, population }: { strip: Strip; selected: string; population: { count: number; name: string } }) {
+function StripPlot({ strip, selected, population }: { strip: Strip; selected: string; population: { count: number; name: string } }) {
+  const { label, provenance, values, format, domain, drawTo = Infinity, interval } = strip;
   const summary = summarize(values);
   const print = (value: number) => formatChartValue(value, format);
   const heading = (facts: string): ReactNode => (
     <span className="chart-strips__head">
-      <span>{label}</span>
+      <span>{label}{provenance}</span>
       <span>{facts}</span>
     </span>
   );
@@ -115,17 +144,21 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
   const [least, most] = [lowest[0].value, highest[0].value];
   const [from, to] = domain ?? (format?.unit === "%" && least >= 0 && most <= 100 ? [0, 100] : [least, most]);
   // One value for everyone still needs a line to sit on, and a value past the nominal range widens it.
-  const x = linearScale({ domain: from === to ? [from - 1, to + 1] : [Math.min(from, least), Math.max(to, most)] });
+  const beyond = beyondOf(strip);
+  const end = beyond.length > 0 ? drawTo : Math.max(to, most, interval?.high ?? most);
+  const start = Math.min(from, least, interval?.low ?? least);
+  const scale = linearScale({ domain: start === end ? [start - 1, end + 1] : [start, end] });
+  const x = (value: number) => (value > drawTo ? 100 : scale(value));
   const middleAt = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
   const ends = highest[0].value === lowest[0].value ? [lowest] : [lowest, highest];
   const extremes: ValueLabel[] = ends
     // The selected country is already named over its tick.
     .filter((at) => at.length > 1 || at[0].key !== selected)
-    .map((at) => ({ key: at[0].key, at: x(at[0].value), label: extremeText(at, print) }));
+    .map((at) => ({ key: at[0].key, at: x(at[0].value), label: `${extremeText(at, print)}${at[0].value > drawTo ? `, ${beyond.length > at.length ? `and ${beyond.length - at.length} more ` : ""}above ${print(drawTo)}` : ""}` }));
   const below = stackLabels(extremes, LAYOUT_WIDTH.narrow);
   const above = stackLabels(
-    chosen ? [{ key: chosen.key, at: x(chosen.value), label: `${chosen.name} ${print(chosen.value)}`, strong: true }] : [],
+    chosen ? [{ key: chosen.key, at: x(chosen.value), label: `${chosen.name} ${ownText(chosen.value, strip)}${chosen.value > drawTo ? `, above ${print(drawTo)}` : ""}`, strong: true }] : [],
     LAYOUT_WIDTH.narrow,
   );
   const height = BELOW + below.lines * LINE;
@@ -150,7 +183,9 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
         </>
       }
     >
+      {interval && chosen ? <rect className="chart-strips__range" x={`${x(interval.low)}%`} width={`${round2(x(interval.high) - x(interval.low))}%`} data-enter="fade" /> : null}
       <line className="chart-strips__line" x1="0" x2="100%" y1={`${middle}%`} y2={`${middle}%`} />
+      {crossesZero(strip) ? <line className="chart-strips__zero" x1={`${x(0)}%`} x2={`${x(0)}%`} y1={`${y(TICKS.top - REACH)}%`} y2={`${y(TICKS.top + TICKS.height + REACH)}%`} /> : null}
       <g className="chart-strips__ticks">{sorted.filter((item) => item !== chosen).map(tick)}</g>
       <PlotDot x={middleAt} y={middle} r={4} hollow />
       {chosen ? <g className="chart-strips__ticks" data-selected="">{tick(chosen, 0)}</g> : null}

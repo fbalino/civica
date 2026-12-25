@@ -8,5 +8,5 @@
  */
 export { BarList } from "@/components/charts/distribution";
 export { ElectionRounds, GovernmentMap, SeatChart } from "@/components/charts/power";
-export { IndicatorPanels } from "@/components/charts/time";
+export { IndicatorPanels, TenureTimeline } from "@/components/charts/time";
 export { SourceComparisonList } from "@/components/sources/SourceComparison";

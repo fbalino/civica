@@ -100,12 +100,11 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
       blocked += 1;
       await route.abort("failed");
     });
-    await page.goto("/country/france/civica-data", {
+    await page.goto("/country/france", {
       waitUntil: "domcontentloaded",
     });
-    const portrait = page.locator(".lead-avatar-photo").first();
-    await expect(portrait).toBeVisible();
-    await portrait.scrollIntoViewIfNeeded();
+    // The picture may have given way to the initials before this line.
+    await page.locator("#leaders").scrollIntoViewIfNeeded();
     await expect.poll(() => blocked).toBeGreaterThan(0);
     await expect(page.locator(".lead-avatar-monogram").first()).toBeVisible();
   });

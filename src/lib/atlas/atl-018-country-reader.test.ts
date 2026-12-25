@@ -11,18 +11,21 @@ test("Civica Data keeps every documented module visible", () => {
   assert.doesNotMatch(page, /SECTION_PLAN\.filter\(/);
   assert.match(page, /captureAtlasSurfaceQuery\(/);
   for (const id of [
-    "evidence-coverage",
-    "governance-evidence",
-    "longitudinal",
+    "rankings",
     "conditions",
-    "government",
-    "legislature",
-    "leaders",
     "bills",
     "organizations",
-    "rankings",
+    "evidence-coverage",
+    "downloads",
+    "sources",
   ]) {
     assert.match(page, new RegExp(`id: "${id}"`), id);
+  }
+  // A section that moved to the first tab keeps its address, on the link that leads there.
+  const elsewhere = page.match(/const MOVED = \{(.+)\} as const/)?.[1] ?? "";
+  for (const id of ["government", "legislature", "leaders", "longitudinal"]) {
+    assert.match(elsewhere, new RegExp(`\\b${id}: "`), id);
+    assert.match(page, new RegExp(`moved\\("${id}", "`), id);
   }
 });
 
@@ -32,7 +35,7 @@ test("country-reader route modules preserve an outage separately from empty data
   const constitution = read(
     "src/app/(reader)/country/[slug]/constitution/page.tsx",
   );
-  const leaders = read("src/components/factbook/FactbookLeaders.tsx");
+  const data = read("src/app/(reader)/country/[slug]/civica-data/page.tsx");
   const bills = read("src/components/factbook/FactbookBills.tsx");
   const organizations = read(
     "src/components/factbook/FactbookOrganizations.tsx",
@@ -48,9 +51,10 @@ test("country-reader route modules preserve an outage separately from empty data
   assert.match(factbook, /sectionsResult\.status === "unavailable"/);
   // Which subjects are missing is worked out in src/lib/almanac/build.ts and tested there.
   assert.match(read("src/components/almanac/Almanac.tsx"), /The Factbook prints nothing for \{place\} under/);
+  assert.match(factbook, /could not be read just now/);
   assert.match(constitution, /throwOnError: true/);
   assert.match(constitution, /Temporarily unavailable/);
-  for (const component of [leaders, bills, organizations, rankings]) {
+  for (const component of [data, bills, organizations, rankings]) {
     assert.match(component, /temporarily unavailable/);
     assert.match(component, /Notice tone="warning"/);
   }

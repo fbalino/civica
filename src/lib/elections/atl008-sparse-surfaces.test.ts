@@ -25,22 +25,24 @@ test("Compare isolates election availability and discloses date-only semantics",
   assert.doesNotMatch(component, /e\.election\.electoralSystem/);
 });
 
-test("country legislature keeps sparse, outage, result and timing states visible", () => {
+test("a country's legislature and elections keep sparse, outage, result and timing states visible", () => {
   const query = read("src/lib/db/queries-legislature.ts");
-  const component = read("src/components/factbook/FactbookLegislature.tsx");
+  const parts = "src/app/(reader)/country/[slug]";
+  const page = read(`${parts}/page.tsx`);
+  const legislature = read(`${parts}/_sections/legislature.tsx`);
+  const elections = read(`${parts}/_sections/elections.tsx`);
 
   // When the legislature votes next is read by the rule every page shares.
   assert.match(query, /getElectionOutlook/);
   assert.match(query, /lastElectionResultsStatus/);
   assert.match(query, /systemStatement\s+\? \(past\?\.election\.electoralSystem/);
   assert.match(query, /predicate !== "ipu_last_election"/);
-  assert.match(component, /Promise\.allSettled/);
-  assert.match(component, /Chamber composition is temporarily unavailable/);
-  assert.match(component, /No chamber composition is available/);
-  assert.match(component, /No qualified legislative election record/);
-  // Why there is none is said by the rule the country page uses, and tested there.
-  assert.match(component, /value: "Not on record", note: whyNoNext\(facts\.unsettled, facts\.passedElections\)/);
-  assert.match(component, /Not compiled/);
-  assert.match(component, /remarkOn\(facts\.nextElections\[0\]\)/);
-  assert.match(component, /No time of day or source timezone is\s+recorded/);
+  // An outage is told apart from an empty record.
+  assert.match(page, /legislatureResult, contextResult, electionsResult, historyResult, intervalsResult\]\.some\(\(\{ status \}\) => status === "unavailable"\)/);
+  assert.match(page, /could not be read just now/);
+  assert.match(legislature, /No source on record names a legislature/);
+  assert.match(legislature, /lastElectionResultsStatus === "compiled"/);
+  assert.match(elections, /No source on record dates an election/);
+  assert.match(elections, /remarkOn\(day\[0\]\)/);
+  assert.match(elections, /No date here is an official timetable, and none has a time of day/);
 });

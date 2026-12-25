@@ -11,6 +11,7 @@ import {
   type PageRebuildEntry,
   type StoredFingerprint,
 } from "@/lib/platform/page-rebuild-plan";
+import { INDICATOR_WORLD_ROWS } from "@/lib/db/queries-indicators";
 import { resultRows } from "@/lib/db/rows";
 import { calendarDate } from "@/lib/elections/date-status";
 import { readCountryReadings } from "./page-clock";
@@ -51,7 +52,9 @@ import { readCountryReadings } from "./page-clock";
  *
  * Shared by every country's pages: the country list, the `sources` rows
  * without `last_sync_at` (no country page shows it), the Index release header
- * and pointers, and the Conditions release headers and their rendered rows.
+ * and pointers, the Conditions release headers and their rendered rows, and the
+ * figures of all states that every data page draws (`INDICATOR_WORLD_ROWS` and
+ * the governance-evidence release).
  * Shared by every Explorer page: the countries whose constitutions it offers
  * for comparison.
  *
@@ -223,7 +226,17 @@ export function sharedFingerprintQuery(): SQL {
       (SELECT md5(coalesce(string_agg(${rowText("cs", ["created_at"])}, '|' ORDER BY cs::text), ''))
         FROM civica_conditions_scores cs),
       (SELECT md5(coalesce(string_agg(${rowText("cm", ["created_at"])}, '|' ORDER BY cm::text), ''))
-        FROM civica_conditions_components cm)
+        FROM civica_conditions_components cm),
+      -- Every country's data page draws all states on two live measures.
+      (SELECT md5(coalesce(string_agg(concat_ws(':', history.jurisdiction_id,
+          history.source_id, history.year, history.value), '|'
+          ORDER BY history.source_id, history.jurisdiction_id), ''))
+        FROM indicator_history history WHERE ${INDICATOR_WORLD_ROWS}),
+      -- And all states in the frozen evidence release.
+      (SELECT md5(coalesce(string_agg(concat_ws(':', p.jurisdiction_id, p.source_id,
+          p.indicator_id, p.value), '|' ORDER BY p.jurisdiction_id, p.source_id, p.indicator_id), ''))
+        FROM ci_research_panel_rows p
+        WHERE p.release_id = ${GOVERNANCE_EVIDENCE_RELEASE_ID} AND p.period_year = ${GOVERNANCE_EVIDENCE_YEAR})
     )) AS profile,
     (SELECT md5(coalesce(string_agg(concat_ws(':', j.slug, j.name, j.iso2,
         j.iso3, ct.year, ct.year_updated), '|' ORDER BY j.slug), ''))

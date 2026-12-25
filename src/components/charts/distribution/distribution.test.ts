@@ -147,6 +147,35 @@ test("ticks stand at their values: between the extremes, or on the whole of a pe
   assert.match(strip({}), /<circle[^>]* cx="66\.67%"/, "the median");
 });
 
+test("one far value stands at the end of the line, is named with its figure, and leaves the others room", () => {
+  const prices = [item("Afar", -6.601), item("Borduria", 4.8), item("Cadwal", 40), item("Dorne", 138.84), item("Elbonia", 219.884)];
+  const html = render(h(StripDistribution, { ...text, selected: { key: "Borduria", name: "Borduria" }, population, strips: [{ id: "a", label: "Inflation, %", format: { digits: 1, unit: "%" }, drawTo: 40, domain: [-6.601, 219.884], values: prices }] }));
+  const at = ticksOf(html);
+  assert.deepEqual([at.Afar, at.Cadwal, at.Dorne, at.Elbonia], [0, 100, 100, 100]);
+  assert.ok(at.Borduria > 20, "an ordinary figure is not pressed against the start");
+  assert.match(html, /Elbonia 219\.9%, and 1 more above 40\.0%/);
+  assert.match(html, /Inflation, %\. Past the end of the line, above 40\.0%: Elbonia 219\.9% and Dorne 138\.8%\./);
+  assert.match(html, />Afar −6\.6%</);
+  assert.match(html, /class="chart-strips__zero"/);
+  // The table and the reading keep the figure itself.
+  assert.ok(tableRows(html).some(([name, value]) => name === "Elbonia" && value === "219.9%"));
+});
+
+test("the country that is itself past the end says so beside its own name", () => {
+  const html = drawing(render(h(StripDistribution, { ...text, selected: { key: "Elbonia", name: "Elbonia" }, population, strips: [{ id: "a", label: "Inflation, %", format: { digits: 1, unit: "%" }, drawTo: 40, values: [item("Afar", 1), item("Elbonia", 219.884)] }] })));
+  assert.equal(ticksOf(html).Elbonia, 100);
+  assert.match(html, /<strong>Elbonia 219\.9%, above 40\.0%<\/strong>/);
+});
+
+test("the publisher's range and another year are said with the country's own figure only", () => {
+  const html = render(h(StripDistribution, { ...text, selected: { key: "Aland", name: "Aland" }, population, strips: [{ id: "a", label: "Score", format: { digits: 1 }, values: [item("Aland", 5), item("Borduria", 6)], domain: [0, 10], interval: { low: 4, high: 7 }, when: "2022" }] }));
+  assert.match(html, /class="chart-strips__range" x="40%" width="30%"/);
+  assert.match(html, /<strong>Aland 5\.0 \(4\.0 to 7\.0\) in 2022<\/strong>/);
+  assert.match(html, /Publisher’s range/);
+  assert.deepEqual(tableRows(html), [["Aland", "5.0 (4.0 to 7.0) in 2022"], ["Borduria", "6.0"]]);
+  assert.doesNotMatch(strip({}), /chart-strips__range|chart-strips__zero/);
+});
+
 test("a value past the nominal range widens the strip and never leaves it", () => {
   assert.deepEqual(ticksOf(strip({ domain: [0, 80] })), { Aland: 66.67, Borduria: 88.89, Syldavia: 100 });
 });

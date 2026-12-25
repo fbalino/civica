@@ -2,11 +2,11 @@
 
 **Version:** `civica-atlas-surface-data-matrix/v1`
 
-**Audited:** 2026-07-18
+**Audited:** 2026-12-25
 
 **Machine-readable artifact:** `data/atlas-surface-data-matrix.v1.json`
 
-**Semantic SHA-256:** `f4903697d9b5066965e7179a2f18ae5b6e7205728a7c79aca8ddc75a10e8c9c7`
+**Semantic SHA-256:** `d3e62e46be8a291e3a08507ba50d9f0e8d82851be6a4bdabd2f8f062e45f12c2`
 
 ## Scope
 
@@ -16,13 +16,14 @@ tables and fields, provenance path, coverage rule, loading/empty/error/partial/
 stale/disputed/no-source behavior, existing tests or a named test gap, owner,
 and relation to the frozen Atlas export.
 
-The current artifact contains 40 rows:
+The current artifact contains 37 rows:
 
 - 14 top-level data routes;
-- the shared country masthead;
+- the shared country masthead and the opening of the first country page;
 - 13 Factbook sections;
 - the Factbook source and citation module;
-- ten Civica Data modules (including Conditions);
+- six Civica Data modules (the place among all states, Conditions, Bills,
+  Organizations, evidence coverage, and downloads);
 - the country constitution reader.
 
 Static policy, methodology, marketing, account, coding, and admin pages are not

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { wikimediaUrl } from "@/lib/data/wikimedia-url";
 import { Tooltip } from "@/components/editorial/Tooltip";
 
@@ -36,11 +36,16 @@ export function LeaderPortrait({
 }) {
   const [failed, setFailed] = useState(false);
   const showPhoto = Boolean(photoFile) && !failed;
+  // A picture can fail before the page answers to scripts, and that is told nobody twice.
+  const seen = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth === 0) setFailed(true);
+  }, []);
 
   const frame = showPhoto ? (
     <span className="lead-avatar">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={seen}
         className="lead-avatar-photo"
         src={wikimediaUrl(photoFile!, 240)}
         alt=""

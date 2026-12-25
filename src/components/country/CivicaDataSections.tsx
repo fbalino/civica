@@ -15,18 +15,27 @@ export interface CivicaDataSectionItem {
   short?: string;
   /** What is not on record, when there is nothing else to show. The section then takes one line. */
   absent?: ReactNode;
+  /** A sentence under the title, where the section needs one. */
+  dek?: ReactNode;
   content: ReactNode;
 }
 
 /**
- * The Civica Data tab: a list of what it holds, each entry with its answer,
- * then the sections under one another. The tabs at the edge of the page lead
+ * The Civica Data tab: what it is for, a list of what it holds, each entry with
+ * its answer, then the sections under one another. The tabs at the edge of the page lead
  * through them, and on a phone a bar that opens the same list. Everything is
- * in the server's HTML; the browser only adds an older `?section=` address.
+ * in the server's HTML; the browser only follows older addresses.
  */
-export function CivicaDataSections({ items }: { items: readonly CivicaDataSectionItem[] }) {
+export function CivicaDataSections({ lead, items, elsewhere }: {
+  /** What the tab is for, and where the rest is. It links to every section in `elsewhere`, under that section's id. */
+  lead: ReactNode;
+  items: readonly CivicaDataSectionItem[];
+  /** Where sections that have moved stand now, by id. */
+  elsewhere: Readonly<Record<string, string>>;
+}) {
   return (
     <>
+      <p className="data-lead">{lead}</p>
       <nav className="data-contents" aria-label="On this page">
         <ol>
           {items.map(({ id, label, says }) => (
@@ -44,15 +53,15 @@ export function CivicaDataSections({ items }: { items: readonly CivicaDataSectio
         <div className="thumb-indexed">
           <ThumbIndex label="Sections of this page" subjects={items.map(({ id, label, short, absent }) => ({ id, label, short, count: absent ? 0 : 1, themes: [] }))} />
           <div className="data-sections">
-            {items.map(({ id, label, absent, content }) => (
-              <CountrySection key={id} id={id} title={label} absent={absent}>
+            {items.map(({ id, label, absent, dek, content }) => (
+              <CountrySection key={id} id={id} title={label} dek={dek} absent={absent}>
                 {content}
               </CountrySection>
             ))}
           </div>
         </div>
       </div>
-      <SectionFromAddress ids={items.map(({ id }) => id)} />
+      <SectionFromAddress ids={items.map(({ id }) => id)} moved={elsewhere} />
     </>
   );
 }

@@ -1,19 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { absenceInWords, billsFinding, conditionsFinding, editionUnrecorded, intervalFinding, medianFinding, membershipFinding, tenureFinding } from "./data-findings";
-
-test("the evidence headline prints the publisher's figure with its own range", () => {
-  assert.equal(
-    intervalFinding([{ publisher: "V-Dem", measure: "the Liberal Democracy Index", value: 0.792, low: 0.746, high: 0.843, digits: 3 }]),
-    "V-Dem puts the Liberal Democracy Index at 0.792, somewhere from 0.746 to 0.843",
-  );
-  assert.equal(
-    intervalFinding([{ publisher: "The World Bank", measure: "Voice and Accountability", value: 1.25, low: 0.91, high: 1.59, digits: 2 }]),
-    "The World Bank puts Voice and Accountability at 1.25, somewhere from 0.91 to 1.59",
-  );
-  assert.equal(intervalFinding([]), null);
-});
+import { absenceInWords, billsFinding, conditionsFinding, editionUnrecorded, medianFinding, membershipFinding, tenureFinding } from "./data-findings";
 
 test("a country is set against the median without a verdict, over the measures that cover it", () => {
   const values = [1, 2, 3, 4, 5];

@@ -179,7 +179,7 @@ export const REDIRECTS: CivicaRedirect[] = [
   // precede the bare /countries/:slug rule below.
   {
     source: "/countries/:slug/leaders",
-    destination: "/country/:slug/civica-data#leaders",
+    destination: "/country/:slug#leaders",
     permanent: true,
   },
   {

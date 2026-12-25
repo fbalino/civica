@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { gapsInPosts, principalsOf } from "./principals";
+import { postsFinding, topPosts } from "./top-posts";
+
+type Rows = Parameters<typeof principalsOf>[0]["rows"];
+const TODAY = "2026-12-08";
+const row = (personName: string, officeType: string, officeName: string, more: Partial<Rows[number]> = {}): Rows[number] => ({
+  personName, officeType, officeName, partyName: null, partyColor: null, startDate: null, endDate: null, isCurrent: true, photoUrl: null, dateOfBirth: null, photoLicense: null, photoCredit: null, ...more,
+});
+const read = (rows: Rows, government: unknown = null) => {
+  const posts = topPosts(rows, government, TODAY);
+  return { finding: postsFinding(posts), ...principalsOf({ rows, posts, government, rosterDay: null, today: TODAY }) };
+};
+/** A Factbook government section with these two lines. */
+const factbook = (state: string, head: string) => ({ "Executive branch": { "chief of state": state, "head of government": head } });
+
+test("one person in both posts is one card, with the portrait and birthday whichever row has them", () => {
+  const { principals } = read([
+    row("Ana Sample", "head_of_state", "President of Ardenia", { startDate: "2025-03-01", partyName: "Broad Party" }),
+    row("Ana Sample", "head_of_government", "President of Ardenia", { startDate: "2025-03-01", photoUrl: "Ana.jpg", dateOfBirth: "1967-06-13" }),
+  ]);
+  assert.equal(principals.length, 1);
+  const [{ name, office, both, party, since, media }] = principals;
+  assert.deepEqual([name, office, both, party, since, media.photoUrl, media.dateOfBirth], ["Ana Sample", "Head of state and government", true, "Broad Party", "2025-03-01", "Ana.jpg", "1967-06-13"]);
+});
+
+test("a start nobody recorded stays unknown, and former holders are not in office", () => {
+  const { principals } = read([row("Ana Sample", "head_of_state", "Monarch of Ardenia"), row("Leo Example", "head_of_government", "Prime Minister of Ardenia", { startDate: "2024-07-05" }), row("Mia Former", "head_of_government", "Prime Minister of Ardenia", { startDate: "2020-07-05", isCurrent: false })]);
+  assert.deepEqual(principals.map(({ name, since }) => [name, since]), [["Ana Sample", null], ["Leo Example", "2024-07-05"]]);
+});
+
+test("posts outside the cabinet are kept under their own names, and ministers are left to the cabinet list", () => {
+  const { others } = read([row("Ada Bank", "central_bank", "Governor, Central Bank"), row("Ben Interior", "cabinet", "Min. of Interior"), row("Cleo Vice", "deputy_head", "Vice Pres.")]);
+  assert.deepEqual(others, [{ label: "Central bank", people: [{ name: "Ada Bank", role: "Governor, Central Bank" }] }]);
+});
+
+test("an empty post on the current roster is a vacancy, and a title the roster dropped is not", () => {
+  const office = (id: string, name: string, officeType: string, displayOrder: number | null) => ({ id, name, officeType, displayOrder }) as Parameters<typeof gapsInPosts>[0]["offices"][number];
+  const held = (officeId: string) => ({ term: { officeId } }) as Parameters<typeof gapsInPosts>[0]["currentTerms"][number];
+  const offices = [office("a", "Min. of Planning", "cabinet", 2), office("b", "Min. of Old Affairs", "cabinet", null), office("c", "Min. of Interior", "cabinet", 1)];
+  assert.deepEqual(gapsInPosts({ offices, currentTerms: [held("c")] }), { vacant: ["Planning"], isUnsourced: false });
+  assert.equal(gapsInPosts({ offices, currentTerms: [held("b"), held("c")] }).isUnsourced, true);
+});
+
+test("nobody whose term is over has a card, and somebody only the Factbook names has one", () => {
+  const { finding, principals } = read([row("Old Captain", "head_of_state", "Captain Regent of Fixturia", { startDate: "2025-04-01" })], factbook("co-chiefs of state Captain Regent Ana SAMPLE and Captain Regent Leo EXAMPLE (for the period 1 October 2025 - 31 March 2026)", "Secretary of State Mia PLACE (since 8 January 2020)"));
+  assert.equal(finding, "Mia Place is Secretary of State");
+  assert.deepEqual(principals.map(({ name, office, since }) => [name, office, since]), [["Mia Place", "Secretary of State", "2020-01-08"]]);
+});
+
+test("where the sources name two people for a post, the title says so", () => {
+  const { finding, principals } = read([row("Ana Regent", "head_of_state", "King of Fixturia", { startDate: "2015-01-23" }), row("Ana Regent", "head_of_government", "Prime Minister", { startDate: "2015-01-23" })], factbook("King Ana REGENT (since 23 January 2015)", "Prime Minister Leo PRINCE (since 27 September 2022)"));
+  assert.equal(finding, "Ana Regent is King, and the sources differ on who is head of government");
+  assert.deepEqual(principals.map(({ name }) => name), ["Ana Regent"]);
+});
+
+test("a post stored under a title that names no office goes by what it is", () => {
+  const { finding, principals } = read([row("Nia Sample", "head_of_state", "Padre y esposo Coughlan", { startDate: "2023-02-28" })]);
+  assert.equal(finding, "Nia Sample is head of state");
+  assert.equal(principals[0].office, "Head of State");
+});

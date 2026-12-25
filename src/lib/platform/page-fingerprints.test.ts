@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
+import { drizzle } from "drizzle-orm/pglite";
+
+import { INDICATOR_WORLD_ROWS } from "@/lib/db/queries-indicators";
 
 import { countryFingerprintQuery, sharedFingerprintQuery } from "./page-fingerprints";
 
@@ -36,6 +41,29 @@ test("Conditions rows the country panel renders are part of the shared fingerpri
   ]) {
     assert.match(sql, new RegExp(`FROM ${table} `), `${table} fingerprinted`);
   }
+});
+
+test("the figures of all states that every data page draws are part of the shared fingerprint", () => {
+  const dialect = new PgDialect();
+  const [profile] = dialect.sqlToQuery(sharedFingerprintQuery()).sql.split("AS profile");
+  const drawn = dialect.sqlToQuery(INDICATOR_WORLD_ROWS).sql.replace(/\$\d+/g, "?").replace(/\s+/g, " ");
+  assert.ok(profile!.replace(/\$\d+/g, "?").replace(/\s+/g, " ").includes(`FROM indicator_history history WHERE ${drawn}`), "the rows the page reads");
+  assert.match(profile!, /FROM ci_research_panel_rows p/);
+});
+
+test("a new edition is drawn once it is as good as complete, not when its first countries arrive", async () => {
+  const pg = new PGlite();
+  await pg.exec(`CREATE TABLE indicator_history (jurisdiction_id int, source_id text, indicator text, year int, value float8);
+    INSERT INTO indicator_history SELECT n, 'undp_hdi', 'hdi', 2023, 0.5 FROM generate_series(1, 100) n;
+    INSERT INTO indicator_history SELECT n, 'undp_hdi', 'hdi', 2024, 0.6 FROM generate_series(1, 40) n;`);
+  const years = async () => {
+    const { rows } = await drizzle({ client: pg }).execute<{ year: number; n: number }>(sql`SELECT history.year, count(*)::int AS n FROM indicator_history history WHERE ${INDICATOR_WORLD_ROWS} GROUP BY 1`);
+    return rows.map(({ year, n }) => [year, n]);
+  };
+  assert.deepEqual(await years(), [[2023, 100]]);
+  await pg.exec("INSERT INTO indicator_history SELECT n, 'undp_hdi', 'hdi', 2024, 0.6 FROM generate_series(41, 95) n");
+  assert.deepEqual(await years(), [[2024, 95]]);
+  await pg.close();
 });
 
 test("what depends on the day is read by the pages' own functions, and not counted a second time in SQL", () => {

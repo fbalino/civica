@@ -83,6 +83,18 @@
     stroke: var(--rule-hair);
   }
 
+  .chart-strips__zero {
+    stroke: var(--ink-1);
+  }
+
+  /* Around the chosen tick, behind the others, so that nobody inside it is hidden */
+  .chart-strips__range {
+    y: calc(var(--strip-top) - var(--strip-reach));
+    height: calc(var(--strip-height) + 2 * var(--strip-reach));
+    fill: var(--interval);
+    forced-color-adjust: none;
+  }
+
   .chart-strips__ticks > rect {
     y: var(--strip-top);
     width: var(--strip-tick);

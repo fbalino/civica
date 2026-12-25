@@ -81,29 +81,25 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     errors,
   }) => {
     needsRecords();
+    // An older address of a section that has moved to the first tab.
     await page.goto("/country/france/civica-data?section=legislature", {
       waitUntil: "networkidle",
     });
+    await page.waitForURL("**/country/france#legislature");
 
     // The frame every chart of the kit stands in: a table, and the source.
     const legislature = page.locator("#legislature figure").first();
     await legislature.scrollIntoViewIfNeeded();
-    await expect(legislature.locator("figcaption")).toContainText(/National Assembly, party seats: IPU Parline/);
+    await expect(legislature.locator("figcaption")).toContainText(/IPU Parline/);
     // The Senate's seats by party have no publisher on record, so nobody is credited and none is shown.
     await expect(legislature).toContainText("names no publisher for this chamber’s seats by party");
-    // A seat without a reported party is never a seat nobody holds.
-    await expect(legislature).toContainText("Seats the source gives to no party stay open");
     await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await legislature.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(legislature.getByRole("table")).toBeVisible();
 
-    const tenure = page.locator("#leaders figure").first();
+    const tenure = page.locator("figure#leaders");
     await tenure.scrollIntoViewIfNeeded();
-    await expect(
-      tenure.getByRole("link", {
-        name: "Download officeholder rows, current and former, as JSON",
-      }),
-    ).toHaveAttribute("href", "/api/countries/france/leaders");
+    await expect(tenure.getByRole("link", { name: "Everybody on record, current and former, as JSON" })).toHaveAttribute("href", "/api/countries/france/leaders");
     await tenure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(tenure.getByRole("table")).toBeVisible();
 

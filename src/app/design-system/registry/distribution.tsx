@@ -202,6 +202,25 @@ function UruguayAmongNeighbours() {
   );
 }
 
+/** Invented, so that no real place stands for a hyperinflation. */
+const PRICES = WORLD.map(({ key, name, value }, i) => ({ key, name, value: i === 59 ? 219.9 : i === 58 ? 91.4 : Number((value * 22 - 4).toFixed(1)) }));
+
+function ACountryAmongAll() {
+  return (
+    <StripDistribution
+      title="Example: a range around the figure, and two values past the end of the line"
+      description="The band is the publisher’s range for the chosen country. Prices are drawn to 40%, and what is above stands at the end and is named."
+      source={INVENTED}
+      selected={{ key: "c38", name: "Country 39" }}
+      population={{ count: 64, name: "example states" }}
+      strips={[
+        { id: "index", label: "Example index, 0 to 1", domain: [0, 1], format: { digits: 2 }, values: WORLD.map(({ key, name, value }) => ({ key, name, value })), interval: WORLD[38].interval },
+        { id: "prices", label: "Rise in prices, % in a year", format: { digits: 1, unit: "%" }, drawTo: 40, values: PRICES, when: "2022" },
+      ]}
+    />
+  );
+}
+
 function GdpBars() {
   return (
     <BarList
@@ -383,9 +402,10 @@ export const distribution: RegistryGroup = {
       name: "StripDistribution",
       file: "src/components/charts/distribution/StripDistribution.tsx",
       purpose: "Where one country stands on several measures, one line for each.",
-      rule: "Flatter than a Beeswarm, for several measures in a column. Both extremes are named.",
+      rule: "Flatter than a Beeswarm, for several measures in a column. Both extremes are named. Give the publisher's range where it has one, and drawTo where one value would flatten the rest: every value past it is named under the figure.",
       examples: [
         { state: "Three measures", show: <UruguayAmongNeighbours /> },
+        { state: "interval, drawTo and when", show: <ACountryAmongAll /> },
       ],
     },
     {

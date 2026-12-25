@@ -1,7 +1,33 @@
 @layer routes {
   /* The Civica Data tab of a country: what it holds, with each answer. */
+  .data-lead {
+    max-width: var(--width-text);
+    margin: var(--s-6) 0 0;
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+    letter-spacing: var(--track-sub);
+    text-wrap: pretty;
+  }
+
+  .data-lead > span {
+    display: block;
+    margin-top: var(--s-2);
+    color: var(--ink-2);
+    font-size: var(--text-16);
+    font-weight: var(--weight-text);
+    letter-spacing: normal;
+    line-height: var(--lead-text);
+  }
+
+  /* An older address of a section that has moved ends at the link that leads to it. */
+  .data-lead a:target {
+    outline: var(--stroke) solid var(--ink-1);
+    outline-offset: var(--s-1);
+  }
+
   .data-contents {
-    margin-top: var(--s-4);
+    margin-top: var(--s-6);
   }
 
   .data-contents > ol {
@@ -69,8 +95,7 @@
   }
 
   /* A second line in a cell, under the name it belongs to */
-  .data-more,
-  .data-series small {
+  .data-more {
     display: block;
     color: var(--ink-3);
     font-size: var(--text-13);
@@ -92,7 +117,12 @@
     font-size: var(--text-14);
   }
 
-  .civica-data p + .conditions-country-panel {
+  .data-fold__title {
+    margin: var(--s-8) 0 var(--s-2);
+    font-size: var(--text-18);
+  }
+
+  .civica-data .disclosure__body > p + * {
     margin-top: var(--s-4);
   }
 

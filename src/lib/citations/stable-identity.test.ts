@@ -234,7 +234,7 @@ test("person citation: shape, schemaVersion, and strict Zod parse", () => {
     FIXED_RESOLVED_AT,
   );
   assert.equal(citation.entityType, "person");
-  assert.equal(citation.readerUrl, "https://civicaatlas.org/country/japan/civica-data");
+  assert.equal(citation.readerUrl, "https://civicaatlas.org/country/japan");
   assert.deepEqual(parseEntityCitation(citation), citation);
 
   const noOffice = buildPersonCitation(

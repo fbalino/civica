@@ -34,7 +34,7 @@ const SCENARIOS: readonly AccessibilityScenario[] = [
   },
   {
     name: "country-longitudinal-chart",
-    path: "/country/switzerland/civica-data?section=longitudinal",
+    path: "/country/switzerland#evidence",
     requiresFixtureDatabase: true,
   },
   { name: "atlas", path: "/atlas", requiresFixtureDatabase: true },

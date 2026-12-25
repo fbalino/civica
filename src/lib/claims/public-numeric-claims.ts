@@ -1169,8 +1169,8 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
     ),
     runtimeClaim(
       "country-history.observation-count",
-      "src/components/ci/CountryTrendSection.tsx",
-      "component:ci/CountryTrendSection",
+      "src/app/(reader)/country/[slug]/civica-data/_sections/series.tsx",
+      "/country/[slug]/civica-data/_sections/series.tsx",
       "${Math.min(...years)}–${Math.max(...years)} · ${years.length} observations",
       "getIndicatorHistoryForCountry observed-value years for the selected country and source series",
     ),

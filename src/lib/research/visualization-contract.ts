@@ -72,8 +72,8 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
   {
     id: "indicator-history",
     title: "Source-native indicator histories",
-    components: ["src/components/ci/CountryTrendSection.tsx"],
-    routes: ["/country/[slug]/civica-data"],
+    components: ["src/app/(reader)/country/[slug]/_sections/evidence.tsx"],
+    routes: ["/country/[slug]"],
     equivalent: "Source-native observation table, including gaps and captured release",
     provenance: "Per-series source, freshness, and upstream release",
     missingness: "Unobserved years remain explicit gaps and never become zero",
@@ -97,10 +97,10 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
     id: "legislature-composition",
     title: "Legislature composition",
     components: [
-      "src/components/factbook/FactbookLegislature.tsx",
+      "src/app/(reader)/country/[slug]/_sections/legislature.tsx",
       "src/components/compare/CompareChambers.tsx",
     ],
-    routes: ["/country/[slug]/civica-data", "/compare"],
+    routes: ["/country/[slug]", "/compare"],
     equivalent: "The list under each chamber and the chart's own table, with every party's seats and share",
     provenance: "Composition source and captured date supplied by the chamber context",
     missingness:
@@ -128,12 +128,12 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
     id: "leader-tenure",
     title: "Current-officeholder tenure timeline",
     components: [
-      "src/components/factbook/FactbookLeaders.tsx",
+      "src/app/(reader)/country/[slug]/_sections/leaders.tsx",
     ],
-    routes: ["/country/[slug]/civica-data"],
+    routes: ["/country/[slug]"],
     equivalent: "The chart's own table: name, office, start of the present term, and time in office",
     provenance: "Wikidata source freshness shown with the leadership roster",
-    missingness: "A person without a start date is named under the chart and gets no bar",
+    missingness: "Unless everybody has a start date the people stand as cards, and one without a date says so",
     keyboard: "One tab stop with arrow keys between people; the table is native document content",
     dataAccess: "permitted-download",
     dataAccessPath: "/api/countries/{slug}/leaders",
@@ -191,11 +191,6 @@ export const NON_RESEARCH_VISUAL_SURFACES = [
     ],
     reason:
       "Orientational basemap with OpenStreetMap/Protomaps attribution; it does not encode a Civica research variable.",
-  },
-  {
-    components: ["src/components/factbook/FactbookGovOrgChart.tsx"],
-    reason:
-      "Semantic branch/office document structure, not a chart; cards already expose the complete facts in reading order.",
   },
   {
     components: ["src/components/ci/GovernmentTypesAccordionExplorer.tsx"],

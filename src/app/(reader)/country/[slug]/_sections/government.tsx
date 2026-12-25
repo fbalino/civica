@@ -8,10 +8,12 @@ import { NameList } from "@/components/country/NameList";
 import { DefinitionRows, type DefinitionRow } from "@/components/editorial/DefinitionRows";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { Note } from "@/components/editorial/Notice";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { readSection } from "@/lib/almanac/read";
 import { fieldOf } from "@/lib/country/factbook-government";
-import type { CabinetPost, Holder } from "@/lib/country/leaders";
+import type { CabinetPost } from "@/lib/country/leaders";
+import type { OtherPosts } from "@/lib/country/principals";
 import { governmentFinding, type GovernmentReading } from "@/lib/country/powers";
 import { capital } from "@/lib/text/case";
 import type { Cite } from "./notes";
@@ -51,7 +53,7 @@ export const printedAbove = (government: unknown): string[] => printedHere(gover
 /** Names beyond this many open on request. */
 const FIRST_NAMES = 8;
 
-export function governmentSection({ name, slug, government, reading, remarks, isOwnState, posts, cabinet, isRoster, rosterDate, isRosterOld, rosterBefore }: {
+export function governmentSection({ name, slug, government, reading, remarks, isOwnState, leaders, cabinet, others, vacant, isUnsourced, isRoster, rosterDate, isRosterOld, rosterBefore }: {
   name: string;
   slug: string;
   government: unknown;
@@ -60,8 +62,15 @@ export function governmentSection({ name, slug, government, reading, remarks, is
   remarks: readonly string[];
   /** A territory's posts often belong to the state that runs it, so its powers are not drawn. */
   isOwnState: boolean;
-  posts: readonly { role: string; holder: Holder }[];
+  /** The people in the two highest posts, drawn by `leadersFigure`. */
+  leaders: ReactNode;
   cabinet: readonly CabinetPost[];
+  /** Everybody else on record: a central bank, a court, senior officials. */
+  others: readonly OtherPosts[];
+  /** Posts that are on the list with nobody in them. */
+  vacant: readonly string[];
+  /** Some of the posts are older Civica records that cite nothing. */
+  isUnsourced: boolean;
   /** Some countries have their ministers from Wikidata and not from the roster. */
   isRoster: boolean;
   rosterDate: string | null;
@@ -81,15 +90,14 @@ export function governmentSection({ name, slug, government, reading, remarks, is
   ];
   const [courts, constitution] = printedHere(government).map(({ leaves }) => leaves.toSorted((a, b) => placeOf(a.field) - placeOf(b.field)).map(({ id, field, text }): DefinitionRow => ({ key: id, term: HERE[field.toLowerCase()] ?? (field ? capital(field) : "Text"), value: longText(HERE[field.toLowerCase()] ?? field, capital(text)) })));
   const people = cabinet.map(({ person, role }) => ({ name: person, role }));
-  /** Where the Factbook has no section on the place, the officeholders on record still are. */
-  const named = inWords.length > 0 ? [] : posts.map(({ role, holder }) => ({ term: role, value: [holder.person, holder.post].filter(Boolean).join(", ") }));
-  const empty = !drawn && inWords.length + named.length === 0;
+  const empty = !drawn && !leaders && inWords.length + people.length + others.length === 0;
+  const more = people.length - FIRST_NAMES;
+  const crowded = cabinet.flatMap(({ person, all }) => (all ? [{ name: person, role: all }] : []));
   const source = () => <SourceLine notes={cite("cia")} />;
   return (
     <CountrySection
       id="power"
       title="Government"
-      more={cabinet.length > 0 ? <IntentLink href={`/country/${slug}/civica-data#leaders`}>Leaders in detail</IntentLink> : undefined}
       absent={empty ? <>No source on record describes a government for {name}.</> : undefined}
     >
       {drawn ? (
@@ -121,29 +129,48 @@ export function governmentSection({ name, slug, government, reading, remarks, is
         >
           <DefinitionRows rows={inWords} />
         </FigureSection>
-      ) : named.length > 0 ? (
-        <FigureSection title="Who holds office" notes={<p>The Factbook has no section on the government of {name}.</p>} source={<SourceLine notes={cite("wikidata")} />}>
-          <DefinitionRows rows={named} />
-        </FigureSection>
-      ) : null}
-      {people.length > 0 ? (
+      ) : (
+        <Note>The Factbook has no section on the government of {name}. These are the people on record.</Note>
+      )}
+      {leaders}
+      {people.length + others.length > 0 ? (
         <FigureSection
-          title={people.length === 1 ? "Also in the government" : "The cabinet"}
+          id={leaders ? undefined : "leaders"}
+          title={people.length === 0 ? "Other posts on record" : people.length === 1 ? "Also in the government" : "The cabinet"}
           notes={
             <p>
-              {isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}
+              {people.length === 0 ? (rosterDate ? `As listed on ${rosterDate}.` : null) : isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}
               {isRosterOld ? " The list is more than a year old, so recent changes may be missing." : null}
               {rosterBefore ? ` ${rosterBefore}` : null}
+              {isRoster ? " The roster gives no appointment dates." : null}
+              {isUnsourced ? " Some posts are older Civica records without a cited source." : null}
             </p>
           }
           source={<SourceLine notes={cite(isRoster ? "roster" : "wikidata")} />}
         >
-          <NameList people={people.slice(0, FIRST_NAMES)} />
-          {people.length > FIRST_NAMES ? (
-            <Disclosure summary="The other members" meta={people.length - FIRST_NAMES}>
+          {people.length > 0 ? <NameList people={people.slice(0, FIRST_NAMES)} /> : null}
+          <div>
+          {more > 0 ? (
+            <Disclosure summary="The other members" meta={more}>
               <NameList people={people.slice(FIRST_NAMES)} />
             </Disclosure>
           ) : null}
+          {crowded.length > 0 ? (
+            <Disclosure summary="Everybody with more than two posts, in full" meta={crowded.length}>
+              <NameList people={crowded} />
+            </Disclosure>
+          ) : null}
+          {others.map(({ label, people: held }) => (
+            <Disclosure key={label} summary={label} meta={held.length}>
+              <NameList people={held} />
+            </Disclosure>
+          ))}
+          {vacant.length > 0 ? (
+            <Disclosure summary="Vacant, or with nobody on record" meta={vacant.length}>
+              <p>{vacant.join("; ")}.</p>
+            </Disclosure>
+          ) : null}
+          </div>
         </FigureSection>
       ) : null}
       {courts.length + constitution.length > 0 ? (

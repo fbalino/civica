@@ -7,7 +7,7 @@ import { latestLegislativeElection } from "@/lib/elections/calendar";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 
 /**
- * Election context for the Civica Data → Legislature section.
+ * Election context for the Legislature section of a country's first page.
  *
  * Reads only columns that carry data today: `elections.electoral_system`,
  * `turnout_percent`, and `election_date`, present for the countries with an

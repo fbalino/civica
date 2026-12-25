@@ -3,7 +3,7 @@
  * the figures under it, says no more than they do, and passes no judgment:
  * "higher", "lower", "covers", never "better".
  */
-import { formatChartValue, joinWords } from "@/lib/charts";
+import { joinWords } from "@/lib/charts";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { capital } from "@/lib/text/case";
 import { writtenDate } from "./dates";
@@ -11,25 +11,6 @@ import { inSentence } from "@/lib/text/place-in-sentence";
 
 const NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 export const inWords = (count: number) => NUMBERS[count] ?? String(count);
-
-interface Interval {
-  /** With its article: "The World Bank". */
-  publisher: string;
-  /** As it reads in a sentence: "the Liberal Democracy Index", "Voice and Accountability". */
-  measure: string;
-  value: number;
-  low: number;
-  high: number;
-  digits?: number;
-}
-
-/** "V-Dem puts the Liberal Democracy Index at 0.792, somewhere from 0.746 to 0.843". */
-export function intervalFinding(measures: readonly Interval[]): string | null {
-  const [first] = measures;
-  if (!first) return null;
-  const print = (value: number) => formatChartValue(value, { digits: first.digits });
-  return `${first.publisher} puts ${first.measure} at ${print(first.value)}, somewhere from ${print(first.low)} to ${print(first.high)}`;
-}
 
 /**
  * Where a country's figures stand against the middle one, counted over the

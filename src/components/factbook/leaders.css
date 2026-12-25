@@ -65,13 +65,4 @@
   .lead-portrait-tip-credit {
     color: var(--on-tip-2);
   }
-
-  .lead-branch + .lead-branch {
-    margin-top: var(--s-6);
-  }
-
-  .lead-branch > h4 {
-    margin: 0 0 var(--s-2);
-    font-size: var(--text-16);
-  }
 }

@@ -1,18 +1,23 @@
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, sql } from "drizzle-orm";
+import { z } from "zod";
+import { GOVERNANCE_EVIDENCE_YEAR } from "@/lib/ci/governance-evidence";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import { isBorrowed } from "@/lib/indicators/borrowed-years";
 import { db } from "./index";
 import { getJurisdictionRow } from "./queries-jurisdictions";
+import { readerNameOf } from "./reader-name";
+import { parseRows } from "./rows";
 import { indicatorHistory } from "./schema";
+import { sharedRead } from "./shared-read";
 
 /**
  * Long-run indicator history for a country — every year of every source
  * indicator in `indicator_history` for the given slug, grouped by dimension.
  *
- * Backs the multi-series `<IndicatorTrendChart>` on the Civica Data tab.
+ * Backs the measures on a country's first page and the list of series on its
+ * data page.
  * Values are returned in each source's NATIVE scale (with bounds +
- * orientation) so the chart owns display normalisation. Soft-fails to an
- * empty result when the country has no history rows.
+ * orientation). Empty when the country has no history rows.
  */
 export interface IndicatorHistorySeries {
   dimension: string;
@@ -170,3 +175,45 @@ export async function getIndicatorHistoryForCountry(
 
   return buildIndicatorHistorySeries(rows, jurisdiction.iso3);
 }
+
+const worldRow = z.object({ measure: z.string(), key: z.string(), name: z.string(), year: z.number(), value: z.number() });
+
+/** One sovereign state's figure of one year. `key` is its slug, `measure` is "undp_hdi:hdi". */
+export type IndicatorWorldFigure = z.infer<typeof worldRow>;
+
+/**
+ * Which rows of `indicator_history history` every country's data page draws:
+ * Freedom House's score for the year of the evidence release, and the Human
+ * Development Index for the newest year that is as good as complete, because a
+ * new edition can arrive a few countries at a time. The shared fingerprint in
+ * `src/lib/platform/page-fingerprints.ts` covers the same rows, so a change in
+ * any state rebuilds the pages it is drawn on.
+ */
+export const INDICATOR_WORLD_ROWS = sql`history.value IS NOT NULL
+  AND (
+    (history.source_id = 'freedom_house' AND history.indicator = 'fh_total_score' AND history.year = ${GOVERNANCE_EVIDENCE_YEAR})
+    OR (history.source_id = 'undp_hdi' AND history.indicator = 'hdi' AND history.year = (
+      SELECT year FROM (
+        SELECT year, count(*) AS held, max(count(*)) OVER () AS most
+        FROM indicator_history
+        WHERE source_id = 'undp_hdi' AND indicator = 'hdi' AND value IS NOT NULL
+        GROUP BY year
+      ) years WHERE held >= 0.9 * most ORDER BY year DESC LIMIT 1
+    ))
+  )`;
+
+/** Every sovereign state on the two measures the evidence release does not hold. */
+export const getIndicatorWorld = sharedRead(async (): Promise<IndicatorWorldFigure[]> => {
+  const result = await db.execute(sql`
+    SELECT history.source_id || ':' || history.indicator AS "measure",
+      jurisdiction.slug AS "key",
+      ${readerNameOf("jurisdiction")} AS "name",
+      history.year AS "year",
+      history.value AS "value"
+    FROM indicator_history history
+    INNER JOIN jurisdictions jurisdiction ON jurisdiction.id = history.jurisdiction_id
+    WHERE jurisdiction.type = 'sovereign_state'
+      AND ${INDICATOR_WORLD_ROWS}
+  `);
+  return parseRows(result, worldRow);
+});

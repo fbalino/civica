@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CoverageMatrix } from "@/components/charts/world";
 import { Table } from "@/components/editorial/DataTable";
@@ -149,11 +150,14 @@ export function CountryEvidenceCoverage({
   iso3,
   countryName,
   resolverFacts,
+  source,
 }: {
   slug: string;
   iso3: string | null;
   countryName: string;
   resolverFacts: Record<string, ResolverOutput> | null;
+  /** Whose count this is, as the page notes it. */
+  source: ReactNode;
 }) {
   const coverage = coverageReport.byCountry.find((row) => row.id === slug);
   if (!coverage) {
@@ -185,6 +189,7 @@ export function CountryEvidenceCoverage({
             <>
               <p>Each cell says how many of a subject’s kinds of fact Civica holds. The stronger its color, the more is missing.</p>
               <p>Two sources that repeat one producer count as several sources, but not as two producers. This describes Civica&apos;s records. It does not grade the country.</p>
+              <p><Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses between sources</Link></p>
             </>
           }
           unit="kinds of fact"
@@ -192,11 +197,7 @@ export function CountryEvidenceCoverage({
           counts="held"
           groups={groups}
           fields={COVERAGE_FIELDS}
-          source={
-            <>
-              Counted by Civica in its own records when this page was built. <Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses between sources</Link>
-            </>
-          }
+          source={source}
         />
       ) : (
         <Notice tone="warning">

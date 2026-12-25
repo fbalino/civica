@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
+
 import { IntentLink } from "@/components/IntentLink";
 
 import { DataTable } from "@/components/editorial/DataTable";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { EmptyState, Notice } from "@/components/editorial/Notice";
-import { SourceDot } from "@/components/SourceDot";
 import { Unfold } from "@/components/almanac/Unfold";
 import { membershipFinding } from "@/lib/country/data-findings";
 import { capital } from "@/lib/text/case";
@@ -18,6 +19,8 @@ interface FactbookOrganizationsProps {
   countryName: string;
   /** Null when the read failed, which is not the same as no memberships. */
   data: CountryOrganizationsData | null;
+  /** The numbered notes of the lists, in one line. */
+  source: ReactNode;
 }
 
 const KIND: Readonly<Record<string, string>> = {
@@ -85,7 +88,7 @@ function standing({ orgType, role, status, disputed }: OrgMembershipDetail): str
 /** A currency area has no seat, whatever country the record files it under. */
 const WITHOUT_SEAT: ReadonlySet<string> = new Set(["eurozone"]);
 
-export function FactbookOrganizations({ slug, countryName, data }: FactbookOrganizationsProps) {
+export function FactbookOrganizations({ slug, countryName, data, source }: FactbookOrganizationsProps) {
   const place = inSentence(countryName);
   if (data === null) {
     return (
@@ -132,12 +135,7 @@ export function FactbookOrganizations({ slug, countryName, data }: FactbookOrgan
           </p>
         </>
       }
-      source={
-        <>
-          Civica&rsquo;s checked membership lists, each row with its publisher{" "}
-          <SourceDot source="civica_organization_roster_v1" retrievedAt={memberships.find((m) => m.sourceId)?.sourceRetrievedAt ?? null} />
-        </>
-      }
+      source={source}
     >
       <Unfold when="narrow" closedLabel={`Show the ${rows.length} ${rows.length === 1 ? "organization" : "organizations"}`} openLabel="Fold the organizations">
         <DataTable

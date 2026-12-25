@@ -17,7 +17,6 @@ import {
 import { categoryLabel } from "@/lib/pulse/v2/labels";
 import { SCORE_WINDOW_DAYS } from "@/lib/pulse/v2/taxonomy";
 import { GovernmentTaxonomyBlock } from "@/components/GovernmentTaxonomyBlock";
-import { CountryTrendSection } from "@/components/ci/CountryTrendSection";
 import { PeerLensPanel } from "@/components/peer-grouping/PeerLensPanel";
 import { getPeerSetForMeasure } from "@/lib/peer-grouping";
 import { dimensionColorVar } from "@/lib/ci/dimension-colors";
@@ -932,12 +931,6 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
             </div>
           </div>
         </section>
-
-        {/* Long-run source-indicator history — its own numbered-section-
-            consistent block. The quarterly CI line above stays; this joins it
-            with the decades-long underlying indicators. Soft-fails to null
-            when the country has no `indicator_history` rows. */}
-        <CountryTrendSection slug={slug} />
 
         <section id="ci-pulse">
           <div>

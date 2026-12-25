@@ -42,7 +42,7 @@ export function buildOfficeCitation(
     label: `${row.jurisdictionName} — ${row.name}`,
     citationUrl: buildCitationUrl("office", row.id),
     readerUrl: absoluteUrl(
-      `/country/${encodeURIComponent(row.jurisdictionSlug)}/civica-data`,
+      `/country/${encodeURIComponent(row.jurisdictionSlug)}`,
     ),
     source,
     jurisdictionSlug: row.jurisdictionSlug,

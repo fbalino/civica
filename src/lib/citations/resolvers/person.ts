@@ -49,7 +49,7 @@ export function buildPersonCitation(
     citationUrl: buildCitationUrl("person", row.id),
     readerUrl: currentJurisdictionSlug
       ? absoluteUrl(
-          `/country/${encodeURIComponent(currentJurisdictionSlug)}/civica-data`,
+          `/country/${encodeURIComponent(currentJurisdictionSlug)}`,
         )
       : null,
     source,

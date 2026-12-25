@@ -136,7 +136,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
       {lines.length > 0 ? (
         <FigureSection
           title="Dates on record"
-          notes={<p>An estimate gives a year, never a day. No date here is an official timetable.{lines.some(({ how }) => how !== null && how !== APPOINTED) ? " Indirect means that a parliament or a college votes, and not the voters." : null}{open ? ` ${open}` : null}</p>}
+          notes={<p>An estimate gives a year, never a day. No date here is an official timetable, and none has a time of day.{lines.some(({ how }) => how !== null && how !== APPOINTED) ? " Indirect means that a parliament or a college votes, and not the voters." : null}{open ? ` ${open}` : null}</p>}
           source={<SourceLine notes={cite(...new Set([...electionNotes(lines), ...(open ? (["cia"] as const) : [])]), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
         >
           <DataTable

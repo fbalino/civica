@@ -102,4 +102,10 @@
       font-size: var(--text-28);
     }
   }
+
+  /* How to cite the page, after its sources */
+  .country-cite {
+    margin-top: var(--s-8);
+    scroll-margin-top: var(--s-4);
+  }
 }

@@ -266,7 +266,10 @@ export function lastChange(posts: readonly (PostToday | null)[]): PostToday | nu
 
 export interface CabinetPost {
   person: string;
+  /** The first two posts, and how many more there are. */
   role: string;
+  /** All of them, where there are more. */
+  all: string | null;
 }
 
 const SHORT: readonly (readonly [RegExp, string])[] = [
@@ -314,7 +317,7 @@ const seniority = (role: string) => {
 };
 
 /** "Wycliffe Sample, Dr." and "Muhammad al-SAMPLE", as the roster prints them. Initials stay capital. */
-const rosterName = (name: string) =>
+export const rosterName = (name: string) =>
   name
     .replace(/,+\s*(?:(?:Lt|Maj|Brig)\.? )?(?:(?:Dr|Hon|Prof|Eng|Sir|Gen|Col)\.?)?$/, "")
     .replace(/\p{Lu}{3,}/gu, (word) => word.charAt(0) + word.slice(1).toLowerCase())
@@ -391,18 +394,18 @@ export function isOvertaken({ personName, officeName, officeType }: Pick<LeaderR
  * Someone with two posts is one person with both.
  */
 export function cabinetOf(rows: readonly LeaderRow[], highest: readonly Holder[] = [], rosterDay: string | null = null): CabinetPost[] {
-  const people = new Map<string, { person: string; roles: string[] }>();
+  const people = new Map<string, { person: string; roles: string[]; party: string | null }>();
   for (const row of rows) {
     const { isCurrent, officeType, personName, officeName } = row;
     if (!isCurrent || (officeType !== "deputy_head" && officeType !== "cabinet") || isOvertaken(row, highest, rosterDay)) continue;
     const role = roleInWords(officeName);
     if (HIGHEST.test(role) && highest.some(({ person }) => sameName(person, personName))) continue;
     const known = people.get(personName);
-    if (!known) people.set(personName, { person: personName, roles: [role] });
+    if (!known) people.set(personName, { person: personName, roles: [role], party: partyInOffice(row.partyName, null) });
     else if (!known.roles.includes(role)) known.roles.push(role);
   }
   return [...people.values()]
-    .map(({ person, roles }) => ({ person, roles: roles.toSorted((a, b) => seniority(a) - seniority(b)) }))
+    .map(({ person, roles, party }) => ({ person, party, roles: roles.toSorted((a, b) => seniority(a) - seniority(b)) }))
     .toSorted((a, b) => seniority(a.roles[0]) - seniority(b.roles[0]))
-    .map(({ person, roles }) => ({ person: rosterName(person), role: `${roles.slice(0, POSTS_SHOWN).join("; ")}${roles.length > POSTS_SHOWN ? `; ${roles.length - POSTS_SHOWN} more` : ""}` }));
+    .map(({ person, roles, party }) => ({ person: rosterName(person), role: `${roles.slice(0, POSTS_SHOWN).join("; ")}${roles.length > POSTS_SHOWN ? `; ${roles.length - POSTS_SHOWN} more` : ""}${party ? `, ${party}` : ""}`, all: roles.length > POSTS_SHOWN ? roles.join("; ") : null }));
 }

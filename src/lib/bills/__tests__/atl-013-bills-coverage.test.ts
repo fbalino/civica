@@ -14,7 +14,7 @@
  *   2. SOURCE / STATUS TAXONOMY / DATE SEMANTICS / CHAMBER / PAGINATION —
  *      `FactbookBills.tsx` (the live Civica Data → Bills renderer) and the
  *      public `/api/countries/[slug]/bills` route both publish: per-row
- *      source label + `SourceDot` freshness, the 0–4 stage taxonomy AND the
+ *      source label with the number of its note, which gives the freshness, the 0–4 stage taxonomy AND the
  *      publisher's raw status text, BOTH `introducedDate` and
  *      `lastActionDate` (distinct semantics), a resolved chamber name where
  *      `bodyId` is populated (DE/FR/BR/CA), and a shown-vs-total count.
@@ -196,8 +196,10 @@ test("FactbookBills publishes source, chamber, status taxonomy, and both date fi
   const source = read(FACTBOOK_BILLS);
   // Source + freshness: the date is this country's own latest bill record
   // from the source, never the source-wide sync time (APR-D179).
-  assert.match(source, /SourceDot/);
-  assert.match(source, /max\(\$\{bills\.updatedAt\}\)/);
+  assert.match(source, /\{marks\[b\.sourceId\]\}/);
+  assert.match(read(CIVICA_DATA_PAGE), /marks=\{Object\.fromEntries\(billNotes/);
+  assert.match(read("src/app/(reader)/country/[slug]/civica-data/_sections/notes.ts"), /`bills-\$\{sourceId\}`\] = \{ source: sourceId, name: BILLS_SOURCE_LABELS\[sourceId\], edition: "The live record", retrievedAt: readOn\(sourceId\) \}/);
+  assert.match(read("src/lib/db/queries-country-source-dates.ts"), /SELECT source_id, updated_at FROM bills/);
   assert.doesNotMatch(source, /sources\.lastSyncAt/);
   // Chamber — resolves government_bodies.name for bills with a bodyId.
   assert.match(source, /governmentBodies/);

@@ -63,7 +63,7 @@
       "id": "country.civica-data.conditions",
       "kind": "country_module",
       "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/conditions/CivicaConditionsPanel.tsx",
+      "renderer": "src/app/(reader)/country/[slug]/civica-data/_sections/conditions.tsx",
       "dataAccess": [
         {
           "symbol": "getConditionsForJurisdictions",
@@ -114,6 +114,62 @@
       "owner": "Country Civica Data",
       "releaseRelation": "excluded_experimental",
       "releaseReason": "Conditions remains a secondary research surface and is excluded from the frozen Atlas canonical-fact export."
+    },
+    {
+      "id": "country.civica-data.downloads",
+      "kind": "country_module",
+      "route": "/country/[slug]/civica-data",
+      "renderer": "src/app/(reader)/country/[slug]/civica-data/_sections/series.tsx",
+      "dataAccess": [
+        {
+          "symbol": "getIndicatorHistoryForCountry",
+          "file": "src/lib/db/queries-indicators.ts"
+        },
+        {
+          "symbol": "getAllSources",
+          "file": "src/lib/db/queries-sources.ts"
+        }
+      ],
+      "storage": [
+        "indicator_history",
+        "dataset_releases",
+        "dataset_artifacts",
+        "transformation_registry",
+        "sources"
+      ],
+      "fields": [
+        "native observation",
+        "value state",
+        "year",
+        "unit and native scale",
+        "source freshness",
+        "captured release and artifact hash",
+        "transformation and method version"
+      ],
+      "provenance": [
+        "Each series exposes source, license, freshness, native unit/scale, captured release, artifact hash, transformation id, and method version."
+      ],
+      "coverage": [
+        "The section is always present and reports every available documented series; an empty result remains visible as an availability state."
+      ],
+      "states": {
+        "loading": "No route-level loading state; the server response waits for the query.",
+        "empty": "A named no-observations state remains visible; missing years are never rendered as zero or no change.",
+        "error": "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
+        "partial": "Independent modules may render when this row has no usable data.",
+        "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
+        "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
+        "noSource": "The module omits provenance only where the current renderer lacks source metadata."
+      },
+      "tests": [
+        "src/lib/atlas/atl-018-country-reader.test.ts",
+        "e2e/atl-018-data-states.spec.ts",
+        "src/lib/indicators/history-catalog.test.ts"
+      ],
+      "testGap": null,
+      "owner": "Country Civica Data",
+      "releaseRelation": "mixed_row_level_rights",
+      "releaseReason": "The country download includes only source rows permitted by the rights manifest and names withheld series without redistributing their observations."
     },
     {
       "id": "country.civica-data.evidence-coverage",
@@ -170,267 +226,6 @@
       "releaseReason": "Evidence-audit metadata describes the reader surface and remains outside the frozen observation export."
     },
     {
-      "id": "country.civica-data.governance-evidence",
-      "kind": "country_module",
-      "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/governance-evidence/GovernanceEvidenceTable.tsx",
-      "dataAccess": [
-        {
-          "symbol": "getGovernanceEvidence",
-          "file": "src/lib/db/queries-governance-evidence.ts"
-        },
-        {
-          "symbol": "getAllSources",
-          "file": "src/lib/db/queries-sources.ts"
-        }
-      ],
-      "storage": [
-        "ci_research_panel_rows",
-        "sources"
-      ],
-      "fields": [
-        "native observation",
-        "availability",
-        "uncertainty",
-        "vintage",
-        "artifact hash"
-      ],
-      "provenance": [
-        "Per-row publisher/source metadata and SourceDot."
-      ],
-      "coverage": [
-        "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
-      ],
-      "states": {
-        "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "A fulfilled empty result remains visible as a source-coverage state; it is never removed from the reader navigation.",
-        "error": "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
-        "partial": "Independent modules may render when this row has no usable data.",
-        "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
-        "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
-        "noSource": "The module omits provenance only where the current renderer lacks source metadata."
-      },
-      "tests": [
-        "src/lib/atlas/atl-018-country-reader.test.ts",
-        "e2e/atl-018-data-states.spec.ts",
-        "src/lib/ci/governance-evidence.test.ts"
-      ],
-      "testGap": null,
-      "owner": "Country Civica Data",
-      "releaseRelation": "excluded_experimental",
-      "releaseReason": "Research-panel observations are outside the Atlas canonical-fact export."
-    },
-    {
-      "id": "country.civica-data.government",
-      "kind": "country_module",
-      "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/factbook/FactbookGovOrgChart.tsx",
-      "dataAccess": [
-        {
-          "symbol": "getGovernmentStructure",
-          "file": "src/lib/db/queries-government.ts"
-        },
-        {
-          "symbol": "getAllSources",
-          "file": "src/lib/db/queries-sources.ts"
-        }
-      ],
-      "storage": [
-        "government_bodies",
-        "offices",
-        "terms",
-        "persons",
-        "statements"
-      ],
-      "fields": [
-        "branches",
-        "bodies",
-        "offices",
-        "current terms"
-      ],
-      "provenance": [
-        "Wikidata heads of state and government and the CIA World Leaders cabinet roster; the roster date comes from the sourced roster statement."
-      ],
-      "coverage": [
-        "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
-      ],
-      "states": {
-        "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "A fulfilled empty result remains visible as a source-coverage state; it is never removed from the reader navigation.",
-        "error": "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
-        "partial": "Independent modules may render when this row has no usable data.",
-        "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
-        "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
-        "noSource": "The module omits provenance only where the current renderer lacks source metadata."
-      },
-      "tests": [
-        "src/lib/atlas/atl-018-country-reader.test.ts",
-        "e2e/atl-018-data-states.spec.ts"
-      ],
-      "testGap": null,
-      "owner": "Country Civica Data",
-      "releaseRelation": "excluded_surface_only",
-      "releaseReason": "The current export excludes institution graph tables."
-    },
-    {
-      "id": "country.civica-data.leaders",
-      "kind": "country_module",
-      "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/factbook/FactbookLeaders.tsx",
-      "dataAccess": [
-        {
-          "symbol": "getLeaderTimeline",
-          "file": "src/lib/db/queries-government.ts"
-        },
-        {
-          "symbol": "getAllSources",
-          "file": "src/lib/db/queries-sources.ts"
-        }
-      ],
-      "storage": [
-        "offices",
-        "terms",
-        "persons",
-        "statements"
-      ],
-      "fields": [
-        "office",
-        "person",
-        "term dates",
-        "current status"
-      ],
-      "provenance": [
-        "Wikidata heads of state and government with term dates, and the undated CIA World Leaders cabinet roster; the roster date comes from the sourced roster statement."
-      ],
-      "coverage": [
-        "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
-      ],
-      "states": {
-        "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "A fulfilled empty result remains visible as a source-coverage state; it is never removed from the reader navigation.",
-        "error": "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
-        "partial": "Independent modules may render when this row has no usable data.",
-        "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
-        "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
-        "noSource": "The module omits provenance only where the current renderer lacks source metadata."
-      },
-      "tests": [
-        "src/lib/atlas/atl-018-country-reader.test.ts",
-        "e2e/atl-018-data-states.spec.ts"
-      ],
-      "testGap": null,
-      "owner": "Country Civica Data",
-      "releaseRelation": "excluded_surface_only",
-      "releaseReason": "The current export excludes offices, people, and term tables."
-    },
-    {
-      "id": "country.civica-data.legislature",
-      "kind": "country_module",
-      "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/factbook/FactbookLegislature.tsx",
-      "dataAccess": [
-        {
-          "symbol": "getLegislatureForJurisdiction",
-          "file": "src/lib/factbook/legislature.ts"
-        },
-        {
-          "symbol": "getAllSources",
-          "file": "src/lib/db/queries-sources.ts"
-        }
-      ],
-      "storage": [
-        "government_bodies",
-        "legislature_parties",
-        "elections"
-      ],
-      "fields": [
-        "chambers",
-        "seat totals",
-        "parties",
-        "coalition",
-        "next election"
-      ],
-      "provenance": [
-        "Each chamber's recorded composition run (IPU Parline or Wikidata) with its own retrieval date."
-      ],
-      "coverage": [
-        "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
-      ],
-      "states": {
-        "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "A fulfilled empty result remains visible as a source-coverage state; it is never removed from the reader navigation.",
-        "error": "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
-        "partial": "Independent modules may render when this row has no usable data.",
-        "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
-        "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
-        "noSource": "The module omits provenance only where the current renderer lacks source metadata."
-      },
-      "tests": [
-        "src/lib/atlas/atl-018-country-reader.test.ts",
-        "e2e/atl-018-data-states.spec.ts"
-      ],
-      "testGap": null,
-      "owner": "Country Civica Data",
-      "releaseRelation": "excluded_restricted_source",
-      "releaseReason": "IPU-derived rows are excluded from public bulk export."
-    },
-    {
-      "id": "country.civica-data.longitudinal",
-      "kind": "country_module",
-      "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/ci/CountryTrendSection.tsx",
-      "dataAccess": [
-        {
-          "symbol": "getIndicatorHistoryForCountry",
-          "file": "src/lib/db/queries-indicators.ts"
-        },
-        {
-          "symbol": "getAllSources",
-          "file": "src/lib/db/queries-sources.ts"
-        }
-      ],
-      "storage": [
-        "indicator_history",
-        "dataset_releases",
-        "dataset_artifacts",
-        "transformation_registry",
-        "sources"
-      ],
-      "fields": [
-        "native observation",
-        "value state",
-        "year",
-        "unit and native scale",
-        "source freshness",
-        "captured release and artifact hash",
-        "transformation and method version"
-      ],
-      "provenance": [
-        "Each series exposes source, license, freshness, native unit/scale, captured release, artifact hash, transformation id, and method version."
-      ],
-      "coverage": [
-        "The section is always present and reports every available documented series; an empty result remains visible as an availability state."
-      ],
-      "states": {
-        "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "A named no-observations state remains visible; missing years are never rendered as zero or no change.",
-        "error": "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
-        "partial": "Independent modules may render when this row has no usable data.",
-        "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
-        "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
-        "noSource": "The module omits provenance only where the current renderer lacks source metadata."
-      },
-      "tests": [
-        "src/lib/atlas/atl-018-country-reader.test.ts",
-        "e2e/atl-018-data-states.spec.ts",
-        "src/lib/indicators/history-catalog.test.ts"
-      ],
-      "testGap": null,
-      "owner": "Country Civica Data",
-      "releaseRelation": "mixed_row_level_rights",
-      "releaseReason": "The country download includes only source rows permitted by the rights manifest and names withheld series without redistributing their observations."
-    },
-    {
       "id": "country.civica-data.organizations",
       "kind": "country_module",
       "route": "/country/[slug]/civica-data",
@@ -483,11 +278,11 @@
       "id": "country.civica-data.rankings",
       "kind": "country_module",
       "route": "/country/[slug]/civica-data",
-      "renderer": "src/components/scores/ScoresAndRankings.tsx",
+      "renderer": "src/app/(reader)/country/[slug]/civica-data/_sections/among.tsx",
       "dataAccess": [
         {
-          "symbol": "getScoresForJurisdiction",
-          "file": "src/lib/db/queries-scores.ts"
+          "symbol": "getGovernanceEvidenceWorld",
+          "file": "src/lib/db/queries-governance-evidence-world.ts"
         },
         {
           "symbol": "getAllSources",
@@ -495,19 +290,23 @@
         }
       ],
       "storage": [
-        "ci_dimension_scores"
+        "ci_research_panel_rows",
+        "ci_dimension_scores",
+        "indicator_history",
+        "sources"
       ],
       "fields": [
-        "V-Dem Liberal Democracy Index",
-        "Freedom House status",
-        "value origin",
-        "publisher edition",
-        "observation year",
-        "retrieval time",
+        "native observation of every sovereign state",
+        "publisher uncertainty of the country's own figure",
+        "median, calculated by Civica",
+        "availability",
+        "vintage",
+        "artifact hash",
+        "Freedom House status with its rule note",
         "Civica release"
       ],
       "provenance": [
-        "Each row's SourceDot names the publisher edition, observation year, and manifest retrieval time; the Freedom House status carries its rule note (publisher-attribution/v1)."
+        "Numbered notes name the publisher, edition, and day read of every figure; the median carries a lettered note, and the Freedom House status its rule note (publisher-attribution/v1)."
       ],
       "coverage": [
         "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
@@ -524,6 +323,7 @@
       "tests": [
         "src/lib/atlas/atl-018-country-reader.test.ts",
         "e2e/atl-018-data-states.spec.ts",
+        "src/lib/ci/governance-evidence.test.ts",
         "src/lib/ci/publisher-scores.test.ts",
         "src/components/scores/scores-rankings.test.ts",
         "src/components/scores/scores-rankings-closure.test.ts"
@@ -531,7 +331,7 @@
       "testGap": null,
       "owner": "Country Civica Data",
       "releaseRelation": "excluded_experimental",
-      "releaseReason": "Frozen Index release rows and restricted publisher values are excluded from DAT-017."
+      "releaseReason": "Research-panel observations, frozen Index release rows, and restricted publisher values are outside the Atlas canonical-fact export."
     },
     {
       "id": "country.constitution.reader",
@@ -1321,6 +1121,10 @@
           "file": "src/lib/db/queries-government.ts"
         },
         {
+          "symbol": "getGovernmentStructure",
+          "file": "src/lib/db/queries-government.ts"
+        },
+        {
           "symbol": "getLegislatureForJurisdiction",
           "file": "src/lib/factbook/legislature.ts"
         },
@@ -1361,7 +1165,8 @@
       "fields": [
         "who governs and since when",
         "powers the Factbook states",
-        "cabinet, courts, constitution",
+        "portraits and birth dates of the two highest posts",
+        "cabinet, other posts, vacancies, courts, constitution",
         "seats by party",
         "presidential votes and election dates",
         "five publisher-native measures",
@@ -1386,6 +1191,7 @@
         "src/lib/country/powers.test.ts",
         "src/lib/country/factbook-government.test.ts",
         "src/lib/country/leaders.test.ts",
+        "src/lib/country/principals.test.ts",
         "src/lib/country/country-page.test.ts"
       ],
       "testGap": null,
@@ -2279,5 +2085,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "f4903697d9b5066965e7179a2f18ae5b6e7205728a7c79aca8ddc75a10e8c9c7"
+  "semanticSha256": "d3e62e46be8a291e3a08507ba50d9f0e8d82851be6a4bdabd2f8f062e45f12c2"
 }
