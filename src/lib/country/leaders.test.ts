@@ -6,7 +6,7 @@ import { cabinetOf, lastChange, postToday, postWithoutPlace, roleInWords, type L
 const EDITION = "2026-01-23";
 const row = (personName: string, startDate: string | null, more: Partial<LeaderRow> = {}): LeaderRow => ({ personName, startDate, officeName: "Prime Minister of Ardenia", officeType: "head_of_government", partyName: null, endDate: null, isCurrent: true, ...more });
 const today = (rows: readonly LeaderRow[], person: string | null, since: string | null = null) =>
-  postToday(rows, "head_of_government", person === null ? null : { title: "Prime Minister", person, since }, EDITION);
+  postToday(rows, "head_of_government", person === null ? null : { title: "Prime Minister", person, since, until: null }, EDITION);
 
 test("two spellings of one person are one person", () => {
   for (const [record, printed] of [["Ana Sample", "Ana Maria Sample Ruiz"], ["Abdel Fattah al-Sample", "Abd-al-Fattah al-Sample Abd-al-Rahman"], ["Leo X", "Wachira Sample"]] as const) {
@@ -16,17 +16,29 @@ test("two spellings of one person are one person", () => {
   assert.equal(today([row("Alyaksandr Samplenka", "2019-03-01")], "Alexander Samplenko", "2019-03-04")?.other, null);
 });
 
-test("where the sources name two people, both stand and neither is chosen", () => {
-  for (const since of ["2025-01-07", "2016-01-01", "2020-08-02", "2020", null]) {
+test("where the sources name two people, both stand: the later start first, and of one day the dated edition's", () => {
+  for (const [since, first, second] of [["2025-01-07", "Tom Example", "Ana Sample"], ["2016-01-01", "Ana Sample", "Tom Example"], ["2020-08-02", "Tom Example", "Ana Sample"], ["2020-08-04", "Tom Example", "Ana Sample"], [null, "Ana Sample", "Tom Example"]] as const) {
     const post = today([row("Ana Sample", "2020-08-02")], "Tom Example", since);
-    assert.deepEqual([post?.holder.person, post?.other?.holder.person, post?.before], ["Ana Sample", "Tom Example", null], String(since));
+    assert.deepEqual([post?.holder.person, post?.other?.holder.person, post?.before], [first, second, null], String(since));
   }
   // A son carries his father's name.
-  assert.equal(today([row("Leo bin Tom Al Sample", "2015-01-23")], "Mia bin Leo bin Tom Al Sample", "2022-09-27")?.other?.holder.person, "Mia bin Leo bin Tom Al Sample");
+  assert.equal(today([row("Leo bin Tom Al Sample", "2015-01-23")], "Mia bin Leo bin Tom Al Sample", "2022-09-27")?.holder.person, "Mia bin Leo bin Tom Al Sample");
+});
+
+test("people recorded in one post from one day hold it together", () => {
+  const members = ["Ana Sample", "Tom Example", "Leo Third"].map((name) => row(name, "2022-11-16", { officeType: "head_of_state", officeName: "Chairman of the Presidency of Ardenia", partyName: "Green List" }));
+  const post = postToday(members, "head_of_state", null, EDITION);
+  assert.deepEqual([post?.holder.person, post?.holder.party], ["Ana Sample, Tom Example and Leo Third", null]);
+  assert.match(post?.holder.post ?? "", /^Members of the Presidency/);
+});
+
+test("a post the source gives for a period is nobody's once the period is over", () => {
+  const post = (since: string) => postToday([row("Ana Sample", since)], "head_of_government", { title: "Captain", person: "Tom Example", since: null, until: "2026-03-31" }, EDITION, "2026-12-25");
+  assert.deepEqual([post("2025-04-01"), post("2026-10-01")?.holder.person], [null, "Ana Sample"]);
 });
 
 test("a post several people share, or a body recorded as its holder, is no disagreement", () => {
-  const shared = postToday([row("Ana Sample", "2025-01-01")], "head_of_government", { title: "Co-prince", person: "Tom Example", since: "2017-05-14" }, EDITION);
+  const shared = postToday([row("Ana Sample", "2025-01-01")], "head_of_government", { title: "Co-prince", person: "Tom Example", since: "2017-05-14", until: null }, EDITION);
   assert.deepEqual([shared?.holder.person, shared?.other], ["Ana Sample", null]);
   assert.equal(today([row("Ardenian Federal Council", null)], "Tom Example", "2026-01-01")?.holder.person, "Tom Example");
 });
@@ -36,7 +48,11 @@ test("the last change is the later of the two posts, and unknown when one of the
   assert.equal(lastChange([post("Ana Sample", "2025-03-01"), post("Tom Example", "2025-05-08")])?.holder.person, "Tom Example");
   assert.equal(lastChange([post("Ana Sample", "2025-03-01"), null])?.holder.person, "Ana Sample");
   assert.equal(lastChange([post("Ana Sample", "2025-03-01"), post("Tom Example", null)]), null);
-  assert.equal(lastChange([today([row("Ana Sample", "2020-08-02")], "Tom Example", "2021-01-01"), post("Leo Third", "2022-01-01")]), null);
+  const disputed = (printed: string) => today([row("Ana Sample", "2020-08-02")], "Tom Example", printed);
+  // Whoever is right, the other post changed later; or the day is one and the same.
+  assert.equal(lastChange([disputed("2021-01-01"), post("Leo Third", "2022-01-01")])?.holder.person, "Leo Third");
+  assert.equal(lastChange([disputed("2020-08-02"), post("Leo Third", "2020-08-02")])?.holder.person, "Leo Third");
+  assert.equal(lastChange([disputed("2021-01-01"), post("Leo Third", "2020-12-01")]), null);
   assert.equal(lastChange([null, null]), null);
 });
 

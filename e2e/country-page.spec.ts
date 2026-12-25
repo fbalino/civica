@@ -70,13 +70,36 @@ test("older links still reach what they named", async ({ page }) => {
   }
 });
 
-test("a phone folds the long texts and gives them back", async ({ page }) => {
+test("a phone and a tablet fold the long texts and give them back", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "uruguay");
   const background = page.getByText("in modern-day Uruguay in 1726", { exact: false });
   await expect(background).toBeHidden();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(background).toBeHidden();
   await page.getByRole("button", { name: "Read the background" }).click();
   await expect(background).toBeVisible();
+});
+
+test("a text that fits its two lines offers nothing to open", async ({ page }) => {
+  await open(page, "uruguay");
+  const cut = await page.locator(".long-text").evaluateAll((texts) =>
+    texts.filter((text) => {
+      const body = text.querySelector(".long-text__body")!;
+      const button = text.querySelector<HTMLElement>(".long-text__more")!;
+      return body.clientHeight > 0 && button.offsetHeight > 0 && body.scrollHeight <= body.clientHeight + 1;
+    }).length,
+  );
+  expect(cut).toBe(0);
+});
+
+test("on a phone the docked strip starts on the sections of the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "uruguay");
+  const strip = page.getByRole("navigation", { name: "Country sections" });
+  await expect(strip.getByRole("link", { name: "Government", exact: true })).not.toBeInViewport();
+  await page.locator(".answer-strip dt").nth(2).evaluate((question) => question.scrollIntoView({ block: "start" }));
+  await expect(strip.getByRole("link", { name: "Government", exact: true })).toBeInViewport();
 });
 
 for (const theme of ["light", "dark"] as const) {

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { chambersOfLegislature, partyIdOf } from "./chambers";
-import { electionLines, factbookExpects, nextElections } from "./elections";
+import { chambersOfLegislature, partyIdOf, sizeGaps } from "./chambers";
+import { electionLines, nextElections, votesInWords } from "./elections";
+import { factbookVotes, partialDate, type FactbookVote } from "./factbook-elections";
+import { chambersOf } from "./factbook-government";
+import { firstClause } from "./dates";
 import { peopleInWords, placeInWords } from "./sentence";
-import { extremes, latestValues, measureSeries, tenYearFinding } from "./evidence";
+import { latestValues, longView, measureSeries, tenYearFinding } from "./evidence";
 
 const party = (name: string, seats: number, color = "var(--party-1)") => ({ id: `${name}-${seats}`, name, seats, color });
 const chamber = (name: string, total: number, parties: ReturnType<typeof party>[], withheldReason: string | null = null) => ({ id: name, slot: "lower" as const, name, total, parties, withheldReason, governingPartyIds: [], source: null });
@@ -38,33 +41,93 @@ const election = (id: string, electionName: string, electionDate: string, tempor
 
 test("elections are told apart by what is true of them today", () => {
   const rows = [election("a", "2021 House election", "2021-05-01", "historical"), election("b", "2026 Senate election", "2026-11-03", "source_dated_upcoming"), election("c", "Next House election (estimated)", "2029-05-01", "projection_due"), election("d", "2028 Ardenian presidential election", "2028-11-07", "source_dated_upcoming")];
-  const { held, passed, ahead } = electionLines(rows, "Ardenia", "2026-12-25");
+  const { held, passed, ahead } = electionLines(rows, { place: "Ardenia", today: "2026-12-25" });
   assert.deepEqual([held, passed, ahead].map((lines) => lines.map(({ id }) => id)), [["a"], ["b"], ["d", "c"]]);
   assert.deepEqual(ahead.map(({ name, state }) => [name, state]), [["Presidential election", "dated"], ["House election", "estimate"]]);
   assert.deepEqual(nextElections(ahead).map(({ id }) => id), ["d"]);
 });
 
 test("a date somebody gives comes before an estimate for the same year", () => {
-  const { ahead } = electionLines([election("estimate", "Next House election", "2027-01-15", "projection_due"), election("dated", "2027 presidential election", "2027-04-18", "source_dated_upcoming")], "Ardenia", "2026-12-25");
-  assert.deepEqual(nextElections(ahead).map(({ id }) => id), ["dated"]);
+  const { ahead } = electionLines([election("estimate", "Next House election", "2027-01-15", "projection_due"), election("dated", "2027 presidential election", "2027-04-18", "source_dated_upcoming")], { place: "Ardenia", today: "2026-12-25" });
+  assert.equal(nextElections(ahead)[0].id, "dated");
 });
 
-test("the Factbook's expectation is dropped once its date is behind", () => {
-  const expects = (when: string) => factbookExpects({ "Executive branch": { "expected date of next election": { text: when } } }, "2026-12-25");
-  assert.deepEqual(expects("28 October 2029, with a runoff, if needed, on 25 November 2029"), { office: "executive", when: "28 October 2029" });
-  assert.deepEqual([expects("October 2026"), expects("2025"), expects("postponed indefinitely")], [null, null, null]);
-  assert.equal(expects("2026")?.when, "2026");
+const expectation = (office: FactbookVote["office"], name: string, date: string, how: string | null = null): FactbookVote => ({ office, name, date, about: null, how, counted: false });
+const EDITION = "2026-01-23";
+const HOUSES = chambersOfLegislature({ lower: chamber("House", 99, []), upper: { ...chamber("Senate", 31, []), slot: "upper" } });
+const inHouse = (body: string, name: string, date: string, temporalClass: string): Row => { const row = election(`${name} ${date}`, name, date, temporalClass); return { ...row, election: { ...row.election, bodyId: body } } as Row; };
+
+test("the next election is the earliest from any source, and a published date stands before an estimate for the same body", () => {
+  const { ahead } = electionLines([inHouse("House", "2024 House election", "2024-04-19", "historical"), inHouse("House", "Next House election", "2029-04-19", "projection_due")], { place: "Ardenia", today: "2026-12-25", edition: EDITION, chambers: HOUSES, factbookExpected: [expectation("executive", "Presidential election", "2027-07", "indirect"), expectation("lower", "House election", "2029-04")] });
+  assert.deepEqual(ahead.map(({ name, date, state }) => [name, date, state]), [["Presidential election", "2027-07", "expected"], ["House election", "2029-04", "expected"]]);
+  assert.equal(votesInWords(nextElections(ahead)), "Presidential election (indirect)");
+});
+
+test("an expectation falls once its office has voted again, and is due once its date is behind", () => {
+  const read = (rows: Row[], ...votes: FactbookVote[]) => {
+    const { ahead, passed } = electionLines(rows, { place: "Ardenia", today: "2026-12-25", edition: EDITION, chambers: HOUSES, factbookExpected: votes });
+    return [ahead.map(({ date }) => date), passed.map(({ date }) => date)];
+  };
+  const snap = [inHouse("House", "2026 House election", "2026-02-08", "historical"), inHouse("House", "Next House election", "2030-02-08", "projection_due")];
+  assert.deepEqual(read(snap, expectation("lower", "House election", "2028-10")), [["2030"], []]);
+  assert.deepEqual(read([], expectation("lower", "House election", "2026-09")), [[], ["2026-09"]]);
+  // A year without a month is behind from the middle of it, and one that was old in January 2026 says nothing.
+  assert.deepEqual(read([], expectation("executive", "Presidential election", "2026")), [[], ["2026"]]);
+  assert.deepEqual(read([], expectation("lower", "House election", "2025-10")), [[], []]);
+});
+
+test("a day and a month of one vote are read together, and two dates of one vote are both told", () => {
+  const { ahead } = electionLines([election("a", "2029 Ardenian presidential election", "2029-10-28", "source_dated_upcoming")], { place: "Ardenia", today: "2026-12-25", edition: EDITION, chambers: HOUSES, factbookExpected: [expectation("executive", "Presidential election", "2029-11"), expectation("lower", "House election", "2029-10")] });
+  assert.deepEqual(nextElections(ahead).map(({ date, also }) => [date, also?.date ?? null]), [["2029-10-28", "2029-11"], ["2029-10", null]]);
+});
+
+test("the Factbook's dates are read as far as they go, and no further", () => {
+  const read = (text: string) => partialDate(text)?.date ?? null;
+  assert.deepEqual(["28 October 2029, with a runoff, if needed, on 25 November 2029", "30-31 August 2021", "10/2023", "2028", "held in 4 rounds on 16, 23, and 30 May and 4 June 2022"].map(read), ["2029-10-28", "2021-08", "2023-10", "2028", "2022"]);
+  assert.deepEqual(["scheduled for 24 December 2021 but not held", "postponed indefinitely", "44420", "TBD", "unknown"].map(read), [null, null, null, null, null]);
+  assert.deepEqual(partialDate("by January 2028"), { date: "2028-01", about: "by" });
+  const german = { "Executive branch": { "expected date of next election": { text: "president: February 2027" }, "election/appointment process": { text: "president indirectly elected by a Federal Convention; the chancellor is appointed by the president" } } };
+  assert.deepEqual(factbookVotes(german, "expected date of next election", true).map(({ name, date, how }) => [name, date, how]), [["Presidential election", "2027-02", "indirect"]]);
+});
+
+test("a chamber of appointed members has no election to come, whoever estimates one", () => {
+  const government = { "Legislative branch": { "legislature name": { text: "House" }, "number of seats": { text: "151 (all appointed)" }, "expected date of next election": { text: "August 2028" } } };
+  const { ahead } = electionLines([inHouse("House", "Next House election", "2028-09-02", "projection_due")], { place: "Ardenia", today: "2026-12-25", chambers: HOUSES.slice(0, 1), factbookChambers: chambersOf(government), factbookExpected: factbookVotes(government, "expected date of next election", true) });
+  assert.deepEqual(ahead, []);
+});
+
+test("two counts of one chamber are both told, and equal ones are not a difference", () => {
+  const printed = (seats: number) => chambersOf({ "Legislative branch": { "legislature name": { text: "House" }, "number of seats": { text: `${seats} (all directly elected)` } } });
+  assert.deepEqual(sizeGaps(HOUSES.slice(0, 1), printed(99)), []);
+  assert.deepEqual(sizeGaps(HOUSES.slice(0, 1), printed(98)).map(({ recorded, factbook }) => [recorded?.seats, factbook?.seats]), [[99, 98]]);
+  // One name for one body in one source and a longer one in the other is no difference in seats.
+  assert.deepEqual(sizeGaps(HOUSES.slice(0, 1).map((house) => ({ ...house, name: "House of Ardenia" })), printed(99)), []);
+  assert.deepEqual(sizeGaps(HOUSES, printed(99)).map(({ recorded, factbook }) => [recorded?.name, factbook]), [["Senate", null]]);
+});
+
+test("a legislature is named in English, with the brackets that belong to its name", () => {
+  const name = (text: string) => chambersOf({ "Legislative branch": { "legislature name": { text }, "number of seats": { text: "9" } } })[0].name;
+  assert.deepEqual(["Parlement de Ardenia", "Cocos (Sample) Islands Shire Council", "Legislative Council or LegCo", "General Assembly (Asamblea General)"].map(name), ["Parliament", "Cocos (Sample) Islands Shire Council", "Legislative Council", "General Assembly"]);
+});
+
+test("a semicolon inside brackets ends nothing", () => {
+  assert.equal(firstClause("25 December 1991 (from the Union; renamed Sample); notable earlier dates: 1157"), "25 December 1991 (from the Union; renamed Sample)");
+  assert.equal(firstClause("9 May 1877 (proclaimed; 13 July 1878 (recognized)"), "9 May 1877 (proclaimed)");
 });
 
 const years = (from: number, values: readonly number[]) => values.map((value, i) => ({ year: from + i, value }));
 const history = (sourceId: string, indicator: string, points: { year: number; value: number }[], nativeMax = 1) => ({ sourceId, indicator, nativeMin: 0, nativeMax, points, availability: [] });
 
-test("ten years are counted after rounding, and a line without them is left out of the count", () => {
-  const flat = years(2014, Array(11).fill(0.5));
-  const series = measureSeries([history("vdem", "v2x_libdem", years(2014, [0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6])), history("freedom_house", "fh_total_score", flat.map(({ year }) => ({ year, value: 90 + (year - 2014) * 0.01 })), 100), history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null);
-  assert.equal(tenYearFinding(series), "One of two measures is higher than ten years earlier, one is the same");
-  assert.equal(latestValues(series), "V-Dem 0.60 (2024), Freedom House 90 (2024) and UNDP 0.410 (2023)");
+test("the finding names the first measure with a clear change, and noise is not one", () => {
+  const steps = (from: number, to: number) => years(2014, [from, ...Array(9).fill(from), to]);
+  const vdem = (from: number, to: number) => history("vdem", "v2x_libdem", steps(from, to));
+  const hdi = history("undp_hdi", "hdi", steps(0.8, 0.86));
+  const bounds = { year: 2024, rows: [{ sourceId: "vdem", indicatorId: "v2x_libdem", value: 0.79, uncertaintyLower: 0.72, uncertaintyUpper: 0.82 }] };
+  assert.equal(tenYearFinding(measureSeries([vdem(0.83, 0.79), hdi], bounds))?.title, "UNDP’s Human Development Index rose from 0.800 to 0.860 between 2014 and 2024");
+  assert.equal(tenYearFinding(measureSeries([vdem(0.4, 0.79), hdi], bounds))?.title, "V-Dem’s Liberal Democracy Index rose from 0.40 to 0.79 between 2014 and 2024");
+  assert.equal(tenYearFinding(measureSeries([vdem(0.5, 0.51), history("undp_hdi", "hdi", steps(0.8, 0.81))], null))?.title, "None of two measures moved clearly in ten years");
   assert.equal(tenYearFinding(measureSeries([history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null)), null);
+  assert.equal(latestValues(measureSeries([vdem(0.4, 0.6), history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null)), "V-Dem 0.60 (2024) and UNDP 0.410 (2023)");
 });
 
 test("an interval is drawn only around the figure it was published for", () => {
@@ -75,22 +138,22 @@ test("an interval is drawn only around the figure it was published for", () => {
   assert.deepEqual([read(0.768), read(0.769), read(0.5)], [[true, false], [true, true], [false, false]]);
 });
 
-test("the long view names its lowest and highest year, and a short series has none", () => {
+test("the long view names its lowest and highest year only where they are apart", () => {
   const [long] = measureSeries([history("vdem", "v2x_libdem", years(1950, Array.from({ length: 60 }, (_, i) => (i === 10 ? 0.04 : i === 50 ? 0.85 : 0.5))))], null);
-  assert.equal(extremes(long)?.finding, "V-Dem’s index was lowest at 0.04 in 1960 and highest at 0.85 in 2000");
+  assert.equal(longView(long)?.finding, "V-Dem’s index was lowest at 0.04 in 1960 and highest at 0.85 in 2000");
   const [short] = measureSeries([history("vdem", "v2x_libdem", years(2000, [0.1, 0.9]))], null);
-  assert.equal(extremes(short), null);
+  assert.equal(longView(short), null);
+  const [flat] = measureSeries([history("vdem", "v2x_libdem", years(1900, Array.from({ length: 60 }, (_, i) => 0.03 + (i % 3) * 0.01)))], null);
+  assert.equal(longView(flat)?.finding, "V-Dem’s index stayed between 0.03 and 0.05 from 1900 to 1959");
 });
 
-test("the opening sentence works without the country's name, and falls back to its status", () => {
-  const say = (form: string | null, more: Partial<Parameters<typeof placeInWords>[0]> = {}) => placeInWords({ form, people: "3.4 million", continent: "Asia", capital: "Sample City", status: "UN member state", ...more });
-  assert.equal(say("Presidential republic"), "A presidential republic of 3.4 million people in Asia. The capital is Sample City.");
-  assert.equal(say("Absolute monarchy", { capital: "Sample, D.C." }), "An absolute monarchy of 3.4 million people in Asia. The capital is Sample, D.C.");
-  assert.equal(say("Unitary parliamentary republic (since 1990)", { people: null, continent: null, capital: null }), "A unitary parliamentary republic.");
-  for (const form of [null, "In transition", "Theocratic", "Dictatorship, single-party communist state", "Republic of Sample - presidential republic"]) {
-    assert.equal(say(form), "A UN member state of 3.4 million people in Asia. The capital is Sample City.", String(form));
-  }
-  const capital = (printed: string) => say("Republic", { people: null, continent: null, capital: printed }).replace("A republic.", "").trim();
+test("the opening sentence works without the country's name, and calls a territory what it is", () => {
+  const say = (more: Partial<Parameters<typeof placeInWords>[0]> = {}) => placeInWords({ people: "3.4 million", continent: "Asia", capital: "Sample City", status: "UN member state", isState: true, ...more });
+  assert.equal(say(), "Home to 3.4 million people in Asia. The capital is Sample City.");
+  assert.equal(say({ people: null }), "A UN member state in Asia. The capital is Sample City.");
+  assert.equal(say({ isState: false, status: "Dependency or territory" }), "A dependency or territory of 3.4 million people in Asia. The capital is Sample City.");
+  assert.equal(say({ isState: false, status: "Associated state", people: null, continent: null, capital: null }), "An associated state.");
+  const capital = (printed: string) => say({ people: "1", continent: null, capital: printed }).replace("Home to 1 people.", "").trim();
   assert.deepEqual(
     ["Sample (Sampel)", "Alpha (administrative capital); Beta (legislative capital)", "Alpha (political capital), Beta (commercial capital)", "Alpha; note - Beta is the seat of the legislature", "no official capital; offices in Alpha", "Alpha (aka Beta); Gamma is the administrative capital"].map(capital),
     ["The capital is Sample.", "The capitals are Alpha and Beta.", "The capitals are Alpha and Beta.", "The capital is Alpha.", "", "The capital is Alpha."],

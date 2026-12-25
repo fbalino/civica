@@ -10,13 +10,18 @@
   }
 
   .country-record__lead {
-    max-width: var(--plate);
+    max-width: var(--width-text);
     margin: 0 0 var(--s-6);
     font-size: var(--text-28);
     font-weight: var(--weight-head);
     line-height: var(--lead-snug);
     letter-spacing: var(--track-sub);
     text-wrap: pretty;
+  }
+
+  /* A figure keeps its marks: none of them starts a line of its own. */
+  .country-record__figure {
+    white-space: nowrap;
   }
 
   .country-record__name {
@@ -27,6 +32,11 @@
 
   .country-record__names {
     display: grid;
+  }
+
+  /* A long name wraps as words, and its mark follows the last of them. */
+  .country-record__names .source-text {
+    display: inline;
   }
 
   .country-record__when {

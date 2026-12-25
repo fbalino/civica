@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BarList, ElectionRounds } from "./figures";
 import { chamberColors, type Chamber } from "@/components/charts/power/chamber";
 import { CountrySection } from "@/components/country/CountrySection";
+import { DataValueState } from "@/components/DataValueState";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { FigureSection } from "@/components/editorial/FigureSection";
@@ -11,10 +12,11 @@ import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { formatChartValue, joinWords } from "@/lib/charts";
 import { partyIdOf } from "@/lib/country/chambers";
-import type { ElectionLine } from "@/lib/country/elections";
 import type { CandidateShare, PresidentialVote } from "@/lib/country/factbook-government";
 import type { Cite } from "./notes";
-import { electionNotes, writtenDate } from "./opening";
+import { daysAsHere, datedWords } from "@/lib/country/dates";
+import { APPOINTED, votesInWords, type ElectionLine } from "@/lib/country/elections";
+import { electionNotes } from "./opening";
 
 const percent = (share: number) => formatChartValue(share, { digits: 1, unit: "%" });
 const largest = (shares: readonly CandidateShare[]) => shares.filter(({ remainder }) => !remainder).reduce((best, each) => (each.share > best.share ? each : best));
@@ -36,28 +38,34 @@ function finding({ year, first, runoff, elected }: PresidentialVote): { title: s
 const REMARK: Readonly<Record<ElectionLine["state"], string | null>> = {
   held: null,
   dated: "on record, may change",
+  expected: "expected by the CIA World Factbook",
   passed: "date passed, no result on record yet",
   estimate: "estimated from the length of the term",
 };
+/** Of a vote no other source on record dates, who does. */
+const remarkOn = ({ state, source, also }: ElectionLine) => (state === "held" && source === "cia_factbook" ? "dated by the CIA World Factbook" : also ? `on record, while the Factbook gives ${datedWords(also)}` : REMARK[state]);
+const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Votes of one day in one line: a president and both chambers are often elected together. */
 function sameDay(lines: readonly ElectionLine[]) {
-  const days = new Map<string, { id: string; date: string; state: ElectionLine["state"]; names: string[]; turnout: number | null }>();
-  for (const { id, date, state, name, turnout } of lines) {
-    const when = state === "estimate" ? date.slice(0, 4) : date;
-    const key = `${when} ${state} ${turnout}`;
-    const day = days.get(key);
-    if (day) day.names.push(name);
-    else days.set(key, { id, date: when, state, names: [name], turnout });
+  const days = new Map<string, ElectionLine[]>();
+  for (const line of lines) {
+    const key = [line.about, line.date, line.state, line.turnout, line.source === "cia_factbook", line.how === APPOINTED].join(" ");
+    days.set(key, [...(days.get(key) ?? []), line]);
   }
   return [...days.values()];
 }
 
-/** "Presidential, Senate and House of Representatives". The column already says that they are elections. */
-const together = (names: readonly string[]) => joinWords([...new Set(names)].map((name) => name.replace(/ election$/, "")).sort((a, b) => Number(b === "Presidential") - Number(a === "Presidential")));
+/** "Senate, members appointed": the date a body was renewed, which nobody voted on. */
+const renewed = (lines: readonly ElectionLine[]) => `${joinWords(lines.map(({ name }) => name.replace(/ election$/, "")))}, members appointed`;
 
-export function electionsSection({ name, chambers, votes, dates, held, passed, ahead }: {
+/** Why a vote that was held has no turnout here. */
+const noTurnout = (lines: readonly ElectionLine[]) => (lines.every(({ how }) => how !== null) ? <DataValueState status="not_applicable" reason="Voters did not cast this vote themselves." /> : <DataValueState status="missing" label="Not on record" reason="International IDEA’s records, as Civica holds them, give no turnout for this vote." />);
+
+export function electionsSection({ name, appointed, chambers, votes, dates, held, passed, ahead }: {
   name: string;
+  /** The legislature, where the source says that all its members are appointed. */
+  appointed: string | null;
   chambers: readonly Chamber[];
   votes: readonly PresidentialVote[];
   /** The days of the newest vote. */
@@ -67,9 +75,8 @@ export function electionsSection({ name, chambers, votes, dates, held, passed, a
   ahead: readonly ElectionLine[];
 }, cite: Cite): ReactNode {
   const colorOf = chamberColors(chambers);
-  const dayOf = (vote: PresidentialVote, round: "first" | "runoff") => (dates && vote === votes[0] && dates.first.endsWith(String(vote.year)) ? (dates[round] ?? undefined) : undefined);
-  // Civica's calendar page has the ones further ahead.
-  const lines = [...ahead.slice(0, 3).reverse(), ...passed, ...held];
+  const dayOf = (vote: PresidentialVote, round: "first" | "runoff") => (dates && vote === votes[0] && dates.first.endsWith(String(vote.year)) && dates[round] ? daysAsHere(dates[round]) : undefined);
+  const lines = [...[...ahead].reverse(), ...passed, ...held];
   const days = sameDay(lines);
   const draw = (vote: PresidentialVote) => {
     const { title, margin } = finding(vote);
@@ -112,7 +119,7 @@ export function electionsSection({ name, chambers, votes, dates, held, passed, a
       id="elections"
       title="Elections"
       more={lines.length > 0 ? <Link href="/elections">Every country’s calendar</Link> : undefined}
-      absent={lines.length + votes.length === 0 ? <>No source on record dates an election for {name}.</> : undefined}
+      absent={lines.length + votes.length === 0 ? (appointed ? <>The {appointed.replace(/^the /i, "")} is appointed, and no source on record dates a vote for {name}.</> : <>No source on record dates an election for {name}.</>) : undefined}
     >
       {newest ? draw(newest) : null}
       {earlier ? (
@@ -123,7 +130,7 @@ export function electionsSection({ name, chambers, votes, dates, held, passed, a
       {lines.length > 0 ? (
         <FigureSection
           title="Dates on record"
-          notes={<p>An estimate gives a year, never a day. No date here is an official timetable.</p>}
+          notes={<p>An estimate gives a year, never a day. No date here is an official timetable.{lines.some(({ how }) => how !== null && how !== APPOINTED) ? " Indirect means that a parliament or a college votes, and not the voters." : null}</p>}
           source={<SourceLine notes={cite(...electionNotes(lines), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
         >
           <DataTable
@@ -131,11 +138,11 @@ export function electionsSection({ name, chambers, votes, dates, held, passed, a
             captionHidden
             limit={{ rows: 8, noun: "elections" }}
             rows={days}
-            rowKey={({ id }) => id}
+            rowKey={([first]) => first.id}
             columns={[
-              { id: "date", label: "Date", cell: ({ date }) => writtenDate(date) },
-              { id: "name", label: "Election", cell: ({ names, state }) => <>{together(names)}{REMARK[state] ? <span className="country-record__when">, {REMARK[state]}</span> : null}</> },
-              { id: "turnout", label: "Turnout", numeric: true, cell: ({ turnout, state }) => (turnout === null ? (state === "held" || state === "passed" ? null : "To come") : percent(turnout)) },
+              { id: "date", label: "Date", cell: ([first]) => sentenceCase(datedWords(first)) },
+              { id: "name", label: "Election", cell: (day) => (day[0].how === APPOINTED ? renewed(day) : <>{votesInWords(day)}{remarkOn(day[0]) ? <span className="country-record__when">, {remarkOn(day[0])}</span> : null}</>) },
+              { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : "To come") },
             ]}
           />
         </FigureSection>

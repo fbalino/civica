@@ -6,6 +6,7 @@ import { Disclosure } from "@/components/editorial/Disclosure";
 import { SourceComparisonList } from "./figures";
 import { SourceMark } from "@/components/sources/SourceMark";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
+import { comparedPart } from "@/lib/factbook/reconcile/compared-panel";
 import { bySpread } from "@/lib/factbook/reconcile/comparison-order";
 import type { Cite } from "./notes";
 
@@ -19,7 +20,7 @@ export function differSection({ name, panels }: { name: string; panels: readonly
   if (panels.length === 0) {
     return <CountrySection id="differ" title="Where sources differ" absent={<>For {name}, each fact Civica holds comes from one measurement, so there is nothing to compare.</>} />;
   }
-  const { apart, same, other } = bySpread(panels);
+  const { apart, same, other } = bySpread(panels.map(comparedPart));
   const rest = [...same, ...other];
   const gapMark = apart.length > 0 ? <SourceMark notes={cite("gap")} /> : undefined;
   return (

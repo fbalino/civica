@@ -14,13 +14,22 @@ test("a name printed with its family part in capitals reads as people write it",
 
 test("a post is its title, its holder and the date as far as the source gives it", () => {
   const read = (text: string) => postOf(executive({ "head of government": text }), "head of government");
-  assert.deepEqual(read("Prime Minister Ana SAMPLE (since 6 May 2025)"), { title: "Prime Minister", person: "Ana Sample", since: "2025-05-06" });
-  assert.deepEqual(read("Crown Prince and Prime Minister LEO BIN TOM Al Sample (since April 2018)"), { title: "Crown Prince and Prime Minister", person: "Leo bin Tom Al Sample", since: "2018-04" });
+  assert.deepEqual(read("Prime Minister Ana SAMPLE (since 6 May 2025)"), { title: "Prime Minister", person: "Ana Sample", since: "2025-05-06", until: null });
+  assert.deepEqual(read("Crown Prince and Prime Minister LEO BIN TOM Al Sample (since April 2018)"), { title: "Crown Prince and Prime Minister", person: "Leo bin Tom Al Sample", since: "2018-04", until: null });
   assert.deepEqual(read("Taoiseach (Prime Minister) Ana SAMPLE (since 1997)")?.since, "1997");
 });
 
-test("a vacant post, a deputy, or a line without a title names nobody", () => {
-  for (const text of ["President (vacant)", "Vice President Ana SAMPLE (since 11 September 2023)", "Ana SAMPLE"]) {
+test("a line without a title is a name alone, and a remit, a style or a rank is no part of one", () => {
+  const read = (text: string) => { const post = postOf(executive({ "head of government": text }), "head of government"); return post && [post.title, post.person, post.until]; };
+  assert.deepEqual(read("Ana SAMPLE (since 10 September 2025)"), ["", "Ana Sample", null]);
+  assert.deepEqual(read("Secretary of State for Foreign and Political Affairs Ana SAMPLE (since 8 January 2020)"), ["Secretary of State for Foreign and Political Affairs", "Ana Sample", null]);
+  assert.deepEqual(read("King Sultan LEO ibni al-Marhum Sultan Sample (since 31 January 2024)"), ["King", "Sultan Leo ibni al-Marhum Sultan Sample", null]);
+  assert.deepEqual(read("Administrator Air Vice-Marshal Tom EXAMPLE"), ["Administrator", "Tom Example", null]);
+  assert.deepEqual(read("Captains Regent Ana SAMPLE and Tom EXAMPLE (for the period 1 October 2025 - 31 March 2026)"), ["Captains Regent", "Ana Sample and Tom Example", "2026-03-31"]);
+});
+
+test("a vacant post, a deputy, or a line that is a sentence names nobody", () => {
+  for (const text of ["President (vacant)", "Vice President Ana SAMPLE (since 11 September 2023)", "overall Leader ANA Sample is effectively the head of government"]) {
     assert.equal(postOf(executive({ "head of government": text }), "head of government"), null, text);
   }
   assert.equal(postOf(undefined, "chief of state"), null);

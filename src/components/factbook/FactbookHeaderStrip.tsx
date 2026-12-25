@@ -8,8 +8,14 @@ import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/Jurisdic
 import { formatGdp } from "@/lib/data/format-gdp";
 import { formatPopulation } from "@/lib/i18n/presentation";
 import { regimeMark } from "@/lib/country/regime-mark";
+import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+
+export interface MastheadFigure {
+  value: string;
+  source: FactSourceRef;
+}
 
 interface FactbookHeaderStripProps {
   slug: string;
@@ -21,6 +27,8 @@ interface FactbookHeaderStripProps {
   regime?: { value: string; source: FactSourceRef; edition: string | null } | null;
   /** The Factbook's form of government, in a line. The Almanac has its whole text. */
   governmentTypeLabel: string;
+  /** Who stands at the top and what the legislature is, from the same source. */
+  system?: string;
   jurisdictionStatus: JurisdictionStatusPresentation;
   population: number | null;
   gdp?: number | null;
@@ -28,6 +36,9 @@ interface FactbookHeaderStripProps {
   populationResolver?: FactSourceRef | null;
   /** The same for GDP at purchasing power parity, in billions of dollars. */
   gdpResolver?: FactSourceRef | null;
+  /** Area and life expectancy as the page prints them, with their sources. */
+  area?: MastheadFigure | null;
+  lifeExpectancy?: MastheadFigure | null;
   /** The country's landmark art, shown as a framed plate. Set only when the
    *  file exists. */
   engravingSrc?: string | null;
@@ -46,6 +57,9 @@ interface FactbookHeaderStripProps {
 const figure = (label: string, value: string | null, source: FactSourceRef | null | undefined) =>
   value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} /> : value;
 
+/** Said under a figure that is not of today: a country no publisher has measured has only a forecast. */
+const forecast = (source: FactSourceRef | null | undefined) => (source?.isForecast ? `${publisherWords(source.canonicalSourceId ?? "").name} ${source.when?.startsWith("forecast") ? source.when : `forecast for ${source.when}`}` : undefined);
+
 /**
  * The top every page of a country shares: its masthead, and the strip that
  * leads to its three pages. Official names, status, and the maps and
@@ -57,7 +71,10 @@ export function FactbookHeaderStrip({
   locator = null,
   regime = null,
   governmentTypeLabel,
+  system = "",
   jurisdictionStatus,
+  area = null,
+  lifeExpectancy = null,
   population,
   gdp,
   populationResolver,
@@ -92,7 +109,14 @@ export function FactbookHeaderStrip({
               }
             : undefined
         }
-        summary={governmentTypeLabel ? <p>{governmentTypeLabel}</p> : null}
+        summary={
+          governmentTypeLabel || system ? (
+            <p>
+              {governmentTypeLabel ? `${governmentTypeLabel}${system ? ". " : ""}` : null}
+              {system} <span className="masthead__by">CIA World Factbook, January 2026</span>
+            </p>
+          ) : null
+        }
         locator={locator}
         plate={
           engravingSrc ? (
@@ -107,8 +131,10 @@ export function FactbookHeaderStrip({
         }
       >
         <StatPairs>
-          <StatPair label="Population" value={figure("Population", popStr, populationResolver)} />
-          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} />
+          <StatPair label="Population" value={figure("Population", popStr, populationResolver)} note={forecast(populationResolver)} />
+          {area ? <StatPair label="Area" value={<>{figure("Area", area.value, area.source)} km²</>} /> : null}
+          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} note={forecast(gdpResolver)} />
+          {lifeExpectancy ? <StatPair label="Life expectancy" value={<>{figure("Life expectancy", lifeExpectancy.value, lifeExpectancy.source)} years</>} /> : null}
           {/* A place that is not a sovereign state says so before anything else is read about it. */}
           {jurisdictionStatus.includeInSovereignStateCounts ? null : <StatPair label="Status" value={status} />}
         </StatPairs>

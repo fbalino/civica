@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { gunzipSync } from "node:zlib";
+
+import { layoutGovernment } from "@/components/charts/power/government";
+import { buildAlmanac } from "@/lib/almanac/build";
+import { electionLines, nextElections } from "./elections";
+import { factbookVotes } from "./factbook-elections";
+import { chambersOf, isName, lineOf, partyListAnchor, postOf } from "./factbook-government";
+import { cabinetOf, lastChange, postToday, type LeaderRow } from "./leaders";
+import { officialNames } from "./names";
+import { governmentFinding, readGovernment } from "./powers";
+import { remarksOn } from "./remarks";
+
+/**
+ * What the first page of a country may never say, checked over all 253 places
+ * as they were recorded on December 25, 2026: the government section of the
+ * CIA World Factbook (public domain) and Wikidata's heads of state and
+ * government (CC0). No other publisher's rows are in the file, because their
+ * terms do not allow it.
+ */
+const PLACES: Record<string, { type: string; government: Record<string, unknown> | null; leaders: LeaderRow[] }> = JSON.parse(gunzipSync(readFileSync(new URL("./__fixtures__/places-2026-12-25.json.gz", import.meta.url))).toString("utf8"));
+const EDITION = "2026-01-23";
+const TODAY = "2026-12-25";
+
+const places = Object.entries(PLACES).map(([slug, { type, government, leaders }]) => {
+  const isOwnState = type !== "dependency_or_territory" && type !== "aggregate_or_special_area";
+  const chief = postOf(government, "chief of state");
+  const premier = postOf(government, "head of government");
+  const head = postToday(leaders, "head_of_government", premier, EDITION, TODAY);
+  const state = postToday(leaders, "head_of_state", chief, EDITION, TODAY);
+  const elections = electionLines([], { place: slug, today: TODAY, edition: EDITION, factbookChambers: chambersOf(government), factbookHeld: factbookVotes(government, "most recent election date", isOwnState), factbookExpected: factbookVotes(government, "expected date of next election", isOwnState) });
+  return { slug, isOwnState, government, printed: [chief, premier].filter((post) => post !== null), head, state, elections, reading: readGovernment(government, { headOfGovernmentPost: head?.holder.post }) };
+});
+
+/** Every place a claim is wrong for, in one message. */
+function none(claim: string, wrong: (place: (typeof places)[number]) => unknown) {
+  const found = places.flatMap((place) => {
+    const what = wrong(place);
+    return what ? [`${place.slug}: ${typeof what === "string" ? what : JSON.stringify(what)}`] : [];
+  });
+  assert.deepEqual(found, [], claim);
+}
+
+test("all places are here", () => assert.equal(places.length, 253));
+
+test("a person is a name, and nothing of the post or the sentence came along", () => {
+  none("printed holders", ({ printed }) => printed.find(({ person }) => !isName(person) || /\b(?:for|Affairs|represented|former)\b/.test(person))?.person);
+  none("holders in the answers", ({ head, state }) => [head, state].flatMap((post) => (post ? [post.holder.person, post.other?.holder.person ?? "X"] : [])).find((person) => !/^\p{Lu}/u.test(person)));
+  assert.equal(places.find(({ slug }) => slug === "san-marino")?.head?.holder.person, "Luca Beccari");
+});
+
+test("the last change at the top is never earlier than a change on record", () => {
+  none("last change", ({ head, state }) => {
+    const latest = lastChange([head, state])?.holder.since;
+    return latest && [head, state].map((post) => post?.holder.since).find((since) => since && since > latest && since.length === 10 && Date.parse(since) - Date.parse(latest) > 8 * 86_400_000);
+  });
+});
+
+test("the next election is the earliest one still to come", () => {
+  none("next election", ({ elections: { ahead } }) => {
+    const [next] = nextElections(ahead);
+    if (!next) return false;
+    if (next.date.length === 10 ? next.date < TODAY : next.date.length === 7 ? next.date < TODAY.slice(0, 7) : next.date < TODAY.slice(0, 4)) return `${next.date} is behind`;
+    return ahead.find(({ date }) => date.slice(0, 4) < next.date.slice(0, 4))?.date;
+  });
+  const next = (slug: string) => places.find((place) => place.slug === slug)?.elections.ahead[0];
+  assert.deepEqual([next("india")?.name, next("india")?.date, next("india")?.how], ["Presidential election", "2027-07", "indirect"]);
+  assert.equal(next("austria")?.date, "2028");
+});
+
+test("a body whose members are all appointed has no election to come", () => {
+  none("appointed", ({ government, elections }) => {
+    const appointed = chambersOf(government).filter(({ filled }) => filled === "by appointment").map(({ name }) => name);
+    return [...elections.ahead, ...elections.passed].find(({ name }) => appointed.includes(name.replace(/ election$/, "")))?.name;
+  });
+});
+
+test("a commission the pope appoints is not elected", () => {
+  assert.equal(chambersOf(PLACES["holy-see-vatican-city"].government)[0].filled, "by appointment");
+});
+
+test("nothing the Almanac prints is denied: a date of a vote and a list of seats both find their way up", () => {
+  none("dates", ({ government, elections }) => {
+    const printed = ["Executive branch", "Legislative branch", "Legislative branch - lower chamber"].map((heading) => lineOf(government, heading, "most recent election date")).find((text) => text && /^\d{1,2} [A-Z]\w+ \d{4}/.test(text));
+    return printed && elections.held.length === 0 && !chambersOf(government).every(({ filled }) => filled === "by appointment") ? printed : false;
+  });
+  none("lists", ({ government }) => {
+    const has = ["Legislative branch", "Legislative branch - lower chamber", "Legislative branch - upper chamber"].some((heading) => lineOf(government, heading, "parties elected and seats per party"));
+    return has && !partyListAnchor(government);
+  });
+});
+
+test("every map can be laid out, has a head of government where one is on record, and points to nothing that is not there", () => {
+  none("maps", ({ reading: { bodies, powers, quotes }, isOwnState, head, printed }) => {
+    if (!isOwnState || powers.length < 2) return false;
+    layoutGovernment(bodies, powers);
+    if (!governmentFinding({ bodies, powers })) return "no finding";
+    if (bodies.some(({ origin }) => /under the map/.test(origin ?? "")) && quotes.length === 0) return "points under the map, where nothing is";
+    if (bodies.some(({ origin }) => /\bbelow\b/.test(origin ?? "") && !/quotes/.test(origin ?? ""))) return "points below";
+    if (printed.length === 2 && head && !bodies.some(({ id, facts = [] }) => id === "head" || facts.some((fact) => /head of government/i.test(fact)))) return "no head of government";
+    const legislature = bodies.find(({ id }) => id === "legislature");
+    return legislature?.chambers?.some(({ name }) => name === legislature.name) ? "one chamber drawn as the whole parliament" : false;
+  });
+});
+
+test("a body the source names twice, one word apart, is one box", () => {
+  const names = places.find(({ slug }) => slug === "san-marino")?.reading.bodies.map(({ name }) => name) ?? [];
+  assert.equal(names.filter((name) => /General Council/.test(name)).length, 1);
+});
+
+test("official names are the source's long forms, whole", () => {
+  none("names", ({ government }) => officialNames(government, [])?.names.find(({ value }) => /^none|disputed|;/i.test(value) || value.split("(").length !== value.split(")").length)?.value);
+});
+
+test("remarks have no numbers of their own and no names in capitals", () => {
+  none("remarks", ({ government }) => {
+    const { authority, others } = remarksOn(government);
+    return [authority, ...others].find((text) => text && (/\bnote ?\d* ?:/i.test(text) || /[A-Z][a-z]+ [A-Z]{5,}\b/.test(text)));
+  });
+  assert.match(remarksOn(PLACES.china.government).authority ?? "", /^Ultimate authority rests with the Communist Party/);
+});
+
+test("courts and constitution leave the Almanac only where they are printed whole above it", () => {
+  const { subjects } = buildAlmanac({ government: PLACES.uruguay.government }, ["government--judicial-branch"]);
+  const [government] = subjects;
+  assert.deepEqual(government.above.map(({ id }) => id), ["government--judicial-branch"]);
+  assert.ok(!government.themes.some(({ columns, wide }) => JSON.stringify([columns, wide]).includes("government--judicial-branch")));
+});
+
+test("a cabinet puts the senior posts first and one person once", () => {
+  const row = (personName: string, officeName: string): LeaderRow => ({ personName, officeName, officeType: "cabinet", partyName: null, startDate: null, endDate: null, isCurrent: true });
+  const rows = [row("Ann Able", "Min. of Culture"), row("Bea Best", "Min. of Finance"), row("Cat Cole", "Min. of Foreign Affairs"), row("Dan DOVE, Dr.", "Min. of Civil Defense"), row("Bea Best", "Dep. Prime Min.")];
+  assert.deepEqual(cabinetOf(rows).map(({ person, role }) => `${person}: ${role}`), ["Bea Best: Deputy Prime Minister; Finance", "Cat Cole: Foreign Affairs", "Ann Able: Culture", "Dan Dove: Civil Defense"]);
+});

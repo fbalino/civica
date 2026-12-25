@@ -16,8 +16,11 @@ const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "e
 const inWords = (count: number) => NUMBERS[count] ?? count.toLocaleString("en-US");
 /** "Liberal Democrats lead", "the party and its allies have a majority". */
 const MANY = /(?:allies|members|Democrats|Republicans|Greens|Conservatives|Socialists|Moderates|Patriots|parties|states)$/i;
-export const leads = (party: string) => (MANY.test(party) ? "lead" : "leads");
-const has = (party: string) => (MANY.test(party) ? "have" : "has");
+/** "Alliance of Independent Social Democrats" is one alliance, whatever it ends with. */
+const ONE = /^(?:Alliance|Party|Union|Movement|Coalition|Front|League|Bloc|List|Group) (?:of|for)\b/i;
+const areMany = (party: string) => MANY.test(party) && !ONE.test(party);
+export const leads = (party: string) => (areMany(party) ? "lead" : "leads");
+const has = (party: string) => (areMany(party) ? "have" : "has");
 const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 
 function standing(held: number, needed: number): string {

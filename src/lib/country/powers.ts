@@ -18,6 +18,8 @@ export interface GovernmentReading {
   /** The clauses the lines come from, and those left in words. */
   read: string[];
   unread: string[];
+  /** The clauses about the executive that stand in no box: they go under the map. */
+  quotes: string[];
 }
 
 /** The most a box can hold of the source's own words. */
@@ -27,6 +29,10 @@ export interface PostHolders {
   /** Printed in the box of the post. */
   headOfState?: string;
   headOfGovernment?: string;
+  /** The title of the recorded head of government, for a source that prints a deputy or nobody in its place. */
+  headOfGovernmentPost?: string;
+  /** The record has one person in both of the highest posts. It counts where the source prints nobody as head of government. */
+  onePerson?: boolean;
 }
 
 /** Words that make a clause a description of custom, of the past or of something conditional. */
@@ -44,6 +50,8 @@ const VERBS: Readonly<Record<string, GovernmentPower["verb"]>> = {
   approved: "approves",
   confirmed: "confirms",
 };
+/** A clause about taking office, in any of the source's words. */
+const COMES_TO_OFFICE = /\b(?:elect|appoint|nominat|select|chose|chosen|becom|design|approv|confirm|propos|endors|recommend|task|rules by|hereditary|named)/i;
 const VERB = `(?:${Object.keys(VERBS).join("|")})`;
 
 const POSTS = [
@@ -68,6 +76,8 @@ const postIn = (title: string) => (/\band prime minister\b/i.test(title) ? PRIME
 
 const lower = (text: string) => text.toLowerCase().replaceAll("’", "'");
 const bare = (text: string) => lower(text).replace(/^(?:the|a|an|his|her) /, "").trim();
+/** A chamber or a parliament by any of its names. */
+const ASSEMBLY = "Parliament";
 const words = (text: string) => bare(text).split(/[^\p{L}]+/u).filter((word) => word.length > 2 && !/^(?:the|and|for|of)$/.test(word));
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -137,24 +147,28 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
   const powers: GovernmentPower[] = [];
   const read: string[] = [];
   const unread: string[] = [];
+  /** Those about judges, which the page prints whole under the map. */
+  const judicial = new Set<string>();
   /** The source's words about a body that no line fills. */
   const said = new Map<string, string>();
   const names = new Map<string, readonly string[]>();
 
   const chief = postOf(government, "chief of state");
-  const head = postOf(government, "head of government");
-  const both = chief !== null && head !== null && ((chief.person === head.person && chief.title === head.title) || /both chief of state and head of government/i.test(lineOf(government, "Executive branch", "note") ?? ""));
+  const printedHead = postOf(government, "head of government");
+  const recordedPost = holders.headOfGovernmentPost;
+  const head = printedHead ?? (recordedPost && !postIn(recordedPost)?.words.some((word) => word === "president") ? { title: recordedPost, person: "" } : null);
+  const both = (chief !== null && head === null && holders.onePerson === true) || (chief !== null && head !== null && ((chief.person === head.person && chief.title === head.title) || /both chief of state and head of government/i.test(lineOf(government, "Executive branch", "note") ?? "")));
   const chiefPost = chief && postIn(chief.title);
   const process = lineOf(government, "Executive branch", "election/appointment process");
   // Where the holder's line gives no title, the sentence on appointments names the post.
   const headPost = head && !both ? (postIn(head.title) ?? (/\bprime minister\b/i.test(process ?? "") ? PRIME_MINISTER : undefined)) : undefined;
   if (chief) {
-    names.set("chief", chiefPost && chiefPost.name !== headPost?.name ? chiefPost.words : []);
+    names.set("chief", [...(chiefPost ? (chiefPost.name !== headPost?.name ? chiefPost.words : []) : chief.title ? [lower(chief.title)] : []), "chief of state", "co-chiefs of state"]);
     const name = !chiefPost ? "Head of state" : chiefPost.name === "Monarch" ? sentence(chief.title) : chiefPost.name;
     bodies.push({ id: "chief", name, kind: "head_of_state", facts: [holders.headOfState, both ? "Head of state and head of government" : "Head of state"].filter((fact) => fact !== undefined && fact !== name) as string[] });
   }
   if (head && !both) {
-    names.set("head", headPost && headPost.name !== chiefPost?.name ? [...headPost.words, "head of government"] : ["head of government"]);
+    names.set("head", [...(headPost ? (headPost.name !== chiefPost?.name ? headPost.words : []) : head.title ? [lower(head.title)] : []), "head of government"]);
     const name = headPost?.name ?? "Head of government";
     bodies.push({ id: "head", name, kind: "executive", facts: [holders.headOfGovernment, "Head of government"].filter((fact) => fact !== undefined && fact !== name) as string[] });
   }
@@ -165,7 +179,8 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
 
   const chambers = chambersOf(government);
   const full = lineOf(government, "Legislative branch", "legislature name");
-  const legislatureName = full ? englishName(full) : (chambers.find(({ slot }) => slot === "lower")?.name ?? null);
+  // Two chambers without a name for the pair are a parliament. The lower house's own name would put the upper one inside it.
+  const legislatureName = full ? englishName(full) : chambers.length > 1 ? ASSEMBLY : (chambers[0]?.name ?? null);
   const legislature = chambers.length > 0 && legislatureName !== null;
   if (legislature) {
     const several = chambers.length > 1;
@@ -226,7 +241,9 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
       const wanted = words(own);
       const inside = (name: string) => {
         const have = words(name);
-        return wanted.length > 0 && wanted.every((word) => have.includes(word));
+        if (wanted.length > 0 && wanted.every((word) => have.includes(word))) return true;
+        // "Grand and General Council" beside "Great and General Council": one word of three or more apart is one body.
+        return wanted.length >= 3 && have.length === wanted.length && wanted.at(-1) === have.at(-1) && wanted.filter((word) => !have.includes(word)).length === 1;
       };
       const local = [full, legislatureName].filter((name) => name !== null);
       if (/^(?:parliament|legislature|both houses of parliament)$/.test(own) || local.some(inside)) return { id: "legislature" };
@@ -268,6 +285,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
     const settled = found !== null && !HEDGED.test(tail) && settle(text, body, tail);
     if (!settled) {
       unread.push(text);
+      if (body === "court") judicial.add(text);
       if (!said.has(body)) said.set(body, sentence(text));
     }
   }
@@ -330,19 +348,32 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
   }
 
   const filled = new Set(powers.filter(({ verb }) => verb !== "advises on").map(({ body }) => body));
-  for (const body of bodies) {
-    if (body.kind === "electorate" || body.kind === "other" || filled.has(body.id)) continue;
-    const text = said.get(body.id);
-    const inWords = body.kind !== "judiciary" && body.kind !== "legislature" && unread.length > 0;
-    body.origin = text === undefined ? (inWords ? "The source describes this in words, below" : "The source does not say how it is filled") : text.length <= LONGEST ? text : "The source describes this at length, below";
+  const printed = new Set<string>();
+  // Of the clauses without a line, those that say how somebody comes to office. Terms alone are in the Almanac.
+  const executive = unread.filter((text) => !judicial.has(text) && COMES_TO_OFFICE.test(text));
+  const isAbout = ({ id, name }: GovernmentBody) => {
+    const known = [...(names.get(id) ?? []), ...(name.startsWith("Head of") ? [] : [lower(name)])];
+    return executive.some((text) => known.some((word) => new RegExp(`\\b${escaped(word)}\\b`, "i").test(text)));
+  };
+  const open = bodies.filter(({ id, kind }) => kind !== "electorate" && kind !== "other" && !filled.has(id));
+  const short = (body: GovernmentBody) => (said.get(body.id)?.length ?? Infinity) <= LONGEST;
+  for (const body of open) if (short(body)) printed.add(said.get(body.id)!);
+  const quotes = executive.map(sentence).filter((text) => !printed.has(text));
+  for (const body of open) {
+    if (short(body)) body.origin = said.get(body.id);
+    else if (body.kind === "judiciary") body.origin = "Described under Courts and constitution";
+    else if (body.kind === "legislature") body.origin = "No count of elected seats on record";
+    else if (quotes.length === 0) body.origin = "The source does not say how it is filled";
+    else body.origin = said.has(body.id) || isAbout(body) ? "In the source’s own words, under the map" : "The source’s words give it no line. They are under the map.";
   }
-  return { bodies, powers, read, unread };
+  return { bodies, powers, read, unread, quotes };
 }
 
 /** What the map shows, in a sentence, from its lines alone. */
 export function governmentFinding({ bodies, powers }: Pick<GovernmentReading, "bodies" | "powers">): string {
   const name = (id: string) => {
     const body = bodies.find((each) => each.id === id)!;
+    if (body.name === ASSEMBLY) return "parliament";
     const generic = ["chief", "head", "governor"].includes(id) || body.name === "Cabinet";
     return `the ${generic ? body.name.toLowerCase() : body.name.replace(/^the /i, "")}`;
   };

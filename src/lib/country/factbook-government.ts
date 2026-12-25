@@ -58,7 +58,7 @@ const familyName = (name: string) =>
       .join(" "),
   );
 
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+export const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 /** "1 March 2025" as 2025-03-01. Null for anything less exact. */
 export function isoDateOf(text: string): string | null {
@@ -68,15 +68,51 @@ export function isoDateOf(text: string): string | null {
 }
 
 export interface FactbookPost {
-  /** The post, in the source's words: "Crown Prince and Prime Minister". */
+  /** The post, in the source's words: "Crown Prince and Prime Minister". Empty where it prints the name alone. */
   title: string;
   person: string;
   /** The day the source gives, or its month or year: "2025-03-01", "2025-09" or "1997". They compare as text. */
   since: string | null;
+  /** The last day of the term, for posts the source gives a period: "2026-03-31". */
+  until: string | null;
 }
 
-/** The words a post can end with, as the Factbook prints them. A name follows, with its family part in capitals. */
-const POST = /^(.*\b(?:President|Minister|King|Queen|Emperor|Sultan|Amir|Emir|Prince|Co-prince|Duke|Chancellor|Premier|Governor|Administrator|Executive|Pope|Chair|Chairperson|Chairman|Chairwoman|State|Council|Government|Assembly|Ministers|Polynesia|China|Spain|Taoiseach|Mayor|Leader|Confederation|Presidency|General|Captains Regent|Homeland))\b (?:(?:Gen|Capt|Col|Sr|Dr)\. |Sir )*(.+)$/;
+/** The words a post can end with, as the Factbook prints them. */
+const POST = new Set(["President", "Minister", "King", "Queen", "Emperor", "Sultan", "Amir", "Emir", "Prince", "Co-prince", "Duke", "Chancellor", "Premier", "Governor", "Administrator", "Executive", "Pope", "Chair", "Chairperson", "Chairman", "Chairwoman", "State", "Council", "Government", "Assembly", "Ministers", "Polynesia", "China", "Spain", "Taoiseach", "Mayor", "Leader", "Confederation", "Presidency", "Regent", "Homeland", "Forces", "City"]);
+/** A rank before the name. It is no part of either. */
+const RANK = /^(?:Gen|Capt|Col|Sr|Dr)\.$|^(?:Sir|General|Air|Vice-Marshal)$/;
+const inCapitals = (word: string) => /\p{Lu}{2}/u.test(word) && word === word.toUpperCase();
+/** Small words of a name: "Abd al-Fattah", "Ousmane ould Sample". */
+const INSIDE_NAME = /^(?:al|el|bin|ibn|ibni|bint|der|den|de|da|do|dos|das|del|di|du|van|von|la|le|ould|and|of|the|y|e)$|^(?:al|el|d|o)[-’']/i;
+
+/** Whether the words can be a person's name, and nothing else of the sentence came along. */
+export const isName = (words: string) => {
+  const each = words.split(" ");
+  return each.length <= 9 && words.length <= 60 && /\p{L}{2}/u.test(words) && /^\p{Lu}/u.test(words) && each.every((word) => /^[“(]?\p{Lu}/u.test(word) || INSIDE_NAME.test(word)) && !/\b(?:for|Affairs|Commission|Committee|Council|Minister|President|Assembly|Presidency)\b/.test(words);
+};
+
+/**
+ * "Crown Prince and Prime Minister MUHAMMAD bin Salman" as its title and its
+ * name. The title ends with its last known word before the family name, which
+ * the source prints in capitals. A line without a title is only a name.
+ */
+function titleAndName(who: string): { title: string; name: string } | null {
+  const words = who.split(" ");
+  const first = words.findIndex((word) => POST.has(word));
+  if (first < 0) return { title: "", name: who };
+  const family = words.findIndex((word, i) => i > first && inCapitals(word));
+  const before = family < 0 ? words.length : family;
+  let end = words.reduce((last, word, i) => (i < before && POST.has(word) ? i : last), first) + 1;
+  // "Secretary of State for Foreign and Political Affairs".
+  const remit = words.slice(end).join(" ").match(/^for (?:[A-Z][a-z]+ |and )+Affairs(?= )/)?.[0];
+  if (remit) end += remit.split(" ").length;
+  // "King Sultan IBRAHIM": the second is a style the king had before.
+  if (words[end - 2] === "King" && words[end - 1] === "Sultan") end -= 1;
+  const title = words.slice(0, end).join(" ");
+  while (RANK.test(words[end] ?? "")) end += 1;
+  const name = words.slice(end).join(" ");
+  return name ? { title, name } : null;
+}
 
 function whenIn(text: string): string | null {
   const day = isoDateOf(text);
@@ -91,11 +127,12 @@ function whenIn(text: string): string | null {
 export function postOf(government: unknown, field: "chief of state" | "head of government"): FactbookPost | null {
   const text = lineOf(government, "Executive branch", field);
   if (!text || /\bvacant\b/i.test(text)) return null;
-  const line = text.replace(/\s*\((?!since\b)[^)]*\)/g, "").split(/\s*[;,]/)[0];
+  const until = text.match(/\(for the period [^)]*?[-–] ?(\d{1,2} [A-Z][a-z]+ \d{4})\)/)?.[1];
+  const line = text.replace(/\s*\((?!since\b)[^)]*\)/g, "").trim().split(/\s*[;,]/)[0];
   const [who, since = ""] = line.split(/\s*\(since /);
-  const [, title, person] = who.match(POST) ?? [];
-  if (!title || !person || /^(?:Vice|Deputy)\b/.test(title) || !/\p{L}{2}/u.test(person) || person.length > 60) return null;
-  return { title, person: personInWords(person), since: whenIn(since) };
+  const read = titleAndName(who.replace(/^co-chiefs of state /, ""));
+  if (!read || /^(?:Vice|Deputy)\b/.test(read.title) || !isName(read.name)) return null;
+  return { title: read.title, person: personInWords(read.name), since: whenIn(since), until: until ? isoDateOf(until) : null };
 }
 
 export interface FactbookChamber {
@@ -131,8 +168,11 @@ export function partyListAnchor(government: unknown): string | null {
 
 /** A name without its local form: "General Assembly (Asamblea General)", or "Parlement - Parliament". */
 export function englishName(name: string): string {
-  const parts = name.replace(/\s*\(.*$/, "").split(/ [-–] /);
-  return (parts.find((part) => /\b(?:Parliament|Assembly|Congress|Council)\b/.test(part)) ?? parts[0]).trim();
+  // "Cocos (Keeling) Islands Shire Council" keeps its brackets: they stand inside the name.
+  const parts = name.replace(/\s*\(.*\)$/, "").replace(/^The /, "").replace(/ or \p{Lu}[\p{L}]*$/u, "").split(/ [-–] /);
+  const own = (parts.find((part) => /\b(?:Parliament|Assembly|Congress|Council)\b/.test(part)) ?? parts[0]).trim();
+  // A few entries give the name in French alone.
+  return own.replace(/^Parlement\b.*$/, "Parliament").replace(/^Législature nationale$/, "National Legislature");
 }
 
 export function chambersOf(government: unknown): FactbookChamber[] {
@@ -142,6 +182,8 @@ export function chambersOf(government: unknown): FactbookChamber[] {
     const count = Number(seats?.match(/^[\d,]+/)?.[0].replaceAll(",", ""));
     if (!seats || !name || !(count > 0)) return [];
     const how = seats.match(/^[\d,]+ \((?:all )?(directly elected|indirectly elected|appointed)\)$/)?.[1];
+    // The Holy See's commission is its cabinet too, and only that line says who fills it.
+    const named = !how && lineOf(government, "Executive branch", "cabinet")?.startsWith(`${englishName(name)} appointed by `) ? "appointed" : how;
     const mix = seats.match(/\(([^)]*\d[^)]*)\)$/)?.[1] ?? null;
     return [
       {
@@ -149,7 +191,7 @@ export function chambersOf(government: unknown): FactbookChamber[] {
         mix,
         name: englishName(name),
         seats: count,
-        filled: how === "directly elected" ? "directly" : how === "indirectly elected" ? "indirectly" : how === "appointed" ? "by appointment" : null,
+        filled: named === "directly elected" ? "directly" : named === "indirectly elected" ? "indirectly" : named === "appointed" ? "by appointment" : null,
         term: lineOf(government, heading, "term in office"),
         women: lineOf(government, heading, "percentage of women in chamber"),
         slot,

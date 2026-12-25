@@ -82,7 +82,7 @@ test("seats filled in several ways are counted, not rounded up to an elected cha
 test("a hereditary monarchy and a missing section claim nothing more", () => {
   const monarchy = { "Executive branch": { "chief of state": text("King LEO III (since 1 May 2001)"), "head of government": text("Prime Minister Ana SAMPLE (since 2 April 2025)"), "election/appointment process": text("the monarchy is hereditary") } };
   assert.deepEqual([origin(monarchy, "chief"), origin(monarchy, "head"), lines(monarchy)], ["Hereditary", "The source does not say how it is filled", []]);
-  assert.deepEqual(readGovernment(undefined), { bodies: [], powers: [], read: [], unread: [] });
+  assert.deepEqual(readGovernment(undefined), { bodies: [], powers: [], read: [], unread: [], quotes: [] });
 });
 
 test("a parliament with one elected chamber is not called elected", () => {

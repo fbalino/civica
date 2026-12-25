@@ -1,14 +1,16 @@
+import { cache } from "react";
 import { eq, and, asc, sql } from "drizzle-orm";
 import { db } from "./index";
 import { countryFactbookSections, countryFacts } from "./schema";
 
-export async function getFactbookSections(jurisdictionId: string) {
-  return db
+/** Read once for a page: its masthead and its body both use it. */
+export const getFactbookSections = cache(async (jurisdictionId: string) =>
+  db
     .select()
     .from(countryFactbookSections)
     .where(eq(countryFactbookSections.jurisdictionId, jurisdictionId))
-    .orderBy(asc(countryFactbookSections.displayOrder));
-}
+    .orderBy(asc(countryFactbookSections.displayOrder)),
+);
 
 export async function getCountryFacts(
   jurisdictionId: string,

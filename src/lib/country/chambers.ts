@@ -1,5 +1,6 @@
 import type { Chamber } from "@/components/charts/power/chamber";
 import type { LegislatureData } from "@/lib/factbook/legislature";
+import type { FactbookChamber } from "./factbook-government";
 
 /** Names a source gives to members outside any one party. They hold seats together, but are nobody's party. */
 const NO_ONE_PARTY = /^(?:others?|independents?(?: \(.*\))?|non-party|non-partisan|(?:appointed|elected|nominated) members|crossbench|the speaker)$/i;
@@ -62,4 +63,26 @@ export function partyIdOf(party: string | null, chambers: readonly Chamber[]): s
   const wanted = party.toLowerCase();
   const found = chambers.flatMap(({ parties }) => parties).find(({ id, short, remainder }) => !remainder && (id === wanted || short?.toLowerCase() === wanted));
   return found?.id ?? null;
+}
+
+/** One chamber as two sources count it, where they do not agree. */
+export interface SizeGap {
+  /** The chamber on record. Null for one only the Factbook names. */
+  recorded: { id: string; name: string; seats: number } | null;
+  factbook: { name: string; seats: number } | null;
+}
+
+/**
+ * Where the chambers on record and the Factbook's differ in number or in size.
+ * The government map is drawn from one and the seats from the other, so a
+ * reader who sees both has to be told.
+ */
+export function sizeGaps(chambers: readonly Chamber[], factbook: readonly FactbookChamber[]): SizeGap[] {
+  if (chambers.length === 0 || factbook.length === 0) return [];
+  const own = chambers.map(({ id, name, total }, i) => ({ id, name, seats: total, slot: i === 0 ? "lower" : "upper" }));
+  const printed = factbook.map(({ name, seats, slot }) => ({ name, seats, slot: slot === "only" ? "lower" : slot }));
+  const pairs = ["lower", "upper"].map((slot) => ({ recorded: own.find((each) => each.slot === slot) ?? null, factbook: printed.find((each) => each.slot === slot) ?? null }));
+  return pairs
+    .filter(({ recorded, factbook: other }) => recorded?.seats !== other?.seats)
+    .map(({ recorded, factbook: other }) => ({ recorded: recorded && { id: recorded.id, name: recorded.name, seats: recorded.seats }, factbook: other && { name: other.name, seats: other.seats } }));
 }

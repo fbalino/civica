@@ -56,7 +56,7 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   // The whole of a country: who governs it, five charts, every fact with its
   // sources compared, and then the Factbook. Its figures cross to the browser
   // as data, not as marks (src/app/(reader)/country/[slug]/_sections/figures.tsx).
-  { route: "/country/[slug]", html: 1_230_000, rsc: 575_000, sample: "/country/india" },
+  { route: "/country/[slug]", html: 1_120_000, rsc: 500_000, sample: "/country/russia" },
   {
     route: "/country/[slug]/civica-data",
     html: 620_000,

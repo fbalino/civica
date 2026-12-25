@@ -8,7 +8,7 @@ import { FigureSection } from "@/components/editorial/FigureSection";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
-import { extremes, latestValues, MEASURES, tenYearFinding, type MeasureSeries } from "@/lib/country/evidence";
+import { latestValues, longView, MEASURES, tenYearFinding, type MeasureSeries } from "@/lib/country/evidence";
 import type { Cite } from "./notes";
 
 /** Most of the five start after this; the long view is under History. */
@@ -29,11 +29,11 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
     <CountrySection id="evidence" title="Evidence" more={<Link href={`/country/${slug}/civica-data#governance-evidence`}>More measures and downloads</Link>}>
       <IndicatorPanels
         beside
-        title={finding ?? "What five publishers measure"}
+        title={finding?.title ?? "What five publishers measure"}
         description={
           <>
             <p>Latest: {latestValues(recent)}.{finding ? <SourceMark notes={cite("decade")} /> : null}</p>
-            <p>Each publisher uses its own scale, drawn whole. Civica does not combine them.</p>
+            <p>{finding?.rest ? `${finding.rest} ` : null}Each publisher uses its own scale, drawn whole. Civica does not combine them.</p>
           </>
         }
         countries={[{ key: slug, label: name }]}
@@ -54,7 +54,7 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
             {bars.length > 0 ? `The bar at ${intervalYear} is the interval the publisher gives for that year: ${joinWords(bars.map(({ publisher }) => publisher))}.` : null}
             {revised.length > 0 ? ` ${joinWords(revised.map(({ publisher }) => publisher))} published it with an earlier edition than the line.` : null}
             {missing.length > 0 ? ` Not on record for ${name}: ${joinWords(missing.map(({ measure, publisher }) => `${measure} (${publisher})`))}.` : null}
-            {ended.map(({ key, publisher, values }) => ` ${publisher}’s series ends in ${values.at(-1)!.year}.${key === "vdem" ? " It is under History." : ""}`).join("")}
+            {ended.map(({ key, publisher, values }) => ` ${publisher}’s series ends in ${values.at(-1)!.year}.${key === "vdem" && ended.some((each) => each.key === "vdem" && longView(each)) ? " It is under History." : ""}`).join("")}
           </p>
         }
       />
@@ -62,25 +62,45 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
   );
 }
 
-export function historySection({ name, slug, series, background }: { name: string; slug: string; series: readonly MeasureSeries[]; background: string | null }, cite: Cite): ReactNode {
+/** The year of the first date in the Factbook's line on independence. */
+const yearOf = (independence: string | null) => Number(independence?.match(/\b(1[0-9]{3}|20\d\d)\b/)?.[1] ?? NaN);
+
+export function historySection({ name, slug, series, background, independence, related }: {
+  name: string;
+  slug: string;
+  series: readonly MeasureSeries[];
+  background: string | null;
+  independence: string | null;
+  /** Other pages where the Factbook tells the history of parts of this place. */
+  related: readonly { href: string; label: string }[];
+}, cite: Cite): ReactNode {
   const long = series.find(({ key }) => key === "vdem");
-  const span = long ? extremes(long) : null;
+  const ended = long !== undefined && !long.values.some(({ year, value }) => year >= FROM && value !== null);
+  const view = long ? longView(long) : null;
   const paragraphs = background?.split("\n").filter(Boolean) ?? [];
+  const elsewhere = related.length > 0 ? <>The Factbook has separate entries: {related.map(({ href, label }, i) => <span key={href}>{i > 0 ? (i === related.length - 1 ? " and " : ", ") : null}<Link href={href}>{label}</Link></span>)}.</> : null;
+  const start = yearOf(independence);
   return (
-    <CountrySection id="history" title="History" absent={!span && paragraphs.length === 0 ? <>No source on record tells the history of {name}.</> : undefined}>
-      {long && span ? (
+    <CountrySection id="history" title="History" absent={!view && paragraphs.length === 0 ? <>No source on record tells the history of {name}.{elsewhere ? <> {elsewhere}</> : null}</> : undefined}>
+      {long && view ? (
         <IndicatorPanels
           beside
-          title={span.finding}
-          description={<p>V-Dem’s Liberal Democracy Index from {span.from} to {span.to}, on its full scale. The line breaks where a year has no value.<SourceMark notes={cite("vdem", "extremes")} /></p>}
+          title={view.finding}
+          description={
+            <>
+              <p>V-Dem’s Liberal Democracy Index from {view.from} to {view.to}, on its full scale. The line breaks where a year has no value.<SourceMark notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} /></p>
+              {ended && view.to < start ? <p>The series ends before {start}, the year the Factbook gives for independence. It describes an earlier state on this ground, not {name} as it is today.</p> : ended ? <p>V-Dem gives no later values.</p> : null}
+              {elsewhere ? <p>{elsewhere}</p> : null}
+            </>
+          }
           countries={[{ key: slug, label: name }]}
-          panels={[{ id: "long", measure: long.measure, publisher: long.publisher, reading: long.reading, format: long.format, range: long.range, values: { [slug]: long.values.map(({ year, value }) => ({ year, value })) } }]}
-          source={<SourceLine notes={cite("vdem", "extremes")} />}
+          panels={[{ id: "long", measure: long.measure, publisher: long.publisher, reading: long.reading, format: long.format, range: long.range, values: { [slug]: long.values } }]}
+          source={<SourceLine notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} />}
         />
       ) : null}
       {paragraphs.length > 0 ? (
         <FigureSection id="overview" title="Background" notes={<p>As the CIA World Factbook tells it.</p>} source={<SourceLine notes={cite("cia")} />}>
-          <Unfold when="phone" closedLabel="Read the background" openLabel="Fold the background">
+          <Unfold when="narrow" closedLabel="Read the background" openLabel="Fold the background">
             <div className="country-prose" id="overview--background">{paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
           </Unfold>
         </FigureSection>

@@ -23,6 +23,10 @@ import { CivicaAIDrawer } from "@/components/factbook/CivicaAIDrawer";
 import { locatorOf } from "@/components/charts/world/locator";
 import { LocatorMap } from "@/components/charts/world/LocatorMap";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
+import { factFormat } from "@/lib/factbook/reconcile/fact-format";
+import { getFactbookSections } from "@/lib/db/queries-factbook";
+import { readGovernment } from "@/lib/country/powers";
+import { systemInWords } from "@/lib/country/sentence";
 import { governmentInWords } from "@/lib/text/clean";
 import {
   countryHeroPhoto,
@@ -76,11 +80,13 @@ export default async function CountryLayout({
   const jurisdiction = await getJurisdictionBySlug(slug);
   if (!jurisdiction) notFound();
 
-  // The masthead's three reconciled facts.
+  // The masthead's reconciled facts.
   const headerFacts = await getCanonicalFactsForJurisdiction(jurisdiction.id, [
     "population_total",
     "gdp_ppp_usd_billions",
     "vdem_row",
+    "area_total_km2",
+    "life_expectancy_years",
   ]).catch(
     // A failed read aborts the cached render (PLT-033).
     fallbackWithoutDatabase(
@@ -93,6 +99,17 @@ export default async function CountryLayout({
   );
 
   const regime = headerFacts["vdem_row"];
+
+  /** One of them as the page prints it. A total of zero is a rounded one. */
+  const shownFact = (key: "area_total_km2" | "life_expectancy_years") => {
+    const output = headerFacts[key];
+    const number = output?.canonical?.factValueNumeric;
+    return output && number ? { value: factFormat(key).value(number), source: factSourceRefOf(output, key) } : null;
+  };
+
+  // The Factbook tab reads the same sections, once for both.
+  const sections = await getFactbookSections(jurisdiction.id).catch(fallbackWithoutDatabase(() => []));
+  const system = systemInWords(readGovernment(sections.find(({ sectionName }) => sectionName === "government")?.sectionData));
 
   const govLabel = governmentInWords(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType);
 
@@ -167,6 +184,9 @@ export default async function CountryLayout({
         locator={jurisdiction.iso3 && locatorOf(jurisdiction.iso3) ? <LocatorMap iso3={jurisdiction.iso3} name={jurisdiction.name} /> : null}
         regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row"), edition: editionWords(regime.canonical.upstreamVintageLabel)?.split(",")[0] ?? null } : null}
         governmentTypeLabel={govLabel}
+        system={system}
+        area={shownFact("area_total_km2")}
+        lifeExpectancy={shownFact("life_expectancy_years")}
         jurisdictionStatus={jurisdiction.jurisdictionStatus}
         population={jurisdiction.population}
         gdp={

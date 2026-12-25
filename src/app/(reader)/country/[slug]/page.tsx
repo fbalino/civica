@@ -10,13 +10,17 @@ import { SourceNotes } from "@/components/sources/SourceNotes";
 import { ALMANAC_FACT_KEYS } from "@/lib/almanac/reconcile";
 import { atlasSurfaceQueryValue, captureAtlasSurfaceQuery } from "@/lib/atlas/surface-query-state";
 import { reconciliation } from "@/lib/content/site-state";
-import { chambersOfLegislature } from "@/lib/country/chambers";
-import { electionLines, factbookExpects } from "@/lib/country/elections";
+import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
+import { writtenDate } from "@/lib/country/dates";
+import { electionLines } from "@/lib/country/elections";
+import { factbookVotes } from "@/lib/country/factbook-elections";
 import { measureSeries } from "@/lib/country/evidence";
 import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes } from "@/lib/country/factbook-government";
 import { cabinetOf, postToday, type Holder, type PostToday } from "@/lib/country/leaders";
+import { officialNames } from "@/lib/country/names";
 import { readGovernment } from "@/lib/country/powers";
-import { peopleInWords, placeInWords } from "@/lib/country/sentence";
+import { remarksOn } from "@/lib/country/remarks";
+import { capitalsInWords, peopleInWords, placeInWords } from "@/lib/country/sentence";
 import { getCountryBounds } from "@/lib/data/country-bounds";
 import { getCountryGallery, wikimediaUrl } from "@/lib/data/country-photos";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
@@ -40,18 +44,18 @@ import {
   getCanonicalFactsForJurisdiction,
   getDistinctActiveSourcesForJurisdiction,
 } from "@/lib/factbook/reconcile/api";
+import { editionWords } from "@/lib/factbook/reconcile/reader-language";
 import { buildFactSourcePanel } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { getCurrentEntityNameForms } from "@/lib/i18n/name-form-store";
 import { fallbackWithoutDatabase, isCachedRenderFailure } from "@/lib/platform/cached-render";
-import { governmentInWords } from "@/lib/text/clean";
 import { comparedPanels, differSection } from "./_sections/differ";
 import { electionsSection } from "./_sections/elections";
 import { evidenceSection, historySection } from "./_sections/evidence";
-import { governmentSection } from "./_sections/government";
+import { COURTS_ID, governmentSection, printedAbove } from "./_sections/government";
 import { chamberInWords, legislatureSection } from "./_sections/legislature";
-import { countryNotes, NOTE_SOURCES, type PublisherKey } from "./_sections/notes";
+import { countryNotes, NOTE_SOURCES, sourceOfNote } from "./_sections/notes";
 import { openingAnswers } from "./_sections/opening";
 import { RECORD_FACT_KEYS, recordSection } from "./_sections/record";
 import "@/app/styles/routes/factbook.css";
@@ -72,8 +76,13 @@ const FACT_KEYS = [...new Set([...ALMANAC_FACT_KEYS, ...RECORD_FACT_KEYS])];
 const galleryCaption = ({ caption, license }: { caption: string; license?: string }) =>
   `${caption}${license && license !== "Wikimedia Commons" ? ` · ${license}` : ""} · Wikimedia Commons`;
 
-/** The roster lists some heads of government among their ministers. Their other portfolios stay. */
-const HIGHEST = /^(?:President|Prime Minister|Premier|Chancellor|Federal Chancellor|Head of Government)\b/;
+/** Forms of government, in the Factbook's words, whose head of state is the first person to name. */
+const STATE_FIRST = /presidential|absolute|communist|theocra|military|dictator|authoritarian|ecclesiastical/i;
+
+/** Places the Factbook covers in entries of their own, under this one's name for the whole. */
+const COVERED_IN_PARTS: Readonly<Record<string, readonly { href: string; label: string }[]>> = {
+  palestine: [{ href: "/country/gaza-gaza-strip", label: "the Gaza Strip" }, { href: "/country/west-bank", label: "the West Bank" }],
+};
 
 /** A photograph with its credit. The caption stands beside it, so it is not repeated as alternative text. */
 const picture = (photo: { file: string; caption: string; license?: string }): LightboxImage => ({ src: wikimediaUrl(photo.file, 1200), alt: "", caption: galleryCaption(photo) });
@@ -141,9 +150,13 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
 
   // Who holds the two highest posts, from both sources that name them.
   const leaders = atlasSurfaceQueryValue(leadersResult) ?? [];
-  const head = postToday(leaders, "head_of_government", postOf(government, "head of government"), CIA_FACTBOOK_RETRIEVED_AT);
-  const state = postToday(leaders, "head_of_state", postOf(government, "chief of state"), CIA_FACTBOOK_RETRIEVED_AT);
-  const reading = readGovernment(government, { headOfState: state ? inBox(state) : undefined, headOfGovernment: head ? inBox(head) : undefined });
+  const chief = postOf(government, "chief of state");
+  const head = postToday(leaders, "head_of_government", postOf(government, "head of government"), CIA_FACTBOOK_RETRIEVED_AT, today);
+  const state = postToday(leaders, "head_of_state", chief, CIA_FACTBOOK_RETRIEVED_AT, today);
+  const reading = readGovernment(government, { headOfState: state ? inBox(state) : undefined, headOfGovernment: head ? inBox(head) : undefined, headOfGovernmentPost: head?.holder.post, onePerson: head !== null && state !== null && head.holder.person === state.holder.person });
+  const remarks = remarksOn(government);
+  const status = jurisdiction.jurisdictionStatus;
+  const isOwnState = status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area";
   const roster = atlasSurfaceQueryValue(rosterResult);
   const rosterDate = roster?.rosterUpdated ? formatPublicDate(roster.rosterUpdated, "long") : null;
 
@@ -152,10 +165,19 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const factbookChambers = chambersOf(government);
   const publishers = [legislature?.lower, legislature?.upper].map((chamber) => chamber?.source?.id);
   const seatSources = (["ipu", "wikidata"] as const).filter((key) => publishers.includes(NOTE_SOURCES[key]));
-  const unnamed = [legislature?.lower, legislature?.upper].flatMap((chamber) => (chamber && !chamber.source && chamber.parties.length > 0 ? [chamber.name] : []));
+  const unsigned = [legislature?.lower, legislature?.upper].flatMap((chamber) => (chamber && !chamber.source && chamber.parties.length > 0 && !chamber.withheldReason ? [chamber.id] : []));
+  const allAppointed = factbookChambers.length > 0 && factbookChambers.every(({ filled }) => filled === "by appointment");
   const legislatureName = lineOf(government, "Legislative branch", "legislature name");
 
-  const elections = electionLines(atlasSurfaceQueryValue(electionsResult) ?? [], name, today);
+  const elections = electionLines(atlasSurfaceQueryValue(electionsResult) ?? [], {
+    place: name,
+    today,
+    chambers,
+    factbookChambers,
+    factbookHeld: factbookVotes(government, "most recent election date", isOwnState),
+    factbookExpected: factbookVotes(government, "expected date of next election", isOwnState),
+    edition: CIA_FACTBOOK_RETRIEVED_AT,
+  });
   const intervals = atlasSurfaceQueryValue(intervalsResult) ?? null;
   const series = measureSeries(atlasSurfaceQueryValue(historyResult) ?? [], intervals);
 
@@ -165,11 +187,12 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
 
   const dates = new Map(withCountrySourceDates(allSources, sourceDates).map((source) => [source.id, source.lastSyncAt?.toISOString().slice(0, 10) ?? null]));
   const spans = Object.fromEntries(series.map(({ key, values }) => [key, `Values from ${values[0].year} to ${values.at(-1)!.year}`]));
-  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, rosterDate, spans });
+  const seatVote = elections.held.find(({ office, source }) => office === "lower" && source === NOTE_SOURCES.ipu);
+  const figures = [...new Map(RECORD_FACT_KEYS.flatMap((key) => (facts[key]?.canonical ? [[facts[key].canonical.sourceId, { sourceId: facts[key].canonical.sourceId, edition: editionWords(facts[key].canonical.upstreamVintageLabel) }] as const] : []))).values()];
+  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, rosterDate, spans, lastVote: seatSources.includes("ipu") && seatVote ? writtenDate(seatVote.date.slice(0, 7)) : null, figures });
   const { cite } = notes;
 
   const gallery = getCountryGallery({ iso3: jurisdiction.iso3, slug: jurisdiction.slug });
-  const status = jurisdiction.jurisdictionStatus;
   // A figure under review stands in the record with its mark, not in a sentence.
   const people = facts.population_total?.isDisputed ? null : peopleInWords(facts.population_total?.canonical?.factValueNumeric ?? jurisdiction.population);
 
@@ -180,14 +203,18 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       head,
       state,
       chambers,
+      lapsed: !state && chief?.until && chief.until < today ? { ...chief, until: chief.until } : null,
+      stateFirst: STATE_FIRST.test(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType ?? ""),
+      authority: remarks.authority,
       seatSources,
-      unnamed,
+      unsigned,
+      allAppointed,
       partyList: partyListAnchor(government),
       legislature: legislatureName ? englishName(legislatureName) : null,
       seatsInWords: factbookChambers.length > 0 ? `${factbookChambers.map((chamber) => `${chamber.name}: ${chamberInWords(chamber)}`).join(". ")}.` : null,
       ahead: elections.ahead,
       passed: elections.passed,
-      expects: factbookExpects(government, today),
+      held: elections.held,
     },
     cite,
   );
@@ -195,16 +222,13 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     {
       name,
       iso2: jurisdiction.iso2,
-      officialNames: (atlasSurfaceQueryValue(namesResult) ?? []).filter(({ nameRole }) => nameRole === "official"),
+      official: officialNames(government, atlasSurfaceQueryValue(namesResult) ?? []),
       status,
       government,
-      sentence: placeInWords({
-        form: governmentInWords(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType) || null,
-        people,
-        continent: jurisdiction.continent === name ? null : jurisdiction.continent,
-        capital: jurisdiction.capital,
-        status: status.label,
-      }),
+      sentence: {
+        text: placeInWords({ people, continent: jurisdiction.continent === name ? null : jurisdiction.continent, capital: jurisdiction.capital, status: status.label, isState: status.includeInSovereignStateCounts }),
+        ofFactbook: government !== undefined && capitalsInWords(jurisdiction.capital) !== "",
+      },
       people,
       facts,
       panels,
@@ -219,19 +243,24 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     },
     cite,
   );
+  /** Whose count of seats stands beside the Factbook's. */
+  const sizesBy = (id: string | undefined) => {
+    const source = [legislature?.lower, legislature?.upper].find((chamber) => chamber?.id === id)?.source?.id;
+    return source === NOTE_SOURCES.ipu ? "IPU Parline" : source === NOTE_SOURCES.wikidata ? "Wikidata" : "Civica’s record, which names no publisher";
+  };
   const parts = [
     governmentSection(
-      { name, slug, government, reading, isOwnState: status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area", posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders).filter(({ person, role }) => !(HIGHEST.test(role) && [head, state].some((post) => post?.holder.person === person))), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
+      { name, slug, government, reading, remarks: remarks.others, isOwnState, posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders, [head, state].flatMap((post) => (post ? [post.holder.person] : []))), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
       cite,
     ),
-    legislatureSection({ name, slug, chambers, seatSources, unnamed, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
-    electionsSection({ name, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
+    legislatureSection({ name, slug, chambers, seatSources, unsigned, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
+    electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
-    historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background") }, cite),
+    historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related: COVERED_IN_PARTS[slug] ?? [] }, cite),
     differSection({ name, panels: compared }, cite),
   ];
   const listed = notes.list();
-  const numbered = new Set(listed.publishers.map(({ id: note }) => NOTE_SOURCES[note.replace(/^source-/, "") as PublisherKey]));
+  const numbered = new Set(listed.publishers.map(({ id: note }) => sourceOfNote(note)));
   const others = citeSources.filter((source) => !numbered.has(source.id));
 
   return (
@@ -255,7 +284,8 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
           <Almanac
             place={name}
             sections={stored}
-            toldAbove={["overview"]}
+            toldAbove={["overview", ...printedAbove(government)]}
+            aboveIn={{ href: `#${COURTS_ID}`, label: "Courts and constitution" }}
             facts={facts}
             retrievedAt={CIA_FACTBOOK_RETRIEVED_AT}
             remarks={{
