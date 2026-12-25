@@ -23,7 +23,8 @@ interface Named {
 }
 
 interface NameLayer {
-  labels: readonly PlacedLabel[];
+  /** `forced`: set in a pile where it lies on other named dots. */
+  labels: readonly (PlacedLabel & { forced?: boolean })[];
   /** Names of the numbered dots, in number order. */
   key: readonly string[];
 }
@@ -48,10 +49,10 @@ function layerFor(layout: Layout, targets: readonly Named[]): NameLayer {
     if (lost.length === 0) {
       // In a pile there may be no room even for a number. It is then set on its dot's right all the same: a
       // number in the list below with no number in the plot would be a party nobody can find.
-      const forced = numbered.flatMap((target, i): PlacedLabel[] =>
+      const forced = numbered.flatMap((target, i): NameLayer["labels"][number][] =>
         labels.some(({ key }) => key === target.key)
           ? []
-          : [{ key: target.key, label: String(i + 1), x: target.x, y: target.y, dx: target.r + 3, dy: 0, align: "start", wideOnly: false }],
+          : [{ key: target.key, label: String(i + 1), x: target.x, y: target.y, dx: target.r + 3, dy: 0, align: "start", wideOnly: false, forced: true }],
       );
       return { labels: [...labels, ...forced], key: numbered.map(({ label }) => label) };
     }

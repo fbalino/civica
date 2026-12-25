@@ -165,13 +165,15 @@ export interface PlotLabelProps {
   soft?: boolean;
   /** The color of the mark this text is printed on. Picks a readable ink in both themes. */
   onFill?: string;
+  /** Page color behind the words: `page` hides a line that passes there, `wash` fades a crowd of context marks. */
+  ground?: "page" | "wash";
   /** Hide in the narrow layout. The name must then be in the legend, the notes or the reading. */
   wideOnly?: boolean;
   children: ReactNode;
 }
 
 /** Text at a position. Goes in the `labels` of `Plot`; it is HTML, so it never scales. */
-export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", soft = false, onFill, wideOnly = false, children }: PlotLabelProps) {
+export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", soft = false, onFill, ground, wideOnly = false, children }: PlotLabelProps) {
   const style = {
     left: pct(x),
     "--chart-y": pct(y),
@@ -181,7 +183,7 @@ export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", sof
     ...(onFill ? { "--chart-fill": onFill } : null),
   } as CSSProperties;
   return (
-    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} {...edge(onFill)} data-wide-only={wideOnly ? "" : undefined} style={style}>
+    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} data-ground={ground} {...edge(onFill)} data-wide-only={wideOnly ? "" : undefined} style={style}>
       {children}
     </span>
   );

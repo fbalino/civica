@@ -125,7 +125,7 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
           x={{ scale: x }}
           rules={marker ? [{ axis: "x", at: x(marker.date), label: marker.label }] : []}
           labels={flags.labels.map(({ key, at, line, align, label }) => (
-            <PlotLabel key={key} x={at} y={units(topOfName(line) + LINE / 2)} dx={align === "start" ? 4 : -4} align={align} soft={contests.find(({ contest }) => contest.id === key)?.past}>{label}</PlotLabel>
+            <PlotLabel key={key} x={at} y={units(topOfName(line) + LINE / 2)} dx={align === "start" ? 4 : -4} align={align} ground="page" soft={contests.find(({ contest }) => contest.id === key)?.past}>{label}</PlotLabel>
           ))}
         >
           <line className="world-calendar__line" x1="0" x2="100%" y1={`${units(base)}%`} y2={`${units(base)}%`} />
@@ -136,7 +136,7 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
             const lift = up.get(contest.id) as number;
             return (
               <g key={contest.id} data-mark={contest.id}>
-                {others.filter((other) => yearOf(other) === year).map(({ date, source: by }) => <line key={by} className="world-other-date" data-enter="fade" x1={`${round2(middle(date))}%`} x2={`${round2(middle(date))}%`} y1={`calc(100% - ${2 * FOOT}px)`} y2="100%" />)}
+                {others.filter((other) => yearOf(other) === year).map(({ date, source: by }) => <line key={by} className="world-other-date" data-enter="fade" x1={`${round2(middle(date))}%`} x2={`${round2(middle(date))}%`} y1={`${units(height - 2 * FOOT)}%`} y2="100%" />)}
                 {month ? (
                   <g transform={`translate(0 ${-(FOOT + BAR / 2 + lift)})`}>
                     <PlotBar x0={from} x1={to} y0={100} y1={100.01} thickness={BAR} look={open ? "outline" : "fill"} {...mark} />
