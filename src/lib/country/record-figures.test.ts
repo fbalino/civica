@@ -52,9 +52,9 @@ const recordOf = (facts: Record<string, ResolverOutput>, { iso3 = null, isState 
   ).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("the record calls GDP per person what its series is, and says in whose dollars", () => {
-  const text = recordOf({ gdp_per_capita_usd: resolved("gdp_per_capita_usd", { sourceId: "world_bank", factValueNumeric: 38_315 }) });
+  const text = recordOf({ gdp_per_capita_usd: resolved("gdp_per_capita_usd", { sourceId: "world_bank", factValueNumeric: 41_250 }) });
   assert.equal(factTitle("gdp_per_capita_usd"), "GDP per person (PPP)");
-  assert.match(text, /GDP per person \(PPP\) .*\$38,315 .*World Bank, 2025, in current international dollars/);
+  assert.match(text, /GDP per person \(PPP\) .*\$41,250 .*World Bank, 2025, in current international dollars/);
   assert.doesNotMatch(text, /market prices/);
 });
 

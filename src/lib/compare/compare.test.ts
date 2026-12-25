@@ -65,7 +65,9 @@ test("a large group of a small chamber keeps a color, and no named party shares 
   const colors = new Map([...seatChambers([house, council]).values()].flatMap(({ parties }) => parties.map(({ name, color, remainder }) => [name, remainder ? "leftovers" : color])));
   assert.match(colors.get("Green-led states")!, /^var\(--party-\d\)$/);
   assert.equal(colors.get("Others"), "leftovers");
-  assert.deepEqual([colors.get("H"), colors.get("I")], ["var(--mark)", "var(--mark)"]);
+  // Within one chart no two parties share a color until its slots run out: H may take the council's, I has none left.
+  assert.equal(colors.get("H"), colors.get("Green-led states"));
+  assert.equal(colors.get("I"), "var(--mark)");
 });
 
 test("a chamber without a size is left out instead of drawn at zero", () => {

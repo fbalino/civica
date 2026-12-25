@@ -27,9 +27,9 @@ export const regimeDefinition = (value: string | null | undefined): string | nul
 export const regimeAnchor = (value: VDemRowKey): string => value.toLowerCase().replace(" ", "-");
 
 /**
- * States V-Dem classes and Civica holds no class for. Sudan's row in the file
- * the classes are read from (the Quality of Government cross-section of January
- * 2026) came in empty; V-Dem codes the country every year. Remove a name here
+ * States V-Dem classes and Civica holds no class for. V-Dem codes Sudan every
+ * year. Why the import from the Quality of Government cross-section of January
+ * 2026 brought nothing for it is not known: that file could not be opened. Remove a name here
  * when its class arrives; until then nobody should read the gap as V-Dem's.
  */
 const MISSING_FROM_RECORD: Readonly<Record<string, string>> = { SDN: "Sudan" };

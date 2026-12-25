@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { families } from "@/components/charts/sources/records";
 import { zFactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { getFactKey } from "./fact-keys";
 import { buildFactSourcePanel, factSourceRefOf } from "./fact-panel-model";
@@ -312,11 +313,12 @@ test("a publisher's name opens a page, and a data file is offered as a file", ()
 /* ── What a producer calls a projection ─────────────────────────────── */
 
 const WPP = { upstreamVintageLabel: "UN WPP 2024 Revision", asOf: "2024-01-01", factYear: 2024 };
+/** Invented figures: the publishers' own may not enter this repository. Only the country decides here. */
 const URUGUAY = [
-  record("world_bank", { factValueNumeric: 3_384_688, asOf: "2025-01-01", factYear: 2025 }),
-  record("un_data", { factValueNumeric: 3_386_588, ...WPP }),
-  record("cia_factbook", { factValueNumeric: 3_449_444, asOf: "2025-01-01", factYear: 2025, dataVintageYear: 2024 }),
-  record("imf_weo", { factValueNumeric: 3_465_000, asOf: "2031-01-01", factYear: 2031, valueType: "projected" }),
+  record("world_bank", { factValueNumeric: 3_100_000, asOf: "2025-01-01", factYear: 2025 }),
+  record("un_data", { factValueNumeric: 3_110_000, ...WPP }),
+  record("cia_factbook", { factValueNumeric: 3_160_000, asOf: "2025-01-01", factYear: 2025, dataVintageYear: 2024 }),
+  record("imf_weo", { factValueNumeric: 3_200_000, asOf: "2031-01-01", factYear: 2031, valueType: "projected" }),
 ];
 
 test("a UN figure for a year the UN has not estimated is called a projection, also when the World Bank repeats it", () => {
@@ -331,9 +333,12 @@ test("a UN figure for a year the UN has not estimated is called a projection, al
 });
 
 test("where the World Bank takes a national count, nothing calls it the UN's or a projection", () => {
-  const { panel } = open("population_total", [record("world_bank", { factValueNumeric: 68_720_337, asOf: "2025-01-01", factYear: 2025 }), record("un_data", { factValueNumeric: 66_548_530, ...WPP })], "FRA");
+  const { panel } = open("population_total", [record("world_bank", { factValueNumeric: 61_000_000, asOf: "2025-01-01", factYear: 2025 }), record("un_data", { factValueNumeric: 60_000_000, ...WPP })], "FRA");
   assert.equal(panel.rows[0].projection, null);
   assert.equal(panel.rows[0].remark, "From another producer, not the UN’s figure");
+  // The drawing joins the records of one producer. It joins these two in Uruguay and not in France.
+  const joined = (rows: typeof panel.rows) => families(rows as Parameters<typeof families>[0]).length;
+  assert.deepEqual([joined(panel.rows), joined(open("population_total", URUGUAY, "URY").panel.rows)], [0, 1]);
   assert.match(panel.comparison.choice.sentence, /^The newest measurement\./);
   // Birth rates have no list: the same year from both publishers settles it.
   const births = (worldBank: number) => open("birth_rate", [record("world_bank", { factValueNumeric: worldBank }), record("un_data", { factValueNumeric: 9.8, ...WPP })], "FRA").panel.rows.find(({ sourceId }) => sourceId === "world_bank")!.projection;

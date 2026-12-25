@@ -36,8 +36,8 @@ test("a routine update reads as a sentence: no internal name, digits in groups",
   assert.equal(changeReason("world_bank country-fact source refresh"), "Read again from the World Bank");
   assert.equal(changeReason("a_new_one country-fact source refresh"), "Read again from its publisher");
   assert.equal(changeReason("Restore the omitted capital."), "Restore the omitted capital");
-  assert.deepEqual(values("fact_value", "3386588", "3384688"), { before: "3,386,588", after: "3,384,688" });
-  assert.deepEqual(values("fact_value", "2025", "38315.25"), { before: "2025", after: "38,315.25" });
+  assert.deepEqual(values("fact_value", "3110000", "3100000"), { before: "3,110,000", after: "3,100,000" });
+  assert.deepEqual(values("fact_value", "2025", "41250.25"), { before: "2025", after: "41,250.25" });
   assert.deepEqual(values("fact_value", "3,449,444 (2025 est.)", "Montevideo"), { before: "3,449,444 (2025 est.)", after: "Montevideo" });
   assert.deepEqual(values("as_of", "2024-01-01", "2025-01-01"), { before: "January 1, 2024", after: "January 1, 2025" });
 });

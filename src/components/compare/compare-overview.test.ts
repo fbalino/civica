@@ -51,12 +51,12 @@ function fact(factKey: string, sourceId: string, factValueNumeric: number, year:
 }
 
 test("GDP per person is the fact of the country's own page, with its dollars, and other dollars share no bar", () => {
-  const france = { place: place("france", "France", "FRA"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "world_bank", 63_975, 2025) };
-  const germany = { place: place("germany", "Germany", "DEU"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "world_bank", 75_407, 2025) };
+  const france = { place: place("france", "France", "FRA"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "world_bank", 61_250, 2025) };
+  const germany = { place: place("germany", "Germany", "DEU"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "world_bank", 72_500, 2025) };
   const cuba = { place: place("cuba", "Cuba", "CUB"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "cia_factbook", 7_000, 2024, "cuba") };
   const draw = (...countries: Parameters<typeof CompareOverview>[0]["countries"]) => renderToStaticMarkup(createElement(CompareOverview, { countries }));
   const two = draw(france, germany);
-  assert.match(rowsOf(two).get("GDP per person (PPP)")![0], /^\$63,975\s*2025, in current international dollars$/);
+  assert.match(rowsOf(two).get("GDP per person (PPP)")![0], /^\$61,250\s*2025, in current international dollars$/);
   const mixed = draw(france, cuba);
   assert.match(rowsOf(mixed).get("GDP per person (PPP)")![1], /2024, in 2015 dollars$/);
   const bars = (markup: string) => markup.match(/<tr data-row[^>]*>(?:(?!<\/tr>).)*GDP per person.*?<\/tr>/)![0].includes("chart-bar");

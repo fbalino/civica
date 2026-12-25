@@ -73,8 +73,8 @@ export function factbookBasis({ factKey }: Leaf, facts: ReconciledFacts): string
 
 /**
  * What the Factbook prints for the same fact, under the figure Civica shows.
- * `bySex`: its own male and female figures follow, and they are parts of this
- * total and not of the other publisher's above.
+ * `bySex`: its own male and female figures follow, and they belong to this
+ * figure and not to the other publisher's above.
  */
 export function PrintedByFactbook({ leaf, facts, bySex = false }: { leaf: Leaf; facts: ReconciledFacts; bySex?: boolean }) {
   const printed = dated(leaf.text);
@@ -83,7 +83,7 @@ export function PrintedByFactbook({ leaf, facts, bySex = false }: { leaf: Leaf; 
       CIA World Factbook: {asSet(printed.text)}
       {printed.year ? `, ${yearText(printed)}` : null}
       {factbookBasis(leaf, facts)}
-      {bySex ? "; of this:" : null}
+      {bySex ? "; by sex:" : null}
     </span>
   );
 }

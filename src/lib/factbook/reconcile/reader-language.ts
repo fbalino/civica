@@ -75,6 +75,9 @@ export function familyWords(familyId: string): string | null {
   return publisher ? `${possessive(publisher.said)} figures` : null;
 }
 
+/** Of a World Bank figure that is not the UN's, though most of that series are. It is nobody's second copy, in words or in a drawing. */
+export const FROM_ANOTHER_PRODUCER = "From another producer, not the UN’s figure";
+
 /** Where a figure comes from, when the record itself has no more to say. */
 export const RELATIONSHIPS: Record<SourceRelationship, string> = {
   originator: "The publisher’s own",
@@ -150,7 +153,7 @@ export const STEPS_IN_BRIEF: readonly { code: DecisionTraceCode; title: string; 
     ["measurement_partition", "Measurements go before forecasts, and a forecast is shown only where no measurement is held. A figure for this year or an earlier one counts as measured, even where its producer calls it a projection. The card then says that it does."],
     ["source_lineage", "A publisher that repeats another is joined to it, so it never counts as a second opinion."],
     ["precedence_rule", `${CHOICE_RULES.newest} ${CHOICE_RULES.publisher_order} ${CHOICE_RULES.factbook_fixed}`],
-    ["guard_result", "A newer figure that is impossibly far from the earlier one, or that names no source Civica accepts, waits for a reviewer."],
+    ["guard_result", "A newer figure that is impossibly far from the earlier one waits for a reviewer. One that names no source Civica accepts is not chosen."],
     ["canonical_selection", "One figure, with its publisher and its year. The others stay beside it."],
   ] as const
 ).map(([code, sentence]) => ({ code, title: STEP_TITLES[code], sentence }));

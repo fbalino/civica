@@ -98,9 +98,9 @@ test("no number on the page can be parted from a short unit", () => {
 test("under another publisher's total, the split by sex is the Factbook's and says so", () => {
   const record = (sourceId: string, factValueNumeric: number, factValue: string | null = null) =>
     ({ id: sourceId, jurisdictionId: "sample", factKey: "infant_mortality_per_1000", factGroup: "B", category: "demographics", sourceId, sourceUrl: null, references: [{ url: "https://www.worldbank.org/" }], factValue, factValueNumeric, factYear: 2024, asOf: "2024-01-01", dataVintageYear: null, retrievedAt: "2026-10-02T00:00:00Z", upstreamVintageLabel: null, status: "active", valueType: "measured", growthMethodology: null, methodologyVersion: "v0.3-beta" }) as unknown as FactRow;
-  const rows = [record("world_bank", 5.9)];
+  const rows = [record("world_bank", 5.1)];
   const output = { jurisdictionId: "sample", jurisdictionIso3: null, factKey: "infant_mortality_per_1000", isDisputed: false, ...resolveFromRows(rows, getFactKey("infant_mortality_per_1000")!, null) };
   const sections = { people_and_society: { "Infant mortality rate": { total: { text: "6.9 deaths/1,000 live births (2025 est.)" }, male: { text: "9.1 deaths/1,000 live births" }, female: { text: "6.8 deaths/1,000 live births" } } } };
   const text = render(h(Almanac, { place: "Uruguay", sections, facts: { infant_mortality_per_1000: output }, retrievedAt: "2026-01-23" })).textContent.replace(/\s+/g, " ");
-  assert.match(text, /5\.9.*World Bank, 2024.*CIA World Factbook: 6\.9 deaths\/1,000 live births, 2025 est\.; of this:.*Male ?9\.1.*Female ?6\.8/);
+  assert.match(text, /5\.1.*World Bank, 2024.*CIA World Factbook: 6\.9 deaths\/1,000 live births, 2025 est\.; by sex:.*Male ?9\.1.*Female ?6\.8/);
 });

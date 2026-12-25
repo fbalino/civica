@@ -26,6 +26,7 @@ import {
   counted,
   editionWords,
   familyWords,
+  FROM_ANOTHER_PRODUCER,
   GUARD_OUTCOMES,
   possessive,
   publisherWords,
@@ -433,7 +434,7 @@ function stepSentence(
 function producerRemark(record: SourceRecord, records: readonly SourceRecord[], factKey: string): string | null {
   if (isCompilation(record)) return record.role === "shown" ? RELATIONSHIPS[record.lineage.relationship] : null;
   if (record.role === "forecast" || record.row.sourceId === "un_data") return null;
-  if (record.repeats === false) return "From another producer, not the UN’s figure";
+  if (record.repeats === false) return FROM_ANOTHER_PRODUCER;
   const kin = records.filter(
     (other) => other !== record && !isCompilation(other) && (other.role === "shown" || other.role === "measurement") && other.lineage.familyId === record.lineage.familyId,
   );
