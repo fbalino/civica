@@ -65,6 +65,11 @@ function sourceDotDescriptionId(scope: string, disclosure: SourceDotDisclosure):
  * scope. Each dot then references the shared description by id: screen
  * readers announce the identical text through `aria-labelledby`, and the
  * tooltip copies the same attributes onto the dot on hover, focus, or tap.
+ *
+ * Every dot is server-rendered as a tab stop. `<SourceDotNavigation>` in the
+ * root layout then keeps one stop per table or section and gives the rest
+ * arrow keys. It may reach a dot before React hydrates that part of the page,
+ * hence `suppressHydrationWarning`, which covers the dot's own attributes only.
  */
 export function SourceDot({
   source,
@@ -92,6 +97,7 @@ export function SourceDot({
         className={`source-dot source-dot--${disclosure.state}`}
         role="img"
         tabIndex={0}
+        suppressHydrationWarning
         aria-labelledby={sourceDotDescriptionId(legendScope, disclosure)}
       />
     );
@@ -103,6 +109,7 @@ export function SourceDot({
       {...disclosureDataAttributes(disclosure)}
       role="img"
       tabIndex={0}
+      suppressHydrationWarning
       aria-label={disclosureAriaLabel(disclosure)}
     />
   );
