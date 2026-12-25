@@ -1,3 +1,9 @@
+# The jobs below run at the same time; `verify` is the one required check and
+# passes only when all of them succeeded. The rules this file must follow are in
+# src/lib/platform/ci-workflow-contract.ts (`npm run validate:ci-workflow`).
+#
+# To add a job: list it in `verify.needs`, add one more "success" to the
+# comparison there, and register its commands in the contract.
 name: Civica continuous integration
 
 on:
@@ -9,55 +15,182 @@ on:
 permissions:
   contents: read
 
+# A new push replaces the previous run of the same pull request. Every commit on
+# main has its own group, so merges never cancel each other's run.
 concurrency:
-  group: civica-ci-${{ github.workflow }}-${{ github.ref }}
+  group: civica-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
-  verify:
+  # Repository gates that need the whole tree, artwork included.
+  gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-      - name: Use supported Node runtime
-        uses: actions/setup-node@v6
+      - &checkout
+        name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        name: Use supported Node runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-      - name: Install locked dependencies
+          package-manager-cache: false
+      - &restore-npm-cache
+        name: Restore npm download cache
+        id: npm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      # onnxruntime-node otherwise downloads a 236 MB GPU library that Civica
+      # never loads; the CPU library ships inside the npm package.
+      - &install
+        name: Install locked dependencies
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
         run: npm ci
-      - name: Validate CI security contract
-        run: npm run validate:ci-workflow
+      # Only main saves, so pull requests cannot evict or replace its cache.
+      - name: Save npm download cache
+        if: ${{ github.ref == 'refs/heads/main' && steps.npm-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Scan repository for secrets
         run: npm run validate:secrets
+      - name: Run provenance, rights, platform, and claims gates
+        run: npm run validate:ci-gates
+
+  # Source checks. They never open an image, so 530 MB of artwork stays out.
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository without images
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !*.webp
+            !*.png
+      - *node
+      - *restore-npm-cache
+      - *install
+      - name: Validate CI security contract
+        run: npm run validate:ci-workflow
       - name: Audit production dependencies
         run: npm run validate:deps
-      - name: Lint owned source
-        run: npm run validate:lint
-      - name: Type-check
-        run: npm run typecheck
       - name: Validate design tokens
         run: npm run validate:design-tokens
-      - name: Run unit and integration test suite
-        run: npm test
-      - name: Credential-free production build and provenance gates
-        run: npm run build:ci
-      - name: Install browser support profiles
-        run: npx playwright install --with-deps chromium firefox webkit
-      - name: Supported-browser and graceful-degradation checks
+      - name: Lint owned source
+        run: npm run validate:lint
+      - name: Type-check source and generated route types
+        run: npm run typecheck
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/2, 2/2]
+    steps:
+      - *checkout
+      - *node
+      - *restore-npm-cache
+      - *install
+      - name: Run unit and integration tests
+        run: npm test -- --test-shard=${{ matrix.shard }}
+      - name: Upload test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-tests-${{ strategy.job-index }}
+          path: output/unit-tests
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Chromium suites against a credential-free production build.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *restore-npm-cache
+      - *install
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install --with-deps --only-shell chromium
+      # `static` type-checks the same source, route types included.
+      - &build
+        name: Build for production without credentials
+        env:
+          CI_TYPES_CHECKED_SEPARATELY: "1"
+        run: npm exec -- next build
+      - name: Production browser and API smoke
         env:
           E2E_WEBSERVER_CMD: npm run start
-        run: npm run test:e2e:browser-support
+        run: npm run test:e2e:smoke
+      - name: Route authorization
+        env:
+          E2E_WEBSERVER_CMD: npm run start
+        run: npm run test:e2e:route-auth
       - name: WCAG AA and keyboard journeys
         env:
           E2E_WEBSERVER_CMD: npm run start
         run: npm run test:e2e:a11y
-      - name: Production browser and API smoke
-        env:
-          E2E_WEBSERVER_CMD: npm run start
-        run: npm run test:e2e -- e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts --workers=1 --retries=0
       - name: Production reader performance budgets
         env:
           E2E_WEBSERVER_CMD: npm run start
         run: npm run test:e2e:performance
+      - name: Navigation and hero asset budgets
+        env:
+          E2E_WEBSERVER_CMD: npm run start
+        run: npm run test:e2e:navigation-assets
+      - &upload-browser-report
+        name: Upload browser report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.job }}-report
+          path: output/playwright
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The supported-browser suite, the only one that needs Firefox and WebKit.
+  browser-support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *restore-npm-cache
+      - *install
+      - name: Install every supported browser
+        timeout-minutes: 5
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - *build
+      - name: Supported-browser and graceful-degradation checks
+        env:
+          E2E_WEBSERVER_CMD: npm run start
+        run: npm run test:e2e:browser-support
+      - *upload-browser-report
+
+  # Without always(), a failed job would leave this one skipped, and GitHub
+  # counts a skipped required check as passing.
+  verify:
+    if: ${{ always() }}
+    needs: [gates, static, unit, browser, browser-support]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to have succeeded
+        env:
+          JOB_RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: echo "$JOB_RESULTS" && test "$JOB_RESULTS" = "success success success success success"
