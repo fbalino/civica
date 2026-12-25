@@ -6,7 +6,7 @@ import { Popover } from "@/components/editorial/Popover";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import { factPanelMatchesPage } from "@/lib/factbook/reconcile/fact-panel-currency";
-import { METHOD_PAGE, SourceCardBody } from "./SourceCardBody";
+import { METHOD_RULES, SourceCardBody } from "./SourceCardBody";
 import { useFactSourcePanel } from "./useFactSourcePanel";
 import "./sources.css";
 
@@ -30,7 +30,7 @@ export interface SourceCardProps {
  * control: rest on it, press it, or tap it. Two dots stand after it when two
  * publishers give different figures for the year shown.
  */
-export function SourceCard({ source, label, value, place, href = METHOD_PAGE, panel }: SourceCardProps) {
+export function SourceCard({ source, label, value, place, href = METHOD_RULES, panel }: SourceCardProps) {
   const [open, setOpen] = useState(false);
   const fetched = useFactSourcePanel(source.jurisdictionId, source.factKey, open && !panel);
   const state = panel ? ({ status: "ready", panel } as const) : fetched.state;

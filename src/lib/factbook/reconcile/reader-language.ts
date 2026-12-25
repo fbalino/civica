@@ -143,6 +143,18 @@ export const STEP_TITLES: Record<DecisionTraceCode, string> = {
   canonical_selection: "What is shown",
 };
 
+/** The six steps for any fact, for a reader who comes from one figure and wants the rule. Their order is the resolver's. */
+export const STEPS_IN_BRIEF: readonly { code: DecisionTraceCode; title: string; sentence: string }[] = (
+  [
+    ["row_eligibility", "Records without a value, and records that failed a check or that a reviewer set aside, are kept but not used."],
+    ["measurement_partition", "Measurements go before forecasts. A forecast is shown only where no measurement is held, and it says so."],
+    ["source_lineage", "A publisher that repeats another is joined to it, so it never counts as a second opinion."],
+    ["precedence_rule", `${CHOICE_RULES.newest} ${CHOICE_RULES.publisher_order} ${CHOICE_RULES.factbook_fixed}`],
+    ["guard_result", "A newer figure that is impossibly far from the earlier one, or that names no source Civica accepts, waits for a reviewer."],
+    ["canonical_selection", "One figure, with its publisher and its year. The others stay beside it."],
+  ] as const
+).map(([code, sentence]) => ({ code, title: STEP_TITLES[code], sentence }));
+
 /** What the check on the value found. An outcome nobody mapped is never shown as a pass. */
 export const GUARD_OUTCOMES: Record<string, string> = {
   guards_passed: "It passed the checks on range, error, and reference.",
@@ -240,7 +252,18 @@ export const CHANGED_FIELDS: Record<string, string> = {
   source_id: "Publisher",
   source_url: "Link",
   upstream_vintage_label: "Edition",
-  methodology_version: "Civica’s method",
+  // Never printed: see `describeChanges`.
+  methodology_version: "Label of the import",
   status: "Use of the record",
   status_reason: "Reason for its use",
 };
+
+/**
+ * Why a record changed. An importer's own note becomes a sentence; a reason a
+ * person wrote is printed as written, without its full stop.
+ */
+export function changeReason(stored: string): string {
+  const importer = /^(\w+) country-fact source refresh$/.exec(stored)?.[1];
+  if (importer) return `Read again from ${publisherWords(importer, "its publisher").said}`;
+  return stored.trim().replace(/\.$/, "");
+}

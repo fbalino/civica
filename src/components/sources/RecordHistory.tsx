@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/editorial/Button";
 import type { AtlasEntityChangeHistoryDocument } from "@/lib/atlas/change-history";
-import { CHANGE_KINDS, CORRECTION_STATUSES } from "@/lib/factbook/reconcile/reader-language";
+import { CHANGE_KINDS, changeReason, CORRECTION_STATUSES } from "@/lib/factbook/reconcile/reader-language";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { describeChanges } from "./record-changes";
 
@@ -26,7 +26,7 @@ function Change({ event }: { event: Event }) {
     <li>
       <p>
         <time dateTime={event.recordedAt}>{formatPublicDate(event.recordedAt, "long")}</time> {CHANGE_KINDS[event.changeKind]}
-        {event.correction ? `, ${CORRECTION_STATUSES[event.correction.status]}` : null}. {event.reason}.
+        {event.correction ? `, ${CORRECTION_STATUSES[event.correction.status]}` : null}. {changeReason(event.reason)}.
       </p>
       {describeChanges(event.changes).map(({ field, name, values }) => (
         <p key={field} className="source-card__quiet">
@@ -40,9 +40,7 @@ function Change({ event }: { event: Event }) {
           )}
         </p>
       ))}
-      <p className="source-card__quiet">
-        Release {event.releaseId}, method {event.methodologyVersion}
-      </p>
+      <p className="source-card__quiet">Release {event.releaseId}</p>
     </li>
   );
 }

@@ -25,7 +25,7 @@ test("the figure is a link that says its name, its value, and that sources diffe
   assert.equal(link.getAttribute("aria-label"), "Population, Sample Country: 4.2M, sources differ");
   assert.equal(link.getAttribute("aria-haspopup"), "dialog");
   // Without scripts it still leads somewhere that explains the choice.
-  assert.equal(link.getAttribute("href"), "/country/methodology/reconciliation");
+  assert.equal(link.getAttribute("href"), "/country/methodology/reconciliation#how-civica-chooses");
   const agreeing = render(h(SourceCard, { ...SAMPLES.same, label: "Birth rate", value: "9.8" })).querySelector("a")!;
   assert.equal(agreeing.getAttribute("aria-label"), "Birth rate: 9.8");
   const disputed = render(h(SourceCard, { ...SAMPLES.review, label: "Inflation", value: "4.7%" }));

@@ -69,7 +69,7 @@ export default async function RankingsPage() {
                 A country’s own page can show another, often newer, figure. Here
                 each column keeps to one publisher where it can, so that its
                 order compares like with like. There, Civica{" "}
-                <Link href="/country/methodology/reconciliation#six-steps">
+                <Link href="/country/methodology/reconciliation#how-civica-chooses">
                   chooses among all publishers
                 </Link>
                 .

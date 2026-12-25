@@ -120,7 +120,7 @@ export default async function PublicDisputesPage({
         An auto-resolved dispute was closed automatically, because with its current rules and records the resolver no
         longer raises it. Reviewers are not named. The rules, the list of sources and the limits may change in a later
         version of the method (now {reconciliation.version}). See{" "}
-        <Link href="/country/methodology/reconciliation">how Civica chooses between sources</Link>.
+        <Link href="/country/methodology/reconciliation#how-civica-chooses">how Civica chooses between sources</Link>.
       </Note>
 
       <DisputesFilterClient

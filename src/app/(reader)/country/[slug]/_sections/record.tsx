@@ -145,7 +145,7 @@ export function recordSection({ name, iso2, official, status, government, senten
         <SourceLine notes={cite(...used)} />
         {[...compared].some((key) => RECORD_FACT_KEYS.includes(key)) ? (
           <p>
-            Figures held by several publishers are chosen by <Link href="/country/methodology/reconciliation">Civica’s methodology, {method}</Link>. Select a figure to see every source.
+            Figures held by several publishers are chosen by <Link href="/country/methodology/reconciliation#how-civica-chooses">Civica’s methodology, {method}</Link>. Select a figure to see every source.
           </p>
         ) : null}
       </div>

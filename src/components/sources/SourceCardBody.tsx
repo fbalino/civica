@@ -12,6 +12,8 @@ import { SourceSteps } from "./SourceSteps";
 import type { FactSourcePanelState } from "./useFactSourcePanel";
 
 export const METHOD_PAGE = "/country/methodology/reconciliation";
+/** Where that page says the rule in brief. */
+export const METHOD_RULES = `${METHOD_PAGE}#how-civica-chooses`;
 
 /** Longer than this, a value is a phrase and takes the size of one. */
 const FIGURE = 24;
@@ -92,7 +94,7 @@ function Sources({ panel, outdated }: { panel: FactSourcePanel; outdated: boolea
       <div className="source-card__foot">
         <EveryStep panel={panel} />
         <p className="source-card__quiet">
-          <Link href={METHOD_PAGE}>How Civica chooses</Link>, {methodology.version}
+          <Link href={METHOD_RULES}>How Civica chooses</Link>, {methodology.version}
           {methodology.isBeta ? " beta" : ""}
         </p>
       </div>

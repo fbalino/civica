@@ -194,7 +194,7 @@ export function CountryEvidenceCoverage({
           fields={COVERAGE_FIELDS}
           source={
             <>
-              Counted by Civica in its own records when this page was built. <Link href="/country/methodology/reconciliation">How Civica chooses between sources</Link>
+              Counted by Civica in its own records when this page was built. <Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses between sources</Link>
             </>
           }
         />
