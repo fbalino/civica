@@ -7,7 +7,6 @@ import {
   CHART_TEXT,
   formatChartValue,
   LAYOUT_WIDTH,
-  linearScale,
   publisherColor,
   round2,
   stackLabels,
@@ -15,7 +14,7 @@ import {
   type ValueLabel,
 } from "@/lib/charts";
 import { extremeText } from "./summary";
-import { figureNotes, intervalText, tickFormat, type NativeScale } from "./figure";
+import { figureNotes, intervalText, nativeScale, type NativeScale } from "./figure";
 
 /** One publisher's estimate for one country, with the interval it publishes. */
 export interface CurveValue {
@@ -53,7 +52,7 @@ const CLEAR = 6;
 
 /**
  * Every country in the order of its estimate, each with the publisher's
- * interval. The slope shows how the world is spread over the publisher's full
+ * interval. The line always rises to the right, towards more of what is measured. The slope shows how the world is spread over the publisher's full
  * scale; the bars show how little separates neighbours.
  */
 export function IntervalCurve({ measure, publisher, scale: native, intervalName, values, selected, population, readable = "all", table, notes, ...text }: IntervalCurveProps) {
@@ -63,14 +62,9 @@ export function IntervalCurve({ measure, publisher, scale: native, intervalName,
   if (values.length > population.count) throw new RangeError(`${values.length} values for ${population.count} ${population.name}`);
   const { format } = native;
   const print = (value: number) => formatChartValue(value, format);
-  const sorted = [...values].sort((a, b) => a.value - b.value || (a.name < b.name ? -1 : 1));
+  const sorted = [...values].sort((a, b) => (native.fromHigh ? b.value - a.value : a.value - b.value) || (a.name < b.name ? -1 : 1));
   const spans = sorted.flatMap(({ interval }) => (interval ? [interval.low, interval.high] : []));
-  const y = linearScale({
-    domain: [Math.min(native.low, ...spans), Math.max(native.high, ...spans)],
-    axis: "y",
-    ticks: native.ticks ?? 3,
-    format: tickFormat(format),
-  });
+  const y = nativeScale({ ...native, ticks: native.ticks ?? 3 }, spans, "y");
   const x = (index: number) => round2(((index + 0.5) / sorted.length) * 100);
   const color = publisherColor(publisher);
   const chosenAt = sorted.findIndex(({ key }) => key === selected);
@@ -133,7 +127,7 @@ export function IntervalCurve({ measure, publisher, scale: native, intervalName,
         ))}
       >
         {chosen?.interval ? (
-          <rect className="chart-curve__band" x="0" width="100%" y={`${down(chosen.interval.high)}%`} height={`${round2(down(chosen.interval.low) - down(chosen.interval.high))}%`} data-enter="fade" style={{ "--at": 1 } as CSSProperties} />
+          <rect className="chart-curve__band" x="0" width="100%" y={`${Math.min(down(chosen.interval.low), down(chosen.interval.high))}%`} height={`${round2(Math.abs(down(chosen.interval.low) - down(chosen.interval.high)))}%`} data-enter="fade" style={{ "--at": 1 } as CSSProperties} />
         ) : null}
         <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
           <path className="chart-curve__intervals" d={context.map(({ index, interval }) => (interval ? `M${x(index)} ${down(interval.low)}V${down(interval.high)}` : "")).join("")} data-enter="sweep" />

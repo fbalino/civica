@@ -88,7 +88,7 @@ test("the source line holds the site's own provenance marks", () => {
 });
 
 test("a row chart reads as text: names, values and a publisher's own ends", () => {
-  const html = render(h(RowPlot, { rows: [{ ...row("Rule of Law", 7), ends: { low: "0, weaker", high: "10, stronger" } }], valueTitle: "Score" }));
+  const html = render(h(RowPlot, { rows: [{ ...row("Rule of Law", 7), ends: { start: "0, weaker", end: "10, stronger" } }], valueTitle: "Score" }));
   for (const words of ["Rule of Law", "7", "0, weaker", "10, stronger", "Score"]) assert.ok(html.includes(`>${words}<`), words);
 });
 

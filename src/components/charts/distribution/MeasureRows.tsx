@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { ChartFigure, Legend, PlotBar, PlotDot, RowPlot, type LegendItem, type FigureText } from "@/components/charts";
 import { CHART_INTERVAL, CHART_AMOUNT, CHART_CONTEXT, CHART_SELECTED, formatChartValue, joinWords, publisherColor, type LinearScale, type ValueFormat } from "@/lib/charts";
-import { figureNotes, intervalText, nameCell, nativeScale, tickFormat, type NativeScale } from "./figure";
+import { figureNotes, intervalText, nameCell, nativeScale, scaleEnds, tickFormat, type NativeScale } from "./figure";
 
 /** One publisher's estimate for one country. */
 export interface Estimate {
@@ -89,8 +89,8 @@ const endLabel = (number: string, meaning?: string) => (meaning ? `${number}, ${
 
 /**
  * Many publishers, each on its own scale. The strips share a width and nothing
- * else: there is no common axis, the ends of every scale are printed, and a
- * measure where the low number is the favourable one runs that way.
+ * else: there is no common axis, and the ends of every scale are printed, with
+ * what they mean.
  *
  * One country gives one strip per measure; two or more give one small panel
  * per measure, so that countries are compared inside a publisher's scale only.
@@ -138,7 +138,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
               ...(single ? [] : [nameCell(estimate)]),
               valueText(estimate, scale.format),
               ...(bounded ? [intervalWords(estimate, scale.format)] : []),
-              `${endLabel(formatChartValue(scale.low, tickFormat(scale.format)), scale.lowMeans)}, to ${endLabel(formatChartValue(scale.high, tickFormat(scale.format)), scale.highMeans)}`,
+              scaleEnds(scale).map(({ at, means }) => endLabel(formatChartValue(at, tickFormat(scale.format)), means)).join(", to "),
             ],
           })),
         ),
@@ -169,12 +169,12 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
         <RowPlot
           rows={rows.map(({ id, label, publisher, provenance, scale: native, estimate }) => {
             const scale = nativeScale(native, spanOf([estimate]));
-            const [low, high] = scale.domain.map((end) => formatChartValue(end, tickFormat(native.format)));
+            const [start, end] = scaleEnds(native).map(({ means }, i) => endLabel(formatChartValue(scale.domain[i], tickFormat(native.format)), means));
             return {
               id,
               label: <TwoLines first={label} second={<>{publisher} {provenance}</>} />,
               value: <TwoLines first={valueText(estimate, native.format)} second={estimate.value === null || !bounded ? undefined : estimate.interval ? intervalWords(estimate, native.format) : "no interval held"} />,
-              ends: { low: endLabel(low, native.lowMeans), high: endLabel(high, native.highMeans) },
+              ends: { start, end },
               marks: <EstimateMarks estimate={estimate} scale={scale} color={colorOf(publisher)} />,
             };
           })}
@@ -183,11 +183,12 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
         <div className="chart-panels" data-columns="">
           {measures.map(({ id, label, publisher, provenance, scale: native, estimates }) => {
             const scale = nativeScale(native, spanOf(estimates));
+            const [from, to] = scaleEnds(native);
             return (
               <div key={id}>
                 <div className="chart-plot__title"><TwoLines first={label} second={<>{publisher} {provenance}</>} /></div>
                 {estimates.length === 0 ? <p className="chart-panels__empty">No value on record.</p> : <RowPlot
-                  x={{ scale, title: native.lowMeans && native.highMeans ? `From ${native.lowMeans} to ${native.highMeans}` : undefined }}
+                  x={{ scale, title: from.means && to.means ? `From ${from.means} to ${to.means}` : undefined }}
                   rows={estimates.map((estimate) => ({
                     id: estimate.id,
                     label: estimate.label,

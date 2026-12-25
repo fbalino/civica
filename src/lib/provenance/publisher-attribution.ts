@@ -85,6 +85,15 @@ export const CIVICA_CALCULATION_DISCLOSURES: Readonly<
   },
 });
 
+/**
+ * Civica calculations outside the Conditions contract, each with what a reader
+ * is told beside the number.
+ */
+const FIGURE_CALCULATIONS: Readonly<Record<string, string>> = Object.freeze({
+  "freedom-house-ratings-sum/v1":
+    "Civica added Freedom House’s two ratings, each from 1 to 7: political rights and civil liberties. 2 is freest and 14 least free. Freedom House prints the two ratings and does not add them.",
+});
+
 export function civicaCalculationDisclosure(
   transformationId: string,
 ): CivicaCalculationDisclosure | null {
@@ -126,6 +135,7 @@ export function describeDisplayedValueOrigin(
         buttonLabel: "How Civica calculated this number",
         explanation:
           disclosure?.summary ??
+          FIGURE_CALCULATIONS[origin.transformationId] ??
           `Civica calculated this number (method ${origin.transformationId}).`,
       };
     }

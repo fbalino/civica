@@ -32,6 +32,8 @@ export interface EvidenceMeasure {
   caution?: string;
   /** Said beside the numbers where, unlike on the other measures, less is more: "Lower is freer". */
   reversed?: string;
+  /** Civica's arithmetic behind the figure, as registered in `src/lib/provenance/publisher-attribution.ts`. */
+  calculation?: string;
 }
 
 const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
@@ -68,10 +70,11 @@ const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
     publisher: "Freedom House",
     measure: "Freedom in the World ratings, added",
     covers: "Two ratings from 1 to 7, one for political rights and one for civil liberties.",
-    scale: { low: 2, high: 14, ticks: [2, 8, 14], lowMeans: "freest", highMeans: "least free", format: { digits: 0 } },
+    scale: { low: 2, high: 14, fromHigh: true, ticks: [14, 8, 2], lowMeans: "freest", highMeans: "least free", format: { digits: 0 } },
     interval: null,
     caution: "Civica added the two ratings; Freedom House prints them apart.",
     reversed: "Lower is freer",
+    calculation: "freedom-house-ratings-sum/v1",
   },
   "transparency_intl:score": {
     slug: "corruption",

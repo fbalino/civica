@@ -17,7 +17,7 @@ export interface PlotRow {
    * The row's own scale, for rows that do not share one. Its ends are printed
    * under the strip and the figure's shared axis is left out.
    */
-  ends?: { low: string; high: string };
+  ends?: { start: string; end: string };
   /** The row the figure is about. */
   selected?: boolean;
 }
@@ -114,8 +114,8 @@ function Row({ row, order, grids, rule, valueTitle, scale }: RowProps) {
       {row.value === undefined ? null : <span className="chart-row__value">{valueTitle ? <span className="chart-row__title" aria-hidden="true">{valueTitle} </span> : null}{row.value}</span>}
       {row.ends ? (
         <span className="chart-row__ends">
-          <span>{row.ends.low}</span>
-          <span>{row.ends.high}</span>
+          <span>{row.ends.start}</span>
+          <span>{row.ends.end}</span>
         </span>
       ) : null}
       {scale ? <div className="chart-row__scale">{scale}</div> : null}

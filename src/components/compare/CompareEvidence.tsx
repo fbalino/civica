@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { MeasureRows } from "@/components/charts/distribution";
 import { EmptyState } from "@/components/editorial/Notice";
+import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { comparedMeasures, evidenceFinding, evidenceGaps, gapSentences, type CountryEvidence } from "@/lib/compare/evidence";
@@ -42,13 +43,18 @@ export function CompareEvidence({ countries, evidence, children }: {
           </>
         }
         intervalName="Publisher’s interval"
-        notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}{id === "freedom_house:pr_cl_total" ? " Under History, its score runs the other way, from 0 to 100, and higher is freer." : null}</p>)}
+        notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}{id === "freedom_house:pr_cl_total" ? " The sum is drawn from 14 to 2, so that further right is freer. The score under History is another one, from 0 to 100, where higher is freer." : null}</p>)}
         source="The publisher of each measure stands under its name."
-        measures={measures.map(({ id, name, publisher, year, scale, estimates, retrievedAt, reversed }) => ({
+        measures={measures.map(({ id, name, publisher, year, scale, estimates, retrievedAt, reversed, calculation }) => ({
           id,
           label: name,
           publisher: `${publisher}, ${year}${reversed ? `. ${reversed}` : ""}`,
-          provenance: <SourceDot source={id.split(":")[0]} retrievedAt={retrievedAt} />,
+          provenance: (
+            <>
+              <SourceDot source={id.split(":")[0]} retrievedAt={retrievedAt} />
+              {calculation ? <ValueOriginNote origin={{ kind: "civica_calculation", transformationId: calculation }} /> : null}
+            </>
+          ),
           scale,
           estimates,
         }))}

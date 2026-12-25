@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 import { IntervalCurve } from "@/components/charts/distribution";
+import { scaleEnds } from "@/components/charts/distribution/figure";
+import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import { SourceDot } from "@/components/SourceDot";
 import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
@@ -38,7 +40,7 @@ function reading(measure: EvidenceMeasure, name: string, own: EvidenceValue, wor
 
 const ends = ({ scale }: EvidenceMeasure) => {
   const print = (value: number) => String(value).replace("-", "−");
-  return `The scale runs from ${print(scale.low)}, ${scale.lowMeans}, to ${print(scale.high)}, ${scale.highMeans}.`;
+  return `The scale runs from ${scaleEnds(scale).map(({ at, means }) => `${print(at)}, ${means}`).join(", to ")}.`;
 };
 
 /**
@@ -64,6 +66,7 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
 }) {
   const own = country && row ? evidenceValue(country, row) : null;
   const sorted = [...world].sort((a, b) => a.value - b.value);
+  if (measure.scale.fromHigh) sorted.reverse();
   const [first, last] = [sorted[0], sorted[sorted.length - 1]];
   const title = country
     ? own
@@ -91,6 +94,7 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
       source={
         <>
           Source: {measure.publisher}, {measure.measure} <SourceDot source={measure.id.split(":")[0]} retrievedAt={retrievedAt} upstreamVintage={row && readerReleaseLabel(row.sourceVintage)} />
+          {measure.calculation ? <ValueOriginNote origin={{ kind: "civica_calculation", transformationId: measure.calculation }} /> : null}
           {row ? (
             <>
               {" · "}
