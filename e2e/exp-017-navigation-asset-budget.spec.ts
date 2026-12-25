@@ -22,22 +22,29 @@ function localPath(url: string): string {
   return pathname === "/_next/image" ? (searchParams.get("url") ?? pathname) : pathname;
 }
 
-/** Loads a page in one theme and returns the paintings it downloaded. */
-async function heroArtDownloads(page: Page, route: string, theme: Theme) {
+/** Loads a page in one theme and returns the artwork it downloaded, all of which is WebP. */
+async function artworkDownloads(page: Page, route: string, theme: Theme) {
   const responses: Response[] = [];
   page.on("response", (response) => responses.push(response));
   await page.setViewportSize({ width: 1280, height: 900 });
   // Before the first request: `setTheme` needs a loaded page, which is too late.
   await page.emulateMedia({ colorScheme: theme });
   await page.addInitScript((value) => window.localStorage.setItem("theme", value), theme);
-  await page.goto(route, { waitUntil: "networkidle" });
+  const document = await page.goto(route, { waitUntil: "networkidle" });
+  expect(document?.status(), route).toBe(200);
+
+  const artwork = responses
+    .map((response) => ({ response, path: localPath(response.url()) }))
+    .filter(({ path }) => path.endsWith(".webp"));
+  expect(artwork.filter(({ response }) => !response.ok()).map(({ path }) => path)).toEqual([]);
 
   return Promise.all(
-    responses
-      .map((response) => ({ response, path: localPath(response.url()) }))
-      .filter(({ path }) => path.startsWith(HERO_ART_PREFIX))
-      .map(async ({ response, path }) => ({ path, bytes: (await response.body()).length })),
+    artwork.map(async ({ response, path }) => ({ path, bytes: (await response.body()).length })),
   );
+}
+
+function isPagePainting({ path }: { path: string }): boolean {
+  return path.startsWith(HERO_ART_PREFIX);
 }
 
 function navigationArtPaths(responses: readonly Response[]): string[] {
@@ -77,7 +84,7 @@ test.describe("EXP-017 — navigation and hero asset budget", () => {
       { route: "/about", hero: pageHeroArt("about") },
     ]) {
       test(`${route} in ${theme} mode downloads only ${theme} paintings`, async ({ page }) => {
-        const downloads = await heroArtDownloads(page, route, theme);
+        const downloads = (await artworkDownloads(page, route, theme)).filter(isPagePainting);
         const paths = downloads.map(({ path }) => path);
 
         expect(paths).toContain(theme === "dark" ? hero.darkSrc : hero.src);
@@ -89,9 +96,12 @@ test.describe("EXP-017 — navigation and hero asset budget", () => {
     }
   }
 
-  test("an article downloads no page paintings", async ({ page }) => {
-    const downloads = await heroArtDownloads(page, "/blog/governing-the-very-small", "light");
-    expect(downloads).toEqual([]);
+  test("an article downloads its own cover and no page paintings", async ({ page }) => {
+    const slug = "governing-the-very-small";
+    const downloads = await artworkDownloads(page, `/blog/${slug}`, "light");
+
+    expect(downloads.map(({ path }) => path)).toContain(`/blog/${slug}/cover.webp`);
+    expect(downloads.filter(isPagePainting)).toEqual([]);
   });
 
   test("the open mobile menu loads no navigation artwork", async ({ page }) => {
