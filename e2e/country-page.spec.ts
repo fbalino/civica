@@ -1,0 +1,90 @@
+import type { Page } from "@playwright/test";
+
+import { auditAccessibility, formatA11yViolations } from "./harness/accessibility";
+import { expect, measureHorizontalOverflow, test, waitForReactHydration } from "./harness/fixtures";
+import { COUNTRY_SECTIONS } from "../src/lib/country/sections";
+
+/**
+ * The first page of a country, on real records: a republic, a country with one
+ * chamber held back, one with no party seats at all, places without a
+ * government of their own, and one the Factbook has no section on. What the
+ * records say changes; what every page must have does not.
+ */
+const PLACES = ["uruguay", "austria", "somalia", "holy-see-vatican-city", "saint-vincent-and-the-grenadines", "greenland", "antarctica", "palestine"];
+
+async function open(page: Page, slug: string, hash = "") {
+  const response = await page.goto(`/country/${slug}${hash}`);
+  // Another anchor of the page already open has no response of its own.
+  test.skip(response !== null && response.status() !== 200, "needs country records");
+  await waitForReactHydration(page.getByRole("navigation", { name: "Country sections" }).getByRole("link").first());
+}
+
+for (const slug of PLACES) {
+  test(`${slug}: four answers, every part in order, and no sideways scroll`, async ({ page, errors }) => {
+    await open(page, slug);
+    await expect(page.locator(".answer-strip dt")).toHaveCount(4);
+    // An answer that is not on record says so; no cell is ever empty.
+    for (const answer of await page.locator(".answer-strip__answer").allInnerTexts()) expect(answer.trim()).not.toBe("");
+    const order = await page.locator(".country-section").evaluateAll((parts) => parts.map(({ id }) => id));
+    expect(order).toEqual(COUNTRY_SECTIONS.map(({ id }) => id));
+    const ids = await page.evaluate(() => [...document.querySelectorAll("[id]")].map(({ id }) => id));
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i), "ids used twice").toEqual([]);
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const { overflow, offenders } = await measureHorizontalOverflow(page);
+      expect(overflow, `${width}px: ${offenders.join(", ")}`).toBeLessThanOrEqual(1);
+    }
+    expect(errors.pageErrors).toEqual([]);
+  });
+}
+
+test("the strip leads to the parts of the page and to the other two pages", async ({ page }) => {
+  await open(page, "uruguay");
+  const strip = page.getByRole("navigation", { name: "Country sections" });
+  await expect(strip.locator('[aria-current="location"]')).toHaveCount(0);
+  for (const label of ["Elections", "Where sources differ", "Almanac"]) {
+    const link = strip.getByRole("link", { name: label, exact: true });
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "location");
+    await expect(link).toBeInViewport();
+  }
+  await expect(strip.getByRole("link", { name: "Factbook" })).toHaveAttribute("aria-current", "page");
+  await strip.getByRole("link", { name: "Constitution" }).click();
+  await expect(page).toHaveURL(/\/country\/uruguay\/constitution$/);
+  await expect(strip.getByRole("link", { name: "Elections", exact: true })).toHaveCount(0);
+});
+
+test("the count of sources beside a figure opens that figure's comparison", async ({ page }) => {
+  await open(page, "uruguay");
+  const comparison = page.locator("#sources-population-total");
+  await expect(comparison).toBeHidden();
+  await page.locator('.country-record a[href="#sources-population-total"]', { hasText: "sources" }).click();
+  await expect(comparison).toBeVisible();
+  await expect(comparison).toBeInViewport();
+});
+
+test("older links still reach what they named", async ({ page }) => {
+  for (const id of ["government", "economy", "overview", "cite", "government--executive-branch"]) {
+    await open(page, "uruguay", `#${id}`);
+    await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
+  }
+});
+
+test("a phone folds the long texts and gives them back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "uruguay");
+  const background = page.getByText("in modern-day Uruguay in 1726", { exact: false });
+  await expect(background).toBeHidden();
+  await page.getByRole("button", { name: "Read the background" }).click();
+  await expect(background).toBeVisible();
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`no accessibility problems, ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await open(page, "uruguay");
+    await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+    const { violations } = await auditAccessibility(page);
+    expect(formatA11yViolations(violations)).toBe("");
+  });
+}

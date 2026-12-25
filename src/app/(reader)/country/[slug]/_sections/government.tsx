@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { LongText } from "@/components/almanac/Unfold";
-import { GovernmentMap } from "@/components/charts/power";
+import { LongText, Unfold } from "@/components/almanac/Unfold";
+import { GovernmentMap } from "./figures";
 import { CountrySection } from "@/components/country/CountrySection";
 import { NameList } from "@/components/country/NameList";
 import { DefinitionRows, type DefinitionRow } from "@/components/editorial/DefinitionRows";
@@ -123,7 +123,9 @@ export function governmentSection({ name, slug, government, reading, isOwnState,
           notes={constitution.length > 0 ? <p><Link href={`/country/${slug}/constitution`}>The constitution’s own page</Link></p> : undefined}
           source={source()}
         >
-          <DefinitionRows rows={[...courts, ...constitution]} />
+          <Unfold when="phone" closedLabel="Read about them" openLabel="Fold them">
+            <DefinitionRows rows={[...courts, ...constitution]} />
+          </Unfold>
         </FigureSection>
       ) : null}
     </CountrySection>

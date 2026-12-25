@@ -53,7 +53,10 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/about", html: 305_000, rsc: 155_000 },
   { route: "/country", html: 310_000, rsc: 125_000 },
   { route: "/organizations/[slug]", html: 275_000, rsc: 46_000, sample: "/organizations/un" },
-  { route: "/country/[slug]", html: 560_000, rsc: 295_000, sample: "/country/india" },
+  // The whole of a country: who governs it, five charts, every fact with its
+  // sources compared, and then the Factbook. Its figures cross to the browser
+  // as data, not as marks (src/app/(reader)/country/[slug]/_sections/figures.tsx).
+  { route: "/country/[slug]", html: 1_230_000, rsc: 575_000, sample: "/country/india" },
   {
     route: "/country/[slug]/civica-data",
     html: 620_000,

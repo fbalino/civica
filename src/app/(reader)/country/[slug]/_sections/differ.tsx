@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { CountrySection } from "@/components/country/CountrySection";
 import { Disclosure } from "@/components/editorial/Disclosure";
-import { SourceComparisonList } from "@/components/sources/SourceComparison";
+import { SourceComparisonList } from "./figures";
 import { SourceMark } from "@/components/sources/SourceMark";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { bySpread } from "@/lib/factbook/reconcile/comparison-order";

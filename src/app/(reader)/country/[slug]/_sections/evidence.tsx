@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Unfold } from "@/components/almanac/Unfold";
-import { IndicatorPanels } from "@/components/charts/time";
+import { IndicatorPanels } from "./figures";
 import { CountrySection } from "@/components/country/CountrySection";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { SourceMark } from "@/components/sources/SourceMark";

@@ -57,6 +57,7 @@ export function plainText(raw: string): string {
     .replace(/(\p{L})'(\p{L})/gu, "$1’$2")
     .replace(/\b(\d{1,3}) (\d\d) ([NSEW])\b/g, "$1°$2′ $3")
     .replace(/\b(\d{1,2})\/(\d{1,2})\/((?:19|20)\d\d)\b/g, writtenDate)
+    .replace(/ -- /g, " – ")
     .replace(/\s+-$/, "")
     .trim();
 }

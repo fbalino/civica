@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BarList } from "@/components/charts/distribution";
-import { ElectionRounds } from "@/components/charts/power";
+import { BarList, ElectionRounds } from "./figures";
 import { chamberColors, type Chamber } from "@/components/charts/power/chamber";
 import { CountrySection } from "@/components/country/CountrySection";
 import { DataTable } from "@/components/editorial/DataTable";

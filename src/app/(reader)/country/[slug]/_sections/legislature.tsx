@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { SeatChart } from "@/components/charts/power";
+import { SeatChart } from "./figures";
 import type { Chamber } from "@/components/charts/power/chamber";
 import { CountrySection } from "@/components/country/CountrySection";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
@@ -28,7 +28,8 @@ const FILLED = { directly: "all directly elected", indirectly: "all indirectly e
 /** The answer of the page's opening in one line, without saying "a majority" twice. */
 function titleOf({ headline, detail, seats, split }: ChamberAnswer, only: string | null): string {
   const where = only ? `${headline} in the ${only}` : headline;
-  if (seats.length === 0 || split) return where;
+  if (split && seats.length > 0) return joinWords(seats.map(({ party, name }) => `${party} leads the ${name.replace(/^the /i, "")}`));
+  if (seats.length === 0) return where;
   const rest = detail.slice(0, -1);
   if (rest.startsWith("A majority")) return `${where}${rest.slice("A majority".length)}`;
   return `${where}: ${rest.charAt(0).toLowerCase()}${rest.slice(1)}`;
