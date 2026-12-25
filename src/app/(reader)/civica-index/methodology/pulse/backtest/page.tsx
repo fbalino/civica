@@ -6,6 +6,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
 import { CaseTrajectories } from "./CaseTrajectories";
+import { findingOf, JUDGED_DAYS } from "./finding";
 import { formatChartValue } from "@/lib/charts";
 import {
   getBacktestSnapshot,
@@ -69,17 +70,6 @@ function trajectoriesOf(run: NonNullable<BacktestSnapshotCase["latest"]>) {
     .map(([id, rows]) => ({ id, label: DIMENSION_LABELS[id] ?? id, samples: rows }));
 }
 
-const signed = (value: number) => formatChartValue(value, { digits: 1, signed: true });
-
-/** What the drawing shows, said once: the dimension whose value went furthest, and when. */
-function findingOf(rows: ReturnType<typeof trajectoriesOf>): string {
-  const [first] = rows
-    .flatMap(({ label, samples }) => samples.map((sample) => ({ label, ...sample })))
-    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value) || a.day - b.day);
-  if (!first || first.value === 0) return "No dimension moved in the archived run";
-  return `${first.label} moved furthest, to ${signed(first.value)} on day ${formatChartValue(first.day, { signed: true })}`;
-}
-
 function CaseBody({ caseRow }: { caseRow: BacktestSnapshotCase }) {
   const rows = caseRow.latest ? trajectoriesOf(caseRow.latest) : [];
   return (
@@ -93,8 +83,8 @@ function CaseBody({ caseRow }: { caseRow: BacktestSnapshotCase }) {
           event={formatPublicDate(caseRow.eventDate, "short")}
           rows={rows}
           range={[-15, 10]}
-          threshold={1}
-          window={{ from: -30, to: 90, label: "Verdict window, day −30 to +90" }}
+          band={{ within: 1, label: "Within 1 of zero, below the moderate threshold" }}
+          window={{ ...JUDGED_DAYS, label: "Verdict window, day −30 to +90" }}
           source={
             <>
               Archived Pulse backtest case, run {formatPublicDate(caseRow.latest.ranAt, "short")}. Raw backtest event
