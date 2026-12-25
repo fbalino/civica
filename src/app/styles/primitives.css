@@ -152,6 +152,12 @@
   outline-offset: -2px;
 }
 
+/* A header section with its own landing page: the label is a link and the
+   chevron beside it is the menu button. It trims `.tab-nav`, so it follows it. */
+.nav-dropdown-link {
+  padding-inline-end: var(--space-1);
+}
+
 /* ============================================================
    Button system (component spec v1 §3)
    Base + variants (primary/secondary/tertiary/text), sizes, states,

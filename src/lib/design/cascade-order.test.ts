@@ -39,6 +39,29 @@ function cancelledOverrides(css: string): string[] {
   return cancelled;
 }
 
+/** The value an element with these classes gets from the global sheets' plain class rules. */
+function resolved(classes: string[], prop: string): string | undefined {
+  const globals = readFileSync("src/app/globals.css", "utf8");
+  const sheets = [...globals.matchAll(/@import "\.\/(styles\/[\w-]+\.css)" layer\((\w+)\)/g)]
+    .map(([, file, layer]) => ({ file: `src/app/${file}`, rank: LAYERS.indexOf(layer) }))
+    .sort((a, b) => a.rank - b.rank);
+  let value: string | undefined;
+  for (const { file } of sheets) {
+    postcss.parse(readFileSync(file, "utf8")).each((node) => {
+      if (node.type !== "rule" || !node.selectors.some((selector) => classes.some((name) => selector === `.${name}`))) return;
+      node.each((decl) => {
+        if (decl.type === "decl" && (decl.prop === prop || prop.startsWith(`${decl.prop}-`))) value = decl.value;
+      });
+    });
+  }
+  return value;
+}
+
+test("a menu label with its own page sits against its chevron", () => {
+  // The link carries both classes; `.tab-nav`'s padding must not win.
+  assert.equal(resolved(["tab-nav", "nav-dropdown-link"], "padding-inline-end"), "var(--space-1)");
+});
+
 test("the scan sees a cancelled override and accepts the right order", () => {
   const phone = "@media (max-width: 768px) { .a { margin-left: 0; } }";
   assert.deepEqual(cancelledOverrides(`${phone} .a { margin: 40px; }`), [".a { margin-left }"]);

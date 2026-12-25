@@ -48,12 +48,6 @@
   gap: var(--space-1);
 }
 
-/* A section with its own landing page: the label is a link and the chevron
-   beside it is the menu button. */
-.nav-dropdown-link {
-  padding-inline-end: var(--space-1);
-}
-
 .nav-dropdown-toggle {
   display: inline-flex;
   align-items: center;
