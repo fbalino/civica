@@ -15,6 +15,8 @@ export interface Estimate {
   /** The interval as published. Leave it out when there is none. */
   interval?: { low: number; high: number };
   absence?: string;
+  /** Keeps a compared country's colour in every figure of a page. Default: the publisher's. */
+  color?: string;
 }
 
 const NO_VALUE = "No value";
@@ -48,8 +50,9 @@ function intervalWords({ value, interval }: Estimate, format?: ValueFormat) {
 
 function estimateKey(estimates: readonly Estimate[], intervalName: string): ReactNode {
   if (!estimates.some(({ interval }) => interval)) return undefined;
+  const own = new Map(estimates.flatMap(({ label, color }) => (color ? [[label, color] as const] : [])));
   const items: LegendItem[] = [
-    { label: "Estimate", color: CHART_AMOUNT, shape: "dot" },
+    ...(own.size > 0 ? [...own].map(([label, color]) => ({ label, color, shape: "dot" as const })) : [{ label: "Estimate", color: CHART_AMOUNT, shape: "dot" as const }]),
     { label: intervalName, color: CHART_INTERVAL, shape: "interval" },
   ];
   return <Legend items={items} />;
@@ -237,7 +240,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
                     id: estimate.id,
                     label: estimate.label,
                     value: valueText(estimate, native.format),
-                    marks: <EstimateMarks estimate={estimate} scale={scale} color={colorOf(publisher)} />,
+                    marks: <EstimateMarks estimate={estimate} scale={scale} color={estimate.color ?? colorOf(publisher)} />,
                   }))}
                 />}
               </div>

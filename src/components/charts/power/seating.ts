@@ -174,9 +174,10 @@ export interface ChamberPlan {
 
 /**
  * Sizes chambers together: one seat has the same size in all of them, stacked
- * or side by side, so a larger chamber looks larger.
+ * or side by side, so a larger chamber looks larger. With `columns` each stands
+ * in a figure of its own, and none shares its width with another.
  */
-export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string }[], form: SeatForm): ChamberPlan[] {
+export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string }[], form: SeatForm, columns = false): ChamberPlan[] {
   const plans = chambers.map(({ total }) => seating(total, form));
   const widest = Math.max(...plans.map(({ width }) => width));
   const together = plans.reduce((sum, { width }) => sum + width, 0);
@@ -184,7 +185,7 @@ export function planChambers(chambers: readonly { total: number; blocs: readonly
   const narrow = cap((LAYOUT_WIDTH.narrow - 2 * SIDE.narrow) / widest);
   const stacked = (LAYOUT_WIDTH.wide - 2 * SIDE.wide) / widest;
   const beside = (LAYOUT_WIDTH.roomy - BETWEEN * (plans.length - 1) - 2 * SIDE.wide * plans.length) / together;
-  const wide = cap(plans.length > 1 ? Math.min(stacked, beside) : stacked);
+  const wide = cap(plans.length > 1 && !columns ? Math.min(stacked, beside) : stacked);
   return plans.map((plan, i) => {
     const { blocs, majorityText } = chambers[i];
     return {

@@ -1,0 +1,45 @@
+@layer features {
+  .page-section {
+    margin-top: var(--s-16);
+    padding-top: var(--s-3);
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .page-section__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-2) var(--s-10);
+    align-items: last baseline;
+    padding-bottom: var(--s-8);
+  }
+
+  .page-section__head > h2 {
+    margin: 0;
+    font-size: var(--text-40);
+    letter-spacing: var(--track-head);
+  }
+
+  .page-section__lead {
+    max-width: var(--width-text);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-text);
+  }
+
+  .page-section__lead > p {
+    margin: 0;
+  }
+
+  /* The section's own line already separates its first figure. */
+  .page-section__head + .figure-section {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  @media (max-width: 767px) {
+    .page-section__head {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: var(--s-6);
+    }
+  }
+}

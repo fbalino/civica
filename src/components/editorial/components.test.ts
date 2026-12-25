@@ -52,6 +52,14 @@ test("a limit draws the first rows of the order and says how many there are", ()
   assert.match(html, /1 of 3 places/);
 });
 
+test("a limit that keeps its rows has every one in the page, the rest marked to wait", () => {
+  const html = table({ sort: { by: "people", direction: "descending" }, limit: { rows: 1, noun: "places", keep: true } });
+  assert.equal(rowNames(html).length, 3);
+  assert.equal(html.match(/data-later/g)?.length, 2);
+  assert.doesNotMatch(html.slice(0, html.indexOf("Arvenia")), /data-later/);
+  assert.match(html, /1 of 3 places/);
+});
+
 test("a stacked table keeps its meaning and carries the label of every cell", () => {
   const html = table({ narrow: "stack" });
   for (const role of ["table", "row", "columnheader", "rowheader", "cell"]) assert.match(html, new RegExp(`role="${role}"`));

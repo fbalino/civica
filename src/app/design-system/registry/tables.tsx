@@ -72,6 +72,10 @@ export const tables: RegistryGroup = {
           state: "limit: the first rows, and a way to the rest",
           show: <DataTable {...table} caption="The largest two" compact columns={COLUMNS.slice(0, 2)} sort={{ by: "people", direction: "descending" }} limit={{ rows: 2, noun: "countries" }} />,
         },
+        {
+          state: "limit with keep: the rest is in the page, out of sight",
+          show: <DataTable {...table} caption="The largest two, with all four in the page" compact columns={COLUMNS.slice(0, 2)} sort={{ by: "people", direction: "descending" }} limit={{ rows: 2, noun: "countries", keep: true }} />,
+        },
       ],
     },
     {

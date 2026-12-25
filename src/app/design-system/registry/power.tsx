@@ -155,6 +155,16 @@ export const power: RegistryGroup = {
           ),
         },
         {
+          state: "alongside: two figures in columns, with seats of one size",
+          wide: true,
+          show: (
+            <div className="ds-columns">
+              <SeatChart title="Example: the House" description="99 seats." source={uruguaySource} chambers={[house]} alongside={[senate]} />
+              <SeatChart title="Example: the Senate" description="31 seats, each as large as one of the House." source={uruguaySource} chambers={[senate]} alongside={[house]} />
+            </div>
+          ),
+        },
+        {
           state: "Rows that cannot be right",
           show: (
             <SeatChart

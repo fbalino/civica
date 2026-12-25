@@ -45,8 +45,12 @@ export interface DataTableProps<Row> {
   compact?: boolean;
   /** The row the page is about. */
   selected?: string;
-  /** How many rows to start with, and what they are called, for "Show more". */
-  limit?: { rows: number; noun: string };
+  /**
+   * How many rows to start with, and what they are called, for "Show more".
+   * With `keep` the rest is in the page from the start and only out of sight,
+   * so it is all there without scripts. For up to a few hundred rows.
+   */
+  limit?: { rows: number; noun: string; keep?: boolean };
 }
 
 /**

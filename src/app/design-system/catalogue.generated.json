@@ -30,6 +30,10 @@
      "purpose": "The heading of a section, and a sentence when the title cannot carry it."
     },
     {
+     "name": "PageSection",
+     "purpose": "One part of a long page: a line of ink, a large name, and its figures."
+    },
+    {
      "name": "FigureSection",
      "purpose": "A finding and its notes beside the figure that shows it."
     },
@@ -488,6 +492,10 @@
      "purpose": "Several publishers' measures, each on its own scale."
     },
     {
+     "name": "IntervalCurve",
+     "purpose": "Every country in the order of one publisher's estimate, each with the publisher's interval."
+    },
+    {
      "name": "Beeswarm",
      "purpose": "Every country as a dot on one measure, with one of them named."
     },
@@ -699,6 +707,12 @@
      "note": "Outline the rest of the track, for coverage."
     },
     {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_AMOUNT",
+     "note": "The colour a compared country or a publisher keeps on the page."
+    },
+    {
      "name": "children",
      "type": "ReactNode",
      "required": true,
@@ -780,10 +794,21 @@
      "type": "readonly number[]"
     },
     {
+     "name": "powers",
+     "type": "boolean",
+     "default": "false",
+     "note": "Steps of ten, for amounts that run from thousands to billions. The figure says so."
+    },
+    {
+     "name": "drawTo",
+     "type": "number",
+     "default": "Infinity",
+     "note": "Values above this are named in the notes and not drawn, when one or two would flatten all the others."
+    },
+    {
      "name": "selected",
      "type": "string",
-     "required": true,
-     "note": "Key of the country the figure is about."
+     "note": "Key of the country the figure is about, when it is about one."
     },
     {
      "name": "population",
@@ -1385,8 +1410,8 @@
     },
     {
      "name": "limit",
-     "type": "{ rows: number; noun: string }",
-     "note": "How many rows to start with, and what they are called, for \"Show more\"."
+     "type": "{ rows: number; noun: string; keep?: boolean }",
+     "note": "How many rows to start with, and what they are called, for \"Show more\". With `keep` the rest is in the page from the start and only out of sight, so it is all there without scripts. For up to a few hundred rows."
     }
    ]
   },
@@ -1783,6 +1808,60 @@
    ],
    "attributes": true
   },
+  "IntervalCurve": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "What the estimate measures. Heads the value axis and names it in readings."
+    },
+    {
+     "name": "publisher",
+     "type": "string",
+     "required": true,
+     "note": "Gives the marks the colour the publisher keeps on every page."
+    },
+    {
+     "name": "scale",
+     "type": "NativeScale",
+     "required": true
+    },
+    {
+     "name": "intervalName",
+     "type": "string",
+     "note": "As the publisher calls it. Left out where it publishes none."
+    },
+    {
+     "name": "values",
+     "type": "readonly CurveValue[]",
+     "required": true
+    },
+    {
+     "name": "selected",
+     "type": "string",
+     "note": "The country the figure is about. Its interval runs on as a band, so the reader sees which others it touches."
+    },
+    {
+     "name": "population",
+     "type": "{ count: number; name: string }",
+     "required": true,
+     "note": "Everyone who could have a value, such as 194 sovereign states."
+    },
+    {
+     "name": "readable",
+     "type": "\"all\" | \"selected\"",
+     "default": "\"all\"",
+     "note": "`all`: every country can be pointed at, and the table lists them. `selected`: the others are context, and `table` says where they are listed."
+    },
+    {
+     "name": "table",
+     "type": "{ href: string; label: string }",
+     "note": "Where the whole table is, when only one country can be read here."
+    }
+   ],
+   "figure": true
+  },
   "IntervalRows": {
    "props": [
     {
@@ -2102,6 +2181,31 @@
      "type": "\"h1\" | \"p\"",
      "default": "\"h1\"",
      "note": "Only /design-system passes another tag, to show a header that is not one."
+    }
+   ]
+  },
+  "PageSection": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string",
+     "note": "The anchor a SectionNav links to."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true,
+     "note": "A word or two: what the figures under it are about. The findings stand with the figures."
+    },
+    {
+     "name": "lead",
+     "type": "ReactNode",
+     "note": "One or two sentences that hold for every figure of the section."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
     }
    ]
   },
@@ -2835,6 +2939,12 @@
      "type": "\"hemicycle\" | \"grid\"",
      "default": "\"hemicycle\"",
      "note": "`grid` suits small chambers and tight spaces. Default `hemicycle`."
+    },
+    {
+     "name": "alongside",
+     "type": "readonly Chamber[]",
+     "default": "[]",
+     "note": "Chambers in the neighbouring figures of one comparison. A seat then has the same size in all of them, so a larger chamber looks larger. The figures must stand in columns of one width."
     }
    ],
    "figure": true

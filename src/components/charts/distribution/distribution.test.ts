@@ -12,6 +12,7 @@ import {
   BarCell,
   BarList,
   Beeswarm,
+  IntervalCurve,
   IntervalRows,
   MeasureRows,
   partyPositions,
@@ -376,4 +377,72 @@ test("every number in the key is also in the plot, even in a pile", () => {
     assert.deepEqual(inPlot.map(Number).sort((a, b) => a - b), layer.key.map((_, i) => i + 1));
     assert.equal(layer.labels.length, 12);
   }
+});
+
+/* ── Every country in order, with its interval ──────────────────────── */
+
+const curveValues = [
+  { key: "b", name: "Brask", value: 0.8, interval: { low: 0.7, high: 0.9 } },
+  { key: "a", name: "Arvenia", value: 0.2, interval: { low: 0.1, high: 0.35 } },
+  { key: "t", name: "Tamm", value: 0.5 },
+];
+const curve = {
+  ...text,
+  measure: "Index",
+  publisher: "V-Dem",
+  intervalName: "68% interval",
+  scale: { low: 0, high: 1, ticks: [0, 1], format: { digits: 2 } },
+  values: curveValues,
+  population: { count: 5, name: "states" },
+};
+
+test("an interval curve puts countries in the order of their estimates and says who has none", () => {
+  const html = render(h(IntervalCurve, curve));
+  assert.deepEqual(tableRows(html), [
+    ["Brask", "0.80", "0.70 to 0.90"],
+    ["Tamm", "0.50", "None held"],
+    ["Arvenia", "0.20", "0.10 to 0.35"],
+  ]);
+  const [estimates] = numbers(html, /chart-curve__estimates" d="M([\d.]+) ([\d.]+)h\.01M([\d.]+) ([\d.]+)h\.01M([\d.]+) ([\d.]+)h/g);
+  assert.deepEqual([estimates[0], estimates[2], estimates[4]], [16.67, 50, 83.33]);
+  assert.ok(estimates[1] > estimates[3] && estimates[3] > estimates[5], "a higher estimate stands higher");
+  assert.match(html, /3 of 5 states have a value; 2 have none\./);
+  // Two have an interval; the third gets no bar.
+  assert.equal(html.match(/chart-curve__intervals" d="([^"]*)"/)?.[1].match(/M/g)?.length, 2);
+});
+
+test("a chosen country leaves the crowd, and its interval runs across the others", () => {
+  const html = render(h(IntervalCurve, { ...curve, selected: "b", readable: "selected", table: { href: "/all", label: "All of them" } }));
+  assert.equal(html.match(/chart-curve__estimates" d="([^"]*)"/)?.[1].match(/M/g)?.length, 2);
+  assert.match(html, /chart-curve__band/);
+  assert.match(html, /<strong>Brask 0\.80<\/strong>/);
+  assert.match(html, /href="\/all">All of them/);
+  // Only the chosen one can be read here, so no dead stops are left for the pointer.
+  assert.doesNotMatch(html, /chart-anchor/);
+});
+
+/* ── Swarms of amounts ──────────────────────────────────────────────── */
+
+const amounts = [
+  { key: "s", name: "Small", value: 900 },
+  { key: "m", name: "Middle", value: 100_000 },
+  { key: "l", name: "Large", value: 9_000_000 },
+];
+
+test("a scale in powers of ten places equal ratios at equal distances and says so", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "People", powers: true, values: amounts, population: { count: 3, name: "states" } }));
+  assert.match(html, /Each step along the axis is ten times the one before\./);
+  const at = (key: string) => Number(html.match(new RegExp(`cx="([\\d.]+)%"[^>]*data-mark="${key}"`))?.[1]);
+  // 100 to 10 million: 5 steps of 20 units.
+  assert.equal(at("m"), 60);
+  assert.ok(Math.abs(at("s") - 19.08) < 0.1);
+  assert.throws(() => render(h(Beeswarm, { ...text, measure: "Change", powers: true, values: [{ key: "x", name: "X", value: -1 }, ...amounts], population: { count: 4, name: "states" } })), /above zero/);
+});
+
+test("a value left out of a swarm is named, stays in the table and counts for the median", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 3 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
+  assert.match(html, /Not drawn, because it lies above 50%: Tamm 220%\./);
+  assert.doesNotMatch(drawing(html), /data-mark="t"/);
+  assert.match(html, /Median 3%/);
+  assert.deepEqual(tableRows(html).at(-1), ["Tamm", "220%"]);
 });

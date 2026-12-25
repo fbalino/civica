@@ -4,6 +4,7 @@ import {
   AreaCompare,
   BarList,
   Beeswarm,
+  IntervalCurve,
   IntervalRows,
   MeasureRows,
   PartyScatter,
@@ -28,6 +29,34 @@ const lifeExpectancy = DATA.lifeExpectancy.map(([key, name, , value]) => ({ key:
 const southAmerica = { count: DATA.southAmerica.length, name: "South American states" };
 const among = (measure: "gdpPerPerson" | "area" | "literacy") =>
   DATA.southAmerica.map((row) => ({ key: row.slug, name: row.name, value: row[measure] }));
+
+/** An invented world, so that the slope is nobody's record. */
+const WORLD = Array.from({ length: 120 }, (_, i) => {
+  const value = Number((0.5 + 0.44 * Math.sin((i / 119 - 0.5) * Math.PI)).toFixed(3));
+  const reach = 0.03 + 0.035 * Math.abs(Math.sin(i * 1.7));
+  return { key: `c${i}`, name: `Country ${i + 1}`, value, interval: { low: Math.max(0, Number((value - reach).toFixed(3))), high: Math.min(1, Number((value + reach).toFixed(3))) } };
+});
+const curve = {
+  source: INVENTED,
+  measure: "Example index",
+  publisher: "V-Dem",
+  intervalName: "Publisher’s interval",
+  scale: { low: 0, high: 1, ticks: [0, 0.5, 1], format: { digits: 2 } },
+  values: WORLD,
+  population: { count: 124, name: "example states" },
+};
+
+function CurveOfOne() {
+  return <IntervalCurve {...curve} title="Example: one country and the others its interval touches" description="Each line is a country, in the order of its estimate. The band carries the chosen country’s interval across." selected="c78" />;
+}
+
+function CurveOfAll() {
+  return <IntervalCurve {...curve} title="Example: a whole world on one publisher’s scale" description="Each line is a country, in the order of its estimate." />;
+}
+
+function CurveWithoutIntervals() {
+  return <IntervalCurve {...curve} publisher="Freedom House" intervalName={undefined} title="Example: a publisher that gives no interval" description="Equal ratings make steps." values={WORLD.map(({ key, name, value }) => ({ key, name, value: Math.round(value * 10) / 10 }))} />;
+}
 
 function RuleOfLaw() {
   return (
@@ -133,6 +162,25 @@ function LifeExpectancySwarm() {
       values={lifeExpectancy}
       selected="uruguay"
       population={STATES}
+    />
+  );
+}
+
+function AreaSwarm() {
+  return <Beeswarm title="South American states run from 160,000 to 8.5 million km²" description="Total area in km²." source={FactbookSource} measure="Total area, km²" powers values={among("area")} population={southAmerica} />;
+}
+
+function CutSwarm() {
+  return (
+    <Beeswarm
+      title="Example: most values lie between 1% and 12%"
+      description="Invented yearly changes in prices."
+      source={INVENTED}
+      measure="Change in a year, %"
+      format={{ digits: 1, unit: "%" }}
+      drawTo={20}
+      values={[...WORLD.slice(0, 60).map(({ key, name, value }) => ({ key, name, value: Number((1 + value * 12).toFixed(1)) })), { key: "far", name: "Country 120", value: 219.9 }]}
+      population={{ count: 64, name: "example states" }}
     />
   );
 }
@@ -302,11 +350,26 @@ export const distribution: RegistryGroup = {
       ],
     },
     {
+      name: "IntervalCurve",
+      file: "src/components/charts/distribution/IntervalCurve.tsx",
+      purpose: "Every country in the order of one publisher's estimate, each with the publisher's interval.",
+      rule: "One figure for each publisher, over its full scale. With selected, that country's interval runs on as a band, so a reader sees which others it cannot be told apart from. For a dozen countries, use IntervalRows.",
+      examples: [
+        { state: "One country picked out", wide: true, show: <CurveOfOne /> },
+        { state: "Nobody picked out: the two ends are named", show: <CurveOfAll /> },
+        { state: "A publisher without intervals", show: <CurveWithoutIntervals /> },
+      ],
+    },
+    {
       name: "Beeswarm",
       file: "src/components/charts/distribution/Beeswarm.tsx",
       purpose: "Every country as a dot on one measure, with one of them named.",
       rule: "To show where a country stands among all others. Say how many there are and how many have no value.",
-      examples: [{ state: "One country among all sovereign states", wide: true, show: <LifeExpectancySwarm /> }],
+      examples: [
+        { state: "One country among all sovereign states", wide: true, show: <LifeExpectancySwarm /> },
+        { state: "powers, for amounts of every size, with nobody picked out", show: <AreaSwarm /> },
+        { state: "drawTo: one value would flatten the rest", show: <CutSwarm /> },
+      ],
     },
     {
       name: "StripDistribution",

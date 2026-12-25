@@ -92,6 +92,27 @@ export function linearScale(options: LinearScaleOptions): LinearScale {
   });
 }
 
+/**
+ * Each step along the axis is ten times the one before. For amounts that run
+ * from thousands to billions, where a straight scale would press every country
+ * but two against its start. Say so beside the chart.
+ */
+export function logScale({ domain: [low, high], format }: { domain: readonly [number, number]; format?: ValueFormat }): LinearScale {
+  if (!(low > 0) || !(high > low) || !Number.isFinite(high)) {
+    throw new RangeError(`A scale in powers of ten needs two different ends above zero, got ${low} and ${high}`);
+  }
+  const [from, to] = [Math.floor(Math.log10(low) + 1e-9), Math.ceil(Math.log10(high) - 1e-9)];
+  const at = (value: number) => {
+    if (!(value > 0) || !Number.isFinite(value)) throw new RangeError("Only an amount above zero has a place on a scale in powers of ten");
+    return place((Math.log10(value) - from) / (to - from), "x");
+  };
+  const values = Array.from({ length: to - from + 1 }, (_, step) => Number((10 ** (from + step)).toPrecision(12)));
+  return Object.assign(at, {
+    domain: [values[0], values[values.length - 1]] as const,
+    ticks: values.map((value) => ({ at: at(value), label: formatChartValue(value, { compact: value >= 10_000, ...format }) })),
+  });
+}
+
 export interface TimeScale extends TickedScale {
   /** Position of the start of a recorded date. */
   (value: ChartDate): number;

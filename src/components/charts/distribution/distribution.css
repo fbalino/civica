@@ -7,6 +7,12 @@
   :root {
     --strip-tick: 1.25;
     --strip-tick-strong: 3;
+    --curve-bar: 1px;
+    --curve-bar-wide: 2px;
+    --curve-bar-roomy: 3px;
+    --curve-dot: 2.5px;
+    --curve-dot-wide: 4.5px;
+    --curve-band: 0.1;
     --area-side: clamp(120px, 17cqi, 220px);
     --area-tall: 300px;
     --bar-cell: 7rem;
@@ -81,6 +87,52 @@
   .chart-strips__tick--selected {
     stroke: var(--here);
     stroke-width: var(--strip-tick-strong);
+  }
+
+  /* ── Every country in order, with its interval ─────────────────────── */
+
+  /* One path holds every country, so a world of them is two elements. The bars
+     thin out with the drawing and never touch their neighbours for long. */
+  .chart-curve__intervals,
+  .chart-curve__estimates {
+    fill: none;
+    stroke-width: var(--curve-bar);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .chart-curve__intervals {
+    stroke: var(--interval);
+  }
+
+  .chart-curve__estimates {
+    stroke-width: var(--curve-dot);
+    stroke-linecap: round;
+  }
+
+  .chart-curve__band {
+    fill: var(--here);
+    fill-opacity: var(--curve-band);
+  }
+
+  .chart-curve__here {
+    stroke: var(--here);
+    stroke-width: var(--strip-tick-strong);
+  }
+
+  @container chart (min-width: 480px) {
+    .chart-curve__intervals {
+      stroke-width: var(--curve-bar-wide);
+    }
+
+    .chart-curve__estimates {
+      stroke-width: var(--curve-dot-wide);
+    }
+  }
+
+  @container chart (min-width: 840px) {
+    .chart-curve__intervals {
+      stroke-width: var(--curve-bar-roomy);
+    }
   }
 
   /* ── Party positions ───────────────────────────────────────────────── */

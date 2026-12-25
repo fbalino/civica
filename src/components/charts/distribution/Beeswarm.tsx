@@ -1,12 +1,15 @@
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText } from "@/components/charts";
 import { RuleLine } from "../Axis";
 import {
+  CHART_AMOUNT,
   CHART_CONTEXT,
   CHART_SELECTED,
   CHART_TEXT,
   formatChartValue,
   LAYOUT_WIDTH,
+  joinWords,
   linearScale,
+  logScale,
   responsiveSwarm,
   round2,
   stackLabels,
@@ -26,8 +29,12 @@ export interface BeeswarmProps extends FigureText {
   /** A publisher's full range. Left out, round numbers around the values. */
   domain?: readonly [number, number];
   ticks?: readonly number[];
-  /** Key of the country the figure is about. */
-  selected: string;
+  /** Steps of ten, for amounts that run from thousands to billions. The figure says so. */
+  powers?: boolean;
+  /** Values above this are named in the notes and not drawn, when one or two would flatten all the others. */
+  drawTo?: number;
+  /** Key of the country the figure is about, when it is about one. */
+  selected?: string;
   /** Everyone who could have a value, such as 194 sovereign states. */
   population: { count: number; name: string };
   /** Dot radius in pixels. */
@@ -53,18 +60,23 @@ interface Layout {
  * Every country as one dot, exactly at its value. The selected country is a
  * larger dot on a coloured line; it and both extremes are named above the swarm, each with a line down to its dot.
  */
-export function Beeswarm({ measure, values, format, domain, ticks, selected, population, radius = 4, notes, ...text }: BeeswarmProps) {
+export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, selected, population, radius = 4, notes, ...text }: BeeswarmProps) {
   const summary = summarize(values);
   if (!summary) {
     return <ChartFigure {...text} absence={{ status: "missing", reason: `None of the ${population.count} ${population.name} has a value.` }} />;
   }
   if (values.length > population.count) throw new RangeError(`${values.length} values for ${population.count} ${population.name}`);
-  const { sorted, median, lowest, highest } = summary;
+  const { median } = summary;
+  const beyond = summary.sorted.filter(({ value }) => value > drawTo).reverse();
+  const drawn = beyond.length === 0 ? summary : (summarize(values.filter(({ value }) => value <= drawTo)) ?? summary);
+  const { sorted, lowest, highest } = drawn;
   const print = (value: number) => formatChartValue(value, format);
-  const x = linearScale({ domain: domain ?? spread(lowest[0].value, highest[0].value), nice: !domain, ticks });
+  const reach = domain ?? spread(lowest[0].value, highest[0].value);
+  const x = powers ? logScale({ domain: reach, format: format?.unit ? { compact: true, unit: format.unit } : undefined }) : linearScale({ domain: reach, nice: !domain, ticks });
   const swarm = responsiveSwarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? radius + HERE : radius })), { first: selected });
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
+  const others = chosen ? CHART_CONTEXT : CHART_AMOUNT;
   // The selected country is named once, and equal values have one end.
   const ends = (highest[0].value === lowest[0].value ? [lowest] : [lowest, highest]).filter((at) => at[0].key !== selected);
   const named: ValueLabel[] = [
@@ -99,17 +111,19 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
         <Legend
           items={[
             ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
-            { label: `Other ${population.name}`, color: CHART_CONTEXT, shape: "dot" },
+            { label: chosen ? `Other ${population.name}` : `One of ${population.count} ${population.name}`, color: others, shape: "dot" },
           ]}
         />
       }
       notes={figureNotes(
         notes,
-        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median.`,
+        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median${beyond.length > 0 ? " from all of them" : ""}.`,
+        powers && "Each step along the axis is ten times the one before.",
+        beyond.length > 0 && `Not drawn, because ${beyond.length === 1 ? "it lies" : "they lie"} above ${print(drawTo)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${print(value)}`))}.`,
       )}
       table={{
         columns: [{ label: "Country" }, { label: measure, numeric: true }],
-        rows: sorted.map(({ key, name, value }) => ({ id: key, cells: [name, print(value)] })),
+        rows: summary.sorted.map(({ key, name, value }) => ({ id: key, cells: [name, print(value)] })),
       }}
       marks={sorted.map(({ key, name, value }) => ({ id: key, title: name, rows: [{ label: measure, value: print(value) }] }))}
       startAt={selected}
@@ -136,7 +150,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
           </g>
         ))}
         {[...sorted.filter((item) => item !== chosen), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} color={key === selected ? CHART_SELECTED : CHART_CONTEXT} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
+          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
         ))}
       </Plot>
     </ChartFigure>

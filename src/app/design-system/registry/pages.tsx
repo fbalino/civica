@@ -2,6 +2,7 @@ import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { BarList } from "@/components/charts/distribution";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { PageSection } from "@/components/editorial/PageSection";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { Plate } from "@/components/Plate";
@@ -96,6 +97,23 @@ export const pages: RegistryGroup = {
       purpose: "The heading of a section, and a sentence when the title cannot carry it.",
       rule: "No label above it and no number before it, unless the sections are steps.",
       examples: [{ state: "With a sentence", wide: true, show: <SectionHeader title="How a source is chosen" dek="The same six steps for every figure, in the same order." /> }],
+    },
+    {
+      name: "PageSection",
+      file: "src/components/editorial/PageSection.tsx",
+      purpose: "One part of a long page: a line of ink, a large name, and its figures.",
+      rule: "For pages made of figures. The name is a word or two; the findings are the titles of the figures. Give it an id and link to it from a SectionNav. In running text, use SectionHeader.",
+      examples: [
+        {
+          state: "With a sentence that holds for every figure",
+          wide: true,
+          show: (
+            <PageSection title="Legislature" lead={<p>What a reader needs for all of the figures below.</p>}>
+              <FigureSection title="The first finding" notes={<p>Its notes.</p>}><div className="ds-frame">The figure</div></FigureSection>
+            </PageSection>
+          ),
+        },
+      ],
     },
     {
       name: "FigureSection",

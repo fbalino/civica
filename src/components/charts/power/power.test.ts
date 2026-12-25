@@ -223,3 +223,15 @@ test("power is drawn from the body that acts: its line first, the arrow last", (
   assert.match(html, /class="govmap-arrival" data-mark="p"[^>]*--chart-mark:var\(--branch-exec\)/);
   assert.match(html, /class="govmap-body" data-kind="judiciary"[^>]*--chart-mark:var\(--branch-jud\)/);
 });
+
+test("seats are one size across the figures of a comparison", () => {
+  const vars = (html: string) => ["--seats-widest", "--wide-left", "--wide-right"].map((name) => html.match(new RegExp(`${name}:([\\d.]+)`))?.[1]);
+  const [first, second] = [
+    render(h(SeatChart, { ...text, chambers: [house], alongside: [senate] })),
+    render(h(SeatChart, { ...text, chambers: [senate], alongside: [house] })),
+  ];
+  assert.deepEqual(vars(first), vars(second));
+  // Only its own chamber is drawn.
+  assert.equal(seatsOf(second, "fa"), 16);
+  assert.doesNotMatch(second, /National Party/);
+});

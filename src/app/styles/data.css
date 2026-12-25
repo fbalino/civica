@@ -252,6 +252,19 @@
   font-weight: var(--weight-label);
 }
 
+/* Rows behind "Show more", in a table that keeps them all in the page */
+@media (scripting: enabled) {
+  .data-table tr[data-later] {
+    display: none;
+  }
+}
+
+@media print {
+  .data-table tr[data-later] {
+    display: table-row;
+  }
+}
+
 @media (hover: hover) {
   .data-table tbody tr:hover {
     --row-ground: var(--surface-sunken);

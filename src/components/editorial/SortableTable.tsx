@@ -10,7 +10,7 @@ import { ShowMore } from "./Pagination";
 import { TableMarkup, type TableMarkupProps } from "./TableMarkup";
 
 /** The part of DataTable that runs in the browser: the order of its rows and how many are drawn. */
-export function SortableTable({ initial, headings, lines, limit, ...table }: Omit<TableMarkupProps, "sort" | "onSort" | "bodyRef" | "sortControl"> & { initial: Sort | null; limit?: DataTableProps<unknown>["limit"] }) {
+export function SortableTable({ initial, headings, lines, limit, ...table }: Omit<TableMarkupProps, "sort" | "inSight" | "onSort" | "bodyRef" | "sortControl"> & { initial: Sort | null; limit?: DataTableProps<unknown>["limit"] }) {
   const [sort, setSort] = useState(initial);
   const [count, setCount] = useState(limit?.rows ?? Infinity);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
@@ -51,7 +51,8 @@ export function SortableTable({ initial, headings, lines, limit, ...table }: Omi
     <TableMarkup
       {...table}
       headings={headings}
-      lines={shown}
+      lines={limit?.keep ? ordered : shown}
+      inSight={limit?.keep ? count : undefined}
       sort={sort}
       onSort={(heading) => change(nextSort(sort, heading.id, heading.numeric))}
       bodyRef={bodyRef}

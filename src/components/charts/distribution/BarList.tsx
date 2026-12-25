@@ -114,12 +114,14 @@ const BAR = 12;
  * tables that stay tables, such as rankings and coverage reports. Give every
  * cell of a column the same `max`.
  */
-export function BarCell({ value, max, open = false, children }: {
+export function BarCell({ value, max, open = false, color = CHART_AMOUNT, children }: {
   value: number | null;
   /** The end of the track: the column's largest value, or the count it is part of. */
   max: number;
   /** Outline the rest of the track, for coverage. */
   open?: boolean;
+  /** The colour a compared country or a publisher keeps on the page. */
+  color?: string;
   /** The value in words or figures. The bar itself is hidden from assistive technology. */
   children: ReactNode;
 }) {
@@ -129,7 +131,7 @@ export function BarCell({ value, max, open = false, children }: {
       {value === null ? null : (
         <svg className="chart-svg" width="100%" height="8" aria-hidden="true" focusable="false">
           {open ? <PlotBar x0={0} x1={100} thickness={6} look="outline" /> : null}
-          <PlotBar x0={0} x1={Math.min(100, (Math.max(0, value) / max) * 100)} thickness={6} color={CHART_AMOUNT} />
+          <PlotBar x0={0} x1={Math.min(100, (Math.max(0, value) / max) * 100)} thickness={6} color={color} />
         </svg>
       )}
     </span>
