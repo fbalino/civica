@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { MembershipMap } from "@/components/charts/world";
 import { PageHeader } from "@/components/PageHeader";
@@ -94,7 +95,7 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
         <StatPairs>
           <StatPair label={Capital} value={memberCount} note={complete ? `on ${formatPublicDate(source.retrievedAt, "long")}` : undefined} />
           <StatPair label="Founded" value={foundedYear} />
-          {seat ? <StatPair label="Headquarters" value={<Link href={`/country/${seat.slug}`}>{seat.name}</Link>} /> : null}
+          {seat ? <StatPair label="Headquarters" value={<IntentLink href={`/country/${seat.slug}`}>{seat.name}</IntentLink>} /> : null}
           <StatPair label="Kind" value={ORG_KIND[type]} />
         </StatPairs>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { Columns2 } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 
@@ -158,9 +158,9 @@ function Topics({ slug, country, topics, topicCount }: Pick<ConstitutionGuidePro
                 <a key={place} href={`#${place}`} data-close="" className="constitution-guide__place" aria-label={`${label}, place ${i + 2}`}>{i + 2}</a>
               ))}
             </span>
-            <Link href={constitutionReaderPath([slug], { topic: key })} className="constitution-guide__compare" aria-label={`Compare with other countries: ${label}`} title="Compare with other countries">
+            <IntentLink href={constitutionReaderPath([slug], { topic: key })} className="constitution-guide__compare" aria-label={`Compare with other countries: ${label}`} title="Compare with other countries">
               <Columns2 aria-hidden focusable="false" />
-            </Link>
+            </IntentLink>
           </>
         )}
       />

@@ -125,7 +125,7 @@ const countryColumn: Column<ReleaseCountry> = {
   id: "country",
   label: "Country",
   sortValue: ({ name }) => name,
-  cell: ({ slug, name }) => <Link href={`/country/${slug}`}>{name}</Link>,
+  cell: ({ slug, name }) => <Link href={`/country/${slug}`} prefetch={false}>{name}</Link>,
 };
 
 /**

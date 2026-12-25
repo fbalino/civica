@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import type { ReactNode } from "react";
 
 import { SeatChart } from "./figures";
@@ -83,7 +83,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
   const listed = partyList ? <p><a href={partyList}>The Factbook’s own list of seats by party</a> is in the Almanac.</p> : null;
   const differ = sizes.length > 0 ? <p>The sources do not count the same seats. {sizes.map((gap) => gapInWords(gap, sizesBy(gap.recorded?.id))).join(" ")}</p> : null;
   if (chambers.length === 0 && factbook.length === 0) return <CountrySection id="legislature" title="Legislature" absent={<>No source on record names a legislature for {name}.</>} />;
-  const more = <Link href={`/country/${slug}/civica-data#legislature`}>Parties and bills</Link>;
+  const more = <IntentLink href={`/country/${slug}/civica-data#legislature`}>Parties and bills</IntentLink>;
   const drawn = chambers.filter((chamber) => readChamber(chamber).problem === null && chamber.parties.some(({ remainder }) => !remainder));
   if (drawn.length === 0) {
     // An arc of empty seats says no more than its number.

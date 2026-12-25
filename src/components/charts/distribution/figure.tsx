@@ -32,7 +32,7 @@ export function tickFormat(format?: ValueFormat): ValueFormat {
 
 /** The first cell of a table row. Links live here, so the drawing stays one tab stop. */
 export function nameCell({ label, href }: { label: string; href?: string }): ReactNode {
-  return href ? <Link href={href}>{label}</Link> : label;
+  return href ? <Link href={href} prefetch={false}>{label}</Link> : label;
 }
 
 export const intervalText = ({ low, high }: { low: number; high: number }, format?: ValueFormat) =>

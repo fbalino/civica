@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { DataTable } from "@/components/editorial/DataTable";
 import { FigureSection } from "@/components/editorial/FigureSection";
@@ -117,7 +117,7 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
             <p>
               Seats on record here:{" "}
               {seats.map(({ slug, name }, i) => (
-                <span key={slug}>{i > 0 ? ", " : ""}<Link href={`/organizations/${slug}`}>{name}</Link></span>
+                <span key={slug}>{i > 0 ? ", " : ""}<IntentLink href={`/organizations/${slug}`}>{name}</IntentLink></span>
               ))}
               .
             </p>
@@ -149,7 +149,7 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
               sortValue: (m) => m.orgName,
               cell: (m) => (
                 <>
-                  {m.orgSlug ? <Link href={`/organizations/${m.orgSlug}`}>{m.orgName}</Link> : m.orgName}
+                  {m.orgSlug ? <IntentLink href={`/organizations/${m.orgSlug}`}>{m.orgName}</IntentLink> : m.orgName}
                   {m.orgFullName && m.orgFullName !== m.orgName ? <span className="data-more">{m.orgFullName}</span> : null}
                 </>
               ),

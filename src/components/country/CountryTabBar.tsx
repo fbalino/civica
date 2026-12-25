@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MessageSquareText } from "lucide-react";
@@ -83,9 +83,9 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
         </li>
         {tabs.map(({ href, label, active }) => (
           <li key={href}>
-            <Link href={href} aria-current={active ? "page" : undefined}>
+            <IntentLink href={href} aria-current={active ? "page" : undefined}>
               {label}
-            </Link>
+            </IntentLink>
           </li>
         ))}
         {pathname === base

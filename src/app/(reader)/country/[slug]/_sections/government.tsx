@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import type { ReactNode } from "react";
 
 import { LongText, Unfold } from "@/components/almanac/Unfold";
@@ -88,7 +88,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
     <CountrySection
       id="power"
       title="Government"
-      more={cabinet.length > 0 ? <Link href={`/country/${slug}/civica-data#leaders`}>Leaders in detail</Link> : undefined}
+      more={cabinet.length > 0 ? <IntentLink href={`/country/${slug}/civica-data#leaders`}>Leaders in detail</IntentLink> : undefined}
       absent={empty ? <>No source on record describes a government for {name}.</> : undefined}
     >
       {drawn ? (
@@ -148,7 +148,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
         <FigureSection
           id={COURTS_ID}
           title={constitution.length === 0 ? "Courts" : courts.length === 0 ? "Constitution" : "Courts and constitution"}
-          notes={constitution.length > 0 ? <p><Link href={`/country/${slug}/constitution`}>The constitution’s own page</Link></p> : undefined}
+          notes={constitution.length > 0 ? <p><IntentLink href={`/country/${slug}/constitution`}>The constitution’s own page</IntentLink></p> : undefined}
           source={source()}
         >
           <Unfold when="narrow" closedLabel="Read about them" openLabel="Fold them">

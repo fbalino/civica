@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import type { ReactNode } from "react";
 
 import { Unfold } from "@/components/almanac/Unfold";
@@ -26,7 +26,7 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
   const revised = bars.filter(({ intervalOfOtherEdition }) => intervalOfOtherEdition);
   const last = Math.max(...recent.flatMap(({ values }) => values.map(({ year }) => year)));
   return (
-    <CountrySection id="evidence" title="Evidence" more={<Link href={`/country/${slug}/civica-data#governance-evidence`}>More measures and downloads</Link>}>
+    <CountrySection id="evidence" title="Evidence" more={<IntentLink href={`/country/${slug}/civica-data#governance-evidence`}>More measures and downloads</IntentLink>}>
       <IndicatorPanels
         beside
         title={finding?.title ?? "What five publishers measure"}
@@ -64,7 +64,7 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
 
 /** "the Gaza Strip and the West Bank", each a link. */
 export const PlaceLinks = ({ places }: { places: readonly { href: string; label: string }[] }) =>
-  places.map(({ href, label }, i) => <span key={href}>{i > 0 ? (i === places.length - 1 ? " and " : ", ") : null}<Link href={href}>{label}</Link></span>);
+  places.map(({ href, label }, i) => <span key={href}>{i > 0 ? (i === places.length - 1 ? " and " : ", ") : null}<IntentLink href={href}>{label}</IntentLink></span>);
 
 /** The year of the first date in the Factbook's line on independence. */
 const yearOf = (independence: string | null) => Number(independence?.match(/\b(1[0-9]{3}|20\d\d)\b/)?.[1] ?? NaN);

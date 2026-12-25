@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { CountryFlag } from "@/components/CountryFlag";
 import { SourceDot } from "@/components/SourceDot";
@@ -37,7 +37,7 @@ export function ConstitutionPassageCard({ result: { passageId, jurisdiction, con
       </header>
       <div>
         <p className="constitution-search-result__article">
-          <Link href={readerUrl}>{title}</Link>
+          <IntentLink href={readerUrl}>{title}</IntentLink>
           {within || about ? <span>{within ?? about}</span> : null}
         </p>
         {excerpt ? (
@@ -51,9 +51,9 @@ export function ConstitutionPassageCard({ result: { passageId, jurisdiction, con
         )}
         <ul className="constitution-search-result__links">
           {passage.topicKeys.slice(0, TOPICS).map((topic) => (
-            <li key={topic}><Link href={constitutionReaderPath([jurisdiction.slug], { topic })}>Compare: {getTopicLabel(topic)}</Link></li>
+            <li key={topic}><IntentLink href={constitutionReaderPath([jurisdiction.slug], { topic })}>Compare: {getTopicLabel(topic)}</IntentLink></li>
           ))}
-          <li><Link href={citationUrl}>Cite this passage</Link></li>
+          <li><IntentLink href={citationUrl}>Cite this passage</IntentLink></li>
           <li>
             <a href={provenance.sourceUrl} target="_blank" rel="noreferrer">{provenance.sourceName}</a>,{" "}
             <a href={provenance.termsUrl} target="_blank" rel="noreferrer">{provenance.licenseId}</a>{" "}

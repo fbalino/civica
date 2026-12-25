@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { ClassMark } from "@/components/country/ClassMark";
 import { SeatStrip } from "@/components/charts/inline";
@@ -213,7 +214,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           lead={
             <p>
               Civica keeps every figure it collects, shows one by a written rule, and says why. This is how that
-              looks for one fact. <Link href={`/country/${example.country.slug}`}>The page on {example.country.name}</Link> has the others.
+              looks for one fact. <IntentLink href={`/country/${example.country.slug}`}>The page on {example.country.name}</IntentLink> has the others.
             </p>
           }
         >

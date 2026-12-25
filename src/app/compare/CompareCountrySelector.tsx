@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition, type CSSProperties } from "react";
 
@@ -62,7 +62,7 @@ export function CompareCountrySelector({ selected }: { selected: readonly Select
               <>
                 <div className="compare-slot__name">
                   <CountryFlag iso2={country.iso2} size={28} decorative />
-                  <Link href={`/country/${country.slug}`}>{country.name}</Link>
+                  <IntentLink href={`/country/${country.slug}`}>{country.name}</IntentLink>
                   <Button variant="quiet" size="sm" onClick={() => open(slugs.filter((slug) => slug !== country.slug), "")} aria-label={`Remove ${country.name}`}>
                     <X aria-hidden="true" />
                   </Button>

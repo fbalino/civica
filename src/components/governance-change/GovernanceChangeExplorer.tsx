@@ -291,7 +291,7 @@ function WindowResult({
               id: "country",
               label: "Country",
               sortValue: (row) => row.jurisdictionName,
-              cell: (row) => <Link href={`/country/${row.jurisdictionSlug}/civica-data#longitudinal`}>{row.jurisdictionName}</Link>,
+              cell: (row) => <Link href={`/country/${row.jurisdictionSlug}/civica-data#longitudinal`} prefetch={false}>{row.jurisdictionName}</Link>,
             },
             { id: "start", label: String(result.startYear), numeric: true, priority: 2, sortValue: (row) => row.startValue, cell: (row) => formatChartValue(row.startValue, format) },
             { id: "end", label: String(result.endYear), numeric: true, priority: 2, sortValue: (row) => row.endValue, cell: (row) => formatChartValue(row.endValue, format) },

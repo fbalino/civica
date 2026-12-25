@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { DataValueState } from "@/components/DataValueState";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
@@ -173,9 +173,9 @@ export function CivicaConditionsPanel({
               with governance or each other.
             </p>
           </div>
-          <Link className="conditions-country-link" href={releaseHref}>
+          <IntentLink className="conditions-country-link" href={releaseHref}>
             Explore release
-          </Link>
+          </IntentLink>
         </div>
       ) : null}
       {releaseStatus === "unavailable" ? (

@@ -118,7 +118,7 @@ export const actions: RegistryGroup = {
       name: "IntentLink",
       file: "src/components/IntentLink.tsx",
       purpose: "A link that fetches its page only when a reader reaches for it.",
-      rule: "For the header, the footer, and any other block of many links. Elsewhere use next/link. It looks like every other link.",
+      rule: "For the header and the footer, and for a link to a page that is first rendered when somebody asks for it, such as a country, a constitution, or an organization. A list of many such links uses next/link with prefetch off. Elsewhere use next/link. It looks like every other link.",
       examples: [{ state: "Default", show: <IntentLink href="/methodology">Methodology</IntentLink> }],
     },
   ],

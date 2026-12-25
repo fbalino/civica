@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { DataTable } from "@/components/editorial/DataTable";
 import { EmptyState, Note, Notice } from "@/components/editorial/Notice";
@@ -93,7 +94,7 @@ export function CompareConditions({
         not normalize, rank, or combine them here.{" "}
         {components.some((list) => list.some((component) => component.componentId === "hdi" && component.nativeValue !== null && isFiled(component))) ? <>{EARLIER_HDI_EDITION} </> : null}
         All figures are from{" "}
-        <Link href={conditionsReleasePath(release.release.releaseId)}>one release</Link>{" "}
+        <IntentLink href={conditionsReleasePath(release.release.releaseId)}>one release</IntentLink>{" "}
         with its own <Link href="/civica-conditions/methodology">codebook</Link>.
       </Note>
     </>

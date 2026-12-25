@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { Plus, X } from "lucide-react";
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 
@@ -190,9 +190,9 @@ function Passages({ slug, slugs, nameOf, topic, topicLabel, sourceRetrievedAt }:
             <CountryPassages key={each} entry={entry} />
           ) : (
             <section key={each} className="constitution-column">
-              <h3><Link href={constitutionReaderPath([each])}>{nameOf.get(each) ?? each}</Link></h3>
+              <h3><IntentLink href={constitutionReaderPath([each])}>{nameOf.get(each) ?? each}</IntentLink></h3>
               <p className="constitution-column__none">Civica’s index has no passage of this constitution on the topic. The index misses topics marked inside numbered clauses, so the text may still answer it.</p>
-              <Link href={constitutionReaderPath([each])}>Read the constitution</Link>
+              <IntentLink href={constitutionReaderPath([each])}>Read the constitution</IntentLink>
             </section>
           );
         })}
@@ -233,14 +233,14 @@ function CountryPassages({ entry: { slug, name, iso2, excerpts }, add }: {
           dangerouslySetInnerHTML={{ __html: ex.excerptHtml }}
         />
       </PassageText>
-      <Link href={constitutionReaderPath([slug], { anchorId: ex.sectionId ? constitutionSectionDomId(ex.sectionId) : undefined })}>Read it in the text</Link>
+      <IntentLink href={constitutionReaderPath([slug], { anchorId: ex.sectionId ? constitutionSectionDomId(ex.sectionId) : undefined })}>Read it in the text</IntentLink>
     </div>
   );
   return (
     <section className="constitution-column" data-arrives="">
       <h3>
         <CountryFlag iso2={iso2} size={18} decorative />
-        <Link href={constitutionReaderPath([slug])}>{name}</Link>
+        <IntentLink href={constitutionReaderPath([slug])}>{name}</IntentLink>
         {add ? (
           <Button size="sm" variant="quiet" onClick={add} aria-label={`Keep ${name} in the comparison`}>
             <Plus aria-hidden /> Keep

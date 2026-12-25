@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { MeasureRows, type Measure } from "@/components/charts/distribution";
 import { CivicaConditionsPanel } from "@/components/conditions/CivicaConditionsPanel";
@@ -103,7 +103,7 @@ export function CountryConditions({ slug, jurisdictionId, countryName, release, 
     <>
       <p>Each figure is its publisher&rsquo;s own, in the unit it is published in. Civica does not add them up.</p>
       {years.size > 0 ? <p>The line under a percentage runs from the lowest sovereign state to the highest in {joinWords([...years].sort().map(String))}{measures.some(({ id }) => DRAWN[id].scale) ? "; the one under an index is its whole scale" : ""}.</p> : null}
-      <p><Link href={conditionsReleasePath(release.release.releaseId)}>Every country in this release</Link></p>
+      <p><IntentLink href={conditionsReleasePath(release.release.releaseId)}>Every country in this release</IntentLink></p>
     </>
   );
   const source = (

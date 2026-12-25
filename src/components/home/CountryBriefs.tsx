@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { useId, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/editorial/Button";
@@ -41,7 +41,7 @@ export function CountryBriefs({ briefs }: { briefs: readonly Brief[] }) {
           <div className="briefs__country">
             <h3>
               <ClassMark color={classed?.color ?? null} round={classed?.round} />
-              <Link href={`/country/${slug}`}>{name}</Link>
+              <IntentLink href={`/country/${slug}`}>{name}</IntentLink>
             </h3>
             <p>{classed?.label ?? NO_REGIME_CLASS}</p>
             <Button variant="quiet" className="briefs__open" aria-expanded={open.has(slug)} aria-controls={`${base}${slug}`} aria-label={`Offices, legislature and next vote of ${name}`} onClick={() => toggle(slug)}>

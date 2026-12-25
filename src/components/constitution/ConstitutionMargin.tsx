@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { useMemo } from "react";
 
 import { useReadingPosition } from "@/hooks/useReadingPosition";
@@ -27,7 +27,7 @@ export function ConstitutionMargin({ slug, stops, parts, labels }: { slug: strin
           <ul>
             {about.topics.map((topic) => (
               <li key={topic}>
-                <Link href={constitutionReaderPath([slug], { topic })}>{labels[topic]}</Link>
+                <IntentLink href={constitutionReaderPath([slug], { topic })}>{labels[topic]}</IntentLink>
               </li>
             ))}
           </ul>

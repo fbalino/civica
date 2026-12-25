@@ -9,7 +9,7 @@
  * from country panels can deep-link via `#evt-...`.
  */
 
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { SourceDot } from "@/components/SourceDot";
 import {
   categoryLabel,
@@ -175,7 +175,7 @@ export function PulseEventDetailCard({
       ) : null}
 
       <p className="pulse-event__links">
-        <Link href={`/country/${event.country.slug}`}>{event.country.name} in the Atlas</Link>
+        <IntentLink href={`/country/${event.country.slug}`}>{event.country.name} in the Atlas</IntentLink>
         <a href={`#evt-${event.id}`}>Link to this event</a>
       </p>
     </Disclosure>

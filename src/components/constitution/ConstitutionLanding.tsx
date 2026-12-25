@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 
 import { SourceDot } from "@/components/SourceDot";
 import { Beeswarm } from "@/components/charts/distribution";
@@ -77,10 +77,10 @@ export function ConstitutionLanding({ countries, starts, sourceRetrievedAt }: Co
             <ul className="constitution-landing__topics">
               {questions.map(({ key, from }) => (
                 <li key={key}>
-                  <Link href={constitutionReaderPath(from.map(({ slug }) => slug), { topic: key })}>
+                  <IntentLink href={constitutionReaderPath(from.map(({ slug }) => slug), { topic: key })}>
                     {getTopicLabel(key)}
                     <span>{joinWords(from.map(({ name }) => inSentence(name))).replace(/^the /, "The ")}</span>
-                  </Link>
+                  </IntentLink>
                 </li>
               ))}
             </ul>

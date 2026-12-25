@@ -311,7 +311,7 @@ export default function ProvenanceCoveragePage() {
                 {
                   id: "country-or-area",
                   label: "Country or area",
-                  cell: (row) => <Link href={`/country/${row.id}`}>{row.label}</Link>,
+                  cell: (row) => <Link href={`/country/${row.id}`} prefetch={false}>{row.label}</Link>,
                   sortValue: (row) => row.label,
                 },
                 ...COVERAGE_COLUMNS,

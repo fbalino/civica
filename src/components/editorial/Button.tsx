@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import type { ComponentProps, ReactNode } from "react";
 
 interface ButtonLook {
@@ -28,10 +28,10 @@ export function Button({ children, variant = "primary", size = "md", arrow = fal
   if (props.href !== undefined) {
     const { href, download, ...rest } = props;
     return isPage(href) && download === undefined ? (
-      <Link className={classes} href={href} {...rest}>
+      <IntentLink className={classes} href={href} {...rest}>
         {children}
         {after}
-      </Link>
+      </IntentLink>
     ) : (
       <a className={classes} href={href} download={download} {...rest}>
         {children}

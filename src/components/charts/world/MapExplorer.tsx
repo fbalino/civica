@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { useRef, useState, type CSSProperties } from "react";
 
 import { Button } from "@/components/editorial/Button";
@@ -118,7 +118,7 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
             <>
               <div className="world-reading__name">
                 {band && swatch ? <KeySwatch {...swatch} /> : null}
-                {place.href ? <Link href={place.href}>{place.name}</Link> : place.name}
+                {place.href ? <IntentLink href={place.href}>{place.name}</IntentLink> : place.name}
               </div>
               <ReadoutRows rows={[...place.rows, ...(place.facts ?? [])]} />
               {place.note ? <p>{place.note}</p> : null}
