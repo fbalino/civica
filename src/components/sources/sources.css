@@ -101,7 +101,6 @@
     font-weight: var(--weight-head);
     letter-spacing: var(--track-head);
     color: var(--ink-1);
-    font-variant-numeric: tabular-nums;
   }
 
   .source-card__figure > b + span {
@@ -661,6 +660,15 @@
 
     .source-row > summary::after {
       content: none;
+    }
+  }
+
+  /* The filled one of the two is the figure on show. */
+  @media (forced-colors: active) {
+    :is(.source-pips, .source-figure__differs) > i:first-child {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: CanvasText;
     }
   }
 }

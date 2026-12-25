@@ -421,7 +421,8 @@
     }
   }
 
-  @media (max-width: 960px) {
+  /* Beside its words the world would have no room for its codes until here, so it takes the page. */
+  @media (max-width: 1279px) {
     .state-tiles {
       grid-template:
         "about" auto
@@ -432,6 +433,28 @@
 
     .state-tiles__key button:has(> .class-mark) {
       min-height: 2.75rem;
+    }
+  }
+
+  /* The tiles, and the lengths of the key, are the drawing. */
+  @media (forced-colors: active) {
+    .state-tile__mark,
+    .state-tiles__key button > i {
+      forced-color-adjust: none;
+    }
+
+    .state-tile__mark[data-empty] > .state-tile__fill {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    :is(.state-tile__mark[data-empty], [data-motion]) .state-tile__code {
+      color: CanvasText;
+    }
+
+    .state-tiles__key button:has(> .class-mark)[aria-pressed="true"] {
+      outline: var(--stroke) solid Highlight;
+      outline-offset: calc(-1 * var(--stroke));
     }
   }
 }

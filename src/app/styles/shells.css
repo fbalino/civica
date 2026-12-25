@@ -211,6 +211,12 @@
   box-shadow: inset 0 calc(-1 * var(--stroke)) var(--ink-1);
 }
 
+@media (forced-colors: active) {
+  .section-nav a[aria-current] {
+    border-bottom: var(--stroke) solid Highlight;
+  }
+}
+
 .section-nav a:focus-visible {
   outline-offset: calc(-1 * var(--stroke));
 }

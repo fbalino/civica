@@ -72,14 +72,18 @@ function measure(root: HTMLElement, ids: ReadonlySet<string>): { hits: HitBox[];
  * - the chart is one tab stop, a slider over its marks: arrows, Page Up and
  *   Down, Home and End move, Escape closes the readout. Only that slider has a
  *   role, so the words in the drawing stay ordinary text to a screen reader.
+ *   With one mark there is nowhere to move, so there is no slider: the title and
+ *   the words around the chart already say what that mark is.
  */
-export function ChartReadout({ label, marks, startAt, dimOthers = false, onLoad = false, children }: {
+export function ChartReadout({ label, marks, startAt, dimOthers = false, onLoad = false, linked = false, children }: {
   label: string;
   marks: readonly ChartMark[];
   /** Id of the mark the keyboard starts from. Default: the first. */
   startAt?: string;
   dimOthers?: boolean;
   onLoad?: boolean;
+  /** The table is on another page, behind a link, and not under the chart. */
+  linked?: boolean;
   children: ReactNode;
 }) {
   const interactive = useInteractive();
@@ -216,7 +220,7 @@ export function ChartReadout({ label, marks, startAt, dimOthers = false, onLoad 
         if (event.pointerType !== "touch") close();
       }}
     >
-      {interactive ? (
+      {interactive && marks.length > 1 ? (
         <>
           <div
             className="chart-reader"
@@ -237,8 +241,7 @@ export function ChartReadout({ label, marks, startAt, dimOthers = false, onLoad 
             onBlur={close}
           />
           <p id={hintId} className="sr-only">
-            Arrow keys move through {marks.length} {marks.length === 1 ? "mark" : "marks"}. Escape closes the reading. The same
-            data is in the table after the chart.
+            Arrow keys move through {marks.length} marks. Escape closes the reading. {linked ? "A link after the chart leads to the same data as a table." : "The same data is in the table after the chart."}
           </p>
         </>
       ) : null}

@@ -1,5 +1,5 @@
 import { IntentLink } from "@/components/IntentLink";
-import { useId } from "react";
+import { useId, type KeyboardEvent, type PointerEvent } from "react";
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
@@ -23,8 +23,15 @@ type SegmentedControlProps<T extends string> = {
  */
 export function SegmentedControl<T extends string>({ ariaLabel, labelShown = false, value, options, className, onChange, hrefFor }: SegmentedControlProps<T>) {
   const name = useId();
+  // Safari stops drawing the focus ring once an arrow key has moved the choice, so the set remembers how it is being used.
+  const keys = hrefFor
+    ? null
+    : {
+        onKeyDown: ({ currentTarget }: KeyboardEvent<HTMLElement>) => void (currentTarget.dataset.keys = ""),
+        onPointerDown: ({ currentTarget }: PointerEvent<HTMLElement>) => void delete currentTarget.dataset.keys,
+      };
   return (
-    <div className={className ? `segmented ${className}` : "segmented"} role={hrefFor ? "group" : "radiogroup"} aria-labelledby={name}>
+    <div className={className ? `segmented ${className}` : "segmented"} role={hrefFor ? "group" : "radiogroup"} aria-labelledby={name} {...keys}>
       <span id={name} className={labelShown ? "field__label" : "sr-only"}>
         {ariaLabel}
       </span>

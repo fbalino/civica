@@ -12,7 +12,7 @@ const figure = (page: Page, title: string | RegExp) => page.locator("figure.char
 const reader = (chart: Locator) => chart.getByRole("slider");
 const readout = (chart: Locator) => chart.locator(".chart-readout");
 
-const RULE_OF_LAW = "Rule of law: only Uruguay and Chile lie wholly above zero";
+const CHANGE = "Argentina rose most and Venezuela fell furthest in twenty years";
 const INCOME = "Guyana has by far the highest GDP per person in South America";
 const PANELS = "An invented country on five publishers’ own scales";
 const WORLD = "Most low-income states are in Africa";
@@ -37,7 +37,7 @@ const open = async (page: Page, form: string, title: string | RegExp) => {
 };
 
 test("a chart is one tab stop that says each mark and closes with Escape", async ({ page }) => {
-  const chart = (await open(page, "IntervalRows", RULE_OF_LAW));
+  const chart = (await open(page, "ChangeDumbbell", CHANGE));
   await expect(reader(chart)).toHaveCount(1);
   await expect(chart.locator('.chart-stage [tabindex="0"]')).toHaveCount(1);
   await reader(chart).focus();
@@ -49,6 +49,48 @@ test("a chart is one tab stop that says each mark and closes with Escape", async
   expect(await covered(chart)).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(readout(chart)).toHaveCount(0);
+});
+
+test("a chart with one mark offers no slider that would lead nowhere", async ({ page }) => {
+  const one = await open(page, "IntervalCurve", "Example: one country and the others its interval touches");
+  const all = figure(page, "Example: a whole world on one publisher’s scale");
+  await expect(reader(all)).toHaveCount(1);
+  await expect(reader(one)).toHaveCount(0);
+  await expect(one).not.toContainText("Arrow keys move through");
+  // A pointer still reads it.
+  await one.locator(".chart-dot").hover();
+  await expect(readout(one)).toHaveCount(1);
+});
+
+test("contrast themes keep the tiles, the lengths of the key, and what is chosen", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(partPath("StateTiles"));
+  const tiles = page.locator(".state-tiles").first();
+  const ground = (selector: string) => tiles.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+  const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  for (const mark of [".state-tile__mark:not([data-empty]) > .state-tile__fill", ".state-tiles__key button > i", ".class-mark:not([data-empty])", ".segmented__item:has(:checked)"]) {
+    expect(await ground(mark), mark).not.toBe(canvas);
+  }
+  expect(await ground(".segmented__item:not(:has(:checked))")).toBe(canvas);
+});
+
+test("the switch over a map shows where the keyboard is, before and after an arrow key", async ({ page }) => {
+  await page.goto(partPath("StateTiles"));
+  const choices = page.locator(".world-strip").getByRole("radio");
+  await waitForReactHydration(choices.first());
+  await page.locator(".world-strip input:checked").first().focus();
+  await page.keyboard.press("ArrowRight");
+  const ring = await page.evaluate(() => {
+    const item = document.activeElement?.closest(".segmented__item") as HTMLElement;
+    const strip = item.closest(".world-strip") as HTMLElement;
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(item);
+    const reach = parseFloat(outlineWidth) + parseFloat(outlineOffset);
+    return { outlineStyle, offset: parseFloat(outlineOffset), room: item.getBoundingClientRect().top - strip.getBoundingClientRect().top - reach };
+  });
+  // Outside the filled choice, and not cut off by the strip.
+  expect(ring.outlineStyle).toBe("solid");
+  expect(ring.offset).toBeGreaterThan(0);
+  expect(ring.room).toBeGreaterThanOrEqual(-1);
 });
 
 test("pointing at a withheld panel reads nobody else's data", async ({ page }) => {
@@ -76,7 +118,7 @@ test("a drawing waits until it is seen, builds once and leaves nothing hidden", 
 
 test("with reduced motion no drawing is held back", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(reader((await open(page, "IntervalRows", RULE_OF_LAW)))).toHaveCount(1);
+  await expect(reader((await open(page, "ChangeDumbbell", CHANGE)))).toHaveCount(1);
   await expect(page.locator('[data-motion="wait"]')).toHaveCount(0);
 });
 
