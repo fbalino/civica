@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import postcss from "postcss";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -108,6 +110,16 @@ test("result rows show whole party names and count one seat as one seat", () => 
   assert.match(markup, />159 seats</);
   assert.match(markup, />1 seat</);
   assert.doesNotMatch(markup, /vote-share measure/);
+
+  const name: Record<string, string> = {};
+  postcss
+    .parse(readFileSync("src/app/styles/routes/elections.css", "utf8"))
+    .walkRules(".elections-result__name", (rule) => {
+      rule.walkDecls((decl) => { name[decl.prop] = decl.value; });
+    });
+  assert.equal(name["overflow-wrap"], "anywhere");
+  assert.equal(name["text-overflow"], undefined);
+  assert.equal(name["white-space"], undefined);
 });
 
 test("the timeline counts past elections, not the whole record", () => {
