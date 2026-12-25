@@ -123,12 +123,13 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1px;
-    background: var(--color-surface-secondary);
     border-radius: var(--radius-sm);
     overflow: hidden;
   }
 
+  /* Each card draws its own hairline, so an unfilled last row stays blank. */
   .index-country-card {
+    box-shadow: 0 0 0 1px var(--color-surface-secondary);
     text-decoration: none;
     color: inherit;
     display: flex;
