@@ -42,6 +42,9 @@ release, or stored score changed. No methodology rule changed.
 - `queries-governance-evidence.ts` and `queries-pulse-v2.ts` give a place its
   corrected name. One name is corrected: the stored "The Dominican" reads
   "Dominican Republic", in the Governance Evidence file as well as on pages.
+- `queries-peer-grouping.ts`, `queries-pulse-v2.ts`, and Pulse's
+  `observability-live.ts` unwrap a raw database result through the same shared
+  helper as the Index readers. The helper changes neither the SQL nor the rows.
 - The Index, score, and history API routes import from the new modules. Their
   results are the same.
 
@@ -63,6 +66,15 @@ field.
 - The Civica Data tab places a country among all states, measure by measure. It
   prints no rank and marks the medians as Civica's. Its Government headline and
   its list of leaders read the two top posts by the rule of the country page.
+  Both also get the day of the cabinet roster, so an older roster does not list
+  someone in a post they left for one of the two highest. The memberships
+  section links to the Factbook's longer list in the Almanac.
+- `FactbookHeaderStrip.tsx` prints, beside GDP, the year of the figure and
+  whose dollars it counts.
+- On the comparison page and on a country's evidence page, a link to a country
+  loads its target when a reader points at it, not when it comes into view.
+- `methodology/page.tsx` and the Civica Data tab carry a comment that states the
+  page-cache rule. The cache period is the same.
 - `RankingsMatrix.tsx` shows one measure at a time. For a country a reader
   looks up, it prints a place on that publisher's measure, "by Civica's count".
   The earlier table printed no place. No Index score appears there.
@@ -72,6 +84,20 @@ field.
   classes and colors come from the chart kit.
 - `governance-evidence.ts` words one more uncertainty status: the publisher's
   file has no interval for this country.
+
+## Outside the inventory, but felt by protected files
+
+- **Database connection** (`src/lib/db/serverless.ts`, `src/lib/db/index.ts`):
+  one server process sends at most four requests at a time and repeats a request
+  only when the database refused it before running anything. The Index readers
+  and the Index import use this connection. Their SQL and the values they read
+  and write are the same.
+- **Indicator history** (`src/lib/indicators/borrowed-years.ts`): the V-Dem
+  Liberal Democracy Index leaves out the years in which Our World in Data gives
+  a country another state's values, such as Sudan's for South Sudan until 2010.
+  This reaches the country page, the Civica Data tab, the comparison page, and
+  the history download. The stored rows stay, and the Index scores do not read
+  this history.
 
 ## Words
 
