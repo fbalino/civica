@@ -204,7 +204,6 @@
     width: var(--s-8);
     height: var(--s-8);
     border: none;
-    border-radius: var(--radius-mark);
     background: transparent;
     color: var(--ink-2);
     font-size: var(--text-16);
@@ -228,7 +227,6 @@
     width: var(--s-8);
     height: var(--s-8);
     border: var(--hair) solid var(--ink-1);
-    border-radius: var(--radius-mark);
     background: transparent;
     cursor: pointer;
     display: grid;

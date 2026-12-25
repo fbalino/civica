@@ -28,7 +28,7 @@ export default function CivicaIndexStatusPage() {
   return (
     <MethodologyLayout items={sections}>
       <SmartBreadcrumbs />
-      <h1 className="editorial-page-title">Civica Index research status.</h1>
+      <h1 className="editorial-page-title">Civica Index research status</h1>
       <div className="editorial-page-meta">
         <span>Internal testing finished</span>
         <span>·</span>

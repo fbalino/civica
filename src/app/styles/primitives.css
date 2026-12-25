@@ -232,6 +232,7 @@
 /* Text — link-style CTA (the "Explore Factbook →" homepage feature link). */
 .btn--text {
   background: transparent;
+  text-decoration: underline;
   border-color: transparent;
   padding-left: 0;
   padding-right: 0;
@@ -240,7 +241,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .btn--text:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
   }
 }
 
@@ -398,6 +399,8 @@
 }
 
 .country-search input {
+  min-height: 0;
+  padding: 0;
   min-width: 0;
   width: 100%;
   border: 0;
@@ -688,6 +691,15 @@
   min-width: max-content;
 }
 
+/* A long name wraps instead of pushing the other columns off the screen. */
+.sortable-data-table td {
+  max-width: 22rem;
+}
+
+.editorial-data-table .editorial-meta {
+  margin: 0;
+}
+
 .sortable-data-table thead th {
   white-space: nowrap;
   vertical-align: bottom;
@@ -792,14 +804,12 @@
   width: 100%;
   min-width: 0;
   padding: 0 var(--s-4);
-  border: 1px solid var(--rule-hair);
-  background: var(--surface-page);
+  border: var(--hair) solid var(--rule-mid);
+  background: var(--surface-raised);
 }
 
 .editorial-search-field:focus-within {
   border-color: var(--ink-1);
-  box-shadow: 0 0 0 var(--s-half)
-    color-mix(in oklab, var(--ink-1) 18%, transparent);
 }
 
 .editorial-search-field__icon {
@@ -810,6 +820,7 @@
 }
 
 .editorial-search-field input {
+  padding: 0;
   width: 100%;
   min-width: 0;
   min-height: calc(var(--s-12) - var(--s-1));
@@ -914,6 +925,7 @@ legend.editorial-filter-label {
    `--md` is the larger size; the default is the small chip. Layout modifiers
    (`--heading-inline`, `--header-tag`) replace one-off inline styles. */
 .ui-chip {
+  letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--s-half);
@@ -976,14 +988,6 @@ legend.editorial-filter-label {
   display: inline-flex;
   gap: var(--s-1);
   align-items: center;
-}
-
-.editorial-filter-form select {
-  padding: var(--s-1) var(--s-2);
-  font-size: var(--text-14);
-  border: 1px solid var(--rule-hair);
-  background: var(--surface-page);
-  color: var(--ink-1);
 }
 
 .editorial-filter-form button {

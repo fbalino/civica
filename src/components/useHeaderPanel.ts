@@ -37,7 +37,8 @@ export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // An open list of results takes the first Escape for itself.
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       setOpenedOn(null);
       buttonRef.current?.focus();

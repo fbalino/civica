@@ -62,7 +62,6 @@ export default function LicensingPage() {
 
       <section id="rights-manifest" className="editorial-section">
         <SectionHeader
-          eyebrow={RIGHTS_MANIFEST_VERSION}
           title="Source and export rights registry"
           dek="Pending means the source stays out of public bulk downloads until its terms record is verified."
         />
@@ -106,7 +105,7 @@ export default function LicensingPage() {
           </tbody>
         </DataTable>
 
-        <SectionHeader eyebrow="Products" title="Bulk export decisions" />
+        <SectionHeader title="Bulk export decisions" />
         <DataTable>
           <thead>
             <tr>
@@ -126,7 +125,7 @@ export default function LicensingPage() {
           </tbody>
         </DataTable>
 
-        <SectionHeader eyebrow="Releases" title="Checked artifacts" />
+        <SectionHeader title="Checked artifacts" />
         <DataTable>
           <thead>
             <tr>
@@ -151,7 +150,6 @@ export default function LicensingPage() {
 
       <section id="source-licenses" className="editorial-section">
         <SectionHeader
-          eyebrow="Sources"
           title="Artifact-class license summary"
           dek="Civica keeps license and freshness metadata attached to source rows and reader-facing data points where that coverage exists today."
         />
@@ -180,7 +178,6 @@ export default function LicensingPage() {
 
       <section id="reuse" className="editorial-section">
         <SectionHeader
-          eyebrow="Reuse"
           title="How to reuse Civica data"
           dek="Treat provenance as part of the data, not decoration."
         />
@@ -211,7 +208,6 @@ export default function LicensingPage() {
 
       <section id="imagery" className="editorial-section">
         <SectionHeader
-          eyebrow="Imagery"
           title="Editorial images"
           dek="Civica's engravings and photographic treatments are AI-assisted editorial images, not documentary photographs or source evidence."
         />
@@ -227,7 +223,7 @@ export default function LicensingPage() {
           surface links back to this section.
         </p>
 
-        <SectionHeader eyebrow="Tools" title="How the imagery is made" />
+        <SectionHeader title="How the imagery is made" />
         <p>
           Assets are produced with AI image-generation tooling (Codex-driven
           generation), exported as source images, then converted to release WebP
@@ -244,7 +240,7 @@ export default function LicensingPage() {
           for the current format and workflow.
         </p>
 
-        <SectionHeader eyebrow="Records" title="What is and isn't retained" />
+        <SectionHeader title="What is and isn't retained" />
         <p>
           The{" "}
           <a
@@ -262,7 +258,7 @@ export default function LicensingPage() {
           A Git capture date is not presented as a generation date.
         </p>
 
-        <SectionHeader eyebrow="Quality" title="Review and correction" />
+        <SectionHeader title="Review and correction" />
         <p>
           Automated checks cover inventory, hashes, exact pairing, captions,
           format, dimensions, file bounds, color policy, manifest drift, and
@@ -275,7 +271,7 @@ export default function LicensingPage() {
           correct it.
         </p>
 
-        <SectionHeader eyebrow="Rights" title="Reuse rights" />
+        <SectionHeader title="Reuse rights" />
         <p>
           Display of these editorial images on Civica Atlas is authorized by
           Civica. Civica does not currently grant a separate license for
@@ -287,7 +283,6 @@ export default function LicensingPage() {
 
       <section id="code" className="editorial-section">
         <SectionHeader
-          eyebrow="Code"
           title="Repository"
           dek="Implementation details, issue tracking, and code reuse terms live with the public repository."
         />

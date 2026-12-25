@@ -125,7 +125,7 @@ export default async function PulseChangelogPage({
         }
       />
 
-      <EditorialPage width="wide">
+      <EditorialPage width="full">
         <Banner variant="warn">
           The Civica Pulse Beta is an experimental event ledger, not a live or
           continuous measure of governance change. The entries below reflect the

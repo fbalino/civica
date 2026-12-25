@@ -227,7 +227,7 @@ export function readCivicaMapPalette(
     ink: readVar(root, "--ink-1", fallback.ink),
     muted: readVar(root, "--ink-3", fallback.muted),
     rule: readVar(root, "--rule-hair", fallback.rule),
-    accent: readVar(root, "--ink-1", fallback.accent),
+    accent: readVar(root, "--rule-mid", fallback.accent),
     water: normalizeColorForMapLibre(fallback.water, fallback.water),
     green: normalizeColorForMapLibre(fallback.green, fallback.green),
     building: normalizeColorForMapLibre(fallback.building, fallback.building),
@@ -352,7 +352,7 @@ export function buildCivicaFlavor(
     // Buildings.
     buildings: building,
 
-    // Boundaries — accent (admin borders read as terracotta hairlines).
+    // Boundaries — accent (admin borders read as fine grey lines).
     boundaries: accent,
 
     // Roads: minor = rule hairlines, major/highway = accent, casings = paper so

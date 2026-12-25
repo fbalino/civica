@@ -55,7 +55,6 @@ export default async function WorldLeadersDirectoryPage() {
     >
       <section className="editorial-section">
         <SectionHeader
-          eyebrow="Atlas directory"
           title="Current principal officeholders"
           dek="Search and sort source-backed heads of state and heads of government. Missing portraits, dates, or records remain missing; they never imply that a country lacks a leader."
         />

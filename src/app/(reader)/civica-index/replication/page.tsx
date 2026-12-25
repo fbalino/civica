@@ -93,7 +93,6 @@ export default function ReplicationPage() {
 
         <section id="component-status" className="editorial-section">
           <SectionHeader
-            eyebrow="Replication"
             title="Component status"
             dek="Every component the eventual replication package needs, its current status, and what remains."
           />

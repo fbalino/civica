@@ -78,7 +78,7 @@ export default async function ElectoralSystemsPage() {
         }
       />
 
-      <div className="editorial-page editorial-page--full">
+      <div className="editorial-page">
         <Breadcrumbs items={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]} />
 
         <p className="elsys-intro">

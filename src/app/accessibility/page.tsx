@@ -17,10 +17,9 @@ export default function AccessibilityPage() {
         description="Civica Atlas is a public reference work; it should be usable by everyone and safe to report issues on. This page states our accessibility commitment, its current limits, and how to reach us — including a responsible-disclosure path for security researchers."
       />
 
-      <div className="editorial-page editorial-page--full">
+      <div className="editorial-page">
         <section className="editorial-section" aria-labelledby="a11y">
           <div className="editorial-section-header">
-            <span className="editorial-eyebrow">Accessibility</span>
             <h2 id="a11y">Our commitment and its current limits.</h2>
           </div>
           <p>
@@ -56,7 +55,6 @@ export default function AccessibilityPage() {
 
         <section className="editorial-section" aria-labelledby="browser-support">
           <div className="editorial-section-header">
-            <span className="editorial-eyebrow">Browser support</span>
             <h2 id="browser-support">Reader journeys and graceful fallback.</h2>
           </div>
           <p>
@@ -94,7 +92,6 @@ export default function AccessibilityPage() {
 
         <section className="editorial-section" aria-labelledby="security">
           <div className="editorial-section-header">
-            <span className="editorial-eyebrow">Responsible disclosure</span>
             <h2 id="security">Reporting a security issue.</h2>
           </div>
           <p>

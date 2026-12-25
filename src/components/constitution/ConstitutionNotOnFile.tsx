@@ -11,9 +11,8 @@ export function ConstitutionNotOnFile({
   indexedCount: number;
 }) {
   return (
-    <EditorialPage width="reference">
+    <EditorialPage width="full">
       <header className="constitution-page-header">
-        <div className="constitution-page-eyebrow">Constitutions</div>
         <h1 className="editorial-page-title">No constitution on file</h1>
       </header>
       <div className="constitution-empty-state">

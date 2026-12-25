@@ -697,11 +697,10 @@
     width: max-content;
     max-width: min(var(--chart-readout-width), 100%);
     padding: var(--s-2) var(--s-3);
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--ink-1);
+    background: var(--surface-tip);
     font-size: var(--text-13);
     line-height: var(--lead-small);
-    color: var(--ink-2);
+    color: var(--on-tip-2);
     pointer-events: none;
   }
 
@@ -711,7 +710,7 @@
   }
 
   .chart-readout__title {
-    color: var(--ink-1);
+    color: var(--on-tip);
     font-weight: var(--weight-head);
   }
 
@@ -734,7 +733,7 @@
 
   .chart-readout dd {
     margin: 0;
-    color: var(--ink-1);
+    color: var(--on-tip);
     font-weight: var(--weight-head);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

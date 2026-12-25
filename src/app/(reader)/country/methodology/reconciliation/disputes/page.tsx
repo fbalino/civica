@@ -90,7 +90,7 @@ export default async function PublicDisputesPage({
   }
 
   return (
-    <EditorialPage width="wide">
+    <EditorialPage width="full">
       <SmartBreadcrumbs />
 
       <h1 className="editorial-page-title">

@@ -67,7 +67,7 @@ export default async function ConstitutionPage() {
           iso3,
         }))}
       />
-      <EditorialPage width="reference">
+      <EditorialPage width="full">
         <ConstitutionLanding
           countries={countries}
           featuredTopics={featuredTopics}

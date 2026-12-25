@@ -364,20 +364,27 @@
   box-shadow: inset 0 calc(-1 * var(--stroke)) var(--ink-1);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1200px) {
+  .methodology-layout {
+    grid-template-columns: var(--rail-compact) minmax(0, 1fr);
+    column-gap: var(--s-10);
+  }
+}
+
+@media (max-width: 768px) {
   .methodology-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
   /* The contents fold into one sliding row, the same strip as elsewhere. */
-  .methodology-sidebar {
+  :is(.methodology-sidebar, .factbook-sidebar) {
     position: static;
     max-height: none;
     padding: 0;
     overflow: visible;
   }
 
-  .methodology-sidebar .reader-sidebar-list {
+  :is(.methodology-sidebar, .factbook-sidebar) .reader-sidebar-list {
     display: flex;
     gap: var(--s-6);
     border-top: 0;
@@ -386,7 +393,7 @@
     scrollbar-width: none;
   }
 
-  .methodology-sidebar .reader-sidebar-link {
+  :is(.methodology-sidebar, .factbook-sidebar) .reader-sidebar-link {
     padding-block: var(--s-3);
     border-bottom: 0;
     white-space: nowrap;

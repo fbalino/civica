@@ -287,7 +287,7 @@
     gap: var(--s-8);
     max-width: var(--page);
     margin: 0 auto;
-    padding: var(--s-8) var(--s-6);
+    padding: var(--s-8) var(--margin);
     padding-bottom: 120px; /* clearance for the docked Civica AI drawer */
   }
 
@@ -313,21 +313,8 @@
     border-bottom: 0;
   }
 
-  /* Numbered chapter header — eyebrow ("01 · Civica Index") + serif title, in the
-   * same register the Factbook tab uses to announce its numbered sections. */
   .civica-data-section-header {
     margin-bottom: var(--s-6);
-  }
-
-  .civica-data-section-eyebrow {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-1);
-    margin: 0 0 var(--s-2);
-  }
-
-  .civica-data-section-num {
-    font-variant-numeric: tabular-nums;
   }
 
   .civica-data-section-title {
@@ -445,13 +432,6 @@
     .civica-data-body {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-6);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .civica-data-body {
-      padding: var(--s-4) var(--s-3);
-      padding-bottom: 120px;
     }
   }
 

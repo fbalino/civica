@@ -47,7 +47,6 @@
     display: inline-block;
     width: 12px;
     height: 3px;
-    border-radius: var(--radius-mark);
     flex: none;
   }
 
@@ -133,7 +132,6 @@
     display: inline-block;
     width: 10px;
     height: 3px;
-    border-radius: var(--radius-mark);
   }
 
   .indicator-trend-tip-label {

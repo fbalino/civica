@@ -182,7 +182,6 @@ export function PulseChangelogFilterClient({
       </div>
 
       <div className="editorial-results-header-block">
-        <span className="editorial-eyebrow">Events</span>
         <h2 className="editorial-results-title">
           {events.length === 0 && query.page === 1
             ? "No events match these filters"

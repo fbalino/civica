@@ -358,7 +358,6 @@
   .lead-tl-track {
     position: relative;
     height: var(--s-2);
-    border-radius: var(--radius-mark);
     background: color-mix(in oklab, var(--ink-1) 6%, transparent);
     overflow: hidden;
   }
@@ -368,7 +367,6 @@
     top: 0;
     bottom: 0;
     right: 0;
-    border-radius: var(--radius-mark);
     background: var(--lead-accent, var(--accent));
     min-width: 3px;
   }

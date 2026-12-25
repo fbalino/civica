@@ -33,8 +33,9 @@
   --text-40: 2.5rem;
   --text-56: 3.5rem;
   --text-88: 5.5rem;
-  /* A country's name, the largest thing on the site. */
+  /* A country's name, the largest thing on the site, and the height it may fill. */
   --text-poster: 15.5rem;
+  --poster-block: 22rem;
 
   --weight-text: 400;
   --weight-label: 500;

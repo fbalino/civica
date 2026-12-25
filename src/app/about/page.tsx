@@ -136,7 +136,7 @@ export default async function AboutPage() {
       />
 
       <div
-        className="editorial-page editorial-page--wide"
+        className="editorial-page"
         style={{
           paddingTop: "var(--s-16)",
           paddingBottom: "var(--s-16)",
@@ -201,7 +201,7 @@ export default async function AboutPage() {
             <h3
               style={{
                 fontSize: "var(--text-18)",
-                fontWeight: "var(--weight-text)",
+                fontWeight: "var(--weight-head)",
                 margin: 0,
                 color: "var(--ink-1)",
               }}
@@ -240,7 +240,7 @@ export default async function AboutPage() {
             <h3
               style={{
                 fontSize: "var(--text-18)",
-                fontWeight: "var(--weight-text)",
+                fontWeight: "var(--weight-head)",
                 margin: 0,
                 color: "var(--ink-1)",
               }}
@@ -280,7 +280,7 @@ export default async function AboutPage() {
             <h3
               style={{
                 fontSize: "var(--text-18)",
-                fontWeight: "var(--weight-text)",
+                fontWeight: "var(--weight-head)",
                 margin: 0,
                 color: "var(--ink-1)",
               }}
@@ -380,7 +380,7 @@ export default async function AboutPage() {
                 <h3
                   style={{
                     fontSize: "var(--text-18)",
-                    fontWeight: "var(--weight-text)",
+                    fontWeight: "var(--weight-head)",
                     margin: 0,
                     color: "var(--ink-1)",
                   }}

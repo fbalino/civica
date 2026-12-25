@@ -128,7 +128,7 @@ export default async function MethodologyPage() {
   return (
     <MethodologyLayout items={sidebarItems}>
       <SmartBreadcrumbs />
-      <h1 className="editorial-page-title">The Civica Index methodology.</h1>
+      <h1 className="editorial-page-title">The Civica Index methodology</h1>
       <div className="editorial-page-meta">
         <span>Beta — methodology in active development</span>
         <span>·</span>

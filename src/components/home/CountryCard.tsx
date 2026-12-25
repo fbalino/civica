@@ -76,7 +76,7 @@ export function CountryCard({
             ) : null}
             {incomeGroup ? (
               <span className="country-card-chip">
-                <Chip variant="sage">{incomeGroup}</Chip>
+                <Chip>{incomeGroup}</Chip>
               </span>
             ) : null}
           </div>

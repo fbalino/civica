@@ -65,7 +65,7 @@ export default function BlogIndex() {
       <div className="record-page">
         <header className="record-masthead">
           <h1 className="record-nameplate">
-            The Record<span className="record-dot">.</span>
+            The Record
           </h1>
           <p className="record-tag">
             Notes from the chambers — a letter from the Civica desk.
@@ -95,7 +95,7 @@ export default function BlogIndex() {
             })}
           </div>
           <h1 className="record-nameplate">
-            The Record<span className="record-dot">.</span>
+            The Record
           </h1>
           <div className="record-masthead-vol">
             {posts.length} {posts.length === 1 ? "Article" : "Articles"}
@@ -167,7 +167,6 @@ export default function BlogIndex() {
         {rest.length > 0 && (
           <>
             <div className="record-sec-head">
-              <span className="record-sec-ey">&sect; 01</span>
               <h2 className="record-sec-title">More from the desk</h2>
             </div>
             <div className="record-stories">
@@ -216,7 +215,6 @@ export default function BlogIndex() {
           <div className="record-two-col">
             <div>
               <div className="record-sec-head" style={{ marginTop: 0 }}>
-                <span className="record-sec-ey">&sect; 02</span>
                 <h2 className="record-sec-title">In the margins</h2>
               </div>
               <div className="record-list">
@@ -279,9 +277,7 @@ export default function BlogIndex() {
               <div className="record-sidebar-block">
                 <h5 className="record-sidebar-heading">Colophon</h5>
                 <p className="record-sidebar-colophon">
-                  Set in <strong>Newsreader</strong> and <strong>Archivo</strong>.
-                  Published in warm paper and starless dark.
-                  Letterpress-inspired, web-native.
+                  Set in <strong>Civica Grotesk</strong>, drawn from Overused Grotesk.
                 </p>
               </div>
             </aside>

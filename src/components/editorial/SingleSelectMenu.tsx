@@ -180,8 +180,8 @@ export function SingleSelectMenu({
           justifyContent: "space-between",
           gap: "var(--s-3)",
           padding: "var(--s-2) var(--s-3)",
-          border: "1px solid var(--rule-hair)",
-          background: "var(--surface-sunken)",
+          border: "var(--hair) solid var(--rule-mid)",
+          background: "var(--surface-raised)",
           color: "var(--ink-1)",
           fontSize: "var(--text-14)",
           fontVariantNumeric: tabularNums ? "tabular-nums" : "normal",
@@ -202,7 +202,7 @@ export function SingleSelectMenu({
           aria-hidden="true"
           style={{
             color: "var(--ink-3)",
-            transition: "transform 140ms ease",
+            transition: "transform var(--duration-quick) var(--ease-out)",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
           }}
         >

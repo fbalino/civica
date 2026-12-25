@@ -10,6 +10,7 @@ import { ConstitutionExplorerShell } from "@/components/constitution/Constitutio
 import { ConstitutionFooter } from "@/components/constitution/ConstitutionFooter";
 import { ConstitutionNotOnFile } from "@/components/constitution/ConstitutionNotOnFile";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { getTopicTaxonomy } from "@/lib/constitute/topics";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { getConstitutionWithArticles } from "@/lib/db/queries-constitution";
@@ -88,9 +89,9 @@ export default async function ConstitutionReaderPage({ params }: Props) {
   const { categories, leaves } = getTopicTaxonomy();
 
   return (
-    <EditorialPage width="reference">
+    <EditorialPage width="full">
       <header className="constitution-page-header">
-        <div className="constitution-page-eyebrow">Constitution Explorer</div>
+        <Breadcrumbs items={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]} />
         <h1 className="editorial-page-title">
           {constitution.name}
           <span className="constitution-page-title-sub">

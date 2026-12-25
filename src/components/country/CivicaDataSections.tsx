@@ -85,16 +85,9 @@ export function CivicaDataSections({
 
   return (
     <div className="civica-data-main">
-      {items.map((item, idx) => (
+      {items.map((item) => (
         <section key={item.id} id={item.id} className="civica-data-section">
           <header className="civica-data-section-header">
-            <p className="civica-data-section-eyebrow">
-              <span className="civica-data-section-num">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-              <span aria-hidden> · </span>
-              {item.label}
-            </p>
             <h2 className="civica-data-section-title">{item.label}</h2>
           </header>
           {item.content}

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
-import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import "@/app/styles/routes/not-found.css";
 
 export const metadata: Metadata = {
@@ -48,18 +47,6 @@ const DESTINATIONS: ReadonlyArray<{
   },
 ];
 
-/* The compass spot-engraving resolves one active-theme asset at a time. */
-function CompassEngraving() {
-  return (
-    <div className="not-found__engraving" aria-hidden="true">
-      <ThemedDecorativeImage
-        src="/engravings/spot-compass.webp"
-        darkSrc="/engravings/spot-compass-dark.webp"
-      />
-    </div>
-  );
-}
-
 // The root not-found boundary is serialized into the RSC payload of every
 // page (Next passes it to the root layout router as the 404 fallback), so it
 // must stay small: the country search reads the shared jurisdiction
@@ -67,19 +54,9 @@ function CompassEngraving() {
 export default function NotFound() {
   return (
     <div className="editorial-page not-found">
-      <div>
-        <CompassEngraving />
-      </div>
+      <h1>This page is off the map</h1>
 
-      <p className="editorial-eyebrow not-found__eyebrow">
-        Error 404 · Terra incognita
-      </p>
-
-      <h1 className="not-found__title">
-        This page is off the map.
-      </h1>
-
-      <p className="not-found__dek">
+      <p className="editorial-page-subtitle">
         This address isn&rsquo;t in the atlas. It may have moved when routes
         were consolidated, or never existed.
       </p>
@@ -100,7 +77,7 @@ export default function NotFound() {
           id="not-found-destinations"
           className="not-found__destinations-title"
         >
-          Places to pick up the trail
+          Try one of these
         </h2>
         <ul className="not-found__grid">
           {DESTINATIONS.map((destination) => (
@@ -119,7 +96,7 @@ export default function NotFound() {
       </section>
 
       <p className="not-found__note">
-        Convinced this page should exist? <Link href="/contact">Tell us.</Link>
+        Should this page exist? <Link href="/contact">Tell us.</Link>
       </p>
     </div>
   );

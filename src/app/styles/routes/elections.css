@@ -14,16 +14,6 @@
   /* ============================================================
      Government type row (hub page country list)
      ============================================================ */
-  .cv-select {
-    font-weight: var(--weight-text);
-    font-size: var(--text-14);
-    padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-sunken);
-    color: var(--ink-1);
-    min-width: 200px;
-  }
-
   /* ============================================================
      Country Index — Atlas-style redesign
      ============================================================ */
@@ -458,13 +448,11 @@
   .elsys-bar-track {
     height: 8px;
     background: var(--rule-hair);
-    border-radius: var(--radius-mark);
     overflow: hidden;
   }
 
   .elsys-bar-fill {
     height: 100%;
-    border-radius: var(--radius-mark);
   }
 
   /* District grid — small squares labelled by winning party (FPTP illustration) */
@@ -625,6 +613,7 @@
   .elections-exports {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--s-2);
     margin-bottom: var(--s-6);
   }
@@ -638,11 +627,6 @@
     margin-bottom: var(--s-8);
     padding-top: var(--s-6);
     border-top: 1px solid var(--rule-hair);
-  }
-  .cv-select.elections-region-select {
-    min-width: 140px;
-    padding: var(--s-2) var(--s-8) var(--s-2) calc(var(--s-3) + var(--s-half));
-    font-size: var(--text-12);
   }
   .elections-type-chip[aria-pressed="true"] {
     background: var(--accent);

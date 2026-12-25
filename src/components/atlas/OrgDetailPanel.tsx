@@ -136,7 +136,6 @@ export function OrgDetailPanel({
 
   const foundedLine = o.foundedYear ? `FOUNDED ${o.foundedYear}` : null;
   const hqLine = o.hqCountry ? `HQ ${o.hqCountry.toUpperCase()}` : null;
-  const eyebrowTail = [foundedLine, hqLine].filter(Boolean).join(" · ");
   const membershipMapTitle = `${o.name} current membership map`;
   const membershipMapDescription = isComplete
     ? `All ${highlightedCount} members as of ${checkedOn} are highlighted. The member list below gives each country, its join year and role where recorded, and withdrawn memberships.`
@@ -158,10 +157,6 @@ export function OrgDetailPanel({
           {o.name.slice(0, 3)}
         </div>
         <div>
-          <div className="eyebrow">
-            {typeLabel.toUpperCase()} &middot; {o.slug.toUpperCase()}
-            {eyebrowTail ? <> &middot; {eyebrowTail}</> : null}
-          </div>
           <h1>{o.name}</h1>
           <div className="full">{o.fullName}</div>
           {o.description ? <div className="desc">{o.description}</div> : null}
@@ -179,7 +174,7 @@ export function OrgDetailPanel({
               <b>{o.foundedYear}</b>
             </>
           ) : null}
-          {o.hqCountry ? <span>HQ {o.hqCountry.toUpperCase()}</span> : null}
+          {o.hqCountry ? <span>{hqLine}</span> : null}
         </div>
       </div>
 

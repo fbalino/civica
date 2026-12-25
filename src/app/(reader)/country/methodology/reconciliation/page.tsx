@@ -196,7 +196,6 @@ export default async function ReconciliationMethodologyPage() {
 
       <section className="editorial-section" id="what-this-is">
         <SectionHeader
-          eyebrow="Overview"
           title="What this is"
           dek="A rule-based system for picking one canonical value per country fact when multiple sources disagree."
         />

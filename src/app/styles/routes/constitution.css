@@ -5,12 +5,6 @@
     padding: var(--s-8) 0 var(--s-6);
   }
 
-  .constitution-page-eyebrow {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin-bottom: var(--s-2);
-  }
-
   .constitution-page-title-sub {
     font-weight: var(--weight-head);
     font-size: var(--text-28);
@@ -120,7 +114,6 @@
     background: transparent;
     color: var(--ink-3);
     cursor: pointer;
-    border-radius: var(--radius-mark);
   }
 
   .constitution-country-chip__x:hover {
@@ -415,7 +408,6 @@
   .constitution-reader-body {
     min-width: 0;
     font-size: var(--text-18);
-    font-weight: var(--weight-head);
     line-height: var(--lead-text);
     color: var(--ink-1);
   }
@@ -444,7 +436,7 @@
   .constitution-reader-body > :where(section) h2,
   .constitution-reader-body > :where(section) h3,
   .constitution-reader-body > :where(section) h4 {
-    font-weight: var(--weight-text);
+    font-weight: var(--weight-head);
     line-height: var(--lead-snug);
     color: var(--ink-1);
     margin: var(--s-4) 0 var(--s-2);
@@ -1118,7 +1110,7 @@
   .constitution-search-results__summary h2 {
     margin: 0 0 var(--s-1);
     font-size: var(--text-22);
-    font-weight: var(--weight-text);
+    font-weight: var(--weight-head);
     color: var(--ink-1);
   }
 

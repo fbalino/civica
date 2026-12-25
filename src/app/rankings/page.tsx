@@ -58,7 +58,7 @@ export default async function RankingsPage() {
         }
       />
 
-      <div className="editorial-page editorial-page--full">
+      <div className="editorial-page">
         {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
         <Banner variant="info">
           Each column orders countries by one named source, shown under its

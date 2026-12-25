@@ -413,7 +413,7 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
             id="outcomes-detail-title"
             style={{
               fontSize: "var(--text-22)",
-              fontWeight: "var(--weight-text)",
+              fontWeight: "var(--weight-head)",
               color: "var(--ink-1)",
               lineHeight: "var(--lead-head)",
               margin: 0,

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Banner } from "@/components/editorial/Banner";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { Button } from "@/components/editorial/Button";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
 import { getCountrySourceDates } from "@/lib/db/queries-country-source-dates";
@@ -54,12 +55,14 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
 
   return (
     <div className="editorial-tool-page">
-      <span className="editorial-eyebrow">
-        <Link href="/governance-evidence">Governance Evidence</Link> ·
-        source-native view
-      </span>
+      <Breadcrumbs
+        items={[
+          { label: "Governance evidence", href: "/governance-evidence" },
+          { label: evidence.country.name },
+        ]}
+      />
       <h1 className="editorial-tool-title">
-        What the established sources report.
+        What the established sources report
       </h1>
       <p className="editorial-tool-dek">
         Five published observations, kept on their own scales. Civica does not
@@ -73,12 +76,9 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
       />
       <section className="editorial-section" aria-labelledby="evidence-country">
         <div className="editorial-section-header">
-          <span className="editorial-eyebrow">
-            Reference year {evidence.year}
-          </span>
           <h2 id="evidence-country">
             <CountryFlag iso2={evidence.country.iso2} size={28} />{" "}
-            {evidence.country.name}
+            {evidence.country.name}, {evidence.year}
           </h2>
           <p>
             Release <code>{evidence.releaseId}</code>.{" "}

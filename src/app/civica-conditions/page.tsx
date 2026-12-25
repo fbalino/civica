@@ -31,7 +31,7 @@ export default async function CivicaConditionsPage() {
   return (
     <>
       <ConditionsReleaseExplorer release={release} />
-      <div className="editorial-page editorial-page--full">
+      <div className="editorial-page">
         <ResearchArtifactPolicyLinks anchors={["known-limitations", "corrections"]} />
       </div>
     </>

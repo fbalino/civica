@@ -2,28 +2,15 @@ import type { ReactNode } from "react";
 
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 
-type EditorialWidth = "narrow" | "wide" | "full" | "reference";
+type EditorialWidth = "text" | "full";
 
 interface EditorialPageProps {
   children: ReactNode;
   /**
-   * Layout width. Maps to the global modifier classes defined in
-   * `src/app/styles/shells.css`:
-   *   narrow → --width-text (short-form editorial / blog posts)
-   *   wide   → --page (changelog/list surfaces)
-   *   full   → --page (atlas-scale layouts, no sidebar)
-   *   reference → --page + gutters (multi-pane references)
-   *
-   * IMPORTANT — read DESIGN.md before picking a width. Methodology
-   * pages do NOT use any of these widths; they use
-   * `<EditorialPage className="methodology-layout">` paired with a
-   * `<ReaderSidebar>` and an `<article className="methodology-content">`.
-   * This component's width prop is for non-methodology editorial pages
-   * only. See DESIGN.md → "Picking the layout" for the decision table.
-   *
-   * Do not default to "narrow" because prose is long. Long methodology
-   * prose still uses the methodology-layout. The narrow column is for
-   * short-form editorial / blog posts.
+   * Both sit on the page grid. "text" keeps the whole column at reading
+   * width, for a page that is only prose; "full" lets tables and figures use
+   * the grid while paragraphs keep their measure. Documents with contents on
+   * the left use `<MethodologyLayout>` instead. DESIGN.md, "Picking the layout".
    */
   width?: EditorialWidth;
   /**
@@ -42,22 +29,14 @@ interface EditorialPageProps {
 
 export function EditorialPage({
   children,
-  width = "narrow",
+  width = "text",
   className,
   breadcrumbs,
   title,
   meta,
   footer,
 }: EditorialPageProps) {
-  const widthClass =
-    width === "reference"
-      ? " editorial-page--reference"
-      : width === "wide"
-      ? " editorial-page--wide"
-      : width === "full"
-        ? " editorial-page--full"
-        : "";
-  const wrapClass = className ?? `editorial-page${widthClass}`;
+  const wrapClass = className ?? `editorial-page${width === "text" ? " editorial-page--text" : ""}`;
 
   return (
     <div className={wrapClass}>

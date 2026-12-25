@@ -120,7 +120,6 @@ export default async function CountryConstitutionTab({
             className="editorial-section"
             aria-labelledby="constitution-heading"
           >
-            <span className="editorial-eyebrow">Constitution</span>
             <h2 id="constitution-heading">
               {unavailable ? "Temporarily unavailable" : "Not yet indexed"}
             </h2>
@@ -191,7 +190,6 @@ export default async function CountryConstitutionTab({
           className="editorial-section country-constitution-section"
           aria-labelledby="constitution-heading"
         >
-          <span className="editorial-eyebrow">Constitution</span>
           <h2 id="constitution-heading">Full constitutional text</h2>
           {/* Rendered on the server: the year line, SourceDot and Constitute
               attribution, then the full text as one sanitized HTML body. The

@@ -1,39 +1,25 @@
 @layer routes {
-  /* Glossary page — scoped styles.
-   *
-   * Custom layout for /glossary: a serif title block, a sticky A–Z index strip
-   * with scroll-spy, and alphabetically grouped term entries in a two-column grid
-   * that collapses to one column on mobile.
-   *
-   * Token-only: colours via var(--color-*), spacing via var(--space-*), radii via
-   * var(--radius-*), shadows via var(--shadow-hard*), serif via var(--font-heading),
-   * body via var(--font-body). No hardcoded hex/rgb/px magic numbers in component
-   * code. Light + dark safe (all tokens flip with data-theme="dark").
-   */
+  /* /glossary: an A to Z strip that stays at the top, and terms by letter. */
   .glossary-page {
-    max-width: 960px;
+    max-width: var(--page);
     margin: 0 auto;
-    padding: 0 var(--s-6);
+    padding: 0 var(--margin);
   }
 
   /* ── Sticky A–Z index strip ──────────────────────────────────── */
   .glossary-azbar {
     position: sticky;
-    /* sits just under the global sticky site header */
-    top: var(--bar);
+    top: 0;
     z-index: var(--z-sticky);
-    background: color-mix(in oklab, var(--surface-page) 92%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-top: 1px solid var(--rule-hair);
+    background: var(--surface-page);
     border-bottom: 1px solid var(--rule-hair);
     margin-bottom: var(--s-2);
   }
 
   .glossary-azbar-inner {
-    max-width: 960px;
+    max-width: var(--page);
     margin: 0 auto;
-    padding: var(--s-3) var(--s-6);
+    padding: var(--s-2) var(--margin);
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-half);
@@ -43,21 +29,18 @@
     font-size: var(--text-13);
     font-weight: var(--weight-head);
     color: var(--ink-3);
-    width: 26px;
-    height: 26px;
+    min-width: var(--s-8);
+    height: var(--s-10);
     display: flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    transition:
-      color 0.12s ease,
-      background-color 0.12s ease;
   }
 
   .glossary-azbar a:hover {
     color: var(--ink-1);
     text-decoration: none;
-    background: color-mix(in oklab, var(--ink-1) 10%, transparent);
+    background: var(--surface-sunken);
   }
 
   .glossary-azbar a.is-active {
@@ -76,16 +59,15 @@
   }
 
   .glossary-lettergroup {
-    margin-bottom: var(--s-4);
+    margin-bottom: var(--s-10);
   }
 
   .glossary-letterhead {
     display: flex;
     align-items: baseline;
     gap: var(--s-4);
-    padding: var(--s-6) 0 var(--s-3);
-    border-bottom: 1px solid var(--rule-hair);
-    margin-bottom: var(--s-1);
+    padding: var(--s-4) 0 0;
+    border-top: var(--hair) solid var(--ink-1);
   }
 
   .glossary-letterhead-big {
@@ -103,20 +85,13 @@
 
   .glossary-terms {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-2) var(--s-12);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--s-2) var(--s-10);
     padding-top: var(--s-3);
   }
 
   .glossary-term {
     padding: var(--s-4) 0;
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  /* The first row (two columns) sits flush under the letterhead rule. */
-  .glossary-term:nth-child(1),
-  .glossary-term:nth-child(2) {
-    border-top: 0;
   }
 
   .glossary-term h3 {
@@ -158,7 +133,6 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
     text-decoration-color: var(--rule-hair);
-    transition: color 0.12s ease;
   }
 
   .glossary-source a:hover {
@@ -166,63 +140,11 @@
     text-decoration-color: currentColor;
   }
 
-  /* ── Tinted category tag (mirrors the canonical <Chip> recipe) ── */
-  .glossary-tag {
-    display: inline-flex;
-    align-items: center;
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    line-height: var(--lead-head);
-    padding: var(--s-half) var(--s-2);
-    margin-left: var(--s-2);
-    vertical-align: middle;
-    background: color-mix(in oklab, var(--ink-1) 16%, var(--surface-page));
-    border: var(--hair) solid color-mix(in oklab, var(--ink-1) 32%, transparent);
-    color: var(--ink-1);
-  }
-
-  .glossary-tag--sage {
-    background: color-mix(in oklab, var(--status-success) 16%, var(--surface-page));
-    border-color: color-mix(in oklab, var(--status-success) 32%, transparent);
-    color: var(--ink-1);
-  }
-
-  .glossary-tag--blue {
-    background: color-mix(in oklab, var(--status-info) 16%, var(--surface-page));
-    border-color: color-mix(in oklab, var(--status-info) 32%, transparent);
-    color: var(--ink-1);
-  }
-
-  .glossary-tag--sand {
-    background: color-mix(in oklab, var(--status-warning) 16%, var(--surface-page));
-    border-color: color-mix(in oklab, var(--status-warning) 32%, transparent);
-    color: var(--ink-1);
-  }
-
-  .glossary-tag--rose {
-    background: color-mix(in oklab, var(--status-danger) 16%, var(--surface-page));
-    border-color: color-mix(in oklab, var(--status-danger) 32%, transparent);
-    color: var(--ink-1);
-  }
-
   /* ── Mobile ──────────────────────────────────────────────────── */
   @media (max-width: 768px) {
-    .glossary-page {
-      padding: 0 var(--s-4);
-    }
-    .glossary-azbar-inner {
-      padding: var(--s-2) var(--s-4);
-    }
     .glossary-terms {
       grid-template-columns: 1fr;
       gap: 0;
-    }
-    /* one column: only the very first term sits flush; the rest get a rule */
-    .glossary-term:nth-child(2) {
-      border-top: 1px solid var(--rule-hair);
-    }
-    .glossary-term:nth-child(1) {
-      border-top: 0;
     }
   }
 }

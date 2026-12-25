@@ -130,7 +130,7 @@ export async function HomeGrid() {
       <section className="home-feature">
         <div className="home-feature-main">
           <h2 className="home-feature-title">
-            Start with a country. See its institutions, leaders, and source-linked facts.
+            Start with a country. See its institutions, leaders, and source-linked facts
           </h2>
           <p className="home-feature-desc">
             Each profile brings together government structure, current leaders,
@@ -168,7 +168,7 @@ export async function HomeGrid() {
       <section className="home-feature">
         <div className="home-feature-main">
           <h2 className="home-feature-title">
-            Compare political systems and institutions on one map.
+            Compare political systems and institutions on one map
           </h2>
           <p className="home-feature-desc">
             Browse legislatures, chambers, government systems, and other institutions
@@ -204,7 +204,7 @@ export async function HomeGrid() {
       {/* Governance Evidence */}
       <section className="home-feature">
         <div className="home-feature-main">
-          <h2 className="home-feature-title">Compare what established sources report.</h2>
+          <h2 className="home-feature-title">Compare what established sources report</h2>
           {/* PUBLIC_CLAIM: home.secondary-research */}
           <p className="home-feature-desc">
             The dashboard presents governance observations on their original

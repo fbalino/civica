@@ -21,9 +21,20 @@
  */
 @font-face {
   font-family: "Civica Grotesk Fallback";
+  font-weight: 400 500;
   src: local("Arial"), local("Liberation Sans"), local("Roboto");
   size-adjust: 100.55%;
   ascent-override: 103.43%;
   descent-override: 36.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Civica Grotesk Fallback";
+  font-weight: 600 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold");
+  size-adjust: 97.44%;
+  ascent-override: 106.74%;
+  descent-override: 37.36%;
   line-gap-override: 0%;
 }

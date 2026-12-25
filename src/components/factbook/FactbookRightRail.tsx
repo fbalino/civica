@@ -137,7 +137,7 @@ export function FactbookRightRail({
             fontSize: "var(--text-12)",
             color: "var(--ink-3)",
             margin: "0 0 var(--s-3)",
-            fontWeight: "var(--weight-text)",
+            fontWeight: "var(--weight-head)",
           }}
         >
           In this section
@@ -194,7 +194,7 @@ export function FactbookRightRail({
             fontSize: "var(--text-12)",
             color: "var(--ink-3)",
             margin: "0 0 var(--s-3)",
-            fontWeight: "var(--weight-text)",
+            fontWeight: "var(--weight-head)",
           }}
         >
           Sources on this page

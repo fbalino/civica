@@ -46,12 +46,7 @@
   }
 
   .ci-filter-select {
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-raised);
-    color: var(--ink-1);
-    font-size: var(--text-14);
     letter-spacing: 0;
-    padding: var(--s-2) var(--s-3);
     max-width: 100%;
     cursor: pointer;
   }

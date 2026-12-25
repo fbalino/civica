@@ -34,7 +34,7 @@ export function BetaChip({
 }: BetaChipProps) {
   return (
     <Chip
-      variant="sand"
+      variant="neutral"
       size="sm"
       className={
         [inHeading ? "ui-chip--heading-inline" : null, className]

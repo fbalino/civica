@@ -242,7 +242,7 @@ export default function MethodologyHubPage() {
                         <h3
                           style={{
                             fontSize: "var(--text-18)",
-                            fontWeight: "var(--weight-text)",
+                            fontWeight: "var(--weight-head)",
                             margin: 0,
                             color: "var(--ink-1)",
                           }}

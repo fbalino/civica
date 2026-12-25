@@ -587,7 +587,7 @@ export function GovernmentTypesAccordionExplorer({
             <Callout
               label="Most declined (10y)"
               value={mostDeclined ? formatDelta(mostDeclined.delta) : "—"}
-              color="var(--tier-failed)"
+              color={mostDeclined?.family.colorVar}
               hint={mostDeclined ? mostDeclined.family.label : "Insufficient history"}
             />
           </section>

@@ -52,10 +52,9 @@ export default async function GovernanceEvidencePage() {
           />
       </PageHeader>
 
-      <div className="editorial-page editorial-page--full">
+      <div className="editorial-page">
         <section className="editorial-section" aria-labelledby="ge-how">
           <div className="editorial-section-header">
-            <span className="editorial-eyebrow">How to read it</span>
             <h2 id="ge-how">Five observations, no verdict.</h2>
             <p>
               Each country page shows the five current observations side by
@@ -73,7 +72,6 @@ export default async function GovernanceEvidencePage() {
 
         <section className="editorial-section" aria-labelledby="ge-countries">
           <div className="editorial-section-header">
-            <span className="editorial-eyebrow">Browse</span>
             <h2 id="ge-countries">
               {countries.length > 0
                 ? `All ${countries.length} sovereign states.`

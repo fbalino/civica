@@ -112,7 +112,7 @@
 
   .post-title em {
     font-style: italic;
-    font-weight: var(--weight-text);
+    font-weight: var(--weight-head);
     color: color-mix(in oklab, var(--ink-1) 40%, var(--overlay-fg));
   }
 
@@ -248,7 +248,6 @@
 
   /* Lede — light italic intro that opens the reading column (no drop cap). */
   .post-lede {
-    font-weight: var(--weight-head);
     font-size: var(--text-22);
     line-height: var(--lead-text);
     color: var(--ink-2);
@@ -418,7 +417,6 @@
 
   .post-callout p {
     font-style: italic;
-    font-weight: var(--weight-head);
     font-size: var(--text-28);
     line-height: var(--lead-snug);
     color: var(--ink-1);
@@ -453,7 +451,6 @@
   .post-author-avatar {
     width: 64px;
     height: 64px;
-    border-radius: var(--radius-mark);
     background: var(--accent);
     color: var(--on-accent);
     display: flex;
@@ -500,7 +497,7 @@
   }
 
   .post-more-head h2 {
-    font-weight: var(--weight-text);
+    font-weight: var(--weight-head);
     font-size: var(--text-28);
     margin: 0;
     letter-spacing: var(--track-sub);

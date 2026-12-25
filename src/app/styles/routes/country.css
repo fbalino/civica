@@ -44,7 +44,7 @@
   .masthead__name > h1 {
     margin: 0 0 0 -0.045em;
     padding-block: 0.14em 0.2em;
-    font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(22rem / var(--name-lines)));
+    font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(var(--poster-block) / var(--name-lines)));
     line-height: 0.86;
     letter-spacing: var(--track-poster);
     text-wrap: nowrap;
@@ -234,16 +234,18 @@
     padding-bottom: 120px; /* leave room for the docked Civica AI drawer */
   }
 
-  .factbook-sidebar {
-    position: sticky;
-    top: calc(var(--bar) + var(--s-8));
-    align-self: start;
-    max-height: calc(100dvh - var(--bar) - var(--s-12));
-    overflow-y: auto;
-    /* Prevents long sidebar entries from forcing the column wider than
-       the grid track and squeezing the main content below 0px on
-       iPad-portrait widths. */
-    min-width: 0;
+  @media (min-width: 769px) {
+    .factbook-sidebar {
+      position: sticky;
+      top: calc(var(--bar) + var(--s-8));
+      align-self: start;
+      max-height: calc(100dvh - var(--bar) - var(--s-12));
+      overflow-y: auto;
+      /* Prevents long sidebar entries from forcing the column wider than
+         the grid track and squeezing the main content below 0px on
+         iPad-portrait widths. */
+      min-width: 0;
+    }
   }
 
   .factbook-sticky-country-search {
@@ -351,8 +353,8 @@
   /* === Mobile (<= 768px): single column, no sticky =========================== */
   @media (max-width: 768px) {
     .factbook-body {
-      grid-template-columns: 1fr;
-      padding: var(--s-4);
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--s-4) var(--margin);
       /* Keeps the last section clear of the floating launcher at rest. */
       padding-bottom: 120px;
       gap: var(--s-4);
@@ -364,7 +366,7 @@
     .factbook-sticky-country-search__inner {
       grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       gap: var(--s-2);
-      padding: var(--s-2) var(--s-3);
+      padding: var(--s-2) var(--margin);
     }
     .factbook-sticky-country-search__country {
       gap: var(--s-1);
@@ -380,15 +382,5 @@
       right: var(--s-3);
     }
 
-    /* Sidebar collapses to a bordered "On this page" panel. Not sticky on
-       mobile — its tall list would otherwise pin half the screen. */
-    .factbook-sidebar {
-      position: static;
-      max-height: none;
-      overflow-y: visible;
-      border: 1px solid var(--rule-hair);
-      padding: var(--s-3);
-      background: color-mix(in oklab, var(--ink-1) 2%, transparent);
-    }
   }
 }

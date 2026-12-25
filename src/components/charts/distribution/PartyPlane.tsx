@@ -54,7 +54,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
     <>
       <div className="chart-scatter__controls">
         <label htmlFor={pickerId}>Country</label>
-        <select id={pickerId} className="cv-select" value={country} onChange={(event) => setCountry(event.target.value)}>
+        <select id={pickerId} value={country} onChange={(event) => setCountry(event.target.value)}>
           {countries.map(({ key, name }) => <option key={key} value={key}>{name}</option>)}
         </select>
         <Legend

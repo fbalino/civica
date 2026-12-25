@@ -126,7 +126,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
 
   return (
     <EditorialPage
-      width="wide"
+      width="full"
       breadcrumbs={[{ label: "Civica Index", href: "/civica-index" }, { label: "Corrections" }]}
       title="Corrections."
     >

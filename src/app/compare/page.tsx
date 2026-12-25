@@ -296,7 +296,6 @@ function ComparisonSections({
       ) : null}
 
       <section id="overview" className="compare-section">
-        <div className="compare-section-eyebrow">I · OVERVIEW</div>
         <h2 className="compare-section-heading">
           The shape of each country.
         </h2>
@@ -315,9 +314,6 @@ function ComparisonSections({
       </section>
 
       <section id="governance-evidence" className="compare-section">
-        <div className="compare-section-eyebrow">
-          II · GOVERNANCE EVIDENCE
-        </div>
         <h2 className="compare-section-heading">
           What established sources report.
         </h2>
@@ -350,9 +346,6 @@ function ComparisonSections({
       </section>
 
       <section id="longitudinal" className="compare-section">
-        <div className="compare-section-eyebrow">
-          III · LONGITUDINAL INDICATORS
-        </div>
         <h2 className="compare-section-heading">
           How the same published measure changes over time.
         </h2>
@@ -382,7 +375,6 @@ function ComparisonSections({
       </section>
 
       <section id="conditions" className="compare-section">
-        <div className="compare-section-eyebrow">IV · CONDITIONS</div>
         <h2 className="compare-section-heading">
           Material indicators, without a hidden composite.
         </h2>
@@ -394,7 +386,6 @@ function ComparisonSections({
       </section>
 
       <section id="chambers" className="compare-section">
-        <div className="compare-section-eyebrow">V · CHAMBERS</div>
         <h2 className="compare-section-heading">
           Who sits in the legislature?
         </h2>
@@ -408,7 +399,6 @@ function ComparisonSections({
       </section>
 
       <section id="elections" className="compare-section">
-        <div className="compare-section-eyebrow">VI · ELECTIONS</div>
         <h2 className="compare-section-heading">
           When and how they vote.
         </h2>
@@ -424,7 +414,6 @@ function ComparisonSections({
       </section>
 
       <section id="international" className="compare-section">
-        <div className="compare-section-eyebrow">VII · INTERNATIONAL</div>
         <h2 className="compare-section-heading">
           How they show up in the world.
         </h2>

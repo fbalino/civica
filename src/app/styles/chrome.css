@@ -81,6 +81,18 @@
   }
 }
 
+/* Without scripts the buttons do nothing, so the links take their place. */
+@media (scripting: none) {
+  .site-header__tools {
+    display: none;
+  }
+
+  .site-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+}
+
 .nav-link,
 .nav-dropdown-trigger {
   display: inline-flex;
@@ -221,7 +233,7 @@
   z-index: var(--z-popover);
   border-block: var(--hair) solid var(--ink-1);
   background: var(--surface-page);
-  padding: var(--s-6) max(var(--margin), (100vw - var(--page)) / 2 + var(--margin));
+  padding: var(--s-6) max(var(--margin), calc(50% - var(--page) / 2 + var(--margin)));
   animation: enter-fade var(--duration-quick) var(--ease-out);
 }
 

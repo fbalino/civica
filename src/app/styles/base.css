@@ -68,6 +68,35 @@ body {
   min-width: 0;
 }
 
+/* One look for every form control. A field inside a search box drops it. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) {
+  min-height: 2.75rem;
+  padding: var(--s-2) var(--s-3);
+  border: var(--hair) solid var(--rule-mid);
+  border-radius: 0;
+  background-color: var(--surface-raised);
+  color: var(--ink-1);
+  font-size: var(--text-16);
+  line-height: var(--lead-snug);
+}
+
+:where(input, select, textarea):hover {
+  border-color: var(--ink-1);
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+:where([aria-invalid="true"]) {
+  border-color: var(--status-danger);
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--accent);
+}
+
 /* iOS input auto-zoom guard: Safari zooms the whole viewport when a focused
    input's font-size is under 16px — and never zooms back out on blur. Floor
    every form control at 16px on touch devices so the auto-zoom never fires.

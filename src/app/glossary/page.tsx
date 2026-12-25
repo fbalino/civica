@@ -9,6 +9,7 @@ import {
 } from "@/lib/data/glossary";
 import { GlossaryNav } from "./GlossaryNav";
 import { PageHeader } from "@/components/PageHeader";
+import { Chip } from "@/components/editorial/Pill";
 import "@/app/styles/routes/glossary.css";
 
 const TITLE = "Glossary of Governance Terms";
@@ -27,24 +28,6 @@ export const metadata: Metadata = {
     type: "article",
   }),
 };
-
-/** Map a category tag to its tinted tag CSS modifier class. */
-function tagClass(tag: GlossaryTag): string {
-  switch (tag) {
-    case "outcome":
-      return "glossary-tag glossary-tag--sage";
-    case "CI dimension":
-      return "glossary-tag glossary-tag--blue";
-    case "structure":
-      return "glossary-tag glossary-tag--sand";
-    case "process":
-      return "glossary-tag glossary-tag--rose";
-    case "regime type":
-    case "provenance":
-    default:
-      return "glossary-tag";
-  }
-}
 
 /** In-page anchors render as plain <a>; internal routes use Next <Link>. */
 function SeeAlsoLink({ link }: { link: GlossarySeeAlso }) {
@@ -103,7 +86,7 @@ export default function GlossaryPage() {
                     <h3>
                       {term.term}
                       {term.tag ? (
-                        <span className={tagClass(term.tag)}>{term.tag}</span>
+                        <Chip className="ui-chip--heading-inline">{term.tag}</Chip>
                       ) : null}
                     </h3>
                     <p>{term.definition}</p>

@@ -99,7 +99,6 @@
     width: 3px;
     align-self: stretch;
     min-height: 1.75rem;
-    border-radius: var(--radius-mark);
     background: var(--govstruct-accent, var(--ink-3));
   }
 

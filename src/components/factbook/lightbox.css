@@ -24,7 +24,6 @@
     display: inline-grid;
     place-items: center;
     border: var(--hair) solid transparent;
-    border-radius: var(--radius-mark);
     background: color-mix(in oklab, var(--overlay-bg) 55%, transparent);
     font-size: var(--text-22);
     line-height: 1;

@@ -226,15 +226,9 @@
    * tinted filter chips beside it.
    * ─────────────────────────────────────────────────────────────────── */
   .editorial-filter-select {
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-raised);
-    color: var(--ink-1);
-    font-size: var(--text-14);
     letter-spacing: 0;
-    padding: var(--s-1) var(--s-3);
     max-width: 100%;
     cursor: pointer;
-    transition: border-color var(--duration-quick) var(--ease-out);
   }
 
   .editorial-filter-select:focus {

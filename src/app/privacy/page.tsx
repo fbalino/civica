@@ -73,7 +73,6 @@ export default function PrivacyPage() {
 
         <section id="no-accounts" className="editorial-section">
           <SectionHeader
-            eyebrow="The short version"
             title="No accounts, no ads"
             dek="Reading Civica Atlas does not require you to identify yourself."
           />
@@ -105,7 +104,6 @@ export default function PrivacyPage() {
 
         <section id="storage" className="editorial-section">
           <SectionHeader
-            eyebrow="On your device"
             title="What the site stores in your browser"
             dek="A couple of small preferences live in your own browser, not on our servers."
           />
@@ -135,7 +133,6 @@ export default function PrivacyPage() {
 
         <section id="analytics" className="editorial-section">
           <SectionHeader
-            eyebrow="Analytics"
             title="Page counts, only if you allow them"
             dek="Off by default. Declining means the code is never loaded, not merely ignored."
           />
@@ -202,7 +199,6 @@ export default function PrivacyPage() {
 
         <section id="messages" className="editorial-section">
           <SectionHeader
-            eyebrow="When you write to us"
             title="Information you choose to send"
             dek="Three features let you send content on purpose. Here is where it goes."
           />
@@ -232,7 +228,6 @@ export default function PrivacyPage() {
 
         <section id="ask-civica" className="editorial-section">
           <SectionHeader
-            eyebrow="Ask Civica"
             title="A bounded AI assistant, with no server-side chat history"
             dek="It can explain only the current, cited country evidence supplied by Civica."
           />
@@ -274,7 +269,6 @@ export default function PrivacyPage() {
 
         <section id="applications" className="editorial-section">
           <SectionHeader
-            eyebrow="Expressions of interest"
             title="Advisory-board applications"
             dek="Applications are private recruitment records, not public profiles or evidence of appointment."
           />
@@ -294,7 +288,6 @@ export default function PrivacyPage() {
 
         <section id="remote-services" className="editorial-section">
           <SectionHeader
-            eyebrow="Maps and flags"
             title="Some visual resources come from remote services"
             dek="Those hosts receive the ordinary connection metadata needed to return the requested file or map."
           />
@@ -312,7 +305,6 @@ export default function PrivacyPage() {
 
         <section id="servers" className="editorial-section">
           <SectionHeader
-            eyebrow="Infrastructure"
             title="Hosting and standard server logs"
             dek="Like any website, the servers that deliver Civica Atlas can see basic request information."
           />
@@ -347,7 +339,6 @@ export default function PrivacyPage() {
 
         <section id="inventory" className="editorial-section">
           <SectionHeader
-            eyebrow="Current contract"
             title="Data-flow, retention, and access inventory"
             dek="This table states current behavior, including places where a provider controls retention or no automatic deletion period exists."
           />
@@ -418,7 +409,6 @@ export default function PrivacyPage() {
 
         <section id="data-licensing" className="editorial-section">
           <SectionHeader
-            eyebrow="About the data"
             title="Country data is public reference data"
             dek="The facts on Civica Atlas are about governments, not about you."
           />
@@ -433,7 +423,6 @@ export default function PrivacyPage() {
 
         <section id="contact" className="editorial-section">
           <SectionHeader
-            eyebrow="Questions"
             title="Reaching us about privacy"
             dek="If anything here is unclear, ask."
           />

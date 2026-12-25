@@ -154,7 +154,7 @@ export default function PcaAppendixPage() {
       <EditorialPage>
         <SmartBreadcrumbs />
 
-        <h1 className="editorial-page-title">Historical PCA weight record.</h1>
+        <h1 className="editorial-page-title">Historical PCA weight record</h1>
         <div className="editorial-page-meta">
           <span>Empirical weight derivation</span>
           <span>·</span>

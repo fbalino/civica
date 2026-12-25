@@ -4,25 +4,16 @@
     align-items: center;
     gap: var(--s-1);
     cursor: pointer;
-    border-radius: var(--radius-mark);
-    transition: color 120ms ease, border-color 120ms ease, transform 120ms ease,
-      background 120ms ease;
-  }
-
-  .factbook-region-chip:hover {
-    transform: translateY(-1px);
-    border-color: var(--ink-3);
   }
 
   /* ── Almanac index ── */
   .factbook-almanac {
     max-width: var(--page);
     margin: 0 auto;
-    padding: var(--s-12) var(--s-6) var(--s-16);
+    padding: var(--s-8) var(--margin) 0;
   }
 
   .factbook-almanac-head {
-    text-align: center;
     margin-bottom: var(--s-2);
   }
 
@@ -41,12 +32,12 @@
   }
 
   .factbook-almanac-empty {
-    text-align: center;
+
     color: var(--ink-3);
     padding: var(--s-12) 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--s-3);
   }
 
@@ -59,14 +50,13 @@
   /* Advanced filters: one slim row with a multi-select dropdown per category, a
      live match count, then the active selections as removable chips. */
   .almanac-filters {
-    margin: var(--s-3) 0 0; /* sits inside the hero, under the region chips */
+    margin: 0;
   }
 
   .almanac-filters__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center; /* hero content is a centered column */
     gap: var(--s-1);
   }
 
@@ -79,8 +69,8 @@
     align-items: center;
     gap: var(--s-1);
     padding: var(--s-1) var(--s-3);
-    border: var(--hair) solid var(--rule-hair);
-    background: color-mix(in oklab, var(--surface-page) 92%, transparent);
+    border: var(--hair) solid var(--rule-mid);
+    background: none;
     color: var(--ink-1);
     font-size: var(--text-13);
     font-weight: var(--weight-label);
@@ -107,7 +97,6 @@
     min-width: 17px;
     height: 17px;
     padding: 0 var(--s-half);
-    border-radius: var(--radius-mark);
     background: var(--accent);
     color: var(--on-accent);
     font-size: var(--text-12);
@@ -197,7 +186,6 @@
     height: 16px;
     margin-left: var(--s-half);
     border: 0;
-    border-radius: var(--radius-mark);
     background: none;
     color: inherit;
     font-size: var(--text-13);

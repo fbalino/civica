@@ -34,7 +34,6 @@ export async function GovernanceChangePage({
     >
       <section className="editorial-section">
         <SectionHeader
-          eyebrow="Longitudinal explorer"
           title="What changed on a declared publisher series?"
           dek="Choose one external indicator and exact start and end years. Civica reports the publisher-native difference and adjacent-year endpoint sensitivity; it does not combine indicators or assign country grades."
         />

@@ -15,7 +15,6 @@
   .score-position__track {
     position: relative;
     height: var(--s-2);
-    border-radius: var(--radius-mark);
     background: var(--rule-hair);
   }
 
@@ -24,7 +23,6 @@
     inset-block: 0;
     left: var(--score-range-start);
     width: var(--score-range-width);
-    border-radius: var(--radius-mark);
     background: var(--seq-2);
   }
 
@@ -35,7 +33,6 @@
     width: var(--s-4);
     aspect-ratio: 1;
     border: var(--s-half) solid var(--surface-raised);
-    border-radius: var(--radius-mark);
     background: var(--seq-5);
     transform: translate(-50%, -50%);
   }

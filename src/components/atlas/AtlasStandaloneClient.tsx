@@ -213,7 +213,7 @@ export function AtlasStandaloneClient({
         </details>
       </header>
       {countries.length === 0 ? (
-        <div className="editorial-page editorial-page--full">
+        <div className="editorial-page">
           <Banner variant="warn">
             No country records are available for the map right now. This is a
             gap in Civica&apos;s data, not a claim that no countries exist.
@@ -254,7 +254,7 @@ export function AtlasStandaloneClient({
       </div>
       <section
         id="atlas-layer-table"
-        className="editorial-page editorial-page--full"
+        className="editorial-page"
         aria-labelledby="atlas-layer-table-heading"
       >
         <h2 id="atlas-layer-table-heading">Map layer table alternative</h2>

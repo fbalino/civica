@@ -293,7 +293,7 @@ export default function ElectionsClient({
             id="election-region-filter"
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value)}
-            className="cv-select elections-region-select"
+            className="elections-region-select"
           >
             {REGIONS.map((r) => (
               <option key={r}>{r}</option>

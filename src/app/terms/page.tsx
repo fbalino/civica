@@ -61,7 +61,6 @@ export default function TermsPage() {
 
         <section id="use" className="editorial-section">
           <SectionHeader
-            eyebrow="Using the site"
             title="What you can do here"
             dek="Reading and referencing Civica Atlas is open to everyone."
           />
@@ -87,7 +86,6 @@ export default function TermsPage() {
 
         <section id="cookies" className="editorial-section">
           <SectionHeader
-            eyebrow="Cookies and analytics"
             title="What we ask permission for"
             dek="No account, no advertising, and no analytics unless you allow it."
           />
@@ -113,7 +111,6 @@ export default function TermsPage() {
 
         <section id="data-reuse" className="editorial-section">
           <SectionHeader
-            eyebrow="The data"
             title="Reusing Civica data"
             dek="Civica is a mixed-source atlas, so reuse rights depend on the source."
           />
@@ -138,7 +135,6 @@ export default function TermsPage() {
 
         <section id="downloads" className="editorial-section">
           <SectionHeader
-            eyebrow="Downloads"
             title="Downloads and bulk exports"
             dek="Free, no-account access to a download is not itself a reuse license."
           />
@@ -163,7 +159,6 @@ export default function TermsPage() {
 
         <section id="embedding" className="editorial-section">
           <SectionHeader
-            eyebrow="Embeds"
             title="Embedding Civica data"
             dek="The legacy score widget is retired."
           />
@@ -185,7 +180,6 @@ export default function TermsPage() {
 
         <section id="assistant" className="editorial-section">
           <SectionHeader
-            eyebrow="Ask Civica"
             title="The AI assistant"
             dek="The in-page assistant is a convenience, not an authority."
           />
@@ -201,7 +195,6 @@ export default function TermsPage() {
 
         <section id="accuracy" className="editorial-section">
           <SectionHeader
-            eyebrow="No warranty"
             title="Accuracy and availability"
             dek="We work hard on accuracy, but a reference work is never finished."
           />
@@ -222,7 +215,6 @@ export default function TermsPage() {
 
         <section id="index-status" className="editorial-section">
           <SectionHeader
-            eyebrow="Beta methodology"
             title="The Civica Index is in beta"
             dek="Experimental outputs require explicit limits."
           />
@@ -239,7 +231,6 @@ export default function TermsPage() {
 
         <section id="changes" className="editorial-section">
           <SectionHeader
-            eyebrow="Changes"
             title="Updates to these terms"
             dek="When the terms change, the date changes too."
           />

@@ -53,34 +53,11 @@
   .corr-input,
   .corr-textarea {
     width: 100%;
-    box-sizing: border-box;
-    background: var(--surface-sunken);
-    border: 1px solid var(--rule-hair);
-    padding: var(--s-2) var(--s-3);
-    color: var(--ink-1);
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
-    outline: none;
-    transition:
-      border-color var(--duration-quick) var(--ease-out),
-      box-shadow var(--duration-quick) var(--ease-out);
   }
 
   .corr-textarea {
     min-height: 160px; /* 160px — intentional minimum height, not spacing */
     resize: vertical;
-  }
-
-  .corr-input::placeholder,
-  .corr-textarea::placeholder {
-    color: var(--ink-3);
-  }
-
-  .corr-select:focus,
-  .corr-input:focus,
-  .corr-textarea:focus {
-    border-color: var(--ink-1);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink-1) 18%, transparent);
   }
 
   .corr-char-count {

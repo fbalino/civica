@@ -122,14 +122,12 @@
   }
 
   .intl-mem-row .role-badge.founding {
-    background: color-mix(in oklab, var(--ink-1) 14%, var(--surface-page));
-    border-color: color-mix(in oklab, var(--ink-1) 32%, transparent);
+    border-color: var(--rule-mid);
     color: var(--ink-1);
   }
 
   .intl-mem-row .role-badge.p5 {
-    background: color-mix(in oklab, var(--series-5) 14%, var(--surface-page));
-    border-color: color-mix(in oklab, var(--series-5) 32%, transparent);
+    border-color: var(--ink-1);
     color: var(--ink-1);
   }
 
@@ -148,7 +146,7 @@
      CENTER PANE — Org detail view
      ============================================ */
   .org-masthead {
-    padding: var(--s-6) var(--s-10) var(--s-4); border-bottom: 2px solid var(--ink-1);
+    padding: 0 0 var(--s-4); border-bottom: var(--stroke) solid var(--ink-1);
     display: grid; grid-template-columns: auto 1fr auto;
     gap: var(--s-4); align-items: end;
   }
@@ -160,15 +158,11 @@
     border: 1px solid var(--ink-1);
   }
 
-  .org-masthead .eyebrow { font-size: var(--text-12);
-    color: var(--org-color, var(--ink-1)); margin-bottom: var(--s-1);
-  }
-
   .org-masthead h1 { font-weight: var(--weight-head); font-size: var(--text-40);
     letter-spacing: var(--track-head); line-height: 1; margin: 0;
   }
 
-  .org-masthead .full { font-size: var(--text-16); font-style: italic;
+  .org-masthead .full { font-size: var(--text-18);
     color: var(--ink-2); margin-top: var(--s-2);
   }
 
@@ -195,8 +189,7 @@
     font-weight: var(--weight-label);
     line-height: var(--lead-head);
     letter-spacing: 0;
-    background: color-mix(in oklab, var(--org-color, var(--ink-1)) 14%, var(--surface-page));
-    border: var(--hair) solid color-mix(in oklab, var(--org-color, var(--ink-1)) 30%, transparent);
+    border: var(--hair) solid var(--rule-mid);
     padding: var(--s-half) var(--s-2);
     color: var(--ink-1);
   }
@@ -219,7 +212,7 @@
   }
 
   .org-detail-content {
-    padding: 0 var(--s-10) var(--s-16);
+    padding: 0;
   }
 
   .org-detail-content .org-stats {
@@ -300,25 +293,26 @@
   /* /organizations: organization picker beside the detail panel. */
   .org-standalone {
     display: grid;
-    grid-template-columns: 290px 1fr;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: var(--s-6) var(--s-16);
     align-items: start;
-    max-width: 1280px;
-    margin: 0 auto;
     width: 100%;
+    max-width: var(--page);
+    margin: 0 auto;
+    padding: var(--s-6) var(--margin) 0;
   }
 
   .org-standalone__sidebar {
     position: sticky;
-    top: var(--bar);
+    top: 0;
     align-self: start;
-    max-height: calc(100vh - var(--bar));
+    max-height: 100dvh;
     overflow-y: auto;
-    border-right: 1px solid var(--rule-hair);
-    padding: var(--s-4) 0 var(--s-6);
+    padding: 0 0 var(--s-6);
   }
 
   .org-standalone__sidebar-head {
-    padding: 0 var(--s-4) var(--s-1);
+    padding: 0 0 var(--s-1);
   }
 
   .org-standalone__sidebar-head .kicker { font-size: var(--text-12);
@@ -335,7 +329,7 @@
   }
 
   .org-standalone-nav {
-    padding: var(--s-1) var(--s-4) 0; font-size: var(--text-14);
+    padding: 0; font-size: var(--text-14);
   }
 
   .org-standalone-nav .type-group { margin-top: var(--s-3); }
@@ -356,7 +350,7 @@
 
   .org-standalone-nav .org-row.on { background: var(--ink-1); color: var(--surface-page); }
 
-  .org-standalone-nav .org-row.on .count { color: var(--surface-raised); }
+  .org-standalone-nav .org-row.on .count { color: var(--surface-page); }
 
   .org-standalone-nav .org-row .initials {
     width: 26px; height: 26px; display: grid; place-items: center; font-size: var(--text-12); font-weight: var(--weight-head);
@@ -377,15 +371,13 @@
     .org-standalone { grid-template-columns: 1fr; }
     .org-standalone__sidebar {
       position: static; max-height: none; overflow: visible;
-      border-right: 0; border-bottom: 1px solid var(--rule-hair);
-      padding: var(--s-3) 0 var(--s-4);
+      padding: 0 0 var(--s-4);
     }
   }
 
   @media (max-width: 768px) {
-    .org-masthead { grid-template-columns: auto 1fr; padding: var(--s-4) var(--s-4); }
+    .org-masthead { grid-template-columns: auto 1fr; }
     .org-masthead .founded { grid-column: 1 / -1; text-align: left; }
-    .org-detail-content { padding: 0 var(--s-4) var(--s-10); }
     .org-detail-content .org-stats { grid-template-columns: 1fr 1fr; margin: var(--s-4) 0; }
     .org-stats .cell:nth-child(2n) { border-right: 0; }
     .org-stats .cell { border-bottom: 1px solid var(--rule-hair); }

@@ -466,7 +466,6 @@
   .civica-govtypes .empty-state p {
     margin-bottom: var(--s-2);
     font-size: var(--text-18);
-    font-weight: var(--weight-head);
   }
 
   .civica-govtypes .empty-state .empty-hint {

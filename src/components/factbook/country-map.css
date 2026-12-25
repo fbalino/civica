@@ -51,16 +51,10 @@
   .country-map-tile-stack {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: var(--s-half);
+    width: 8.75rem;
     flex-shrink: 0;
-  }
-
-  @media (max-width: 768px) {
-    .country-map-tile-stack {
-      flex: 1 0 0%;
-      min-width: 0;
-    }
   }
 
   .country-map-tile {
@@ -93,11 +87,7 @@
   .country-map-attribution {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--s-1);
-    padding: var(--s-half) var(--s-1);
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-raised);
+    column-gap: var(--s-2);
     font-size: var(--text-12);
     line-height: var(--lead-head);
   }

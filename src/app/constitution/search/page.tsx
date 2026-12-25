@@ -125,10 +125,9 @@ export default async function ConstitutionSearchPage({
   ).sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <EditorialPage width="reference">
+    <EditorialPage width="full">
       <header className="constitution-search-page-header">
         <Breadcrumbs items={[{ label: "Constitutions", href: "/constitution" }, { label: "Search" }]} />
-        <div className="constitution-page-eyebrow">Constitution research</div>
         <h1 className="editorial-page-title">Search constitutional text</h1>
         <p className="editorial-page-subtitle">
           Find provisions across the indexed constitutional corpus, then open

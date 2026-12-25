@@ -1,5 +1,5 @@
 @layer routes {
-  /* Full-bleed wrapper for /atlas: the viewport minus the sticky header. */
+  /* /atlas: the map fills the window under the header. */
   .atlas-standalone {
     position: relative;
     width: 100%;
@@ -14,7 +14,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-4);
-    padding: var(--s-2) var(--s-4);
+    padding: var(--s-4) var(--margin) var(--s-3);
     background: var(--surface-page);
     border-bottom: var(--hair) solid var(--rule-hair);
   }
@@ -29,9 +29,9 @@
   .atlas-accessible-header h1 {
     margin: 0;
     color: var(--ink-1);
-    font-size: var(--text-56);
+    font-size: var(--text-40);
     font-weight: var(--weight-head);
-    letter-spacing: var(--track-display);
+    letter-spacing: var(--track-head);
     white-space: nowrap;
   }
 

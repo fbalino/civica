@@ -32,7 +32,7 @@ export function PageHeader({
   plate,
   display = false,
   children,
-  titleId = "page-title",
+  titleId = "page-header-title",
   titleAs: Title = "h1",
 }: PageHeaderProps) {
   const heading = (

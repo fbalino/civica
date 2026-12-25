@@ -68,14 +68,13 @@ export default async function ReportDataIssuePage({
 
   return (
     <EditorialPage
-      width="wide"
+      width="full"
       breadcrumbs={[{ label: "Report a data issue" }]}
       title="Report a data issue"
       meta="Precise record intake · immediate receipt · accountable triage"
     >
       <section className="editorial-section">
         <SectionHeader
-          eyebrow="Atlas corrections"
           title="Point to the exact record"
           dek="Identify the entity, field, release, displayed source, and value you believe is wrong. A report opens a review record; it does not silently change released data."
         />

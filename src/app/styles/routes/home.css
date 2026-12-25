@@ -1,160 +1,26 @@
 @layer routes {
-  /* Homepage: hero, stats, features, and the country card. */
-  .home {
-    max-width: 1520px;
-    margin: 0 auto;
-    padding: 0 var(--margin) var(--s-16);
-  }
-
-  /* Hero */
-  .home-hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    /* full-bleed: break out of the .home container to the viewport edges */
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-top: 0;
-    margin-bottom: var(--s-8);
-    min-height: var(--hero-height);
-    padding: var(--s-12) 0;
-    overflow: hidden;
-  }
-
-  .home-hero-art-img {
-    position: absolute;
-    /* Parallax over-scan: the image is 20% taller than the hero and pulled up by
-       10% so the parallax translateY (≤12%) never reveals a blank top/bottom edge
-       (the hero clips with overflow:hidden). */
-    inset: -10% 0;
-    width: 100%;
-    height: 120%;
-    object-fit: cover;
-    object-position: var(--position-home-hero-art);
-    background-size: cover;
-    background-position: var(--position-home-hero-art);
-    z-index: 0;
-    will-change: transform;
-  }
-
-  [data-theme="dark"] .home-hero-art-img:not(.theme-light-only):not(.theme-dark-only):not(.civica-themed-image),
-  [data-theme="dark"] .home-engraving img:not(.theme-light-only):not(.theme-dark-only):not(.civica-themed-image),
-  [data-theme="dark"] .country-card-img:not(.theme-light-only):not(.theme-dark-only):not(.civica-themed-image) {
-    filter: invert(1) hue-rotate(180deg) brightness(1.04);
-  }
-
-  .home-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to right,
-      var(--surface-page) 0%,
-      var(--surface-page) 18%,
-      color-mix(in oklab, var(--surface-page) 92%, transparent) 30%,
-      color-mix(in oklab, var(--surface-page) 68%, transparent) 44%,
-      color-mix(in oklab, var(--surface-page) 28%, transparent) 58%,
-      color-mix(in oklab, var(--surface-page) 8%, transparent) 70%,
-      transparent 82%
-    );
-    z-index: 1;
-  }
-
-  .home-hero-inner {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 1520px;
-    margin: 0 auto;
-    padding: 0 var(--margin);
-  }
-
-  .home-hero-main {
-    max-width: 33rem;
-  }
-
-  .home-hero-title {
-    font-size: clamp(var(--text-40), 6vw, var(--text-56));
-    line-height: var(--lead-head);
-    letter-spacing: var(--track-display);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    margin: 0;
-  }
-
-  .home-hero-dek {
-    font-size: var(--text-18);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
-    margin: var(--s-4) 0 var(--s-6);
-    max-width: 34ch;
-  }
-
-  .home-hero-search { max-width: 30rem; }
-
-  .home-stats {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--s-3) var(--s-8);
-    margin-top: var(--s-8);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  .home-stat { display: flex; flex-direction: column; gap: var(--s-1); }
-
-  .home-stat-value {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    line-height: 1;
-  }
-
-  .home-stat-label {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    white-space: nowrap;
-  }
-
-  /* One quiet posture line beside the count — plain sentence case, no badges. */
-  .home-stats-note {
-    margin: 0;
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
-    max-width: 30ch;
+  /* Homepage: three ways in, each a statement with something to look at. */
+  .home > .home-feature {
+    max-width: calc(var(--page) - 2 * var(--margin));
+    margin-inline: auto;
+    width: calc(100% - 2 * var(--margin));
   }
 
   /* Feature rows */
   .home-feature {
     display: grid;
-    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: var(--s-8);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-8) var(--s-10);
     align-items: start;
-    padding: var(--s-12) 0;
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  .home-feature-num {
-    font-size: var(--text-28);
-    color: var(--ink-1);
-    font-weight: var(--weight-head);
-    line-height: 1;
-  }
-
-  .home-eyebrow {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    margin-bottom: var(--s-2);
+    padding: var(--s-4) 0 var(--s-16);
+    border-top: var(--stroke) solid var(--ink-1);
   }
 
   .home-feature-title {
-    font-size: var(--text-28);
+    font-size: var(--text-40);
+    letter-spacing: var(--track-head);
     font-weight: var(--weight-head);
-    line-height: var(--lead-snug);
-    letter-spacing: var(--track-sub);
+    line-height: var(--lead-head);
     color: var(--ink-1);
     margin: 0 0 var(--s-3);
   }
@@ -167,18 +33,6 @@
     max-width: 46ch;
   }
 
-  [data-theme="dark"] .home-feature-num,
-  [data-theme="dark"] .home-feature-desc {
-    color: var(--ink-1);
-  }
-
-  .home-feature .btn--text {
-    color: var(--ink-1);
-    text-decoration: underline;
-    text-decoration-color: var(--rule-mid);
-    text-decoration-thickness: 1px;
-    text-underline-offset: var(--s-half);
-  }
   .home-feature-visual-slot {
     min-width: 0;
   }
@@ -210,31 +64,13 @@
   }
 
   @media (max-width: 960px) {
-    .home-hero { min-height: auto; padding: var(--s-8) 0; background-position: 72% center; }
-    .home-hero::before {
-      background: linear-gradient(
-        to right,
-        var(--surface-page) 0%,
-        color-mix(in oklab, var(--surface-page) 88%, transparent) 45%,
-        color-mix(in oklab, var(--surface-page) 64%, transparent) 78%,
-        color-mix(in oklab, var(--surface-page) 42%, transparent) 100%
-      );
-    }
-    .home-hero-main { max-width: none; }
-    .home-feature { grid-template-columns: auto 1fr; }
-    .home-feature-visual,
-    .home-feature-visual-slot { grid-column: 1 / -1; }
-  }
-
-  @media (max-width: 640px) {
-    .home-feature { grid-template-columns: 1fr; gap: var(--s-4); }
-    .home-feature-num { font-size: var(--text-22); }
+    .home-feature { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* ============================================================
      CountryCard — homepage feature-row data card (spec §7).
      White elevated surface, hairline border, engraving image,
-     flag + serif name + tonal income Chip + stat row + footer link.
+     flag + name + income Chip + stat row + footer link.
      ============================================================ */
   .country-card {
     display: flex;
