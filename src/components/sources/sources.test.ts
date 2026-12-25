@@ -165,8 +165,8 @@ test("the full note states edition, terms, and whether the source is still updat
   const line = notes.cite("cia", "wb");
   const text = words(h(SourceNotes, { notes: notes.list() }));
   assert.match(text, /The Factbook ?Archived edition\. Read Jan 23, 2026\./);
-  assert.match(text, /US-PUBLIC-DOMAIN/);
-  assert.match(text, /Frozen source vintage/);
-  assert.match(text, /Live or regularly updated source/);
+  assert.match(text, /Public domain/);
+  assert.match(text, /Fixed edition/);
+  assert.match(text, /Updated by its publisher/);
   assert.equal(render(h(SourceLine, { notes: line })).querySelectorAll('a[href="#source-cia"]').length, 1);
 });

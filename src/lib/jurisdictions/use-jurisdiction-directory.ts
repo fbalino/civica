@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { JurisdictionDirectoryAsset } from "./directory-asset";
 import { JURISDICTION_DIRECTORY_ASSET_PATH } from "./directory-asset.generated";
+import { readerName } from "./reader-names";
 
 /**
  * The single client-side store for the public jurisdiction directory asset.
@@ -72,7 +73,7 @@ export function loadJurisdictionDirectory(): Promise<void> {
     .then((asset) => {
       const all = asset.rows.map((row) => ({
         slug: row.slug,
-        name: row.name,
+        name: readerName(row.slug, row.name),
         iso2: row.iso2,
         iso3: row.iso3,
         capital: row.capital,

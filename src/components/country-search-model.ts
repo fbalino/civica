@@ -1,8 +1,11 @@
+import { OTHER_NAMES } from "@/lib/jurisdictions/reader-names";
+
 /**
  * Pure matching and keyboard-selection rules for `CountrySearchCombobox`,
  * kept outside the client component so they can be tested directly.
  */
 export interface CountrySearchMatchable {
+  slug: string;
   name: string;
   iso2: string | null;
   iso3?: string | null;
@@ -11,9 +14,9 @@ export interface CountrySearchMatchable {
 
 export const COUNTRY_SEARCH_RESULT_LIMIT = 8;
 
-/** Lower case, without accents, so "cote" finds Côte d'Ivoire. */
+/** Lower case, without accents, and with "St" in full, so "cote" finds Côte d'Ivoire and "st lucia" Saint Lucia. */
 const plain = (text: string | null | undefined) =>
-  (text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  (text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/^st\.? /, "saint ");
 
 /** A later word of the text starts with the query: "guinea" in "Papua New Guinea". */
 const startsAWord = (text: string, query: string) =>
@@ -22,8 +25,12 @@ const startsAWord = (text: string, query: string) =>
 /** How well a country answers a query. Lower is better; null is no match. */
 function matchRank(country: CountrySearchMatchable, query: string): number | null {
   const name = plain(country.name);
+  const others = (OTHER_NAMES[country.slug] ?? []).map(plain);
+  if (others.includes(query)) return -1;
   if (name === query || name.startsWith(query)) return 0;
   if (startsAWord(name, query)) return 1;
+  // One or two letters are too few to mean another name.
+  if (query.length > 2 && others.some((other) => startsAWord(other, query))) return 1;
   if ([country.iso2, country.iso3].some((code) => plain(code) === query)) return 2;
   if (startsAWord(plain(country.capital), query)) return 3;
   // From three letters on; "ma" would find a third of the world.
@@ -31,8 +38,8 @@ function matchRank(country: CountrySearchMatchable, query: string): number | nul
 }
 
 /**
- * The countries that answer a query, best first: the start of the name, the
- * start of a word in it, an ISO code, the capital, then letters inside the
+ * The countries that answer a query, best first: another name in full, the
+ * start of the name, the start of a word in it or in another name, an ISO code, the capital, then letters inside the
  * name. Equal answers keep the order of the list. At most 8.
  */
 export function filterCountryOptions<T extends CountrySearchMatchable>(

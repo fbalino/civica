@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { OTHER_NAMES } from "../lib/jurisdictions/reader-names";
 import directory from "../lib/jurisdictions/directory.generated.json";
 import type { JurisdictionDirectoryArtifact } from "../lib/jurisdictions/directory";
 import { buildJurisdictionDirectoryAsset } from "../lib/jurisdictions/directory-asset";
@@ -42,6 +43,33 @@ test("the first result is the country a reader is typing", () => {
     const hits = filterCountryOptions(assetRows, typed).map((row) => row.slug);
     assert.equal(hits[0], slug, `"${typed}" found ${hits.join(", ")}`);
   }
+});
+
+test("a country answers to the other names people use for it", () => {
+  for (const [typed, slug] of [
+    ["Dominican Republic", "the-dominican"],
+    ["dominican", "the-dominican"],
+    ["Myanmar", "burma"],
+    ["ivory coast", "c-te-d-ivoire"],
+    ["Holland", "netherlands"],
+    ["swazi", "eswatini"],
+    ["czech r", "czechia"],
+    ["uk", "united-kingdom"],
+    ["UAE", "united-arab-emirates"],
+    ["Türkiye", "turkey"],
+    ["st lucia", "saint-lucia"],
+    ["St. Vincent", "saint-vincent-and-the-grenadines"],
+  ] as const) {
+    const hits = filterCountryOptions(assetRows, typed).map((row) => row.slug);
+    assert.equal(hits[0], slug, `"${typed}" found ${hits.join(", ")}`);
+  }
+  const congo = filterCountryOptions(assetRows, "Congo").map((row) => row.slug);
+  assert.deepEqual(congo.slice(0, 2).sort(), ["congo-brazzaville", "drc"]);
+});
+
+test("every other name belongs to a place on the list", () => {
+  const slugs = new Set(assetRows.map(({ slug }) => slug));
+  assert.deepEqual(Object.keys(OTHER_NAMES).filter((slug) => !slugs.has(slug)), []);
 });
 
 test("every place on the list comes first for its own full name", () => {
