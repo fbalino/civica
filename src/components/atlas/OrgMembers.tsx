@@ -6,7 +6,7 @@ import { NameColumns, NameGroups, type ListedName } from "@/components/editorial
 import { EmptyState } from "@/components/editorial/Notice";
 import { SearchField } from "@/components/editorial/SearchField";
 import { plain } from "@/lib/almanac/find";
-import { membersByRegion, membershipNote, type OrgMember } from "./organizations";
+import { membersByRegion, membershipNote, type OrgMember } from "./org-members";
 
 /** Up to here every region stands open: the whole list fits in a glance. */
 const OPEN_UP_TO = 60;

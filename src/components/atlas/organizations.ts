@@ -3,6 +3,7 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { readerName } from "@/lib/jurisdictions/reader-names";
 import { organizationRoster, type OrganizationRoster } from "@/lib/organizations/roster";
+import { membershipNote, NO_REGION, type OrgMember } from "./org-members";
 
 /** What an organization is for, in the words of a reader. */
 export const ORG_KIND: Record<OrgType, string> = {
@@ -13,24 +14,9 @@ export const ORG_KIND: Record<OrgType, string> = {
   cultural: "Language and culture",
 };
 
-export interface OrgMember {
-  /** Lower-case ISO alpha-3. */
-  id: string;
-  name: string;
-  slug: string;
-  region: string;
-  joinYear: number | null;
-  role: string | null;
-  /** "withdrawn": the membership has formally ended. */
-  status: "current" | "withdrawn";
-  endYear: number | null;
-}
-
 const placeOf = new Map(directory.rows.flatMap((row) => (row.iso3 ? [[row.iso3.toLowerCase(), { ...row, name: readerName(row.slug, row.name) }] as const] : [])));
 
 export const countryName = (iso3: string | undefined): { name: string; slug: string } | null => (iso3 ? (placeOf.get(iso3) ?? null) : null);
-
-export const NO_REGION = "Region not on record";
 
 /** The roster with names and regions, in alphabetical order. Nobody on a roster is dropped for want of a region. */
 export function rosterMembers(roster: OrganizationRoster, countries: readonly { id: string; region: string }[]): OrgMember[] {
@@ -51,11 +37,6 @@ export function rosterMembers(roster: OrganizationRoster, countries: readonly { 
       };
     })
     .sort((a, b) => comparePublicLabels(a.name, b.name));
-}
-
-/** Current members by region, the largest region first. */
-export function membersByRegion(members: readonly OrgMember[]): [region: string, members: OrgMember[]][] {
-  return [...Map.groupBy(members, ({ region }) => region)].sort(([a, x], [b, y]) => y.length - x.length || comparePublicLabels(a, b));
 }
 
 /** Every organization under its kind, for lists that lead to them. */
@@ -82,14 +63,6 @@ export interface OrganizationLine {
   complete: boolean;
   /** ISO alpha-3 in capitals, with what the record says: "Since 1995". */
   members: Record<string, string>;
-}
-
-/** "Founding member, since 1945". "Observer". Empty when the record has neither. */
-export function membershipNote({ joinYear, role, status, endYear }: Pick<OrgMember, "joinYear" | "role" | "status" | "endYear">): string {
-  const years = status === "withdrawn" ? `${joinYear ?? "Start not on record"}–${endYear ?? "end not on record"}` : joinYear ? `since ${joinYear}` : "";
-  const words = role === "founding" ? "Founding member" : role === "permanent" ? "Permanent member" : role === "observer" ? "Observer" : "";
-  const note = [status === "withdrawn" ? "Withdrawn" : words, years].filter(Boolean).join(", ");
-  return note.charAt(0).toUpperCase() + note.slice(1);
 }
 
 export function organizationLines(): OrganizationLine[] {

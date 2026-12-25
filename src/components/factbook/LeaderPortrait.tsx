@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { wikimediaUrl } from "@/lib/data/country-photos";
+import { wikimediaUrl } from "@/lib/data/wikimedia-url";
 import { Tooltip } from "@/components/editorial/Tooltip";
 
 /*
