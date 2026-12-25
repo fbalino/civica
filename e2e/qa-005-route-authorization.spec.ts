@@ -264,14 +264,16 @@ test.describe("QA-005 — write and chat routes refuse service while the rate li
     "Only a server without a database is in this state.",
   );
 
-  for (const { path, data } of [
-    { path: "/api/contact", data: { name: "Reader", email: "reader@example.org", message: "Hello" } },
-    { path: "/api/civica-index/corrections", data: { description: "Hello" } },
-    { path: "/api/advisory-applications", data: { name: "Reader" } },
-    { path: "/api/chat", data: { message: "Who governs Uruguay?" } },
+  // Every body here is invalid, so even a server that wrongly had a database
+  // would answer 4xx: nothing is stored and no model is called.
+  for (const path of [
+    "/api/contact",
+    "/api/civica-index/corrections",
+    "/api/advisory-applications",
+    "/api/chat",
   ]) {
     test(`POST ${path} returns 503 with Retry-After`, async ({ request }) => {
-      const res = await request.post(path, { data });
+      const res = await request.post(path, { data: {} });
       expect(res.status()).toBe(503);
       expect(await res.json()).toEqual({
         code: "RATE_LIMIT_UNAVAILABLE",
