@@ -107,9 +107,9 @@ export const actions: RegistryGroup = {
         {
           state: "link-plain",
           show: (
-            <Link className="link-plain" href="/country/uruguay">
+            <IntentLink className="link-plain" href="/country/uruguay">
               Uruguay
-            </Link>
+            </IntentLink>
           ),
         },
       ],
