@@ -21,6 +21,7 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { MobileNav } from "@/components/MobileNav";
 import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
+import { FieldLabel } from "@/components/editorial/FieldLabel";
 import { FilterChip } from "@/components/editorial/FilterChip";
 
 import "./design-system.css";
@@ -818,6 +819,16 @@ export default function DesignSystemPage() {
               <SearchField
                 label="Directory search demonstration"
                 placeholder="Search a research directory…"
+              />
+            </div>
+
+            <div className="ds-comp">
+              <h4>Field label (real)</h4>
+              <FieldLabel htmlFor="ds-field-label" required>Name</FieldLabel>
+              <SearchField
+                id="ds-field-label"
+                label="Name"
+                placeholder="The label above names this field"
               />
             </div>
 

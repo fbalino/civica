@@ -26,22 +26,6 @@
   margin-top: var(--space-5);
 }
 
-/* Canonical small-caps label: Inter + uppercase + letter-spacing. */
-.contact-label {
-  display: block;
-  margin-bottom: var(--space-3);
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--color-text-40);
-}
-.contact-label__required {
-  color: var(--color-accent);
-  margin-left: var(--space-1);
-}
-
 /* ── Inputs ─────────────────────────────────────────────────────── */
 
 .contact-input,

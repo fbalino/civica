@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import "./field-label.css";
+
 /** Label above a form field, with the mark for a required answer. */
 export function FieldLabel({
   htmlFor,
