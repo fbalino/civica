@@ -60,6 +60,13 @@ test("a bracket spans the seats the largest party is short, and only then", () =
   assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [senate] })), /seat-bracket/);
 });
 
+test("a council nobody can win has no majority marked", () => {
+  const council: Chamber = { id: "c", name: "Council", total: 151, noMajority: true, parties: [{ id: "m", name: "Appointed members", seats: 150, remainder: true }] };
+  const html = render(h(SeatChart, { ...text, chambers: [council] }));
+  assert.doesNotMatch(html, /seat-majority|for a majority|needed/);
+  assert.match(words(html), /151 seats/);
+});
+
 test("every party is listed under its chamber with its seats and its share", () => {
   const html = render(h(SeatChart, { ...text, chambers: [house] }));
   const list = html.match(/<ul class="seat-list">.*?<\/ul>/)?.[0] ?? "";

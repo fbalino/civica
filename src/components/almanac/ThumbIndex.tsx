@@ -16,7 +16,9 @@ export interface ThumbSubject {
   /** The subject's element on the page. */
   id: string;
   label: string;
-  /** How much it holds: the length of its tab. */
+  /** For its tab, when the whole name is too long to stand on one. */
+  short?: string;
+  /** How much it holds: the length of its tab. Nothing gives a bare stub. */
   count: number;
   themes: readonly ThumbTheme[];
   /** Places worth a dot, from 0 to 1. */
@@ -27,8 +29,12 @@ export interface ThumbIndexProps {
   /** Names the landmark: "Almanac subjects". */
   label: string;
   subjects: readonly ThumbSubject[];
-  /** What is counted, one and many: ["fact", "facts"]. */
-  unit: readonly [one: string, many: string];
+  /**
+   * What is counted, one and many: ["fact", "facts"]. Leave it out for subjects
+   * that hold different things: each tab is then as long as its name, and no
+   * count is printed.
+   */
+  unit?: readonly [one: string, many: string];
   /** What a dot means, for the key: "Sources differ". */
   markLabel?: string;
   /** Results of a search, as places in the index. While there are any, everything else steps back. */
@@ -47,6 +53,8 @@ const DRAG_PX = 3;
 
 /** The line of the window a reader is taken to be at. */
 const readingLine = () => Math.min(window.innerHeight * 0.3, 260);
+/** Room around a name on a tab, in letters. */
+const NAME_ENDS = 2;
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
 /**
@@ -275,7 +283,8 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
     visit(decodeURIComponent(link.hash.slice(1)), event.detail === 0);
   };
 
-  const counted = (count: number) => `${count} ${count === 1 ? unit[0] : unit[1]}`;
+  const lengthOf = ({ count, label: name, short = name }: ThumbSubject) => (unit || count === 0 ? count : short.length + NAME_ENDS);
+  const themed = subjects.some(({ themes }) => themes.length > 1);
   return (
     <nav
       ref={navRef}
@@ -313,10 +322,10 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
             className="thumb-index__segment"
             data-segment=""
             data-current={i === current ? "" : undefined}
-            style={{ "--thumb-count": subject.count } as CSSProperties}
+            style={{ "--thumb-count": lengthOf(subject) } as CSSProperties}
           >
             <span className="thumb-index__name">
-              <span>{subject.label}</span>
+              <span>{subject.short ?? subject.label}</span>
             </span>
             {subject.themes.slice(1).map(({ id, at }) => <span key={id} className="thumb-index__tick" style={{ top: `${at * 100}%` }} />)}
             {subject.marks?.map((at) => <span key={at} className="thumb-index__mark" style={{ top: `${at * 100}%` }} />)}
@@ -324,7 +333,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
           </span>
         ))}
         <span ref={tabRef} className="thumb-index__tab">
-          <span>{subjects[current]?.label}</span>
+          <span>{subjects[current]?.short ?? subjects[current]?.label}</span>
         </span>
         <span ref={hereRef} className="thumb-index__here" />
       </div>
@@ -340,7 +349,8 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
                 aria-current={i === current ? "location" : undefined}
                 onPointerEnter={onRowEnter(i)}
               >
-                <span>{subject.label}</span> <span className="thumb-index__count" aria-label={counted(subject.count)}>{subject.count}</span>
+                <span>{subject.label}</span>
+                {unit ? <> <span className="thumb-index__count" aria-label={`${subject.count} ${subject.count === 1 ? unit[0] : unit[1]}`}>{subject.count}</span></> : null}
               </a>
               {subject.themes.length > 1 ? (
                 <ol>
@@ -356,11 +366,13 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
             </li>
           ))}
         </ol>
-        <p className="thumb-index__key">
-          <span><i data-key="length" /> Length: how many {unit[1]}</span>
-          {markLabel ? <span><i data-key="mark" /> {markLabel}</span> : null}
-          <span><i data-key="tick" /> A theme starts</span>
-        </p>
+        {unit || markLabel || themed ? (
+          <p className="thumb-index__key">
+            {unit ? <span><i data-key="length" /> Length: how many {unit[1]}</span> : null}
+            {markLabel ? <span><i data-key="mark" /> {markLabel}</span> : null}
+            {themed ? <span><i data-key="tick" /> A theme starts</span> : null}
+          </p>
+        ) : null}
       </div>
       <span ref={scrubRef} className="thumb-index__scrub" aria-hidden="true" />
     </nav>

@@ -11,6 +11,8 @@ import {
   type YearValue,
 } from "@/components/charts/time";
 import { ruleOfLaw, WGI_RANGE, WgiSource } from "./chart-data";
+import { LeaderPortrait } from "@/components/factbook/LeaderPortrait";
+import "@/components/factbook/leaders.css";
 import leaders from "./fixtures/leaders.json";
 import type { RegistryGroup } from "./types";
 
@@ -234,6 +236,21 @@ function OneList() {
   );
 }
 
+function Portraits() {
+  return (
+    <TenureTimeline
+      title="Ana Example has been in office longer, since March 2020"
+      description="Invented people. For the two or three who lead one country, the name becomes a card."
+      source={INVENTED}
+      people={[
+        { id: "a", name: "Ana Example", office: "President", start: "2020-03-01", portrait: <LeaderPortrait photoFile={null} personName="Ana Example" />, more: "Example Party" },
+        { id: "b", name: "Bruno Example", office: "Prime minister", start: "2024-06-12", portrait: <LeaderPortrait photoFile={null} personName="Bruno Example" />, more: "Another Party" },
+      ]}
+      asOf="2026-12-08"
+    />
+  );
+}
+
 function Precision() {
   return (
     <TenureTimeline
@@ -311,10 +328,11 @@ export const time: RegistryGroup = {
       name: "TenureTimeline",
       file: "src/components/charts/time/Tenure.tsx",
       purpose: "How long each person has been in office.",
-      rule: "One row for each person, longest first. A start is drawn only as exactly as it was recorded, and a person without one gets no bar. Always say which day it was read.",
+      rule: "One row for each person, longest first. A start is drawn only as exactly as it was recorded, and a person without one gets no bar. Always say which day it was read. For the two or three who lead one country, give every one a portrait.",
       examples: [
         { state: "Starts known to the day, the month, the year, and not at all", show: <Precision /> },
         { state: "One continent", show: <OneList /> },
+        { state: "The leaders of one country, with portraits", wide: true, show: <Portraits /> },
       ],
     },
     {

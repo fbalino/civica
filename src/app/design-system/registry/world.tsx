@@ -189,7 +189,7 @@ export const world: RegistryGroup = {
       name: "CoverageMatrix",
       file: "src/components/charts/world/CoverageMatrix.tsx",
       purpose: "Where Civica's own record has gaps.",
-      rule: "It counts what is missing and grades the record, never the countries. Civica counted it, so its date is printed.",
+      rule: "It counts what is missing and grades the record, never the countries. Civica counted it, so its date is printed. Set counts=\"held\" where the columns are named by what they hold: a cell then prints that, out of how many, and the shade is still what is missing.",
       examples: [
         {
           state: "By continent",
@@ -203,6 +203,26 @@ export const world: RegistryGroup = {
               groupLabel="Continent"
               groups={coverage.continents.map((continent) => ({ ...continent, short: continent.label.replace(/^(N|S)\w+ America/, "$1. Am.") }))}
               fields={coverage.fields}
+            />
+          ),
+        },
+        {
+          state: "By what is held",
+          wide: true,
+          show: (
+            <CoverageMatrix
+              title="Every kind of fact is on record, and few have a second source"
+              description="Invented counts. A cell says how many are held, and its colour says how many are missing."
+              source="Invented numbers, for this page only. No country is described."
+              unit="kinds of fact"
+              groupLabel="Subject"
+              counts="held"
+              groups={[
+                { id: "geography", label: "Geography", size: 11, held: { held: 11, several: 1 } },
+                { id: "people", label: "People", size: 16, held: { held: 15, several: 9 } },
+                { id: "economy", label: "Economy", size: 37, held: { held: 34, several: 31 } },
+              ]}
+              fields={[{ id: "held", label: "On record" }, { id: "several", label: "Several sources" }]}
             />
           ),
         },

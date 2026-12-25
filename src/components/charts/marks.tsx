@@ -26,7 +26,7 @@ interface MarkProps {
   at?: number;
 }
 
-/** Marks a pale colour, so that charts.css can give it an edge. */
+/** Marks a colour one of the pages would lose, so that charts.css can give it an edge or lift it. */
 const edge = (color: string | undefined) => (needsEdge(color) ? "" : undefined);
 const order = (at?: number) => (at === undefined ? undefined : ({ "--at": round2(at) } as CSSProperties));
 
@@ -79,6 +79,13 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
     ...(yNarrow === undefined ? null : { "--chart-cy-narrow": pct(yNarrow) }),
     ...(rNarrow === undefined ? null : { "--chart-r-narrow": `${rNarrow}px` }),
   } as CSSProperties;
+  // Only what applies: a page of two hundred dots carries every empty attribute two hundred times.
+  const edged = edge(color);
+  const flags = {
+    ...(edged === undefined ? null : { "data-edge": edged }),
+    ...(yNarrow === undefined ? null : { "data-shifts": "" }),
+    ...(rNarrow === undefined ? null : { "data-shrinks": "" }),
+  };
   return (
     <circle
       className={hollow ? "chart-dot chart-dot--hollow" : "chart-dot"}
@@ -87,9 +94,7 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
       r={r}
       style={style}
       data-mark={mark}
-      data-edge={edge(color)}
-      data-shifts={yNarrow === undefined ? undefined : ""}
-      data-shrinks={rNarrow === undefined ? undefined : ""}
+      {...flags}
     />
   );
 }
@@ -177,7 +182,7 @@ export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", sof
     ...(onFill ? { "--chart-fill": onFill } : null),
   } as CSSProperties;
   return (
-    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} data-wide-only={wideOnly ? "" : undefined} style={style}>
+    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} data-edge={edge(onFill)} data-wide-only={wideOnly ? "" : undefined} style={style}>
       {children}
     </span>
   );

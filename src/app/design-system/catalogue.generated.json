@@ -26,6 +26,10 @@
      "purpose": "The sections of a long page, in one strip that stays at the top edge."
     },
     {
+     "name": "PlaceBar",
+     "purpose": "On a phone, the name of the place being read, and a sheet with the way to all the others."
+    },
+    {
      "name": "SectionHeader",
      "purpose": "The heading of a section, and a sentence when the title cannot carry it."
     },
@@ -800,8 +804,7 @@
     {
      "name": "selected",
      "type": "string",
-     "required": true,
-     "note": "Key of the country the figure is about."
+     "note": "Key of the country the figure is about. Leave it out for a figure about them all."
     },
     {
      "name": "population",
@@ -1382,6 +1385,12 @@
      "name": "fields",
      "type": "readonly { id: string; label: string }[]",
      "required": true
+    },
+    {
+     "name": "counts",
+     "type": "\"missing\" | \"held\"",
+     "default": "\"missing\"",
+     "note": "The number in a cell. `missing`, the default, suits a list of gaps. `held` prints \"6 of 37\" for columns named by what they hold, in paler shades, for a grid where most cells lack something. The shade is the share missing in both."
     }
    ],
    "figure": true
@@ -2260,6 +2269,33 @@
     }
    ],
    "figure": true
+  },
+  "PlaceBar": {
+   "props": [
+    {
+     "name": "place",
+     "type": "string",
+     "required": true,
+     "note": "Where the reader is: \"Leaders\", \"Chapter III\"."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the sheet, and what the bar opens: \"Sections\"."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The way to every other place, as links. A link marked `data-close` closes the sheet."
+    },
+    {
+     "name": "onOpen",
+     "type": "() => void",
+     "note": "Told when the sheet opens, to bring the reader's place into view in it."
+    }
+   ]
   },
   "Plate": {
    "props": [
@@ -3623,8 +3659,7 @@
     {
      "name": "unit",
      "type": "readonly [one: string, many: string]",
-     "required": true,
-     "note": "What is counted, one and many: [\"fact\", \"facts\"]."
+     "note": "What is counted, one and many: [\"fact\", \"facts\"]. Leave it out for subjects that hold different things: each tab is then as long as its name, and no count is printed."
     },
     {
      "name": "markLabel",

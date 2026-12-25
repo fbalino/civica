@@ -5,6 +5,7 @@ import {
   constitutionTopicExcerpts,
   jurisdictions,
 } from "./schema";
+import { clausesInOrder, withArticleHeadings } from "@/lib/constitution/stored-text";
 import {
   sanitizeConstitutionHtml,
   type SanitizedConstitutionHtml,
@@ -74,13 +75,18 @@ export interface ConstitutionQueryOptions {
   throwOnError?: boolean;
 }
 
+const MOST_POPULOUS = [
+  sql`${jurisdictions.population} DESC NULLS LAST`,
+  jurisdictions.name,
+] as const;
+
 function coerceArticles(raw: unknown): ConstitutionArticle[] {
   if (!Array.isArray(raw)) return [];
   const out: ConstitutionArticle[] = [];
-  for (const entry of raw) {
+  for (const entry of clausesInOrder(raw)) {
     if (!entry || typeof entry !== "object") continue;
     const e = entry as Record<string, unknown>;
-    const rawHtml = typeof e.html === "string" ? e.html : "";
+    const rawHtml = withArticleHeadings(typeof e.html === "string" ? e.html : "");
     if (!rawHtml) continue;
     const html = sanitizeConstitutionHtml(rawHtml);
     if (!html) continue;
@@ -229,10 +235,10 @@ export async function getTopicExcerpts(
 }
 
 /**
- * A few "notable peers" for a topic when the reader has only one country
- * selected — the countries (other than the reader's) with the largest excerpt
- * for the topic, so the intro comparison shows substantive passages rather than
- * one-line stubs. Best-effort; returns [] on error.
+ * Whose passages stand beside a constitution until the reader chooses: the
+ * most populous countries that have one on the topic, each with its longest.
+ * A reader can guess the rule, and a tiny country with a long text does not
+ * come up for every topic. Best-effort; returns [] on error.
  */
 export async function getNotableTopicPeers(
   topicKey: string,
@@ -242,58 +248,99 @@ export async function getNotableTopicPeers(
 ): Promise<TopicExcerptCountry[]> {
   if (!topicKey) return [];
   try {
-    const rows = await db
-      .select({
+    const longest = db
+      .selectDistinctOn([constitutionTopicExcerpts.jurisdictionId], {
         jurisdictionId: constitutionTopicExcerpts.jurisdictionId,
-        slug: jurisdictions.slug,
-        name: jurisdictions.name,
-        iso2: jurisdictions.iso2,
         sectionId: constitutionTopicExcerpts.sectionId,
         articleLabel: constitutionTopicExcerpts.articleLabel,
         excerptHtml: constitutionTopicExcerpts.excerptHtml,
-        len: sql<number>`length(${constitutionTopicExcerpts.excerptHtml})`,
       })
       .from(constitutionTopicExcerpts)
-      .innerJoin(
-        jurisdictions,
-        eq(constitutionTopicExcerpts.jurisdictionId, jurisdictions.id),
-      )
       .where(
         and(
           eq(constitutionTopicExcerpts.topicKey, topicKey),
           ne(constitutionTopicExcerpts.jurisdictionId, excludeJurisdictionId),
         ),
       )
-      .orderBy(sql`length(${constitutionTopicExcerpts.excerptHtml}) DESC`)
-      .limit(limit * 4);
+      .orderBy(
+        constitutionTopicExcerpts.jurisdictionId,
+        sql`length(${constitutionTopicExcerpts.excerptHtml}) DESC`,
+        constitutionTopicExcerpts.sectionId,
+      )
+      .as("longest");
+    const rows = await db
+      .select({
+        jurisdictionId: longest.jurisdictionId,
+        slug: jurisdictions.slug,
+        name: jurisdictions.name,
+        iso2: jurisdictions.iso2,
+        sectionId: longest.sectionId,
+        articleLabel: longest.articleLabel,
+        excerptHtml: longest.excerptHtml,
+      })
+      .from(longest)
+      .innerJoin(jurisdictions, eq(longest.jurisdictionId, jurisdictions.id))
+      .orderBy(...MOST_POPULOUS)
+      // One or two may turn out to hold nothing a reader could be shown.
+      .limit(limit * 2);
 
-    // Take the single longest excerpt per country, then the top `limit`.
-    const byId = new Map<string, TopicExcerptCountry>();
+    const peers: TopicExcerptCountry[] = [];
     for (const r of rows) {
-      if (byId.has(r.jurisdictionId)) continue;
       const excerptHtml = sanitizeConstitutionHtml(r.excerptHtml);
-      if (!excerptHtml) continue;
-      byId.set(r.jurisdictionId, {
+      if (!excerptHtml || peers.length === limit) continue;
+      peers.push({
         jurisdictionId: r.jurisdictionId,
         slug: r.slug,
         name: r.name,
         iso2: r.iso2,
-        excerpts: [
-          {
-            sectionId: r.sectionId,
-            articleLabel: r.articleLabel,
-            excerptHtml,
-          },
-        ],
+        excerpts: [{ sectionId: r.sectionId, articleLabel: r.articleLabel, excerptHtml }],
       });
-      if (byId.size >= limit) break;
     }
-    return [...byId.values()];
+    return peers;
   } catch (err) {
     console.error("[queries-constitution] getNotableTopicPeers:", err);
     if (options.throwOnError) throw err;
     return [];
   }
+}
+
+/** Where a topic can begin: the most populous countries with a passage on it. */
+export type TopicStarts = ReadonlyMap<string, { slug: string; name: string }[]>;
+
+/**
+ * For each topic, the few countries its comparison opens on. A failed read
+ * throws, so a cached page never offers a topic that leads nowhere.
+ */
+export async function getTopicStarts(
+  topicKeys: readonly string[],
+  limit = 3,
+): Promise<TopicStarts> {
+  const rows = await db
+    .select({
+      topicKey: constitutionTopicExcerpts.topicKey,
+      slug: jurisdictions.slug,
+      name: jurisdictions.name,
+    })
+    .from(constitutionTopicExcerpts)
+    .innerJoin(
+      jurisdictions,
+      eq(constitutionTopicExcerpts.jurisdictionId, jurisdictions.id),
+    )
+    .where(inArray(constitutionTopicExcerpts.topicKey, [...topicKeys]))
+    .groupBy(
+      constitutionTopicExcerpts.topicKey,
+      jurisdictions.slug,
+      jurisdictions.name,
+      jurisdictions.population,
+    )
+    .orderBy(...MOST_POPULOUS);
+  const starts = new Map<string, { slug: string; name: string }[]>();
+  for (const { topicKey, slug, name } of rows) {
+    const held = starts.get(topicKey) ?? [];
+    if (held.length < limit) held.push({ slug, name });
+    starts.set(topicKey, held);
+  }
+  return starts;
 }
 
 export async function getConstitution(jurisdictionId: string) {

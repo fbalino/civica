@@ -5,8 +5,12 @@
  */
 @layer features {
   :root {
-    --strip-tick: 1.25;
-    --strip-tick-strong: 3;
+    --strip-tick: 1.25px;
+    --strip-tick-strong: 3px;
+    /* TICKS in StripDistribution.tsx, and how far the chosen tick stands out above the others. */
+    --strip-top: 21px;
+    --strip-height: 22px;
+    --strip-reach: 4px;
     --area-side: clamp(120px, 17cqi, 220px);
     --area-tall: 300px;
     --bar-cell: 7rem;
@@ -68,19 +72,25 @@
     stroke: var(--rule-hair);
   }
 
-  .chart-strips__tick {
-    stroke: var(--mark-soft);
-    stroke-width: var(--strip-tick);
+  .chart-strips__ticks > rect {
+    y: var(--strip-top);
+    width: var(--strip-tick);
+    height: var(--strip-height);
+    fill: var(--mark-soft);
+    transform: translateX(-50%);
+    transform-box: fill-box;
   }
 
-  .chart-strips__tick[data-active] {
-    stroke: var(--ink-1);
-    stroke-width: var(--strip-tick-strong);
+  .chart-strips__ticks > rect[data-active] {
+    width: var(--strip-tick-strong);
+    fill: var(--ink-1);
   }
 
-  .chart-strips__tick--selected {
-    stroke: var(--here);
-    stroke-width: var(--strip-tick-strong);
+  .chart-strips__ticks[data-selected] > rect {
+    y: calc(var(--strip-top) - var(--strip-reach));
+    width: var(--strip-tick-strong);
+    height: calc(var(--strip-height) + var(--strip-reach));
+    fill: var(--here);
   }
 
   /* ── Party positions ───────────────────────────────────────────────── */

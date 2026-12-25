@@ -164,7 +164,7 @@ test("the comparison panel shows publisher components and no Civica position", (
   assert.equal(markup.includes("/ 100"), false);
   assert.equal(markup.includes("Civica calculation"), false);
   assert.match(markup, />0\.92<\/span> on a 0 to 1 scale/);
-  assert.match(markup, />1\.34<\/span> on a 1 to 5 scale, lower is more peaceful/);
+  assert.match(markup, />1\.336<\/span> on a 1 to 5 scale, lower is more peaceful/);
   assert.match(markup, /Civica does not combine them/);
 });
 
@@ -210,7 +210,7 @@ test("publisher figures lead each card and no stored unit code is printed", () =
   for (const markup of [panel, explorer]) {
     assert.doesNotMatch(markup, /index_|percent_|\bpercent\b/);
   }
-  assert.match(explorer, /1\.34 on a 1 to 5 scale, lower is more peaceful/);
+  assert.match(explorer, /1\.336 on a 1 to 5 scale, lower is more peaceful/);
 });
 
 test("every unit the Conditions pipeline stores has a reader label", () => {

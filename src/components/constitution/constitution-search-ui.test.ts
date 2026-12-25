@@ -104,7 +104,6 @@ test("passage card uses a safe heading id and exposes provenance", () => {
   assert.doesNotMatch(html, /<h2/);
   assert.match(html, /<mark>Amendments <\/mark>/);
   assert.match(html, /CC-BY-NC-3.0/);
-  assert.match(html, /translation status are not verified/);
 });
 
 test("search form submits URL-driven query and filter names", () => {
@@ -121,6 +120,8 @@ test("search form submits URL-driven query and filter names", () => {
   assert.match(html, /name="q"/);
   assert.match(html, /name="jurisdiction"/);
   assert.match(html, /name="topic"/);
+  assert.match(html, /<option value="japan" selected="">Japan<\/option>/);
+  assert.match(html, /<option value="amend" selected="">Constitutional amendment<\/option>/);
 });
 
 test("result pagination preserves query and filters in the next URL", () => {
@@ -132,6 +133,8 @@ test("result pagination preserves query and filters in the next URL", () => {
   assert.match(html, /jurisdiction=japan/);
   assert.match(html, /topic=amend/);
   assert.match(html, /cursor=cursor%2F%2B%3D%3D/);
+  // Said once for the page, not under every passage.
+  assert.equal(html.match(/translation status are not verified/g)?.length, 1);
 });
 
 test("rate-limited search is announced as an alert", () => {
@@ -187,6 +190,6 @@ test("filter catalog failure is visible without claiming search failure", () => 
     }),
   );
   assert.match(html, /role="status"/);
-  assert.match(html, /Filter catalog unavailable; text search still works/);
+  assert.match(html, /The list of countries did not load\. The search itself still works/);
   assert.doesNotMatch(html, /Constitution search is unavailable/);
 });

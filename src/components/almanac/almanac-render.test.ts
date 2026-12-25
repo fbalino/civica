@@ -69,6 +69,15 @@ test("a tab is as long as its subject, and places keep their share", () => {
   assert.match(nav.querySelectorAll("li").at(-1)!.innerHTML, /aria-label="1 entry"/);
 });
 
+test("subjects that hold different things get tabs as long as their names, no counts, and a stub where there is nothing", () => {
+  const nav = render(h(ThumbIndex, { label: "Parts", subjects: [{ id: "a", label: "Governance evidence", short: "Evidence", count: 1, themes: [] }, { id: "b", label: "Bills", count: 0, themes: [] }] }));
+  assert.deepEqual(nav.querySelectorAll("[data-segment]").map((segment) => segment.getAttribute("style")), ["--thumb-count:10", "--thumb-count:0"]);
+  assert.deepEqual(nav.querySelectorAll(".thumb-index__name").map(({ textContent }) => textContent.trim()), ["Evidence", "Bills"]);
+  assert.deepEqual(nav.querySelectorAll("li a").map(({ textContent }) => textContent.trim()), ["Governance evidence", "Bills"]);
+  assert.equal(nav.querySelector(".thumb-index__count"), null);
+  assert.equal(nav.querySelector(".thumb-index__key"), null);
+});
+
 test("a search puts a fact of that name first and looks past accents", () => {
   const place = (name: string, text = "", heading = false): FactPlace => ({ subject: "s", at: 0, name, text, heading });
   const places = [place("Exports", "electricity 2 billion kWh"), place("Hydroelectricity"), place("Electricity", "", true), place("Electricity access"), place("Official name", "República")];

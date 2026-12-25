@@ -19,7 +19,8 @@ export type SanitizedConstitutionHtml = string & {
  * Constitute's parsed article/excerpt vocabulary. Generic div/span wrappers
  * remain useful for document structure, but no source attributes survive on
  * them. In particular, style, id, class, data-*, and event attributes are not
- * part of this contract.
+ * part of this contract. The one attribute Civica adds is `data-marker` on a
+ * list item, rebuilt from its number (see LIST_MARKER below).
  */
 const ALLOWED_TAGS = [
   "div",
@@ -92,6 +93,21 @@ const NON_TEXT_TAGS = [
   "canvas",
 ] as const;
 
+/*
+ * Constitute prints clause numbers ("1", "a", "§1°", and in Denmark whole
+ * section numbers) only as an inline list style. The style never survives, but
+ * a legal text without its numbers cannot be cited, so a short run of letters,
+ * digits, and number punctuation is carried over as `data-marker`. CSS prints
+ * it as text; it can hold no markup, no address, and no space inside.
+ */
+const LIST_MARKER = /list-style-type:\s*'([^'\\]{1,16})'/;
+const PRINTABLE_MARKER = /^[\p{L}\p{N}](?:[\p{L}\p{N}.:)°º§-]{0,10})$|^§[\p{L}\p{N}°º]{1,8}$|^\([\p{L}\p{N}]{1,8}\)$/u;
+
+function listMarker(style: string | undefined): string | undefined {
+  const marker = style && LIST_MARKER.exec(style)?.[1].trim();
+  return marker && PRINTABLE_MARKER.test(marker) ? marker : undefined;
+}
+
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 const ABSOLUTE_HTTP_URL = /^https?:\/\//i;
 const TABLE_SPAN = /^(?:[1-9]|[1-9][0-9]|100)$/;
@@ -137,6 +153,7 @@ export function sanitizeConstitutionHtml(
     allowedTags: [...ALLOWED_TAGS],
     allowedAttributes: {
       a: ["href"],
+      li: ["data-marker"],
       td: ["colspan", "rowspan"],
       th: ["colspan", "rowspan", "scope"],
     },
@@ -156,6 +173,11 @@ export function sanitizeConstitutionHtml(
           attribs.href = attribs.href.trim();
         }
         return { tagName, attribs };
+      },
+      li: (tagName, attribs) => {
+        const marker = listMarker(attribs.style);
+        const kept: Record<string, string> = marker ? { "data-marker": marker } : {};
+        return { tagName, attribs: kept };
       },
       td: (tagName, attribs) => {
         const colspan = sanitizeTableSpan(attribs.colspan);

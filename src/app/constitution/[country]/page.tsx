@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache, Suspense } from "react";
-import {
-  ComparedCountryBar,
-  ComparedCountryNames,
-  ConstitutionCountryBar,
-} from "@/components/constitution/ConstitutionCountryBar";
-import { ConstitutionExplorerShell } from "@/components/constitution/ConstitutionExplorerShell";
+import { cache } from "react";
+import { ConstitutionExplorer } from "@/components/constitution/ConstitutionExplorer";
 import { ConstitutionFooter } from "@/components/constitution/ConstitutionFooter";
 import { ConstitutionNotOnFile } from "@/components/constitution/ConstitutionNotOnFile";
+import { ConstitutionReader } from "@/components/constitution/ConstitutionReader";
+import { PageHeader } from "@/components/PageHeader";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
-import { getTopicTaxonomy } from "@/lib/constitute/topics";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { getConstitutionWithArticles } from "@/lib/db/queries-constitution";
 import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
 import { getJurisdictionRow } from "@/lib/db/queries-jurisdictions";
 import { withOg } from "@/lib/og";
 import { absoluteUrl } from "@/lib/site";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import "@/app/styles/routes/constitution.css";
 
 // Served from the page cache. operations.refresh-pages rebuilds it only when
@@ -53,15 +49,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: true },
     };
   }
-  const title = `${country.name} constitution`;
+  const title = `Constitution of ${inSentence(country.name)}`;
   const url = absoluteUrl(constitutionReaderPath([slug]));
   return {
     title,
-    description: `Read the constitution of ${country.name} in full and compare, topic by topic, how other countries handle the same constitutional question. Text from the Constitute Project.`,
+    description: `Read the constitution of ${inSentence(country.name)} in full and compare, topic by topic, how other countries handle the same constitutional question. Text from the Constitute Project.`,
     alternates: { canonical: url },
     openGraph: withOg({
       title: `${title} · Civica Atlas`,
-      description: `Read and compare the constitution of ${country.name} in full, topic by topic.`,
+      description: `Read and compare the constitution of ${inSentence(country.name)} in full, topic by topic.`,
       url,
     }),
   };
@@ -86,45 +82,31 @@ export default async function ConstitutionReaderPage({ params }: Props) {
   }
 
   const countries = [...indexed].sort((a, b) => a.name.localeCompare(b.name));
-  const { categories, leaves } = getTopicTaxonomy();
+  const present = [...new Set(constitution.articles.flatMap(({ topics }) => topics))];
 
   return (
-    <EditorialPage width="full">
-      <header className="constitution-page-header">
-        <Breadcrumbs items={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]} />
-        <h1 className="editorial-page-title">
-          {constitution.name}
-          <span className="constitution-page-title-sub">
-            <Suspense fallback={null}>
-              <ComparedCountryNames primarySlug={slug} countries={countries} />
-            </Suspense>
-          </span>
-        </h1>
-        {/* Country management moved out of a dedicated pane into the header:
-            one chip per selected country (first = "Reading") + an add-popover. */}
-        <Suspense
-          fallback={
-            <ConstitutionCountryBar
-              countries={countries}
-              selectedSlugs={[slug]}
-            />
-          }
-        >
-          <ComparedCountryBar primarySlug={slug} countries={countries} />
-        </Suspense>
-      </header>
-
-      {/* The date Civica last fetched THIS country's text, not the source-wide
-          sync time (APR-D179). */}
-      <ConstitutionExplorerShell
-        primaryConstitution={constitution}
-        indexedSlugs={countries.map((c) => c.slug)}
-        sourceRetrievedAt={constitution.lastFetched}
-        categories={categories}
-        leaves={leaves}
+    <>
+      <PageHeader
+        breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]}
+        title={`Constitution of ${inSentence(constitution.name)}`}
+        description="Read the constitution in full, or take one of its topics and see what other countries say about the same thing."
       />
-
-      <ConstitutionFooter />
-    </EditorialPage>
+      <EditorialPage width="full">
+        <ConstitutionExplorer
+          slug={slug}
+          countries={countries}
+          present={present}
+          sourceRetrievedAt={constitution.lastFetched}
+        >
+          {/* The date is the day Civica last fetched THIS country's text, not
+              the source-wide sync time (APR-D179). */}
+          <ConstitutionReader
+            constitution={constitution}
+            sourceRetrievedAt={constitution.lastFetched}
+          />
+        </ConstitutionExplorer>
+        <ConstitutionFooter />
+      </EditorialPage>
+    </>
   );
 }

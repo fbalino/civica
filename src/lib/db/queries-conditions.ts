@@ -211,6 +211,48 @@ export async function getConditionsForJurisdictions(
   });
 }
 
+const extremeRow = z.object({
+  releaseId: z.string(),
+  componentId: z.string(),
+  referenceYear: z.number(),
+  low: z.number(),
+  lowName: z.string(),
+  high: z.number(),
+  highName: z.string(),
+  /** States with a figure for that year. */
+  states: z.number(),
+});
+
+/** The lowest and the highest sovereign state on one figure in one year of a release. */
+export type ConditionsExtremes = z.infer<typeof extremeRow>;
+
+/**
+ * The ends of each figure among all sovereign states, to place one country
+ * between them. Releases never change, so a cached country page stays right.
+ */
+export async function getConditionsExtremes(): Promise<ConditionsExtremes[]> {
+  const result = await db.execute(sql`
+    SELECT calculation.release_id AS "releaseId",
+      component.component_id AS "componentId",
+      component.reference_year AS "referenceYear",
+      min(component.native_value) AS "low",
+      (array_agg(jurisdiction.name ORDER BY component.native_value ASC, jurisdiction.name))[1] AS "lowName",
+      max(component.native_value) AS "high",
+      (array_agg(jurisdiction.name ORDER BY component.native_value DESC, jurisdiction.name))[1] AS "highName",
+      count(*)::int AS "states"
+    FROM civica_conditions_components component
+    INNER JOIN civica_conditions_calculations calculation
+      ON calculation.calculation_key = component.calculation_key
+    INNER JOIN jurisdictions jurisdiction
+      ON jurisdiction.id = calculation.jurisdiction_id
+    WHERE jurisdiction.type = 'sovereign_state'
+      AND component.native_value IS NOT NULL
+      AND component.reference_year IS NOT NULL
+    GROUP BY 1, 2, 3
+  `);
+  return parseRows(result, extremeRow);
+}
+
 /**
  * The non-display Conditions ledger. It retains every native component and
  * refusal/missing decision so researchers can inspect a score without

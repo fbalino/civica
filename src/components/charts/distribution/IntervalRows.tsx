@@ -159,6 +159,8 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
     const reason = estimates.length === 0 ? "No country has a value on record." : absences(estimates);
     return reason && `${label}. ${reason}`;
   });
+  // In a figure without a single interval, saying so on every line would only be noise.
+  const bounded = all.some(({ interval }) => interval);
   const nameOf = ({ id, label, publisher }: Measure) => (measures.some((other) => other.id !== id && other.label === label) ? `${label}, ${publisher}` : label);
   return (
     <ChartFigure
@@ -171,7 +173,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
           { label: "Publisher" },
           ...(single ? [] : [{ label: "Country" }]),
           { label: "Estimate", numeric: true },
-          { label: intervalName, numeric: true },
+          ...(bounded ? [{ label: intervalName, numeric: true }] : []),
           { label: "Scale" },
         ],
         rows: rows.flatMap(({ id, label, publisher, scale, estimate: mine, estimates }) =>
@@ -182,7 +184,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
               publisher,
               ...(single ? [] : [nameCell(estimate)]),
               valueText(estimate, scale.format),
-              intervalWords(estimate, scale.format),
+              ...(bounded ? [intervalWords(estimate, scale.format)] : []),
               `${endLabel(formatChartValue(scale.low, tickFormat(scale.format)), scale.lowMeans)}, to ${endLabel(formatChartValue(scale.high, tickFormat(scale.format)), scale.highMeans)}`,
             ],
           })),
@@ -195,7 +197,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
               title: label,
               rows: [
                 { label: "Estimate", value: valueText(estimate, scale.format) },
-                ...(estimate.value === null ? [] : [{ label: intervalName, value: intervalWords(estimate, scale.format) }]),
+                ...(estimate.value === null || !bounded ? [] : [{ label: intervalName, value: intervalWords(estimate, scale.format) }]),
               ],
               note: publisher,
             }))
@@ -218,7 +220,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
             return {
               id,
               label: <TwoLines first={label} second={<>{publisher} {provenance}</>} />,
-              value: <TwoLines first={valueText(estimate, native.format)} second={estimate.value === null ? undefined : estimate.interval ? intervalWords(estimate, native.format) : "no interval held"} />,
+              value: <TwoLines first={valueText(estimate, native.format)} second={estimate.value === null || !bounded ? undefined : estimate.interval ? intervalWords(estimate, native.format) : "no interval held"} />,
               ends: { low: endLabel(low, native.lowMeans), high: endLabel(high, native.highMeans) },
               marks: <EstimateMarks estimate={estimate} scale={scale} color={colorOf(publisher)} />,
             };

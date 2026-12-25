@@ -166,6 +166,17 @@ export const power: RegistryGroup = {
           ),
         },
         {
+          state: "noMajority, for a council that is appointed",
+          show: (
+            <SeatChart
+              title="Example: a council nobody can win"
+              description="Every member is appointed, so no majority is marked."
+              source="An invented council, to show the state."
+              chambers={[{ id: "council", name: "Council", total: 60, noMajority: true, parties: [{ id: "appointed", name: "Appointed members", seats: 60, remainder: true }] }]}
+            />
+          ),
+        },
+        {
           state: "Withheld",
           show: (
             <SeatChart

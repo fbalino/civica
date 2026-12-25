@@ -345,10 +345,12 @@ function Latest({ panel, observed }: { panel: IndicatorPanel; observed: readonly
     <>
       <div className="time-latest">{printed(last, panel.format)}</div>
       <div className="time-panel__detail">{last.year}</div>
-      <div className="time-panel__detail">
-        {bounded ? `${bounded.year === last.year ? "" : `${bounded.year}: `}${interval(bounded, panel)}` : "No interval held"}
-        {bounded && panel.intervalName ? <span className="time-latest__interval">{panel.intervalName}</span> : null}
-      </div>
+      {bounded ? (
+        <div className="time-panel__detail">
+          {bounded.year === last.year ? "" : `${bounded.year}: `}{interval(bounded, panel)}
+          {panel.intervalName ? <span className="time-latest__interval">{panel.intervalName}</span> : null}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -451,9 +453,13 @@ function PanelNotes({ drawn, window, single, children }: { drawn: readonly Drawn
     const first = Math.min(...series.flatMap(({ all }) => (all.length > 0 ? [all[0].year] : [])));
     return first < window[0] ? [`${name} goes back to ${first}; the table has the years before ${window[0]}.`] : [];
   });
-  if (gaps.length + earlier.length === 0 && !children) return null;
+  // Said once, however many panels it is true of.
+  const bare = single ? drawn.flatMap(({ name, series: [{ observed }] }) => (observed.length > 0 && !observed.some(hasInterval) ? [name] : [])) : [];
+  const drawnNow = single ? drawn.filter(({ series: [{ observed }] }) => observed.length > 0).length : 0;
+  if (gaps.length + earlier.length + bare.length === 0 && !children) return null;
   return (
     <>
+      {bare.length > 0 ? <p>{bare.length === drawnNow ? "No interval is drawn around these values." : `No interval is drawn for ${joinWords(bare)}.`}</p> : null}
       {gaps.length > 0 ? <p>{gaps.join(" ")} The line stops there.</p> : null}
       {earlier.length > 0 ? <p>{earlier.join(" ")}</p> : null}
       {children}

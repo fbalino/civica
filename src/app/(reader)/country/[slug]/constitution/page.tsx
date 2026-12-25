@@ -2,12 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getConstitutionWithArticles } from "@/lib/db/queries-constitution";
-import {
-  ConstitutionReaderBody,
-  ConstitutionReaderHeader,
-} from "@/components/constitution/ConstitutionReader";
-import { FactbookSidebar } from "@/components/factbook/FactbookSidebar";
-import { buildArticleNav } from "@/lib/constitution/article-nav";
+import { ConstitutionReader } from "@/components/constitution/ConstitutionReader";
 import { withOg } from "@/lib/og";
 import {
   atlasSurfaceQueryValue,
@@ -16,7 +11,6 @@ import {
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { Button } from "@/components/editorial/Button";
-import "@/app/styles/routes/civica-data.css";
 import "@/app/styles/routes/constitution.css";
 import { EmptyState } from "@/components/editorial/Notice";
 
@@ -60,13 +54,11 @@ export async function generateMetadata({
 }
 
 // Constitution tab of the unified /country/[slug] page. The masthead, tab
-// bar and AI drawer live in the shared layout — this page renders ONLY the
-// constitution body: the country's OWN full text (reusing the standalone
-// Explorer's reading column) plus a prominent "Open in the Constitution
-// Explorer" CTA. When a country has no ingested text (67 of 253
-// jurisdictions) we degrade to an on-brand empty state that points at the
-// Explorer landing. The document query keeps an outage distinct from a
-// genuinely unindexed constitution; source metadata remains best-effort.
+// bar and AI drawer live in the shared layout. This page holds the country's
+// own full text in the same reader as the Constitution Explorer, and the way
+// to the Explorer, where its topics can be set beside other countries. A
+// country without an ingested text gets an empty state that says so; the query
+// keeps an outage distinct from a text Civica does not have.
 export default async function CountryConstitutionTab({
   params,
 }: {
@@ -97,101 +89,59 @@ export default async function CountryConstitutionTab({
   if (!constitution) {
     const unavailable = constitutionResult.status === "unavailable";
     return (
-      <div className="factbook-tab">
-        <div className="civica-data-body">
-          <div className="factbook-left-rail">
-            <FactbookSidebar
-              items={[{ id: "constitution", label: "Constitution" }]}
-            />
-          </div>
-          <section
-            id="constitution"
-            className="editorial-section"
-            aria-labelledby="constitution-heading"
-          >
-            <h2 id="constitution-heading">
-              {unavailable ? "Temporarily unavailable" : "Not yet indexed"}
-            </h2>
-            <EmptyState
-              title={
-                unavailable
-                  ? `${jurisdiction.name}’s constitutional text could not be loaded right now.`
-                  : `${jurisdiction.name} is not yet in the Constitution Explorer.`
-              }
-              action={
-                <div className="actions">
-                  <Button arrow href="/constitution">
+      <section
+        id="constitution"
+        className="page"
+        aria-labelledby="constitution-heading"
+      >
+        <h2 id="constitution-heading" className="constitution-heading">
+          {unavailable ? "Temporarily unavailable" : "Not yet indexed"}
+        </h2>
+        <EmptyState
+          title={
+            unavailable
+              ? `${jurisdiction.name}’s constitutional text could not be loaded right now.`
+              : `Civica does not have the text of ${jurisdiction.name}’s constitution.`
+          }
+          action={
+            <div className="actions">
+              <Button arrow href="/constitution">
                 Open the Constitution Explorer
               </Button>
-                  <Button variant="secondary" href={`/country/${slug}`}>
-                View the {jurisdiction.name} factbook
+              <Button variant="secondary" href={`/country/${slug}/civica-data`}>
+                See its government and institutions
               </Button>
-                </div>
-              }
-            >
-              <p>
-                {unavailable
-                  ? "Civica is not treating this as evidence that no indexed text exists. Please try again, or explore the available country reference information below."
-                  : "Civica indexes constitution texts supplied by the Constitute Project. Government, institutions, and governance evidence remain available elsewhere in the country profile."}
-              </p>
-            </EmptyState>
-          </section>
-        </div>
-      </div>
+            </div>
+          }
+        >
+          <p>
+            {unavailable
+              ? "This does not mean that there is no text. Please try again in a moment."
+              : "Civica shows the texts that the Constitute Project supplies, and this one is not among them. That says nothing about whether the country has one."}
+          </p>
+        </EmptyState>
+      </section>
     );
   }
 
-  // ── Reading state — the country's own constitution ───────────────────
-  // The outline lives in the shared <FactbookSidebar> left rail (showOutline
-  // is off on the reading column). Sidebar items are the constitution's parts
-  // when it has more than one, else its articles — each id is a rendered
-  // section domId so the ReaderSidebar scroll-spy aligns.
-  const { sections, groups } = buildArticleNav(constitution.articles);
-  const partItems = groups
-    .map((g) => ({ id: g.entries[0]?.id ?? "", label: g.label }))
-    .filter((i) => i.id);
-  const articleItems = groups
-    .flatMap((g) => g.entries)
-    .map((e) => ({ id: e.id, label: (e.label ?? "").trim() }))
-    .filter((e) => e.label && e.label.toLowerCase() !== "untitled")
-    .slice(0, 60);
-  // Prefer part-level navigation when the document has enough parts; otherwise
-  // fall back to article-level items so a lightly-grouped constitution still
-  // gets a useful "On this page" nav rather than one or two entries.
-  const rawItems = partItems.length >= 3 ? partItems : articleItems;
-  const sidebarItems =
-    rawItems.length > 0
-      ? rawItems
-      : [{ id: "constitution", label: "Constitution" }];
-
   return (
-    <div className="factbook-tab">
-      <div className="civica-data-body">
-        <div className="factbook-left-rail">
-          <FactbookSidebar items={sidebarItems} />
-        </div>
-        <section
-          id="constitution"
-          className="editorial-section country-constitution-section"
-          aria-labelledby="constitution-heading"
-        >
-          <h2 id="constitution-heading">Full constitutional text</h2>
-          {/* Rendered on the server: the year line, SourceDot and Constitute
-              attribution, then the full text as one sanitized HTML body. The
-              shared sidebar owns navigation, so there is no in-column outline,
-              and the only client code is the props-free hash-focus island. */}
-          <div className="constitution-reader">
-            <ConstitutionReaderHeader
-              constitution={constitution}
-              sourceRetrievedAt={sourceRetrievedAt}
-              explorerHref={constitutionReaderPath([slug])}
-            />
-            <div className="constitution-reader-layout constitution-reader-layout--no-outline">
-              <ConstitutionReaderBody sections={sections} />
-            </div>
-          </div>
-        </section>
+    <section
+      id="constitution"
+      className="page"
+      aria-labelledby="constitution-heading"
+    >
+      <div className="constitution-heading-row">
+        <h2 id="constitution-heading" className="constitution-heading">
+          Full constitutional text
+        </h2>
+        <Button variant="secondary" arrow href={constitutionReaderPath([slug], { view: "compare" })}>
+          Compare it by topic
+        </Button>
       </div>
-    </div>
+      <ConstitutionReader
+        constitution={constitution}
+        sourceRetrievedAt={sourceRetrievedAt}
+      />
+    </section>
   );
 }

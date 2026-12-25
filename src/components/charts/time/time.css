@@ -8,6 +8,7 @@
     --time-aside: 128px;
     /* NAME_ROOM in IndicatorPanels.tsx is this width less the key, the year and the gaps. */
     --time-aside-names: 212px;
+    --tenure-card: 24rem;
     --time-spark-height: 28px;
     --time-spark-min: 96px;
     --time-interval: 12px;
@@ -404,6 +405,39 @@
     font-size: var(--text-13);
     font-weight: var(--weight-text);
     color: var(--ink-2);
+  }
+
+  .tenure-more {
+    display: block;
+    margin-top: var(--s-2);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+    color: var(--ink-3);
+  }
+
+  /* A few people with their portraits: the name column becomes a card. */
+  .chart-rows__grid:has(.tenure-person) {
+    --chart-names: var(--tenure-card);
+  }
+
+  .tenure-person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: center;
+    padding-block: var(--s-3);
+  }
+
+  .tenure-person strong {
+    display: block;
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
+    line-height: var(--lead-head);
+  }
+
+  .tenure-person .tenure-office {
+    margin-top: var(--s-1);
+    font-size: var(--text-14);
   }
 
   .chart-figure .tenure-off {

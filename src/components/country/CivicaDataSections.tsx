@@ -1,99 +1,58 @@
-"use client";
+import type { ReactNode } from "react";
 
-import { useEffect, useMemo, type ReactNode } from "react";
+import { ThumbIndex } from "@/components/almanac/ThumbIndex";
+import { SectionFromAddress } from "@/components/country-data/SectionFromAddress";
+import { SectionSheet } from "@/components/country-data/SectionSheet";
+import { CountrySection } from "./CountrySection";
 
 export interface CivicaDataSectionItem {
-  /** Stable section id — also the URL hash / ?section= value + scroll anchor. */
+  /** Stable section id: also the URL hash, the `?section=` value and the scroll anchor. */
   id: string;
   label: string;
-  /** Server-rendered section body (passed as a prop, never re-fetched here). */
+  /** What the section says, in a few words, for the list the page opens with. */
+  says: string;
+  /** For its tab at the edge of the page, when the label is too long to stand on one. */
+  short?: string;
+  /** What is not on record, when there is nothing else to show. The section then takes one line. */
+  absent?: ReactNode;
   content: ReactNode;
 }
 
-interface CivicaDataSectionsProps {
-  items: CivicaDataSectionItem[];
-  footer?: ReactNode;
-}
-
 /**
- * The Civica Data tab's stacked scroll column — the MAIN column only.
- *
- * Owner brief (2026-07-04): every visible section renders stacked in one
- * scroll, numbered 01–07, exactly like the Factbook tab. The sticky
- * "On this page" navigation is NOT rendered here: the page composes the same
- * `<FactbookSidebar>` (the canonical `ReaderSidebar` primitive) the Factbook
- * tab uses, inside the same grid — one sidebar component across both tabs, by
- * owner mandate (2026-07-05, after the two tabs drifted apart visually).
- *
- * Mechanism: each section body is server-rendered in page.tsx and handed in
- * as `content` (server components as children of a client component). This
- * component owns NO data and NO nav — it lays out the numbered sections and
- * handles URL deep-linking.
- *
- * Deep-linking: on load, a `#hash` or `?section=` naming a visible section
- * scrolls that section into view after paint (an effect, never during render,
- * so SSR and the first client paint agree and never trip a hydration
- * mismatch), then re-anchors once heavy section bodies finish loading. Both
- * are read here in the browser, so the server-rendered page is identical for
- * every visitor and can be served from the page cache (PLT-033).
+ * The Civica Data tab: a list of what it holds, each entry with its answer,
+ * then the sections under one another. The tabs at the edge of the page lead
+ * through them, and on a phone a bar that opens the same list. Everything is
+ * in the server's HTML; the browser only adds an older `?section=` address.
  */
-export function CivicaDataSections({
-  items,
-  footer,
-}: CivicaDataSectionsProps) {
-  const ids = useMemo(() => items.map((i) => i.id), [items]);
-
-  // On mount, honor a deep link. An EXPLICIT target — a real `#hash`, or a
-  // `?section=` naming a visible section other than the first — scrolls. A
-  // hash scrolls even to the first section: Evidence Coverage sits below a
-  // tall hero, so a direct hash must still land on it. `?section=` naming the
-  // first section, an unknown section, or a plain load skips the scroll.
-  useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, "");
-    const section = new URLSearchParams(window.location.search).get("section");
-    const explicitTarget = ids.includes(hash)
-      ? hash
-      : section && ids.includes(section) && section !== ids[0]
-        ? section
-        : null;
-    if (!explicitTarget) return;
-    const scrollToTarget = (): number | null => {
-      const el = document.getElementById(explicitTarget);
-      if (!el) return null;
-      const top =
-        el.getBoundingClientRect().top + window.scrollY - (56 + 16);
-      window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
-      return top;
-    };
-    let setTop = scrollToTarget();
-    if (setTop === null) return;
-    // Heavy section bodies (charts, images) above the target keep loading
-    // after hydration and shift the layout, drifting the target off the spot
-    // we scrolled to. Re-anchor once everything has loaded — but only if the
-    // reader hasn't scrolled away in the meantime (stay hands-off the moment
-    // they take over).
-    const reanchor = () => {
-      if (setTop !== null && Math.abs(window.scrollY - setTop) < 200) {
-        setTop = scrollToTarget();
-      }
-    };
-    if (document.readyState === "complete") return;
-    window.addEventListener("load", reanchor, { once: true });
-    return () => window.removeEventListener("load", reanchor);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+export function CivicaDataSections({ items }: { items: readonly CivicaDataSectionItem[] }) {
   return (
-    <div className="civica-data-main">
-      {items.map((item) => (
-        <section key={item.id} id={item.id} className="civica-data-section">
-          <header className="civica-data-section-header">
-            <h2 className="civica-data-section-title">{item.label}</h2>
-          </header>
-          {item.content}
-        </section>
-      ))}
-      {footer}
-    </div>
+    <>
+      <nav className="data-contents" aria-label="On this page">
+        <ol>
+          {items.map(({ id, label, says }) => (
+            <li key={id}>
+              <a href={`#${id}`}>
+                <b>{label}</b>
+                <span>{says}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div>
+        <SectionSheet sections={items.map(({ id, label, says }) => ({ id, label, says }))} />
+        <div className="thumb-indexed">
+          <ThumbIndex label="Sections of this page" subjects={items.map(({ id, label, short, absent }) => ({ id, label, short, count: absent ? 0 : 1, themes: [] }))} />
+          <div className="data-sections">
+            {items.map(({ id, label, absent, content }) => (
+              <CountrySection key={id} id={id} title={label} absent={absent}>
+                {content}
+              </CountrySection>
+            ))}
+          </div>
+        </div>
+      </div>
+      <SectionFromAddress ids={items.map(({ id }) => id)} />
+    </>
   );
 }

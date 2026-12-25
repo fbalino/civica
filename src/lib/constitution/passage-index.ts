@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { parse } from "node-html-parser";
-import { constitutionSectionDomId } from "./article-nav";
+import { constitutionSectionDomId } from "./section-id";
 import {
   CONSTITUTION_PASSAGE_LANGUAGE,
   CONSTITUTION_PASSAGE_SCHEMA_VERSION,

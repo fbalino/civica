@@ -33,7 +33,6 @@ import {
   territoryHeroPhoto,
 } from "@/lib/data/country-hero-photos";
 import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
-import "@/app/styles/routes/country.css";
 
 export async function generateMetadata({
   params,

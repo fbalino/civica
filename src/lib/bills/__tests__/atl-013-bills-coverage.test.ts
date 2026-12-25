@@ -212,20 +212,14 @@ test("FactbookBills publishes source, chamber, status taxonomy, and both date fi
   assert.match(source, /Last action/);
   // Pagination — a visible shown-vs-total count, not a silent top-20 cut.
   assert.match(source, /totalCount/);
-  // Jurisdiction coverage — both branches use the shared contract and link to
-  // the domain report. The supported branch uses the neutral scope note; the
-  // unsupported branch uses the country-specific explanation.
+  // Jurisdiction coverage — the supported section uses the neutral scope note.
+  // A country outside the set is one line of the page, with the shared
+  // country-specific explanation; both link to the domain report.
   assert.match(source, /billsSupportedCoverageNote/);
-  assert.match(
-    source,
-    /!isBillsSupportedSlug\(countrySlug\)/,
-    "FactbookBills must select the unsupported branch from the shared coverage contract",
-  );
-  assert.match(
-    source,
-    /billsCoverageMessage\(countryName\)/,
-    "the unsupported branch must use the country-specific explanation",
-  );
+  const page = read(CIVICA_DATA_PAGE);
+  assert.match(page, /!isBillsSupportedSlug\(slug\)/, "the page must select the unsupported line from the shared coverage contract");
+  assert.match(page, /billsCoverageMessage\(name\)/, "the unsupported line must use the country-specific explanation");
+  assert.match(page, /methodology\/source-coverage#bills/);
   assert.match(source, /methodology\/source-coverage/);
 });
 
@@ -278,13 +272,13 @@ test("the Civica Data tab renders a Bills coverage state for valid zero-row juri
 
   const rendererSource = read(FACTBOOK_BILLS);
   assert.match(
-    rendererSource,
-    /!isBillsSupportedSlug\(countrySlug\)/,
+    pageSource,
+    /!isBillsSupportedSlug\(slug\)/,
     "unsupported jurisdictions must be identified from the shared coverage contract",
   );
   assert.match(
-    rendererSource,
-    /billsCoverageMessage\(countryName\)/,
+    pageSource,
+    /billsCoverageMessage\(name\)/,
     "unsupported jurisdictions must receive the named coverage explanation",
   );
   assert.match(

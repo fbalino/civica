@@ -39,6 +39,7 @@ export interface StripDistributionProps extends FigureText {
 }
 
 const LINE = CHART_TEXT.line;
+/** `--strip-top` and `--strip-height` in distribution.css are the same two. */
 const TICKS = { top: LINE + 5, height: 22 };
 const BELOW = TICKS.top + TICKS.height + 6;
 
@@ -130,8 +131,9 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
   const height = BELOW + below.lines * LINE;
   const y = (pixels: number) => round2((pixels / height) * 100);
   const middle = y(TICKS.top + TICKS.height / 2);
-  const tick = ({ key, value }: CountryValue, reach: number, look: string) => (
-    <line key={key} className={look} x1={`${x(value)}%`} x2={`${x(value)}%`} y1={`${y(TICKS.top - reach)}%`} y2={`${y(TICKS.top + TICKS.height)}%`} data-mark={key} data-enter="fade" style={{ "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100) } as CSSProperties} />
+  // Hundreds of these stand on one page, so a tick carries only what is its own: distribution.css has its height and width.
+  const tick = ({ key, value }: CountryValue, i: number) => (
+    <rect key={i} x={`${x(value)}%`} data-mark={key} data-enter="fade" style={{ "--at": key === selected ? 1 : round2(Math.abs(x(value) - middleAt) / 100) } as CSSProperties} />
   );
   return (
     <Plot
@@ -149,9 +151,9 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
       }
     >
       <line className="chart-strips__line" x1="0" x2="100%" y1={`${middle}%`} y2={`${middle}%`} />
-      {sorted.filter((item) => item !== chosen).map((item) => tick(item, 0, "chart-strips__tick"))}
+      <g className="chart-strips__ticks">{sorted.filter((item) => item !== chosen).map(tick)}</g>
       <PlotDot x={middleAt} y={middle} r={4} hollow />
-      {chosen ? tick(chosen, 4, "chart-strips__tick chart-strips__tick--selected") : null}
+      {chosen ? <g className="chart-strips__ticks" data-selected="">{tick(chosen, 0)}</g> : null}
     </Plot>
   );
 }

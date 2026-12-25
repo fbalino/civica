@@ -121,10 +121,27 @@ const matrix = (held: number) =>
     }),
   );
 
+test("a matrix turns on its side for a phone only while its groups fit beside one another", () => {
+  const groups = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `g${i}`, label: `Group ${i}`, size: 3, held: { one: 2 } }));
+  const draw = (count: number) => render(h(CoverageMatrix, { title: "A finding", description: "What is drawn.", source: "Civica.", unit: "facts", groupLabel: "Subject", groups: groups(count), fields: [{ id: "one", label: "On record" }] }));
+  assert.match(draw(6), /world-matrix" data-turns/);
+  assert.doesNotMatch(draw(11), /data-turns/);
+});
+
 test("the matrix prints and shades what is missing, and its table what is held", () => {
   assert.match(matrix(34), /data-step="3"[^>]*><i[^>]*><\/i><span[^>]*>20<\/span>/);
   assert.match(tableOf(matrix(34)), /Africa 54 34/);
   assert.match(matrix(54), /data-step="0"[^>]*><i[^>]*><\/i><span[^>]*>0<\/span>/);
+});
+
+test("a matrix of what is held prints that, out of how many, and keeps shading what is missing", () => {
+  const draw = (held: number) => render(h(CoverageMatrix, { title: "A finding", description: "What is drawn.", source: "Civica.", unit: "facts", groupLabel: "Subject", counts: "held", groups: [{ id: "geo", label: "Geography", size: 11, held: { on: held } }], fields: [{ id: "on", label: "On record" }] }));
+  const cell = (html: string) => text(/data-mark="geo on".*?<\/div>/.exec(html)?.[0].replace(/^[^>]*>/, "") ?? "").trim();
+  assert.equal(cell(draw(11)), "11 of 11");
+  assert.match(draw(11), /data-mark="geo on" data-step="0"/);
+  assert.equal(cell(draw(2)), "2 of 11");
+  assert.match(draw(2), /data-mark="geo on" data-step="4"/);
+  assert.match(tableOf(draw(2)), /Geography 11 2/);
 });
 
 test("a cell stands in its group's row and its field's column", () => {

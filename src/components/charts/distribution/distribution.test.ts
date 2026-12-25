@@ -117,6 +117,16 @@ test("a swarm names the selected country and both extremes, and says how many ha
   assert.match(html, />Median 5</);
 });
 
+test("a swarm of years about nobody in particular prints years and singles out no country", () => {
+  const values = [["us", "United States", 1789], ["no", "Norway", 1814], ["sd", "South Sudan", 2011]].map(([key, name, value]) => ({ key: String(key), name: String(name), value: Number(value) }));
+  const html = render(h(Beeswarm, { ...text, measure: "Year enacted", format: { year: true }, values, population: { count: 3, name: "constitutions" } }));
+  assert.match(html, /United States 1789/);
+  assert.match(html, /Median 1814/);
+  assert.doesNotMatch(html, /1,\d{3}/);
+  assert.doesNotMatch(html, /Other constitutions/);
+  assert.doesNotMatch(drawing(html), /--here/);
+});
+
 test("more values than there are countries stops the page being built", () => {
   const few = { count: 2, name: "states" };
   assert.throws(() => render(h(Beeswarm, { ...text, measure: "Score", values, selected: "Aland", population: few })), /3 values for 2 states/);
@@ -125,7 +135,7 @@ test("more values than there are countries stops the page being built", () => {
 
 const strip = (more: object) =>
   drawing(render(h(StripDistribution, { ...text, selected: { key: "Aland", name: "Aland" }, population, strips: [{ id: "a", label: "Score", values: [item("Aland", 60), item("Borduria", 80), item("Syldavia", 90)], ...more }] })));
-const ticksOf = (html: string) => Object.fromEntries([...html.matchAll(/<line class="chart-strips__tick[^>]* x1="([\d.]+)%"[^>]*data-mark="(\w+)"/g)].map(([, x, key]) => [key, Number(x)]));
+const ticksOf = (html: string) => Object.fromEntries([...html.matchAll(/<rect x="([\d.]+)%" data-mark="(\w+)"/g)].map(([, x, key]) => [key, Number(x)]));
 
 test("ticks stand at their values: between the extremes, or on the whole of a percentage", () => {
   assert.deepEqual(ticksOf(strip({})), { Aland: 0, Borduria: 66.67, Syldavia: 100 });
@@ -167,7 +177,7 @@ test("strips keep separate scales, count their states and mark the median as Civ
   assert.match(html, /Aland has no value for: Income\./);
   assert.equal([...drawing(html).matchAll(/Aland 2/g)].length, 1, "a selected country at one end is named once");
   // Borduria tops both strips, so its ticks end both, on two unrelated scales.
-  assert.equal([...html.matchAll(/x1="100%"[^>]*data-mark="Borduria"/g)].length, 2);
+  assert.equal([...html.matchAll(/x="100%" data-mark="Borduria"/g)].length, 2);
   assert.deepEqual(tableRows(html)[0], ["Aland", "2", "No value"]);
 });
 

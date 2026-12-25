@@ -1,491 +1,77 @@
 @layer features {
-  /*
-   Leaders section, /country/[slug]/civica-data.
-   */
-  .lead {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-8);
-  }
-
-  /* ---- Section stat strip ------------------------------------------------- */
-
-  /* ---- Subsection scaffolding -------------------------------------------- */
-  .lead-block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-  }
-
-  .lead-eyebrow {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin: 0;
-  }
-
-  /* ---- Principal leadership cards (head of state / head of government) ----- */
+  /* The two highest offices: a portrait, and what the record says. */
   .lead-principals {
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-6) var(--s-8);
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--s-3);
+    list-style: none;
   }
 
-  .lead-card {
-    /* Portrait frame, 4:5. Shared by the column and the frame. */
-    --lead-portrait-w: 96px;
-    --lead-portrait-h: 120px;
-    position: relative;
+  .lead-principals > li {
     display: grid;
-    /* Photo-left / text-right, roomier. The portrait column is a fixed
-       portrait-oriented frame (see --lead-portrait-w below). */
-    grid-template-columns: var(--lead-portrait-w) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--s-4);
     align-items: start;
-    padding: var(--s-4) var(--s-6);
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    /* NOTE: no `overflow: hidden` here — it would clip the credit tooltip at the
-       card edge. The accent rail is drawn with an inset radius instead. */
   }
 
-  /* Branch accent rail — colored by the office's government-type hue. Rounded on
-     the left to follow the card corner now that the card no longer clips. */
-  .lead-card::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--lead-accent, var(--accent));
+  .lead-principals p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
   }
 
-  /* Portrait frame — rectangular, portrait-oriented (4:5), larger than the old
-     round avatar. Hairline border + small rounded-rectangle radius; NOT a circle.
-     Both the photo and the monogram fallback fill this identical frame so present
-     and absent portraits read consistently. */
-  .lead-avatar {
-    position: relative;
-    width: var(--lead-portrait-w, 96px);
-    height: var(--lead-portrait-h, 120px);
-    border: var(--hair) solid var(--rule-hair);
-    background: color-mix(in oklab, var(--lead-accent, var(--ink-1)) 10%, var(--surface-page));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    overflow: hidden;
-  }
-
-  .lead-avatar-monogram {
+  .lead-principals h4 {
+    margin: 0 0 var(--s-2);
     font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    color: color-mix(in oklab, var(--lead-accent, var(--ink-1)), var(--ink-1) 40%);
+    letter-spacing: var(--track-head);
+    line-height: var(--lead-head);
   }
 
-  /* P2 portrait: the leader's Wikidata P18 photo, hotlinked from the Commons CDN
-     via wikimediaUrl. Fills the rectangular frame; `object-position: top center`
-     keeps the head/face from clipping (official portraits sit high in frame). The
-     monogram is the fallback (null photo or image 404). */
+  /* The same frame for a photograph and for the initials that stand in for one. */
+  .lead-avatar {
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--surface-sunken);
+  }
+
   .lead-avatar-photo {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    display: block;
   }
 
-  /* ---- Portrait tooltip content ------------------------------------------
-     The multi-line body rendered inside the canonical inverted <Tooltip> for a
-     leader portrait: name (emphasised), office, and — when a photo shows — the
-     photo credit. Colors ride the tooltip's inverted surface, so name/office use
-     the tooltip foreground (--color-surface-primary) and the credit is a dimmed mix of
-     it. Tokens only. */
+  .lead-avatar-monogram {
+    color: var(--ink-3);
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+  }
+
   .lead-portrait-tip {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: var(--s-half);
   }
 
   .lead-portrait-tip-name {
     font-weight: var(--weight-head);
-    font-size: var(--text-13);
-    line-height: var(--lead-snug);
-  }
-
-  .lead-portrait-tip-office {
-    font-size: var(--text-12);
-    line-height: var(--lead-snug);
-    color: color-mix(in oklab, var(--surface-page) 80%, transparent);
   }
 
   .lead-portrait-tip-credit {
-    margin-top: var(--s-half);
-    font-size: var(--text-12);
-    line-height: var(--lead-snug);
-    color: color-mix(in oklab, var(--surface-page) 65%, transparent);
+    color: var(--on-tip-2);
   }
 
-  .lead-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
-    min-width: 0;
+  .lead-branch + .lead-branch {
+    margin-top: var(--s-6);
   }
 
-  .lead-card-office {
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-2);
-    margin: 0;
-  }
-
-  .lead-card-office-dot {
-    width: var(--s-1);
-    height: var(--s-1);
-    border-radius: var(--radius-mark);
-    background: var(--lead-accent, var(--accent));
-    flex: none;
-  }
-
-  .lead-card-name-row {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s-1);
-    flex-wrap: wrap;
-  }
-
-  .lead-card-name {
-    font-size: var(--text-22);
-    font-weight: var(--weight-head);
-    line-height: var(--lead-head);
-    margin: 0;
-    letter-spacing: var(--track-sub);
-    color: var(--ink-1);
-  }
-
-  .lead-card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-1) var(--s-2);
-    margin-top: var(--s-half);
-  }
-
-  .lead-since {
-    font-size: var(--text-14);
-    color: var(--ink-2);
-  }
-
-  .lead-since-date {
-    color: var(--ink-1);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Birthdate (P569) — shown on the principal card when present. */
-  .lead-born {
-    font-size: var(--text-14);
-    color: var(--ink-2);
-  }
-
-  .lead-born-date {
-    color: var(--ink-1);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Tenure badge — derived from term start date (every current term). The chip
-     must read as one unit ("12 yrs") and never wrap the unit onto its own line,
-     so it's a nowrap inline-flex that does not shrink or wrap its children. */
-  .lead-tenure {
-    display: inline-flex;
-    align-items: baseline;
-    flex: none;
-    flex-wrap: nowrap;
-    gap: var(--s-half);
-    padding: var(--s-half) var(--s-1);
-    background: color-mix(in oklab, var(--lead-accent, var(--ink-1)) 12%, var(--surface-page));
-    border: var(--hair) solid color-mix(in oklab, var(--lead-accent, var(--ink-1)) 30%, transparent);
-    color: var(--ink-1);
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    line-height: var(--lead-head);
-    white-space: nowrap;
-  }
-
-  .lead-tenure-num {
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--weight-head);
-  }
-
-  .lead-party {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    font-size: var(--text-14);
-    color: var(--ink-2);
-  }
-
-  .lead-party-dot {
-    width: var(--s-1);
-    height: var(--s-1);
-    border-radius: var(--radius-mark);
-    flex: none;
-    border: var(--hair) solid var(--rule-hair);
-  }
-
-  .lead-card-source {
-    position: absolute;
-    top: var(--s-3);
-    right: var(--s-4);
-  }
-
-  /* Note when one person holds both principal offices (presidential systems). */
-  .lead-dual-note {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-    margin: 0;
-  }
-
-  /* ---- Tenure timeline ---------------------------------------------------- */
-  .lead-timeline {
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    padding: var(--s-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-  }
-
-  .lead-timeline-caption {
-    font-size: var(--text-13);
-    color: var(--ink-2);
-    margin: 0;
-  }
-
-  .lead-timeline-rows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-  }
-
-  .lead-tl-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-1);
-  }
-
-  .lead-tl-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2);
-    min-width: 0;
-  }
-
-  .lead-tl-name {
-    font-size: var(--text-14);
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .lead-tl-office {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin-left: var(--s-1);
-    font-weight: var(--weight-text);
-  }
-
-  .lead-tl-years {
-    font-size: var(--text-13);
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    flex: none;
-  }
-
-  /* The track is the full span from the earliest start year to "now". A bar
-     grows from the leader's start to the right edge — wider = longer tenure. */
-  .lead-tl-track {
-    position: relative;
-    height: var(--s-2);
-    background: color-mix(in oklab, var(--ink-1) 6%, transparent);
-    overflow: hidden;
-  }
-
-  .lead-tl-bar {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    background: var(--lead-accent, var(--accent));
-    min-width: 3px;
-  }
-
-  .lead-tl-axis {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ---- Other offices (deputy / cabinet / legislature / judiciary) --------- */
-  .lead-others {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-  }
-
-  .lead-branch {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-
-  .lead-branch-head {
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-1);
-    margin: 0;
-  }
-
-  .lead-branch-dot {
-    width: var(--s-1);
-    height: var(--s-1);
-    border-radius: var(--radius-mark);
-    flex: none;
-    background: var(--lead-accent, var(--accent));
-  }
-
-  .lead-branch-count {
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-    font-weight: var(--weight-text);
-  }
-
-  .lead-rows {
-    display: flex;
-    flex-direction: column;
-    border: var(--hair) solid var(--rule-hair);
-    overflow: hidden;
-  }
-
-  .lead-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: var(--s-2);
-    padding: var(--s-2) var(--s-3);
-    background: var(--surface-raised);
-    border-top: var(--hair) solid var(--rule-hair);
-  }
-
-  .lead-row:first-child {
-    border-top: 0;
-  }
-
-  .lead-row-id {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-
-  /* The name/office text column sits to the RIGHT of the row portrait. */
-  .lead-row-text {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  /* Row portrait: the same <LeaderPortrait> frame as the principal cards, but
-     sized down to a compact thumbnail for the dense "Other offices" list. A
-     cabinet minister enriched by the person-portraits backfill shows a photo
-     here; a null photoUrl falls back to the monogram, same as the leader cards. */
-  .lead-row .lead-avatar {
-    --lead-portrait-w: 34px;
-    --lead-portrait-h: 42px;
-  }
-
-  .lead-row .lead-avatar-monogram {
+  .lead-branch > h4 {
+    margin: 0 0 var(--s-2);
     font-size: var(--text-16);
-  }
-
-  .lead-row-name {
-    font-size: var(--text-16);
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .lead-row-office {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .lead-row-party {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    font-size: var(--text-13);
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-
-  .lead-row-since {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  /* ---- Footnote ----------------------------------------------------------- */
-  .lead-foot {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-    flex-wrap: wrap;
-  }
-
-  /* ---- Responsive --------------------------------------------------------- */
-  @media (max-width: 640px) {
-    .lead-principals {
-      grid-template-columns: 1fr;
-    }
-    .lead-card {
-      padding: var(--s-3) var(--s-4);
-      /* Slightly smaller portrait column on narrow screens, still rectangular. */
-      --lead-portrait-w: 84px;
-      --lead-portrait-h: 105px;
-      gap: var(--s-3);
-    }
-    .lead-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .lead-row-since {
-      display: none;
-    }
   }
 }

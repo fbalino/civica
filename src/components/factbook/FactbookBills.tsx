@@ -2,45 +2,42 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bills, governmentBodies } from "@/lib/db/schema";
 import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
+import { EventSteps } from "@/components/charts/time";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import { Button } from "@/components/editorial/Button";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { summaryIsOf } from "@/lib/bills/summary-key";
+import { billsFinding } from "@/lib/country/data-findings";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import {
   BILLS_SOURCE_LABELS,
   BILLS_STAGE_LABELS,
-  billsCoverageMessage,
   billsSupportedCoverageNote,
-  isBillsSupportedSlug,
 } from "@/lib/bills/coverage";
 import { FactbookBillAskButton } from "./FactbookBillAskButton";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { Notice, Note } from "@/components/editorial/Notice";
-import { Tag } from "@/components/editorial/Tag";
+import { Notice } from "@/components/editorial/Notice";
 
 /**
- * Factbook · Bills (ATL-013)
+ * The latest bills on record for the six countries whose parliaments Civica
+ * follows, each with where it stands. A set with no rows and a failed read say
+ * different things, and neither is "no legislation is being considered". The
+ * page itself says so of a country outside that set.
  *
- * Server component that ports the visual + behavioural contract of the
- * legacy Atlas `BillsTab` into the new factbook reader page. Reads the
- * 20 most recent rows from the `bills` table (populated by the per-source
- * sync scripts under `scripts/sync-bills-*` and the matching cron routes
- * under `/api/cron/bills/*`).
- *
- * Empty state: a valid jurisdiction with zero rows remains visible. An
- * unsupported country receives the shared coverage explanation; a supported
- * country with zero rows receives a source-availability warning. Neither
- * state can be mistaken for an absence of legislative activity.
- *
- * Provenance: each row carries a SourceDot tied to the bill's
- * `sourceId` plus this country's latest bill record from that source. A
- * coverage banner names the six supported jurisdictions and links to the
- * generated domain-coverage report (source, freshness, jurisdiction count).
- *
- * Civica AI: the per-bill "Ask Civica" button dispatches a `civica:ask`
- * CustomEvent on `window`; the factbook drawer listens and sends it.
+ * Every bill names its parliament, whose record carries a SourceDot with this
+ * country's latest bill from it. "Ask Civica" sends a question to the page's
+ * assistant.
  */
 
 const SOURCE_TAG = BILLS_SOURCE_LABELS;
 
 const STAGE_LABELS = BILLS_STAGE_LABELS;
+
+/** Bills on show before the reader asks for the rest. */
+const OPEN = 3;
+/** The last of the stages: the bill has become law. */
+const ENACTED = STAGE_LABELS.length - 1;
 
 export interface FactbookBillsProps {
   countrySlug: string;
@@ -54,29 +51,13 @@ export async function FactbookBills({
   countryName,
   initialResult,
 }: FactbookBillsProps) {
-  if (!isBillsSupportedSlug(countrySlug)) {
-    return (
-      <div className="factbook-bills-list">
-        <Notice tone="warning">
-          {billsCoverageMessage(countryName)} See the{" "}
-          <a href="/methodology/source-coverage#bills">
-            source coverage report
-          </a>{" "}
-          for per-jurisdiction freshness and field completeness.
-        </Notice>
-      </div>
-    );
-  }
-
   let result: Awaited<ReturnType<typeof getBillsForJurisdiction>>;
   if (initialResult === null) {
     return (
-      <div className="factbook-bills-list">
-        <Notice tone="warning">
+      <Notice tone="warning">
           Bill records are temporarily unavailable. Civica is not treating this
           as evidence that no legislation is being considered in {countryName}.
         </Notice>
-      </div>
     );
   }
   if (initialResult !== undefined) {
@@ -88,30 +69,25 @@ export async function FactbookBills({
       // A failed read aborts the cached render (PLT-033).
       rethrowDatabaseFailure(error);
       return (
-        <div className="factbook-bills-list">
-          <Notice tone="warning">
+        <Notice tone="warning">
             Bill records are temporarily unavailable. Civica is not treating
             this as evidence that no legislation is being considered in
             {" "}{countryName}.
           </Notice>
-        </div>
       );
     }
   }
   if (!result) {
     return (
-      <div className="factbook-bills-list">
-        <Notice tone="warning">
+      <Notice tone="warning">
           Bill records are temporarily unavailable. Civica could not resolve
           the country record for this source-backed module.
         </Notice>
-      </div>
     );
   }
   if (result.rows.length === 0) {
     return (
-      <div className="factbook-bills-list">
-        <Notice tone="warning">
+      <Notice tone="warning">
           {billsSupportedCoverageNote()} No tracked bill records are currently
           available for {countryName}. This may reflect a sync or source-
           availability gap; it is not a claim that no legislation is being
@@ -121,7 +97,6 @@ export async function FactbookBills({
           </a>{" "}
           for per-jurisdiction freshness and field completeness.
         </Notice>
-      </div>
     );
   }
 
@@ -208,18 +183,57 @@ export async function FactbookBills({
 
   const legendScope = `bills-${countrySlug}`;
 
+  type Bill = (typeof result.rows)[number];
+  const row = (b: Bill) => {
+    const title = b.longTitle ? `${b.title}: ${b.longTitle}` : b.title;
+    const chamber = b.bodyId ? bodyMap.get(b.bodyId) : undefined;
+    const publisher = SOURCE_TAG[b.sourceId] ?? b.sourceId;
+    // "Bundestag" and "German Bundestag, lower house" are one house said twice.
+    const house = !chamber ? publisher : chamber.name.includes(publisher) ? chamber.name : `${publisher}, ${chamber.name}${chamber.chamberType ? ` (${chamber.chamberType} house)` : ""}`;
+    const votes = b.voteYes != null && b.voteNo != null ? { yes: b.voteYes, no: b.voteNo, abstained: b.voteAbstain ?? 0 } : null;
+    return (
+      <article key={b.id} className="bill">
+        <div>
+          <h4>{title}</h4>
+          {b.summary && summaryIsOf(b) ? <p>{b.summary}</p> : null}
+          <p className="bill__record">
+            <span>{house} <SourceDot source={b.sourceId} retrievedAt={sourceMap.get(b.sourceId) ?? null} legendScope={legendScope} /></span>
+            {b.introducedDate ? <span>Introduced {formatPublicDate(b.introducedDate, "short")}</span> : null}
+            {b.lastActionDate ? <span>Last action {formatPublicDate(b.lastActionDate, "short")}</span> : null}
+            {b.sponsorName ? <span>Sponsor: {b.sponsorName}</span> : null}
+          </p>
+        </div>
+        <div>
+          <EventSteps steps={STAGE_LABELS} current={b.stage} label={`Progress of ${b.title}`} />
+          {b.rawStatus ? <p className="bill__record">In the parliament&rsquo;s own words: {b.rawStatus}</p> : null}
+          {votes ? <p className="bill__record">Vote: {votes.yes} for, {votes.no} against, {votes.abstained} abstained</p> : null}
+          <p className="bill__links">
+            {b.url ? <Button href={b.url} variant="text" size="sm" target="_blank" rel="noopener noreferrer" aria-label={`Official text of ${b.title}`}>Official text</Button> : null}
+            <FactbookBillAskButton title={title} countryName={countryName} />
+          </p>
+        </div>
+      </article>
+    );
+  };
+
   return (
-    <div className="factbook-bills-list">
-      <Note>
-        {billsSupportedCoverageNote()} Showing the {result.rows.length} most
-        recent
-        {totalCount != null && totalCount > result.rows.length
-          ? ` of ${totalCount.toLocaleString("en-US")} tracked ${countryName} bills`
-          : ` tracked ${countryName} bills`}
-        . See the{" "}
-        <a href="/methodology/source-coverage#bills">source coverage report</a>{" "}
-        for per-jurisdiction freshness.
-      </Note>
+    <FigureSection
+      wide
+      title={billsFinding(result.rows.map(({ stage }) => stage), ENACTED)}
+      notes={
+        <>
+          <p>
+            The {result.rows.length} bills with the latest recorded action
+            {totalCount != null && totalCount > result.rows.length ? `, of ${formatPublicNumber(totalCount)} on record` : ""}. Civica files every
+            parliament&rsquo;s own status under the same five stages.
+          </p>
+          {result.rows.some((b) => b.summary && summaryIsOf(b)) ? <p>The sentence under a title was written by an AI model from the title alone. The official text decides.</p> : null}
+          <p>
+            The <a href="/methodology/source-coverage#bills">source coverage report</a> says how complete this record is, and which other parliaments Civica follows.
+          </p>
+        </>
+      }
+    >
       {/* Every bill's dot repeats its source's disclosure; describe each
           distinct disclosure once and let the dots reference it. */}
       <SourceDotLegend
@@ -229,147 +243,14 @@ export async function FactbookBills({
           retrievedAt: sourceMap.get(b.sourceId) ?? null,
         }))}
       />
-      {result.rows.map((b, i) => {
-        const title = b.longTitle ? `${b.title} - ${b.longTitle}` : b.title;
-        const tag = SOURCE_TAG[b.sourceId] ?? b.sourceId;
-        const lastSyncAt = sourceMap.get(b.sourceId) ?? null;
-        const chamber = b.bodyId ? bodyMap.get(b.bodyId) : undefined;
-        const chamberLabel = chamber
-          ? chamber.chamberType
-            ? `${chamber.name} (${chamber.chamberType})`
-            : chamber.name
-          : null;
-        const votes =
-          b.voteYes != null && b.voteNo != null
-            ? {
-                yes: b.voteYes,
-                no: b.voteNo,
-                abs: b.voteAbstain ?? 0,
-              }
-            : null;
-
-        return (
-          <article key={b.id} className="factbook-bill">
-            <div className="factbook-bill-idx">
-              {String(i + 1).padStart(2, "0")}
-            </div>
-
-            <div className="factbook-bill-body">
-              <h3 className="factbook-bill-title">{title}</h3>
-
-              {b.summary && (
-                <p className="factbook-bill-summary">{b.summary}</p>
-              )}
-
-              <div className="tags">
-                <Tag>{tag}</Tag>
-                {chamberLabel && (
-                  <Tag>{chamberLabel}</Tag>
-                )}
-                <SourceDot
-                  source={b.sourceId}
-                  retrievedAt={lastSyncAt}
-                  legendScope={legendScope}
-                />
-                {b.introducedDate && (
-                  <span className="factbook-bill-meta">
-                    Introduced {b.introducedDate}
-                  </span>
-                )}
-                {b.lastActionDate && (
-                  <span className="factbook-bill-meta">
-                    Last action {b.lastActionDate}
-                  </span>
-                )}
-                {b.rawStatus && (
-                  <span className="factbook-bill-meta">
-                    Status: {b.rawStatus}
-                  </span>
-                )}
-                {b.sponsorName && (
-                  <span className="factbook-bill-meta">
-                    Sponsor: {b.sponsorName}
-                  </span>
-                )}
-              </div>
-
-              <div className="factbook-bill-timeline" aria-hidden="true">
-                {STAGE_LABELS.map((_, j) => (
-                  <span
-                    key={`row-${j}`}
-                    className="factbook-bill-timeline-step"
-                  >
-                    <span
-                      className={
-                        "factbook-bill-dot" +
-                        (j < b.stage
-                          ? " is-done"
-                          : j === b.stage
-                            ? " is-now"
-                            : "")
-                      }
-                    />
-                    {j < STAGE_LABELS.length - 1 && (
-                      <span className="factbook-bill-line" />
-                    )}
-                  </span>
-                ))}
-              </div>
-              <div className="factbook-bill-tlabs">
-                {STAGE_LABELS.map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </div>
-
-              {votes &&
-                (() => {
-                  const tot = votes.yes + votes.no + votes.abs;
-                  if (tot <= 0) return null;
-                  const y = (votes.yes / tot) * 100;
-                  const n = (votes.no / tot) * 100;
-                  const a = (votes.abs / tot) * 100;
-                  return (
-                    <>
-                      <div className="factbook-bill-vote-bar">
-                        <span
-                          className="factbook-bill-vote-yes"
-                          style={{ width: `${y}%` }}
-                        />
-                        <span
-                          className="factbook-bill-vote-no"
-                          style={{ width: `${n}%` }}
-                        />
-                        <span
-                          className="factbook-bill-vote-abs"
-                          style={{ width: `${a}%` }}
-                        />
-                      </div>
-                      <div className="factbook-bill-vote-row">
-                        <span>Yes {votes.yes}</span>
-                        <span>No {votes.no}</span>
-                        <span>Abs {votes.abs}</span>
-                      </div>
-                    </>
-                  );
-                })()}
-            </div>
-
-            <div className="factbook-bill-actions">
-              {b.url && (
-                <a
-                  href={b.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="factbook-bill-btn"
-                >
-                  Official Text →
-                </a>
-              )}
-              <FactbookBillAskButton title={title} countryName={countryName} />
-            </div>
-          </article>
-        );
-      })}
-    </div>
+      <div>
+        {result.rows.slice(0, OPEN).map(row)}
+        {result.rows.length > OPEN ? (
+          <Disclosure summary={`The ${result.rows.length - OPEN} bills before these`}>
+            {result.rows.slice(OPEN).map(row)}
+          </Disclosure>
+        ) : null}
+      </div>
+    </FigureSection>
   );
 }

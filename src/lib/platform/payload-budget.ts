@@ -57,16 +57,21 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   // sources compared, and then the Factbook. Its figures cross to the browser
   // as data, not as marks (src/app/(reader)/country/[slug]/_sections/figures.tsx).
   { route: "/country/[slug]", html: 1_120_000, rsc: 500_000, sample: "/country/russia" },
+  // Draws every state on four publishers' scales and the whole of the longest
+  // series, and carries a table for each figure. The figures of the other
+  // states travel three times: as ticks, as readings, and as table rows.
   {
     route: "/country/[slug]/civica-data",
-    html: 620_000,
-    rsc: 260_000,
+    html: 1_270_000,
+    rsc: 735_000,
     sample: "/country/india/civica-data",
   },
+  // The same reader as /constitution/[country], now with the clause numbers of
+  // the text and the topics beside each article.
   {
     route: "/country/[slug]/constitution",
-    html: 1_950_000,
-    rsc: 875_000,
+    html: 2_230_000,
+    rsc: 1_135_000,
     sample: "/country/india/constitution",
   },
   {

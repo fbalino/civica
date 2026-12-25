@@ -95,6 +95,19 @@ test("the largest parties are always named beside their seats", () => {
   }
 });
 
+test("a total stands inside an arc only where it clears the seats, whatever the chamber beside it", () => {
+  const plan = (seats: number[]) => planChambers(seats.map((total) => ({ total, blocs: blocs([total]), majorityText: "" })), "hemicycle").map(({ totalInside }) => totalInside);
+  assert.deepEqual(plan([630])[0], { narrow: true, wide: true });
+  // 69 seats drawn at the size of 630 leave no room for a number.
+  assert.deepEqual(plan([630, 69])[1], { narrow: false, wide: false });
+  assert.equal(plan([25])[0].narrow, false);
+});
+
+test("a phone prints no number without a name beside it", () => {
+  const [plan] = planChambers([{ total: 100, blocs: readChamber(chamber(100, [party("a", 60, { short: undefined, name: "A party with a long name" }), party("b", 40, { short: "BB" })])).blocs, majorityText: "" }], "hemicycle");
+  assert.deepEqual(plan.narrow.labels.map(({ text }) => text), ["BB 40"]);
+});
+
 /* ── Rounds ────────────────────────────────────────────────────────── */
 
 const round = (name: string, shares: Record<string, number>): Round => ({ name, shares: Object.entries(shares).map(([id, share]) => ({ id, name: id, share })) });

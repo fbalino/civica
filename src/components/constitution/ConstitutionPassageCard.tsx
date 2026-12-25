@@ -1,94 +1,66 @@
+import Link from "next/link";
+
 import { CountryFlag } from "@/components/CountryFlag";
 import { SourceDot } from "@/components/SourceDot";
+import { Tag } from "@/components/editorial/Tag";
 import { getTopicLabel } from "@/lib/constitute/topics";
 import type { ConstitutionSearchResult } from "@/lib/constitution/search-contract";
-import { Button } from "@/components/editorial/Button";
-import { Tag } from "@/components/editorial/Tag";
+import { displayPassage } from "@/lib/constitution/search-display";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
-function constitutionYear(result: ConstitutionSearchResult): string | null {
-  if (result.constitution.documentNature === "publisher-composite-collection") {
-    const from = result.constitution.year;
-    const to = result.constitution.yearUpdated;
-    return from && to
-      ? `Constitute composite collection · texts dated ${from}–${to}`
-      : "Constitute composite collection";
+function documentDate({ documentNature, year, yearUpdated, dateLabel }: ConstitutionSearchResult["constitution"]): string | null {
+  if (documentNature === "publisher-composite-collection") {
+    return year && yearUpdated ? `Constitute composite collection, texts dated ${year}–${yearUpdated}` : "Constitute composite collection";
   }
-  return result.constitution.dateLabel || null;
+  return dateLabel || null;
 }
 
-export function ConstitutionPassageCard({
-  result,
-}: {
-  result: ConstitutionSearchResult;
-}) {
-  const headingId = `constitution-passage-${result.passageId.replace(/[^a-zA-Z0-9_-]+/g, "-")}`;
-  const year = constitutionYear(result);
+/** Topics beyond these are on the passage's own page. */
+const TOPICS = 4;
 
+/** One passage that matches: whose it is, the article it stands in, and the words around the match. */
+export function ConstitutionPassageCard({ result: { passageId, jurisdiction, constitution, passage, provenance, readerUrl, citationUrl } }: { result: ConstitutionSearchResult }) {
+  const headingId = `constitution-passage-${passageId.replace(/[^a-zA-Z0-9_-]+/g, "-")}`;
+  const date = documentDate(constitution);
+  const { title, within, excerpt } = displayPassage(passage);
+  // "Chapter II" alone says nothing: what Constitute says the passage is about tells it apart.
+  const about = /^(?:chapter|title|part|section)\s+[\dIVXLC]+$/i.test(title) ? passage.topicKeys.slice(0, 2).map(getTopicLabel).join(", ") : "";
   return (
     <article className="constitution-search-result" aria-labelledby={headingId}>
-      <header className="constitution-search-result__header">
-        <span className="constitution-search-result__flag" aria-hidden>
-          <CountryFlag iso2={result.jurisdiction.iso2} size={22} decorative />
-        </span>
-        <div className="constitution-search-result__identity">
-          <h3 id={headingId} className="constitution-search-result__country">
-            {result.jurisdiction.name}
-          </h3>
-          <p className="constitution-search-result__section">
-            {result.passage.headingLabel ?? "Constitutional provision"}
-            {year ? <span> · {year}</span> : null}
-          </p>
-        </div>
-        {result.jurisdiction.disputed ? (
-          <Tag>Disputed jurisdiction</Tag>
-        ) : null}
+      <header>
+        <h3 id={headingId}>
+          <CountryFlag iso2={jurisdiction.iso2} size={18} decorative />
+          {jurisdiction.name}
+        </h3>
+        {date ? <p>{date}</p> : null}
+        {jurisdiction.disputed ? <Tag>Disputed jurisdiction</Tag> : null}
       </header>
-
-      {result.passage.topicKeys.length > 0 ? (
-        <div className="constitution-search-result__topics" aria-label="Topics">
-          {result.passage.topicKeys.slice(0, 4).map((topic) => (
-            <Tag key={topic}>{getTopicLabel(topic)}</Tag>
-          ))}
-        </div>
-      ) : null}
-
-      <blockquote className="constitution-search-result__excerpt">
-        {result.passage.highlightSegments.map((segment, index) =>
-          segment.highlighted ? (
-            <mark key={`${result.passageId}-${index}`}>{segment.text}</mark>
-          ) : (
-            <span key={`${result.passageId}-${index}`}>{segment.text}</span>
-          ),
+      <div>
+        <p className="constitution-search-result__article">
+          <Link href={readerUrl}>{title}</Link>
+          {within || about ? <span>{within ?? about}</span> : null}
+        </p>
+        {excerpt ? (
+          <blockquote>
+            {excerpt.map((segment, index) =>
+              segment.highlighted ? <mark key={`${passageId}-${index}`}>{segment.text}</mark> : <span key={`${passageId}-${index}`}>{segment.text}</span>,
+            )}
+          </blockquote>
+        ) : (
+          <p>The words are in this heading.</p>
         )}
-      </blockquote>
-
-      <div className="constitution-search-result__context">
-        <span>
-          English text supplied by Constitute; original language and translation
-          status are not verified.
-        </span>
-        <span className="constitution-search-result__source">
-          <SourceDot
-            source={result.provenance.sourceId}
-            retrievedAt={result.provenance.retrievedAt}
-          />
-          <a href={result.provenance.sourceUrl} target="_blank" rel="noreferrer">
-            {result.provenance.sourceName}
-          </a>
-          <a href={result.provenance.termsUrl} target="_blank" rel="noreferrer">
-            {result.provenance.licenseId}
-          </a>
-        </span>
+        <ul className="constitution-search-result__links">
+          {passage.topicKeys.slice(0, TOPICS).map((topic) => (
+            <li key={topic}><Link href={constitutionReaderPath([jurisdiction.slug], { topic })}>Compare: {getTopicLabel(topic)}</Link></li>
+          ))}
+          <li><Link href={citationUrl}>Cite this passage</Link></li>
+          <li>
+            <a href={provenance.sourceUrl} target="_blank" rel="noreferrer">{provenance.sourceName}</a>,{" "}
+            <a href={provenance.termsUrl} target="_blank" rel="noreferrer">{provenance.licenseId}</a>{" "}
+            <SourceDot source={provenance.sourceId} retrievedAt={provenance.retrievedAt} />
+          </li>
+        </ul>
       </div>
-
-      <footer className="constitution-search-result__actions">
-        <Button size="sm" arrow href={result.readerUrl}>
-          Open passage
-        </Button>
-        <Button variant="text" size="sm" href={result.citationUrl}>
-          Cite passage
-        </Button>
-      </footer>
     </article>
   );
 }

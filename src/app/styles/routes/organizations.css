@@ -397,83 +397,9 @@
     .org-stats { margin: var(--s-4) var(--s-4) var(--s-8); }
   }
 
-  .org-stat {
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    padding: var(--s-3) var(--s-4);
-  }
-
-  .org-stat-k {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin: 0 0 var(--s-1);
-  }
-
-  .org-stat-v {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    line-height: 1;
-    color: var(--ink-1);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .org-stat-note {
-    margin-top: var(--s-1);
-    font-size: var(--text-12);
-    line-height: var(--lead-small);
-    color: var(--ink-2);
-  }
-
-  .org-stat-note a {
-    color: var(--ink-2);
-    text-decoration: none;
-    border-bottom: var(--hair) solid var(--rule-hair);
-  }
-
-  .org-stat-note a:hover {
-    color: var(--ink-1);
-    border-bottom-color: var(--ink-1);
-  }
-
   /* ---------------------------------------------------------------------------
    * Grouped membership cards
    * ------------------------------------------------------------------------- */
-  .org-groups {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-8);
-  }
-
-  .org-group {
-    margin: 0;
-  }
-
-  .org-group-head {
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-    margin: 0 0 var(--s-3);
-  }
-
-  .org-group-dot {
-    width: var(--s-1);
-    height: var(--s-1);
-    border-radius: var(--radius-mark);
-    flex: none;
-  }
-
-  .org-group-label {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-  }
-
-  .org-group-count {
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
-    font-size: var(--text-13);
-    color: var(--ink-3);
-  }
 
   /* Grouped membership rows — one bordered list per category, one row per org.
      Row grid: [dot] [name + purpose] [role chip] [accession year]. */
@@ -499,84 +425,6 @@
     border-top: 0;
   }
 
-  .org-row-dot {
-    width: var(--s-1);
-    height: var(--s-1);
-    border-radius: var(--radius-mark);
-    flex: none;
-    align-self: center;
-  }
-
-  .org-row-main {
-    min-width: 0;
-  }
-
-  .org-row-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-half) var(--s-2);
-    min-width: 0;
-  }
-
-  .org-row-name {
-    font-size: var(--text-16);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    text-decoration: none;
-  }
-
-  a.org-row-name:hover {
-    color: var(--ink-1);
-  }
-
-  .org-row-full {
-    font-size: var(--text-13);
-    line-height: var(--lead-snug);
-    color: var(--ink-2);
-  }
-
-  .org-row-desc {
-    margin: var(--s-half) 0 0;
-    font-size: var(--text-13);
-    line-height: var(--lead-small);
-    color: var(--ink-2);
-  }
-
-  .org-row-source {
-    margin: var(--s-half) 0 0;
-    font-size: var(--text-12);
-    line-height: var(--lead-small);
-    color: var(--ink-2);
-  }
-
-  .org-row-source a {
-    color: inherit;
-    text-decoration-color: var(--ink-1);
-    text-underline-offset: var(--s-half);
-  }
-
-  .org-row--historical {
-    background: var(--surface-sunken);
-  }
-
-  .org-row-chip {
-    align-self: center;
-    justify-self: start;
-    white-space: nowrap;
-  }
-
-  .org-row-year {
-    align-self: center;
-    justify-self: end;
-    font-size: var(--text-14);
-    font-weight: var(--weight-label);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-1);
-    min-width: 3ch;
-    text-align: right;
-  }
-
   /* Section provenance footer */
   .org-section-source {
     display: flex;
@@ -598,21 +446,6 @@
         "dot main"
         ". meta";
       row-gap: var(--s-1);
-    }
-    .org-row-dot {
-      grid-area: dot;
-    }
-    .org-row-main {
-      grid-area: main;
-    }
-    .org-row-chip {
-      grid-area: meta;
-      justify-self: start;
-    }
-    .org-row-year {
-      grid-area: meta;
-      justify-self: end;
-      text-align: right;
     }
   }
 }

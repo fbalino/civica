@@ -1,6 +1,7 @@
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText } from "@/components/charts";
 import { RuleLine } from "../Axis";
 import {
+  CHART_AMOUNT,
   CHART_CONTEXT,
   CHART_SELECTED,
   CHART_TEXT,
@@ -26,8 +27,8 @@ export interface BeeswarmProps extends FigureText {
   /** A publisher's full range. Left out, round numbers around the values. */
   domain?: readonly [number, number];
   ticks?: readonly number[];
-  /** Key of the country the figure is about. */
-  selected: string;
+  /** Key of the country the figure is about. Leave it out for a figure about them all. */
+  selected?: string;
   /** Everyone who could have a value, such as 194 sovereign states. */
   population: { count: number; name: string };
   /** Dot radius in pixels. */
@@ -61,7 +62,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
   if (values.length > population.count) throw new RangeError(`${values.length} values for ${population.count} ${population.name}`);
   const { sorted, median, lowest, highest } = summary;
   const print = (value: number) => formatChartValue(value, format);
-  const x = linearScale({ domain: domain ?? spread(lowest[0].value, highest[0].value), nice: !domain, ticks });
+  const x = linearScale({ domain: domain ?? spread(lowest[0].value, highest[0].value), nice: !domain, ticks, format: format?.year ? { year: true } : undefined });
   const swarm = responsiveSwarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? radius + HERE : radius })), { first: selected });
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
@@ -96,12 +97,14 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
     <ChartFigure
       {...text}
       legend={
-        <Legend
-          items={[
-            ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
-            { label: `Other ${population.name}`, color: CHART_CONTEXT, shape: "dot" },
-          ]}
-        />
+        selected === undefined ? undefined : (
+          <Legend
+            items={[
+              ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
+              { label: `Other ${population.name}`, color: CHART_CONTEXT, shape: "dot" },
+            ]}
+          />
+        )
       }
       notes={figureNotes(
         notes,
@@ -136,7 +139,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, selected, pop
           </g>
         ))}
         {[...sorted.filter((item) => item !== chosen), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} color={key === selected ? CHART_SELECTED : CHART_CONTEXT} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
+          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} color={key === selected ? CHART_SELECTED : selected === undefined ? CHART_AMOUNT : CHART_CONTEXT} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
         ))}
       </Plot>
     </ChartFigure>

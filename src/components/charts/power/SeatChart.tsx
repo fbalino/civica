@@ -21,7 +21,7 @@ export interface SeatChartProps extends FigureText {
 export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartProps) {
   const base = useId().replace(/\W/g, "");
   const { readings, colorOf, marks, table, problems } = seatFigure(chambers);
-  const plans = planChambers(readings.map((reading) => ({ total: reading.total, blocs: reading.blocs, majorityText: majorityLabel(reading) })), form);
+  const plans = planChambers(readings.map((reading) => ({ total: reading.total, blocs: reading.blocs, majorityText: majorityLabel(reading), noMajority: reading.noMajority })), form);
   const most = (pick: (plan: ChamberPlan) => number) => Math.max(...plans.map(pick));
   const style = {
     "--seats-widest": most(({ plan }) => plan.width),
@@ -46,9 +46,11 @@ export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartPr
   );
 }
 
-function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"] }) {
+function ChamberDrawing({ id, reading, plan: { plan, totalInside, narrow, wide }, colorOf }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"] }) {
   const { name, total } = reading;
   const count = `${formatChartValue(total)} ${total === 1 ? "seat" : "seats"}`;
+  // In a small chamber the total would stand on the seats, and the inner tick would cut it.
+  const inside = totalInside.narrow || totalInside.wide ? layoutOf(totalInside.narrow, totalInside.wide) : null;
   const groups = drawnBlocs(reading).map((bloc) => ({
     bloc,
     seats: plan.seats.slice(bloc.from, bloc.from + bloc.seats),
@@ -64,7 +66,7 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
     <div className="seat-chamber" style={style}>
       <div className="seat-chamber__name">
         {name}
-        {plan.hollow ? null : <span> {count}</span>}
+        {totalInside.narrow && totalInside.wide ? null : <span data-layout={layoutOf(!totalInside.narrow, !totalInside.wide)}> {count}</span>}
       </div>
       <div className="seat-chamber__stage">
         <div className="seat-chamber__drawing">
@@ -83,11 +85,12 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
               );
             })}
             {plan.majority ? <path className="seat-majority" d={plan.majority.d} data-enter="fade" style={{ "--at": 1 } as CSSProperties} /> : null}
+            {plan.majority?.inner && inside ? <path className="seat-majority" d={plan.majority.inner} data-layout={inside} data-enter="fade" style={{ "--at": 1 } as CSSProperties} /> : null}
             <Bracket plan={plan} reading={reading} />
           </svg>
           <div aria-hidden="true">
-            {plan.hollow ? (
-              <span className="seat-chamber__count" style={{ ...place(plan, { x: plan.hollow.cx, y: plan.height }), "--seats-hollow": plan.hollow.radius } as CSSProperties}>
+            {plan.hollow && inside ? (
+              <span className="seat-chamber__count" data-layout={inside} style={{ ...place(plan, { x: plan.hollow.cx, y: plan.height }), "--seats-hollow": plan.hollow.radius } as CSSProperties}>
                 <b>{formatChartValue(total)}</b> {total === 1 ? "seat" : "seats"}
               </span>
             ) : null}
@@ -103,6 +106,9 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf }: 
     </div>
   );
 }
+
+/** For a part shown in only one of the two layouts. */
+const layoutOf = (narrow: boolean, wide: boolean) => (narrow && wide ? "both" : narrow ? "narrow" : "wide");
 
 const place = ({ width, height }: Seating, { x, y }: { x: number; y: number }): CSSProperties => ({
   left: `${round2((x / width) * 100)}%`,

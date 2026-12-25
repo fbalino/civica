@@ -117,7 +117,7 @@ export function TenureTimeline(props: TenureProps) {
     >
       <RowPlot
         x={{ scale: x }}
-        rowHeight={44}
+        rowHeight={dated.some(({ portrait }) => portrait) ? 144 : 44}
         narrow="stack"
         valueTitle="In office since"
         rows={dated.map((person) => {
@@ -127,12 +127,7 @@ export function TenureTimeline(props: TenureProps) {
           const from = { day: start.from, month: (start.from + until) / 2, year: until }[start.precision];
           return {
             id: person.id,
-            label: (
-              <>
-                {person.name}
-                {person.office || person.place ? <span className="tenure-office">{[person.office, person.place].filter(Boolean).join(", ")}</span> : null}
-              </>
-            ),
+            label: <Holder person={person} />,
             value: formatChartDate(person.start),
             selected: person.selected,
             marks: (
@@ -150,6 +145,19 @@ export function TenureTimeline(props: TenureProps) {
       />
     </ChartFigure>
   );
+}
+
+/** Who the row is about: with a portrait, a card; without one, two lines. */
+function Holder({ person: { name, office, place, portrait, more } }: { person: OfficeHolder }) {
+  const post = [office, place].filter(Boolean).join(", ");
+  const words = (
+    <>
+      {portrait ? <strong>{name}</strong> : name}
+      {post ? <span className="tenure-office">{post}</span> : null}
+      {more ? <span className="tenure-more">{more}</span> : null}
+    </>
+  );
+  return portrait ? <span className="tenure-person">{portrait}<span>{words}</span></span> : words;
 }
 
 /** Dot size for a pile as wide as one year of the axis, in pixels. */

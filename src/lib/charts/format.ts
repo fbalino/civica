@@ -12,16 +12,19 @@ export interface ValueFormat {
   compact?: boolean;
   /** Print + on positive numbers, for changes. */
   signed?: boolean;
+  /** The number is a year: 1991, not 1,991. */
+  year?: boolean;
 }
 
 /** A number as readers see it, with a true minus sign. */
 export function formatChartValue(value: number, format: ValueFormat = {}): string {
-  const { digits, maxDigits, unit, compact = false, signed = false } = format;
+  const { digits, maxDigits, unit, compact = false, signed = false, year = false } = format;
   const text = formatPublicNumber(value, {
     notation: compact ? "compact" : "standard",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits ?? maxDigits ?? (compact ? 1 : 3),
     signDisplay: signed ? "exceptZero" : "negative",
+    useGrouping: !year,
   }).replace("-", "−");
   if (!unit) return text;
   return unit === "%" ? `${text}%` : `${text} ${unit}`;

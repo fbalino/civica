@@ -94,6 +94,7 @@ test("values print with a unit, a sign and grouped digits", () => {
   assert.equal(formatChartValue(45418096, { compact: true }), "45.4M");
   assert.equal(formatChartValue(-0.214, { digits: 2, signed: true }), "−0.21");
   assert.equal(formatChartValue(3.1, { signed: true }), "+3.1");
+  assert.equal(formatChartValue(1991, { year: true }), "1991");
   assert.equal(formatChartValue(48.48, { digits: 1, unit: "%" }), "48.5%");
   assert.equal(formatChartValue(78.8, { unit: "years" }), "78.8 years");
 });

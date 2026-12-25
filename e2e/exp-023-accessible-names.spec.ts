@@ -100,7 +100,7 @@ test.describe("constitution explorer (/constitution)", () => {
   }) => {
     await page.goto("/constitution");
     await expect(
-      page.getByText("Brazil", { exact: true }).first(),
+      page.getByRole("link", { name: "Brazil", exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("img", { name: /^Flag/i })).toHaveCount(0);
 

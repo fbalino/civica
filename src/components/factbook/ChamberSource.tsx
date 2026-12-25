@@ -6,18 +6,20 @@ import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
  * Who reported one chamber's party seats, printed under that chamber's chart.
  * Chambers of one country can come from different publishers, so a source is
  * never stated for a legislature as a whole. A withheld composition still
- * names the publisher of the rows left out.
+ * names the publisher of the rows left out. `named` starts the line with the
+ * chamber, for a list of several.
  */
-export function ChamberSource({ chamber }: { chamber: LegislatureChamber }) {
+export function ChamberSource({ chamber, named = false }: { chamber: LegislatureChamber; named?: boolean }) {
   const { source, withheldReason } = chamber;
   if (!withheldReason && chamber.parties.length === 0) {
     return (
       <p className="factbook-legislature-source">
-        No party seats are recorded for this chamber.
+        {named ? `${chamber.name}: no party seats are recorded.` : "No party seats are recorded for this chamber."}
       </p>
     );
   }
-  const subject = withheldReason ? "Party rows left out" : "Party seats";
+  const rows = withheldReason ? "party rows left out" : "party seats";
+  const subject = named ? `${chamber.name}, ${rows}` : `${rows[0].toUpperCase()}${rows.slice(1)}`;
   if (!source) {
     return (
       <p className="factbook-legislature-source">

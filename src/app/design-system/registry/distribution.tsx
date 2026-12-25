@@ -137,6 +137,21 @@ function LifeExpectancySwarm() {
   );
 }
 
+function Everyone() {
+  return (
+    <Beeswarm
+      title="Most laws of the kind are from after 1990"
+      description={`Year the law was passed. Each dot is one state. ${INVENTED}`}
+      source="No publisher."
+      measure="Year passed"
+      format={{ year: true }}
+      domain={[1900, 2030]}
+      values={[1912, 1931, 1949, 1958, 1976, 1988, 1991, 1992, 1993, 1995, 1996, 2004, 2008, 2010, 2016].map((value, i) => ({ key: `s${i}`, name: `State ${i + 1}`, value }))}
+      population={{ count: 15, name: "states" }}
+    />
+  );
+}
+
 function UruguayAmongNeighbours() {
   return (
     <StripDistribution
@@ -306,7 +321,10 @@ export const distribution: RegistryGroup = {
       file: "src/components/charts/distribution/Beeswarm.tsx",
       purpose: "Every country as a dot on one measure, with one of them named.",
       rule: "To show where a country stands among all others. Say how many there are and how many have no value.",
-      examples: [{ state: "One country among all sovereign states", wide: true, show: <LifeExpectancySwarm /> }],
+      examples: [
+        { state: "One country among all sovereign states", wide: true, show: <LifeExpectancySwarm /> },
+        { state: "All of them, and none in particular", wide: true, show: <Everyone /> },
+      ],
     },
     {
       name: "StripDistribution",

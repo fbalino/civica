@@ -81,11 +81,5 @@
     "src/lib/research/evidence-retention.ts#getReconciliationEvaluationEvidence",
     "src/lib/rights/manifest.ts#RIGHTS_MANIFEST_PAGE_PATH"
   ],
-  "waiting": {
-    "src/components/charts/world/CoverageMatrix.tsx": "Source coverage",
-    "src/components/charts/world/ElectionCalendar.tsx": "/elections",
-    "src/components/charts/world/MembershipMap.tsx": "/organizations",
-    "src/components/charts/world/StateTiles.tsx": "Home",
-    "src/components/charts/world/WorldMap.tsx": "/atlas"
-  }
+  "waiting": {}
 }

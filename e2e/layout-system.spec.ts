@@ -95,13 +95,8 @@ test("side columns take their widths from the shared tokens", async ({ page, err
   const CONTEXT = 320;
   for (const { route, shell, first, last } of [
     { route: "/methodology", shell: ".methodology-layout", first: RAIL },
-    { route: "/country/andorra/constitution", shell: ".civica-data-body", first: RAIL },
-    {
-      route: "/constitution/united-states",
-      shell: ".constitution-explorer:has(.constitution-reader-layout)",
-      last: CONTEXT,
-    },
-    { route: "/constitution/united-states", shell: ".constitution-reader-layout", first: RAIL },
+    { route: "/country/andorra/constitution", shell: ".constitution-reader-layout", first: RAIL, last: CONTEXT },
+    { route: "/constitution/united-states", shell: ".constitution-reader-layout", first: RAIL, last: CONTEXT },
   ]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     const element = page.locator(shell);
@@ -124,10 +119,10 @@ test("country reference shells use the compact rail at tablet width", async ({
   await page.goto("/country/andorra/constitution", {
     waitUntil: "domcontentloaded",
   });
-  const civicaDataBody = page.locator(".civica-data-body");
-  await expect(civicaDataBody).toBeVisible();
+  const layout = page.locator(".constitution-reader-layout");
+  await expect(layout).toBeVisible();
   expect(
-    await civicaDataBody.evaluate(
+    await layout.evaluate(
       (element) => getComputedStyle(element).gridTemplateColumns,
     ),
   ).toMatch(/^200px /);

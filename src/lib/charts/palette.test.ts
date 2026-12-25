@@ -43,6 +43,7 @@ function themeColors(theme: Theme) {
   return { tokens, color, surfaces: ["--surface-page", "--surface-raised"].map(color) };
 }
 
+const toLinear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
 const pairsOf = <T,>(items: readonly T[]) => items.flatMap((a, i) => items.slice(i + 1).map((b) => [a, b] as const));
 const neighboursOf = <T,>(items: readonly T[]) => items.slice(1).map((b, i) => [items[i], b] as const);
 
@@ -147,11 +148,20 @@ test("every party slot steps aside for a sourced colour that looks like it, in e
   assert.deepEqual(partySlotsBeside([undefined, CHART_PARTY[2]]), CHART_PARTY.filter((slot) => slot !== CHART_PARTY[2]));
 });
 
-test("a pale colour from a source gets an edge, and a dark one does not", () => {
+test("a colour from a source stands off the page in both themes, whether it is pale or nearly black", () => {
   assert.ok(needsEdge("#ffed00") && needsEdge("var(--party-2)"));
-  // Black and navy are lost on a dark page, as pale yellow is on a light one.
-  assert.ok(needsEdge("#000000") && needsEdge("#0b2a6f"));
-  assert.ok(!needsEdge("#0087dc") && !needsEdge("var(--party-1)") && !needsEdge(undefined));
+  assert.ok(!needsEdge("var(--party-1)") && !needsEdge(undefined));
+  for (const theme of ["light", "dark"] as const) {
+    const { tokens, surfaces } = themeColors(theme);
+    const [low, high, lifted] = ["--chart-edge-low", "--chart-edge-high", "--chart-lifted"].map((name) => Number(tokens.get(name)));
+    for (const recorded of ["#000000", "#0b2a6f", "#e3000f", "#ffed00", "#ffffff"]) {
+      const own = [1, 3, 5].map((at) => toLinear(parseInt(recorded.slice(at, at + 2), 16) / 255)) as [number, number, number];
+      // On a dark page a mark under the lowest edge is lifted whole.
+      const swallowed = oklab(own)[0] < low;
+      const seen = !needsEdge(recorded) ? own : swallowed ? withLightness(own, lifted, lifted) : withLightness(own, low, high);
+      for (const surface of surfaces) assert.ok(contrast(seen, surface) >= 3, `${recorded}, ${theme}: ${contrast(seen, surface).toFixed(2)}:1`);
+    }
+  }
 });
 
 test("an entity keeps its colour when others are filtered out or sorted differently", () => {
