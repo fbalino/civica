@@ -69,7 +69,10 @@
 .popover {
   position: fixed;
   z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
   width: min(22rem, calc(100vw - var(--s-4)));
+  max-height: var(--room);
   border: var(--hair) solid var(--ink-1);
   background: var(--surface-raised);
   color: var(--ink-1);
@@ -91,23 +94,35 @@
   outline: none;
 }
 
+/* As on a Sheet: the name and the way out, above what scrolls. The button has
+   its room before it is there, so pinning the card moves nothing. */
+.popover__top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--s-10);
+  padding-inline: var(--s-4) var(--s-1);
+  border-bottom: var(--hair) solid var(--rule-hair);
+}
+
+.popover__title {
+  margin: 0;
+  padding-block: var(--s-2);
+  font-weight: var(--weight-head);
+  line-height: var(--lead-head);
+}
+
 .popover__body {
-  max-height: calc(var(--room) - 2 * var(--hair));
-  padding: var(--s-4);
+  min-height: 0;
+  padding: var(--s-3) var(--s-4) var(--s-4);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .popover__body > * + * {
   margin-top: var(--s-3);
-}
-
-/* Room for the close button, there or not, so pinning the card moves nothing. */
-.popover__body::before {
-  content: "";
-  float: inline-end;
-  width: var(--s-6);
-  height: var(--s-6);
 }
 
 /* The gap a pointer crosses from the trigger still belongs to the card. */
@@ -126,13 +141,6 @@
   height: var(--s-10);
   background: linear-gradient(to top, var(--surface-raised), transparent);
   pointer-events: none;
-}
-
-.popover__close {
-  position: absolute;
-  inset-block-start: var(--s-1);
-  inset-inline-end: var(--s-1);
-  background: var(--surface-raised);
 }
 
 /* ── Sheet: the one modal surface ───────────────────────────────────── */

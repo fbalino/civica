@@ -199,6 +199,11 @@
     line-height: var(--lead-small);
   }
 
+  .ds-open-card__name {
+    margin: 0 0 var(--s-2);
+    font-weight: var(--weight-head);
+  }
+
   .ds-states {
     display: grid;
     gap: var(--s-4);

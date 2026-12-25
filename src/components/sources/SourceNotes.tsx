@@ -1,5 +1,5 @@
 import type { CalculationNote, PublisherNote, SourceNote, SourceNoteList } from "@/lib/provenance/source-notes";
-import type { SourcePresentationState, SourceRightsDisclosure } from "@/lib/data/sources";
+import { sourceTermsInWords, type SourcePresentationState } from "@/lib/data/sources";
 import { SourceNotesFold } from "./SourceNotesFold";
 import "./sources.css";
 
@@ -52,9 +52,6 @@ export function SourceNotes({ notes: { publishers, calculations }, headingLevel 
   return fold ? <SourceNotesFold>{list}</SourceNotesFold> : list;
 }
 
-/** The terms in a reader's words. The rights record behind them is on /licensing. */
-const TERMS: Readonly<Record<string, string>> = { "US-PUBLIC-DOMAIN": "Public domain", "CC0-1.0": "CC0", "CC-BY-4.0": "CC BY 4.0" };
-const termsOf = ({ license, reviewStatus }: SourceRightsDisclosure) => (reviewStatus === "pending" ? "Publisher’s own terms, review pending" : (TERMS[license] ?? license));
 const STATES: Readonly<Record<SourcePresentationState, string>> = {
   live: "Updated by its publisher",
   frozen: "Fixed edition",
@@ -73,7 +70,7 @@ function Publisher({ note: { id, mark, name, edition, url, readOn, disclosure } 
         {edition ?? "Edition not stated"}. {readOn ? `Read ${readOn}.` : "The day it was read is not on record."}
       </span>
       <span>
-        <a href={disclosure.rights.termsUrl}>{termsOf(disclosure.rights)}</a>
+        <a href={disclosure.rights.termsUrl}>{sourceTermsInWords(disclosure.rights)}</a>
       </span>
       <span className="source-notes__state">
         <i className={`source-dot source-dot--${disclosure.state}`} aria-hidden="true" /> {STATES[disclosure.state]}

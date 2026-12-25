@@ -32,7 +32,7 @@ let lastClosedAt = 0;
 const restTime = () => (Date.now() - lastClosedAt < WARM_FOR_MS ? WARM_MS : REST_MS);
 
 export interface PopoverProps {
-  /** Names the card for a screen reader. */
+  /** Names the card, at its top and for a screen reader. */
   label: string;
   /** What the trigger shows. */
   trigger: ReactNode;
@@ -53,7 +53,8 @@ export interface PopoverProps {
 /**
  * A small card about one thing on the page. It opens from a button beside or
  * under it, never traps the reader, and closes on Escape, on a press outside,
- * and on tabbing past its end. On a phone the same contents come up as a Sheet.
+ * and on tabbing past its end. Its name and its close button stay while the
+ * rest scrolls. On a phone the same contents come up as a Sheet.
  */
 export function Popover({
   label,
@@ -210,14 +211,17 @@ export function Popover({
                 if ((event.target as Element).closest("[data-close]")) close();
               }}
             >
+              <div className="popover__top">
+                <p className="popover__title">{label}</p>
+                {mode === "pinned" ? (
+                  <button type="button" className="icon-button icon-button--sm" aria-label="Close" onClick={() => close()}>
+                    <X aria-hidden />
+                  </button>
+                ) : null}
+              </div>
               <div className="popover__body" data-scroller>
                 {children}
               </div>
-              {mode === "pinned" ? (
-                <button type="button" className="icon-button icon-button--sm popover__close" aria-label="Close" onClick={() => close()}>
-                  <X aria-hidden />
-                </button>
-              ) : null}
             </div>,
             root,
           )

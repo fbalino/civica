@@ -2950,7 +2950,7 @@
      "name": "label",
      "type": "string",
      "required": true,
-     "note": "Names the card for a screen reader."
+     "note": "Names the card, at its top and for a screen reader."
     },
     {
      "name": "trigger",
@@ -3531,6 +3531,18 @@
      "type": "string",
      "required": true,
      "note": "The figure as the page prints it."
+    },
+    {
+     "name": "unit",
+     "type": "string | null",
+     "default": "null",
+     "note": "Its unit, when the figure does not say it: \"years\". It belongs to the figure, so the two dots come after it."
+    },
+    {
+     "name": "mark",
+     "type": "boolean",
+     "default": "true",
+     "note": "`false` where a `SourceComparison` stands right by it and says the same."
     },
     {
      "name": "place",

@@ -17,6 +17,10 @@ export interface SourceCardProps {
   label: string;
   /** The figure as the page prints it. */
   value: string;
+  /** Its unit, when the figure does not say it: "years". It belongs to the figure, so the two dots come after it. */
+  unit?: string | null;
+  /** `false` where a `SourceComparison` stands right by it and says the same. */
+  mark?: boolean;
   /** Said with the label where the page is about several countries. */
   place?: string;
   /** Where the figure leads without scripts: its full comparison on this page, when there is one. */
@@ -30,11 +34,12 @@ export interface SourceCardProps {
  * control: rest on it, press it, or tap it. Two dots stand after it when two
  * publishers give different figures for the year shown.
  */
-export function SourceCard({ source, label, value, place, href = METHOD_RULES, panel }: SourceCardProps) {
+export function SourceCard({ source, label, value, unit = null, mark = true, place, href = METHOD_RULES, panel }: SourceCardProps) {
   const [open, setOpen] = useState(false);
   const fetched = useFactSourcePanel(source.jurisdictionId, source.factKey, open && !panel);
   const state = panel ? ({ status: "ready", panel } as const) : fetched.state;
   const name = place ? `${label}, ${place}` : label;
+  const dots = mark && source.differs;
   return (
     <Popover
       label={name}
@@ -42,18 +47,27 @@ export function SourceCard({ source, label, value, place, href = METHOD_RULES, p
       href={href}
       onOpenChange={setOpen}
       triggerClassName="source-figure"
-      triggerLabel={`${name}: ${value}${source.differs ? ", sources differ" : ""}${source.isDisputed ? ", under review" : ""}`}
+      triggerLabel={`${name}: ${unit ? `${value} ${unit}` : value}${source.differs ? ", sources differ" : ""}${source.isDisputed ? ", under review" : ""}`}
       trigger={
         <>
-          <span className="source-figure__value">{value}</span>
-          {source.differs ? <DifferMark /> : null}
+          <span className="source-figure__value">
+            {unit ? (
+              <>
+                {value}&nbsp;<span className="source-figure__unit">{dots ? <WithMark words={unit} /> : unit}</span>
+              </>
+            ) : dots ? (
+              <WithMark words={value} />
+            ) : (
+              value
+            )}
+          </span>
           {source.isDisputed ? <span className="source-figure__review">under review</span> : null}
         </>
       }
     >
       <SourceCardBody
-        label={name}
         value={value}
+        unit={unit}
         when={source.when}
         state={state}
         outdated={state.status === "ready" && !factPanelMatchesPage(source, state.panel)}
@@ -63,10 +77,19 @@ export function SourceCard({ source, label, value, place, href = METHOD_RULES, p
   );
 }
 
-/** The figure shown, and one that is not. */
-const DifferMark = () => (
-  <span className="source-figure__differs" aria-hidden="true">
-    <i />
-    <i />
-  </span>
-);
+/** Two dots after the last word, on its line: the figure shown, and one that is not. */
+function WithMark({ words }: { words: string }) {
+  const last = words.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {words.slice(0, last)}
+      <span className="source-figure__end">
+        {words.slice(last)}
+        <span className="source-figure__differs" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+      </span>
+    </>
+  );
+}

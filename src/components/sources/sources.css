@@ -30,6 +30,14 @@
     gap: var(--s-half);
     margin-inline-start: var(--s-1);
     vertical-align: 0.4em;
+  }
+
+  /* Large figures are set tight; the word after one is not. */
+  .source-figure__unit {
+    letter-spacing: normal;
+  }
+
+  .source-figure__end {
     white-space: nowrap;
   }
 
@@ -80,15 +88,6 @@
     font-size: inherit;
     line-height: inherit;
     list-style: none;
-  }
-
-  .source-card__title {
-    color: var(--ink-2);
-  }
-
-  /* On a phone the sheet's own bar already names it. */
-  .sheet .source-card__title {
-    display: none;
   }
 
   .source-card .source-card__figure {
@@ -263,6 +262,7 @@
     font-weight: var(--weight-head);
   }
 
+  .source-card details li + li:not(.source-steps > li),
   .record-history li {
     margin-top: var(--s-1);
   }
@@ -286,6 +286,10 @@
 
   .sheet .source-card__foot > details {
     padding-block: 0;
+  }
+
+  .sheet .source-card details li + li:not(.source-steps > li) {
+    margin-top: var(--s-3);
   }
 
   /* ── The resolver's steps ────────────────────────────────────────── */
@@ -570,6 +574,12 @@
     font-weight: var(--weight-label);
   }
 
+  .source-row__unit {
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+    color: var(--ink-2);
+  }
+
   @container comparisons (max-width: 799.98px) {
     .source-row > summary {
       grid-template-columns: minmax(0, 1fr) auto var(--s-4);
@@ -600,7 +610,7 @@
     align-items: start;
   }
 
-  .source-row > .source-comparison {
+  .source-row__body > .source-comparison {
     padding-block: var(--s-4) var(--s-8);
   }
 

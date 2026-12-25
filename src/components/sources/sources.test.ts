@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { SAMPLES } from "@/app/design-system/registry/sample-sources";
 import { CALCULATION_NOTES, createSourceNotes } from "@/lib/provenance/source-notes";
+import { factFormat } from "@/lib/factbook/reconcile/fact-format";
 import { SourceCard } from "./SourceCard";
 import { SourceCardBody, type SourceCardBodyProps } from "./SourceCardBody";
 import { SourceComparison, SourceComparisonList } from "./SourceComparison";
@@ -18,7 +19,7 @@ import { SourceLine, SourceNotes } from "./SourceNotes";
 const render = (element: ReactElement) => parse(renderToStaticMarkup(element));
 const words = (element: ReactElement) => render(element).textContent.replace(/\s+/g, " ").trim();
 const card = (props: Partial<SourceCardBodyProps>) =>
-  h(SourceCardBody, { label: "Population", value: "4.2M", when: "2025", state: { status: "ready", panel: SAMPLES.differ.panel }, onRetry: () => {}, ...props });
+  h(SourceCardBody, { value: "4.2M", when: "2025", state: { status: "ready", panel: SAMPLES.differ.panel }, onRetry: () => {}, ...props });
 
 test("the figure is a link that says its name, its value, and that sources differ", () => {
   const link = render(h(SourceCard, { ...SAMPLES.differ, label: "Population", value: "4.2M", place: "Sample Country" })).querySelector("a")!;
@@ -33,9 +34,43 @@ test("the figure is a link that says its name, its value, and that sources diffe
   assert.match(disputed.textContent, /under review/);
 });
 
+test("a number keeps its unit, and the two dots come after both", () => {
+  const differing = SAMPLES.differ;
+  const link = render(h(SourceCard, { ...differing, label: "Life expectancy", value: "78.3", unit: "years" })).querySelector("a")!;
+  assert.equal(link.getAttribute("aria-label"), "Life expectancy: 78.3 years, sources differ");
+  assert.equal(link.textContent, "78.3\u00a0years");
+  assert.match(link.innerHTML, /years<span class="source-figure__differs"/);
+  const many = render(h(SourceCard, { ...differing, label: "Rate", value: "5.9", unit: "per 1,000 live births" })).querySelector(".source-figure__end")!;
+  assert.equal(many.textContent, "births", "only the last word is held on the line of the dots");
+  // Where a comparison stands right below, the dots would say it twice. A screen reader still hears it.
+  const quiet = render(h(SourceCard, { ...differing, label: "Life expectancy", value: "78.3", unit: "years", mark: false })).querySelector("a")!;
+  assert.equal(quiet.querySelector(".source-figure__differs"), null);
+  assert.match(quiet.getAttribute("aria-label")!, /sources differ$/);
+});
+
+test("the card says a unit once, whichever figure it prints", () => {
+  const panel = SAMPLES.family.panel;
+  const figure = (props: Partial<SourceCardBodyProps>) => render(card({ value: "78.3", unit: "years", when: "2024", ...props })).querySelector(".source-card__figure")!.textContent;
+  for (const props of [{ state: { status: "loading" } }, { state: { status: "ready", panel } }, { state: { status: "ready", panel }, outdated: true }] as Partial<SourceCardBodyProps>[]) {
+    assert.equal(figure(props).match(/years/g)?.length, 1);
+  }
+  // A page that prints figure and unit as one, when the record has changed since.
+  assert.equal(figure({ value: "78.3 years", unit: undefined, state: { status: "ready", panel }, outdated: true }).match(/years/g)?.length, 1);
+});
+
+test("every value and gap in a row has its unit", () => {
+  const row = words(h(SourceComparison, { panel: SAMPLES.family.panel, size: "row" }));
+  assert.match(row, /Life expectancy ?78\.3 years/);
+  for (const key of ["birth_rate", "infant_mortality_per_1000", "maternal_mortality_per_100000", "fertility_rate", "life_expectancy_years"]) {
+    const format = factFormat(key);
+    assert.ok(format.unit, key);
+    assert.notEqual(format.gapUnit, "", key);
+  }
+});
+
 test("the card gives the value, the reason, the records, and then the steps", () => {
   const text = words(card({}));
-  const order = ["Population", "4,184,688", "in 2025", "The newest measurement.", "World Bank", "United Nations", "IMF", "Compilations, not independent evidence", "CIA World Factbook", "Wikidata", "Every step", "How Civica chooses"];
+  const order = ["4,184,688", "in 2025", "The newest measurement.", "World Bank", "United Nations", "IMF", "Compilations, not independent evidence", "CIA World Factbook", "Wikidata", "Every step", "How Civica chooses"];
   let from = 0;
   for (const part of order) {
     const at = text.indexOf(part, from);
@@ -44,7 +79,9 @@ test("the card gives the value, the reason, the records, and then the steps", ()
   }
   assert.match(text, /The two figures printed for 2025 are 2\.3% apart, a Civica calculation\./);
   assert.match(text, /IMF forecast for 2031/);
-  assert.match(text, /CC-BY-4\.0/);
+  assert.match(text, /CC BY 4\.0/);
+  assert.match(text, /Public domain/);
+  assert.doesNotMatch(text, /CC-BY|US-PUBLIC/, "no licence is printed as its code");
 });
 
 test("the figure is on the card before the records are, and stays when they do not come", () => {
@@ -59,12 +96,12 @@ test("the figure is on the card before the records are, and stays when they do n
 
 test("a page older than its record keeps its own figure and says so", () => {
   const text = words(card({ outdated: true }));
-  assert.match(text, /^Population ?4\.2M/);
+  assert.match(text, /^4\.2M/);
   assert.match(text, /This record changed after the page was made/);
 });
 
 test("a fact without a usable record shows no figure and why", () => {
-  const text = words(card({ label: "Military spending", value: "No value", when: null, state: { status: "ready", panel: SAMPLES.unused.panel } }));
+  const text = words(card({ value: "No value", when: null, state: { status: "ready", panel: SAMPLES.unused.panel } }));
   assert.match(text, /No value/);
   assert.match(text, /Outside the range this fact can take, 0% to 100%/);
   assert.doesNotMatch(text, /trillion|2,010/);

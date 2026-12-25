@@ -38,7 +38,7 @@ export const sources: RegistryGroup = {
       name: "SourceCard",
       file: "src/components/sources/SourceCard.tsx",
       purpose: "A reconciled figure, and the card that says where it comes from and why this one is shown.",
-      rule: "Every figure Civica chose between publishers is one. The figure itself is the control: a dotted line on hover and focus, always there on a touch screen. Two dots after it mean two publishers differ for the year shown. For a figure from one publisher that was never compared, use SourceMark or SourceDot. The country in these examples is invented.",
+      rule: "Every figure Civica chose between publishers is one. The figure itself is the control: a dotted line on hover and focus, always there on a touch screen. Give it the unit too: a number and its unit are never parted. Two dots after them mean two publishers differ for the year shown; mark={false} leaves the dots out where a SourceComparison stands right below and says it. For a figure from one publisher that was never compared, use SourceMark or SourceDot. The country in these examples is invented.",
       examples: [
         {
           state: "In a sentence: rest on a figure, press it, or tap it",
@@ -46,7 +46,7 @@ export const sources: RegistryGroup = {
           show: (
             <p>
               Sample Country has <SourceCard {...differ} label="Population" value="4,184,688" /> people, who live{" "}
-              <SourceCard {...family} label="Life expectancy at birth" value="78.3" /> years on average, in an economy of{" "}
+              <SourceCard {...family} label="Life expectancy at birth" value="78.3" unit="years" /> on average, in an economy of{" "}
               <SourceCard {...forecast} label="GDP (PPP)" value="$108.5 billion" />.
             </p>
           ),
@@ -79,7 +79,7 @@ export const sources: RegistryGroup = {
                       <SourceCard {...differ} label="Population" place={place} value="4,184,688" />
                     </td>
                     <td>
-                      <SourceCard {...family} label="Life expectancy" place={place} value="78.3" />
+                      <SourceCard {...family} label="Life expectancy" place={place} value="78.3" unit="years" />
                     </td>
                   </tr>
                 ))}
@@ -88,7 +88,7 @@ export const sources: RegistryGroup = {
           ),
         },
         { state: "Several that differ", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "ready", panel: differ.panel }} /> },
-        { state: "Several from one producer", show: <OpenCard label="Life expectancy at birth" value="78.3" when="2024" state={{ status: "ready", panel: family.panel }} /> },
+        { state: "Several from one producer", show: <OpenCard label="Life expectancy at birth" value="78.3" unit="years" when="2024" state={{ status: "ready", panel: family.panel }} /> },
         { state: "One measurement and a forecast", show: <OpenCard label="GDP (PPP)" value="$108.5 billion" when="2024" state={{ status: "ready", panel: forecast.panel }} /> },
         { state: "A record that is not used", show: <OpenCard label="Military spending, share of GDP" value="No value" when={null} state={{ status: "ready", panel: unused.panel }} /> },
         { state: "Loading: the figure is already there", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "loading" }} /> },

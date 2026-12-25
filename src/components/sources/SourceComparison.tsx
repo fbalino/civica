@@ -49,7 +49,10 @@ export function SourceComparison({ panel, size, place, href, open, id, gapMark, 
     <details className="source-row" open={open}>
       <summary>
         <b>{comparison.title}</b>
-        <span className="source-row__value">{shown?.display ?? "No value"}</span>
+        <span className="source-row__value">
+          {shown?.display ?? "No value"}
+          {shown && comparison.unit ? <span className="source-row__unit">&nbsp;{comparison.unit}</span> : null}
+        </span>
         <span>{shown ? [shown.year === null ? null : shown.when, shown.publisher].filter(Boolean).join(", ") : null}</span>
         <span>
           <Pips count={comparison.sources} /> {comparison.sources} {comparison.sources === 1 ? "source" : "sources"}
@@ -142,9 +145,9 @@ const RECORD_COLUMNS: readonly Column<ComparedRow>[] = [
 ];
 
 /** The same columns for the chart's own table and for the one that stands alone when there is no chart. */
-const chartTable = (rows: readonly ComparedRow[], caption: string): ChartTable => ({
+const chartTable = (rows: readonly ComparedRow[], caption: string, unit: string | null): ChartTable => ({
   caption,
-  columns: RECORD_COLUMNS.map(({ label, numeric }) => ({ label, numeric })),
+  columns: RECORD_COLUMNS.map(({ id, label, numeric }) => ({ label: id === "value" && unit ? `${label}, ${unit}` : label, numeric })),
   rows: rows.map((row) => ({ id: row.id, cells: RECORD_COLUMNS.map((column) => column.cell(row)) })),
 });
 
@@ -166,12 +169,12 @@ function Figure({ panel, place, gapMark, source, headingLevel }: Pick<SourceComp
           description={
             <>
               {comparison.title}
-              {comparison.unit ? `, ${comparison.unit}` : null}. Filled is the figure shown, a diamond is a forecast.{projected.length > 0 ? ` ${projected.length === 1 ? "One round mark is a projection" : `${projected.length} round marks are projections`} by ${projected.length === 1 ? "its" : "their"} producer’s own account.` : null}
+              {comparison.unit && !comparison.title.toLowerCase().includes(comparison.unit) ? `, ${comparison.unit}` : null}. Filled is the figure shown, a diamond is a forecast.{projected.length > 0 ? ` ${projected.length === 1 ? "One round mark is a projection" : `${projected.length} round marks are projections`} by ${projected.length === 1 ? "its" : "their"} producer’s own account.` : null}
               {calculated}
             </>
           }
           source={publishers}
-          table={chartTable(rows, caption)}
+          table={chartTable(rows, caption, comparison.unit)}
           marks={rows
             .filter((row) => row.role !== "not_used")
             .map((row) => ({ id: row.id, title: row.publisher, rows: [{ label: row.when, value: row.display }], note: [ROLES[row.role], row.remark].filter(Boolean).join(". ") }))}
@@ -186,7 +189,7 @@ function Figure({ panel, place, gapMark, source, headingLevel }: Pick<SourceComp
           <DataTable
             caption={caption}
             captionHidden
-            columns={RECORD_COLUMNS}
+            columns={RECORD_COLUMNS.map((column) => (column.id === "value" && comparison.unit ? { ...column, meta: comparison.unit } : column))}
             rows={rows}
             rowKey={(row) => row.id}
             selected={shown?.id}
