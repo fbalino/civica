@@ -8,6 +8,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { ElectionRounds, ElectoralSystemComparison, ElectoralSystemDiagram, GovernmentMap, SeatBar, SeatBarCell, SeatChart, type Chamber } from ".";
 import { SeatStrip } from "../inline";
+import { readChamber } from "./chamber";
+import { planChambers, TICK } from "./seating";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
 const text = { title: "The finding", description: "How to read it.", source: "Source: the publisher." };
@@ -332,4 +334,16 @@ test("no two parties named in one chamber share a color while its slots last", (
   assert.deepEqual(keys.map((colors) => [colors.length, new Set(colors).size]), [[8, 8], [9, 9]]);
   // A party keeps its color from one chamber to the other.
   assert.equal(keys[0][0], keys[1][0]);
+});
+
+test("no name stands across the bracket of the seats a party is short", () => {
+  // Small, so a seat is large and the bracket stands well off the arc: 17 held, 41 needed.
+  const chamber: Chamber = { id: "h", name: "House", total: 80, parties: [["Alpha", 17], ["Beta", 15], ["Gamma", 8], ["Delta", 8], ["Epsilon", 32]].map(([name, seats]) => ({ id: String(name), name: String(name), seats: Number(seats), remainder: name === "Epsilon" || undefined })) };
+  const html = render(h(SeatChart, { ...text, chambers: [chamber] }));
+  const [plan] = planChambers([{ total: 80, blocs: readChamber(chamber).blocs, majorityText: "17 held, 41 needed", bracket: [17 / 80, 41 / 80] }], "hemicycle");
+  const reach = ({ x, y }: { x: number; y: number }) => Math.hypot(x - plan.plan.hollow!.cx, y - plan.plan.hollow!.cy);
+  const beta = plan.wide.labels.find(({ id }) => id === "Beta")!;
+  assert.ok(reach(beta) >= plan.plan.width / 2 + TICK - 0.05, "a name under the bracket stands outside it");
+  assert.ok(Math.abs(reach(plan.wide.labels.find(({ id }) => id === "Alpha")!) - plan.plan.width / 2) < 0.05, "the others keep to the arc");
+  assert.match(html, /seat-bracket/);
 });

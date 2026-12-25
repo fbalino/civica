@@ -118,7 +118,7 @@ export const power: RegistryGroup = {
       name: "SeatChart",
       file: "src/components/charts/power/SeatChart.tsx",
       purpose: "Who holds the seats of a chamber, and whether anyone has a majority.",
-      rule: "One dot is one seat, and two chambers share one size of dot. The largest party stands at the left, which says nothing about its politics. Seats the source gives to nobody stay open and are counted. Pass withheld when the parties may not be shown: the seats stay and the reason is printed. In a list, use SeatBar.",
+      rule: "One dot is one seat, and two chambers share one size of dot. The largest party stands at the left, which says nothing about its politics. Seats the source gives to nobody stay open and are counted. Past eight parties the smallest are counted together, by their seats and never by their color. Pass withheld when the parties may not be shown: the seats stay and the reason is printed. Pass won for the result of a vote that says nothing of today. In a list, use SeatBar.",
       examples: [
         {
           state: "Two chambers, with a seat the source leaves open",
@@ -185,6 +185,28 @@ export const power: RegistryGroup = {
               description="Every member is appointed, so no majority is marked."
               source="An invented council, to show the state."
               chambers={[{ id: "council", name: "Council", total: 60, noMajority: true, parties: [{ id: "appointed", name: "Appointed members", seats: 60, remainder: true }] }]}
+            />
+          ),
+        },
+        {
+          state: "won: the seats of one vote, where who holds the chamber is not on record",
+          show: (
+            <SeatChart
+              title="Example: Party A won the most seats voted on in July 2025"
+              description="Half of a chamber of 90 was voted on. Only those seats are drawn, under the date of the vote, and no majority is marked."
+              source="An invented chamber, to show the state."
+              chambers={[{ id: "won", name: "Senate", total: 90, won: { votedOn: "2025-07-20", covers: "part", newer: null }, parties: [{ id: "a", name: "Party A", seats: 20 }, { id: "b", name: "Party B", seats: 15 }, { id: "c", name: "Party C", seats: 10 }] }]}
+            />
+          ),
+        },
+        {
+          state: "vacant: seats that nobody holds",
+          show: (
+            <SeatChart
+              title="Example: Party A leads, eight seats short of a majority"
+              description="A vacant seat has no member, so it is no gap in the record. The majority still counts it."
+              source="An invented chamber, to show the state."
+              chambers={[{ id: "vacant", name: "Assembly", total: 60, vacant: { seats: 10, words: "leaving 10 seats vacant", majority: 31 }, parties: [{ id: "a", name: "Party A", seats: 23 }, { id: "b", name: "Party B", seats: 17 }, { id: "c", name: "Party C", seats: 10 }] }]}
             />
           ),
         },

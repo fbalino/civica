@@ -83,7 +83,9 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     // The frame every chart of the kit stands in: a table, and the source.
     const legislature = page.locator("#legislature figure").first();
     await legislature.scrollIntoViewIfNeeded();
-    await expect(legislature.locator("figcaption")).toContainText(/National Assembly, party seats: .+Senate, party seats: /);
+    await expect(legislature.locator("figcaption")).toContainText(/National Assembly, party seats: IPU Parline/);
+    // The Senate's seats by party have no publisher on record, so nobody is credited and none is shown.
+    await expect(legislature).toContainText("names no publisher for this chamber’s seats by party");
     // A seat without a reported party is never a seat nobody holds.
     await expect(legislature).toContainText("Seats the source gives to no party stay open");
     await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
