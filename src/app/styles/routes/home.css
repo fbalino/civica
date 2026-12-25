@@ -92,7 +92,7 @@
     font-size: var(--text-14);
   }
 
-  .briefs__country > button {
+  .briefs__country > .briefs__open {
     display: none;
   }
 
@@ -269,7 +269,7 @@
 
   /* One country open at a time is enough on a phone. */
   @media screen and (scripting: enabled) and (max-width: 767px) {
-    .briefs__country > button {
+    .briefs__country > .briefs__open {
       position: absolute;
       inset: 0 0 0 auto;
       display: inline-flex;
@@ -278,7 +278,7 @@
     }
 
     /* The answers under it show that it is open. */
-    .briefs__country > .btn:is(:hover, :active, [aria-expanded="true"]) {
+    .briefs__country > .briefs__open:is(:hover, :active, [aria-expanded="true"]) {
       border-color: transparent;
       background: none;
     }

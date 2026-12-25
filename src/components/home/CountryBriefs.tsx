@@ -43,7 +43,7 @@ export function CountryBriefs({ briefs }: { briefs: readonly Brief[] }) {
               <Link href={`/country/${slug}`}>{name}</Link>
             </h3>
             <p>{classed?.label ?? "Not coded by V-Dem"}</p>
-            <Button variant="quiet" aria-expanded={open.has(slug)} aria-controls={`${base}${slug}`} aria-label={`Offices, legislature and next vote of ${name}`} onClick={() => toggle(slug)}>
+            <Button variant="quiet" className="briefs__open" aria-expanded={open.has(slug)} aria-controls={`${base}${slug}`} aria-label={`Offices, legislature and next vote of ${name}`} onClick={() => toggle(slug)}>
               {open.has(slug) ? <Minus aria-hidden /> : <Plus aria-hidden />}
             </Button>
           </div>
