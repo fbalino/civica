@@ -198,9 +198,7 @@ export function unusedRecordWords(status: FactRowStatus, storedReason: string | 
 
 /* ── Grammar ────────────────────────────────────────────────────────── */
 
-export const capital = (text: string) => text.replace(/^\p{Ll}/u, (first) => first.toUpperCase());
 export const possessive = (name: string) => `${name}${name.endsWith("s") ? "’" : "’s"}`;
-export const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 /* ── Editions ───────────────────────────────────────────────────────── */
 

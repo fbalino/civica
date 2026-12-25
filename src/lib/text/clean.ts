@@ -1,3 +1,4 @@
+import { capital } from "./case";
 import { decodeHtmlEntities } from "./html-entities";
 
 export function stripHtml(input: string | null | undefined): string {
@@ -39,14 +40,9 @@ function normalizeGovernmentText(raw: string | null | undefined): string {
     .trim();
 }
 
-function sentenceCase(input: string): string {
-  if (!input) return "";
-  return input.charAt(0).toUpperCase() + input.slice(1);
-}
-
 /** A form of government in one line, in the source's own words: the first clause, without its legal footnotes. */
 export function governmentInWords(raw: string | null | undefined): string {
-  return sentenceCase(normalizeGovernmentText(raw).split(/;|\s-\s(?=reference)/i)[0].trim());
+  return capital(normalizeGovernmentText(raw).split(/;|\s-\s(?=reference)/i)[0].trim());
 }
 
 function looksLikeCountryPrefix(segment: string, countryName: string): boolean {
@@ -107,7 +103,7 @@ export function formatGovernmentDisplay(
   label = formatGovernmentType(label);
 
   const detail = detailParts.length > 0
-    ? sentenceCase(
+    ? capital(
         detailParts
           .join("; ")
           .replace(/^[-,;:\s]+/, "")

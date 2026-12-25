@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 import { SOURCE_RIGHTS } from "@/lib/rights/manifest";
 import { parseAtlasVintageLabel } from "@/lib/data/frozen-vintage";
 import { DATA_VALUE_STATUSES, type DataValueStatus } from "@/lib/data/value-state";
@@ -226,15 +227,6 @@ export function buildAtlasReleaseBom(input: {
     sourceInputs,
     publicDownload: `/downloads/civica-${release.releaseId}.json.gz`,
   };
-}
-
-function resultRows(result: unknown): Record<string, unknown>[] {
-  return (Array.isArray(result)
-    ? result
-    : ((result as { rows?: Record<string, unknown>[] }).rows ?? [])) as Record<
-    string,
-    unknown
-  >[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

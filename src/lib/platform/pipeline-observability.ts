@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 import { productionPipelineRuns, sources } from "@/lib/db/schema";
 import {
   MANUAL_PRODUCTION_ADAPTERS,
@@ -541,14 +542,6 @@ export function pipelineAlerts(input: {
   );
 }
 
-function rowsFromQuery(result: unknown): Array<Record<string, unknown>> {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Array<Record<string, unknown>> }).rows ?? [])
-  ) as Array<Record<string, unknown>>;
-}
-
 function asDate(value: unknown): Date | null {
   const date = value instanceof Date ? value : new Date(String(value ?? ""));
   return Number.isFinite(date.getTime()) ? date : null;
@@ -578,7 +571,7 @@ export async function loadPipelineAlertRows(
       ORDER BY pipeline_id, started_at DESC
     ) AS latest_scheduled
   `);
-  return rowsFromQuery(result).flatMap((row) => {
+  return resultRows(result).flatMap((row) => {
     const startedAt = asDate(row.started_at);
     if (!startedAt) return [];
     return [{

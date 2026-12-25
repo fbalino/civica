@@ -4,6 +4,7 @@
  */
 import { CHART_CATEGORICAL } from "@/lib/charts/palette";
 import { joinWords } from "@/lib/charts/words";
+import { lowerFirst } from "@/lib/text/case";
 
 export interface ComparedPlace {
   id: string;
@@ -47,7 +48,6 @@ export function partnersFor(slug: string, count = 3): string[] {
   return [...new Set(all)].filter((candidate) => candidate !== slug).slice(0, count);
 }
 
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const article = (words: string) => (/^[aeio]|^u(?!ni)/i.test(words) ? "an" : "a");
 
 /**

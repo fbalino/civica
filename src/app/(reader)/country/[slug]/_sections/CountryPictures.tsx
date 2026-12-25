@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/editorial/Button";
 import { FactbookLightbox, type LightboxImage } from "@/components/factbook/FactbookLightbox";
 import type { CountryBounds } from "@/lib/data/country-bounds";
+import { plural } from "@/lib/text/plural";
 
 const MapExplorerModal = dynamic(() => import("@/components/factbook/MapExplorerModal").then((module) => module.MapExplorerModal), { ssr: false });
 
@@ -25,7 +26,6 @@ export function CountryPictures({ name, bounds, mapImages, photos, has3D }: {
   const [gallery, setGallery] = useState<{ kind: "map" | "photos"; open: boolean }>({ kind: "photos", open: false });
   const [exploring, setExploring] = useState(false);
   const exploreRef = useRef<HTMLButtonElement>(null);
-  const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
   const closeMap = () => {
     setExploring(false);
     requestAnimationFrame(() => exploreRef.current?.focus());
@@ -38,13 +38,13 @@ export function CountryPictures({ name, bounds, mapImages, photos, has3D }: {
             Interactive map
           </Button>
         ) : mapImages.length > 0 ? (
-          <Button variant="text" size="sm" aria-label={`Open ${counted(mapImages.length, "map")}`} onClick={() => setGallery({ kind: "map", open: true })}>
-            {counted(mapImages.length, "map")}
+          <Button variant="text" size="sm" aria-label={`Open ${plural(mapImages.length, "map")}`} onClick={() => setGallery({ kind: "map", open: true })}>
+            {plural(mapImages.length, "map")}
           </Button>
         ) : null}
         {photos.length > 0 ? (
-          <Button variant="text" size="sm" aria-label={`Open ${counted(photos.length, "photo")}`} onClick={() => setGallery({ kind: "photos", open: true })}>
-            {counted(photos.length, "photo")}
+          <Button variant="text" size="sm" aria-label={`Open ${plural(photos.length, "photo")}`} onClick={() => setGallery({ kind: "photos", open: true })}>
+            {plural(photos.length, "photo")}
           </Button>
         ) : null}
       </span>

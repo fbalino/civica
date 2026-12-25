@@ -15,15 +15,15 @@ import type { FactSourceComparison, FactSourcePanelRow } from "@/lib/api/contrac
 import { niceTicks } from "@/lib/charts/scales";
 import { joinWords } from "@/lib/charts/words";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { capital } from "@/lib/text/case";
+import { plural } from "@/lib/text/plural";
 import { axisLabels, factFormat, factNumber, factTitle } from "./fact-format";
 import { isNsoForJurisdiction } from "./nso-overrides";
 import { projectionWords, publisherProjection, repeatsProspects, type PublisherProjection } from "./publisher-projections";
 import { storedPublisherDate } from "./publisher-date";
 import { statedPublisherVintage } from "./publisher-vintage";
 import {
-  capital,
   CHOICE_RULES,
-  counted,
   editionWords,
   familyWords,
   FROM_ANOTHER_PRODUCER,
@@ -178,7 +178,7 @@ function describeSpread(
   /** What the figure shown is, in a word: a measurement, or what its producer calls it. */
   kindOfShown: string,
 ): { finding: string; summary: string } {
-  const held = counted(sources, "source");
+  const held = plural(sources, "source");
   if (origin) {
     const which = count === 2 ? "Both" : `All ${inWords(count)}`;
     return {
@@ -200,8 +200,8 @@ function describeSpread(
     case "alone":
       if (sources === 0) return { finding: "No record is used", summary: "No source" };
       if (forecasts === 0) return { finding: "One source holds this", summary: held };
-      if (forecasts === sources) return { finding: "Only forecasts are held", summary: counted(forecasts, "forecast") };
-      return { finding: `One ${kindOfShown} and ${counted(forecasts, "forecast").replace(/^1 /, "one ")}`, summary: `1 ${kindOfShown}, ${counted(forecasts, "forecast")}` };
+      if (forecasts === sources) return { finding: "Only forecasts are held", summary: plural(forecasts, "forecast") };
+      return { finding: `One ${kindOfShown} and ${plural(forecasts, "forecast").replace(/^1 /, "one ")}`, summary: `1 ${kindOfShown}, ${plural(forecasts, "forecast")}` };
   }
 }
 
@@ -396,15 +396,15 @@ function stepSentence(
   switch (step.code) {
     case "row_eligibility": {
       const unused = count("not_used");
-      return `${counted(records.length, "record")} held, ${unused === 0 ? "none" : unused} set aside.`;
+      return `${plural(records.length, "record")} held, ${unused === 0 ? "none" : unused} set aside.`;
     }
     case "measurement_partition": {
-      if (shown?.row.valueType === "projected") return `No measurement, so ${counted(count("forecast") + 1, "forecast")} stood in.`;
+      if (shown?.row.valueType === "projected") return `No measurement, so ${plural(count("forecast") + 1, "forecast")} stood in.`;
       const forecasts = count("forecast");
       const projections = records.filter((record) => record.projection && (record.role === "shown" || record.role === "measurement"));
-      const held = counted(count("measurement") + (shown ? 1 : 0), projections.length > 0 ? "figure" : "measurement");
+      const held = plural(count("measurement") + (shown ? 1 : 0), projections.length > 0 ? "figure" : "measurement");
       const called = projections.length === 0 ? "" : `, ${projections.length} of them ${projections.length === 1 ? "a projection" : "projections"} by ${joinWords([...new Set(projections.map(({ projection }) => (projection!.by === "UN" ? "the UN’s" : "the IMF’s")))])} own account`;
-      return `${held}${called}${forecasts > 0 ? `, ${counted(forecasts, "forecast")} kept apart` : ""}.`;
+      return `${held}${called}${forecasts > 0 ? `, ${plural(forecasts, "forecast")} kept apart` : ""}.`;
     }
     case "source_lineage": {
       if (!shown) return "No record is shown.";

@@ -1,4 +1,5 @@
 import type { GovernmentBody, GovernmentPower } from "@/components/charts/power/government";
+import { capital } from "@/lib/text/case";
 import { chambersOf, englishName, lineOf, postOf } from "./factbook-government";
 
 /**
@@ -80,7 +81,6 @@ const bare = (text: string) => lower(text).replace(/^(?:the|a|an|his|her) /, "")
 const ASSEMBLY = "Parliament";
 const words = (text: string) => bare(text).split(/[^\p{L}]+/u).filter((word) => word.length > 2 && !/^(?:the|and|for|of)$/.test(word));
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Council of Ministers appointed by the president; the cabinet is…" as its clauses. Brackets go: they hold terms and definitions. */
 const clausesOf = (text: string | null) =>
@@ -164,7 +164,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
   const headPost = head && !both ? (postIn(head.title) ?? (/\bprime minister\b/i.test(process ?? "") ? PRIME_MINISTER : undefined)) : undefined;
   if (chief) {
     names.set("chief", [...(chiefPost ? (chiefPost.name !== headPost?.name ? chiefPost.words : []) : chief.title ? [lower(chief.title)] : []), "chief of state", "co-chiefs of state"]);
-    const name = !chiefPost ? "Head of state" : chiefPost.name === "Monarch" ? sentence(chief.title) : chiefPost.name;
+    const name = !chiefPost ? "Head of state" : chiefPost.name === "Monarch" ? capital(chief.title) : chiefPost.name;
     bodies.push({ id: "chief", name, kind: "head_of_state", facts: [holders.headOfState, both ? "Head of state and head of government" : "Head of state"].filter((fact) => fact !== undefined && fact !== name) as string[] });
   }
   if (head && !both) {
@@ -203,7 +203,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
       const how = [...new Set(chambers.map(({ filled }) => filled))];
       if (how.length === 1 && how[0] === "indirectly") said.set("legislature", "Elected indirectly");
       else if (how.length === 1 && how[0] === "by appointment") said.set("legislature", "All members are appointed");
-      else if (chambers.every(({ mix }) => mix)) said.set("legislature", sentence(chambers.map(({ name, mix }) => (several ? `${name}: ${mix}` : mix)).join(". ")));
+      else if (chambers.every(({ mix }) => mix)) said.set("legislature", capital(chambers.map(({ name, mix }) => (several ? `${name}: ${mix}` : mix)).join(". ")));
     }
   }
 
@@ -286,7 +286,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
     if (!settled) {
       unread.push(text);
       if (body === "court") judicial.add(text);
-      if (!said.has(body)) said.set(body, sentence(text));
+      if (!said.has(body)) said.set(body, capital(text));
     }
   }
 
@@ -304,7 +304,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
       // "Following elections, the leader of the majority party becomes prime minister": about whom, if not the actor.
       const mentioned = subjects.filter(({ word }) => new RegExp(`\\b${escaped(word)}\\b`, "i").test(text)).map(({ id }) => id);
       const whom = mentioned.includes("head") ? "head" : mentioned.length === 1 ? mentioned[0] : null;
-      if (whom && !said.has(whom)) said.set(whom, sentence(text));
+      if (whom && !said.has(whom)) said.set(whom, capital(text));
       continue;
     }
     const start = new RegExp(`^(?:the )?${escaped(about.word)}${deputy} `, "i");
@@ -317,7 +317,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
         continue;
       }
       unread.push(text);
-      if (!said.has(about.id)) said.set(about.id, sentence(text));
+      if (!said.has(about.id)) said.set(about.id, capital(text));
       continue;
     }
     if (/^(?:president|prime minister)[^,]* serves?\b/i.test(text)) continue;
@@ -336,12 +336,12 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
       // A second clause about the same judges is often only their term.
       if (new RegExp(`\\b${VERB}\\b[^,]* by\\b`, "i").test(text)) clause(text, "court", start);
     }
-    if (judges[0] && !said.has("court")) said.set("court", sentence(judges[0]));
+    if (judges[0] && !said.has("court")) said.set("court", capital(judges[0]));
   }
 
   if (powers.some(({ by }) => by === "voters")) {
     const suffrage = lineOf(government, "Suffrage");
-    bodies.unshift({ id: "voters", name: "Voters", kind: "electorate", plural: true, facts: suffrage && suffrage.length <= 80 ? [sentence(suffrage.replace(/ years of age/, " years and over"))] : [] });
+    bodies.unshift({ id: "voters", name: "Voters", kind: "electorate", plural: true, facts: suffrage && suffrage.length <= 80 ? [capital(suffrage.replace(/ years of age/, " years and over"))] : [] });
   }
   for (const [id, { name, members }] of others) {
     if (powers.some(({ by }) => by === id)) bodies.push({ id, name, kind: "other", origin: members && members.length <= LONGEST ? `Consists ${members}` : "The source names it without saying who sits in it" });
@@ -358,7 +358,7 @@ export function readGovernment(government: unknown, holders: PostHolders = {}): 
   const open = bodies.filter(({ id, kind }) => kind !== "electorate" && kind !== "other" && !filled.has(id));
   const short = (body: GovernmentBody) => (said.get(body.id)?.length ?? Infinity) <= LONGEST;
   for (const body of open) if (short(body)) printed.add(said.get(body.id)!);
-  const quotes = executive.map(sentence).filter((text) => !printed.has(text));
+  const quotes = executive.map(capital).filter((text) => !printed.has(text));
   for (const body of open) {
     if (short(body)) body.origin = said.get(body.id);
     else if (body.kind === "judiciary") body.origin = "Described under Courts and constitution";
@@ -389,7 +389,7 @@ export function governmentFinding({ bodies, powers }: Pick<GovernmentReading, "b
     elects.length > 0 ? `voters elect ${elects.map(elected).join(" and ")}` : null,
     head ? `${name(head.by)} ${head.verb} ${name("head")}` : null,
   ].filter((part) => part !== null);
-  if (parts.length > 0) return `${sentence(parts.join(", and "))}`;
+  if (parts.length > 0) return `${capital(parts.join(", and "))}`;
   const [first] = powers.filter(({ verb }) => verb !== "advises on");
-  return first ? sentence(`${name(first.by)} ${first.verb} ${name(first.body)}`) : "Who appoints whom";
+  return first ? capital(`${name(first.by)} ${first.verb} ${name(first.body)}`) : "Who appoints whom";
 }

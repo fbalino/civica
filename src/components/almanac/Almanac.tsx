@@ -4,6 +4,7 @@ import { SourceDot } from "@/components/SourceDot";
 import { buildAlmanac, leavesInOrder, type Subject, type Theme } from "@/lib/almanac/build";
 import { ALSO_SHOWN } from "@/lib/almanac/reconcile";
 import { leavesOf, type Row } from "@/lib/almanac/rows";
+import { plural } from "@/lib/text/plural";
 import { AlsoShown, differs, type ReconciledFacts } from "./AlmanacFigure";
 import { AlmanacReader } from "./AlmanacReader";
 import { AlmanacFeature, AlmanacLead, AlmanacRow, AlmanacTable } from "./AlmanacRow";
@@ -29,7 +30,6 @@ export interface AlmanacProps {
   remarks?: Readonly<Record<string, ReactNode>>;
 }
 
-const counted = (count: number) => `${count} ${count === 1 ? "fact" : "facts"}`;
 
 /** Where each theme starts and which facts differ, as places along the subject. */
 function thumbSubject(subject: Subject, facts: ReconciledFacts): ThumbSubject {
@@ -77,7 +77,7 @@ function ThemeSection({ theme, facts, subject }: { theme: Theme; facts: Reconcil
         <Unfold
           heading={4}
           name={theme.title}
-          closedLabel={<><span>{theme.title}</span><span className="almanac-year">{counted(theme.count)}</span></>}
+          closedLabel={<><span>{theme.title}</span><span className="almanac-year">{plural(theme.count, "fact")}</span></>}
           about={theme.folded}
         >
           <ThemeBody theme={theme} facts={facts} heading={theme.title} />
@@ -125,7 +125,7 @@ function SubjectSection({ subject, facts, retrievedAt, remark, aboveIn }: { subj
       <header>
         <h3>{title}</h3>
         <p>
-          {counted(count)}, CIA World Factbook
+          {plural(count, "fact")}, CIA World Factbook
           <SourceDot source="cia_factbook" retrievedAt={retrievedAt} />
         </p>
       </header>
@@ -133,7 +133,7 @@ function SubjectSection({ subject, facts, retrievedAt, remark, aboveIn }: { subj
       {lead.length > 0 ? <dl className="almanac-leads">{lead.map((figure) => <AlmanacLead key={figure.leaf.id} figure={figure} facts={facts} />)}</dl> : null}
       {features.length > 0 ? <dl className="almanac-features" data-single={features.length === 1 ? "" : undefined}>{features.map((row) => <AlmanacFeature key={row.id} row={row} facts={facts} />)}</dl> : null}
       {opens && more ? (
-        <Unfold when="narrow" closedLabel={themes.some(({ folded }) => folded) ? "Show the rest by theme" : `Show all ${counted(count)}`} openLabel="Show fewer">{rest}</Unfold>
+        <Unfold when="narrow" closedLabel={themes.some(({ folded }) => folded) ? "Show the rest by theme" : `Show all ${plural(count, "fact")}`} openLabel="Show fewer">{rest}</Unfold>
       ) : (
         rest
       )}

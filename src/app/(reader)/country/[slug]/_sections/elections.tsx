@@ -16,6 +16,7 @@ import type { CandidateShare, PresidentialVote } from "@/lib/country/factbook-go
 import type { Cite } from "./notes";
 import { daysAsHere, datedWords } from "@/lib/country/dates";
 import { APPOINTED, remarkOn, votesInWords, type ElectionLine } from "@/lib/country/elections";
+import { capital } from "@/lib/text/case";
 import { electionNotes } from "./opening";
 
 const percent = (share: number) => formatChartValue(share, { digits: 1, unit: "%" });
@@ -34,7 +35,6 @@ function finding({ year, first, runoff, elected }: PresidentialVote): { title: s
   return { title: leader.id === winner.id ? `${year}: ${winner.short} led both rounds and won by ${by}` : `${year}: ${leader.short} led the first round, and ${winner.short} won the second by ${by}`, margin };
 }
 
-const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Votes of one day in one line: a president and both chambers are often elected together. */
 function sameDay(lines: readonly ElectionLine[]) {
@@ -130,7 +130,7 @@ export function electionsSection({ name, appointed, chambers, votes, dates, held
             rows={days}
             rowKey={([first]) => first.id}
             columns={[
-              { id: "date", label: "Date", cell: ([first]) => sentenceCase(datedWords(first)) },
+              { id: "date", label: "Date", cell: ([first]) => capital(datedWords(first)) },
               { id: "name", label: "Election", cell: (day) => (day[0].how === APPOINTED ? renewed(day) : <>{votesInWords(day)}{remarkOn(day[0]) ? <span className="country-record__when">, {remarkOn(day[0])}</span> : null}</>) },
               { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : "To come") },
             ]}

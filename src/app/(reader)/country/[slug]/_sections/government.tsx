@@ -13,9 +13,9 @@ import { readSection } from "@/lib/almanac/read";
 import { fieldOf } from "@/lib/country/factbook-government";
 import type { CabinetPost, Holder } from "@/lib/country/leaders";
 import { governmentFinding, type GovernmentReading } from "@/lib/country/powers";
+import { capital } from "@/lib/text/case";
 import type { Cite } from "./notes";
 
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Shorter than two lines of the column on any screen. What is longer measures itself. */
 const LONG = 90;

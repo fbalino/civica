@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 import {
   PULSE_REVIEW_SLA_VERSION,
   type PulseReviewHealthState,
@@ -45,14 +46,6 @@ export interface PulseReviewSlaReport {
   unresolvedCategory: number;
   oldestQueuedAt: string | null;
   byPriority: PulseReviewSlaPrioritySummary[];
-}
-
-function resultRows(result: unknown): Array<Record<string, unknown>> {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: unknown[] }).rows ?? [])
-  ) as Array<Record<string, unknown>>;
 }
 
 function iso(value: unknown): string | null {

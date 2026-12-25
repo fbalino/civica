@@ -6,6 +6,7 @@ import { EmptyState, Notice } from "@/components/editorial/Notice";
 import { SourceDot } from "@/components/SourceDot";
 import { Unfold } from "@/components/almanac/Unfold";
 import { membershipFinding } from "@/lib/country/data-findings";
+import { capital } from "@/lib/text/case";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import type { CountryOrganizationsData, OrgMembershipDetail } from "@/lib/db/queries-organizations";
 
@@ -75,7 +76,6 @@ const yearOf = (date: string | null): number | null => {
   return Number.isNaN(year) ? null : year;
 };
 
-const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** "Founding", "Permanent member of the Council", or that it is over. */
 function standing({ orgType, role, status, disputed }: OrgMembershipDetail): string {

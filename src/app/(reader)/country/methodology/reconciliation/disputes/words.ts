@@ -7,8 +7,9 @@
 import { sourceName } from "@/lib/factbook/reconcile/api";
 import type { DisputeFactGroup, PublicDisputeRow } from "@/lib/db/queries-data-disputes";
 import { factFormat, factNumber, factTitle } from "@/lib/factbook/reconcile/fact-format";
-import { capital, publisherWords } from "@/lib/factbook/reconcile/reader-language";
+import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
 import type { FactRow, ResolverOutput } from "@/lib/factbook/reconcile/types";
+import { capital } from "@/lib/text/case";
 import type { DisputeWords, SideWords } from "./word-types";
 
 type Side = PublicDisputeRow["factA"];

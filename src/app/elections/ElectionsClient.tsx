@@ -14,16 +14,11 @@ import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import type { CountryElectionCoverage, ElectionsPageModel, PastElection } from "@/lib/elections/page-model";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { regionOf, REGIONS } from "@/lib/jurisdictions/regions";
+import { capital } from "@/lib/text/case";
 import { plural } from "@/lib/text/plural";
 import { ElectionSourceDot, SOURCE_SCOPE, VoteRows } from "@/components/elections/VoteRows";
 
-const REGIONS: Record<string, readonly string[]> = {
-  Africa: ["Africa"],
-  Americas: ["North America", "South America"],
-  Asia: ["Asia"],
-  Europe: ["Europe"],
-  Oceania: ["Oceania"],
-};
 const ALL = "all";
 const TYPES = [
   { value: ALL, label: "All" },
@@ -142,11 +137,11 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
             <ul className="next-rows">
               {next.map(({ id, votes: what, when, remark, partly, source }) => (
                 <li key={id} data-source-dot-group>
-                  <b>{sentenceCase(when)}</b>
+                  <b>{capital(when)}</b>
                   <span>
                     {what} <ElectionSourceDot source={source === null ? null : sources[source]} />
                   </span>
-                  <span>{sentenceCase(partly ? `${remark}; ${partly}` : remark)}</span>
+                  <span>{capital(partly ? `${remark}; ${partly}` : remark)}</span>
                 </li>
               ))}
             </ul>
@@ -158,7 +153,6 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
   );
 }
 
-const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Every past vote, folded by year. The newest year stands open. */
 function PastVotes({ elections: { countries, sources, past } }: { elections: ElectionsPageModel }) {
@@ -169,7 +163,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
     () =>
       past.filter((row) => {
         const { continent } = countries[row.country];
-        if (region !== ALL && !(continent && REGIONS[region].includes(continent))) return false;
+        if (region !== ALL && regionOf(continent) !== region) return false;
         return (type === ALL || row.type === type) && (!withSeats || hasSeats(row));
       }),
     [countries, past, region, type, withSeats],
@@ -186,7 +180,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
         dek={`${plural(past.length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
       />
       <Filters label="Filter past votes">
-        <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...Object.keys(REGIONS).map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />
+        <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />
         <SegmentedControl ariaLabel="What was elected" value={type} options={TYPES} onChange={setType} />
         <Checkbox label="Only with seats by party" checked={withSeats} onChange={(event) => setWithSeats(event.target.checked)} />
       </Filters>

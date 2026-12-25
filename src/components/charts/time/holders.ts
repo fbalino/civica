@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { CHART_TEXT, chartDateInterval, estimateTextWidth, type ChartDate } from "@/lib/charts";
+import { plural } from "@/lib/text/plural";
 
 export interface OfficeHolder {
   id: string;
@@ -36,8 +37,6 @@ function monthsBetween(start: number, end: number): number {
   const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth();
   return Math.max(0, to.getUTCDate() < from.getUTCDate() ? months - 1 : months);
 }
-
-const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
 
 /**
  * Completed time in office in words, no finer than the record allows: a start

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 import { SCORE_WINDOW_DAYS } from "./taxonomy";
 import {
   buildPulseCountryPeriodObservability,
@@ -8,14 +9,6 @@ import {
   type PulseCountryPeriodSourceCount,
 } from "./observability";
 import { loadPulseSourceCoverageReport } from "./source-coverage";
-
-function resultRows(result: unknown): Array<Record<string, unknown>> {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Array<Record<string, unknown>> }).rows ?? [])
-  ) as Array<Record<string, unknown>>;
-}
 
 function isoDate(value: Date): string {
   return value.toISOString().slice(0, 10);

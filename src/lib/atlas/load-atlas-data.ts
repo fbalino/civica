@@ -3,6 +3,7 @@ import { and, asc, desc, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { toIso } from "@/lib/db/rows";
 import { countryFacts, jurisdictions, sources } from "@/lib/db/schema";
+import { regionOf } from "@/lib/jurisdictions/regions";
 import { formatGovernmentDisplay } from "@/lib/text/clean";
 import { readCachedFieldFromRow } from "@/lib/factbook/reconcile/api";
 import { readerName } from "@/lib/jurisdictions/reader-names";
@@ -13,17 +14,6 @@ import type {
   AtlasLayerSource,
   AtlasLayerValues,
 } from "./types";
-
-const CONTINENT_TO_REGION: Record<string, string> = {
-  "North America": "Americas",
-  "South America": "Americas",
-  "Central America": "Americas",
-  Europe: "Europe",
-  Africa: "Africa",
-  Asia: "Asia",
-  Oceania: "Oceania",
-  Antarctica: "Oceania",
-};
 
 const populationWords = (value: number | null) => (value ? formatPopulation(value) : "—");
 
@@ -71,7 +61,7 @@ export async function loadAtlasCountries(): Promise<AtlasCountry[]> {
       slug: row.slug,
       iso2: row.iso2,
       name: readerName(row.slug, row.name),
-      region: CONTINENT_TO_REGION[row.continent || ""] || row.continent || "—",
+      region: regionOf(row.continent) || row.continent || "—",
       gov: government.label,
       govDetail: government.detail ?? null,
       capital: readCachedFieldFromRow(row, "capital") || "—",

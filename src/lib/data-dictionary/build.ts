@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getTableConfig } from "drizzle-orm/pg-core";
+import { capital } from "@/lib/text/case";
 import * as dbSchema from "../db/schema";
 import {
   DATA_DICTIONARY_VERSION,
@@ -231,10 +232,6 @@ function humanize(name: string): string {
   return name.replaceAll("_", " ");
 }
 
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
 function isNamedColumn(value: unknown): value is NamedColumn {
   return Boolean(
     value &&
@@ -270,10 +267,10 @@ function definitionFor(
 ): string {
   if (FIELD_DEFINITIONS[name]) return FIELD_DEFINITIONS[name];
   if (key.foreignKey) {
-    return `${capitalize(humanize(name))}; relational link to ${key.foreignKey}.`;
+    return `${capital(humanize(name))}; relational link to ${key.foreignKey}.`;
   }
   const grain = policy.rowGrain.replace(/^One /, "the ").replace(/\.$/, "");
-  return `${capitalize(humanize(name))} recorded for ${grain}.`;
+  return `${capital(humanize(name))} recorded for ${grain}.`;
 }
 
 function unitFor(name: string, sqlType: string): string {
@@ -342,7 +339,7 @@ function temporalSemantics(name: string, policy: TablePolicy): string {
     name.includes("date") ||
     name.endsWith("_at")
   ) {
-    return `${capitalize(humanize(name))} follows this table contract. ${policy.vintageSemantics}`;
+    return `${capital(humanize(name))} follows this table contract. ${policy.vintageSemantics}`;
   }
   return policy.vintageSemantics;
 }

@@ -15,6 +15,7 @@ import {
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
 import { regimeMark } from "@/lib/country/regime-mark";
+import { REGIONS, regionOf, type Region } from "@/lib/jurisdictions/regions";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Button } from "@/components/editorial/Button";
@@ -40,61 +41,12 @@ export interface FactbookAlmanacCountry {
   status: JurisdictionStatusLabel;
 }
 
-/* ── Region model ──────────────────────────────────────────────────────
-   The DB stores 7 continents; the picker collapses them into the five
-   reader-facing regions from mockup C (N+S America → "Americas"; the
-   handful of Antarctic territories fold into Oceania). */
-type RegionKey = "all" | "africa" | "americas" | "asia" | "europe" | "oceania";
-
-interface RegionDef {
-  key: RegionKey;
-  label: string;
-}
-
-const REGIONS: RegionDef[] = [
-  { key: "all", label: "All regions" },
-  { key: "africa", label: "Africa" },
-  { key: "americas", label: "Americas" },
-  { key: "asia", label: "Asia" },
-  { key: "europe", label: "Europe" },
-  { key: "oceania", label: "Oceania" },
-];
-
-/** Map a raw DB continent to one of the five picker regions. */
-function continentToRegion(continent: string | null): RegionKey {
-  switch (continent) {
-    case "Africa":
-      return "africa";
-    case "North America":
-    case "South America":
-      return "americas";
-    case "Asia":
-      return "asia";
-    case "Europe":
-      return "europe";
-    case "Oceania":
-    case "Antarctica":
-      return "oceania";
-    default:
-      return "all";
-  }
-}
-
-
 /* ── URL <-> filter state ────────────────────────────────────────────────
    Filters sync to the query string so a filtered view is shareable and
    survives reload (finding #29). The hero region quick-filter uses `?region=`
-   (a RegionKey); each advanced-filter category uses a repeated param whose
-   values are the canonical human-readable strings (they contain commas, so
-   repeated params — not comma-joined — is the safe encoding). */
-const VALID_REGION_KEYS: ReadonlySet<RegionKey> = new Set([
-  "all",
-  "africa",
-  "americas",
-  "asia",
-  "europe",
-  "oceania",
-]);
+   (a region in small letters); each advanced-filter category uses a repeated
+   param whose values are the canonical human-readable strings (they contain
+   commas, so repeated params — not comma-joined — is the safe encoding). */
 
 /** States, or everything that is not one: territories, associated states, disputed and special areas. */
 type Kind = "all" | "states" | "areas";
@@ -119,14 +71,9 @@ const FILTER_CATEGORIES: FilterCategory[] = [
 ];
 
 /** Parse repeated `?region=` params into a Set (empty = all regions). */
-function regionsFromParams(params: URLSearchParams): Set<RegionKey> {
-  const next = new Set<RegionKey>();
-  for (const raw of params.getAll("region")) {
-    if (raw !== "all" && VALID_REGION_KEYS.has(raw as RegionKey)) {
-      next.add(raw as RegionKey);
-    }
-  }
-  return next;
+function regionsFromParams(params: URLSearchParams): Set<Region> {
+  const named = new Set(params.getAll("region"));
+  return new Set(REGIONS.filter((region) => named.has(region.toLowerCase())));
 }
 
 /** Parse the repeated advanced-filter params into a FilterState. */
@@ -140,11 +87,11 @@ function filtersFromParams(params: URLSearchParams): FilterState {
 }
 
 /** Serialize regions + filters into a query string (stable order). */
-function buildQuery(kind: Kind, regions: Set<RegionKey>, filters: FilterState): string {
+function buildQuery(kind: Kind, regions: Set<Region>, filters: FilterState): string {
   const params = new URLSearchParams();
   if (kind !== "all") params.set("kind", kind);
-  for (const r of REGIONS) {
-    if (r.key !== "all" && regions.has(r.key)) params.append("region", r.key);
+  for (const region of REGIONS) {
+    if (regions.has(region)) params.append("region", region.toLowerCase());
   }
   for (const cat of FILTER_CATEGORIES) {
     for (const value of filters[cat]) params.append(FILTER_PARAM[cat], value);
@@ -169,7 +116,7 @@ export function FactbookAlmanac({
   // Shareable URL state is seeded CLIENT-SIDE from window.location on mount —
   // deliberately NOT useSearchParams(), which forces a Suspense/CSR bailout
   // that would put only a fallback into the static shell (broke `next build`).
-  const [regions, setRegions] = useState<Set<RegionKey>>(new Set());
+  const [regions, setRegions] = useState<Set<Region>>(new Set());
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTER_STATE);
   const [kind, setKind] = useState<Kind>("all");
 
@@ -227,7 +174,7 @@ export function FactbookAlmanac({
   const inRegion = useMemo(() => {
     const regionScoped = countries.filter(
       (c) =>
-        (regions.size === 0 || regions.has(continentToRegion(c.continent))) &&
+        (regions.size === 0 || REGIONS.some((region) => regions.has(region) && regionOf(c.continent) === region)) &&
         (kind === "all" || isState(c) === (kind === "states")),
     );
     if (activeFilterCount === 0) return regionScoped;
@@ -282,26 +229,12 @@ export function FactbookAlmanac({
         <SegmentedControl ariaLabel="Kind of place" value={kind} options={KINDS} onChange={setKind} />
         <div className="almanac-tools">
           <div className="toggles" role="group" aria-label="Filter by region">
-            {REGIONS.map((r) => {
-              const active = r.key === "all" ? regions.size === 0 : regions.has(r.key);
-              return (
-                <Toggle
-                  key={r.key}
-                  on={active}
-                  onClick={() =>
-                    setRegions((prev) => {
-                      if (r.key === "all") return new Set();
-                      const next = new Set(prev);
-                      if (next.has(r.key)) next.delete(r.key);
-                      else next.add(r.key);
-                      return next;
-                    })
-                  }
-                >
-                  {r.label}
-                </Toggle>
-              );
-            })}
+            <Toggle on={regions.size === 0} onClick={() => setRegions(new Set())}>All regions</Toggle>
+            {REGIONS.map((region) => (
+              <Toggle key={region} on={regions.has(region)} onClick={() => setRegions((prev) => new Set(REGIONS.filter((each) => prev.has(each) !== (each === region))))}>
+                {region}
+              </Toggle>
+            ))}
           </div>
           {/* The other filters live with the region chips (owner direction). */}
           <AlmanacFilters filters={filters} onToggle={toggleFilter} onClear={clearFilters} />

@@ -9,6 +9,7 @@ import type {
   GovernanceEvidenceRow,
 } from "@/lib/ci/governance-evidence";
 import { formatChartValue } from "@/lib/charts/format";
+import { capital } from "@/lib/text/case";
 
 export type EvidenceMeasureId = (typeof GOVERNANCE_EVIDENCE_INDICATORS)[number]["identity"];
 
@@ -118,7 +119,6 @@ export function evidenceAbsence({ publisher }: Pick<EvidenceMeasure, "publisher"
 
 const COUNTS = ["no", "one", "two", "three", "four", "five", "six"];
 const inWords = (count: number) => COUNTS[count] ?? String(count);
-const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** What the release holds for one country, for the title of its page: only publishers that have a figure are counted. */
 export function heldInWords(country: string, year: number, rows: readonly Pick<GovernanceEvidenceRow, "sourceId" | "value">[]): { title: string; figures: string } {

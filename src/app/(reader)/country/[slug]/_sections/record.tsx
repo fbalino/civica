@@ -23,6 +23,7 @@ import { regimeYearWords } from "@/lib/atlas/layer-edition";
 import { MISSING_CLASSES_NOTE, missingFromRecord, regimeDefinition } from "@/lib/country/regime-definitions";
 import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { daysAsHere, firstClause } from "@/lib/country/dates";
+import { capital } from "@/lib/text/case";
 import { noteOfSource, type Cite, type NoteKey } from "./notes";
 
 /** The figures the record opens with, in reading order. Their names come from `factTitle`. */
@@ -38,7 +39,6 @@ const FIGURES: readonly (readonly [key: string, unit?: string])[] = [
 
 export const RECORD_FACT_KEYS: readonly string[] = FIGURES.map(([key]) => key);
 
-const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * "World Bank, 2025, in current international dollars", or "IMF, forecast for
@@ -140,7 +140,7 @@ export function recordSection({ name, iso2, iso3, official, status, government, 
       : []),
     ...(status.includeInSovereignStateCounts ? [{ term: "Status", value: <JurisdictionStatusDisclosure status={status} /> }] : []),
     ...regimeRow(),
-    ...(independence ? [{ term: "Independence", value: <>{sentenceCase(daysAsHere(firstClause(independence)))}{marked("cia")}</> }] : []),
+    ...(independence ? [{ term: "Independence", value: <>{capital(daysAsHere(firstClause(independence)))}{marked("cia")}</> }] : []),
     ...(pictures.bounds || pictures.mapImages.length + pictures.photos.length > 0 ? [{ term: "Maps and photos", value: <CountryPictures name={name} {...pictures} /> }] : []),
     ...FIGURES.flatMap(([key, unit]): DefinitionRow[] => {
       const term = factTitle(key);

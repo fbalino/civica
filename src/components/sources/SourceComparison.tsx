@@ -6,8 +6,9 @@ import { DataTable, type Column } from "@/components/editorial/DataTable";
 import { joinWords } from "@/lib/charts/words";
 import type { ComparedPanel, ComparedRow } from "@/lib/factbook/reconcile/compared-panel";
 import { bySpread } from "@/lib/factbook/reconcile/comparison-order";
-import { capital, familyWords, possessive, publisherWords, RELATIONSHIPS } from "@/lib/factbook/reconcile/reader-language";
+import { familyWords, possessive, publisherWords, RELATIONSHIPS } from "@/lib/factbook/reconcile/reader-language";
 import type { SourceRelationship } from "@/lib/factbook/reconcile/source-independence";
+import { capital } from "@/lib/text/case";
 import { SourceSteps } from "./SourceSteps";
 import "./sources.css";
 

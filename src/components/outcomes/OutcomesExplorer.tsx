@@ -20,6 +20,7 @@ import type {
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
+import { REGIONS } from "@/lib/jurisdictions/regions";
 
 // ─── Prop types ───────────────────────────────────────────────────────────────
 
@@ -54,7 +55,6 @@ interface StripDataResponse {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const CONTINENTS = ["Africa", "Americas", "Asia", "Europe", "Oceania"] as const;
 const CURRENT_YEAR = new Date().getFullYear();
 const MIN_YEAR = 2000;
 
@@ -625,7 +625,7 @@ export function OutcomesExplorer({
             <MultiSelect label="Government type" options={availableGovTypes.map((value) => ({ value, label: value }))} selected={new Set(selectedGovTypes)} onToggle={handleGovTypeToggle} onClear={clearGovTypes} />
           )}
 
-          <MultiSelect label="Region" options={CONTINENTS.map((value) => ({ value, label: value }))} selected={new Set(selectedRegions)} onToggle={handleRegionToggle} onClear={clearRegions} />
+          <MultiSelect label="Region" options={REGIONS.map((value) => ({ value, label: value }))} selected={new Set(selectedRegions)} onToggle={handleRegionToggle} onClear={clearRegions} />
 
           <Checkbox label="All metrics" checked={smallMultiples} onChange={(event) => setSmallMultiples(event.target.checked)} />
         </div>

@@ -1,4 +1,5 @@
 import { joinWords } from "@/lib/charts/words";
+import { lowerFirst } from "@/lib/text/case";
 import { insideSentence } from "@/lib/text/votes";
 import { splitByElectionDate } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
@@ -275,7 +276,6 @@ export function monthOnly(day: readonly ElectionLine[]): string | null {
 /** The date as every page writes it, and "Est. 2031" for Civica's own count. */
 export const whenInWords = (line: ElectionLine): string => (line.state === "estimate" ? `Est. ${line.date}` : datedWords(line));
 
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /**
  * "Presidential, Senate and House of Representatives elections". A vote that

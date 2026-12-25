@@ -1,5 +1,5 @@
 import type { ComparedPanel } from "@/lib/factbook/reconcile/compared-panel";
-import { capital } from "@/lib/factbook/reconcile/reader-language";
+import { capital } from "@/lib/text/case";
 import { notOnScale, unusedValue } from "./records";
 import { SourceKey } from "./SourceKey";
 

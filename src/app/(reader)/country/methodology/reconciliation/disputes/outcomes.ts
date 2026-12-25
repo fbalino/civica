@@ -3,8 +3,9 @@
  * holds no database or registry import. A code nobody mapped is never printed:
  * it gets a sentence that says so.
  */
-import { capital, possessive } from "@/lib/factbook/reconcile/reader-language";
+import { possessive } from "@/lib/factbook/reconcile/reader-language";
 import type { DisputeFactGroup, PublicDisputeRow } from "@/lib/db/queries-data-disputes";
+import { capital } from "@/lib/text/case";
 import type { SideWords } from "./word-types";
 
 export const KINDS: Readonly<Record<string, string>> = {

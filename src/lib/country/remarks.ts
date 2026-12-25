@@ -1,3 +1,4 @@
+import { capital } from "@/lib/text/case";
 import { daysAsHere } from "./dates";
 import { fieldOf } from "./factbook-government";
 
@@ -11,7 +12,6 @@ const AUTHORITY = /\bultimate authority\b|\bmost powerful positions?\b|\bcontrol
 const BOTH = /^the president is (?:both )?(?:the )?(?:chief|head) of state\b[^.;]*$/i;
 const LONGEST = 320;
 
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const sentence = (text: string) => `${capital(namesAsHere(daysAsHere(text.replace(/\bXI Jinping\b/g, "Xi Jinping").replace(/[.;\s]+$/, ""))))}.`;
 
 /**

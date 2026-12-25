@@ -9,6 +9,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { readerNameColumn } from "@/lib/db/reader-name";
+import { resultRows } from "@/lib/db/rows";
 import {
   jurisdictions,
   pulseDimensionalDeltaHistory,
@@ -82,14 +83,6 @@ async function loadPulseRunMap(runIds: readonly string[]) {
       { runId: row.id, versionKey: row.versionKey, versions: row.versions },
     ]),
   );
-}
-
-function resultRows(result: unknown): Array<Record<string, unknown>> {
-  return (Array.isArray(result)
-    ? result
-    : ((result as { rows?: unknown[] }).rows ?? [])) as Array<
-    Record<string, unknown>
-  >;
 }
 
 /** A row in the per-country dimensional-delta panel. */

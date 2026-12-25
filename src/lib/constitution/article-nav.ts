@@ -15,6 +15,7 @@
  */
 import { getTopicTaxonomy } from "@/lib/constitute/topics";
 import type { ConstitutionArticle } from "@/lib/db/queries-constitution";
+import { capital } from "@/lib/text/case";
 import { constitutionSectionDomId } from "./section-id";
 
 /** How a section stands on the page. */
@@ -130,7 +131,6 @@ interface Heading {
 }
 
 const IN_WORDS = new RegExp(`^(?:${WORD_NUMERAL})$`, "i");
-const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 const ARTICLE_NOUN = /^(?:article|art|amendment)$/i;
 
 /** "Chapter III. The Diet" as its number and its title. */

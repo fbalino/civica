@@ -1,5 +1,6 @@
 import { joinWords } from "@/lib/charts/words";
 import { isUnconfirmed, monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { capital } from "@/lib/text/case";
 
 /** The three publishers behind the dates of votes ahead. */
 export type VoteSource = "wikidata" | "cia_factbook" | "ipu_parline";
@@ -40,7 +41,6 @@ export interface NextVotes<Country> {
   next: Map<string, NextVote<Country>>;
 }
 
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function certaintyOf(day: readonly ElectionLine[], unconfirmed: boolean): string {
   const [first] = day;

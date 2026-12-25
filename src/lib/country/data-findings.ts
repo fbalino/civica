@@ -6,11 +6,11 @@
 import { formatChartValue, joinWords } from "@/lib/charts";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { capital } from "@/lib/text/case";
 import { inSentence } from "@/lib/text/place-in-sentence";
 
 const NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 export const inWords = (count: number) => NUMBERS[count] ?? String(count);
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 interface Interval {
   /** With its article: "The World Bank". */

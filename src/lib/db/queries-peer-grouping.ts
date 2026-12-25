@@ -26,6 +26,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { loadPublishedCiRelease } from "@/lib/ci/release-store";
 import type { TemporalMetadata } from "@/lib/data/temporal-metadata";
+import { resultRows } from "@/lib/db/rows";
 
 export interface LensDistributionEntry {
   /** Canonical value string from `country_facts` (e.g. `liberal_democracy`). */
@@ -55,7 +56,7 @@ export async function getPeerLensTemporalMetadata(): Promise<Record<string, Lens
       civica_publication_version AS civica_version
     FROM government_taxonomies WHERE regime_type_cgv IS NOT NULL LIMIT 1
   `);
-  const rows = queryRows(factResult);
+  const rows = resultRows(factResult);
   const output: Record<string, LensTemporalMetadata> = {};
   for (const row of rows) output[String(row.fact_key)] = {
     observationReferenceYear: row.observation_year === null ? null : Number(row.observation_year),
@@ -63,7 +64,7 @@ export async function getPeerLensTemporalMetadata(): Promise<Record<string, Lens
     retrievedAt: row.retrieved_at ? String(row.retrieved_at) : null,
     civicaPublicationVersion: row.civica_version ? String(row.civica_version) : null,
   };
-  const cgv = queryRows(taxonomyResult)[0];
+  const cgv = resultRows(taxonomyResult)[0];
   output.regime_type_cgv = cgv ? {
     observationReferenceYear: Number(cgv.observation_year),
     upstreamDatasetRelease: String(cgv.upstream_release),
@@ -218,7 +219,7 @@ async function distributionForFactKey(
 }
 
 function rowsToDistribution(result: unknown): LensDistributionEntry[] {
-  const rows = queryRows(result);
+  const rows = resultRows(result);
   return (rows as Array<{ key: string; totalCount: number; scoredCount: number }>)
     .filter((r) => typeof r.key === "string" && r.key.length > 0)
     .map((row) => ({
@@ -226,10 +227,4 @@ function rowsToDistribution(result: unknown): LensDistributionEntry[] {
       totalCount: Number(row.totalCount ?? 0),
       scoredCount: Number(row.scoredCount ?? 0),
     }));
-}
-
-function queryRows(result: unknown): Array<Record<string, unknown>> {
-  return (Array.isArray(result)
-    ? result
-    : ((result as { rows?: unknown[] }).rows ?? [])) as Array<Record<string, unknown>>;
 }

@@ -21,6 +21,7 @@ import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { shownBasis, shownProjection, shownWhen } from "@/lib/factbook/reconcile/source-comparison";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { formatArea, formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
+import { lowerFirst } from "@/lib/text/case";
 import { governmentInWords } from "@/lib/text/clean";
 import { compareColumns, type CompareRow } from "./CompareColumnHeader";
 
@@ -173,7 +174,6 @@ export function CompareOverview({ countries }: { countries: readonly OverviewCou
   );
 }
 
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Under this, in km², the map holds a country in a few corners: an outline would show a shape it does not have. */
 const DRAWN_FROM = 10_000;
