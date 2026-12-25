@@ -130,17 +130,17 @@ test.describe("QA-012 — keyboard journeys", () => {
     const stage = page.locator("#longitudinal figure [tabindex='0']").first();
     await waitForReactHydration(stage);
     await stage.focus();
-    // The reading names the year it is of, and each press moves to the one before.
+    // The reading names the year it is of, and each press moves to the next one.
     const reading = page.locator("#longitudinal figure").first().locator(".chart-readout");
     const year = async () => Number(/\d{4}/.exec((await reading.innerText()).trim())?.[0]);
     await expect(reading).toContainText(/\d{4}/);
     const from = await year();
-    await page.keyboard.press("ArrowLeft");
-    await expect.poll(year).toBe(from - 1);
-    await page.keyboard.press("ArrowLeft");
-    await expect.poll(year).toBe(from - 2);
     await page.keyboard.press("ArrowRight");
-    await expect.poll(year).toBe(from - 1);
+    await expect.poll(year).toBe(from + 1);
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(year).toBe(from + 2);
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(year).toBe(from + 1);
     await expect(stage).toBeFocused();
   });
 
@@ -155,6 +155,35 @@ test.describe("QA-012 — keyboard journeys", () => {
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(`[id="${target}"]`)).toBeFocused();
+  });
+
+  test("on a phone the bar over a country's data opens the sections, and Escape gives the focus back", async ({
+    page,
+  }) => {
+    requireControlledFixtureDatabase();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/country/switzerland/civica-data", { waitUntil: "networkidle" });
+    const bar = page.locator(".place-bar button");
+    await waitForReactHydration(bar);
+    await bar.focus();
+    await page.keyboard.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Sections" });
+    await expect(sheet.getByRole("link")).toHaveCount(11);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(bar).toBeFocused();
+    await page.keyboard.press("Enter");
+    await sheet.getByRole("link", { name: /Leaders/ }).click();
+    await expect(page).toHaveURL(/#leaders$/);
+    await expect(bar).toContainText("Leaders");
+  });
+
+  test("the way to a comparison opens on the comparison", async ({ page }) => {
+    requireControlledFixtureDatabase();
+    await page.goto("/country/japan/constitution", { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "Compare it by topic" }).click();
+    await expect(page).toHaveURL(/\/constitution\/japan\?view=compare$/);
+    await expect(page.getByRole("tab", { selected: true })).toHaveText("Compare by topic");
   });
 
   test("organization membership maps are one picture, with member links in the list", async ({
