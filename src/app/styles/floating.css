@@ -72,6 +72,11 @@
   color: var(--ink-1);
 }
 
+/* The outline goes around the ring, clear of the word before it. */
+.info-tip:focus-visible {
+  outline-offset: calc(var(--stroke) * -1);
+}
+
 /* ── Popover: a card about one thing on the page ────────────────────── */
 .popover {
   position: fixed;
