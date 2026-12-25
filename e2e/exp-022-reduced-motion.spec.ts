@@ -4,6 +4,7 @@ import {
   expect,
   waitForReactHydration,
 } from "./harness/fixtures";
+import { moreMenu } from "./harness/navigation";
 import type { Locator, Page } from "@playwright/test";
 
 async function preferReducedMotion(page: Page) {
@@ -15,26 +16,21 @@ async function transitionDuration(locator: Locator) {
 }
 
 test.describe("EXP-022 — reduced motion", () => {
-  test("editorial hero stays static and the Explore menu remains fully usable", async ({
+  test("the home page is still and the header menu remains fully usable", async ({
     page,
     errors,
   }) => {
     await preferReducedMotion(page);
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const title = page.getByRole("heading", { name: "Civica Atlas" });
+    const title = page.getByRole("heading", { level: 1 });
     await expect(title).toBeVisible();
     await expect(title).toHaveCSS("opacity", "1");
     await expect(title).toHaveCSS("transform", "none");
-    await expect(page.locator(".home-hero-art-img").first()).toHaveCSS(
-      "transform",
-      "none",
-    );
 
-    const trigger = page.getByRole("button", { name: "Explore" });
+    const { button: trigger, panel: menu } = moreMenu(page);
     await waitForReactHydration(trigger);
     await trigger.click();
-    const menu = page.getByLabel("Explore Civica Atlas");
     await expect(menu).toBeVisible();
     expect(await transitionDuration(menu)).toBe("0s");
     await page.keyboard.press("Escape");

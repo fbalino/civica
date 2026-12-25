@@ -67,31 +67,14 @@ test.describe("country page (/country/switzerland)", () => {
     // meaningful accessible name via aria-label — proving the policy trades
     // a redundant image announcement for one clean control name, not silence.
     const photosButton = page.getByRole("button", {
-      name: /Open \d+ photos?/i,
+      name: /^\d+ photos?$/,
     });
     await expect(photosButton).toBeVisible();
     const coverImg = photosButton.locator("img").first();
     if (await coverImg.count()) {
-      // Decorative: alt="" exposes no redundant name. The extra aria-hidden is
-      // a baselined Index-change-control deferral — FactbookHeaderStrip is a
-      // protected presentation file, so its two cover tiles are recorded in
-      // scripts/alt-text-policy-baseline.json rather than edited here. The
-      // control's meaningful name (asserted above) carries the semantics.
+      // Decorative: the control's name, asserted above, says it once.
       await expect(coverImg).toHaveAttribute("alt", "");
     }
-  });
-
-  test("a genuinely meaningful image on the shared shell keeps its real accessible name", async ({
-    page,
-  }) => {
-    await page.goto(`/country/${COUNTRY_SLUG}`);
-    // The footer's source-trust logo strip (SiteFooter) is the one image on
-    // this page class that is MEANINGFUL per DESIGN.md — no adjacent text
-    // names the five publishers, so it keeps a real descriptive alt.
-    const trustLogo = page
-      .getByRole("img", { name: /World Bank/i })
-      .first();
-    await expect(trustLogo).toBeVisible();
   });
 });
 
@@ -109,15 +92,6 @@ test.describe("rankings (/rankings)", () => {
     await expect(flagImg).toHaveAttribute("alt", "");
     await expect(flagImg).toHaveAttribute("aria-hidden", "true");
   });
-
-  test("the shared footer trust-logo image keeps a meaningful accessible name", async ({
-    page,
-  }) => {
-    await page.goto("/rankings");
-    await expect(
-      page.getByRole("img", { name: /World Bank/i }).first(),
-    ).toBeVisible();
-  });
 });
 
 test.describe("constitution explorer (/constitution)", () => {
@@ -133,14 +107,5 @@ test.describe("constitution explorer (/constitution)", () => {
     const flagImg = page.locator('img[src*="flagcdn.com"]').first();
     await expect(flagImg).toHaveAttribute("alt", "");
     await expect(flagImg).toHaveAttribute("aria-hidden", "true");
-  });
-
-  test("the shared footer trust-logo image keeps a meaningful accessible name", async ({
-    page,
-  }) => {
-    await page.goto("/constitution");
-    await expect(
-      page.getByRole("img", { name: /World Bank/i }).first(),
-    ).toBeVisible();
   });
 });

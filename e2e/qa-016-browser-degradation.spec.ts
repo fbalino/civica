@@ -1,5 +1,6 @@
 /** QA-016 — supported browsers and documented reader degradation paths. */
 import { expect, test } from "./harness/fixtures";
+import { moreMenu } from "./harness/navigation";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
@@ -21,11 +22,11 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1").first()).toBeVisible();
 
-    const explore = page.getByRole("button", { name: "Explore", exact: true });
-    await explore.click();
-    await expect(page.locator('.explore-menu a[href="/country"]')).toBeVisible();
+    const { button, panel } = moreMenu(page);
+    await button.click();
+    await expect(panel.getByRole("link", { name: "Leaders" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(explore).toHaveAttribute("aria-expanded", "false");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
 
     await page.goto("/accessibility", { waitUntil: "domcontentloaded" });
     await expect(

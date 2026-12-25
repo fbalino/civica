@@ -13,6 +13,7 @@ import {
   test,
   waitForReactHydration,
 } from "./harness/fixtures";
+import { moreMenu, phoneMenu } from "./harness/navigation";
 
 const FIXTURE_REASON =
   "This canonical surface needs the controlled read-only fixture database.";
@@ -53,19 +54,19 @@ async function stabilizeVisualPage(
 async function openNavigationState(
   page: Parameters<typeof setTheme>[0],
 ) {
-  const explore = page.getByRole("button", { name: "Explore", exact: true });
-  if (await explore.isVisible()) {
-    await waitForReactHydration(explore);
-    await explore.focus();
+  const { button } = moreMenu(page);
+  if (await button.isVisible()) {
+    await waitForReactHydration(button);
+    await button.focus();
     await page.keyboard.press("Enter");
-    await expect(explore).toHaveAttribute("aria-expanded", "true");
+    await expect(button).toHaveAttribute("aria-expanded", "true");
     return;
   }
 
-  const mobileMenu = page.getByRole("button", { name: "Open menu" });
+  const { button: mobileMenu, panel } = phoneMenu(page);
   await waitForReactHydration(mobileMenu);
   await mobileMenu.click();
-  await expect(page.getByRole("dialog", { name: "Main menu" })).toBeVisible();
+  await expect(panel).toBeVisible();
 }
 
 test.describe("QA-013 / EXP-025 — canonical visual baselines", () => {
@@ -146,7 +147,7 @@ test.describe("QA-013 / EXP-025 — canonical visual baselines", () => {
       await page.evaluate(() => {
         document.documentElement.style.setProperty(
           "--surface-page",
-          "var(--color-ink)",
+          "var(--ink-1)",
         );
       });
       const drifted = await page.screenshot({

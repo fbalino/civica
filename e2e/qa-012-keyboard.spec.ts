@@ -5,6 +5,7 @@ import {
   VIEWPORTS,
   waitForReactHydration,
 } from "./harness/fixtures";
+import { moreMenu, phoneMenu } from "./harness/navigation";
 
 const DESKTOP = VIEWPORTS.find((viewport) => viewport.name === "desktop")!;
 const MOBILE = VIEWPORTS.find((viewport) => viewport.name === "small-mobile")!;
@@ -17,13 +18,13 @@ function requireControlledFixtureDatabase(): void {
 }
 
 test.describe("QA-012 — keyboard journeys", () => {
-  test("desktop Explore disclosure opens with Enter and restores focus on Escape", async ({
+  test("desktop More disclosure opens with Enter and restores focus on Escape", async ({
     page,
   }) => {
     await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const trigger = page.getByRole("button", { name: "Explore" });
+    const { button: trigger } = moreMenu(page);
     await waitForReactHydration(trigger);
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -33,7 +34,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     await expect(trigger).toBeFocused();
   });
 
-  test("mobile navigation drawer traps focus and returns it to its trigger on Escape", async ({
+  test("the phone menu opens with Enter and returns focus to its trigger on Escape", async ({
     page,
   }) => {
     await page.setViewportSize({ width: MOBILE.width, height: MOBILE.height });
@@ -41,14 +42,13 @@ test.describe("QA-012 — keyboard journeys", () => {
     // hydrate its delegated keyboard handler before we exercise it.
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const trigger = page.getByRole("button", { name: "Open menu" });
+    const { button: trigger, panel } = phoneMenu(page);
     await waitForReactHydration(trigger);
     await trigger.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog", { name: "Main menu" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Close menu" })).toBeFocused();
+    await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog", { name: "Main menu" })).toHaveCount(0);
+    await expect(panel).toHaveCount(0);
     await expect(trigger).toBeFocused();
   });
 

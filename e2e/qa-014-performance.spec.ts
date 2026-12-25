@@ -6,6 +6,7 @@ import {
   readerPerformanceBudgetErrors,
 } from "../src/lib/qa/reader-performance-budget";
 import { expect, test } from "./harness/fixtures";
+import { moreMenu } from "./harness/navigation";
 import {
   collectReaderPerformanceMetrics,
   installReaderPerformanceObservers,
@@ -38,24 +39,12 @@ test.describe("QA-014 — reader performance budgets", () => {
         ? await page.evaluate(() => performance.now())
         : null;
 
-      if (fixture.interaction === "explore-menu") {
-        const trigger = page.getByRole("button", {
-          name: "Explore",
-          exact: true,
-        });
-        await trigger.click();
-        await page.keyboard.press("Escape");
-      } else if (fixture.interaction === "atlas-controls") {
+      if (fixture.interaction === "atlas-controls") {
         await page.locator(".atlas-country-controls summary").click();
       } else {
-        // The shared header disclosure is present on every reader route and
-        // gives the Event Timing observer a real keyboard-operable reader
-        // interaction rather than a synthetic programmatic event.
-        const trigger = page.getByRole("button", {
-          name: "Explore",
-          exact: true,
-        });
-        await trigger.click();
+        // The header menu is on every page: a real interaction for the Event
+        // Timing observer rather than a synthetic event.
+        await moreMenu(page).button.click();
         await page.keyboard.press("Escape");
       }
       // Event Timing observers report asynchronously after a paint.

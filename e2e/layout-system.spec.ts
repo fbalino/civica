@@ -8,11 +8,11 @@ import {
 } from "./harness/fixtures";
 
 for (const viewport of [
-  { name: "desktop", width: 1440, height: 900, columns: 4 },
+  { name: "desktop", width: 1440, height: 900, columns: 3 },
   { name: "mobile", width: 390, height: 844, columns: 1 },
 ] as const) {
   for (const theme of ["light", "dark"] as const satisfies Theme[]) {
-    test(`/country is centered and sequential — ${viewport.name}/${theme}`, async ({
+    test(`/country is filterable and sequential — ${viewport.name}/${theme}`, async ({
       page,
       errors,
     }) => {
@@ -24,58 +24,20 @@ for (const viewport of [
       await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
       await setTheme(page, theme);
 
-      const hero = page.locator(".factbook-landing-hero--centered");
-      const title = hero.locator("h1");
-      const search = hero.locator(".factbook-hero-search");
-      await expect(hero).toBeVisible();
-      await expect(title).toBeVisible();
-      await expect(search).toBeVisible();
+      const header = page.locator(".page-header");
+      await expect(header.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(header.getByRole("combobox")).toBeVisible();
 
-      const chipGroup = hero.getByRole("group", {
-        name: "Filter by region",
-      });
-      await expect(chipGroup).toBeVisible();
-      const chipSpacing = await chipGroup.evaluate((element) => {
-        const chips = [
-          ...element.querySelectorAll<HTMLElement>(
-            ":scope > .factbook-region-chip",
-          ),
-        ];
-        const first = chips[0].getBoundingClientRect();
-        const second = chips[1].getBoundingClientRect();
-        return {
-          count: chips.length,
-          cssGap: Number.parseFloat(getComputedStyle(element).columnGap),
-          renderedGap: second.left - first.right,
-          sameRow: Math.abs(second.top - first.top) < 1,
-        };
-      });
-      expect(chipSpacing.count).toBe(6);
-      expect(chipSpacing.cssGap).toBeGreaterThan(0);
-      expect(chipSpacing.sameRow).toBe(true);
-      expect(chipSpacing.renderedGap).toBeGreaterThanOrEqual(
-        chipSpacing.cssGap - 0.5,
-      );
-
-      const centered = await page.evaluate(() => {
-        const center = (selector: string) => {
-          const rect = document.querySelector(selector)!.getBoundingClientRect();
-          return rect.left + rect.width / 2;
-        };
-        const inner = document
-          .querySelector(".factbook-landing-hero--centered .factbook-hero-inner")!
-          .getBoundingClientRect();
-        const expected = inner.left + inner.width / 2;
-        return {
-          expected,
-          title: center(".factbook-landing-hero--centered h1"),
-          search: center(
-            ".factbook-landing-hero--centered .factbook-hero-search",
-          ),
-        };
-      });
-      expect(Math.abs(centered.title - centered.expected)).toBeLessThan(1);
-      expect(Math.abs(centered.search - centered.expected)).toBeLessThan(1);
+      // Every filter is a button of its own, a gap apart, wrapping as it must.
+      const chips = await header
+        .getByRole("group", { name: "Filter by region" })
+        .getByRole("button")
+        .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON() as DOMRect));
+      expect(chips).toHaveLength(6);
+      for (const [index, chip] of chips.entries()) {
+        const next = chips[index + 1];
+        if (next && next.top === chip.top) expect(next.left - chip.right).toBeGreaterThanOrEqual(4);
+      }
 
       const directory = await page.evaluate(() => {
         const groups = [
@@ -94,9 +56,6 @@ for (const viewport of [
           tops: groups.slice(0, 5).map((group) => group.offsetTop),
           columns,
           firstText: first.innerText,
-          separator: first.querySelector(
-            ".country-directory__status-separator",
-          )?.textContent,
         };
       });
       expect(directory.ids).toEqual([
@@ -108,9 +67,9 @@ for (const viewport of [
       ]);
       expect(directory.tops).toEqual([...directory.tops].sort((a, b) => a - b));
       expect(directory.columns).toBe(viewport.columns);
-      expect(directory.separator).toBe("·");
       expect(directory.firstText).toContain("Afghanistan");
-      expect(directory.firstText).toContain("UN member state");
+      // A member state needs no label; anything else says what it is.
+      await expect(page.getByRole("link", { name: /^Aruba/ })).toHaveText(/·\s*\S/);
 
       const overflow = await measureHorizontalOverflow(page);
       expect(overflow.overflow).toBeLessThanOrEqual(1);
@@ -121,68 +80,30 @@ for (const viewport of [
   }
 }
 
-test("named width roles resolve on their real routes", async ({
-  page,
-  errors,
-}) => {
+test("side columns take their widths from the shared tokens", async ({ page, errors }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-
-  await page.goto("/methodology", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".methodology-layout")).toBeVisible();
-  expect(
-    await page
-      .locator(".methodology-layout")
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns),
-  ).toMatch(/^220px /);
-  expect(
-    await page
-      .locator(".methodology-content")
-      .evaluate((element) => getComputedStyle(element).maxWidth),
-  ).toBe("800px");
-
-  await page.goto("/country/andorra", { waitUntil: "domcontentloaded" });
-  expect(
-    await page
-      .locator(".factbook-body")
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns),
-  ).toMatch(/^240px .* 280px$/);
-
-  await page.goto("/country/andorra/constitution", {
-    waitUntil: "domcontentloaded",
-  });
-  expect(
-    await page
-      .locator(".civica-data-body")
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns),
-  ).toMatch(/^240px /);
-
-  await page.goto("/constitution/united-states", {
-    waitUntil: "domcontentloaded",
-  });
-  const constitutionExplorer = page.locator(
-    ".constitution-explorer:has(.constitution-reader-layout)",
-  );
-  await expect(constitutionExplorer).toBeVisible();
-  expect(
-    await constitutionExplorer.evaluate(
-      (element) => getComputedStyle(element).gridTemplateColumns,
-    ),
-  ).toMatch(/ 360px$/);
-  expect(
-    await constitutionExplorer
-      .locator(".constitution-reader-layout")
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns),
-  ).toMatch(/^180px /);
-
-  await page.goto("/blog/anatomy-of-a-modern-coup", {
-    waitUntil: "domcontentloaded",
-  });
-  expect(
-    await page
-      .locator(".post-body-grid")
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns),
-  ).toBe("200px 680px 200px");
-
+  const RAIL = 240;
+  const CONTEXT = 320;
+  for (const { route, shell, first, last } of [
+    { route: "/methodology", shell: ".methodology-layout", first: RAIL },
+    { route: "/country/andorra", shell: ".factbook-body", first: RAIL },
+    { route: "/country/andorra/constitution", shell: ".civica-data-body", first: RAIL },
+    {
+      route: "/constitution/united-states",
+      shell: ".constitution-explorer:has(.constitution-reader-layout)",
+      last: CONTEXT,
+    },
+    { route: "/constitution/united-states", shell: ".constitution-reader-layout", first: RAIL },
+  ]) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    const element = page.locator(shell);
+    await expect(element, route).toBeVisible();
+    const columns = await element.evaluate((node) =>
+      getComputedStyle(node).gridTemplateColumns.split(" ").map(Number.parseFloat),
+    );
+    if (first) expect(columns[0], `${route} ${shell}`).toBe(first);
+    if (last) expect(columns.at(-1), `${route} ${shell}`).toBe(last);
+  }
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
 });
 
@@ -211,14 +132,6 @@ test("country reference shells use the compact rail at tablet width", async ({
       (element) => getComputedStyle(element).gridTemplateColumns,
     ),
   ).toMatch(/^200px /);
-  expect(
-    await page.locator("html").evaluate((element) =>
-      getComputedStyle(element)
-        .getPropertyValue("--rail-compact")
-        .trim(),
-    ),
-  ).toBe("200px");
-
   const overflow = await measureHorizontalOverflow(page);
   expect(overflow.overflow).toBeLessThanOrEqual(1);
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);

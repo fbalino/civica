@@ -5,6 +5,7 @@ import {
   VIEWPORTS,
   waitForReactHydration,
 } from "./harness/fixtures";
+import { moreMenu, phoneMenu } from "./harness/navigation";
 import type { Page } from "@playwright/test";
 
 const DESKTOP = VIEWPORTS.find((viewport) => viewport.name === "desktop")!;
@@ -46,21 +47,6 @@ test.describe("EXP-024 — layer contract", () => {
     const layerReference = page.getByRole("list", { name: "Document layer order" });
     await expect(layerReference).toBeVisible();
     await expect(layerReference.getByText("--z-modal", { exact: true })).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 800));
-    const stickyOffsets = await page.evaluate(() => {
-      const siteHeader = document.querySelector("#site-header");
-      const systemHeader = document.querySelector(".ds-top");
-      if (!(siteHeader instanceof HTMLElement) || !(systemHeader instanceof HTMLElement)) {
-        throw new Error("missing sticky header");
-      }
-      return {
-        siteHeaderBottom: siteHeader.getBoundingClientRect().bottom,
-        systemHeaderTop: systemHeader.getBoundingClientRect().top,
-      };
-    });
-    expect(stickyOffsets.systemHeaderTop).toBeGreaterThanOrEqual(
-      stickyOffsets.siteHeaderBottom - 1,
-    );
 
     await page.goto("/", { waitUntil: "networkidle" });
 
@@ -75,10 +61,9 @@ test.describe("EXP-024 — layer contract", () => {
     );
     expect(rootLayers).toEqual(EXPECTED_LAYERS);
 
-    const explore = page.getByRole("button", { name: "Explore" });
-    await waitForReactHydration(explore);
-    await explore.click();
-    const menu = page.locator(".explore-menu");
+    const { button, panel: menu } = moreMenu(page);
+    await waitForReactHydration(button);
+    await button.click();
     await expect(menu).toBeVisible();
     await expect(menu).toHaveCSS("z-index", EXPECTED_LAYERS["--z-popover"]);
     await expect(page.locator("#site-header")).toHaveCSS(
@@ -122,7 +107,7 @@ test.describe("EXP-024 — layer contract", () => {
     await page.getByRole("button", { name: "Close map" }).click();
     await expect(page.getByRole("dialog", { name: "Map of Switzerland" })).toHaveCount(0);
 
-    const photoTrigger = page.getByRole("button", { name: /Open \d+ photos/ });
+    const photoTrigger = page.getByRole("button", { name: /^\d+ photos?$/ });
     await waitForReactHydration(photoTrigger);
     await photoTrigger.click();
     await expectDialogCoversHeader(page, "Photo gallery");
@@ -131,20 +116,28 @@ test.describe("EXP-024 — layer contract", () => {
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("mobile navigation modal covers the sticky header and still closes", async ({
+  test("the phone menu lies over the page, under the bar, and closes from its button", async ({
     page,
     errors,
   }) => {
     await page.setViewportSize({ width: MOBILE.width, height: MOBILE.height });
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const trigger = page.getByRole("button", { name: "Open menu" });
-    await waitForReactHydration(trigger);
-    await trigger.click();
-    await expectDialogCoversHeader(page, "Main menu");
-    await page.getByRole("button", { name: "Close menu" }).click();
-    await expect(page.getByRole("dialog", { name: "Main menu" })).toHaveCount(0);
-    await expect(trigger).toBeFocused();
+    const { button, panel } = phoneMenu(page);
+    await waitForReactHydration(button);
+    await button.click();
+    await expect(panel).toBeVisible();
+    const top = await panel.evaluate((element) => {
+      const at = (y: number) => document.elementFromPoint(20, y);
+      return {
+        page: element.contains(at(window.innerHeight - 20)),
+        bar: Boolean(at(16)?.closest("#site-header")) && !element.contains(at(16)),
+      };
+    });
+    expect(top).toEqual({ page: true, bar: true });
+    await button.click();
+    await expect(panel).toHaveCount(0);
+    await expect(button).toBeFocused();
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 });

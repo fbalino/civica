@@ -4,6 +4,7 @@
  */
 import type { Page } from "@playwright/test";
 import { expect, test, VIEWPORTS, waitForReactHydration } from "./harness/fixtures";
+import { moreMenu, phoneMenu } from "./harness/navigation";
 
 const DESKTOP = VIEWPORTS.find((viewport) => viewport.name === "desktop")!;
 
@@ -120,7 +121,7 @@ test("Tab continues from the place the reader clicked", async ({ page }) => {
 
 test("header menus open from the keyboard, toggle, and close on Escape", async ({ page }) => {
   await page.goto("/about", { waitUntil: "networkidle" });
-  for (const name of ["Explore", "Governance Evidence menu", "Methodology menu"]) {
+  for (const name of ["More", "Evidence menu", "Methodology menu"]) {
     const button = page.getByRole("button", { name, exact: true });
     await waitForReactHydration(button);
     await button.focus();
@@ -146,7 +147,7 @@ test("header menus open from the keyboard, toggle, and close on Escape", async (
 
 test("a stray mouse movement leaves a menu open under a keyboard reader", async ({ page }) => {
   await page.goto("/about", { waitUntil: "networkidle" });
-  for (const name of ["Explore", "Governance Evidence menu", "Methodology menu"]) {
+  for (const name of ["More", "Evidence menu", "Methodology menu"]) {
     const button = page.getByRole("button", { name, exact: true });
     await waitForReactHydration(button);
     await button.focus();
@@ -163,25 +164,22 @@ test("a stray mouse movement leaves a menu open under a keyboard reader", async 
   }
 
   // With no keyboard reader inside, leaving still closes it, clicked or not.
-  const explore = page.getByRole("button", { name: "Explore", exact: true });
-  await explore.click();
-  await expect(explore).toHaveAttribute("aria-expanded", "true");
+  const { button: more } = moreMenu(page);
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
   await page.mouse.move(700, 700);
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
 });
 
-test("a full-menu link within the current page closes the menu and moves focus there", async ({
-  page,
-}) => {
+test("a phone-menu link to the page you are on closes the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/about", { waitUntil: "networkidle" });
-  const trigger = page.getByRole("button", { name: "Open menu" });
-  await waitForReactHydration(trigger);
-  await trigger.click();
-  const menu = page.getByRole("dialog", { name: "Main menu" });
-  await menu.getByRole("link", { name: "Sources", exact: true }).click();
-  await expect(menu).toHaveCount(0);
-  await expect(page.locator("#sources")).toBeFocused();
-  await expect(page.locator("#sources")).toBeInViewport();
+  const { button, panel } = phoneMenu(page);
+  await waitForReactHydration(button);
+  await button.click();
+  await panel.getByRole("link", { name: "About", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator("#main-content")).not.toHaveAttribute("inert");
 });
 
 test.describe("country search", () => {
@@ -222,19 +220,20 @@ test.describe("country search", () => {
     await expect(field).toBeFocused();
   });
 
-  test("Escape in the full menu closes the results before the menu", async ({ page }) => {
+  test("Escape in the header search closes the results before the panel", async ({ page }) => {
     await page.goto("/about", { waitUntil: "networkidle" });
-    const trigger = page.getByRole("button", { name: "Open menu" });
-    await waitForReactHydration(trigger);
-    await trigger.click();
-    const menu = page.getByRole("dialog", { name: "Main menu" });
-    await menu.getByRole("combobox").fill("fra");
-    await expect(menu.getByRole("option").first()).toBeVisible();
+    const button = page.getByRole("button", { name: "Find a country" });
+    await waitForReactHydration(button);
+    await button.click();
+    const panel = page.locator("#site-search");
+    await panel.getByRole("combobox").fill("fra");
+    await expect(panel.getByRole("option").first()).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(menu.getByRole("option")).toHaveCount(0);
-    await expect(menu).toBeVisible();
+    await expect(panel.getByRole("option")).toHaveCount(0);
+    await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(menu).toHaveCount(0);
+    await expect(panel).toHaveCount(0);
+    await expect(button).toBeFocused();
   });
 });
 
@@ -328,54 +327,47 @@ test("a wide table is a named region that scrolls with the arrow keys", async ({
   await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
-test("Shift+Tab never leaves the focused item under the sticky header", async ({ page }) => {
-  await page.goto("/about", { waitUntil: "networkidle" });
+test("Shift+Tab never leaves the focused item under the docked strip", async ({ page }) => {
+  await page.goto("/glossary", { waitUntil: "networkidle" });
   await page.locator(".site-footer a").first().focus();
   for (let step = 0; step < 25; step += 1) {
     await page.keyboard.press("Shift+Tab");
     const covered = await page.evaluate(() => {
       const element = document.activeElement!;
-      const header = document.querySelector("#site-header")!;
-      if (header.contains(element) || element === document.body) return false;
-      return element.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
+      const strip = document.querySelector(".section-nav")!;
+      if (strip.contains(element) || element === document.body) return false;
+      return element.getBoundingClientRect().top < strip.getBoundingClientRect().bottom;
     });
     expect(covered, `step ${step}`).toBe(false);
   }
 });
 
-test("anchors land below every bar docked at the top, at any width", async ({ page }) => {
+test("anchors land below the strip docked at the top, at any width", async ({ page }) => {
   const longNames =
     "/compare?c=saint-vincent-and-the-grenadines&c=bosnia-and-herzegovina&c=sao-tome-and-principe";
-  for (const { route, bar, targets, link } of [
-    { route: "/glossary", bar: ".glossary-azbar", targets: ".glossary-term[id]", link: "E" },
-    {
-      route: longNames,
-      bar: ".compare-section-nav",
-      targets: ".compare-section[id]",
-      link: "Conditions",
-    },
+  for (const { route, targets, link } of [
+    { route: "/glossary", targets: ".glossary-term[id]", link: "E" },
+    { route: longNames, targets: ".compare-section[id]", link: "Conditions" },
   ]) {
     await openHydrated(page, route);
-    if ((await page.locator(bar).count()) === 0) continue; // needs country records
+    const strip = page.locator(".section-nav");
+    if ((await strip.count()) === 0) continue; // needs country records
     for (const width of [320, 390, 767, 768, 1023, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      const gap = await page.evaluate(
-        ([barSelector, targetSelector]) => {
-          const all = document.querySelectorAll(targetSelector);
-          all[Math.floor(all.length / 2)].scrollIntoView();
-          return (
-            all[Math.floor(all.length / 2)].getBoundingClientRect().top -
-            document.querySelector(barSelector)!.getBoundingClientRect().bottom
-          );
-        },
-        [bar, targets],
-      );
-      expect(gap, `${route} at ${width}px`).toBeGreaterThanOrEqual(0);
+      const gap = await page.evaluate((targetSelector) => {
+        const all = document.querySelectorAll(targetSelector);
+        const target = all[Math.floor(all.length / 2)];
+        target.scrollIntoView();
+        const docked = document.querySelector(".section-nav")!.getBoundingClientRect();
+        return { top: docked.top, below: target.getBoundingClientRect().top - docked.bottom };
+      }, targets);
+      expect(gap.top, `${route} at ${width}px`).toBe(0);
+      expect(gap.below, `${route} at ${width}px`).toBeGreaterThanOrEqual(0);
 
-      // Following a link in the bar marks that link, not the section above it.
-      const followed = page.locator(bar).getByRole("link", { name: link, exact: true });
+      // Following a link in the strip marks that link, not the section above it.
+      const followed = strip.getByRole("link", { name: link, exact: true });
       await followed.click();
-      await expect(followed, `${route} at ${width}px`).toHaveClass(/is-active/);
+      await expect(followed, `${route} at ${width}px`).toHaveAttribute("aria-current", "location");
     }
   }
 });
