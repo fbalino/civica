@@ -1,0 +1,54 @@
+import "@/components/charts/world/ignore-assets";
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { alike, EVIDENCE_MEASURES, evidenceValue, type EvidenceValue } from "@/lib/governance-evidence/measures";
+import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
+import { EvidenceCurve } from "./EvidenceCurve";
+
+const [democracy, , ruleOfLaw, rights] = EVIDENCE_MEASURES;
+const at = (key: string, value: number, low?: number, high?: number): EvidenceValue => ({ key, name: key, value, ...(low === undefined || high === undefined ? null : { interval: { low, high } }) });
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/&#x27;/g, "'");
+
+const row = (input: Partial<GovernanceEvidenceRow>) =>
+  ({ sourceId: "worldbank_wgi", indicatorId: "rl.est", value: 1, valueStatus: "observed", missingReason: null, uncertaintyLower: 0.8, uncertaintyUpper: 1.2, sourceVintage: "2025", sourceUrl: "https://example.test/file", ...input }) as GovernanceEvidenceRow;
+const draw = (props: Partial<Parameters<typeof EvidenceCurve>[0]>) =>
+  words(renderToStaticMarkup(createElement(EvidenceCurve, { measure: ruleOfLaw, world: [], states: 194, year: 2024, retrievedAt: null, ...props })));
+
+test("countries are alike when their published intervals meet, ends included", () => {
+  const world = [at("here", 1, 0.8, 1.2), at("touching", 1.4, 1.2, 1.6), at("apart", 2, 1.8, 2.2), at("without", 1.1)];
+  assert.equal(alike(world, "here"), 1);
+  assert.equal(alike(world, "nowhere"), null);
+});
+
+test("without an interval only the same figure makes countries alike", () => {
+  assert.equal(alike([at("a", 2), at("b", 2), at("c", 3)], "a"), 1);
+});
+
+test("half an interval is no interval, and no figure is no value", () => {
+  const country = { slug: "uruguay", name: "Uruguay" };
+  assert.deepEqual(evidenceValue(country, row({ uncertaintyUpper: null })), { key: "uruguay", name: "Uruguay", value: 1 });
+  assert.equal(evidenceValue(country, row({ value: null })), null);
+});
+
+test("a country's figure says its interval, the publisher's scale, and who else it touches", () => {
+  const text = draw({ country: { slug: "here", name: "Here" }, row: row({}), world: [at("here", 1, 0.8, 1.2), at("touching", 1.4, 1.2, 1.6), at("apart", 2, 1.8, 2.2)] });
+  assert.match(text, /Rule of law: 1\.00/);
+  assert.match(text, /from −2\.5, weaker, to 2\.5, stronger/);
+  assert.match(text, /90% interval from 0\.80 to 1\.20\. The intervals of 1 other state meet it, by Civica’s count, so the order among them is uncertain\./);
+});
+
+test("a sum of two ratings is never passed off as the publisher's figure", () => {
+  const text = draw({ measure: rights, country: { slug: "a", name: "A" }, row: row({ sourceId: "freedom_house", indicatorId: "pr_cl_total", value: 2, uncertaintyLower: null, uncertaintyUpper: null }), world: [at("a", 2), at("b", 2)] });
+  assert.match(text, /Civica added the two ratings; Freedom House prints them apart\./);
+  assert.match(text, /Freedom House gives no interval for a country\. By Civica’s count 1 other state has the same figure\./);
+});
+
+test("a country the publisher leaves out keeps its panel and the reason", () => {
+  const text = draw({ measure: democracy, country: { slug: "andorra", name: "Andorra" }, row: row({ sourceId: "vdem", indicatorId: "v2x_libdem", value: null, valueStatus: "missing", missingReason: "V-Dem does not cover Andorra." }), world: [at("a", 0.2, 0.1, 0.3)] });
+  assert.match(text, /Liberal democracy: no figure for Andorra/);
+  assert.match(text, /V-Dem does not cover Andorra\./);
+});

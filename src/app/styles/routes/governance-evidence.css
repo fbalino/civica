@@ -1,0 +1,19 @@
+@layer routes {
+  /* One publisher after another, a line between them */
+  .evidence-figures > .chart-figure {
+    padding-block: var(--s-6) var(--s-12);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .evidence-figures > .chart-figure:first-child {
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .evidence-figures .chart-figure__description > p {
+    margin: 0;
+  }
+
+  .evidence-figures .chart-figure__description > p + p {
+    margin-top: var(--s-2);
+  }
+}

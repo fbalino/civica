@@ -412,6 +412,24 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     },
   },
   {
+    id: "governance-evidence.world",
+    summary:
+      "Governance Evidence figures: every estimate and interval is the publisher's. How many states share an interval or a figure is counted by Civica, and the Freedom House figure is the sum of its two ratings; both are said in the words of the figure.",
+    routes: ["/governance-evidence", "/governance-evidence/[country]"],
+    files: [
+      "src/components/governance-evidence/EvidenceCurve.tsx",
+      "src/lib/governance-evidence/measures.ts",
+    ],
+    origins: ["civica_calculation", "publisher_published"],
+    disclosure: "adjacent_statement",
+    evidence: [
+      { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "by Civica’s count" },
+      { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "{measure.caution}" },
+      { file: "src/lib/governance-evidence/measures.ts", mustContain: "Civica added the two ratings" },
+    ],
+    verification: "unit",
+  },
+  {
     id: "source-comparison.gap",
     summary:
       "Source cards and comparisons: each figure is its publisher's own; the gap between figures for one year is Civica arithmetic and says so, or carries the page's letter.",
@@ -627,6 +645,12 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     file: "src/app/(reader)/country/[slug]/page.tsx",
     class: "records_only",
     note: "The publishers behind the page and the day each was last read for this country.",
+  },
+  {
+    file: "src/components/governance-evidence/EvidenceCurve.tsx",
+    class: "surface",
+    surfaceIds: ["governance-evidence.world"],
+    note: "Publisher estimates and intervals; Civica's counts and its sum of two ratings are stated beside them.",
   },
   {
     file: "src/components/governance-evidence/GovernanceEvidenceTable.tsx",

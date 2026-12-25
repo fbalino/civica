@@ -1,0 +1,122 @@
+/**
+ * How the five governance measures are shown: names, the publisher's own scale
+ * and what its ends mean, and what the publisher calls its interval. Values
+ * come from the frozen release (`src/lib/ci/governance-evidence.ts`).
+ */
+import type { NativeScale } from "@/components/charts/distribution/figure";
+import {
+  GOVERNANCE_EVIDENCE_INDICATORS,
+  type GovernanceEvidenceRow,
+} from "@/lib/ci/governance-evidence";
+import { formatChartValue } from "@/lib/charts/format";
+
+export type EvidenceMeasureId = (typeof GOVERNANCE_EVIDENCE_INDICATORS)[number]["identity"];
+
+export interface EvidenceMeasure {
+  id: EvidenceMeasureId;
+  /** Safe in an address. */
+  slug: string;
+  /** What is measured, in two or three words. */
+  name: string;
+  /** Begins like the names in PUBLISHER_COLORS, so that the publisher keeps its colour. */
+  publisher: string;
+  /** The publisher's name for the measure. */
+  measure: string;
+  /** What it covers, as the publisher defines it. */
+  covers: string;
+  scale: NativeScale & { lowMeans: string; highMeans: string };
+  /** What the publisher calls its interval; null where it publishes none for a country. */
+  interval: string | null;
+  /** Something a reader must know about the figure itself. */
+  caution?: string;
+}
+
+const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
+  "vdem:v2x_libdem": {
+    slug: "liberal-democracy",
+    name: "Liberal democracy",
+    publisher: "V-Dem",
+    measure: "Liberal Democracy Index",
+    covers: "Elections, civil liberties, the rule of law, and checks on executive power.",
+    scale: { low: 0, high: 1, ticks: [0, 0.5, 1], lowMeans: "less liberal-democratic", highMeans: "more liberal-democratic", format: { digits: 3 } },
+    interval: "Credible region",
+  },
+  "worldbank_wgi:va.est": {
+    slug: "voice",
+    name: "Voice and accountability",
+    publisher: "World Bank, WGI",
+    measure: "Voice and Accountability estimate",
+    covers: "Whether people can choose their government, speak, associate, and read free media.",
+    scale: { low: -2.5, high: 2.5, ticks: [-2.5, 0, 2.5], lowMeans: "weaker", highMeans: "stronger", format: { digits: 2 } },
+    interval: "90% interval",
+  },
+  "worldbank_wgi:rl.est": {
+    slug: "rule-of-law",
+    name: "Rule of law",
+    publisher: "World Bank, WGI",
+    measure: "Rule of Law estimate",
+    covers: "Confidence in contracts, property rights, the police, and the courts, and the likelihood of crime and violence.",
+    scale: { low: -2.5, high: 2.5, ticks: [-2.5, 0, 2.5], lowMeans: "weaker", highMeans: "stronger", format: { digits: 2 } },
+    interval: "90% interval",
+  },
+  "freedom_house:pr_cl_total": {
+    slug: "rights",
+    name: "Political rights and civil liberties",
+    publisher: "Freedom House",
+    measure: "Freedom in the World ratings, added",
+    covers: "Two ratings from 1 to 7, one for political rights and one for civil liberties.",
+    scale: { low: 2, high: 14, ticks: [2, 8, 14], lowMeans: "freest", highMeans: "least free", format: { digits: 0 } },
+    interval: null,
+    caution: "Civica added the two ratings; Freedom House prints them apart.",
+  },
+  "transparency_intl:score": {
+    slug: "corruption",
+    name: "Perceived corruption",
+    publisher: "Transparency International",
+    measure: "Corruption Perceptions Index",
+    covers: "How corrupt experts and business people take the public sector to be.",
+    scale: { low: 0, high: 100, ticks: [0, 50, 100], lowMeans: "more corruption seen", highMeans: "less corruption seen", format: { maxDigits: 1 } },
+    interval: "Confidence interval",
+  },
+};
+
+/** In the order of the evidence contract. */
+export const EVIDENCE_MEASURES: readonly EvidenceMeasure[] = GOVERNANCE_EVIDENCE_INDICATORS.map(({ identity }) => ({ id: identity, ...SHOWN[identity] }));
+
+type Identified = Pick<GovernanceEvidenceRow, "sourceId" | "indicatorId">;
+export const evidenceMeasureOf = ({ sourceId, indicatorId }: Identified): EvidenceMeasure | undefined =>
+  EVIDENCE_MEASURES.find(({ id }) => id === `${sourceId}:${indicatorId}`);
+
+/** One country's figure on one measure. */
+export interface EvidenceValue {
+  key: string;
+  name: string;
+  value: number;
+  interval?: { low: number; high: number };
+}
+
+/** The value a stored row draws, or null when the publisher gives none. */
+export function evidenceValue(
+  country: { slug: string; name: string },
+  { value, uncertaintyLower: low, uncertaintyUpper: high }: Pick<GovernanceEvidenceRow, "value" | "uncertaintyLower" | "uncertaintyUpper">,
+): EvidenceValue | null {
+  if (value === null) return null;
+  return { key: country.slug, name: country.name, value, ...(low === null || high === null ? null : { interval: { low, high } }) };
+}
+
+/** Prints as everywhere on the evidence pages: the publisher's decimals and a true minus. */
+export const evidenceText = ({ scale }: EvidenceMeasure, value: number) => formatChartValue(value, scale.format);
+
+/**
+ * Other countries that this one cannot be told apart from: those whose
+ * interval meets its own, or, where the publisher gives no interval, those
+ * with the same figure.
+ */
+export function alike(values: readonly EvidenceValue[], key: string): number | null {
+  const own = values.find((item) => item.key === key);
+  if (!own) return null;
+  const others = values.filter((item) => item !== own);
+  const range = own.interval;
+  if (!range) return others.filter(({ value }) => value === own.value).length;
+  return others.filter(({ interval }) => interval && interval.low <= range.high && interval.high >= range.low).length;
+}

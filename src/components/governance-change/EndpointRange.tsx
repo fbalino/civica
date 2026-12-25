@@ -1,32 +1,33 @@
+import { formatChartValue, type ValueFormat } from "@/lib/charts/format";
 import type { GovernanceChangeRow } from "@/lib/governance-change/explorer";
 
-export function formatNativeValue(value: number): string {
-  return new Intl.NumberFormat("en", { maximumFractionDigits: 3 }).format(value);
-}
-
-export function formatNativeDelta(value: number): string {
-  const rendered = formatNativeValue(Math.abs(value));
-  return value > 0 ? `+${rendered}` : value < 0 ? `−${rendered}` : "0";
-}
-
-/** The change range over neighbouring start and end years, and how many. */
+/**
+ * The smallest and largest change over neighbouring start and end years, and
+ * how many pairs of years were compared. Printed as plain differences, like
+ * the change beside it: a series whose low number is the favourable one is
+ * turned back.
+ */
 export function EndpointRange({
-  row,
+  row: { sensitivityMin, sensitivityMax, sensitivityWindowCount: windows },
+  format,
+  isInverted = false,
 }: {
   row: Pick<
     GovernanceChangeRow,
     "sensitivityMin" | "sensitivityMax" | "sensitivityWindowCount"
   >;
+  format: ValueFormat;
+  isInverted?: boolean;
 }) {
-  const { sensitivityWindowCount: windows } = row;
+  const [low, high] = isInverted ? [-sensitivityMax, -sensitivityMin] : [sensitivityMin, sensitivityMax];
+  const signed = { ...format, signed: true };
   return (
     <>
-      {formatNativeDelta(row.sensitivityMin)} to{" "}
-      {formatNativeDelta(row.sensitivityMax)}{" "}
-      <br />
-      <small>
-        {windows} {windows === 1 ? "window" : "windows"} compared
-      </small>
+      {formatChartValue(low, signed)} to {formatChartValue(high, signed)}
+      <span className="sr-only">
+        {" "}
+        over {windows} {windows === 1 ? "pair" : "pairs"} of years
+      </span>
     </>
   );
 }

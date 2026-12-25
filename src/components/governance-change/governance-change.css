@@ -1,0 +1,24 @@
+@layer features {
+  .governance-change-years {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .governance-change-figures > .chart-figure {
+    padding-block: var(--s-6) var(--s-12);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .governance-change-figures > :first-child {
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .governance-change-figures .chart-figure__description > p {
+    margin: 0;
+  }
+
+  .governance-change-figures .chart-figure__description > p + p {
+    margin-top: var(--s-2);
+  }
+}

@@ -5,9 +5,15 @@ import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
-import { Note } from "@/components/editorial/Notice";
+import { PageSection } from "@/components/editorial/PageSection";
+import { EvidenceCurve } from "@/components/governance-evidence/EvidenceCurve";
+import { GOVERNANCE_EVIDENCE_YEAR, governanceEvidenceRights } from "@/lib/ci/governance-evidence";
+import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
+import { getAllSources } from "@/lib/db/queries-sources";
+import { EVIDENCE_MEASURES, type EvidenceValue } from "@/lib/governance-evidence/measures";
+import "@/app/styles/routes/governance-evidence.css";
 
-/* The landing page of the evidence dashboard: a search, then every country. */
+/* The evidence dashboard: the world on each measure, then every country. */
 
 // Served from the page cache; operations.refresh-pages rebuilds it nightly
 // (APR-D179).
@@ -21,10 +27,12 @@ export const metadata: Metadata = {
 };
 
 export default async function GovernanceEvidencePage() {
-  const countries = await readOrCredentialFreeFallback(
-    getGovernanceEvidenceCountries,
-    () => [],
-  );
+  const [countries, world, sources] = await Promise.all([
+    readOrCredentialFreeFallback(getGovernanceEvidenceCountries, () => []),
+    readOrCredentialFreeFallback(getGovernanceEvidenceWorld, () => ({}) as Record<string, EvidenceValue[]>),
+    readOrCredentialFreeFallback(getAllSources, () => []),
+  ]);
+  const readAt = new Map(sources.map(({ id, lastSyncAt }) => [id, lastSyncAt?.toISOString() ?? null]));
   return (
     <>
       <PageHeader
@@ -32,60 +40,57 @@ export default async function GovernanceEvidencePage() {
         title="What the established sources report"
         description={
           <>
-            Published governance observations from V-Dem, Freedom House, the
-            World Bank&rsquo;s WGI, and Transparency International — kept on
-            their native scales, with source, vintage, published uncertainty,
-            and reuse rights preserved. Civica does not average them, grade
-            countries, or resolve their disagreement.
+            Four publishers measure how every country is governed. Each keeps
+            its own scale here, with the interval it publishes. Civica does not
+            average them, grade countries, or resolve their disagreement.
           </>
         }
       >
         <CountrySearchCombobox
-            directoryScope="sovereign"
-            placeholder="Find a country…"
-            ariaLabel="Choose a country"
-            countryPathPrefix="/governance-evidence"
-          />
+          directoryScope="sovereign"
+          placeholder="Find a country"
+          ariaLabel="Choose a country"
+          countryPathPrefix="/governance-evidence"
+        />
       </PageHeader>
 
-      <div className="editorial-page">
-        <section className="editorial-section" aria-labelledby="ge-how">
-          <div className="editorial-section-header">
-            <h2 id="ge-how">Five observations, no verdict.</h2>
+      <div className="page evidence-figures">
+        {EVIDENCE_MEASURES.map((measure) => {
+          const [sourceId] = measure.id.split(":");
+          return (
+            <EvidenceCurve
+              key={measure.id}
+              measure={measure}
+              world={world[measure.id] ?? []}
+              states={countries.length}
+              year={GOVERNANCE_EVIDENCE_YEAR}
+              retrievedAt={readAt.get(sourceId) ?? null}
+              // A list of all of a publisher's figures is a bulk copy: only where its terms allow one.
+              worldHref={governanceEvidenceRights(sourceId).exportPermission === "allowed" ? undefined : "#countries"}
+            />
+          );
+        })}
+
+        <PageSection
+          id="countries"
+          title="Countries"
+          lead={
             <p>
-              Each country page shows the five current observations side by
-              side, each on the scale its publisher defined, with the
-              publisher&rsquo;s own uncertainty where one is published and an
-              explicit absence where none is.
+              Open a country for its five figures. The sources share constructs
+              and some of the same raw evidence, so agreement between them is
+              not independent confirmation.
             </p>
-          </div>
-          <Note>
-            These sources overlap in constructs and upstream evidence.
-            Agreement between rows is not independent corroboration, and Civica
-            does not turn the rows into a country-quality verdict.
-          </Note>
-        </section>
+          }
+        >
+          <CountryDirectory countries={countries} hrefPrefix="/governance-evidence" />
+        </PageSection>
 
-        <section className="editorial-section" aria-labelledby="ge-countries">
-          <div className="editorial-section-header">
-            <h2 id="ge-countries">
-              {countries.length > 0
-                ? `All ${countries.length} sovereign states.`
-                : "Sovereign states."}
-            </h2>
-          </div>
-          <CountryDirectory
-            countries={countries}
-            hrefPrefix="/governance-evidence"
-          />
-        </section>
-
-        <nav className="editorial-footer-nav">
+        <nav className="editorial-footer-nav" aria-label="Where to go next">
+          <Link href="/governance-change">Change over time</Link>
+          <Link href="/compare">Compare countries</Link>
           <Link href="/licensing#reuse">Rights and reuse</Link>
           <Link href="/licensing#rights-manifest">Rights manifest</Link>
-          <Link href="/civica-index/methodology">
-            Index research methodology
-          </Link>
+          <Link href="/civica-index/methodology">Index research methodology</Link>
         </nav>
       </div>
     </>
