@@ -10,7 +10,8 @@
  *   1. npm script existence — every `npm run <token>` mention in
  *      README.md, README.template.md, and AGENTS.md resolves to a real
  *      `package.json` script (brace-expansions and trailing `:*`
- *      families are expanded/prefix-checked first).
+ *      families are expanded/prefix-checked first). Every repo file and
+ *      chained script named inside `package.json` itself must exist too.
  *   2. Route link existence — every internal route mention (backtick
  *      spans, markdown links, civicaatlas.org absolute links, ASCII
  *      diagram citations, bracket-dynamic segments, trailing `/*` and
@@ -44,12 +45,14 @@
  *      retired `/factbook/:slug`) as the Atlas redirect target.
  */
 
-import { promises as fs } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 
 import {
   extractNpmScriptMentions,
+  findMissingScriptFiles,
+  findUnknownChainedScripts,
   findUnknownNpmScripts,
   extractRouteMentions,
   routeMentionResolves,
@@ -108,7 +111,24 @@ const CRON_SCOPE_SURFACES = ["AGENTS.md", "README.md", "README.template.md", ".e
 async function runNpmScriptCheck(report: Report): Promise<void> {
   const pkgRaw = await readFile("package.json");
   const pkg = JSON.parse(pkgRaw) as { scripts?: Record<string, string> };
-  const knownScripts = new Set(Object.keys(pkg.scripts ?? {}));
+  const scripts = pkg.scripts ?? {};
+  const knownScripts = new Set(Object.keys(scripts));
+
+  const missingFiles = findMissingScriptFiles(scripts, (file) =>
+    existsSync(path.join(ROOT, file)),
+  );
+  for (const { script, path: file } of missingFiles) {
+    report.errors.push(`[npm-scripts] package.json: "${script}" names a missing file: ${file}`);
+  }
+  const unknownTargets = findUnknownChainedScripts(scripts);
+  for (const { script, target } of unknownTargets) {
+    report.errors.push(`[npm-scripts] package.json: "${script}" runs unknown script "${target}"`);
+  }
+  if (missingFiles.length === 0 && unknownTargets.length === 0) {
+    report.info.push(
+      `[npm-scripts] all ${knownScripts.size} package.json scripts name existing files and scripts`,
+    );
+  }
 
   let totalMentions = 0;
   let totalUnknown = 0;

@@ -86,6 +86,46 @@ export function findUnknownNpmScripts(
   return unknown;
 }
 
+// A repo file named inside an npm command, e.g. "scripts/foo.ts" in
+// "tsx scripts/foo.ts --live". Quoted glob patterns ("src/**/*.test.ts") name
+// a family rather than one file and are left to the tool that expands them.
+const SCRIPT_FILE_RE =
+  /(?:^|[\s"'=])((?:scripts|src|e2e)\/[^\s"';&|]+\.(?:tsx?|mjs|cjs|js|py))/g;
+
+/**
+ * npm scripts that name a repo file which does not exist. Such a script can
+ * only fail, and `npm run` gives no warning until someone needs it.
+ */
+export function findMissingScriptFiles(
+  scripts: Readonly<Record<string, string>>,
+  fileExists: (path: string) => boolean,
+): { script: string; path: string }[] {
+  const missing: { script: string; path: string }[] = [];
+  for (const [script, command] of Object.entries(scripts)) {
+    const paths = new Set(
+      Array.from(command.matchAll(SCRIPT_FILE_RE), (match) => match[1]),
+    );
+    for (const path of paths) {
+      if (path.includes("*") || fileExists(path)) continue;
+      missing.push({ script, path });
+    }
+  }
+  return missing;
+}
+
+/** `npm run <name>` calls inside package.json that name no script. */
+export function findUnknownChainedScripts(
+  scripts: Readonly<Record<string, string>>,
+): { script: string; target: string }[] {
+  const known = new Set(Object.keys(scripts));
+  return Object.entries(scripts).flatMap(([script, command]) =>
+    extractNpmScriptMentions(command)
+      .flatMap((mention) => mention.scripts)
+      .filter((target) => !known.has(target))
+      .map((target) => ({ script, target })),
+  );
+}
+
 /* ────────────────────────────────────────────────────────────────
  * Route mentions
  * ──────────────────────────────────────────────────────────────── */

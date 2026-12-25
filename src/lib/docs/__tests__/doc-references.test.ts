@@ -11,6 +11,8 @@
 import assert from "node:assert/strict";
 import {
   extractNpmScriptMentions,
+  findMissingScriptFiles,
+  findUnknownChainedScripts,
   findUnknownNpmScripts,
   extractRouteMentions,
   routeMentionResolves,
@@ -41,6 +43,38 @@ function test(name: string, fn: () => void): void {
 }
 
 console.log("doc-references.test.ts");
+
+/* ── package.json commands ── */
+
+test("reports an npm script whose test file was deleted", () => {
+  const present = new Set(["scripts/validate-a.ts", "scripts/build.mjs"]);
+  assert.deepEqual(
+    findMissingScriptFiles(
+      {
+        "validate:a":
+          "node --import tsx --test src/lib/a.test.ts && tsx scripts/validate-a.ts",
+        "validate:b": "tsx scripts/validate-a.ts --live && node scripts/build.mjs",
+        test: 'node --test "src/**/*.test.ts"',
+        nested: "sh -c 'tsx scripts/gone.ts'",
+      },
+      (path) => present.has(path),
+    ),
+    [
+      { script: "validate:a", path: "src/lib/a.test.ts" },
+      { script: "nested", path: "scripts/gone.ts" },
+    ],
+  );
+});
+
+test("reports a chained npm script that does not exist", () => {
+  assert.deepEqual(
+    findUnknownChainedScripts({
+      all: "npm run one && npm run two -- --write",
+      one: "tsx scripts/one.ts",
+    }),
+    [{ script: "all", target: "two" }],
+  );
+});
 
 /* ── npm script mentions ── */
 
