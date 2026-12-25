@@ -310,9 +310,9 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     verification: "live",
   },
   {
-    id: "indicator-history.display-index",
+    id: "indicator-history.findings",
     summary:
-      "Country indicator history: the chart's shared axis is a Civica rescale, stated beside the chart; the table keeps publisher values.",
+      "Country indicator history: every value is drawn on its publisher's own scale; the count of measures above or below ten years earlier, and the lowest and highest year, are Civica's and say so beside the figure.",
     routes: [CIVICA_DATA],
     files: ["src/components/ci/CountryTrendSection.tsx"],
     origins: ["civica_calculation", "publisher_published"],
@@ -320,8 +320,29 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       {
         file: "src/components/ci/CountryTrendSection.tsx",
-        mustContain: "The chart rescales each publisher series to a shared visual axis",
+        mustContain: "Civica compared the first and the last of ten years.",
       },
+      {
+        file: "src/components/ci/CountryTrendSection.tsx",
+        mustContain: "Civica found the lowest and the highest year.",
+      },
+    ],
+    verification: "static",
+  },
+  {
+    id: "country-among-states.median",
+    summary:
+      "Country Civica Data, Among all states: every state's value is its publisher's own; the median on each scale is Civica's and says so in the key and under the figure. No rank is printed.",
+    routes: [CIVICA_DATA],
+    files: [
+      "src/components/country-data/AmongStates.tsx",
+      "src/components/charts/distribution/StripDistribution.tsx",
+    ],
+    origins: ["civica_calculation", "publisher_published"],
+    disclosure: "adjacent_statement",
+    evidence: [
+      { file: "src/components/country-data/AmongStates.tsx", mustContain: "Civica worked out the medians." },
+      { file: "src/components/charts/distribution/StripDistribution.tsx", mustContain: '"Median, calculated by Civica"' },
     ],
     verification: "static",
   },
@@ -488,10 +509,25 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   { file: "src/app/(admin)/admin/pulse-review/[id]/page.tsx", class: "admin_only", note: "Admin review of Pulse source chips." },
   { file: "src/app/(admin)/admin/pulse-review/page.tsx", class: "admin_only", note: "Admin queue source chips." },
   {
-    file: "src/app/(reader)/country/[slug]/civica-data/page.tsx",
-    class: "civica_clock_unlabeled",
-    note: "Section Sources strips pair each source with Civica's last sync date, shown without a clock label.",
-    followUp: "F8",
+    file: "src/components/country-data/EvidenceMeasures.tsx",
+    class: "publisher_values",
+    note: "One country's publisher estimates with the publishers' own ranges, on their whole scales.",
+  },
+  {
+    file: "src/components/country-data/AmongStates.tsx",
+    class: "surface",
+    surfaceIds: ["country-among-states.median"],
+    note: "Every sovereign state on four publishers' scales, with Civica's median marked.",
+  },
+  {
+    file: "src/components/country-data/CountryConditions.tsx",
+    class: "publisher_values",
+    note: "Conditions components in the unit each publisher prints; Civica's positions stay in the panel folded under them.",
+  },
+  {
+    file: "src/components/constitution/ConstitutionLanding.tsx",
+    class: "records_only",
+    note: "Year each constitution was enacted, as Constitute records it.",
   },
   {
     file: "src/components/governance-change/GovernanceChangeExplorer.tsx",
@@ -548,8 +584,8 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   {
     file: "src/components/ci/CountryTrendSection.tsx",
     class: "surface",
-    surfaceIds: ["indicator-history.display-index"],
-    note: "Indicator history chart and native-value table.",
+    surfaceIds: ["indicator-history.findings"],
+    note: "Indicator history on native scales, with its definitions and downloads.",
   },
   {
     file: "src/components/compare/CompareElections.tsx",

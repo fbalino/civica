@@ -114,33 +114,23 @@ test.describe("EXP-027 — research visualization equivalents", () => {
       waitUntil: "networkidle",
     });
 
-    const legislature = page.getByRole("region", {
-      name: "Legislature composition data disclosure",
-    });
+    // The frame every chart of the kit stands in: a table, and the source.
+    const legislature = page.locator("#legislature figure").first();
     await legislature.scrollIntoViewIfNeeded();
-    await expect(legislature).toContainText("neither implies zero seats");
-    await legislature.locator("summary", { hasText: "Show legislature composition table" }).press("Enter");
-    await expect(
-      legislature.getByRole("table", {
-        name: "France legislature composition data table",
-      }),
-    ).toBeVisible();
+    await expect(legislature.locator("figcaption")).toContainText("Party seats");
+    await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await legislature.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
+    await expect(legislature.getByRole("table")).toBeVisible();
 
-    const tenure = page.getByRole("region", {
-      name: "Current-officeholder tenure data disclosure",
-    });
+    const tenure = page.locator("#leaders figure").first();
     await tenure.scrollIntoViewIfNeeded();
     await expect(
       tenure.getByRole("link", {
         name: "Download officeholder rows, current and former, as JSON",
       }),
     ).toHaveAttribute("href", "/api/countries/france/leaders");
-    await tenure.locator("summary", { hasText: "Show tenure timeline table" }).press("Enter");
-    await expect(
-      tenure.getByRole("table", {
-        name: "France current-officeholder tenure data table",
-      }),
-    ).toBeVisible();
+    await tenure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
+    await expect(tenure.getByRole("table")).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

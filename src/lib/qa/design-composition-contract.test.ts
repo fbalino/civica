@@ -19,7 +19,6 @@ test("one page width and one margin line every shell up", () => {
   const shells = source("src/app/styles/shells.css");
   const chrome = source("src/app/styles/chrome.css");
   const masthead = source("src/components/country/country-masthead.css");
-  const civicaData = source("src/app/styles/routes/civica-data.css");
 
   assert.match(tokens, /--page:\s*90rem;/);
   const onTheGrid: [css: string, selector: string][] = [
@@ -29,7 +28,6 @@ test("one page width and one margin line every shell up", () => {
     [chrome, ".site-header__bar"],
     [chrome, ".site-footer__inner"],
     [masthead, ".masthead"],
-    [civicaData, ".civica-data-body"],
   ];
   for (const [css, selector] of onTheGrid) {
     const rule = new RegExp(`${selector.replaceAll(".", "\\.")} \\{([^}]*max-width[^}]*)\\}`).exec(css)?.[1] ?? "";
@@ -37,9 +35,10 @@ test("one page width and one margin line every shell up", () => {
     assert.match(rule, /padding[^;]*var\(--margin\)/, `${selector} takes the page margin`);
   }
 
-  assert.match(civicaData, /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/, "the sidebar takes the shared rail");
+  const constitution = source("src/app/styles/routes/constitution.css");
+  assert.match(constitution, /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/, "the contents of a text take the shared rail");
   assert.match(
-    civicaData,
+    constitution,
     /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--rail-compact\)\s*minmax\(0,\s*1fr\)/,
     "and its compact width on a narrower page",
   );

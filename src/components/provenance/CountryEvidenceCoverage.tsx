@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { CoverageMatrix } from "@/components/charts/world";
 import { Table } from "@/components/editorial/DataTable";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { DataValueState } from "@/components/DataValueState";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import rawAudit from "@/lib/factbook/reconcile/reconciliation-audit.generated.json";
@@ -11,8 +13,9 @@ import {
 } from "@/lib/provenance/country-evidence-coverage";
 import rawCoverage from "@/lib/provenance/fact-coverage.generated.json";
 import type { FactCoverageReport } from "@/lib/provenance/fact-coverage";
+import { COVERAGE_FIELDS, coverageGroups, coverageTotals } from "@/lib/country/coverage-matrix";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { Notice, Note } from "@/components/editorial/Notice";
+import { Notice } from "@/components/editorial/Notice";
 
 const coverageReport = rawCoverage as FactCoverageReport;
 const reconciliationAudit = rawAudit as ReconciliationAuditReport;
@@ -142,10 +145,12 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
 
 export function CountryEvidenceCoverage({
   slug,
+  iso3,
   countryName,
   resolverFacts,
 }: {
   slug: string;
+  iso3: string | null;
   countryName: string;
   resolverFacts: Record<string, ResolverOutput> | null;
 }) {
@@ -153,9 +158,8 @@ export function CountryEvidenceCoverage({
   if (!coverage) {
     return (
       <Notice tone="warning">
-        The checked evidence-coverage report has no country row for{" "}
-        {countryName}. Civica is not substituting a zero or a country-quality
-        judgment.
+        Civica&apos;s last check of its records has no row for {countryName}.
+        That is not a count of zero, and it says nothing about the place.
       </Notice>
     );
   }
@@ -167,31 +171,44 @@ export function CountryEvidenceCoverage({
     resolverFacts,
   });
   const snapshotDate = formatPublicDate(model.coverageSnapshotAt, "long");
+  const groups = resolverFacts ? coverageGroups(COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS, resolverFacts, iso3) : null;
+  const totals = groups ? coverageTotals(groups) : null;
 
   return (
-    <div className="country-evidence-coverage">
-      <Note>
-        This view describes Civica&apos;s evidence for {countryName}. It does
-        not grade the country, its government, or its institutions.
-      </Note>
-      <p className="country-evidence-coverage-dek">
-        The counts of held, linked, disputed, and stale facts come from
-        Civica&apos;s data check of {snapshotDate}. Agreement and differences
-        between sources are worked out each time this page is rebuilt. Civica
-        calculates no combined confidence score.
-      </p>
-      <EvidenceTable model={model} />
-      <p className="country-evidence-coverage-links">
-        Read the complete{" "}
-        <Link href="/methodology/provenance-coverage">
-          provenance coverage report
-        </Link>{" "}
-        and the{" "}
-        <Link href="/country/methodology/reconciliation">
-          reconciliation rules
-        </Link>
-        .
-      </p>
-    </div>
+    <>
+      {groups && totals ? (
+        <CoverageMatrix
+          beside
+          title={`${totals.held} of ${totals.size} kinds of fact are on record for ${countryName}, ${totals.independent === 0 ? "none" : totals.independent} of them from two producers`}
+          description={
+            <>
+              <p>The stronger a cell’s colour, the more is missing; its number says how many. The number beside a subject is how many kinds of fact it has at most.</p>
+              <p>Two sources that repeat one producer count as several sources, but not as two producers. This describes Civica&apos;s records. It does not grade the country.</p>
+            </>
+          }
+          unit="kinds of fact"
+          groupLabel="Subject"
+          groups={groups}
+          fields={COVERAGE_FIELDS}
+          source={
+            <>
+              Counted by Civica in its own records when this page was built. <Link href="/country/methodology/reconciliation">How Civica chooses between sources</Link>
+            </>
+          }
+        />
+      ) : (
+        <Notice tone="warning">
+          The count by subject is temporarily unavailable. The figures of the last full check are below.
+        </Notice>
+      )}
+      <Disclosure summary="The last full check of these records" meta={snapshotDate}>
+        <p>
+          Held, linked, disputed, and stale facts are counted in a check of the whole atlas, so they can be older than the figure above. Agreement
+          between sources is counted when this page is built. Civica makes no combined score of them. The{" "}
+          <Link href="/methodology/provenance-coverage">provenance coverage report</Link> has every country.
+        </p>
+        <EvidenceTable model={model} />
+      </Disclosure>
+    </>
   );
 }

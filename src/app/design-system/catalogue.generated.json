@@ -610,11 +610,6 @@
      "note": "The stored Factbook sections of one place, by name."
     },
     {
-     "name": "toldAbove",
-     "type": "readonly string[]",
-     "note": "Subjects the page prints whole before the Almanac, by id. They are not repeated."
-    },
-    {
      "name": "facts",
      "type": "ReconciledFacts",
      "default": "{}",

@@ -45,7 +45,7 @@ test.describe("home → search → country tabs (QA-010)", () => {
 
       const tabs = page.getByRole("navigation", { name: "Country sections" });
 
-      // Tab 2: Civica Data — Evidence Coverage is always the first section.
+      // Tab 2: Civica Data. Its list of contents leads to every section.
       await tabs.getByRole("link", { name: "Civica Data" }).click();
       await expect(page).toHaveURL(
         new RegExp(`/country/${SAMPLE_COUNTRY_SLUG}/civica-data$`),
@@ -53,7 +53,7 @@ test.describe("home → search → country tabs (QA-010)", () => {
       await expect(
         page.locator("#evidence-coverage").getByRole("heading", {
           level: 2,
-          name: "Evidence Coverage",
+          name: "Evidence coverage",
         }),
       ).toBeVisible();
 
@@ -98,7 +98,7 @@ test.describe("home → search → country tabs (QA-010)", () => {
       .click();
     await setTheme(page, "dark"); // re-assert after client navigation
     await expect(page.locator("#evidence-coverage h2")).toContainText(
-      "Evidence Coverage",
+      "Evidence coverage",
     );
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
@@ -235,6 +235,7 @@ test.describe("indicator history (QA-010)", () => {
     const table = page.getByRole("table", {
       name: "Indicator history definitions and provenance",
     });
+    await page.locator("#longitudinal summary", { hasText: "What each series measures" }).click();
     await table.scrollIntoViewIfNeeded();
     await expect(table).toBeVisible();
     // At least one indicator row beyond the header.

@@ -119,7 +119,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     await expect(sortButton).toBeFocused();
   });
 
-  test("indicator trend charts expose their series toggles to the keyboard", async ({
+  test("indicator histories are one tab stop, read year by year with the arrow keys", async ({
     page,
   }) => {
     requireControlledFixtureDatabase();
@@ -127,16 +127,25 @@ test.describe("QA-012 — keyboard journeys", () => {
       waitUntil: "networkidle",
     });
 
-    const seriesToggle = page
-      .getByRole("group", { name: "Toggle indicator series" })
-      .getByRole("button")
-      .first();
-    await waitForReactHydration(seriesToggle);
-    await expect(seriesToggle).toHaveAttribute("aria-pressed", "true");
-    await seriesToggle.focus();
-    await page.keyboard.press("Space");
-    await expect(seriesToggle).toHaveAttribute("aria-pressed", "false");
-    await expect(seriesToggle).toBeFocused();
+    const stage = page.locator("#longitudinal figure [tabindex='0']").first();
+    await waitForReactHydration(stage);
+    await stage.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(stage).toBeFocused();
+    await expect(page.locator("#longitudinal figure").first()).toContainText(/\d{4}/);
+  });
+
+  test("a constitution's contents move the reader, and the focus, to the article", async ({
+    page,
+  }) => {
+    requireControlledFixtureDatabase();
+    await page.goto("/country/switzerland/constitution", { waitUntil: "networkidle" });
+    const link = page.getByRole("navigation", { name: /Contents of the constitution/ }).locator("a").nth(1);
+    const target = (await link.getAttribute("href"))?.slice(1);
+    await waitForReactHydration(link);
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(`[id="${target}"]`)).toBeFocused();
   });
 
   test("organization membership maps are one picture, with member links in the list", async ({

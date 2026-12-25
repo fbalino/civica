@@ -65,13 +65,14 @@ test("in-scope component witnesses retain the primitives their contracts rely on
     ],
     "legislature-composition": [
       "FactbookLegislatureChart",
-      "ResearchVisualizationDisclosure",
+      "<SeatChart",
+      "/licensing#rights-manifest",
     ],
     "party-ideology": [
       "IdeologyCompass",
       "ResearchVisualizationDisclosure",
     ],
-    "leader-tenure": ["LeaderTenureTimeline", "ResearchVisualizationDisclosure"],
+    "leader-tenure": ["TenureTimeline", "Download officeholder rows"],
     "index-history": [
       "HistoryChart",
       "ScorePosition",

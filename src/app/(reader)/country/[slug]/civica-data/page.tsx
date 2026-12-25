@@ -15,9 +15,10 @@ import {
 } from "@/lib/db/queries-country-source-dates";
 import { getScoresForJurisdiction } from "@/lib/db/queries-scores";
 import { isCiReleaseConsistencyError } from "@/lib/ci/release-selection";
+import { getEvidenceField } from "@/lib/db/queries-evidence-field";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { FactbookGovOrgChart } from "@/components/factbook/FactbookGovOrgChart";
-import { FactbookSidebar } from "@/components/factbook/FactbookSidebar";
 import { buildOrgChartFromGovernmentStructure } from "@/lib/factbook/gov-org-chart";
 import { FactbookLegislature } from "@/components/factbook/FactbookLegislature";
 import { FactbookLeaders } from "@/components/factbook/FactbookLeaders";
@@ -30,10 +31,14 @@ import {
   type CivicaDataSectionItem,
 } from "@/components/country/CivicaDataSections";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import { CountryTrendSection } from "@/components/ci/CountryTrendSection";
-import { CivicaConditionsPanel } from "@/components/conditions/CivicaConditionsPanel";
+import { AmongStates } from "@/components/country-data/AmongStates";
+import { CountryConditions } from "@/components/country-data/CountryConditions";
+import { CountryDownloads } from "@/components/country-data/CountryDownloads";
+import { EvidenceMeasures } from "@/components/country-data/EvidenceMeasures";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { FigureSection } from "@/components/editorial/FigureSection";
 import {
   CountryEvidenceCoverage,
   COUNTRY_EVIDENCE_SUPPORTED_FACT_KEYS,
@@ -50,9 +55,10 @@ import {
   fallbackWithoutDatabase,
   isCachedRenderFailure,
 } from "@/lib/platform/cached-render";
-import { Notice, Note } from "@/components/editorial/Notice";
+import { Notice } from "@/components/editorial/Notice";
 import "@/app/styles/routes/civica-data.css";
-import "@/app/styles/routes/organizations.css";
+import "@/components/almanac/almanac.css";
+import "@/components/factbook/legislature.css";
 import "@/components/conditions/conditions-country.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -96,31 +102,14 @@ export async function generateMetadata({
   };
 }
 
-// Civica Data tab of the unified /country/[slug] page. This is the Civica
-// value-add layer — the governance sections that overlay (rather than
-// reproduce) the CIA Factbook prose:
-//   1. Evidence coverage — properties of Civica's evidence, never the country.
-//   2. Governance evidence — source-native publisher observations.
-//   3. Indicator history — longitudinal publisher-native observations.
-//   4. Civica Conditions — versioned, source-native material indicators.
-//   5. Government      — the "How power is organised" org chart.
-//   6. Legislature     — chamber / hemicycle.
-//   7. Leaders         — current officeholder timeline.
-//   8. Bills           — recent legislative actions.
-//   9. Organizations   — international memberships footprint.
-//  10. Rankings        — the two publisher measures held in the frozen Index
-//                         release (V-Dem's own figure; Freedom House status).
+// Civica Data tab of the unified /country/[slug] page: the figures behind the
+// first tab, each on its publisher's own scale, with what is missing said in
+// so many words and every file a reader can take away.
 //
-// LAYOUT: a factbook-style stacked scroll (<CivicaDataSections>). Every visible
-// section renders one after another in a single scroll column — nothing hidden,
-// all of it in the DOM and on screen. A sticky left nav is
-// scroll-spy anchor navigation: the active entry follows the scroll, and a click
-// smooth-scrolls to that section. Each section opens with a numbered chapter
-// header, then its body, then a compact "Sources" provenance strip. Every
-// documented section stays in the navigation: an unavailable query and a
-// successful empty result render distinct visible states rather than causing a
-// section to disappear.
-// The masthead, the strip of tabs, and the AI drawer live in the shared layout.
+// Every section is always there. An unavailable query and a successful empty
+// result render distinct visible states, so nothing disappears from the page or
+// from its list of contents. The masthead, the strip of tabs, and the AI drawer
+// live in the shared layout.
 
 type SectionId =
   | "evidence-coverage"
@@ -132,60 +121,24 @@ type SectionId =
   | "leaders"
   | "bills"
   | "organizations"
-  | "rankings";
+  | "rankings"
+  | "downloads";
 
 type SectionPlan = { id: SectionId; label: string };
 
 const SECTION_PLAN: SectionPlan[] = [
-  { id: "evidence-coverage", label: "Evidence Coverage" },
-  { id: "governance-evidence", label: "Governance Evidence" },
-  { id: "longitudinal", label: "Indicator History" },
-  { id: "conditions", label: "Civica Conditions" },
+  { id: "governance-evidence", label: "Governance evidence" },
+  { id: "longitudinal", label: "Indicator history" },
+  { id: "rankings", label: "Among all states" },
+  { id: "conditions", label: "Conditions" },
   { id: "government", label: "Government" },
   { id: "legislature", label: "Legislature" },
   { id: "leaders", label: "Leaders" },
   { id: "bills", label: "Bills" },
   { id: "organizations", label: "Organizations" },
-  { id: "rankings", label: "Rankings" },
+  { id: "evidence-coverage", label: "Evidence coverage" },
+  { id: "downloads", label: "Downloads" },
 ];
-
-/** One provenance entry rendered in a section's Sources strip. */
-interface SectionSource {
-  name: string;
-  date: string;
-  sourceId: string;
-}
-
-/**
- * Compact, full-width provenance strip at the foot of a section. Replaces the
- * old right-rail "Sources on this page" block — each section now carries only
- * the sources it actually renders, with the date Civica last recorded this
- * country's rows from that
- * source (a Civica retrieval clock, not a publisher vintage) and a
- * `<SourceDot>` (green=live, amber=frozen vintage).
- */
-function SourcesStrip({ sources }: { sources: SectionSource[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <div className="civica-data-sources">
-      <span className="civica-data-sources-label">Sources</span>
-      <ul className="civica-data-sources-list">
-        {sources.map((src) => (
-          <li
-            key={`${src.sourceId}-${src.name}`}
-            className="civica-data-source"
-          >
-            <span className="civica-data-source-name">
-              {src.name}
-              <SourceDot source={src.sourceId} retrievedAt={src.date} />
-            </span>
-            <span className="civica-data-source-date">{src.date}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 export default async function CountryCivicaDataTab({
   params,
@@ -215,6 +168,7 @@ export default async function CountryCivicaDataTab({
     sourceRows,
     conditionsReleaseResult,
     countrySourceDates,
+    evidenceFieldResult,
   ] = await Promise.all([
     // With a configured database any failed read aborts the cached render,
     // so the page cache keeps the last good page (PLT-033). The unavailable
@@ -269,12 +223,15 @@ export default async function CountryCivicaDataTab({
     getCountrySourceDates(jurisdiction.id).catch(
       fallbackWithoutDatabase(() => new Map<string, Date>()),
     ),
+    // Every sovereign state in the same frozen release, to place this one.
+    captureAtlasSurfaceQuery(() => getEvidenceField(), {
+      rethrow: isCachedRenderFailure,
+    }),
   ]);
   // APR-D179: every date on this tab is the country's own latest record from
   // that source, not the source-wide sync time, so the cached page changes
   // only when this country's data does.
   const allSources = withCountrySourceDates(sourceRows, countrySourceDates);
-  const wikidataSource = allSources.find((s) => s.id === "wikidata") ?? null;
 
   const governanceEvidenceRaw = atlasSurfaceQueryValue(governanceEvidenceResult);
   const governanceEvidence = governanceEvidenceRaw
@@ -307,202 +264,236 @@ export default async function CountryCivicaDataTab({
     : null;
   const visibleSections = SECTION_PLAN;
 
-  // --- Per-section provenance --------------------------------------------
-  // Each section's Sources strip lists ONLY the sources that section renders,
-  // with the date Civica last recorded this country's rows from that source
-  // (APR-D179). The <SourceDot> reads green/amber off the source id; the date
-  // is a Civica retrieval clock, not a publisher vintage.
-  const sourceById = new Map(allSources.map((s) => [s.id, s]));
-  const syncDate = (id: string): string => {
-    const d = sourceById.get(id)?.lastSyncAt ?? null;
-    return d ? d.toISOString().slice(0, 10) : "Not yet synced";
-  };
-  const sourceEntry = (id: string): SectionSource => ({
-    name: sourceLabel(id),
-    date: syncDate(id),
-    sourceId: id,
-  });
-  // Dedup a list of source ids preserving order.
-  const dedup = (ids: string[]): string[] => {
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const id of ids) {
-      if (id && !seen.has(id)) {
-        seen.add(id);
-        out.push(id);
-      }
-    }
-    return out;
-  };
+  // The day Civica last recorded this country's own rows from a source
+  // (APR-D179): a retrieval clock, never a publisher's date.
+  const retrieved = (sourceId: string): string | null =>
+    countrySourceDates.get(sourceId)?.toISOString() ?? null;
+  const evidenceField = atlasSurfaceQueryValue(evidenceFieldResult);
+  const wikidataRetrievedAt = retrieved("wikidata");
 
-  const governanceEvidenceSources: SectionSource[] = governanceEvidence
-    ? dedup(governanceEvidence.rows.map((row) => row.sourceId)).map(sourceEntry)
-    : [];
-
-  // Government structure + leaders are Wikidata-derived; the legislature
-  // section names each chamber's own source under its chart; bills carry their
-  // own per-source provenance; organizations come from the checked rosters.
-  const governmentSources: SectionSource[] = orgChart
-    ? [sourceEntry("wikidata")]
-    : [];
-  const legislatureSources: SectionSource[] = [];
-  const leadersSources: SectionSource[] = leadersRows?.length
-    ? [sourceEntry("wikidata")]
-    : [];
-  const billsSources: SectionSource[] =
-    bills?.rows.length
-      ? dedup(bills.rows.map((b) => b.sourceId)).map(sourceEntry)
-      : [];
-  const organizationsSources: SectionSource[] = organizations?.memberships.length
-    ? [sourceEntry("civica_organization_roster_v1")]
-    : [];
-  // Rankings rows carry the two publisher measures held in the frozen Index
-  // release. The former Civica composite is preserved research and is not
-  // returned here. Each row's own SourceDot names its publisher edition and
-  // manifest retrieval time, so this section renders no Sources strip: a later
-  // source sync date beside the release rows would describe different data
-  // (CLM-020). The names still feed the citation list below.
-  const rankingsSources: SectionSource[] = scoresRows?.length
-    ? dedup(scoresRows.map((r) => r.source)).map((id) => sourceEntry(id))
-    : [];
-
-  const wikidataRetrievedAt = wikidataSource?.lastSyncAt
-    ? wikidataSource.lastSyncAt.toISOString()
-    : null;
-
-  // Build the section bodies once, server-side, then hand them to the client
-  // switcher as props. The client component renders exactly these nodes — it
-  // never re-fetches.
   const contentById: Record<SectionId, React.ReactNode> = {
-    "evidence-coverage": (
-      <CountryEvidenceCoverage
-        slug={slug}
-        countryName={jurisdiction.name}
-        resolverFacts={resolverFacts}
-      />
-    ),
     "governance-evidence":
       governanceEvidenceResult.status === "unavailable" ? (
         <Notice tone="warning">
-          Source-native governance observations are temporarily unavailable.
-          Civica is not treating this as evidence that {jurisdiction.name} has
-          no governance evidence.
+          The publishers&rsquo; estimates are temporarily unavailable. That does
+          not mean that none covers {jurisdiction.name}.
         </Notice>
-      ) : governanceEvidence && governanceEvidence.rows.length > 0 ? (
+      ) : governanceEvidence ? (
         <>
-          <Note>
-            These publisher observations remain on their native scales. Civica
-            does not average them, rank the country, or treat agreement as
-            independent corroboration.
-          </Note>
-          <GovernanceEvidenceTable
+          <EvidenceMeasures
+            slug={slug}
             countryName={jurisdiction.name}
+            year={governanceEvidence.year}
             rows={governanceEvidence.rows}
+            history={indicatorHistory}
+            retrieved={retrieved}
           />
-          <SourcesStrip sources={governanceEvidenceSources} />
+          <Disclosure
+            summary="Each measure in full: what it covers, its edition, and the publisher’s file"
+            meta={`${governanceEvidence.rows.length} rows`}
+          >
+            <GovernanceEvidenceTable
+              countryName={jurisdiction.name}
+              rows={governanceEvidence.rows}
+            />
+          </Disclosure>
         </>
-      ) : (
-        <Note>
-          No source-native governance observations are currently recorded for
-          {jurisdiction.name}. This is a coverage state, not a judgment about
-          the country.
-        </Note>
-      ),
+      ) : null,
     longitudinal: (
       <CountryTrendSection
         slug={slug}
-        embedded
+        countryName={jurisdiction.name}
         initialSeries={indicatorHistory}
         initialSources={allSources}
       />
     ),
+    rankings: (
+      <>
+        {evidenceFieldResult.status === "unavailable" ? (
+          <Notice tone="warning">
+            The figures of the other states are temporarily unavailable.
+          </Notice>
+        ) : !governanceEvidence ? null : (
+          <AmongStates
+            slug={slug}
+            countryName={jurisdiction.name}
+            year={governanceEvidence.year}
+            field={evidenceField ?? []}
+            retrieved={retrieved}
+          />
+        )}
+        <FigureSection
+          title="Two figures as Civica’s frozen release holds them"
+          notes={
+            <p>
+              Released sets do not change, so a citation of one stays right.{" "}
+              <a href="/rankings">Every country, measure by measure</a>
+            </p>
+          }
+        >
+          <ScoresAndRankings
+            jurisdictionId={jurisdiction.id}
+            countryName={jurisdiction.name}
+            rows={scoresRows}
+          />
+        </FigureSection>
+      </>
+    ),
     conditions: (
-      <CivicaConditionsPanel
+      <CountryConditions
         jurisdictionId={jurisdiction.id}
+        countryName={jurisdiction.name}
         release={conditionsRelease}
         releaseStatus={conditionsReleaseResult.status}
+        retrieved={retrieved}
       />
     ),
     government:
       govStructureResult.status === "unavailable" ? (
         <Notice tone="warning">
-          Government-structure records are temporarily unavailable. Civica is
-          not treating this as evidence that {jurisdiction.name} has no
-          institutions.
+          The records of the government are temporarily unavailable. That does
+          not mean that {jurisdiction.name} has no institutions.
         </Notice>
       ) : orgChart ? (
-        <>
-          <div className="civica-data-gov-structure">
-            <p className="civica-data-gov-dek">
-              How power is organised — the offices, bodies, and current
-              officeholders.
-            </p>
-            <FactbookGovOrgChart
-              chart={orgChart}
-              countryName={jurisdiction.name}
-            />
-          </div>
-          <SourcesStrip sources={governmentSources} />
-        </>
-      ) : (
-        <Note>
-          No source-backed government-structure records have been compiled for
-          {jurisdiction.name} yet. This is not a claim that the country has no
-          institutions.
-        </Note>
-      ),
-    legislature: (
-      <>
-        <FactbookLegislature
-          jurisdictionId={jurisdiction.id}
+        <FactbookGovOrgChart
+          chart={orgChart}
           countryName={jurisdiction.name}
-        />
-        <SourcesStrip sources={legislatureSources} />
-      </>
-    ),
-    leaders: (
-      <>
-        <FactbookLeaders
-          jurisdictionId={jurisdiction.id}
-          countryName={jurisdiction.name}
-          countrySlug={slug}
           retrievedAt={wikidataRetrievedAt}
-          initialRows={leadersRows}
         />
-        <SourcesStrip sources={leadersSources} />
-      </>
-    ),
-    bills: (
-      <>
-        <FactbookBills
-          countrySlug={slug}
-          countryName={jurisdiction.name}
-          initialResult={bills}
-        />
-        <SourcesStrip sources={billsSources} />
-      </>
-    ),
-    organizations: (
-      <>
-        <FactbookOrganizations
-          countryName={jurisdiction.name}
-          data={organizations}
-        />
-        <SourcesStrip sources={organizationsSources} />
-      </>
-    ),
-    rankings: (
-      <ScoresAndRankings
+      ) : null,
+    legislature: (
+      <FactbookLegislature
         jurisdictionId={jurisdiction.id}
         countryName={jurisdiction.name}
-        rows={scoresRows}
       />
     ),
+    leaders: (
+      <FactbookLeaders
+        jurisdictionId={jurisdiction.id}
+        countryName={jurisdiction.name}
+        countrySlug={slug}
+        retrievedAt={wikidataRetrievedAt}
+        initialRows={leadersRows}
+      />
+    ),
+    bills: (
+      <FactbookBills
+        countrySlug={slug}
+        countryName={jurisdiction.name}
+        initialResult={bills}
+      />
+    ),
+    organizations: (
+      <FactbookOrganizations
+        countryName={jurisdiction.name}
+        data={organizations}
+      />
+    ),
+    "evidence-coverage": (
+      <CountryEvidenceCoverage
+        slug={slug}
+        iso3={jurisdiction.iso3}
+        countryName={jurisdiction.name}
+        resolverFacts={resolverFacts}
+      />
+    ),
+    downloads: <CountryDownloads slug={slug} countryName={jurisdiction.name} />,
   };
 
+  // The list the page opens with says what each section holds, from the same
+  // rows the section draws.
+  const count = (n: number, one: string, many: string) =>
+    `${formatPublicNumber(n)} ${n === 1 ? one : many}`;
+  const conditionsHeld = (conditionsRelease?.calculations ?? [])
+    .flatMap(({ components }) => components)
+    .filter(({ nativeValue }) => nativeValue !== null).length;
+  const factsHeld = Object.values(resolverFacts ?? {}).filter(
+    ({ canonical }) => canonical,
+  ).length;
+  const members = organizations?.memberships.filter(
+    ({ status }) => status === "current",
+  ).length;
+  const chambers = govStructure?.bodies.filter(
+    ({ branch }) => branch === "legislative",
+  );
+  const NOTHING = "Nothing on record yet";
+  const estimates =
+    governanceEvidence?.rows.filter(({ value }) => value !== null).length ?? 0;
+  const says: Record<SectionId, string> = {
+    "governance-evidence": estimates && governanceEvidence
+      ? `${count(estimates, "measure", "measures")} for ${governanceEvidence.year}, with their ranges`
+      : NOTHING,
+    longitudinal: indicatorHistory?.length
+      ? `${count(indicatorHistory.length, "series", "series")}, from ${Math.min(...indicatorHistory.flatMap(({ points }) => points.map(({ year }) => year)))}`
+      : NOTHING,
+    rankings: estimates
+      ? "Its place on four publishers’ scales"
+      : NOTHING,
+    conditions: conditionsHeld
+      ? `${count(conditionsHeld, "figure", "figures")} on the economy, peace, and development`
+      : NOTHING,
+    government: orgChart
+      ? count(orgChart.officeholderCount, "person in office", "people in office")
+      : NOTHING,
+    legislature: chambers?.length
+      ? chambers.map(({ name }) => name).join(" and ")
+      : NOTHING,
+    leaders: leadersRows?.length
+      ? "Who leads, since when, and the cabinet"
+      : NOTHING,
+    bills: bills?.rows.length
+      ? `The latest ${bills.rows.length}, and where each one stands`
+      : "Not followed for this country",
+    organizations: members ? count(members, "membership", "memberships") : NOTHING,
+    "evidence-coverage": resolverFacts
+      ? `${count(factsHeld, "kind of fact", "kinds of fact")} on record`
+      : "What is held, and what is missing",
+    downloads: "Four files, as CSV or JSON",
+  };
+  const FIGURES: Record<SectionId, number> = {
+    "governance-evidence": 2, longitudinal: 3, rankings: 2, conditions: 1,
+    government: 1, legislature: 2, leaders: 3, bills: 1, organizations: 1,
+    "evidence-coverage": 2, downloads: 1,
+  };
+
+  // A section with nothing on record keeps its place and its address, in one
+  // line that says whose gap it is. A failed read is never one of these: it
+  // has its own notice in the section's content.
+  const name = jurisdiction.name;
+  const absentById: Partial<Record<SectionId, React.ReactNode>> = {};
+  if (governanceEvidenceResult.status === "available" && estimates === 0) {
+    absentById["governance-evidence"] = `None of the publishers Civica follows gives ${name} a figure. That is their scope, and says nothing about the place.`;
+    if (scoresRowsResult.status === "available" && !scoresRows?.length) {
+      absentById.rankings = `${name} has no figure on these scales, so it has no place among the others.`;
+    }
+  }
+  if (indicatorHistoryResult.status === "available" && !indicatorHistory?.length) {
+    absentById.longitudinal = `No published series on record covers ${name}. That does not mean that nothing changed.`;
+  }
+  if (conditionsReleaseResult.status === "available" && conditionsHeld === 0) {
+    absentById.conditions = `The conditions release has no figure for ${name}.`;
+  }
+  if (govStructureResult.status === "available") {
+    if (!orgChart) {
+      absentById.government = `No sourced record of the institutions of ${name} is on file yet. That does not mean that it has none.`;
+    }
+    if (!chambers?.length) {
+      absentById.legislature = `No chamber of ${name} is on file. That does not mean that it has none.`;
+    }
+  }
+  if (leadersRowsResult.status === "available" && !leadersRows?.length) {
+    absentById.leaders = `No sourced record of who holds office in ${name} is on file yet.`;
+  }
+  if (organizationsResult.status === "available" && !organizations?.memberships.length) {
+    absentById.organizations = `No sourced record of the organizations ${name} belongs to is on file yet. That does not mean that it belongs to none.`;
+  }
+
   const items: CivicaDataSectionItem[] = visibleSections.map((s) => ({
+    absent: absentById[s.id],
     id: s.id,
     label: s.label,
+    says: says[s.id],
+    figures: FIGURES[s.id],
     content: contentById[s.id],
   }));
 
@@ -516,60 +507,37 @@ export default async function CountryCivicaDataTab({
   const citeSourceNames = Array.from(
     new Set(
       [
-        ...governanceEvidenceSources,
-        ...(indicatorHistory ?? []).map((series) =>
-          sourceEntry(series.sourceId),
-        ),
-        ...governmentSources,
-        ...legislatureSources,
-        ...leadersSources,
-        ...billsSources,
-        ...organizationsSources,
-        ...rankingsSources,
-      ].map((s) => s.name),
+        ...(governanceEvidence?.rows ?? []).map((row) => row.sourceId),
+        ...(indicatorHistory ?? []).map((series) => series.sourceId),
+        ...(orgChart || leadersRows?.length ? ["wikidata"] : []),
+        ...(orgChart?.hasRosterOffices ? ["cia_world_leaders"] : []),
+        ...(bills?.rows ?? []).map((b) => b.sourceId),
+        ...(organizations?.memberships.length
+          ? ["civica_organization_roster_v1"]
+          : []),
+        ...(scoresRows ?? []).map((r) => r.source),
+      ].map((id) => sourceLabel(id)),
     ),
   );
 
-  // Sidebar entries mirror the visible sections plus the same citation anchor
-  // the Factbook tab exposes. The SAME <FactbookSidebar> (ReaderSidebar
-  // primitive) renders inside the SAME grid geometry by owner mandate
-  // (2026-07-05): the two tabs must never drift apart visually again.
-  const sidebarItems = [
-    ...visibleSections.map((s) => ({
-      id: s.id,
-      label: s.label,
-    })),
-    { id: "cite", label: "Cite this page" },
-  ];
-
   return (
-    <div className="factbook-tab">
-      <div className="civica-data-body">
-        <div className="factbook-left-rail">
-          <FactbookSidebar items={sidebarItems} />
-        </div>
-
-        <CivicaDataSections
-          items={items}
-          footer={
-            <section
-              id="cite"
-              className="editorial-section"
-              aria-labelledby="cite-heading"
-            >
-              <h2 id="cite-heading">Cite this page</h2>
-              <CiteAccordion
-                subject={`Civica Atlas — ${jurisdiction.name}`}
-                pageTitle="Civica Data"
-                url={`https://civicaatlas.org/country/${slug}/civica-data`}
-                downloadSlug={slug}
-                dataVintage={citeDataVintage}
-                sourceNames={citeSourceNames}
-              />
-            </section>
-          }
+    <div className="page civica-data">
+      <CivicaDataSections items={items} />
+      <section
+        id="cite"
+        className="editorial-section"
+        aria-labelledby="cite-heading"
+      >
+        <h2 id="cite-heading">Cite this page</h2>
+        <CiteAccordion
+          subject={`Civica Atlas — ${jurisdiction.name}`}
+          pageTitle="Civica Data"
+          url={`https://civicaatlas.org/country/${slug}/civica-data`}
+          downloadSlug={slug}
+          dataVintage={citeDataVintage}
+          sourceNames={citeSourceNames}
         />
-      </div>
+      </section>
     </div>
   );
 }

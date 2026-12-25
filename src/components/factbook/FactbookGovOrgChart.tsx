@@ -1,228 +1,113 @@
-import type {
-  GovStructure,
-  GovBranch,
-  GovBranchKind,
-  GovRole,
-  GovChamber,
-} from "@/lib/factbook/gov-org-chart";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { SourceDot } from "@/components/SourceDot";
+import { BRANCH_COLORS, CHART_NEUTRAL, formatChartValue } from "@/lib/charts";
 import {
   formatRosterDate,
   getCabinetRosterProvenance,
 } from "@/lib/factbook/cabinet-roster-provenance";
-import { SourceDot } from "@/components/SourceDot";
+import type { GovBranch, GovBranchKind, GovChamber, GovRole, GovStructure } from "@/lib/factbook/gov-org-chart";
 import "./gov-chart.css";
 
-/**
- * Government structure for the Civica Data → Government section
- * ("How power is organised").
- *
- * Branch-columned hierarchy (Executive / Legislative / Judicial), each
- * column listing its principal roles and named bodies with the CURRENT
- * officeholder and the year they took office. Server component — no
- * interactivity, matching the rest of the Civica Data sections.
- *
- * Honest-data posture: every card shows only sourced facts. Offices with
- * no current holder render an explicit "Vacant / not recorded" line rather
- * than a fabricated name. Cabinet offices from the CIA World Leaders roster
- * carry no "since" year because the roster publishes no appointment dates;
- * the note credits the roster and its "Last Updated" date instead (DAT-037). Branches with no data are omitted entirely, so a
- * thin country (head of state + head of government + one chamber) reads as a
- * clean two-column layout, and a rich country (United States, United
- * Kingdom) fills out cabinet and chamber-leadership detail.
- */
-
-interface Props {
-  /** Built by `buildOrgChartFromGovernmentStructure`. Prop name retained
-   *  for the existing call site. */
-  chart: GovStructure;
-  countryName: string;
-}
-
-const BRANCH_ACCENT: Record<GovBranchKind, string> = {
-  executive: "var(--branch-exec)",
-  legislative: "var(--branch-leg)",
-  judicial: "var(--branch-jud)",
-  other: "var(--ink-3)",
+const BRANCH_COLOR: Readonly<Record<GovBranchKind, string>> = {
+  executive: BRANCH_COLORS.executive,
+  legislative: BRANCH_COLORS.legislative,
+  judicial: BRANCH_COLORS.judicial,
+  other: CHART_NEUTRAL,
 };
 
-export async function FactbookGovOrgChart({ chart, countryName }: Props) {
-  if (!chart || chart.branches.length === 0) {
-    return (
-      <div className="govstruct govstruct--empty">
-        <p className="govstruct-empty-note">
-          Limited structural data available for {countryName}. See the CIA
-          reference below for the textual government summary.
-        </p>
-      </div>
-    );
-  }
+/** "Frank-Walter Steinmeier is President of Germany, and Friedrich Merz is Federal Chancellor". */
+export function headsFinding({ branches }: GovStructure): string | null {
+  const heads = (branches.find(({ kind }) => kind === "executive")?.roles ?? []).filter((role) => role.rank === 0 && role.holderName);
+  const said = heads.slice(0, 2).map(({ holderName, title }) => `${holderName} is ${title}`);
+  return said.length > 0 ? said.join(", and ") : null;
+}
 
-  const roster =
-    chart.hasRosterOffices && chart.executiveBodyId
-      ? await getCabinetRosterProvenance({
-          executiveBodyId: chart.executiveBodyId,
-        })
-      : null;
-  const rosterUpdated = formatRosterDate(roster?.rosterUpdated ?? null);
-  const officeholders =
-    chart.officeholderCount > 0
-      ? `${chart.officeholderCount} current officeholder${
-          chart.officeholderCount === 1 ? "" : "s"
-        }`
-      : null;
-
+/**
+ * The institutions on record, a column for each branch: who leads them, and
+ * the chambers with their size. The full cabinet stands under Leaders. Only
+ * what a record holds is shown: a post without a name says so, and nothing
+ * here claims who appoints whom.
+ */
+export async function FactbookGovOrgChart({ chart, countryName, retrievedAt }: {
+  chart: GovStructure;
+  countryName: string;
+  /** The day Civica last read this country's officeholders from Wikidata. */
+  retrievedAt?: string | null;
+}) {
+  const roster = chart.hasRosterOffices && chart.executiveBodyId ? await getCabinetRosterProvenance({ executiveBodyId: chart.executiveBodyId }) : null;
+  const updated = formatRosterDate(roster?.rosterUpdated ?? null);
   return (
-    <div className="govstruct">
-      <div className="govstruct-branches">
-        {chart.branches.map((branch) => (
-          <BranchColumn key={branch.kind} branch={branch} />
-        ))}
-      </div>
-
-      <div className="govstruct-foot">
-        <div className="govstruct-legend">
-          {chart.branches.map((branch) => (
-            <span key={branch.kind} className="govstruct-legend-item">
-              <span
-                className="govstruct-legend-swatch"
-                style={{ background: BRANCH_ACCENT[branch.kind] }}
-                aria-hidden
-              />
-              {branch.label}
-            </span>
-          ))}
-        </div>
-        <p className="govstruct-note">
-          {officeholders ? `${officeholders} · ${chart.source}` : chart.source}
-          {roster?.hasRosterRows && (
+    <FigureSection
+      title={headsFinding(chart) ?? `The institutions of ${countryName} on record`}
+      notes={
+        <>
+          <p>{chart.officeholderCount} {chart.officeholderCount === 1 ? "person is" : "people are"} on record in an office today. The line over each column has the colour of its branch.</p>
+          {chart.hasUnsourcedOffices ? <p>Some offices are older Civica records without a cited source.</p> : null}
+        </>
+      }
+      source={
+        <>
+          Heads of state and government: Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} />
+          {roster?.hasRosterRows ? (
             <>
-              <span>
-                {rosterUpdated
-                  ? `· Cabinet roster updated ${rosterUpdated}`
-                  : "· Cabinet roster date not recorded"}
-              </span>
-              <SourceDot
-                source="cia_world_leaders"
-                retrievedAt={roster.retrievedAt}
-                upstreamVintage={
-                  roster.rosterUpdated
-                    ? `Roster last updated ${roster.rosterUpdated}`
-                    : null
-                }
-              />
+              . Other posts: CIA World Leaders, {updated ? `roster of ${updated}` : "roster date not recorded"}{" "}
+              <SourceDot source="cia_world_leaders" retrievedAt={roster.retrievedAt} upstreamVintage={roster.rosterUpdated ? `Roster last updated ${roster.rosterUpdated}` : null} />
             </>
-          )}
-          {chart.hasUnsourcedOffices && (
-            <span>· Some offices are older Civica records without a cited source</span>
-          )}
-        </p>
+          ) : null}
+        </>
+      }
+    >
+      <div className="branches">
+        {chart.branches.map((branch) => <Branch key={branch.kind} branch={branch} />)}
       </div>
-    </div>
+    </FigureSection>
   );
 }
 
-function BranchColumn({ branch }: { branch: GovBranch }) {
-  const accent = BRANCH_ACCENT[branch.kind];
+function Branch({ branch: { kind, label, roles, chambers, summary } }: { branch: GovBranch }) {
+  const leading = roles.filter(({ rank }) => rank < 2);
+  const members = roles.filter(({ rank }) => rank === 2);
+  const named = members.filter(({ holderName }) => holderName);
+  const vacant = members.filter(({ holderName }) => !holderName);
   return (
-    <section
-      className="govstruct-branch"
-      style={{ ["--govstruct-accent" as string]: accent }}
-    >
-      <header className="govstruct-branch-head">
-        <h3 className="govstruct-branch-label">{branch.label}</h3>
-        {branch.summary && (
-          <p className="govstruct-branch-summary">{branch.summary}</p>
-        )}
-      </header>
-
-      <div className="govstruct-branch-body">
-        {branch.roles.map((role) => (
-          <RoleCard key={role.id} role={role} />
-        ))}
-        {branch.chambers.map((chamber) => (
-          <ChamberBlock key={chamber.id} chamber={chamber} />
-        ))}
-      </div>
+    <section className="branch" style={{ "--branch": BRANCH_COLOR[kind] } as React.CSSProperties}>
+      <h4>{label}</h4>
+      {summary ? <p className="branch__summary">{summary}</p> : null}
+      <ul>
+        {leading.map((role) => <Post key={role.id} role={role} />)}
+        {chambers.map((chamber) => <ChamberPost key={chamber.id} chamber={chamber} />)}
+        {named.length > 0 ? (
+          <li><a href="#leaders">{named.length} more {named.length === 1 ? "post" : "posts"}, listed under Leaders</a></li>
+        ) : null}
+        {vacant.length > 0 ? (
+          <li>
+            <span>Vacant or not recorded</span>
+            {vacant.map(({ title }) => title).join(", ")}
+          </li>
+        ) : null}
+      </ul>
     </section>
   );
 }
 
-function RoleCard({ role }: { role: GovRole }) {
+function Post({ role: { title, holderName, sinceYear, party } }: { role: GovRole }) {
+  const more = [party, sinceYear ? `since ${sinceYear}` : null].filter(Boolean).join(", ");
   return (
-    <div className={`govstruct-role govstruct-role--rank${role.rank}`}>
-      <span className="govstruct-role-tick" aria-hidden />
-      <div className="govstruct-role-main">
-        <p className="govstruct-role-title">{role.title}</p>
-        {role.holderName ? (
-          <>
-            <p className="govstruct-role-holder">{role.holderName}</p>
-            {(role.sinceYear || role.party) && (
-              <div className="govstruct-role-meta">
-                {role.sinceYear && (
-                  <span className="govstruct-role-since">
-                    Since {role.sinceYear}
-                  </span>
-                )}
-                {role.party && (
-                  <span className="govstruct-role-party">
-                    <span
-                      className="govstruct-role-party-dot"
-                      style={
-                        role.partyColor
-                          ? { background: role.partyColor }
-                          : undefined
-                      }
-                      aria-hidden
-                    />
-                    {role.party}
-                  </span>
-                )}
-              </div>
-            )}
-          </>
-        ) : (
-          <p className="govstruct-role-vacant">Vacant or not recorded</p>
-        )}
-      </div>
-    </div>
+    <li>
+      <span>{title}</span>
+      {holderName ? <b>{holderName}</b> : "Vacant or not recorded"}
+      {more ? <span>{more}</span> : null}
+    </li>
   );
 }
 
-function ChamberBlock({ chamber }: { chamber: GovChamber }) {
-  const hasRoles = chamber.roles.length > 0;
+function ChamberPost({ chamber: { name, chamberLabel, totalSeats, roles } }: { chamber: GovChamber }) {
+  const more = [chamberLabel, totalSeats === undefined ? null : `${formatChartValue(totalSeats)} seats`].filter(Boolean).join(", ");
   return (
-    <div
-      className={`govstruct-chamber${
-        hasRoles ? " govstruct-chamber--has-roles" : ""
-      }`}
-    >
-      <header className="govstruct-chamber-head">
-        <div className="govstruct-chamber-headline">
-          <h4 className="govstruct-chamber-name">{chamber.name}</h4>
-          {chamber.chamberLabel && (
-            <p className="govstruct-chamber-tag">{chamber.chamberLabel}</p>
-          )}
-        </div>
-        {typeof chamber.totalSeats === "number" && (
-          <span className="govstruct-chamber-seats">
-            {chamber.totalSeats.toLocaleString("en-US")} seats
-          </span>
-        )}
-      </header>
-      {hasRoles && (
-        <div className="govstruct-chamber-roles">
-          {chamber.roles.map((role) => (
-            <div key={role.id} className="govstruct-chamber-role">
-              <span className="govstruct-chamber-role-title">{role.title}</span>
-              {role.holderName && (
-                <span className="govstruct-chamber-role-holder">
-                  {role.holderName}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <li>
+      <b>{name}</b>
+      {more ? <span>{more}</span> : null}
+      {roles.map(({ id, title, holderName }) => <span key={id}>{title}: {holderName ?? "vacant or not recorded"}</span>)}
+    </li>
   );
 }

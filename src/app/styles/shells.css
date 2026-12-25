@@ -474,14 +474,14 @@
   }
 
   /* The contents fold into one sliding row, the same strip as elsewhere. */
-  :is(.methodology-sidebar, .factbook-sidebar) {
+  .methodology-sidebar {
     position: static;
     max-height: none;
     padding: 0;
     overflow: visible;
   }
 
-  :is(.methodology-sidebar, .factbook-sidebar) .reader-sidebar-list {
+  .methodology-sidebar .reader-sidebar-list {
     display: flex;
     gap: var(--s-6);
     border-top: 0;
@@ -502,7 +502,7 @@
     mask-image: linear-gradient(to right, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
   }
 
-  :is(.methodology-sidebar, .factbook-sidebar) .reader-sidebar-link {
+  .methodology-sidebar .reader-sidebar-link {
     padding-block: var(--s-3);
     border-bottom: 0;
     white-space: nowrap;
