@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { countryFacts, jurisdictions } from "@/lib/db/schema";
 import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
+import { statedPublisherVintage } from "@/lib/factbook/reconcile/publisher-vintage";
 import { absoluteUrl } from "@/lib/site";
 import {
   STABLE_ENTITY_CITATION_SCHEMA_VERSION,
@@ -55,7 +56,7 @@ export function buildFactCitation(
     factKey: row.factKey,
     vintage: {
       asOf: row.asOf ?? null,
-      upstreamVintageLabel: row.upstreamVintageLabel ?? null,
+      upstreamVintageLabel: statedPublisherVintage(row.upstreamVintageLabel),
       retrievedAt: toIsoOrNull(row.retrievedAt),
     },
     resolvedAt,

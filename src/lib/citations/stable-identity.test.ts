@@ -164,6 +164,27 @@ test("fact citation: shape, schemaVersion, and strict Zod parse", () => {
   assert.deepEqual(parseEntityCitation(citation), citation);
 });
 
+test("a fact citation never names a release no publisher issued", () => {
+  const vintageFor = (upstreamVintageLabel: string | null) =>
+    buildFactCitation(
+      {
+        id: "ff424bb2-b79f-41cf-a505-f343db999d13",
+        jurisdictionSlug: "uruguay",
+        jurisdictionName: "Uruguay",
+        factKey: "population_total",
+        sourceId: "world_bank",
+        sourceUrl: null,
+        asOf: "2025-01-01",
+        upstreamVintageLabel,
+        retrievedAt: null,
+      },
+      KNOWN_SOURCE,
+      FIXED_RESOLVED_AT,
+    ).vintage.upstreamVintageLabel;
+  assert.equal(vintageFor("World Bank WDI 2026Q3"), null);
+  assert.equal(vintageFor("UN WPP 2024 Revision"), "UN WPP 2024 Revision");
+});
+
 test("institution citation: shape, schemaVersion, and strict Zod parse", () => {
   const citation = buildInstitutionCitation(
     {
