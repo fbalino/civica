@@ -53,8 +53,8 @@ const chamber = (id: string) => {
   return toLegislatureChamber(body, compositions.get(id), "lower");
 };
 const text = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const sourceLine = (id: string) =>
-  text(renderToStaticMarkup(createElement(ChamberSource, { chamber: chamber(id) })));
+const sourceLine = (id: string, named = false) =>
+  text(renderToStaticMarkup(createElement(ChamberSource, { chamber: chamber(id), named })));
 
 test("each chamber names its own publisher, never a neighbour's", () => {
   assert.match(sourceLine("nr"), /Party seats: IPU Parline$/);
@@ -62,6 +62,9 @@ test("each chamber names its own publisher, never a neighbour's", () => {
   assert.doesNotMatch(sourceLine("br"), /IPU/);
   assert.equal(sourceLine("bundesrat"), "Party seats: source not recorded");
   assert.equal(sourceLine("empty"), "No party seats are recorded for this chamber.");
+  // Several chambers in one list: the line starts with the chamber it is about.
+  assert.match(sourceLine("br", true), /Federal Council, party rows left out: Wikidata$/);
+  assert.equal(sourceLine("empty", true), "Assembly: no party seats are recorded.");
 });
 
 test("the data disclosure states one source per chamber", () => {
