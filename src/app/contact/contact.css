@@ -102,11 +102,6 @@
   color: var(--color-accent);
 }
 
-/* Privacy line sits above the form footer with a little breathing room. */
-.contact-privacy-line {
-  margin-top: var(--space-5);
-}
-
 .contact-privacy-box {
   margin-top: var(--space-6);
   padding: var(--space-5);

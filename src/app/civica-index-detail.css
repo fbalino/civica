@@ -30,99 +30,11 @@
 }
 
 /* ----------------------------------------------------------------
- * Meta dot (breadcrumb separator + hero meta separator)
- * ---------------------------------------------------------------- */
-.ci-country-meta-dot {
-  color: var(--color-text-20);
-  margin: 0 var(--space-3);
-}
-
-/* ----------------------------------------------------------------
  * Hero section
  * ---------------------------------------------------------------- */
-.ci-country-hero {
-  padding: var(--space-3) 0 var(--space-8);
-}
-
-.ci-country-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-6);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-3);
-}
-
-.ci-country-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.ci-country-name {
-  font-family: var(--font-heading);
-  font-size: var(--text-56);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  margin: 0;
-  color: var(--color-text-primary);
-}
-
-.ci-country-rank {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-13);
-  letter-spacing: var(--tracking-wider);
-  color: var(--color-text-40);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-sm);
-}
-
-.ci-country-meta {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-12);
-  color: var(--color-text-40);
-  display: flex;
-  gap: 0;
-  flex-wrap: wrap;
-  margin-bottom: var(--space-6);
-}
 
 .ci-country-score-shell {
   margin-bottom: var(--space-8);
-}
-
-/* ----------------------------------------------------------------
- * Sub-navigation
- * ---------------------------------------------------------------- */
-.ci-country-subnav {
-  display: flex;
-  gap: 0;
-  margin-bottom: var(--space-8);
-  border-bottom: 1px solid var(--color-divider);
-  flex-wrap: wrap;
-}
-
-.ci-country-subnav a {
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-mono);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wide);
-  padding: var(--space-4) var(--space-6) var(--space-4);
-  background: transparent;
-  color: var(--color-text-30);
-  border-bottom: 1px solid transparent;
-  text-decoration: none;
-  margin-bottom: -1px;
-}
-
-.ci-country-subnav a:hover {
-  color: var(--color-text-primary);
-  border-bottom-color: var(--color-accent);
 }
 
 /* ----------------------------------------------------------------
@@ -529,13 +441,6 @@
 }
 
 /* ----------------------------------------------------------------
- * Cite section spacing (replaces inline style={{ marginTop: 64 }})
- * ---------------------------------------------------------------- */
-.ci-country-cite-section {
-  margin-top: var(--space-9);
-}
-
-/* ----------------------------------------------------------------
  * Citation block
  * ---------------------------------------------------------------- */
 .ci-country-citation {
@@ -583,10 +488,6 @@
 @media (max-width: 900px) {
   .ci-country-detail-container {
     padding: 0 var(--space-6) var(--space-9);
-  }
-
-  .ci-country-name {
-    font-size: var(--text-40);
   }
 
   .ci-country-dim-row {
@@ -638,25 +539,8 @@
     padding: 0 var(--space-5) var(--space-9);
   }
 
-  .ci-country-header {
-    align-items: flex-start;
-    gap: var(--space-4);
-  }
-
-  .ci-country-title-wrap {
-    gap: var(--space-4);
-  }
-
-  .ci-country-name {
-    font-size: var(--text-32);
-  }
-
   .ci-country-panel {
     padding: var(--space-6);
-  }
-
-  .ci-country-subnav a {
-    padding: var(--space-3) var(--space-4) var(--space-4);
   }
 
   .ci-country-event-card {

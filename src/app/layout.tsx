@@ -14,7 +14,6 @@ import "./globals.css";
 import "./editorial.css";
 import "./atlas.css";
 import "./home.css";
-import "./shell.css";
 import "./civica-index.css";
 import "./civica-index-detail.css";
 import "./factbook.css";

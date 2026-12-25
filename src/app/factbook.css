@@ -536,13 +536,6 @@
   margin: 0 auto;
   padding: var(--space-3) var(--space-6);
 }
-.country-constitution-body {
-  max-width: var(--width-reference-shell);
-  padding-top: var(--space-7);
-}
-.country-constitution-body .constitution-page-header {
-  padding: 0 0 var(--space-5);
-}
 .factbook-sticky-country-search__country {
   min-width: 0;
   display: flex;
@@ -557,9 +550,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.factbook-mobile-subheader {
-  display: none;
 }
 .factbook-rail {
   position: sticky;
@@ -1222,62 +1212,6 @@
     right: var(--space-4);
   }
 
-  .factbook-mobile-subheader {
-    position: sticky;
-    top: 56px;
-    z-index: var(--z-sticky);
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-5);
-    border-bottom: 1px solid var(--color-card-border);
-    background: color-mix(in oklab, var(--color-bg) 96%, transparent);
-    backdrop-filter: blur(var(--space-2));
-  }
-  .factbook-mobile-subheader.is-visible {
-    display: flex;
-  }
-  .factbook-mobile-subheader.is-searching {
-    align-items: flex-start;
-  }
-  .factbook-mobile-subheader-country {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-family: var(--font-heading);
-    font-size: var(--text-16);
-    color: var(--color-text-primary);
-  }
-  .factbook-mobile-subheader-country span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .factbook-mobile-subheader-action {
-    border: 1px solid var(--color-card-border);
-    background: var(--color-card-bg);
-    color: var(--color-text-primary);
-    font-family: var(--font-mono);
-    font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    padding: var(--space-2) var(--space-3);
-    flex-shrink: 0;
-  }
-  .factbook-mobile-subheader .country-search {
-    flex: 1;
-    margin-bottom: 0;
-  }
-  .factbook-mobile-subheader .country-search__results {
-    position: fixed;
-    top: calc(56px + var(--space-8));
-    left: var(--space-4);
-    right: var(--space-4);
-  }
-
   /* Sidebar collapses to a bordered "On this page" panel. Not sticky on
      mobile — its tall list would otherwise pin half the screen. */
   .factbook-sidebar {
@@ -1328,33 +1262,6 @@
   }
 }
 
-/* === Sidebar item ========================================================= */
-.factbook-sidebar-link {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-15);
-  border-left: 2px solid transparent;
-  color: var(--color-text-60);
-  text-decoration: none;
-}
-.factbook-sidebar-link:hover {
-  color: var(--color-text-primary);
-}
-.factbook-sidebar-link.is-active {
-  border-left-color: var(--color-text-primary);
-  color: var(--color-text-primary);
-  background: color-mix(in oklab, var(--color-text-primary) 4%, transparent);
-  font-weight: 500;
-}
-.factbook-sidebar-num {
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  color: var(--color-text-30);
-  align-self: center;
-  min-width: 20px;
-}
-
 /* === Country switcher chips =============================================== */
 /* === Section headers ===================================================== */
 .factbook-section {
@@ -1365,16 +1272,6 @@
 }
 .factbook-section:first-child { padding-top: 0; }
 .factbook-section-header { margin-bottom: var(--space-6); }
-.factbook-section-eyebrow {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-40);
-  margin: 0 0 var(--space-3);
-}
-.factbook-section-eyebrow.is-civica { color: var(--color-accent); }
 .factbook-section-title {
   font-family: var(--font-heading);
   font-size: var(--text-28);
@@ -2135,153 +2032,6 @@ a.factbook-alpha:hover {
     hyphens: auto;
   }
 }
-/* === Leaders section =====================================================
-   Renders inside the Government section (or its own factbook-section,
-   orchestrator's choice). One card per person with a stack of office
-   stints — a person who held both Head of State and Head of Government
-   shows up as a single card with two bullets, not two duplicate cards.
-
-   Pre-dedup the underlying terms table had ~7× duplicate rows (Wikidata
-   sync was inserting on every run); the fix landed in
-   scripts/sync-wikidata-officeholders.ts. Component still groups
-   defensively by person name in case a future ingest path reintroduces
-   the issue. */
-.factbook-leaders {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-.factbook-leaders-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.factbook-leaders-eyebrow {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-40);
-  margin: 0;
-  font-weight: var(--font-weight-semibold);
-}
-.factbook-leaders-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.factbook-leaders-card {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-hard);
-  background: var(--color-surface-primary);
-}
-.factbook-leaders-avatar {
-  width: 56px;
-  height: 56px;
-  border: 1px solid var(--color-stat-border);
-  background: var(--color-bg);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.factbook-leaders-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.factbook-leaders-avatar-fallback {
-  font-family: var(--font-heading);
-  font-size: var(--text-18);
-  color: var(--color-text-40);
-  letter-spacing: var(--tracking-tight);
-}
-.factbook-leaders-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.factbook-leaders-name-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-.factbook-leaders-name {
-  font-family: var(--font-heading);
-  font-size: var(--text-18);
-  font-weight: 400;
-  margin: 0;
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-text-primary);
-}
-.factbook-leaders-stints {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.factbook-leaders-stint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-3);
-  font-size: var(--text-15);
-  color: var(--color-text-primary);
-}
-.factbook-leaders-office {
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-primary);
-}
-.factbook-leaders-meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-3);
-  font-size: var(--text-14);
-  color: var(--color-text-60);
-}
-.factbook-leaders-dates {
-  color: var(--color-text-primary);
-}
-.factbook-leaders-party {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.factbook-leaders-party-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-@media (max-width: 768px) {
-  .factbook-leaders-card {
-    padding: var(--space-4) var(--space-5);
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-  .factbook-leaders-avatar {
-    width: 44px;
-    height: 44px;
-  }
-}
 
 /* === Legislature section ==================================================
    Ported from the atlas Chamber tab (src/components/atlas/tabs/ChamberTab.tsx
@@ -2462,89 +2212,6 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   font-weight: 400;
 }
 
-/* All political parties — interactive table, click row to dim hemicycle */
-.factbook-legislature-parties {
-  margin-top: 18px;
-  border: 1px solid var(--color-stat-border);
-  background: var(--color-bg);
-}
-.factbook-legislature-parties-head {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-stat-border);
-}
-.factbook-legislature-parties-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-16);
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-text-primary);
-}
-.factbook-legislature-parties-meta {
-  flex: 1;
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-40);
-}
-.factbook-legislature-parties-list { padding: 4px 0; }
-.factbook-legislature-row {
-  display: grid;
-  grid-template-columns: 14px 1fr minmax(80px, 200px) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 8px 16px;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-primary);
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  transition: background 120ms, opacity 120ms;
-}
-.factbook-legislature-row:hover {
-  background: var(--color-surface-elevated);
-}
-.factbook-legislature-row + .factbook-legislature-row {
-  border-top: 1px solid var(--color-stat-border);
-}
-.factbook-legislature-row.is-dim { opacity: 0.42; }
-.factbook-legislature-row.is-dim:hover { opacity: 0.6; }
-.factbook-legislature-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.factbook-legislature-party-name {
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  color: var(--color-text-primary);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.factbook-legislature-bar {
-  height: 4px;
-  background: var(--color-surface-elevated);
-  position: relative;
-  border: 1px solid var(--color-stat-border);
-}
-.factbook-legislature-bar-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-}
-.factbook-legislature-seats {
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  color: var(--color-text-60);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.factbook-legislature-pct { color: var(--color-text-40); }
-
 /* Bicameral divider */
 .factbook-legislature-divider {
   position: relative;
@@ -2610,11 +2277,6 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   .factbook-legislature-stat:nth-last-child(-n + 2) {
     border-bottom: 0;
   }
-  .factbook-legislature-row {
-    grid-template-columns: 12px 1fr auto;
-    gap: 8px;
-  }
-  .factbook-legislature-bar { display: none; }
   .factbook-legislature-ribbon {
     grid-template-columns: 1fr;
   }
@@ -2788,139 +2450,6 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   }
   .factbook-outcomes-name {
     font-size: var(--text-14);
-  }
-}
-
-/* === Government org chart (Phase G) ======================================
-   Top-down SVG diagram replacing the side-by-side Executive/Legislative
-   card layout. Renders only relationships explicitly in the schema —
-   no inferred cross-branch edges. Branch colour drives the top-of-box
-   accent. */
-.factbook-org-chart {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--color-stat-border);
-  background: color-mix(in oklab, var(--color-text-primary) 1.5%, transparent);
-  border-radius: var(--radius-sm, 2px);
-}
-.factbook-org-chart--empty {
-  border-style: dashed;
-  background: transparent;
-  text-align: center;
-}
-.factbook-org-chart-note {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  color: var(--color-text-40);
-  font-style: italic;
-}
-.factbook-org-chart-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-.factbook-org-chart-scroll {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Node visuals — light box, branch-coloured top stripe, Fraunces label
-   on the first line, mono holder/sublabel on the second. */
-.factbook-org-chart-node-bg {
-  fill: var(--color-bg);
-  stroke: var(--color-stat-border);
-  stroke-width: 1;
-}
-.factbook-org-chart-node--body .factbook-org-chart-node-bg {
-  stroke: var(--color-text-40);
-}
-.factbook-org-chart-node--ceremonial .factbook-org-chart-node-bg {
-  stroke-dasharray: 3 3;
-}
-.factbook-org-chart-node-label {
-  font-family: var(--font-heading);
-  font-size: var(--text-13);
-  font-weight: 400;
-  fill: var(--color-text-primary);
-  letter-spacing: var(--tracking-tighter);
-}
-.factbook-org-chart-node-sublabel {
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  letter-spacing: 0.04em;
-  fill: var(--color-text-60);
-}
-
-/* Edges — thin lines. Type-specific dash via inline strokeDasharray;
-   colour driven here by class. */
-.factbook-org-chart-edge {
-  stroke: var(--color-text-40);
-  stroke-width: 1;
-}
-.factbook-org-chart-edge--contains,
-.factbook-org-chart-edge--reports_to,
-.factbook-org-chart-edge--subordinates {
-  stroke: var(--color-text-40);
-}
-.factbook-org-chart-edge--appoints {
-  stroke: var(--color-accent);
-}
-.factbook-org-chart-edge--confidence {
-  stroke: var(--color-warn);
-}
-.factbook-org-chart-edge--elects {
-  stroke: var(--color-success);
-}
-
-/* Legend below the chart */
-.factbook-org-chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-stat-border);
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wider);
-  color: var(--color-text-40);
-}
-.factbook-org-chart-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.factbook-org-chart-legend-swatch {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-@media (max-width: 768px) {
-  .factbook-org-chart {
-    padding: var(--space-3);
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
-  .factbook-org-chart-scroll {
-    width: 100%;
-    overflow-x: hidden !important;
-  }
-  .factbook-org-chart-svg {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  .factbook-org-chart-node-label {
-    font-size: var(--text-12);
-  }
-  .factbook-org-chart-node-sublabel {
-    font-size: var(--text-12);
   }
 }
 

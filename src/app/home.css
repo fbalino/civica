@@ -175,18 +175,6 @@
   color: var(--color-text-primary);
 }
 
-.home-feature-link {
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
-}
-.home-feature-link:hover { color: var(--color-accent); }
-
 .home-feature .btn--text {
   color: var(--color-text-primary);
   text-decoration: underline;
@@ -224,31 +212,6 @@
   background-position: center;
   border-radius: var(--radius-md);
   opacity: 1;
-}
-
-/* Index leaderboard preview (legacy 3-col list — superseded by the
-   full Index table below, kept for the empty/DB-error fallback) */
-.home-rank { display: flex; flex-direction: column; }
-.home-rank-row {
-  display: grid;
-  grid-template-columns: 1.75rem 1fr auto;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-stat-border);
-  text-decoration: none;
-  color: var(--color-text-primary);
-  transition: color 140ms ease;
-}
-.home-rank-row:last-child { border-bottom: 0; }
-.home-rank-row:hover { color: var(--color-accent); }
-.home-rank-num { font-family: var(--font-body); font-size: var(--text-13); color: var(--color-accent); }
-.home-rank-name { font-family: var(--font-heading); font-size: var(--text-18); color: inherit; }
-.home-rank-score {
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  color: var(--color-text-60);
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 60rem) {
@@ -382,100 +345,6 @@
    Index table — homepage feature 03 (replaces the 3-col list).
    Real multi-column ranking table: Rank · Country · Index · Tier.
    ============================================================ */
-.home-index {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.home-index-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-.home-index-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-22);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
-  margin: 0;
-}
-.home-index-sub {
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  color: var(--color-text-60);
-  margin: 0;
-  flex-basis: 100%;
-}
-.home-index-link {
-  margin-left: auto;
-}
-.home-index-table-wrap {
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-elevated);
-  box-shadow: var(--shadow-hard);
-  overflow: hidden;
-}
-.home-index-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font-body);
-}
-.home-index-table thead th {
-  text-align: left;
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-40);
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--color-card-border);
-  background: var(--color-page-bg);
-}
-.home-index-table th.home-index-col-rank,
-.home-index-table td.home-index-col-rank {
-  text-align: right;
-  width: 3.5rem;
-  font-variant-numeric: tabular-nums;
-}
-.home-index-table th.home-index-col-score,
-.home-index-table td.home-index-col-score {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.home-index-table tbody tr {
-  border-bottom: 1px solid var(--color-stat-border);
-  transition: background 140ms ease;
-}
-.home-index-table tbody tr:last-child { border-bottom: 0; }
-.home-index-table tbody tr:hover {
-  background: color-mix(in oklab, var(--color-text-primary) 4%, transparent);
-}
-.home-index-table td {
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-15);
-  color: var(--color-text-primary);
-  vertical-align: middle;
-}
-.home-index-rank {
-  color: var(--color-text-40);
-  font-size: var(--text-14);
-}
-.home-index-country {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-text-primary);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium);
-}
-.home-index-country:hover { color: var(--color-accent); }
-.home-index-flag { display: inline-flex; align-items: center; line-height: 1; }
 .home-index-score {
   font-weight: var(--font-weight-semibold);
-}
-@media (max-width: 38.75rem) {
-  .home-index-table thead th,
-  .home-index-table td { padding: var(--space-3) var(--space-4); }
 }

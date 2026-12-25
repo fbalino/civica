@@ -426,7 +426,6 @@ const STYLESHEETS = [
   "src/app/editorial.css",
   "src/app/atlas.css",
   "src/app/factbook.css",
-  "src/app/shell.css",
   "src/app/civica-index.css",
   "src/app/civica-index-detail.css",
   "src/app/parties.css",

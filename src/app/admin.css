@@ -462,11 +462,6 @@
   margin-bottom: var(--space-6);
 }
 
-.admin-card--flush {
-  padding: 0;
-  overflow: hidden;
-}
-
 .admin-section {
   margin-bottom: var(--space-7);
 }
