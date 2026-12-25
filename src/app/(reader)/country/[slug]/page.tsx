@@ -15,7 +15,7 @@ import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
 import { writtenDate } from "@/lib/country/dates";
 import { measureSeries } from "@/lib/country/evidence";
 import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes, unreadVote } from "@/lib/country/factbook-government";
-import { cabinetOf, highestOf, type Holder, type PostToday } from "@/lib/country/leaders";
+import { cabinetOf, highestOf, rosterBefore, type Holder, type PostToday } from "@/lib/country/leaders";
 import { officialNames } from "@/lib/country/names";
 import { readGovernment } from "@/lib/country/powers";
 import { remarksOn } from "@/lib/country/remarks";
@@ -245,10 +245,10 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   };
   const parts = [
     governmentSection(
-      { name, slug, government, reading, remarks: remarks.others, isOwnState, posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders, highestOf([head, state]), roster?.rosterUpdated ?? null), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
+      { name, slug, government, reading, remarks: remarks.others, isOwnState, posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders, highestOf([head, state]), roster?.rosterUpdated ?? null), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated), rosterBefore: rosterBefore(head, roster?.hasRosterRows ? roster.rosterUpdated : null) },
       cite,
     ),
-    legislatureSection({ name, slug, chambers, seatSources, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
+    legislatureSection({ name, slug, chambers, seatSources, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, held: elections.held, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
     electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), unread: unreadVote(government), dates: presidentialVoteDates(government), elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
     historySection({ name, slug, iso3: jurisdiction.iso3, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related }, cite),

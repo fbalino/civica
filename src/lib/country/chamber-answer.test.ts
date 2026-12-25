@@ -200,3 +200,11 @@ test("a verb follows its party in number, on compare as elsewhere", () => {
   const allied = body("Chamber", 10, { "Sample Party (SP) and its allies": 6 });
   assert.equal(chamberFinding(seatChambers([allied]).get("Chamber")!), "Sample Party (SP) and its allies have a majority");
 });
+
+test("one party ahead in two chambers by two votes leaves the meters the chambers' names, and two parties their own", () => {
+  const lower = wonIn("2022-10-02", "whole", 513, body("Chamber of Deputies", 513, { "Party A": 99, "Party B": 69 }));
+  const senate = (seats: Record<string, number>) => whoControls(chambersOfLegislature({ lower, upper: upper(wonIn("2022-10-02", "part", 81, body("Senate", 27, seats))) })).answer;
+  const [same, other] = [senate({ "Party A": 8, "Party B": 4 }), senate({ "Party B": 8, "Party A": 4 })];
+  assert.deepEqual([same?.split, same?.seats.map(({ name }) => name)], [false, ["Chamber of Deputies", "Senate, seats voted on"]]);
+  assert.equal(other?.split, true);
+});

@@ -23,8 +23,10 @@ const read = (rows: Row[], text: Printed = {}) => officeRecords(rows, heads(text
 const SPLIT = [row("China", "head_of_state", "Ana", "President of the People's Republic of China", "2013-03-14"), row("China", "head_of_government", "Bo", "Premier of the People's Republic of China", "2023-03-11")];
 const DUAL = [row("Mexico", "head_of_state", "Cai", "President of Mexico", "2024-10-01"), row("Mexico", "head_of_government", "Cai", "President of Mexico", "2024-09-30")];
 
-test("one person in both offices is one entry, dated only as far as the two records agree", () => {
-  assert.deepEqual(topOffices(read([...SPLIT, ...DUAL]), "Mexico"), [{ role: "Head of state and government", name: "Cai", title: "President", since: "2024" }]);
+test("one person in both offices is one entry, and two days of one inauguration are the one the country's page gives", () => {
+  assert.deepEqual(topOffices(read([...SPLIT, ...DUAL]), "Mexico"), [{ role: "Head of state and government", name: "Cai", title: "President", since: "2024-10-01" }]);
+  const apart = [row("Angola", "head_of_state", "Dan", "President of Angola", "2017-08-23"), row("Angola", "head_of_government", "Dan", "President of Angola", "2017-09-26")];
+  assert.equal(topOffices(read(apart), "Angola")[0].since, "2017");
 });
 
 test("two people keep their own offices, without the country's name repeated", () => {
@@ -76,8 +78,8 @@ test("a country is left out and named where the Factbook names somebody else for
     }),
   );
   assert.deepEqual(leftOut, { twoPresidents: [], contradicted: ["Guyana", "Nepal", "Zambia"] });
-  // The record has January 1 for a start in March: only its year stands.
-  assert.deepEqual(people.map(({ name, start }) => [name, start]), [["Péter Magyar", "2026-05-09"], ["Mohammed bin Abdulrahman Al Thani", 2023]]);
+  // The record has January 1 for a start the Factbook dates in March: its day stands, as on the country's page.
+  assert.deepEqual(people.map(({ name, start }) => [name, start]), [["Péter Magyar", "2026-05-09"], ["Mohammed bin Abdulrahman Al Thani", "2023-03-07"]]);
 });
 
 test("January 1 stays a day where the Factbook gives it too, and a label that names no office is not printed", () => {
@@ -86,4 +88,14 @@ test("January 1 stays a day where the Factbook gives it too, and a label that na
   });
   assert.equal(lula.start, "2023-01-01");
   assert.equal(cyprus.officeName, "Head of government");
+});
+
+test("a head of government is dated and named as on the country's page, where the record has no day or a council", () => {
+  const { people } = governmentStarts(
+    read([row("Ardenia", "head_of_government", "Ana Sample", "Prime Minister of Ardenia", null), row("Borduria", "head_of_state", "Bordurian Federal Council", "head of state", null), row("Borduria", "head_of_government", "Bordurian Federal Council", "head of government", null)], {
+      Ardenia: { government: "Prime Minister Ana SAMPLE (since 10 September 2013)" },
+      Borduria: { state: "President of the Confederation Leo EXAMPLE (since 1 January 2026)", government: "President of the Confederation Leo EXAMPLE (since 1 January 2026)" },
+    }),
+  );
+  assert.deepEqual(people.map(({ name, start }) => [name, start]), [["Ana Sample", "2013-09-10"], ["Leo Example", "2026-01-01"]]);
 });

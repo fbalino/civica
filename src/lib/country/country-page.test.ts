@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chambersOfLegislature, partyIdOf, sizeGaps } from "./chambers";
-import { APPOINTED, electionLines, electionOutlook, monthOnly, nextElections, remarkOn, thenInWords, unsettledInWords, votesInWords, votingDays, whyNoNext } from "./elections";
+import { APPOINTED, electionLines, electionOutlook, entryOvertaken, monthOnly, nextElections, remarkOn, thenInWords, unsettledInWords, votesInWords, votingDays, whyNoNext, type ElectionLine } from "./elections";
 import { factbookVotes, partialDate, type FactbookVote } from "./factbook-elections";
 import { chambersOf } from "./factbook-government";
 import { firstClause } from "./dates";
@@ -258,4 +258,16 @@ test("the opening sentence works without the country's name, and calls a territo
     ["The capital is Sample.", "The capitals are Alpha and Beta.", "The capitals are Alpha and Beta.", "The capital is Alpha.", "", "The capital is Alpha."],
   );
   assert.deepEqual([peopleInWords(1_410_000_000), peopleInWords(836_000), peopleInWords(496), peopleInWords(0), peopleInWords(null)], ["1.41 billion", "836,000", "496", null, null]);
+});
+
+test("what the Factbook counts of a chamber elected again since is said of the one before", () => {
+  const chamber = (name: string, voted: string) => ({ "chamber name": { text: name }, "number of seats": { text: "100 (all directly elected)" }, "percentage of women in chamber": { text: "30%" }, "most recent election date": { text: voted } });
+  const two = (lower: string, upper: string) => chambersOf({ "Legislative branch - lower chamber": chamber("House", lower), "Legislative branch - upper chamber": chamber("Senate", upper) });
+  const held = (office: "lower" | "upper", date: string) => ({ office, date, name: `${office} election` }) as ElectionLine;
+  // The source gives each of Japan's chambers the other's date: the later of the two stands for both.
+  assert.deepEqual([...entryOvertaken(two("20 July 2025", "27 October 2024"), [held("lower", "2026-02-08"), held("upper", "2025-07-20")])], [["lower", "July 2025"]]);
+  assert.deepEqual([...entryOvertaken(two("22 October 2023", "22 October 2023"), [held("upper", "2025-10-26"), held("lower", "2025-10-26")])], [["lower", "October 2023"], ["upper", "October 2023"]]);
+  // A runoff weeks later is the same vote, and without a date nothing can be said.
+  assert.equal(entryOvertaken(two("27 September 2025 to 11 October 2025", "27 September 2025 to 11 October 2025"), [held("lower", "2025-11-08")]).size, 0);
+  assert.equal(entryOvertaken(two("", ""), [held("lower", "2025-11-08")]).size, 0);
 });

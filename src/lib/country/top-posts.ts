@@ -2,7 +2,7 @@ import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { joinWords } from "@/lib/charts/words";
 import { writtenDate } from "./dates";
 import { postOf } from "./factbook-government";
-import { postToday, settlePosts, type Holder, type LeaderSource, type LeaderRow, type PostToday } from "./leaders";
+import { highestOf, postToday, settlePosts, startAsKnown, type Holder, type LeaderSource, type LeaderRow, type PostToday } from "./leaders";
 
 export type TopPost = "head_of_state" | "head_of_government";
 export const POST_WORDS: Readonly<Record<TopPost, string>> = { head_of_state: "head of state", head_of_government: "head of government" };
@@ -14,8 +14,22 @@ const POSTS = ["head_of_state", "head_of_government"] as const;
 /** The two highest posts of a country by the rule of its own page: where Wikidata and the Factbook name two people, both stand. */
 export function topPosts(rows: readonly LeaderRow[], government: unknown, today: string): TopPosts {
   const read = (post: TopPost) => postToday(rows, post, postOf(government, FIELDS[post]), CIA_FACTBOOK_RETRIEVED_AT, today);
-  const { head, state } = settlePosts(read("head_of_government"), read("head_of_state"));
+  const { head, state } = settlePosts(read("head_of_government"), read("head_of_state"), POSTS.map((post) => postOf(government, FIELDS[post])?.since ?? null));
   return { head_of_state: state, head_of_government: head };
+}
+
+export interface PostStart {
+  /** "2024-10-01", or the year or month alone where no more is known. */
+  since: string | null;
+  /** The record has no first day, or only its year or month, and the Factbook prints one. */
+  byFactbook: boolean;
+}
+
+/** When the person of a stored row took one of the two highest posts, as every page and list dates it. */
+export function startInPost(post: PostToday | null, { personName, startDate }: Pick<LeaderRow, "personName" | "startDate">): PostStart {
+  const stored = startDate?.toString().slice(0, 10) ?? null;
+  const since = highestOf([post]).find(({ person }) => personName.startsWith(person))?.since ?? startAsKnown(stored);
+  return { since, byFactbook: since !== null && since !== startAsKnown(stored, since) };
 }
 
 const withSince = ({ person, since }: Pick<Holder, "person" | "since">) => `${person}${since ? `, since ${writtenDate(since)}` : ""}`;

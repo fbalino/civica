@@ -248,7 +248,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           lead
           headingLevel={2}
           title={`${recent} of ${started.length} heads of government took office in ${since} or later`}
-          description={<>Each dot is one person Wikidata records in office on {formatChartDate(data.leadersReadAt)}, over the year they arrived. The stronger dots are {since} or later.</>}
+          description={<>Each dot is one person Wikidata records in office on {formatChartDate(data.leadersReadAt)}, over the year they arrived. Where the record has a council, or no first day, the person or the day is the CIA World Factbook’s. The stronger dots are {since} or later.</>}
           source={<SourceLine notes={governing} />}
           notes={
             twoPresidents.length + contradicted.length > 0 ? (

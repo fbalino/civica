@@ -1,9 +1,8 @@
 import type { ChartDate } from "@/lib/charts/dates";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
-import { postOf } from "@/lib/country/factbook-government";
-import { officeTitle } from "@/lib/country/leaders";
-import { lapsedPosts, namedByFactbook, topPosts, type TopPost } from "@/lib/country/top-posts";
+import { isBody, officeTitle } from "@/lib/country/leaders";
+import { lapsedPosts, namedByFactbook, startInPost, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 
 type Row = Pick<LeaderDirectoryRow, "personId" | "personName" | "officeName" | "officeType" | "startDate" | "jurisdictionId" | "jurisdictionName" | "jurisdictionSlug" | "jurisdictionStatus">;
 
@@ -18,28 +17,31 @@ const OFFICE_WORDS = { head_of_state: "Head of state", head_of_government: "Head
 const BOTH_OFFICES = "Head of state and government";
 
 /**
- * The officeholder record as the page may repeat it. The record stores every
- * start as a day, so one known only by its year reads as January 1: it counts
- * as a year unless the Factbook gives that day too.
+ * The officeholder record as the page may repeat it: with the first days of the
+ * country's own page, and with a person where the record has a council and the
+ * Factbook names who presides over it.
  */
 export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string, { government: unknown }>, today: string): OfficeRecord[] {
   const contradicted = new Set<string>();
   const over = new Set<string>();
+  const postsOf = new Map<string, TopPosts>();
   for (const [id, own] of Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)) {
     const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, today);
+    postsOf.set(id, posts);
     for (const post of Object.keys(posts) as TopPost[]) if (namedByFactbook(posts[post])) contradicted.add(`${id} ${post}`);
     for (const { type } of lapsedPosts(posts, factbook.get(id)?.government, today)) over.add(`${id} ${type}`);
   }
   // Somebody whose term is over holds no office, and nobody on record followed.
   return rows.filter(({ jurisdictionId, officeType }) => !over.has(`${jurisdictionId} ${officeType}`)).map(({ startDate, ...row }) => {
-    const day = startDate?.slice(0, 10) ?? null;
-    const differs = contradicted.has(`${row.jurisdictionId} ${row.officeType}`);
-    const printed = postOf(factbook.get(row.jurisdictionId)?.government, row.officeType === "head_of_state" ? "chief of state" : "head of government");
+    const post = postsOf.get(row.jurisdictionId)?.[row.officeType] ?? null;
+    const holder = post?.body && isBody(row.personName) ? post.holder : null;
+    const since = holder ? holder.since : startInPost(post, { personName: row.personName, startDate }).since;
     return {
       ...row,
-      officeName: officeTitle(row.officeName, row.officeType),
-      start: day?.endsWith("-01-01") && (differs || printed?.since !== day) ? Number(day.slice(0, 4)) : day,
-      contradicted: differs,
+      personName: holder?.person ?? row.personName,
+      officeName: holder?.post ?? officeTitle(row.officeName, row.officeType),
+      start: since?.length === 4 ? Number(since) : since,
+      contradicted: contradicted.has(`${row.jurisdictionId} ${row.officeType}`),
     };
   });
 }
@@ -133,7 +135,7 @@ export interface TopOffice {
   role: string;
   name: string;
   title: string;
-  /** As exactly as every record of the same person agrees. */
+  /** As the country's page has it. Of two posts taken on different days, as much of the date as they share. */
   since: ChartDate | null;
 }
 

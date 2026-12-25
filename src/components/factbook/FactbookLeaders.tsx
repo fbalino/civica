@@ -23,8 +23,8 @@ import {
 } from "@/lib/factbook/leader-branches";
 import { tenureFinding } from "@/lib/country/data-findings";
 import { writtenDate } from "@/lib/country/dates";
-import { highestOf, isOvertaken, officeTitle, partyInOffice, sharedTitle, startAsKnown } from "@/lib/country/leaders";
-import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
+import { highestOf, isOvertaken, officeTitle, partyInOffice, rosterBefore, sharedTitle } from "@/lib/country/leaders";
+import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
@@ -165,6 +165,7 @@ export async function FactbookLeaders({
     ].map((row) => readTop(row, posts)),
   );
   const rosterUpdated = formatRosterDate(roster?.rosterUpdated ?? null);
+  const before = rosterBefore(posts.head_of_government, roster?.hasRosterRows ? roster.rosterUpdated : null);
   const rosterStale = Boolean(roster?.hasRosterRows && isCabinetRosterStale(roster.rosterUpdated));
 
   // One person can hold both of the highest offices.
@@ -261,9 +262,9 @@ export async function FactbookLeaders({
               {!roster?.hasRosterRows && roster ? <p>These are older Civica records without a cited source.</p> : null}
               {rosterStale ? (
                 <Notice tone="warning">
-                  The roster for {countryName} was last updated {rosterUpdated}, more than a year ago. Recent changes may be missing.
+                  The roster for {countryName} was last updated {rosterUpdated}, more than a year ago. Recent changes may be missing.{before ? ` ${before}` : null}
                 </Notice>
-              ) : null}
+              ) : before ? <p>The roster is of {rosterUpdated}. {before}</p> : null}
             </>
           }
           source={
@@ -299,8 +300,7 @@ function postNames(types: readonly TopPost[]): string {
 function readTop(row: LeaderRow, posts: TopPosts): LeaderRow {
   const post = row.isCurrent && (row.officeType === "head_of_state" || row.officeType === "head_of_government") ? posts[row.officeType] : null;
   if (!post) return row;
-  const own = highestOf([post]).find(({ person }) => row.personName.startsWith(person));
-  return { ...row, startDate: own?.since ?? startAsKnown(row.startDate), officeName: post.each ? sharedTitle(row.officeName) : row.officeName, partyName: partyInOffice(row.partyName, row.startDate) };
+  return { ...row, startDate: startInPost(post, row).since, officeName: post.each ? sharedTitle(row.officeName) : row.officeName, partyName: partyInOffice(row.partyName, row.startDate) };
 }
 
 const officeOf = (offices: readonly OfficeStint[]) => (offices.length > 1 ? "Head of state and government" : titleCaseTitle(officeTitle(offices[0].officeName, offices[0].officeType)));

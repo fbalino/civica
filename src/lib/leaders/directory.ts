@@ -1,4 +1,5 @@
-import { officeTitle, sharedTitle, startAsKnown } from "@/lib/country/leaders";
+import { isBody, officeTitle, sharedTitle, startAsKnown } from "@/lib/country/leaders";
+import type { PostStart } from "@/lib/country/top-posts";
 
 export const PRINCIPAL_LEADER_OFFICE_TYPES = [
   "head_of_state",
@@ -64,6 +65,8 @@ export interface LeaderEntryOffice {
   name: string;
   nameForms?: EntryNameForm[];
   startDate?: string;
+  /** The day is the CIA World Factbook's: Wikidata has none, or only its year or month. */
+  byFactbook?: true;
   /** Only where the source's own title says acting, interim, or caretaker. */
   capacity?: Exclude<LeadershipCapacity, "source_not_specified">;
 }
@@ -97,17 +100,21 @@ export interface LeaderEntry
   otherwise?: string[];
 }
 
-/** `printed` gives the day the CIA World Factbook has for the same person in the same office: without it a first of January is only a year. */
-export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], printed: (row: LeaderDirectoryRow) => string | null = () => null): LeaderEntry[] {
+const byRecordAlone = ({ startDate }: LeaderDirectoryRow): PostStart => ({ since: startAsKnown(startDate?.slice(0, 10) ?? null), byFactbook: false });
+
+/** `startOf` dates a term by the rule of the country's own page. Without the Factbook a first of January is only a year. */
+export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], startOf: (row: LeaderDirectoryRow) => PostStart = byRecordAlone): LeaderEntry[] {
   const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
   return [...people.values()].map((terms) => {
     const [row] = terms;
     const offices = terms
-      .map((term) => ({
+      .map((term) => ({ term, start: startOf(term) }))
+      .map(({ term, start }) => ({
         type: term.officeType,
         name: term.coLeadership ? sharedTitle(officeTitle(term.officeName, term.officeType)) : officeTitle(term.officeName, term.officeType),
         nameForms: otherForms(term.officeName, term.officeNameForms),
-        startDate: startAsKnown(term.startDate?.slice(0, 10) ?? null, printed(term)) ?? undefined,
+        startDate: start.since ?? undefined,
+        byFactbook: start.byFactbook || undefined,
         capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,
       }))
       .sort((a, b) => PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(a.type) - PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(b.type));
@@ -129,7 +136,7 @@ export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], prin
   });
 }
 
-/** One person once, however many countries they lead: Charles III is one leader of fifteen. */
+/** One person once, however many countries they lead: Charles III is one leader of fifteen. A council on record is no person. */
 export interface Leader {
   id: string;
   name: string;
@@ -140,7 +147,7 @@ export interface Leader {
 }
 
 export function leadersOnce(entries: readonly Pick<LeaderEntry, "personId" | "personName" | "jurisdictionName" | "since">[]): Leader[] {
-  return [...Map.groupBy(entries, ({ personId }) => personId)].map(([id, own]) => ({
+  return [...Map.groupBy(entries.filter(({ personName }) => !isBody(personName)), ({ personId }) => personId)].map(([id, own]) => ({
     id: id.slice(0, 8),
     name: own[0].personName,
     place: own.length > 2 ? `${own.length} countries` : own.map(({ jurisdictionName }) => jurisdictionName).join(" and "),

@@ -4,7 +4,7 @@ import { insideSentence } from "@/lib/text/votes";
 import { splitByElectionDate } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { datedWords } from "./dates";
+import { datedWords, writtenDate } from "./dates";
 import { chambersOf, postOf, type FactbookChamber } from "./factbook-government";
 import { factbookQuotes, factbookVotes, howPresidentIsChosen, monthsIn, partialDate, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
 
@@ -131,6 +131,24 @@ function mayFill({ office, name }: Pick<ElectionLine, "office" | "name">, wanted
   return wanted !== "executive" || (how === null && /^general\b/i.test(name));
 }
 const sameOffice = (a: ElectionLine, b: ElectionLine) => (a.office === null && b.office === null) || (b.office !== null && mayFill(a, b.office, b.how)) || (a.office !== null && mayFill(b, a.office, a.how));
+
+/** Runoffs, repeats, and the days members of a second chamber are appointed belong to one vote. */
+const ONE_VOTE_DAYS = 120;
+const dayIn = (date: string) => Date.parse(date.padEnd(10, "-01").slice(0, 10));
+/**
+ * The month in which the Factbook's entry on a legislature ends, for each
+ * chamber that was filled again since: what the entry says of its members is
+ * then said of the ones before. The source now and then swaps the dates of two
+ * chambers, so the later one stands for both.
+ */
+export function entryOvertaken(chambers: readonly FactbookChamber[], held: readonly ElectionLine[]): Map<FactbookChamber["slot"], string> {
+  const last = chambers.flatMap(({ lastVote }) => (lastVote && partialDate(lastVote)?.date) || []).sort().at(-1);
+  if (!last) return new Map();
+  return new Map(chambers.flatMap((chamber) => {
+    const newest = held.find((line) => mayFill(line, officeAt(chamber)));
+    return newest && (dayIn(newest.date) - dayIn(last)) / 86_400_000 > ONE_VOTE_DAYS ? [[chamber.slot, writtenDate(last.slice(0, 7))] as const] : [];
+  }));
+}
 
 /** Dates in order. Within a year, one that names its month comes before one that does not. */
 const inTime = (a: ElectionLine, b: ElectionLine) => a.date.slice(0, 4).localeCompare(b.date.slice(0, 4)) || Number(a.date.length === 4) - Number(b.date.length === 4) || byDate(a, b);

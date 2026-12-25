@@ -16,12 +16,12 @@ import {
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
-import { highestOf } from "@/lib/country/leaders";
-import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, topPosts } from "@/lib/country/top-posts";
+import { factbookNames, lapsedInWords, lapsedPosts, outdatedInWords, POST_WORDS, startInPost, topPosts } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { joinWords } from "@/lib/charts/words";
 import { stripUndefined } from "@/lib/data/strip-undefined";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Notice, EmptyState } from "@/components/editorial/Notice";
@@ -68,12 +68,7 @@ export default async function WorldLeadersDirectoryPage() {
   const counts = leaderDirectoryCountSummary(inOffice);
   const jurisdictionOf = new Map(read.map(({ id, slug }) => [slug, id]));
   const postsOf = new Map(read.map(({ id, posts }) => [id, posts]));
-  /** The Factbook's day for the same person, which confirms or corrects a first of the month. */
-  const dayOf = ({ jurisdictionId, officeType, personName }: LeaderDirectoryRow) => {
-    const post = postsOf.get(jurisdictionId)?.[officeType] ?? null;
-    return highestOf([post]).find(({ person }) => personName.startsWith(person))?.since ?? null;
-  };
-  const entries = leaderDirectoryEntries(inOffice, dayOf).map((entry) => {
+  const entries = leaderDirectoryEntries(inOffice, (row) => startInPost(postsOf.get(row.jurisdictionId)?.[row.officeType] ?? null, row)).map((entry) => {
     const otherwise = [...new Set(named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [])];
     const outdated = entry.offices.some(({ type }) => type === "head_of_state") ? older.get(jurisdictionOf.get(entry.jurisdictionSlug) ?? "") : undefined;
     if (outdated) otherwise.push(outdatedInWords(outdated));
@@ -81,6 +76,7 @@ export default async function WorldLeadersDirectoryPage() {
   });
   const contradicted = [...named.values()].filter((posts) => posts.length > 0).length;
   const leaders = leadersOnce(entries);
+  const datedByFactbook = entries.some(({ offices }) => offices.some(({ byFactbook }) => byFactbook));
   const starts = leaders.flatMap(({ since }) => since ?? []);
   const half = recentHalf(starts);
   const readOn = entries.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1);
@@ -122,6 +118,7 @@ export default async function WorldLeadersDirectoryPage() {
                   source={
                     <>
                       Source: <a href="https://www.wikidata.org/">Wikidata</a>, CC0. <SourceDot source="wikidata" retrievedAt={readOn} />
+                      {datedByFactbook ? <> Some first days: CIA World Factbook, public domain. <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></> : null}
                     </>
                   }
                   asOf={readOn.slice(0, 10)}
@@ -132,7 +129,7 @@ export default async function WorldLeadersDirectoryPage() {
             <section className="politics-section">
               <SectionHeader
                 title="Leaders on record"
-                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.${contradicted > 0 ? ` In ${contradicted} countries the CIA World Factbook names somebody else, and the row says whom.` : ""}`}
+                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.${contradicted > 0 ? ` In ${contradicted} countries the CIA World Factbook names somebody else, and the row says whom.` : ""}${datedByFactbook ? " Where Wikidata has no first day, or only its year, the day is the Factbook’s, and the row says so." : ""}`}
               />
               <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
               <div className="politics-notes prose-measure">

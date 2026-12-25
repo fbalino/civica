@@ -94,7 +94,9 @@ function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer
   const post = lastChange([head, state]);
   if (!post) return { question, answer: null, absence: [head, state].some((each) => each?.other || each?.instead) ? "The sources date it differently" : "No date on record" };
   const { holder, before, other } = post;
-  const role = holder.post || (post === state ? "Head of state" : "Head of government");
+  // A title that names no office is one of the two posts, and one person can hold both.
+  const both = head !== null && head.holder.person === state?.holder.person;
+  const role = both && /^(?:head of (?:state|government))?$/i.test(holder.post) ? "Head of state and government" : holder.post || (post === state ? "Head of state" : "Head of government");
   return {
     question,
     answer: writtenDate(holder.since!),

@@ -51,7 +51,7 @@ export const printedAbove = (government: unknown): string[] => printedHere(gover
 /** Names beyond this many open on request. */
 const FIRST_NAMES = 8;
 
-export function governmentSection({ name, slug, government, reading, remarks, isOwnState, posts, cabinet, isRoster, rosterDate, isRosterOld }: {
+export function governmentSection({ name, slug, government, reading, remarks, isOwnState, posts, cabinet, isRoster, rosterDate, isRosterOld, rosterBefore }: {
   name: string;
   slug: string;
   government: unknown;
@@ -66,6 +66,8 @@ export function governmentSection({ name, slug, government, reading, remarks, is
   isRoster: boolean;
   rosterDate: string | null;
   isRosterOld: boolean;
+  /** That the list is older than the head of government, in a sentence. */
+  rosterBefore: string | null;
 }, cite: Cite): ReactNode {
   const drawn = isOwnState && reading.powers.length > 1;
   const inWords = [
@@ -131,6 +133,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
             <p>
               {isRoster ? `${people.length} ${people.length === 1 ? "person" : "people"}, besides the two highest posts${rosterDate ? `, as listed on ${rosterDate}` : ""}.` : `${people.length === 1 ? "The one member" : `The ${people.length} members`} Wikidata has on record, besides the two highest posts. No full list is held.`}
               {isRosterOld ? " The list is more than a year old, so recent changes may be missing." : null}
+              {rosterBefore ? ` ${rosterBefore}` : null}
             </p>
           }
           source={<SourceLine notes={cite(isRoster ? "roster" : "wikidata")} />}

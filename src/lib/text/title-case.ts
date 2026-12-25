@@ -48,6 +48,8 @@ const SMALL_WORDS = new Set([
 
 /** Upper-case the first Latin letter of a token, leaving the rest untouched. */
 function capitaliseFirstLetter(token: string): string {
+  // "(2nd)" is a number.
+  if (/^\P{L}*\d(?:st|nd|rd|th)\b/u.test(token)) return token;
   // Match a leading run of non-letter chars (quotes, parens, etc.), then the
   // first letter, then the tail. Only the first letter is up-cased; the tail
   // is preserved verbatim so interior capitals and diacritics survive.

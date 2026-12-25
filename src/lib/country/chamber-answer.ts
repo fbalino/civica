@@ -11,7 +11,7 @@ export interface ChamberAnswer {
   detail: string;
   /** The leading party's seats in each chamber, for meters under the words. `open` ones cannot be measured against a majority. */
   seats: { id: string; name: string; party: string; held: number; total: number; open?: true }[];
-  /** The chambers have different leaders, so a meter must name its own. */
+  /** The chambers have different leaders, so a meter names its party. One party in all of them leaves the chamber to name. */
   split: boolean;
   /** The seats were won in a vote: nothing is said of who holds them today. */
   past?: true;
@@ -205,7 +205,7 @@ function wonAnswer(results: readonly Won[], named: boolean): ChamberAnswer | nul
   const detail = alike
     ? sentence(results.map((each) => `${each.name}: ${wonSeats(each)}`).join("; "))
     : [sentence(wonSeats(first)), ...results.slice(1).map((each) => `${each.name}: ${wonInWords(each)}.`)].join(" ");
-  return { headline, detail: `${detail} ${since}`, seats: leaders, split: results.length > 1 && !alike, past: true };
+  return { headline, detail: `${detail} ${since}`, seats: leaders, split: new Set(leaders.map((each) => each.party)).size > 1, past: true };
 }
 
 export interface Control {

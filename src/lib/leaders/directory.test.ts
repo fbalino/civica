@@ -119,3 +119,10 @@ test("a monarch of many countries is one leader, from the earliest start", () =>
   const leaders = leadersOnce(leaderDirectoryEntries(annotateLeaderDirectory([...crown, ...prince])));
   assert.deepEqual(leaders.map(({ name, place, since }) => [name, place, since]), [["charles", "3 countries", "2022-09-08"], ["prince", "Dale and Elba", undefined]]);
 });
+
+test("a first day of the Factbook's is marked as its own, and a council on record is nobody among the leaders", () => {
+  const rows = annotateLeaderDirectory([input("ana", "head_of_government", { startDate: null }), input("council", "head_of_state", { personName: "Ardenian Federal Council", startDate: null, jurisdictionId: "j-2" })]);
+  const entries = leaderDirectoryEntries(rows, ({ personId }) => (personId === "ana" ? { since: "2013-09-10", byFactbook: true } : { since: null, byFactbook: false }));
+  assert.deepEqual(entries.map(({ since, offices }) => [since, offices[0].byFactbook]), [["2013-09-10", true], [undefined, undefined]]);
+  assert.deepEqual(leadersOnce(entries).map(({ name }) => name), ["ana"]);
+});

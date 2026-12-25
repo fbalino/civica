@@ -10,6 +10,7 @@ import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
 import { leads, whoControls, type ChamberAnswer } from "@/lib/country/chamber-answer";
 import type { SizeGap } from "@/lib/country/chambers";
+import { entryOvertaken, type ElectionLine } from "@/lib/country/elections";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
 import type { Cite } from "./notes";
@@ -48,7 +49,7 @@ export const gapInWords = ({ recorded, factbook }: SizeGap, publisher: string): 
   : recorded.name.toLowerCase() === factbook.name.toLowerCase() ? `${recorded.name}: ${seatsOf(recorded.seats)} in ${publisher}, ${factbook.seats.toLocaleString("en-US")} in the Factbook.`
   : `${recorded.name}, ${seatsOf(recorded.seats)}, in ${publisher}; ${factbook.name}, ${seatsOf(factbook.seats)}, in the Factbook.`;
 
-export function legislatureSection({ name, slug, chambers, seatSources, sizes, sizesBy, partyList, factbook, facts }: {
+export function legislatureSection({ name, slug, chambers, seatSources, sizes, sizesBy, partyList, factbook, held, facts }: {
   name: string;
   slug: string;
   chambers: readonly Chamber[];
@@ -59,11 +60,16 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
   sizesBy: (chamberId: string | undefined) => string;
   partyList: string | null;
   factbook: readonly FactbookChamber[];
+  /** Past votes, to tell whose members the Factbook's figures count. */
+  held: readonly ElectionLine[];
   facts: LegislatureKeyFacts | null;
 }, cite: Cite): ReactNode {
   const terms = [...new Set(factbook.flatMap(({ name: chamber, term }) => (term ? [factbook.length > 1 ? `${term} in the ${chamber.replace(/^the /i, "")}` : term] : [])))];
   const sameTerm = new Set(factbook.map(({ term }) => term)).size === 1 && factbook[0]?.term;
   const women = factbook.filter((chamber) => chamber.women);
+  const overtaken = entryOvertaken(factbook, held);
+  const sharesOf = (some: readonly FactbookChamber[]) => joinWords(some.map(({ name: chamber, women: share }) => `${share} of seats${women.length > 1 ? ` in the ${chamber.replace(/^the /i, "")}` : ""}`));
+  const [now, before] = [women.filter(({ slot }) => !overtaken.has(slot)), women.filter(({ slot }) => overtaken.has(slot))];
   const about = (
     <>
       {facts?.electoralSystem || facts?.turnoutPercent != null ? (
@@ -75,7 +81,8 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
       {women.length > 0 || terms.length > 0 ? (
         <p>
           {terms.length > 0 ? `Members serve ${sameTerm ? sameTerm : joinWords(terms)}. ` : null}
-          {women.length > 0 ? `Women hold ${joinWords(women.map(({ name: chamber, women: share }) => `${share} of seats${women.length > 1 ? ` in the ${chamber.replace(/^the /i, "")}` : ""}`))}.` : null}
+          {now.length > 0 ? `Women hold ${sharesOf(now)}. ` : null}
+          {before.length > 0 ? `In the Factbook’s entry, which ends in ${overtaken.get(before[0].slot)}, women held ${sharesOf(before)}.` : null}
           <SourceMark notes={cite("cia")} />
         </p>
       ) : null}
@@ -91,7 +98,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
     const reasonOf = (chamber: Chamber) => readChamber(chamber).problem ?? "The record names no party among its members.";
     const alike = new Set(chambers.map(reasonOf)).size === 1;
     const reasons = alike ? chambers.slice(0, 1).map(reasonOf) : chambers.map((chamber) => `${chamber.name}: ${reasonOf(chamber).replace(/^The /, "the ")}`);
-    const rows = factbook.length > 0 ? factbook.map((chamber) => ({ term: chamber.name, value: chamberInWords(chamber), note: [chamber.term ? `Term: ${chamber.term}` : null, chamber.women ? `Women: ${chamber.women}` : null].filter(Boolean).join(". ") || undefined })) : chambers.map((chamber) => ({ term: chamber.name, value: seatsOf(chamber.total) }));
+    const rows = factbook.length > 0 ? factbook.map((chamber) => ({ term: chamber.name, value: chamberInWords(chamber), note: [chamber.term ? `Term: ${chamber.term}` : null, chamber.women ? `Women${overtaken.has(chamber.slot) ? `, in an entry that ends in ${overtaken.get(chamber.slot)}` : ""}: ${chamber.women}` : null].filter(Boolean).join(". ") || undefined })) : chambers.map((chamber) => ({ term: chamber.name, value: seatsOf(chamber.total) }));
     return (
       <CountrySection id="legislature" title="Legislature" more={chambers.length > 0 ? more : undefined} dek={<>{chambers.length === 0 ? <p>{partyList ? "The Factbook gives these figures." : `Civica holds no seats by party for ${name}. These are the Factbook’s figures.`}</p> : reasons.map((reason) => <p key={reason}>{reason}</p>)}{listed}{differ}</>}>
         <DefinitionRows rows={rows} />

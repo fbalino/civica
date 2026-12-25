@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cabinetOf, isOvertaken, lastChange, postToday, postWithoutPlace, roleInWords, settlePosts, startAsKnown, type LeaderRow } from "./leaders";
+import { cabinetOf, isOvertaken, lastChange, postToday, postWithoutPlace, roleInWords, rosterBefore, settlePosts, startAsKnown, type LeaderRow } from "./leaders";
+import { startInPost, topPosts } from "./top-posts";
 
 const EDITION = "2026-01-23";
 const row = (personName: string, startDate: string | null, more: Partial<LeaderRow> = {}): LeaderRow => ({ personName, startDate, officeName: "Prime Minister of Ardenia", officeType: "head_of_government", partyName: null, endDate: null, isCurrent: true, ...more });
@@ -119,4 +120,41 @@ test("a roster row its holder has left for a higher post is no post of today", (
 test("a cabinet is the current one, without the two highest posts", () => {
   const rows = [row("Ana Sample", "2025-01-01"), row("Leo Example", null, { officeType: "cabinet", officeName: "Min. of Health" }), row("Tom Before", null, { officeType: "cabinet", officeName: "Min. of Health", isCurrent: false })];
   assert.deepEqual(cabinetOf(rows), [{ person: "Leo Example", role: "Health" }]);
+});
+
+test("the one before held the same post: no stand-in of a crown, and no president filed as premier too", () => {
+  const crown = (officeName: string, personName: string, startDate: string, isCurrent: boolean) => row(personName, startDate, { officeType: "head_of_state", officeName, isCurrent });
+  const before = (officeName: string) => postToday([crown(officeName, "Leo X", "2022-09-08", true), crown(officeName, "Tom Example", "2014-03-28", false)], "head_of_state", null, EDITION)?.before?.person;
+  assert.deepEqual([before("monarch of Ardenia"), before("President of Ardenia")], [undefined, "Tom Example"]);
+  const president = row("Ana Sample", "2025-06-04", { officeType: "head_of_state", officeName: "President of Ardenia" });
+  const premiers = [row("Mia Other", "2026-07-01"), row("Ana Sample", "2025-06-04", { isCurrent: false })];
+  assert.equal(postToday([president, ...premiers], "head_of_government", null, EDITION)?.before, null);
+  // A president who later became premier was the president before.
+  assert.equal(postToday([{ ...president, personName: "Leo Third", startDate: "2026-01-23" }, { ...president, isCurrent: false }, row("Ana Sample", "2026-05-08")], "head_of_state", null, EDITION)?.before?.person, "Ana Sample");
+});
+
+test("two days of one inauguration are one, the day the Factbook prints", () => {
+  const both = (state: string, government: string) => [row("Ana Sample", state, { officeType: "head_of_state", officeName: "President of Ardenia" }), row("Ana Sample", government, { officeName: "President of Ardenia" })];
+  const printed = { "Executive branch": { "chief of state": { text: "President Ana SAMPLE (since 1 October 2024)" }, "head of government": { text: "President Ana SAMPLE (since 1 October 2024)" } } };
+  const starts = (rows: LeaderRow[]) => { const { head_of_state, head_of_government } = topPosts(rows, printed, "2026-12-25"); return [head_of_state?.holder.since, head_of_government?.holder.since]; };
+  assert.deepEqual(starts(both("2024-10-01", "2024-09-30")), ["2024-10-01", "2024-10-01"]);
+  assert.deepEqual(starts(both("2024-08-23", "2024-10-01")), ["2024-08-23", "2024-10-01"]);
+});
+
+test("a list of leaders dates a term as the country's page does, and says whose day it is", () => {
+  const printed = (text: string) => ({ "Executive branch": { "head of government": { text } } });
+  const start = (stored: string | null, text: string) => { const own = row("Ana Sample", stored); return startInPost(topPosts([own], printed(text), "2026-12-25").head_of_government, own); };
+  const FACTBOOK = "Prime Minister Ana SAMPLE (since 10 September 2013)";
+  assert.deepEqual(start(null, FACTBOOK), { since: "2013-09-10", byFactbook: true });
+  assert.deepEqual(start("2013-01-01", FACTBOOK), { since: "2013-09-10", byFactbook: true });
+  assert.deepEqual(start("2013-09-11", FACTBOOK), { since: "2013-09-11", byFactbook: false });
+  assert.deepEqual(start("2013-01-01", "Prime Minister (vacant)"), { since: "2013", byFactbook: false });
+  // The Factbook names somebody else: its day is not hers.
+  assert.deepEqual(start("2013-09-11", "Prime Minister Tom EXAMPLE (since 9 December 2024)"), { since: "2013-09-11", byFactbook: false });
+});
+
+test("a cabinet list older than the head of government says so", () => {
+  const head = today([row("Ana Sample", "2025-10-21")], null);
+  assert.equal(rosterBefore(head, "2025-05-23"), "It was printed before Ana Sample took office on October 21, 2025.");
+  assert.deepEqual([rosterBefore(head, "2025-10-21"), rosterBefore(head, null), rosterBefore(null, "2025-05-23")], [null, null, null]);
 });

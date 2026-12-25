@@ -24,8 +24,8 @@ const PAGE_SIZE = 20;
 
 export type LeaderListEntry = LeaderEntry & { iso2?: string };
 
-const searchText = ({ personName, personNameForms = [], jurisdictionName, offices }: LeaderListEntry) =>
-  plain([personName, jurisdictionName, ...personNameForms.map(({ value }) => value), ...offices.flatMap(({ name, nameForms = [] }) => [name, ...nameForms.map(({ value }) => value)])].join(" "));
+const searchText = ({ personName, personNameForms = [], jurisdictionName, offices, otherwise = [] }: LeaderListEntry) =>
+  plain([personName, jurisdictionName, ...otherwise, ...personNameForms.map(({ value }) => value), ...offices.flatMap(({ name, nameForms = [] }) => [name, ...nameForms.map(({ value }) => value)])].join(" "));
 
 const ROLE: Record<LeaderEntryOffice["type"], string> = { head_of_state: "Head of state", head_of_government: "Head of government" };
 const roleOf = (offices: readonly LeaderEntryOffice[]) => (offices.length > 1 ? "Head of state and of government" : ROLE[offices[0].type]);
@@ -56,15 +56,18 @@ function Offices({ offices }: { offices: readonly LeaderEntryOffice[] }) {
   );
 }
 
+const BY_FACTBOOK = "dated by the CIA World Factbook";
+
 /** One date, or each office's own where they differ or one is missing. */
 function Since({ since, offices }: { since: string; offices: readonly LeaderEntryOffice[] }) {
   const others = offices.filter(({ startDate }) => startDate !== since);
   return (
     <>
       {writtenDate(since)}
-      {others.map(({ type, startDate }) => (
+      {offices.some(({ startDate, byFactbook }) => startDate === since && byFactbook) ? <span className="data-table__meta">{BY_FACTBOOK}</span> : null}
+      {others.map(({ type, startDate, byFactbook }) => (
         <span key={type} className="data-table__meta">
-          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
+          {startDate ? `${ROLE[type]} since ${writtenDate(startDate)}${byFactbook ? `, ${BY_FACTBOOK}` : ""}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
         </span>
       ))}
     </>

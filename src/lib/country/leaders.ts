@@ -1,6 +1,7 @@
 import { isCiaRosterOfficeType as isRosterOffice, publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
 import type { getLeaderTimeline } from "@/lib/db/queries-government";
 import { titleCaseTitle } from "@/lib/text/title-case";
+import { writtenDate } from "./dates";
 import type { FactbookPost } from "./factbook-government";
 
 export type LeaderRow = Pick<
@@ -225,7 +226,10 @@ export function postToday(rows: readonly LeaderRow[], post: Post, factbook: Fact
   const over = factbook?.until != null && factbook.until < today;
   if (over && (!record?.since || record.since < factbook.until!)) return null;
   if (!record) return printed && { holder: printed, source: "cia", datedBy: "cia", other: null, before: null, ...(body ? { body } : null) };
-  const before = inPost(rows, post, false).find(({ person, since, post: title }) => person !== record.person && title === record.post && since !== null && record.since !== null && since < record.since && Number(record.since.slice(0, 4)) - Number(since.slice(0, 4)) <= LONGEST_STAY) ?? null;
+  // A governor general who stood in for the crown was never the monarch, and a president filed for a day as premier too was no premier.
+  const elsewhere = rows.filter((row) => row.isCurrent && row.officeType !== post).map(holderOf);
+  const inThisPost = ({ person, since }: Holder) => !/^Monarch\b/i.test(record.post) && !elsewhere.some((other) => other.person === person && other.since === since);
+  const before = inPost(rows, post, false).filter(inThisPost).find(({ person, since, post: title }) => person !== record.person && title === record.post && since !== null && record.since !== null && since < record.since && Number(record.since.slice(0, 4)) - Number(since.slice(0, 4)) <= LONGEST_STAY) ?? null;
   if (printed && !over && !SHARED_POST.test(printed.post) && !samePerson(record, printed) && !(record.since !== null && record.since >= edition)) {
     const [own, edited] = [{ holder: record, source: "wikidata" as const }, { holder: printed, source: "cia" as const }];
     const ownFirst = !sameDays(record.since, printed.since) && (record.since ?? "") > (printed.since ?? "");
@@ -336,17 +340,28 @@ const PRESIDENT = /^(?:(?:interim|acting|transitional) )?president$/i;
  * The two highest posts read against each other. One person under two
  * spellings is one person. And where a president took office after another who
  * is still on record as head of government, the older record is told as such
- * and names nobody in office.
+ * and names nobody in office. Two days of one week are one inauguration, dated
+ * by the day the Factbook prints too: `printed` holds its days.
  */
-export function settlePosts(head: PostToday | null, state: PostToday | null): { head: PostToday | null; state: PostToday | null } {
+export function settlePosts(head: PostToday | null, state: PostToday | null, printed: readonly (string | null)[] = []): { head: PostToday | null; state: PostToday | null } {
   if (!head || !state || head.other || state.other || head.each || state.each) return { head, state };
   if (sameName(head.holder.person, state.holder.person)) {
     // The spelling stays the officeholder record's own.
     const person = state.source === "wikidata" ? state.holder.person : head.holder.person;
-    return { head: { ...head, holder: { ...head.holder, person } }, state: { ...state, holder: { ...state.holder, person } } };
+    const isOneDay = head.holder.since !== state.holder.since && sameDays(head.holder.since, state.holder.since);
+    const { holder: { since }, datedBy } = [state, head].find(({ holder }) => printed.includes(holder.since)) ?? state;
+    const settled = (post: PostToday): PostToday => ({ ...post, ...(isOneDay ? { datedBy } : null), holder: { ...post.holder, person, ...(isOneDay ? { since } : null) } });
+    return { head: settled(head), state: settled(state) };
   }
   const isOlder = head.holder.since !== null && state.holder.since !== null && head.holder.since < state.holder.since;
   return isOlder && PRESIDENT.test(head.holder.post) && PRESIDENT.test(state.holder.post) ? { head: null, state: { ...state, outdated: { holder: head.holder, source: head.source } } } : { head, state };
+}
+
+/** "It was printed before Ana Sample took office on October 21, 2025." Said of a roster older than the head of government, whose ministers may have left with the one before. */
+export function rosterBefore(head: PostToday | null, rosterDay: string | null): string | null {
+  if (!head || head.other || !rosterDay || head.holder.since === null || head.holder.since <= rosterDay) return null;
+  const { person, since } = head.holder;
+  return `It was printed before ${person} took office ${since.length === 10 ? "on" : "in"} ${writtenDate(since)}.`;
 }
 
 /** The holders of the two highest posts, one by one. */
