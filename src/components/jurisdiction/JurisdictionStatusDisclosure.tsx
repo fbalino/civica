@@ -9,7 +9,7 @@ export function JurisdictionStatusDisclosure({ status }: { status: JurisdictionS
   return (
     <span className="jurisdiction-status-disclosure">
       <Popover
-        label={`${status.label} scope and sources`}
+        label={`${status.label}: scope and sources`}
         triggerClassName="jurisdiction-status-disclosure__trigger"
         trigger={status.label}
       >
