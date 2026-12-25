@@ -16,7 +16,6 @@ import type { CabinetPost } from "@/lib/country/leaders";
 import type { OtherPosts } from "@/lib/country/principals";
 import { governmentFinding, type GovernmentReading } from "@/lib/country/powers";
 import { capital } from "@/lib/text/case";
-import { LEADERS_ID } from "./leaders";
 import type { Cite } from "./notes";
 
 /** Shorter than two lines of the column on any screen. What is longer measures itself. */
@@ -136,7 +135,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
       {leaders}
       {people.length + others.length > 0 ? (
         <FigureSection
-          id={leaders ? undefined : LEADERS_ID}
+          id={leaders ? undefined : "leaders"}
           title={people.length === 0 ? "Other posts on record" : people.length === 1 ? "Also in the government" : "The cabinet"}
           notes={
             <p>

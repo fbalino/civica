@@ -14,9 +14,6 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { PersonMedia } from "@/lib/factbook/leader-branches";
 import type { Cite, PublisherKey } from "./notes";
 
-/** Where links to the leaders of a country arrive. */
-export const LEADERS_ID = "leaders";
-
 /** "Photo: name, license, Wikimedia Commons", as much of it as is on record. */
 const creditOf = ({ photoUrl, photoCredit, photoLicense }: PersonMedia) =>
   photoUrl ? `Photo: ${[photoCredit === "Wikimedia Commons" ? null : photoCredit, photoLicense, "Wikimedia Commons"].filter(Boolean).join(", ")}` : null;
@@ -52,7 +49,7 @@ export function leadersFigure({ principals, posts, readOn }: {
   if (isTimed && readOn) {
     return (
       <TenureTimeline
-        id={LEADERS_ID}
+        id="leaders"
         beside
         title={title}
         description={<>{about}<p>Each bar runs from the day the present term began to the day the record was read.</p></>}
@@ -70,7 +67,7 @@ export function leadersFigure({ principals, posts, readOn }: {
     );
   }
   return (
-    <FigureSection id={LEADERS_ID} title={title} notes={about} source={source}>
+    <FigureSection id="leaders" title={title} notes={about} source={source}>
       <ul className="lead-principals">
         {principals.map((person) => (
           <li key={person.name}>

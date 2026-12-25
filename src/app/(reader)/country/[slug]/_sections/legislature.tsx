@@ -127,13 +127,12 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
         chambers={upper ? [lower, upper] : [lower]}
         source={<SourceLine notes={cite(...seatSources, ...(facts?.turnoutPercent != null ? (["idea"] as const) : []), "cia", "majority")} />}
         notes={
-          told.length > 0 || differ || (listed && (shown.length < chambers.length || answer?.past)) ? (
             <>
               {told.map((line) => <p key={line}>{line}</p>)}
               {differ}
               {shown.length < chambers.length || answer?.past ? listed : null}
+              <p>These seats are not offered as a file until their publisher’s <a href="/licensing#rights-manifest">terms</a> are settled.</p>
             </>
-          ) : undefined
         }
       />
     </CountrySection>
