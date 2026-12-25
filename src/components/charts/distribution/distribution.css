@@ -103,12 +103,7 @@ span.chart-layer {
   margin-top: 0;
 }
 
-/* Names lie over small context dots, never over a named one. */
-.chart-scatter .chart-label {
-  background: color-mix(in oklab, var(--chart-surface) 82%, transparent);
-}
-
-.chart-scatter > .chart-scatter__key {
+.chart-stage .chart-scatter__key {
   margin: var(--space-4) 0 0;
   padding-left: var(--space-6);
   list-style: decimal;

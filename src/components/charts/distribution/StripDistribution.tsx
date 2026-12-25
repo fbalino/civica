@@ -96,8 +96,11 @@ function StripPlot({ strip: { label, values, format, domain }, selected, populat
   // One value for everyone still needs a line to sit on.
   const x = linearScale({ domain: low === high ? [low - 1, high + 1] : [low, high] });
   const chosen = sorted.find(({ key }) => key === selected);
-  const extremes: ValueLabel[] = [{ key: "low", at: x(lowest[0].value), label: extremeText(lowest, print) }];
-  if (highest[0].value !== lowest[0].value) extremes.push({ key: "high", at: x(highest[0].value), label: extremeText(highest, print) });
+  const ends = highest[0].value === lowest[0].value ? [lowest] : [lowest, highest];
+  const extremes: ValueLabel[] = ends
+    // The selected country is already named over its tick.
+    .filter((at) => at.length > 1 || at[0].key !== selected)
+    .map((at) => ({ key: at[0].key, at: x(at[0].value), label: extremeText(at, print) }));
   const below = stackLabels(extremes, LAYOUT_WIDTH.narrow);
   const above = stackLabels(
     chosen ? [{ key: chosen.key, at: x(chosen.value), label: `${chosen.name} ${print(chosen.value)}`, strong: true }] : [],

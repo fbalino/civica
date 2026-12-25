@@ -54,7 +54,7 @@ export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earl
   const chosen = drawn.filter(inCountry);
   const others = drawn.filter((party) => !inCountry(party));
   const ordered = [...chosen, ...others];
-  const layers = nameLayers(chosen.map((party) => ({ key: party.id, label: labelOf(party), ...at(party) })));
+  const layers = nameLayers(chosen.map((party) => ({ key: party.id, label: labelOf(party), ...at(party) })), others.map(at));
   const leftOut = excluded.filter(({ party }) => inCountry(party));
   const reading = (party: CodedParty) => [
     { label: xAxis.label, value: formatChartValue(party.position.x, xAxis.format) },
@@ -96,7 +96,7 @@ export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earl
       }}
       marks={ordered.map((party) => ({ id: party.id, title: `${party.name}, ${party.country.name}`, rows: reading(party) }))}
     >
-      <div className="chart-scatter">
+      <div>
         <Plot
           height={HEIGHT}
           x={{ scale: x, title: xAxis.title, grid: true }}
@@ -130,45 +130,47 @@ type Layout = (typeof LAYOUTS)[number];
 /** Room the y axis takes, with its longest usual tick ("0.75"). */
 const GUTTER = 48;
 
-type Named = { key: string; label: string; x: number; y: number };
+type Spot = { x: number; y: number };
+type Named = Spot & { key: string; label: string };
 
 interface NameLayer {
   labels: readonly PlacedLabel[];
-  /** Names by number, when they do not all fit beside their dots. */
+  /** Names of the numbered dots, in number order. */
   key: readonly string[];
 }
 
-/** As many labels beside their dots as this layout can hold. */
-function placeBest(layout: Layout, targets: readonly Named[]): PlacedLabel[] {
+/** Names and numbers for one plot width, none of them over a dot or another label. */
+function layerFor(layout: Layout, targets: readonly Named[], others: readonly Spot[]): NameLayer {
   // placeLabels knows two widths. A plot this much wider is one with that much less gutter.
   const gutter = layout === "roomy" ? GUTTER - (LAYOUT_WIDTH.roomy - LAYOUT_WIDTH.wide) : GUTTER;
-  const byX = [...targets].sort((a, b) => a.x - b.x);
+  const obstacles = others.map((spot) => ({ ...spot, r: RADIUS.other }));
+  const place = (order: readonly Named[]) =>
+    placeLabels(order.map((target) => ({ ...target, r: RADIUS.chosen })), { height: HEIGHT, gutter, obstacles }).placed.filter(
+      ({ wideOnly }) => layout !== "narrow" || !wideOnly,
+    );
+  const byX = [...targets].sort((a, b) => a.x - b.x || a.y - b.y);
   const byY = [...targets].sort((a, b) => a.y - b.y);
-  // What fits a plot still fits a wider one.
-  let best = layout === "roomy" ? placeBest("wide", targets) : [];
-  // Earlier labels take the free space, so another order can fit where one does not.
-  for (const order of [targets, byX, [...byX].reverse(), byY, [...byY].reverse()]) {
-    if (best.length === targets.length) break;
-    const { placed } = placeLabels(order.map((target) => ({ ...target, r: RADIUS.chosen })), { height: HEIGHT, gutter });
-    const labels = placed.filter(({ wideOnly }) => layout !== "narrow" || !wideOnly);
-    if (labels.length > best.length) best = labels;
+  // Earlier labels take the free space, so another order can fit more of them.
+  const orders = [targets, byX, [...byX].reverse(), byY, [...byY].reverse()];
+  const fitting = orders.map((order) => ({ order, held: new Set(place(order).map(({ key }) => key)) }));
+  const { order, held } = fitting.reduce((best, next) => (next.held.size > best.held.size ? next : best));
+  for (;;) {
+    const numbered = byX.filter(({ key }) => !held.has(key));
+    const labels = place([...order.filter(({ key }) => held.has(key)), ...numbered.map((target, i) => ({ ...target, label: String(i + 1) }))]);
+    // A number can take the place of a name. Then that party gets a number too.
+    const lost = [...held].filter((key) => !labels.some((label) => label.key === key));
+    if (lost.length === 0) return { labels, key: numbered.map(({ label }) => label) };
+    for (const key of lost) held.delete(key);
   }
-  return best;
 }
 
 /**
- * Names beside the dots where every one of them fits. Where one does not, all
- * the dots are numbered from left to right and the names go in a list under
- * the plot, so that no party is left without its name on a phone.
+ * A name beside every dot that has room for one. The rest are numbered from
+ * left to right and named in a list under the plot, so that no party is left
+ * without its name on a phone.
  */
-export function nameLayers(targets: readonly Named[]): Record<Layout, NameLayer> {
-  const sorted = [...targets].sort((a, b) => a.x - b.x || a.y - b.y);
-  const numbered = sorted.map((target, i) => ({ ...target, label: String(i + 1) }));
-  const layer = (layout: Layout): NameLayer => {
-    const names = placeBest(layout, targets);
-    return names.length === targets.length
-      ? { labels: names, key: [] }
-      : { labels: placeBest(layout, numbered), key: sorted.map(({ label }) => label) };
-  };
-  return { roomy: layer("roomy"), wide: layer("wide"), narrow: layer("narrow") };
+export function nameLayers(targets: readonly Named[], others: readonly Spot[] = []): Record<Layout, NameLayer> {
+  const [roomy, wide, narrow] = LAYOUTS.map((layout) => layerFor(layout, targets, others));
+  // What fits a plot still fits a wider one.
+  return { roomy: wide.key.length < roomy.key.length ? wide : roomy, wide, narrow };
 }

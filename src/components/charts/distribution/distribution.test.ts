@@ -134,6 +134,7 @@ test("strips keep separate scales, count their states and mark the median as Civ
   assert.match(html, /2 of 5 sovereign states, median 500</);
   assert.match(html, /Median, calculated by Civica/);
   assert.match(html, /Aland has no value for: Income\./);
+  assert.equal([...drawing(html).matchAll(/Aland 2/g)].length, 1, "a selected country at one end is named once");
   // Borduria tops both strips, so its ticks end both, on two unrelated scales.
   assert.equal([...html.matchAll(/x1="100%"[^>]*data-mark="Borduria"/g)].length, 2);
   assert.deepEqual(tableRows(html)[0], ["Aland", "2", "No value"]);
@@ -292,18 +293,31 @@ test("the party chart names the country's parties with their year and lists the 
   assert.match(html, /<label[^>]*for="([^"]+)">Country<\/label><select[^>]*id="\1"/);
 });
 
-test("where one name does not fit, every dot gets a number and every name goes in the key", () => {
-  const targets = [0, 1, 2, 3].map((i) => ({ key: String(i), label: `A party with a long name ${i}, 2019`, x: 48 + i * 3, y: 50 + (i % 2) * 2 }));
-  const { narrow } = nameLayers(targets);
-  assert.deepEqual(narrow.key, targets.map(({ label }) => label));
-  assert.ok(narrow.labels.every(({ label }) => /^\d$/.test(label)));
-  assert.deepEqual(nameLayers(targets.slice(0, 1)).narrow.key, []);
-  // Four names round a crowded corner: they fit a wide plot, so they must fit a wider one.
-  const corner = [["Workers’ Front, 2019", 26, 93], ["Civic Alliance, 2019", 61, 97], ["National Union, 2019", 67.5, 94], ["Homeland, 2017", 84, 22]] as const;
-  const layers = nameLayers(corner.map(([label, x, y]) => ({ key: label, label, x, y })));
-  assert.deepEqual([layers.wide.key, layers.roomy.key], [[], []]);
-  // Dots on top of each other: some numbers find no room, the rest and the whole key stay.
+test("a party whose name has no room gets a number and a place in the key, and nothing covers a dot", () => {
+  const named = [0, 1, 2, 3].map((i) => ({ key: String(i), label: `A party with a long name ${i}, 2019`, x: 30 + i * 12, y: 50 + (i % 2) * 2 }));
+  const others = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 23) % 100 }));
+  const layers = nameLayers(named, others);
+  for (const [layout, width] of [["narrow", 222], ["wide", 432], ["roomy", 792]] as const) {
+    const { labels, key } = layers[layout];
+    const numbers = labels.filter(({ label }) => /^\d$/.test(label));
+    assert.equal(numbers.length, key.length);
+    assert.deepEqual([...labels.filter((label) => !numbers.includes(label)).map(({ label }) => label), ...key].sort(), named.map(({ label }) => label));
+    for (const { label, x, y, dx, dy, align } of labels) {
+      const size = estimateTextWidth(label);
+      const left = (x / 100) * width + dx - (align === "start" ? 0 : align === "end" ? size : size / 2);
+      const top = (y / 100) * 380 + dy - LINE / 2;
+      for (const dot of [...others.map((other) => ({ ...other, r: 2.5 })), ...named.map((target) => ({ ...target, r: 6 }))]) {
+        const [cx, cy] = [(dot.x / 100) * width, (dot.y / 100) * 380];
+        const apart = cx + dot.r <= left || cx - dot.r >= left + size || cy + dot.r <= top || cy - dot.r >= top + LINE;
+        assert.ok(apart, `${label} covers a dot in the ${layout} layout`);
+      }
+    }
+  }
+  assert.ok(layers.narrow.key.length > 0);
+});
+
+test("dots on top of each other keep the whole key even when some numbers find no room", () => {
   const pile = nameLayers(Array.from({ length: 12 }, (_, i) => ({ key: String(i), label: `Party ${i}, 2019`, x: 50 + i / 10, y: 50 }))).narrow;
-  assert.equal(pile.key.length, 12);
-  assert.ok(pile.labels.length > 0);
+  const names = pile.labels.filter(({ label }) => label.startsWith("Party"));
+  assert.equal(names.length + pile.key.length, 12);
 });
