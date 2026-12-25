@@ -3866,6 +3866,11 @@
      "type": "string"
     },
     {
+     "name": "compareAt",
+     "type": "string",
+     "note": "Where a country can be compared with others: this and the last part of its address make the link. \"/compare?c=\""
+    },
+    {
      "name": "layerParam",
      "type": "string",
      "note": "Query parameter that keeps the layer in the address, so that a link opens on it."

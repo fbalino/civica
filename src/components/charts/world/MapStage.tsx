@@ -53,8 +53,6 @@ export interface MapPlace {
   href?: string;
   /** More about it, only in the reading under the map. */
   facts?: readonly ChartMarkRow[];
-  /** Where to go from there. The first is the main one. */
-  actions?: readonly { href: string; label: string }[];
 }
 
 export interface MapStageProps {

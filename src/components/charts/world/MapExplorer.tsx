@@ -40,6 +40,8 @@ export interface MapExplorerProps {
   defaultSelected?: string;
   /** Query parameter that keeps the layer in the address. */
   layerParam?: string;
+  /** As on `WorldMap`. */
+  compareAt?: string;
 }
 
 const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
@@ -47,7 +49,7 @@ const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
 const colour = (fill: MapFill) => (fill === "land" ? "var(--world-land)" : fill);
 
 /** A world map with its views, its key and a place to read one country. */
-export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", defaultSelected, layerParam }: MapExplorerProps) {
+export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", defaultSelected, layerParam, compareAt }: MapExplorerProps) {
   const interactive = useInteractive();
   const [layerId, setLayerId] = useQueryChoice(layerParam, layers.map(({ id }) => id), defaultLayer ?? layers[0].id);
   const [selected, setSelected] = useState<string | null>(defaultSelected ?? null);
@@ -117,11 +119,10 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
               </div>
               <ReadoutRows rows={[...place.rows, ...(place.facts ?? [])]} />
               {place.note ? <p>{place.note}</p> : null}
-              {place.actions ? (
+              {band && place.href ? (
                 <div className="world-reading__actions">
-                  {place.actions.map(({ href, label: words }, i) => (
-                    <Button key={href} href={href} size="sm" variant={i === 0 ? "primary" : "secondary"}>{words}</Button>
-                  ))}
+                  <Button href={place.href} size="sm">Open {place.name}</Button>
+                  {compareAt ? <Button href={`${compareAt}${place.href.split("/").at(-1)}`} size="sm" variant="secondary">Compare</Button> : null}
                 </div>
               ) : null}
             </>
