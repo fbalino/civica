@@ -211,17 +211,16 @@ export function Popover({
                 if ((event.target as Element).closest("[data-close]")) close();
               }}
             >
-              <div className="popover__top">
-                <p className="popover__title">{label}</p>
-                {mode === "pinned" ? (
-                  <button type="button" className="icon-button icon-button--sm" aria-label="Close" onClick={() => close()}>
-                    <X aria-hidden />
-                  </button>
-                ) : null}
-              </div>
+              <p className="popover__title">{label}</p>
               <div className="popover__body" data-scroller>
                 {children}
               </div>
+              {/* Drawn beside the name, and last for Tab: the contents come first. */}
+              {mode === "pinned" ? (
+                <button type="button" className="icon-button icon-button--sm popover__close" aria-label="Close" onClick={() => close()}>
+                  <X aria-hidden />
+                </button>
+              ) : null}
             </div>,
             root,
           )

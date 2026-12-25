@@ -96,22 +96,22 @@
 
 /* As on a Sheet: the name and the way out, above what scrolls. The button has
    its room before it is there, so pinning the card moves nothing. */
-.popover__top {
+.popover__title {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
   min-height: var(--s-10);
-  padding-inline: var(--s-4) var(--s-1);
-  border-bottom: var(--hair) solid var(--rule-hair);
-}
-
-.popover__title {
   margin: 0;
-  padding-block: var(--s-2);
+  padding: var(--s-2) var(--s-12) var(--s-2) var(--s-4);
+  border-bottom: var(--hair) solid var(--rule-hair);
   font-weight: var(--weight-head);
   line-height: var(--lead-head);
+}
+
+.popover__close {
+  position: absolute;
+  inset-block-start: var(--s-1);
+  inset-inline-end: var(--s-1);
 }
 
 .popover__body {
