@@ -782,8 +782,7 @@
     {
      "name": "selected",
      "type": "string",
-     "required": true,
-     "note": "Key of the country the figure is about."
+     "note": "Key of the country the figure is about. Leave it out for a figure about them all."
     },
     {
      "name": "population",

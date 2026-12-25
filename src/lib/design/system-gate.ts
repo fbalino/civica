@@ -48,6 +48,7 @@ export const NOT_SHOWN: Readonly<Record<string, string>> = {
   TableScroll: "The frame of DataTable and Table, and shown there.",
   CivicaDataSections: "The sections of one page.",
   CountryEvidenceCoverage: "One section of one page.",
+  ConstitutionReader: "One constitution in full, on the two pages that show one.",
 };
 
 /* ── What a page may not write itself ───────────────────────────── */
@@ -82,9 +83,6 @@ export const HAND_MADE: Readonly<Record<string, string>> = {
   "src/components/CountrySearchCombobox.tsx: role listbox": "It is the combobox.",
   "src/components/CountrySearchCombobox.tsx: role combobox": "It is the combobox.",
   "src/components/CountrySearchCombobox.tsx: input search": "It is the combobox.",
-  "src/components/constitution/ConstitutionTopicPicker.tsx: role listbox": "Results that stay in the page, in place of the list of topics.",
-  "src/components/constitution/ConstitutionTopicPicker.tsx: role combobox": "The field those results answer to.",
-  "src/components/constitution/ConstitutionTopicPicker.tsx: input search": "The field those results answer to.",
   "src/components/MobileNav.tsx: details": "Groups of the phone menu, styled with the menu.",
   "src/components/analytics/CookieConsentBanner.tsx: role dialog": "A bar that stays until the reader answers and never takes the focus.",
   "src/components/sources/SourceComparison.tsx: details": "A row of the comparison table that opens in place.",

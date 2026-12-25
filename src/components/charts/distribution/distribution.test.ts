@@ -117,6 +117,16 @@ test("a swarm names the selected country and both extremes, and says how many ha
   assert.match(html, />Median 5</);
 });
 
+test("a swarm of years about nobody in particular prints years and singles out no country", () => {
+  const values = [["us", "United States", 1789], ["no", "Norway", 1814], ["sd", "South Sudan", 2011]].map(([key, name, value]) => ({ key: String(key), name: String(name), value: Number(value) }));
+  const html = render(h(Beeswarm, { ...text, measure: "Year enacted", format: { year: true }, values, population: { count: 3, name: "constitutions" } }));
+  assert.match(html, /United States 1789/);
+  assert.match(html, /Median 1814/);
+  assert.doesNotMatch(html, /1,\d{3}/);
+  assert.doesNotMatch(html, /Other constitutions/);
+  assert.doesNotMatch(drawing(html), /--here/);
+});
+
 test("more values than there are countries stops the page being built", () => {
   const few = { count: 2, name: "states" };
   assert.throws(() => render(h(Beeswarm, { ...text, measure: "Score", values, selected: "Aland", population: few })), /3 values for 2 states/);
