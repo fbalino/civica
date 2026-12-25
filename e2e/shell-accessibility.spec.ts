@@ -15,6 +15,17 @@ const hydrationErrors = (messages: string[]) =>
     /hydrat|did(?:n't| not) match|React error #4(?:18|19|21|22|23|25)/i.test(message),
   );
 
+/**
+ * Opens a page and waits for its content to hydrate. Some pages prefetch a long
+ * page whose response stays open, so they never reach "networkidle".
+ */
+async function openHydrated(page: Page, route: string) {
+  await page.goto(route);
+  await waitForReactHydration(page.locator("#main-content :is(a, button)").last());
+  // React reports a mismatch just after it commits the replacement.
+  await page.waitForTimeout(500);
+}
+
 for (const route of ["/", "/methodology", "/glossary", "/about", "/governance-evidence"]) {
   test(`${route} hydrates cleanly with reduced motion on`, async ({ page, errors }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -45,7 +56,7 @@ for (const reader of [
       "/country/methodology/reconciliation/disputes",
       "/country/methodology/reconciliation/disputes?status=resolved",
     ]) {
-      await page.goto(route, { waitUntil: "networkidle" });
+      await openHydrated(page, route);
       expect(hydrationErrors(messages), route).toEqual([]);
     }
     await context.close();
@@ -278,7 +289,7 @@ test("source dots are the next Tab from the row or card the reader is on", async
       );
     }, container);
 
-  await page.goto("/elections", { waitUntil: "networkidle" });
+  await openHydrated(page, "/elections");
   const cards = page.locator(".cv-card[data-source-dot-group]");
   const hasCards = (await cards.count()) > 0;
   if (hasCards) {
@@ -287,7 +298,7 @@ test("source dots are the next Tab from the row or card the reader is on", async
     expect(await nextStopIsIn(".cv-card[data-source-dot-group]")).toBe(true);
   }
 
-  await page.goto("/rankings", { waitUntil: "networkidle" });
+  await openHydrated(page, "/rankings");
   const rows = page.locator("tbody tr:has(.source-dot)");
   const hasRows = (await rows.count()) > 0;
   if (hasRows) {
@@ -344,7 +355,7 @@ test("anchors land below every bar docked at the top, at any width", async ({ pa
       link: "Conditions",
     },
   ]) {
-    await page.goto(route, { waitUntil: "networkidle" });
+    await openHydrated(page, route);
     if ((await page.locator(bar).count()) === 0) continue; // needs country records
     for (const width of [320, 390, 767, 768, 1023, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 844 });
