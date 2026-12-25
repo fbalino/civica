@@ -1,0 +1,78 @@
+import "@/components/charts/ignore-css";
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { parse } from "node-html-parser";
+import { createElement as h, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import sample from "@/app/design-system/registry/almanac-sample.json";
+import { buildAlmanac, leavesInOrder } from "@/lib/almanac/build";
+import { findFacts, type FactPlace } from "@/lib/almanac/find";
+import { Almanac } from "./Almanac";
+import { ThumbIndex } from "./ThumbIndex";
+
+const render = (element: ReactElement) => parse(renderToStaticMarkup(element));
+const page = render(h(Almanac, { place: "Uruguay", sections: sample.sections, retrievedAt: "2026-01-23" }));
+const ids = page.querySelectorAll("[id]").map((element) => element.id);
+
+test("the server's page holds every value once, at its own anchor", () => {
+  const { subjects } = buildAlmanac(sample.sections);
+  const expected = subjects.flatMap(leavesInOrder).map(({ id }) => id);
+  assert.deepEqual(page.querySelectorAll("[data-fact]").map(({ id }) => id).sort(), [...expected].sort());
+  assert.equal(new Set(ids).size, ids.length, "two elements share an anchor");
+});
+
+test("old links to a section or a heading still lead somewhere", () => {
+  for (const id of ["geography", "people", "government", "geography--land-use", "people--population", "environment--climate", "space", "terrorism"]) {
+    assert.ok(ids.includes(id), id);
+  }
+});
+
+test("a gap in the source is said, and says what it does not mean", () => {
+  const words = page.querySelector(".almanac-missing")!.textContent;
+  assert.match(words, /prints nothing for Uruguay under .*Space/);
+  assert.match(words, /gap in the source/);
+});
+
+test("long text and folded themes are whole in the server's page, behind named buttons", () => {
+  const long = page.querySelectorAll(".long-text");
+  assert.ok(long.length > 0);
+  for (const text of long) {
+    const button = text.querySelector("button")!;
+    assert.match(button.getAttribute("aria-label")!, /^Show all: \S/);
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    assert.ok(ids.includes(button.getAttribute("aria-controls")!));
+  }
+  assert.match(page.textContent, /Supreme Court of Justice/);
+});
+
+test("the index is a landmark of plain links, with one stop for the keyboard", () => {
+  const nav = page.querySelector("nav")!;
+  assert.equal(nav.getAttribute("aria-label"), "Almanac subjects");
+  const links = nav.querySelectorAll("a");
+  for (const link of links) assert.ok(ids.includes(link.getAttribute("href")!.slice(1)), link.getAttribute("href"));
+  assert.equal(links.filter((link) => link.getAttribute("tabindex") === "0").length, 1);
+  assert.equal(nav.querySelectorAll("[aria-current]").length, 1);
+  assert.equal(nav.querySelector(".thumb-index__strip")!.getAttribute("aria-hidden"), "true");
+});
+
+test("a tab is as long as its subject, and places keep their share", () => {
+  const nav = render(
+    h(ThumbIndex, { label: "Parts", unit: ["entry", "entries"], subjects: [{ id: "a", label: "A", count: 30, themes: [{ id: "a1", label: "A1", at: 0 }, { id: "a2", label: "A2", at: 0.5 }], marks: [0.25] }, { id: "b", label: "B", count: 1, themes: [] }] }),
+  );
+  assert.deepEqual(nav.querySelectorAll("[data-segment]").map((segment) => segment.getAttribute("style")), ["--thumb-count:30", "--thumb-count:1"]);
+  assert.equal(nav.querySelector(".thumb-index__tick")!.getAttribute("style"), "top:50%");
+  assert.equal(nav.querySelector(".thumb-index__mark")!.getAttribute("style"), "top:25%");
+  assert.match(nav.querySelector("li")!.innerHTML, /aria-label="30 entries"/);
+  assert.match(nav.querySelectorAll("li").at(-1)!.innerHTML, /aria-label="1 entry"/);
+});
+
+test("a search puts a fact of that name first and looks past accents", () => {
+  const place = (name: string, text = "", heading = false): FactPlace => ({ subject: "s", at: 0, name, text, heading });
+  const places = [place("Exports", "electricity 2 billion kWh"), place("Hydroelectricity"), place("Electricity", "", true), place("Electricity access"), place("Official name", "República")];
+  assert.deepEqual(findFacts(places, "electricity").map(({ name }) => name), ["Electricity access", "Electricity", "Hydroelectricity", "Exports"]);
+  assert.deepEqual(findFacts(places, "republica").map(({ name }) => name), ["Official name"]);
+  assert.deepEqual(findFacts(places, "e"), []);
+});

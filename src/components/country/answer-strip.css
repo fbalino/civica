@@ -1,0 +1,88 @@
+@layer features {
+  .answer-strip {
+    container: answers / inline-size;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .answer-strip > dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    border-bottom: var(--hair) solid var(--rule-hair);
+  }
+
+  .answer-strip > dl > div {
+    padding: var(--s-4) var(--s-5) var(--s-6);
+    border-inline-start: var(--hair) solid var(--rule-hair);
+  }
+
+  .answer-strip > dl > div:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .answer-strip :is(dt, dd) {
+    margin: 0;
+  }
+
+  .answer-strip dt,
+  .answer-strip__detail {
+    color: var(--ink-2);
+  }
+
+  .answer-strip__answer {
+    padding-block: var(--s-2);
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    text-wrap: balance;
+  }
+
+  [data-missing] > .answer-strip__answer {
+    color: var(--ink-3);
+    font-size: var(--text-18);
+    font-weight: var(--weight-text);
+  }
+
+  .answer-strip dd:has(> .seat-meter) {
+    padding-bottom: var(--s-2);
+  }
+
+  .answer-strip__source {
+    padding-top: var(--s-3);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  @container answers (max-width: 60rem) {
+    .answer-strip > dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .answer-strip > dl > div:nth-child(odd) {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+
+    .answer-strip > dl > div:nth-child(n + 3) {
+      border-top: var(--hair) solid var(--rule-hair);
+    }
+  }
+
+  @container answers (max-width: 36rem) {
+    .answer-strip > dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .answer-strip > dl > div {
+      padding-inline: 0;
+      padding-bottom: var(--s-5);
+      border-inline-start: 0;
+    }
+
+    .answer-strip > dl > div + div {
+      border-top: var(--hair) solid var(--rule-hair);
+    }
+  }
+}

@@ -1,0 +1,197 @@
+/*
+ * Name and plate on one line, the facts under the name. On a phone they follow
+ * each other: name, words, plate, map.
+ */
+@layer features {
+  .masthead {
+    display: grid;
+    grid-template:
+      "crumbs" auto
+      "name" 1fr
+      "text" auto
+      / minmax(0, 1fr);
+    gap: 0 var(--s-10);
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: var(--s-4) var(--margin) var(--s-8);
+  }
+
+  .masthead[data-plate] {
+    grid-template:
+      "crumbs crumbs" auto
+      "name plate" 1fr
+      "text plate" auto
+      / minmax(0, 1fr) var(--plate);
+  }
+
+  .masthead > .editorial-breadcrumbs {
+    grid-area: crumbs;
+    margin: 0;
+  }
+
+  .masthead__plate {
+    grid-area: plate;
+    align-self: end;
+  }
+
+  .masthead__name {
+    grid-area: name;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  /* As large as the column allows, whatever the length of the name. The two
+     numbers come from src/lib/text/poster.ts. */
+  .masthead__name > :first-child {
+    margin: 0 0 0 -0.045em;
+    padding-block: 0.14em 0.2em;
+    font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(var(--poster-block) / var(--name-lines)));
+    font-weight: var(--weight-head);
+    line-height: 0.86;
+    letter-spacing: var(--track-poster);
+    text-wrap: nowrap;
+  }
+
+  .masthead__name > :first-child > span {
+    display: block;
+  }
+
+  .masthead__text {
+    grid-area: text;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6) var(--s-8);
+    align-items: end;
+  }
+
+  .masthead__text:has(> .masthead__locator) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .masthead__locator {
+    display: grid;
+    gap: var(--s-2);
+    width: 8.75rem;
+    font-size: var(--text-13);
+  }
+
+  .masthead__locator > .locator-map {
+    max-height: 12rem;
+  }
+
+  .masthead__opens {
+    display: grid;
+    justify-items: start;
+  }
+
+  .masthead__official {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    overflow-wrap: anywhere;
+  }
+
+  .masthead__notice {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .masthead__words {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .masthead__words p {
+    margin: 0;
+  }
+
+  .masthead__class {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s-2);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+  }
+
+  .masthead__by {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+  }
+
+  .masthead__summary {
+    max-width: 50ch;
+    margin-top: calc(-1 * var(--s-2));
+    color: var(--ink-2);
+    font-size: var(--text-18);
+    line-height: var(--lead-small);
+  }
+
+  .masthead__summary--first {
+    margin-top: 0;
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
+  }
+
+  .masthead__summary > p::first-letter {
+    text-transform: capitalize;
+  }
+
+  @media (max-width: 1200px) {
+    .masthead[data-plate] {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .masthead[data-plate] {
+      grid-template:
+        "crumbs crumbs" auto
+        "name name" auto
+        "text plate" auto
+        / minmax(0, 1fr) 20rem;
+    }
+
+    .masthead__text:has(> .masthead__locator) {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+
+    .masthead__locator {
+      order: 1;
+      width: 7rem;
+    }
+
+    .masthead__plate {
+      align-self: start;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .masthead[data-plate] {
+      grid-template:
+        "crumbs" auto
+        "name" auto
+        "text" auto
+        "plate" auto
+        / minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .masthead__plate {
+      margin-top: var(--s-8);
+    }
+
+    .masthead__summary {
+      font-size: var(--text-16);
+    }
+  }
+}

@@ -16,6 +16,12 @@ const PLACES: Record<string, readonly number[]> = places;
 export const hasPlace = (iso3: string): boolean => iso3 in PLACES;
 export const allPlaces: readonly string[] = Object.keys(PLACES);
 
+/** The middle of a country and its size, in the map's own units. */
+export const placeOf = (iso3: string): { x: number; y: number; area: number } => {
+  const [x, y, area] = PLACES[iso3];
+  return { x, y, area };
+};
+
 /** The narrowest world a finger or an eye can use. A smaller pane scrolls sideways. */
 export const WORLD_MIN_WIDTH = 720;
 export const MAP_ASPECT = Math.round((PLANE_WIDTH / PLANE_HEIGHT) * 1e4) / 1e4;

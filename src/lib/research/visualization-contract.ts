@@ -181,7 +181,6 @@ export const NON_RESEARCH_VISUAL_SURFACES = [
   {
     components: [
       "src/components/factbook/CountryMap.tsx",
-      "src/components/factbook/CountryMapTile.tsx",
       "src/components/factbook/MapExplorerModal.tsx",
     ],
     reason:

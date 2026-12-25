@@ -89,10 +89,11 @@ export default async function CountryLayout({
   const jurisdiction = await getJurisdictionBySlug(slug);
   if (!jurisdiction) notFound();
 
-  // Resolver batch for the two masthead pills (Pop + GDP).
+  // The masthead's three reconciled facts.
   const headerFacts = await getCanonicalFactsForJurisdiction(jurisdiction.id, [
     "population_total",
     "gdp_ppp_usd_billions",
+    "vdem_row",
   ]).catch(
     // A failed read aborts the cached render (PLT-033).
     fallbackWithoutDatabase(
@@ -103,6 +104,8 @@ export default async function CountryLayout({
         >,
     ),
   );
+
+  const regime = headerFacts["vdem_row"];
 
   const govLabel =
     formatGovernmentType(
@@ -230,6 +233,8 @@ export default async function CountryLayout({
         countryName={jurisdiction.name}
         officialNameForms={officialNameForms}
         iso2={jurisdiction.iso2}
+        iso3={jurisdiction.iso3}
+        regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row") } : null}
         governmentTypeLabel={govLabel}
         jurisdictionStatus={jurisdiction.jurisdictionStatus}
         population={jurisdiction.population}

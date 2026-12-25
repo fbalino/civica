@@ -1,0 +1,23 @@
+@layer features {
+  .class-mark {
+    display: inline-block;
+    flex: none;
+    width: 0.64em;
+    height: 0.64em;
+    border-radius: 0;
+    background: var(--class-mark);
+  }
+
+  /* A circle of the same area as the square. */
+  .class-mark[data-round] {
+    width: 0.72em;
+    height: 0.72em;
+    margin-inline: -0.04em;
+    border-radius: var(--radius-mark);
+  }
+
+  .class-mark[data-empty] {
+    border: var(--hair) solid var(--rule-mid);
+    background: none;
+  }
+}

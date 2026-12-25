@@ -1,0 +1,104 @@
+import "@/components/charts/ignore-css";
+import "@/components/charts/world/ignore-assets";
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { parse } from "node-html-parser";
+import { createElement as h, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { SeatMeter } from "@/components/charts/inline";
+import { StateTiles } from "@/components/charts/world";
+import { regimeLayer } from "@/components/charts/world/layers";
+import { SectionNav } from "@/components/SectionNav";
+import { regimeMark } from "@/lib/country/regime-mark";
+import { AnswerStrip } from "./AnswerStrip";
+import { CountryDirectory } from "./CountryDirectory";
+import { CountryMasthead } from "./CountryMasthead";
+import { filedUnder } from "./LetterPicker";
+import { StatPair } from "./StatPair";
+
+const render = (element: ReactElement) => parse(renderToStaticMarkup(element));
+/** For parts with a country search, which asks for the router. */
+const renderRouted = (element: ReactElement) => render(h(AppRouterContext.Provider, { value: {} as never }, element));
+const words = (text: string) => text.replace(/\s+/g, " ").trim();
+
+test("a name reads as one heading however it is broken", () => {
+  const masthead = render(h(CountryMasthead, { name: "Saint Vincent and the Grenadines", breadcrumbs: [] }));
+  const heading = masthead.querySelector("h1")!;
+  assert.equal(words(heading.textContent), "Saint Vincent and the Grenadines");
+  assert.ok(heading.querySelectorAll("span").length > 1);
+  assert.equal(masthead.querySelector(".class-mark"), null, "no class, no colour");
+});
+
+test("the class is said in words, and its mark is not read out", () => {
+  const line = render(h(CountryMasthead, { name: "Chad", breadcrumbs: [], classed: { ...regimeMark("Closed Autocracy")!, by: "V-Dem" } })).querySelector(".masthead__class")!;
+  assert.equal(words(line.textContent), "Closed autocracyV-Dem");
+  assert.equal(line.querySelector(".class-mark")!.getAttribute("aria-hidden"), "true");
+});
+
+test("only V-Dem's own classes have a mark", () => {
+  assert.equal(regimeMark("Presidential Republic"), null);
+  assert.equal(regimeMark(null), null);
+  assert.deepEqual(["Liberal Democracy", "Electoral Autocracy"].map((key) => regimeMark(key)?.round), [true, false]);
+});
+
+test("an answer nobody holds keeps its place", () => {
+  const none = { question: "Next national election", answer: null, absence: "No national elections" };
+  const strip = render(h(AnswerStrip, { answers: [{ question: "Who governs", answer: "Ana" }, { question: "Last transfer of power", answer: null }, { question: "Who controls the legislature", answer: null }, none] }));
+  assert.equal(strip.querySelectorAll("dt").length, 4);
+  assert.match(strip.textContent, /Not on record/);
+  assert.match(strip.textContent, /No national elections/);
+});
+
+test("a missing figure says so, and zero is a figure", () => {
+  assert.match(render(h(StatPair, { label: "GDP", value: null })).textContent, /No source/);
+  assert.equal(render(h(StatPair, { label: "Seats", value: 0 })).querySelector("dd")!.textContent, "0");
+});
+
+test("seats are printed with the majority they are read against", () => {
+  assert.equal(words(render(h(SeatMeter, { name: "House", held: 48, total: 99 })).textContent), "House48 of 99, 50 needed");
+  assert.throws(() => renderToStaticMarkup(h(SeatMeter, { name: "House", held: 100, total: 99 })), RangeError);
+});
+
+test("the directory files names under their own letter, and labels only unusual statuses", () => {
+  assert.deepEqual(["The Gambia", "Åland", "Côte d’Ivoire"].map(filedUnder), ["G", "A", "C"]);
+  const status = (label: string) => ({ label }) as never;
+  const directory = render(
+    h(CountryDirectory, {
+      hrefPrefix: "/country",
+      classedBy: "V-Dem",
+      countries: [
+        { slug: "gambia", name: "The Gambia", iso2: "GM", status: status("UN member state"), classed: regimeMark("Electoral Democracy") },
+        { slug: "aruba", name: "Aruba", iso2: "AW", status: status("Dependency or territory"), classed: null },
+      ],
+    }),
+  );
+  assert.deepEqual(directory.querySelectorAll("section").map(({ id }) => id), ["country-letter-A", "country-letter-G"]);
+  assert.deepEqual(directory.querySelectorAll("section a").map((link) => words(link.textContent)), ["Aruba, Dependency or territory", "The Gambia, Electoral democracy"]);
+  // Empty letters stay in place and lead nowhere.
+  const letters = directory.querySelector("nav")!;
+  assert.equal(letters.querySelectorAll("a").length, 2);
+  assert.equal(letters.querySelectorAll(".letter-picker__letter").length, 26);
+});
+
+test("every tile is a link that says the state and its class", () => {
+  const states = [{ iso3: "URY", name: "Uruguay", href: "/country/uruguay" }, { iso3: "AND", name: "Andorra", href: "/country/andorra" }];
+  const layer = regimeLayer({ values: { URY: "Liberal Democracy" }, source: "V-Dem" });
+  const tiles = renderRouted(h(StateTiles, { states, layers: [layer] }));
+  const links = tiles.querySelectorAll("a.state-tile");
+  assert.deepEqual(links.map((link) => words(link.textContent)), ["ANDAndorra, Not coded", "URYUruguay, Liberal democracy"]);
+  assert.equal(links.filter((link) => link.getAttribute("tabindex") === "0").length, 1);
+  assert.deepEqual(tiles.querySelectorAll(".state-tiles__key button").filter((button) => !button.textContent.endsWith("0")).map((button) => words(button.textContent)), ["Liberal democracy1", "Not coded1"]);
+  const byClass = renderRouted(h(StateTiles, { states, layers: [layer], defaultView: "class" }));
+  const order = byClass.querySelectorAll(".state-tiles__heading, a.state-tile").map((each) => words(each.textContent));
+  assert.ok(order.indexOf("Liberal democracy") < order.indexOf("URYUruguay, Liberal democracy"), "a state is read after the name of its class");
+});
+
+test("a strip of sections marks one as current and can lead back to the top", () => {
+  const nav = render(h(SectionNav, { items: [{ id: "a", label: "A" }, { id: "b", label: "B" }], lead: "Uruguay" }));
+  assert.deepEqual(nav.querySelectorAll("a").map((link) => link.getAttribute("href")), ["#main-content", "#a", "#b"]);
+  assert.equal(nav.querySelectorAll("[aria-current='location']").length, 1);
+});

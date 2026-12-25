@@ -8,6 +8,8 @@ export interface MapClass {
   key: string;
   label: string;
   color: string;
+  /** Sets the class apart by shape as well as colour, where the publisher's own names fall into two kinds. */
+  round?: boolean;
 }
 
 /** One way to colour the map: a publisher's classes, never a score of Civica's. */
@@ -28,12 +30,15 @@ export interface MapLayer {
 
 type LayerData = Pick<MapLayer, "values" | "source">;
 
-/** V-Dem Regimes of the World. The four hues name classes and rank nothing. */
+/**
+ * V-Dem Regimes of the World. The four hues name classes and rank nothing. The
+ * two classes V-Dem calls democracies are round where a mark has a shape.
+ */
 export const regimeLayer = (data: LayerData): MapLayer => ({
   id: "regime",
   label: "Regime, V-Dem",
   subject: "Regime",
-  classes: REGIME_CLASSES,
+  classes: REGIME_CLASSES.map((each) => ({ ...each, round: /democracy$/i.test(each.key) })),
   missingLabel: "Not coded",
   ...data,
 });

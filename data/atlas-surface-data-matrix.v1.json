@@ -1355,7 +1355,7 @@
         "noSource": "The module omits provenance only where the current renderer lacks source metadata."
       },
       "tests": [
-        "src/components/factbook/CountryMapTile.test.ts",
+        "src/components/charts/world/locator.test.ts",
         "src/lib/illustrations/country-engraving-validation.test.ts",
         "src/lib/jurisdictions/status-presentation.test.ts",
         "src/lib/seo/__tests__/jurisdiction-jsonld.test.ts"
@@ -2150,5 +2150,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "8e0b77050f442606377e945b5b6c93e7ae4d3adcf7d7e54a7bc92c24666b3fdf"
+  "semanticSha256": "b93d7dc64ad42fc160ce66fe38e457084f704cfee030f9ee6cdbc75a30153a60"
 }

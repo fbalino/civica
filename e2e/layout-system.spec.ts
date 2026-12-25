@@ -8,7 +8,7 @@ import {
 } from "./harness/fixtures";
 
 for (const viewport of [
-  { name: "desktop", width: 1440, height: 900, columns: 3 },
+  { name: "desktop", width: 1440, height: 900, columns: 4 },
   { name: "mobile", width: 390, height: 844, columns: 1 },
 ] as const) {
   for (const theme of ["light", "dark"] as const satisfies Theme[]) {
@@ -69,7 +69,7 @@ for (const viewport of [
       expect(directory.columns).toBe(viewport.columns);
       expect(directory.firstText).toContain("Afghanistan");
       // A member state needs no label; anything else says what it is.
-      await expect(page.getByRole("link", { name: /^Aruba/ })).toHaveText(/·\s*\S/);
+      await expect(page.getByRole("link", { name: /^Aruba/ })).toHaveText(/Aruba, \S/);
 
       const overflow = await measureHorizontalOverflow(page);
       expect(overflow.overflow).toBeLessThanOrEqual(1);
@@ -86,7 +86,6 @@ test("side columns take their widths from the shared tokens", async ({ page, err
   const CONTEXT = 320;
   for (const { route, shell, first, last } of [
     { route: "/methodology", shell: ".methodology-layout", first: RAIL },
-    { route: "/country/andorra", shell: ".factbook-body", first: RAIL },
     { route: "/country/andorra/constitution", shell: ".civica-data-body", first: RAIL },
     {
       route: "/constitution/united-states",
@@ -112,15 +111,6 @@ test("country reference shells use the compact rail at tablet width", async ({
   errors,
 }) => {
   await page.setViewportSize({ width: 900, height: 900 });
-
-  await page.goto("/country/andorra", { waitUntil: "domcontentloaded" });
-  const factbookBody = page.locator(".factbook-body");
-  await expect(factbookBody).toBeVisible();
-  expect(
-    await factbookBody.evaluate(
-      (element) => getComputedStyle(element).gridTemplateColumns,
-    ),
-  ).toMatch(/^200px /);
 
   await page.goto("/country/andorra/constitution", {
     waitUntil: "domcontentloaded",

@@ -87,8 +87,8 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
       });
     });
     await page.goto("/country/switzerland", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".country-map-unavailable").first()).toBeVisible();
-    await expect(page.locator(".country-map-activation")).toBeVisible();
+    await page.getByRole("button", { name: "Explore the interactive map of Switzerland" }).click();
+    await expect(page.locator(".country-map-unavailable")).toBeVisible();
   });
 
   test("failed leader portraits retain the named monogram fallback", async ({

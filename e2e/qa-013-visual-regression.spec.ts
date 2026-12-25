@@ -39,8 +39,6 @@ async function stabilizeVisualPage(
          here keeps this suite focused on Civica's rendering and prevents
          network timing from changing a page-level baseline. The elements keep
          their layout. */
-      .country-map-preview,
-      button.factbook-hero-box img,
       img[src*="flagcdn.com"] {
         visibility: hidden !important;
       }

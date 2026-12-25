@@ -1,0 +1,22 @@
+@layer features {
+  .locator-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--locator-shape);
+    fill: var(--nodata);
+    stroke: var(--surface-page);
+    stroke-width: 0.7px;
+  }
+
+  .locator-map__here {
+    fill: var(--ink-1);
+  }
+
+  .locator-map__ring {
+    fill: none;
+    stroke: var(--ink-1);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+}

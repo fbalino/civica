@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useHiddenEdges } from "@/hooks/useHiddenEdges";
 import { useLandedSection } from "@/hooks/useLandedSection";
 
@@ -14,7 +14,12 @@ export interface SectionNavItem {
  * anchor links: they work without scripts, and `scroll-padding-top` in base.css
  * leaves room for the strip. The section being read stays in view inside it.
  */
-export function SectionNav({ items, label = "On this page" }: { items: readonly SectionNavItem[]; label?: string }) {
+export function SectionNav({ items, label = "On this page", lead }: {
+  items: readonly SectionNavItem[];
+  label?: string;
+  /** What the page is about, first in the strip and leading back to its top: a country's mark and name. */
+  lead?: ReactNode;
+}) {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const active = useLandedSection(ids);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -30,6 +35,11 @@ export function SectionNav({ items, label = "On this page" }: { items: readonly 
   return (
     <nav className="section-nav" aria-label={label} {...attributes}>
       <ul ref={trackRef} className="section-nav__track" onScroll={onScroll}>
+        {lead ? (
+          <li>
+            <a href="#main-content" className="section-nav__lead">{lead}</a>
+          </li>
+        ) : null}
         {items.map(({ id, label: text }) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={id === active ? "location" : undefined}>

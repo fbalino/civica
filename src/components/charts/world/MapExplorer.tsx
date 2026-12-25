@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type CSSProperties } from "react";
 
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { useInteractive } from "../interactive";
 import { ReadoutRows } from "../ReadoutBubble";
-import { useHiddenEdges } from "@/hooks/useHiddenEdges";
+import { ControlStrip } from "./ControlStrip";
 import { hasPlace, WORLD_VIEWS, type WorldView } from "./layout";
 import { MapStage, type MapFill, type MapGroup, type MapPlace } from "./MapStage";
 
@@ -43,13 +43,6 @@ const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
 
 const colour = (fill: MapFill) => (fill === "land" ? "var(--world-land)" : fill);
 
-/** A control wider than a phone slides under the finger, and fades where there is more of it. */
-function Strip({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { onScroll, attributes } = useHiddenEdges(ref);
-  return <div ref={ref} className="world-strip" onScroll={onScroll} {...attributes}>{children}</div>;
-}
-
 /** A world map with its views, its key and a place to read one country. */
 export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", focus, defaultSelected }: MapExplorerProps) {
   const interactive = useInteractive();
@@ -71,18 +64,18 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
   return (
     <div className="world" data-interactive={interactive ? "" : undefined}>
       <div className="world__bar">
-        <Strip>
+        <ControlStrip>
           <SegmentedControl value={view} options={VIEW_OPTIONS} onChange={setView} ariaLabel="Part of the world" />
-        </Strip>
+        </ControlStrip>
         {layers.length > 1 ? (
-          <Strip>
+          <ControlStrip>
             <SegmentedControl
               value={layerId}
               options={layers.map((each) => ({ value: each.id, label: each.label ?? each.id }))}
               onChange={setLayerId}
               ariaLabel="Colour the map by"
             />
-          </Strip>
+          </ControlStrip>
         ) : null}
       </div>
       <div className="world__map">

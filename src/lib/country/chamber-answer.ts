@@ -1,0 +1,59 @@
+import type { Chamber } from "@/components/charts/power/chamber";
+import { readChamber } from "@/components/charts/power/chamber";
+
+/** Who controls the legislature, in the words of a page's opening. */
+export interface ChamberAnswer {
+  headline: string;
+  /** How far the leading party is from a majority, chamber by chamber. This is Civica's arithmetic. */
+  detail: string;
+  /** The leading party's seats, for a meter under the words. */
+  seats: { id: string; name: string; held: number; total: number }[];
+}
+
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const inWords = (count: number) => NUMBERS[count] ?? count.toLocaleString("en-US");
+const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+
+function standing(held: number, needed: number): string {
+  if (held >= needed) return "a majority";
+  const short = needed - held;
+  return `${inWords(short)} ${short === 1 ? "seat" : "seats"} short of a majority`;
+}
+
+/**
+ * Null when any chamber's parties cannot be shown: half an answer would read
+ * as the whole one.
+ */
+export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | null {
+  if (chambers.length === 0) return null;
+  const read = chambers.map((chamber) => {
+    const { blocs, needed, problem, total } = readChamber(chamber);
+    const parties = blocs.filter(({ kind }) => kind === "party");
+    // Two parties level at the top: nobody leads.
+    const leader = parties[0] && parties[0].seats !== parties[1]?.seats ? parties[0] : null;
+    return { id: chamber.id, name: chamber.name, total, needed, problem, leader, parties };
+  });
+  if (read.some(({ problem }) => problem !== null)) return null;
+  const several = read.length > 1;
+  const [first] = read;
+  const leader = first.leader;
+  if (leader && read.every((chamber) => chamber.leader?.id === leader.id)) {
+    const everywhere = read.every(({ leader: own, needed }) => own!.seats >= needed);
+    const same = new Set(read.map(({ leader: own, needed }) => own!.seats - needed)).size === 1 || everywhere;
+    const parts = read.map(({ name, leader: own, needed }) => `${standing(own!.seats, needed)}${several ? ` in the ${name}` : ""}`);
+    return {
+      headline: `${leader.name} ${everywhere ? "has a majority" : "leads"}`,
+      detail: several && same && everywhere ? sentence(`a majority in ${read.length === 2 ? "both chambers" : "every chamber"}`) : sentence(parts.join("; ")),
+      seats: read.map(({ id, name, total, leader: own }) => ({ id, name, held: own!.seats, total })),
+    };
+  }
+  return {
+    headline: several ? "No party leads every chamber" : "No party leads",
+    detail: sentence(
+      read
+        .map(({ name, leader: own, needed }) => `${several ? `${name}: ` : ""}${own ? `${own.name} leads, ${standing(own.seats, needed)}` : "the largest parties are level"}`)
+        .join("; "),
+    ),
+    seats: [],
+  };
+}

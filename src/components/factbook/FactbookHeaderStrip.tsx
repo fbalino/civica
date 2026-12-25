@@ -1,20 +1,23 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
+import { SourceCard } from "@/components/sources/SourceCard";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Plate } from "@/components/Plate";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
+import { LocatorMap } from "@/components/charts/world/LocatorMap";
+import { CountryMasthead } from "@/components/country/CountryMasthead";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 import { SourceText } from "@/components/editorial/SourceText";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
 import type { CountryBounds } from "@/lib/data/country-bounds";
 import { formatGdp } from "@/lib/data/format-gdp";
-import { classifyGovernment } from "@/lib/data/government-category";
+import { regimeMark } from "@/lib/country/regime-mark";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
-import { posterLines } from "@/lib/text/poster";
-import { CountryMapTile } from "./CountryMapTile";
 import { FactbookLightbox, type LightboxImage } from "./FactbookLightbox";
-import { SourceCard } from "@/components/sources/SourceCard";
+
+const MapExplorerModal = dynamic(() => import("./MapExplorerModal").then((module) => module.MapExplorerModal), { ssr: false });
 
 interface FactbookHeaderStripProps {
   slug: string;
@@ -24,15 +27,17 @@ interface FactbookHeaderStripProps {
    *  English display name never fabricates a source form. */
   officialNameForms?: { value: string; languageTag: string }[];
   iso2: string | null;
+  iso3: string | null;
+  /** V-Dem's class, as stored, and the record it comes from. */
+  regime?: { value: string; source: FactSourceRef } | null;
   governmentTypeLabel: string;
   jurisdictionStatus: JurisdictionStatusPresentation;
   population: number | null;
   gdp?: number | null;
   mapImages?: LightboxImage[];
   photos: LightboxImage[];
-  /** Country bounding box + centroid (from country-bounds). When present, the
-   *  masthead "Map" tile becomes a live interactive Civica map (opening the Map
-   *  Explorer modal); absent → the static locator-image tile is used. */
+  /** With the bounds of the country, a button opens its interactive map;
+   *  without them, the still maps when there are any. */
   bounds?: CountryBounds | null;
   /** True when NEXT_PUBLIC_MAPBOX_TOKEN is configured — enables the 3D toggle. */
   mapboxAvailable?: boolean;
@@ -79,56 +84,20 @@ function splitGovernmentTypeLabel(label: string): {
   };
 }
 
-/** One masthead figure. Without a value it says so; it is never left out. */
-function MastheadFact({
-  label,
-  value,
-  source,
-}: {
-  label: string;
-  value: string | null;
-  source: FactSourceRef | null | undefined;
-}) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>
-        {value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} /> : (value ?? "No source")}
-      </dd>
-    </div>
-  );
-}
-
-/** A square of the masthead that opens the maps or the photographs. */
-function GalleryTile({ count, noun, image, onOpen }: {
-  count: number;
-  noun: string;
-  image: LightboxImage | undefined;
-  onOpen: () => void;
-}) {
-  const plural = `${count} ${noun}${count === 1 ? "" : "s"}`;
-  return (
-    <button type="button" className="factbook-hero-box" disabled={count === 0} onClick={onOpen} aria-label={count > 0 ? `Open ${plural}` : undefined}>
-      {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={image.src} alt="" loading="lazy" />
-      ) : (
-        <span className="factbook-hero-box-empty">No {noun}s yet</span>
-      )}
-      {count > 0 ? <span className="label-strip">{plural}</span> : null}
-    </button>
-  );
-}
+/** A masthead figure and its sources. Null, and the pair says so, when no source is on record. */
+const figure = (label: string, value: string | null, source: FactSourceRef | null | undefined) =>
+  value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} /> : value;
 
 /**
- * The top of every country page: the name as large as its column allows, how
- * the country is governed, where it lies, and its picture on a plate. The page
- * stays neutral; the one colour is the small mark beside the form of government.
+ * Brings a country's records to its masthead, with what opens from it: the
+ * interactive map and the photographs.
  */
 export function FactbookHeaderStrip({
   countryName,
   officialNameForms = [],
   iso2,
+  iso3,
+  regime = null,
   governmentTypeLabel,
   jurisdictionStatus,
   population,
@@ -148,6 +117,8 @@ export function FactbookHeaderStrip({
   nav,
 }: FactbookHeaderStripProps) {
   const [gallery, setGallery] = useState<"map" | "photos" | null>(null);
+  const [exploring, setExploring] = useState(false);
+  const exploreRef = useRef<HTMLButtonElement>(null);
 
   // The resolver's pick, when there is one: `population` and `gdp` are cache
   // columns that can lag it by a day. GDP facts are in billions of dollars.
@@ -155,87 +126,95 @@ export function FactbookHeaderStrip({
   const gdpBillions = gdpResolver?.canonicalValueNumeric ?? null;
   const gdpStr = formatGdp(gdpBillions !== null ? gdpBillions * 1_000_000_000 : gdp);
   const government = splitGovernmentTypeLabel(governmentTypeLabel);
-  const { lines, ems } = posterLines(countryName);
+  const mark = regimeMark(regime?.value);
+
+  const closeMap = () => {
+    setExploring(false);
+    requestAnimationFrame(() => exploreRef.current?.focus());
+  };
+  const opens = [
+    bounds ? (
+      <button key="map" ref={exploreRef} type="button" className="btn btn--text btn--sm" aria-label={`Explore the interactive map of ${countryName}`} onClick={() => setExploring(true)}>
+        Explore the map
+      </button>
+    ) : mapImages.length > 0 ? (
+      <button key="maps" type="button" className="btn btn--text btn--sm" aria-label={`Open ${mapImages.length} maps`} onClick={() => setGallery("map")}>
+        {mapImages.length} maps
+      </button>
+    ) : null,
+    photos.length > 0 ? (
+      <button key="photos" type="button" className="btn btn--text btn--sm" aria-label={`Open ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`} onClick={() => setGallery("photos")}>
+        {photos.length} {photos.length === 1 ? "photo" : "photos"}
+      </button>
+    ) : null,
+  ];
 
   return (
     <>
-      <section aria-label="Country header" className={`masthead${engravingSrc ? "" : " masthead--no-plate"}`}>
-        <Breadcrumbs items={[{ label: "Countries", href: "/country" }, { label: countryName }]} />
-
-        <div className="masthead__name">
-          <h1 style={{ "--name-ems": ems, "--name-lines": lines.length } as CSSProperties}>
-            {lines.map((line, i) => (
-              <span key={line}>
-                {line}
-                {i < lines.length - 1 ? " " : null}
-              </span>
-            ))}
-          </h1>
-        </div>
-
-        {engravingSrc ? (
-          <Plate
-            src={engravingSrc}
-            darkSrc={engravingDarkSrc}
-            caption={heroCaption}
-            darkCaption={heroDarkCaption}
-            kind={heroArtKind === "photographic" ? "image" : "illustration"}
-          />
-        ) : null}
-
-        <div className="masthead__text">
-          <div className="factbook-hero-boxes">
-            {bounds ? (
-              <CountryMapTile bounds={bounds} countryName={countryName} mapboxAvailable={mapboxAvailable} />
-            ) : (
-              <GalleryTile noun="map" count={mapImages.length} image={mapImages[0]} onOpen={() => setGallery("map")} />
-            )}
-            <GalleryTile noun="photo" count={photos.length} image={photos[0]} onOpen={() => setGallery("photos")} />
-          </div>
-
-          <div className="masthead__facts">
-            {government.value ? (
-              <p className="masthead__form">
-                <i className="class-mark" style={{ "--class-mark": classifyGovernment(governmentTypeLabel).color } as CSSProperties} />
-                {government.value}
-              </p>
-            ) : null}
-            {government.note ? <p className="masthead__note">{government.note}</p> : null}
-            {officialNameForms.length > 0 ? (
-              <p className="masthead__official">
-                <CountryFlag iso2={iso2} size={20} decorative />
-                <span>
-                  <span className="masthead__label">Official name{officialNameForms.length > 1 ? "s" : ""}: </span>
-                  {officialNameForms.map((form, i) => (
-                    <span key={`${form.languageTag}-${form.value}`}>
-                      {i > 0 ? ", " : null}
-                      <SourceText languageTag={form.languageTag}>{form.value}</SourceText>
-                    </span>
-                  ))}
+      <CountryMasthead
+        name={countryName}
+        breadcrumbs={[{ label: "Countries", href: "/country" }, { label: countryName }]}
+        classed={
+          mark && regime
+            ? {
+                label: <SourceCard source={regime.source} label="Regime" value={mark.label} />,
+                color: mark.color,
+                round: mark.round,
+                by: ["V-Dem", regime.source.when].filter(Boolean).join(", "),
+              }
+            : undefined
+        }
+        summary={
+          government.value ? (
+            <p>
+              {government.value}
+              {government.note ? `; ${government.note}` : null}
+            </p>
+          ) : null
+        }
+        locator={
+          <>
+            <LocatorMap iso3={iso3} name={countryName} />
+            {opens.some(Boolean) ? <div className="masthead__opens">{opens}</div> : null}
+          </>
+        }
+        plate={
+          engravingSrc ? (
+            <Plate
+              src={engravingSrc}
+              darkSrc={engravingDarkSrc}
+              caption={heroCaption}
+              darkCaption={heroDarkCaption}
+              kind={heroArtKind === "photographic" ? "image" : "illustration"}
+            />
+          ) : null
+        }
+      >
+        <p className="masthead__official">
+          <CountryFlag iso2={iso2} size={20} decorative />
+          {officialNameForms.length > 0 ? (
+            <span>
+              <span className="masthead__by">Official name{officialNameForms.length > 1 ? "s" : ""}: </span>
+              {officialNameForms.map((form, i) => (
+                <span key={`${form.languageTag}-${form.value}`}>
+                  {i > 0 ? ", " : null}
+                  <SourceText languageTag={form.languageTag}>{form.value}</SourceText>
                 </span>
-              </p>
-            ) : (
-              <p className="masthead__official">
-                <CountryFlag iso2={iso2} size={20} decorative />
-              </p>
-            )}
-            <dl className="masthead__figures">
-              <MastheadFact label="Population" value={popStr} source={populationResolver} />
-              <MastheadFact label="GDP (PPP)" value={gdpStr} source={gdpResolver} />
-              <div>
-                <dt>Status</dt>
-                <dd>
-                  <JurisdictionStatusDisclosure status={jurisdictionStatus} placement="hero" />
-                </dd>
-              </div>
-            </dl>
-            {reconciliationNotice ? <p className="masthead__notice">{reconciliationNotice}</p> : null}
-          </div>
-        </div>
-      </section>
+              ))}
+            </span>
+          ) : null}
+        </p>
+        <StatPairs>
+          <StatPair label="Population" value={figure("Population", popStr, populationResolver)} />
+          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} />
+          <StatPair label="Status" value={<JurisdictionStatusDisclosure status={jurisdictionStatus} placement="hero" />} />
+        </StatPairs>
+        {reconciliationNotice ? <p className="masthead__notice">{reconciliationNotice}</p> : null}
+      </CountryMasthead>
 
       {nav}
 
+      {bounds && exploring ? <MapExplorerModal bounds={bounds} countryName={countryName} mapboxAvailable={mapboxAvailable} onClose={closeMap} /> : null}
       <FactbookLightbox
         open={gallery !== null}
         mode={gallery ?? "photos"}

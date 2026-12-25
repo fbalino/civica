@@ -885,7 +885,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
         "The slug lookup currently collapses DB outage and unknown slug to 404.",
     }),
     tests: [
-      "src/components/factbook/CountryMapTile.test.ts",
+      "src/components/charts/world/locator.test.ts",
       "src/lib/illustrations/country-engraving-validation.test.ts",
       "src/lib/jurisdictions/status-presentation.test.ts",
       "src/lib/seo/__tests__/jurisdiction-jsonld.test.ts",

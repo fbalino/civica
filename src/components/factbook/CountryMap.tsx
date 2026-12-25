@@ -3,9 +3,7 @@
 /**
  * CountryMap — the default, free, interactive 2D map for a country, styled to
  * the Civica almanac palette (MapLibre GL, recolored at runtime from the live
- * design tokens). Used two ways:
- *   - as a small, non-interactive PREVIEW in the masthead tile, and
- *   - as the large, interactive 2D view inside the Map Explorer modal.
+ * design tokens). It is the 2D view of the Map Explorer.
  *
  * Two tile back-ends, chosen at runtime (see civica-map-style.ts):
  *   - SELF-HOSTED Protomaps `.pmtiles` on Vercel Blob (when
@@ -35,11 +33,6 @@ import type { CountryBounds } from "@/lib/data/country-bounds";
 interface CountryMapProps {
   bounds: CountryBounds;
   countryName: string;
-  /** Enable drag/scroll/zoom handlers. Off for the masthead preview. */
-  interactive?: boolean;
-  /** Show the zoom control. */
-  showControls?: boolean;
-  className?: string;
 }
 
 type MapLibreModule = typeof import("maplibre-gl");
@@ -59,9 +52,6 @@ async function ensurePmtilesProtocol(
 export function CountryMap({
   bounds,
   countryName,
-  interactive = false,
-  showControls = false,
-  className,
 }: CountryMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -111,22 +101,13 @@ export function CountryMap({
           // Cap max zoom in the self-hosted path so users never zoom past the
           // extract's z9 base into blur (~2 levels of vector overzoom stays crisp).
           maxZoom: selfHosted ? CIVICA_PMTILES_MAX_ZOOM : undefined,
-          interactive,
           dragRotate: false,
           pitchWithRotate: false,
-          // The non-interactive masthead preview supplies its attribution as
-          // sibling links beside the activation button. Letting MapLibre inject
-          // links into that preview would create nested interactive controls.
-          attributionControl: interactive ? { compact: true } : false,
+          attributionControl: { compact: true },
         });
         mapRef.current = map;
 
-        if (showControls) {
-          map.addControl(
-            new maplibregl.NavigationControl({ showCompass: false }),
-            "top-right",
-          );
-        }
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
         let hasLoaded = false;
 
@@ -238,18 +219,16 @@ export function CountryMap({
       }
       mapRef.current = null;
     };
-  }, [bounds, interactive, showControls]);
+  }, [bounds]);
 
   return (
     <div
-      className={`country-map-stage country-map-canvas${
-        className ? ` ${className}` : ""
-      }${unavailable ? " country-map-canvas--unavailable" : ""}`}
+      className={`country-map-stage country-map-canvas${unavailable ? " country-map-canvas--unavailable" : ""}`}
     >
       <div
         ref={containerRef}
         className="country-map-viewport"
-        role={interactive ? "application" : "img"}
+        role="application"
         aria-label={`Map of ${countryName}`}
       />
       {unavailable ? (

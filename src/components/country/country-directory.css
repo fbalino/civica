@@ -1,122 +1,107 @@
 @layer features {
-  /* Canonical A–Z country directory. Shared by /country,
-     /governance-evidence, and the design-system reference. */
-  .country-directory {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-8);
+  .country-directory__letters {
+    margin-bottom: var(--s-8);
   }
 
-  .country-directory__heading {
+  .country-directory__letters[data-for="phone"] {
+    display: none;
+  }
+
+  .country-directory__key {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-5);
+    margin: 0 0 var(--s-6);
+    padding: 0;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    list-style: none;
+  }
+
+  .country-directory__key > li {
+    display: inline-flex;
     align-items: baseline;
     gap: var(--s-2);
-    margin-bottom: var(--s-1);
-    padding-bottom: var(--s-1);
-    border-bottom: 1px solid var(--rule-hair);
   }
 
-  /* Three columns at full width: wide enough that "name · status" rows for
-     territories usually fit without truncating. */
-  .country-directory__entries {
+  .country-directory__group {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-    column-gap: var(--s-6);
-    row-gap: var(--s-half);
+    grid-template-columns: var(--s-16) minmax(0, 1fr);
+    gap: 0 var(--s-4);
+    padding-block: var(--s-3) var(--s-6);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
   .country-directory__letter {
-    font-size: var(--text-22);
+    margin: 0;
+    font-size: var(--text-28);
     font-weight: var(--weight-head);
-    color: var(--ink-1);
-    line-height: var(--lead-head);
+    line-height: 1.75rem;
   }
 
-  .country-directory__count {
-    font-size: var(--text-12);
-    color: var(--ink-3);
+  /* Read along the rows, so the order on screen is the order of the list. */
+  .country-directory__entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0 var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .country-directory__item {
-    min-width: 0;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    padding: var(--s-1) var(--s-half);
-    color: inherit;
-    transition: background var(--duration-quick) var(--ease-out);
-  }
-
-  .country-directory__item:hover,
-  .country-directory__item:focus-visible {
-    background: var(--surface-sunken);
-  }
-
-  /* Fixed-width flag slot so names align even when an entry has no flag. */
-  .country-directory__flag {
-    display: inline-flex;
-    justify-content: center;
-    width: var(--s-6);
-    flex-shrink: 0;
-  }
-
-  /* Single-line rows: the name keeps one baseline and long entries ellipsize
-     rather than wrapping into a ragged two-line grid. */
-  .country-directory__name {
     display: flex;
     align-items: baseline;
-    flex-wrap: nowrap;
-    flex: 1;
-    min-width: 0;
-    column-gap: var(--s-1);
-    overflow: hidden;
-  }
-
-  .country-directory__label {
-    flex: 0 1 auto;
-    color: var(--ink-1);
+    gap: var(--s-2);
+    padding-block: var(--s-1);
     font-size: var(--text-16);
-    line-height: var(--lead-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: var(--lead-snug);
+    text-decoration: none;
   }
 
-  /* The status suffix yields its space before the name does (the huge shrink
-     factor absorbs any deficit first), and truncates with a real ellipsis. */
+  .country-directory__item:hover .country-directory__label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Fixed width, so names align even when an entry has no flag. */
+  .country-directory__flag {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    align-self: center;
+    width: var(--s-5);
+  }
+
   .country-directory__status {
-    flex: 0 9999 auto;
-    min-width: 0;
     display: block;
     color: var(--ink-3);
-    font-size: var(--text-12);
-    line-height: var(--lead-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: var(--text-13);
   }
 
-  .country-directory__status-separator {
-    color: var(--ink-1);
-    margin-right: var(--s-half);
-  }
+  @media (max-width: 767px) {
+    .country-directory__group {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
-  @media (max-width: 1200px) {
-    .country-directory__entries {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .country-directory__item {
+      min-height: 2.75rem;
+      padding-block: var(--s-2);
+      border-bottom: var(--hair) solid var(--rule-hair);
     }
   }
 
-  @media (max-width: 768px) {
-    .country-directory__entries {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media screen and (scripting: enabled) and (max-width: 767px) {
+    .country-directory__letters[data-for="wide"] {
+      display: none;
     }
-  }
 
-  @media (max-width: 480px) {
-    .country-directory__entries {
-      grid-template-columns: 1fr;
+    .country-directory__letters[data-for="phone"] {
+      display: block;
+    }
+
+    .country-directory[data-one-letter] > .country-directory__group:not([data-picked]) {
+      display: none;
     }
   }
 }

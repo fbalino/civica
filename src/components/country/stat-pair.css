@@ -1,0 +1,33 @@
+@layer features {
+  .stat-pairs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-8);
+    margin: 0;
+  }
+
+  .stat-pair > dt {
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .stat-pair > dd {
+    margin: 0;
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-pair[data-missing] > dd:not(.stat-pair__note) {
+    color: var(--ink-3);
+    font-weight: var(--weight-text);
+  }
+
+  .stat-pair > .stat-pair__note {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+  }
+}

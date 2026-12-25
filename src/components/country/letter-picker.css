@@ -1,0 +1,67 @@
+@layer features {
+  /* The lines are the ground showing between the letters. */
+  .letter-picker {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: var(--hair);
+    border: var(--hair) solid var(--rule-hair);
+    background: var(--rule-hair);
+  }
+
+  /* Three rows of nine leave one square over. */
+  .letter-picker::after {
+    content: "";
+    background: var(--surface-page);
+  }
+
+  @media (min-width: 640px) {
+    .letter-picker {
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+    }
+
+    .letter-picker::after {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .letter-picker {
+      grid-template-columns: repeat(26, minmax(0, 1fr));
+    }
+  }
+
+  .letter-picker__letter {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: var(--surface-page);
+    color: var(--ink-1);
+    font: inherit;
+    font-size: var(--text-14);
+    font-weight: var(--weight-label);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .letter-picker__letter:hover {
+    background: var(--surface-sunken);
+  }
+
+  .letter-picker__letter:focus-visible {
+    outline-offset: calc(-1 * var(--stroke));
+  }
+
+  .letter-picker__letter[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .letter-picker__letter[data-empty] {
+    background: var(--surface-page);
+    color: var(--rule-mid);
+    font-weight: var(--weight-text);
+    cursor: default;
+  }
+}

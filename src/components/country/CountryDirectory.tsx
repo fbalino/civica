@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+
 import { CountryFlag } from "@/components/CountryFlag";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { ClassMark } from "./ClassMark";
+import { filedUnder, LetterPicker } from "./LetterPicker";
 import "./country-directory.css";
 
 export interface CountryDirectoryEntry {
@@ -11,11 +17,17 @@ export interface CountryDirectoryEntry {
   iso2: string | null;
   continent?: string | null;
   status?: JurisdictionStatusLabel;
+  /** The class a publisher gives it, shown as a mark instead of the flag. Null: the publisher gives none. */
+  classed?: { label: string; color: string; round?: boolean } | null;
 }
 
 interface CountryDirectoryProps {
   countries: ReadonlyArray<CountryDirectoryEntry>;
   hrefPrefix: string;
+  /** The list is the result of a search or a filter: a phone then shows all of it instead of one letter. */
+  filtered?: boolean;
+  /** Who gives the classes, for the key over the list: "V-Dem". Only with `classed` entries. */
+  classedBy?: string;
 }
 
 /**
@@ -27,83 +39,85 @@ interface CountryDirectoryProps {
  */
 const DEFAULT_STATUS_LABEL = "UN member state";
 
-function indexLetter(name: string): string {
-  const first = name.trim().charAt(0).toUpperCase();
-  return first >= "A" && first <= "Z" ? first : "#";
-}
+const anchorOf = (letter: string) => `country-letter-${letter}`;
+const filingName = (name: string) => name.replace(/^The /, "");
 
 /**
- * Canonical A–Z country directory used by country and evidence browse pages.
- * Callers own filtering and destination semantics; this component owns the
- * shared alphabet grouping, flags, status labels, and responsive layout.
- * Rows are single-line: flag slot, name, and a muted status suffix only for
- * non-default entries.
+ * The A to Z of countries, for every page that browses them. The caller owns
+ * filtering and where a name leads. On a wide page the letters lead down the
+ * list; on a phone they show one letter at a time, so the list stays short.
  */
-export function CountryDirectory({
-  countries,
-  hrefPrefix,
-}: CountryDirectoryProps) {
-  const byLetter = new Map<string, CountryDirectoryEntry[]>();
-  for (const country of [...countries].sort((a, b) =>
-    comparePublicLabels(a.name, b.name),
-  )) {
-    const letter = indexLetter(country.name);
-    const bucket = byLetter.get(letter);
-    if (bucket) bucket.push(country);
-    else byLetter.set(letter, [country]);
+export function CountryDirectory({ countries, hrefPrefix, filtered = false, classedBy }: CountryDirectoryProps) {
+  const groups = new Map<string, CountryDirectoryEntry[]>();
+  for (const country of [...countries].sort((a, b) => comparePublicLabels(filingName(a.name), filingName(b.name)))) {
+    const letter = filedUnder(country.name);
+    groups.set(letter, [...(groups.get(letter) ?? []), country]);
   }
-  const groups = [...byLetter.entries()].sort(([a], [b]) =>
-    comparePublicLabels(a, b),
-  );
+  const letters = new Set(groups.keys());
+  const [picked, setPicked] = useState("A");
+  const letter = letters.has(picked) ? picked : ([...letters][0] ?? "A");
+  const classes = new Map(countries.flatMap(({ classed }) => (classed ? [[classed.label, classed] as const] : [])));
+  const browsing = !filtered && letters.size > 1;
 
-  const rows = groups.map(([letter, entries]) => (
-    <section
-      key={letter}
-      id={`country-letter-${letter}`}
-      className="country-directory__group"
-      aria-label={`Countries starting with ${letter}`}
-    >
-      <div className="country-directory__heading">
-        <span className="country-directory__letter">{letter}</span>
-        <span className="country-directory__count">
-          {entries.length} {entries.length === 1 ? "entry" : "entries"}
-        </span>
-      </div>
-      <div className="country-directory__entries">
-        {entries.map((country) => {
-          const statusLabel =
-            country.status && country.status.label !== DEFAULT_STATUS_LABEL
-              ? country.status.label
-              : null;
-          return (
-            <Link
-              key={country.id ?? country.slug}
-              href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`}
-              className="country-directory__item"
-            >
-              <span className="country-directory__flag" aria-hidden="true">
-                <CountryFlag iso2={country.iso2} size={21} decorative />
-              </span>
-              <span className="country-directory__name">
-                <span className="country-directory__label">{country.name}</span>
-                {statusLabel ? (
-                  <span className="country-directory__status">
-                    <span
-                      className="country-directory__status-separator"
-                      aria-hidden="true"
-                    >
-                      ·
+  return (
+    <div className="country-directory" data-one-letter={browsing ? "" : undefined}>
+      {browsing ? (
+        <>
+          <div className="country-directory__letters" data-for="wide">
+            <LetterPicker label="Countries by first letter" available={letters} hrefFor={(each) => `#${anchorOf(each)}`} />
+          </div>
+          <div className="country-directory__letters" data-for="phone">
+            <LetterPicker label="Countries by first letter" available={letters} value={letter} onChange={setPicked} />
+          </div>
+        </>
+      ) : null}
+      {classedBy && classes.size > 0 ? (
+        <ul className="country-directory__key" aria-label={`Classes by ${classedBy}`}>
+          {[...classes.values()].sort((a, b) => Number(b.round) - Number(a.round) || comparePublicLabels(a.label, b.label)).map(({ label, color, round }) => (
+            <li key={label}><ClassMark color={color} round={round} /> {label}</li>
+          ))}
+          <li><ClassMark color={null} /> Not classed by {classedBy}</li>
+        </ul>
+      ) : null}
+      {[...groups].map(([each, entries]) => (
+        <section
+          key={each}
+          id={anchorOf(each)}
+          className="country-directory__group"
+          aria-label={`Countries starting with ${each}`}
+          data-picked={each === letter ? "" : undefined}
+        >
+          <p className="country-directory__letter" aria-hidden="true">{each}</p>
+          <ul className="country-directory__entries">
+            {entries.map((country) => {
+              const statusLabel = country.status && country.status.label !== DEFAULT_STATUS_LABEL ? country.status.label : null;
+              return (
+                <li key={country.id ?? country.slug}>
+                  <Link href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`} className="country-directory__item" prefetch={false}>
+                    {country.classed === undefined ? (
+                      <span className="country-directory__flag" aria-hidden="true">
+                        <CountryFlag iso2={country.iso2} size={20} decorative />
+                      </span>
+                    ) : (
+                      <ClassMark color={country.classed?.color ?? null} round={country.classed?.round} />
+                    )}
+                    <span className="country-directory__name">
+                      <span className="country-directory__label">{country.name}</span>
+                      {country.classed ? <span className="sr-only">, {country.classed.label}</span> : null}
+                      {statusLabel ? (
+                        <span className="country-directory__status">
+                          <span className="sr-only">, </span>
+                          {statusLabel}
+                        </span>
+                      ) : null}
                     </span>
-                    {statusLabel}
-                  </span>
-                ) : null}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  ));
-
-  return <div className="country-directory">{rows}</div>;
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
 }

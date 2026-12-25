@@ -166,6 +166,12 @@
   white-space: nowrap;
 }
 
+.section-nav a.section-nav__lead {
+  gap: var(--s-2);
+  color: var(--ink-1);
+  font-weight: var(--weight-head);
+}
+
 .section-nav a:is(:hover, [aria-current]) {
   color: var(--ink-1);
 }

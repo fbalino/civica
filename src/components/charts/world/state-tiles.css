@@ -1,0 +1,342 @@
+/*
+ * One tile for one state. The list is one grid; `data-view` decides what a
+ * tile's place in it means.
+ */
+@layer features {
+  .state-tiles {
+    --tile-list: 0.75rem;
+    position: relative;
+    display: grid;
+    grid-template:
+      "about field" auto
+      "key field" 1fr
+      / minmax(0, 19rem) minmax(0, 1fr);
+    gap: var(--s-6) var(--s-12);
+  }
+
+  .state-tiles :is(ul, li, p) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .state-tiles__about {
+    grid-area: about;
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+
+  .state-tiles__key {
+    grid-area: key;
+  }
+
+  .state-tiles__field {
+    grid-area: field;
+    container: tiles / inline-size;
+    min-width: 0;
+  }
+
+  /* ── The key ─────────────────────────────────────────────────────── */
+  .state-tiles__layer {
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .state-tiles__key > ul {
+    margin-top: var(--s-3);
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  .state-tiles__key button:has(> .class-mark) {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--s-4) minmax(0, 1fr) auto;
+    gap: var(--s-2);
+    align-items: center;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-bottom: var(--hair) solid var(--rule-hair);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-14);
+    line-height: var(--lead-snug);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .state-tiles__key .class-mark {
+    font-size: var(--text-18);
+  }
+
+  .state-tiles__key button:has(> .class-mark):hover {
+    background: var(--surface-sunken);
+  }
+
+  .state-tiles__key button:has(> .class-mark)[aria-pressed="true"] {
+    padding-inline: var(--s-2);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .state-tiles__key b {
+    font-weight: var(--weight-head);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The count as a length, on the line under its name. */
+  .state-tiles__key button > i {
+    position: absolute;
+    inset: auto auto calc(-1 * var(--hair)) 0;
+    width: calc(var(--tiles-share) * 100%);
+    height: var(--stroke);
+    background: var(--chart-mark);
+  }
+
+  .state-tiles__source {
+    margin-top: var(--s-3);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  /* ── The tools over the tiles ────────────────────────────────────── */
+  .state-tiles__views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+
+  .state-tiles__regions,
+  .state-tiles__letters {
+    display: none;
+    max-width: 100%;
+  }
+
+  .state-tiles__letters {
+    margin-bottom: var(--s-4);
+  }
+
+  @media not (scripting: enabled) {
+    .state-tiles :is(.state-tiles__find, .state-tiles__views) {
+      display: none;
+    }
+  }
+
+  /* ── The tiles ───────────────────────────────────────────────────── */
+  .state-tile {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .state-tile:focus-visible {
+    outline: none;
+  }
+
+  .state-tile__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+  }
+
+  /* Both shapes have the same area. */
+  .state-tile__fill {
+    grid-area: 1 / 1;
+    width: 84%;
+    height: 84%;
+    background: var(--chart-fill);
+  }
+
+  .state-tile__mark[data-round] > .state-tile__fill {
+    width: 95%;
+    height: 95%;
+    border-radius: var(--radius-mark);
+  }
+
+  .state-tile__mark[data-empty] > .state-tile__fill {
+    border: var(--hair) solid var(--rule-mid);
+    background: var(--surface-page);
+  }
+
+  .state-tile__code {
+    grid-area: 1 / 1;
+    z-index: var(--z-base);
+    /* As every label on a chart fill: the ink that reads on this colour. */
+    color: oklab(from var(--chart-fill) clamp(var(--chart-ink-low), (var(--chart-ink-turn) - l) * 1000, var(--chart-ink-high)) 0 0);
+    font-size: var(--text-12);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-head);
+    line-height: 1;
+  }
+
+  .state-tile__mark[data-empty] > .state-tile__code {
+    color: var(--ink-1);
+  }
+
+  .state-tile:is(:focus-visible, [data-reading]) .state-tile__fill {
+    outline: var(--stroke) solid var(--ink-1);
+    outline-offset: var(--hair);
+  }
+
+  .state-tiles__list > li[data-dim] {
+    opacity: 0.14;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .state-tiles__list > li {
+      transition: opacity var(--duration-base) var(--ease-out);
+    }
+  }
+
+  .state-tiles__region {
+    align-self: center;
+    grid-column-end: span 5;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    white-space: nowrap;
+  }
+
+  /* Map: every tile has its square. */
+  .state-tiles[data-view="map"] .state-tiles__list {
+    display: grid;
+    grid-template-columns: repeat(var(--tiles-columns), minmax(0, 1fr));
+  }
+
+  .state-tiles[data-view="map"] .state-tiles__list > li:not(.state-tiles__region) {
+    grid-area: var(--tile-row) / var(--tile-column);
+    min-width: 0;
+  }
+
+  .state-tiles[data-view="map"] .state-tile__name {
+    position: absolute;
+    width: var(--hair);
+    height: var(--hair);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Lists: names beside small tiles, read down the columns. */
+  .state-tiles:not([data-view="map"]) .state-tiles__list {
+    display: grid;
+    grid-template-rows: repeat(var(--tiles-rows), 1.5rem);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: var(--s-4);
+    padding-top: var(--s-2);
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  .state-tiles:not([data-view="map"]) :is(.state-tiles__region, .state-tile__code) {
+    display: none;
+  }
+
+  .state-tiles:not([data-view="map"]) .state-tile {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--text-14);
+    line-height: 1.5rem;
+  }
+
+  .state-tiles:not([data-view="map"]) .state-tile__mark {
+    flex: none;
+    width: var(--tile-list);
+  }
+
+  .state-tiles:not([data-view="map"]) .state-tile__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .state-tiles:not([data-view="map"]) .state-tile:is(:hover, :focus-visible) .state-tile__name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .state-tiles__heading {
+    align-self: end;
+    overflow: hidden;
+    font-size: var(--text-14);
+    font-weight: var(--weight-head);
+    line-height: 1.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Without scripts there is only the map, so codes keep their names beside them. */
+  .state-tiles > .chart-readout {
+    max-width: min(var(--chart-readout-width), 100%);
+  }
+
+  /* ── Narrower: the codes no longer fit a world of tiles ──────────── */
+  @container tiles (max-width: 53.7rem) {
+    .state-tiles__regions,
+    .state-tiles__letters {
+      display: block;
+    }
+
+    .state-tile__code,
+    .state-tiles__region {
+      display: none;
+    }
+
+    .state-tiles[data-view="map"]:not([data-region="world"]) .state-tile__code {
+      display: block;
+    }
+
+    .state-tiles[data-view="map"]:not([data-region="world"]) .state-tiles__list {
+      grid-template-columns: repeat(var(--tiles-region-columns), minmax(0, 1fr));
+      max-width: calc(var(--tiles-region-columns) * 2.9rem);
+      margin-inline: auto;
+    }
+
+    .state-tiles[data-view="map"]:not([data-region="world"]) .state-tiles__list > li {
+      grid-area: var(--tile-region-row) / var(--tile-region-column);
+    }
+
+    .state-tiles__list > li[data-off] {
+      display: none;
+    }
+
+    .state-tiles:not([data-view="map"]) .state-tiles__regions {
+      display: none;
+    }
+
+    .state-tiles:not([data-view="map"]) .state-tiles__list {
+      grid-template: none;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+      grid-auto-flow: row;
+    }
+
+    .state-tiles:not([data-view="map"]) .state-tile {
+      min-height: 2.75rem;
+    }
+
+    .state-tiles__heading {
+      grid-column: 1 / -1;
+      padding-block: var(--s-2);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .state-tiles {
+      grid-template:
+        "about" auto
+        "field" auto
+        "key" auto
+        / minmax(0, 1fr);
+    }
+
+    .state-tiles__key button:has(> .class-mark) {
+      min-height: 2.75rem;
+    }
+  }
+}
