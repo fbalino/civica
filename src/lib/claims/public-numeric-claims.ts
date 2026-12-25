@@ -936,6 +936,13 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "loadMethodExamples: the listed facts that have a record when the page is built; the section is left out when none has",
     ),
     runtimeClaim(
+      "disputes.pairs-of-sources",
+      "src/app/(reader)/country/methodology/reconciliation/disputes/DisputesFilterClient.tsx",
+      "/country/methodology/reconciliation/disputes/DisputesFilterClient.tsx",
+      "${members.length} pairs of sources",
+      "getPublicDisputeFeed: the pairs of the fact that match the filters, read on each request",
+    ),
+    runtimeClaim(
       "reconciliation.live-layer-totals",
       "src/app/(reader)/country/methodology/reconciliation/page.tsx",
       "/country/methodology/reconciliation",

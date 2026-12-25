@@ -5,7 +5,7 @@ import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { PageHeader } from "@/components/PageHeader";
 import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { FACTBOOK_RECONCILIATION_META } from "@/lib/factbook/reconcile/api";
+import { FACTBOOK_RECONCILIATION_META, getCanonicalFactsForJurisdictions } from "@/lib/factbook/reconcile/api";
 import {
   getPublicDisputeFeed,
   getPublicDisputeFilterDistributions,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/db/queries-data-disputes";
 import { reconciliation } from "@/lib/content/site-state";
 import { DisputesFilterClient } from "./DisputesFilterClient";
-import { disputeWords } from "./words";
+import { logWords, pairWords, type CanonicalFacts } from "./words";
 import {
   DISPUTES_PAGE_SIZE,
   parsePublicDisputesPageQuery,
@@ -47,6 +47,7 @@ export default async function PublicDisputesPage({
   let totalMatching = 0;
   let totalGroups = 0;
   let totalAll = 0;
+  let facts: CanonicalFacts = {};
   let feedLoaded = false;
   let distributions: DisputeFilterDistributions = {
     sourcePairs: [],
@@ -74,6 +75,11 @@ export default async function PublicDisputesPage({
     totalGroups = feed.totalGroups;
     totalAll = feed.totalAll;
     distributions = distributionRows;
+    // What the site shows now for each fact in dispute on this page.
+    facts = await getCanonicalFactsForJurisdictions(
+      [...new Set(groups.map(({ country }) => country.id))],
+      [...new Set(groups.map(({ factKey }) => factKey))],
+    );
     feedLoaded = true;
   } catch {
     // Keep the public methodology page renderable during DB outages.
@@ -90,6 +96,8 @@ export default async function PublicDisputesPage({
     );
   }
 
+  const words = logWords(groups, facts);
+
   return (
     <>
       <PageHeader
@@ -101,18 +109,18 @@ export default async function PublicDisputesPage({
         ]}
         description={
           <>
-            Public read-only log of conflicts the resolver flagged across the Civica source allowlist. Open disputes
-            await human review; resolved disputes carry an outcome and methodology rationale.
+            Every conflict between sources that Civica’s resolver has flagged. Open ones wait for a reviewer, and the
+            others say how they ended.
           </>
         }
       />
       <EditorialPage width="full">
       <Note>
         {reconciliation.status === "beta" ? "Beta. " : null}
-        Auto-resolved disputes were closed by the staleness cron after the resolver stopped emitting them. Reviewer
-        identity is redacted on this surface. The resolver, source allowlist, and material-error thresholds may change
-        in future methodology version bumps (currently <code>{reconciliation.version}</code>). See the{" "}
-        <Link href="/country/methodology/reconciliation">full reconciliation methodology</Link>.
+        An auto-resolved dispute was closed automatically, because with its current rules and records the resolver no
+        longer raises it. Reviewers are not named. The rules, the list of sources and the limits may change in a later
+        version of the method (now {reconciliation.version}). See{" "}
+        <Link href="/country/methodology/reconciliation">how Civica chooses between sources</Link>.
       </Note>
 
       <DisputesFilterClient
@@ -122,7 +130,9 @@ export default async function PublicDisputesPage({
         totalMatching={totalMatching}
         totalGroups={totalGroups}
         query={query}
-        words={disputeWords(groups)}
+        words={words.disputes}
+        shown={words.shown}
+        pairNames={Object.fromEntries(distributions.sourcePairs.map(({ value }) => [value, pairWords(value)]))}
         factNames={Object.fromEntries(distributions.factKeys.map(({ value }) => [value, factTitle(value)]))}
       />
 

@@ -16,16 +16,34 @@
     margin-bottom: var(--s-6);
   }
 
+  .disputes-head,
   .dispute > summary > .disclosure__summary {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
     gap: var(--s-1) var(--s-6);
     align-items: baseline;
     font-weight: var(--weight-text);
   }
 
-  .dispute > summary .tag {
-    justify-self: start;
+  /* The heads end where the rows' words do, before their plus signs. */
+  .disputes-head {
+    margin: 0;
+    padding: 0 calc(var(--s-4) + var(--s-3)) var(--s-2) 0;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .disputes-head > :nth-child(2) {
+    grid-column: span 2;
+  }
+
+  .dispute__state {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-half);
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
   }
 
   .dispute__fact,
@@ -44,12 +62,24 @@
     overflow-wrap: anywhere;
   }
 
-  .dispute__side > b {
-    font-weight: var(--weight-label);
+  .dispute__side:not(.dispute__shown) > b {
+    font-weight: var(--weight-text);
+  }
+
+  /* The column's own head says it where there are columns. */
+  @media (min-width: 768px) {
+    .dispute__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .dispute__pair + .dispute__pair {
-    margin-top: var(--s-6);
+    margin-top: var(--s-8);
   }
 
   .dispute__pair > .btn {
@@ -64,12 +94,21 @@
   }
 
   @media (max-width: 767px) {
+    .disputes-head {
+      display: none;
+    }
+
     .dispute > summary > .disclosure__summary {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3) var(--s-6);
     }
 
     .dispute__fact {
       grid-column: 1 / -1;
+    }
+
+    .dispute__label {
+      color: var(--ink-1);
     }
   }
 }

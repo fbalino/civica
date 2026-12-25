@@ -17,10 +17,10 @@ import {
   type DisputeSortKey,
   SEVERITY_BUCKETS,
   SEVERITY_BUCKET_LABELS,
-  formatSeverity,
   type SeverityBucket,
 } from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { loadAuditLog } from "./actions";
+import { actionWords, changeWords, FACT_GROUPS, KINDS, noteWords, outcomeWords, pairToShow } from "./outcomes";
 import type { DisputeWords, SideWords } from "./word-types";
 import {
   DISPUTES_PAGE_SIZE,
@@ -38,16 +38,6 @@ import { Disclosure } from "@/components/editorial/Disclosure";
 import { Pagination } from "@/components/editorial/Pagination";
 import { Skeleton } from "@/components/editorial/Skeleton";
 
-const KIND_LABELS: Record<string, string> = {
-  material_error: "Material error",
-  plausibility_envelope: "Envelope reject",
-  group_a_override: "Group A override",
-  group_c_override: "Group C override",
-  rank_demoted: "Rank demoted",
-  public_correction: "Public correction",
-  other: "Other",
-};
-
 const STATUS_BUCKET_VARIANT: Record<
   PublicDisputeStatusBucket,
   TagTone
@@ -58,7 +48,6 @@ const STATUS_BUCKET_VARIANT: Record<
 };
 
 const AGE_BUCKETS: AgeBucket[] = ["0-7d", "7-30d", "30-90d", "90d+"];
-const FACT_GROUPS = ["A", "B", "C"] as const;
 const SORT_LABELS: Record<DisputeSortKey, string> = {
   severity: "Severity",
   age: "Newest",
@@ -92,9 +81,13 @@ interface Props {
   totalMatching: number;
   totalGroups: number;
   query: PublicDisputesPageQuery;
-  /** By dispute id: the fact, and each side in words. */
+  /** By dispute id: the fact, each side, and why it was raised, in words. */
   words: Readonly<Record<string, DisputeWords>>;
+  /** By group key: the figure the site shows now. */
+  shown: Readonly<Record<string, SideWords | null>>;
   factNames: Readonly<Record<string, string>>;
+  /** By the filter's value: the two publishers. */
+  pairNames: Readonly<Record<string, string>>;
 }
 
 export function DisputesFilterClient({
@@ -105,7 +98,9 @@ export function DisputesFilterClient({
   totalGroups,
   query,
   words,
+  shown,
   factNames,
+  pairNames,
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
@@ -180,11 +175,11 @@ export function DisputesFilterClient({
   );
   const kindItems = [
     { value: "", label: "All kinds" },
-    ...Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label })),
+    ...Object.entries(KINDS).map(([value, label]) => ({ value, label })),
   ];
   const groupItems = [
     { value: "", label: "Any group" },
-    ...FACT_GROUPS.map((g) => ({ value: g, label: `Group ${g}` })),
+    ...Object.entries(FACT_GROUPS).map(([value, label]) => ({ value, label })),
   ];
   const severityItems = [
     { value: "", label: "Any severity" },
@@ -208,7 +203,7 @@ export function DisputesFilterClient({
     { value: "", label: "Any source pair" },
     ...distributions.sourcePairs.map((sp) => ({
       value: sp.value,
-      label: `${sp.label} (${sp.count})`,
+      label: `${pairNames[sp.value] ?? "Two publishers"} (${sp.count})`,
     })),
   ];
 
@@ -269,7 +264,7 @@ export function DisputesFilterClient({
       {groups.length === 0 ? (
         totalAll === 0 ? (
           <EmptyState title="No disputes recorded yet.">
-            <p>The resolver runs after each fact-sync; new disputes will appear here as upstream sources disagree.</p>
+            <p>New ones appear here when two publishers differ by more than the limit set for a fact.</p>
           </EmptyState>
         ) : (
           <EmptyState title="No disputes match the current filters.">
@@ -278,10 +273,17 @@ export function DisputesFilterClient({
         )
       ) : (
         <div className="disputes-list">
+          <p className="disputes-head" aria-hidden="true">
+            <span>Fact</span>
+            <span>The two records, as they are now</span>
+            <span>Civica shows</span>
+            <span>How it stands</span>
+          </p>
           {groups.map((factGroup) => (
             <DisputeGroupCard
               key={factGroup.key}
               words={words}
+              shown={shown[factGroup.key] ?? null}
               factGroup={factGroup}
               expandedId={expandedId}
               auditCache={auditCache}
@@ -297,28 +299,37 @@ export function DisputesFilterClient({
 }
 
 /**
- * One fact, one row: what it is, what each side prints, and how it stands. It
- * opens to every pair of sources that disagreed about it, with the outcome, the
- * reviewer's note and the audit history.
+ * One fact, one row: what it is, the two records that disagree, the figure the
+ * site shows, and how the dispute stands. It opens to every pair of sources
+ * that disagreed about it, with the outcome, the reviewer's note and the audit
+ * history.
  */
 function DisputeGroupCard({
   factGroup,
   words,
+  shown,
   expandedId,
   auditCache,
   onToggleAudit,
 }: {
   factGroup: DisputeFactGroup<PublicDisputeRow>;
   words: Props["words"];
+  shown: SideWords | null;
   expandedId: string | null;
   auditCache: Record<string, PublicAuditLogRow[] | "loading">;
   onToggleAudit: (id: string) => void;
 }) {
-  const { lead, members } = factGroup;
-  const { fact, a, b } = words[lead.id];
+  const { members } = factGroup;
+  const pair = pairToShow(members);
+  const { fact, a, b } = words[pair.id];
+  const facts = [
+    limitWords(pair),
+    members.length > 1 ? `${members.length} pairs of sources` : null,
+    factGroup.hasReviewerNotes ? "Reviewer’s note" : null,
+  ].filter(Boolean);
   return (
     <Disclosure
-      id={`dispute-${lead.id}`}
+      id={`dispute-${factGroup.lead.id}`}
       className="dispute"
       summary={
         <>
@@ -328,11 +339,21 @@ function DisputeGroupCard({
           </span>
           <SideCell side={a} />
           <SideCell side={b} />
-          <Tag tone={STATUS_BUCKET_VARIANT[lead.statusBucket]}>{PUBLIC_DISPUTE_STATUS_LABELS[lead.statusBucket]}</Tag>
+          <span className="dispute__side dispute__shown">
+            <span className="dispute__label">Civica shows</span>
+            <b>{shown?.value ?? "No value"}</b>
+            {shown ? [shown.publisher, shown.when].filter(Boolean).join(", ") : null}
+          </span>
+          <span className="dispute__state">
+            <Tag tone={STATUS_BUCKET_VARIANT[pair.statusBucket]}>{PUBLIC_DISPUTE_STATUS_LABELS[pair.statusBucket]}</Tag>
+            {facts.map((text) => (
+              <span key={text}>{text}</span>
+            ))}
+          </span>
         </>
       }
     >
-      {members.map((dispute) => (
+      {[pair, ...members.filter((member) => member !== pair)].map((dispute) => (
         <DisputeSubRow
           key={dispute.id}
           dispute={dispute}
@@ -346,6 +367,8 @@ function DisputeGroupCard({
   );
 }
 
+const limitWords = ({ severity: { severity } }: PublicDisputeRow) => (severity === null ? null : `${severity.toFixed(2)} times the limit`);
+
 const SideCell = ({ side }: { side: SideWords }) => (
   <span className="dispute__side">
     <b>{side.value}</b>
@@ -353,9 +376,13 @@ const SideCell = ({ side }: { side: SideWords }) => (
   </span>
 );
 
+/** "World Bank, 36,282 for 2025, the figure Civica shows" */
+const sideInLine = ({ publisher, value, when, shown }: SideWords) =>
+  `${publisher}, ${value}${when === null ? "" : /^\d/.test(when) ? ` for ${when}` : `, ${when}`}${shown ? ", the figure Civica shows" : ""}`;
+
 function DisputeSubRow({
   dispute,
-  words: { a, b },
+  words,
   expanded,
   auditState,
   onToggle,
@@ -367,27 +394,31 @@ function DisputeSubRow({
   onToggle: () => void;
 }) {
   const auditId = `audit-${dispute.id}`;
+  const limit = limitWords(dispute);
   return (
     <div className="dispute__pair">
       <DefinitionRows
         rows={[
-          { term: "Between", value: `${a.publisher}, ${a.value}, and ${b.publisher}, ${b.value}` },
           {
-            term: "Why it was raised",
-            value: KIND_LABELS[dispute.disputeKind] ?? dispute.disputeKind,
-            note: [
-              dispute.severity.severity === null ? null : formatSeverity(dispute.severity),
-              `Group ${dispute.factGroup}`,
-              `created ${formatDate(dispute.createdAt)}`,
-            ]
-              .filter(Boolean)
-              .join(", "),
+            term: "The two records now",
+            value: (
+              <>
+                {sideInLine(words.a)}
+                <br />
+                {sideInLine(words.b)}
+              </>
+            ),
+            note: limit ? `The gap is ${limit} set for this fact.` : undefined,
+          },
+          {
+            term: "When it was raised",
+            value: words.raised ?? KINDS[dispute.disputeKind] ?? KINDS.other,
+            note: [formatDate(dispute.createdAt), words.raised ? (KINDS[dispute.disputeKind] ?? KINDS.other) : null, FACT_GROUPS[dispute.factGroup]].filter(Boolean).join(". "),
           },
           ...(dispute.statusBucket === "open"
-            ? []
-            : [{ term: "Outcome", value: dispute.resolutionLabel ?? "Not recorded", note: dispute.resolvedAt ? formatDate(dispute.resolvedAt) : undefined }]),
-          ...(dispute.reviewerNotes ? [{ term: "Reviewer note", value: dispute.reviewerNotes }] : []),
-          ...(dispute.description ? [{ term: "The resolver’s record", value: dispute.description }] : []),
+            ? [{ term: "Outcome", value: "Open. A reviewer has not decided yet." }]
+            : [{ term: "Outcome", value: outcomeWords(dispute.status, words), note: dispute.resolvedAt ? formatDate(dispute.resolvedAt) : undefined }]),
+          ...(dispute.reviewerNotes ? [{ term: "Reviewer’s note", value: dispute.reviewerNotes }] : []),
           ...(dispute.submitterName ? [{ term: "Submitted by", value: dispute.submitterName }] : []),
         ]}
       />
@@ -409,14 +440,10 @@ function DisputeSubRow({
             rowKey={(row) => row.id}
             columns={[
               { id: "when", label: "When", cell: (row) => formatDateTime(row.createdAt) },
-              { id: "who", label: "Who", cell: (row) => row.actorLabel },
-              { id: "action", label: "Action", cell: (row) => row.action.replaceAll("_", " ") },
-              {
-                id: "change",
-                label: "Change",
-                cell: (row) => (row.beforeStatus && row.afterStatus ? `${row.beforeStatus} → ${row.afterStatus}`.replaceAll("_", " ") : "None"),
-              },
-              { id: "notes", label: "Notes", cell: (row) => row.notes ?? "None" },
+              { id: "who", label: "Who", cell: (row) => (row.isSystemActor ? "Automatic check" : row.actorLabel) },
+              { id: "action", label: "Action", cell: (row) => actionWords(row.action) },
+              { id: "change", label: "Change", cell: (row) => changeWords(row.beforeStatus, row.afterStatus, words) },
+              { id: "notes", label: "Notes", cell: (row) => noteWords(row.notes) },
             ]}
           />
         )}
