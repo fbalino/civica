@@ -19,8 +19,8 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Notice } from "@/components/editorial/Notice";
 
-// Cached for a day; the daily operations.refresh-pages job re-renders it
-// after the day's imports (PLT-033).
+// Served from the page cache, which operations.refresh-pages rebuilds. The 30
+// days are a safety net; "Page caching" in AGENTS.md has the rule.
 export const revalidate = 2592000;
 
 export const metadata: Metadata = {
