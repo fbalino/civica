@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import type { JurisdictionDirectoryAsset } from "./directory-asset";
 import { JURISDICTION_DIRECTORY_ASSET_PATH } from "./directory-asset.generated";
 import { readerName } from "./reader-names";
@@ -14,7 +14,8 @@ import { readerName } from "./reader-names";
  * fetched until a reader starts to use a search field: consumers call
  * `load()` on focus, pointer entry, or the ⌘K shortcut. Search results stay
  * empty until a query is typed, so the short fetch is never visible as an
- * empty list.
+ * empty list. When the fetch fails the store says so, and a search field can
+ * tell the reader instead of standing there empty.
  */
 export type DirectoryCountry = {
   slug: string;
@@ -27,14 +28,20 @@ export type DirectoryCountry = {
 
 export type DirectoryScope = "all" | "sovereign";
 
-type Snapshot = {
-  all: ReadonlyArray<DirectoryCountry>;
-  sovereign: ReadonlyArray<DirectoryCountry>;
-} | null;
+/** `failed`: the last try did not bring the list, and nothing has since. */
+export type DirectoryStatus = "waiting" | "failed" | "ready";
+
+interface Snapshot {
+  readonly status: DirectoryStatus;
+  readonly all: ReadonlyArray<DirectoryCountry>;
+  readonly sovereign: ReadonlyArray<DirectoryCountry>;
+}
 
 const EMPTY: ReadonlyArray<DirectoryCountry> = Object.freeze([]);
+const WAITING: Snapshot = { status: "waiting", all: EMPTY, sovereign: EMPTY };
+const FAILED: Snapshot = { status: "failed", all: EMPTY, sovereign: EMPTY };
 
-let snapshot: Snapshot = null;
+let snapshot = WAITING;
 let inflight: Promise<void> | null = null;
 let failedAttempts = 0;
 // After a failed fetch the store retries on its own, so a search field that
@@ -51,17 +58,18 @@ function subscribe(listener: () => void) {
   };
 }
 
-function getSnapshot(): Snapshot {
-  return snapshot;
+function publish(next: Snapshot) {
+  if (next === snapshot) return;
+  snapshot = next;
+  for (const listener of listeners) listener();
 }
 
-function getServerSnapshot(): Snapshot {
-  return null;
-}
+const getSnapshot = () => snapshot;
+const getServerSnapshot = () => WAITING;
 
 /** Start the one shared fetch. Safe to call repeatedly; failures can retry. */
 export function loadJurisdictionDirectory(): Promise<void> {
-  if (snapshot) return Promise.resolve();
+  if (snapshot.status === "ready") return Promise.resolve();
   if (inflight) return inflight;
   inflight = fetch(JURISDICTION_DIRECTORY_ASSET_PATH)
     .then((response) => {
@@ -80,14 +88,14 @@ export function loadJurisdictionDirectory(): Promise<void> {
         status: { label: row.statusLabel },
       }));
       const sovereign = all.filter((_, index) => asset.rows[index].sovereign);
-      snapshot = { all, sovereign };
       failedAttempts = 0;
-      for (const listener of listeners) listener();
+      publish({ status: "ready", all, sovereign });
     })
     .catch((error: unknown) => {
-      // Leave the store empty; retry automatically a few times, and any
-      // later interaction can still retry after that.
+      // Retry automatically a few times; any later interaction, or the
+      // reader's own "Try again", can still retry after that.
       console.error(error);
+      publish(FAILED);
       const delay = RETRY_DELAYS_MS[failedAttempts];
       failedAttempts += 1;
       if (delay !== undefined) {
@@ -102,8 +110,15 @@ export function loadJurisdictionDirectory(): Promise<void> {
   return inflight;
 }
 
+/** The reader asks for it, perhaps again after it failed. */
+function askForDirectory() {
+  if (snapshot.status === "failed") publish(WAITING);
+  void loadJurisdictionDirectory();
+}
+
 /**
- * Read the shared directory. When `enabled` is false the hook returns an empty
+ * Read the shared directory. `load` fetches it ahead of use; `ask` is for a
+ * reader who is waiting for it. When `enabled` is false the hook returns an empty
  * list and never fetches (callers that pass their own country list).
  */
 export function useJurisdictionDirectory(
@@ -111,15 +126,15 @@ export function useJurisdictionDirectory(
   enabled: boolean,
 ): {
   countries: ReadonlyArray<DirectoryCountry>;
+  status: DirectoryStatus;
   load: () => void;
+  ask: () => void;
 } {
   const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const countries = useMemo(
-    () => (enabled && current ? current[scope] : EMPTY),
-    [current, enabled, scope],
-  );
   const load = useCallback(() => {
     if (enabled) void loadJurisdictionDirectory();
   }, [enabled]);
-  return { countries, load };
+  return enabled
+    ? { countries: current[scope], status: current.status, load, ask: askForDirectory }
+    : { countries: EMPTY, status: "ready", load, ask: load };
 }
