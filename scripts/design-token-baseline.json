@@ -203,7 +203,7 @@
     "src/app/constitution/loading.tsx": 8,
     "src/app/contact/ContactClient.tsx": 1,
     "src/app/design-system/page.tsx": 25,
-    "src/app/elections/ElectionsClient.tsx": 41,
+    "src/app/elections/ElectionsClient.tsx": 42,
     "src/app/elections/systems/ElectoralSystemsClient.tsx": 5,
     "src/app/global-error.tsx": 5,
     "src/app/glossary/page.tsx": 1,
@@ -229,13 +229,14 @@
     "src/components/editorial/SingleSelectMenu.tsx": 10,
     "src/components/factbook/FactValueDot.tsx": 1,
     "src/components/factbook/FactbookAdditionalIndicators.tsx": 4,
-    "src/components/factbook/FactbookHeaderStrip.tsx": 11,
+    "src/components/factbook/FactbookHeaderStrip.tsx": 12,
     "src/components/factbook/FactbookLegislatureChart.tsx": 1,
     "src/components/factbook/FactbookLightbox.tsx": 1,
     "src/components/factbook/FactbookRightRail.tsx": 6,
     "src/components/outcomes/CountryOutcomeBars.tsx": 14,
-    "src/components/outcomes/MetricStripPlot.tsx": 17,
-    "src/components/outcomes/OutcomesExplorer.tsx": 56,
-    "src/components/pulse/PulseDimensionalDeltas.tsx": 22
+    "src/components/outcomes/MetricStripPlot.tsx": 19,
+    "src/components/outcomes/OutcomesExplorer.tsx": 58,
+    "src/components/pulse/PulseDimensionalDeltas.tsx": 22,
+    "src/components/editorial/StatusDot.tsx": 1
   }
 }

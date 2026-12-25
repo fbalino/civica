@@ -142,7 +142,9 @@ function checkMedia(params: string): boolean {
   return within && ranges;
 }
 
-const varNames = (value: string) => [...value.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1]);
+/** Stands in for `${…}` when CSS inside a template literal is parsed. */
+const COMPUTED = "/**/";
+const varNames = (value: string) => [...value.matchAll(/var\(\s*(--[\w-]+)(?![\w-]|\/\*)/g)].map((match) => match[1]);
 
 interface Names {
   /** Custom property names with where each was first seen. */
@@ -157,16 +159,18 @@ function noteUse(names: Names, name: string, file: string, line: number): void {
   names.used.set(name, uses);
 }
 
-function checkStylesheet(file: string, root: Root, names: Names, findings: Finding[]): void {
+/** `firstLine` is where the CSS starts in its file. */
+function checkStylesheet(file: string, root: Root, names: Names, findings: Finding[], firstLine = 1): void {
   const isTokenFile = file === TOKEN_STYLESHEET;
+  const lineOf = (node: postcss.Node) => (node.source?.start?.line ?? 1) + firstLine - 1;
   root.walkAtRules("media", (rule) => {
     if (!checkMedia(rule.params)) {
-      findings.push({ rule: "breakpoint", file, line: rule.source?.start?.line ?? 0, sample: `@media ${rule.params}` });
+      findings.push({ rule: "breakpoint", file, line: lineOf(rule), sample: `@media ${rule.params}` });
     }
   });
   root.walkDecls((declaration) => {
     const { prop, value } = declaration;
-    const line = declaration.source?.start?.line ?? 0;
+    const line = lineOf(declaration);
     const parent = declaration.parent;
     // Font-face descriptors describe the font files themselves.
     if (parent?.type === "atrule" && (parent as postcss.AtRule).name === "font-face") return;
@@ -191,14 +195,37 @@ const UNITLESS = new Set(["font-weight", "line-height", "opacity", "z-index", "f
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const SVG_COLOR_ATTRIBUTES = new Set(["fill", "stroke", "color", "stopColor", "floodColor"]);
 
+/** Font keys mean type wherever they appear, so any object holding one is checked. */
+const FONT_KEY = /^(?:font(?:Size|Family|Weight)?|lineHeight|letterSpacing)$/;
+
+/** The expression inside parentheses, `as`, `satisfies`, and `!`. */
+function unwrap(node: ts.Expression): ts.Expression {
+  return ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node)
+    ? unwrap(node.expression)
+    : node;
+}
+
+/** Every expression `node` can evaluate to: both sides of `?:`, `&&`, `||`, and `??`. */
+function branches(node: ts.Expression): ts.Expression[] {
+  const inner = unwrap(node);
+  if (ts.isConditionalExpression(inner)) return [...branches(inner.whenTrue), ...branches(inner.whenFalse)];
+  if (
+    ts.isBinaryExpression(inner) &&
+    [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(inner.operatorToken.kind)
+  ) {
+    return [...branches(inner.left), ...branches(inner.right)];
+  }
+  return [inner];
+}
+
 /** The literal a style prop holds, or null when it is computed at runtime. */
-function staticValue(node: ts.Expression): string | number | null {
+function staticValue(expression: ts.Expression): string | number | null {
+  const node = unwrap(expression);
   if (ts.isStringLiteralLike(node)) return node.text;
   if (ts.isNumericLiteral(node)) return Number(node.text);
   if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(node.operand)) {
     return -Number(node.operand.text);
   }
-  if (ts.isAsExpression(node) || ts.isParenthesizedExpression(node)) return staticValue(node.expression);
   return null;
 }
 
@@ -210,57 +237,184 @@ function propertyName(property: ts.ObjectLiteralElementLike): string | null {
   return typeof key === "string" ? key : null;
 }
 
+type FunctionNode = ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration | ts.MethodDeclaration;
+const isFunctionNode = (node: ts.Node): node is FunctionNode =>
+  ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node);
+
+function returnedExpressions(node: FunctionNode): ts.Expression[] {
+  if (!node.body) return [];
+  if (!ts.isBlock(node.body)) return [node.body];
+  const found: ts.Expression[] = [];
+  const walk = (inner: ts.Node): void => {
+    if (isFunctionNode(inner)) return;
+    if (ts.isReturnStatement(inner) && inner.expression) found.push(inner.expression);
+    ts.forEachChild(inner, walk);
+  };
+  walk(node.body);
+  return found;
+}
+
+/**
+ * Follows names to their declarations in the same file, so a style object is
+ * found however it reaches `style=`. Scopes are ignored: every declaration
+ * with the name counts.
+ */
+class LocalNames {
+  private readonly values = new Map<string, (ts.Expression | FunctionNode)[]>();
+
+  constructor(source: ts.SourceFile) {
+    const collect = (node: ts.Node): void => {
+      const value = ts.isVariableDeclaration(node) ? node.initializer : ts.isFunctionDeclaration(node) ? node : undefined;
+      const name = ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) ? node.name : undefined;
+      if (value && name && ts.isIdentifier(name)) this.values.set(name.text, [...(this.values.get(name.text) ?? []), value]);
+      ts.forEachChild(node, collect);
+    };
+    collect(source);
+  }
+
+  /** What `start` can evaluate to, with names, calls, and members followed. */
+  resolve(start: ts.Expression | FunctionNode): ts.Node[] {
+    const seen = new Set<ts.Node>();
+    const follow = (node: ts.Expression | FunctionNode): ts.Node[] => {
+      if (seen.has(node)) return [];
+      seen.add(node);
+      if (isFunctionNode(node)) return [node];
+      return branches(node).flatMap((value): ts.Node[] => {
+        if (ts.isIdentifier(value)) return (this.values.get(value.text) ?? []).flatMap(follow);
+        if (ts.isCallExpression(value)) {
+          // A local helper, or a callback as in useMemo(() => ({ … })).
+          return [value.expression, ...value.arguments.filter((argument) => isFunctionNode(argument))]
+            .flatMap(follow)
+            .filter(isFunctionNode)
+            .flatMap(returnedExpressions)
+            .flatMap(follow);
+        }
+        if (ts.isPropertyAccessExpression(value) || ts.isElementAccessExpression(value)) {
+          const key = ts.isPropertyAccessExpression(value) ? value.name.text : staticValue(value.argumentExpression);
+          return follow(value.expression)
+            .filter(ts.isObjectLiteralExpression)
+            .flatMap((object) => object.properties)
+            .filter(ts.isPropertyAssignment)
+            // A computed key can pick any member.
+            .filter((property) => key === null || propertyName(property) === String(key))
+            .flatMap((property) => follow(property.initializer));
+        }
+        return [value];
+      });
+    };
+    return follow(start);
+  }
+}
+
+/** CSS text held by a string or template, with each `${…}` left as a comment. */
+function cssText(node: ts.Node): string | null {
+  if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) return node.text;
+  if (ts.isTemplateExpression(node)) {
+    return node.head.text + node.templateSpans.map((span) => COMPUTED + span.literal.text).join("");
+  }
+  return null;
+}
+
+/** The strings a `<style>` element renders. Raw-HTML sinks need a reviewed entry elsewhere, so only children count. */
+function styleElementText(node: ts.JsxElement, locals: LocalNames): ts.Node[] {
+  return node.children
+    .flatMap((child) => (ts.isJsxExpression(child) ? (child.expression ? locals.resolve(child.expression) : []) : [child]))
+    .filter((candidate) => cssText(candidate) !== null);
+}
+
 function checkSource(file: string, text: string, names: Names, findings: Finding[]): void {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const lineOf = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const isCatalogue = CATALOGUE_FILES.some((pattern) => pattern.test(file));
   const colorExempt = RAW_COLOR_EXEMPT.some((pattern) => pattern.test(file));
+  // Such a file passes bare names to getPropertyValue, often through a helper.
+  const readsByName = /\.getPropertyValue\(/.test(text);
+  const locals = new LocalNames(source);
   const report = (rule: RuleId, node: ts.Node, sample: string) => {
     if (rule === "raw-color" && colorExempt) return;
     findings.push({ rule, file, line: lineOf(node), sample: sample.replace(/\s+/g, " ").slice(0, 120) });
   };
 
-  const checkStyleObject = (object: ts.ObjectLiteralExpression): boolean => {
-    let hasStatic = false;
-    for (const property of object.properties) {
-      const name = propertyName(property);
-      if (!name || name.startsWith("--") || !ts.isPropertyAssignment(property)) continue;
-      const literals = ts.isConditionalExpression(property.initializer)
-        ? [property.initializer.whenTrue, property.initializer.whenFalse]
-        : [property.initializer];
-      for (const literal of literals) {
-        const value = staticValue(literal);
-        if (value === null) continue;
-        if (literal === property.initializer) hasStatic = true;
-        const css = kebab(name);
-        const written = typeof value === "number" && value !== 0 && !UNITLESS.has(css) ? `${value}px` : String(value);
-        for (const rule of checkDeclaration(css, written)) {
-          // Raw colours are reported once, by the string scan below.
-          if (rule === "raw-color" && COLOR_LITERAL.test(written)) continue;
-          report(rule, property, `${name}: ${written}`);
-        }
+  const checkProperty = (property: ts.PropertyAssignment, name: string): void => {
+    for (const literal of branches(property.initializer)) {
+      const value = staticValue(literal);
+      if (value === null) continue;
+      const css = kebab(name);
+      const written = typeof value === "number" && value !== 0 && !UNITLESS.has(css) ? `${value}px` : String(value);
+      for (const rule of checkDeclaration(css, written)) {
+        // Raw colours are reported once, by the string scan below.
+        if (rule === "raw-color" && COLOR_LITERAL.test(written)) continue;
+        report(rule, property, `${name}: ${written}`);
       }
     }
-    return hasStatic;
   };
 
+  /** Checked objects, and whether each holds a value fixed at build time. */
+  const styleObjects = new Map<ts.ObjectLiteralExpression, boolean>();
+  const checkStyleObject = (object: ts.ObjectLiteralExpression): boolean => {
+    const known = styleObjects.get(object);
+    if (known !== undefined) return known;
+    let hasStatic = false;
+    styleObjects.set(object, hasStatic);
+    for (const property of object.properties) {
+      if (ts.isSpreadAssignment(property)) {
+        if (checkStyleExpression(property.expression)) hasStatic = true;
+        continue;
+      }
+      const name = propertyName(property);
+      if (!name || name.startsWith("--") || !ts.isPropertyAssignment(property)) continue;
+      if (staticValue(property.initializer) !== null) hasStatic = true;
+      checkProperty(property, name);
+    }
+    styleObjects.set(object, hasStatic);
+    return hasStatic;
+  };
+  const checkStyleExpression = (expression: ts.Expression | FunctionNode): boolean =>
+    locals
+      .resolve(expression)
+      .flatMap((node) => (isFunctionNode(node) ? returnedExpressions(node).flatMap((value) => locals.resolve(value)) : [node]))
+      .filter(ts.isObjectLiteralExpression)
+      .map(checkStyleObject)
+      .includes(true);
+
+  const isStyleType = (type: ts.TypeNode | undefined) => /CSSProperties/.test(type?.getText(source) ?? "");
+  const checkNestedObjects = (node: ts.Node): void => {
+    if (ts.isObjectLiteralExpression(node)) checkStyleObject(node);
+    ts.forEachChild(node, checkNestedObjects);
+  };
+
+  const styleElementNodes = new Set<ts.Node>();
+  const checkStyleElements = (node: ts.Node): void => {
+    if (ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === "style") {
+      for (const textNode of styleElementText(node, locals)) {
+        if (styleElementNodes.has(textNode)) continue;
+        styleElementNodes.add(textNode);
+        const firstLine = source.getLineAndCharacterOfPosition(textNode.getStart(source, false)).line + 1;
+        checkStylesheet(file, postcss.parse(cssText(textNode)!, { from: file }), names, findings, firstLine);
+      }
+    }
+    ts.forEachChild(node, checkStyleElements);
+  };
+  checkStyleElements(source);
+
+  const fontObjects: ts.ObjectLiteralExpression[] = [];
   const visit = (node: ts.Node): void => {
+    if (styleElementNodes.has(node)) return;
     if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
       const expression = node.initializer && ts.isJsxExpression(node.initializer) ? node.initializer.expression : undefined;
-      if (node.name.text === "style" && expression && ts.isObjectLiteralExpression(expression)) {
-        if (checkStyleObject(expression)) report("inline-style", node, node.getText(source));
+      if (/^style$|Style$/.test(node.name.text) && expression) {
+        if (checkStyleExpression(expression)) report("inline-style", node, node.getText(source));
       }
       if (SVG_COLOR_ATTRIBUTES.has(node.name.text) && node.initializer && ts.isStringLiteral(node.initializer)) {
         if (NAMED_COLORS.has(node.initializer.text.toLowerCase())) report("raw-color", node, node.getText(source));
       }
     }
-    if (ts.isVariableDeclaration(node) && node.initializer && /CSSProperties/.test(node.type?.getText(source) ?? "")) {
-      const walkObjects = (inner: ts.Node): void => {
-        if (ts.isObjectLiteralExpression(inner)) checkStyleObject(inner);
-        ts.forEachChild(inner, walkObjects);
-      };
-      walkObjects(node.initializer);
+    if ((ts.isVariableDeclaration(node) || ts.isParameter(node)) && node.initializer && isStyleType(node.type)) {
+      checkNestedObjects(node.initializer);
     }
+    if ((ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) && isStyleType(node.type)) checkNestedObjects(node.expression);
+    if (isFunctionNode(node) && isStyleType(node.type)) checkStyleExpression(node);
+    if (ts.isObjectLiteralExpression(node)) fontObjects.push(node);
     if (ts.isPropertyAssignment(node) && propertyName(node)?.startsWith("--")) {
       const name = propertyName(node)!;
       if (!names.defined.has(name)) names.defined.set(name, { file, line: lineOf(node) });
@@ -281,10 +435,11 @@ function checkSource(file: string, text: string, names: Names, findings: Finding
         const whole = ts.isStringLiteralLike(node) || ts.isTemplateTail(node) || !literal.endsWith(name);
         if (whole && !isCatalogue) noteUse(names, name, file, lineOf(node));
       }
-      // Read by name, as in getPropertyValue("--x"). Command-line flags look
-      // the same, so a bare name proves use but never an undefined token.
+      // Command-line flags look like token names. A bare name always proves
+      // use, but only a file that reads properties by name can break one.
       if (/^--[\w-]+$/.test(literal) && !isCatalogue && !ts.isPropertyAssignment(node.parent)) {
-        names.mentioned.add(literal);
+        if (readsByName) noteUse(names, literal, file, lineOf(node));
+        else names.mentioned.add(literal);
       }
       if (COLOR_LITERAL.test(literal) && !/^#[\w-]*$/.test(literal.replace(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i, "hex"))) {
         report("raw-color", node, literal);
@@ -294,10 +449,23 @@ function checkSource(file: string, text: string, names: Names, findings: Finding
           report("color-space", node, literal);
         }
       }
+      // CSS written into a string, as in cssText or an HTML fragment.
+      for (const [sample, property, value] of literal.matchAll(/(?<![\w-])(font-size|font-family)\s*:\s*([^;}<]+)/g)) {
+        for (const rule of checkDeclaration(property, value)) report(rule, node, sample);
+      }
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
+
+  // Every style object is known by now; what is left is type set elsewhere.
+  for (const object of fontObjects) {
+    if (styleObjects.has(object)) continue;
+    for (const property of object.properties) {
+      const name = propertyName(property);
+      if (name && FONT_KEY.test(name) && ts.isPropertyAssignment(property)) checkProperty(property, name);
+    }
+  }
 }
 
 /* ── Whole-system rules ─────────────────────────────────────────── */

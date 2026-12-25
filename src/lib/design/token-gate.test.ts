@@ -93,6 +93,71 @@ for (const [sample, rule] of BAD_TSX) {
   });
 }
 
+/* A style object counts however it reaches the element. */
+const BAD_MODULES: [code: string, rule: RuleId][] = [
+  ["const s = { fontSize: 11 }; export const A = () => <p style={s} />;", "raw-font-size"],
+  ["const s = { padding: 13 }; export const A = () => <p style={s} />;", "raw-spacing"],
+  ['const s = { display: "flex" }; export const A = () => <p style={s} />;', "inline-style"],
+  ["const s = { title: { padding: 13 } }; export const A = () => <p style={s.title} />;", "raw-spacing"],
+  ["const s = { title: { padding: 13 } }; export const A = ({ k }) => <p style={s[k]} />;", "raw-spacing"],
+  ["const s = { padding: 13 }; export const A = ({ w }) => <p style={{ ...s, width: w }} />;", "raw-spacing"],
+  ["export const A = ({ open }) => <p style={open ? { fontSize: 11 } : undefined} />;", "raw-font-size"],
+  ["export const A = ({ open }) => <p style={open && { padding: 13 }} />;", "raw-spacing"],
+  ["export const A = ({ a, b }) => <p style={{ padding: a ? 0 : b ? 13 : 0 }} />;", "raw-spacing"],
+  ["export const A = () => <p style={{ fontSize: 11 } as React.CSSProperties} />;", "raw-font-size"],
+  ["export const A = () => <p style={({ padding: 13 } satisfies React.CSSProperties)} />;", "raw-spacing"],
+  ["export const s = { padding: 13 } satisfies React.CSSProperties;", "raw-spacing"],
+  ["export const s = { a: { padding: 13 } } as Record<string, CSSProperties>;", "raw-spacing"],
+  ["export function s(): React.CSSProperties { return { padding: 13 }; }", "raw-spacing"],
+  ["export const s = (): CSSProperties => ({ padding: 13 });", "raw-spacing"],
+  ["const s = (on) => { if (on) return { padding: 13 }; return {}; }; export const A = () => <p style={s(1)} />;", "raw-spacing"],
+  ["export const A = () => { const s = useMemo(() => ({ padding: 13 }), []); return <p style={s} />; };", "raw-spacing"],
+  ["export const A = () => <Tooltip triggerStyle={{ padding: 13 }} />;", "raw-spacing"],
+  // Nothing in this file says the object is a style, but type sizes are.
+  ["export const label = { fontSize: 11 };", "raw-font-size"],
+  ['export const label = { fontFamily: "Georgia" };', "raw-font-family"],
+  ["export const A = () => <style>{`.a{font-size:11px}`}</style>;", "raw-font-size"],
+  ["export const A = () => <style>{`.a{font-family:Georgia}`}</style>;", "raw-font-family"],
+  ["export const A = () => <style>{`.a{color:#fff}`}</style>;", "raw-color"],
+  ["export const A = () => <style>{`@media (max-width: 733px) { .a { margin: 0; } }`}</style>;", "breakpoint"],
+  ["export const A = ({ c }) => <style>{`.${c} { width: ${c}px; padding: 13px; }`}</style>;", "raw-spacing"],
+  ["const css = `.a{padding:13px}`; export const A = () => <style>{css}</style>;", "raw-spacing"],
+  ['export const paint = (node) => { node.style.cssText = "font-size: 11px"; };', "raw-font-size"],
+];
+for (const [code, rule] of BAD_MODULES) {
+  test(`${rule}: ${code}`, () => {
+    const found = rulesFor({ "src/components/Bad.tsx": code }).filter((candidate) => candidate === rule);
+    assert.deepEqual(found, [rule], "reported exactly once");
+  });
+}
+
+test("a <style> finding points at its line in the component", () => {
+  const code = "export const A = () => (\n  <style>{`\n    .a { color: red; }\n    .b { padding: 13px; }\n  `}</style>\n);";
+  assert.deepEqual(
+    gate({ "src/components/Bad.tsx": code }).map(({ rule, line }) => [rule, line]),
+    [["raw-color", 3], ["raw-spacing", 4]],
+  );
+});
+
+test("computed values and token reads pass in every shape", () => {
+  const code = `
+    const s = { fontSize: "var(--text-12)", padding: "var(--space-3)" } satisfies React.CSSProperties;
+    const chart = { padding: 13, margin: { top: 7 } };
+    export const read = ({ size, c }) => [chart, { fontSize: size }, <style>{\`.\${c} { width: \${size}px; color: var(--gov-\${c}); }\`}</style>, s];
+  `;
+  assert.deepEqual(gate({ "src/components/Ok.tsx": code }), []);
+});
+
+test("a token read by name from script must exist", () => {
+  const read = (name: string) => `
+    const readVar = (root, name) => getComputedStyle(root).getPropertyValue(name);
+    export const colour = (root) => readVar(root, "${name}");
+  `;
+  assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--color-bg") }), ["undefined-token"]);
+  assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--color-text-primary") }), []);
+  assert.deepEqual(rulesFor({ "src/lib/cli.ts": 'export const dry = process.argv.includes("--dry-run");' }), []);
+});
+
 test("runtime values and component-scoped variables are not inline styles", () => {
   const tsx = "export const Bar = ({ w }) => <i style={{ [\"--bar-width\" as string]: `${w}%` }} className=\"bar\" />;";
   assert.deepEqual(gate({ "src/components/Bar.tsx": tsx, "src/components/bar.css": ".bar { width: var(--bar-width); }" }), []);
