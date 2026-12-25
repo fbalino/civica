@@ -94,7 +94,7 @@ function readModule(
   const mentions = new Map<string, number>();
   const namedFiles = new Set<string>();
 
-  const use = (specifier: string, names: readonly string[]) => {
+  const recordUse = (specifier: string, names: readonly string[]) => {
     const target = resolve(file, specifier);
     if (!target) return;
     const known = imports.get(target) ?? new Set<string>();
@@ -106,7 +106,7 @@ function readModule(
     if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
       const clause = statement.importClause;
       const bindings = clause?.namedBindings;
-      use(statement.moduleSpecifier.text, [
+      recordUse(statement.moduleSpecifier.text, [
         ...(clause?.name ? ["default"] : []),
         ...(bindings && ts.isNamespaceImport(bindings) ? ["*"] : []),
         ...(bindings && ts.isNamedImports(bindings)
@@ -118,7 +118,7 @@ function readModule(
       const named = clause && ts.isNamedExports(clause) ? clause.elements : [];
       exported.push(...named.map((element) => element.name.text));
       if (statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)) {
-        use(
+        recordUse(
           statement.moduleSpecifier.text,
           named.length > 0
             ? named.map((element) => (element.propertyName ?? element.name).text)
@@ -158,13 +158,13 @@ function readModule(
     if (ts.isCallExpression(node) && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
       const callee = node.expression;
       if (callee.kind === ts.SyntaxKind.ImportKeyword || callee.getText(tree) === "require") {
-        use(node.arguments[0].text, ["*"]);
+        recordUse(node.arguments[0].text, ["*"]);
       }
     }
     // typeof import("./module") and import("./module").Name
     if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
       const literal = node.argument.literal;
-      if (ts.isStringLiteral(literal)) use(literal.text, [node.qualifier?.getText(tree) ?? "*"]);
+      if (ts.isStringLiteral(literal)) recordUse(literal.text, [node.qualifier?.getText(tree) ?? "*"]);
     }
     // new URL("./module.ts", import.meta.url), loaded in a child process
     if (
@@ -173,7 +173,7 @@ function readModule(
       node.arguments?.[0] &&
       ts.isStringLiteralLike(node.arguments[0])
     ) {
-      use(node.arguments[0].text, ["*"]);
+      recordUse(node.arguments[0].text, ["*"]);
     }
     ts.forEachChild(node, visit);
   };

@@ -15,6 +15,7 @@ import { civicaIndex, disputeSla, pulse } from "@/lib/content/site-state";
 import { dimensionColorVar } from "@/lib/ci/dimension-colors";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -90,13 +91,6 @@ const DIMENSIONS: DimensionRow[] = civicaIndex.dimensions.map((d) => ({
   ...DIMENSION_PRESENTATION[d.id],
 }));
 
-function formatDate(d: Date | string): string {
-  return new Date(d).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-  });
-}
-
 export default async function MethodologyPage() {
   let methodology: Awaited<ReturnType<typeof getCIMethodology>> | null = null;
   try {
@@ -108,7 +102,7 @@ export default async function MethodologyPage() {
   }
 
   const lastRevision = methodology?.publishedAt
-    ? formatDate(methodology.publishedAt)
+    ? formatPublicDate(methodology.publishedAt, "month")
     : civicaIndex.lastRevision;
   const pc1VariancePct = (civicaIndex.pca.pc1VarianceExplained * 100).toFixed(
     1,

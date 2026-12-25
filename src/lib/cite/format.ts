@@ -17,6 +17,8 @@
  *                    "Retrieved"/"Accessed" line + BibTeX `urldate`.
  */
 
+import { formatPublicDate } from "@/lib/i18n/presentation";
+
 export interface CiteInput {
   /** Country (or org / page subject) being cited. */
   subject: string;
@@ -24,7 +26,7 @@ export interface CiteInput {
   pageTitle: string;
   /** Canonical URL for the page (includes tab). */
   url: string;
-  /** Access date (Date object — "today" at render time). Drives the
+  /** Access date (Date object — the reader's day). Drives the
    *  "Retrieved"/"Accessed" line and the BibTeX `urldate` ONLY — i.e.
    *  when the *reader* loaded the page, not when the data is from. */
   accessedAt: Date;
@@ -43,26 +45,25 @@ export interface CiteInput {
 const SITE_TITLE = "Civica Atlas";
 const PUBLISHER = "Civica";
 
-function formatLongDate(d: Date): string {
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+/** The reader's own calendar day, as "2026-04-28". */
+function accessDay(input: CiteInput): string {
+  const d = input.accessedAt;
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function formatShortDate(d: Date): string {
-  // ISO-ish "2026-04-28" — used inside BibTeX urldate.
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+/**
+ * The data's year. Vintages are UTC dates: read in local time, a January 1
+ * vintage would be cited as the year before by every reader in the Americas.
+ */
+function dataYear(input: CiteInput): number | null {
+  return input.dataDate ? input.dataDate.getUTCFullYear() : null;
 }
 
 /** Publication-year token — the data vintage's year, or "nd" when no
  *  data date is known. Never the access (today) year. */
 function pubYearKey(input: CiteInput): string {
-  return input.dataDate ? String(input.dataDate.getFullYear()) : "nd";
+  return String(dataYear(input) ?? "nd");
 }
 
 /** Slug-safe BibTeX key from the subject + tab + data-vintage year. */
@@ -80,8 +81,8 @@ export function formatAPA(input: CiteInput): string {
   //   Retrieved Month Day, Year, from URL
   // The "(year)" is the DATA vintage (or "n.d."), never today; the
   // "Retrieved …" date is the access date.
-  const year = input.dataDate ? input.dataDate.getFullYear() : "n.d.";
-  return `${PUBLISHER}. (${year}). ${input.subject}: ${input.pageTitle}. ${SITE_TITLE}. Retrieved ${formatLongDate(input.accessedAt)}, from ${input.url}`;
+  const year = dataYear(input) ?? "n.d.";
+  return `${PUBLISHER}. (${year}). ${input.subject}: ${input.pageTitle}. ${SITE_TITLE}. Retrieved ${formatPublicDate(accessDay(input), "long")}, from ${input.url}`;
 }
 
 export function formatBibTeX(input: CiteInput): string {
@@ -96,13 +97,12 @@ export function formatBibTeX(input: CiteInput): string {
     `  title        = {${input.subject}: ${input.pageTitle}},`,
     `  author       = {{${PUBLISHER}}},`,
   ];
-  if (input.dataDate) {
-    lines.push(`  year         = {${input.dataDate.getFullYear()}},`);
-  }
+  const year = dataYear(input);
+  if (year !== null) lines.push(`  year         = {${year}},`);
   lines.push(
     `  publisher    = {{${SITE_TITLE}}},`,
     `  url          = {${input.url}},`,
-    `  urldate      = {${formatShortDate(input.accessedAt)}},`,
+    `  urldate      = {${accessDay(input)}},`,
   );
   if (note) lines.push(`  note         = {${note}},`);
   lines.push(`}`);
@@ -116,8 +116,9 @@ export function formatChicago(input: CiteInput): string {
   // The year after the publisher is the DATA vintage (or "n.d."); the
   // access date follows "Accessed". "n.d." already carries its own
   // terminal period, so don't append a second one.
-  const yearSeg = input.dataDate ? `${input.dataDate.getFullYear()}.` : "n.d.";
-  return `${PUBLISHER}. ${yearSeg} "${input.subject}: ${input.pageTitle}." ${SITE_TITLE}. Accessed ${formatLongDate(input.accessedAt)}. ${input.url}.`;
+  const year = dataYear(input);
+  const yearSeg = year === null ? "n.d." : `${year}.`;
+  return `${PUBLISHER}. ${yearSeg} "${input.subject}: ${input.pageTitle}." ${SITE_TITLE}. Accessed ${formatPublicDate(accessDay(input), "long")}. ${input.url}.`;
 }
 
 /**
@@ -140,12 +141,12 @@ export function formatJSON(input: CiteInput): string {
     "container-title": SITE_TITLE,
     publisher: PUBLISHER,
     URL: input.url,
-    accessed: formatShortDate(input.accessedAt),
+    accessed: accessDay(input),
   };
   // Only stamp an issued date when the data's vintage is actually known —
   // never default to today on a citability-first reference work.
   if (input.dataDate) {
-    record.issued = formatShortDate(input.dataDate);
+    record.issued = input.dataDate.toISOString().slice(0, 10);
   }
   if (input.sourceNames && input.sourceNames.length > 0) {
     record.source = input.sourceNames;

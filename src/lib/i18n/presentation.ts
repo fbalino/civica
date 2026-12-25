@@ -30,15 +30,39 @@ function publicDate(value: Date | string): Date {
     : new Date(value);
 }
 
+const DAY = { year: "numeric", month: "short", day: "numeric" } as const;
+
+const PUBLIC_DATE_STYLES = {
+  /** Jul 8, 2026 */
+  short: DAY,
+  /** July 8, 2026 */
+  long: { ...DAY, month: "long" },
+  /** Jul 2026 */
+  month: { year: "numeric", month: "short" },
+  /** Jul 8, 2026, 02:05 PM UTC */
+  dateTime: {
+    ...DAY,
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short",
+  },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+/**
+ * Every date the site prints. Dates are UTC: the server and every reader see
+ * the same day, and a date-only value never slips to the day before for
+ * readers west of Greenwich. A clock time carries its "UTC" label. The one
+ * exception is the day a reader opened a citation, which is their own.
+ */
 export function formatPublicDate(
   value: Date | string,
-  options: Intl.DateTimeFormatOptions,
+  style: keyof typeof PUBLIC_DATE_STYLES | Intl.DateTimeFormatOptions,
 ): string {
   const date = publicDate(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
   return new Intl.DateTimeFormat(PUBLIC_PRESENTATION_LOCALE, {
     timeZone: "UTC",
-    ...options,
+    ...(typeof style === "string" ? PUBLIC_DATE_STYLES[style] : style),
   }).format(date);
 }
 

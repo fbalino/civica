@@ -8,6 +8,7 @@ import { Chip } from "@/components/editorial/Pill";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
 import { db } from "@/lib/db";
 import { correctionLog } from "@/lib/db/schema";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Atlas corrections — Civica admin",
@@ -206,9 +207,7 @@ export default async function AtlasCorrectionsQueue({
                       </Chip>
                     </td>
                     <td>
-                      {row.submittedAt.toLocaleDateString("en", {
-                        dateStyle: "medium",
-                      })}
+                      {formatPublicDate(row.submittedAt, "short")}
                     </td>
                   </AdminRow>
                 );

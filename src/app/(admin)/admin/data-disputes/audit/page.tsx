@@ -15,6 +15,7 @@ import {
   getAuditTimeline,
   AUDIT_ACTION_FILTER_LABELS,
 } from "@/lib/factbook/reconcile/dispute-audit-log";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Disputes audit log — Civica admin",
@@ -65,18 +66,6 @@ function FilterChip({
       {children}
     </Link>
   );
-}
-
-function formatDateTime(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 function actionVariant(
@@ -217,7 +206,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
           {rows.map((row) => (
             <li key={row.id} className="admin-timeline-item">
               <div className="admin-timeline-meta">
-                <span>{formatDateTime(row.createdAt)}</span>
+                <span>{formatPublicDate(row.createdAt, "dateTime")}</span>
                 <span className="admin-timeline-actor">{row.actorId}</span>
                 <Chip variant={actionVariant(row.action)}>
                   {AUDIT_ACTION_FILTER_LABELS[row.action] ?? row.action}

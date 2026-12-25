@@ -16,6 +16,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { contactSubmissions } from "@/lib/db/schema";
 import { Chip } from "@/components/editorial/Pill";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Message detail — Civica admin",
@@ -39,18 +40,6 @@ const STATUS_VARIANT: Record<Status, "neutral" | "accent" | "success"> = {
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-function formatDateTime(value: Date | string): string {
-  const dt = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  return dt.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 export default async function MessageDetailPage({ params }: PageProps) {
@@ -87,7 +76,7 @@ export default async function MessageDetailPage({ params }: PageProps) {
             {STATUS_LABELS[msgStatus]}
           </Chip>
           <span className="admin-meta-sep">·</span>
-          <span>Received {formatDateTime(msg.createdAt)}</span>
+          <span>Received {formatPublicDate(msg.createdAt, "dateTime")}</span>
         </p>
       </header>
 

@@ -19,6 +19,7 @@ import { advisoryApplications } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Advisory applications — Civica admin",
@@ -53,16 +54,6 @@ function buildHref(status: Status | undefined, page: number): string {
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
   return qs ? `?${qs}` : "/admin/advisory-applications";
-}
-
-function formatDate(value: Date | string): string {
-  const dt = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function FilterChip({
@@ -199,7 +190,7 @@ export default async function AdvisoryApplicationsQueuePage({
                       </Chip>
                     </td>
                     <td className="num admin-cell-date">
-                      {formatDate(app.createdAt)}
+                      {formatPublicDate(app.createdAt, "short")}
                     </td>
                   </AdminRow>
                 );

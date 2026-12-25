@@ -19,6 +19,7 @@ import {
 } from "./fact-evidence-summary";
 import { formatPublisherDate, storedPublisherDate } from "./publisher-date";
 import type { FactRow, ResolverOutput } from "./types";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 /**
  * The compact, always-rendered handle for a reconciled value: enough to draw
@@ -131,10 +132,7 @@ function formatAsOf(row: FactRow): string {
     return `${formatPublisherDate(publisherDate)} (${publisherDate.precision} precision)`;
   }
   if (row.asOf) {
-    return new Date(row.asOf).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-    });
+    return formatPublicDate(row.asOf, "month");
   }
   if (row.factYear) return String(row.factYear);
   return "—";

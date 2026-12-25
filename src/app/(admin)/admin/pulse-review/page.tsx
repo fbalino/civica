@@ -8,6 +8,7 @@ import { getPulseReviewQueue } from "@/lib/db/queries-pulse-review";
 import { PULSE_DIMENSIONS, type PulseDimension } from "@/lib/pulse/v2/types";
 import { loadPulseSourceCoverageReport } from "@/lib/pulse/v2/source-coverage";
 import { loadPulseReviewSlaReport } from "@/lib/pulse/v2/review-sla-store";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Pulse review queue — Civica admin",
@@ -87,25 +88,8 @@ function FilterChip({
   );
 }
 
-function formatDate(d: string): string {
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 function formatTimestamp(value: string | null): string {
-  if (!value) return "Not observed";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  return value ? formatPublicDate(value, "dateTime") : "Not observed";
 }
 
 function formatAge(from: string, to: string): string {
@@ -459,7 +443,7 @@ export default async function PulseReviewQueuePage({
                     </Chip>
                     <span className="admin-row-secondary">
                       {formatAge(event.queuedAt, sla.generatedAt)} old · due{" "}
-                      {formatDate(event.dueAt)}
+                      {formatPublicDate(event.dueAt, "short")}
                       {event.exceptionActive ? " · exception active" : ""}
                     </span>
                   </td>

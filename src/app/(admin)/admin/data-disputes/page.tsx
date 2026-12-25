@@ -32,6 +32,7 @@ import {
   type SeverityBucket,
   type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-severity";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Data disputes queue — Civica admin",
@@ -127,16 +128,6 @@ function FilterChip({
       {children}
     </Link>
   );
-}
-
-function formatDate(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function severityBadgeVariant(score: SeverityScore) {
@@ -487,7 +478,7 @@ export default async function DataDisputesQueuePage({
                       )}
                     </td>
                     <td className="num admin-cell-date">
-                      {formatDate(lead.createdAt)}
+                      {formatPublicDate(lead.createdAt, "short")}
                     </td>
                   </AdminRow>
                 );

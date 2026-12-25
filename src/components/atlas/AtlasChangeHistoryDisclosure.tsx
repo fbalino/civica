@@ -10,6 +10,7 @@ import type {
   AtlasEntityChangeHistoryDocument,
   AtlasHistoryEntityType,
 } from "@/lib/atlas/change-history";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 const PAGE_SIZE = 5;
 
@@ -191,9 +192,7 @@ export function AtlasChangeHistoryDisclosure({
                     {CHANGE_KIND_LABELS[event.changeKind]}
                   </Chip>
                   <time dateTime={event.recordedAt}>
-                    {new Intl.DateTimeFormat("en", {
-                      dateStyle: "medium",
-                    }).format(new Date(event.recordedAt))}
+                    {formatPublicDate(event.recordedAt, "short")}
                   </time>
                 </div>
                 <h5>{event.reason}</h5>

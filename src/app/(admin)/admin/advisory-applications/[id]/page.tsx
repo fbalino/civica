@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { advisoryApplications } from "@/lib/db/schema";
 import { Chip } from "@/components/editorial/Pill";
 import { advisoryApplicationRetentionDeadline } from "@/lib/research/advisory-application";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Application detail — Civica admin",
@@ -40,16 +41,6 @@ const STATUS_VARIANT: Record<Status, "neutral" | "accent" | "success" | "warn"> 
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-function formatDate(value: Date | string): string {
-  const dt = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function isHttpUrl(value: string): boolean {
@@ -95,9 +86,9 @@ export default async function AdvisoryApplicationDetailPage({
           </Chip>
           <Chip>{app.expertiseArea}</Chip>
           <span className="admin-meta-sep">·</span>
-          <span>Received {formatDate(app.createdAt)}</span>
+          <span>Received {formatPublicDate(app.createdAt, "short")}</span>
           <span className="admin-meta-sep">·</span>
-          <span>Delete by {formatDate(advisoryApplicationRetentionDeadline(new Date(app.createdAt)))}</span>
+          <span>Delete by {formatPublicDate(advisoryApplicationRetentionDeadline(new Date(app.createdAt)), "short")}</span>
         </p>
       </header>
 

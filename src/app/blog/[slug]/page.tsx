@@ -20,6 +20,7 @@ import { ShareButtons } from "@/components/blog/ShareButtons";
 import { withOg } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildArticle } from "@/lib/seo/jsonld";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 const SITE_URL = "https://civicaatlas.org";
 
@@ -77,14 +78,6 @@ function categoryTone(tag: string | undefined): string {
     default:
       return "editorial-chip--accent";
   }
-}
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 }
 
 /** Flatten React children to plain text (for detecting placeholder blockquotes). */
@@ -386,7 +379,7 @@ export default async function BlogPostPage({
                   By <strong>{post.author}</strong>
                 </span>
                 <span className="post-byline-dot" />
-                <span>{formatDate(post.date)}</span>
+                <span>{formatPublicDate(post.date, "long")}</span>
                 <span className="post-byline-dot" />
                 <span>{readTime} min read</span>
               </div>

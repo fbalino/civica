@@ -16,6 +16,7 @@ import {
 } from "@/lib/db/queries-backtest";
 import { pulse } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -53,16 +54,6 @@ const VERDICT_LABEL: Record<string, string> = {
   partial: "Partial",
   fail: "Fail",
 };
-
-function formatDate(d: string): string {
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 /** SVG sparkline of the trajectory for one dimension. The −30 through +90
  *  highlight band makes the verdict window obvious. */
@@ -227,7 +218,7 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
           ) : (
             <Pill>Not yet run</Pill>
           )}
-          <Pill>{formatDate(caseRow.eventDate)}</Pill>
+          <Pill>{formatPublicDate(caseRow.eventDate, "short")}</Pill>
         </div>
       </header>
 
@@ -389,7 +380,7 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
             marginTop: 8,
           }}
         >
-          Last ran {formatDate(caseRow.latest.ranAt)}
+          Last ran {formatPublicDate(caseRow.latest.ranAt, "short")}
         </p>
       ) : null}
     </Reveal>
@@ -486,7 +477,7 @@ export default async function BacktestReportPage() {
               <td>Last diagnostic run</td>
               <td className="editorial-td-num">
                 {stats.lastRunAt
-                  ? formatDate(stats.lastRunAt)
+                  ? formatPublicDate(stats.lastRunAt, "short")
                   : "(never)"}
               </td>
             </tr>

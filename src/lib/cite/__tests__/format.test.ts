@@ -19,7 +19,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { formatAPA, formatBibTeX, formatChicago, type CiteInput } from "../format";
+import { formatAPA, formatBibTeX, formatChicago, formatJSON, type CiteInput } from "../format";
 
 // Data vintage is 2024; the reader accessed the page in 2026. The two
 // years differ on purpose so "publication year = data vintage, NOT
@@ -125,4 +125,26 @@ test("BibTeX: no dataDate -> year omitted entirely, key ends -nd", () => {
   assert.ok(!/^\s*year\s*=/m.test(out)); // no fabricated year line at all
   assert.ok(out.includes("civica-united-states-structure-nd")); // key uses the nd token
   assert.match(out, /urldate\s*=\s*\{2026-06-07\}/); // access date still present
+});
+
+test("a reader in the Americas cites the year the data carries and their own access day", () => {
+  const originalZone = process.env.TZ;
+  process.env.TZ = "America/Montevideo";
+  try {
+    const input: CiteInput = {
+      ...WITH_DATE,
+      dataDate: new Date("2025-01-01T00:00:00Z"),
+      // 22:30 on December 24 in Montevideo; already December 25 in UTC.
+      accessedAt: new Date("2026-12-25T01:30:00Z"),
+    };
+    assert.match(formatAPA(input), /\(2025\)\. .* Retrieved December 24, 2026,/);
+    assert.match(formatChicago(input), /^Civica\. 2025\. .* Accessed December 24, 2026\./);
+    assert.match(formatBibTeX(input), /year {9}= \{2025\}[\s\S]*urldate {6}= \{2026-12-24\}/);
+    const record = JSON.parse(formatJSON(input));
+    assert.equal(record.issued, "2025-01-01");
+    assert.equal(record.accessed, "2026-12-24");
+  } finally {
+    if (originalZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalZone;
+  }
 });
