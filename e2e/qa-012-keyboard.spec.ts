@@ -92,7 +92,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     await region.focus();
     await page.keyboard.type("Euro");
     await expect(region).toHaveValue(/Europe/);
-    await expect(page.getByText(/^Showing [\d,]+ of [\d,]+ parties/)).toBeVisible();
+    await expect(page.getByText(/^Showing [\d,]+ of [\d,]+ rows/)).toBeVisible();
   });
 
   test("sortable data tables respond to Enter and expose their new sort direction", async ({

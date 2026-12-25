@@ -159,7 +159,7 @@ if (
   !files.apiSchemas.includes('"legacy_quarantined"') ||
   !files.apiSchemas.includes("reviewServiceLevel: z.unknown()") ||
   !files.publicationOrigin.includes('return "legacy_quarantined"') ||
-  !files.eventCard.includes("Legacy quarantine · not reviewed")
+  !files.eventCard.includes("Legacy quarantine, not reviewed")
 ) {
   fail(
     "API and reader presentation do not keep legacy quarantine distinct from review",
