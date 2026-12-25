@@ -65,7 +65,16 @@ for (const viewport of [
         "country-letter-D",
         "country-letter-E",
       ]);
-      expect(directory.tops).toEqual([...directory.tops].sort((a, b) => a - b));
+      if (viewport.name === "mobile") {
+        // A phone shows one letter at a time.
+        const letters = page.getByRole("group", { name: "Countries by first letter" });
+        await letters.getByRole("button", { name: "C", exact: true }).click();
+        await expect(page.getByRole("link", { name: /^Chile/ })).toBeVisible();
+        await expect(page.getByRole("link", { name: /^Afghanistan/ })).toBeHidden();
+        await letters.getByRole("button", { name: "A", exact: true }).click();
+      } else {
+        expect(directory.tops).toEqual([...directory.tops].sort((a, b) => a - b));
+      }
       expect(directory.columns).toBe(viewport.columns);
       expect(directory.firstText).toContain("Afghanistan");
       // A member state needs no label; anything else says what it is.

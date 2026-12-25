@@ -18,7 +18,7 @@ test("one page width and one margin line every shell up", () => {
   const tokens = source("src/app/styles/tokens.css");
   const shells = source("src/app/styles/shells.css");
   const chrome = source("src/app/styles/chrome.css");
-  const country = source("src/app/styles/routes/country.css");
+  const masthead = source("src/components/country/country-masthead.css");
   const civicaData = source("src/app/styles/routes/civica-data.css");
 
   assert.match(tokens, /--page:\s*90rem;/);
@@ -28,7 +28,7 @@ test("one page width and one margin line every shell up", () => {
     [shells, ".section-nav__track"],
     [chrome, ".site-header__bar"],
     [chrome, ".site-footer__inner"],
-    [country, ".masthead"],
+    [masthead, ".masthead"],
     [civicaData, ".civica-data-body"],
   ];
   for (const [css, selector] of onTheGrid) {

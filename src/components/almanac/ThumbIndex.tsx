@@ -264,9 +264,9 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
     event.preventDefault();
     reach(to.id, onSubject && event.key !== "ArrowRight" ? subjects.findIndex((each) => each.id === to.id) : subject);
   };
-  const onClick = (event: MouseEvent<HTMLElement>) => {
-    const link = (event.target as Element).closest("a");
-    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const link = event.currentTarget;
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     // A press on the keyboard comes as a click without a pointer.
     visit(decodeURIComponent(link.hash.slice(1)), event.detail === 0);
@@ -326,12 +326,13 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
         <span ref={hereRef} className="thumb-index__here" />
       </div>
       <div ref={panelRef} className="thumb-index__panel">
-        <ol onClick={onClick}>
+        <ol>
           {subjects.map((subject, i) => (
             <li key={subject.id} data-subject={i} data-near={open?.subject === i ? "" : undefined}>
               <a
                 href={`#${subject.id}`}
                 draggable={false}
+                onClick={onClick}
                 tabIndex={subject.id === stopId ? 0 : -1}
                 aria-current={i === current ? "location" : undefined}
                 onPointerEnter={onRowEnter(i)}
@@ -342,7 +343,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
                 <ol>
                   {subject.themes.map(({ id, label: name }) => (
                     <li key={id}>
-                      <a href={`#${id}`} draggable={false} tabIndex={id === stopId ? 0 : -1} aria-current={i === current && id === theme ? "location" : undefined}>
+                      <a href={`#${id}`} draggable={false} onClick={onClick} tabIndex={id === stopId ? 0 : -1} aria-current={i === current && id === theme ? "location" : undefined}>
                         {name}
                       </a>
                     </li>

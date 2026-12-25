@@ -349,13 +349,3 @@
   overflow-wrap: anywhere;
   unicode-bidi: isolate;
 }
-
-/* ── The small mark beside a country's form of government ───────────── */
-.class-mark {
-  display: inline-block;
-  flex: none;
-  width: 0.72em;
-  height: 0.72em;
-  border-radius: var(--radius-mark);
-  background: var(--class-mark);
-}
