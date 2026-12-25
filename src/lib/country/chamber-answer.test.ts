@@ -143,11 +143,11 @@ test("the chambers the Factbook says are renewed in parts are read as such", () 
 });
 
 test("a party that won seats in one partial vote is never said to hold or lead the chamber", () => {
-  const senate = wonIn("2025-10-26", "part", 72, body("Senate", 24, { "Party A": 13, "Party B": 9 }));
-  const deputies = wonIn("2025-10-26", "part", 257, body("Chamber of Deputies", 127, { "Party A": 64, "Party B": 50 }));
+  const senate = wonIn("2025-10-26", "part", 70, body("Senate", 22, { "Party A": 12, "Party B": 8 }));
+  const deputies = wonIn("2025-10-26", "part", 250, body("Chamber of Deputies", 120, { "Party A": 61, "Party B": 50 }));
   const { answer } = whoControls(chambersOfLegislature({ lower: deputies, upper: upper(senate) }));
   assert.equal(answer?.headline, "Party A won the most seats voted on in both chambers in October 2025");
-  assert.equal(answer?.detail, "Chamber of Deputies: 64 of 127, in a chamber of 257; Senate: 13 of 24, in a chamber of 72. Who holds the other seats is not on record.");
+  assert.equal(answer?.detail, "Chamber of Deputies: 61 of 120, in a chamber of 250; Senate: 12 of 22, in a chamber of 70. Who holds the other seats is not on record.");
   assert.ok(answer?.seats.every(({ open }) => open), "nobody is measured against a majority");
   const compared = [...seatChambers([deputies, senate]).values()].map(chamberFinding);
   assert.doesNotMatch([answer?.headline, answer?.detail, ...compared].join(" "), /(?<!Who )\b(?:hold|holds|lead|leads|short|majority)\b/);
@@ -164,7 +164,7 @@ test("a past result answers in the past tense, with its date and with what is no
   const only = (chamber: LegislatureChamber) => whoControls(chambersOfLegislature({ lower: chamber, upper: null })).answer;
   const past = only(wonIn("2022-10-02", "whole", 513, body("Chamber of Deputies", 513, { "Party A": 99, "Party B": 69 })));
   assert.deepEqual([past?.headline, past?.detail, past?.past], ["Party A won the most seats in October 2022", "99 of 513 seats. Civica holds no newer count.", true]);
-  assert.match(only(wonIn("2021-06-21", "whole", 547, body("House", 470, { "Party A": 448 }), { date: "2026-06-01", held: true }))?.detail ?? "", /^448 of the 470 seats in the result, in a chamber of 547\. The vote of June 2026 has no result on record\.$/);
+  assert.match(only(wonIn("2021-06-21", "whole", 550, body("House", 460, { "Party A": 440 }), { date: "2026-06-01", held: true }))?.detail ?? "", /^440 of the 460 seats in the result, in a chamber of 550\. The vote of June 2026 has no result on record\.$/);
   // The Senate was not voted on whole, so its majority is what the party had, and not what it won.
   const congress = whoControls(chambersOfLegislature({ lower: wonIn("2024-11-05", "whole", 435, body("House", 435, { "Party A": 220 }), { date: "2026-11", held: false }), upper: upper(wonIn("2024-11-05", "after", 100, body("Senate", 100, { "Party A": 53 }), { date: "2026-11-03", held: false })) })).answer;
   assert.equal(congress?.headline, "Party A had a majority in both chambers after the vote of November 2024");

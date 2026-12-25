@@ -189,24 +189,17 @@ export const power: RegistryGroup = {
           ),
         },
         {
-          state: "won: the seats of one vote, where who holds the chamber is not on record",
+          state: "won and vacant: the seats of one vote, and seats nobody holds",
           show: (
             <SeatChart
-              title="Example: Party A won the most seats voted on in July 2025"
-              description="Half of a chamber of 90 was voted on. Only those seats are drawn, under the date of the vote, and no majority is marked."
-              source="An invented chamber, to show the state."
-              chambers={[{ id: "won", name: "Senate", total: 90, won: { votedOn: "2025-07-20", covers: "part", newer: null }, parties: [{ id: "a", name: "Party A", seats: 20 }, { id: "b", name: "Party B", seats: 15 }, { id: "c", name: "Party C", seats: 10 }] }]}
-            />
-          ),
-        },
-        {
-          state: "vacant: seats that nobody holds",
-          show: (
-            <SeatChart
-              title="Example: Party A leads, eight seats short of a majority"
-              description="A vacant seat has no member, so it is no gap in the record. The majority still counts it."
-              source="An invented chamber, to show the state."
-              chambers={[{ id: "vacant", name: "Assembly", total: 60, vacant: { seats: 10, words: "leaving 10 seats vacant", majority: 31 }, parties: [{ id: "a", name: "Party A", seats: 23 }, { id: "b", name: "Party B", seats: 17 }, { id: "c", name: "Party C", seats: 10 }] }]}
+              form="grid"
+              title="Example: a vote for part of a chamber, and one with empty seats"
+              description="A vote draws the seats it filled, with its date and no majority. Vacant seats count toward the majority."
+              source="Invented chambers."
+              chambers={[
+                { id: "won", name: "Senate", total: 24, won: { votedOn: "2025-07-20", covers: "part", newer: null }, parties: [{ id: "a", name: "Party A", seats: 7 }, { id: "b", name: "Party B", seats: 5 }] },
+                { id: "vacant", name: "House", total: 20, vacant: { seats: 4, words: "", majority: null }, parties: [{ id: "a", name: "Party A", seats: 9 }, { id: "b", name: "Party B", seats: 7 }] },
+              ]}
             />
           ),
         },
