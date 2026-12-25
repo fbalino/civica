@@ -19,14 +19,15 @@ const PLACES = [TOP, ...COUNTRY_SECTIONS.map(({ id }) => id)];
  * whose they are. It looks like `<SectionNav>` but moves between pages. A long
  * country page always keeps its name and the way to its other two in sight.
  * On the first page its sections follow in the same strip, so a page never has
- * two of them.
+ * two of them. At its end stand what a reader can do with the country from any
+ * of the three: set it beside another, or ask about it.
  */
 export function CountryTabBar({ slug, name, mark, ask = false }: {
   slug: string;
   name: string;
   /** The country's class, as in its masthead. Leave it out where no publisher classes the place. */
   mark?: { color: string; round?: boolean };
-  /** A button that opens `CivicaAIDrawer`. Only where the page has one. */
+  /** A button that opens `AskCivica`. Only where the page has one. */
   ask?: boolean;
 }) {
   const pathname = usePathname();
@@ -98,12 +99,17 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
             ))
           : null}
       </ul>
-      {ask ? (
-        <button type="button" className="section-nav__tool" aria-label={`Ask Civica AI about ${name}`} onClick={() => dispatchCivicaAsk("", { autoSend: false })}>
-          <MessageSquareText aria-hidden="true" focusable="false" />
-          <span>Ask Civica AI</span>
-        </button>
-      ) : null}
+      <div className="section-nav__tools">
+        <IntentLink href={`/compare?c=${encodeURIComponent(slug)}`} className="section-nav__tool" aria-label={`Compare ${name} with another country`}>
+          Compare
+        </IntentLink>
+        {ask ? (
+          <button type="button" className="section-nav__tool" aria-haspopup="dialog" aria-label={`Ask Civica AI about ${name}`} onClick={() => dispatchCivicaAsk("", { autoSend: false })}>
+            <MessageSquareText aria-hidden="true" focusable="false" />
+            <span>Ask Civica AI</span>
+          </button>
+        ) : null}
+      </div>
     </nav>
   );
 }

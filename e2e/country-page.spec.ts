@@ -129,3 +129,40 @@ for (const theme of ["light", "dark"] as const) {
     expect(formatA11yViolations(violations)).toBe("");
   });
 }
+
+test("on a phone a country opens at its name, and its tabs keep to the strip", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "uruguay");
+  const top = () => page.evaluate(() => Math.round(window.scrollY));
+  /** From wherever the reader is, by the search in the header. */
+  const goTo = async (slug: string) => {
+    await page.keyboard.press("Control+k");
+    await page.locator("#site-search").getByRole("combobox").fill(slug);
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**/country/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(slug, "i"));
+  };
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  await goTo("japan");
+  expect(await top()).toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+
+  const strip = page.getByRole("navigation", { name: "Country sections" });
+  await strip.getByRole("link", { name: "Civica Data" }).click();
+  await page.waitForURL("**/civica-data");
+  await expect(strip).toBeInViewport();
+  expect(await top()).toBeGreaterThan(0);
+
+  // Back to the tab, then to the country before it, each where it was left.
+  await page.goBack();
+  await page.waitForURL("**/country/japan");
+  await page.goBack();
+  await page.waitForURL("**/country/uruguay");
+  await expect.poll(top).toBeGreaterThan(2000);
+});
+
+test("every page of a country leads to a comparison that starts with it", async ({ page }) => {
+  await open(page, "uruguay");
+  await expect(page.getByRole("link", { name: "Compare Uruguay with another country" })).toHaveAttribute("href", "/compare?c=uruguay");
+});

@@ -2,7 +2,8 @@
  * Shared-shell behaviour that every page inherits: theme before paint, stable
  * hydration, the skip link, header menus, country search, and source dots.
  */
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { EXPLORE_NAV_ITEMS } from "../src/components/exploreNavItems";
 import { expect, test, VIEWPORTS, waitForReactHydration } from "./harness/fixtures";
 import { moreMenu, phoneMenu } from "./harness/navigation";
 
@@ -147,6 +148,46 @@ test("header menus open from the keyboard, toggle, and close on Escape", async (
   await expect(methodology).toHaveAttribute("aria-expanded", "false");
 });
 
+test("without scripts every page the menus lead to is still linked", async ({ browser }) => {
+  for (const viewport of [{ width: DESKTOP.width, height: DESKTOP.height }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport });
+    const page = await context.newPage();
+    await page.goto(`${process.env.E2E_BASE_URL ?? "http://localhost:3000"}/about`);
+    await expect(page.locator(".site-nav button:visible")).toHaveCount(0);
+    await page.locator(".site-nav").getByRole("link", { name: "More" }).click();
+    for (const { href, label } of EXPLORE_NAV_ITEMS) {
+      const link = page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: label, exact: true });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toBeVisible();
+    }
+    await expect(page.locator(".site-footer")).toBeInViewport();
+    await context.close();
+  }
+});
+
+test("a press shows on a control that hover has already changed", async ({ page }) => {
+  await page.goto("/about", { waitUntil: "networkidle" });
+  const look = (control: Locator) => control.evaluate((element) => {
+    const { backgroundColor, textDecorationLine, textDecorationThickness } = getComputedStyle(element);
+    return [backgroundColor, textDecorationLine, textDecorationThickness].join(" ");
+  });
+  for (const control of [
+    page.getByRole("button", { name: "Find a country" }),
+    page.locator(".site-nav").getByRole("link", { name: "Atlas" }),
+    page.locator("main .reader-sidebar-link").nth(2),
+  ]) {
+    await control.hover();
+    await page.waitForTimeout(200);
+    const hovered = await look(control);
+    await page.mouse.down();
+    await page.waitForTimeout(200);
+    expect(await look(control)).not.toBe(hovered);
+    // Let go elsewhere, so that nothing is followed.
+    await page.mouse.move(2, 400);
+    await page.mouse.up();
+  }
+});
+
 test("a stray mouse movement leaves a menu open under a keyboard reader", async ({ page }) => {
   await page.goto("/about", { waitUntil: "networkidle" });
   for (const name of ["More", "Evidence menu", "Methodology menu"]) {
@@ -268,6 +309,35 @@ test.describe("country search", () => {
     await expect(page.getByRole("status")).toHaveCount(0);
     await expect(field).toHaveValue("zzzz");
     await expect(field).toBeFocused();
+  });
+
+  test("says when the list of countries cannot be loaded, and tries again", async ({ page }) => {
+    let broken = true;
+    await page.route(/jurisdiction-directory/, (route) => (broken ? route.abort() : route.continue()));
+    await page.goto("/about", { waitUntil: "networkidle" });
+    const button = page.getByRole("button", { name: "Find a country" });
+    await waitForReactHydration(button);
+    await button.click();
+    const panel = page.locator("#site-search");
+    await panel.getByRole("combobox").fill("uru");
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("status")).toContainText("The list of countries could not be loaded.");
+    broken = false;
+    await panel.getByRole("button", { name: "Try again" }).click();
+    await expect(panel.getByRole("option", { name: /Uruguay/ })).toBeVisible();
+    await expect(panel.getByRole("combobox")).toBeFocused();
+  });
+
+  test("the header search closes when the focus goes on into the page", async ({ page }) => {
+    await page.goto("/about", { waitUntil: "networkidle" });
+    const button = page.getByRole("button", { name: "Find a country" });
+    await waitForReactHydration(button);
+    await button.press("Enter");
+    const panel = page.locator("#site-search");
+    await expect(panel.getByRole("combobox")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(panel).toHaveCount(0);
+    await expect(page.locator("body")).not.toBeFocused();
   });
 
   test("Escape in the header search closes the results before the panel", async ({ page }) => {
