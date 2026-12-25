@@ -11,6 +11,7 @@ import { loadMethodExamples, type LoadedMethodExample } from "@/lib/factbook/rec
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
 import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
+import { STEPS_IN_BRIEF } from "@/lib/factbook/reconcile/reader-language";
 import {
   reconciliation,
   tier1Publishers,
@@ -105,6 +106,7 @@ export const metadata: Metadata = {
 };
 
 const SECTIONS = [
+  { id: "how-civica-chooses", label: "The rule in brief" },
   { id: "what-this-is", label: "What this is" },
   { id: "live-examples", label: "The rules at work" },
   { id: "scope", label: "Scope" },
@@ -213,6 +215,16 @@ export default async function ReconciliationMethodologyPage() {
       ]}
       items={examples.length > 0 ? SECTIONS : SECTIONS.filter(({ id }) => id !== "live-examples")}
     >
+      <section className="editorial-section" id="how-civica-chooses">
+        <h2>How Civica chooses a figure</h2>
+        <p className="document-lede">
+          Every figure goes through the same six steps. The figures that were not chosen are kept and shown beside it.
+        </p>
+        <div className="reconciliation-steps">
+          <SourceSteps steps={[...STEPS_IN_BRIEF]} />
+        </div>
+      </section>
+
       <section className="editorial-section" id="what-this-is">
         <h2>What this is</h2>
         <p className="document-lede">

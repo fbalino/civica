@@ -60,9 +60,9 @@ export function publisherWords(sourceId: string, otherwise = "Another publisher"
  * is a publisher's own takes that publisher's name instead.
  */
 const FAMILIES: Record<string, string> = {
-  un_wpp: "the UN’s population estimates",
-  un_health_demography: "the UN’s life expectancy estimates",
-  un_child_mortality_interagency: "the UN’s child mortality estimates",
+  un_wpp: "the UN’s population figures",
+  un_health_demography: "the UN’s life expectancy figures",
+  un_child_mortality_interagency: "the UN’s child mortality figures",
   un_statistics_division: "the UN’s own statistics",
   itu: "the ITU’s figures",
   sipri: "SIPRI’s figures",
@@ -74,6 +74,9 @@ export function familyWords(familyId: string): string | null {
   const publisher = PUBLISHERS[familyId];
   return publisher ? `${possessive(publisher.said)} figures` : null;
 }
+
+/** Of a World Bank figure that is not the UN's, though most of that series are. It is nobody's second copy, in words or in a drawing. */
+export const FROM_ANOTHER_PRODUCER = "From another producer, not the UN’s figure";
 
 /** Where a figure comes from, when the record itself has no more to say. */
 export const RELATIONSHIPS: Record<SourceRelationship, string> = {
@@ -142,6 +145,18 @@ export const STEP_TITLES: Record<DecisionTraceCode, string> = {
   guard_result: "Checks on the value",
   canonical_selection: "What is shown",
 };
+
+/** The six steps for any fact, for a reader who comes from one figure and wants the rule. Their order is the resolver's. */
+export const STEPS_IN_BRIEF: readonly { code: DecisionTraceCode; title: string; sentence: string }[] = (
+  [
+    ["row_eligibility", "Records without a value, and records that failed a check or that a reviewer set aside, are kept but not used."],
+    ["measurement_partition", "Measurements go before forecasts, and a forecast is shown only where no measurement is held. A figure for this year or an earlier one counts as measured, even where its producer calls it a projection. The card then says that it does."],
+    ["source_lineage", "A publisher that repeats another is joined to it, so it never counts as a second opinion."],
+    ["precedence_rule", `${CHOICE_RULES.newest} ${CHOICE_RULES.publisher_order} ${CHOICE_RULES.factbook_fixed}`],
+    ["guard_result", "A newer figure that is impossibly far from the earlier one waits for a reviewer. One that names no source Civica accepts is not chosen."],
+    ["canonical_selection", "One figure, with its publisher and its year. The others stay beside it."],
+  ] as const
+).map(([code, sentence]) => ({ code, title: STEP_TITLES[code], sentence }));
 
 /** What the check on the value found. An outcome nobody mapped is never shown as a pass. */
 export const GUARD_OUTCOMES: Record<string, string> = {
@@ -240,7 +255,18 @@ export const CHANGED_FIELDS: Record<string, string> = {
   source_id: "Publisher",
   source_url: "Link",
   upstream_vintage_label: "Edition",
-  methodology_version: "Civica’s method",
+  // Never printed: see `describeChanges`.
+  methodology_version: "Label of the import",
   status: "Use of the record",
   status_reason: "Reason for its use",
 };
+
+/**
+ * Why a record changed. An importer's own note becomes a sentence; a reason a
+ * person wrote is printed as written, without its full stop.
+ */
+export function changeReason(stored: string): string {
+  const importer = /^(\w+) country-fact source refresh$/.exec(stored)?.[1];
+  if (importer) return `Read again from ${publisherWords(importer, "its publisher").said}`;
+  return stored.trim().replace(/\.$/, "");
+}

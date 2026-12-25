@@ -98,14 +98,14 @@ export function billsFinding(stages: readonly (number | null)[], enacted: number
 }
 
 /**
- * "Civica has 13 memberships on record for Germany, three of them as a
- * founder". The lists are partial, so it counts records and never says how
- * many organizations a country belongs to, or which was its first.
+ * "Civica’s checked lists have Germany in 13 organizations, three of them as a
+ * founder". The lists cover a few organizations, so the lists are the subject,
+ * and nobody can read the number as all that a country belongs to.
  */
 export function membershipFinding(countryName: string, current: number, founding: number): string {
   const place = inSentence(countryName);
-  if (current === 0) return `No current membership of ${place} is on record`;
-  const held = `Civica has ${current} ${current === 1 ? "membership" : "memberships"} on record for ${place}`;
+  if (current === 0) return `Civica’s checked lists do not have ${place} in any organization`;
+  const held = `Civica’s checked lists have ${place} in ${current} ${current === 1 ? "organization" : "organizations"}`;
   if (founding === 0) return held;
   return `${held}, ${current === 1 ? "" : founding === current ? "all " : `${inWords(founding)} of them `}as a founder`;
 }

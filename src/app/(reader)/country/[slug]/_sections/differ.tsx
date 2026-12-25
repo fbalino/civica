@@ -27,7 +27,7 @@ export function differSection({ name, panels }: { name: string; panels: readonly
     <CountrySection
       id="differ"
       title="Where sources differ"
-      more={<Link href="/country/methodology/reconciliation">How Civica chooses</Link>}
+      more={<Link href="/country/methodology/reconciliation#how-civica-chooses">How Civica chooses</Link>}
       dek={
         <p>
 Several publishers measure {panels.length === 1 ? "one figure" : `${panels.length} of the figures`} on this page.{" "}

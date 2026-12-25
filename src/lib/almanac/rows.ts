@@ -22,7 +22,7 @@ export interface Part {
   value: number;
   /** The fact the part prints. Missing when one text lists all the parts. */
   leaf?: Leaf;
-  /** Everything the source does not name. */
+  /** What the source does not name. */
   other: boolean;
 }
 
@@ -145,7 +145,12 @@ const access: Shape = (_, facts, base) => {
 const WHOLES = /^(?:land use|electricity generation sources|gdp - composition, by (?:sector of origin|end use)|alcohol consumption per capita|carbon dioxide emissions|methane emissions|total water withdrawal)$/;
 /** Entries whose single text lists named shares. */
 const LISTS = /^(?:religions|ethnic groups|exports - partners|imports - partners)$/;
-const OTHER = /^(?:and )?(?:other|others|unspecified|none|unaffiliated)\b/i;
+/**
+ * What a list leaves without a name: "other", "other or unspecified", "no
+ * answer". "None" is an answer, and in France the second most common one;
+ * "Other Christian" is a group.
+ */
+const OTHER = /^(?:and )?(?:others?(?=\s*(?:$|~|\/|or\b|and (?:un|none)))|unspecified\b|no (?:answer|response)\b|don.?t\s+know\b|no .+ available\b)/i;
 
 const caption = (entry: Entry, unit: string, year: string) => {
   const what = unit.startsWith("%")

@@ -11,6 +11,9 @@ import sample from "@/app/design-system/registry/fixtures/almanac.json";
 import { buildAlmanac, leavesInOrder } from "@/lib/almanac/build";
 import { findFacts, type FactPlace } from "@/lib/almanac/find";
 import { COUNTRY_SECTIONS } from "@/lib/country/sections";
+import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
+import { resolveFromRows } from "@/lib/factbook/reconcile/resolver";
+import type { FactRow } from "@/lib/factbook/reconcile/types";
 import { Almanac } from "./Almanac";
 import { ThumbIndex } from "./ThumbIndex";
 
@@ -91,4 +94,20 @@ test("a search puts a fact of that name first and looks past accents", () => {
   assert.deepEqual(findFacts(places, "electricity").map(({ name }) => name), ["Electricity access", "Electricity", "Hydroelectricity", "Exports"]);
   assert.deepEqual(findFacts(places, "republica").map(({ name }) => name), ["Official name"]);
   assert.deepEqual(findFacts(places, "e"), []);
+});
+
+test("no number on the page can be parted from a short unit", () => {
+  const words = page.innerHTML.replace(/<[^>]+>/g, "|");
+  assert.deepEqual([...words.matchAll(/\d (?:sq )?(?:km|m|nm|cm)\b/g)].map(([found]) => found), []);
+  assert.match(words, /\d\u00a0km\b/);
+});
+
+test("under another publisher's total, the split by sex is the Factbook's and says so", () => {
+  const record = (sourceId: string, factValueNumeric: number, factValue: string | null = null) =>
+    ({ id: sourceId, jurisdictionId: "sample", factKey: "infant_mortality_per_1000", factGroup: "B", category: "demographics", sourceId, sourceUrl: null, references: [{ url: "https://www.worldbank.org/" }], factValue, factValueNumeric, factYear: 2024, asOf: "2024-01-01", dataVintageYear: null, retrievedAt: "2026-10-02T00:00:00Z", upstreamVintageLabel: null, status: "active", valueType: "measured", growthMethodology: null, methodologyVersion: "v0.3-beta" }) as unknown as FactRow;
+  const rows = [record("world_bank", 5.1)];
+  const output = { jurisdictionId: "sample", jurisdictionIso3: null, factKey: "infant_mortality_per_1000", isDisputed: false, ...resolveFromRows(rows, getFactKey("infant_mortality_per_1000")!, null) };
+  const sections = { people_and_society: { "Infant mortality rate": { total: { text: "6.9 deaths/1,000 live births (2025 est.)" }, male: { text: "9.1 deaths/1,000 live births" }, female: { text: "6.8 deaths/1,000 live births" } } } };
+  const text = render(h(Almanac, { place: "Uruguay", sections, facts: { infant_mortality_per_1000: output }, retrievedAt: "2026-01-23" })).textContent.replace(/\s+/g, " ");
+  assert.match(text, /5\.1.*World Bank, 2024.*CIA World Factbook: 6\.9 deaths\/1,000 live births, 2025 est\.; by sex:.*Male ?9\.1.*Female ?6\.8/);
 });

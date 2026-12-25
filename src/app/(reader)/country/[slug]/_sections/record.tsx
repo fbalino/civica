@@ -14,39 +14,49 @@ import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { fieldOf } from "@/lib/country/factbook-government";
 import type { CountryBounds } from "@/lib/data/country-bounds";
 import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
+import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
+import { projectionBeside } from "@/lib/factbook/reconcile/publisher-projections";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import { regimeYearWords } from "@/lib/atlas/layer-edition";
+import { MISSING_CLASSES_NOTE, missingFromRecord, regimeDefinition } from "@/lib/country/regime-definitions";
+import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { daysAsHere, firstClause } from "@/lib/country/dates";
 import { noteOfSource, type Cite, type NoteKey } from "./notes";
 
-/** The figures the record opens with, in reading order. */
-const FIGURES = [
-  ["population_total", "Population"],
-  ["area_total_km2", "Area", "km²"],
-  ["gdp_per_capita_usd", "GDP per person, market prices"],
-  ["life_expectancy_years", "Life expectancy", "years"],
-  ["urbanization_rate", "Living in cities"],
-  ["unemployment_rate_pct", "Unemployment"],
-  ["world_bank_income_group", "Income group"],
-] as const satisfies readonly (readonly [key: string, term: string, unit?: string])[];
+/** The figures the record opens with, in reading order. Their names come from `factTitle`. */
+const FIGURES: readonly (readonly [key: string, unit?: string])[] = [
+  ["population_total"],
+  ["area_total_km2", "km²"],
+  ["gdp_per_capita_usd"],
+  ["life_expectancy_years", "years"],
+  ["urbanization_rate"],
+  ["unemployment_rate_pct"],
+  ["world_bank_income_group"],
+];
 
 export const RECORD_FACT_KEYS: readonly string[] = FIGURES.map(([key]) => key);
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** "World Bank, 2025", or "IMF, forecast for 2031". A forecast never passes for a figure of today. */
-const saidBy = ({ publisher, year, when, isProjected }: FactSourcePanel["rows"][number]) =>
-  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year].filter(Boolean).join(", ");
+/**
+ * "World Bank, 2025, in current international dollars", or "IMF, forecast for
+ * 2031". A forecast never passes for a figure of today, and a figure that
+ * publishers count differently says how this one is counted.
+ */
+const saidBy = ({ sourceId, publisher, year, when, isProjected, projection, basis }: FactSourcePanel["rows"][number]) =>
+  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year, projectionBeside(projection, sourceId), basis].filter(Boolean).join(", ");
 
 export interface OfficialNames {
   names: readonly { value: string; languageTag: string | null }[];
   source: "cia" | "wikidata";
 }
 
-export function recordSection({ name, iso2, official, status, government, sentence, people, facts, panels, compared, method, pictures }: {
+export function recordSection({ name, iso2, iso3, official, status, government, sentence, people, facts, panels, compared, method, pictures }: {
   name: string;
   iso2: string | null;
+  iso3: string | null;
   official: OfficialNames | null;
   status: JurisdictionStatusPresentation;
   government: unknown;
@@ -85,6 +95,27 @@ export function recordSection({ name, iso2, official, status, government, senten
       {sentence.ofFactbook ? marked("cia") : null}
     </p>
   );
+  /** V-Dem's class with its year and its meaning, or that a state has none on record. */
+  const regimeRow = (): DefinitionRow[] => {
+    const output = facts.vdem_row;
+    const mark = regimeMark(output?.canonical?.factValue);
+    if (output?.canonical && mark) {
+      return [
+        {
+          term: "Regime",
+          value: (
+            <>
+              <SourceCard source={factSourceRefOf(output, "vdem_row")} label="Regime" value={mark.label} /> <span className="country-record__when">V-Dem’s class for {regimeYearWords(output.canonical)}</span>
+              {marked("regimes")}
+            </>
+          ),
+          note: regimeDefinition(output.canonical.factValue),
+        },
+      ];
+    }
+    if (!status.includeInSovereignStateCounts) return [];
+    return [{ term: "Regime", value: NO_REGIME_CLASS, note: missingFromRecord(iso3) ? MISSING_CLASSES_NOTE : undefined }];
+  };
   const independence = fieldOf(government, "Independence");
   const rows: DefinitionRow[] = [
     ...(official
@@ -108,9 +139,11 @@ export function recordSection({ name, iso2, official, status, government, senten
         ]
       : []),
     ...(status.includeInSovereignStateCounts ? [{ term: "Status", value: <JurisdictionStatusDisclosure status={status} /> }] : []),
+    ...regimeRow(),
     ...(independence ? [{ term: "Independence", value: <>{sentenceCase(daysAsHere(firstClause(independence)))}{marked("cia")}</> }] : []),
     ...(pictures.bounds || pictures.mapImages.length + pictures.photos.length > 0 ? [{ term: "Maps and photos", value: <CountryPictures name={name} {...pictures} /> }] : []),
-    ...FIGURES.flatMap(([key, term, unit]): DefinitionRow[] => {
+    ...FIGURES.flatMap(([key, unit]): DefinitionRow[] => {
+      const term = factTitle(key);
       const output = facts[key];
       const panel = panels.get(key);
       const shown = panel?.rows.find(({ role }) => role === "shown");
@@ -122,7 +155,7 @@ export function recordSection({ name, iso2, official, status, government, senten
           term,
           value: (
             <>
-              <SourceCard source={factSourceRefOf(output, key)} label={term} value={shown.display} href={href} />{unit ? ` ${unit}` : null} <span className="country-record__when">{saidBy(shown)}</span>
+              <SourceCard source={factSourceRefOf(output, key)} label={term} value={shown.display} href={href} />{unit ? `\u00a0${unit}` : null} <span className="country-record__when">{saidBy(shown)}</span>
               {marked(noteOfSource(output.canonical.sourceId))}
             </>
           ),
@@ -139,7 +172,7 @@ export function recordSection({ name, iso2, official, status, government, senten
         <SourceLine notes={cite(...used)} />
         {[...compared].some((key) => RECORD_FACT_KEYS.includes(key)) ? (
           <p>
-            Figures held by several publishers are chosen by <Link href="/country/methodology/reconciliation">Civica’s methodology, {method}</Link>. Select a figure to see every source.
+            Figures held by several publishers are chosen by <Link href="/country/methodology/reconciliation#how-civica-chooses">Civica’s methodology, {method}</Link>. Select a figure to see every source.
           </p>
         ) : null}
       </div>

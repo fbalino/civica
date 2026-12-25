@@ -349,6 +349,10 @@
      "purpose": "The small mark of a class beside words."
     },
     {
+     "name": "RegimeMeanings",
+     "purpose": "One line for each of V-Dem's four classes."
+    },
+    {
      "name": "CountryDirectory",
      "purpose": "Countries from A to Z."
     },
@@ -1239,6 +1243,11 @@
      "name": "classedBy",
      "type": "string",
      "note": "Who gives the classes, for the key over the list: \"V-Dem\". Only with `classed` entries."
+    },
+    {
+     "name": "classedFor",
+     "type": "string",
+     "note": "The year the classes are for, for the same key: \"2022\"."
     }
    ]
   },
@@ -3052,6 +3061,9 @@
     }
    ]
   },
+  "RegimeMeanings": {
+   "props": []
+  },
   "ResearchVisualizationDisclosure": {
    "props": [
     {
@@ -3533,7 +3545,7 @@
     {
      "name": "href",
      "type": "string",
-     "default": "METHOD_PAGE",
+     "default": "METHOD_RULES",
      "note": "Where the figure leads without scripts: its full comparison on this page, when there is one."
     },
     {

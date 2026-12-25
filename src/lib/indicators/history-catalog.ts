@@ -12,7 +12,11 @@ export interface IndicatorHistoryCatalogEntry {
   nativeScale: string;
   expectedCadence: string;
   comparabilityNote: string;
+  /** Whose copy of the publisher's figures Civica reads, when it is not the publisher's own file. */
+  readThrough: string | null;
 }
+
+const OUR_WORLD_IN_DATA = "Our World in Data";
 
 export const INDICATOR_HISTORY_CATALOG: readonly IndicatorHistoryCatalogEntry[] =
   [
@@ -29,7 +33,8 @@ export const INDICATOR_HISTORY_CATALOG: readonly IndicatorHistoryCatalogEntry[] 
         "0–1; higher values indicate more liberal-democratic institutions",
       expectedCadence: "Annual where V-Dem publishes an observation",
       comparabilityNote:
-        "The archive is the historical series carried by one captured current release, not a set of historical as-published vintages. V-Dem may revise earlier estimates between releases.",
+        "The archive is the historical series carried by one captured current release, not a set of historical as-published vintages. V-Dem may revise earlier estimates between releases. The file is Our World in Data's copy, which fills years before a country existed with the values of the state it belonged to; Civica leaves those years out.",
+      readThrough: OUR_WORLD_IN_DATA,
     },
     {
       sourceId: "worldbank_wgi",
@@ -45,6 +50,7 @@ export const INDICATOR_HISTORY_CATALOG: readonly IndicatorHistoryCatalogEntry[] 
       expectedCadence: "Biennial in 1996–2002, annual thereafter",
       comparabilityNote:
         "The early biennial cadence is a publication pattern, not missing annual zeroes. WGI uncertainty intervals are not stored in this history table and the point estimates should not be read as exact measurements.",
+      readThrough: null,
     },
     {
       sourceId: "undp_hdi",
@@ -60,6 +66,7 @@ export const INDICATOR_HISTORY_CATALOG: readonly IndicatorHistoryCatalogEntry[] 
       expectedCadence: "Annual where UNDP publishes an observation",
       comparabilityNote:
         "The archive is a current-release historical series rather than historical as-published vintages. Method and input revisions can change earlier values in later releases.",
+      readThrough: OUR_WORLD_IN_DATA,
     },
     {
       sourceId: "freedom_house",
@@ -75,6 +82,7 @@ export const INDICATOR_HISTORY_CATALOG: readonly IndicatorHistoryCatalogEntry[] 
       expectedCadence: "Annual from 2003 where both components are published",
       comparabilityNote:
         "This history uses the 0–100 Total Score and is not the same measure as the older 1–7 Freedom Rating used in some Civica Index research inputs.",
+      readThrough: OUR_WORLD_IN_DATA,
     },
     {
       sourceId: "transparency_intl",
@@ -90,8 +98,15 @@ export const INDICATOR_HISTORY_CATALOG: readonly IndicatorHistoryCatalogEntry[] 
       expectedCadence: "Annual from 2012",
       comparabilityNote:
         "The stored series begins with the post-2012 methodology. It must not be joined silently to earlier CPI scales.",
+      readThrough: OUR_WORLD_IN_DATA,
     },
   ] as const;
+
+/** ", read through Our World in Data", to stand after a publisher's name. Empty where Civica reads the publisher itself. */
+export const readThroughWords = (sourceId: string): string => {
+  const through = INDICATOR_HISTORY_CATALOG.find((entry) => entry.sourceId === sourceId)?.readThrough;
+  return through ? `, read through ${through}` : "";
+};
 
 export function indicatorHistoryCatalogEntry(
   sourceId: string,

@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { SourceCard } from "@/components/sources/SourceCard";
-import { dated, minus, yearText } from "@/lib/almanac/amount";
+import { asSet, dated, yearText } from "@/lib/almanac/amount";
 import type { Leaf } from "@/lib/almanac/read";
 import { growthMethodologyTooltip } from "@/lib/data/growth-methodology";
 import { factFormat, factNumber } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
-import { shownWhen, sourcesDiffer } from "@/lib/factbook/reconcile/source-comparison";
+import { projectionBeside } from "@/lib/factbook/reconcile/publisher-projections";
+import { seriesBasis } from "@/lib/factbook/reconcile/series-basis";
+import { shownBasis, shownProjection, shownWhen, sourcesDiffer } from "@/lib/factbook/reconcile/source-comparison";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 
 /** The resolver's outcome for each fact the page may show, by fact key. */
@@ -29,7 +31,7 @@ interface Reconciled {
   figure: ReactNode;
   /** What it counts, when the figure does not say. */
   unit: string | null;
-  /** "World Bank, 2025" */
+  /** "World Bank, 2025", and what the figure counts where publishers count differently. */
   by: string;
   /** A figure the Factbook itself prints, as the control that opens its sources. */
   sourced: (value: string) => ReactNode;
@@ -57,18 +59,31 @@ export function reconciledValue(leaf: Leaf, name: string, facts: ReconciledFacts
       </>
     ),
     unit: format.unit,
-    by: [publisherWords(shown.sourceId).name, when].filter(Boolean).join(", "),
+    by: [publisherWords(shown.sourceId).name, when, projectionBeside(shownProjection(output, factKey), shown.sourceId), shownBasis(output, factKey)].filter(Boolean).join(", "),
     sourced,
   };
 }
 
-/** What the Factbook prints for the same fact, under the figure Civica shows. */
-export function PrintedByFactbook({ leaf }: { leaf: Leaf }) {
+/** What the Factbook's own figure counts, after a comma, where publishers count differently. */
+export function factbookBasis({ factKey }: Leaf, facts: ReconciledFacts): string {
+  const page = factKey ? facts[factKey]?.all.find(({ sourceId }) => sourceId === FACTBOOK)?.sourceUrl : null;
+  const basis = factKey ? seriesBasis(factKey, FACTBOOK, page) : null;
+  return basis ? `, ${basis}` : "";
+}
+
+/**
+ * What the Factbook prints for the same fact, under the figure Civica shows.
+ * `bySex`: its own male and female figures follow, and they belong to this
+ * figure and not to the other publisher's above.
+ */
+export function PrintedByFactbook({ leaf, facts, bySex = false }: { leaf: Leaf; facts: ReconciledFacts; bySex?: boolean }) {
   const printed = dated(leaf.text);
   return (
     <span className="almanac-by">
-      CIA World Factbook: {minus(printed.text)}
+      CIA World Factbook: {asSet(printed.text)}
       {printed.year ? `, ${yearText(printed)}` : null}
+      {factbookBasis(leaf, facts)}
+      {bySex ? "; by sex:" : null}
     </span>
   );
 }

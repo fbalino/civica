@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { editionWords } from "@/lib/factbook/reconcile/reader-language";
+import { regimeYear } from "@/lib/atlas/layer-edition";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { notFound } from "next/navigation";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
@@ -99,6 +99,8 @@ export default async function CountryLayout({
   );
 
   const regime = headerFacts["vdem_row"];
+  // A class is years old by the time it is read, so its year stands beside it.
+  const classYear = regime?.canonical ? regimeYear(regime.canonical) : null;
 
   /** One of them as the page prints it. A total of zero is a rounded one. */
   const shownFact = (key: "area_total_km2" | "life_expectancy_years") => {
@@ -182,7 +184,7 @@ export default async function CountryLayout({
         slug={slug}
         countryName={jurisdiction.name}
         locator={jurisdiction.iso3 && locatorOf(jurisdiction.iso3) ? <LocatorMap iso3={jurisdiction.iso3} name={jurisdiction.name} /> : null}
-        regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row"), edition: editionWords(regime.canonical.upstreamVintageLabel)?.split(",")[0] ?? null } : null}
+        regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row"), edition: classYear === null ? "year not on record" : `for ${classYear}` } : null}
         governmentTypeLabel={govLabel}
         system={system}
         area={shownFact("area_total_km2")}

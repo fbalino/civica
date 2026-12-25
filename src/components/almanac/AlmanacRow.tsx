@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 
 import { AgeBars, AmountBars, PartsBar, YearRun, type InlinePart, type ItemAttributes } from "@/components/charts/inline";
 import { TableScroll } from "@/components/editorial/TableScroll";
-import { dated, minus, shortAmount, splitFigure, yearText } from "@/lib/almanac/amount";
+import { asSet, dated, shortAmount, splitFigure, together, yearText } from "@/lib/almanac/amount";
 import { LONG_TEXT, type LeadFigure } from "@/lib/almanac/build";
 import { fieldLabel } from "@/lib/almanac/labels";
 import type { Leaf } from "@/lib/almanac/read";
 import type { AccessRow, AgesRow, AmountsRow, CompositionRow, PairRow, Part, Row, SeriesRow, SetRow, TableRow } from "@/lib/almanac/rows";
 import { CHART_CATEGORICAL } from "@/lib/charts";
 import { publisherColor } from "@/lib/charts/palette";
-import { PrintedByFactbook, reconciledValue, type ReconciledFacts } from "./AlmanacFigure";
+import { factbookBasis, PrintedByFactbook, reconciledValue, type ReconciledFacts } from "./AlmanacFigure";
 import { LongText, Unfold } from "./Unfold";
 
 const FACTBOOK_COLOR = publisherColor("CIA");
@@ -37,15 +37,15 @@ function Value({ leaf, name, facts, year = true, beneath }: {
     return (
       <>
         {reconciled.figure} {reconciled.unit} <span className="almanac-year">{reconciled.by}</span>
-        {beneath ?? <PrintedByFactbook leaf={leaf} />}
+        {beneath ?? <PrintedByFactbook leaf={leaf} facts={facts} />}
       </>
     );
   }
-  if (isLong(leaf)) return <LongText name={name}>{leaf.text}</LongText>;
+  if (isLong(leaf)) return <LongText name={name}>{together(leaf.text)}</LongText>;
   const printed = dated(leaf.text);
   return (
     <>
-      {reconciled ? reconciled.sourced(minus(printed.text)) : minus(printed.text)}
+      {reconciled ? reconciled.sourced(asSet(printed.text)) : asSet(printed.text)}
       {year ? <Year>{yearText(printed)}</Year> : null}
     </>
   );
@@ -55,16 +55,16 @@ const Notes = ({ leaves }: { leaves: readonly Leaf[] }) =>
   leaves.map((leaf) => (
     <div key={leaf.id} className="almanac-note" {...place(leaf)}>
       {leaf.note || !leaf.field ? null : `${fieldLabel(leaf.field)}: `}
-      {isLong(leaf) ? <LongText name="note">{leaf.text}</LongText> : leaf.text}
+      {isLong(leaf) ? <LongText name="note">{together(leaf.text)}</LongText> : together(leaf.text)}
     </div>
   ));
 
 /* ── What a row draws. A lead figure uses the same pieces under its large number. ── */
 
-/** Over a run of years: whose run it is. */
-const RunBy = ({ points }: Pick<SeriesRow, "points">) => (
+/** Over a run of years: whose run it is, and in whose prices. */
+const RunBy = ({ points, facts }: Pick<SeriesRow, "points"> & { facts: ReconciledFacts }) => (
   <span className="almanac-by">
-    CIA World Factbook, {points[0].year} to {points[points.length - 1].year}
+    CIA World Factbook, {points[0].year} to {points[points.length - 1].year}{factbookBasis(points[points.length - 1].leaf, facts)}
   </span>
 );
 
@@ -72,13 +72,13 @@ const Run = ({ points }: Pick<SeriesRow, "points">) =>
   points.length < 2 ? null : (
     <YearRun
       color={FACTBOOK_COLOR}
-      points={points.map(({ leaf, year, value }) => ({ year, value, text: shortAmount(dated(leaf.text).text), item: place(leaf) }))}
+      points={points.map(({ leaf, year, value }) => ({ year, value, text: together(shortAmount(dated(leaf.text).text)), item: place(leaf) }))}
     />
   );
 
 function Pair({ pair, percent }: Pick<PairRow, "pair" | "percent">) {
   if (percent) {
-    return <AmountBars max={100} rows={pair.map(({ name, leaf, value }) => ({ name, value, text: shortAmount(dated(leaf.text).text), item: namedPlace(leaf) }))} />;
+    return <AmountBars max={100} rows={pair.map(({ name, leaf, value }) => ({ name, value, text: together(shortAmount(dated(leaf.text).text)), item: namedPlace(leaf) }))} />;
   }
   return (
     <dl className="almanac-pair">
@@ -107,7 +107,7 @@ function inlineParts(parts: readonly Part[]): InlinePart[] {
     const slot = PART_SLOTS.find(([pattern]) => pattern.test(name))?.[1];
     const free = slot !== undefined && !taken.has(slot);
     if (free) taken.add(slot);
-    return { name: `${name.charAt(0).toUpperCase()}${name.slice(1)}`, text: minus(text), value, other, color: free ? CHART_CATEGORICAL[slot] : undefined, item: leaf ? place(leaf) : undefined };
+    return { name: `${name.charAt(0).toUpperCase()}${name.slice(1)}`, text: asSet(text), value, other, color: free ? CHART_CATEGORICAL[slot] : undefined, item: leaf ? place(leaf) : undefined };
   });
 }
 
@@ -141,7 +141,7 @@ function BreakdownHead({ row, facts }: { row: CompositionRow | AmountsRow; facts
       {row.total && total ? (
         <p {...place(row.total)}>
           {own.length > 0 ? <span className="almanac-year">CIA World Factbook’s breakdown: </span> : null}
-          {total.text}
+          {together(total.text)}
           <Year>{yearText(total)}</Year>
         </p>
       ) : (
@@ -159,7 +159,7 @@ const Within = ({ within, year }: Pick<CompositionRow, "within"> & { year: strin
       {within.leaves.map((leaf, i) => (
         <span key={leaf.id} {...place(leaf)}>
           {i > 0 ? ", " : null}
-          {fieldLabel(leaf.field).toLowerCase()} <b>{yearText(dated(leaf.text)) === year ? dated(leaf.text).text : leaf.text}</b>
+          {fieldLabel(leaf.field).toLowerCase()} <b>{yearText(dated(leaf.text)) === year ? together(dated(leaf.text).text) : together(leaf.text)}</b>
         </span>
       ))}
     </p>
@@ -176,7 +176,7 @@ function Composition({ row, facts }: { row: CompositionRow; facts: ReconciledFac
       <Within within={row.within} year={partsYear(row)} />
       {inFull ? (
         <div className="almanac-note" {...place(inFull)}>
-          {isLong(inFull) ? <LongText name={`${row.label}, in full`}>In full: {inFull.text}</LongText> : <>In full: {inFull.text}</>}
+          {isLong(inFull) ? <LongText name={`${row.label}, in full`}>In full: {together(inFull.text)}</LongText> : <>In full: {together(inFull.text)}</>}
         </div>
       ) : null}
     </>
@@ -193,7 +193,7 @@ function Amounts({ row, facts }: { row: AmountsRow; facts: ReconciledFacts }) {
         rows={row.parts.map(({ name, text, value, leaf }) => ({
           name: `${name.charAt(0).toUpperCase()}${name.slice(1)}`,
           value,
-          text: <>{minus(text)}{!year && leaf ? <Year>{yearText(dated(leaf.text))}</Year> : null}</>,
+          text: <>{asSet(text)}{!year && leaf ? <Year>{yearText(dated(leaf.text))}</Year> : null}</>,
           item: leaf ? place(leaf) : undefined,
         }))}
       />
@@ -217,7 +217,7 @@ const Access = ({ row }: { row: AccessRow }) => (
       rows={row.groups.map(({ name, leaf, value, without }) => ({
         name,
         value,
-        text: shortAmount(dated(leaf.text).text),
+        text: together(shortAmount(dated(leaf.text).text)),
         aside: without ? <span {...place(without)}>{shortAmount(dated(without.text).text)} without</span> : undefined,
         item: place(leaf),
       }))}
@@ -267,7 +267,7 @@ function RowBody({ row, facts }: { row: Row; facts: ReconciledFacts }): ReactNod
       return (
         <div className="almanac-series">
           <div {...(several ? null : place(latest))}>
-            <Value leaf={latest} name={row.label} facts={facts} beneath={several ? <RunBy points={row.points} /> : undefined} />
+            <Value leaf={latest} name={row.label} facts={facts} beneath={several ? <RunBy points={row.points} facts={facts} /> : undefined} />
           </div>
           <Run points={row.points} />
         </div>
@@ -276,7 +276,7 @@ function RowBody({ row, facts }: { row: Row; facts: ReconciledFacts }): ReactNod
     case "pair":
       return (
         <>
-          {row.total ? <div {...place(row.total)}><Value leaf={row.total} name={row.label} facts={facts} /></div> : null}
+          {row.total ? <div {...place(row.total)}><Value leaf={row.total} name={row.label} facts={facts} beneath={<PrintedByFactbook leaf={row.total} facts={facts} bySex />} /></div> : null}
           <Year>{pairYear(row)}</Year>
           <Pair pair={row.pair} percent={row.percent} />
         </>
@@ -381,7 +381,7 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
   const reconciled = reconciledValue(leaf, title, facts);
   const printed = dated(leaf.text);
   const [figure, unit] = reconciled?.byAnother ? [null, ""] : splitFigure(printed.text);
-  const beside = reconciled?.byAnother ? [reconciled.unit, reconciled.by].filter(Boolean).join(", ") : [unit, yearText(printed)].filter(Boolean).join(", ");
+  const beside = reconciled?.byAnother ? [reconciled.unit, reconciled.by].filter(Boolean).join(", ") : [together(unit), yearText(printed)].filter(Boolean).join(", ");
   return (
     <div className="almanac-lead" id={row.id === leaf.id ? undefined : row.id} data-row="">
       <dt data-label="">{title}</dt>
@@ -389,10 +389,10 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
         {/* In a run of years the value is printed again over its own year, and that one is the anchor. */}
         <div {...(row.kind === "series" && row.points.length > 1 ? null : place(leaf))}>
           <b data-long={(figure?.length ?? 0) > 16 ? "" : undefined}>
-            {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(minus(figure)) : minus(figure)}
+            {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(asSet(figure)) : asSet(figure)}
           </b>
           {beside ? <span className="almanac-by">{beside}</span> : null}
-          {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} /> : <PrintedByFactbook leaf={leaf} />}
+          {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} facts={facts} /> : <PrintedByFactbook leaf={leaf} facts={facts} bySex={row.kind === "pair"} />}
         </div>
         {row.kind === "series" ? <Run points={row.points} /> : null}
         {row.kind === "pair" ? <Pair pair={row.pair} percent={row.percent} /> : null}

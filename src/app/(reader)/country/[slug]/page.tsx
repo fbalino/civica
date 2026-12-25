@@ -8,6 +8,7 @@ import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
 import { SourceDot } from "@/components/SourceDot";
 import { SourceNotes } from "@/components/sources/SourceNotes";
 import { ALMANAC_FACT_KEYS } from "@/lib/almanac/reconcile";
+import { atlasLayerEdition } from "@/lib/atlas/layer-edition";
 import { atlasSurfaceQueryValue, captureAtlasSurfaceQuery } from "@/lib/atlas/surface-query-state";
 import { reconciliation } from "@/lib/content/site-state";
 import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
@@ -71,7 +72,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
 }
 
 /** Every fact this page may compare: the Almanac's, and those only the opening shows. */
-const FACT_KEYS = [...new Set([...ALMANAC_FACT_KEYS, ...RECORD_FACT_KEYS])];
+const FACT_KEYS = [...new Set([...ALMANAC_FACT_KEYS, ...RECORD_FACT_KEYS, "vdem_row"])];
 
 const galleryCaption = ({ caption, license }: { caption: string; license?: string }) =>
   `${caption}${license && license !== "Wikimedia Commons" ? ` · ${license}` : ""} · Wikimedia Commons`;
@@ -183,7 +184,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     // One publisher can stand behind several figures, each from an edition of its own.
     edition: [...new Set(shownRows.filter((row) => row.sourceId === sourceId).flatMap((row) => editionWords(row.upstreamVintageLabel) ?? []))].join("; ") || null,
   }));
-  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, rosterDate, spans, lastVote: seatSources.includes("ipu") && seatVote ? writtenDate(seatVote.date.slice(0, 7)) : null, figures });
+  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, regimeEdition: facts.vdem_row?.canonical ? atlasLayerEdition(facts.vdem_row.canonical) : null, rosterDate, spans, lastVote: seatSources.includes("ipu") && seatVote ? writtenDate(seatVote.date.slice(0, 7)) : null, figures });
   const { cite } = notes;
 
   const gallery = getCountryGallery({ iso3: jurisdiction.iso3, slug: jurisdiction.slug });
@@ -214,6 +215,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     {
       name,
       iso2: jurisdiction.iso2,
+      iso3: jurisdiction.iso3,
       official: officialNames(government, atlasSurfaceQueryValue(namesResult) ?? []),
       status,
       government,
@@ -248,7 +250,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     legislatureSection({ name, slug, chambers, seatSources, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
     electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
-    historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related }, cite),
+    historySection({ name, slug, iso3: jurisdiction.iso3, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related }, cite),
     differSection({ name, panels: compared }, cite),
   ];
   const listed = notes.list();

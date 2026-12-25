@@ -1,5 +1,6 @@
 import type { ComparedPanel, ComparedRow } from "@/lib/factbook/reconcile/compared-panel";
 import { round2 } from "@/lib/charts/measure";
+import { FROM_ANOTHER_PRODUCER } from "@/lib/factbook/reconcile/reader-language";
 import { linearScale, type LinearScale } from "@/lib/charts/scales";
 
 /** Room at each end of a scale for half a mark, in plot units. */
@@ -48,11 +49,11 @@ export function unusedValue(row: Pick<ComparedRow, "isRejected" | "valueStatus" 
   return row.isRejected || (row.valueStatus !== "observed" && row.valueStatus !== "disputed") ? null : row.display;
 }
 
-/** Records of one producer, when it has more than one here. Forecasts and compilations stand alone. */
+/** Records of one producer, when it has more than one here. Forecasts, compilations, and a figure said to be another producer's stand alone. */
 export function families(rows: readonly PlacedRow[]): PlacedRow[][] {
   const groups = new Map<string, PlacedRow[]>();
   for (const row of rows) {
-    if (isCompiled(row) || isForecast(row)) continue;
+    if (isCompiled(row) || isForecast(row) || row.remark?.includes(FROM_ANOTHER_PRODUCER)) continue;
     groups.set(row.producingFamily, [...(groups.get(row.producingFamily) ?? []), row]);
   }
   return [...groups.values()].filter((group) => group.length > 1);

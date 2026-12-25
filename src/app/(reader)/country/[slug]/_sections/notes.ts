@@ -2,7 +2,9 @@ import type { SourceNote } from "@/lib/provenance/source-notes";
 import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { writtenDate } from "@/lib/country/dates";
+import { REGIME_PAPER } from "@/lib/country/regime-definitions";
 import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
+import { readThroughWords } from "@/lib/indicators/history-catalog";
 
 /** Civica's own arithmetic on this page, each in a sentence. */
 const CALCULATIONS = {
@@ -14,7 +16,7 @@ const CALCULATIONS = {
   extremes: "Civica picked the lowest and the highest value of the series.",
 } as const;
 
-export type PublisherKey = "cia" | "wikidata" | "roster" | "ipu" | "idea" | "vdem" | "wgi" | "fh" | "ti" | "undp";
+export type PublisherKey = "cia" | "wikidata" | "roster" | "ipu" | "idea" | "vdem" | "wgi" | "fh" | "ti" | "undp" | "regimes";
 /** The publisher of a reconciled figure, by its source id. */
 type FigureSource = `figure-${string}`;
 export type NoteKey = PublisherKey | FigureSource | keyof typeof CALCULATIONS;
@@ -32,6 +34,7 @@ export const NOTE_SOURCES: Readonly<Record<PublisherKey, string>> = {
   fh: "freedom_house",
   ti: "transparency_intl",
   undp: "undp_hdi",
+  regimes: "vdem",
 };
 
 /** The note of whoever publishes a figure. */
@@ -47,8 +50,10 @@ export const sourceOfNote = (noteId: string): string => {
 };
 
 /** The numbered notes of one country's page. `readOn` gives the day this country's rows were last read from a source. */
-export function countryNotes({ readOn, rosterDate, spans, lastVote, figures }: {
+export function countryNotes({ readOn, regimeEdition, rosterDate, spans, lastVote, figures }: {
   readOn: (sourceId: string) => string | null;
+  /** The edition V-Dem's class was read from, in words. */
+  regimeEdition: string | null;
   /** The day printed on the cabinet roster. */
   rosterDate: string | null;
   /** First and last year held of each series. */
@@ -66,11 +71,12 @@ export function countryNotes({ readOn, rosterDate, spans, lastVote, figures }: {
     roster: of("roster", { name: rosterDate ? `CIA World Leaders, ${rosterDate}` : undefined, edition: rosterDate ? `Roster of ${rosterDate}` : undefined, url: "https://www.cia.gov/resources/world-leaders/foreign-governments" }),
     ipu: of("ipu", { name: lastVote ? `IPU Parline, election of ${lastVote}` : undefined, edition: "Result of each chamber’s last election", url: "https://data.ipu.org/" }),
     idea: of("idea", { name: "International IDEA, Voter Turnout Database", edition: "The live database", url: "https://www.idea.int/data-tools/data/voter-turnout-database" }),
-    vdem: of("vdem", { name: "V-Dem, Liberal Democracy Index", url: "https://www.v-dem.net/data/the-v-dem-dataset/" }),
+    vdem: of("vdem", { name: `V-Dem, Liberal Democracy Index${readThroughWords(NOTE_SOURCES.vdem)}`, url: "https://www.v-dem.net/data/the-v-dem-dataset/" }),
+    regimes: of("regimes", { name: "V-Dem, Regimes of the World", edition: regimeEdition ?? undefined, url: REGIME_PAPER.url }),
     wgi: of("wgi", { name: "World Bank, Worldwide Governance Indicators", url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators" }),
-    fh: of("fh", { name: "Freedom House, Freedom in the World", url: "https://freedomhouse.org/report/freedom-world" }),
-    ti: of("ti", { name: "Transparency International, Corruption Perceptions Index", url: "https://www.transparency.org/en/cpi" }),
-    undp: of("undp", { name: "UNDP, Human Development Reports", url: "https://hdr.undp.org/data-center" }),
+    fh: of("fh", { name: `Freedom House, Freedom in the World${readThroughWords(NOTE_SOURCES.fh)}`, url: "https://freedomhouse.org/report/freedom-world" }),
+    ti: of("ti", { name: `Transparency International, Corruption Perceptions Index${readThroughWords(NOTE_SOURCES.ti)}`, url: "https://www.transparency.org/en/cpi" }),
+    undp: of("undp", { name: `UNDP, Human Development Reports${readThroughWords(NOTE_SOURCES.undp)}`, url: "https://hdr.undp.org/data-center" }),
   };
   const more = Object.fromEntries(
     figures.map(({ sourceId, edition }) => [`figure-${sourceId}`, { source: sourceId, name: publisherWords(sourceId).name, edition: edition ? edition.charAt(0).toUpperCase() + edition.slice(1) : undefined, url: publisherWords(sourceId).page, retrievedAt: readOn(sourceId) }]),

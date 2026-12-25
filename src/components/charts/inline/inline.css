@@ -93,6 +93,11 @@
     break-inside: avoid;
   }
 
+  /* Several parts of one color: their values stand beside their names. */
+  .parts-bar__shared > span:last-child {
+    grid-column: span 2;
+  }
+
   .parts-bar__rest {
     color: var(--ink-3);
   }

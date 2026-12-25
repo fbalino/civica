@@ -83,7 +83,7 @@ test("series identity includes source and retains exact lineage", () => {
   const built = buildIndicatorHistorySeries([
     row(2000, "worldbank_wgi"),
     row(2000, "other_source"),
-  ]);
+  ], null);
   assert.equal(built.length, 2);
   assert.equal(built[0].lineage.length, 1);
   assert.equal(built[0].lineage[0].artifactHash, "a".repeat(64));
@@ -95,7 +95,7 @@ test("country history export emits allowed values and names withheld series", ()
     row(2001, "worldbank_wgi"),
     { ...row(2000, "vdem"), indicator: "v2x_libdem" },
     { ...row(2001, "vdem"), indicator: "v2x_libdem" },
-  ]);
+  ], null);
   const document = buildIndicatorHistoryExport({
     generatedAt: "2026-07-12T00:00:00.000Z",
     jurisdiction: { id: "j1", slug: "fixture", name: "Fixture", iso3: "FIX" },
@@ -144,7 +144,7 @@ test("country history grouping stays within its performance budget", () => {
     row(1800 + index, "worldbank_wgi"),
   );
   const started = performance.now();
-  const [series] = buildIndicatorHistorySeries(rows);
+  const [series] = buildIndicatorHistorySeries(rows, null);
   const elapsed = performance.now() - started;
   assert.equal(series.points.length, rows.length);
   assert.ok(elapsed < 2_500, `50k-row grouping took ${elapsed.toFixed(1)}ms`);

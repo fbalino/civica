@@ -7,7 +7,7 @@ export interface Dated {
   estimate: boolean;
 }
 
-const STAMP = /\s*\(((?:\d{1,2} )?(?:[A-Z][a-z]+ )?(?:19|20)\d\d(?:–\d{2,4})?)(,? est\.?)?\)/g;
+const STAMP = /\s*\(((?:[A-Z][a-z]+ (?:\d{1,2}, )?)?(?:19|20)\d\d(?:–\d{2,4})?)(,? est\.?)?\)/g;
 
 /**
  * Takes the year out of a value. A value with several stamps packs several
@@ -56,13 +56,22 @@ export const shortAmount = (text: string) =>
     .replace(/^-(?=[\d$])/, "−")
     .replace(/^\$-/, "−$");
 
-export const minus = (text: string) => text.replace(/^-(?=[\d$])/, "−").replace(/^\$-/, "−$");
+const minus = (text: string) => text.replace(/^-(?=[\d$])/, "−").replace(/^\$-/, "−$");
+
+/** A number with what it counts, and "sq km" itself, never fall on two lines. For display only: amounts are read from the plain text. */
+export const together = (text: string) =>
+  text
+    .replace(/\bsq (km|m|mi)\b/g, "sq\u00a0$1")
+    .replace(/(\d) (?=(?:sq\u00a0)?(?:km|m|cm|mm|nm|ha|kW|kWh|bbl|cu|mt|metric|million|billion|trillion|percent)\b)/g, "$1\u00a0");
+
+/** A value as the page sets it. */
+export const asSet = (text: string) => together(minus(text));
 
 const LEADING = /^([-−]?\$?[\d.,]+(?: (?:billion|million|trillion))?%?(?: (?:km|m|kW|years)\b)?)\s+(.+)$/;
 
 /** Splits "8.5 micrograms per cubic meter", so that the figure can be set large and its unit small. */
 export function splitFigure(text: string): [figure: string, unit: string] {
-  const date = text.match(/^(\d{1,2} [A-Z][a-z]+ \d{4})\s*\((.+)\)$/);
+  const date = text.match(/^([A-Z][a-z]+ \d{1,2}, \d{4})\s*\((.+)\)$/);
   if (date) return [date[1], date[2]];
   if (text.length < 10) return [text, ""];
   const match = text.match(LEADING);

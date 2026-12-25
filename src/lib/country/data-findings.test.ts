@@ -26,12 +26,12 @@ test("a country is set against the median without a verdict, over the measures t
   assert.equal(medianFinding([{ own: null, values }]), null);
 });
 
-test("memberships are counted as records, because the lists are partial", () => {
-  assert.equal(membershipFinding("Germany", 13, 3), "Civica has 13 memberships on record for Germany, three of them as a founder");
-  assert.equal(membershipFinding("United States", 1, 0), "Civica has 1 membership on record for the United States");
-  assert.equal(membershipFinding("Palau", 1, 1), "Civica has 1 membership on record for Palau, as a founder");
-  assert.equal(membershipFinding("Palau", 2, 2), "Civica has 2 memberships on record for Palau, all as a founder");
-  assert.equal(membershipFinding("Kosovo", 0, 0), "No current membership of Kosovo is on record");
+test("a count of memberships is about Civica's lists, because they are partial", () => {
+  assert.equal(membershipFinding("Germany", 13, 3), "Civica’s checked lists have Germany in 13 organizations, three of them as a founder");
+  assert.equal(membershipFinding("United States", 1, 0), "Civica’s checked lists have the United States in 1 organization");
+  assert.equal(membershipFinding("Palau", 1, 1), "Civica’s checked lists have Palau in 1 organization, as a founder");
+  assert.equal(membershipFinding("Palau", 2, 2), "Civica’s checked lists have Palau in 2 organizations, all as a founder");
+  assert.equal(membershipFinding("Kosovo", 0, 0), "Civica’s checked lists do not have Kosovo in any organization");
 });
 
 test("nobody is called longer in office than somebody who started the same day", () => {

@@ -25,7 +25,7 @@ test("the figure is a link that says its name, its value, and that sources diffe
   assert.equal(link.getAttribute("aria-label"), "Population, Sample Country: 4.2M, sources differ");
   assert.equal(link.getAttribute("aria-haspopup"), "dialog");
   // Without scripts it still leads somewhere that explains the choice.
-  assert.equal(link.getAttribute("href"), "/country/methodology/reconciliation");
+  assert.equal(link.getAttribute("href"), "/country/methodology/reconciliation#how-civica-chooses");
   const agreeing = render(h(SourceCard, { ...SAMPLES.same, label: "Birth rate", value: "9.8" })).querySelector("a")!;
   assert.equal(agreeing.getAttribute("aria-label"), "Birth rate: 9.8");
   const disputed = render(h(SourceCard, { ...SAMPLES.review, label: "Inflation", value: "4.7%" }));
@@ -127,14 +127,14 @@ test("a figure that failed its range check is not repeated as the publisher's", 
 
 test("the UN's own service is never said to repeat another producer", () => {
   const row = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" })).querySelectorAll("table tbody tr").find((tr) => /United Nations/.test(tr.textContent))!;
-  assert.match(row.textContent, /The UN’s population estimates/);
+  assert.match(row.textContent, /UN projection made in 2024/);
   assert.doesNotMatch(row.textContent, /another producer/);
 });
 
 test("a list puts the widest gap first and leaves out facts with one measurement", () => {
   const panels = [SAMPLES.years, SAMPLES.words, SAMPLES.family, SAMPLES.same, SAMPLES.differ, SAMPLES.forecast].map(({ panel }) => panel);
   const html = render(h("div", null, h(SourceComparisonList, { panels })));
-  assert.deepEqual(html.querySelectorAll("summary > b").map((title) => title.textContent), ["Population", "Life expectancy at birth", "Birth rate", "Unemployment rate"]);
+  assert.deepEqual(html.querySelectorAll("summary > b").map((title) => title.textContent), ["Population", "Life expectancy", "Birth rate", "Unemployment"]);
   assert.equal(html.querySelectorAll("details.source-row[open]").length, 1);
 });
 

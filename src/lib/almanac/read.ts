@@ -1,4 +1,5 @@
 import { normalizeGeographicNames } from "@/lib/data/geographic-name-normalization";
+import { daysAsHere } from "@/lib/country/dates";
 import { humanizeSectionLabel } from "@/lib/data/humanize-label";
 import { entryLabel } from "./labels";
 import { decodeHtmlEntities } from "@/lib/text/html-entities";
@@ -36,14 +37,16 @@ const BREAKS = /\s*<(?:br\s*\/?|\/p)>\s*/gi;
 const TAGS = /<\/?[a-z][^>]*>/gi;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/** The Factbook writes most dates as "27 October 2024" and a few as "10/27/2024". */
-const writtenDate = (printed: string, month: string, day: string, year: string) =>
+/** The Factbook writes most dates as "27 October 2024" and a few as "10/27/2024": all as most, so that one rule reads them. */
+const dayFirst = (printed: string, month: string, day: string, year: string) =>
   MONTHS[Number(month) - 1] && Number(day) <= 31 ? `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}` : printed;
 
 /**
  * The one place where stored Factbook text becomes display text. The stored
  * sections stay as the CIA wrote them. Paragraphs keep their break, tags go,
  * character references are decoded, and a leading "note:" is said by the row.
+ * Dates keep the Factbook's own order here, because the readers of elections
+ * and offices parse it; `readSection` turns them as the site writes dates.
  */
 export function plainText(raw: string): string {
   return normalizeGeographicNames(decodeHtmlEntities(raw.replace(BREAKS, "\n").replace(TAGS, "")))
@@ -58,7 +61,7 @@ export function plainText(raw: string): string {
     .replace(/"/g, "”")
     .replace(/(\p{L})'(\p{L})/gu, "$1’$2")
     .replace(/\b(\d{1,3}) (\d\d) ([NSEW])\b/g, "$1°$2′ $3")
-    .replace(/\b(\d{1,2})\/(\d{1,2})\/((?:19|20)\d\d)\b/g, writtenDate)
+    .replace(/\b(\d{1,2})\/(\d{1,2})\/((?:19|20)\d\d)\b/g, dayFirst)
     .replace(/ -- /g, " – ")
     .replace(/\s+-$/, "")
     .trim();
@@ -121,7 +124,7 @@ export function readSection(section: string, data: unknown): Entry[] {
         leaves: found.map(({ field, text }) => ({
           id: unique(`${id}-${slugify(field) || "value"}`),
           field,
-          text: capitalized(text),
+          text: capitalized(daysAsHere(text)),
           note: isNote(field),
         })),
       },

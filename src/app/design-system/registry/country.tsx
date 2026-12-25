@@ -10,6 +10,7 @@ import { CountrySection } from "@/components/country/CountrySection";
 import { NameList } from "@/components/country/NameList";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { CountryTabBar } from "@/components/country/CountryTabBar";
+import { RegimeMeanings } from "@/components/country/RegimeMeanings";
 import { StatPair, StatPairs } from "@/components/country/StatPair";
 import { Plate } from "@/components/Plate";
 import directory from "@/lib/jurisdictions/directory.generated.json";
@@ -202,6 +203,13 @@ export const country: RegistryGroup = {
       ],
     },
     {
+      name: "RegimeMeanings",
+      file: "src/components/country/RegimeMeanings.tsx",
+      purpose: "One line for each of V-Dem's four classes.",
+      rule: "Under every key that names the four classes. The words come from src/lib/country/regime-definitions.ts, which the source card, the country page, and the glossary read too.",
+      examples: [{ state: "Folded, as under a key", show: <RegimeMeanings /> }],
+    },
+    {
       name: "CountryDirectory",
       file: "src/components/country/CountryDirectory.tsx",
       purpose: "Countries from A to Z.",
@@ -210,7 +218,7 @@ export const country: RegistryGroup = {
         {
           state: "With classes. These places are invented",
           wide: true,
-          show: <CountryDirectory hrefPrefix="/design-system/country" classedBy="V-Dem" countries={SAMPLE_PLACES} />,
+          show: <CountryDirectory hrefPrefix="/design-system/country" classedBy="V-Dem" classedFor="2022" countries={SAMPLE_PLACES} />,
         },
         { state: "With flags, filtered", wide: true, show: <CountryDirectory hrefPrefix="/country" filtered countries={FLAGGED} /> },
       ],

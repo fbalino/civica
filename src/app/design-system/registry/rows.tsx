@@ -63,9 +63,10 @@ export const rows: RegistryGroup = {
       name: "PartsBar",
       file: "src/components/charts/inline/PartsBar.tsx",
       purpose: "The parts of one whole as a single bar, each named with its value.",
-      rule: "Only when the parts are of one year and one whole; otherwise use AmountBars. What the source leaves out is drawn pale and named, without a number.",
+      rule: "Only when the parts are of one year and one whole; otherwise use AmountBars. Each color has one line: named parts past the eighth share the dark neutral, and parts nobody names the pale one. What the source leaves out is drawn pale and named, without a number.",
       examples: [
         { state: "With a part the source leaves out", show: <PartsBar whole={100} rest="Partners not listed" parts={[{ name: "China", value: 21, text: "21%" }, { name: "Brazil", value: 17, text: "17%" }, { name: "Other", value: 8, text: "8%", other: true }]} /> },
+        { state: "More parts than colors", wide: true, show: <PartsBar whole={100} parts={[["Kikuyu", 17.1], ["Luhya", 14.3], ["Kalenjin", 13.4], ["Luo", 10.7], ["Kamba", 9.8], ["Somali", 5.8], ["Kisii", 5.7], ["Mijikenda", 5.2], ["Meru", 4.2], ["Maasai", 2.5], ["Turkana", 2.1], ["Non-Kenyan", 1], ["Other", 8.2]].map(([name, value]) => ({ name: String(name), value: Number(value), text: `${value}%`, other: name === "Other" }))} /> },
       ],
     },
     {

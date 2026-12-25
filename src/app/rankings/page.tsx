@@ -62,9 +62,23 @@ export default async function RankingsPage() {
             this as evidence that no source-reported reference measures exist.
           </Notice>
         ) : rows.length > 0 ? (
-          <Suspense fallback={<DefaultRankings rows={rows} />}>
-            <RankingsMatrix rows={rows} />
-          </Suspense>
+          <>
+            {/* Before the figures: a reader who has seen a country's page would take them for mistakes. */}
+            <Note>
+              <p>
+                A country’s own page can show another, often newer, figure. Here
+                each column keeps to one publisher where it can, so that its
+                order compares like with like. There, Civica{" "}
+                <Link href="/country/methodology/reconciliation#how-civica-chooses">
+                  chooses among all publishers
+                </Link>
+                .
+              </p>
+            </Note>
+            <Suspense fallback={<DefaultRankings rows={rows} />}>
+              <RankingsMatrix rows={rows} />
+            </Suspense>
+          </>
         ) : (
           <EmptyState title="No source-reported ranking rows are currently compiled.">
             <p>This is a coverage state, not a claim that the underlying measures do not exist.</p>
@@ -73,14 +87,8 @@ export default async function RankingsPage() {
         {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
         <Note>
           <p>
-            Each column keeps to one publisher where it can, and names the
-            others where it cannot. The mark beside a figure says where it is
-            from and when Civica read it. Where publishers differ on one
-            country, its own page{" "}
-            <Link href="/country/methodology/reconciliation">
-              says which figure is shown and why
-            </Link>
-            , so a figure there can be newer than the one here.
+            The mark beside a figure says where it is from and when Civica read
+            it.
           </p>
           <p>
             Reuse terms belong to each publisher: see{" "}

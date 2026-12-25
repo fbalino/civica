@@ -16,7 +16,9 @@ import { formatGdp } from "@/lib/data/format-gdp";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import type { getGovernmentStructure } from "@/lib/db/queries-government";
 import { calendarDate } from "@/lib/elections/date-status";
+import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
+import { shownBasis, shownProjection, shownWhen } from "@/lib/factbook/reconcile/source-comparison";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { formatArea, formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
 import { governmentInWords } from "@/lib/text/clean";
@@ -55,21 +57,32 @@ function Figure({ country, factKey, label, value, source }: { country: OverviewC
   );
 }
 
+/** "2025, in current international dollars": when a figure is for, whether its producer projected it, and what it counts, because the next column may differ. */
+function countedAs({ facts }: OverviewCountry, factKey: string): { when: string | null; projection: string | null; basis: string | null } {
+  const fact = facts?.[factKey];
+  if (!fact?.canonical) return { when: null, projection: null, basis: null };
+  const when = shownWhen(fact);
+  return { when: when && fact.canonical.valueType === "projected" && !when.startsWith("forecast") ? `forecast for ${when}` : when, projection: shownProjection(fact, factKey), basis: shownBasis(fact, factKey) };
+}
+
 interface AmountRow {
   factKey: string;
-  label: string;
   stored: (jurisdiction: Jurisdiction) => number | null;
   print: (value: number) => string;
 }
 
-/** Amounts are compared by eye: every bar of a row runs from zero to the largest of them. */
+/**
+ * Amounts are compared by eye: every bar of a row runs from zero to the largest
+ * of them. Dollars of different years do not share a scale, so such a row has
+ * no bars. The names come from `factTitle`, as on the country's own page.
+ */
 const AMOUNTS: readonly AmountRow[] = [
-  { factKey: "population_total", label: "Population", stored: ({ population }) => population, print: formatPopulation },
-  { factKey: "area_total_km2", label: "Area", stored: ({ areaSqKm }) => areaSqKm, print: formatArea },
-  { factKey: "gdp_ppp_usd_billions", label: "GDP (PPP)", stored: ({ gdpBillions }) => gdpBillions, print: (value) => formatGdp(value * 1_000_000_000) ?? "" },
-  { factKey: "gdp_per_capita_ppp", label: "GDP per person (PPP)", stored: () => null, print: (value) => `$${formatPublicNumber(Math.round(value))}` },
-  { factKey: "life_expectancy_years", label: "Life expectancy", stored: () => null, print: (value) => `${value.toFixed(1)} years` },
-  { factKey: "median_age", label: "Median age", stored: () => null, print: (value) => `${value.toFixed(1)} years` },
+  { factKey: "population_total", stored: ({ population }) => population, print: formatPopulation },
+  { factKey: "area_total_km2", stored: ({ areaSqKm }) => areaSqKm, print: formatArea },
+  { factKey: "gdp_ppp_usd_billions", stored: ({ gdpBillions }) => gdpBillions, print: (value) => formatGdp(value * 1_000_000_000) ?? "" },
+  { factKey: "gdp_per_capita_usd", stored: () => null, print: (value) => `$${formatPublicNumber(Math.round(value))}` },
+  { factKey: "life_expectancy_years", stored: () => null, print: (value) => `${value.toFixed(1)} years` },
+  { factKey: "median_age", stored: () => null, print: (value) => `${value.toFixed(1)} years` },
 ];
 
 const amountOf = ({ facts, jurisdiction }: OverviewCountry, { factKey, stored }: AmountRow): number | null =>
@@ -80,16 +93,28 @@ function amountRow(countries: readonly OverviewCountry[], row: AmountRow): Compa
   const held = amounts.filter((amount) => amount !== null);
   // Nobody has it, so it is not a row of gaps. During an outage nobody knows that.
   if (held.length === 0 && countries.every(({ facts }) => facts !== null)) return null;
+  const label = factTitle(row.factKey);
+  const counted = countries.map((country) => countedAs(country, row.factKey));
+  const oneScale = new Set(counted.flatMap(({ basis }) => basis ?? [])).size < 2;
   return {
     id: row.factKey,
-    label: row.label,
+    label,
     cells: countries.map((country, index) => {
       const amount = amounts[index];
       if (amount === null) return nothingFor(country);
-      return (
+      const said = [counted[index].when, counted[index].projection, counted[index].basis].filter(Boolean).join(", ");
+      const figure = (
+        <>
+          <Figure country={country} factKey={row.factKey} label={label} value={row.print(amount)} />
+          {said ? <span className="compare-aside">{said}</span> : null}
+        </>
+      );
+      return oneScale ? (
         <BarCell key={country.place.slug} value={amount} max={Math.max(...held)} color={country.place.color}>
-          <Figure country={country} factKey={row.factKey} label={row.label} value={row.print(amount)} />
+          {figure}
         </BarCell>
+      ) : (
+        figure
       );
     }),
   };

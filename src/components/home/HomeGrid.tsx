@@ -3,6 +3,7 @@ import Link from "next/link";
 import { IntentLink } from "@/components/IntentLink";
 
 import { ClassMark } from "@/components/country/ClassMark";
+import { RegimeMeanings } from "@/components/country/RegimeMeanings";
 import { SeatStrip } from "@/components/charts/inline";
 import { readChamber } from "@/components/charts/power/chamber";
 import { incomeLayer, regimeLayer, StateTiles } from "@/components/charts/world";
@@ -15,10 +16,11 @@ import { PageSection } from "@/components/editorial/PageSection";
 import { SourceComparison } from "@/components/sources/SourceComparison";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
-import { atlasLayerEdition, regimeYearWords } from "@/lib/atlas/layer-edition";
+import { atlasLayerEdition, regimeYear, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
 import { insideSentence } from "@/lib/text/votes";
+import { MISSING_CLASSES_NOTE } from "@/lib/country/regime-definitions";
 import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
@@ -177,6 +179,9 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
   const settled = votes.dated.filter(({ unconfirmed }) => !unconfirmed);
   const unconfirmed = votes.dated.filter((vote) => vote.unconfirmed);
 
+  /** Under every list that marks a country with its class. */
+  const classYear = `The mark beside a country is V-Dem’s class for ${regimeYearWords(layers.regime)}.`;
+
   return (
     <>
       {/* PROVENANCE_COVERAGE: home.records */}
@@ -187,7 +192,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           layers={[
             regimeLayer({
               values: Object.fromEntries(states.map(({ iso3, regime }) => [iso3, regime])),
-              source: <>{atlasLayerEdition(layers.regime)}. Each class is for {regimeYearWords(layers.regime)}.<SourceMark notes={opening.regime} /> Round marks are the classes <span className="nowrap">V-Dem</span> calls democracies, square marks autocracies. Counted by Civica.<SourceMark notes={opening.counted} /></>,
+              source: <>{atlasLayerEdition(layers.regime)}. Each class is for {regimeYearWords(layers.regime)}.<SourceMark notes={opening.regime} /> Round marks are the classes <span className="nowrap">V-Dem</span> calls democracies, square marks autocracies. Counted by Civica.<SourceMark notes={opening.counted} /> {MISSING_CLASSES_NOTE}<RegimeMeanings /></>,
             }),
             incomeLayer({
               values: Object.fromEntries(states.map(({ iso3, income }) => [iso3, income])),
@@ -228,7 +233,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           lead={<p>One country from each class: who holds the top offices, who is largest in the legislature, and what comes to a vote next. The class is for {regimeYearWords(layers.regime)}, so it can be older than the government beside it.</p>}
         >
           {/* PROVENANCE_COVERAGE: home.country-card */}
-          <CountryBriefs briefs={briefly.map(({ brief, office, seats, vote }) => briefWords(brief, { office: <SourceMark notes={office} />, seats: <SourceMark notes={seats} />, vote: <SourceMark notes={vote} /> }))} />
+          <CountryBriefs briefs={briefly.map(({ brief, office, seats, vote }) => briefWords(brief, { office: <SourceMark notes={office} />, seats: <SourceMark notes={seats} />, vote: <SourceMark notes={vote} /> }, regimeYear(layers.regime)))} />
           <div className="home-source">
             <SourceLine notes={used} />
             <p>The colored part of a bar is the largest party. The line marks a majority.</p>
@@ -278,6 +283,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           ) : null}
           <div className="home-source">
             <SourceLine notes={voting} />
+            <p>{classYear}</p>
             <p>The Factbook stopped in January 2026, so a date moved since then is not in it. <Link href="/elections">All elections</Link></p>
           </div>
         </section>
@@ -295,6 +301,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           </ul>
           <div className="home-source">
             <SourceLine notes={arrived} />
+            <p>{classYear}</p>
             <p><Link href="/leaders">All world leaders</Link></p>
           </div>
         </section>
@@ -337,7 +344,7 @@ function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVo
 }
 
 /** One country's answers in words, with what is missing said in the same place. */
-function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks: Record<"office" | "seats" | "vote", ReactNode>): Brief {
+function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks: Record<"office" | "seats" | "vote", ReactNode>, classYear: number | null): Brief {
   const facts: BriefFact[] = offices.map(({ role, name, title, since }) => ({
     label: role,
     value: name,
@@ -376,5 +383,5 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
       ? { label: "Next election", value: nextVote.when, detail: <>{nextVote.votes}. {nextVote.certainty}{marks.vote}</> }
       : { label: "Next election", value: null, detail: "No date on record" },
   );
-  return { slug: country.slug, name: country.name, classed: regimeMark(country.regime), facts };
+  return { slug: country.slug, name: country.name, classed: regimeMark(country.regime), classYear, facts };
 }

@@ -16,6 +16,7 @@ import {
   publisherWords,
   RELATIONSHIPS,
   STEP_TITLES,
+  STEPS_IN_BRIEF,
   UNUSED_RECORDS,
   unusedRecordWords,
 } from "./reader-language";
@@ -39,6 +40,12 @@ test("every code the resolver stores has words", () => {
   assert.deepEqual([...new Set(Object.values(CHOICES_BY_REASON).flat())].sort(), Object.keys(CHOICE_RULES).sort());
   const guards = resolver.match(/materialErrors\.length > 0 \? "(\w+)" : "(\w+)"/)!.slice(1);
   assert.deepEqual(Object.keys(GUARD_OUTCOMES).sort(), guards.sort());
+});
+
+test("the rule in brief has the resolver's six steps, in its order", () => {
+  const trace = resolver.slice(resolver.indexOf("function buildDecisionTrace"));
+  const inOrder = Object.keys(STEP_TITLES).sort((a, b) => trace.indexOf(`code: "${a}"`) - trace.indexOf(`code: "${b}"`));
+  assert.deepEqual(STEPS_IN_BRIEF.map(({ code }) => code), inOrder);
 });
 
 test("every publisher and every producing family has a name", () => {

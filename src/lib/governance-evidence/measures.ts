@@ -29,6 +29,8 @@ export interface EvidenceMeasure {
   interval: string | null;
   /** Something a reader must know about the figure itself. */
   caution?: string;
+  /** Said beside the numbers where, unlike on the other measures, less is more: "Lower is freer". */
+  reversed?: string;
 }
 
 const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
@@ -68,6 +70,7 @@ const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
     scale: { low: 2, high: 14, ticks: [2, 8, 14], lowMeans: "freest", highMeans: "least free", format: { digits: 0 } },
     interval: null,
     caution: "Civica added the two ratings; Freedom House prints them apart.",
+    reversed: "Lower is freer",
   },
   "transparency_intl:score": {
     slug: "corruption",

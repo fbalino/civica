@@ -31,6 +31,7 @@ import {
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
 import { changeStory, middleMove } from "@/lib/governance-change/story";
+import { readThroughWords } from "@/lib/indicators/history-catalog";
 import { RELEASE_NOT_RECORDED } from "@/lib/indicators/release-label";
 import { seriesScale } from "@/lib/indicators/series-scale";
 import { EndpointRange } from "./EndpointRange";
@@ -172,7 +173,7 @@ function WindowResult({
   const publisher = sourceLabel(series.sourceId);
   const source = (
     <>
-      Source: {publisher}, {series.label.replace(`${publisher} `, "")}{" "}
+      Source: {publisher}, {series.label.replace(`${publisher} `, "")}{readThroughWords(series.sourceId)}{" "}
       <SourceDot
         source={series.sourceId}
         retrievedAt={archive.sourceLastSyncAt}
