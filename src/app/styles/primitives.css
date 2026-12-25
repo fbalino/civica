@@ -892,6 +892,16 @@
   vertical-align: bottom;
 }
 
+/* One long name wraps instead of pushing every later column out of view. */
+.sortable-data-table tbody td:not(:last-child) {
+  max-width: min(40ch, 60vw);
+  overflow-wrap: break-word;
+}
+
+.sortable-data-table tbody td:not(:last-child) .ui-chip {
+  white-space: normal;
+}
+
 .sortable-data-table__caption {
   caption-side: top;
   text-align: left;

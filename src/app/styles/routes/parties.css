@@ -75,9 +75,7 @@
     font-size: var(--text-14);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
   }
 
   .parties-cell-country {
