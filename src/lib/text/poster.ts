@@ -13,6 +13,14 @@ const HEADLINE_WIDTHS: Readonly<Record<string, number>> = {
   n: 573, o: 571, p: 584, q: 584, r: 366, s: 530, t: 333, u: 564, v: 541, w: 817, x: 521, y: 553, z: 496,
 };
 
+/** What stands before the ink of a capital, in the same units. */
+const LEFT_BEARINGS: Readonly<Record<string, number>> = {
+  A: 18, B: 51, C: 34, D: 51, E: 51, F: 51, G: 34, H: 51, I: 51, J: 21, K: 51, L: 51, M: 51,
+  N: 51, O: 34, P: 51, Q: 34, R: 51, S: 35, T: 19, U: 52, V: 18, W: 18, X: 18, Y: 18, Z: 45,
+};
+/** A curve that only touches the line looks set in from it, so it goes a little past. */
+const OVERSHOOT = 10;
+
 /** The size-adjust of the face, and the tracking of poster type (tokens.css). */
 const SIZE_ADJUST = 1.04;
 const TRACKING = -0.055;
@@ -23,6 +31,12 @@ const COLUMN_SHAPE = 2.4;
 export function headlineEms(text: string): number {
   const letters = [...text.normalize("NFD").replace(/\p{M}/gu, "")];
   return letters.reduce((sum, letter) => sum + ((HEADLINE_WIDTHS[letter] ?? 600) / 1000) * SIZE_ADJUST + TRACKING, 0);
+}
+
+/** How far a line moves out, in em, for the ink of its first letter to stand on the margin. */
+export function posterEdge(line: string): number {
+  const first = line.normalize("NFD")[0].toUpperCase();
+  return Math.round((((LEFT_BEARINGS[first] ?? 0) + ("CGOQS".includes(first) ? OVERSHOOT : 0)) / 1000) * SIZE_ADJUST * 1000) / 1000;
 }
 
 /** Every way to break words into that many lines, keeping their order. */

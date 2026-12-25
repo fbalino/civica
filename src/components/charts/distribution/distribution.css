@@ -170,7 +170,7 @@
 
   .chart-scatter__finding {
     margin: var(--s-4) 0 0;
-    max-width: var(--chart-note-width);
+    max-width: var(--width-note);
     font-size: var(--text-16);
     color: var(--ink-1);
   }

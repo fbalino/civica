@@ -161,6 +161,7 @@
 
   .home-now__also,
   .home-source {
+    max-width: var(--width-note);
     margin: var(--s-4) 0 0;
     color: var(--ink-2);
     font-size: var(--text-14);
