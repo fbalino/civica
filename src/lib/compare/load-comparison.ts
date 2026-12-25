@@ -23,14 +23,14 @@ import {
 export const COMPARE_MAX_COUNTRIES = 3;
 export const COMPARE_MIN_COUNTRIES = 2;
 
-const OVERVIEW_FACT_KEYS = [
+export const OVERVIEW_FACT_KEYS = [
   "population_total",
   "gdp_ppp_usd_billions",
   "area_total_km2",
   "capital",
   "official_languages",
   "currency_code",
-  "gdp_per_capita_ppp",
+  "gdp_per_capita_usd",
   "life_expectancy_years",
   "median_age",
 ];

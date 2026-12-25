@@ -4,6 +4,9 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
+import { resolveFromRows } from "@/lib/factbook/reconcile/resolver";
+import type { FactRow, ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { CompareGovernment, CompareOverview, type GovernmentStructure } from "./CompareOverview";
 
 const place = (slug: string, name: string, iso3: string, color = "var(--series-1)") => ({ id: slug, slug, name, iso2: null, iso3, color });
@@ -32,6 +35,32 @@ test("GDP names its measure and reads compactly, and a stored figure says it has
   assert.deepEqual(rows.get("Continent"), ["Europe Civica grouping", "No value recorded"]);
   // A figure nobody has is not a row of gaps.
   assert.equal(rows.has("Population"), false);
+});
+
+/** One fact of one country, through the real resolver. */
+function fact(factKey: string, sourceId: string, factValueNumeric: number, year: number, page = "sample"): Record<string, ResolverOutput> {
+  const def = getFactKey(factKey)!;
+  const row: FactRow = {
+    id: `${page}-${sourceId}`, jurisdictionId: page, factKey, factGroup: def.group, category: def.category, sourceId,
+    sourceUrl: `https://www.cia.gov/the-world-factbook/countries/${page}/`, wikidataQid: null, wikidataPid: null, wikidataRank: null,
+    references: [{ url: "https://www.worldbank.org/" }], factValue: null, factValueNumeric, factUnit: null, factYear: year, valueJson: null,
+    asOf: `${year}-01-01`, dataVintageYear: null, retrievedAt: "2026-10-02T00:00:00Z", upstreamVintageLabel: null, methodologyVersion: "v0.3-beta",
+    status: "active", statusReason: null, sourceNote: null, valueType: "measured", growthMethodology: null,
+  };
+  return { [factKey]: { jurisdictionId: page, jurisdictionIso3: null, factKey, isDisputed: false, ...resolveFromRows([row], def, null) } };
+}
+
+test("GDP per person is the fact of the country's own page, with its dollars, and other dollars share no bar", () => {
+  const france = { place: place("france", "France", "FRA"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "world_bank", 63_975, 2025) };
+  const germany = { place: place("germany", "Germany", "DEU"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "world_bank", 75_407, 2025) };
+  const cuba = { place: place("cuba", "Cuba", "CUB"), jurisdiction: nothing, facts: fact("gdp_per_capita_usd", "cia_factbook", 7_000, 2024, "cuba") };
+  const draw = (...countries: Parameters<typeof CompareOverview>[0]["countries"]) => renderToStaticMarkup(createElement(CompareOverview, { countries }));
+  const two = draw(france, germany);
+  assert.match(rowsOf(two).get("GDP per person (PPP)")![0], /^\$63,975\s*2025, in current international dollars$/);
+  const mixed = draw(france, cuba);
+  assert.match(rowsOf(mixed).get("GDP per person (PPP)")![1], /2024, in 2015 dollars$/);
+  const bars = (markup: string) => markup.match(/<tr data-row[^>]*>(?:(?!<\/tr>).)*GDP per person.*?<\/tr>/)![0].includes("chart-bar");
+  assert.deepEqual([bars(two), bars(mixed)], [true, false]);
 });
 
 test("two outlines are compared, a place without one is named, and the ratio is said to be Civica's", () => {
