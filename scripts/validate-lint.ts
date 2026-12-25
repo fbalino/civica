@@ -1,95 +1,122 @@
 /**
  * PLT-002 — deterministic, enforceable lint gate.
  *
- * `npm run lint` scans all owned source (the eslint flat config already ignores
- * generated `.next/**` and `.claude/worktrees/**` trees). This gate turns its
- * output into a ratchet: the pre-existing error backlog is frozen in
- * `scripts/lint-baseline.json` keyed by `<file>\t<ruleId>`, so a NEW source
- * violation — a new file/rule pair or a higher count on an existing one — fails
- * the gate, while the known backlog is tracked and can only ratchet DOWN. This
- * mirrors the sanctioned design-token baseline pattern.
+ * `npm run lint` scans all owned source (the eslint flat config ignores
+ * generated and vendored trees). This gate turns its output into a ratchet:
+ * the known errors and warnings are frozen in `scripts/lint-baseline.json`,
+ * keyed by `<file>\t<ruleId>`, so a NEW violation — a new file/rule pair or a
+ * higher count on an existing one — fails, while the backlog can only shrink.
+ * This mirrors the design-token baseline.
  *
- * Declared bound: the underlying `eslint` run completes well within 120s on the
- * full project; this gate adds only JSON aggregation.
+ * After fixing violations, run with `--update-baseline` to lower the counts.
  */
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-type Baseline = {
-  totalBaselinedErrors: number;
-  errors: Record<string, number>;
-};
+export type LintCounts = Record<string, number>;
+export type LintReport = { errors: LintCounts; warnings: LintCounts };
+type Baseline = LintReport & { note: string };
 
 type EslintMessage = { ruleId: string | null; severity: number };
-type EslintResult = { filePath: string; messages: EslintMessage[] };
+export type EslintResult = { filePath: string; messages: EslintMessage[] };
 
-const root = `${process.cwd()}/`;
-const baseline = JSON.parse(
-  readFileSync(resolve("scripts/lint-baseline.json"), "utf8"),
-) as Baseline;
+const BASELINE_PATH = resolve("scripts/lint-baseline.json");
+/** ESLint exits 0 or 1 when it linted; 2 means it crashed or was misconfigured. */
+const ESLINT_LINTED = new Set<number | null>([0, 1]);
 
-function currentErrorCounts(): Record<string, number> {
-  let raw: string;
-  try {
-    raw = execFileSync("npx", ["eslint", "-f", "json"], {
-      cwd: process.cwd(),
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    });
-  } catch (error) {
-    // eslint exits non-zero when it reports problems; its JSON is still on stdout.
-    const stdout = (error as { stdout?: string }).stdout;
-    if (!stdout) throw error;
-    raw = stdout;
-  }
-  const results = JSON.parse(raw) as EslintResult[];
-  const counts: Record<string, number> = {};
+export function countLintMessages(
+  results: readonly EslintResult[],
+  root: string,
+): LintReport {
+  const report: LintReport = { errors: {}, warnings: {} };
   for (const result of results) {
-    const rel = result.filePath.replace(root, "");
+    const file = relative(root, result.filePath);
     for (const message of result.messages) {
-      if (message.severity !== 2) continue;
-      const key = `${rel}\t${message.ruleId ?? "unknown"}`;
+      const counts = message.severity === 2 ? report.errors : report.warnings;
+      const key = `${file}\t${message.ruleId ?? "unknown"}`;
       counts[key] = (counts[key] ?? 0) + 1;
     }
   }
-  return counts;
+  return report;
 }
 
-const counts = currentErrorCounts();
-const regressions: string[] = [];
-const fixedOpportunities: string[] = [];
-
-for (const [key, count] of Object.entries(counts)) {
-  const allowed = baseline.errors[key] ?? 0;
-  if (count > allowed) {
-    const [file, rule] = key.split("\t");
-    regressions.push(
-      `NEW lint error(s): ${file} — ${rule} (${count}, baseline allows ${allowed})`,
-    );
+/** Splits differences from the baseline into new violations and paid-down ones. */
+export function compareWithBaseline(
+  current: LintCounts,
+  baseline: LintCounts,
+): { regressions: string[]; improvements: string[] } {
+  const regressions: string[] = [];
+  const improvements: string[] = [];
+  const keys = new Set([...Object.keys(current), ...Object.keys(baseline)]);
+  for (const key of [...keys].sort()) {
+    const count = current[key] ?? 0;
+    const allowed = baseline[key] ?? 0;
+    const label = `${key.replace("\t", " — ")} (${count}, baseline ${allowed})`;
+    if (count > allowed) regressions.push(label);
+    if (count < allowed) improvements.push(label);
   }
-}
-for (const [key, allowed] of Object.entries(baseline.errors)) {
-  const count = counts[key] ?? 0;
-  if (count < allowed) {
-    const [file, rule] = key.split("\t");
-    fixedOpportunities.push(
-      `RATCHET: ${file} — ${rule} now ${count} (baseline ${allowed}); tighten the baseline`,
-    );
-  }
+  return { regressions, improvements };
 }
 
-const currentTotal = Object.values(counts).reduce((a, b) => a + b, 0);
+function total(counts: LintCounts): number {
+  return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
 
-if (regressions.length > 0) {
-  for (const line of regressions) console.error(`ERROR: ${line}`);
-  console.error(
-    `\nFAIL — ${regressions.length} new lint violation(s). Fix them, or (only with cause) update scripts/lint-baseline.json.`,
+function sorted(counts: LintCounts): LintCounts {
+  return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+function runEslint(): EslintResult[] {
+  const workers = Math.min(4, availableParallelism());
+  const eslint = spawnSync(
+    "npx",
+    ["eslint", "--concurrency", String(workers), "-f", "json"],
+    { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
-  process.exit(1);
+  if (eslint.error) throw eslint.error;
+  if (!ESLINT_LINTED.has(eslint.status)) {
+    throw new Error(`eslint could not lint (exit ${eslint.status}):\n${eslint.stderr}`);
+  }
+  return JSON.parse(eslint.stdout) as EslintResult[];
 }
 
-for (const line of fixedOpportunities) console.log(line);
-console.log(
-  `\nPASS — no new lint errors. ${currentTotal} baselined error(s) remain across ${Object.keys(counts).length} file/rule groups (backlog only ratchets down).`,
-);
+function main(): void {
+  const report = countLintMessages(runEslint(), process.cwd());
+  const baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf8")) as Baseline;
+
+  if (process.argv.includes("--update-baseline")) {
+    const next: Baseline = {
+      note: baseline.note,
+      errors: sorted(report.errors),
+      warnings: sorted(report.warnings),
+    };
+    writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`);
+    console.log(`Baseline updated: ${total(report.errors)} error(s), ${total(report.warnings)} warning(s).`);
+    return;
+  }
+
+  let failures = 0;
+  for (const kind of ["errors", "warnings"] as const) {
+    const { regressions, improvements } = compareWithBaseline(report[kind], baseline[kind]);
+    for (const line of regressions) console.error(`NEW ${kind}: ${line}`);
+    for (const line of improvements) console.log(`RATCHET ${kind}: ${line}; lower the baseline`);
+    failures += regressions.length;
+  }
+
+  if (failures > 0) {
+    console.error(
+      `\nFAIL — ${failures} new lint violation group(s). Fix them, or (only with cause) update scripts/lint-baseline.json.`,
+    );
+    process.exit(1);
+  }
+  console.log(
+    `PASS — no new lint violations. ${total(report.errors)} error(s) and ${total(report.warnings)} warning(s) remain in the baseline backlog.`,
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}

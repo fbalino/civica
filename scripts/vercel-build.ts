@@ -2,15 +2,14 @@
  * Vercel build entry point (`vercel.json` buildCommand -> `npm run vercel-build`).
  *
  * Production (and anything that is not a pull-request preview) runs the full
- * `npm run build`, exactly as before. A pull-request preview build skips the offline
- * validator chain, which GitHub Actions `verify` already runs on every pull
- * request through `npm run build:ci`, and runs only what needs this
- * environment: the Vercel environment contract, the validators that read the
- * live database, and `next build` itself.
+ * `npm run build`. A pull-request preview build skips the offline gates, which
+ * GitHub Actions `verify` already runs on every pull request, and runs only
+ * what needs this environment: the Vercel environment contract, the validators
+ * that read the live database, and `next build` itself.
  *
  * Put `[full-build]` in the head commit message to force the complete chain on
- * a preview. The canonical description is the "Build and deploy pipeline"
- * section of AGENTS.md.
+ * a preview. The canonical description is the "Page Caching & Build
+ * Pipeline" section of AGENTS.md.
  */
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -18,20 +17,13 @@ import { pathToFileURL } from "node:url";
 export const FULL_BUILD_TOKEN = "[full-build]";
 
 /**
- * Preview-only steps. Each one either needs Vercel's environment (a database
- * connection or the real env contract) or behaves differently when
- * DATABASE_URL is set, so the credential-free `verify` run cannot cover it.
- * The `prebuild` gates also run here because `verify` skips pre-scripts.
- * Every other step in `build:core` passes identically without a database
- * and is covered by `verify`.
+ * Preview-only steps: the gates GitHub `verify` cannot cover (the `preview` set
+ * in src/lib/platform/gate-registry.ts says why for each), then the build.
+ * Every other `build:core` gate passes identically without a database and is
+ * covered by `verify`.
  */
 export const PREVIEW_STEPS: readonly (readonly string[])[] = [
-  ["npm", "run", "validate:env", "--", "--context=build"],
-  // `prebuild` gates: GitHub verify runs `build:ci` with --ignore-scripts,
-  // which skips pre-scripts, so they run here (about 8 seconds).
-  ["npm", "run", "validate:build-prereqs"],
-  ["npm", "run", "validate:jurisdiction-directory"],
-  ["npm", "run", "validate:content-templates"],
+  ["npm", "run", "validate:preview-gates"],
   ["npm", "exec", "--", "next", "build"],
 ];
 

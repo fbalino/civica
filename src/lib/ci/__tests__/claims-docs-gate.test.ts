@@ -1,13 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 
 import {
   CLAIMS_DOCS_GATE_MANIFEST,
   REQUIRED_CATEGORIES,
   buildSeededFixtures,
   evaluateGate,
+  seededFixtureProblems,
   validateManifest,
   type GateManifest,
 } from "../claims-docs-gate";
@@ -153,15 +152,14 @@ test("a single seeded failure never silently passes the gate as a whole", () => 
   }
 });
 
-test("package scripts expose the aggregate gate and shared build core calls it once", () => {
-  const pkg = JSON.parse(
-    readFileSync(path.resolve(process.cwd(), "package.json"), "utf8"),
-  ) as { scripts: Record<string, string> };
-  assert.equal(
-    pkg.scripts["validate:claims-docs"],
-    "tsx scripts/validate-claims-docs.ts",
-  );
-  const matches =
-    pkg.scripts["build:core"].match(/validate:claims-docs/g) ?? [];
-  assert.equal(matches.length, 1);
+test("the gate refuses to run when a category loses its coverage", () => {
+  assert.deepEqual(seededFixtureProblems(CLAIMS_DOCS_GATE_MANIFEST), []);
+  const uncovered: GateManifest = {
+    checks: CLAIMS_DOCS_GATE_MANIFEST.checks.filter(
+      (check) => !check.categories.includes("api-examples"),
+    ),
+  };
+  assert.deepEqual(seededFixtureProblems(uncovered), [
+    "no check covers required category: api-examples",
+  ]);
 });

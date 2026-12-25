@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -32,6 +34,9 @@ const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const webServer = process.env.E2E_WEBSERVER_CMD
   ? {
       command: process.env.E2E_WEBSERVER_CMD,
+      // A throwaway value, so qa-005 exercises the real bearer comparison
+      // instead of the "no secret configured" branch. Nothing sends it.
+      env: { CRON_SECRET: process.env.CRON_SECRET ?? randomUUID() },
       url: BASE_URL,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
@@ -54,6 +59,7 @@ export default defineConfig({
   expect: { timeout: 12_000 },
   reporter: [
     ["list"],
+    ...(process.env.GITHUB_ACTIONS ? [["github"] as const] : []),
     ["html", { outputFolder: "output/playwright/report", open: "never" }],
     ["json", { outputFile: "output/playwright/results.json" }],
   ],

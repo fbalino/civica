@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
 import { pulsePipelineRuns } from "@/lib/db/schema";
 import * as schema from "@/lib/db/schema";
+import { pgliteTemplate } from "@/lib/qa/pglite-template";
 import {
   classifyClusters,
   classificationInputFingerprint,
@@ -186,9 +187,10 @@ const DDL = `
     ('${WRONG_JOB_EXECUTION_KEY}', 'pulse.v2.score');
 `;
 
+const createDatabase = pgliteTemplate(DDL);
+
 async function harness() {
-  const database = new PGlite();
-  await database.exec(DDL);
+  const database = await createDatabase();
   return {
     database,
     db: drizzle(database, { schema }) as unknown as Db,

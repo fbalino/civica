@@ -50,6 +50,26 @@ type AxeBrowserResult = {
   }>;
 };
 
+/** Move every finite transition and animation to its end state. A theme change
+ * fades colours, and axe would otherwise measure the contrast of a blend that
+ * no reader rests on. Finishing one transition can start another on a child
+ * that inherits the value, so repeat until nothing is running. */
+async function settleStyles(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const running = () =>
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.playState === "running" &&
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        );
+    for (let pending = running(); pending.length > 0; pending = running()) {
+      for (const animation of pending) animation.finish();
+    }
+  });
+}
+
 /** Run the checked axe browser runtime against rendered DOM and computed
  * styles in the active Playwright page, optionally scoped to one component. */
 export async function auditAccessibility(
@@ -57,6 +77,7 @@ export async function auditAccessibility(
   contextSelector = "html",
 ): Promise<A11yAudit> {
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  await settleStyles(page);
   const results = await page.evaluate(async ({ tags, contextSelector }) => {
     const axe = (window as unknown as {
       axe?: {

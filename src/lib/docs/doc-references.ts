@@ -291,7 +291,8 @@ export function extractDesignNames(markdown: string): DesignNames {
   for (const match of markdown.matchAll(/var\((--[\w-]+\*?)/g)) names.tokens.add(match[1]);
   for (const [, span] of markdown.matchAll(/`([^`\n]+)`/g)) {
     if (/^--[a-z]/.test(span)) names.tokens.add(span);
-    if (/^\.(?!env)[a-z]/.test(span)) {
+    // `.env.local` and `.github/workflows/ci.yml` are files, not classes.
+    if (/^\.(?!env|[\w-]+\/)[a-z]/.test(span)) {
       for (const [, name] of span.matchAll(/\.([a-z][\w-]*(?:\{[^}]+\})?)/g)) {
         for (const expanded of expandBraces(name)) names.classes.add(expanded);
       }

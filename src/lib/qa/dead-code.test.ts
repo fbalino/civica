@@ -20,7 +20,11 @@ const graph = buildModuleGraph(
     ["src/components/OrphanChild.tsx", "export const OrphanChild = 1;\n"],
     ["src/components/Orphan.test.tsx", 'import { Orphan } from "./Orphan";\nvoid Orphan;\n'],
     ["src/lib/tone.ts", 'export type Tone = "calm";\nexport type Mood = "loud";\n'],
-    ["scripts/run-all.ts", 'spawn("tsx", ["scripts/child.ts"]);\n'],
+    [
+      "scripts/run-all.ts",
+      'spawn("tsx", ["--test-reporter=./scripts/reporter.ts", "scripts/child.ts"]);\n',
+    ],
+    ["scripts/reporter.ts", "export default function report() {}\n"],
     ["scripts/child.ts", "export {};\n"],
     ["scripts/forgotten.ts", "export {};\n"],
   ]),

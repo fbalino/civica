@@ -20,19 +20,40 @@
  * Anthropic client (empty message, oversized message), so no paid model
  * call ever happens.
  *
- * This spec deliberately lives under e2e/, not src/**\/*.test.ts — it
- * requires a live server and must never run inside `npm test` /
- * `npm run validate:claims-docs` (which the "test" npmScript in
- * `src/lib/ci/claims-docs-gate.ts` runs in CI with no server listening).
- * `test:e2e` is not wired into any GitHub workflow today, so this file
- * only runs when a human/agent explicitly invokes it against a live app.
+ * This spec lives under e2e/ because it needs a live server; `npm test` never
+ * runs it. In CI the `browser` job runs it through `test:e2e:route-auth`
+ * against a production build with no database, so:
+ *   - every rejection that must happen before any database read runs there;
+ *   - the cases that reach body validation sit behind the durable rate
+ *     limiter, whose store is PostgreSQL. They need the fixture database
+ *     (E2E_PERFORMANCE_FIXTURE_DB=1) and are reported as skipped without it;
+ *   - in their place, CI proves the same endpoints refuse the request while
+ *     that limiter is unreachable, instead of serving it unprotected.
  */
 import { test, expect } from "./harness/fixtures";
 
+const hasFixtureDatabase = process.env.E2E_PERFORMANCE_FIXTURE_DB === "1";
+
+function requireFixtureDatabase(): void {
+  test.skip(
+    !hasFixtureDatabase,
+    "This route reads PostgreSQL before it answers; it needs the fixture database.",
+  );
+}
+
 test.describe("QA-005 — public route sanity (positive control)", () => {
+  test("a public route that needs no database answers an anonymous reader", async ({
+    request,
+  }) => {
+    // Without this, a server that rejected everything would pass the file.
+    const res = await request.get("/api/rights-manifest");
+    expect(res.status()).toBe(200);
+  });
+
   test("a real public /api/v1 route succeeds, proving the harness itself is reachable", async ({
     request,
   }) => {
+    requireFixtureDatabase();
     // DAT-031: country reads require an explicit as_of selection; this is
     // a param-validation contract, not an auth gate, and confirms the
     // baseline "server is up and public reads work" before we assert that
@@ -44,6 +65,7 @@ test.describe("QA-005 — public route sanity (positive control)", () => {
   test("the same public route without as_of fails closed on a validation contract, not a 500", async ({
     request,
   }) => {
+    requireFixtureDatabase();
     const res = await request.get("/api/v1/countries");
     expect(res.status()).toBe(400);
     const body = await res.json();
@@ -58,10 +80,9 @@ test.describe("QA-005 — admin-session routes reject unauthenticated requests",
     const res = await request.get("/api/admin/contact");
     expect(res.status()).toBe(401);
     const body = await res.json();
-    expect(body).toEqual({ error: "Unauthorized." });
-    // No data leak: the unauthorized envelope must not carry the
+    // Exact match: the unauthorized envelope must not carry the
     // `submissions` array the authenticated 200 response returns.
-    expect(body.submissions).toBeUndefined();
+    expect(body).toEqual({ code: "UNAUTHORIZED", error: "Unauthorized." });
   });
 
   test("POST /api/admin/messages/:id without a session cookie returns 401 before touching the row", async ({
@@ -141,6 +162,8 @@ test.describe("QA-005 — pulse-coding-session routes reject unauthenticated req
 });
 
 test.describe("QA-005 — public-mutation intake routes reject malformed bodies before any write", () => {
+  test.beforeEach(requireFixtureDatabase);
+
   test("POST /api/contact with malformed JSON returns 400 (or a genuine 429), never 500 or a silent write", async ({
     request,
   }) => {
@@ -196,6 +219,8 @@ test.describe("QA-005 — public-mutation intake routes reject malformed bodies 
 });
 
 test.describe("QA-005 — /api/chat abuse-control validation rejects before any model call", () => {
+  test.beforeEach(requireFixtureDatabase);
+
   test("an empty message is rejected 400 before the Anthropic client is invoked", async ({
     request,
   }) => {
@@ -229,4 +254,32 @@ test.describe("QA-005 — /api/chat abuse-control validation rejects before any 
     });
     expect(res.status()).toBe(413);
   });
+});
+
+test.describe("QA-005 — write and chat routes refuse service while the rate limiter is down", () => {
+  // CI starts the server without DATABASE_URL, which is exactly this outage.
+  // A local server normally has a database, so the outage does not exist there.
+  test.skip(
+    !process.env.CI || hasFixtureDatabase,
+    "Only a server without a database is in this state.",
+  );
+
+  // Every body here is invalid, so even a server that wrongly had a database
+  // would answer 4xx: nothing is stored and no model is called.
+  for (const path of [
+    "/api/contact",
+    "/api/civica-index/corrections",
+    "/api/advisory-applications",
+    "/api/chat",
+  ]) {
+    test(`POST ${path} returns 503 with Retry-After`, async ({ request }) => {
+      const res = await request.post(path, { data: {} });
+      expect(res.status()).toBe(503);
+      expect(await res.json()).toEqual({
+        code: "RATE_LIMIT_UNAVAILABLE",
+        error: expect.any(String),
+      });
+      expect(Number(res.headers()["retry-after"])).toBeGreaterThan(0);
+    });
+  }
 });

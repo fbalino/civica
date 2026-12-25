@@ -6,6 +6,7 @@ import {
   deploymentRehearsalErrors,
   stagedMigrationCompatibilityErrors,
 } from "../src/lib/platform/deployment-rehearsal";
+import { buildCoreRuns } from "../src/lib/platform/gate-registry";
 import { AUTHORITATIVE_MIGRATIONS } from "../src/lib/db/authoritative-migration-manifest";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -41,7 +42,7 @@ if (packageJson.scripts["validate:deployment-rehearsal"] !== "tsx scripts/valida
   errors.push("package script validate:deployment-rehearsal is not exact");
 }
 if (
-  !(packageJson.scripts["build:core"] ?? "").includes("validate:release-consistency") ||
+  !buildCoreRuns(packageJson.scripts, "validate:release-consistency") ||
   !(packageJson.scripts["validate:release-consistency"] ?? "").includes("validate:deployment-rehearsal")
 ) {
   errors.push("build:core does not reach deployment rehearsal validation");

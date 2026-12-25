@@ -38,6 +38,7 @@
     "src/lib/db/live-readonly.ts": "Guard that keeps database tests from writing to production",
     "src/lib/design/oklab.ts": "Colour maths behind the categorical-colour contract (src/lib/design/categorical-colors.test.ts)",
     "src/lib/qa/browser-degradation-contract.ts": "Declared browser support, compared with playwright.config.ts by its test",
+    "src/lib/qa/pglite-template.ts": "Prepared database shared by the Pulse database tests",
     "src/lib/qa/staging-static-assets.ts": "Staging evidence format documented in data/RELEASE-CANDIDATE-STAGING-SMOKE.md",
     "src/lib/research/visualization-contract.ts": "Chart-equivalent inventory checked against the source by its test"
   },

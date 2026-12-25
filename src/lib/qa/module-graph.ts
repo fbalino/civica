@@ -154,7 +154,11 @@ function readModule(
 
   const visit = (node: ts.Node) => {
     if (ts.isIdentifier(node)) mentions.set(node.text, (mentions.get(node.text) ?? 0) + 1);
-    if (ts.isStringLiteralLike(node) && sources.has(node.text)) namedFiles.add(node.text);
+    if (ts.isStringLiteralLike(node)) {
+      // Also as the value of a flag: "--test-reporter=./scripts/reporter.ts".
+      const named = node.text.replace(/^--[\w-]+=/, "").replace(/^\.\//, "");
+      if (sources.has(named)) namedFiles.add(named);
+    }
     if (ts.isCallExpression(node) && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
       const callee = node.expression;
       if (callee.kind === ts.SyntaxKind.ImportKeyword || callee.getText(tree) === "require") {

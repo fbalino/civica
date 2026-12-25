@@ -51,12 +51,15 @@ export function findDeadCode(
   }
 
   const used = new Map<string, Set<string>>();
+  const markUsed = (target: string, names: Iterable<string>) => {
+    const known = used.get(target) ?? new Set<string>();
+    for (const name of names) known.add(name);
+    used.set(target, known);
+  };
   for (const node of graph.values()) {
-    for (const [target, names] of node.imports) {
-      const known = used.get(target) ?? new Set<string>();
-      names.forEach((name) => known.add(name));
-      used.set(target, known);
-    }
+    for (const [target, names] of node.imports) markUsed(target, names);
+    // Node loads a file given by name, such as a test reporter, by its default export.
+    for (const target of node.namedFiles) markUsed(target, ["default"]);
   }
 
   const modules: string[] = [];

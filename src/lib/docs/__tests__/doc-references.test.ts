@@ -353,6 +353,9 @@ test("design documents may only name tokens, classes, and components that exist"
   const clean = "Use `var(--space-*)`, `--color-accent`, `.btn--{primary,text}`, and `<PageHero width>`. Run `npm run x -- --prune`.";
   assert.deepEqual(findUnknownDesignNames(extractDesignNames(clean), defined), []);
 
+  const files = "`.env.local` `.github/workflows/ci.yml`";
+  assert.deepEqual(findUnknownDesignNames(extractDesignNames(files), defined), []);
+
   const stale = "width: var(--width-navigation-summary)\n`--aspect-*` `.meth-formula` `<DesignSystemSwatch>`";
   assert.deepEqual(findUnknownDesignNames(extractDesignNames(stale), defined), [
     "token --width-navigation-summary",

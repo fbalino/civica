@@ -73,7 +73,16 @@ const FRAME_PROTECTION_HEADERS = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
 ];
 
+// GitHub `verify` runs `npm run typecheck` (route types included) in its own
+// job, so its build jobs set this to skip the identical pass inside
+// `next build`. Vercel builds always type-check, whatever the variable says.
+const typesCheckedInSeparateJob =
+  process.env.CI_TYPES_CHECKED_SEPARATELY === "1" &&
+  process.env.GITHUB_ACTIONS === "true" &&
+  process.env.VERCEL !== "1";
+
 const nextConfig: NextConfig = {
+  typescript: { ignoreBuildErrors: typesCheckedInSeparateJob },
   /* cacheComponents: true — re-enable after adding `use cache` to data functions */
   // CountryHoverCard uses the approved 70-quality preview rendition. Next 16
   // validates image optimizer quality requests against this explicit allowlist.

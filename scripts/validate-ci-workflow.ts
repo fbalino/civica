@@ -26,12 +26,11 @@ if (errors.length > 0) {
 }
 
 console.log(
-  "PASS — canonical CI is exact, fork-safe, credential-free, and fail-closed.",
+  "PASS — CI runs every required check once, credential-free, behind one fail-closed verify job.",
 );
 
 if (process.argv.includes("--list")) {
-  console.log("Required verify commands, in execution order:");
-  for (const [index, command] of ciWorkflowCommandListing(source).entries()) {
-    console.log(`${index + 1}. ${command}`);
+  for (const { job, command } of ciWorkflowCommandListing(source)) {
+    console.log(`${job}: ${command}`);
   }
 }

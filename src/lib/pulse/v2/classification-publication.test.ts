@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
 import * as schema from "@/lib/db/schema";
+import { pgliteTemplate } from "@/lib/qa/pglite-template";
 import type { PulseDecisionInput } from "./decision-ledger";
 import {
   publishClassifiedCluster,
@@ -184,6 +185,8 @@ const DDL = `
     '${STARTED_AT.toISOString()}', '{}'::jsonb
   );
 `;
+
+const createDatabase = pgliteTemplate(DDL);
 
 function atomicDb(database: PGlite): Db {
   const base = drizzle(database, { schema });
@@ -401,9 +404,8 @@ test("classified publication rolls back at every boundary and retry converges", 
     "attempt_evidence",
   ];
   for (const boundary of boundaries) {
-    const database = new PGlite();
+    const database = await createDatabase();
     try {
-      await database.exec(DDL);
       const failure = failureConstraint(boundary, "classified");
       await database.exec(
         `ALTER TABLE ${failure.table} ADD CONSTRAINT ${failure.name} CHECK (${failure.expression})`,
@@ -455,9 +457,8 @@ test("non-governance publication rolls back at every boundary and retry converge
     "attempt_evidence",
   ];
   for (const boundary of boundaries) {
-    const database = new PGlite();
+    const database = await createDatabase();
     try {
-      await database.exec(DDL);
       const failure = failureConstraint(boundary, "none");
       await database.exec(
         `ALTER TABLE ${failure.table} ADD CONSTRAINT ${failure.name} CHECK (${failure.expression})`,
