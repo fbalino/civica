@@ -17,7 +17,7 @@ export interface GovernmentBody {
 /** One sourced power: `by` does `verb` to `body`. */
 export interface GovernmentPower {
   by: string;
-  verb: "elects" | "nominates" | "appoints" | "approves" | "confirms" | "advises on";
+  verb: "elects" | "selects" | "nominates" | "appoints" | "approves" | "confirms" | "advises on";
   body: string;
   /** The rest of the sentence: "on one ballot, with a runoff if no majority". */
   how?: string;
