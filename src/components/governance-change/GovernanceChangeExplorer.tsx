@@ -236,6 +236,7 @@ function WindowResult({
           measure={`Change in ${series.shortLabel.toLowerCase()}, points of the publisher’s scale`}
           values={result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta }))}
           format={{ ...format, signed: true }}
+          table={{ href: "#every-change", label: "Every change is in the table below" }}
           population={{ count: result.eligibleJurisdictions, name: "states in the series" }}
           source={source}
         />

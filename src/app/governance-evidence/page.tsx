@@ -6,10 +6,11 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import { PageSection } from "@/components/editorial/PageSection";
-import { EvidenceCurve } from "@/components/governance-evidence/EvidenceCurve";
+import { WorldCurves } from "@/components/governance-evidence/WorldCurves";
 import { GOVERNANCE_EVIDENCE_YEAR, governanceEvidenceRights } from "@/lib/ci/governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
 import { getAllSources } from "@/lib/db/queries-sources";
+import { packValues } from "@/lib/governance-evidence/packed";
 import { EVIDENCE_MEASURES, type EvidenceValue } from "@/lib/governance-evidence/measures";
 import "@/app/styles/routes/governance-evidence.css";
 
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
     "Compare established governance sources on their native scales, with provenance, vintage, uncertainty, and missingness preserved.",
   alternates: { canonical: "https://civicaatlas.org/governance-evidence" },
 };
+
+const SOURCES = [...new Set(EVIDENCE_MEASURES.map(({ id }) => id.split(":")[0]))];
 
 export default async function GovernanceEvidencePage() {
   const [countries, world, sources] = await Promise.all([
@@ -55,22 +58,14 @@ export default async function GovernanceEvidencePage() {
       </PageHeader>
 
       <div className="page evidence-figures">
-        {EVIDENCE_MEASURES.map((measure, index) => {
-          const [sourceId] = measure.id.split(":");
-          return (
-            <EvidenceCurve
-              key={measure.id}
-              opens={index === 0}
-              measure={measure}
-              world={world[measure.id] ?? []}
-              states={countries.length}
-              year={GOVERNANCE_EVIDENCE_YEAR}
-              retrievedAt={readAt.get(sourceId) ?? null}
-              // A list of all of a publisher's figures is a bulk copy: only where its terms allow one.
-              worldHref={governanceEvidenceRights(sourceId).exportPermission === "allowed" ? undefined : "#countries"}
-            />
-          );
-        })}
+        <WorldCurves
+          world={Object.fromEntries(Object.entries(world).map(([id, values]) => [id, packValues(values)]))}
+          states={countries.length}
+          year={GOVERNANCE_EVIDENCE_YEAR}
+          readAt={Object.fromEntries(SOURCES.map((id) => [id, readAt.get(id) ?? null]))}
+          // A list of all of a publisher's figures is a bulk copy: only where its terms allow one.
+          listed={SOURCES.filter((id) => governanceEvidenceRights(id).exportPermission === "allowed")}
+        />
 
         <PageSection
           id="countries"

@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { alike, EVIDENCE_MEASURES, evidenceValue, type EvidenceValue } from "@/lib/governance-evidence/measures";
+import { packValues, unpackValue } from "@/lib/governance-evidence/packed";
 import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
 import { EvidenceCurve } from "./EvidenceCurve";
 
@@ -17,6 +18,16 @@ const row = (input: Partial<GovernanceEvidenceRow>) =>
   ({ sourceId: "worldbank_wgi", indicatorId: "rl.est", value: 1, valueStatus: "observed", missingReason: null, uncertaintyLower: 0.8, uncertaintyUpper: 1.2, sourceVintage: "2025", sourceUrl: "https://example.test/file", ...input }) as GovernanceEvidenceRow;
 const draw = (props: Partial<Parameters<typeof EvidenceCurve>[0]>) =>
   words(renderToStaticMarkup(createElement(EvidenceCurve, { measure: ruleOfLaw, world: [], states: 194, year: 2024, retrievedAt: null, ...props })));
+
+test("the pages show the measures of the evidence contract, in its order, on its scales", async () => {
+  const { GOVERNANCE_EVIDENCE_INDICATORS } = await import("@/lib/ci/governance-evidence");
+  assert.deepEqual(EVIDENCE_MEASURES.map(({ id }) => id), GOVERNANCE_EVIDENCE_INDICATORS.map(({ identity }) => identity));
+});
+
+test("a figure survives being packed for the page, with and without an interval", () => {
+  const values = [at("a", 0.5, 0.4, 0.6), at("b", 0)];
+  assert.deepEqual(packValues(values).map(unpackValue), values);
+});
 
 test("countries are alike when their published intervals meet, ends included", () => {
   const world = [at("here", 1, 0.8, 1.2), at("touching", 1.4, 1.2, 1.6), at("apart", 2, 1.8, 2.2), at("without", 1.1)];

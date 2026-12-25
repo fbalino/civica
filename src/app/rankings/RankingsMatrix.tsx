@@ -106,6 +106,7 @@ function Distribution({ rows, measure, here, onChoose }: {
         powers={measure.powers}
         domain={measure.full === 100 ? [0, 100] : undefined}
         selected={here?.slug}
+        table={{ href: "#every-country", label: "Every figure is in the table below" }}
         population={{ count: rows.length, name: "sovereign states" }}
       />
     </section>
@@ -183,7 +184,7 @@ function MeasureTable({ rows, measure: chosen, sort, onSort, here }: {
   }, [rows, chosen]);
 
   return (
-    <section className="rankings-order">
+    <section className="rankings-order" id="every-country">
       <SourceDotLegend scope={SOURCE_SCOPE} dots={rows.flatMap((row) => Object.values(row.metrics))} />
       <DataTable
         caption={`${rows.length} jurisdictions. Press a heading to order by it.`}

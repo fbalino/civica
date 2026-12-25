@@ -4,9 +4,9 @@
  * come from the frozen release (`src/lib/ci/governance-evidence.ts`).
  */
 import type { NativeScale } from "@/components/charts/distribution/figure";
-import {
+import type {
   GOVERNANCE_EVIDENCE_INDICATORS,
-  type GovernanceEvidenceRow,
+  GovernanceEvidenceRow,
 } from "@/lib/ci/governance-evidence";
 import { formatChartValue } from "@/lib/charts/format";
 
@@ -80,8 +80,11 @@ const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
   },
 };
 
-/** In the order of the evidence contract. */
-export const EVIDENCE_MEASURES: readonly EvidenceMeasure[] = GOVERNANCE_EVIDENCE_INDICATORS.map(({ identity }) => ({ id: identity, ...SHOWN[identity] }));
+/**
+ * In the order of the evidence contract, which a test compares with this list.
+ * The contract itself stays on the server: it reads the release files.
+ */
+export const EVIDENCE_MEASURES: readonly EvidenceMeasure[] = (Object.keys(SHOWN) as EvidenceMeasureId[]).map((id) => ({ id, ...SHOWN[id] }));
 
 /** One country's figure on one measure. */
 export interface EvidenceValue {
