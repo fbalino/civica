@@ -35,7 +35,7 @@ export interface HomeState {
 export interface CountryBrief {
   country: HomeState;
   offices: TopOffice[];
-  /** The only chamber, or the lower one. */
+  /** The only chamber, or the lower one. `source` is null when the record does not say where its seats come from. */
   chamber: { reading: Chamber; source: { id: string; retrievedAt: string | null } | null } | null;
   nextVote: NextVote<HomeState> | null;
 }
@@ -70,7 +70,7 @@ async function briefOf(country: HomeState, leaders: Awaited<ReturnType<typeof ge
               name: body.name,
               total: composition.totalSeats,
               parties: composition.parties.map(({ id, partyName, seatCount }) => ({ id, name: partyName, seats: seatCount, remainder: /^others?\b/i.test(partyName) })),
-              withheld: composition.status === "withheld" ? composition.reason : composition.status === "reported" && !composition.sourceRow?.sourceId ? "Seats by party are on file without a source, so they are not shown." : composition.status === "not_recorded" ? "Civica holds no party count for this chamber." : undefined,
+              withheld: composition.status === "withheld" ? composition.reason : composition.status === "not_recorded" ? "Civica holds no party count for this chamber." : undefined,
             },
             source:
               composition.status !== "not_recorded" && composition.sourceRow?.sourceId

@@ -11,7 +11,7 @@ import {
 } from "../provenance-coverage";
 
 test("registry contains the current compact-surface renderer contracts", () => {
-  assert.equal(PROVENANCE_RENDERER_CLASSES.length, 6);
+  assert.equal(PROVENANCE_RENDERER_CLASSES.length, 7);
   assert.equal(
     new Set(PROVENANCE_RENDERER_CLASSES.map((row) => row.id)).size,
     PROVENANCE_RENDERER_CLASSES.length,
@@ -37,22 +37,19 @@ test("summary is derived from the registry and explicitly not dataset-wide", () 
   const complete = PROVENANCE_RENDERER_CLASSES.filter(
     hasCompleteCompactProvenance,
   );
-  assert.equal(PROVENANCE_COVERAGE_SUMMARY.total, 6);
+  assert.equal(PROVENANCE_COVERAGE_SUMMARY.total, 7);
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.complete, complete.length);
-  assert.equal(PROVENANCE_COVERAGE_SUMMARY.percent, 33);
+  assert.equal(PROVENANCE_COVERAGE_SUMMARY.percent, 71);
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.isDatasetWide, false);
   assert.equal(PROVENANCE_COVERAGE_SUMMARY.datasetWideOwner, "DAT-005");
 });
 
-test("the complete set is rankings plus the retired embed notice", () => {
+test("the incomplete ones are the bare catalog count and the facts read beside the map", () => {
   assert.deepEqual(
-    PROVENANCE_RENDERER_CLASSES.filter(hasCompleteCompactProvenance).map(
+    PROVENANCE_RENDERER_CLASSES.filter((row) => !hasCompleteCompactProvenance(row)).map(
       (row) => row.id,
     ),
-    [
-      "rankings.metric-cell",
-      "embeds.retired-index",
-    ],
+    ["home.catalog-count", "atlas.hover-card"],
   );
 });
 

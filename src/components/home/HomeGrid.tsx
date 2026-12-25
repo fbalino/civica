@@ -329,13 +329,15 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
   }));
   if (offices.length === 0) facts.push({ label: "Head of state and government", value: null, detail: "Not on record", wide: true });
 
-  if (chamber) {
+  if (chamber && !chamber.source) {
+    facts.push({ label: chamber.reading.name, value: null, detail: "Its seats are on file without a source, so they are not shown." });
+  } else if (chamber) {
     const { reading } = chamber;
     const { blocs, held, problem, total } = readChamber(reading);
     const [first] = blocs;
     facts.push(
       problem || held === null
-        ? { label: reading.name, value: `${formatChartValue(total)} seats`, detail: problem ?? "The record names no party." }
+        ? { label: reading.name, value: `${formatChartValue(total)} seats`, detail: <>{problem ?? "The record names no party."}{marks.seats}</> }
         : {
             label: `Largest in the ${reading.name.replace(/^German /, "")}`,
             value: first.name,
