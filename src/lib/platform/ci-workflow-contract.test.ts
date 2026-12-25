@@ -180,6 +180,8 @@ test("the verify command passes only when every job succeeded", () => {
 
 test("triggers, permissions, and secrets stay fork-safe", () => {
   const jobEnv = (line: string) => edited("  static:\n", `  static:\n    env:\n      ${line}\n`);
+  // YAML turns \x24 into "$" before GitHub evaluates the expression.
+  const escapedSecret = '"\\x24{{ secrets.ADMIN_TOKEN }}"';
   assertRejected([
     ["pull_request removed", edited("  pull_request:\n", ""), /triggers must be/],
     ["pull_request_target", edited("  pull_request:\n", "  pull_request_target:\n"), /triggers must be/],
@@ -188,6 +190,32 @@ test("triggers, permissions, and secrets stay fork-safe", () => {
     ["an extra permission", edited("  contents: read", "  contents: read\n  id-token: write"), /permissions must be/],
     ["job permissions", edited("  static:\n", "  static:\n    permissions: write-all\n"), /job key permissions/],
     ["a secret", jobEnv("TOKEN: ${{ secrets.ADMIN_TOKEN }}"), /expression is not registered/],
+    ["a secret, whatever carries it", jobEnv("TOKEN: ${{ secrets.ADMIN_TOKEN }}"), /secrets are forbidden/],
+    [
+      "an escaped secret in a step name",
+      edited("name: Type-check source and generated route types", `name: ${escapedSecret}`),
+      /expression is not registered: \$\{\{ secrets\.ADMIN_TOKEN/,
+    ],
+    [
+      "an escaped secret in an artifact name",
+      edited("name: ${{ github.job }}-report", `name: ${escapedSecret}`),
+      /expression is not registered: \$\{\{ secrets\.ADMIN_TOKEN/,
+    ],
+    [
+      "a fully escaped secret",
+      edited("name: Lint owned source", 'name: "\\x24{{ \\x73ecrets[\'ADMIN_TOKEN\'] }}"'),
+      /secrets are forbidden/,
+    ],
+    [
+      "an expression in a key",
+      edited("ONNXRUNTIME_NODE_INSTALL: skip", '"\\x24{{ github.token }}": skip'),
+      /expression is not registered: \$\{\{ github\.token/,
+    ],
+    [
+      "an expression hiding its end in a string",
+      edited("name: Lint owned source", "name: ${{ format('}}', github.token) }}"),
+      /expression is not registered/,
+    ],
     ["the job token", jobEnv("TOKEN: ${{ github.token }}"), /expression is not registered/],
     [
       "pull-request text in a command",
@@ -210,23 +238,49 @@ test("triggers, permissions, and secrets stay fork-safe", () => {
 test("actions are official and pinned to a commit, whatever the version", () => {
   const checkout = /actions\/checkout@[0-9a-f]{40} # v[\d.]+/;
   const pinned = (action: string) => `${action}@${"a".repeat(40)} # v1.2.3`;
+  const usesCheckout = new RegExp(`uses: ${checkout.source}`);
+  const hash = /pinned to a commit hash/;
+  const comment = /exactly one "uses: action@hash # vX\.Y\.Z" line/;
   assertRejected([
-    ["a moving tag", edited(checkout, "actions/checkout@v7"), /pinned to a commit hash/],
-    ["no version comment", edited(checkout, `actions/checkout@${"a".repeat(40)}`), /pinned to a commit hash/],
+    ["a moving tag", edited(checkout, "actions/checkout@v7"), hash],
+    ["a quoted key", edited(usesCheckout, '"uses": actions/checkout@main'), hash],
+    ["a space before the colon", edited(usesCheckout, "uses : actions/checkout@main"), hash],
+    [
+      "a pin that is only in the comment",
+      edited(usesCheckout, `uses: actions/checkout@main # uses: ${pinned("actions/checkout")}`),
+      hash,
+    ],
+    ["a value that is not text", edited(usesCheckout, "uses: 7"), hash],
+    ["no version comment", edited(checkout, `actions/checkout@${"a".repeat(40)}`), comment],
+    [
+      "a pinned action written another way",
+      edited(usesCheckout, `"uses": ${pinned("actions/checkout")}`),
+      comment,
+    ],
     ["a third-party action", edited(checkout, pinned("someone/checkout")), /not a registered official action/],
     ["an unregistered official action", edited(checkout, pinned("actions/github-script")), /not a registered official action/],
-    ["a flow-style action", edited(TYPECHECK_STEP, `      - { uses: evil/action@main }\n${TYPECHECK_STEP}`), /pinned to a commit hash/],
-    ["another ref checked out", edited("persist-credentials: false\n", "persist-credentials: false\n          ref: main\n"), /input ref is not allowed/],
-    ["a token left behind", edited("persist-credentials: false", "persist-credentials: true"), /must not leave a token/],
-    ["another Node version", edited("node-version: 22", "node-version: 20"), /Node must be 22/],
+    ["a flow-style action", edited(TYPECHECK_STEP, `      - { uses: evil/action@main }\n${TYPECHECK_STEP}`), hash],
   ]);
   assert.deepEqual(ciWorkflowErrors(workflow.replaceAll(new RegExp(checkout, "g"), pinned("actions/checkout"))), []);
+});
+
+test("actions receive only the inputs the contract lists, values included", () => {
+  const inputs = (action: string) => new RegExp(`inputs are not registered for actions/${action}`);
+  assertRejected([
+    ["another ref", edited("persist-credentials: false\n", "persist-credentials: false\n          ref: main\n"), inputs("checkout")],
+    ["a token left behind", edited("persist-credentials: false", "persist-credentials: true"), inputs("checkout")],
+    ["another Node version", edited("node-version: 22", "node-version: 20"), inputs("setup-node")],
+    ["a cache restored over the source", edited("path: ~/.npm", "path: src"), inputs("cache/restore")],
+    ["a cache key shared by every lockfile", edited("-${{ hashFiles('package-lock.json') }}", ""), inputs("cache/restore")],
+    ["the whole checkout uploaded", edited("path: output/unit-tests", "path: ."), inputs("upload-artifact")],
+    ["no inputs", edited("        with:\n          persist-credentials: false\n", ""), inputs("checkout")],
+  ]);
 });
 
 test("a partial checkout cannot hide files from a check that reads them", () => {
   const sparse = /sparse-checkout-cone-mode: false\n {10}sparse-checkout: \|\n(?: {12}.*\n)+/.exec(workflow)?.[0] ?? "";
   assertRejected([
-    ["source left out", edited("            !*.webp\n", "            !*.webp\n            !/src/lib/\n"), /leave out images and nothing else/],
+    ["source left out", edited("            !*.webp\n", "            !*.webp\n            !/src/lib/\n"), /inputs are not registered for actions\/checkout/],
     [
       "gates without artwork",
       edited("persist-credentials: false\n", `persist-credentials: false\n          ${sparse}`),
@@ -254,9 +308,22 @@ test("a file that is not one YAML document is rejected", () => {
   ]);
 });
 
-test("package scripts behind the CI commands cannot be hollowed out", () => {
+test("every script CI starts by name must keep its registered definition", () => {
   assert.deepEqual(ciScriptGraphErrors(packageScripts), []);
   assert.deepEqual(ciTransitiveGateErrors(CLAIMS_DOCS_GATE_MANIFEST.checks), []);
+  const direct = REQUIRED_CI_COMMANDS.map((command) =>
+    command.replace(/^npm (?:run )?/, "").replace(/ -- .*$/, ""),
+  );
+  for (const script of [...direct, "start"]) {
+    assert.ok(packageScripts[script], `unknown script ${script}`);
+    assert.deepEqual(
+      ciScriptGraphErrors({ ...packageScripts, [script]: "true" }).filter((error) =>
+        error.startsWith(`script ${script} must equal`),
+      ).length,
+      1,
+      script,
+    );
+  }
   for (const tampered of [
     { test: "node --test src/a.test.ts" },
     { typecheck: "tsc --noEmit" },
@@ -265,7 +332,6 @@ test("package scripts behind the CI commands cannot be hollowed out", () => {
     { "build:core": `${packageScripts["build:core"]} && npm run validate:party-identity:live` },
     { "validate:build-gates": "true" },
     { "validate:ci-gates": "tsx scripts/run-gates.ts preview" },
-    { "test:e2e:route-auth": "true" },
     { "prebuild:ci": "" },
   ]) {
     assert.notDeepEqual(

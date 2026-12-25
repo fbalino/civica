@@ -1,11 +1,14 @@
 /**
  * Security and required-gate contract for the GitHub Actions workflow.
  *
- * The workflow is parsed, and everything in it must be on a list below: job and
- * step keys, `if:` conditions, `${{ }}` expressions, environment values,
- * actions, and commands. Anything unlisted fails, so a new permission, secret,
- * conditional skip, or neutralised command cannot arrive unnoticed. Extending
- * CI means extending a list here on purpose.
+ * The rules apply to the parsed workflow, because GitHub evaluates it after YAML
+ * has resolved quoting and escapes. Each of these must be on a list below: job
+ * and step keys, `if:` conditions, `${{ }}` expressions, environment values,
+ * actions with their inputs, and commands. Extending CI means extending a list
+ * here on purpose.
+ *
+ * The package script behind each command is fixed too. What the script files do
+ * is outside this contract.
  */
 import { isDeepStrictEqual } from "node:util";
 
@@ -21,23 +24,58 @@ export const AGGREGATE_JOB = "verify";
 
 const SHARDED_TESTS = "npm test -- --test-shard=${{ matrix.shard }}";
 
-/** Checks: each one runs in exactly one job. */
-export const REQUIRED_CI_COMMANDS = [
-  "npm run validate:secrets",
-  "npm run validate:ci-gates",
-  "npm run validate:ci-workflow",
-  "npm run validate:deps",
-  "npm run validate:design-tokens",
-  "npm run validate:lint",
-  "npm run typecheck",
-  SHARDED_TESTS,
-  "npm run test:e2e:smoke",
-  "npm run test:e2e:route-auth",
-  "npm run test:e2e:a11y",
-  "npm run test:e2e:performance",
-  "npm run test:e2e:navigation-assets",
-  "npm run test:e2e:browser-support",
-] as const;
+/** Checks: each script keeps this definition, and its command runs in exactly one job. */
+const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string }[] = [
+  { script: "validate:secrets", runs: "tsx scripts/scan-secrets.ts" },
+  { script: "validate:ci-gates", runs: "tsx scripts/run-gates.ts ci" },
+  { script: "validate:ci-workflow", runs: "tsx scripts/validate-ci-workflow.ts" },
+  { script: "validate:deps", runs: "npm audit --audit-level=critical --omit=dev" },
+  { script: "validate:design-tokens", runs: "tsx scripts/validate-design-tokens.ts" },
+  { script: "validate:lint", runs: "tsx scripts/validate-lint.ts" },
+  // Route types are generated first, so this covers everything the type pass
+  // inside `next build` covers; the CI build skips that pass.
+  { script: "typecheck", runs: "next typegen && tsc --noEmit" },
+  {
+    script: "test",
+    runs: "node --import tsx scripts/run-unit-tests.ts",
+    command: SHARDED_TESTS,
+  },
+  {
+    script: "test:e2e:smoke",
+    runs: "playwright test e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts --workers=1 --retries=0",
+  },
+  {
+    script: "test:e2e:route-auth",
+    runs: "playwright test e2e/qa-005-route-authorization.spec.ts --workers=1 --retries=0",
+  },
+  {
+    script: "test:e2e:a11y",
+    runs: "playwright test e2e/qa-012-accessibility.spec.ts e2e/qa-012-keyboard.spec.ts e2e/exp-033-atlas-accessibility.spec.ts e2e/exp-034-forms-keyboard.spec.ts",
+  },
+  {
+    script: "test:e2e:performance",
+    runs: "playwright test e2e/qa-014-performance.spec.ts --workers=1 --retries=0",
+  },
+  {
+    script: "test:e2e:navigation-assets",
+    runs: "playwright test e2e/exp-017-navigation-asset-budget.spec.ts --workers=1 --retries=0",
+  },
+  {
+    script: "test:e2e:browser-support",
+    runs: "playwright test e2e/qa-016-browser-degradation.spec.ts --workers=1 --retries=0",
+  },
+];
+
+export const REQUIRED_CI_COMMANDS: readonly string[] = REQUIRED_CHECKS.map(
+  ({ script, command }) => command ?? `npm run ${script}`,
+);
+
+/** Scripts CI reaches indirectly: the server the browser suites start, and the build entry points. */
+const SUPPORTING_SCRIPTS: readonly { script: string; runs: string }[] = [
+  { script: "start", runs: "next start" },
+  { script: "build", runs: "npm run build:core" },
+  { script: "build:ci", runs: "npm run --ignore-scripts build" },
+];
 
 const INSTALL = "npm ci";
 const PRODUCTION_BUILD = "npm exec -- next build";
@@ -95,13 +133,33 @@ const STEP_ENVIRONMENT: Readonly<Record<string, string>> = {
   JOB_RESULTS,
 };
 
-/** Official actions and the inputs each may receive. */
-const ACTION_INPUTS: Readonly<Record<string, readonly string[]>> = {
-  "actions/checkout": ["persist-credentials", "sparse-checkout", "sparse-checkout-cone-mode"],
-  "actions/setup-node": ["node-version", "package-manager-cache"],
-  "actions/cache/restore": ["path", "key"],
-  "actions/cache/save": ["path", "key"],
-  "actions/upload-artifact": ["name", "path", "if-no-files-found", "retention-days"],
+const NPM_CACHE = {
+  path: "~/.npm",
+  key: "npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}",
+};
+const REPORT_UPLOAD = { "if-no-files-found": "ignore", "retention-days": 7 };
+
+/**
+ * Official actions and the complete inputs each may receive. Checkout never
+ * leaves a token behind or fetches another ref, a restored cache cannot
+ * overwrite source, and an upload holds only a report folder.
+ */
+const ACTION_INPUTS: Readonly<Record<string, readonly YamlMap[]>> = {
+  "actions/checkout": [
+    { "persist-credentials": false },
+    {
+      "persist-credentials": false,
+      "sparse-checkout-cone-mode": false,
+      "sparse-checkout": IMAGE_FREE_CHECKOUT,
+    },
+  ],
+  "actions/setup-node": [{ "node-version": 22, "package-manager-cache": false }],
+  "actions/cache/restore": [NPM_CACHE],
+  "actions/cache/save": [NPM_CACHE],
+  "actions/upload-artifact": [
+    { name: "unit-tests-${{ strategy.job-index }}", path: "output/unit-tests", ...REPORT_UPLOAD },
+    { name: "${{ github.job }}-report", path: "output/playwright", ...REPORT_UPLOAD },
+  ],
 };
 
 const WORKFLOW_KEYS = ["name", "on", "permissions", "concurrency", "jobs"];
@@ -112,10 +170,10 @@ const MAX_JOB_MINUTES = 30;
 
 type YamlMap = Record<string, unknown>;
 type Step = {
-  name?: string;
-  if?: string;
-  uses?: string;
-  run?: string;
+  name?: unknown;
+  if?: unknown;
+  uses?: unknown;
+  run?: unknown;
   env?: YamlMap;
   with?: YamlMap;
 };
@@ -144,6 +202,13 @@ function parseWorkflow(source: string): YamlMap | null {
   } catch {
     return null;
   }
+}
+
+/** Every key and value that is text, as GitHub sees it once YAML is parsed. */
+function textIn(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(textIn);
+  return isMap(value) ? Object.entries(value).flatMap(([key, item]) => [key, ...textIn(item)]) : [];
 }
 
 function jobsOf(workflow: YamlMap): [string, Job][] {
@@ -189,34 +254,48 @@ function stepErrors(step: Step): string[] {
   if ((step.uses === undefined) === (step.run === undefined)) {
     fail("a step must have either uses or run");
   }
+  if (step.run !== undefined && typeof step.run !== "string") fail("run must be text");
 
-  const action = step.uses?.split("@")[0] ?? "";
+  const uses = String(step.uses ?? "");
+  const [action] = uses.split("@");
   if (step.if !== undefined && step.if !== STEP_CONDITIONS[action]) {
     fail(`condition ${step.if} is not allowed here`);
   }
   if (step.uses === undefined) return errors;
 
-  const inputs = step.with ?? {};
+  if (!/^[^@]+@[0-9a-f]{40}$/.test(uses)) {
+    fail(`action must be pinned to a commit hash: ${uses}`);
+  }
   if (!Object.hasOwn(ACTION_INPUTS, action)) {
     fail(`${action} is not a registered official action`);
     return errors;
   }
-  for (const key of unknownKeys(inputs, ACTION_INPUTS[action])) {
-    fail(`input ${key} is not allowed for ${action}`);
+  if (!ACTION_INPUTS[action].some((inputs) => isDeepStrictEqual(step.with, inputs))) {
+    fail(`inputs are not registered for ${action}: ${JSON.stringify(step.with)}`);
   }
   if (STEP_CONDITIONS[action] !== undefined && step.if === undefined) {
     fail(`${action} must keep its condition`);
   }
-  if (action === "actions/checkout" && inputs["persist-credentials"] !== false) {
-    fail("checkout must not leave a token in the working copy");
-  }
-  if (
-    action === "actions/setup-node" &&
-    !isDeepStrictEqual(inputs, { "node-version": 22, "package-manager-cache": false })
-  ) {
-    fail("Node must be 22 with setup-node's own cache off");
-  }
   return errors;
+}
+
+/**
+ * The version comment is what Dependabot updates and what a reviewer reads. A
+ * step reused through an alias is one object here and one line in the file.
+ */
+function versionCommentErrors(source: string, jobs: readonly [string, Job][]): string[] {
+  const actionSteps = new Set(
+    jobs.flatMap(([, job]) => job.steps.filter((step) => step.uses !== undefined)),
+  );
+  const used = [...actionSteps].map((step) => String(step.uses));
+  const annotated = [...source.matchAll(/^ +(?:- )?uses: (\S+) # v\d+\.\d+\.\d+$/gm)].map(
+    ([, uses]) => uses,
+  );
+  const count = (list: readonly string[], uses: string) =>
+    list.filter((item) => item === uses).length;
+  return [...new Set(used)]
+    .filter((uses) => count(used, uses) !== count(annotated, uses))
+    .map((uses) => `each step needs exactly one "uses: action@hash # vX.Y.Z" line: ${uses}`);
 }
 
 function boundedMinutes(value: unknown): boolean {
@@ -239,6 +318,10 @@ function strategyErrors(job: Job): string[] {
     : ["a matrix may only split the unit tests, and must list every shard"];
 }
 
+function isBrowserSuite(step: Step): boolean {
+  return typeof step.run === "string" && BROWSER_SUITE.test(step.run);
+}
+
 function checkJobErrors(job: Job): string[] {
   const errors = unknownKeys(job, JOB_KEYS).map((key) => `job key ${key} is not allowed`);
   errors.push(...strategyErrors(job));
@@ -247,17 +330,13 @@ function checkJobErrors(job: Job): string[] {
   for (const command of commands) {
     const known =
       SETUP_COMMANDS.includes(command) ||
-      (REQUIRED_CI_COMMANDS as readonly string[]).includes(command);
+      REQUIRED_CI_COMMANDS.includes(command);
     if (!known) errors.push(`command is not registered: ${command}`);
   }
   if (commands[0] !== INSTALL) errors.push(`the first command must be ${INSTALL}`);
 
   for (const step of job.steps) {
-    const patterns = step.with?.["sparse-checkout"];
-    if (patterns === undefined) continue;
-    if (patterns !== IMAGE_FREE_CHECKOUT || step.with?.["sparse-checkout-cone-mode"] !== false) {
-      errors.push("a partial checkout may leave out images and nothing else");
-    }
+    if (step.with?.["sparse-checkout"] === undefined) continue;
     for (const command of commands) {
       if (!IMAGE_FREE_COMMANDS.includes(command)) {
         errors.push(`needs the full checkout: ${command}`);
@@ -265,14 +344,14 @@ function checkJobErrors(job: Job): string[] {
     }
   }
 
-  const firstSuite = job.steps.findIndex((step) => BROWSER_SUITE.test(step.run ?? ""));
+  const firstSuite = job.steps.findIndex(isBrowserSuite);
   if (firstSuite >= 0) {
     const build = job.steps.findIndex((step) => step.run === PRODUCTION_BUILD);
     if (build < 0 || build > firstSuite) {
       errors.push("browser suites need a production build earlier in the same job");
     }
     for (const step of job.steps) {
-      if (BROWSER_SUITE.test(step.run ?? "") && step.env?.E2E_WEBSERVER_CMD === undefined) {
+      if (isBrowserSuite(step) && step.env?.E2E_WEBSERVER_CMD === undefined) {
         errors.push(`"${step.name}" must start the server this job built`);
       }
     }
@@ -321,22 +400,24 @@ export function ciWorkflowErrors(source: string): string[] {
     errors.push("concurrency must replace pull-request runs and never cancel a main run");
   }
 
-  for (const expression of normalized.match(/\$\{\{[\s\S]*?\}\}/g) ?? []) {
-    if (!ALLOWED_EXPRESSIONS.has(expression)) {
-      errors.push(`expression is not registered: ${expression}`);
-    }
+  const text = textIn(workflow);
+  for (const value of text) {
+    const unregistered = [...ALLOWED_EXPRESSIONS]
+      .reduce((rest, expression) => rest.replaceAll(expression, ""), value)
+      .match(/\$\{\{[\s\S]*/);
+    if (unregistered) errors.push(`expression is not registered: ${unregistered[0]}`);
   }
-  if (/\bDATABASE_URL\b/.test(normalized)) {
+  // The file itself is searched as well, so a comment cannot carry either one.
+  const everywhere = [normalized, ...text].join("\n");
+  if (/\bsecrets\s*[.[]/i.test(everywhere)) {
+    errors.push("secrets are forbidden; the workflow must be safe to run for a fork");
+  }
+  if (/\bDATABASE_URL\b/.test(everywhere)) {
     errors.push("DATABASE_URL is forbidden in the credential-free workflow");
-  }
-  // The version comment is what Dependabot updates and what a reviewer reads.
-  for (const [line] of normalized.matchAll(/^.*\buses:.*$/gm)) {
-    if (!/uses: actions\/[\w/-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(line)) {
-      errors.push(`action must be pinned to a commit hash with a version comment: ${line.trim()}`);
-    }
   }
 
   const jobs = jobsOf(workflow);
+  errors.push(...versionCommentErrors(normalized, jobs));
   const checkJobs = jobs.filter(([id]) => id !== AGGREGATE_JOB);
   for (const [id, job] of jobs) {
     const found = job.steps.flatMap(stepErrors);
@@ -364,21 +445,8 @@ export function ciWorkflowErrors(source: string): string[] {
 
 export function ciScriptGraphErrors(scripts: PackageScripts): string[] {
   const errors: string[] = [];
-  for (const [name, command] of Object.entries({
-    test: "node --import tsx scripts/run-unit-tests.ts",
-    // Route types are generated first, so this covers everything the type pass
-    // inside `next build` covers; the CI build skips that pass.
-    typecheck: "next typegen && tsc --noEmit",
-    build: "npm run build:core",
-    "build:ci": "npm run --ignore-scripts build",
-    "validate:ci-workflow": "tsx scripts/validate-ci-workflow.ts",
-    "validate:ci-gates": "tsx scripts/run-gates.ts ci",
-    "test:e2e:smoke":
-      "playwright test e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts --workers=1 --retries=0",
-    "test:e2e:route-auth":
-      "playwright test e2e/qa-005-route-authorization.spec.ts --workers=1 --retries=0",
-  })) {
-    if (scripts[name] !== command) errors.push(`script ${name} must equal: ${command}`);
+  for (const { script, runs } of [...REQUIRED_CHECKS, ...SUPPORTING_SCRIPTS]) {
+    if (scripts[script] !== runs) errors.push(`script ${script} must equal: ${runs}`);
   }
   if (!scripts["prebuild"]?.includes("validate:env -- --context=build")) {
     errors.push("prebuild must validate build env");

@@ -1,6 +1,8 @@
 # The jobs below run at the same time; `verify` is the one required check and
-# passes only when all of them succeeded. The rules this file must follow are in
-# src/lib/platform/ci-workflow-contract.ts (`npm run validate:ci-workflow`).
+# passes only when all of them succeeded. Inside one job, steps stop at the first
+# failure, except that the gates step always runs and reports every gate. The
+# rules this file must follow are in src/lib/platform/ci-workflow-contract.ts
+# (`npm run validate:ci-workflow`).
 #
 # To add a job: list it in `verify.needs`, add one more "success" to the
 # comparison there, and register its commands in the contract.
