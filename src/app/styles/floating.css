@@ -1,0 +1,275 @@
+/*
+ * Surfaces that float over the page: Tooltip, Popover, Sheet. Each has a line
+ * of ink around it, or is dark, instead of a shadow. Their position is written
+ * by useAnchored.ts; nothing here knows where they are.
+ */
+
+/* ── Tooltip: a few words, never anything to press ──────────────────── */
+.tooltip-anchor {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - var(--s-4)));
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface-tip);
+  color: var(--on-tip);
+  font-size: var(--text-13);
+  font-weight: var(--weight-text);
+  line-height: var(--lead-small);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  animation: enter-fade var(--duration-quick) var(--ease-out);
+}
+
+/* InfoTip: a small round "i". The invisible square around it takes the tap:
+   32px high, and 24px wide so it stays off the value and the dot beside it. */
+.info-tip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--s-4);
+  height: var(--s-4);
+  margin-inline-start: var(--s-1);
+  padding: 0;
+  border: var(--hair) solid var(--ink-3);
+  border-radius: var(--radius-mark);
+  background: none;
+  color: var(--ink-3);
+  vertical-align: middle;
+  cursor: help;
+}
+
+.info-tip::before {
+  content: "i";
+  font-size: var(--text-12);
+  font-weight: var(--weight-label);
+  line-height: 1;
+}
+
+.info-tip::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(50% - var(--s-4));
+  inset-inline: calc(50% - var(--s-3));
+}
+
+.info-tip:is(:hover, :focus-visible) {
+  border-color: var(--ink-1);
+  color: var(--ink-1);
+}
+
+/* ── Popover: a card about one thing on the page ────────────────────── */
+.popover {
+  position: fixed;
+  z-index: var(--z-overlay);
+  width: min(22rem, calc(100vw - var(--s-4)));
+  border: var(--hair) solid var(--ink-1);
+  background: var(--surface-raised);
+  color: var(--ink-1);
+  font-size: var(--text-14);
+  font-weight: var(--weight-text);
+  line-height: var(--lead-small);
+  text-align: start;
+  white-space: normal;
+  transform-origin: var(--origin);
+  animation: enter-pop var(--duration-base) var(--ease-out);
+}
+
+/* The first position is written before the first paint. */
+:is(.tooltip, .popover):not([data-placed]) {
+  visibility: hidden;
+}
+
+.popover:focus {
+  outline: none;
+}
+
+.popover__body {
+  max-height: calc(var(--room) - 2 * var(--hair));
+  padding: var(--s-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.popover__body > * + * {
+  margin-top: var(--s-3);
+}
+
+/* Room for the close button, there or not, so pinning the card moves nothing. */
+.popover__body::before {
+  content: "";
+  float: inline-end;
+  width: var(--s-6);
+  height: var(--s-6);
+}
+
+/* The gap a pointer crosses from the trigger still belongs to the card. */
+.popover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--s-3));
+}
+
+/* More below than fits */
+.popover[data-cut]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--s-10);
+  background: linear-gradient(to top, var(--surface-raised), transparent);
+  pointer-events: none;
+}
+
+.popover__close {
+  position: absolute;
+  inset-block-start: var(--s-1);
+  inset-inline-end: var(--s-1);
+  background: var(--surface-raised);
+}
+
+/* ── Sheet: the one modal surface ───────────────────────────────────── */
+.sheet {
+  position: fixed;
+  z-index: var(--z-modal);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface-raised);
+  color: var(--ink-1);
+  opacity: 0;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  translate: 0 var(--pull, 0);
+  transition-duration: var(--duration-slow);
+}
+
+.sheet[data-pulling] {
+  transition: none;
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+.sheet--bottom {
+  inset: auto 0 0;
+  width: 100%;
+  max-height: 85dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--stroke) solid var(--ink-1);
+  translate: 0 100%;
+}
+
+.sheet--end {
+  inset: 0 0 0 auto;
+  width: min(30rem, 100vw);
+  height: 100dvh;
+  border-inline-start: var(--stroke) solid var(--ink-1);
+  translate: 100% 0;
+}
+
+.sheet--full {
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+  }
+
+  .sheet--bottom[open] {
+    translate: 0 100%;
+  }
+
+  .sheet--end[open] {
+    translate: 100% 0;
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex: none;
+  min-height: var(--bar);
+  padding-inline: var(--margin) calc(var(--margin) - var(--s-3));
+  border-bottom: var(--hair) solid var(--rule-hair);
+}
+
+/* The edge a finger can pull. */
+.sheet--bottom .sheet__top {
+  touch-action: none;
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-head);
+}
+
+.sheet__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-inline-start: auto;
+}
+
+.sheet__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--s-4) var(--margin) var(--s-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet__body > * + * {
+  margin-top: var(--s-3);
+}
+
+/* The page behind a sheet does not scroll. */
+html:has(dialog.sheet[open]) {
+  overflow: hidden;
+}
+
+@media print {
+  .tooltip,
+  .popover,
+  .sheet {
+    display: none;
+  }
+}

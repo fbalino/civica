@@ -85,6 +85,9 @@ function hasKeyboardHandler(attributes: ts.JsxAttributes): boolean {
 const PASSIVE_CLICK_SURFACES = new Set([
   "src/components/CountrySearchCombobox.tsx:div:country-search__field",
   "src/components/editorial/Tooltip.tsx:span:<dynamic>",
+  "src/components/editorial/Popover.tsx:div:popover",
+  "src/components/editorial/Popover.tsx:Trigger:<dynamic>",
+  "src/components/editorial/Sheet.tsx:dialog:<dynamic>",
   "src/components/factbook/MapExplorerModal.tsx:div:map-explorer-overlay",
   "src/components/factbook/MapExplorerModal.tsx:div:map-explorer-panel",
 ]);

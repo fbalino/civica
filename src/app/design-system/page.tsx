@@ -5,7 +5,6 @@ import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { Pill } from "@/components/editorial/Pill";
 import { StatusDot } from "@/components/editorial/StatusDot";
-import { Tooltip, InfoTip } from "@/components/editorial/Tooltip";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { TableScroll } from "@/components/editorial/TableScroll";
@@ -20,6 +19,8 @@ import { SegmentedControlDemo } from "./SegmentedControlDemo";
 import { IndicatorTrendChartDemo } from "./IndicatorTrendChartDemo";
 import { IdeologyCompassDemo } from "./IdeologyCompassDemo";
 import { Foundations } from "./Foundations";
+import { REGISTRY } from "./registry";
+import { RegistrySections } from "./registry/RegistrySection";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
@@ -94,10 +95,11 @@ const SECTIONS = [
   { id: "space", label: "Space" },
   { id: "motion", label: "Motion" },
   { id: "headings", label: "Page headings" },
+  ...REGISTRY.map(({ id, title }) => ({ id, label: title })),
   { id: "components", label: "Components" },
   { id: "layers", label: "Layer order" },
   { id: "words", label: "Words" },
-] as const;
+];
 
 export default function DesignSystemPage() {
   return (
@@ -154,51 +156,11 @@ export default function DesignSystemPage() {
           </div>
         </section>
 
+        <RegistrySections />
+
         <section className="ds-section" id="components">
           <h2>Components</h2>
           <div className="ds-comp-grid">
-            <div className="ds-comp ds-comp--wide">
-              <h4>Buttons</h4>
-              <div className="ds-row">
-                <button type="button" className="btn btn--primary">
-                  <span>Primary Button</span>
-                  <span className="btn__arrow" aria-hidden="true">
-                    &rarr;
-                  </span>
-                </button>
-                <button type="button" className="btn btn--secondary">
-                  Secondary Button
-                </button>
-                <button type="button" className="btn btn--tertiary">
-                  Tertiary
-                </button>
-                <button type="button" className="btn btn--text">
-                  <span>Text link</span>
-                  <span className="btn__arrow" aria-hidden="true">
-                    &rarr;
-                  </span>
-                </button>
-              </div>
-              <div className="ds-row" style={{ marginTop: "var(--s-3)" }}>
-                <button type="button" className="btn btn--primary btn--sm">
-                  Small
-                </button>
-                <button type="button" className="btn btn--primary">
-                  Default
-                </button>
-                <button type="button" className="btn btn--primary btn--lg">
-                  Large
-                </button>
-                <button type="button" className="btn btn--secondary" disabled>
-                  Disabled
-                </button>
-                <button type="button" className="btn btn--primary is-loading">
-                  <span>Loading</span>
-                  <span className="btn__spinner" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
             <div className="ds-comp">
               <h4>Loading placeholder</h4>
               <p className="ds-component-note">
@@ -292,30 +254,6 @@ export default function DesignSystemPage() {
               <h4>Segmented control</h4>
               <SegmentedControlDemo />
             </div>
-
-            <div className="ds-comp ds-comp--wide">
-              <h4>Tooltip + InfoTip</h4>
-              <div
-                className="ds-row"
-                style={{
-                  alignItems: "center",
-                  fontSize: "var(--text-14)",
-                  color: "var(--ink-2)",
-                }}
-              >
-                <Tooltip content="Instant, inverted, portalled above the trigger — flips below when it would clip.">
-                  <button type="button" className="btn btn--secondary">
-                    Hover or focus me
-                  </button>
-                </Tooltip>
-                <span>
-                  Civica-derived estimate
-                  <InfoTip content="Not a source figure — Civica computes this from the underlying data. Hover the trigger for the note." />
-                </span>
-              </div>
-            </div>
-
-            
 
             <div className="ds-comp">
               <h4>Source dot</h4>

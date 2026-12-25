@@ -171,6 +171,66 @@
     font-size: var(--text-13);
   }
 
+  /* The registry: what a component is for beside the component itself */
+  .ds-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--s-6) var(--s-10);
+    padding-block: var(--s-6) var(--s-12);
+    border-top: var(--hair) solid var(--ink-1);
+  }
+
+  .ds-entry__about {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .ds-entry__about > * {
+    margin: 0;
+  }
+
+  .ds-entry__about > h3 {
+    font-size: var(--text-22);
+  }
+
+  .ds-entry__file {
+    overflow-wrap: anywhere;
+    color: var(--ink-3);
+    font-size: var(--text-12);
+  }
+
+  .ds-entry__examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--s-6) var(--s-8);
+    align-content: start;
+  }
+
+  .ds-example {
+    min-width: 0;
+  }
+
+  .ds-example--wide {
+    grid-column: 1 / -1;
+  }
+
+  .ds-example__state {
+    margin: 0 0 var(--s-2);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .ds-example__mark {
+    display: block;
+    width: var(--s-4);
+    height: var(--s-4);
+    background: var(--mark);
+  }
+
   /* Component cells */
   .ds-comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-4); }
 
@@ -205,6 +265,7 @@
   }
 
   @media (max-width: 768px) {
+    .ds-entry,
     .ds-family {
       grid-template-columns: minmax(0, 1fr);
     }

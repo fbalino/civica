@@ -9,13 +9,9 @@ import React, {
   useTransition,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { MetricStripPlot } from "@/components/outcomes/MetricStripPlot";
 import { Tooltip } from "@/components/editorial/Tooltip";
-import {
-  SingleSelectMenu,
-  type SingleSelectItem,
-} from "@/components/editorial/SingleSelectMenu";
+import { SingleSelectMenu } from "@/components/editorial/SingleSelectMenu";
 import type { GovernmentTaxonomyLens } from "@/lib/government-taxonomy";
 import type {
   StripDot,
@@ -24,6 +20,7 @@ import type {
 } from "@/components/outcomes/MetricStripPlot";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 
 // ─── Prop types ───────────────────────────────────────────────────────────────
 
@@ -513,13 +510,12 @@ function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
           </div>
         )}
 
-        <Link
+        <Button
           href={`/country/${detail.slug}`}
-          className="btn btn--primary"
           style={{ width: "100%" }}
         >
           Open country page →
-        </Link>
+        </Button>
       </div>
     </>
   );

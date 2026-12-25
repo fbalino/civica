@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
@@ -15,8 +14,9 @@ import {
   atlasSurfaceQueryValue,
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
-import { fallbackWithoutDatabase, isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { isCachedRenderFailure } from "@/lib/platform/cached-render";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
+import { Button } from "@/components/editorial/Button";
 import "@/app/styles/routes/civica-data.css";
 import "@/app/styles/routes/constitution.css";
 
@@ -139,15 +139,12 @@ export default async function CountryConstitutionTab({
                   available elsewhere in the country profile.
                 </p>
               )}
-              <Link className="btn btn--primary" href="/constitution">
+              <Button arrow href="/constitution">
                 Open the Constitution Explorer
-                <span className="btn__arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-              <Link className="btn btn--secondary" href={`/country/${slug}`}>
+              </Button>
+              <Button variant="secondary" href={`/country/${slug}`}>
                 View the {jurisdiction.name} factbook
-              </Link>
+              </Button>
             </div>
           </section>
         </div>

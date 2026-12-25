@@ -1,9 +1,9 @@
 import { Banner } from "@/components/editorial/Banner";
-import Link from "next/link";
 import type {
   ConstitutionSearchErrorResponse,
   ConstitutionSearchResponse,
 } from "@/lib/constitution/search-contract";
+import { Button } from "@/components/editorial/Button";
 import { ConstitutionPassageCard } from "./ConstitutionPassageCard";
 
 interface ConstitutionSearchResultsProps {
@@ -76,9 +76,9 @@ export function ConstitutionSearchResults({
       {nextHref ? (
         <nav className="editorial-pagination" aria-label="Constitution search results">
           <span />
-          <Link className="btn btn--secondary" href={nextHref} rel="next">
-            Next results <span className="btn__arrow" aria-hidden>→</span>
-          </Link>
+          <Button variant="secondary" arrow href={nextHref} rel="next">
+            Next results
+          </Button>
         </nav>
       ) : null}
     </section>

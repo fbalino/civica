@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { getPulseCodingDashboard } from "@/lib/pulse/v2/coding-store";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Independent coding — Civica admin",
@@ -66,12 +66,12 @@ export default async function PulseCodingDashboardPage() {
           </DataTable>
         </div>
         <div className="admin-actions coding-dashboard-actions">
-          <Link href="/admin/pulse-coding/participants" className="btn btn--secondary">
+          <Button href="/admin/pulse-coding/participants" variant="secondary">
             Manage access
-          </Link>
-          <Link href="/admin/pulse-coding/exports" className="btn btn--secondary">
+          </Button>
+          <Button href="/admin/pulse-coding/exports" variant="secondary">
             Export audit bundles
-          </Link>
+          </Button>
         </div>
       </>
     );
@@ -129,12 +129,13 @@ export default async function PulseCodingDashboardPage() {
                 </td>
                 <td><Chip variant={statusVariant(assignment.status)}>{assignment.status}</Chip></td>
                 <td>
-                  <Link
-                    className="btn btn--secondary btn--sm"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     href={`/admin/pulse-coding/assignments/${assignment.assignmentId}`}
                   >
                     {assignment.status === "locked" ? "View" : isCoder ? "Code" : "Open"}
-                  </Link>
+                  </Button>
                 </td>
               </tr>
             ))}

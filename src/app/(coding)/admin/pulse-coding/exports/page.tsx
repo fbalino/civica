@@ -4,6 +4,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { pulseCodingStudies } from "@/lib/db/schema";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Coding exports — Civica admin",
@@ -47,9 +48,9 @@ export default async function PulseCodingExportsPage() {
           <article className="admin-card" key={study.id}>
             <p className="admin-eyebrow">{study.status}</p>
             <h2 className="admin-section-title">{study.title}</h2>
-            <a className="btn btn--secondary" href={`/api/pulse-coding/exports/${study.id}`}>
+            <Button variant="secondary" href={`/api/pulse-coding/exports/${study.id}`}>
               Download JSON audit bundle
-            </a>
+            </Button>
           </article>
         ))}
         {studies.length === 0 ? (

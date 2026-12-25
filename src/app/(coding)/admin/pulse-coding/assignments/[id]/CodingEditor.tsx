@@ -5,6 +5,7 @@ import type { PulseCodingDraftInput } from "@/lib/pulse/v2/coding-store";
 import type { PulseCodingPacketSnapshot } from "@/lib/pulse/v2/coding-workspace";
 import { PULSE_CODER_OBSERVATION_STATES, PULSE_PACKET_OUTCOMES } from "@/lib/pulse/v2/coder-protocol";
 import { ONTOLOGY_EFFECT_DIRECTIONS, ONTOLOGY_SEVERITY_DESCRIPTORS, PULSE_EVENT_ONTOLOGY_VERSION } from "@/lib/pulse/v2/event-ontology";
+import { Button } from "@/components/editorial/Button";
 
 export interface CodingBoundary {
   categoryId: string;
@@ -276,19 +277,19 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
             <section className="coding-builder" aria-labelledby="events-builder-title">
               <div className="coding-builder-head">
                 <h3 id="events-builder-title" className="admin-section-title">Assigned events</h3>
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--sm"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => patchAnswer({ events: [...draft.answer.events, blankEvent(packet, draft.answer.events.length)] })}
                 >
                   Add event
-                </button>
+                </Button>
               </div>
               {draft.answer.events.map((codedEvent, eventIndex) => (
                 <article className="coding-event-card" key={`${codedEvent.eventId}-${eventIndex}`}>
                   <div className="coding-builder-head">
                     <p className="admin-eyebrow">Event {eventIndex + 1}</p>
-                    <button type="button" className="btn btn--text btn--sm" onClick={() => patchAnswer({ events: draft.answer.events.filter((_, index) => index !== eventIndex) })}>Remove</button>
+                    <Button variant="text" size="sm" onClick={() => patchAnswer({ events: draft.answer.events.filter((_, index) => index !== eventIndex) })}>Remove</Button>
                   </div>
                   <div className="admin-grid-2">
                     <div className="admin-field">
@@ -334,9 +335,9 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                   <div className="coding-labels">
                     <div className="coding-builder-head">
                       <h4 className="coding-subheading">Ontology labels</h4>
-                      <button
-                        type="button"
-                        className="btn btn--secondary btn--sm"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => updateEvent(eventIndex, {
                           ...codedEvent,
                           annotation: {
@@ -351,7 +352,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                             }],
                           },
                         })}
-                      >Add label</button>
+                      >Add label</Button>
                     </div>
                     {codedEvent.annotation.labels.map((label, labelIndex) => {
                       const boundary = boundaryById.get(label.categoryId);
@@ -412,10 +413,10 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                               updateEvent(eventIndex, { ...codedEvent, annotation: { ...codedEvent.annotation, labels } });
                             }} />
                           </div>
-                          <button type="button" className="btn btn--text btn--sm" onClick={() => {
+                          <Button variant="text" size="sm" onClick={() => {
                             const labels = codedEvent.annotation.labels.filter((_, index) => index !== labelIndex);
                             updateEvent(eventIndex, { ...codedEvent, annotation: { ...codedEvent.annotation, labels } });
-                          }}>Remove label</button>
+                          }}>Remove label</Button>
                         </div>
                       );
                     })}
@@ -427,7 +428,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
             <section className="coding-builder coding-builder--candidate" aria-labelledby="candidate-builder-title">
               <div className="coding-builder-head">
                 <h3 id="candidate-builder-title" className="admin-section-title">Candidate events</h3>
-                <button type="button" className="btn btn--secondary btn--sm" onClick={() => patchAnswer({ candidateEvents: [...draft.answer.candidateEvents, blankCandidate(packet, draft.answer.candidateEvents.length)] })}>Add candidate</button>
+                <Button variant="secondary" size="sm" onClick={() => patchAnswer({ candidateEvents: [...draft.answer.candidateEvents, blankCandidate(packet, draft.answer.candidateEvents.length)] })}>Add candidate</Button>
               </div>
               <p className="admin-section-intro">Use this path when evidence supports a possible event but the date, existence, or category cannot be assigned without forcing certainty.</p>
               {draft.answer.candidateEvents.map((candidate, index) => (
@@ -451,7 +452,7 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
                     <legend className="admin-field-label">Candidate evidence</legend>
                     {packet.evidence.map((item) => <label className="coding-check-row" key={item.id}><input type="checkbox" checked={candidate.evidenceIds.includes(item.id)} onChange={() => updateCandidate(index, { ...candidate, evidenceIds: toggle(candidate.evidenceIds, item.id) })} /><span>{item.id}</span></label>)}
                   </fieldset>
-                  <button type="button" className="btn btn--text btn--sm" onClick={() => patchAnswer({ candidateEvents: draft.answer.candidateEvents.filter((_, candidateIndex) => candidateIndex !== index) })}>Remove candidate</button>
+                  <Button variant="text" size="sm" onClick={() => patchAnswer({ candidateEvents: draft.answer.candidateEvents.filter((_, candidateIndex) => candidateIndex !== index) })}>Remove candidate</Button>
                 </article>
               ))}
             </section>
@@ -472,10 +473,10 @@ export function CodingEditor({ assignmentId, packet, boundaries, initialDraft }:
             ) : null}
             {message ? <p className="admin-hint" role="status">{message}</p> : null}
             <div className="admin-actions">
-              <button type="button" className="btn btn--secondary" disabled={pending} onClick={() => send("save")}>Save draft</button>
-              <button type="button" className="btn btn--primary" disabled={pending} onClick={() => send("lock")}>
-                Review and lock <span className="btn__arrow" aria-hidden>→</span>
-              </button>
+              <Button variant="secondary" disabled={pending} onClick={() => send("save")}>Save draft</Button>
+              <Button arrow disabled={pending} onClick={() => send("lock")}>
+                Review and lock
+              </Button>
             </div>
           </div>
         </div>

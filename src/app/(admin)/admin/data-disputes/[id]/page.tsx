@@ -23,6 +23,7 @@ import {
   type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Dispute detail — Civica admin",
@@ -269,9 +270,9 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
                 value={`/admin/data-disputes/${dispute.id}`}
               />
               <input type="hidden" name="action" value="reopen" />
-              <button type="submit" className="btn btn--secondary btn--sm">
+              <Button type="submit" variant="secondary" size="sm">
                 Reopen this dispute
-              </button>
+              </Button>
             </form>
             <p className="admin-hint">
               Reopen flips the status back to <code>open</code>, preserves
@@ -313,40 +314,42 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             <input type="hidden" name="redirect" value="/admin/data-disputes" />
 
             <div className="admin-actions">
-              <button
+              <Button
                 type="submit"
                 name="action"
                 value="resolve_a"
                 disabled={!dispute.factA}
-                className="btn btn--sm admin-btn-success"
+                size="sm"
               >
                 Resolve · A wins
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 name="action"
                 value="resolve_b"
                 disabled={!dispute.factB}
-                className="btn btn--sm admin-btn-success"
+                size="sm"
               >
                 Resolve · B wins
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 name="action"
                 value="hold"
-                className="btn btn--secondary btn--sm"
+                variant="secondary"
+                size="sm"
               >
                 Hold (no change)
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 name="action"
                 value="reject"
-                className="btn btn--sm admin-btn-danger"
+                variant="danger"
+                size="sm"
               >
                 Reject as invalid
-              </button>
+              </Button>
             </div>
           </form>
         </section>

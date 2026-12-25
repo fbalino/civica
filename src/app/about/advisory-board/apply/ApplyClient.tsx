@@ -378,8 +378,7 @@ export default function ApplyClient() {
               <Button
                 type="submit"
                 variant="primary"
-                loading={state === "submitting"}
-                disabled={state === "submitting"}
+                busy={state === "submitting"}
               >
                 {state === "submitting" ? "Sending…" : "Submit application"}
               </Button>

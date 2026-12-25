@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Chip } from "@/components/editorial/Pill";
 import { CountryFlag } from "@/components/CountryFlag";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
+import { Button } from "@/components/editorial/Button";
 
 /*
  * CountryCard (component spec v1 §7) — the recurring rich country data
@@ -105,12 +105,9 @@ export function CountryCard({
       ) : null}
 
       <div className="country-card-footer">
-        <Link href={href} className="btn btn--text">
-          <span>{ctaLabel}</span>
-          <span className="btn__arrow" aria-hidden="true">
-            &rarr;
-          </span>
-        </Link>
+        <Button href={href} variant="text" arrow>
+          {ctaLabel}
+        </Button>
       </div>
     </div>
   );

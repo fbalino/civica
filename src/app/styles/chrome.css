@@ -124,26 +124,9 @@
   }
 }
 
-/* A square the size of a fingertip around one icon. */
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-1);
-  cursor: pointer;
-}
-
-.icon-button:is(:hover, [aria-expanded="true"]) {
-  background: var(--surface-sunken);
-}
-
-:is(.icon-button, .menu-button) svg {
-  width: 1.15rem;
-  height: 1.15rem;
+.menu-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
   fill: none;
   stroke: currentColor;
   stroke-width: var(--stroke-icon);

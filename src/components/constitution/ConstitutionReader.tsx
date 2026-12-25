@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { SourceDot } from "@/components/SourceDot";
 import type { RenderableSection } from "@/lib/constitution/article-nav";
 import type { ConstitutionDetail } from "@/lib/db/queries-constitution";
+import { Button } from "@/components/editorial/Button";
 import { ConstitutionHashFocus } from "./ConstitutionHashFocus";
 
 /*
@@ -64,12 +64,9 @@ export function ConstitutionReaderHeader({
           (Elkins, Ginsburg &amp; Melton), CC BY-NC 3.0.
         </p>
         {explorerHref ? (
-          <Link className="btn btn--secondary btn--sm" href={explorerHref}>
+          <Button variant="secondary" size="sm" arrow href={explorerHref}>
             Open in the Constitution Explorer
-            <span className="btn__arrow" aria-hidden="true">
-              →
-            </span>
-          </Link>
+          </Button>
         ) : null}
       </div>
     </div>

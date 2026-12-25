@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PULSE_ADJUDICATION_REASON_CODES, type PulseCoderAnswer } from "@/lib/pulse/v2/coder-protocol";
 import type { PulseCodingSubmissionEnvelope } from "@/lib/pulse/v2/coding-workspace";
+import { Button } from "@/components/editorial/Button";
 
 interface Props {
   assignmentId: string;
@@ -100,9 +101,9 @@ export function AdjudicationForm({ assignmentId, packetId, comparisonSha256, axe
         <textarea id="adjudication-rationale" className="admin-textarea" value={rationale} onChange={(event) => setRationale(event.target.value)} />
       </div>
       {message ? <p className="coding-validation-errors" role="alert">{message}</p> : null}
-      <button type="button" className="btn btn--primary" disabled={pending || !reasonCodes.length || !rationale.trim()} onClick={submit}>
+      <Button disabled={pending || !reasonCodes.length || !rationale.trim()} onClick={submit}>
         {pending ? "Recording…" : "Record terminal adjudication"}
-      </button>
+      </Button>
     </section>
   );
 }

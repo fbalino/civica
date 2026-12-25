@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
 import { SourceDot } from "@/components/SourceDot";
 import { Chip } from "@/components/editorial/Pill";
 import { getTopicLabel } from "@/lib/constitute/topics";
 import type { ConstitutionSearchResult } from "@/lib/constitution/search-contract";
+import { Button } from "@/components/editorial/Button";
 
 function constitutionYear(result: ConstitutionSearchResult): string | null {
   if (result.constitution.documentNature === "publisher-composite-collection") {
@@ -82,12 +82,12 @@ export function ConstitutionPassageCard({
       </div>
 
       <footer className="constitution-search-result__actions">
-        <Link className="btn btn--primary btn--sm" href={result.readerUrl}>
-          Open passage <span className="btn__arrow" aria-hidden>→</span>
-        </Link>
-        <Link className="btn btn--text btn--sm" href={result.citationUrl}>
+        <Button size="sm" arrow href={result.readerUrl}>
+          Open passage
+        </Button>
+        <Button variant="text" size="sm" href={result.citationUrl}>
           Cite passage
-        </Link>
+        </Button>
       </footer>
     </article>
   );

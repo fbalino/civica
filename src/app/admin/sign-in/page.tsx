@@ -5,6 +5,7 @@ import { CivicaLogo } from "@/components/CivicaLogo";
 import { Banner } from "@/components/editorial/Banner";
 import { getAdminSession } from "@/lib/admin/session";
 import { isGoogleSignInConfigured } from "@/lib/admin/google-oauth";
+import { Button } from "@/components/editorial/Button";
 import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
@@ -131,12 +132,9 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
             />
           </div>
 
-          <button type="submit" className="btn btn--primary">
-            <span>Sign in</span>
-            <span className="btn__arrow" aria-hidden="true">
-              &rarr;
-            </span>
-          </button>
+          <Button type="submit" arrow>
+            Sign in
+          </Button>
         </form>
 
         {googleConfigured ? (
@@ -145,13 +143,14 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
               <span>or</span>
             </div>
 
-            <a
+            <Button
               href={`/api/admin/google/start?redirect=${encodeURIComponent(redirectAfter)}`}
-              className="btn btn--secondary admin-signin-google"
+              variant="secondary"
+              className="admin-signin-google"
               aria-describedby={googleError ? "signin-google-error" : undefined}
             >
-              <span>Sign in with Google</span>
-            </a>
+              Sign in with Google
+            </Button>
           </>
         ) : null}
       </div>

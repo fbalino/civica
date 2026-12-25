@@ -14,6 +14,7 @@ import {
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
+import { Button } from "@/components/editorial/Button";
 
 /** One country row as fed to the almanac. */
 export interface FactbookAlmanacCountry {
@@ -343,13 +344,13 @@ export function FactbookAlmanac({
               <p className="factbook-almanac-empty__title">
                 No countries match these filters.
               </p>
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={clearFilters}
               >
                 Clear filters
-              </button>
+              </Button>
             </div>
           ) : (
             <p className="factbook-almanac-empty">No countries in this region.</p>

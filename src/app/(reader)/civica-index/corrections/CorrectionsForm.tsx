@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { civicaIndex, disputeSla } from "@/lib/content/site-state";
+import { Button } from "@/components/editorial/Button";
 
 interface Country {
   slug: string;
@@ -220,9 +221,9 @@ export function CorrectionsForm({ countries, submitted }: Props) {
         </label>
       </div>
 
-      <button type="submit" disabled={isPending} className="btn btn--primary" style={{ alignSelf: "flex-start" }}>
+      <Button type="submit" disabled={isPending} style={{ alignSelf: "flex-start" }}>
         {isPending ? "Submitting…" : "Submit correction"}
-      </button>
+      </Button>
     </form>
   );
 }

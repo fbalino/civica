@@ -260,7 +260,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Inline info / estimate tooltips",
         kind: "primitive",
         primitives: ["src/components/editorial/Tooltip.tsx"],
-        classes: ["editorial-tooltip"],
+        classes: ["tooltip"],
         note: "Canonical instant Tooltip / InfoTip instead of native title attributes.",
       },
       {

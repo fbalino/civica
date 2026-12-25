@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/editorial/Button";
 
 /* ── Filter model ───────────────────────────────────────────────────────
    Four advanced-filter categories layered over the region quick-filter that
@@ -240,13 +241,13 @@ export function AlmanacFilters({
               </button>
             </span>
           ))}
-          <button
-            type="button"
-            className="btn btn--text almanac-filters__clear"
+          <Button
+            variant="text"
+            className="almanac-filters__clear"
             onClick={onClear}
           >
             Clear all
-          </button>
+          </Button>
         </div>
       )}
     </section>

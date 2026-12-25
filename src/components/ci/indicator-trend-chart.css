@@ -75,7 +75,7 @@
   }
 
   /* HTML hover overlay laid over the fluid SVG. Each per-year column IS the
-     canonical Tooltip trigger wrapper (.editorial-tooltip-trigger), which
+     canonical Tooltip trigger wrapper (.tooltip-anchor), which
      carries its coordinates via the Tooltip `triggerStyle` prop so the
      wrapper is the measurable box the tooltip anchors to. The inner hit span
      fills it. Percent maps 1:1 to the viewBox (SVG is width:100%, fixed ratio). */
@@ -105,7 +105,7 @@
     color: var(--ink-2);
   }
 
-  /* Tooltip body (rendered inside the canonical .editorial-tooltip surface). */
+  /* Tooltip body (rendered inside the canonical .tooltip surface). */
   .indicator-trend-tip {
     display: flex;
     flex-direction: column;

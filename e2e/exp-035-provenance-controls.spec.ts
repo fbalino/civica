@@ -6,7 +6,7 @@ function isKnownDesignSystemHydrationArtifact(message: string): boolean {
   return (
     message.includes("Hydration failed because the server rendered HTML") &&
     message.includes("ds-ramp") &&
-    message.includes("editorial-tooltip-trigger")
+    message.includes("tooltip-anchor")
   );
 }
 

@@ -18,6 +18,7 @@ import {
 import { ATLAS_CASE_STUDY_REPORT } from "@/lib/atlas/case-studies-runtime";
 import "@/app/styles/routes/api-docs.css";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
+import { Button } from "@/components/editorial/Button";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -612,13 +613,12 @@ for row in resp.json()["data"]:
         )}
 
         <p>
-          <a
-            className="btn btn--primary"
+          <Button
             href="/downloads/civica-atlas-2026-07-11.json.gz"
             download
           >
             Download Atlas JSON (gzip) →
-          </a>
+          </Button>
         </p>
 
         <p className="api-info-card__body">

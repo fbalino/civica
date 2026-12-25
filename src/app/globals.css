@@ -18,3 +18,5 @@
 @import "./styles/shells.css" layer(shells);
 @import "./styles/chrome.css" layer(shells);
 @import "./styles/primitives.css" layer(primitives);
+@import "./styles/controls.css" layer(primitives);
+@import "./styles/floating.css" layer(primitives);

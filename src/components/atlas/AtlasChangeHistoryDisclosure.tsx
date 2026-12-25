@@ -243,9 +243,9 @@ export function AtlasChangeHistoryDisclosure({
           </p>
           {document.pagination.hasMore ? (
             <Button
-              variant="tertiary"
+              variant="quiet"
               size="sm"
-              loading={loadingMore}
+              busy={loadingMore}
               onClick={loadEarlier}
             >
               Load earlier changes

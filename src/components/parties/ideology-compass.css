@@ -39,7 +39,7 @@
 
   /* HTML hover overlay laid over the fluid SVG — mirrors the IndicatorTrendChart
      pattern. Each dot's hit node IS the canonical Tooltip trigger wrapper
-     (.editorial-tooltip-trigger), carrying its coordinates via the Tooltip
+     (.tooltip-anchor), carrying its coordinates via the Tooltip
      `triggerStyle` prop. Percent maps 1:1 to the viewBox (SVG is width:100%,
      fixed aspect ratio). */
   .ideology-compass-hover-layer {
@@ -61,7 +61,7 @@
     height: 100%;
   }
 
-  /* Tooltip body (rendered inside the canonical .editorial-tooltip surface). */
+  /* Tooltip body (rendered inside the canonical .tooltip surface). */
   .ideology-compass-tip {
     display: flex;
     flex-direction: column;

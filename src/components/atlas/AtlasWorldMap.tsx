@@ -731,12 +731,12 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                   ) : null}
                 </div>
                 <div className="atlas-selection-card__actions">
-                  <Link
+                  <Button
                     href={`/country/${atlasIdToSlug(selectedCountry.id, countries)}`}
-                    className="btn btn--primary btn--sm"
+                    size="sm"
                   >
                     Inspect profile →
-                  </Link>
+                  </Button>
                   {onAddSelectedCountry ? (
                     <Button
                       size="sm"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/editorial/Button";
 
 interface StudyOption {
   id: string;
@@ -76,9 +77,9 @@ export function ParticipantIssuer({ studies }: { studies: StudyOption[] }) {
           <option value="evaluation_candidate">Evaluation candidate</option>
         </select>
       </div>
-      <button type="submit" className="btn btn--primary" disabled={pending || studies.length === 0}>
+      <Button type="submit" disabled={pending || studies.length === 0}>
         {pending ? "Issuing…" : "Issue access"}
-      </button>
+      </Button>
       {message ? <p className="admin-hint" role="status">{message}</p> : null}
       {accessCode ? (
         <div className="admin-note coding-access-code" role="status">

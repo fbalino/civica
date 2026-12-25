@@ -19,7 +19,7 @@
     vertical-align: middle;
   }
 
-  /* The same tap area as `.editorial-infotip`. */
+  /* The same tap area as `.info-tip`. */
   .fact-value-trigger {
     position: relative;
   }

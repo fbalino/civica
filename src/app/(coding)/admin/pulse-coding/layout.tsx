@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { Chip } from "@/components/editorial/Pill";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
+import { Button } from "@/components/editorial/Button";
 import { CodingNav } from "./CodingNav";
 import "@/app/styles/routes/admin.css";
 
@@ -38,14 +39,14 @@ export default async function PulseCodingLayout({
           </span>
           {session.kind === "participant" ? (
             <form action="/api/pulse-coding/sign-out" method="post">
-              <button type="submit" className="btn btn--secondary btn--sm">
+              <Button type="submit" variant="secondary" size="sm">
                 Sign out
-              </button>
+              </Button>
             </form>
           ) : (
-            <Link href="/admin/pulse-review" className="btn btn--secondary btn--sm">
+            <Button href="/admin/pulse-review" variant="secondary" size="sm">
               Production admin
-            </Link>
+            </Button>
           )}
         </div>
       </div>

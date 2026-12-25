@@ -20,6 +20,7 @@ import {
 } from "@/lib/pulse/v2/labels";
 import { ensurePulseSummary } from "@/lib/pulse/v2/summarize";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Review event — Civica admin",
@@ -364,9 +365,9 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                   Exceptions are append-only, expire within 30 days, and never
                   restore a daily-completeness claim.
                 </p>
-                <button type="submit" className="btn btn--secondary btn--sm">
+                <Button type="submit" variant="secondary" size="sm">
                   Record exception
-                </button>
+                </Button>
               </form>
             ) : null}
           </>
@@ -480,31 +481,33 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                     publication.
                   </span>
                 ) : (
-                  <button
+                  <Button
                     type="submit"
                     name="action"
                     value="approve"
-                    className="btn btn--sm admin-btn-success"
+                    size="sm"
                   >
                     ✓ Approve as-is
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   type="submit"
                   name="action"
                   value="edit"
-                  className="btn btn--sm admin-btn-accent"
+                  variant="secondary"
+                  size="sm"
                 >
                   ✎ Save edits + approve
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   name="action"
                   value="reject"
-                  className="btn btn--sm admin-btn-danger"
+                  variant="danger"
+                  size="sm"
                 >
                   ✕ Reject
-                </button>
+                </Button>
               </div>
             </div>
           </form>

@@ -66,7 +66,6 @@ test("EXP-024: representative layers bind to their documented roles", () => {
   const requiredBindings = [
     ["src/app/styles/chrome.css", "z-index: var(--z-sticky)"],
     ["src/components/editorial/SingleSelectMenu.tsx", "var(--z-popover)"],
-    ["src/components/editorial/Tooltip.tsx", "editorial-tooltip"],
     ["src/components/factbook/FactbookLightbox.tsx", "var(--z-modal)"],
     ["src/components/factbook/FactValueDot.tsx", "var(--z-overlay)"],
     ["src/components/factbook/country-map.css", "z-index: var(--z-modal)"],
@@ -78,11 +77,11 @@ test("EXP-024: representative layers bind to their documented roles", () => {
   }
 
   const tooltipStyles = readFileSync(
-    path.join(ROOT, "app/styles/primitives.css"),
+    path.join(ROOT, "app/styles/floating.css"),
     "utf8",
   );
   assert.match(
     tooltipStyles,
-    /\.editorial-tooltip\s*\{[^}]*z-index:\s*var\(--z-tooltip\)/,
+    /\.tooltip\s*\{[^}]*z-index:\s*var\(--z-tooltip\)/,
   );
 });

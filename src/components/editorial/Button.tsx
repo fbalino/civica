@@ -1,127 +1,57 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-/*
- * Button (component spec v1 §3) — thin, token-only wrapper over the `.btn`
- * class system defined in styles/primitives.css. Renders a <button>, a Next <Link>, or an
- * <a> depending on `href`. All visual treatment lives in CSS; this component
- * only composes class names and the optional trailing arrow / loading spinner.
- */
-
-type ButtonVariant = "primary" | "secondary" | "tertiary" | "text";
-type ButtonSize = "sm" | "md" | "lg";
-
-interface CommonButtonProps {
+interface ButtonLook {
   children: ReactNode;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  /** Show the canonical trailing arrow (→). */
+  /**
+   * `primary`: the one thing to do here. `secondary`: any other action.
+   * `quiet`: an action in a dense tool. `danger`: removes or rejects.
+   * `text`: looks like a link, for the way on from a section.
+   */
+  variant?: "primary" | "secondary" | "quiet" | "danger" | "text";
+  size?: "md" | "sm";
+  /** An arrow after the words: this leads to another page. */
   arrow?: boolean;
-  /** Replace the arrow with a spinner and disable interaction. */
-  loading?: boolean;
-  disabled?: boolean;
-  className?: string;
-  /** When set, renders a link (internal → Next <Link>, external → <a>). */
-  href?: string;
-  /** Forwarded to <button> only. */
-  type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
-  onClick?: ButtonHTMLAttributes<HTMLButtonElement>["onClick"];
-  "aria-label"?: string;
 }
 
-const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: "btn--primary",
-  secondary: "btn--secondary",
-  tertiary: "btn--tertiary",
-  text: "btn--text",
-};
+type ButtonProps = ButtonLook & { href?: undefined; /** Working: keeps its place and the focus, and takes no more presses. */ busy?: boolean } & ComponentProps<"button">;
+type LinkProps = ButtonLook & { href: string } & Omit<ComponentProps<"a">, "href">;
 
-const SIZE_CLASS: Record<ButtonSize, string> = {
-  sm: "btn--sm",
-  md: "",
-  lg: "btn--lg",
-};
+/** Files and other sites: not pages of this app, so nothing to prefetch. */
+const isPage = (href: string) => /^[/?#](?!\/|api\/)/.test(href);
 
-function buttonClassName(
-  variant: ButtonVariant,
-  size: ButtonSize,
-  loading: boolean,
-  className?: string
-): string {
-  return ["btn", VARIANT_CLASS[variant], SIZE_CLASS[size], loading ? "is-loading" : "", className]
-    .filter(Boolean)
-    .join(" ");
-}
+/** Something to press, or a link that looks like it. Other props go to the element. */
+export function Button({ children, variant = "primary", size = "md", arrow = false, className, ...props }: ButtonProps | LinkProps) {
+  const classes = ["btn", `btn--${variant}`, size === "sm" && "btn--sm", className].filter(Boolean).join(" ");
+  const after = arrow ? <span aria-hidden="true">→</span> : null;
 
-function ButtonInner({
-  children,
-  arrow,
-  loading,
-}: {
-  children: ReactNode;
-  arrow?: boolean;
-  loading?: boolean;
-}) {
-  return (
-    <>
-      <span>{children}</span>
-      {loading ? (
-        <span className="btn__spinner" aria-hidden="true" />
-      ) : arrow ? (
-        <span className="btn__arrow" aria-hidden="true">
-          &rarr;
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-export function Button({
-  children,
-  variant = "primary",
-  size = "md",
-  arrow = false,
-  loading = false,
-  disabled = false,
-  className,
-  href,
-  type = "button",
-  onClick,
-  "aria-label": ariaLabel,
-}: CommonButtonProps) {
-  const cls = buttonClassName(variant, size, loading, className);
-  const inner = (
-    <ButtonInner arrow={arrow} loading={loading}>
-      {children}
-    </ButtonInner>
-  );
-
-  if (href && !disabled && !loading) {
-    const isExternal = /^https?:\/\//.test(href);
-    if (isExternal) {
-      return (
-        <a className={cls} href={href} aria-label={ariaLabel}>
-          {inner}
-        </a>
-      );
-    }
-    return (
-      <Link className={cls} href={href} aria-label={ariaLabel}>
-        {inner}
+  if (props.href !== undefined) {
+    const { href, download, ...rest } = props;
+    return isPage(href) && download === undefined ? (
+      <Link className={classes} href={href} {...rest}>
+        {children}
+        {after}
       </Link>
+    ) : (
+      <a className={classes} href={href} download={download} {...rest}>
+        {children}
+        {after}
+      </a>
     );
   }
 
+  const { busy = false, type = "button", onClick, ...rest } = props;
   return (
     <button
-      className={cls}
-      type={type}
-      disabled={disabled || loading}
-      aria-disabled={disabled || loading || undefined}
-      aria-label={ariaLabel}
-      onClick={onClick}
+      className={classes}
+      type={busy ? "button" : type}
+      onClick={busy ? undefined : onClick}
+      aria-busy={busy || undefined}
+      aria-disabled={busy || undefined}
+      {...rest}
     >
-      {inner}
+      {children}
+      {busy ? <span className="btn__spinner" aria-hidden="true" /> : after}
     </button>
   );
 }

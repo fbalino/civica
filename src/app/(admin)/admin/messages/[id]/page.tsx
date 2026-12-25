@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { contactSubmissions } from "@/lib/db/schema";
 import { Chip } from "@/components/editorial/Pill";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Message detail — Civica admin",
@@ -119,23 +120,20 @@ export default async function MessageDetailPage({ params }: PageProps) {
             >
               <input type="hidden" name="status" value={s} />
               <input type="hidden" name="redirect" value={redirectTo} />
-              <button
+              <Button
                 type="submit"
-                className={
-                  s === "archived"
-                    ? "btn btn--secondary btn--sm"
-                    : "btn btn--tertiary btn--sm"
-                }
+                variant={s === "archived" ? "secondary" : "quiet"}
+                size="sm"
                 disabled={msgStatus === s}
                 aria-current={msgStatus === s ? "true" : undefined}
               >
                 Mark {STATUS_LABELS[s].toLowerCase()}
-              </button>
+              </Button>
             </form>
           ))}
-          <a href={mailtoHref} className="btn btn--primary btn--sm">
+          <Button href={mailtoHref} size="sm">
             Reply by email
-          </a>
+          </Button>
         </div>
       </section>
 
@@ -155,9 +153,9 @@ export default async function MessageDetailPage({ params }: PageProps) {
             <input type="checkbox" name="confirm" value="delete" required />{" "}
             I understand this permanently deletes the message.
           </label>
-          <button type="submit" className="btn btn--secondary btn--sm">
+          <Button type="submit" variant="secondary" size="sm">
             Delete permanently
-          </button>
+          </Button>
         </form>
       </section>
     </>

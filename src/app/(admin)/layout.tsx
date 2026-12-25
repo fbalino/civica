@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAdminSession } from "@/lib/admin/session";
 import { getAdminCounts } from "@/lib/admin/counts";
 import { CivicaLogo } from "@/components/CivicaLogo";
+import { Button } from "@/components/editorial/Button";
 import { AdminNav } from "./AdminNav";
 import "@/app/styles/routes/admin.css";
 
@@ -50,9 +51,9 @@ export default async function AdminLayout({
             <span className="admin-reviewer-name">{session.reviewerId}</span>
           </span>
           <form action="/api/admin/sign-out" method="post">
-            <button type="submit" className="btn btn--secondary btn--sm">
+            <Button type="submit" variant="secondary" size="sm">
               Sign out
-            </button>
+            </Button>
           </form>
         </div>
       </div>

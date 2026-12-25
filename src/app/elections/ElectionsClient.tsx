@@ -642,16 +642,16 @@ function TimelineCard({
           </Chip>
         </div>
 
-        <button
-          type="button"
-          className="btn btn--text btn--sm"
+        <Button
+          variant="text"
+          size="sm"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? "Hide details" : "Show details"}
           <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
-        </button>
+        </Button>
 
         <div className="elections-event__meta">
           <span className="elections-event__sourced">

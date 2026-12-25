@@ -17,6 +17,7 @@ import {
 } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 import "@/app/styles/routes/disputes.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -1426,15 +1427,12 @@ export default async function ReconciliationMethodologyPage() {
               recorded. Filter by status, kind, fact-key, and more.
             </p>
           </div>
-          <Link
+          <Button
             href="/country/methodology/reconciliation/disputes"
-            className="btn btn--primary"
+            arrow
           >
             Open the disputes log
-            <span className="btn__arrow" aria-hidden>
-              →
-            </span>
-          </Link>
+          </Button>
         </div>
 
         <p>

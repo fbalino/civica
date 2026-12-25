@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { Banner } from "@/components/editorial/Banner";
+import { Button } from "@/components/editorial/Button";
 import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
@@ -62,9 +63,9 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
               aria-describedby={error ? "coding-signin-error" : undefined}
             />
           </div>
-          <button type="submit" className="btn btn--primary">
-            Enter workspace <span className="btn__arrow" aria-hidden>→</span>
-          </button>
+          <Button type="submit" arrow>
+            Enter workspace
+          </Button>
         </form>
         <p className="admin-signin-lede coding-signin-footnote">
           Site administrators can use the separate <Link href="/admin/sign-in">owner sign-in</Link>.

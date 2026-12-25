@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
+import { Button } from "@/components/editorial/Button";
 import { ConstitutionFooter } from "./ConstitutionFooter";
 
 /** The Explorer page of a country whose constitution is not indexed. */
@@ -21,9 +21,9 @@ export function ConstitutionNotOnFile({
           Civica indexes {indexedCount} of the world&apos;s constitutions,
           drawn from the Constitute Project.
         </p>
-        <Link href="/constitution" className="btn btn--secondary">
+        <Button href="/constitution" variant="secondary">
           Browse indexed constitutions
-        </Link>
+        </Button>
       </div>
       <ConstitutionFooter />
     </EditorialPage>

@@ -15,6 +15,7 @@ import { advisoryApplications } from "@/lib/db/schema";
 import { Chip } from "@/components/editorial/Pill";
 import { advisoryApplicationRetentionDeadline } from "@/lib/research/advisory-application";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Application detail — Civica admin",
@@ -143,9 +144,9 @@ export default async function AdvisoryApplicationDetailPage({
             <input type="checkbox" name="confirm" value="delete" required />{" "}
             I understand this permanently deletes the application.
           </label>
-          <button type="submit" className="btn btn--secondary btn--sm">
+          <Button type="submit" variant="secondary" size="sm">
             Delete application permanently
-          </button>
+          </Button>
         </form>
       </section>
 
@@ -173,18 +174,15 @@ export default async function AdvisoryApplicationDetailPage({
             >
               <input type="hidden" name="status" value={s} />
               <input type="hidden" name="redirect" value={redirectTo} />
-              <button
+              <Button
                 type="submit"
-                className={
-                  s === "archived"
-                    ? "btn btn--secondary btn--sm"
-                    : "btn btn--tertiary btn--sm"
-                }
+                variant={s === "archived" ? "secondary" : "quiet"}
+                size="sm"
                 disabled={appStatus === s}
                 aria-current={appStatus === s ? "true" : undefined}
               >
                 {STATUS_LABELS[s]}
-              </button>
+              </Button>
             </form>
           ))}
         </div>

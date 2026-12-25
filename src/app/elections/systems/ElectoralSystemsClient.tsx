@@ -8,6 +8,7 @@ import { Tooltip } from "@/components/editorial/Tooltip";
 import { Banner } from "@/components/editorial/Banner";
 import { SourceDot } from "@/components/SourceDot";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
+import { Button } from "@/components/editorial/Button";
 
 /* Abstract Party A/B/C illustration hues — reuse the government-type palette
    tokens so bars stay theme-safe (no hardcoded party colors, per DESIGN.md). */
@@ -461,9 +462,9 @@ function SystemCard({
                 </Tooltip>
               ))}
               {countries.length > CHIP_LIMIT && (
-                <button
-                  type="button"
-                  className="btn btn--text btn--sm"
+                <Button
+                  variant="text"
+                  size="sm"
                   aria-expanded={showAllCountries}
                   aria-controls={countryListId}
                   onClick={() => setShowAllCountries((value) => !value)}
@@ -471,7 +472,7 @@ function SystemCard({
                   {showAllCountries
                     ? "Show fewer classifications"
                     : `Show all ${countries.length} classifications`}
-                </button>
+                </Button>
               )}
             </>
           )}

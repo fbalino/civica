@@ -18,6 +18,7 @@ import {
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { FilterChip } from "@/components/editorial/FilterChip";
 import { queryHref } from "@/lib/admin/query-href";
+import { Button } from "@/components/editorial/Button";
 
 export const metadata: Metadata = {
   title: "Disputes audit log — Civica admin",
@@ -147,9 +148,9 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
               defaultValue={until ?? ""}
               aria-label="Until"
             />
-            <button type="submit" className="btn btn--secondary btn--sm">
+            <Button type="submit" variant="secondary" size="sm">
               Apply
-            </button>
+            </Button>
             {country || since || until ? (
               <Link
                 href={queryHref("/admin/data-disputes/audit", { action })}

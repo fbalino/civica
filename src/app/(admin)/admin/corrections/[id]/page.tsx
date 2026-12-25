@@ -11,6 +11,7 @@ import {
   correctionLog,
 } from "@/lib/db/schema";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 import "@/app/styles/routes/corrections.css";
 
 export const metadata: Metadata = {
@@ -217,9 +218,9 @@ export default async function AtlasCorrectionDetail({
               request while retaining the evidence report.
             </span>
           </label>
-          <button type="submit" className="btn btn--primary btn--sm">
+          <Button type="submit" size="sm">
             Record triage
-          </button>
+          </Button>
         </form>
       </section>
     </>

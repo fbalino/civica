@@ -8,6 +8,7 @@ import {
   type ReportableAtlasEntityType,
 } from "@/lib/corrections/data-error-report";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { Button } from "@/components/editorial/Button";
 
 interface CountryOption {
   slug: string;
@@ -399,13 +400,12 @@ export function ReportDataIssueForm({
         </label>
       </div>
 
-      <button
+      <Button
         type="submit"
-        className="btn btn--primary"
         disabled={isPending || !noticeAccepted}
       >
         {isPending ? "Submitting…" : "Submit data report"}
-      </button>
+      </Button>
     </form>
   );
 }

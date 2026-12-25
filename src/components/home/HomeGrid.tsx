@@ -1,5 +1,4 @@
 import { formatGovernmentType } from "@/lib/text/clean";
-import Link from "next/link";
 import {
   countReferenceJurisdictions,
   getJurisdictionsBySlugs,
@@ -14,6 +13,7 @@ import { CountryCard, type CountryCardStat } from "@/components/home/CountryCard
 import { Banner } from "@/components/editorial/Banner";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { Button } from "@/components/editorial/Button";
 
 function SpotEngraving({
   src,
@@ -138,9 +138,9 @@ export async function HomeGrid() {
             legislature, economy, and society. Open the profile for source details
             and known gaps; the summary cards do not show provenance for every value.
           </p>
-          <Link href="/country" className="btn btn--text">
-            <span>Explore Countries</span>
-          </Link>
+          <Button href="/country" variant="text">
+            Explore Countries
+          </Button>
         </div>
         <div className="home-feature-visual-slot">
           {japan ? (
@@ -175,9 +175,9 @@ export async function HomeGrid() {
             Browse legislatures, chambers, government systems, and other institutions
             across countries.
           </p>
-          <Link href="/atlas" className="btn btn--text">
-            <span>Explore Atlas</span>
-          </Link>
+          <Button href="/atlas" variant="text">
+            Explore Atlas
+          </Button>
         </div>
         <div className="home-feature-visual-slot">
           {estonia ? (
@@ -212,9 +212,9 @@ export async function HomeGrid() {
             scales, with source, vintage, and rights context. It does not average
             them into a Civica country ranking.
           </p>
-          <Link href="/governance-evidence" className="btn btn--text">
-            <span>Explore Governance Evidence</span>
-          </Link>
+          <Button href="/governance-evidence" variant="text">
+            Explore Governance Evidence
+          </Button>
         </div>
         <div className="home-feature-visual-slot">
           {/* PROVENANCE_COVERAGE: home.evidence-teaser */}

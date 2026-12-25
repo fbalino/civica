@@ -1,0 +1,184 @@
+/*
+ * What a reader can press, choose, or fill in. One look for each kind of
+ * control: a filled block is the choice in force, a line under words is a way
+ * to somewhere, a framed box takes an answer.
+ */
+
+/* ── Button ─────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: var(--s-2) var(--s-5);
+  border: var(--hair) solid transparent;
+  background: none;
+  color: var(--ink-1);
+  font-size: var(--text-16);
+  font-weight: var(--weight-label);
+  line-height: var(--lead-head);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
+}
+
+.btn--sm {
+  min-height: 2.25rem;
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--text-14);
+}
+
+.btn--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn--secondary {
+  border-color: var(--rule-mid);
+}
+
+.btn--danger {
+  border-color: var(--status-danger);
+  background: var(--status-danger);
+  color: var(--on-accent);
+}
+
+.btn:is(.btn--primary, .btn--danger):is(:active, [aria-expanded="true"]) {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+.btn:is(.btn--secondary, .btn--quiet):is(:active, [aria-expanded="true"]) {
+  background: var(--surface-sunken);
+  border-color: var(--ink-1);
+}
+
+/* A link's line, for an action or the one way on from a section */
+.btn--text {
+  min-height: 0;
+  padding: var(--s-1) 0;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-mid);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .btn--primary:hover {
+    border-color: var(--ink-2);
+    background: var(--ink-2);
+  }
+
+  .btn--danger:hover {
+    border-color: var(--ink-1);
+  }
+
+  .btn:is(.btn--secondary, .btn--quiet):hover {
+    border-color: var(--ink-1);
+    background: var(--surface-sunken);
+  }
+
+  .btn--quiet:hover {
+    border-color: transparent;
+  }
+
+  .btn--text:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.btn:disabled {
+  border-color: var(--rule-hair);
+  background: var(--surface-sunken);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.btn--text:disabled {
+  background: none;
+  text-decoration: none;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.btn svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: var(--stroke-icon);
+}
+
+.btn__spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: var(--stroke) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-mark);
+  animation: spin var(--duration-draw) var(--ease-steady) infinite;
+}
+
+/* ── Icon button: a square the size of a fingertip ──────────────────── */
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+.icon-button--sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.icon-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-icon);
+}
+
+.icon-button:is(:hover, [aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--surface-sunken);
+}
+
+.icon-button:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* ── Links that are not running text ────────────────────────────────── */
+/* A source or an aside: read only by who looks for it */
+.link-quiet {
+  color: var(--ink-2);
+}
+
+.link-quiet:hover {
+  color: var(--ink-1);
+}
+
+/* A name in a list or a table that is all links: the line comes on hover */
+.link-plain {
+  text-decoration-color: transparent;
+}
+
+.link-plain:hover {
+  text-decoration-color: currentColor;
+}
