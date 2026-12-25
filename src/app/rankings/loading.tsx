@@ -1,6 +1,8 @@
+import { PageLoading } from "@/components/PageLoading";
+
 export default function Loading() {
   return (
-    <div className="editorial-page editorial-page--full">
+    <PageLoading hero>
       <div className="rankings-skeleton">
         {/* Header row */}
         <div className="rankings-skeleton-row">
@@ -22,6 +24,6 @@ export default function Loading() {
           </div>
         ))}
       </div>
-    </div>
+    </PageLoading>
   );
 }
