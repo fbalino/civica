@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeScript } from "@/components/ThemeScript";
 import { AnalyticsConsentProvider } from "@/components/analytics/AnalyticsConsent";
 import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
 import { GlobalSearchWrapper } from "@/components/GlobalSearchWrapper";
@@ -11,7 +12,6 @@ import { OG_IMAGES } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildOrganization, buildWebSite } from "@/lib/seo/jsonld";
 import { SITE_URL } from "@/lib/site";
-import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 import "./editorial.css";
 import "./atlas.css";
@@ -93,10 +93,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Runs before first paint, so a dark-mode reader never sees the light
-            page. It only reads the reader's own saved choice; it stores
-            nothing and needs no analytics consent. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeScript />
         <link
           rel="preload"
           href="/fonts/newsreader/newsreader-normal-latin.woff2"

@@ -36,6 +36,8 @@ const EXPECTED_HTML_SINKS = new Map<string, readonly string[]>([
     ["Sanitized", "constitution-html/v1"],
   ],
   ["src/lib/seo/json-ld.tsx", ["serialize(node)"]],
+  // A constant with no input; src/lib/theme.test.ts covers its behaviour.
+  ["src/components/ThemeScript.tsx", ["__html: THEME_SCRIPT"]],
 ]);
 
 async function walkSourceFiles(dir: string): Promise<string[]> {
