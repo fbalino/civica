@@ -22,6 +22,7 @@
  * lands the rule.
  */
 
+import { cache } from "react";
 import { statedPublisherVintage } from "./publisher-vintage";
 import { eq, sql, and, inArray } from "drizzle-orm";
 
@@ -485,6 +486,33 @@ export async function getCanonicalFact(
 }
 
 /**
+ * A country page resolves facts twice, for its masthead and for its body.
+ * These two reads do not depend on the facts asked for, so a page makes each
+ * one once.
+ */
+const readDisputedFactKeys = cache(async (jurisdictionId: string): Promise<ReadonlySet<string>> => {
+  const rows = await db
+    .select({ factKey: dataDisputes.factKey })
+    .from(dataDisputes)
+    .where(
+      and(
+        eq(dataDisputes.jurisdictionId, jurisdictionId),
+        sql`${dataDisputes.status} IN ('open', 'in_review')`
+      )
+    );
+  return new Set(rows.map(({ factKey }) => factKey));
+});
+
+const readIso3 = cache(async (jurisdictionId: string): Promise<string | null> => {
+  const [row] = await db
+    .select({ iso3: jurisdictions.iso3 })
+    .from(jurisdictions)
+    .where(eq(jurisdictions.id, jurisdictionId))
+    .limit(1);
+  return row?.iso3 ?? null;
+});
+
+/**
  * Batch-fetch canonical facts for one jurisdiction across multiple
  * fact-keys. Returns a map keyed by factKey.
  *
@@ -498,15 +526,19 @@ export async function getCanonicalFactsForJurisdiction(
 ): Promise<Record<string, ResolverOutput>> {
   if (factKeys.length === 0) return {};
 
-  const dbRows = await db
-    .select()
-    .from(countryFacts)
-    .where(
-      and(
-        eq(countryFacts.jurisdictionId, jurisdictionId),
-        inArray(countryFacts.factKey, factKeys)
-      )
-    );
+  const [dbRows, disputedKeys, jurisdictionIso3] = await Promise.all([
+    db
+      .select()
+      .from(countryFacts)
+      .where(
+        and(
+          eq(countryFacts.jurisdictionId, jurisdictionId),
+          inArray(countryFacts.factKey, factKeys)
+        )
+      ),
+    readDisputedFactKeys(jurisdictionId),
+    readIso3(jurisdictionId),
+  ]);
 
   // Group by factKey.
   const byKey = new Map<string, FactRow[]>();
@@ -518,27 +550,6 @@ export async function getCanonicalFactsForJurisdiction(
     }
     bucket.push(r);
   }
-
-  // Disputes lookup in one query.
-  const disputeRows = await db
-    .select({
-      factKey: dataDisputes.factKey,
-    })
-    .from(dataDisputes)
-    .where(
-      and(
-        eq(dataDisputes.jurisdictionId, jurisdictionId),
-        inArray(dataDisputes.factKey, factKeys),
-        sql`${dataDisputes.status} IN ('open', 'in_review')`
-      )
-    );
-  const disputedKeys = new Set(disputeRows.map((d) => d.factKey));
-  const jurisdictionRows = await db
-    .select({ iso3: jurisdictions.iso3 })
-    .from(jurisdictions)
-    .where(eq(jurisdictions.id, jurisdictionId))
-    .limit(1);
-  const jurisdictionIso3 = jurisdictionRows[0]?.iso3 ?? null;
 
   const out: Record<string, ResolverOutput> = {};
   for (const factKey of factKeys) {

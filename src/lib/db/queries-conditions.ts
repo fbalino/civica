@@ -18,6 +18,7 @@ import {
 import { readerNameOf } from "./reader-name";
 import { db } from "./index";
 import { parseRows, resultRows, toIso } from "./rows";
+import { sharedRead } from "./shared-read";
 
 const releaseRow = z.object({
   releaseId: z.string(),
@@ -65,9 +66,9 @@ const componentRow = z.object({
 });
 
 /** Every stored release header, newest first. Releases are immutable. */
-export async function getConditionsReleaseHeaders(): Promise<
+export const getConditionsReleaseHeaders = sharedRead(async (): Promise<
   ConditionsPublicReleaseHeader[]
-> {
+> => {
   const result = await db.execute(sql`
     SELECT id AS "releaseId", methodology_version AS "methodologyVersion",
       manifest_sha256 AS "manifestSha256", created_at AS "createdAt"
@@ -81,7 +82,7 @@ export async function getConditionsReleaseHeaders(): Promise<
     }
     return { ...row, createdAt };
   });
-}
+});
 
 /**
  * The stored calculations of one release, each with its own components, for
@@ -231,7 +232,7 @@ export type ConditionsExtremes = z.infer<typeof extremeRow>;
  * The ends of each figure among all sovereign states, to place one country
  * between them. Releases never change, so a cached country page stays right.
  */
-export async function getConditionsExtremes(): Promise<ConditionsExtremes[]> {
+export const getConditionsExtremes = sharedRead(async (): Promise<ConditionsExtremes[]> => {
   const result = await db.execute(sql`
     SELECT calculation.release_id AS "releaseId",
       component.component_id AS "componentId",
@@ -252,7 +253,7 @@ export async function getConditionsExtremes(): Promise<ConditionsExtremes[]> {
     GROUP BY 1, 2, 3
   `);
   return parseRows(result, extremeRow);
-}
+});
 
 /**
  * The non-display Conditions ledger. It retains every native component and

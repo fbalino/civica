@@ -3,8 +3,12 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { governmentBodies } from "./schema";
 
-/** Every institution recorded for one country, read once per page render. */
-export const getGovernmentBodies = cache((jurisdictionId: string) =>
+/**
+ * Every institution recorded for one country, read once per page render. The
+ * function is async on purpose: a Drizzle query runs again each time it is
+ * awaited, so a cached query is no saving, and a cached promise is.
+ */
+export const getGovernmentBodies = cache(async (jurisdictionId: string) =>
   db
     .select()
     .from(governmentBodies)
