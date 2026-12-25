@@ -55,7 +55,17 @@ test("a party keeps one color in both chambers of its country, and no recorded c
   const chambers = seatChambers([chamber("house", 10, [["Red", 6], ["Blue", 4]]), chamber("senate", 5, [["Blue", 3], ["Red", 2]])]);
   const colors = (id: string) => Object.fromEntries(chambers.get(id)!.parties.map(({ name, color }) => [name, color]));
   assert.deepEqual(colors("house"), colors("senate"));
-  assert.deepEqual(colors("house"), { Red: "var(--party-1)", Blue: "var(--party-2)" });
+  // Equal shares of their best chamber: the names decide.
+  assert.deepEqual(colors("house"), { Blue: "var(--party-1)", Red: "var(--party-2)" });
+});
+
+test("a large group of a small chamber keeps a color, and no named party shares one with the leftovers", () => {
+  const house = chamber("house", 600, [["A", 200], ["B", 130], ["C", 80], ["D", 60], ["E", 50], ["F", 40], ["G", 20], ["H", 12], ["I", 8]]);
+  const council = chamber("council", 69, [["Green-led states", 13], ["Others", 6]]);
+  const colors = new Map([...seatChambers([house, council]).values()].flatMap(({ parties }) => parties.map(({ name, color, remainder }) => [name, remainder ? "leftovers" : color])));
+  assert.match(colors.get("Green-led states")!, /^var\(--party-\d\)$/);
+  assert.equal(colors.get("Others"), "leftovers");
+  assert.deepEqual([colors.get("H"), colors.get("I")], ["var(--mark)", "var(--mark)"]);
 });
 
 test("a chamber without a size is left out instead of drawn at zero", () => {

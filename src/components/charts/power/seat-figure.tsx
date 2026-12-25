@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { Legend, type ChartMark, type ChartTable, type LegendItem } from "@/components/charts";
-import { CHART_CONTEXT, formatChartValue, LAYOUTS, needsEdge, type Layout } from "@/lib/charts";
+import { CHART_CONTEXT, CHART_NEUTRAL, formatChartValue, LAYOUTS, needsEdge, type Layout } from "@/lib/charts";
 import { chamberColors, readChamber, seatShare, type Bloc, type Chamber, type ChamberReading } from "./chamber";
 
 const OPEN = "var(--rule-mid)";
@@ -89,11 +89,11 @@ export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
   };
 }
 
-/** Parties that share the context color are counted together; the table names them all. */
+/** Named parties that share the dark neutral are counted together; the table names them all. */
 function listed(reading: ChamberReading, colorOf: SeatFigure["colorOf"]): Pick<Bloc, "id" | "name" | "short" | "kind" | "seats">[] {
   const blocs = drawnBlocs(reading);
   const parties = blocs.filter(({ kind }) => kind === "party");
-  const small = parties.filter((bloc) => colorOf(bloc) === CHART_CONTEXT);
+  const small = parties.filter((bloc) => colorOf(bloc) === CHART_NEUTRAL);
   const together = { ...small[0], short: undefined, id: "smaller-parties", name: `${small.length} smaller parties`, seats: small.reduce((sum, { seats }) => sum + seats, 0) };
   return [...parties.filter((bloc) => !small.includes(bloc)), ...(small.length > 1 ? [together] : small), ...blocs.filter(({ kind }) => kind !== "party")];
 }

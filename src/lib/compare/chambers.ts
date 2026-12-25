@@ -1,5 +1,5 @@
 import { readChamber, type Chamber } from "@/components/charts/power/chamber";
-import { assignColors, CHART_CONTEXT, CHART_PARTY, formatChartValue } from "@/lib/charts";
+import { assignColors, CHART_NEUTRAL, CHART_PARTY, formatChartValue } from "@/lib/charts";
 import { has, leads } from "@/lib/country/chamber-answer";
 import { isNoOneParty, standingOf } from "@/lib/country/chambers";
 import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
@@ -9,17 +9,20 @@ const abbreviation = (name: string) => /\(([^()\s]{2,8})\)$/.exec(name)?.[1];
 
 /**
  * One country's chambers for the seat charts. A party has one color in both
- * chambers. The colors are slots that begin anew in each country, largest
- * party first.
+ * chambers. The colors are slots that begin anew in each country, and go first
+ * to the parties with the largest share of either chamber: a second chamber is
+ * small, and by seats alone its parties would be left without one. A named
+ * party past the last slot takes the dark neutral, never the pale one of
+ * "Others".
  */
 export function seatChambers(chambers: readonly LegislatureChamber[]): Map<string, Chamber> {
-  const seats = new Map<string, number>();
-  for (const party of chambers.flatMap(({ parties }) => parties)) {
-    if (!isNoOneParty(party.name)) seats.set(party.name, (seats.get(party.name) ?? 0) + party.seats);
+  const shares = new Map<string, number>();
+  for (const { name, share } of chambers.flatMap(({ parties, total }) => parties.map((party) => ({ name: party.name, share: total > 0 ? party.seats / total : 0 })))) {
+    if (!isNoOneParty(name)) shares.set(name, Math.max(shares.get(name) ?? 0, share));
   }
   const colors = assignColors(
-    [...seats].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([name]) => name),
-    { slots: CHART_PARTY, overflowColor: CHART_CONTEXT },
+    [...shares].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([name]) => name),
+    { slots: CHART_PARTY, overflowColor: CHART_NEUTRAL },
   );
   return new Map(
     chambers

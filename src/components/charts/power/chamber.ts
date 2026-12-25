@@ -1,4 +1,4 @@
-import { assignColors, CHART_CONTEXT, formatChartValue, partySlotsBeside } from "@/lib/charts";
+import { assignColors, CHART_NEUTRAL, formatChartValue, partySlotsBeside } from "@/lib/charts";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
 import { attributeSeats, UNATTRIBUTED_SEAT_LABEL } from "@/lib/legislatures/seat-attribution";
 
@@ -89,14 +89,22 @@ export function readChamber({ id, name, total, parties, withheld, noMajority, un
 }
 
 /**
- * One color per party across every chamber in the figure. Remainders and
- * parties past the last slot share the context color, which names nobody.
+ * One color per party across every chamber in the figure. The slots go first to
+ * the parties with the largest share of any chamber: a second chamber is small,
+ * and by seats alone its largest party could be left without one. A named party
+ * past the last slot takes the dark neutral, which it never shares with the
+ * source's own remainder.
  */
 export function chamberColors(chambers: readonly Chamber[]): (id: string) => string {
-  const readings = chambers.map(readChamber);
   const sourced = new Map(chambers.flatMap(({ parties }) => parties.flatMap(({ id, color }) => (color ? [[id, color] as const] : []))));
-  const named = readings.flatMap(({ blocs }) => blocs.filter(({ kind, id }) => kind === "party" && !sourced.has(id)).map(({ id }) => id));
-  const slots = assignColors(named, { slots: partySlotsBeside(sourced.values()), overflowColor: CHART_CONTEXT });
+  const shares = new Map<string, number>();
+  for (const { blocs, total } of chambers.map(readChamber)) {
+    for (const { kind, id, seats } of blocs) {
+      if (kind === "party" && !sourced.has(id)) shares.set(id, Math.max(shares.get(id) ?? 0, seats / total));
+    }
+  }
+  const named = [...shares].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  const slots = assignColors(named, { slots: partySlotsBeside(sourced.values()), overflowColor: CHART_NEUTRAL });
   return (id) => sourced.get(id) ?? slots.colorOf(id);
 }
 

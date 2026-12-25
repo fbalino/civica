@@ -276,7 +276,7 @@ function RowBody({ row, facts }: { row: Row; facts: ReconciledFacts }): ReactNod
     case "pair":
       return (
         <>
-          {row.total ? <div {...place(row.total)}><Value leaf={row.total} name={row.label} facts={facts} /></div> : null}
+          {row.total ? <div {...place(row.total)}><Value leaf={row.total} name={row.label} facts={facts} beneath={<PrintedByFactbook leaf={row.total} facts={facts} bySex />} /></div> : null}
           <Year>{pairYear(row)}</Year>
           <Pair pair={row.pair} percent={row.percent} />
         </>
@@ -392,7 +392,7 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
             {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(minus(figure)) : minus(figure)}
           </b>
           {beside ? <span className="almanac-by">{beside}</span> : null}
-          {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} facts={facts} /> : <PrintedByFactbook leaf={leaf} facts={facts} />}
+          {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} facts={facts} /> : <PrintedByFactbook leaf={leaf} facts={facts} bySex={row.kind === "pair"} />}
         </div>
         {row.kind === "series" ? <Run points={row.points} /> : null}
         {row.kind === "pair" ? <Pair pair={row.pair} percent={row.percent} /> : null}

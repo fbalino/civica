@@ -70,14 +70,19 @@ export function factbookBasis({ factKey }: Leaf, facts: ReconciledFacts): string
   return basis ? `, ${basis}` : "";
 }
 
-/** What the Factbook prints for the same fact, under the figure Civica shows. */
-export function PrintedByFactbook({ leaf, facts }: { leaf: Leaf; facts: ReconciledFacts }) {
+/**
+ * What the Factbook prints for the same fact, under the figure Civica shows.
+ * `bySex`: its own male and female figures follow, and they are parts of this
+ * total and not of the other publisher's above.
+ */
+export function PrintedByFactbook({ leaf, facts, bySex = false }: { leaf: Leaf; facts: ReconciledFacts; bySex?: boolean }) {
   const printed = dated(leaf.text);
   return (
     <span className="almanac-by">
       CIA World Factbook: {minus(printed.text)}
       {printed.year ? `, ${yearText(printed)}` : null}
       {factbookBasis(leaf, facts)}
+      {bySex ? ". Of this:" : null}
     </span>
   );
 }
