@@ -210,6 +210,12 @@
   padding: 0;
 }
 
+/* Where the pages of a country end and the sections of this one begin. */
+.section-nav__within {
+  padding-inline-start: var(--s-6);
+  background: linear-gradient(var(--rule-mid), var(--rule-mid)) no-repeat left center / var(--hair) var(--s-4);
+}
+
 .section-nav__tool {
   display: flex;
   align-items: center;

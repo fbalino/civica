@@ -6,8 +6,10 @@ export interface ChamberAnswer {
   headline: string;
   /** How far the leading party is from a majority, chamber by chamber. This is Civica's arithmetic. */
   detail: string;
-  /** The leading party's seats, for a meter under the words. */
-  seats: { id: string; name: string; held: number; total: number }[];
+  /** The leading party's seats in each chamber, for meters under the words. */
+  seats: { id: string; name: string; party: string; held: number; total: number }[];
+  /** The chambers have different leaders, so a meter must name its own. */
+  split: boolean;
 }
 
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -34,7 +36,13 @@ export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | nul
     return { id: chamber.id, name: chamber.name, total, needed, problem, leader, parties };
   });
   if (read.some(({ problem }) => problem !== null)) return null;
+  if (read.every(({ parties }) => parties.length === 0)) {
+    // An appointed council, or one of independents: the source names groups, and no party among them.
+    const groups = chambers.flatMap(({ name, total, parties }) => parties.filter(({ seats }) => seats > 0).map((group) => `${group.name}: ${group.seats.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} seats${chambers.length > 1 ? ` in the ${name}` : ""}`));
+    return { headline: "No party on record", detail: sentence(groups.join("; ")), seats: [], split: false };
+  }
   const several = read.length > 1;
+  const seats = read.flatMap(({ id, name, total, leader: own }) => (own ? [{ id, name, party: own.name, held: own.seats, total }] : []));
   const [first] = read;
   const leader = first.leader;
   if (leader && read.every((chamber) => chamber.leader?.id === leader.id)) {
@@ -44,16 +52,18 @@ export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | nul
     return {
       headline: `${leader.name} ${everywhere ? "has a majority" : "leads"}`,
       detail: several && same && everywhere ? sentence(`a majority in ${read.length === 2 ? "both chambers" : "every chamber"}`) : sentence(parts.join("; ")),
-      seats: read.map(({ id, name, total, leader: own }) => ({ id, name, held: own!.seats, total })),
+      seats,
+      split: false,
     };
   }
   return {
-    headline: several ? "No party leads every chamber" : "No party leads",
+    headline: !several ? "No party leads" : seats.length === read.length ? "A different party leads each chamber" : "No party leads every chamber",
     detail: sentence(
       read
-        .map(({ name, leader: own, needed }) => `${several ? `${name}: ` : ""}${own ? `${own.name} leads, ${standing(own.seats, needed)}` : "the largest parties are level"}`)
+        .map(({ name, leader: own, needed }) => `${several ? `${name}: ` : ""}${own ? `${own.name} ${own.seats >= needed ? "has a majority" : `leads, ${standing(own.seats, needed)}`}` : "the largest parties are level"}`)
         .join("; "),
     ),
-    seats: [],
+    seats: several ? seats : [],
+    split: several,
   };
 }

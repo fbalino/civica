@@ -9,6 +9,8 @@ export interface Answer {
   answer: ReactNode | null;
   /** One or two sentences, with their source marks. */
   detail?: ReactNode;
+  /** A second answer of the same weight, such as a head of state beside a head of government. */
+  also?: { answer: ReactNode; detail?: ReactNode };
   /** A small figure between the answer and its detail, such as `SeatMeter`. */
   figure?: ReactNode;
   absence?: string;
@@ -23,12 +25,14 @@ export function AnswerStrip({ answers, source }: { answers: readonly [Answer, An
   return (
     <section className="answer-strip" aria-label="In short">
       <dl>
-        {answers.map(({ question, answer, figure, detail, absence = "Not on record" }) => (
+        {answers.map(({ question, answer, figure, detail, also, absence = "Not on record" }) => (
           <div key={question} data-missing={answer === null ? "" : undefined}>
             <dt>{question}</dt>
             <dd className="answer-strip__answer">{answer ?? absence}</dd>
             {figure ? <dd>{figure}</dd> : null}
             {detail ? <dd className="answer-strip__detail">{detail}</dd> : null}
+            {also ? <dd className="answer-strip__answer">{also.answer}</dd> : null}
+            {also?.detail ? <dd className="answer-strip__detail">{also.detail}</dd> : null}
           </div>
         ))}
       </dl>
