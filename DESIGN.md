@@ -99,7 +99,7 @@ Every image is either **meaningful** (descriptive `alt`) or **decorative** (`alt
 - **Screen-reader-only text**: use `.sr-only`; add `aria-hidden="true"` only when removing trap/ornamental elements from the accessibility tree.
 - **Flags (`<CountryFlag>`)**: required `decorative` prop (`true` whenever a visible country name sits beside it; `false` only for standalone flag legends).
 - **Portraits (`<LeaderPortrait>`)**: `alt="" aria-hidden` (name renders next to portrait; `<Tooltip triggerRole="img">` exposes office/credit).
-- **Maps, charts & lightbox thumbs**: data visualizations (map, hemicycle, eigenvalue/trend/compass charts) carry `aria-label` or `<title>`/`<desc>` plus tabular equivalents; gallery thumbnails and lightboxes with adjacent captions use `alt=""`.
+- **Maps, charts & lightbox thumbs**: data visualizations (map, hemicycle, eigenvalue/trend/compass charts) carry `aria-label` or `<title>`/`<desc>` plus tabular equivalents; a drawing whose shapes are pointer links (the organization map) is `aria-hidden`, with an `.sr-only` `role="img"` beside it that names and describes it; gallery thumbnails and lightboxes with adjacent captions use `alt=""`.
 - **Hero art, engravings & blog figures**: decorative (`alt="" aria-hidden="true"`), described once by the visible disclosure caption.
 - **Organization marks & icons**: org marks are meaningful only when unlabelled on a row; UI icons always carry `aria-hidden="true" focusable="false"`.
 
@@ -110,7 +110,7 @@ Every image is either **meaningful** (descriptive `alt`) or **decorative** (`alt
 - **Shapes**: structural surfaces use `var(--radius-sm)` (4px) through `var(--radius-2xl)` (24px, default card `var(--radius-lg)`). Interactive pills and controls are fully rounded: buttons use `var(--radius-control)`, search inputs use `var(--radius-search)`, and **every chip, pill, and badge uses `var(--radius-chip)` (9999px)**.
 - **Stacking, motion & breakpoints**: use `--z-base` through `--z-toast`, `--duration-*` + `--ease-*` (legacy `--motion-*` aliases retained), `--header-height` (56px), and documented `@media` breakpoints matching `--bp-sm` (480px) through `--bp-2xl` (1280px).
 
-- **Clearance under sticky bars**: `html` sets `scroll-padding-top` once in `globals.css`, for `#anchors` and for items reached with Tab. A page that docks a second bar under the header is listed in the `html:has(...)` rule beside it. Elements add no header offset of their own.
+- **Clearance under sticky bars**: `html` sets `scroll-padding-top` once in `globals.css`, for `#anchors` and for items reached with Tab. A page that docks a second bar under the header sets `--docked-bar-height` in the `html:has(...)` rules beside it, to the bar's tallest height at each width. Elements add no header offset of their own.
 - **Theme and first paint**: the inline script from `src/lib/theme.ts` stamps `data-theme` in `<head>` before anything is drawn, and nothing animates on load. Anything that differs by theme is switched in CSS from `data-theme`, never chosen in a first render.
 - **Entrance motion**: `<Reveal>` and its siblings (`src/components/motion/Reveal.tsx`) reveal once 48px are on screen. Reduced motion changes only the starting state, never which element renders.
 
@@ -119,7 +119,7 @@ Every image is either **meaningful** (descriptive `alt`) or **decorative** (`alt
 Build with shared primitives before adding custom markup or CSS:
 
 - **`EditorialPage`, `SectionHeader`, `Banner`, `DataTable`, `SourceDot` / `SourceDotLegend`**: canonical structural and provenance primitives. Repeated rows (Factbook facts, Bills) share a single `SourceDotLegend`.
-- **Reaching source dots from the keyboard**: every value keeps its dot, and `<SourceDotNavigation>` (mounted once in the root layout) makes each table, section, or aside one tab stop. Arrow keys, Home, and End move between its dots; in a table, up and down stay in the column. Each dot is announced with its full provenance. Wrap a set of dots in `data-source-dot-group` when none of those elements fits. Without JavaScript every dot is its own tab stop.
+- **Reaching source dots from the keyboard**: every value keeps its dot, and `<SourceDotNavigation>` (mounted once in the root layout) makes each table, section, or aside one tab stop. Arrow keys, Home, and End move between its dots; in a table, up and down stay in the column, and the stop follows the reader to the row they are on. Each dot is announced with its full provenance. Put `data-source-dot-group` on each card of a long list, so a card's sources are the next Tab from its controls. Without JavaScript every dot is its own tab stop.
 - **`TableScroll` (`src/components/editorial/TableScroll.tsx`)**: the only wrapper for a table that may be wider than its column; `DataTable` and `MarkdownContent` include it. While the table overflows, it is a named region that takes focus and scrolls with the arrow keys.
 - **`NavDropdown` (`src/components/NavDropdown.tsx`)**: every header dropdown. It opens on hover or with its button and closes on Escape; closed panels are not rendered. A section with its own page shows its label as a link with a separate chevron button.
 - **`PageLoading` / `Skeleton` (`src/components/PageLoading.tsx`)**: route loading states. They hold at least one viewport so the footer never jumps; pass `hero` when the page opens with a `PageHero`.

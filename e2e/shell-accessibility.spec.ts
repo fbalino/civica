@@ -23,23 +23,34 @@ for (const route of ["/", "/methodology", "/glossary", "/about", "/governance-ev
   });
 }
 
-test("numbers and dates hydrate in another locale and time zone", async ({ browser }) => {
-  const context = await browser.newContext({
-    locale: "de-DE",
-    timezoneId: "America/Los_Angeles",
+// Two zones on opposite sides of UTC, so at least one differs from the server's
+// whatever zone this runs in. A reader who shares the server's zone hides the bug.
+for (const reader of [
+  { locale: "de-DE", timezoneId: "America/Los_Angeles" },
+  { locale: "en-US", timezoneId: "Asia/Tokyo" },
+]) {
+  test(`numbers and dates hydrate for a ${reader.locale} reader in ${reader.timezoneId}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext(reader);
+    const page = await context.newPage();
+    const messages: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") messages.push(message.text());
+    });
+    page.on("pageerror", (error) => messages.push(error.message));
+    for (const route of [
+      "/parties",
+      "/civica-index/pulse-changelog",
+      "/country/methodology/reconciliation/disputes",
+      "/country/methodology/reconciliation/disputes?status=resolved",
+    ]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      expect(hydrationErrors(messages), route).toEqual([]);
+    }
+    await context.close();
   });
-  const page = await context.newPage();
-  const messages: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") messages.push(message.text());
-  });
-  page.on("pageerror", (error) => messages.push(error.message));
-  for (const route of ["/parties", "/civica-index/pulse-changelog"]) {
-    await page.goto(route, { waitUntil: "networkidle" });
-  }
-  expect(hydrationErrors(messages)).toEqual([]);
-  await context.close();
-});
+}
 
 for (const saved of ["dark", null] as const) {
   test(`a dark-mode reader never sees the light page (${saved ? "saved choice" : "system setting"})`, async ({
@@ -120,6 +131,32 @@ test("header menus open from the keyboard, toggle, and close on Escape", async (
   await expect(methodology).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(methodology).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a stray mouse movement leaves a menu open under a keyboard reader", async ({ page }) => {
+  await page.goto("/about", { waitUntil: "networkidle" });
+  for (const name of ["Explore", "Governance Evidence menu", "Methodology menu"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await waitForReactHydration(button);
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    const link = page.locator(".nav-dropdown-menu a:focus");
+    await expect(link).toHaveCount(1);
+    await button.hover();
+    await page.mouse.move(700, 700);
+    await page.waitForTimeout(300); // longer than the menu's closing delay
+    await expect(link).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+  }
+
+  // With no keyboard reader inside, leaving still closes it, clicked or not.
+  const explore = page.getByRole("button", { name: "Explore", exact: true });
+  await explore.click();
+  await expect(explore).toHaveAttribute("aria-expanded", "true");
+  await page.mouse.move(700, 700);
+  await expect(explore).toHaveAttribute("aria-expanded", "false");
 });
 
 test("a full-menu link within the current page closes the menu and moves focus there", async ({
@@ -231,6 +268,37 @@ test("source dots in one section share a tab stop and answer to arrow keys", asy
   expect(await last!.evaluate((element) => element === document.activeElement)).toBe(true);
 });
 
+test("source dots are the next Tab from the row or card the reader is on", async ({ page }) => {
+  const nextStopIsIn = (container: string) =>
+    page.evaluate((selector) => {
+      const focused = document.activeElement!;
+      return (
+        focused.matches(".source-dot") &&
+        focused.closest(selector) === [...document.querySelectorAll(selector)].at(-1)
+      );
+    }, container);
+
+  await page.goto("/elections", { waitUntil: "networkidle" });
+  const cards = page.locator(".cv-card[data-source-dot-group]");
+  const hasCards = (await cards.count()) > 0;
+  if (hasCards) {
+    await cards.last().getByRole("button", { name: "Hide details" }).focus();
+    await page.keyboard.press("Tab");
+    expect(await nextStopIsIn(".cv-card[data-source-dot-group]")).toBe(true);
+  }
+
+  await page.goto("/rankings", { waitUntil: "networkidle" });
+  const rows = page.locator("tbody tr:has(.source-dot)");
+  const hasRows = (await rows.count()) > 0;
+  if (hasRows) {
+    await rows.last().getByRole("link").first().focus();
+    await page.keyboard.press("Tab");
+    expect(await nextStopIsIn("tbody tr:has(.source-dot)")).toBe(true);
+    await expect(page.locator('table .source-dot[tabindex="0"]')).toHaveCount(1);
+  }
+  test.skip(!hasCards && !hasRows, "needs election or ranking records");
+});
+
 test("without JavaScript every source dot stays a tab stop", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -261,5 +329,42 @@ test("Shift+Tab never leaves the focused item under the sticky header", async ({
       return element.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
     });
     expect(covered, `step ${step}`).toBe(false);
+  }
+});
+
+test("anchors land below every bar docked at the top, at any width", async ({ page }) => {
+  const longNames =
+    "/compare?c=saint-vincent-and-the-grenadines&c=bosnia-and-herzegovina&c=sao-tome-and-principe";
+  for (const { route, bar, targets, link } of [
+    { route: "/glossary", bar: ".glossary-azbar", targets: ".glossary-term[id]", link: "E" },
+    {
+      route: longNames,
+      bar: ".compare-section-nav",
+      targets: ".compare-section[id]",
+      link: "Conditions",
+    },
+  ]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    if ((await page.locator(bar).count()) === 0) continue; // needs country records
+    for (const width of [320, 390, 767, 768, 1023, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      const gap = await page.evaluate(
+        ([barSelector, targetSelector]) => {
+          const all = document.querySelectorAll(targetSelector);
+          all[Math.floor(all.length / 2)].scrollIntoView();
+          return (
+            all[Math.floor(all.length / 2)].getBoundingClientRect().top -
+            document.querySelector(barSelector)!.getBoundingClientRect().bottom
+          );
+        },
+        [bar, targets],
+      );
+      expect(gap, `${route} at ${width}px`).toBeGreaterThanOrEqual(0);
+
+      // Following a link in the bar marks that link, not the section above it.
+      const followed = page.locator(bar).getByRole("link", { name: link, exact: true });
+      await followed.click();
+      await expect(followed, `${route} at ${width}px`).toHaveClass(/is-active/);
+    }
   }
 });
