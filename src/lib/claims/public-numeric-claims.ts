@@ -1010,7 +1010,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "elections.filtered-recent-count",
       "src/app/elections/ElectionsClient.tsx",
       "/elections/ElectionsClient.tsx",
-      "{filteredRecent.length} elections on record",
+      "{filteredRecent.length} past elections",
       "client-side filtered audited conceptual events with a distinct load-failure state",
     ),
     runtimeClaim(

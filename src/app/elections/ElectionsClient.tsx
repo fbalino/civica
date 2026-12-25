@@ -575,10 +575,11 @@ export default function ElectionsClient({
             <h2 className="index-continent-title">Historical Timeline</h2>
             <div className="index-continent-meta">
               {historicalDataAvailable ? (
-                <span>
-                  {filteredRecent.length} past{" "}
-                  {filteredRecent.length === 1 ? "election" : "elections"}
-                </span>
+                filteredRecent.length === 1 ? (
+                  <span>1 past election</span>
+                ) : (
+                  <span>{filteredRecent.length} past elections</span>
+                )
               ) : (
                 <span>Data temporarily unavailable</span>
               )}
