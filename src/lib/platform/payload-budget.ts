@@ -32,6 +32,9 @@ export const DEFAULT_PAYLOAD_BUDGET: PayloadSize = { html: 300_000, rsc: 150_000
  * field no reader sees, reached a client component.
  */
 export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
+  // The chart gallery draws every form of the kit at once, for the people who
+  // build pages with it. No reader page links to it but the design system.
+  { route: "/design-system/charts", html: 3_200_000, rsc: 1_760_000 },
   { route: "/elections", html: 2_060_000, rsc: 370_000 },
   { route: "/civica-conditions", html: 1_110_000, rsc: 640_000 },
   { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000 },

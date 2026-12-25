@@ -22,7 +22,9 @@ const hydrationErrors = (messages: string[]) =>
  */
 async function openHydrated(page: Page, route: string) {
   await page.goto(route);
-  await waitForReactHydration(page.locator("#main-content :is(a, button)").last());
+  // A page with no records may have no control of its own; the footer always does.
+  const controls = page.locator("#main-content :is(a, button)");
+  await waitForReactHydration(((await controls.count()) > 0 ? controls : page.locator(".site-footer a")).last());
   // React reports a mismatch just after it commits the replacement.
   await page.waitForTimeout(500);
 }
