@@ -73,7 +73,7 @@ export function countryNotes({ readOn, rosterDate, spans, lastVote, figures }: {
     undp: of("undp", { name: "UNDP, Human Development Reports", url: "https://hdr.undp.org/data-center" }),
   };
   const more = Object.fromEntries(
-    figures.map(({ sourceId, edition }) => [`figure-${sourceId}`, { source: sourceId, name: publisherWords(sourceId).name, edition: edition ?? undefined, retrievedAt: readOn(sourceId) }]),
+    figures.map(({ sourceId, edition }) => [`figure-${sourceId}`, { source: sourceId, name: publisherWords(sourceId).name, edition: edition ? edition.charAt(0).toUpperCase() + edition.slice(1) : undefined, url: publisherWords(sourceId).page, retrievedAt: readOn(sourceId) }]),
   ) as Record<FigureSource, PublisherSource>;
   return createSourceNotes<PublisherKey | FigureSource, keyof typeof CALCULATIONS>({ publishers: { ...known, ...more }, calculations: CALCULATIONS });
 }

@@ -38,6 +38,24 @@ for (const slug of PLACES) {
   });
 }
 
+test("what the records do not say is said to be unknown, and by whom", async ({ page }) => {
+  const answer = (question: RegExp) => page.locator(".answer-strip dl > div").filter({ has: page.locator("dt", { hasText: question }) });
+  // A name read whole, a term that is over, and a forecast that is called one.
+  await open(page, "san-marino");
+  await expect(answer(/^Who governs/).locator(".answer-strip__answer").first()).toHaveText("Luca Beccari");
+  await expect(answer(/^Last change/)).toContainText("No date on record");
+  for (const figure of await page.locator(".country-record__when", { hasText: /20(?:2[89]|3\d)/ }).allInnerTexts()) expect(figure).toContain("forecast");
+  // An appointed council has no election, and its renewal no turnout.
+  await open(page, "saudi-arabia");
+  await expect(answer(/^Who controls/)).toContainText("All members are appointed");
+  await expect(answer(/^Next election/)).toContainText("No national election on record");
+  await expect(page.locator("#elections")).not.toContainText("data pipeline");
+  // Seats nobody has signed answer nothing.
+  await open(page, "china");
+  await expect(answer(/^Who controls/)).toContainText("names no publisher");
+  await expect(answer(/^Who governs/).locator(".answer-strip__answer").first()).toHaveText("Xi Jinping");
+});
+
 test("the strip leads to the parts of the page and to the other two pages", async ({ page }) => {
   await open(page, "uruguay");
   const strip = page.getByRole("navigation", { name: "Country sections" });

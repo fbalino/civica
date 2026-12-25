@@ -43,6 +43,8 @@ export interface MeasureSeries {
   values: YearValue[];
   /** The interval was published with another edition's figure for the same year. */
   intervalOfOtherEdition: boolean;
+  /** How wide the publisher's interval is, drawn or not. An interval of another edition still says how sure its figures are. */
+  intervalWidth: number;
 }
 
 /** The recorded series, whole. A measure without one is left out here and named by the page. */
@@ -55,6 +57,7 @@ export function measureSeries(history: readonly HistorySeries[], intervals: { ye
     const row = intervals?.rows.find((each) => each.sourceId === sourceId && each.indicatorId === indicator);
     const point = intervals ? held.get(intervals.year) : undefined;
     let intervalOfOtherEdition = false;
+    const intervalWidth = row && row.uncertaintyLower !== null && row.uncertaintyUpper !== null ? row.uncertaintyUpper - row.uncertaintyLower : 0;
     if (intervals && row && row.value !== null && row.uncertaintyLower !== null && row.uncertaintyUpper !== null && point && point.value !== null) {
       // Only around the figure it belongs to: within 1% of the scale, which is a later revision of the same year.
       const apart = Math.abs(point.value - row.value) / (series.nativeMax - series.nativeMin);
@@ -63,7 +66,7 @@ export function measureSeries(history: readonly HistorySeries[], intervals: { ye
         intervalOfOtherEdition = apart > 1e-6;
       }
     }
-    return [{ key, measure, publisher, reading, said, format, range: [series.nativeMin, series.nativeMax] as const, values: [...held.values()].sort((a, b) => a.year - b.year), intervalOfOtherEdition }];
+    return [{ key, measure, publisher, reading, said, format, range: [series.nativeMin, series.nativeMax] as const, values: [...held.values()].sort((a, b) => a.year - b.year), intervalOfOtherEdition, intervalWidth }];
   });
 }
 
@@ -88,11 +91,9 @@ function changeOver(series: MeasureSeries): Change | null {
   const to = points.at(-1);
   const from = to && points.find(({ year }) => year === to.year - SPAN);
   if (!to || !from) return null;
+  // Two intervals as wide as the publisher's would still overlap after a smaller step.
   const step = Math.abs(to.value - from.value);
-  const bounds = series.values.findLast(({ low, high }) => low !== undefined && high !== undefined);
-  // Two intervals as wide as this one would still overlap after a smaller step.
-  const width = bounds ? bounds.high! - bounds.low! : 0;
-  return { series, from, to, clear: step >= SMALL * (series.range[1] - series.range[0]) && step > width && printed(series, from.value) !== printed(series, to.value) };
+  return { series, from, to, clear: step >= SMALL * (series.range[1] - series.range[0]) && step > series.intervalWidth && printed(series, from.value) !== printed(series, to.value) };
 }
 
 /**

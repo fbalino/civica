@@ -52,7 +52,7 @@ import { getCurrentEntityNameForms } from "@/lib/i18n/name-form-store";
 import { fallbackWithoutDatabase, isCachedRenderFailure } from "@/lib/platform/cached-render";
 import { comparedPanels, differSection } from "./_sections/differ";
 import { electionsSection } from "./_sections/elections";
-import { evidenceSection, historySection } from "./_sections/evidence";
+import { evidenceSection, historySection, PlaceLinks } from "./_sections/evidence";
 import { COURTS_ID, governmentSection, printedAbove } from "./_sections/government";
 import { chamberInWords, legislatureSection } from "./_sections/legislature";
 import { countryNotes, NOTE_SOURCES, sourceOfNote } from "./_sections/notes";
@@ -75,9 +75,6 @@ const FACT_KEYS = [...new Set([...ALMANAC_FACT_KEYS, ...RECORD_FACT_KEYS])];
 
 const galleryCaption = ({ caption, license }: { caption: string; license?: string }) =>
   `${caption}${license && license !== "Wikimedia Commons" ? ` · ${license}` : ""} · Wikimedia Commons`;
-
-/** Forms of government, in the Factbook's words, whose head of state is the first person to name. */
-const STATE_FIRST = /presidential|absolute|communist|theocra|military|dictator|authoritarian|ecclesiastical/i;
 
 /** Places the Factbook covers in entries of their own, under this one's name for the whole. */
 const COVERED_IN_PARTS: Readonly<Record<string, readonly { href: string; label: string }[]>> = {
@@ -155,6 +152,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const state = postToday(leaders, "head_of_state", chief, CIA_FACTBOOK_RETRIEVED_AT, today);
   const reading = readGovernment(government, { headOfState: state ? inBox(state) : undefined, headOfGovernment: head ? inBox(head) : undefined, headOfGovernmentPost: head?.holder.post, onePerson: head !== null && state !== null && head.holder.person === state.holder.person });
   const remarks = remarksOn(government);
+  const related = COVERED_IN_PARTS[slug] ?? [];
   const status = jurisdiction.jurisdictionStatus;
   const isOwnState = status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area";
   const roster = atlasSurfaceQueryValue(rosterResult);
@@ -188,7 +186,12 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const dates = new Map(withCountrySourceDates(allSources, sourceDates).map((source) => [source.id, source.lastSyncAt?.toISOString().slice(0, 10) ?? null]));
   const spans = Object.fromEntries(series.map(({ key, values }) => [key, `Values from ${values[0].year} to ${values.at(-1)!.year}`]));
   const seatVote = elections.held.find(({ office, source }) => office === "lower" && source === NOTE_SOURCES.ipu);
-  const figures = [...new Map(RECORD_FACT_KEYS.flatMap((key) => (facts[key]?.canonical ? [[facts[key].canonical.sourceId, { sourceId: facts[key].canonical.sourceId, edition: editionWords(facts[key].canonical.upstreamVintageLabel) }] as const] : []))).values()];
+  const shownRows = RECORD_FACT_KEYS.flatMap((key) => facts[key]?.canonical ?? []);
+  const figures = [...new Set(shownRows.map(({ sourceId }) => sourceId))].map((sourceId) => ({
+    sourceId,
+    // One publisher can stand behind several figures, each from an edition of its own.
+    edition: [...new Set(shownRows.filter((row) => row.sourceId === sourceId).flatMap((row) => editionWords(row.upstreamVintageLabel) ?? []))].join("; ") || null,
+  }));
   const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, rosterDate, spans, lastVote: seatSources.includes("ipu") && seatVote ? writtenDate(seatVote.date.slice(0, 7)) : null, figures });
   const { cite } = notes;
 
@@ -204,7 +207,6 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       state,
       chambers,
       lapsed: !state && chief?.until && chief.until < today ? { ...chief, until: chief.until } : null,
-      stateFirst: STATE_FIRST.test(jurisdiction.governmentTypeDetail ?? jurisdiction.governmentType ?? ""),
       authority: remarks.authority,
       seatSources,
       unsigned,
@@ -256,7 +258,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     legislatureSection({ name, slug, chambers, seatSources, unsigned, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
     electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
-    historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related: COVERED_IN_PARTS[slug] ?? [] }, cite),
+    historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related }, cite),
     differSection({ name, panels: compared }, cite),
   ];
   const listed = notes.list();
@@ -274,13 +276,13 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       {record}
       {parts.map((part, i) => <div key={i}>{part}</div>)}
 
-      <CountrySection id="factbook" title="Almanac" dek={<p>Everything the CIA World Factbook prints for {name}. A figure Civica compares between publishers names the one shown.</p>}>
+      <CountrySection id="factbook" title="Almanac" dek={related.length > 0 ? <p>The CIA World Factbook has no entry for {name} as a whole. It covers <PlaceLinks places={related} /> on pages of their own.</p> : <p>Everything the CIA World Factbook prints for {name}. A figure Civica compares between publishers names the one shown.</p>}>
         {sectionsResult.status === "unavailable" ? (
           <Notice tone="warning">
             Factbook sections are temporarily unavailable. This is a loading
             error, not a zero-data state for {jurisdiction.name}.
           </Notice>
-        ) : (
+        ) : related.length > 0 && sections.length === 0 ? null : (
           <Almanac
             place={name}
             sections={stored}

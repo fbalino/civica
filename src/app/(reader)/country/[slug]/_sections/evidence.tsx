@@ -62,6 +62,10 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
   );
 }
 
+/** "the Gaza Strip and the West Bank", each a link. */
+export const PlaceLinks = ({ places }: { places: readonly { href: string; label: string }[] }) =>
+  places.map(({ href, label }, i) => <span key={href}>{i > 0 ? (i === places.length - 1 ? " and " : ", ") : null}<Link href={href}>{label}</Link></span>);
+
 /** The year of the first date in the Factbook's line on independence. */
 const yearOf = (independence: string | null) => Number(independence?.match(/\b(1[0-9]{3}|20\d\d)\b/)?.[1] ?? NaN);
 
@@ -78,7 +82,7 @@ export function historySection({ name, slug, series, background, independence, r
   const ended = long !== undefined && !long.values.some(({ year, value }) => year >= FROM && value !== null);
   const view = long ? longView(long) : null;
   const paragraphs = background?.split("\n").filter(Boolean) ?? [];
-  const elsewhere = related.length > 0 ? <>The Factbook has separate entries: {related.map(({ href, label }, i) => <span key={href}>{i > 0 ? (i === related.length - 1 ? " and " : ", ") : null}<Link href={href}>{label}</Link></span>)}.</> : null;
+  const elsewhere = related.length > 0 ? <>The Factbook has separate entries for <PlaceLinks places={related} />.</> : null;
   const start = yearOf(independence);
   return (
     <CountrySection id="history" title="History" absent={!view && paragraphs.length === 0 ? <>No source on record tells the history of {name}.{elsewhere ? <> {elsewhere}</> : null}</> : undefined}>
@@ -89,7 +93,7 @@ export function historySection({ name, slug, series, background, independence, r
           description={
             <>
               <p>V-Dem’s Liberal Democracy Index from {view.from} to {view.to}, on its full scale. The line breaks where a year has no value.<SourceMark notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} /></p>
-              {ended && view.to < start ? <p>The series ends before {start}, the year the Factbook gives for independence. It describes an earlier state on this ground, not {name} as it is today.</p> : ended ? <p>V-Dem gives no later values.</p> : null}
+              {ended && view.to < start ? <p>The series ends before {start}, the year the Factbook gives for independence. It describes an earlier state on this ground, not {name} as it is today.</p> : ended ? <p>V-Dem gives no value after {view.to}, so the line says nothing of {name} today.</p> : null}
               {elsewhere ? <p>{elsewhere}</p> : null}
             </>
           }

@@ -6,6 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { layoutGovernment } from "@/components/charts/power/government";
 import { buildAlmanac } from "@/lib/almanac/build";
 import { electionLines, nextElections } from "./elections";
+import { firstClause } from "./dates";
 import { factbookVotes } from "./factbook-elections";
 import { chambersOf, isName, lineOf, partyListAnchor, postOf } from "./factbook-government";
 import { cabinetOf, lastChange, postToday, type LeaderRow } from "./leaders";
@@ -108,6 +109,14 @@ test("every map can be laid out, has a head of government where one is on record
 test("a body the source names twice, one word apart, is one box", () => {
   const names = places.find(({ slug }) => slug === "san-marino")?.reading.bodies.map(({ name }) => name) ?? [];
   assert.equal(names.filter((name) => /General Council/.test(name)).length, 1);
+});
+
+test("a line on independence is cut only between its clauses", () => {
+  none("brackets", ({ government }) => {
+    const line = lineOf(government, "Independence");
+    const cut = line === null ? "" : firstClause(line);
+    return (cut.split("(").length !== cut.split(")").length || (line !== null && cut === "")) && cut;
+  });
 });
 
 test("official names are the source's long forms, whole", () => {

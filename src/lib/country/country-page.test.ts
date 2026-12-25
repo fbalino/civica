@@ -124,6 +124,8 @@ test("the finding names the first measure with a clear change, and noise is not 
   const hdi = history("undp_hdi", "hdi", steps(0.8, 0.86));
   const bounds = { year: 2024, rows: [{ sourceId: "vdem", indicatorId: "v2x_libdem", value: 0.79, uncertaintyLower: 0.72, uncertaintyUpper: 0.82 }] };
   assert.equal(tenYearFinding(measureSeries([vdem(0.83, 0.79), hdi], bounds))?.title, "UNDP’s Human Development Index rose from 0.800 to 0.860 between 2014 and 2024");
+  // The interval came with an edition whose figure is too far off to draw it around the line. It still says how sure the figure is.
+  assert.match(tenYearFinding(measureSeries([vdem(0.85, 0.77), hdi], bounds))?.title ?? "", /^UNDP/);
   assert.equal(tenYearFinding(measureSeries([vdem(0.4, 0.79), hdi], bounds))?.title, "V-Dem’s Liberal Democracy Index rose from 0.40 to 0.79 between 2014 and 2024");
   assert.equal(tenYearFinding(measureSeries([vdem(0.5, 0.51), history("undp_hdi", "hdi", steps(0.8, 0.81))], null))?.title, "None of two measures moved clearly in ten years");
   assert.equal(tenYearFinding(measureSeries([history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null)), null);

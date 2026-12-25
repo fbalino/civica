@@ -23,8 +23,6 @@ export interface OpeningInput {
   state: PostToday | null;
   /** The Factbook's last holders of a post whose term has ended, with nobody on record since. */
   lapsed: { title: string; person: string; until: string } | null;
-  /** The source calls the government presidential, absolute or a party's or a cleric's, so its head of state is read first. */
-  stateFirst: boolean;
   /** The source's own words on where authority rests, when it says that it is not where the posts are. */
   authority: string | null;
   chambers: readonly Chamber[];
@@ -48,13 +46,15 @@ export interface OpeningInput {
 /** Said of seats by party that nobody has signed. They are drawn further down, and answer nothing. */
 export const NO_PUBLISHER = "The record names no publisher for its seats by party.";
 
-function whoGoverns({ head, state, lapsed, stateFirst, authority }: OpeningInput, cite: Cite): Answer {
+function whoGoverns({ head, state, lapsed, authority }: OpeningInput, cite: Cite): Answer {
   const question = "Who governs";
   if (!head && !state) return { question, answer: null, absence: "No government on record" };
   const same = (a: PostToday, b: PostToday) => a.holder.person === b.holder.person;
   const roles = { head: "Head of government", state: "Head of state", both: "Head of state and head of government" } as const;
   const both = head && state && same(head, state) && !head.other && !state.other;
-  // Both stand at one size. The order follows the form of government the source gives.
+  // Both stand at one size and in one order everywhere, the head of government first. Only where the source itself
+  // says that authority rests with the head of state is that person read first.
+  const stateFirst = authority !== null && state !== null && state.holder.person.split(" ").every((word) => authority.includes(word));
   const [first, second] = both ? [head, null] : (stateFirst ? [state, head] : [head, state]).filter((post) => post !== null);
   const roleOf = (post: PostToday) => (both ? roles.both : post === state ? roles.state : roles.head);
   const top = told(first!, roleOf(first!), cite);
