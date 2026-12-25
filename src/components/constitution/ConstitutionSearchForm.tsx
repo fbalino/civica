@@ -1,7 +1,8 @@
 import { Search } from "lucide-react";
+
 import { Button } from "@/components/editorial/Button";
+import { Select } from "@/components/editorial/Field";
 import { Notice } from "@/components/editorial/Notice";
-import { TextField } from "@/components/editorial/Field";
 
 interface ConstitutionSearchFormProps {
   defaultQuery?: string;
@@ -10,10 +11,9 @@ interface ConstitutionSearchFormProps {
   jurisdictionOptions?: ReadonlyArray<{ value: string; label: string }>;
   topicOptions?: ReadonlyArray<{ value: string; label: string }>;
   filterCatalogAvailable?: boolean;
-  compact?: boolean;
 }
 
-/** URL-driven entry point for the bounded constitutional passage search. */
+/** Searches the text of every constitution. The answer lives in the address, so the form works without scripts. */
 export function ConstitutionSearchForm({
   defaultQuery = "",
   defaultJurisdiction = "",
@@ -21,77 +21,43 @@ export function ConstitutionSearchForm({
   jurisdictionOptions = [],
   topicOptions = [],
   filterCatalogAvailable = true,
-  compact = false,
 }: ConstitutionSearchFormProps) {
   return (
-    <form
-      className={`constitution-search-form${compact ? " constitution-search-form--compact" : ""}`}
-      action="/constitution/search"
-      method="get"
-      role="search"
-      aria-label="Search constitutional text"
-    >
-      <label className="constitution-search-form__label" htmlFor="constitution-search-query">
-        Search constitutional text
-      </label>
-      <div className="constitution-search-form__row">
-        <div className="search-field">
-          <Search aria-hidden />
-          <input
-            id="constitution-search-query"
-            name="q"
-            type="search"
-            defaultValue={defaultQuery}
-            minLength={2}
-            maxLength={256}
-            required
-            autoComplete="off"
-            enterKeyHint="search"
-            placeholder="Search rights, institutions, offices, or powers…"
-          />
-        </div>
-        <Button type="submit" arrow>
-          Search passages
-        </Button>
+    <form className="constitution-search-form" action="/constitution/search" method="get" role="search" aria-label="Search constitutional text">
+      <div className="search-field">
+        <Search aria-hidden />
+        <input
+          name="q"
+          type="search"
+          aria-label="Words to find in the constitutions"
+          defaultValue={defaultQuery}
+          minLength={2}
+          maxLength={256}
+          required
+          autoComplete="off"
+          enterKeyHint="search"
+          placeholder="Search rights, institutions, offices, or powers"
+        />
       </div>
-      {jurisdictionOptions.length > 0 || topicOptions.length > 0 ? (
-        <div className="constitution-search-form__filters">
-          {jurisdictionOptions.length > 0 ? (
-            <TextField label="Jurisdiction"
-                name="jurisdiction"
-                defaultValue={defaultJurisdiction}
-                list="constitution-search-jurisdictions"
-                placeholder="All jurisdictions"
-                autoComplete="off"
-              />
-          ) : null}
-          {topicOptions.length > 0 ? (
-            <TextField label="Topic"
-                name="topic"
-                defaultValue={defaultTopic}
-                list="constitution-search-topics"
-                placeholder="All topics"
-                autoComplete="off"
-              />
-          ) : null}
-        </div>
+      {jurisdictionOptions.length > 0 ? (
+        <Select label="Country" name="jurisdiction" defaultValue={defaultJurisdiction} options={jurisdictionOptions}>
+          <option value="">All countries</option>
+        </Select>
       ) : null}
+      {topicOptions.length > 0 ? (
+        <Select label="Topic" name="topic" defaultValue={defaultTopic} options={topicOptions}>
+          <option value="">All topics</option>
+        </Select>
+      ) : null}
+      <Button type="submit" arrow>
+        Search passages
+      </Button>
       {!filterCatalogAvailable ? (
         <Notice tone="warning" live="status">
-            Filter catalog unavailable; text search still works.
-          </Notice>
+          The list of countries did not load. The search itself still works.
+        </Notice>
       ) : null}
-      {!compact ? (
-        <p className="constitution-search-form__hint">
-          Use plain terms for English lexical matching; put words in quotation
-          marks to search an exact phrase. Search the English-language texts
-          supplied by the Constitute Project. Translation status is not yet
-          verified.
-          {jurisdictionOptions.length > 0 || topicOptions.length > 0
-            ? " The page accepts one jurisdiction and one topic filter per search."
-            : ""}
-        </p>
-      ) : null}
+      <p className="constitution-search-form__hint">Put words in quotation marks to find an exact phrase. The texts are in English, as the Constitute Project supplies them.</p>
     </form>
   );
 }

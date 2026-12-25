@@ -1,124 +1,85 @@
 import Link from "next/link";
-import { CountryFlag } from "@/components/CountryFlag";
-import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";
-import { ConstitutionSearchForm } from "./ConstitutionSearchForm";
-import { constitutionReaderPath } from "@/lib/constitution/slugs";
-import { Button } from "@/components/editorial/Button";
 
-interface FeaturedTopic {
-  key: string;
-  label: string;
-}
+import { SourceDot } from "@/components/SourceDot";
+import { Beeswarm } from "@/components/charts/distribution";
+import { CountryDirectory } from "@/components/country/CountryDirectory";
+import { getTopicLabel, getTopicTaxonomy } from "@/lib/constitute/topics";
+import { FEATURED_TOPICS } from "@/lib/constitution/featured-topics";
+import { constitutionReaderPath, DEFAULT_MAX_SLUGS } from "@/lib/constitution/slugs";
+import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { ConstitutionSearchForm } from "./ConstitutionSearchForm";
 
 interface ConstitutionLandingProps {
   countries: IndexedConstitutionCountry[];
-  featuredTopics: FeaturedTopic[];
-  /** A default country to open when a featured topic is clicked. */
-  defaultSlug: string;
-  catalogAvailable: boolean;
+  /** The country a topic opens on. */
+  startSlug: string;
+  sourceRetrievedAt: Date | string | null;
 }
 
-/** A few widely-recognized constitutions to seed the picker. */
-const SUGGESTED_SLUGS = [
-  "united-states",
-  "france",
-  "germany",
-  "japan",
-  "brazil",
-  "india",
-  "south-africa",
-  "mexico",
-];
+/** The publisher joins laws from 1215 on into one British text, which has no year of its own. */
+const COMPOSITE = "united-kingdom";
 
-/**
- * The `?c=`-less landing state: a short intro, a prominent country picker, and
- * featured topics. Selecting anything routes to the 3-pane explorer.
- */
-export function ConstitutionLanding({
-  countries,
-  featuredTopics,
-  defaultSlug,
-  catalogAvailable,
-}: ConstitutionLandingProps) {
-  const bySlug = new Map(countries.map((c) => [c.slug, c]));
-  // A curated shortlist, but rendered ALPHABETICALLY like every other country
-  // list on this page (a hand-ordered list read as random).
-  const suggestions = SUGGESTED_SLUGS.map((s) => bySlug.get(s))
-    .filter((c): c is IndexedConstitutionCountry => c != null)
-    .sort((a, b) => a.name.localeCompare(b.name));
+function halfSince(years: readonly number[]): number {
+  const sorted = [...years].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}
 
-  if (!catalogAvailable) {
-    return (
-      <div className="constitution-landing">
-        <p className="constitution-landing-lede">
-          The indexed constitution catalog is temporarily unavailable. Topic
-          definitions and methodology remain available while the data reloads.
-        </p>
-      </div>
-    );
-  }
-
+/** What a reader finds under the title: every text by a word, by a question, by its age, and by country. */
+export function ConstitutionLanding({ countries, startSlug, sourceRetrievedAt }: ConstitutionLandingProps) {
+  const total = countries.length;
+  const topicCount = new Set(getTopicTaxonomy().leaves.map(({ key }) => key)).size;
+  const dated = countries.flatMap(({ slug, name, year }) => (year === null || slug === COMPOSITE ? [] : [{ key: slug, name, value: year }]));
+  const source = (
+    <>
+      Constitute Project, CC BY-NC 3.0 <SourceDot source="constitute_project" retrievedAt={sourceRetrievedAt} />
+    </>
+  );
   return (
-    <div className="constitution-landing">
-      <p className="constitution-landing-lede">
-        {countries.length} national constitutions are indexed here, topic by
-        topic — from human dignity and term limits to emergency powers and the
-        structure of the courts — so you can trace how each one answers the same
-        question.
-      </p>
-
-      <section className="constitution-landing-section constitution-landing-search">
+    <>
+      <section className="constitution-landing__search" aria-labelledby="constitution-search-heading">
+        <h2 id="constitution-search-heading">Search inside every text</h2>
         <ConstitutionSearchForm />
       </section>
 
-      <section className="constitution-landing-section">
-        <h2 className="constitution-landing-heading">Start with a country</h2>
-        <p className="constitution-landing-topic-note">
-          Jump to a widely-read constitution below, or use the search at the top
-          to open another indexed constitution.
-        </p>
-        <div className="constitution-landing-grid">
-          {suggestions.map((c) => (
-            <Link
-              key={c.slug}
-              href={constitutionReaderPath([c.slug])}
-              className="constitution-landing-card"
-            >
-              <span className="constitution-landing-card-flag" aria-hidden>
-                <CountryFlag iso2={c.iso2} size={22} decorative />
-              </span>
-              <span className="constitution-landing-card-name">{c.name}</span>
-              {c.year ? (
-                <span className="constitution-landing-card-year">{c.year}</span>
-              ) : null}
-            </Link>
-          ))}
-        </div>
+      <section className="constitution-landing__figure" aria-labelledby="constitution-topics-heading">
+        <h2 id="constitution-topics-heading">By topic</h2>
+        <FigureSection
+          title="One question, the answer of each country"
+          notes={<p>Choose a question and read the passages side by side, for up to {DEFAULT_MAX_SLUGS} countries at a time. The page it opens has {topicCount} in all.</p>}
+        >
+          <ul className="constitution-landing__topics">
+            {FEATURED_TOPICS.map((key) => (
+              <li key={key}>
+                <Link href={constitutionReaderPath([startSlug], { topic: key })}>
+                  {getTopicLabel(key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </FigureSection>
       </section>
 
-      <section className="constitution-landing-section">
-        <h2 className="constitution-landing-heading">Explore by topic</h2>
-        <p className="constitution-landing-topic-note">
-          Open the {bySlug.get(defaultSlug)?.name ?? "reader"} and jump straight
-          to how each of these questions is answered:
-        </p>
-        <div className="constitution-landing-topics">
-          {featuredTopics.map((t) => (
-            <Button
-              variant="secondary"
-              size="sm"
-              key={t.key}
-              // `?topic=` is a real query param the explorer reads on mount to
-              // preselect the cross-reference topic — not a dead `#topic-` hash
-              // (no code ever read the anchor). Kept out of the reading
-              // column's scroll-spy state so it only seeds the compare pane.
-              href={constitutionReaderPath([defaultSlug], { topic: t.key })}
-            >
-              {t.label}
-            </Button>
-          ))}
-        </div>
+      {dated.length > 1 ? (
+        <section className="constitution-landing__figure" aria-labelledby="constitution-age-heading">
+          <h2 id="constitution-age-heading">By age</h2>
+          <Beeswarm
+            title={`Half of these constitutions were enacted in ${halfSince(dated.map(({ value }) => value))} or later`}
+            description="Each dot is one constitution, at the year it was enacted. Later amendments do not move it."
+            source={source}
+            notes={countries.some(({ slug }) => slug === COMPOSITE) ? <p>The United Kingdom is left out: its text here is a collection of laws from 1215 to 2013.</p> : undefined}
+            measure="Year enacted"
+            format={{ year: true }}
+            values={dated}
+            population={{ count: total, name: "constitutions" }}
+          />
+        </section>
+      ) : null}
+
+      <section className="constitution-landing__figure" aria-labelledby="constitution-countries-heading">
+        <h2 id="constitution-countries-heading">By country</h2>
+        <CountryDirectory hrefPrefix="/constitution" countries={countries.map(({ slug, name, iso2 }) => ({ slug, name, iso2 }))} />
       </section>
-    </div>
+    </>
   );
 }

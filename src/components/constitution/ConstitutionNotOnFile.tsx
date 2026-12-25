@@ -1,35 +1,27 @@
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Button } from "@/components/editorial/Button";
+import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { EmptyState } from "@/components/editorial/Notice";
+import { PageHeader } from "@/components/PageHeader";
 import { ConstitutionFooter } from "./ConstitutionFooter";
 
 /** The Explorer page of a country whose constitution is not indexed. */
-export function ConstitutionNotOnFile({
-  countryName,
-  indexedCount,
-}: {
-  countryName: string;
-  indexedCount: number;
-}) {
+export function ConstitutionNotOnFile({ countryName, indexedCount }: { countryName: string; indexedCount: number }) {
   return (
-    <EditorialPage width="full">
-      <header className="constitution-page-header">
-        <h1 className="editorial-page-title">No constitution on file</h1>
-      </header>
-      <EmptyState
-        title={`We don’t yet have a full-text constitution for ${countryName}.`}
-        action={
-          <Button href="/constitution" variant="secondary">
-          Browse indexed constitutions
-        </Button>
-        }
-      >
-        <p>
-          Civica indexes {indexedCount} of the world&apos;s constitutions, drawn
-          from the Constitute Project.
-        </p>
-      </EmptyState>
-      <ConstitutionFooter />
-    </EditorialPage>
+    <>
+      <PageHeader breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: countryName }]} title="No constitution on file" />
+      <EditorialPage width="full">
+        <EmptyState
+          title={`Civica does not have the text of ${countryName}’s constitution.`}
+          action={
+            <Button href="/constitution" variant="secondary">
+              See the constitutions on file
+            </Button>
+          }
+        >
+          <p>Civica shows the {indexedCount} texts that the Constitute Project supplies, and this one is not among them. That says nothing about whether the country has one.</p>
+        </EmptyState>
+        <ConstitutionFooter />
+      </EditorialPage>
+    </>
   );
 }

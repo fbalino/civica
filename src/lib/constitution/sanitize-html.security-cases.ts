@@ -41,6 +41,7 @@ const ALLOWED_TAGS = new Set([
 
 const ALLOWED_ATTRIBUTES: Record<string, Set<string>> = {
   a: new Set(["href"]),
+  li: new Set(["data-marker"]),
   td: new Set(["colspan", "rowspan"]),
   th: new Set(["colspan", "rowspan", "scope"]),
 };
@@ -262,4 +263,29 @@ test("route-facing strict mode preserves legitimate empty query results", async 
     }),
     [],
   );
+});
+
+test("clause numbers survive as a plain marker, and nothing else in the style does", () => {
+  const kept = (style: string) =>
+    parse(sanitizeConstitutionHtml(`<ol><li id="section/9" style="${style}">text</li></ol>`)).querySelector("li")?.attributes;
+
+  assert.deepEqual(kept("list-style-type: '1 '"), { "data-marker": "1" });
+  assert.deepEqual(kept("list-style-type: 'iv '"), { "data-marker": "iv" });
+  assert.deepEqual(kept("list-style-type: '&sect;1&deg; '"), { "data-marker": "§1°" });
+  assert.deepEqual(kept("list-style-type: '(a) '"), { "data-marker": "(a)" });
+  assert.deepEqual(kept("list-style-type: '12:3 '; color: red"), { "data-marker": "12:3" });
+  for (const refused of [
+    "list-style-type: ' '",
+    "list-style-type: '&bull; '",
+    "list-style-type: '&lt;b&gt;'",
+    "list-style-type: 'a\\27 onclick'",
+    "list-style-type: 'javascript:alert(1)'",
+    "list-style-type: url(https://example.test/x)",
+    "list-style-type: 'two words'",
+    "background: url(https://example.test/x)",
+    "",
+  ]) {
+    assert.deepEqual(kept(refused), {}, refused);
+  }
+  assert.equal(sanitizeConstitutionHtml('<li data-marker="7">text</li>'), "<li>text</li>", "a marker already in the source is not trusted");
 });

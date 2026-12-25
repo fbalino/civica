@@ -82,7 +82,6 @@
   "raw-motion": {
     "src/app/(reader)/methodology/page.tsx": 1,
     "src/app/styles/routes/civica-data.css": 1,
-    "src/app/styles/routes/constitution.css": 1,
     "src/app/styles/routes/organizations.css": 2,
     "src/app/styles/routes/record-article.css": 2,
     "src/app/styles/routes/record.css": 2,

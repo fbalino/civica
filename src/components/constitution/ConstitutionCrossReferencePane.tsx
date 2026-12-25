@@ -1,449 +1,281 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { Plus, X } from "lucide-react";
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+
 import { CountryFlag } from "@/components/CountryFlag";
+import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { SourceDot } from "@/components/SourceDot";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { getTopicLabel } from "@/lib/constitute/topics";
-import { constitutionSectionDomId } from "@/lib/constitution/article-nav";
-import type { TopicExcerptCountry } from "@/lib/db/queries-constitution";
-import { ConstitutionTopicPicker } from "./ConstitutionTopicPicker";
-import type { TopicCategory, TopicLeaf } from "@/lib/constitute/topics";
-import { constitutionReaderPath } from "@/lib/constitution/slugs";
-import { Notice } from "@/components/editorial/Notice";
-import { Toggle } from "@/components/editorial/Toggle";
+import { Button } from "@/components/editorial/Button";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { EmptyState, Notice } from "@/components/editorial/Notice";
 import { Skeleton } from "@/components/editorial/Skeleton";
+import { getTopicTaxonomy } from "@/lib/constitute/topics";
+import { FEATURED_TOPICS } from "@/lib/constitution/featured-topics";
+import { constitutionSectionDomId } from "@/lib/constitution/section-id";
+import { constitutionReaderPath, DEFAULT_MAX_SLUGS } from "@/lib/constitution/slugs";
+import type { TopicExcerptCountry } from "@/lib/db/queries-constitution";
+import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";
+import { absoluteUrl } from "@/lib/site";
+import { TopicFinder } from "./TopicFinder";
+
+const { categories, leaves } = getTopicTaxonomy();
+const LEAF = new Map(leaves.map((leaf) => [leaf.key, leaf]));
+const TOPICS_BY_CATEGORY = categories.map(({ key, label }) => ({
+  key,
+  label,
+  topics: [...new Map(leaves.filter((leaf) => leaf.categoryKey === key).map((leaf) => [leaf.key, { key: leaf.key, label: leaf.label }])).values()],
+}));
 
 interface ConstitutionCrossReferencePaneProps {
-  categories: TopicCategory[];
-  leaves: TopicLeaf[];
-  /** All selected slugs, in order (primary first, then peers). */
+  /** The country being read. */
+  slug: string;
+  /** Every country beside one another, the one being read first. */
   slugs: string[];
-  /** Primary country (the one being read). */
-  primary: { slug: string; name: string };
-  /** Topic keys of the section currently in view (for one-click chips). */
-  activeArticleTopics: string[];
-  /** Whether the reader has peers to compare (slugs.length > 1). */
-  hasPeers: boolean;
-  /**
-   * A topic to preselect on mount (from `?topic=` — e.g. a landing "Explore by
-   * topic" chip). Already validated against the taxonomy by the caller.
-   */
-  initialTopic?: string | null;
+  countries: IndexedConstitutionCountry[];
+  /** Topics Civica's index has a passage of this constitution for, by key. */
+  present: readonly string[];
+  /** From the address; one the taxonomy does not know is ignored. */
+  topic: string | null;
   sourceRetrievedAt: string | null;
 }
 
+/** The same constitution stays on screen, so only the address changes. */
+const go = (path: string) => window.history.pushState(null, "", path);
+
 /**
- * The flagship right pane: pick a constitutional topic and see how each
- * selected country (or, with only one selected, a few notable peers) treats it.
- * Excerpts come from our own indexed `constitution_topic_excerpts` via the
- * `/api/constitution/excerpts` route — never a live Constitute call.
+ * One question, and what each constitution says about it, side by side. With
+ * no second country chosen it sets the three longest answers from elsewhere
+ * beside the one being read. The passages are Civica's own index of the
+ * Constitute texts, never a live call.
  */
-export function ConstitutionCrossReferencePane({
-  categories,
-  leaves,
-  slugs,
-  primary,
-  activeArticleTopics,
-  hasPeers,
-  initialTopic = null,
-  sourceRetrievedAt,
-}: ConstitutionCrossReferencePaneProps) {
-  // Seed from `?topic=` so a landing "Explore by topic" chip lands directly on
-  // the chosen topic. Lazy initializer so it applies on first render (SSR +
-  // hydration) rather than after an effect.
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(
-    () => initialTopic,
-  );
-  const [countries, setCountries] = useState<TopicExcerptCountry[]>([]);
-  const [notable, setNotable] = useState<TopicExcerptCountry[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-
-  // Fetch excerpts whenever the topic or the peer set changes.
-  //
-  // Race guard: rapid topic switching (e.g. clicking chips) fires overlapping
-  // requests. Without a guard, a slow response for an *older* topic can resolve
-  // after a newer one and overwrite the pane with stale content. `signal`
-  // aborts the superseded request's fetch; `isCurrent()` is a belt-and-braces
-  // generation check so even a response that lands between abort and the next
-  // effect run can't commit stale state.
-  const fetchExcerpts = useCallback(
-    async (
-      topic: string,
-      currentSlugs: string[],
-      signal: AbortSignal,
-      isCurrent: () => boolean,
-    ) => {
-      setLoading(true);
-      setLoadError(false);
-      try {
-        const params = new URLSearchParams();
-        params.set("topic", topic);
-        for (const s of currentSlugs) params.append("c", s);
-        const res = await fetch(
-          `/api/constitution/excerpts?${params.toString()}`,
-          { signal },
-        );
-        if (!res.ok) {
-          if (isCurrent()) {
-            setCountries([]);
-            setNotable([]);
-            setLoadError(true);
-          }
-          return;
-        }
-        const data = (await res.json()) as {
-          countries: TopicExcerptCountry[];
-        };
-        if (!isCurrent()) return;
-        setCountries(data.countries ?? []);
-
-        // When only the primary is selected, ALSO fetch notable peers so the
-        // pane shows comparisons rather than a single passage.
-        if (currentSlugs.length <= 1) {
-          const notableRes = await fetch(
-            `/api/constitution/excerpts/notable?topic=${encodeURIComponent(
-              topic,
-            )}&exclude=${encodeURIComponent(currentSlugs[0] ?? "")}`,
-            { signal },
-          );
-          if (notableRes.ok) {
-            const nd = (await notableRes.json()) as {
-              countries: TopicExcerptCountry[];
-            };
-            if (isCurrent()) setNotable(nd.countries ?? []);
-          } else if (isCurrent()) {
-            setNotable([]);
-          }
-        } else if (isCurrent()) {
-          setNotable([]);
-        }
-      } catch (err) {
-        // An aborted fetch throws AbortError — that's expected on supersession,
-        // so leave state untouched; only surface real failures.
-        if ((err as { name?: string })?.name === "AbortError") return;
-        if (isCurrent()) {
-          setCountries([]);
-          setNotable([]);
-          setLoadError(true);
-        }
-      } finally {
-        if (isCurrent()) setLoading(false);
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (!selectedTopic) {
-      setCountries([]);
-      setNotable([]);
-      setLoadError(false);
-      return;
-    }
-    const controller = new AbortController();
-    let active = true;
-    void fetchExcerpts(selectedTopic, slugs, controller.signal, () => active);
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [selectedTopic, slugs, fetchExcerpts]);
-
-  const selectTopic = (key: string) => {
-    setSelectedTopic(key);
-    setPickerOpen(false);
+export function ConstitutionCrossReferencePane({ slug, slugs, countries, present, topic, sourceRetrievedAt }: ConstitutionCrossReferencePaneProps) {
+  const known = topic === null ? undefined : LEAF.get(topic);
+  const here = useMemo(() => new Set(present), [present]);
+  const nameOf = useMemo(() => new Map(countries.map((country) => [country.slug, country.name])), [countries]);
+  const link = (key: string) => {
+    const path = constitutionReaderPath(slugs, { topic: key });
+    return {
+      href: path,
+      "aria-current": key === known?.key || undefined,
+      onClick: (event: MouseEvent) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        go(path);
+      },
+    } as const;
   };
 
-  // De-dupe active-article topic chips and keep them readable.
-  const activeChips = Array.from(new Set(activeArticleTopics)).slice(0, 8);
-
   return (
-    <aside className="constitution-xref" aria-label="Cross-reference by topic">
-      <div className="constitution-xref-head">
-        <h2 className="constitution-xref-title">Compare by topic</h2>
-        <p className="constitution-xref-sub">
-          Pick a constitutional topic to see how{" "}
-          {hasPeers ? "your selected countries" : "other constitutions"} address
-          it.
-        </p>
-      </div>
-
-      {/* One-click chips for the topics of the article currently in view. */}
-      {activeChips.length > 0 ? (
-        <div className="constitution-xref-active">
-          <div className="constitution-xref-active-label">In this article</div>
-          <div className="toggles">
-            {activeChips.map((key) => (
-              <Toggle key={key} on={key === selectedTopic} onClick={() => selectTopic(key)}>
-                {getTopicLabel(key)}
-              </Toggle>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {/* The topic selector. Collapsed to a trigger once a topic is chosen. */}
-      <div className="constitution-xref-picker">
-        {selectedTopic && !pickerOpen ? (
-          <div className="constitution-xref-selected">
-            <span className="constitution-xref-selected-label">Topic</span>
-            <span className="constitution-xref-selected-value">
-              {getTopicLabel(selectedTopic)}
-            </span>
-            <button
-              type="button"
-              className="constitution-xref-change"
-              onClick={() => setPickerOpen(true)}
-            >
-              Change
-            </button>
-          </div>
-        ) : (
-          <ConstitutionTopicPicker
-            categories={categories}
-            leaves={leaves}
-            selectedKey={selectedTopic}
-            onSelect={selectTopic}
-          />
-        )}
-      </div>
-
-      {/* Results. */}
-      {selectedTopic ? (
-        <div className="constitution-xref-results">
-          {loading ? (
-            <Skeleton lines={5} label="Loading the passages" />
-          ) : loadError ? (
-            <Notice tone="danger" live="alert">
-                These comparison passages could not be loaded. Try this topic
-                again in a moment.
-              </Notice>
-          ) : (
-            <>
-              {slugs.map((slug) => {
-                const entry = countries.find((c) => c.slug === slug);
-                if (entry) {
-                  return (
-                    <ExcerptCard
-                      key={slug}
-                      entry={entry}
-                      isPrimary={slug === primary.slug}
-                      sourceRetrievedAt={sourceRetrievedAt}
-                      selectedSlugs={slugs}
-                    />
-                  );
-                }
-                // Country selected but no excerpt for this topic.
-                return (
-                  <div
-                    key={slug}
-                    className="constitution-xref-card constitution-xref-card--empty"
-                  >
-                    <div className="constitution-xref-card-head">
-                      <span className="constitution-xref-card-country">
-                        {slug}
-                      </span>
-                    </div>
-                    <p className="constitution-xref-empty-note">
-                      No provision tagged with this topic in this constitution.
-                    </p>
-                  </div>
-                );
-              })}
-
-              {/* When only one country is selected, surface notable peers. */}
-              {!hasPeers && notable.length > 0 ? (
-                <div className="constitution-xref-notable">
-                  <div className="constitution-xref-notable-label">
-                    How others treat this topic
-                  </div>
-                  {notable.map((entry) => (
-                    <ExcerptCard
-                      key={entry.slug}
-                      entry={entry}
-                      isPrimary={false}
-                      showAdd
-                      sourceRetrievedAt={sourceRetrievedAt}
-                      selectedSlugs={slugs}
-                    />
-                  ))}
-                </div>
-              ) : null}
-
-              {!hasPeers ? (
-                <p className="constitution-xref-add-hint">
-                  Add another country from the picker to compare passages side
-                  by side.
-                </p>
-              ) : null}
-            </>
+    <div className="constitution-compare" data-chosen={known ? "" : undefined}>
+      <div className="constitution-compare__topics" id="constitution-topics">
+        <h2>Topics</h2>
+        <p className="constitution-guide__note">Civica’s index has no passage of {nameOf.get(slug)}’s constitution for the topics in grey. It misses some that stand inside numbered clauses.</p>
+        <TopicFinder
+          key={known?.categoryKey}
+          label="Find a topic to compare"
+          categories={TOPICS_BY_CATEGORY}
+          openCategory={known?.categoryKey}
+          row={({ key, label }) => (
+            <a {...link(key)} data-absent={here.has(key) ? undefined : ""}>
+              {label}
+              {here.has(key) ? null : <span className="sr-only">, no passage indexed here</span>}
+            </a>
           )}
-        </div>
-      ) : (
-        <div className="constitution-xref-idle">
-          <p>
-            Choose a topic{activeChips.length > 0 ? " above" : ""} to compare
-            how each constitution handles it — from human dignity to term limits
-            to emergency powers.
-          </p>
-        </div>
-      )}
-    </aside>
-  );
-}
-
-/**
- * Normalize a heading/label for the dedupe comparison: lowercase, strip HTML
- * tags/entities, drop punctuation, collapse whitespace. So
- * "368. Power of Parliament to amend the Constitution and procedure therefor"
- * and an `<h3>368. Power of Parliament…</h3>` compare equal.
- */
-function normalizeHeading(s: string): string {
-  return s
-    .replace(/<[^>]*>/g, " ") // strip tags
-    .replace(/&[a-z]+;|&#\d+;/gi, " ") // strip entities
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ") // drop punctuation
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** The text of the excerpt HTML's leading heading, or null if it doesn't
- *  start with one. Only a heading at the very start counts as the excerpt's
- *  "own title" for dedupe purposes. */
-function leadingHeadingText(html: string): string | null {
-  const m = html.match(/^\s*<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
-  if (!m) return null;
-  return normalizeHeading(m[1]);
-}
-
-/**
- * True when the excerpt HTML begins with a heading whose text matches the
- * article label — in which case the small label is a DUPLICATE of the
- * excerpt's own heading and should be suppressed (we keep the excerpt heading).
- * Matches when either normalized string starts with the other (handles minor
- * trailing differences).
- */
-function excerptHeadingMatchesLabel(
-  html: string,
-  articleLabel: string | null,
-): boolean {
-  if (!articleLabel) return false;
-  const heading = leadingHeadingText(html);
-  if (!heading) return false;
-  const label = normalizeHeading(articleLabel);
-  if (!heading || !label) return false;
-  return heading.startsWith(label) || label.startsWith(heading);
-}
-
-function ExcerptCard({
-  entry,
-  isPrimary,
-  showAdd,
-  sourceRetrievedAt,
-  selectedSlugs,
-}: {
-  entry: TopicExcerptCountry;
-  isPrimary: boolean;
-  showAdd?: boolean;
-  sourceRetrievedAt: string | null;
-  selectedSlugs: string[];
-}) {
-  return (
-    <div
-      className={`constitution-xref-card${isPrimary ? " constitution-xref-card--primary" : ""}`}
-    >
-      <div className="constitution-xref-card-head">
-        <span className="constitution-xref-card-flag" aria-hidden>
-          <CountryFlag iso2={entry.iso2} size={18} decorative />
-        </span>
-        <Link
-          href={constitutionReaderPath([entry.slug])}
-          className="constitution-xref-card-country"
-        >
-          {entry.name}
-        </Link>
-        {showAdd ? (
-          <AddPeerLink slug={entry.slug} selectedSlugs={selectedSlugs} />
-        ) : null}
+        />
       </div>
-      <div className="constitution-xref-card-body">
-        {entry.excerpts.map((ex, i) => {
-          // Dedupe: when the excerpt's own leading heading repeats the article
-          // label, keep the excerpt heading and suppress the small label
-          // so the card doesn't show the title twice.
-          const showLabel =
-            !!ex.articleLabel &&
-            !excerptHeadingMatchesLabel(ex.excerptHtml, ex.articleLabel);
-          const anchorId = ex.sectionId
-            ? constitutionSectionDomId(ex.sectionId)
-            : null;
-          const readerPath = constitutionReaderPath([entry.slug], {
-            anchorId: anchorId ?? undefined,
-          });
-          const citationUrl = `https://civicaatlas.org${readerPath}`;
-          return (
-            <div
-              key={`${ex.sectionId}-${i}`}
-              className="constitution-xref-excerpt"
-            >
-              {showLabel ? (
-                <div className="constitution-xref-excerpt-label">
-                  {ex.articleLabel}
-                </div>
-              ) : null}
-              <div
-                className="constitution-xref-excerpt-text"
-                // The excerpts API establishes the server-side
-                // constitution-html/v1 trust boundary before returning this
-                // fragment to the client.
-                dangerouslySetInnerHTML={{
-                  __html: ex.excerptHtml,
-                }}
-              />
-              <div className="constitution-xref-excerpt-meta">
-                <span className="constitution-xref-excerpt-source">
-                  <SourceDot
-                    source="constitute_project"
-                    retrievedAt={sourceRetrievedAt}
-                  />
-                  Constitute Project · CC BY-NC 3.0
-                </span>
-                <Link href={readerPath}>Open passage</Link>
-              </div>
-              <CiteAccordion
-                subject={entry.name}
-                pageTitle={ex.articleLabel ?? "Constitutional provision"}
-                url={citationUrl}
-                dataVintage={sourceRetrievedAt}
-                sourceNames={["Constitute Project"]}
-              />
-            </div>
-          );
-        })}
+      <div className="constitution-compare__passages">
+        {known ? (
+          <>
+            <h2>{known.label}</h2>
+            <p className="constitution-compare__change"><a href="#constitution-topics">Choose another topic</a></p>
+            {known.description ? <p className="constitution-compare__about">{known.description}</p> : null}
+            <Beside slugs={slugs} countries={countries} nameOf={nameOf} topic={known.key} />
+            <Passages key={`${known.key} ${slugs.join(" ")}`} slug={slug} slugs={slugs} nameOf={nameOf} topic={known.key} topicLabel={known.label} sourceRetrievedAt={sourceRetrievedAt} />
+          </>
+        ) : (
+          <EmptyState
+            title="Choose a topic to see how constitutions answer it"
+            action={
+              <ul className="constitution-compare__first">
+                {FEATURED_TOPICS.map((key) => (
+                  <li key={key}><a {...link(key)}>{LEAF.get(key)?.label}</a></li>
+                ))}
+              </ul>
+            }
+          >
+            <p>Each passage stands under its country, with the article it comes from. You can set up to {DEFAULT_MAX_SLUGS} constitutions side by side.</p>
+          </EmptyState>
+        )}
       </div>
     </div>
   );
 }
 
-/** "Add to compare" link — appends the slug to the current `?c=` set. */
-function AddPeerLink({
-  slug,
-  selectedSlugs,
-}: {
-  slug: string;
-  selectedSlugs: string[];
-}) {
-  const current = selectedSlugs.includes(slug)
-    ? selectedSlugs
-    : [...selectedSlugs, slug];
-  return (
-    <Link href={constitutionReaderPath(current)} className="constitution-xref-add">
-      + Add to compare
-    </Link>
+/** Which constitutions are side by side, and a search that adds another while there is room. */
+function Beside({ slugs, countries, nameOf, topic }: { slugs: string[]; countries: IndexedConstitutionCountry[]; nameOf: ReadonlyMap<string, string>; topic: string }) {
+  const options = useMemo(
+    () => countries.map(({ slug, name, iso2, iso3, year, yearUpdated }) => ({ slug, name, iso2, iso3, status: (yearUpdated ?? year) ? { label: String(yearUpdated ?? year) } : null })),
+    [countries],
   );
+  const show = (next: string[]) => go(constitutionReaderPath(next, { topic }));
+  return (
+    <div className="constitution-compare__beside">
+      {slugs.slice(1).map((slug) => (
+        <Button key={slug} size="sm" variant="secondary" aria-label={`Remove ${nameOf.get(slug)} from the comparison`} onClick={() => show(slugs.filter((other) => other !== slug))}>
+          {nameOf.get(slug)}
+          <X aria-hidden />
+        </Button>
+      ))}
+      {slugs.length < DEFAULT_MAX_SLUGS ? (
+        <CountrySearchCombobox countries={options} excludeSlugs={slugs} placeholder="Add a country to compare" ariaLabel="Add a constitution to compare" onSelect={({ slug }) => show([...slugs, slug])} />
+      ) : (
+        <p>{DEFAULT_MAX_SLUGS} constitutions fit side by side. Remove one to add another.</p>
+      )}
+    </div>
+  );
+}
+
+type Loaded = { state: "loading" } | { state: "failed" } | { state: "ready"; chosen: TopicExcerptCountry[]; others: TopicExcerptCountry[] };
+
+async function readPassages(topic: string, slugs: readonly string[], signal: AbortSignal): Promise<{ chosen: TopicExcerptCountry[]; others: TopicExcerptCountry[] }> {
+  const read = async (path: string) => {
+    const response = await fetch(path, { signal });
+    if (!response.ok) throw new Error(`Passages answered ${response.status}`);
+    return ((await response.json()) as { countries?: TopicExcerptCountry[] }).countries ?? [];
+  };
+  const query = new URLSearchParams([["topic", topic], ...slugs.map((slug) => ["c", slug])]);
+  const [chosen, others] = await Promise.all([
+    read(`/api/constitution/excerpts?${query}`),
+    slugs.length > 1 ? [] : read(`/api/constitution/excerpts/notable?${new URLSearchParams({ topic, exclude: slugs[0] ?? "" })}`),
+  ]);
+  return { chosen, others };
+}
+
+/** Mounted afresh for every topic and set of countries, so an old answer can never land on a new question. */
+function Passages({ slug, slugs, nameOf, topic, topicLabel, sourceRetrievedAt }: Pick<ConstitutionCrossReferencePaneProps, "slug" | "slugs" | "sourceRetrievedAt"> & { nameOf: ReadonlyMap<string, string>; topic: string; topicLabel: string }) {
+  const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
+  useEffect(() => {
+    const controller = new AbortController();
+    readPassages(topic, slugs, controller.signal).then(
+      (passages) => setLoaded({ state: "ready", ...passages }),
+      () => {
+        if (!controller.signal.aborted) setLoaded({ state: "failed" });
+      },
+    );
+    return () => controller.abort();
+  }, [topic, slugs]);
+
+  if (loaded.state === "loading") return <Skeleton lines={8} label="Loading the passages" />;
+  if (loaded.state === "failed") {
+    return (
+      <Notice tone="danger" live="alert">
+        These comparison passages could not be loaded. Try this topic again in a moment.
+      </Notice>
+    );
+  }
+  const { chosen, others } = loaded;
+  return (
+    <>
+      {others.length > 0 ? <p className="constitution-compare__others">Beside {nameOf.get(slug)}: the longest passages on this topic from other constitutions. Add a country above to choose your own.</p> : null}
+      <div className="constitution-columns" data-count={slugs.length + others.length}>
+        {slugs.map((each) => {
+          const entry = chosen.find((country) => country.slug === each);
+          return entry ? (
+            <CountryPassages key={each} entry={entry} />
+          ) : (
+            <section key={each} className="constitution-column">
+              <h3><Link href={constitutionReaderPath([each])}>{nameOf.get(each) ?? each}</Link></h3>
+              <p className="constitution-column__none">Civica’s index has no passage of this constitution on the topic. The index misses topics marked inside numbered clauses, so the text may still answer it.</p>
+              <Link href={constitutionReaderPath([each])}>Read the constitution</Link>
+            </section>
+          );
+        })}
+        {others.map((entry) => (
+          <CountryPassages key={entry.slug} entry={entry} add={() => go(constitutionReaderPath([...slugs, entry.slug], { topic }))} />
+        ))}
+      </div>
+      <p className="constitution-compare__source">
+        Every passage is the Constitute Project’s English text, CC BY-NC 3.0. <SourceDot source="constitute_project" retrievedAt={sourceRetrievedAt} />
+      </p>
+      <CiteAccordion
+        subject={`${topicLabel} in the constitutions of ${slugs.map((each) => nameOf.get(each) ?? each).join(", ")}`}
+        pageTitle="Constitution comparison"
+        url={absoluteUrl(constitutionReaderPath(slugs, { topic }))}
+        dataVintage={sourceRetrievedAt}
+        sourceNames={["Constitute Project"]}
+      />
+    </>
+  );
+}
+
+/** How many passages stand open; a verbose constitution folds the rest. */
+const OPEN = 3;
+
+function CountryPassages({ entry: { slug, name, iso2, excerpts }, add }: {
+  entry: TopicExcerptCountry;
+  /** Keeps a suggested country in the comparison. */
+  add?: () => void;
+}) {
+  const passage = (ex: TopicExcerptCountry["excerpts"][number], i: number) => (
+    <div key={`${ex.sectionId} ${i}`} className="constitution-excerpt">
+      {ex.articleLabel && !opensWith(ex.excerptHtml, ex.articleLabel) ? <p className="constitution-excerpt__article">{ex.articleLabel}</p> : null}
+      <PassageText long={ex.excerptHtml.length > LONG} name={`${name}, ${ex.articleLabel ?? "passage"}`}>
+        <div
+          className="constitution-prose"
+          // The excerpts API establishes the server-side constitution-html/v1
+          // trust boundary before returning this fragment to the client.
+          dangerouslySetInnerHTML={{ __html: ex.excerptHtml }}
+        />
+      </PassageText>
+      <Link href={constitutionReaderPath([slug], { anchorId: ex.sectionId ? constitutionSectionDomId(ex.sectionId) : undefined })}>Read it in the text</Link>
+    </div>
+  );
+  return (
+    <section className="constitution-column" data-arrives="">
+      <h3>
+        <CountryFlag iso2={iso2} size={18} decorative />
+        <Link href={constitutionReaderPath([slug])}>{name}</Link>
+        {add ? (
+          <Button size="sm" variant="quiet" onClick={add} aria-label={`Keep ${name} in the comparison`}>
+            <Plus aria-hidden /> Keep
+          </Button>
+        ) : null}
+      </h3>
+      {excerpts.slice(0, OPEN).map(passage)}
+      {excerpts.length > OPEN ? (
+        <Disclosure look="line" summary={<>{excerpts.length - OPEN} more {excerpts.length - OPEN === 1 ? "passage" : "passages"}</>}>
+          {excerpts.slice(OPEN).map((ex, i) => passage(ex, OPEN + i))}
+        </Disclosure>
+      ) : null}
+    </section>
+  );
+}
+
+/** Markup longer than this is more than a column can show beside three others. */
+const LONG = 1400;
+
+/** A passage that would push the other countries off the screen keeps its beginning until a reader asks for the rest. */
+function PassageText({ long, name, children }: { long: boolean; name: string; children: ReactNode }) {
+  const [open, setOpen] = useState(!long);
+  if (!long) return children;
+  return (
+    <>
+      <div className="constitution-excerpt__long" data-open={open ? "" : undefined}>{children}</div>
+      <Button variant="text" size="sm" aria-expanded={open} aria-label={`${open ? "Show less" : "Show all"}: ${name}`} onClick={() => setOpen(!open)}>
+        {open ? "Show less" : "Show all of it"}
+      </Button>
+    </>
+  );
+}
+
+const plain = (text: string) => text.replace(/<[^>]*>|&[a-z]+;|&#\d+;/gi, " ").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+
+/** Whether the passage already opens with its article's heading, which is then not printed twice. */
+function opensWith(html: string, label: string): boolean {
+  const heading = plain(/^\s*<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i.exec(html)?.[1] ?? "");
+  const said = plain(label);
+  return heading !== "" && said !== "" && (heading.startsWith(said) || said.startsWith(heading));
 }

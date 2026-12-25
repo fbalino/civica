@@ -5,6 +5,7 @@ import {
   constitutionTopicExcerpts,
   jurisdictions,
 } from "./schema";
+import { clausesInOrder, withArticleHeadings } from "@/lib/constitution/stored-text";
 import {
   sanitizeConstitutionHtml,
   type SanitizedConstitutionHtml,
@@ -77,10 +78,10 @@ export interface ConstitutionQueryOptions {
 function coerceArticles(raw: unknown): ConstitutionArticle[] {
   if (!Array.isArray(raw)) return [];
   const out: ConstitutionArticle[] = [];
-  for (const entry of raw) {
+  for (const entry of clausesInOrder(raw)) {
     if (!entry || typeof entry !== "object") continue;
     const e = entry as Record<string, unknown>;
-    const rawHtml = typeof e.html === "string" ? e.html : "";
+    const rawHtml = withArticleHeadings(typeof e.html === "string" ? e.html : "");
     if (!rawHtml) continue;
     const html = sanitizeConstitutionHtml(rawHtml);
     if (!html) continue;

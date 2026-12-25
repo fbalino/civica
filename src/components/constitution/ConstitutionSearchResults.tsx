@@ -44,7 +44,7 @@ export function ConstitutionSearchResults({
         <div className="constitution-search-results__summary" role="status" aria-live="polite">
           <h2 id="constitution-search-results-title">No passages found</h2>
           <p>
-            No indexed passage matched “{response.query.raw}”. Try broader terms
+            No passage matches “{response.query.raw}”. Try fewer or broader words,
             or remove a filter.
           </p>
         </div>
@@ -59,9 +59,10 @@ export function ConstitutionSearchResults({
           Passages matching “{response.query.raw}”
         </h2>
         <p>
-          Showing {response.data.length} passage
-          {response.data.length === 1 ? "" : "s"}
-          {response.pagination.hasMore ? " in this result set" : ""}.
+          {response.data.length} passage{response.data.length === 1 ? "" : "s"}, the closest match first
+          {response.pagination.hasMore ? ", and more on the next page" : ""}. The
+          English is the Constitute Project&rsquo;s: the original language and
+          translation status are not verified.
         </p>
       </div>
 

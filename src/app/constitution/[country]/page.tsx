@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache, Suspense } from "react";
-import {
-  ComparedCountryBar,
-  ComparedCountryNames,
-  ConstitutionCountryBar,
-} from "@/components/constitution/ConstitutionCountryBar";
-import { ConstitutionExplorerShell } from "@/components/constitution/ConstitutionExplorerShell";
+import { cache } from "react";
+import { ConstitutionExplorer } from "@/components/constitution/ConstitutionExplorer";
 import { ConstitutionFooter } from "@/components/constitution/ConstitutionFooter";
 import { ConstitutionNotOnFile } from "@/components/constitution/ConstitutionNotOnFile";
+import { ConstitutionReader } from "@/components/constitution/ConstitutionReader";
+import { PageHeader } from "@/components/PageHeader";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
-import { getTopicTaxonomy } from "@/lib/constitute/topics";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { getConstitutionWithArticles } from "@/lib/db/queries-constitution";
 import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
@@ -86,45 +81,31 @@ export default async function ConstitutionReaderPage({ params }: Props) {
   }
 
   const countries = [...indexed].sort((a, b) => a.name.localeCompare(b.name));
-  const { categories, leaves } = getTopicTaxonomy();
+  const present = [...new Set(constitution.articles.flatMap(({ topics }) => topics))];
 
   return (
-    <EditorialPage width="full">
-      <header className="constitution-page-header">
-        <Breadcrumbs items={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]} />
-        <h1 className="editorial-page-title">
-          {constitution.name}
-          <span className="constitution-page-title-sub">
-            <Suspense fallback={null}>
-              <ComparedCountryNames primarySlug={slug} countries={countries} />
-            </Suspense>
-          </span>
-        </h1>
-        {/* Country management moved out of a dedicated pane into the header:
-            one chip per selected country (first = "Reading") + an add-popover. */}
-        <Suspense
-          fallback={
-            <ConstitutionCountryBar
-              countries={countries}
-              selectedSlugs={[slug]}
-            />
-          }
-        >
-          <ComparedCountryBar primarySlug={slug} countries={countries} />
-        </Suspense>
-      </header>
-
-      {/* The date Civica last fetched THIS country's text, not the source-wide
-          sync time (APR-D179). */}
-      <ConstitutionExplorerShell
-        primaryConstitution={constitution}
-        indexedSlugs={countries.map((c) => c.slug)}
-        sourceRetrievedAt={constitution.lastFetched}
-        categories={categories}
-        leaves={leaves}
+    <>
+      <PageHeader
+        breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: constitution.name }]}
+        title={constitution.name}
+        description="Read the constitution in full, or take one of its topics and see what other countries say about the same thing."
       />
-
-      <ConstitutionFooter />
-    </EditorialPage>
+      <EditorialPage width="full">
+        <ConstitutionExplorer
+          slug={slug}
+          countries={countries}
+          present={present}
+          sourceRetrievedAt={constitution.lastFetched}
+        >
+          {/* The date is the day Civica last fetched THIS country's text, not
+              the source-wide sync time (APR-D179). */}
+          <ConstitutionReader
+            constitution={constitution}
+            sourceRetrievedAt={constitution.lastFetched}
+          />
+        </ConstitutionExplorer>
+        <ConstitutionFooter />
+      </EditorialPage>
+    </>
   );
 }

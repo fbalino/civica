@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
+import { ConstitutionFooter } from "@/components/constitution/ConstitutionFooter";
+import { PageHeader } from "@/components/PageHeader";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { ConstitutionSearchForm } from "@/components/constitution/ConstitutionSearchForm";
 import { ConstitutionSearchResults } from "@/components/constitution/ConstitutionSearchResults";
@@ -21,7 +24,6 @@ import { withOg } from "@/lib/og";
 import { checkRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import "@/app/styles/routes/constitution.css";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 export const revalidate = 0;
 
@@ -39,6 +41,9 @@ export const metadata: Metadata = {
 };
 
 const RATE_LIMIT_POLICY = getRequestRateLimitPolicy("constitution-search");
+
+/** Searches that show what the field takes. Not prefetched: each one is a search. */
+const EXAMPLES = ["state of emergency", "\"freedom of the press\"", "dual citizenship", "independence of judges", "protection of the environment", "right to strike"];
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -125,14 +130,13 @@ export default async function ConstitutionSearchPage({
   ).sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <EditorialPage width="full">
-      <header className="constitution-search-page-header">
-        <Breadcrumbs items={[{ label: "Constitutions", href: "/constitution" }, { label: "Search" }]} />
-        <h1 className="editorial-page-title">Search constitutional text</h1>
-        <p className="editorial-page-subtitle">
-          Find provisions across the indexed constitutional corpus, then open
-          the exact passage or cite its source trail.
-        </p>
+    <>
+      <PageHeader
+        breadcrumbs={[{ label: "Constitutions", href: "/constitution" }, { label: "Search" }]}
+        title="Search constitutions"
+        description="Find the passages that hold your words, in any national constitution on file, and open each one in its place in the text."
+      />
+      <EditorialPage width="full">
         <ConstitutionSearchForm
           defaultQuery={query}
           defaultJurisdiction={jurisdictions[0] ?? ""}
@@ -141,9 +145,22 @@ export default async function ConstitutionSearchPage({
           topicOptions={topicOptions}
           filterCatalogAvailable={catalog.available}
         />
-      </header>
-
-      <ConstitutionSearchResults response={response} error={error} />
-    </EditorialPage>
+        {query ? (
+          <ConstitutionSearchResults response={response} error={error} />
+        ) : (
+          <section className="constitution-search-start" aria-labelledby="constitution-search-start-title">
+            <h2 id="constitution-search-start-title">For example</h2>
+            <ul>
+              {EXAMPLES.map((words) => (
+                <li key={words}>
+                  <Link href={`/constitution/search?${new URLSearchParams({ q: words })}`} prefetch={false}>{words}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <ConstitutionFooter />
+      </EditorialPage>
+    </>
   );
 }

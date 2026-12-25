@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { ConstitutionFooter } from "@/components/constitution/ConstitutionFooter";
-import { ConstitutionHero } from "@/components/constitution/ConstitutionHero";
 import { ConstitutionLanding } from "@/components/constitution/ConstitutionLanding";
-import { getTopicTaxonomy } from "@/lib/constitute/topics";
+import { OpenConstitution } from "@/components/constitution/OpenConstitution";
+import { Notice } from "@/components/editorial/Notice";
+import { PageHeader } from "@/components/PageHeader";
 import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
+import { getAllSources } from "@/lib/db/queries-sources";
 import { withOg } from "@/lib/og";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/constitution.css";
@@ -29,51 +31,49 @@ export const metadata: Metadata = {
   }),
 };
 
-/** A curated shortlist of recognizable, high-coverage topics for the landing. */
-const FEATURED_TOPIC_KEYS = [
-  "dignity",
-  "hosterm",
-  "em",
-  "amend",
-  "referen",
-  "env",
-  "relig",
-  "eqgen",
-];
-
 export default async function ConstitutionPage() {
   const catalog = await readOrCredentialFreeFallback(
     () => getIndexedConstitutionCountries({ throwOnError: true }),
     () => null,
   );
+  const sources = await readOrCredentialFreeFallback(() => getAllSources(), () => []);
   const countries = catalog ?? [];
-  const { leaves } = getTopicTaxonomy();
-  const featuredTopics = FEATURED_TOPIC_KEYS.flatMap((key) => {
-    const leaf = leaves.find((l) => l.key === key);
-    return leaf ? [{ key: leaf.key, label: leaf.label }] : [];
-  });
-  const defaultSlug =
+  const startSlug =
     countries.find((c) => c.slug === "united-states")?.slug ??
     countries[0]?.slug ??
     "";
 
   return (
     <>
-      <ConstitutionHero
-        countries={countries.map(({ slug, name, iso2, iso3 }) => ({
-          slug,
-          name,
-          iso2,
-          iso3,
-        }))}
-      />
-      <EditorialPage width="full">
-        <ConstitutionLanding
-          countries={countries}
-          featuredTopics={featuredTopics}
-          defaultSlug={defaultSlug}
-          catalogAvailable={catalog !== null}
+      <PageHeader
+        titleId="constitution-hero-title"
+        title="Constitutions"
+        display
+        description={
+          <>
+            {catalog === null ? "National" : `${countries.length} national`} constitutions in English, in full,
+            from the Constitute Project. Open one, search them all, or set the
+            answers to one question side by side.
+          </>
+        }
+      >
+        <OpenConstitution
+          countries={countries.map(({ slug, name, iso2, iso3 }) => ({ slug, name, iso2, iso3 }))}
         />
+      </PageHeader>
+      <EditorialPage width="full">
+        {catalog === null ? (
+          <Notice tone="warning">
+            The list of constitutions is temporarily unavailable. This does not
+            mean that there are none.
+          </Notice>
+        ) : (
+          <ConstitutionLanding
+            countries={countries}
+            startSlug={startSlug}
+            sourceRetrievedAt={sources.find(({ id }) => id === "constitute_project")?.lastSyncAt ?? null}
+          />
+        )}
         <ConstitutionFooter />
       </EditorialPage>
     </>
