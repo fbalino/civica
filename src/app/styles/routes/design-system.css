@@ -231,6 +231,17 @@
     background: var(--mark);
   }
 
+  /* A card laid open, as wide as the one that floats */
+  .ds-open-card {
+    max-width: 22rem;
+    padding: var(--s-4);
+    border: var(--hair) solid var(--ink-1);
+    background: var(--surface-raised);
+    color: var(--ink-1);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
   /* Component cells */
   .ds-comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-4); }
 

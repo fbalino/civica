@@ -6,6 +6,7 @@
  * value was chosen comes from the maps below, and `reader-language.test.ts`
  * fails when a code has no words. Nothing here decides anything.
  */
+import type { AtlasChangeKind, AtlasCorrectionStatus } from "@/lib/atlas/change-history";
 import type { SourceRelationship } from "./source-independence";
 import type { DecisionReason, DecisionTraceCode, FactRowStatus } from "./types";
 
@@ -176,8 +177,6 @@ export function unusedRecordWords(status: FactRowStatus, storedReason: string | 
 export const capital = (text: string) => text.replace(/^\p{Ll}/u, (first) => first.toUpperCase());
 export const possessive = (name: string) => `${name}${name.endsWith("s") ? "’" : "’s"}`;
 export const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-export const listed = (names: readonly string[]) =>
-  names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
 
 /* ── Editions ───────────────────────────────────────────────────────── */
 
@@ -200,3 +199,32 @@ export function editionWords(label: string | null): string | null {
   const known = EDITIONS.find(([pattern]) => pattern.test(label));
   return known ? label.replace(known[0], known[1]) : label;
 }
+
+/* ── Published changes to a record ──────────────────────────────────── */
+
+export const CHANGE_KINDS: Record<AtlasChangeKind, string> = {
+  routine_refresh: "Routine update",
+  substantive_revision: "Revision by the publisher",
+  correction: "Correction",
+  retraction: "Withdrawn",
+  methodology_change: "Change of method",
+};
+
+export const CORRECTION_STATUSES: Record<AtlasCorrectionStatus, string> = {
+  open: "report open",
+  in_review: "report under review",
+  resolved_corrected: "report confirmed and corrected",
+  resolved_no_change: "report closed without a change",
+  rejected: "report not accepted",
+};
+
+/** The public fields of a fact's history, except those only a program reads. */
+export const CHANGED_FIELDS: Record<string, string> = {
+  fact_value: "Value",
+  fact_value_numeric: "Number",
+  fact_unit: "Unit",
+  fact_year: "Year",
+  as_of: "Date",
+  source_url: "Link",
+  upstream_vintage_label: "Edition",
+};

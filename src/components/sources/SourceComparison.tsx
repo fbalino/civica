@@ -1,0 +1,213 @@
+import type { ReactNode } from "react";
+
+import { SourceKey, SourceRows } from "@/components/charts/sources";
+import { ChartFigure, type ChartTable } from "@/components/charts";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
+import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
+import { joinWords } from "@/lib/charts/words";
+import { bySpread } from "@/lib/factbook/reconcile/comparison-order";
+import { possessive, publisherWords } from "@/lib/factbook/reconcile/reader-language";
+import { SourceSteps } from "./SourceSteps";
+import "./sources.css";
+
+export interface SourceComparisonProps {
+  /** From `buildFactSourcePanel(factKey, output)`. */
+  panel: FactSourcePanel;
+  /**
+   * `inline`: a few words beside a value. `row`: a line in a list that opens
+   * to the figure. `figure`: the records on one scale, with the reason.
+   */
+  size: "inline" | "row" | "figure";
+  /** `inline`: the full comparison on this page. */
+  href?: string;
+  /** `row`: open from the start. */
+  open?: boolean;
+  /** The page's `SourceMark` for the gap, which is Civica's arithmetic. Without it the words say so. */
+  gapMark?: ReactNode;
+  /** The page's own line of sources. Without it the publishers are named. */
+  source?: ReactNode;
+}
+
+/**
+ * How several publishers give one fact, and why one of them is shown. The
+ * three sizes read the same panel, so they cannot disagree. Agreement is
+ * described and never scored.
+ */
+export function SourceComparison({ panel, size, href, open, gapMark, source }: SourceComparisonProps) {
+  if (size === "inline") return <Inline panel={panel} href={href} gapMark={gapMark} />;
+  if (size === "figure") return <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={3} />;
+  const { comparison, factKey } = panel;
+  const shown = panel.rows.find((row) => row.role === "shown");
+  return (
+    <details className="source-row" id={comparisonId(factKey)} open={open}>
+      <summary>
+        <b>{comparison.title}</b>
+        <span className="source-row__value">{shown?.display ?? "No value"}</span>
+        <span>{shown ? [shown.year === null ? null : shown.when, shown.publisher].filter(Boolean).join(", ") : null}</span>
+        <span>
+          <Pips count={comparison.sources} /> {comparison.sources} {comparison.sources === 1 ? "source" : "sources"}
+        </span>
+        <span>{SPREADS[comparison.spread.kind](panel)}</span>
+      </summary>
+      <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={4} />
+    </details>
+  );
+}
+
+/** The anchor of a fact's row, for figures that link to it. */
+export const comparisonId = (factKey: string) => `sources-${factKey.replaceAll("_", "-")}`;
+
+const SPREADS: Record<FactSourcePanel["comparison"]["spread"]["kind"], (panel: FactSourcePanel) => string> = {
+  apart: ({ comparison: { spread } }) => `${spread.amount} apart`,
+  same: ({ comparison: { spread } }) => `The same in ${spread.year}`,
+  years: () => "Different years",
+  basis: () => "Different measures",
+  words: () => "In words",
+  alone: ({ comparison }) => (comparison.forecasts > 0 ? "Forecasts apart" : ""),
+};
+
+/** One dot for each record, the one shown filled. */
+function Pips({ count }: { count: number }) {
+  if (count < 1) return null;
+  return (
+    <span className="source-pips" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <i key={i} />
+      ))}
+    </span>
+  );
+}
+
+function Inline({ panel: { comparison }, href, gapMark }: Pick<SourceComparisonProps, "panel" | "href" | "gapMark">) {
+  return (
+    <span className="source-inline">
+      <Pips count={comparison.sources} />
+      {href ? <a href={href}>{comparison.summary}</a> : comparison.summary}
+      {comparison.differs ? (gapMark ?? ", a Civica calculation") : null}
+    </span>
+  );
+}
+
+const ROLES: Record<FactSourcePanelRow["role"], string> = {
+  shown: "Shown",
+  measurement: "Also held",
+  forecast: "Forecast, kept apart",
+  not_used: "Not used",
+};
+
+const COMPILED = "Compilation, origin not named";
+
+/** Who made the figure. A record's own remark already says when it repeats another. */
+function originOf(row: FactSourcePanelRow): string {
+  if (row.role === "not_used" || row.independentEligible) return row.remark ?? "The publisher’s own";
+  return row.remark?.includes(COMPILED) ? row.remark : [COMPILED, row.remark].filter(Boolean).join(". ");
+}
+
+const RECORD_COLUMNS: readonly Column<FactSourcePanelRow>[] = [
+  {
+    id: "source",
+    label: "Source",
+    cell: (row) => (
+      <span className="source-table__name">
+        <SourceKey publisher={row.publisher} role={row.role} forecast={row.isProjected} />
+        {row.pageUrl ? (
+          <a href={row.pageUrl} rel="external noreferrer">
+            {row.publisher}
+          </a>
+        ) : (
+          row.publisher
+        )}
+      </span>
+    ),
+  },
+  { id: "value", label: "Value", numeric: true, cell: (row) => (row.role === "not_used" ? "Not used" : row.display) },
+  { id: "year", label: "Year", numeric: true, cell: (row) => (row.year === null ? "Not given" : row.when.replace("forecast for ", "")) },
+  { id: "origin", label: "Where the figure comes from", cell: originOf },
+  { id: "use", label: "On this page", cell: (row) => (row.role === "shown" && row.isProjected ? "Shown, a forecast" : ROLES[row.role]) },
+];
+
+/** The same columns for the chart's own table and for the one that stands alone when there is no chart. */
+const chartTable = (rows: readonly FactSourcePanelRow[]): ChartTable => ({
+  columns: RECORD_COLUMNS.map(({ label, numeric }) => ({ label, numeric })),
+  rows: rows.map((row) => ({ id: row.id, cells: RECORD_COLUMNS.map((column) => column.cell(row)) })),
+});
+
+function Figure({ panel, gapMark, source, headingLevel }: Pick<SourceComparisonProps, "panel" | "gapMark" | "source"> & { headingLevel: 3 | 4 }) {
+  const { rows, comparison } = panel;
+  const shown = rows.find((row) => row.role === "shown");
+  const Heading = `h${headingLevel}` as const;
+  const calculated = comparison.spread.kind === "apart" ? (gapMark ?? " The gap is a Civica calculation.") : null;
+  const publishers = source ?? `Sources: ${joinWords([...new Set(rows.map((row) => row.publisher))])}.`;
+  return (
+    <div className="source-comparison">
+      {comparison.ticks ? (
+        <ChartFigure
+          title={comparison.finding}
+          headingLevel={headingLevel}
+          description={
+            <>
+              {comparison.title}
+              {comparison.unit ? `, ${comparison.unit}` : null}. Filled is the figure shown, a diamond is a forecast.
+              {calculated}
+            </>
+          }
+          source={publishers}
+          table={chartTable(rows)}
+          marks={rows
+            .filter((row) => row.role !== "not_used")
+            .map((row) => ({ id: row.id, title: row.publisher, rows: [{ label: row.when, value: row.display }], note: [ROLES[row.role], row.remark].filter(Boolean).join(". ") }))}
+          startAt={shown?.id}
+        >
+          <SourceRows panel={panel} />
+        </ChartFigure>
+      ) : (
+        <div className="source-comparison__records">
+          <Heading>{comparison.finding}</Heading>
+          <DataTable
+            caption={`${comparison.title}: every record`}
+            captionHidden
+            columns={RECORD_COLUMNS}
+            rows={rows}
+            rowKey={(row) => row.id}
+            selected={shown?.id}
+            narrow="stack"
+          />
+          <p className="source-comparison__source">{publishers}</p>
+        </div>
+      )}
+      <div className="source-comparison__why">
+        <Heading>{shown ? `Why ${possessive(publisherWords(shown.sourceId, shown.publisher).said)} figure is shown` : "Why no value is shown"}</Heading>
+        <p>{comparison.choice.sentence}</p>
+        <details>
+          <summary>Every step</summary>
+          <SourceSteps steps={comparison.steps} />
+        </details>
+      </div>
+    </div>
+  );
+            }
+
+            /**
+ * The facts of one country that more than one publisher measures: those that
+ * differ, widest gap first; those that agree after rounding; those that cannot
+ * be compared, because the years or the measures differ.
+ */
+            export function SourceComparisonList({ panels, gapMark, headingLevel = 3 }: { panels: readonly FactSourcePanel[]; gapMark?: ReactNode; headingLevel?: 3 | 4 }) {
+  const Heading = `h${headingLevel}` as const;
+  const { apart, same, other } = bySpread(panels);
+  const groups = [
+    { title: <>Different for the same year, widest gap first{gapMark ?? ", by Civica’s calculation"}</>, panels: apart },
+    { title: "The same for the same year, after rounding", panels: same },
+    { title: "Different years or measures, so no gap is given", panels: other },
+  ];
+  return groups.map((group, g) =>
+    group.panels.length === 0 ? null : (
+      <section key={g} className="source-list">
+        <Heading>{group.title}</Heading>
+        {group.panels.map((panel, i) => (
+          <SourceComparison key={panel.factKey} panel={panel} size="row" gapMark={gapMark} open={g === 0 && i === 0} />
+        ))}
+      </section>
+    ),
+  );
+            }

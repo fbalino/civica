@@ -78,6 +78,12 @@ export const zFactSourceComparison = z
       })
       .strict(),
     differs: z.boolean(),
+    /** What the records show together, as a heading. */
+    finding: z.string(),
+    /** The same in a few words, for the line beside a value. */
+    summary: z.string(),
+    /** Round numbers for the one scale these records can share, or null when they cannot. */
+    ticks: z.array(z.object({ value: z.number(), label: z.string() }).strict()).nullable(),
     sources: z.number().int(),
     forecasts: z.number().int(),
   })

@@ -1,0 +1,163 @@
+import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import { SourceCard } from "@/components/sources/SourceCard";
+import { SourceComparison, SourceComparisonList } from "@/components/sources/SourceComparison";
+import { SourceMark } from "@/components/sources/SourceMark";
+import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
+import { CALCULATION_NOTES, createSourceNotes } from "@/lib/provenance/source-notes";
+
+import { SAMPLES } from "./sample-sources";
+import { OpenCard } from "./sources-demos";
+import type { RegistryGroup } from "./types";
+
+const { differ, family, forecast, same, years, words, review, unused } = SAMPLES;
+
+/** Cited in the order the examples read, then listed: the same calls a page makes. */
+const notes = createSourceNotes({
+  publishers: {
+    wb: { source: "world_bank", name: "World Bank, World Development Indicators", edition: "Edition of the third quarter of 2026", retrievedAt: "2026-10-02", url: "https://data.worldbank.org/" },
+    cia: { source: "cia_factbook", edition: "Archived edition of January 2026", retrievedAt: "2026-01-23", url: "https://github.com/factbook/factbook.json" },
+  },
+  calculations: CALCULATION_NOTES,
+});
+const cited = {
+  value: notes.cite("wb"),
+  gap: notes.cite("wb", "cia", "gap"),
+  figure: notes.cite("wb", "cia", "gap"),
+  comparison: notes.cite("gap"),
+};
+const listed = notes.list();
+
+export const sources: RegistryGroup = {
+  id: "sources",
+  title: "Sources",
+  entries: [
+    {
+      name: "SourceCard",
+      file: "src/components/sources/SourceCard.tsx",
+      purpose: "A reconciled figure, and the card that says where it comes from and why this one is shown.",
+      rule: "Every figure Civica chose between publishers is one. The figure itself is the control: a dotted line on hover and focus, always there on a touch screen. Two dots after it mean two publishers differ for the year shown. For a figure from one publisher that was never compared, use SourceMark or SourceDot. The country in these examples is invented.",
+      examples: [
+        {
+          state: "In a sentence: rest on a figure, press it, or tap it",
+          wide: true,
+          show: (
+            <p>
+              Sample Country has <SourceCard {...differ} label="Population" value="4,184,688" /> people, who live{" "}
+              <SourceCard {...family} label="Life expectancy at birth" value="78.3" /> years on average, in an economy of{" "}
+              <SourceCard {...forecast} label="GDP, purchasing power parity" value="$108.5 billion" />.
+            </p>
+          ),
+        },
+        { state: "Several that differ", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "ready", panel: differ.panel }} /> },
+        { state: "Several from one producer", show: <OpenCard label="Life expectancy at birth" value="78.3" when="2024" state={{ status: "ready", panel: family.panel }} /> },
+        { state: "One measurement and a forecast", show: <OpenCard label="GDP, purchasing power parity" value="$108.5 billion" when="2024" state={{ status: "ready", panel: forecast.panel }} /> },
+        { state: "A record that is not used", show: <OpenCard label="Military spending, share of GDP" value="No value" when={null} state={{ status: "ready", panel: unused.panel }} /> },
+        { state: "Loading: the figure is already there", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "loading" }} /> },
+        { state: "The sources do not load", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "error" }} /> },
+        { state: "Under review", show: <OpenCard label="Inflation" value="4.7%" when="2025" state={{ status: "ready", panel: review.panel }} /> },
+        { state: "The record is newer than the page", show: <OpenCard label="Capital" value="Old Sampleton" when={null} outdated state={{ status: "ready", panel: words.panel }} /> },
+      ],
+    },
+    {
+      name: "SourceComparison",
+      file: "src/components/sources/SourceComparison.tsx",
+      purpose: "How several publishers give one fact, how far apart they are, and why one of them is shown.",
+      rule: "inline beside a value, row in a list of facts, figure for a fact worth a chart. All three read one panel. A gap compares only figures for the same year, measured the same way, and carries the page's letter for Civica's arithmetic. Agreement is described, never scored.",
+      examples: [
+        {
+          state: "inline",
+          show: (
+            <ul className="ds-list">
+              {[differ, same, years, forecast, words].map(({ panel }) => (
+                <li key={panel.factKey}>
+                  {panel.comparison.title}: <SourceComparison size="inline" panel={panel} />
+                </li>
+              ))}
+            </ul>
+          ),
+        },
+        { state: "row, in a SourceComparisonList", wide: true, show: <SourceComparisonList panels={[differ, family, same, years].map(({ panel }) => panel)} gapMark={<SourceMark notes={cited.comparison} />} /> },
+        { state: "figure", wide: true, show: <SourceComparison size="figure" panel={family.panel} /> },
+        { state: "figure, when the figures cannot share a scale", wide: true, show: <SourceComparison size="figure" panel={forecast.panel} /> },
+      ],
+    },
+    {
+      name: "SourceMark",
+      file: "src/components/sources/SourceMark.tsx",
+      purpose: "The number of a publisher's note, or the letter of a Civica calculation, after a value or a sentence.",
+      rule: "A page with notes marks every value that is not a SourceCard. Numbers are given in reading order by createSourceNotes, so none is ever typed. A number Civica worked out always carries a letter.",
+      examples: [
+        {
+          state: "One publisher; two and a calculation",
+          show: (
+            <p>
+              Sample Country has 4,184,688 people
+              <SourceMark notes={cited.value} />, and two publishers are 2.3% apart
+              <SourceMark notes={cited.gap} />.
+            </p>
+          ),
+        },
+      ],
+    },
+    {
+      name: "SourceNotes",
+      file: "src/components/sources/SourceNotes.tsx",
+      purpose: "The notes themselves: all of them at the foot of the page, or a line of them under one figure.",
+      rule: "One SourceNotes on a page, last. SourceLine goes under a figure or a section and repeats only the notes used there.",
+      examples: [
+        { state: "SourceLine, under a figure", show: <SourceLine notes={cited.figure} /> },
+        { state: "SourceNotes, at the foot of the page", wide: true, show: <SourceNotes notes={listed} headingLevel={4} /> },
+      ],
+    },
+    {
+      name: "SourceDot",
+      file: "src/components/SourceDot.tsx",
+      purpose: "The source of one value, on a page or in a table that has no numbered notes.",
+      rule: "A filled square is a source that is still updated, an open one a fixed edition. The words are on hover, focus and tap, and in its accessible name. In a table or section the dots are one tab stop, with arrow keys between them. A long list repeats one SourceDotLegend instead of the words on every dot.",
+      examples: [
+        {
+          state: "Updated, fixed, experimental, not declared",
+          show: (
+            <div className="ds-row">
+              <span>
+                Updated
+                <SourceDot source="wikidata" retrievedAt="2026-06-01T12:34:56Z" upstreamVintage="Wikidata revision at retrieval" />
+              </span>
+              <span>
+                Fixed
+                <SourceDot source="cia_factbook" retrievedAt="2026-01-15" upstreamVintage="CIA World Factbook 2026 archive" />
+              </span>
+              <span>
+                Experimental
+                <SourceDot source="wikidata" retrievedAt={null} state="experimental" upstreamVintage={null} />
+              </span>
+              <span>
+                Not declared
+                <SourceDot source="wikidata" retrievedAt={null} state="unknown" upstreamVintage={null} />
+              </span>
+            </div>
+          ),
+        },
+        {
+          state: "With a shared legend",
+          show: (
+            <>
+              <SourceDotLegend scope="ds-demo" dots={[{ source: "world_bank", retrievedAt: "2026-06-01" }]} />
+              <dl className="factbook-fact-list">
+                {["Land", "Water"].map((label) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>
+                      Shared provenance
+                      <SourceDot source="world_bank" retrievedAt="2026-06-01" legendScope="ds-demo" />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ),
+        },
+      ],
+    },
+  ],
+};

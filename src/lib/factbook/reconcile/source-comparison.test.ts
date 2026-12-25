@@ -167,6 +167,13 @@ test("an estimate published ahead of its data is explained, not called older", (
   assert.equal(sentence, "The newest measurement. The Factbook also prints 2025, but its estimate rests on 2024 data.");
 });
 
+test("a publisher repeats another only when the numbers are the same", () => {
+  const un = record("un_data", { factValueNumeric: 83.5 });
+  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83.5 })]).sentence, /because the World Bank repeats its figure\.$/);
+  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83 })]).sentence, /because the World Bank draws on it\.$/);
+  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83 }), record("undp_hdi", { factValueNumeric: 83.1 })]).sentence, /because UNDP and the World Bank draw on it\.$/);
+});
+
 test("a single measurement is called the only one held just when the Factbook is among the records", () => {
   assert.equal(choice("population_total", [record("cia_factbook")]).sentence, "The only measurement Civica holds.");
   assert.equal(choice("population_total", [record("world_bank")]).sentence, "The only measurement in this comparison.");

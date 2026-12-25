@@ -1,0 +1,51 @@
+@layer features {
+  .source-key {
+    flex: none;
+    width: var(--chart-key);
+    height: var(--chart-key);
+    fill: none;
+    stroke: var(--chart-mark);
+    stroke-width: var(--chart-line);
+  }
+
+  .source-key[data-shown] {
+    fill: var(--chart-mark);
+  }
+
+  /* From one record of a producer to the next. */
+  .source-kin {
+    stroke: var(--ink-3);
+    stroke-width: var(--chart-tick-mark);
+  }
+
+  /* An open mark is told from a filled one by its line, so the whole line shows. */
+  :is(.source-lanes, .source-rows) .chart-dot--hollow {
+    paint-order: normal;
+  }
+
+  .source-lanes .chart-dot--hollow {
+    fill: var(--surface-raised);
+  }
+
+  .source-lanes__rule {
+    stroke: var(--rule-hair);
+  }
+
+  .source-lanes__tick {
+    stroke: var(--ink-3);
+  }
+
+  .source-rows__when {
+    display: block;
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+    color: var(--ink-3);
+  }
+
+  .source-rows__note {
+    margin: var(--s-2) 0 0;
+    font-size: var(--text-13);
+    color: var(--ink-3);
+    text-align: end;
+  }
+}

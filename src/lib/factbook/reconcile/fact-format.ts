@@ -72,6 +72,7 @@ const BY_UNIT: Record<string, FactFormat> = {
   years: plain(1, "years", " years"),
   "per 1000": plain(1, "per 1,000 people"),
   "per 1000 live births": plain(1, "per 1,000 live births"),
+  "per 100,000 live births": plain(0, "per 100,000 live births"),
   "births per woman": plain(1, "children per woman"),
   "index (0–1)": plain(3, null),
   rank: plain(0, null, " places"),
@@ -84,6 +85,21 @@ const BY_KEY: Record<string, FactFormat> = {
 };
 
 const UNREGISTERED: FactFormat = { ...plain(3, null), value: (value) => signed(value, grouped(value, 3, 0)) };
+
+const fewest = (values: readonly number[]) => Math.max(0, ...values.map((value) => (String(Number(value.toPrecision(12))).split(".")[1] ?? "").length));
+
+/** Round numbers under a scale, all to the same precision: 3.40 million, 3.45 million. */
+export function axisLabels(factKey: string, values: readonly number[]): string[] {
+  const { value: full } = factFormat(factKey);
+  const unit = getFactKey(factKey)?.unit ?? "";
+  const whole = unit === "USD billions" ? 1e9 : 1;
+  const largest = Math.max(...values.map((value) => Math.abs(value * whole)));
+  const scale = largest >= 1e6 ? SCALES.find(({ size }) => largest >= size) : undefined;
+  const reduced = values.map((value) => (value * whole) / (scale?.size ?? 1));
+  const digits = fewest(reduced);
+  const [before, after] = [full(1).startsWith("$") ? "$" : "", full(1).endsWith("%") ? "%" : ""];
+  return reduced.map((value) => signed(value, `${before}${grouped(value, digits)}${after}${scale ? ` ${scale.word}` : ""}`));
+}
 
 export function factFormat(factKey: string): FactFormat {
   return BY_KEY[factKey] ?? BY_UNIT[getFactKey(factKey)?.unit ?? ""] ?? UNREGISTERED;

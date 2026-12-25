@@ -10,8 +10,10 @@
 import { growthMethodologyLabel, isAnnualYoy } from "@/lib/data/growth-methodology";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import type { FactSourceComparison, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
+import { niceTicks } from "@/lib/charts/scales";
+import { joinWords } from "@/lib/charts/words";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { factFormat, factNumber, factTitle, priceBasis } from "./fact-format";
+import { axisLabels, factFormat, factNumber, factTitle, priceBasis } from "./fact-format";
 import { isNsoForJurisdiction } from "./nso-overrides";
 import { storedPublisherDate } from "./publisher-date";
 import { statedPublisherVintage } from "./publisher-vintage";
@@ -22,7 +24,6 @@ import {
   editionWords,
   familyWords,
   GUARD_OUTCOMES,
-  listed,
   possessive,
   publisherWords,
   STEP_TITLES,
@@ -131,6 +132,45 @@ function measureSpread(records: readonly SourceRecord[], factKey: string): FactS
   return { kind: "apart", amount, share, ...found };
 }
 
+const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const inWords = (count: number) => WORDS[count] ?? String(count);
+
+/** What the records show together: a heading, and a few words beside a value. */
+function describeSpread({ kind, amount, count, year }: FactSourceComparison["spread"], sources: number, forecasts: number): { finding: string; summary: string } {
+  const held = counted(sources, "source");
+  switch (kind) {
+    case "apart":
+      return { finding: `The ${inWords(count)} figures printed for ${year} are ${amount} apart`, summary: `${held}, ${amount} apart in ${year}` };
+    case "same":
+      return { finding: `The ${inWords(count)} figures printed for ${year} are the same after rounding`, summary: `${held}, the same in ${year}` };
+    case "years":
+      return { finding: "The figures are for different years, so no gap is given", summary: `${held}, different years` };
+    case "basis":
+      return { finding: "The figures do not measure the same thing, so no gap is given", summary: `${held}, different measures` };
+    case "words":
+      return { finding: `${capital(inWords(sources))} sources describe this in words`, summary: held };
+    case "alone":
+      if (sources === 0) return { finding: "No record is used", summary: "No source" };
+      if (forecasts === 0) return { finding: "One source holds this", summary: held };
+      if (forecasts === sources) return { finding: "Only forecasts are held", summary: counted(forecasts, "forecast") };
+      return { finding: `One measurement and ${counted(forecasts, "forecast").replace(/^1 /, "one ")}`, summary: `1 measurement, ${counted(forecasts, "forecast")}` };
+  }
+}
+
+/** Ticks for the records that share a basis with the one shown. Prices of another year never share its scale. */
+function sharedTicks(records: readonly SourceRecord[], factKey: string): FactSourceComparison["ticks"] {
+  const shown = records.find((record) => record.role === "shown");
+  const { round } = factFormat(factKey);
+  const values = records
+    .filter((record) => record.role !== "not_used" && record.number !== null && record.basis === shown?.basis)
+    .map((record) => record.number!);
+  if (shown?.number == null || new Set(values.map(round)).size < 2) return null;
+  // The fewest round numbers that show a distance: two of them.
+  const ticks = [2, 3, 4, 6, 8].map((count) => niceTicks(Math.min(...values), Math.max(...values), count)).find((found) => found.length > 1) ?? [];
+  const labels = axisLabels(factKey, ticks);
+  return ticks.map((value, i) => ({ value, label: labels[i] }));
+}
+
 /* ── Why this one ───────────────────────────────────────────────────── */
 
 /** When the data is from: the resolver's own ladder, in resolver.ts `freshness`. */
@@ -188,7 +228,7 @@ function choiceOf(output: ResolverOutput, records: readonly SourceRecord[], iso3
 }
 
 const said = (record: SourceRecord) => publisherWords(record.row.sourceId).said;
-const all = (records: readonly SourceRecord[]) => listed(records.map(said));
+const all = (records: readonly SourceRecord[]) => joinWords(records.map(said));
 const printsLater = (record: SourceRecord) =>
   record.row.dataVintageYear !== null && record.year !== null && record.row.dataVintageYear !== record.year;
 
@@ -245,7 +285,10 @@ function choiceSentence(code: ChoiceCode, records: readonly SourceRecord[], iso3
       const repeats = tied.filter((record) => record.lineage.relationship === "republisher");
       if (repeats.length > 0) {
         const own = repeats.every((record) => record.lineage.familyId === shown.lineage.familyId);
-        return `${start}${me} goes first because ${all(repeats)} ${repeats.length === 1 ? "repeats" : "repeat"} ${own ? "its figure" : "another producer’s figure"}.${redatedSentence}`;
+        const { round } = factFormat(shown.row.factKey);
+        const equal = repeats.every((record) => record.number !== null && shown.number !== null && round(record.number) === round(shown.number));
+        const does = own && !equal ? "draws on it" : `repeats ${own ? "its figure" : "another producer’s figure"}`;
+        return `${start}${me} goes first because ${all(repeats)} ${repeats.length === 1 ? does : does.replace(/^(\w+)s /, "$1 ")}.${redatedSentence}`;
       }
       const compiled = tied.filter(isCompilation);
       if (compiled.length > 0) {
@@ -385,6 +428,8 @@ export function describeSources(
   const code = choiceOf(output, records, iso3);
   const count = (role: SourceRecord["role"]) => records.filter((record) => record.role === role).length;
   const spread = measureSpread(records, factKey);
+  const sources = records.length - count("not_used");
+  const forecasts = records.filter((record) => record.role === "forecast" || (record.role === "shown" && record.row.valueType === "projected")).length;
   return {
     rows: records.map((record) => ({
       row: record.row,
@@ -397,8 +442,10 @@ export function describeSources(
       steps: output.decisionTrace.map((step) => ({ code: step.code, title: STEP_TITLES[step.code], sentence: stepSentence(step, code, records) })),
       spread,
       differs: spread.kind === "apart",
-      sources: records.length - count("not_used"),
-      forecasts: records.filter((record) => record.role === "forecast" || (record.role === "shown" && record.row.valueType === "projected")).length,
+      ...describeSpread(spread, sources, forecasts),
+      ticks: sharedTicks(records, factKey),
+      sources,
+      forecasts,
     },
   };
 }
