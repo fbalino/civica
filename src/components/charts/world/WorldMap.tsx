@@ -1,0 +1,103 @@
+import { Fragment, type ReactNode } from "react";
+
+import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { ChartFigure, type FigureText } from "../ChartFigure";
+import type { MapLayer } from "./layers";
+import type { WorldView } from "./layout";
+import { MapExplorer, type ExplorerLayer } from "./MapExplorer";
+import { BOUNDARIES, MapNotes } from "./MapNotes";
+import type { MapPlace } from "./MapStage";
+
+export interface MapCountry {
+  iso3: string;
+  name: string;
+  /** Its page, linked from the reading and the table. */
+  href?: string;
+  /** Coloured and listed, but left out of every count, as with Taiwan among sovereign states. */
+  uncounted?: boolean;
+}
+
+export const byName = (a: { name: string }, b: { name: string }) => comparePublicLabels(a.name, b.name);
+
+export const countryCell = ({ name, href }: MapCountry): ReactNode => (href ? <a href={href}>{name}</a> : name);
+
+export interface WorldMapProps extends Omit<FigureText, "source"> {
+  /** Anything to say after the sources of the layers. */
+  source?: ReactNode;
+  /** Every country the map speaks about. The rest of the land is drawn plain. */
+  countries: readonly MapCountry[];
+  /** What the counted countries are, such as "Sovereign states". */
+  scopeLabel: string;
+  /** The first one is shown first, unless `defaultLayer` names another. */
+  layers: readonly [MapLayer, ...MapLayer[]];
+  defaultLayer?: string;
+  defaultView?: WorldView;
+  /**
+   * The class the title is about, by key. Where the world is wider than the
+   * screen, the map opens on the part that holds most of it.
+   */
+  focus?: string;
+  defaultSelected?: string;
+}
+
+const MISSING = "missing";
+
+const classOf = (layer: MapLayer, iso3: string) => layer.classes.find(({ key }) => key === layer.values[iso3]);
+const labelOf = (layer: MapLayer, iso3: string) => classOf(layer, iso3)?.label ?? layer.missingLabel ?? "No data";
+
+/**
+ * The world by one publisher's classes at a time, with the counts of each and a
+ * table of every layer. The table and the readings hold all layers, so the
+ * source line names the publisher of each.
+ */
+export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, focus, defaultSelected, notes, source, ...text }: WorldMapProps) {
+  const sorted = [...countries].sort(byName);
+  const explorerLayers = layers.map((layer): ExplorerLayer => {
+    const count = (key: string | undefined) => sorted.filter(({ iso3, uncounted }) => !uncounted && classOf(layer, iso3)?.key === key).length;
+    return {
+      id: layer.id,
+      label: layer.label,
+      entries: [
+        ...layer.classes.map(({ key, label, color }) => ({ id: key, label, fill: color, count: count(key) })),
+        ...(sorted.some(({ iso3 }) => !classOf(layer, iso3)) ? [{ id: MISSING, label: layer.missingLabel ?? "No data", fill: "hatch", count: count(undefined) }] : []),
+      ],
+      groups: Object.fromEntries(sorted.map(({ iso3 }) => [iso3, classOf(layer, iso3)?.key ?? MISSING])),
+    };
+  });
+  const places: MapPlace[] = sorted.map(({ iso3, name, href, uncounted }) => ({
+    iso3,
+    name,
+    href,
+    rows: layers.map((layer) => ({ label: layer.subject, value: labelOf(layer, iso3) })),
+    note: uncounted ? "Not in the counts." : undefined,
+  }));
+  return (
+    <ChartFigure
+      {...text}
+      source={
+        <>
+          {layers.map(({ id, label, source: publisher }) => (
+            <Fragment key={id}>{layers.length > 1 ? `${label}. ` : null}{publisher} </Fragment>
+          ))}
+          {source} Civica counted the {scopeLabel.toLowerCase()} in each class. {BOUNDARIES}
+        </>
+      }
+      notes={<><MapNotes countries={countries} />{notes}</>}
+      table={{
+        columns: [{ label: "Country" }, ...layers.map(({ label }) => ({ label }))],
+        rows: sorted.map((country) => ({ id: country.iso3, cells: [countryCell(country), ...layers.map((layer) => labelOf(layer, country.iso3))] })),
+      }}
+    >
+      <MapExplorer
+        label={text.title}
+        places={places}
+        layers={explorerLayers}
+        defaultLayer={defaultLayer}
+        totalLabel={scopeLabel}
+        defaultView={defaultView}
+        focus={focus}
+        defaultSelected={defaultSelected}
+      />
+    </ChartFigure>
+  );
+}

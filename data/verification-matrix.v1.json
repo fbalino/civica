@@ -1,8 +1,8 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "943eaf6f08f825a4b9e905741259a49e6865b6eee379891b97e59538609873ff",
+  "semanticHash": "66526c56a0308447038ff38f9bb84158e91e409bf4051722f3dc48f5db0c9eab",
   "summary": {
-    "route": 192,
+    "route": 193,
     "pipeline": 52,
     "calculation": 8,
     "data_domain": 14,
@@ -11886,6 +11886,51 @@
       "kind": "route",
       "title": "/contact reader page",
       "source": "src/app/contact/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/design-system/charts/page.tsx",
+      "kind": "route",
+      "title": "/design-system/charts reader page",
+      "source": "src/app/design-system/charts/page.tsx",
       "critical": true,
       "owner": "Reader experience and Atlas product",
       "fixture": "Route-specific browser fixture required",

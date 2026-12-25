@@ -1,0 +1,756 @@
+/*
+ * Power forms: chambers, rounds, government maps and electoral systems.
+ * Colours come from the `--chart-*` roles in src/app/styles/charts.css.
+ */
+:root {
+  --power-line: 1.5px;
+  --power-dash: 3 3;
+  --power-readable: 0.7;
+  --seat-headroom: 44px;
+  --seat-between: 48px;
+  --rounds-names: 76px;
+  --rounds-names-wide: 140px;
+  --rounds-column: 40px;
+  --rounds-column-wide: 64px;
+  --rounds-width: 760px;
+  --rounds-band: 0.3;
+  --govmap-lane-width: 12px;
+  --govmap-elbow: 18px;
+  --govmap-arrow: 5px;
+  --ballots-bar-height: 32px;
+  --ballots-column-height: 104px;
+  --ballots-width: 640px;
+}
+
+.seat-chart,
+.rounds,
+.govmap,
+.ballots-flow {
+  container: chart / inline-size;
+  font-size: var(--chart-text);
+  line-height: var(--chart-text-line);
+}
+
+.power-narrow {
+  display: none;
+}
+
+/* ── Chambers ──────────────────────────────────────────────────────── */
+
+/* One seat has one size in every chamber of the figure: `--seat` pixels. */
+.seat-chart__chambers {
+  --seat: min(
+    var(--seat-max),
+    (100cqi - var(--wide-left) - var(--wide-right)) / var(--seats-widest)
+  );
+  display: grid;
+  column-gap: var(--seat-between);
+  justify-content: center;
+}
+
+.seat-chamber + .seat-chamber {
+  margin-top: var(--space-7);
+}
+
+.seat-chamber {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  min-width: 0;
+}
+
+.seat-chamber__name {
+  font-size: var(--text-15);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.seat-chamber__name > span {
+  margin-left: var(--space-2);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+.seat-chamber__stage {
+  align-self: end;
+  padding: var(--seat-headroom) var(--wide-right) 0 var(--wide-left);
+}
+
+.seat-chart__chambers[data-form="grid"] .seat-chamber__stage {
+  padding-bottom: var(--space-6);
+}
+
+.seat-chamber__drawing {
+  position: relative;
+  width: calc(var(--seat) * var(--seats-wide));
+  height: calc(var(--seat) * var(--seats-high));
+  margin-inline: auto;
+}
+
+.seat-chamber__drawing > svg {
+  display: block;
+  overflow: visible;
+}
+
+/* A bench is a short line as thick as it is deep: DEPTH in SeatChart.tsx. */
+.seat-bloc {
+  fill: none;
+  stroke: var(--chart-mark);
+  stroke-width: 0.8;
+}
+
+/* Fills the gaps between benches for the pointer, so a party reads as one block. */
+.seat-bloc__reach {
+  stroke: transparent;
+  stroke-width: 1.15;
+}
+
+/* A seat with no reported party is open; it never borrows a colour. */
+.seat-bloc--open {
+  stroke: var(--chart-axis);
+  stroke-width: var(--border-hairline);
+  pointer-events: all;
+}
+
+.seat-bloc--open,
+.seat-majority,
+.seat-bracket {
+  vector-effect: non-scaling-stroke;
+}
+
+.seat-majority,
+.seat-bracket {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: var(--chart-line);
+}
+
+.seat-bracket {
+  stroke-width: var(--power-line);
+}
+
+.seat-bracket--missing {
+  stroke-dasharray: var(--power-dash);
+}
+
+.seat-label {
+  position: absolute;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+}
+
+.seat-label[data-align="start"] {
+  transform: translate(var(--dx), calc(-50% + var(--dy)));
+}
+
+.seat-label[data-align="end"] {
+  transform: translate(calc(-100% + var(--dx)), calc(-50% + var(--dy)));
+}
+
+.seat-label--majority {
+  font-weight: var(--font-weight-semibold);
+  transform: translate(-50%, calc(-100% - var(--space-1)));
+}
+
+.seat-label[data-layout="narrow"] {
+  display: none;
+}
+
+/* The key of an open seat is square, like the seat. */
+.seat-chamber .chart-key[data-shape="ring"] {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-mark);
+}
+
+.chart-figure .seat-problem {
+  margin: 0;
+  max-width: var(--chart-text-width);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+@container chart (min-width: 840px) {
+  .seat-chart__chambers[data-count="2"] {
+    --seat: min(
+      var(--seat-max),
+      (100cqi - var(--seat-between) - var(--names-together)) / var(--seats-together)
+    );
+    grid-template-columns: auto auto;
+  }
+
+  .seat-chart__chambers[data-count="2"] > .seat-chamber {
+    margin-top: 0;
+  }
+
+  .seat-chart__chambers[data-count="2"] .seat-chamber__stage {
+    padding-inline: var(--own-left) var(--own-right);
+  }
+
+  .seat-chart__chambers[data-count="2"] .seat-chamber > .chart-legend {
+    width: 0;
+    min-width: 100%;
+  }
+}
+
+/* ── Two rounds ────────────────────────────────────────────────────── */
+.rounds__grid {
+  --rounds-room: var(--rounds-names-wide);
+  --rounds-bar: var(--rounds-column-wide);
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    calc(var(--rounds-room) + var(--space-5)) var(--rounds-bar) minmax(0, 1fr)
+    var(--rounds-bar) calc(var(--rounds-room) + var(--space-5));
+  max-width: var(--rounds-width);
+  margin-inline: auto;
+}
+
+.rounds__heads {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+
+.rounds__heads b {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/* Each heading ends flush with its own column. */
+.rounds__heads > :first-child {
+  grid-column: 1 / 3;
+  text-align: right;
+}
+
+.rounds__heads > :last-child {
+  grid-column: 4 / 6;
+}
+
+.rounds__plot > svg {
+  display: block;
+  overflow: visible;
+}
+
+.rounds__names {
+  position: relative;
+}
+
+/* The runoff column is drawn before its names. */
+.rounds__names[data-side="runoff"] {
+  order: 1;
+}
+
+.rounds__name {
+  position: absolute;
+  width: var(--rounds-room);
+  color: var(--color-text-primary);
+  transform: translateY(-50%);
+}
+
+.rounds__names[data-side="first"] > .rounds__name {
+  left: 0;
+  text-align: right;
+}
+
+.rounds__names[data-side="runoff"] > .rounds__name {
+  right: 0;
+}
+
+.rounds__name > b {
+  display: block;
+  font-size: var(--text-14);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rounds__name[data-elected] {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Both rounds of one candidate. */
+.rounds__band {
+  fill-opacity: var(--rounds-band);
+}
+
+.rounds__leaders {
+  position: absolute;
+  top: 0;
+  overflow: visible;
+}
+
+.rounds__names[data-side="first"] > .rounds__leaders {
+  right: 0;
+}
+
+.rounds__names[data-side="runoff"] > .rounds__leaders {
+  left: 0;
+}
+
+.rounds__leaders > line {
+  stroke: var(--chart-axis);
+}
+
+.rounds__half {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--rounds-room) + var(--space-5));
+  left: calc(var(--rounds-room) + var(--space-5));
+  border-top: var(--power-line) solid var(--color-text-primary);
+  pointer-events: none;
+}
+
+.rounds__half > span {
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  transform: translateX(-50%);
+}
+
+/* ── Government map ────────────────────────────────────────────────── */
+.govmap i {
+  font-style: normal;
+}
+
+.govmap-map > div {
+  position: relative;
+}
+
+.govmap-layer {
+  display: grid;
+}
+
+.govmap-layer > * {
+  grid-area: 1 / 1;
+}
+
+.govmap-cell {
+  display: grid;
+}
+
+.govmap-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: var(--border-hairline) solid var(--chart-axis);
+  border-top: var(--chart-gap) solid var(--color-text-primary);
+  background: var(--chart-surface);
+  color: var(--color-text-secondary);
+}
+
+.govmap-body__name {
+  font-size: var(--text-16);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+.govmap-body__fact {
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+
+.govmap-map .govmap-body[data-kind="electorate"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  padding-block: var(--space-3);
+}
+
+.govmap-body__chambers {
+  display: flex;
+  gap: var(--chart-gap);
+  margin-top: var(--space-3);
+}
+
+.govmap-body__chambers > div {
+  flex-basis: 0;
+  min-width: min-content;
+}
+
+.govmap-body__chambers b,
+.govmap-body__chambers span {
+  display: block;
+}
+
+.govmap-body__chambers b {
+  padding: var(--space-1) var(--space-3);
+  background: var(--chart-neutral);
+  font-weight: var(--font-weight-semibold);
+  color: var(--chart-surface);
+}
+
+.govmap-body__chambers span {
+  margin-top: var(--space-1);
+}
+
+.govmap-channel {
+  position: relative;
+}
+
+/* Each actor's lines sit in their own layer and cut the ones below. */
+.govmap-wire {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.govmap-track,
+.govmap-riser,
+.govmap-pass,
+.govmap-arrow,
+.govmap-rail {
+  border: 0 solid var(--chart-neutral);
+}
+
+.govmap-track {
+  position: absolute;
+  border-top-width: var(--power-line);
+}
+
+.govmap-riser {
+  position: absolute;
+  border-left-width: var(--power-line);
+}
+
+.govmap-track::before,
+.govmap-riser::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--chart-surface);
+}
+
+.govmap-track::before {
+  inset: calc(-1 * var(--power-line) - var(--chart-line) * 2) 0 calc(-1 * var(--chart-line) * 2);
+}
+
+.govmap-riser::before {
+  inset: 0 calc(-1 * var(--chart-line) * 2) 0 calc(-1 * var(--power-line) - var(--chart-line) * 2);
+}
+
+.govmap-pass {
+  width: 0;
+  border-left-width: var(--power-line);
+}
+
+.govmap-arrival {
+  position: relative;
+  padding: var(--space-1) var(--space-3) var(--space-4) var(--space-4);
+  text-wrap: pretty;
+}
+
+.govmap-arrival > b,
+.govmap-list__power > b {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.govmap-arrow {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-left-width: var(--power-line);
+}
+
+.govmap-arrow::after,
+.govmap-rail--in::after {
+  content: "";
+  position: absolute;
+  border: var(--govmap-arrow) solid transparent;
+}
+
+.govmap-arrow::after {
+  bottom: 0;
+  left: calc(var(--power-line) / -2 - var(--govmap-arrow));
+  border-bottom-width: 0;
+  border-top: calc(var(--govmap-arrow) * 1.6) solid var(--chart-neutral);
+}
+
+:is(.govmap-track, .govmap-riser, .govmap-pass, .govmap-rail)[data-active],
+.govmap-arrival[data-active] > .govmap-arrow {
+  border-color: var(--chart-selected);
+}
+
+.govmap-arrival[data-active] > .govmap-arrow::after {
+  border-top-color: var(--chart-selected);
+}
+
+.govmap-rail--in[data-active]::after {
+  border-left-color: var(--chart-selected);
+}
+
+/* While one body is read, the lines of the others step back. */
+.chart-stage[data-reading] :is(.govmap-track, .govmap-riser, .govmap-pass, .govmap-rail, .govmap-arrival > .govmap-arrow):not([data-active], [data-active] > *) {
+  opacity: var(--chart-dimmed);
+}
+
+.govmap-body[data-active] {
+  border-color: var(--chart-selected);
+}
+
+/* The same map as a column. Lanes run left of the text, nearest first. */
+.chart-figure .govmap-list {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-figure .govmap-list > li {
+  position: relative;
+  margin: 0;
+  padding-left: calc(var(--govmap-lanes) * var(--govmap-lane-width) + var(--govmap-elbow));
+}
+
+.govmap-list > li[data-row="body"]:not(:last-child) {
+  padding-bottom: var(--space-5);
+}
+
+.govmap-list__power {
+  padding: 0 0 var(--space-3) var(--space-3);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+
+.govmap-rail {
+  --govmap-turn: var(--space-3);
+  --govmap-x: calc((var(--govmap-lanes) - 1 - var(--govmap-lane)) * var(--govmap-lane-width));
+  position: absolute;
+  left: var(--govmap-x);
+}
+
+li[data-row="body"] .govmap-rail {
+  --govmap-turn: var(--space-6);
+}
+
+.govmap-rail--above {
+  top: 0;
+  height: var(--govmap-turn);
+  border-left-width: var(--power-line);
+}
+
+.govmap-rail--below {
+  top: var(--govmap-turn);
+  bottom: 0;
+  border-left-width: var(--power-line);
+}
+
+.govmap-rail--in,
+.govmap-rail--out {
+  top: var(--govmap-turn);
+  width: calc((var(--govmap-lane) + 1) * var(--govmap-lane-width) + var(--govmap-elbow) - var(--govmap-lane-width));
+  border-top-width: var(--power-line);
+}
+
+.govmap-rail--in::after {
+  top: calc(-1 * var(--power-line) / 2 - var(--govmap-arrow));
+  right: 0;
+  border-right-width: 0;
+  border-left: calc(var(--govmap-arrow) * 1.6) solid var(--chart-neutral);
+}
+
+@container chart (max-width: 639.98px) {
+  .govmap-map {
+    display: none;
+  }
+
+  .chart-figure .govmap-list {
+    display: block;
+  }
+}
+
+/* ── Votes to seats ────────────────────────────────────────────────── */
+.ballots-flow {
+  max-width: var(--ballots-width);
+}
+
+.ballots-flow i {
+  font-style: normal;
+}
+
+.ballots-flow__heading {
+  margin-block: var(--space-5) var(--space-2);
+  font-size: var(--text-13);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.ballots-flow__heading:first-child {
+  margin-top: 0;
+}
+
+.ballots-bar,
+.ballots-bar__part,
+.ballots-list__seats {
+  display: flex;
+  gap: var(--chart-gap);
+}
+
+.ballots-bar__part {
+  position: relative;
+  flex-basis: 0;
+  height: var(--ballots-bar-height);
+}
+
+.ballots-bar__part > i {
+  flex: 1;
+  background: var(--chart-mark);
+}
+
+.chart-label.ballots-ink {
+  top: 50%;
+  left: var(--space-3);
+  font-weight: var(--font-weight-semibold);
+  transform: translateY(-50%);
+}
+
+.ballots-districts {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ballots-district {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.ballots-district__columns {
+  display: flex;
+  gap: var(--border-hairline);
+  height: var(--ballots-column-height);
+  margin-bottom: var(--space-1);
+}
+
+.ballots-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--border-hairline);
+}
+
+.ballots-column > i {
+  flex-basis: 0;
+  background: var(--chart-mark);
+}
+
+.ballots-column > i[data-lost] {
+  background: color-mix(in oklab, var(--chart-mark) 30%, var(--chart-surface));
+}
+
+.ballots-districts[data-half]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--ballots-column-height) / 2);
+  border-top: var(--power-line) dashed var(--color-text-primary);
+}
+
+.ballots-tiers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.ballots-list {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.ballots-list__seats {
+  align-items: end;
+  height: var(--ballots-column-height);
+  margin-bottom: var(--space-1);
+}
+
+.ballots-list__seats > i {
+  position: relative;
+  flex: 1;
+  height: var(--ballots-bar-height);
+  background: var(--chart-mark);
+}
+
+.ballots-averages > div,
+.ballots-averages {
+  display: grid;
+  grid-template-columns: var(--space-6) repeat(4, 1fr);
+  gap: var(--chart-gap);
+}
+
+.ballots-averages > div {
+  grid-column: 1 / -1;
+}
+
+.ballots-averages span:not(.ballots-ink) {
+  align-self: center;
+  color: var(--color-text-primary);
+}
+
+.ballots-averages i {
+  position: relative;
+  height: var(--ballots-bar-height);
+  background: var(--chart-mark);
+}
+
+.ballots-averages i[data-lost] {
+  padding: var(--space-3);
+  background: none;
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-grid);
+}
+
+/* Names stay readable while another party or candidate is being read. */
+.chart-stage[data-reading][data-dim-others] :is(.seat-label, .rounds__name)[data-mark]:not([data-active]) {
+  opacity: var(--power-readable);
+}
+
+/* ── Narrow layout ─────────────────────────────────────────────────── */
+@container chart (max-width: 479.98px) {
+  .power-narrow {
+    display: inline;
+  }
+
+  .power-wide {
+    display: none;
+  }
+
+  .seat-chart__chambers {
+    --seat: min(
+      var(--seat-max),
+      (100cqi - var(--narrow-left) - var(--narrow-right)) / var(--seats-widest)
+    );
+  }
+
+  .seat-chamber__stage {
+    padding-inline: var(--narrow-left) var(--narrow-right);
+  }
+
+  .seat-label[data-layout="wide"] {
+    display: none;
+  }
+
+  .seat-label[data-layout="narrow"] {
+    display: block;
+  }
+
+  .rounds__grid {
+    --rounds-room: var(--rounds-names);
+    --rounds-bar: var(--rounds-column);
+  }
+}
+
+@media (forced-colors: active) {
+  .ballots-flow i,
+  .govmap-body__chambers b {
+    forced-color-adjust: none;
+  }
+}

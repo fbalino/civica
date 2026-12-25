@@ -1,0 +1,157 @@
+import { useId, type ReactNode } from "react";
+
+import { DataValueState } from "@/components/DataValueState";
+import { DataTable } from "@/components/editorial/DataTable";
+import type { DataValueStatus } from "@/lib/data/value-state";
+import { ChartArrival } from "./arrival";
+import { ChartReadout } from "./ChartReadout";
+import type { ChartMark } from "./ReadoutBubble";
+
+/** Everything the drawing shows, as cells. The first cell of a row names it. */
+export interface ChartTable {
+  columns: readonly { label: string; numeric?: boolean }[];
+  rows: readonly { id: string; cells: readonly ReactNode[] }[];
+}
+
+/** Why there is nothing to draw, in the site's data-state vocabulary. */
+export interface ChartAbsence {
+  status: Exclude<DataValueStatus, "observed" | "disputed">;
+  /** A sentence for readers: what is absent and why. */
+  reason: ReactNode;
+}
+
+/** What a caller writes for any figure. The forms add the drawing, its key, its limits and its table. */
+export interface FigureText {
+  id?: string;
+  /** The finding, as a sentence. For an absent chart, what it would show. */
+  title: string;
+  headingLevel?: 2 | 3 | 4;
+  /** What is plotted, in which unit, and how to read it. */
+  description: ReactNode;
+  /**
+   * Publisher, release and terms. Pass the caller's `<SourceDot>` and, where a
+   * number is Civica arithmetic, `<ValueOriginNote>`: the file that renders
+   * them stays the one registered for publisher attribution.
+   */
+  source: ReactNode;
+  /** Limits a reader must know: what is missing, left out or unnamed. */
+  notes?: ReactNode;
+  /**
+   * When the drawing builds itself. `in-view`, the default, is the first time
+   * it scrolls into sight. Use `on-load` for the figure a page opens with.
+   */
+  arrival?: "in-view" | "on-load";
+}
+
+interface DrawnFigure {
+  legend?: ReactNode;
+  /** The full text equivalent, or a link to one already on the page. */
+  table: ChartTable | { href: string; label: string };
+  /** What a reader can point at, in reading order. Omit for a static chart. */
+  marks?: readonly ChartMark[];
+  /** Id of the mark the keyboard starts from, when the figure is about one. */
+  startAt?: string;
+  /** Fade everything else while one mark is read. For parts of a whole and dense dots. */
+  dimOthers?: boolean;
+  /**
+   * What belongs to the figure and has no place on its axes, such as people
+   * without a start date. It stands under the drawing, out of the pointer's way.
+   */
+  offChart?: ReactNode;
+  /** The children bring their own `ChartReadout`, because readers can change what is drawn. */
+  ownStage?: boolean;
+  children: ReactNode;
+  absence?: undefined;
+}
+
+interface AbsentFigure {
+  absence: ChartAbsence;
+  children?: undefined;
+}
+
+export type ChartFigureProps = FigureText & (DrawnFigure | AbsentFigure);
+
+/**
+ * The frame every chart lives in: finding, explanation, drawing, source and
+ * table. It also carries the one interaction all charts share, so a form only
+ * draws marks and lists them.
+ */
+export function ChartFigure(props: ChartFigureProps) {
+  const { id, title, headingLevel = 3, description, source, notes, arrival } = props;
+  const base = useId();
+  const titleId = `${base}title`;
+  const Heading = `h${headingLevel}` as const;
+  const onLoad = arrival === "on-load";
+  return (
+    <figure className="chart-figure" id={id} aria-labelledby={titleId}>
+      <Heading className="chart-figure__title" id={titleId}>{title}</Heading>
+      <div className="chart-figure__description">{description}</div>
+      {props.absence ? (
+        <Absence {...props.absence} />
+      ) : (
+        <>
+          {props.legend}
+          {props.ownStage ? (
+            props.children
+          ) : props.marks && props.marks.length > 0 ? (
+            <ChartReadout label={title} marks={props.marks} startAt={props.startAt} dimOthers={props.dimOthers} onLoad={onLoad}>
+              {props.children}
+            </ChartReadout>
+          ) : (
+            <ChartArrival className="chart-stage" onLoad={onLoad}>{props.children}</ChartArrival>
+          )}
+          {props.offChart ? <div className="chart-figure__off">{props.offChart}</div> : null}
+        </>
+      )}
+      {notes ? <div className="chart-figure__notes">{notes}</div> : null}
+      <figcaption className="chart-figure__source">{source}</figcaption>
+      {props.absence ? null : "href" in props.table ? (
+        <div className="chart-figure__table-link">
+          <a href={props.table.href}>{props.table.label}</a>
+        </div>
+      ) : (
+        <TableEquivalent table={props.table} labelledBy={titleId} />
+      )}
+    </figure>
+  );
+}
+
+function Absence({ status, reason }: ChartAbsence) {
+  return (
+    <div className="chart-absence">
+      <DataValueState status={status} />
+      <div className="chart-absence__reason">{reason}</div>
+    </div>
+  );
+}
+
+function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy: string }) {
+  const align = (column: number) => (table.columns[column]?.numeric ? "" : undefined);
+  return (
+    <details className="chart-figure__table">
+      <summary>Show this chart as a table</summary>
+      <DataTable aria-labelledby={labelledBy}>
+        <thead>
+          <tr>
+            {table.columns.map((column, i) => (
+              <th key={i} scope="col" data-numeric={align(i)}>{column.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr key={row.id}>
+              {row.cells.map((cell, i) =>
+                i === 0 ? (
+                  <th key={i} scope="row">{cell}</th>
+                ) : (
+                  <td key={i} data-numeric={align(i)}>{cell}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </DataTable>
+    </details>
+  );
+}

@@ -1,0 +1,39 @@
+/* Two columns when there is room: specimens then show the kit at two widths. */
+.chart-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-8) var(--space-8);
+  align-items: start;
+  margin-top: var(--space-6);
+}
+
+.chart-gallery__wide {
+  grid-column: 1 / -1;
+}
+
+.chart-gallery .chart-gallery__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-gallery__swatches > li {
+  margin: 0;
+  width: 72px;
+  height: 48px;
+  background: var(--swatch);
+}
+
+.chart-gallery .chart-gallery__caption {
+  margin-top: var(--space-4);
+  font-size: var(--text-13);
+}
+
+.chart-gallery td[data-numeric],
+.chart-gallery th[data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

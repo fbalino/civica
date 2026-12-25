@@ -37,10 +37,13 @@ const KEYBOARD_ROLES = new Set([
  * These graphics are intentionally pointer-enhanced, never the only control:
  * the Atlas owns a synchronized native country list and MetricStripPlot owns
  * one labelled, keyboard-operable container that moves between its circles.
+ * The chart kit's MapStage is one labelled tab stop with arrow keys, first
+ * letters and Enter, and its MapExplorer has a native country picker.
  */
 const KEYBOARD_EQUIVALENT_GRAPHICS = new Set([
   "src/components/atlas/AtlasWorldMap.tsx:path",
   "src/components/outcomes/MetricStripPlot.tsx:circle",
+  "src/components/charts/world/MapStage.tsx:div",
 ]);
 
 function jsxAttribute(

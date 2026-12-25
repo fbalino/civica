@@ -1,0 +1,638 @@
+/*
+ * World charts. Colours are the kit's `--chart-*` roles; the ones below only
+ * say how plain land is drawn. MapStage sets the `--world-*` numbers.
+ */
+:root,
+[data-theme="dark"] {
+  /* A country the map speaks about, with nothing to colour. */
+  --world-land: color-mix(in oklab, var(--chart-context) 38%, var(--chart-surface));
+  /* Land the map says nothing about. */
+  --world-quiet: color-mix(in oklab, var(--chart-context) 13%, var(--chart-surface));
+  --world-full: color-mix(in oklab, var(--chart-missing) 65%, var(--chart-surface));
+  --world-marker: 8px;
+  --world-side: 280px;
+  --world-dim: 0.16;
+  --world-fade: 32px;
+  --world-border: 0.75;
+  --world-ring: 3;
+  --world-ring-selected: 5;
+  /* Coasts, so that a pale class still stands off the page. */
+  --world-coast: drop-shadow(0 0 0.5px var(--chart-axis));
+  --world-key-row: 40px;
+  --world-key-columns: minmax(0, 1fr) 3ch 4rem;
+  --world-cell: 40px;
+  --world-cell-narrow: 36px;
+  --world-cell-min: 28px;
+  --world-group-column: 12rem;
+  --world-field-column: 5.5rem;
+  --world-contest-column: 18rem;
+  --world-year-column: 10rem;
+  --world-list-column: 14rem;
+  --world-reading-row: 1.5rem;
+}
+
+/* ── Map and its panels ────────────────────────────────────────────── */
+.world {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.world__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-5);
+  min-width: 0;
+}
+
+/* A control wider than a phone slides under the finger. */
+.world-strip {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.world-strip > .segmented > .segmented__item {
+  white-space: nowrap;
+}
+
+.world-strip > .segmented > .segmented__item:focus-visible {
+  outline-offset: calc(-1 * var(--space-2));
+}
+
+.world:not([data-interactive]) :is(.world-strip, .world-finder) {
+  visibility: hidden;
+}
+
+.world__map,
+.world__key,
+.world__reading {
+  min-width: 0;
+}
+
+.world-pane {
+  position: relative;
+  container: world / inline-size;
+}
+
+.world-scroller:focus-visible {
+  outline: none;
+}
+
+/* On the pane, because the scroller fades at its edges and would fade the ring too. */
+.world-pane:has(> .world-scroller:focus-visible) {
+  outline: var(--chart-line) solid var(--color-accent);
+  outline-offset: var(--space-3);
+}
+
+/* The same arithmetic as `canvasWidth` in layout.ts. */
+.world-scroller {
+  --world-w: max(var(--world-min), 100cqi);
+  --world-h: calc(var(--world-w) / var(--world-aspect));
+  position: relative;
+  height: var(--world-h);
+  overflow: hidden;
+}
+
+.world-scroller[data-view="world"] {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.world-canvas {
+  --world-canvas: min(calc(var(--world-fit-w) * 100cqi), calc(var(--world-fit-h) * var(--world-h)));
+  position: absolute;
+  top: calc(var(--world-h) / 2 - var(--world-cy) * var(--world-canvas) / var(--world-aspect));
+  left: calc(50cqi - var(--world-cx) * var(--world-canvas));
+  width: var(--world-canvas);
+  aspect-ratio: var(--world-aspect);
+}
+
+.world-scroller[data-view="world"] > .world-canvas {
+  --world-canvas: var(--world-w);
+  top: 0;
+  left: 0;
+}
+
+.world-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+:is(.world-pane[data-hidden-before] > .world-scroller, .world-strip[data-hidden-before]) {
+  mask-image: linear-gradient(to right, transparent, black var(--world-fade));
+}
+
+:is(.world-pane[data-hidden-after] > .world-scroller, .world-strip[data-hidden-after]) {
+  mask-image: linear-gradient(to left, transparent, black var(--world-fade));
+}
+
+:is(.world-pane[data-hidden-before][data-hidden-after] > .world-scroller, .world-strip[data-hidden-before][data-hidden-after]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--world-fade) calc(100% - var(--world-fade)),
+    transparent
+  );
+}
+
+.world-graticule {
+  fill: none;
+  stroke: var(--chart-grid);
+  stroke-width: var(--border-hairline);
+  pointer-events: none;
+}
+
+.world-quiet {
+  fill: var(--world-quiet);
+  stroke: var(--chart-surface);
+  stroke-width: var(--world-border);
+  pointer-events: none;
+}
+
+.world-countries {
+  fill: var(--world-land);
+  stroke: var(--chart-surface);
+  stroke-width: var(--world-border);
+  stroke-linejoin: round;
+  filter: var(--world-coast);
+}
+
+[data-interactive] :is(.world-countries, .world-marker) {
+  cursor: pointer;
+}
+
+.world [data-dim] {
+  opacity: var(--world-dim);
+}
+
+/* A name on faded land would be a ghost. */
+.world-names > [data-dim] {
+  opacity: 0;
+}
+
+.world-outline {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: var(--world-ring);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.world-outline[data-selected] {
+  stroke: var(--chart-selected);
+  stroke-width: var(--world-ring-selected);
+}
+
+.world-lifted {
+  fill: var(--world-land);
+  pointer-events: none;
+}
+
+.world-names {
+  pointer-events: none;
+}
+
+.world-names > [data-hatched] > .chart-label {
+  padding-inline: var(--space-1);
+  background: color-mix(in oklab, var(--chart-surface) 80%, transparent);
+}
+
+.world-marker {
+  position: absolute;
+  width: var(--world-marker);
+  height: var(--world-marker);
+  border: var(--border-hairline) solid var(--chart-surface);
+  border-radius: var(--radius-full);
+  background: var(--chart-mark);
+  transform: translate(calc(-50% + var(--world-dx)), calc(-50% + var(--world-dy)));
+}
+
+.world-marker[data-fill="land"] {
+  background: var(--world-land);
+}
+
+.world-marker[data-fill="hatch"] {
+  background: var(--chart-missing);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-missing-line);
+}
+
+.world-marker[data-active] {
+  z-index: var(--z-base);
+  outline: var(--chart-line) solid var(--color-text-primary);
+}
+
+.world-marker[data-active="selected"] {
+  outline: var(--chart-line) solid var(--chart-selected);
+}
+
+/* ── Key ───────────────────────────────────────────────────────────── */
+.world .chart-key[data-shape="outlined"] {
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-axis);
+}
+
+.world-key__others {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.world-key__title {
+  font-size: var(--text-13);
+  color: var(--color-text-secondary);
+}
+
+.chart-figure .world-key {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-figure .world-key > li {
+  margin: 0;
+  border-bottom: var(--border-hairline) solid var(--chart-grid);
+}
+
+.world-key button {
+  display: grid;
+  grid-template-columns: var(--chart-key) var(--world-key-columns);
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--world-key-row);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.world-key button:disabled {
+  cursor: default;
+}
+
+.world-key button:focus-visible {
+  outline: var(--chart-line) solid var(--color-accent);
+  outline-offset: 0;
+}
+
+.world-key button[aria-pressed="true"] .world-key__name {
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.world-key__count,
+.world-key__total {
+  font-variant-numeric: tabular-nums;
+}
+
+.world-key__count {
+  text-align: right;
+}
+
+.world-key__bar {
+  width: calc(var(--world-share) * 100%);
+  height: var(--chart-key);
+  background: var(--chart-mark);
+}
+
+.world-key__bar[data-shape="hatch"] {
+  background: var(--chart-hatch);
+}
+
+.world-key__total {
+  display: grid;
+  grid-template-columns: var(--world-key-columns);
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+}
+
+.world-key__total > :last-child {
+  text-align: right;
+}
+
+/* ── Reading one country ───────────────────────────────────────────── */
+.world-finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.world-finder > select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.world-reading {
+  /* A name and its rows, so that selecting a country moves nothing below. */
+  min-height: calc((var(--world-rows) + 1.3) * var(--world-reading-row));
+  margin-top: var(--space-4);
+}
+
+.chart-figure .world-reading p {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: inherit;
+}
+
+.world-reading__name {
+  font-size: var(--text-16);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.world-reading dl {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+}
+
+.world-reading dl > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.world-reading dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.chart-figure .world-coverage {
+  margin: 0 0 var(--space-2);
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/* ── What is missing ───────────────────────────────────────────────── */
+.world-matrix {
+  display: grid;
+  grid-template-columns: fit-content(var(--world-group-column)) repeat(var(--world-fields), minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.world-matrix__field {
+  grid-row: 1;
+  grid-column: var(--world-at);
+  align-self: end;
+  padding: 0 var(--space-1) var(--space-2);
+  font-size: var(--chart-text);
+  line-height: var(--chart-text-line);
+  text-align: center;
+  hyphens: auto;
+}
+
+.world-matrix__group {
+  grid-row: var(--world-at);
+  grid-column: 1;
+  align-self: center;
+  padding-right: var(--space-4);
+  color: var(--color-text-primary);
+}
+
+.world-matrix__group > [data-short] {
+  display: none;
+}
+
+.world-matrix__size,
+.world-soft {
+  color: var(--color-text-secondary);
+}
+
+.world-matrix__cell {
+  position: relative;
+  grid-row: var(--world-row);
+  grid-column: var(--world-column);
+  height: var(--world-cell);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Under the number, which is there before it. */
+.world-matrix__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--chart-mark);
+}
+
+.world-matrix__cell[data-step="0"] > .world-matrix__fill {
+  background: var(--world-full);
+}
+
+.world-matrix__cell[data-active] {
+  outline: var(--chart-line) solid var(--color-text-primary);
+}
+
+/* ── Calendar ──────────────────────────────────────────────────────── */
+.world-years {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.world-years + .world-years {
+  margin-top: var(--space-6);
+}
+
+.world-other-date {
+  stroke: var(--chart-neutral);
+  stroke-width: var(--chart-line);
+}
+
+.world-years__title {
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) solid var(--chart-grid);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.world-year__name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-figure :is(.world-year ul, .world-doubts) {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-figure :is(.world-year, .world-doubts) li {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.chart-figure .world-doubts {
+  max-width: var(--chart-note-width);
+  margin-top: 0;
+}
+
+.world-year li {
+  break-inside: avoid;
+}
+
+/* ── Motion and layouts ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .world-canvas {
+    transition:
+      width var(--chart-slow) var(--chart-ease-in-out),
+      top var(--chart-slow) var(--chart-ease-in-out),
+      left var(--chart-slow) var(--chart-ease-in-out);
+  }
+
+  .world-names > span {
+    transition: opacity var(--chart-base) var(--chart-ease-out);
+  }
+
+  /* From one layer's colour to the next, country by country. */
+  .world-countries > use,
+  .world-marker {
+    transition:
+      opacity var(--chart-base) var(--chart-ease-out),
+      fill var(--chart-slow) var(--chart-ease-out),
+      background-color var(--chart-slow) var(--chart-ease-out);
+  }
+
+  .world-key__bar {
+    transition: width var(--chart-slow) var(--chart-ease-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .world-marker,
+  .world-key__bar,
+  .world-matrix__fill {
+    forced-color-adjust: none;
+  }
+}
+
+@container world (max-width: 479.98px) {
+  .world-canvas [data-tiers]:not([data-tiers~="narrow"]) {
+    display: none;
+  }
+}
+
+@container world (min-width: 480px) and (max-width: 839.98px) {
+  .world-canvas [data-tiers]:not([data-tiers~="wide"]) {
+    display: none;
+  }
+}
+
+@container world (min-width: 840px) {
+  .world-canvas [data-tiers]:not([data-tiers~="roomy"]) {
+    display: none;
+  }
+}
+
+/* The figure is a `chart` container. */
+@container chart (min-width: 960px) {
+  .world {
+    grid-template-columns: minmax(0, 1fr) var(--world-side);
+    column-gap: var(--space-7);
+  }
+
+  .world__bar {
+    grid-column: 1 / -1;
+  }
+
+  .world__key {
+    grid-row: 2 / 4;
+    grid-column: 2;
+  }
+}
+
+@container chart (min-width: 620px) {
+  .world__reading {
+    display: grid;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .world-reading {
+    margin-top: var(--space-2);
+  }
+
+  .world-calendar .chart-rows__grid {
+    --chart-names: var(--world-contest-column);
+  }
+
+  .world-year {
+    display: grid;
+    grid-template-columns: var(--world-year-column) minmax(0, 1fr);
+  }
+
+  .chart-figure .world-year > ul {
+    columns: var(--world-list-column);
+    margin: 0;
+  }
+}
+
+@container chart (max-width: 619.98px) {
+  .world-matrix {
+    grid-template-columns: minmax(var(--world-field-column), 1fr) repeat(var(--world-groups), minmax(max-content, 1fr));
+  }
+
+  .world-matrix__field {
+    grid-row: var(--world-at);
+    grid-column: 1;
+    align-self: center;
+    padding: 0 var(--space-3) 0 0;
+    color: var(--color-text-primary);
+    text-align: left;
+  }
+
+  .world-matrix__group {
+    grid-row: 1;
+    grid-column: var(--world-at);
+    align-self: end;
+    padding: 0 var(--space-1) var(--space-2);
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    text-align: center;
+  }
+
+  .world-matrix__group > [data-short] {
+    display: inline;
+  }
+
+  .world-matrix__group > [data-full] {
+    display: none;
+  }
+
+  .world-matrix__size {
+    display: block;
+  }
+
+  .world-matrix__cell {
+    grid-row: var(--world-column);
+    grid-column: var(--world-row);
+    min-width: var(--world-cell-min);
+    height: var(--world-cell-narrow);
+  }
+}
+
+/* Too narrow for the heads side by side: stand them up. */
+@container chart (max-width: 339.98px) {
+  .world-matrix__group {
+    justify-self: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding: var(--space-2) 0 0;
+  }
+
+  .world-matrix__size {
+    display: inline;
+  }
+}

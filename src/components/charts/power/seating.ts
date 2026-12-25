@@ -1,0 +1,192 @@
+import { CHART_TEXT, estimateTextWidth, hemicycleLayout, LAYOUT_WIDTH, round2 } from "@/lib/charts";
+import type { Bloc } from "./chamber";
+
+export type SeatForm = "hemicycle" | "grid";
+
+/** A chamber drawn in seat widths. One seat is one unit wide in every chamber and form. */
+export interface Seating {
+  width: number;
+  height: number;
+  /** In reading order, left to right. `angle` is the seat's turn from upright, in degrees. */
+  seats: { x: number; y: number; angle: number }[];
+  /** Where a majority is complete, right after the last seat it needs: a tick above the arc, or a full line through a grid. Null for a single seat. */
+  majority: { d: string; label: { x: number; y: number } } | null;
+  /** Room inside the arc, in units. Null for a grid. */
+  hollow: { cx: number; cy: number; radius: number } | null;
+}
+
+const TICK = 0.55;
+
+export function seating(total: number, form: SeatForm): Seating {
+  return form === "grid" ? gridSeating(total) : arcSeating(total);
+}
+
+function arcSeating(total: number): Seating {
+  const layout = hemicycleLayout(total);
+  const cx = layout.width / 2;
+  const cy = cx;
+  const polar = ({ x, y }: { x: number; y: number }) => ({ radius: Math.hypot(x - cx, cy - y), angle: Math.atan2(Math.max(0, cy - y), x - cx) });
+  const at = (radius: number, angle: number) => ({ x: round2(cx + Math.cos(angle) * radius), y: round2(cy - Math.sin(angle) * radius) });
+  let majority: Seating["majority"] = null;
+  if (layout.majority) {
+    const { radius, angle } = polar(layout.majority.top);
+    const [foot, head] = [at(radius, angle), at(radius + TICK, angle)];
+    majority = { d: `M${foot.x} ${foot.y}L${head.x} ${head.y}`, label: head };
+  }
+  const radii = layout.seats.map((seat) => polar(seat).radius);
+  return {
+    width: layout.width,
+    height: layout.height,
+    seats: layout.seats.map(({ x, y }) => ({ x, y, angle: round2(90 - (polar({ x, y }).angle * 180) / Math.PI) })),
+    majority,
+    hollow: { cx, cy, radius: round2(Math.max(0, Math.min(...radii) - 0.5)) },
+  };
+}
+
+/** Rows of seats filled top to bottom, then left to right, so each party is one block. */
+function gridSeating(total: number): Seating {
+  const rows = Math.max(1, Math.min(total, Math.round(Math.sqrt(total / 2.6))));
+  const columns = Math.ceil(total / rows);
+  const cell = (i: number) => ({ column: Math.floor(i / rows), row: i % rows });
+  const seats = Array.from({ length: total }, (_, i) => {
+    const { column, row } = cell(i);
+    return { x: column + 0.5, y: row + 0.5, angle: 0 };
+  });
+  let majority: Seating["majority"] = null;
+  if (total > 1) {
+    const { column, row } = cell(Math.floor(total / 2) + 1);
+    const d =
+      row === 0
+        ? `M${column} ${-TICK}V${rows}`
+        : `M${column + 1} ${-TICK}V${row}H${column}V${rows}`;
+    majority = { d, label: { x: row === 0 ? column : column + 1, y: -TICK } };
+  }
+  return { width: columns, height: rows, seats, majority, hollow: null };
+}
+
+/** Where a bloc's name wants to be: just outside its seats, reading away from them. */
+interface LabelSpot {
+  /** In units of the seating. */
+  x: number;
+  y: number;
+  /** Pixels to move outward, so that text clears the seats at any size. */
+  dx: number;
+  dy: number;
+  align: "start" | "center" | "end";
+}
+
+export interface BlocLabel extends LabelSpot {
+  id: string;
+  text: string;
+}
+
+export interface BlocLabels {
+  labels: BlocLabel[];
+  /** Room the names need left and right of the drawing, in pixels. */
+  left: number;
+  right: number;
+}
+
+const SIDE = { narrow: 50, wide: 132 } as const;
+const GAP = 6;
+/** Where along its bloc a name may stand, best first. */
+const ALONG = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
+
+/**
+ * Names the blocs around a drawing, largest first, and leaves out the ones
+ * that would touch another name, the majority label or the edge of the page.
+ * `unit` is the smallest number of pixels a seat can get in this layout; more
+ * room only moves names further apart. Every bloc is also in the legend, so a
+ * name left out here is never lost.
+ */
+export function placeBlocLabels(
+  plan: Seating,
+  blocs: readonly Bloc[],
+  options: { layout: "narrow" | "wide"; unit: number; majorityText: string },
+): BlocLabels {
+  const { layout, unit, majorityText } = options;
+  const taken: Box[] = plan.majority ? [boxOf({ ...plan.majority.label, dx: 0, dy: -CHART_TEXT.line / 2 - 2, align: "center" }, majorityText, unit)] : [];
+  const placed: BlocLabel[] = [];
+  let [left, right] = [0, 0];
+  let first = 0;
+  const blocks = blocs.map((bloc) => ({ bloc, seats: plan.seats.slice(first, (first += bloc.seats)) }));
+  const tryAt = (id: string, text: string, spot: LabelSpot): boolean => {
+    const box = boxOf(spot, text, unit);
+    const need = { left: Math.max(0, -box.left), right: Math.max(0, box.right - plan.width * unit) };
+    if (need.left > SIDE[layout] || need.right > SIDE[layout]) return false;
+    if (taken.some((other) => box.left < other.right + GAP && other.left < box.right + GAP && box.top < other.bottom && other.top < box.bottom)) return false;
+    taken.push(box);
+    placed.push({ id, text, ...spot });
+    left = Math.max(left, Math.ceil(need.left));
+    right = Math.max(right, Math.ceil(need.right));
+    return true;
+  };
+  for (const { bloc, seats } of blocks.filter(({ bloc: { kind } }) => kind !== "unattributed").sort((a, b) => b.bloc.seats - a.bloc.seats)) {
+    const short = [bloc.short, bloc.seats].filter(Boolean).join(" ");
+    const texts = layout === "narrow" ? [short] : [`${bloc.name} ${bloc.seats}`, ...(bloc.short ? [short] : [])];
+    texts.some((text) => ALONG.some((share) => tryAt(bloc.id, text, spotFor(plan, seats, share))));
+  }
+  return { labels: placed, left, right };
+}
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function boxOf({ x, y, dx, dy, align }: LabelSpot, text: string, unit: number): Box {
+  const size = estimateTextWidth(text);
+  const left = x * unit + dx - (align === "start" ? 0 : align === "end" ? size : size / 2);
+  const middle = y * unit + dy;
+  return { left, right: left + size, top: middle - CHART_TEXT.line / 2, bottom: middle + CHART_TEXT.line / 2 };
+}
+
+function spotFor({ hollow, width, height }: Seating, seats: Seating["seats"], share: number): LabelSpot {
+  const [first, last] = [seats[0], seats[seats.length - 1]];
+  if (!hollow) return { x: round2(first.x + (last.x - first.x) * share), y: height, dx: 0, dy: CHART_TEXT.line / 2 + 4, align: "center" };
+  const turn = (first.angle + (last.angle - first.angle) * share) * (Math.PI / 180);
+  const [out, up] = [Math.sin(turn), Math.cos(turn)];
+  const reach = width / 2;
+  return {
+    x: round2(hollow.cx + out * reach),
+    y: round2(hollow.cy - up * reach),
+    dx: Math.round(out * 6),
+    dy: -Math.round(up * (6 + CHART_TEXT.line / 2)),
+    align: Math.abs(out) < 0.05 ? "center" : out < 0 ? "end" : "start",
+  };
+}
+
+/** Pixels one seat may take at most, so that a small chamber does not become a poster. */
+export const SEAT_MAX = 34;
+const BETWEEN = 48;
+
+export interface ChamberPlan {
+  plan: Seating;
+  narrow: BlocLabels;
+  wide: BlocLabels;
+}
+
+/**
+ * Sizes chambers together: one seat has the same size in all of them, stacked
+ * or side by side, so a larger chamber looks larger.
+ */
+export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string }[], form: SeatForm): ChamberPlan[] {
+  const plans = chambers.map(({ total }) => seating(total, form));
+  const widest = Math.max(...plans.map(({ width }) => width));
+  const together = plans.reduce((sum, { width }) => sum + width, 0);
+  const cap = (unit: number) => Math.min(SEAT_MAX, Math.max(1, unit));
+  const narrow = cap((LAYOUT_WIDTH.narrow - 2 * SIDE.narrow) / widest);
+  const stacked = (LAYOUT_WIDTH.wide - 2 * SIDE.wide) / widest;
+  const beside = (LAYOUT_WIDTH.roomy - BETWEEN * (plans.length - 1) - 2 * SIDE.wide * plans.length) / together;
+  const wide = cap(plans.length > 1 ? Math.min(stacked, beside) : stacked);
+  return plans.map((plan, i) => {
+    const { blocs, majorityText } = chambers[i];
+    return {
+      plan,
+      narrow: placeBlocLabels(plan, blocs, { layout: "narrow", unit: narrow, majorityText }),
+      wide: placeBlocLabels(plan, blocs, { layout: "wide", unit: wide, majorityText }),
+    };
+  });
+}
