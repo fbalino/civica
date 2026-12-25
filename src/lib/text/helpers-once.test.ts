@@ -34,6 +34,7 @@ test("the helpers keep the rest of the text and group thousands", () => {
   assert.equal(capital("élysée Palace"), "Élysée Palace");
   assert.equal(capital(""), "");
   assert.equal(lowerFirst("Term over, per CIA"), "term over, per CIA");
+  assert.equal(lowerFirst("UN projection made in 2024"), "UN projection made in 2024");
   assert.equal(plural(1, "vote"), "1 vote");
   assert.equal(plural(1204, "country", "countries"), "1,204 countries");
 });

@@ -273,6 +273,12 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
     const callout = (person: DatedHolder) => ({ key: person.id, at: middleOf((pileOf.get(person.id) as YearPile).year), label: shortName(person) });
     const { top, labels } = placeCallouts(longest.map(callout), width, stacks, chosen && !longest.includes(chosen) ? callout(chosen) : undefined);
     const height = smaller ? smaller.height * GROWTH : Math.max(top, ...stacks.map((stack) => stack.top));
+    // Two counts beside each other at one height need a wide figure. On a narrower one the highest keep theirs.
+    const kept: number[] = [];
+    for (const { year, count } of counts.toSorted((a, b) => b.count - a.count || b.year - a.year)) {
+      const beside = counts.some((other) => kept.includes(other.year) && Math.abs(other.year - year) === 1 && Math.abs(topOf(other.count) - topOf(count)) < LINE);
+      if (!beside) kept.push(year);
+    }
     /** From pixels over the foot of the plot to its own units. */
     const units = (pixels: number) => round2(100 - (pixels / height) * 100);
     return {
@@ -283,8 +289,7 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
       spare: Math.floor(height - Math.max(top, ...stacks.map((stack) => stack.top))),
       step: across === 2 ? step / 2 : 0,
       y: ({ row }: YearPile) => units((Math.floor(row / across) + 0.5) * step),
-      // Two counts beside each other at one height need a wide figure: on a narrower one the higher year keeps its own.
-      counts: counts.map(({ year, count }) => ({ year, count, y: units(topOf(count) + LINE / 2), crowded: counts.some((other) => Math.abs(other.year - year) === 1 && Math.abs(topOf(other.count) - topOf(count)) < LINE && (other.count > count || (other.count === count && other.year > year))) })),
+      counts: counts.map(({ year, count }) => ({ year, count, y: units(topOf(count) + LINE / 2), crowded: !kept.includes(year) })),
       names: labels.filter(({ bottom }) => bottom + LINE <= height).map((label) => ({ ...label, y: units(label.bottom + LINE / 2), head: units(label.bottom + LINE - 2) })),
     };
   };

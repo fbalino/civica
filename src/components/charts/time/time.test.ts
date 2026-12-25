@@ -437,6 +437,8 @@ test("the overview counts the years its title counts from, and folds a long list
   assert.deepEqual(strong.sort(), ["r0", "r1", "r2", "r3", "r4"]);
   assert.deepEqual([...html.matchAll(/<strong>(\d+)<\/strong>/g)].map(([, count]) => count).slice(0, 2), ["2", "3"]);
   assert.match(textOf(html), /9 more have no start date on record Missing 0 Missing 1 /);
+  // Two and three dots stand at almost one height: below a wide figure only the higher year prints its count.
+  assert.deepEqual([...html.matchAll(/tenure-overview__crowded"><span[^>]*><strong>(\d+)</g)].map(([, count]) => count), ["2", "2", "2"]);
   // The key says what the stronger dots are.
   assert.match(textOf(html), /Took office in 2024 or later Earlier/);
 });
