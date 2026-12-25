@@ -5,7 +5,7 @@
 import "@/components/charts";
 import "./time.css";
 
-export { ChangeDumbbell, ChangeSlope } from "./Change";
+export { ChangeDumbbell } from "./Change";
 export { EventSteps } from "./EventSteps";
 export { EventTrajectories, peakOf, type EventTrajectoriesProps } from "./EventTrajectories";
 export { IndicatorPanels, type IndicatorPanel } from "./IndicatorPanels";

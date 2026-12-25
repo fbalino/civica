@@ -17,7 +17,6 @@
     font-size: var(--text-18);
     font-weight: var(--weight-head);
     line-height: var(--lead-snug);
-    font-variant-numeric: tabular-nums;
   }
 
   .stat-pair[data-missing] > dd:not(.stat-pair__note) {

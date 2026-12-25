@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { Breadcrumbs, type Crumb } from "@/components/editorial/Breadcrumbs";
-import { posterLines } from "@/lib/text/poster";
+import { posterEdge, posterLines } from "@/lib/text/poster";
 import { ClassMark } from "./ClassMark";
 import "./country-masthead.css";
 
@@ -38,7 +38,7 @@ export function CountryMasthead({ name, breadcrumbs, classed, summary, children,
       <div className="masthead__name">
         <Name style={{ "--name-ems": ems, "--name-lines": lines.length } as CSSProperties}>
           {lines.map((line, i) => (
-            <span key={line}>
+            <span key={line} style={{ "--poster-edge": `${posterEdge(line)}em` } as CSSProperties}>
               {line}
               {i < lines.length - 1 ? " " : null}
             </span>

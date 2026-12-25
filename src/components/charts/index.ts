@@ -6,7 +6,7 @@ import "./charts.css";
 
 export { ChartArrival } from "./arrival";
 export { ChartFigure, type ChartAbsence, type ChartTable, type FigureText } from "./ChartFigure";
-export { Legend, type LegendItem } from "./Legend";
+export { ChartKey, Legend, type LegendItem } from "./Legend";
 export {
   PlotAnchor,
   PlotArea,

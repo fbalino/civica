@@ -1,6 +1,7 @@
 import "./ignore-css";
 
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { createElement as h, type ReactElement } from "react";
@@ -9,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SourceDot } from "@/components/SourceDot";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import { linearScale, timeScale } from "@/lib/charts";
-import { ChartFigure, Legend, Plot, PlotAnchor, PlotBar, PlotDot, PlotLabel, PlotLine, RowPlot } from ".";
+import { ChartFigure, ChartKey, Legend, Plot, PlotAnchor, PlotBar, PlotDot, PlotLabel, PlotLine, RowPlot } from ".";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
 const x = linearScale({ domain: [0, 10] });
@@ -141,4 +142,19 @@ test("the legend names every color in words", () => {
   assert.match(html, /Broad Front/);
   assert.match(html, />48</);
   assert.match(html, /No data/);
+});
+
+test("ChartKey is the one place that draws a key, and gives a pale color its edge", () => {
+  const drawn = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".tsx"))
+    .filter((file) => /className=["'{`][^>]*\bchart-key\b/.test(readFileSync(`src/${file}`, "utf8")));
+  assert.deepEqual(drawn, ["components/charts/Legend.tsx"]);
+  assert.match(render(h(ChartKey, { shape: "line", color: "var(--series-2)" })), /data-edge=""/);
+  assert.doesNotMatch(render(h(ChartKey, { shape: "line", color: "var(--series-1)" })), /data-edge/);
+});
+
+test("no drawing works out a position with calc() in an attribute, which only Chromium reads", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".tsx"));
+  const wrong = files.filter((file) => /\s(?:x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|d|transform)=(?:\{?["'`])calc\(/.test(readFileSync(`src/${file}`, "utf8")));
+  assert.deepEqual(wrong, []);
 });

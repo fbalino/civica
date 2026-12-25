@@ -10,7 +10,6 @@
   }
 
   .almanac dd {
-    font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
 
@@ -20,7 +19,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-2) var(--s-4);
-    margin-bottom: var(--s-4);
+    /* As much as the docked row takes, so that nothing under it moves when a search begins. */
+    padding-block: var(--s-2);
+    border-bottom: var(--hair) solid transparent;
   }
 
   @media screen and (scripting: enabled) {
@@ -52,8 +53,7 @@
     position: sticky;
     top: var(--docked-bar-height, 0px);
     z-index: var(--z-rule);
-    padding-block: var(--s-2);
-    border-bottom: var(--hair) solid var(--rule-hair);
+    border-color: var(--rule-hair);
     background: var(--surface-page);
   }
 
@@ -527,8 +527,7 @@
       z-index: var(--z-rule);
       gap: var(--s-2);
       margin-bottom: var(--s-6);
-      padding-block: var(--s-2);
-      border-bottom: var(--hair) solid var(--rule-hair);
+      border-color: var(--rule-hair);
       background: var(--surface-page);
     }
 
@@ -571,8 +570,12 @@
       display: none;
     }
 
-    .almanac-tools__count {
-      flex-basis: 100%;
+    /* Hangs under the row, over the space before the first subject. */
+    .almanac .almanac-tools__count {
+      position: absolute;
+      inset: 100% 0 auto;
+      padding-bottom: var(--s-1);
+      background: var(--surface-page);
     }
 
     .almanac-leads {

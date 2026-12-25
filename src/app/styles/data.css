@@ -142,7 +142,7 @@
 }
 
 .note {
-  max-width: var(--width-text);
+  max-width: var(--width-note);
   margin-block: 0 var(--s-6);
   color: var(--ink-2);
   font-size: var(--text-14);
@@ -604,7 +604,8 @@
 /* On a phone the names give way to the values. */
 @media (max-width: 640px) {
   .definition-rows > div {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    /* No narrower than its longest usual names, such as "Unemployment". */
+    grid-template-columns: minmax(6.75rem, 2fr) minmax(0, 5fr);
   }
 }
 

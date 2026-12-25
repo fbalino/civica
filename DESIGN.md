@@ -111,6 +111,7 @@ Every image is either meaningful (a descriptive `alt`) or decorative (`alt=""`; 
 
 - **Shape**: square corners and `--hair` lines. A floating surface has a line of ink around it. Only a mark that stands for a point is round.
 - **Motion**: words, numbers, and axes are readable from the first frame and never move. A figure draws once, in about a second, and is complete without scripts, in print, and in a saved page. Things that arrive use `--ease-out`; things that travel or are drawn use `--ease-in-out`. The keyframes in `src/app/styles/motion.css` are the only ones. With reduced motion nothing travels.
+- **Contrast themes** (`forced-colors`) take away every background and shadow. A data mark painted as a background sets `forced-color-adjust: none`, and what is chosen or current is said again with `Highlight` or a border.
 - **Theme**: the inline script from `src/lib/theme.ts` stamps `data-theme` before anything is drawn. What differs by theme is switched in CSS (`.theme-light-only`, `.theme-dark-only`), never chosen in a first render.
 
 ## Behind the components

@@ -411,10 +411,29 @@
   color: var(--on-accent);
 }
 
-.segmented__item:has(:focus-visible) {
+.segmented__item:is(:has(:focus-visible), [data-keys] > .segmented__set > :has(:focus)) {
   z-index: var(--z-base);
   outline: var(--stroke) solid var(--ink-1);
   outline-offset: var(--stroke);
+}
+
+/* Contrast themes take every background and shadow away, and with them the sign of what is chosen. */
+@media (forced-colors: active) {
+  :is(.segmented__item, .toggle):is(:has(:checked), [aria-pressed="true"], [aria-current]) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .tabs__tab[aria-selected="true"] {
+    border-bottom: var(--stroke) solid Highlight;
+  }
+
+  .icon-button[aria-pressed="true"] {
+    outline: var(--stroke) solid Highlight;
+    outline-offset: calc(-1 * var(--stroke));
+  }
 }
 
 /* ── Tabs ───────────────────────────────────────────────────────────── */
@@ -601,6 +620,10 @@
 
 .disclosure--row > .disclosure__body {
   padding-block: var(--s-2) var(--s-6);
+}
+
+.disclosure__body > p {
+  max-width: var(--width-note);
 }
 
 .disclosure--line > summary {

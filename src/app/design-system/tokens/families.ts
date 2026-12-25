@@ -28,7 +28,7 @@ export const VALUE_FAMILIES = {
   sizes: { title: "Sizes", use: "", match: /^--text-/ },
   setting: { title: "How type is set", use: "Three weights, four leadings. Large type is set tighter, and nothing is set wider than normal.", match: /^--(?:font|weight|lead|track)/ },
   steps: { title: "Steps", use: "", match: /^--s-/ },
-  grid: { title: "The page grid", use: "One page width, one margin, and the tracks inside it.", match: /^--(?:page|margin|width-text|rail|context|plate|bar|poster)/ },
+  grid: { title: "The page grid", use: "One page width, one margin, and the tracks inside it.", match: /^--(?:page|margin|width-text|width-note|rail|context|plate|bar|poster)/ },
   lines: { title: "Lines and shape", use: "Corners are square and nothing casts a shadow. A line separates.", match: /^--(?:radius|hair|stroke)/ },
   motion: { title: "Times and curves", use: "", match: /^--(?:duration|ease)/ },
   layers: { title: "Layers", use: "", match: /^--z-/ },

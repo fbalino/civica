@@ -59,7 +59,7 @@
   }
 
   .prose-measure {
-    max-width: var(--width-text);
+    max-width: var(--width-note);
     color: var(--ink-2);
     font-size: var(--text-14);
     line-height: var(--lead-text);
@@ -237,7 +237,7 @@
   }
 
   .politics-source {
-    max-width: var(--width-text);
+    max-width: var(--width-note);
     margin: var(--s-4) 0;
     color: var(--ink-2);
     font-size: var(--text-13);

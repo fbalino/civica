@@ -1,8 +1,6 @@
-import type { CSSProperties } from "react";
-
-import { ChartArrival, ChartFigure, Plot, PlotBar, PlotLabel, type FigureText } from "@/components/charts";
+import { ChartArrival, ChartFigure, ChartKey, Plot, PlotBar, PlotLabel, type FigureText } from "@/components/charts";
 import { Disclosure } from "@/components/editorial/Disclosure";
-import { CHART_CONTEXT, estimateTextWidth, formatChartValue, LAYOUT_WIDTH, LAYOUTS, linearScale, needsEdge } from "@/lib/charts";
+import { CHART_CONTEXT, estimateTextWidth, formatChartValue, LAYOUT_WIDTH, LAYOUTS, linearScale } from "@/lib/charts";
 import { chamberColors, majorityLabel, readChamber, type Chamber } from "./chamber";
 import { drawnBlocs, seatFigure, SeatLegend, type DrawnBloc } from "./seat-figure";
 
@@ -97,7 +95,7 @@ export function SeatBarCell({ chamber, named = 3 }: { chamber: Chamber; /** Part
         const color = colorOf(bloc);
         return (
           <li key={bloc.id}>
-            <span className="chart-key" data-shape={color ? "dot" : "ring"} data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color ?? "var(--rule-mid)" } as CSSProperties} aria-hidden="true" />
+            <ChartKey shape={color ? "dot" : "ring"} color={color ?? "var(--rule-mid)"} />
             <span>
               {bloc.name} <b>{formatChartValue(bloc.seats)}</b>
             </span>

@@ -1,11 +1,8 @@
 import {
   ChartFigure,
   Legend,
-  Plot,
   PlotBar,
   PlotDot,
-  PlotLabel,
-  PlotLine,
   RowPlot,
   type ChartMark,
   type ChartTable,
@@ -17,16 +14,11 @@ import {
   CHART_DIVERGING,
   CHART_NEUTRAL,
   CHART_SELECTED,
-  CHART_TEXT,
-  estimateTextWidth,
   formatChartValue,
   joinWords,
   linearScale,
-  round2,
-  spreadLabels,
   type ValueFormat,
 } from "@/lib/charts";
-import { END_LABEL_MAX, endStack } from "../Plot";
 import { changesOf, printsApart, type Changed, type ChangeItem } from "./differences";
 
 export interface ChangeFigureProps extends FigureText {
@@ -189,83 +181,3 @@ export function ChangeDumbbell(props: ChangeFigureProps) {
 }
 
 const scaleTitle = ({ title, ends }: ChangeFigureProps["scale"]) => (ends ? `${title}. Left is ${ends[0]}, right is ${ends[1]}.` : title);
-
-/** From the start of a line to its value on the left, with the lead between them. */
-const START_LEAD = 22;
-
-/**
- * One line per thing between two dates. Shows order and crossings that a
- * dumbbell hides; use it for up to about twelve things that are not bunched.
- * Every line is named at both ends; on a phone the left end has room for the
- * value only, and the change is in the reading and the table.
- */
-export function ChangeSlope(props: ChangeFigureProps) {
-  const { drawn, print, signed, colorOf, figure } = changeFigure(props);
-  if (drawn.length === 0) return <ChartFigure {...figure} absence={NOTHING} />;
-  const { range: [low, high], ends, title } = props.scale;
-  const y = linearScale({ domain: [low, high], axis: "y", ticks: low < 0 && high > 0 ? [low, 0, high] : [low, high], format: { digits: undefined, unit: props.format.unit } });
-  const names = drawn.map((item) => `${item.label} ${print(item.to)} (${signed(item.change)})`);
-  const short = drawn.map((item) => `${item.label} ${print(item.to)}`);
-  const height = Math.max(320, endStack(names, END_LABEL_MAX.wide));
-  const heightNarrow = Math.max(360, endStack(short, END_LABEL_MAX.narrow));
-  const starts = { wide: startLabels(drawn, y, height), narrow: startLabels(drawn, y, heightNarrow) };
-  const room = (label: (item: Changed) => string) => Math.max(...drawn.map((item) => estimateTextWidth(label(item)))) + START_LEAD;
-  const dated = { ticks: [{ at: 0, label: props.dates[0] }, { at: 100, label: props.dates[1] }] };
-  // The selected line is drawn last, over the others.
-  const layered = [...drawn].sort((a, b) => Number(Boolean(a.selected)) - Number(Boolean(b.selected)));
-  return (
-    <ChartFigure {...figure}>
-      <div className="chart-axis-title" aria-hidden="true">{title}</div>
-      <div className="time-slope">
-        <Plot
-          start={{ wide: room((item) => `${item.label} ${print(item.from)}`), narrow: room((item) => print(item.from)) }}
-          height={height}
-          heightNarrow={heightNarrow}
-          x={{ scale: dated, grid: true }}
-          endLabels={drawn.map((item, i) => ({ key: item.id, label: names[i], short: short[i], y: y(item.to), color: colorOf(item) }))}
-          labels={
-            <>
-              {y.ticks.map(({ at, label }) => (
-                <PlotLabel key={at} x={50} y={at} dy={at === 100 ? -10 : at === 0 ? 10 : 0} soft>
-                  {label}{ends && at === 0 ? `, ${ends[1]}` : ends && at === 100 ? `, ${ends[0]}` : ""}
-                </PlotLabel>
-              ))}
-              {drawn.map((item) => (
-                <PlotLabel key={item.id} x={0} y={starts.wide.get(item.id) as number} yNarrow={starts.narrow.get(item.id)} dx={-18} align="end">
-                  <span data-wide-only="">{item.label} </span>{print(item.from)}
-                </PlotLabel>
-              ))}
-            </>
-          }
-        >
-          <g className="chart-grid">
-            {y.ticks.map(({ at }) => <line key={at} x1="0" x2="100%" y1={`${at}%`} y2={`${at}%`} />)}
-          </g>
-          {(["wide", "narrow"] as const).map((layout) => (
-            <g key={layout} className="time-lead" data-layout={layout}>
-              {drawn.map((item) => (
-                <line key={item.id} x1="-6" x2="-14" y1={`${y(item.from)}%`} y2={`${starts[layout].get(item.id)}%`} />
-              ))}
-            </g>
-          ))}
-          {layered.map((item) => (
-            <g key={item.id} className="time-slope__line">
-              <PlotLine d={`M0 ${y(item.from)}L100 ${y(item.to)}`} color={colorOf(item)} />
-              {/* Points along the line for the pointer: the box around a sloping line would claim its neighbours' space. */}
-              {[20, 40, 60, 80].map((at) => (
-                <circle key={at} className="time-hit" cx={`${at}%`} cy={`${round2(y(item.from) + ((y(item.to) - y(item.from)) * at) / 100)}%`} r="1" data-mark={item.id} />
-              ))}
-              <PlotDot x={0} y={y(item.from)} color={colorOf(item)} r={4} hollow mark={item.id} />
-              <PlotDot x={100} y={y(item.to)} color={colorOf(item)} r={4} mark={item.id} at={1} />
-            </g>
-          ))}
-        </Plot>
-      </div>
-    </ChartFigure>
-  );
-}
-
-function startLabels(items: readonly Changed[], y: (value: number) => number, height: number): Map<string, number> {
-  const centres = spreadLabels(items.map(({ id, from }) => ({ key: id, at: (y(from) / 100) * height, size: CHART_TEXT.line })), height);
-  return new Map([...centres].map(([id, centre]) => [id, round2((centre / height) * 100)]));
-}

@@ -103,7 +103,7 @@ export function ChartFigure(props: ChartFigureProps) {
           {props.ownStage ? (
             props.children
           ) : props.marks && props.marks.length > 0 ? (
-            <ChartReadout label={title} marks={props.marks} startAt={props.startAt} dimOthers={props.dimOthers} onLoad={onLoad}>
+            <ChartReadout label={title} marks={props.marks} startAt={props.startAt} dimOthers={props.dimOthers} onLoad={onLoad} linked={"href" in props.table}>
               {props.children}
             </ChartReadout>
           ) : (

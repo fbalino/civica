@@ -6,7 +6,6 @@ import {
   Beeswarm,
   DividedBar,
   IntervalCurve,
-  IntervalRows,
   MeasureRows,
   PartyScatter,
   ScreeChart,
@@ -20,10 +19,9 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
 import domainCoverage from "@/lib/provenance/domain-coverage.generated.json";
-import { DATA, FactbookSource, ruleOfLaw, STATES, WGI_RANGE, WgiSource } from "./chart-data";
+import { DATA, FactbookSource, STATES } from "./chart-data";
 import type { RegistryGroup } from "./types";
 
-const [WGI_LOW, WGI_HIGH] = WGI_RANGE;
 const jurisdictionOf = (slug: string) => directory.rows.find((row) => row.slug === slug)?.iso3 ?? undefined;
 const INVENTED = "Invented values, to show the form. They describe no real country, publisher or party.";
 
@@ -60,23 +58,6 @@ function CurveOfAll() {
 
 function CurveWithoutIntervals() {
   return <IntervalCurve {...curve} {...elsewhere} publisher="Freedom House" intervalName={undefined} title="Example: a publisher that gives no interval" description="Equal ratings make steps." values={WORLD.map(({ key, name, value }) => ({ key, name, value: Math.round(value * 10) / 10 }))} />;
-}
-
-function RuleOfLaw() {
-  return (
-    <IntervalRows
-      title="Rule of law: only Uruguay and Chile lie wholly above zero"
-      description="World Bank estimates for 2024 with their published 90% intervals. Where two intervals overlap, the order of the countries is uncertain."
-      source={WgiSource}
-      measure="Estimate, −2.5 to 2.5"
-      intervalName="90% interval"
-      scale={{ low: WGI_LOW, high: WGI_HIGH, ticks: [-2.5, -1.25, 0, 1.25, 2.5], format: { digits: 2 } }}
-      selected="uruguay"
-      rows={[...ruleOfLaw]
-        .sort((a, b) => b.y2024.value - a.y2024.value)
-        .map(({ slug, name, y2024: { value, low, high } }) => ({ id: slug, label: name, href: `/country/${slug}`, value, interval: { low, high } }))}
-    />
-  );
 }
 
 const country = (id: string, label: string) => ({ id, label });
@@ -365,15 +346,8 @@ export const distribution: RegistryGroup = {
   intro: "One value for each country, or the parts of a whole. Each publisher keeps its own scale, and the country the page is about stands out.",
   entries: [
     {
-      name: "IntervalRows",
-      file: "src/components/charts/distribution/IntervalRows.tsx",
-      purpose: "Countries on one publisher's scale, each with the publisher's interval.",
-      rule: "Whenever the publisher gives an interval. Where two overlap, say that the order is uncertain. Without intervals, use BarList for amounts or Beeswarm for many countries.",
-      examples: [{ state: "One country picked out", show: <RuleOfLaw /> }],
-    },
-    {
       name: "MeasureRows",
-      file: "src/components/charts/distribution/IntervalRows.tsx",
+      file: "src/components/charts/distribution/MeasureRows.tsx",
       purpose: "Several publishers' measures, each on its own scale.",
       rule: "Countries are compared inside one publisher's scale, and the scales are never lined up with each other. Say what each end means, as the publisher does.",
       examples: [
@@ -385,7 +359,7 @@ export const distribution: RegistryGroup = {
       name: "IntervalCurve",
       file: "src/components/charts/distribution/IntervalCurve.tsx",
       purpose: "Every country in the order of one publisher's estimate, each with the publisher's interval.",
-      rule: "One figure for each publisher, over its full scale. With selected, that country's interval runs on as a band, so a reader sees which others it cannot be told apart from. For a dozen countries, use IntervalRows.",
+      rule: "One figure for each publisher, over its full scale. With selected, that country's interval runs on as a band, so a reader sees which others it cannot be told apart from. For a few countries, use MeasureRows.",
       examples: [
         { state: "One country picked out", wide: true, show: <CurveOfOne /> },
         { state: "Nobody picked out: the two ends are named", show: <CurveOfAll /> },

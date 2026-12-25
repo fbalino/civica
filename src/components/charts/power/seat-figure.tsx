@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { Legend, type ChartMark, type ChartTable, type LegendItem } from "@/components/charts";
-import { CHART_CONTEXT, formatChartValue, LAYOUTS, needsEdge, type Layout } from "@/lib/charts";
+import { ChartKey, Legend, type ChartMark, type ChartTable, type LegendItem } from "@/components/charts";
+import { CHART_CONTEXT, formatChartValue, LAYOUTS, type Layout } from "@/lib/charts";
 import { chamberColors, readChamber, seatShare, type Bloc, type Chamber, type ChamberReading } from "./chamber";
 
 const OPEN = "var(--rule-mid)";
@@ -113,7 +113,7 @@ export function SeatList({ reading, colorOf, top = Infinity }: { reading: Chambe
         const color = colorOf(bloc);
         return (
           <li key={bloc.id} data-mark={bloc.id} data-later={later.includes(bloc) ? "" : undefined}>
-            <span className="chart-key" data-shape={color ? "dot" : "ring"} data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color ?? OPEN } as CSSProperties} aria-hidden="true" />
+            <ChartKey shape={color ? "dot" : "ring"} color={color ?? OPEN} />
             <span>{bloc.name}{bloc.short && !bloc.name.includes(bloc.short) ? <span className="seat-list__short"> {bloc.short}</span> : null}</span>
             <b>{formatChartValue(bloc.seats)}</b>
             <span>{seatShare(bloc.seats, reading.total)}</span>
@@ -122,7 +122,7 @@ export function SeatList({ reading, colorOf, top = Infinity }: { reading: Chambe
       })}
       {later.length > 0 ? (
         <li className="seat-list__rest">
-          <span className="chart-key" data-shape="ring" style={{ "--chart-mark": OPEN } as CSSProperties} />
+          <ChartKey shape="ring" color={OPEN} />
           <span>{later.length} more, in the table</span>
           <b>{formatChartValue(later.reduce((sum, { seats }) => sum + seats, 0))}</b>
           <span />

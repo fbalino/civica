@@ -238,6 +238,9 @@ test("sources that disagree are named with their dates", () => {
   assert.match(text(html), /Sources disagree on one date Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
   // June 4 is 155 of 366 days along; the middle of that day is drawn.
   assert.match(html, /<line class="world-other-date"[^>]* x1="42\.49%"/);
+  // A short tick over the line of its year. Safari and Firefox do not read calc() in an attribute and drew it from the top.
+  assert.match(html, /<line class="world-other-date"[^>]* y1="(?!0%)[\d.]+%" y2="100%"/);
+  assert.doesNotMatch(html, /"calc\(/);
   assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: June 4, 2028/);
 });
 

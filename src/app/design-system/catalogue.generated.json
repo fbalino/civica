@@ -423,6 +423,10 @@
      "purpose": "One line for each thing: its name, a strip, its value."
     },
     {
+     "name": "ChartKey",
+     "purpose": "The small mark that ties a name in a list, a row, or a reading to its color in a drawing."
+    },
+    {
      "name": "Legend",
      "purpose": "Names every color and shape in a figure."
     },
@@ -489,10 +493,6 @@
      "purpose": "Many countries at two dates, sorted by how much they changed."
     },
     {
-     "name": "ChangeSlope",
-     "purpose": "A few countries at two dates, to see who passed whom."
-    },
-    {
      "name": "TenureTimeline",
      "purpose": "How long each person has been in office."
     },
@@ -511,10 +511,6 @@
    "title": "Countries, values, and shares",
    "intro": "One value for each country, or the parts of a whole. Each publisher keeps its own scale, and the country the page is about stands out.",
    "parts": [
-    {
-     "name": "IntervalRows",
-     "purpose": "Countries on one publisher's scale, each with the publisher's interval."
-    },
     {
      "name": "MeasureRows",
      "purpose": "Several publishers' measures, each on its own scale."
@@ -983,53 +979,6 @@
    ],
    "figure": true
   },
-  "ChangeSlope": {
-   "props": [
-    {
-     "name": "items",
-     "type": "readonly ChangeItem[]",
-     "required": true
-    },
-    {
-     "name": "dates",
-     "type": "readonly [earlier: string, later: string]",
-     "required": true,
-     "note": "The two dates, as readers should see them."
-    },
-    {
-     "name": "scale",
-     "type": "{ range: readonly [low: number, high: number]; ticks?: readonly number[]; title: string; ends?: readonly [low: string, high: string]; }",
-     "required": true
-    },
-    {
-     "name": "format",
-     "type": "ValueFormat & { digits: number }",
-     "required": true,
-     "note": "Decimals are fixed, so that values and changes are printed alike."
-    },
-    {
-     "name": "order",
-     "type": "\"change\" | \"given\"",
-     "note": "`change` puts the largest rise first. Default."
-    },
-    {
-     "name": "rangeName",
-     "type": "string",
-     "note": "What `range` on an item is: \"Range with neighbouring years\"."
-    },
-    {
-     "name": "itemName",
-     "type": "string",
-     "note": "Heading of the first column of the table. Default \"Country\"."
-    },
-    {
-     "name": "byDirection",
-     "type": "boolean",
-     "note": "Colors a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
-    }
-   ],
-   "figure": true
-  },
   "ChartArrival": {
    "props": [
     {
@@ -1145,6 +1094,20 @@
     {
      "name": "absence",
      "type": "ChartAbsence"
+    }
+   ]
+  },
+  "ChartKey": {
+   "props": [
+    {
+     "name": "color",
+     "type": "string"
+    },
+    {
+     "name": "shape",
+     "type": "\"box\" | \"line\" | \"band\" | \"dot\" | \"ring\" | \"interval\" | \"frame\" | \"tick\" | \"hatch\" | \"outlined\" | \"gap\"",
+     "default": "\"box\"",
+     "note": "Mirror the mark: a box for bars and areas, a line for lines. `band` runs under a whole name, `outlined` is land without a value, and `gap` is the diamond of a country without a class. Default box."
     }
    ]
   },
@@ -2051,39 +2014,6 @@
    ],
    "figure": true
   },
-  "IntervalRows": {
-   "props": [
-    {
-     "name": "measure",
-     "type": "string",
-     "required": true,
-     "note": "What the estimate measures, with its unit. Heads the shared axis."
-    },
-    {
-     "name": "scale",
-     "type": "NativeScale",
-     "required": true
-    },
-    {
-     "name": "intervalName",
-     "type": "string",
-     "required": true,
-     "note": "As the publisher calls it, such as \"90% interval\"."
-    },
-    {
-     "name": "rows",
-     "type": "readonly Estimate[]",
-     "required": true,
-     "note": "In display order."
-    },
-    {
-     "name": "selected",
-     "type": "string",
-     "note": "Id of the country the figure is about."
-    }
-   ],
-   "figure": true
-  },
   "JurisdictionStatusDisclosure": {
    "props": [
     {
@@ -2940,6 +2870,11 @@
      "note": "The color of the mark this text is printed on. Picks a readable ink in both themes."
     },
     {
+     "name": "ground",
+     "type": "\"page\" | \"wash\"",
+     "note": "Page color behind the words: `page` hides a line that passes there, `wash` fades a crowd of context marks."
+    },
+    {
      "name": "wideOnly",
      "type": "boolean",
      "default": "false",
@@ -3166,9 +3101,14 @@
     },
     {
      "name": "narrow",
-     "type": "\"line\" | \"stack\"",
+     "type": "\"line\" | \"stack\" | \"card\"",
      "default": "rows.some((row) => row.ends) ? \"stack\" : \"line\"",
-     "note": "The narrow layout. `line` keeps name, strip and value on one line; `stack` puts the strip under the other two, for long names. Default `line`, or `stack` for rows with their own ends."
+     "note": "The narrow layout. `line` keeps name, strip and value on one line; `stack` puts the strip under the other two, for long names. `card` is for rows so tall that a scale over the first would be out of sight of its bar: every row brings its own. Default `line`, or `stack` for rows with their own ends."
+    },
+    {
+     "name": "narrowScale",
+     "type": "TickedScale",
+     "note": "Fewer ticks for the narrow layout, where every second label of `x` would leave uneven steps."
     }
    ]
   },

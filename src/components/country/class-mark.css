@@ -23,4 +23,14 @@
     background: none;
     transform: rotate(45deg);
   }
+
+  @media (forced-colors: active) {
+    .class-mark {
+      forced-color-adjust: none;
+    }
+
+    .class-mark[data-empty] {
+      border-color: CanvasText;
+    }
+  }
 }

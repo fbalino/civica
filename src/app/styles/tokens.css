@@ -36,7 +36,6 @@
   /* A country's name, the largest thing on the site. */
   --text-poster: 15.5rem;
   --poster-block: 22rem; /* The height a country's name may fill */
-  --poster-edge: 0.045em; /* What its first letter stands in from the margin */
   --poster-rise: 0.14em; /* Room for accents above it */
   --poster-fall: 0.2em; /* And for tails below */
 
@@ -74,6 +73,7 @@
   --page: 90rem; /* The widest a page gets */
   --margin: var(--s-10); /* At each side of it */
   --width-text: 44rem; /* Running text */
+  --width-note: 76ch; /* The same for notes in small type, about as many letters to a line */
   --rail: 15rem; /* Contents beside a document */
   --rail-compact: 12.5rem; /* The same, on a smaller screen */
   --context: 20rem; /* A column of notes, or the narrowest card */

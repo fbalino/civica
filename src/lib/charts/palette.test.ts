@@ -65,6 +65,21 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 
+  test(`${theme}: every key in the dark reading stands 3:1 off it, and the first series are still told apart there`, () => {
+    // The reading is dark in both themes, so its keys take the colors of the dark one, no darker than charts.css allows there.
+    const lowest = Number(tokens.get("--chart-tip-low"));
+    const tip = color("var(--surface-tip)");
+    const dark = themeColors("dark").color;
+    const inTip = (reference: string) => withLightness(dark(reference), lowest, 1);
+    for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
+      const ratio = contrast(inTip(reference), tip);
+      assert.ok(ratio >= 3, `${reference} has ${ratio.toFixed(2)}:1`);
+    }
+    for (const [a, b] of pairsOf(CHART_CATEGORICAL.slice(0, 4).map(inTip))) {
+      assert.ok(difference(a, b) >= 15 && colorBlindDifference(a, b) >= 8, `${toHex(a)} and ${toHex(b)}`);
+    }
+  });
+
   test(`${theme}: any two regime classes can touch on a map and still be told apart`, () => {
     for (const [a, b] of pairsOf(SETS.regime.map(color))) {
       assert.ok(difference(a, b) >= 15);

@@ -6,6 +6,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/editorial/Button";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { useInteractive } from "../interactive";
+import { ChartKey } from "../Legend";
 import { ReadoutRows } from "../ReadoutBubble";
 import { ControlStrip } from "./ControlStrip";
 import { useLayerChoice } from "./LayerChoice";
@@ -174,12 +175,5 @@ export function MapExplorer({ label, places, layers, totalLabel, defaultView = "
 /** The shapes of `ClassMark`: a hatched diamond is a gap, not a class. */
 function KeySwatch({ fill, round }: { fill: MapFill | "quiet"; round?: boolean }) {
   const shape = fill === "hatch" ? "gap" : fill === "land" || fill === "quiet" ? "outlined" : round ? "dot" : "box";
-  return (
-    <span
-      className="chart-key"
-      data-shape={shape}
-      style={{ "--chart-mark": fill === "quiet" ? "var(--world-quiet)" : color(fill) } as CSSProperties}
-      aria-hidden="true"
-    />
-  );
+  return <ChartKey shape={shape} color={fill === "quiet" ? "var(--world-quiet)" : color(fill)} />;
 }

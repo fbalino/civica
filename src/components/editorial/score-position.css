@@ -53,4 +53,10 @@
     width: var(--s-3);
     border-width: var(--s-half);
   }
+
+  @media (forced-colors: active) {
+    :is(.score-position__range, .score-position__marker) {
+      forced-color-adjust: none;
+    }
+  }
 }

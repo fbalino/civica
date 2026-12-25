@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
-import { CHART_CONTEXT, needsEdge } from "@/lib/charts/palette";
+import { CHART_CONTEXT } from "@/lib/charts/palette";
 import type { Tick } from "@/lib/charts/scales";
 import { ChartReadout } from "../ChartReadout";
-import { Legend } from "../Legend";
+import { ChartKey, Legend } from "../Legend";
 import { PlotDot, PlotLabel } from "../marks";
 import { Plot } from "../Plot";
 import { HEIGHT, nameLayers, PLANE_LAYOUTS, RADIUS } from "./name-layers";
@@ -83,8 +83,8 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
           y={{ scale: y, title: y.title }}
           labels={PLANE_LAYOUTS.map((name) => (
             <span key={name} className="chart-layer" data-layouts={name}>
-              {layers[name].labels.map(({ key, label: words, x: left, y: top, dx, dy, align }) => (
-                <PlotLabel key={key} x={left} y={top} dx={dx} dy={dy} align={align}>{words}</PlotLabel>
+              {layers[name].labels.map(({ key, label: words, x: left, y: top, dx, dy, align, forced }) => (
+                <PlotLabel key={key} x={left} y={top} dx={dx} dy={dy} align={align} ground={forced ? undefined : "wash"}>{words}</PlotLabel>
               ))}
             </span>
           ))}
@@ -95,14 +95,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
         {PLANE_LAYOUTS.map((name) =>
           layers[name].key.length > 0 ? (
             <ol key={name} className="chart-layer chart-scatter__key" data-layouts={name} aria-hidden="true">
-              {layers[name].key.map((words) => {
-                const color = byLabel.get(words)?.color;
-                return (
-                  <li key={words}>
-                    <span className="chart-key" data-shape="dot" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} /> {words}
-                  </li>
-                );
-              })}
+              {layers[name].key.map((words) => <li key={words}><ChartKey shape="dot" color={byLabel.get(words)?.color} /> {words}</li>)}
             </ol>
           ) : null,
         )}

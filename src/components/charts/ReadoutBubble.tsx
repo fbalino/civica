@@ -1,4 +1,6 @@
-import type { CSSProperties, RefObject } from "react";
+import type { RefObject } from "react";
+
+import { ChartKey } from "./Legend";
 
 export interface ChartMarkRow {
   label: string;
@@ -28,7 +30,7 @@ export function ReadoutRows({ rows }: { rows: readonly ChartMarkRow[] }) {
       {rows.map(({ label, value, color }, i) => (
         <div key={i}>
           <dt>
-            {color ? <span className="chart-key" data-shape="line" style={{ "--chart-mark": color } as CSSProperties} /> : null}
+            {color ? <ChartKey shape="line" color={color} /> : null}
             {label}
           </dt>
           <dd>{value}</dd>
@@ -43,7 +45,8 @@ export function ReadoutBubble({ ref, title, rows, note }: Omit<ChartMark, "id"> 
   return (
     <div ref={ref} className="chart-readout" aria-hidden="true">
       <div className="chart-readout__title">{title}</div>
-      {rows?.length ? <ReadoutRows rows={rows} /> : null}
+      {/* The ground is dark in both themes, so the keys take the colors that were chosen for a dark one. */}
+      {rows?.length ? <div data-theme="dark"><ReadoutRows rows={rows} /></div> : null}
       {note ? <div className="chart-readout__note">{note}</div> : null}
     </div>
   );

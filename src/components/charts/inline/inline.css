@@ -97,10 +97,6 @@
     color: var(--ink-3);
   }
 
-  .parts-bar__rest > .chart-key {
-    background: var(--nodata);
-  }
-
   /* ── Amounts ───────────────────────────────────────────────────────── */
   /* The rows share their columns, so every track starts and ends in one line. */
   .amount-bars ul {
@@ -286,13 +282,34 @@
     padding-inline-start: calc((100% - var(--age-count) - var(--s-4)) * var(--age-share) + var(--s-2));
   }
 
-  @container age-bars (max-width: 26rem) {
+  @container age-bars (max-width: 30rem) {
     .age-bars th:first-child {
       width: 3.5rem;
     }
 
     .age-bars th:last-child {
       width: 2.75rem;
+    }
+
+    /* The numbers stand over their bars, which take the width they leave. */
+    .age-bars td[data-side] {
+      height: 2.75rem;
+      padding-bottom: var(--s-4);
+      vertical-align: bottom;
+    }
+
+    .age-bars td[data-side="men"] > span:last-child {
+      padding-inline: 0 var(--s-2);
+    }
+
+    .age-bars td[data-side="women"] > span:last-child {
+      padding-inline: var(--s-2) 0;
+    }
+
+    .age-bars td[data-side] > .age-bars__bar {
+      inset-block: auto var(--s-1);
+      width: calc((100% - var(--s-2)) * var(--age-share));
+      height: var(--s-3);
     }
   }
 
@@ -326,5 +343,11 @@
   .seat-meter__line {
     stroke: var(--ink-1);
     stroke-width: var(--stroke);
+  }
+
+  @media (forced-colors: active) {
+    .age-bars__bar {
+      forced-color-adjust: none;
+    }
   }
 }
