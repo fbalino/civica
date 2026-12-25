@@ -58,6 +58,7 @@ Ink on a neutral page. No text sits on a saturated field, and no words are set i
 | `--class-*` | V-Dem Regimes of the World: maps, tiles, their keys, and the small mark beside a country's name |
 | `--form-*` | Constitutional form as the CIA Factbook words it |
 | `--branch-*` | Electorate, executive, legislative, judicial |
+| `--system-*` | Families of electoral rules on a map |
 | `--publisher-*` | A publisher, the same on every page, from `publisherColor()` in `src/lib/charts/palette.ts` |
 | `--series-*` | Compared countries and other named things, in this order |
 | `--party-*` | Parties without a recorded colour, largest first |

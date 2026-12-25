@@ -24,7 +24,6 @@
     --chart-edge-low: 0;
     --chart-edge-high: 0.58;
 
-    --chart-faint: color-mix(in oklab, var(--mark-soft) 60%, var(--surface-page));
     --chart-highlight: color-mix(in oklab, var(--mark-soft) 12%, transparent);
     --chart-period: color-mix(in oklab, var(--mark-soft) 18%, transparent);
 
@@ -124,11 +123,16 @@
 
   /* The words across the top, title and explanation side by side; the drawing takes the whole width. */
   .chart-figure[data-lead] > .chart-figure__title {
+    max-width: none;
     font-size: var(--text-28);
     letter-spacing: var(--track-head);
   }
 
   @media (min-width: 961px) {
+    .chart-figure[data-lead] > .chart-figure__title {
+      font-size: var(--text-40);
+    }
+
     .chart-figure[data-lead] {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

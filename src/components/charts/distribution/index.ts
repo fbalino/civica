@@ -10,7 +10,7 @@ export { AreaCompare } from "./AreaCompare";
 export { BarCell, BarList } from "./BarList";
 export { Beeswarm } from "./Beeswarm";
 export { IntervalRows, MeasureRows, type Measure } from "./IntervalRows";
-export { partyPositions, type PartyPosition } from "./party-positions";
+export { exclusionText, partyPositions, type PartyPosition } from "./party-positions";
 export { PartyScatter } from "./PartyScatter";
 export { ScreeChart } from "./ScreeChart";
 export { StripDistribution } from "./StripDistribution";

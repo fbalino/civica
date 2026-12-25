@@ -51,14 +51,19 @@ export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
 }
 
 /** Slots that are too pale for a light page on their own. */
-const PALE: ReadonlySet<string> = new Set(["var(--series-2)", "var(--series-4)", "var(--party-2)", "var(--party-4)"]);
+const PALE: ReadonlySet<string> = new Set(["var(--series-2)", "var(--series-4)", "var(--party-2)", "var(--party-4)", "var(--system-list)"]);
 
 /**
- * Whether a mark of this colour needs an edge to stand off a light page: a pale
- * slot, or a pale colour a source gives a party. charts.css darkens the edge
- * from the colour itself; in the dark theme it falls together with the mark.
+ * Whether a mark of this colour needs an edge to stand off the page: a pale
+ * slot, or a colour a source gives a party that is too pale for the light page
+ * or too dark for the dark one. charts.css takes the edge from the colour
+ * itself; in the theme that does not need it, it falls together with the mark.
  */
-export const needsEdge = (color: string | undefined): boolean => color !== undefined && (PALE.has(color) || (hueOf(color)?.lightness ?? 0) > 0.63);
+export function needsEdge(color: string | undefined): boolean {
+  if (color === undefined) return false;
+  const lightness = hueOf(color)?.lightness;
+  return PALE.has(color) || (lightness !== undefined && (lightness > 0.63 || lightness < 0.52));
+}
 
 /** How much of something, least to most. One hue. */
 export const CHART_SEQUENTIAL = [
@@ -90,8 +95,6 @@ export const CHART_DIVERGING = [
 export const CHART_NEUTRAL = "var(--mark)";
 /** Marks that only give context to the selected one. */
 export const CHART_CONTEXT = "var(--mark-soft)";
-/** A crowd behind named marks, pale enough for their names to be read over it. */
-export const CHART_FAINT = "var(--chart-faint)";
 /** The one country, party or point the figure is about. */
 export const CHART_SELECTED = "var(--here)";
 /** A published interval. */
@@ -133,6 +136,19 @@ export const BRANCH_COLORS = {
   executive: "var(--branch-exec)",
   legislative: "var(--branch-leg)",
   judicial: "var(--branch-jud)",
+} as const;
+
+/**
+ * Families of electoral rules. Their own set, because the diagrams beside the
+ * map give the first party colours to parties.
+ */
+export const ELECTORAL_SYSTEM_COLORS = {
+  pr: "var(--system-list)",
+  fptp: "var(--system-plurality)",
+  mixed: "var(--system-mixed)",
+  trs: "var(--system-rounds)",
+  ranked: "var(--system-ranked)",
+  other: "var(--system-other)",
 } as const;
 
 export interface ColorAssignment {

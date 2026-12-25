@@ -3,7 +3,7 @@ import { LAYOUT_WIDTH } from "@/lib/charts/measure";
 
 /** Height of the plane and radius of its dots, in pixels. */
 export const HEIGHT = 380;
-export const RADIUS = { chosen: 6, other: 3 } as const;
+export const RADIUS = { chosen: 6, other: 2 } as const;
 
 /** Widest first: what fits a plot still fits a wider one. */
 export const PLANE_LAYOUTS = ["roomy", "wide", "narrow"] as const satisfies readonly Layout[];

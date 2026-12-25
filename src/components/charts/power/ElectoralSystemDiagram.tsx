@@ -20,7 +20,7 @@ import {
   type Tally,
 } from "./electoral";
 
-export interface ElectoralSystemDiagramProps extends Pick<FigureText, "id" | "headingLevel" | "arrival"> {
+export interface ElectoralSystemDiagramProps extends Pick<FigureText, "id" | "headingLevel" | "arrival" | "beside"> {
   rule: ElectoralRule;
 }
 
@@ -71,7 +71,7 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
       {...frame}
       title={`${stage.name}: party\u00a0${top} gets ${percent(VOTES[top], voters)} of the votes and ${seats[top]} of ${SEATS} seats`}
       description={stage.rule}
-      source={`An invented electorate: ${formatChartValue(voters)} voters, three parties. The diagrams of the other systems count the same ballots.`}
+      source={`${formatChartValue(voters)} invented ballots, the same for every rule.`}
       notes={stage.note ? <p>{stage.note}</p> : undefined}
       table={table}
       dimOthers
@@ -94,6 +94,13 @@ export function ElectoralSystemDiagram({ rule, ...frame }: ElectoralSystemDiagra
       </div>
     </ChartFigure>
   );
+}
+
+/** A rule's name and what it makes of the ballots, for a line that unfolds into its diagram. */
+export function ruleOutcome(rule: ElectoralRule): { name: string; outcome: string } {
+  const seats = seatsUnder(rule);
+  const top = leader(seats);
+  return { name: STAGES[rule]().name, outcome: `${named(top)} gets ${seats[top]} of ${SEATS} seats` };
 }
 
 /** The rules in the order a reader meets them: one winner to a district first, then lists. */

@@ -1290,6 +1290,11 @@
     {
      "name": "className",
      "type": "string"
+    },
+    {
+     "name": "fieldRef",
+     "type": "RefObject<HTMLInputElement | null>",
+     "note": "The field itself, for a page that returns the reader to it."
     }
    ]
   },
@@ -1410,7 +1415,7 @@
     {
      "name": "reason",
      "type": "string | null",
-     "note": "Why, for this value. Read out after the words."
+     "note": "Why, for this value. Read out after the words. Other words of the page's own stand by themselves."
     },
     {
      "name": "label",
@@ -1521,6 +1526,12 @@
      "name": "marker",
      "type": "{ date: ChartDate; label: string }",
      "note": "The day the records were read, with a label that says so: \"Read on Dec 24, 2026\". Contests before it are drawn as past."
+    },
+    {
+     "name": "outside",
+     "type": "\"list\" | \"table\"",
+     "default": "\"list\"",
+     "note": "What happens to contests outside the calendar: a list under it, or only the table. The page then says how many there are."
     }
    ],
    "figure": true
@@ -2229,7 +2240,7 @@
      "name": "parties",
      "type": "readonly PartyPosition[]",
      "required": true,
-     "note": "The title must hold for every country, because readers can change it."
+     "note": "The title must hold for every country, because readers can change it. `findingOf` speaks for one."
     },
     {
      "name": "x",
@@ -2251,6 +2262,11 @@
      "name": "earliestYear",
      "type": "number",
      "default": "EARLIEST_CODED_YEAR"
+    },
+    {
+     "name": "findingOf",
+     "type": "(country: string, parties: readonly CodedParty[]) => string | undefined",
+     "note": "What the drawn parties of one country show. It stands over the drawing and changes with the country."
     }
    ],
    "figure": true

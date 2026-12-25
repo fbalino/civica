@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ChartArrival } from "@/components/charts";
 import { BarCell } from "@/components/charts/distribution";
 import { Disclosure } from "./Disclosure";
 import "./name-groups.css";
@@ -42,7 +43,7 @@ export function NameColumns({ names }: { names: readonly ListedName[] }) {
 export function NameGroups({ groups, bars = true, open = false }: { groups: readonly NameGroup[]; /** False where the counts say nothing about the world, as in a partial list. */ bars?: boolean; /** Unfold every group: the whole list is short. */ open?: boolean }) {
   const most = Math.max(1, ...groups.map(({ names }) => names.length));
   return (
-    <div className="name-groups">
+    <ChartArrival className="name-groups">
       {groups.map(({ id, label, count, names }) => (
         <Disclosure
           key={id}
@@ -63,6 +64,6 @@ export function NameGroups({ groups, bars = true, open = false }: { groups: read
           <NameColumns names={names} />
         </Disclosure>
       ))}
-    </div>
+    </ChartArrival>
   );
 }

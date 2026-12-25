@@ -15,6 +15,7 @@ export const COLOR_FAMILIES: readonly TokenFamily[] = [
   { title: "Regimes of the World", use: "V-Dem's four classes, on world maps, their keys, and the small mark beside a country's name.", match: /^--class/ },
   { title: "Constitutional form", use: "Forms of government as the CIA Factbook words them. Names, in no order.", match: /^--form/ },
   { title: "Branches of government", use: "Voters, executive, legislature, courts.", match: /^--branch/ },
+  { title: "Electoral systems", use: "The rule that turns votes into seats, on a map.", match: /^--system/ },
   { title: "Publishers", use: "Each keeps its colour on every page. publisherColor() finds it.", match: /^--publisher/ },
   { title: "Series", use: "Compared countries and other named things, in this order only. A ninth joins “Other”.", match: /^--series/ },
   { title: "Parties", use: "Largest party first, when the record gives no colour.", match: /^--party/ },

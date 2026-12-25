@@ -273,6 +273,7 @@ function Parties() {
       source={INVENTED}
       parties={PARTIES}
       initialCountry="alder"
+      findingOf={(country, parties) => `${country}: ${parties.length} parties have a position that can be drawn.`}
       x={{ title: "Economic position, −4 left to 4 right", label: "Economic position", domain: [-4, 4], ticks: [-4, -2, 0, 2, 4], format: { digits: 2, signed: true } }}
       y={{ title: "Anti-pluralism, 0 to 1", label: "Anti-pluralism", domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], format: { digits: 2 } }}
     />
@@ -321,7 +322,7 @@ export const distribution: RegistryGroup = {
       name: "PartyScatter",
       file: "src/components/charts/distribution/PartyScatter.tsx",
       purpose: "Parties on two coded measures, one country's named among all the others.",
-      rule: "Every position carries the year it was coded for. None coded before 2010 or shared between parties is drawn, and the figure says how many were left out.",
+      rule: "Every position carries the year it was coded for. None coded before 2010 or shared between parties is drawn, and the figure says how many were left out. The title holds for every country; findingOf speaks for the one on show.",
       examples: [{ state: "With a country to choose", wide: true, show: <Parties /> }],
     },
     {

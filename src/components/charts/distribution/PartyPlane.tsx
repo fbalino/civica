@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
-import { CHART_CONTEXT, CHART_FAINT } from "@/lib/charts/palette";
+import { CHART_CONTEXT, needsEdge } from "@/lib/charts/palette";
 import type { Tick } from "@/lib/charts/scales";
 import { ChartReadout } from "../ChartReadout";
 import { Legend } from "../Legend";
@@ -37,7 +37,7 @@ export interface PartyPlaneProps {
   label: string;
   parties: readonly PlacedParty[];
   /** In alphabetical order, each with the parties it has that are not drawn. */
-  countries: readonly { key: string; name: string; leftOut: string }[];
+  countries: readonly { key: string; name: string; leftOut: string; /** What its parties show, in a sentence. */ finding?: string }[];
   initialCountry: string;
   x: PlaneAxis;
   y: PlaneAxis;
@@ -47,23 +47,27 @@ export interface PartyPlaneProps {
 /** The part of `PartyScatter` that changes with the chosen country. */
 export function PartyPlane({ label, parties, countries, initialCountry, x, y, onLoad }: PartyPlaneProps) {
   const [country, setCountry] = useState(initialCountry);
-  const { name: countryName = country, leftOut = "" } = countries.find(({ key }) => key === country) ?? {};
+  const { name: countryName = country, leftOut = "", finding } = countries.find(({ key }) => key === country) ?? {};
   const chosen = parties.filter((party) => party.country === country);
   const others = parties.filter((party) => party.country !== country);
   const layers = nameLayers(chosen.map((party) => ({ key: party.id, label: `${party.name}, ${party.values[2]}`, x: party.x, y: party.y, r: party.r })));
   const nameOf = new Map(countries.map(({ key, name }) => [key, name]));
   const axisNames = [x.label, y.label, "Coded for"];
+  const byLabel = new Map(chosen.map((party) => [`${party.name}, ${party.values[2]}`, party]));
+  // A country whose every position is left out can still be asked for, and says why.
+  const drawable = new Set(parties.map((party) => party.country));
+  const option = ({ key, name }: { key: string; name: string }) => <option key={key} value={key}>{name}</option>;
+  const empty = countries.filter(({ key }) => !drawable.has(key));
   return (
     <>
       <div className="chart-scatter__controls">
-        <Select inline label="Country" value={country} options={countries.map(({ key, name }) => ({ value: key, label: name }))} onValueChange={setCountry} />
-        <Legend
-          items={[
-            ...chosen.map(({ name, color }) => ({ label: name, color, shape: "dot" as const })),
-            { label: "Parties elsewhere", color: CHART_CONTEXT, shape: "dot", value: others.length },
-          ]}
-        />
+        <Select inline label="Country" value={country} onValueChange={setCountry}>
+          {countries.filter(({ key }) => drawable.has(key)).map(option)}
+          {empty.length > 0 ? <optgroup label="No position to draw">{empty.map(option)}</optgroup> : null}
+        </Select>
+        <Legend items={[{ label: "Parties of other countries", color: CHART_CONTEXT, shape: "dot", value: others.length }]} />
       </div>
+      {finding ? <p className="chart-scatter__finding" role="status">{finding}</p> : null}
       <ChartReadout
         label={label}
         onLoad={onLoad}
@@ -85,13 +89,20 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
             </span>
           ))}
         >
-          {others.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={party.r === RADIUS.chosen ? RADIUS.other : party.r * 0.7} color={CHART_FAINT} mark={party.id} />)}
+          {others.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={RADIUS.other} color={CHART_CONTEXT} mark={party.id} />)}
           {chosen.map((party) => <PlotDot key={party.id} x={party.x} y={party.y} r={party.r} color={party.color} mark={party.id} at={1} />)}
         </Plot>
         {PLANE_LAYOUTS.map((name) =>
           layers[name].key.length > 0 ? (
             <ol key={name} className="chart-layer chart-scatter__key" data-layouts={name} aria-hidden="true">
-              {layers[name].key.map((words) => <li key={words}>{words}</li>)}
+              {layers[name].key.map((words) => {
+                const color = byLabel.get(words)?.color;
+                return (
+                  <li key={words}>
+                    <span className="chart-key" data-shape="dot" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} /> {words}
+                  </li>
+                );
+              })}
             </ol>
           ) : null,
         )}

@@ -9,7 +9,7 @@ export { SeatChart } from "./SeatChart";
 export { SeatBar, SeatBarCell } from "./SeatBar";
 export { ElectionRounds } from "./ElectionRounds";
 export { GovernmentMap } from "./GovernmentMap";
-export { ElectoralSystemComparison, ElectoralSystemDiagram } from "./ElectoralSystemDiagram";
+export { ElectoralSystemComparison, ElectoralSystemDiagram, ruleOutcome } from "./ElectoralSystemDiagram";
 export type { Chamber, ChamberParty } from "./chamber";
 export type { ElectoralRule } from "./electoral";
 export type { GovernmentBody, GovernmentPower } from "./government";

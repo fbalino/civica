@@ -665,6 +665,10 @@
     max-width: var(--ballots-width);
   }
 
+  .chart-figure[data-beside] .ballots-flow {
+    max-width: none;
+  }
+
   :is(.ballots-flow, .ballots-rules) i {
     font-style: normal;
   }

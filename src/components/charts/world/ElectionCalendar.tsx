@@ -37,6 +37,8 @@ export interface ElectionCalendarProps extends FigureText {
    * 2026". Contests before it are drawn as past.
    */
   marker?: { date: ChartDate; label: string };
+  /** What happens to contests outside the calendar: a list under it, or only the table. The page then says how many there are. */
+  outside?: "list" | "table";
 }
 
 const start = ({ date }: Contest) => chartDateInterval(date).start;
@@ -61,6 +63,8 @@ const LINE = CHART_TEXT.line;
 const CLEAR = 14;
 /** Below that line, for the lower half of a mark. */
 const FOOT = 8;
+/** Between two marks of one day, which stand side by side over it. */
+const APART = 12;
 
 /** One year from January to December, with every contest named over its date. */
 function Year({ year, contests, marker }: { year: number; contests: readonly DrawnContest[]; marker?: ElectionCalendarProps["marker"] }) {
@@ -68,6 +72,12 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
   const middle = (date: ChartDate) => {
     const { from, to } = x.span(date);
     return (from + to) / 2;
+  };
+  const sameDay = Map.groupBy(contests, ({ contest }) => String(contest.date));
+  /** Two contests on one day are two marks: neither may hide the other. */
+  const aside = ({ contest }: DrawnContest) => {
+    const day = sameDay.get(String(contest.date)) as DrawnContest[];
+    return day.length === 1 ? undefined : `translate(${(day.findIndex((other) => other.contest.id === contest.id) - (day.length - 1) / 2) * APART} 0)`;
   };
   const several = (country: string) => contests.filter(({ contest }) => contest.country === country).length > 1;
   const names = contests.map(({ contest, month }) => ({
@@ -116,12 +126,17 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
             {labels.map(({ key, at, pointer }) => <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${pointer}%`} y2={`${base}%`} />)}
           </g>
         ))}
-        {contests.map(({ contest, open, past, others }) => (
-          <g key={contest.id} data-mark={contest.id}>
-            {others.filter((other) => yearOf(other) === year).map(({ date, source: by }) => <line key={by} className="world-other-date" data-enter="fade" x1={`${round2(middle(date))}%`} x2={`${round2(middle(date))}%`} y1={`calc(100% - ${2 * FOOT}px)`} y2="100%" />)}
-            <DateMark x={x} date={contest.date} open={open} color={past ? CHART_CONTEXT : colorOf(contest)} mark={contest.id} base={[wide, narrow]} />
-          </g>
-        ))}
+        {contests.map((drawn) => {
+          const { contest, open, past, others } = drawn;
+          return (
+            <g key={contest.id} data-mark={contest.id}>
+              {others.filter((other) => yearOf(other) === year).map(({ date, source: by }) => <line key={by} className="world-other-date" data-enter="fade" x1={`${round2(middle(date))}%`} x2={`${round2(middle(date))}%`} y1={`calc(100% - ${2 * FOOT}px)`} y2="100%" />)}
+              <g transform={aside(drawn)}>
+                <DateMark x={x} date={contest.date} open={open} color={past ? CHART_CONTEXT : colorOf(contest)} mark={contest.id} base={[wide, narrow]} />
+              </g>
+            </g>
+          );
+        })}
       </Plot>
     </div>
   );
@@ -133,7 +148,7 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
  * where it cannot look like a date. An open mark is a date nobody has settled,
  * and a pale one has passed.
  */
-export function ElectionCalendar({ contests, from, to, marker, ...text }: ElectionCalendarProps) {
+export function ElectionCalendar({ contests, from, to, marker, outside = "list", ...text }: ElectionCalendarProps) {
   const sorted = [...contests].sort(byDate);
   const [first, last] = [chartDateInterval(from).start, chartDateInterval(to).start];
   const onAxis = (date: ChartDate) => {
@@ -174,7 +189,7 @@ export function ElectionCalendar({ contests, from, to, marker, ...text }: Electi
     <ChartFigure
       {...text}
       legend={<Legend items={legend} />}
-      offChart={listed.length + doubted.length > 0 ? <OffCalendar listed={listed} doubted={doubted} said={saidElsewhere} /> : undefined}
+      offChart={(outside === "list" ? listed.length : 0) + doubted.length > 0 ? <OffCalendar listed={outside === "list" ? listed : []} doubted={doubted} said={saidElsewhere} /> : undefined}
       table={{
         columns: [{ label: "Country" }, { label: "Contest" }, { label: "Date" }, { label: "How it is known" }],
         rows: sorted.map((contest) => ({
