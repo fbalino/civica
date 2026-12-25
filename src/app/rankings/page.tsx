@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { getRankingsMatrix } from "@/lib/db/queries-rankings";
-import { RankingsMatrix } from "./RankingsMatrix";
+import { DefaultRankings, RankingsMatrix } from "./RankingsMatrix";
 import { withOg } from "@/lib/og";
 import { PageHeader } from "@/components/PageHeader";
 import {
@@ -41,53 +42,55 @@ export default async function RankingsPage() {
     <>
       <PageHeader
         titleId="rankings-hero-title"
-        title="Countries ordered by source-reported reference measures"
+        title="Every country, one measure at a time"
         description={
           <>
-            Sort{" "}
             {rows.length > 0
               ? `${rows.length} jurisdictions`
-              : "available jurisdictions"}{" "}
-            by population, GDP, area, HDI, life expectancy, literacy, and
-            median age. Governance assessments remain separate on the{" "}
-            <Link href="/governance-evidence">Governance Evidence Dashboard</Link>.
-            Metric cells carry source and freshness indicators; reuse terms
-            remain source-specific.
+              : "Available jurisdictions"}{" "}
+            in the order of eight figures. The order says how much there is of
+            something, never how well a country is run. For that, see what{" "}
+            <Link href="/governance-evidence">other publishers measure</Link>.
           </>
         }
       />
 
-      <div className="editorial-page">
-        {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
-        <Note>
-          Each column orders countries by one named source, shown under its
-          header — ranking is only meaningful within a single publisher&rsquo;s
-          methodology, so this table never mixes publishers inside a column
-          without flagging it. Reconciliation across sources happens on{" "}
-          <Link href="/country/methodology/reconciliation">country pages</Link>
-          , not here. Each populated metric cell carries a source/freshness
-          dot. Rights vary by publisher; consult{" "}
-          <Link href="/licensing#reuse">Licensing</Link> before reuse. The{" "}
-          <Link href="/methodology/approach#reader-pages">
-            provenance coverage audit
-          </Link>{" "}
-          explains how this table compares with compact surfaces that do not
-          yet provide the same linkage.
-        </Note>
+      <div className="page">
         {rankingsResult.status === "unavailable" ? (
           <Notice tone="warning">
             Ranking data is temporarily unavailable. Civica is not treating
             this as evidence that no source-reported reference measures exist.
           </Notice>
         ) : rows.length > 0 ? (
-          <section>
+          <Suspense fallback={<DefaultRankings rows={rows} />}>
             <RankingsMatrix rows={rows} />
-          </section>
+          </Suspense>
         ) : (
           <EmptyState title="No source-reported ranking rows are currently compiled.">
             <p>This is a coverage state, not a claim that the underlying measures do not exist.</p>
           </EmptyState>
         )}
+        {/* PROVENANCE_COVERAGE: rankings.metric-cell */}
+        <Note>
+          <p>
+            Each column keeps to one publisher where it can, and names the
+            others where it cannot. The mark beside a figure says where it is
+            from and when Civica read it. Where publishers differ on one
+            country, its own page{" "}
+            <Link href="/country/methodology/reconciliation">
+              says which figure is shown and why
+            </Link>
+            .
+          </p>
+          <p>
+            Reuse terms belong to each publisher: see{" "}
+            <Link href="/licensing#reuse">Licensing</Link>. The{" "}
+            <Link href="/methodology/approach#reader-pages">
+              provenance coverage audit
+            </Link>{" "}
+            compares this table with shorter ones that cannot say as much.
+          </p>
+        </Note>
       </div>
     </>
   );
