@@ -1,44 +1,23 @@
 import Link from "next/link";
-import type { OrgGroup } from "./organizations";
 
-export interface OrganizationsNavProps {
-  groups: OrgGroup[];
-  /** Currently selected org slug (for the highlighted "on" row). */
-  selectedSlug: string | null;
-}
+import { ORGANIZATIONS_BY_KIND } from "./organizations";
 
-/**
- * Standalone /organizations picker (Option B, Phase 2). Categorized list of
- * international organizations; each row links to /organizations/<slug>.
- * Replaces the shell's ShellOrgRail left rail — no shell mode toggle, no
- * ShellContext. Layout lives in organizations.css under `.org-standalone`.
- */
-export function OrganizationsNav({
-  groups,
-  selectedSlug,
-}: OrganizationsNavProps) {
+/** Every organization under its kind: the card behind "Other organizations". */
+export function OrganizationsNav({ selected }: { selected: string }) {
   return (
-    <nav
-      className="org-standalone-nav"
-      aria-label="International organizations"
-    >
-      {groups.map((g) => (
-        <div key={g.type} className="type-group">
-          <div className="type-label">
-            {g.label}
-          </div>
-          {g.organizations.map((o) => (
-            <Link
-              key={o.id}
-              href={`/organizations/${o.slug}`}
-              className={`org-row${selectedSlug === o.slug ? " on" : ""}`}
-              aria-current={selectedSlug === o.slug ? "page" : undefined}
-            >
-              <i className="mark" style={{ background: g.color }} />
-              <span className="nm">{o.name}</span>
-              <span className="count">{o.memberCount}</span>
-            </Link>
-          ))}
+    <nav className="org-list" aria-label="International organizations">
+      {ORGANIZATIONS_BY_KIND.map(({ type, label, organizations }) => (
+        <div key={type}>
+          <h2>{label}</h2>
+          <ul>
+            {organizations.map(({ slug, name }) => (
+              <li key={slug}>
+                <Link href={`/organizations/${slug}`} prefetch={false} aria-current={slug === selected ? "page" : undefined}>
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </nav>

@@ -19,7 +19,7 @@ test.describe("elections (QA-010)", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "National election records, audited row by row",
+        name: "National elections, past and next",
       }),
     ).toBeVisible();
 
@@ -33,18 +33,17 @@ test.describe("elections (QA-010)", () => {
 });
 
 test.describe("organizations (QA-010)", () => {
-  test("organizations index redirects to a real org, and ECOWAS detail renders members", async ({
+  test("the list of organizations leads to one, and ECOWAS shows its members", async ({
     page,
     errors,
   }) => {
     const res = await page.goto("/organizations");
-    expect(res?.status(), "org index responds < 400 after redirect").toBeLessThan(400);
-    await expect(page).toHaveURL(/\/organizations\/[a-z-]+$/);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-
-    await page.goto("/organizations/ecowas");
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: "International organizations" })).toBeVisible();
+    await page.getByRole("table").getByRole("link", { name: "ECOWAS" }).click();
+    await expect(page).toHaveURL(/\/organizations\/ecowas$/);
     await expect(page.getByRole("heading", { level: 1, name: "ECOWAS" })).toBeVisible();
-    expect(await page.locator(".intl-mem-row").count()).toBeGreaterThan(0);
+    await expect(page.getByRole("link", { name: "Nigeria" }).first()).toHaveAttribute("href", "/country/nigeria");
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

@@ -15,7 +15,12 @@ const SCENARIOS = [
   { name: "design-system-states", path: "/design-system/notes" },
   { name: "atlas-map", path: "/atlas" },
   { name: "index-weights", path: "/civica-index/methodology" },
+  { name: "elections", path: "/elections" },
   { name: "electoral-systems", path: "/elections/systems" },
+  { name: "parties", path: "/parties" },
+  { name: "leaders", path: "/leaders" },
+  { name: "organizations", path: "/organizations" },
+  { name: "organization", path: "/organizations/nato" },
   { name: "conditions-codebook", path: "/civica-conditions/methodology" },
   {
     name: "indicator-chart",

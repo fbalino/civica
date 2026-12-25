@@ -1006,8 +1006,8 @@ export const PUBLIC_CLAIMS = [
     methodologyVersion: "election-corpus-audit/v1",
     gate: "G2",
     source: {
-      path: "src/app/elections/ElectionsClient.tsx",
-      fragment: "National election records, audited row by row",
+      path: "src/app/elections/AboutElections.tsx",
+      fragment: "{coverage.quarantinedRows} rows are held back",
     },
   },
   {

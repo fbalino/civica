@@ -4,8 +4,7 @@
     "api.metrics-strip-data",
     "conditions.hdi-reference-year",
     "governance-evidence.fh-combined-rating",
-    "legislature.seat-shares",
-    "parties.seat-share-and-ideology"
+    "legislature.seat-shares"
   ],
   "derivedFieldReaders": [
     "src/app/api/v1/index/[country_slug]/route.ts",

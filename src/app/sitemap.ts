@@ -69,6 +69,7 @@ const PUBLIC_STATIC_ROUTES: StaticRoute[] = [
   { path: "/design-system", changeFrequency: "monthly", priority: 0.5 },
   { path: "/elections", changeFrequency: "weekly", priority: 0.7 },
   { path: "/elections/systems", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/organizations", changeFrequency: "monthly", priority: 0.6 },
   { path: "/civica-conditions", changeFrequency: "weekly", priority: 0.7 },
   { path: "/governance-evidence", changeFrequency: "weekly", priority: 0.95 },
   { path: "/governance-change", changeFrequency: "weekly", priority: 0.7 },

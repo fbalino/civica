@@ -1,0 +1,132 @@
+/* One vote to a line, on /elections. */
+@layer features {
+  .vote-rows,
+  .next-rows {
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    list-style: none;
+  }
+
+  .vote-rows {
+    container: votes / inline-size;
+  }
+
+  .vote-rows > li {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 2.2fr);
+    gap: var(--s-1) var(--s-6);
+    margin: 0;
+    padding-block: var(--s-3);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .vote-rows > li:first-child {
+    border-top: 0;
+  }
+
+  .vote-rows__date {
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .vote-rows__what {
+    display: grid;
+    gap: var(--s-half);
+    align-content: start;
+  }
+
+  .vote-rows__country {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--text-16);
+    font-weight: var(--weight-label);
+  }
+
+  .vote-rows__country > a {
+    text-decoration: none;
+  }
+
+  .vote-rows__country > a:hover {
+    text-decoration: underline;
+  }
+
+  .vote-rows__kind,
+  .vote-rows__unit,
+  .vote-rows__chamber {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .vote-rows__turnout {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vote-rows__seats {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .next-rows {
+    margin-bottom: var(--s-6);
+    border-block: var(--hair) solid var(--rule-hair);
+  }
+
+  .next-rows > li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    margin: 0;
+    padding-block: var(--s-2);
+  }
+
+  .next-rows > li > span:last-child {
+    color: var(--ink-3);
+  }
+
+  @container votes (max-width: 60rem) {
+    .vote-rows > li {
+      grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 0.8fr);
+    }
+
+    .vote-rows__seats {
+      grid-column: 2 / -1;
+    }
+  }
+
+  /* On a phone the day and the turnout stand beside the country, and the seats take the width. */
+  @container votes (max-width: 40rem) {
+    .vote-rows > li {
+      grid-template: "what date" auto "what turnout" 1fr "seats seats" auto / minmax(0, 1fr) auto;
+      column-gap: var(--s-3);
+    }
+
+    .vote-rows__what {
+      grid-area: what;
+    }
+
+    .vote-rows__date {
+      grid-area: date;
+    }
+
+    .vote-rows__turnout {
+      grid-area: turnout;
+    }
+
+    .vote-rows__seats {
+      grid-area: seats;
+    }
+
+    .vote-rows__date,
+    .vote-rows__turnout {
+      text-align: end;
+    }
+
+    .vote-rows__turnout svg {
+      display: none;
+    }
+  }
+}

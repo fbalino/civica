@@ -62,47 +62,24 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("organization membership map names its roster equivalent and withheld export", async ({
-    page,
-    errors,
-  }) => {
-    await page.goto("/organizations/un", { waitUntil: "networkidle" });
-
-    await expect(
-      page.getByRole("img", { name: "UN current membership map" }),
-    ).toBeVisible();
-    const disclosure = page.getByRole("region", {
-      name: "UN membership map data disclosure",
-    });
-    await disclosure.scrollIntoViewIfNeeded();
-    await expect(disclosure).toContainText("The member list above is its text equivalent.");
-    await expect(disclosure).toContainText("not public redistribution of the compiled membership rows");
-    await expect(
-      disclosure.getByRole("link", { name: "See source-rights policy." }),
-    ).toHaveAttribute("href", "/licensing#rights-manifest");
-
+  test("the membership map carries its table, its limits, and the source's terms", async ({ page, errors }) => {
+    await page.goto("/organizations/nato", { waitUntil: "networkidle" });
+    const figure = page.getByRole("figure", { name: /This map is not complete: \d+ of 32 members/ });
+    await expect(figure).toContainText("A hatched country may be a member too.");
+    await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
+    await expect(figure.getByRole("row", { name: /^Canada Member on record/ })).toBeVisible();
+    await expect(figure.getByRole("row", { name: /^Brazil Not recorded/ })).toBeVisible();
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("party compass exposes its source-backed nonvisual table and rights boundary", async ({
-    page,
-    errors,
-  }) => {
+  test("the party positions carry every party in a table, with why some are not drawn", async ({ page, errors }) => {
     await page.goto("/parties", { waitUntil: "networkidle" });
-
-    await expect(
-      page.getByRole("img", { name: /Party ideology compass/ }),
-    ).toBeVisible();
-    const disclosure = page.getByRole("region", {
-      name: "Party ideology compass data disclosure",
-    });
-    await disclosure.scrollIntoViewIfNeeded();
-    await expect(disclosure).toContainText("Parties without a displayable V-Party position remain in the table");
-    await expect(disclosure).toContainText("downloads are unavailable");
-    await expect(
-      disclosure.getByRole("link", { name: "See source-rights policy." }),
-    ).toHaveAttribute("href", "/licensing#rights-manifest");
-
+    const figure = page.getByRole("figure", { name: /Where experts placed each country/ });
+    await expect(figure).toContainText("cannot be downloaded here");
+    await expect(figure.getByRole("link", { name: "source-rights policy" })).toHaveAttribute("href", "/licensing#rights-manifest");
+    await figure.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
+    await expect(figure.getByRole("table")).toContainText("No, no coded position");
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 

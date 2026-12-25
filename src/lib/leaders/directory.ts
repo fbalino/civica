@@ -56,48 +56,64 @@ export interface LeaderDirectoryRow extends LeaderDirectoryInput {
   dualOffice: boolean;
 }
 
-/** The fields the /leaders table shows, searches, or sorts by. */
-export type LeaderListRow = Pick<
-  LeaderDirectoryRow,
-  | "termId"
-  | "personId"
-  | "personName"
-  | "personNameForms"
-  | "officeName"
-  | "officeType"
-  | "officeNameForms"
-  | "startDate"
-  | "jurisdictionName"
-  | "jurisdictionSlug"
-  | "continent"
-  | "sourceId"
-  | "sourceUrl"
-  | "sourceRetrievedAt"
-  | "leadershipCapacity"
-  | "coLeadership"
-  | "dualOffice"
->;
+/** One of the two principal offices, as one person holds it. */
+export interface LeaderEntryOffice {
+  termId: string;
+  type: PrincipalLeaderOfficeType;
+  name: string;
+  nameForms?: LeaderNameForm[];
+  startDate: string | null;
+  capacity: LeadershipCapacity;
+}
 
-export function leaderListRow(row: LeaderDirectoryRow): LeaderListRow {
-  return {
-    termId: row.termId,
-    personId: row.personId,
-    personName: row.personName,
-    personNameForms: row.personNameForms,
-    officeName: row.officeName,
-    officeType: row.officeType,
-    officeNameForms: row.officeNameForms,
-    startDate: row.startDate,
-    jurisdictionName: row.jurisdictionName,
-    jurisdictionSlug: row.jurisdictionSlug,
-    continent: row.continent,
-    sourceId: row.sourceId,
-    sourceUrl: row.sourceUrl,
-    sourceRetrievedAt: row.sourceRetrievedAt,
-    leadershipCapacity: row.leadershipCapacity,
-    coLeadership: row.coLeadership,
-    dualOffice: row.dualOffice,
-  };
+/**
+ * One person leading one country: what a line of /leaders shows, searches, and
+ * sorts by. Somebody who is both head of state and head of government has two
+ * terms and is one entry.
+ */
+export interface LeaderEntry
+  extends Pick<
+    LeaderDirectoryRow,
+    "personId" | "personName" | "personNameForms" | "jurisdictionName" | "jurisdictionSlug" | "continent" | "sourceId" | "sourceUrl" | "sourceRetrievedAt" | "coLeadership"
+  > {
+  key: string;
+  /** Head of state first. */
+  offices: LeaderEntryOffice[];
+  /** The earliest recorded start in either office. */
+  since: string | null;
+}
+
+export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): LeaderEntry[] {
+  const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
+  return [...people.values()].map((terms) => {
+    const [row] = terms;
+    const offices = terms
+      .map((term) => ({ termId: term.termId, type: term.officeType, name: term.officeName, nameForms: term.officeNameForms, startDate: term.startDate, capacity: term.leadershipCapacity }))
+      .sort((a, b) => PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(a.type) - PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(b.type));
+    return {
+      key: offices[0].termId,
+      personId: row.personId,
+      personName: row.personName,
+      personNameForms: row.personNameForms,
+      jurisdictionName: row.jurisdictionName,
+      jurisdictionSlug: row.jurisdictionSlug,
+      continent: row.continent,
+      sourceId: row.sourceId,
+      sourceUrl: row.sourceUrl,
+      sourceRetrievedAt: row.sourceRetrievedAt,
+      coLeadership: terms.some((term) => term.coLeadership),
+      offices,
+      since: offices.flatMap(({ startDate }) => startDate ?? []).sort()[0] ?? null,
+    };
+  });
+}
+
+/** The latest year in which at least half of the dated starts still lie: "207 of 325 took office in 2022 or later". */
+export function recentHalf(starts: readonly string[]): { year: number; count: number } | null {
+  if (starts.length === 0) return null;
+  const middle = [...starts].sort().reverse()[Math.ceil(starts.length / 2) - 1];
+  const year = Number(middle.slice(0, 4));
+  return { year, count: starts.filter((start) => Number(start.slice(0, 4)) >= year).length };
 }
 
 export function leadershipCapacityFromSourceLabel(

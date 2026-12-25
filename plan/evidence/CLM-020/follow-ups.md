@@ -37,10 +37,11 @@ exception: `legislature.seat-shares`.
 
 ### F3
 
-The party browser shows a seat share (Civica arithmetic on seat counts) and
-ideology labels that bucket V-Party positions into Civica categories. Either
-show V-Party's own ordinal categories or mark both with `ValueOriginNote`.
-Registry exception: `parties.seat-share-and-ideology`.
+Closed on 2026-12-25. The party browser no longer puts V-Party positions into
+Civica categories: it prints V-Party's own figures with the year they were
+coded. The seat share is Civica arithmetic on seat counts, and its column is
+headed "Civica calculation". The registry entry
+`parties.seat-share-and-ideology` carries no exception.
 
 ### F4
 
