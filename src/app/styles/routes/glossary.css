@@ -19,44 +19,48 @@
     letter-spacing: var(--track-display);
   }
 
-  .glossary-term {
+  .glossary-term > summary {
+    align-items: baseline;
+    padding-block: var(--s-3);
+  }
+
+  .glossary-term > summary > .disclosure__summary {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--s-1) var(--s-8);
-    padding-block: var(--s-4);
-    border-top: var(--hair) solid var(--rule-hair);
-  }
-
-  .glossary-term:first-child {
-    border-top: 0;
-  }
-
-  .glossary-term :is(h3, p) {
-    margin: 0;
+    font-weight: var(--weight-text);
   }
 
   .glossary-term h3 {
-    font-size: var(--text-22);
-    letter-spacing: var(--track-sub);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
   }
 
-  .glossary-term header > p {
-    color: var(--ink-3);
-    font-size: var(--text-13);
+  .glossary-letter .glossary-term:first-child {
+    border-top: 0;
   }
 
-  .glossary-term .glossary-term__notes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-6);
-    margin-top: var(--s-2);
+  .glossary-term__rest {
+    display: grid;
+    gap: var(--s-2);
+    max-width: var(--width-text);
+    margin-inline-start: auto;
     color: var(--ink-2);
-    font-size: var(--text-13);
+    font-size: var(--text-14);
+  }
+
+  .glossary-term__rest > p {
+    margin: 0;
+  }
+
+  .glossary-term__rest > p:first-child {
+    color: var(--ink-1);
+    font-size: var(--text-16);
   }
 
   @media (max-width: 767px) {
     .glossary-letter,
-    .glossary-term {
+    .glossary-term > summary > .disclosure__summary {
       grid-template-columns: minmax(0, 1fr);
     }
 

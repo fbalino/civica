@@ -201,7 +201,7 @@ export default async function AboutPage() {
           record carries it.
         </p>
         {sourcesForDisplay.length > 0 ? (
-          <Disclosure summary="Every source, what it gives, and on what terms" meta={sourcesForDisplay.length}>
+          <Disclosure summary="Every source and its terms" meta={sourcesForDisplay.length}>
             <DataTable
               caption="Source records"
               captionHidden
@@ -212,13 +212,13 @@ export default async function AboutPage() {
                 {
                   id: "source",
                   label: "Source",
-                  cell: ({ id, name, retrievedAt }) => (
+                  cell: ({ id, name, description, retrievedAt }) => (
                     <>
                       {name} <SourceDot source={id} retrievedAt={retrievedAt} />
+                      {description ? <span className="data-table__meta">{description}</span> : null}
                     </>
                   ),
                 },
-                { id: "gives", label: "What it gives", cell: ({ description }) => description, absent: "missing" },
                 { id: "terms", label: "Terms", cell: ({ license }) => license },
               ]}
             />

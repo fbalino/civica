@@ -65,7 +65,7 @@ export const pages: RegistryGroup = {
       file: "src/components/editorial/EditorialPage.tsx",
       purpose: "A page on the grid, under its heading.",
       rule: "width=“full” for lists, tools, and figures. The default keeps the whole column at reading width, for a page that is only prose.",
-      seenAt: "On /contact, at reading width, and on /leaders, in full.",
+      seenAt: "On /leaders and /constitution, in full.",
       examples: [],
     },
     {

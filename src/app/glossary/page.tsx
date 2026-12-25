@@ -5,9 +5,11 @@ import { withOg } from "@/lib/og";
 import {
   getGlossaryGroups,
   type GlossarySeeAlso,
+  type GlossaryTerm,
 } from "@/lib/data/glossary";
 import { SectionNav } from "@/components/SectionNav";
 import { PageHeader } from "@/components/PageHeader";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/glossary.css";
 
@@ -34,6 +36,61 @@ function SeeAlsoLink({ link }: { link: GlossarySeeAlso }) {
     return <a href={link.href}>{link.label}</a>;
   }
   return <Link href={link.href}>{link.label}</Link>;
+}
+
+/** A definition's first sentence says what the word means. A short definition stays whole. */
+function splitDefinition(definition: string): [meaning: string, rest: string | null] {
+  const [, first, rest] = /^(.+?[.!?])\s+(?=[A-Z“])([\s\S]*)$/.exec(definition) ?? [];
+  return first && rest.length > 110 ? [first, rest] : [definition, null];
+}
+
+/** The word and its meaning in one line; the rest, the source, and related words inside. */
+function GlossaryEntry({ term }: { term: GlossaryTerm }) {
+  const [meaning, rest] = splitDefinition(term.definition);
+  return (
+    <Disclosure
+      id={term.id}
+      className="glossary-term"
+      summary={
+        <>
+          <h3>{term.term}</h3>
+          <span>{meaning}</span>
+        </>
+      }
+    >
+      <div className="glossary-term__rest">
+        {rest ? <p>{rest}</p> : null}
+        {term.source ? (
+          <p>
+            Source:{" "}
+            {term.source.url ? (
+              term.source.url.startsWith("/") ? (
+                <Link href={term.source.url}>{term.source.name}</Link>
+              ) : (
+                <a href={term.source.url} target="_blank" rel="noreferrer">
+                  {term.source.name}
+                </a>
+              )
+            ) : (
+              term.source.name
+            )}
+          </p>
+        ) : null}
+        {term.seeAlso && term.seeAlso.length > 0 ? (
+          <p>
+            See also:{" "}
+            {term.seeAlso.map((link, i) => (
+              <Fragment key={link.href + link.label}>
+                {i > 0 ? ", " : null}
+                <SeeAlsoLink link={link} />
+              </Fragment>
+            ))}
+          </p>
+        ) : null}
+        {term.tag ? <p>Kind of term: {term.tag}</p> : null}
+      </div>
+    </Disclosure>
+  );
 }
 
 export default function GlossaryPage() {
@@ -65,44 +122,7 @@ export default function GlossaryPage() {
             <h2>{group.letter}</h2>
             <div>
               {group.terms.map((term) => (
-                <article key={term.id} id={term.id} className="glossary-term">
-                  <header>
-                    <h3>{term.term}</h3>
-                    {term.tag ? <p>{term.tag}</p> : null}
-                  </header>
-                  <div>
-                    <p>{term.definition}</p>
-                    <p className="glossary-term__notes">
-                      {term.source ? (
-                        <span>
-                          Source:{" "}
-                          {term.source.url ? (
-                            term.source.url.startsWith("/") ? (
-                              <Link href={term.source.url}>{term.source.name}</Link>
-                            ) : (
-                              <a href={term.source.url} target="_blank" rel="noreferrer">
-                                {term.source.name}
-                              </a>
-                            )
-                          ) : (
-                            term.source.name
-                          )}
-                        </span>
-                      ) : null}
-                      {term.seeAlso && term.seeAlso.length > 0 ? (
-                        <span>
-                          See also:{" "}
-                          {term.seeAlso.map((link, i) => (
-                            <Fragment key={link.href + link.label}>
-                              {i > 0 ? ", " : null}
-                              <SeeAlsoLink link={link} />
-                            </Fragment>
-                          ))}
-                        </span>
-                      ) : null}
-                    </p>
-                  </div>
-                </article>
+                <GlossaryEntry key={term.id} term={term} />
               ))}
             </div>
           </section>

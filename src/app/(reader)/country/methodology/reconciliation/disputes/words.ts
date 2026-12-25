@@ -12,13 +12,17 @@ type Side = PublicDisputeRow["factA"];
 
 const GONE: SideWords = { publisher: "Record not kept", value: "No value", when: null };
 
-export function sideWords(side: Side, factKey: string): SideWords {
+/** A year after the one the conflict was raised in can only be a forecast. */
+const yearWords = (year: number, raisedAt: string) => (year > Number(raisedAt.slice(0, 4)) ? `forecast for ${year}` : String(year));
+
+export function sideWords(side: Side, factKey: string, raisedAt: string): SideWords {
   if (!side) return GONE;
+  const year = side.factYear ?? (side.asOf ? Number(side.asOf.slice(0, 4)) : null);
   const number = factNumber({ factKey, factValue: side.factValue, factValueNumeric: side.factValueNumeric });
   return {
     publisher: sourceName(side.sourceId),
     value: number === null ? (side.factValue ?? "No value") : factFormat(factKey).value(number),
-    when: side.factYear === null ? (side.asOf?.slice(0, 4) ?? null) : String(side.factYear),
+    when: year === null ? null : yearWords(year, raisedAt),
   };
 }
 
@@ -28,7 +32,7 @@ export function disputeWords(groups: readonly DisputeFactGroup<PublicDisputeRow>
     groups.flatMap(({ members }) =>
       members.map((dispute) => [
         dispute.id,
-        { fact: factTitle(dispute.factKey), a: sideWords(dispute.factA, dispute.factKey), b: sideWords(dispute.factB, dispute.factKey) },
+        { fact: factTitle(dispute.factKey), a: sideWords(dispute.factA, dispute.factKey, dispute.createdAt), b: sideWords(dispute.factB, dispute.factKey, dispute.createdAt) },
       ]),
     ),
   );

@@ -170,7 +170,7 @@ export default function ContactClient() {
         }
       />
       <div className="editorial-page form-page">
-      <section className="form-page__main" aria-label="Message">
+      <section className="form-page__main" aria-label="Write to the editors">
         {state === "success" ? (
           <SuccessPanel onReset={reset} />
         ) : (
