@@ -196,6 +196,27 @@ test("a gap compares measurements printed for the year shown, on one basis, afte
   assert.equal(spread("capital", [record("cia_factbook", { factValue: "A", factValueNumeric: null }), record("wikidata", { factValue: "B", factValueNumeric: null })]).kind, "words");
 });
 
+test("equal numbers are called identical, and only rounded ones the same after rounding", () => {
+  const finding = (a: number, b: number) =>
+    open("inflation_rate", [record("ons_uk", { factValueNumeric: a, asOf: "2025-01-01" }), record("world_bank", { factValueNumeric: b, asOf: "2025-01-01" })], "GBR").panel.comparison.finding;
+  assert.equal(finding(3.9, 3.9), "The two figures printed for 2025 are identical");
+  assert.equal(finding(3.9, 3.88), "The two figures printed for 2025 are the same after rounding");
+});
+
+test("a publisher that names only the year is not said to be earlier", () => {
+  const named = { asOf: "2026-07-01", factValueNumeric: 214_211_951 };
+  const onlyYear = { asOf: "2026-01-01", factValueNumeric: 214_211_951 };
+  assert.equal(
+    choice("population_total", [record("wikidata", named), record("ibge_br", onlyYear), record("world_bank", { asOf: "2025-01-01" })], "BRA").sentence,
+    "The newest measurement. IBGE also has 2026 but gives only the year, which counts as January 1.",
+  );
+  // A publisher that names an earlier month is earlier.
+  assert.equal(
+    choice("population_total", [record("wikidata", named), record("ibge_br", { ...onlyYear, asOf: "2026-03-01" }), record("world_bank", { asOf: "2025-01-01" })], "BRA").sentence,
+    "The newest measurement. The others are dated earlier.",
+  );
+});
+
 test("figures of one producer are never offered as agreement or as two sides", () => {
   const comparison = (rows: FactRow[]) => open("population_total", rows).panel.comparison;
   const same = comparison([record("un_data"), record("world_bank")]);

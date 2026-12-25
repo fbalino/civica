@@ -77,6 +77,18 @@ export const SAMPLES = {
   ]),
   words: sample("capital", [{ sourceId: "cia_factbook", factValue: "Sampleton" }]),
   review: sample("inflation_rate", [{ sourceId: "world_bank", factValueNumeric: 4.7, year: 2025 }], true),
+  /** One record a reviewer set aside. */
+  aside: sample("population_total", [
+    { sourceId: "world_bank", factValueNumeric: 36_282, year: 2025 },
+    { sourceId: "un_data", factValueNumeric: 37_548, year: 2024 },
+    { sourceId: "cia_factbook", factValueNumeric: 82_011, year: 2024, status: "demoted", statusReason: "demoted_by_dispute_sample" },
+  ]),
+  /** Growth of a year beside growth over four quarters. */
+  measures: sample("gdp_real_growth_rate", [
+    { sourceId: "world_bank", factValueNumeric: 2.3, year: 2025, growthMethodology: "annual_yoy" },
+    { sourceId: "ibge_br", factValueNumeric: 1.9, year: 2026, growthMethodology: "four_quarter_accumulated_yoy" },
+    { sourceId: "imf_weo", factValueNumeric: 2.5, year: 2031, valueType: "projected", growthMethodology: "annual_yoy" },
+  ]),
   unused: sample("military_expenditure_pct_gdp", [
     { sourceId: "cia_factbook", factValueNumeric: 2.01e12, status: "rejected", statusReason: "plausibility_envelope:military_expenditure_pct_gdp:2.01e+12:[0,100]" },
   ]),

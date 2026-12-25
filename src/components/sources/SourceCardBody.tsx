@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
-import { SourceKey, SourceLanes } from "@/components/charts/sources";
+import { SourceKey, SourceLanes, unusedValue } from "@/components/charts/sources";
 import { Button } from "@/components/editorial/Button";
 import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
 import { sourceRightsDisclosure } from "@/lib/data/sources";
@@ -113,16 +113,19 @@ function Records({ rows, title }: { rows: readonly FactSourcePanelRow[]; title?:
     <>
       {title ? <p className="source-card__group">{title}</p> : null}
       <ul className="source-card__records">
-        {rows.map((row) => (
-          <li key={row.id} data-shown={row.role === "shown" ? "" : undefined} data-long={row.display.length > FIGURE ? "" : undefined}>
-            <SourceKey publisher={row.publisher} role={row.role} forecast={row.isProjected} />
-            <span>
-              <Publisher row={row}>{row.publisher}</Publisher> <span className="source-card__when">{row.year === null ? null : row.when}</span>
-            </span>
-            {row.role === "not_used" ? null : <b>{row.display}</b>}
-            {row.remark ? <span className="source-card__remark">{row.remark}</span> : null}
-          </li>
-        ))}
+        {rows.map((row) => {
+          const figure = row.role === "not_used" ? unusedValue(row) : row.display;
+          return (
+            <li key={row.id} data-shown={row.role === "shown" ? "" : undefined} data-long={row.display.length > FIGURE ? "" : undefined}>
+              <SourceKey publisher={row.publisher} role={row.role} forecast={row.isProjected} />
+              <span>
+                <Publisher row={row}>{row.publisher}</Publisher> <span className="source-card__when">{row.year === null ? null : row.when}</span>
+              </span>
+              {figure === null ? null : <b>{figure}</b>}
+              {row.remark ? <span className="source-card__remark">{row.remark}</span> : null}
+            </li>
+          );
+        })}
       </ul>
     </>
   );

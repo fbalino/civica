@@ -475,7 +475,7 @@
 
   .source-row > summary {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) var(--s-4);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1.2fr) var(--s-4);
     align-items: baseline;
     gap: var(--s-1) var(--s-4);
     padding-block: var(--s-3);
@@ -618,5 +618,18 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
+  }
+
+  /* On paper every comparison is open, and so are its steps. */
+  @media print {
+    :is(.source-row, .source-comparison__why > details)::details-content {
+      display: block;
+      content-visibility: visible;
+      height: auto;
+    }
+
+    .source-row > summary::after {
+      content: none;
+    }
   }
 }

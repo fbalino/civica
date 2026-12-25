@@ -33,6 +33,21 @@ export function onOneScale({ rows, comparison }: Pick<FactSourcePanel, "rows" | 
   };
 }
 
+/** The records a drawing leaves out. None when nothing is drawn, because then the table is the figure. */
+export function notOnScale(panel: Pick<FactSourcePanel, "rows" | "comparison">): FactSourcePanelRow[] {
+  const placed = onOneScale(panel)?.rows;
+  return placed ? panel.rows.filter(({ id }) => !placed.some((row) => row.id === id)) : [];
+}
+
+/**
+ * What a record that is not used printed. A figure that failed the check on its
+ * range is not repeated: it may be a misreading, and the publisher would seem
+ * to have printed it.
+ */
+export function unusedValue(row: Pick<FactSourcePanelRow, "isRejected" | "valueStatus" | "display">): string | null {
+  return row.isRejected || (row.valueStatus !== "observed" && row.valueStatus !== "disputed") ? null : row.display;
+}
+
 /** Records of one producer, when it has more than one here. Forecasts and compilations stand alone. */
 export function families(rows: readonly PlacedRow[]): PlacedRow[][] {
   const groups = new Map<string, PlacedRow[]>();

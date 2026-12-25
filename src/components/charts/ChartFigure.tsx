@@ -10,6 +10,8 @@ import type { ChartMark } from "./ReadoutBubble";
 
 /** Everything the drawing shows, as cells. The first cell of a row names it. */
 export interface ChartTable {
+  /** Its own name, where several figures of a page can carry the same title. */
+  caption?: string;
   columns: readonly { label: string; numeric?: boolean }[];
   rows: readonly { id: string; cells: readonly ReactNode[] }[];
 }
@@ -132,7 +134,8 @@ function TableEquivalent({ table, labelledBy }: { table: ChartTable; labelledBy:
   const align = (column: number) => (table.columns[column]?.numeric ? "" : undefined);
   return (
     <Disclosure look="line" summary={<>Show this chart as a table</>}>
-      <Table aria-labelledby={labelledBy}>
+      <Table aria-labelledby={table.caption ? undefined : labelledBy}>
+        {table.caption ? <caption className="sr-only">{table.caption}</caption> : null}
         <thead>
           <tr>
             {table.columns.map((column, i) => (

@@ -104,6 +104,33 @@ test("a figure carries every record as a table", () => {
   assert.match(rows[0].textContent, /World Bank[^]*4,184,688[^]*2025[^]*Shown/);
 });
 
+test("a record that cannot be drawn is listed under the scale with its figure and the reason", () => {
+  const off = (panel: typeof SAMPLES.differ.panel) => render(h(SourceComparison, { panel, size: "figure" })).querySelector(".source-off")?.textContent.replace(/\s+/g, " ");
+  assert.match(off(SAMPLES.aside.panel)!, /Not on this scale.*CIA World Factbook.*82,011.*2024\. Not used\. A reviewer chose another record\./);
+  assert.match(off(SAMPLES.measures.panel)!, /IBGE.*1\.9%.*2026\. Four-quarter accumulated, year-on-year\./);
+  assert.equal(off(SAMPLES.differ.panel), undefined);
+});
+
+test("a set-aside record is counted apart, named apart, and keeps its figure in the table", () => {
+  const { panel } = SAMPLES.aside;
+  assert.match(words(h(SourceComparison, { panel, size: "row" })), /2 sources, 1 not used/);
+  const figure = render(h(SourceComparison, { panel, size: "figure" }));
+  assert.match(figure.textContent, /Sources: World Bank and United Nations\. Held and not used: CIA World Factbook\./);
+  assert.match(figure.querySelectorAll("table tbody tr").at(-1)!.textContent, /CIA World Factbook.*82,011/);
+});
+
+test("a figure that failed its range check is not repeated as the publisher's", () => {
+  const text = words(h(SourceComparison, { panel: SAMPLES.unused.panel, size: "figure" }));
+  assert.doesNotMatch(text, /trillion|2,010/);
+  assert.match(text, /Not used/);
+});
+
+test("the UN's own service is never said to repeat another producer", () => {
+  const row = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" })).querySelectorAll("table tbody tr").find((tr) => /United Nations/.test(tr.textContent))!;
+  assert.match(row.textContent, /The UN’s population estimates/);
+  assert.doesNotMatch(row.textContent, /another producer/);
+});
+
 test("a list puts the widest gap first and leaves out facts with one measurement", () => {
   const panels = [SAMPLES.years, SAMPLES.words, SAMPLES.family, SAMPLES.same, SAMPLES.differ, SAMPLES.forecast].map(({ panel }) => panel);
   const html = render(h("div", null, h(SourceComparisonList, { panels })));
