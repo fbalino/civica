@@ -10,7 +10,7 @@
 import postcss, { type Root } from "postcss";
 import ts from "typescript";
 
-import { PALETTE_PREFIX, readTokenModel, TOKEN_STYLESHEET, type TokenModel } from "./token-model";
+import { isTokenBlock, readTokenModel, TOKEN_STYLESHEET, type TokenModel } from "./token-model";
 
 /** Widths a media query may use, in px. Mirrored in DESIGN.md. */
 export const BREAKPOINTS = [480, 640, 768, 960, 1200, 1280] as const;
@@ -18,17 +18,19 @@ export const BREAKPOINTS = [480, 640, 768, 960, 1200, 1280] as const;
 export const RULES = {
   "undefined-token": "This var() points at a token nothing defines, so the declaration is dropped.",
   "unread-token": "Nothing reads this token. Delete it, or use it.",
-  "palette-leak": "--palette-* is private to tokens.css. Read a role such as --color-text-primary.",
   "theme-gap": "This colour role has one value in both themes. Give it a dark value, or move it to the @theme-independent block and say why.",
-  "color-space": "Mix colours `in oklab`. Other spaces shift the hue of a tint on ivory.",
-  "raw-color": "Use a colour role: var(--color-*), var(--gov-*), var(--series-*).",
-  "raw-font-family": "Use var(--font-heading), var(--font-body), or var(--font-code).",
+  "color-space": "Mix colours `in oklab`. Other spaces shift the hue of a tint.",
+  "raw-color": "Use a colour from tokens.css: var(--ink-*), var(--surface-*), var(--series-*). Raw colours live only in its token blocks.",
+  "raw-font-family": "There is one family, inherited from body. Use var(--font-code) for code.",
   "raw-font-size": "Use var(--text-*).",
-  "raw-font-weight": "Use var(--font-weight-*).",
-  "raw-leading": "Use var(--leading-*).",
-  "raw-tracking": "Use var(--tracking-*).",
-  "raw-spacing": "Use var(--space-*) for padding, margin, and gap.",
-  "raw-radius": "Use var(--radius-*).",
+  "raw-font-weight": "Use var(--weight-*).",
+  "raw-leading": "Use var(--lead-*).",
+  "raw-tracking": "Use var(--track-*).",
+  "raw-spacing": "Use var(--s-*) for padding, margin, and gap.",
+  "raw-radius": "Corners are square. Only a mark that stands for a point is round: var(--radius-mark).",
+  "shadow": "Nothing casts a shadow. Use a line, var(--hair) solid var(--rule-hair), or an inset ring.",
+  "uppercase": "Write the label in sentence case.",
+  "keyframes": "Animations use the shared keyframes in src/app/styles/motion.css.",
   "raw-motion": "Use var(--duration-*) and var(--ease-*).",
   "breakpoint": `Media queries use ${BREAKPOINTS.join(", ")}px, or the 1px complement.`,
   "inline-style": "Move fixed styling to a class. Keep style= for values computed at runtime.",
@@ -49,11 +51,10 @@ export interface GateFile {
 }
 
 /** Tokens kept although nothing reads them yet, with the reason. */
-export const KEPT_TOKENS: Readonly<Record<string, string>> = {
-  "--leading-loose": "top step of the owner-approved leading scale",
-  "--ramp-indicator-1": "a sequential ramp is one unit; maps use the other steps",
-  "--ramp-indicator-3": "a sequential ramp is one unit; maps use the other steps",
-};
+export const KEPT_TOKENS: Readonly<Record<string, string>> = {};
+
+/** The one stylesheet that defines keyframes. */
+const KEYFRAMES_STYLESHEET = "src/app/styles/motion.css";
 
 /** Places where listing a token is documentation, not use. */
 const CATALOGUE_FILES = [/^src\/app\/design-system\/page\.tsx$/, /^src\/lib\/design\//];
@@ -82,6 +83,8 @@ function literalPart(value: string): string {
   return value
     .replace(/url\([^)]*\)/gi, " ")
     .replace(/"[^"]*"|'[^']*'/g, " ")
+    // A relative colour computes from a token; it names none of its own.
+    .replace(/\bokl(?:ab|ch)\(\s*from\s+var\(/gi, "(var(")
     .replace(/var\(\s*--[\w-]+/g, "(");
 }
 
@@ -95,6 +98,15 @@ function hasRawColor(property: string, value: string): boolean {
     COLOR_PROPERTY.test(property) &&
     (literal.toLowerCase().match(/(?<![\w-])[a-z]+(?![\w-])/g) ?? []).some((word) => NAMED_COLORS.has(word))
   );
+}
+
+/** Rings and inset lines are lines. An offset or a blur is a shadow. */
+function castsShadow(value: string): boolean {
+  return value.split(/,(?![^(]*\))/).some((layer) => {
+    if (/\binset\b/.test(layer)) return false;
+    const [x, y, blur] = (layer.replace(/\([^)]*\)/g, " ").match(/-?[\d.]+(?:px|r?em)?(?![\w%])/g) ?? []).map(parseFloat);
+    return (x ?? 0) !== 0 || (y ?? 0) !== 0 || (blur ?? 0) !== 0;
+  });
 }
 
 /** Rules one `property: value` pair breaks. `property` is in CSS spelling. */
@@ -120,7 +132,9 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
   if (/^(?:padding|margin)(?:-\w+)*$|^(?:row-|column-)?gap$/.test(property)) {
     if (rawLengths(value, /^-?(?:0\w*|1px)$/).length > 0) broken.push("raw-spacing");
   }
-  if (/^border(?:-\w+)*-radius$/.test(property) && rawLengths(value, /^0\w*$/).length > 0) broken.push("raw-radius");
+  if (/^border(?:-\w+)*-radius$/.test(property) && !isKeyword && /[\d.]+(?:px|r?em|%)/.test(literal)) broken.push("raw-radius");
+  if (property === "box-shadow" && castsShadow(literal)) broken.push("shadow");
+  if (property === "text-transform" && /\buppercase\b/.test(literal)) broken.push("uppercase");
   if (/^(?:transition|animation)(?:-duration|-delay|-timing-function)?$/.test(property) && !isKeyword) {
     const durations = (literal.match(DURATION) ?? []).filter((time) => !/^0(?:\.0+)?m?s$/.test(time));
     if (durations.length > 0 || EASING.test(literal)) broken.push("raw-motion");
@@ -168,6 +182,11 @@ function checkStylesheet(file: string, root: Root, names: Names, findings: Findi
       findings.push({ rule: "breakpoint", file, line: lineOf(rule), sample: `@media ${rule.params}` });
     }
   });
+  if (file !== KEYFRAMES_STYLESHEET) {
+    root.walkAtRules("keyframes", (rule) => {
+      findings.push({ rule: "keyframes", file, line: lineOf(rule), sample: `@keyframes ${rule.params}` });
+    });
+  }
   root.walkDecls((declaration) => {
     const { prop, value } = declaration;
     const line = lineOf(declaration);
@@ -177,13 +196,9 @@ function checkStylesheet(file: string, root: Root, names: Names, findings: Findi
     if (prop.startsWith("--") && !names.defined.has(prop)) names.defined.set(prop, { file, line });
     for (const name of varNames(value)) {
       noteUse(names, name, file, line);
-      if (name.startsWith(PALETTE_PREFIX) && !isTokenFile) {
-        findings.push({ rule: "palette-leak", file, line, sample: `${prop}: ${value}` });
-      }
     }
     for (const rule of checkDeclaration(prop, value)) {
-      // The palette is where raw colours live.
-      if (rule === "raw-color" && isTokenFile && prop.startsWith(PALETTE_PREFIX)) continue;
+      if (rule === "raw-color" && isTokenFile && prop.startsWith("--") && isTokenBlock(parent)) continue;
       findings.push({ rule, file, line, sample: `${prop}: ${value.replace(/\s+/g, " ")}` });
     }
   });
@@ -430,8 +445,7 @@ function checkSource(file: string, text: string, names: Names, findings: Finding
         names.defined.set(literal, { file, line: lineOf(node) });
       }
       for (const name of varNames(literal)) {
-        if (name.startsWith(PALETTE_PREFIX)) report("palette-leak", node, literal);
-        // `var(--gov-${key})` names a family; only whole names can be checked.
+        // `var(--form-${key})` names a family; only whole names can be checked.
         const whole = ts.isStringLiteralLike(node) || ts.isTemplateTail(node) || !literal.endsWith(name);
         if (whole && !isCatalogue) noteUse(names, name, file, lineOf(node));
       }
@@ -480,7 +494,7 @@ function checkTokens(model: TokenModel, names: Names, findings: Finding[]): void
     findings.push({ rule: "unread-token", file, line, sample: name });
   }
   for (const name of model.light.keys()) {
-    if (name.startsWith(PALETTE_PREFIX) || model.themeIndependent.has(name)) continue;
+    if (model.themeIndependent.has(name)) continue;
     const value = model.resolve(name, "light");
     if (COLOR_LITERAL.test(value) && value === model.resolve(name, "dark")) {
       findings.push({ rule: "theme-gap", file: TOKEN_STYLESHEET, line: model.lines.get(name) ?? 0, sample: `${name}: ${value}` });

@@ -7,7 +7,6 @@ import { WORLD_PATHS } from "./world-paths";
 import { IntentLink } from "@/components/IntentLink";
 import { buildNeIdMap, proj } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
-import { Reveal } from "@/components/motion/Reveal";
 import {
   type OrgDetail,
   type OrgMember,
@@ -97,7 +96,7 @@ export function OrgDetailPanel({
   const isComplete = detail.membershipSource.coverage === "complete";
   const absentLabel = isComplete ? "Not a member" : "Not recorded here";
   const absentFill = isComplete
-    ? "var(--color-surface-tertiary)"
+    ? "var(--surface-sunken)"
     : "url(#organization-not-recorded)";
 
   const founding = currentMembers.filter(
@@ -188,7 +187,7 @@ export function OrgDetailPanel({
         className="org-detail-content"
         style={{ "--org-color": typeVar } as CSSProperties}
       >
-        <Reveal as="div" className="org-stats">
+        <div className="org-stats">
           <div className="cell">
             <div className="k">
               {observers > 0 ? "Members and observers" : "Members"}
@@ -211,7 +210,7 @@ export function OrgDetailPanel({
               </div>
             ) : null,
           )}
-        </Reveal>
+        </div>
 
         <div className="intl-section-head">
           Membership map{" "}
@@ -228,7 +227,7 @@ export function OrgDetailPanel({
             member.
           </p>
         ) : null}
-        <Reveal as="div" className="intl-panel intl-panel--map">
+        <div className="intl-panel intl-panel--map">
           {/* One picture to assistive technology, announced from here because
               an image may not contain links. The drawing's links serve the
               pointer only; the member list below holds them for everyone. */}
@@ -255,10 +254,10 @@ export function OrgDetailPanel({
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="14" height="14" fill="var(--color-surface-tertiary)" />
+                <rect width="14" height="14" fill="var(--surface-sunken)" />
                 <line
                   y2="14"
-                  stroke="var(--color-text-muted)"
+                  stroke="var(--ink-3)"
                   strokeWidth="4"
                   strokeOpacity="0.6"
                 />
@@ -276,7 +275,7 @@ export function OrgDetailPanel({
                         className={isMember ? "member" : ""}
                         style={{
                           fill: isMember ? typeVar : absentFill,
-                          stroke: "var(--color-surface-primary)",
+                          stroke: "var(--surface-page)",
                           strokeWidth: 0.6,
                           opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
                         }}
@@ -293,7 +292,7 @@ export function OrgDetailPanel({
                         d={data.d}
                         style={{
                           fill: isMember ? typeVar : absentFill,
-                          stroke: "var(--color-surface-primary)",
+                          stroke: "var(--surface-page)",
                           strokeWidth: 0.6,
                           opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
                         }}
@@ -312,7 +311,7 @@ export function OrgDetailPanel({
                   className="member-marker"
                   style={{
                     fill: typeVar,
-                    stroke: "var(--color-surface-primary)",
+                    stroke: "var(--surface-page)",
                     strokeWidth: 3,
                     cursor: "default",
                   }}
@@ -337,15 +336,14 @@ export function OrgDetailPanel({
               {absentLabel}
             </li>
           </ul>
-        </Reveal>
+        </div>
 
         {isComplete ? (
         <>
         <div className="intl-section-head">
           Regional distribution <span>share of members</span>
         </div>
-        <Reveal
-          as="div"
+        <div
           className="org-region-grid"
           style={
             {
@@ -374,7 +372,7 @@ export function OrgDetailPanel({
               </div>
             );
           })}
-        </Reveal>
+        </div>
         </>
         ) : null}
 
@@ -388,8 +386,7 @@ export function OrgDetailPanel({
               : ""}
           </span>
         </div>
-        <Reveal
-          as="div"
+        <div
           className="intl-mem-list intl-mem-list--org"
         >
           <div className="intl-mem-group">
@@ -448,7 +445,7 @@ export function OrgDetailPanel({
               );
             })}
           </div>
-        </Reveal>
+        </div>
 
         <div className="org-section-source source-note">
           {detail.membershipSource.release ? (

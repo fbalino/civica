@@ -8,18 +8,12 @@ import {
   readFreshCachedFieldFromRow,
   getCanonicalFactsForJurisdictions,
 } from "@/lib/factbook/reconcile/api";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
+import { PageHeader } from "@/components/PageHeader";
 import { CountryCard, type CountryCardStat } from "@/components/home/CountryCard";
-import {
-  Reveal,
-  HeroReveal,
-  HeroRevealItem,
-} from "@/components/motion/Reveal";
-import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { Banner } from "@/components/editorial/Banner";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 function SpotEngraving({
   src,
@@ -107,57 +101,34 @@ export async function HomeGrid() {
     }
   }
 
-  const heroArt = pageHeroArt("home");
-
   return (
     <div className="home">
-      {/* Hero */}
-      <section className="home-hero" aria-labelledby="home-title">
-        <ParallaxImage
-          className="home-hero-art-img"
-          src={heroArt.src}
-          darkSrc={heroArt.darkSrc}
-          alt=""
-          aria-hidden="true"
-        />
-        <div className="home-hero-inner">
-          <HeroReveal className="home-hero-main">
-            <HeroRevealItem as="h1" id="home-title" className="home-hero-title">
-              Civica Atlas
-            </HeroRevealItem>
-            {/* PUBLIC_CLAIM: home.visible-positioning */}
-            <HeroRevealItem as="p" className="home-hero-dek">
-              A provenance-first comparative reference to how every country is
-              governed.
-            </HeroRevealItem>
-            <HeroRevealItem className="home-hero-search">
-              <GlobalSearch />
-            </HeroRevealItem>
-            {!catalogAvailable ? (
-              <Banner variant="warn">
-                The country catalog is temporarily unavailable. Civica is not
-                treating this as a zero-country atlas.
-              </Banner>
-            ) : null}
-            <HeroRevealItem className="home-stats" role="group" aria-label="Coverage">
-              {/* PROVENANCE_COVERAGE: home.catalog-count */}
-              <div className="home-stat">
-                <span className="home-stat-value">{catalogCount ?? "—"}</span>
-                <span className="home-stat-label">Countries &amp; territories</span>
-              </div>
-              <p className="home-stats-note">
-                Independent and nonpartisan, built on source-native evidence.
-              </p>
-            </HeroRevealItem>
-          </HeroReveal>
-        </div>
-      </section>
+      <PageHeader
+        display
+        titleId="home-title"
+        title="How every country is governed"
+        /* PUBLIC_CLAIM: home.visible-positioning */
+        description={
+          <>
+            Civica Atlas is a provenance-first comparative reference to how
+            every country is governed.
+            {/* PROVENANCE_COVERAGE: home.catalog-count */}
+            {catalogCount ? ` It holds ${catalogCount} countries and territories.` : null}
+          </>
+        }
+      >
+        <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
+        {!catalogAvailable ? (
+          <Banner variant="warn">
+            The country catalog is temporarily unavailable. Civica is not
+            treating this as a zero-country atlas.
+          </Banner>
+        ) : null}
+      </PageHeader>
 
-      {/* 01 — Factbook */}
-      <Reveal as="section" className="home-feature">
-        <div className="home-feature-num">01</div>
+      {/* Factbook */}
+      <section className="home-feature">
         <div className="home-feature-main">
-          <div className="home-eyebrow">Countries</div>
           <h2 className="home-feature-title">
             Start with a country. See its institutions, leaders, and source-linked facts.
           </h2>
@@ -168,9 +139,6 @@ export async function HomeGrid() {
           </p>
           <Link href="/country" className="btn btn--text">
             <span>Explore Countries</span>
-            <span className="btn__arrow" aria-hidden="true">
-              &rarr;
-            </span>
           </Link>
         </div>
         <div className="home-feature-visual-slot">
@@ -194,13 +162,11 @@ export async function HomeGrid() {
             </div>
           )}
         </div>
-      </Reveal>
+      </section>
 
-      {/* 02 — Atlas */}
-      <Reveal as="section" className="home-feature">
-        <div className="home-feature-num">02</div>
+      {/* Atlas */}
+      <section className="home-feature">
         <div className="home-feature-main">
-          <div className="home-eyebrow">Atlas</div>
           <h2 className="home-feature-title">
             Compare political systems and institutions on one map.
           </h2>
@@ -210,9 +176,6 @@ export async function HomeGrid() {
           </p>
           <Link href="/atlas" className="btn btn--text">
             <span>Explore Atlas</span>
-            <span className="btn__arrow" aria-hidden="true">
-              &rarr;
-            </span>
           </Link>
         </div>
         <div className="home-feature-visual-slot">
@@ -236,13 +199,11 @@ export async function HomeGrid() {
             </div>
           )}
         </div>
-      </Reveal>
+      </section>
 
-      {/* 03 — Governance Evidence */}
-      <Reveal as="section" className="home-feature">
-        <div className="home-feature-num">03</div>
+      {/* Governance Evidence */}
+      <section className="home-feature">
         <div className="home-feature-main">
-          <div className="home-eyebrow">Governance Evidence</div>
           <h2 className="home-feature-title">Compare what established sources report.</h2>
           {/* PUBLIC_CLAIM: home.secondary-research */}
           <p className="home-feature-desc">
@@ -252,9 +213,6 @@ export async function HomeGrid() {
           </p>
           <Link href="/governance-evidence" className="btn btn--text">
             <span>Explore Governance Evidence</span>
-            <span className="btn__arrow" aria-hidden="true">
-              &rarr;
-            </span>
           </Link>
         </div>
         <div className="home-feature-visual-slot">
@@ -268,7 +226,7 @@ export async function HomeGrid() {
             </div>
           </div>
         </div>
-      </Reveal>
+      </section>
     </div>
   );
 }

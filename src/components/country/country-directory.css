@@ -4,16 +4,16 @@
   .country-directory {
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
+    gap: var(--s-8);
   }
 
   .country-directory__heading {
     display: flex;
     align-items: baseline;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--color-border-default);
+    gap: var(--s-2);
+    margin-bottom: var(--s-1);
+    padding-bottom: var(--s-1);
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   /* Three columns at full width: wide enough that "name · status" rows for
@@ -21,44 +21,41 @@
   .country-directory__entries {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--space-6);
-    row-gap: var(--space-1);
+    column-gap: var(--s-6);
+    row-gap: var(--s-half);
   }
 
   .country-directory__letter {
-    font-family: var(--font-heading);
-    font-size: var(--text-24);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-accent);
-    line-height: var(--leading-none);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    line-height: var(--lead-head);
   }
 
   .country-directory__count {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .country-directory__item {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-1);
-    border-radius: var(--radius-sm);
+    gap: var(--s-2);
+    padding: var(--s-1) var(--s-half);
     color: inherit;
-    transition: background var(--duration-micro) var(--ease-smooth-out);
+    transition: background var(--duration-quick) var(--ease-out);
   }
 
   .country-directory__item:hover,
   .country-directory__item:focus-visible {
-    background: var(--color-surface-tertiary);
+    background: var(--surface-sunken);
   }
 
   /* Fixed-width flag slot so names align even when an entry has no flag. */
   .country-directory__flag {
     display: inline-flex;
     justify-content: center;
-    width: var(--space-6);
+    width: var(--s-6);
     flex-shrink: 0;
   }
 
@@ -70,16 +67,15 @@
     flex-wrap: nowrap;
     flex: 1;
     min-width: 0;
-    column-gap: var(--space-2);
+    column-gap: var(--s-1);
     overflow: hidden;
   }
 
   .country-directory__label {
     flex: 0 1 auto;
-    color: var(--color-text-primary);
-    font-family: var(--font-heading);
-    font-size: var(--text-15);
-    line-height: var(--leading-normal);
+    color: var(--ink-1);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -91,18 +87,17 @@
     flex: 0 9999 auto;
     min-width: 0;
     display: block;
-    color: var(--color-text-muted);
-    font-family: var(--font-body);
+    color: var(--ink-3);
     font-size: var(--text-12);
-    line-height: var(--leading-normal);
+    line-height: var(--lead-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .country-directory__status-separator {
-    color: var(--color-border-strong);
-    margin-right: var(--space-1);
+    color: var(--ink-1);
+    margin-right: var(--s-half);
   }
 
   @media (max-width: 1200px) {

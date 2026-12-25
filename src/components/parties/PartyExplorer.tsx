@@ -328,7 +328,7 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
             <span
               className="parties-cell-swatch"
               aria-hidden
-              style={{ background: p.color ?? "var(--color-text-muted)" }}
+              style={{ background: p.color ?? "var(--ink-3)" }}
             />
             <span className="parties-cell-name" title={p.partyName}>
               {p.partyName}

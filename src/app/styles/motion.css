@@ -1,0 +1,58 @@
+/*
+ * The only keyframes in the product. An animation names one of these and takes
+ * its time and easing from the tokens. Words, numbers, and axes never move.
+ *
+ * Every `enter-*` states only where a thing starts, so the finished state is
+ * whatever the stylesheet already says. Only opacity, scale, clip-path, and
+ * dash offset change, and nothing starts from a size of zero except an amount
+ * growing from its own zero.
+ */
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes enter-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* An amount, from its zero */
+@keyframes enter-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    scale: 1 0;
+  }
+}
+
+/* Time, uncovered from left to right */
+@keyframes enter-sweep {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+
+  to {
+    clip-path: inset(-10px);
+  }
+}
+
+/* Work in progress */
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -2,68 +2,64 @@
   .factbook-region-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--s-1);
     cursor: pointer;
-    border-radius: var(--radius-full);
-    box-shadow: var(--shadow-hard-sm);
+    border-radius: var(--radius-mark);
     transition: color 120ms ease, border-color 120ms ease, transform 120ms ease,
       background 120ms ease;
   }
 
   .factbook-region-chip:hover {
     transform: translateY(-1px);
-    border-color: var(--color-text-muted);
+    border-color: var(--ink-3);
   }
 
   /* ── Almanac index ── */
   .factbook-almanac {
-    max-width: var(--width-page-standard);
+    max-width: var(--page);
     margin: 0 auto;
-    padding: var(--space-8) var(--space-6) var(--space-9);
+    padding: var(--s-12) var(--s-6) var(--s-16);
   }
 
   .factbook-almanac-head {
     text-align: center;
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--s-2);
   }
 
   .factbook-almanac-title {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
     margin: 0;
   }
 
   .factbook-almanac-sub {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-muted);
-    margin: var(--space-2) 0 0;
+    color: var(--ink-3);
+    margin: var(--s-1) 0 0;
   }
 
   .factbook-almanac-empty {
     text-align: center;
-    font-family: var(--font-body);
-    color: var(--color-text-muted);
-    padding: var(--space-8) 0;
+    color: var(--ink-3);
+    padding: var(--s-12) 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .factbook-almanac-empty__title {
     margin: 0;
     font-size: var(--text-16);
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   /* Advanced filters: one slim row with a multi-select dropdown per category, a
      live match count, then the active selections as removable chips. */
   .almanac-filters {
-    margin: var(--space-4) 0 0; /* sits inside the hero, under the region chips */
+    margin: var(--s-3) 0 0; /* sits inside the hero, under the region chips */
   }
 
   .almanac-filters__bar {
@@ -71,7 +67,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center; /* hero content is a centered column */
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   .almanac-dd {
@@ -81,29 +77,27 @@
   .almanac-dd__trigger {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
-    border: var(--border-hairline) solid var(--color-border-default);
-    border-radius: var(--radius-chip);
-    background: color-mix(in oklab, var(--color-surface-primary) 92%, transparent);
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    padding: var(--s-1) var(--s-3);
+    border: var(--hair) solid var(--rule-hair);
+    background: color-mix(in oklab, var(--surface-page) 92%, transparent);
+    color: var(--ink-1);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
     cursor: pointer;
-    transition: border-color var(--duration-quick) var(--ease-smooth-out),
-      background var(--duration-quick) var(--ease-smooth-out);
+    transition: border-color var(--duration-quick) var(--ease-out),
+      background var(--duration-quick) var(--ease-out);
   }
 
   .almanac-dd__trigger:hover,
   .almanac-dd__trigger[aria-expanded="true"] {
-    border-color: var(--color-accent);
+    border-color: var(--ink-1);
   }
 
   .almanac-dd__trigger.is-active {
-    border-color: var(--color-accent);
-    background: color-mix(in oklab, var(--color-accent) 8%, var(--color-surface-primary));
+    border-color: var(--ink-1);
+    background: color-mix(in oklab, var(--ink-1) 8%, var(--surface-page));
   }
 
   .almanac-dd__count {
@@ -112,56 +106,52 @@
     justify-content: center;
     min-width: 17px;
     height: 17px;
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-full);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    padding: 0 var(--s-half);
+    border-radius: var(--radius-mark);
+    background: var(--accent);
+    color: var(--on-accent);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     line-height: 1;
   }
 
   .almanac-dd__caret {
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     line-height: 1;
   }
 
   .almanac-dd__menu {
     position: absolute;
-    top: calc(100% + var(--space-2));
+    top: calc(100% + var(--s-1));
     left: 0;
     z-index: var(--z-popover);
     min-width: 240px;
-    padding: var(--space-2);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg); /* menus keep surface radii */
-    background: var(--color-surface-primary);
-    box-shadow: var(--shadow-hard-lg);
+    padding: var(--s-1);
+    border: 1px solid var(--rule-hair); /* menus keep surface radii */
+    background: var(--surface-page);
   }
 
   .almanac-dd__option {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--s-2);
     width: 100%;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--s-1) var(--s-2);
     border: 0;
-    border-radius: var(--radius-md);
     background: none;
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
+    color: var(--ink-1);
     font-size: var(--text-14);
     text-align: left;
     cursor: pointer;
   }
 
   .almanac-dd__option:hover {
-    background: var(--color-surface-hover);
+    background: var(--surface-sunken);
   }
 
   .almanac-dd__option.is-selected {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
   }
 
   .almanac-dd__check {
@@ -170,18 +160,17 @@
     justify-content: center;
     width: 16px;
     height: 16px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--ink-1);
     font-size: var(--text-12);
     line-height: 1;
-    color: var(--color-on-accent);
-    background: var(--color-surface-primary);
+    color: var(--on-accent);
+    background: var(--surface-page);
     flex-shrink: 0;
   }
 
   .almanac-dd__option.is-selected .almanac-dd__check {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+    background: var(--accent);
+    border-color: var(--ink-1);
   }
 
   .almanac-filters__pills {
@@ -189,15 +178,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
-    margin-top: var(--space-3);
+    gap: var(--s-1);
+    margin-top: var(--s-2);
   }
 
   .almanac-filter-pill {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    padding-right: var(--space-1);
+    gap: var(--s-half);
+    padding-right: var(--s-half);
   }
 
   .almanac-filter-pill__x {
@@ -206,9 +195,9 @@
     justify-content: center;
     width: 16px;
     height: 16px;
-    margin-left: var(--space-1);
+    margin-left: var(--s-half);
     border: 0;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
     background: none;
     color: inherit;
     font-size: var(--text-13);
@@ -221,7 +210,7 @@
   }
 
   .almanac-filters__clear {
-    margin-left: var(--space-2);
+    margin-left: var(--s-1);
   }
 
   /* Alpha jump rail */
@@ -229,39 +218,37 @@
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 3px;
-    margin: var(--space-5) 0 var(--space-7);
-    padding-bottom: var(--space-5);
-    border-bottom: 1px solid var(--color-border-default);
+    gap: var(--s-half);
+    margin: var(--s-4) 0 var(--s-8);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .factbook-alpha {
-    font-family: var(--font-heading);
     font-size: var(--text-14);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-muted);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
     width: 30px;
     height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
     text-decoration: none;
     transition: background 120ms ease, color 120ms ease;
   }
 
   a.factbook-alpha:hover {
-    background: var(--color-surface-tertiary);
-    color: var(--color-text-primary);
+    background: var(--surface-sunken);
+    color: var(--ink-1);
   }
 
   .factbook-alpha--empty {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     opacity: 0.45;
     pointer-events: none;
   }
 
   @media (max-width: 768px) {
-    .factbook-almanac { padding: var(--space-7) var(--space-5) var(--space-8); }
+    .factbook-almanac { padding: var(--s-8) var(--s-4) var(--s-12); }
   }
 }

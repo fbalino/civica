@@ -130,7 +130,7 @@ export default async function PublicDisputesPage({
       <section
         id="cite"
         className="editorial-section"
-        style={{ marginTop: "var(--space-7)" }}
+        style={{ marginTop: "var(--s-8)" }}
       >
         <h2>Cite this page</h2>
         <CiteAccordion
@@ -143,7 +143,7 @@ export default async function PublicDisputesPage({
 
       <footer
         className="editorial-footer-nav"
-        style={{ marginTop: "var(--space-7)" }}
+        style={{ marginTop: "var(--s-8)" }}
       >
         <Link href="/country/methodology/reconciliation">
           ← Back to reconciliation methodology

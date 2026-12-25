@@ -5,54 +5,47 @@
   .lead {
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
+    gap: var(--s-8);
   }
 
   /* ---- Section stat strip ------------------------------------------------- */
   .lead-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .lead-stat {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-secondary);
-    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-raised);
+    padding: var(--s-3) var(--s-4);
     min-width: 0;
   }
 
   .lead-stat-k {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-2);
+    color: var(--ink-3);
+    margin: 0 0 var(--s-1);
   }
 
   .lead-stat-v {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    line-height: 1.05;
-    color: var(--color-text-primary);
+    font-weight: var(--weight-head);
+    line-height: 1;
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
 
   .lead-stat-unit {
-    font-family: var(--font-heading);
-    font-size: var(--text-15);
-    color: var(--color-text-secondary);
+    font-size: var(--text-16);
+    color: var(--ink-2);
   }
 
   .lead-stat-sub {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
-    margin-top: var(--space-2);
+    color: var(--ink-3);
+    margin-top: var(--s-1);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -62,16 +55,13 @@
   .lead-block {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .lead-eyebrow {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     margin: 0;
   }
 
@@ -82,7 +72,7 @@
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .lead-card {
@@ -94,13 +84,11 @@
     /* Photo-left / text-right, roomier. The portrait column is a fixed
        portrait-oriented frame (see --lead-portrait-w below). */
     grid-template-columns: var(--lead-portrait-w) minmax(0, 1fr);
-    gap: var(--space-5);
+    gap: var(--s-4);
     align-items: start;
-    padding: var(--space-5) var(--space-6);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hard);
-    background: var(--color-surface-secondary);
+    padding: var(--s-4) var(--s-6);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-raised);
     /* NOTE: no `overflow: hidden` here — it would clip the credit tooltip at the
        card edge. The accent rail is drawn with an inset radius instead. */
   }
@@ -112,8 +100,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 3px;
-    background: var(--lead-accent, var(--color-accent));
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    background: var(--lead-accent, var(--accent));
   }
 
   /* Portrait frame — rectangular, portrait-oriented (4:5), larger than the old
@@ -124,22 +111,20 @@
     position: relative;
     width: var(--lead-portrait-w, 96px);
     height: var(--lead-portrait-h, 120px);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border-subtle);
-    background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 10%, var(--color-surface-primary));
+    border: 1px solid var(--rule-hair);
+    background: color-mix(in oklab, var(--lead-accent, var(--ink-1)) 10%, var(--surface-page));
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
     overflow: hidden;
-    box-shadow: var(--shadow-hard);
   }
 
   .lead-avatar-monogram {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    letter-spacing: var(--tracking-tight);
-    color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), var(--color-text-primary) 40%);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    color: color-mix(in oklab, var(--lead-accent, var(--ink-1)), var(--ink-1) 40%);
   }
 
   /* P2 portrait: the leader's Wikidata P18 photo, hotlinked from the Commons CDN
@@ -151,7 +136,6 @@
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    border-radius: inherit;
     display: block;
   }
 
@@ -164,104 +148,95 @@
   .lead-portrait-tip {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
   }
 
   .lead-portrait-tip-name {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-13);
-    line-height: 1.3;
+    line-height: var(--lead-snug);
   }
 
   .lead-portrait-tip-office {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    line-height: 1.3;
-    color: color-mix(in oklab, var(--color-surface-primary) 80%, transparent);
+    line-height: var(--lead-snug);
+    color: color-mix(in oklab, var(--surface-page) 80%, transparent);
   }
 
   .lead-portrait-tip-credit {
-    margin-top: var(--space-1);
-    font-family: var(--font-body);
+    margin-top: var(--s-half);
     font-size: var(--text-12);
-    line-height: 1.35;
-    color: color-mix(in oklab, var(--color-surface-primary) 65%, transparent);
+    line-height: var(--lead-snug);
+    color: color-mix(in oklab, var(--surface-page) 65%, transparent);
   }
 
   .lead-card-body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
     min-width: 0;
   }
 
   .lead-card-office {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    gap: var(--s-1);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--lead-accent, var(--color-accent));
+    color: var(--lead-accent, var(--ink-1));
     margin: 0;
   }
 
   .lead-card-office-dot {
-    width: var(--space-2);
-    height: var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--lead-accent, var(--color-accent));
+    width: var(--s-1);
+    height: var(--s-1);
+    border-radius: var(--radius-mark);
+    background: var(--lead-accent, var(--accent));
     flex: none;
   }
 
   .lead-card-name-row {
     display: flex;
     align-items: baseline;
-    gap: var(--space-2);
+    gap: var(--s-1);
     flex-wrap: wrap;
   }
 
   .lead-card-name {
-    font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: var(--font-weight-regular);
-    line-height: 1.1;
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
     margin: 0;
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
   }
 
   .lead-card-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-1);
+    gap: var(--s-1) var(--s-2);
+    margin-top: var(--s-half);
   }
 
   .lead-since {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .lead-since-date {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
 
   /* Birthdate (P569) — shown on the principal card when present. */
   .lead-born {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .lead-born-date {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
 
@@ -273,115 +248,106 @@
     align-items: baseline;
     flex: none;
     flex-wrap: nowrap;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 12%, var(--color-surface-primary));
-    border: 1px solid color-mix(in oklab, var(--lead-accent, var(--color-accent)) 30%, transparent);
-    color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), var(--color-shade) 28%);
-    font-family: var(--font-body);
+    gap: var(--s-half);
+    padding: var(--s-half) var(--s-1);
+    background: color-mix(in oklab, var(--lead-accent, var(--ink-1)) 12%, var(--surface-page));
+    border: 1px solid color-mix(in oklab, var(--lead-accent, var(--ink-1)) 30%, transparent);
+    color: var(--ink-1);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-none);
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
     white-space: nowrap;
   }
 
   .lead-tenure-num {
     font-variant-numeric: tabular-nums;
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
   }
 
   .lead-party {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
+    gap: var(--s-1);
     font-size: var(--text-14);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .lead-party-dot {
-    width: var(--space-2);
-    height: var(--space-2);
-    border-radius: var(--radius-full);
+    width: var(--s-1);
+    height: var(--s-1);
+    border-radius: var(--radius-mark);
     flex: none;
-    border: 1px solid var(--color-border-subtle);
+    border: 1px solid var(--rule-hair);
   }
 
   .lead-card-source {
     position: absolute;
-    top: var(--space-4);
-    right: var(--space-5);
+    top: var(--s-3);
+    right: var(--s-4);
   }
 
   /* Note when one person holds both principal offices (presidential systems). */
   .lead-dual-note {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     margin: 0;
   }
 
   /* ---- Tenure timeline ---------------------------------------------------- */
   .lead-timeline {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-secondary);
-    padding: var(--space-6);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-raised);
+    padding: var(--s-6);
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .lead-timeline-caption {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     margin: 0;
   }
 
   .lead-timeline-rows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .lead-tl-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   .lead-tl-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--s-2);
     min-width: 0;
   }
 
   .lead-tl-name {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-label);
+    color: var(--ink-1);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .lead-tl-office {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    margin-left: var(--space-2);
-    font-weight: var(--font-weight-regular);
+    color: var(--ink-3);
+    margin-left: var(--s-1);
+    font-weight: var(--weight-text);
   }
 
   .lead-tl-years {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     flex: none;
@@ -391,9 +357,9 @@
      grows from the leader's start to the right edge — wider = longer tenure. */
   .lead-tl-track {
     position: relative;
-    height: var(--space-3);
-    border-radius: var(--radius-full);
-    background: color-mix(in oklab, var(--color-text-primary) 6%, transparent);
+    height: var(--s-2);
+    border-radius: var(--radius-mark);
+    background: color-mix(in oklab, var(--ink-1) 6%, transparent);
     overflow: hidden;
   }
 
@@ -402,17 +368,16 @@
     top: 0;
     bottom: 0;
     right: 0;
-    border-radius: var(--radius-full);
-    background: var(--lead-accent, var(--color-accent));
+    border-radius: var(--radius-mark);
+    background: var(--lead-accent, var(--accent));
     min-width: 3px;
   }
 
   .lead-tl-axis {
     display: flex;
     justify-content: space-between;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
 
@@ -420,48 +385,44 @@
   .lead-others {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .lead-branch {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .lead-branch-head {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    gap: var(--s-1);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     margin: 0;
   }
 
   .lead-branch-dot {
-    width: var(--space-2);
-    height: var(--space-2);
-    border-radius: var(--radius-full);
+    width: var(--s-1);
+    height: var(--s-1);
+    border-radius: var(--radius-mark);
     flex: none;
-    background: var(--lead-accent, var(--color-accent));
+    background: var(--lead-accent, var(--accent));
   }
 
   .lead-branch-count {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-regular);
+    color: var(--ink-3);
+    font-weight: var(--weight-text);
   }
 
   .lead-rows {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--rule-hair);
     overflow: hidden;
   }
 
@@ -469,10 +430,10 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface-secondary);
-    border-top: 1px solid var(--color-border-subtle);
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    background: var(--surface-raised);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .lead-row:first-child {
@@ -483,7 +444,7 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   /* The name/office text column sits to the RIGHT of the row portrait. */
@@ -501,27 +462,24 @@
   .lead-row .lead-avatar {
     --lead-portrait-w: 34px;
     --lead-portrait-h: 42px;
-    border-radius: var(--radius-sm);
   }
 
   .lead-row .lead-avatar-monogram {
-    font-size: var(--text-15);
+    font-size: var(--text-16);
   }
 
   .lead-row-name {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-size: var(--text-16);
+    font-weight: var(--weight-label);
+    color: var(--ink-1);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .lead-row-office {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -530,30 +488,27 @@
   .lead-row-party {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
+    gap: var(--s-1);
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     white-space: nowrap;
   }
 
   .lead-row-since {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   /* ---- Footnote ----------------------------------------------------------- */
   .lead-foot {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     margin: 0;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--s-1);
     flex-wrap: wrap;
   }
 
@@ -566,11 +521,11 @@
       grid-template-columns: 1fr;
     }
     .lead-card {
-      padding: var(--space-4) var(--space-5);
+      padding: var(--s-3) var(--s-4);
       /* Slightly smaller portrait column on narrow screens, still rectangular. */
       --lead-portrait-w: 84px;
       --lead-portrait-h: 105px;
-      gap: var(--space-4);
+      gap: var(--s-3);
     }
     .lead-row {
       grid-template-columns: minmax(0, 1fr) auto;

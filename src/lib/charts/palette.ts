@@ -2,33 +2,33 @@ import type { VDemRowKey } from "@/lib/peer-grouping/lens-metadata";
 import { hueDistance, hueOf } from "./hue";
 
 /**
- * Chart colours by role. The values live in src/app/styles/charts.css, one
+ * Chart colours by role. The values live in src/app/styles/tokens.css, one
  * light and one dark each, and palette.test.ts checks every set for contrast
  * and colour-blind separation. Text never takes one of these colours.
  */
 
 /** Series and named things, in the only order they may be used. */
 export const CHART_CATEGORICAL = [
-  "var(--chart-cat-1)",
-  "var(--chart-cat-2)",
-  "var(--chart-cat-3)",
-  "var(--chart-cat-4)",
-  "var(--chart-cat-5)",
-  "var(--chart-cat-6)",
-  "var(--chart-cat-7)",
-  "var(--chart-cat-8)",
+  "var(--series-1)",
+  "var(--series-2)",
+  "var(--series-3)",
+  "var(--series-4)",
+  "var(--series-5)",
+  "var(--series-6)",
+  "var(--series-7)",
+  "var(--series-8)",
 ] as const;
 
 /** Parties in a chamber or a contest, largest first. */
 export const CHART_PARTY = [
-  "var(--chart-party-1)",
-  "var(--chart-party-2)",
-  "var(--chart-party-3)",
-  "var(--chart-party-4)",
-  "var(--chart-party-5)",
-  "var(--chart-party-6)",
-  "var(--chart-party-7)",
-  "var(--chart-party-8)",
+  "var(--party-1)",
+  "var(--party-2)",
+  "var(--party-3)",
+  "var(--party-4)",
+  "var(--party-5)",
+  "var(--party-6)",
+  "var(--party-7)",
+  "var(--party-8)",
 ] as const;
 
 /** Hue of each party slot in OKLCH degrees, about the same in both themes. */
@@ -52,32 +52,32 @@ export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
 
 /** How much of something, least to most. One hue. */
 export const CHART_SEQUENTIAL = [
-  "var(--chart-seq-1)",
-  "var(--chart-seq-2)",
-  "var(--chart-seq-3)",
-  "var(--chart-seq-4)",
-  "var(--chart-seq-5)",
+  "var(--seq-1)",
+  "var(--seq-2)",
+  "var(--seq-3)",
+  "var(--seq-4)",
+  "var(--seq-5)",
 ] as const;
 
 /** Below and above a named reference value. Neither side is the good one. */
 export const CHART_DIVERGING = [
-  "var(--chart-below-2)",
-  "var(--chart-below-1)",
-  "var(--chart-reference)",
-  "var(--chart-above-1)",
-  "var(--chart-above-2)",
+  "var(--below-2)",
+  "var(--below-1)",
+  "var(--reference)",
+  "var(--above-1)",
+  "var(--above-2)",
 ] as const;
 
 /** Any mark that is not a series, a party, a class or the selection. */
-export const CHART_NEUTRAL = "var(--chart-neutral)";
+export const CHART_NEUTRAL = "var(--mark)";
 /** Marks that only give context to the selected one. */
-export const CHART_CONTEXT = "var(--chart-context)";
+export const CHART_CONTEXT = "var(--mark-soft)";
 /** A crowd behind named marks, pale enough for their names to be read over it. */
 export const CHART_FAINT = "var(--chart-faint)";
 /** The one country, party or point the figure is about. */
-export const CHART_SELECTED = "var(--chart-selected)";
+export const CHART_SELECTED = "var(--here)";
 /** A published interval. */
-export const CHART_INTERVAL = "var(--chart-interval)";
+export const CHART_INTERVAL = "var(--interval)";
 
 /**
  * V-Dem Regimes of the World, the publisher's four classes. The hues name the
@@ -86,11 +86,36 @@ export const CHART_INTERVAL = "var(--chart-interval)";
  * before any new chart uses it.
  */
 export const REGIME_CLASSES: readonly { key: VDemRowKey; label: string; color: string }[] = [
-  { key: "Liberal Democracy", label: "Liberal democracy", color: "var(--chart-regime-liberal-democracy)" },
-  { key: "Electoral Democracy", label: "Electoral democracy", color: "var(--chart-regime-electoral-democracy)" },
-  { key: "Electoral Autocracy", label: "Electoral autocracy", color: "var(--chart-regime-electoral-autocracy)" },
-  { key: "Closed Autocracy", label: "Closed autocracy", color: "var(--chart-regime-closed-autocracy)" },
+  { key: "Liberal Democracy", label: "Liberal democracy", color: "var(--class-lib)" },
+  { key: "Electoral Democracy", label: "Electoral democracy", color: "var(--class-eld)" },
+  { key: "Electoral Autocracy", label: "Electoral autocracy", color: "var(--class-ela)" },
+  { key: "Closed Autocracy", label: "Closed autocracy", color: "var(--class-cla)" },
 ];
+
+/** Publishers whose figures Civica shows side by side, by the start of their name. */
+export const PUBLISHER_COLORS = {
+  "V-Dem": "var(--publisher-vdem)",
+  "World Bank": "var(--publisher-wb)",
+  "Transparency International": "var(--publisher-ti)",
+  UNDP: "var(--publisher-undp)",
+  Wikidata: "var(--publisher-wd)",
+  "Freedom House": "var(--publisher-fh)",
+  CIA: "var(--publisher-cia)",
+} as const;
+
+/** The colour a publisher keeps on every page. One without its own takes the neutral. */
+export function publisherColor(name: string): string {
+  const known = Object.entries(PUBLISHER_COLORS).find(([publisher]) => name.startsWith(publisher));
+  return known ? known[1] : CHART_CONTEXT;
+}
+
+/** Branches of government, and the voters who start the chain. */
+export const BRANCH_COLORS = {
+  electorate: "var(--branch-elec)",
+  executive: "var(--branch-exec)",
+  legislative: "var(--branch-leg)",
+  judicial: "var(--branch-jud)",
+} as const;
 
 export interface ColorAssignment {
   /** The entity's colour, or the overflow colour when it has no slot of its own. */

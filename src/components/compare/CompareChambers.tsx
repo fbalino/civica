@@ -34,7 +34,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
-        gap: 16,
+        gap: "var(--s-4)",
       }}
     >
       {countries.map((c) => {

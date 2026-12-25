@@ -1,57 +1,52 @@
 @layer routes {
   /* Correction and data-issue report forms. */
   .corr-explainer {
-    padding: var(--space-5) var(--space-6);
-    margin-bottom: var(--space-8);
-    font-family: var(--font-body);
+    padding: var(--s-4) var(--s-6);
+    margin-bottom: var(--s-12);
     font-size: var(--text-14);
-    line-height: var(--leading-normal);
+    line-height: var(--lead-text);
   }
 
   .corr-explainer strong {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-1);
+    font-weight: var(--weight-label);
   }
 
-  .corr-explainer ul { margin: var(--space-3) 0 0 var(--space-5); padding: 0; }
+  .corr-explainer ul { margin: var(--s-2) 0 0 var(--s-4); padding: 0; }
 
-  .corr-explainer li { margin-bottom: var(--space-2); }
+  .corr-explainer li { margin-bottom: var(--s-1); }
 
   .corr-form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .corr-field {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   /* Canonical small-caps label: Archivo + uppercase + letter-spacing. */
   .corr-label {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .corr-required {
-    color: var(--color-accent);
-    margin-left: var(--space-1);
+    color: var(--ink-1);
+    margin-left: var(--s-half);
   }
 
   .corr-hint {
-    font-family: var(--font-body);
     font-size: var(--text-12);
     font-style: italic;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     text-transform: none;
-    letter-spacing: var(--tracking-normal);
-    margin-left: var(--space-2);
+    letter-spacing: 0;
+    margin-left: var(--s-1);
   }
 
   .corr-select,
@@ -59,150 +54,132 @@
   .corr-textarea {
     width: 100%;
     box-sizing: border-box;
-    background: var(--color-surface-tertiary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-search);
-    padding: var(--space-3) var(--space-4);
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    line-height: var(--leading-normal);
+    background: var(--surface-sunken);
+    border: 1px solid var(--rule-hair);
+    padding: var(--s-2) var(--s-3);
+    color: var(--ink-1);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
     outline: none;
     transition:
-      border-color var(--duration-micro) var(--ease-expo-out),
-      box-shadow var(--duration-micro) var(--ease-expo-out);
+      border-color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-quick) var(--ease-out);
   }
 
   .corr-textarea {
     min-height: 160px; /* 160px — intentional minimum height, not spacing */
-    border-radius: var(--radius-xl);
     resize: vertical;
   }
 
   .corr-input::placeholder,
   .corr-textarea::placeholder {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .corr-select:focus,
   .corr-input:focus,
   .corr-textarea:focus {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 18%, transparent);
+    border-color: var(--ink-1);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink-1) 18%, transparent);
   }
 
   .corr-char-count {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     text-align: right;
   }
 
   .corr-fieldset {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5) var(--space-5) var(--space-3);
+    border: 1px solid var(--rule-hair);
+    padding: var(--s-4) var(--s-4) var(--s-2);
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .corr-legend {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    padding: 0 var(--space-2);
+    color: var(--ink-3);
+    padding: 0 var(--s-1);
   }
 
-  .corr-privacy-field { margin-top: var(--space-2); }
+  .corr-privacy-field { margin-top: var(--s-1); }
 
   .corr-privacy-label {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3);
-    font-family: var(--font-body);
+    gap: var(--s-2);
     font-size: var(--text-13);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     cursor: pointer;
   }
 
   .corr-checkbox {
-    margin-top: var(--space-1);
+    margin-top: var(--s-half);
     flex-shrink: 0;
-    accent-color: var(--color-accent);
+    accent-color: var(--ink-1);
   }
 
   .corr-field-error {
-    background: color-mix(in oklab, var(--color-status-danger) 10%, var(--color-surface-primary) 90%);
-    border: 1px solid var(--color-status-danger);
-    border-radius: var(--radius-md);
-    padding: var(--space-4) var(--space-5);
-    font-family: var(--font-body);
+    background: color-mix(in oklab, var(--status-danger) 10%, var(--surface-page) 90%);
+    border: 1px solid var(--status-danger);
+    padding: var(--s-3) var(--s-4);
     font-size: var(--text-13);
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .corr-success-banner {
-    background: color-mix(in oklab, var(--color-status-success) 10%, var(--color-surface-primary) 90%);
-    border: 1px solid var(--color-status-success);
-    border-radius: var(--radius-md);
-    padding: var(--space-5) var(--space-6);
-    font-family: var(--font-body);
+    background: color-mix(in oklab, var(--status-success) 10%, var(--surface-page) 90%);
+    border: 1px solid var(--status-success);
+    padding: var(--s-4) var(--s-6);
     font-size: var(--text-14);
-    line-height: var(--leading-normal);
-    color: var(--color-text-primary);
-    margin-bottom: var(--space-3);
+    line-height: var(--lead-text);
+    color: var(--ink-1);
+    margin-bottom: var(--s-2);
   }
 
   /* Public corrections log (below the form). */
   .corr-log-row {
-    border-top: 1px solid var(--color-border-default);
-    padding: var(--space-5) 0;
+    border-top: 1px solid var(--rule-hair);
+    padding: var(--s-4) 0;
   }
 
-  .corr-log-row:last-child { border-bottom: 1px solid var(--color-border-default); }
+  .corr-log-row:last-child { border-bottom: 1px solid var(--rule-hair); }
 
   .corr-log-meta {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--s-2);
     align-items: center;
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--s-2);
   }
 
   .corr-log-desc {
-    font-family: var(--font-body);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .corr-log-disposition {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    line-height: var(--leading-normal);
-    color: var(--color-text-primary);
-    background: var(--color-surface-primary);
-    border-left: 3px solid var(--color-border-default);
-    padding: var(--space-3) var(--space-4);
-    margin-top: var(--space-3);
+    line-height: var(--lead-text);
+    color: var(--ink-1);
+    background: var(--surface-page);
+    border-left: 3px solid var(--rule-hair);
+    padding: var(--s-2) var(--s-3);
+    margin-top: var(--s-2);
   }
 
   .corr-log-disposition strong {
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-label);
+    color: var(--ink-1);
   }
 
   .corr-resolution-note {
-    font-family: var(--font-body);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--color-border-default);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-hair);
   }
 }

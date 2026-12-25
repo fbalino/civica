@@ -6,7 +6,6 @@ import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { EigenvalueChart } from "@/components/methodology/EigenvalueChart";
-import { Reveal } from "@/components/motion/Reveal";
 import { civicaIndex } from "@/lib/content/site-state";
 import pcaAnalysis from "@/lib/ci/pca-analysis.generated.json";
 import { TableScroll } from "@/components/editorial/TableScroll";
@@ -174,7 +173,7 @@ export default function PcaAppendixPage() {
         {/* ────────────────────────────────────────────────────── */}
         {/* Section 1 — Headline finding (TSX: prose + adopted-weights
             table reading from civicaIndex.dimensions) */}
-        <Reveal as="section" id="summary" className="editorial-section">
+        <section id="summary" className="editorial-section">
           <h2>
             <span className="meth-num">Section 1</span>Headline finding
           </h2>
@@ -254,11 +253,11 @@ export default function PcaAppendixPage() {
             weight-only score change in that run is under one point. This is
             not a stability result for later releases or other specifications.
           </p>
-        </Reveal>
+        </section>
 
         {/* ────────────────────────────────────────────────────── */}
         {/* Section 2 — The panel (markdown body) */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/methodology-pca-appendix.md"
             stats={null}
@@ -266,11 +265,11 @@ export default function PcaAppendixPage() {
             ctx={ctx}
             slice={{ from: "data", to: "five-dim" }}
           />
-        </Reveal>
+        </section>
 
         {/* ────────────────────────────────────────────────────── */}
         {/* Section 3 — Correlation matrix (TSX: 4×4 table) */}
-        <Reveal as="section" id="correlations" className="editorial-section">
+        <section id="correlations" className="editorial-section">
           <h2>
             <span className="meth-num">Section 3</span>Correlation matrix
           </h2>
@@ -315,11 +314,11 @@ export default function PcaAppendixPage() {
             the derivation sample, not proof that the constructs are identical.
             Section 6 records that the proposed fifth-dimension test was not run.
           </p>
-        </Reveal>
+        </section>
 
         {/* ────────────────────────────────────────────────────── */}
         {/* Section 4 — Eigenvalues + scree (TSX: table + inline-SVG chart) */}
-        <Reveal as="section" id="eigenvalues" className="editorial-section">
+        <section id="eigenvalues" className="editorial-section">
           <h2>
             <span className="meth-num">Section 4</span>Eigenvalues &amp; variance
           </h2>
@@ -368,11 +367,11 @@ export default function PcaAppendixPage() {
               cumulative: r.cumulative,
             }))}
           />
-        </Reveal>
+        </section>
 
         {/* ────────────────────────────────────────────────────── */}
         {/* Section 5 — PC loadings (TSX: 4×4 table) */}
-        <Reveal as="section" id="loadings" className="editorial-section">
+        <section id="loadings" className="editorial-section">
           <h2>
             <span className="meth-num">Section 5</span>PC loadings
           </h2>
@@ -419,11 +418,11 @@ export default function PcaAppendixPage() {
             to two decimal places, including a 0.01 adjustment so the
             displayed values sum to 1.00, produced the archived Beta weights.
           </p>
-        </Reveal>
+        </section>
 
         {/* ────────────────────────────────────────────────────── */}
         {/* Sections 6, 7, 8 — markdown body */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/methodology-pca-appendix.md"
             stats={null}
@@ -431,10 +430,10 @@ export default function PcaAppendixPage() {
             ctx={ctx}
             slice={{ from: "five-dim" }}
           />
-        </Reveal>
+        </section>
 
         {/* Cite */}
-        <Reveal as="section" id="cite" className="editorial-section">
+        <section id="cite" className="editorial-section">
           <h2>Cite this page</h2>
           <CiteAccordion
             subject="Civica Atlas Methodology — PCA appendix"
@@ -442,7 +441,7 @@ export default function PcaAppendixPage() {
             url="https://civicaatlas.org/civica-index/methodology/pca-appendix"
             dataVintage={civicaIndex.lastRevisionIso}
           />
-        </Reveal>
+        </section>
 
         <nav
           className="editorial-footer-nav"

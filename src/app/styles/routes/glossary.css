@@ -13,43 +13,41 @@
   .glossary-page {
     max-width: 960px;
     margin: 0 auto;
-    padding: 0 var(--space-6);
+    padding: 0 var(--s-6);
   }
 
   /* ── Sticky A–Z index strip ──────────────────────────────────── */
   .glossary-azbar {
     position: sticky;
     /* sits just under the global sticky site header */
-    top: var(--header-height);
+    top: var(--bar);
     z-index: var(--z-sticky);
-    background: color-mix(in oklab, var(--color-surface-primary) 92%, transparent);
+    background: color-mix(in oklab, var(--surface-page) 92%, transparent);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border-top: 1px solid var(--color-border-default);
-    border-bottom: 1px solid var(--color-border-default);
-    margin-bottom: var(--space-3);
+    border-top: 1px solid var(--rule-hair);
+    border-bottom: 1px solid var(--rule-hair);
+    margin-bottom: var(--s-2);
   }
 
   .glossary-azbar-inner {
     max-width: 960px;
     margin: 0 auto;
-    padding: var(--space-4) var(--space-6);
+    padding: var(--s-3) var(--s-6);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
+    gap: var(--s-half);
   }
 
   .glossary-azbar a {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-muted);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
     width: 26px;
     height: 26px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
     text-decoration: none;
     transition:
       color 0.12s ease,
@@ -57,65 +55,62 @@
   }
 
   .glossary-azbar a:hover {
-    color: var(--color-accent);
+    color: var(--ink-1);
     text-decoration: none;
-    background: color-mix(in oklab, var(--color-accent) 10%, transparent);
+    background: color-mix(in oklab, var(--ink-1) 10%, transparent);
   }
 
   .glossary-azbar a.is-active {
-    color: var(--color-surface-primary);
-    background: var(--color-accent);
+    color: var(--surface-page);
+    background: var(--accent);
   }
 
   .glossary-azbar a.is-off {
-    color: color-mix(in oklab, var(--color-text-muted) 55%, transparent);
+    color: color-mix(in oklab, var(--ink-3) 55%, transparent);
     pointer-events: none;
   }
 
   /* ── Glossary body ───────────────────────────────────────────── */
   .glossary-body {
-    padding: var(--space-6) 0 var(--space-9);
+    padding: var(--s-6) 0 var(--s-16);
   }
 
   .glossary-lettergroup {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--s-4);
   }
 
   .glossary-letterhead {
     display: flex;
     align-items: baseline;
-    gap: var(--space-5);
-    padding: var(--space-6) 0 var(--space-4);
-    border-bottom: 1px solid var(--color-border-default);
-    margin-bottom: var(--space-2);
+    gap: var(--s-4);
+    padding: var(--s-6) 0 var(--s-3);
+    border-bottom: 1px solid var(--rule-hair);
+    margin-bottom: var(--s-1);
   }
 
   .glossary-letterhead-big {
     margin: 0;
-    font-family: var(--font-heading);
-    font-weight: var(--font-weight-light);
-    font-size: var(--text-44);
+    font-weight: var(--weight-head);
+    font-size: var(--text-40);
     line-height: 1;
-    color: var(--color-accent);
+    color: var(--ink-1);
   }
 
   .glossary-letterhead-count {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    letter-spacing: 0.04em;
+    color: var(--ink-3);
   }
 
   .glossary-terms {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-3) var(--space-8);
-    padding-top: var(--space-4);
+    gap: var(--s-2) var(--s-12);
+    padding-top: var(--s-3);
   }
 
   .glossary-term {
-    padding: var(--space-5) 0;
-    border-top: 1px solid var(--color-border-default);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--rule-hair);
   }
 
   /* The first row (two columns) sits flush under the letterhead rule. */
@@ -125,53 +120,49 @@
   }
 
   .glossary-term h3 {
-    font-family: var(--font-heading);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-22);
-    letter-spacing: -0.01em;
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-primary);
+    letter-spacing: var(--track-sub);
+    margin: 0 0 var(--s-2);
+    color: var(--ink-1);
   }
 
   .glossary-term p {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
-    margin: 0 0 var(--space-4);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
+    margin: 0 0 var(--s-3);
   }
 
   .glossary-seealso {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     margin: 0;
   }
 
   .glossary-seealso a {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
   }
 
   /* ── Source attribution line (muted, sits below the definition) ── */
   .glossary-source {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    line-height: 1.5;
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-3);
+    line-height: var(--lead-small);
+    color: var(--ink-3);
+    margin: 0 0 var(--s-2);
   }
 
   .glossary-source a {
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-3);
+    font-weight: var(--weight-label);
     text-decoration: underline;
     text-underline-offset: 0.15em;
-    text-decoration-color: var(--color-border-default);
+    text-decoration-color: var(--rule-hair);
     transition: color 0.12s ease;
   }
 
   .glossary-source a:hover {
-    color: var(--color-accent);
+    color: var(--ink-1);
     text-decoration-color: currentColor;
   }
 
@@ -179,50 +170,48 @@
   .glossary-tag {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
-    border-radius: var(--radius-chip);
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    margin-left: var(--space-3);
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
+    padding: var(--s-half) var(--s-2);
+    margin-left: var(--s-2);
     vertical-align: middle;
-    background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface-primary));
-    border: var(--border-hairline) solid color-mix(in oklab, var(--color-accent) 32%, transparent);
-    color: var(--color-text-primary);
+    background: color-mix(in oklab, var(--ink-1) 16%, var(--surface-page));
+    border: var(--hair) solid color-mix(in oklab, var(--ink-1) 32%, transparent);
+    color: var(--ink-1);
   }
 
   .glossary-tag--sage {
-    background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
-    border-color: color-mix(in oklab, var(--color-status-success) 32%, transparent);
-    color: var(--color-text-primary);
+    background: color-mix(in oklab, var(--status-success) 16%, var(--surface-page));
+    border-color: color-mix(in oklab, var(--status-success) 32%, transparent);
+    color: var(--ink-1);
   }
 
   .glossary-tag--blue {
-    background: color-mix(in oklab, var(--color-status-info) 16%, var(--color-surface-primary));
-    border-color: color-mix(in oklab, var(--color-status-info) 32%, transparent);
-    color: var(--color-text-primary);
+    background: color-mix(in oklab, var(--status-info) 16%, var(--surface-page));
+    border-color: color-mix(in oklab, var(--status-info) 32%, transparent);
+    color: var(--ink-1);
   }
 
   .glossary-tag--sand {
-    background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-surface-primary));
-    border-color: color-mix(in oklab, var(--color-status-warning) 32%, transparent);
-    color: var(--color-text-primary);
+    background: color-mix(in oklab, var(--status-warning) 16%, var(--surface-page));
+    border-color: color-mix(in oklab, var(--status-warning) 32%, transparent);
+    color: var(--ink-1);
   }
 
   .glossary-tag--rose {
-    background: color-mix(in oklab, var(--color-status-danger) 16%, var(--color-surface-primary));
-    border-color: color-mix(in oklab, var(--color-status-danger) 32%, transparent);
-    color: var(--color-text-primary);
+    background: color-mix(in oklab, var(--status-danger) 16%, var(--surface-page));
+    border-color: color-mix(in oklab, var(--status-danger) 32%, transparent);
+    color: var(--ink-1);
   }
 
   /* ── Mobile ──────────────────────────────────────────────────── */
   @media (max-width: 768px) {
     .glossary-page {
-      padding: 0 var(--space-5);
+      padding: 0 var(--s-4);
     }
     .glossary-azbar-inner {
-      padding: var(--space-3) var(--space-5);
+      padding: var(--s-2) var(--s-4);
     }
     .glossary-terms {
       grid-template-columns: 1fr;
@@ -230,7 +219,7 @@
     }
     /* one column: only the very first term sits flush; the rest get a rule */
     .glossary-term:nth-child(2) {
-      border-top: 1px solid var(--color-border-default);
+      border-top: 1px solid var(--rule-hair);
     }
     .glossary-term:nth-child(1) {
       border-top: 0;

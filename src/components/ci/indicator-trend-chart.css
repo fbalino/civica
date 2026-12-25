@@ -7,7 +7,7 @@
   .indicator-trend {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .indicator-trend-controls {
@@ -15,31 +15,31 @@
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .indicator-trend-legend {
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   .indicator-trend-chip {
     cursor: pointer;
-    gap: 7px;
+    gap: var(--s-2);
     transition:
-      color var(--duration-micro) var(--ease-smooth-out),
-      border-color var(--duration-micro) var(--ease-smooth-out),
-      opacity var(--duration-micro) var(--ease-smooth-out);
+      color var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      opacity var(--duration-quick) var(--ease-out);
   }
 
   /* Active series: hairline picks up the neutral-active treatment. Off series:
      muted + reduced-opacity swatch so the toggle state reads at a glance. */
   .indicator-trend-chip.is-on {
-    border-color: var(--color-text-muted);
-    color: var(--color-text-primary);
+    border-color: var(--ink-3);
+    color: var(--ink-1);
   }
 
   .indicator-trend-chip.is-off {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     opacity: 0.6;
   }
 
@@ -47,7 +47,7 @@
     display: inline-block;
     width: 12px;
     height: 3px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
     flex: none;
   }
 
@@ -71,8 +71,7 @@
 
   /* Axis tick labels (both axes): set once here instead of per tick. */
   .indicator-trend-svg .indicator-trend-tick {
-    font-family: var(--font-body);
-    fill: var(--color-text-tertiary);
+    fill: var(--ink-2);
     font-variant-numeric: tabular-nums;
   }
 
@@ -102,26 +101,22 @@
 
   .indicator-trend-axis-note {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    line-height: 1.5;
-    color: var(--color-text-tertiary);
+    line-height: var(--lead-small);
+    color: var(--ink-2);
   }
 
   /* Tooltip body (rendered inside the canonical .editorial-tooltip surface). */
   .indicator-trend-tip {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
     min-width: 160px;
   }
 
   .indicator-trend-tip-year {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
+    font-weight: var(--weight-head);
     opacity: 0.75;
     font-variant-numeric: tabular-nums;
   }
@@ -130,8 +125,7 @@
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
+    gap: var(--s-1);
     font-size: var(--text-13);
   }
 
@@ -139,7 +133,7 @@
     display: inline-block;
     width: 10px;
     height: 3px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
   }
 
   .indicator-trend-tip-label {
@@ -151,13 +145,13 @@
   .indicator-trend-tip-label small {
     color: inherit;
     font-size: var(--text-12);
-    font-weight: var(--font-weight-regular);
+    font-weight: var(--weight-text);
     opacity: 0.72;
   }
 
   .indicator-trend-tip-value {
     font-variant-numeric: tabular-nums;
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     text-align: right;
   }
 

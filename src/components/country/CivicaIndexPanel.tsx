@@ -108,11 +108,11 @@ function findRankInList<T extends { slug?: string | null }>(
 }
 
 function pulseImpactColor(impact: number): string {
-  if (impact > 2) return "var(--color-status-danger)";
+  if (impact > 2) return "var(--status-danger)";
   if (impact > 0) return "var(--pulse-impact-mid-pos)";
   if (impact < -2) return "var(--pulse-impact-strong-neg)";
   if (impact < 0) return "var(--pulse-impact-mid-neg)";
-  return "var(--color-text-muted)";
+  return "var(--ink-3)";
 }
 
 function formatQuarter(q: string): string {
@@ -215,7 +215,6 @@ function HistoryChart({
             textAnchor="end"
             dominantBaseline="middle"
             fontSize="10"
-            fontFamily="var(--font-body)"
             fill="currentColor"
             fillOpacity="0.35"
           >
@@ -257,7 +256,6 @@ function HistoryChart({
             y={PAD.top + chartH + 16}
             textAnchor="middle"
             fontSize="9"
-            fontFamily="var(--font-body)"
             fill="currentColor"
             fillOpacity="0.35"
           >
@@ -727,7 +725,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
             {pulseV2 ? <PulseDimensionalDeltas data={pulseV2} /> : null}
           </div>
         ) : (
-          <div className="cv-card" style={{ marginBottom: "var(--space-6)" }}>
+          <div className="cv-card" style={{ marginBottom: "var(--s-6)" }}>
             <p className="ci-country-empty-copy">
               Insufficient data for the governance index. Missing: {unavailableDimensionLabels.join(", ")}.
             </p>
@@ -891,7 +889,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
                   style={{
                     display: "inline-flex",
                     alignItems: "baseline",
-                    gap: 6,
+                    gap: "var(--s-1)",
                   }}
                 >
                   <span>{resolvedCapital ?? "—"}</span>
@@ -910,7 +908,7 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
                   style={{
                     display: "inline-flex",
                     alignItems: "baseline",
-                    gap: 6,
+                    gap: "var(--s-1)",
                   }}
                 >
                   <span>{formatPopulationLong(resolvedPopulation)}</span>

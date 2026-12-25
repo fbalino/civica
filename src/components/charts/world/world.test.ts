@@ -42,7 +42,7 @@ test("the key counts every state once, and leaves out what is not counted", () =
 test("a country with no value is hatched, never given a class colour", () => {
   const html = world(values);
   assert.match(html, /<use href="\/world\.svg#TUV" data-place="TUV"[^>]*style="fill:url\(#hatch\w+\)/);
-  assert.match(html, /<use href="\/world\.svg#URY" data-place="URY"[^>]*style="fill:var\(--chart-regime-liberal-democracy\)/);
+  assert.match(html, /<use href="\/world\.svg#URY" data-place="URY"[^>]*style="fill:var\(--class-lib\)/);
 });
 
 test("a value that is not one of the publisher's classes counts as no data", () => {
@@ -193,8 +193,8 @@ test("a tentative date is an open mark, a past one is pale, and the key says bot
     marker: { date: "2028-01-01", label: "Read on Jan 1, 2028" },
     contests: [contest("Past", "2027-05-07"), contest("Open", "2028-05-07", { tentative: true }), contest("Month", "2028-06", { tentative: true })],
   }));
-  assert.match(html, /<circle class="chart-dot" [^>]*--chart-mark:var\(--chart-context\)/);
-  assert.match(html, /<circle class="chart-dot chart-dot--hollow" [^>]*--chart-mark:var\(--chart-neutral\)/);
+  assert.match(html, /<circle class="chart-dot" [^>]*--chart-mark:var\(--mark-soft\)/);
+  assert.match(html, /<circle class="chart-dot chart-dot--hollow" [^>]*--chart-mark:var\(--mark\)/);
   assert.match(html, /<rect class="chart-bar chart-bar--outline"/);
   assert.match(text(html), /Day on record Day on record, tentative Month on record, tentative Past when read/);
   // The marker is 365 of 731 days along.

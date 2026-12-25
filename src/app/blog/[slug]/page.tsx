@@ -106,13 +106,13 @@ function makeMdxComponents(slug: string, coverSlug: string | null) {
   ),
   p: (props: React.ComponentProps<"p">) => <p {...props} />,
   ul: (props: React.ComponentProps<"ul">) => (
-    <ul {...props} style={{ paddingLeft: 24, margin: "0 0 1.2em" }} />
+    <ul {...props} style={{ paddingLeft: "var(--s-6)", margin: "0 0 1.2em" }} />
   ),
   ol: (props: React.ComponentProps<"ol">) => (
-    <ol {...props} style={{ paddingLeft: 24, margin: "0 0 1.2em" }} />
+    <ol {...props} style={{ paddingLeft: "var(--s-6)", margin: "0 0 1.2em" }} />
   ),
   li: (props: React.ComponentProps<"li">) => (
-    <li {...props} style={{ marginBottom: 6 }} />
+    <li {...props} style={{ marginBottom: "var(--s-1)" }} />
   ),
   a: (props: React.ComponentProps<"a">) => <a {...props} />,
   strong: (props: React.ComponentProps<"strong">) => <strong {...props} />,
@@ -156,32 +156,27 @@ function makeMdxComponents(slug: string, coverSlug: string | null) {
           aria-label="Illustration pending"
           style={{
             margin: "2em 0",
-            padding: "var(--space-5) var(--space-6)",
-            border: "1px dashed var(--color-border-default)",
-            borderRadius: "var(--radius-lg)",
+            padding: "var(--s-4) var(--s-6)",
+            border: "1px dashed var(--rule-hair)",
             background:
-              "color-mix(in oklab, var(--color-text-muted) 5%, var(--color-surface-primary))",
+              "color-mix(in oklab, var(--ink-3) 5%, var(--surface-page))",
           }}
         >
           <span
             style={{
               display: "block",
-              marginBottom: "var(--space-3)",
-              fontFamily: "var(--font-body)",
+              marginBottom: "var(--s-2)",
               fontSize: "var(--text-12)",
-              letterSpacing: "var(--tracking-wider)",
-              textTransform: "uppercase",
-              color: "var(--color-accent)",
+              color: "var(--ink-1)",
             }}
           >
             Illustration pending
           </span>
           <div
             style={{
-              fontFamily: "var(--font-body)",
               fontSize: "var(--text-13)",
-              lineHeight: "var(--leading-normal)",
-              color: "var(--color-text-muted)",
+              lineHeight: "var(--lead-text)",
+              color: "var(--ink-3)",
             }}
           >
             {children}
@@ -200,12 +195,10 @@ function makeMdxComponents(slug: string, coverSlug: string | null) {
     <code
       {...props}
       style={{
-        fontFamily: "var(--font-body)",
         fontSize: "var(--text-13)",
-        background: "var(--color-surface-secondary)",
-        border: "1px solid var(--color-border-default)",
-        padding: "2px 6px",
-        borderRadius: "var(--radius-sm)",
+        background: "var(--surface-raised)",
+        border: "1px solid var(--rule-hair)",
+        padding: "var(--s-half) var(--s-1)",
       }}
     />
   ),

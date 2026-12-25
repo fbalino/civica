@@ -23,10 +23,10 @@ test("four canonical outer widths and named structural tracks drive layouts", ()
   const civicaData = source("src/app/styles/routes/civica-data.css");
 
   const expectedOuterWidths = [
-    ["--width-page-reading", "760px"],
-    ["--width-page-wide", "960px"],
-    ["--width-page-standard", "1200px"],
-    ["--width-reference-content", "1280px"],
+    ["--width-text", "760px"],
+    ["--page", "960px"],
+    ["--page", "1200px"],
+    ["--page", "1280px"],
   ] as const;
   const declaredOuterWidthTokens = [
     ...tokens.matchAll(
@@ -47,70 +47,70 @@ test("four canonical outer widths and named structural tracks drive layouts", ()
   }
 
   for (const token of [
-    "--width-reference-shell",
-    "--width-document-rail",
-    "--width-document-body",
-    "--width-rail-compact",
-    "--width-country-rail",
-    "--width-country-context",
-    "--width-constitution-outline",
-    "--width-constitution-context",
-    "--width-record-rail",
-    "--width-record-body",
+    "--page",
+    "--rail",
+    "--width-text",
+    "--rail-compact",
+    "--rail",
+    "--context",
+    "--rail",
+    "--context",
+    "--rail-compact",
+    "--width-text",
   ]) {
     assert.match(tokens, new RegExp(`${token}:`), `${token} is not defined`);
   }
 
   assert.match(
     shells,
-    /\.editorial-page\s*\{[^}]*max-width:\s*var\(--width-page-reading\)/,
+    /\.editorial-page\s*\{[^}]*max-width:\s*var\(--width-text\)/,
   );
   assert.match(
     shells,
-    /\.editorial-page--wide\s*\{[^}]*max-width:\s*var\(--width-page-wide\)/,
+    /\.editorial-page--wide\s*\{[^}]*max-width:\s*var\(--page\)/,
   );
   assert.match(
     shells,
-    /\.editorial-page--full\s*\{[^}]*max-width:\s*var\(--width-page-standard\)/,
+    /\.editorial-page--full\s*\{[^}]*max-width:\s*var\(--page\)/,
   );
   assert.match(
     shells,
-    /\.editorial-page--reference\s*\{[^}]*max-width:\s*var\(--width-reference-shell\)/,
+    /\.editorial-page--reference\s*\{[^}]*max-width:\s*var\(--page\)/,
   );
   assert.match(
     shells,
-    /\.methodology-layout\s*\{[^}]*grid-template-columns:\s*var\(--width-document-rail\)/,
+    /\.methodology-layout\s*\{[^}]*grid-template-columns:\s*var\(--rail\)/,
   );
   assert.match(
     shells,
-    /\.methodology-content\s*\{[^}]*max-width:\s*var\(--width-document-body\)/,
+    /\.methodology-content\s*\{[^}]*max-width:\s*var\(--width-text\)/,
   );
   assert.match(
     constitution,
-    /\.constitution-explorer\s*\{[^}]*var\(--width-constitution-context\)/,
+    /\.constitution-explorer\s*\{[^}]*var\(--context\)/,
   );
   assert.match(
     constitution,
-    /\.constitution-reader-layout\s*\{[^}]*var\(--width-constitution-outline\)/,
+    /\.constitution-reader-layout\s*\{[^}]*var\(--rail\)/,
   );
   assert.match(
     article,
-    /\.post-body-grid\s*\{[^}]*var\(--width-record-rail\)[^}]*var\(--width-record-body\)/,
+    /\.post-body-grid\s*\{[^}]*var\(--rail-compact\)[^}]*var\(--width-text\)/,
   );
 
   for (const css of [country, civicaData]) {
     assert.match(
       css,
-      /grid-template-columns:\s*var\(--width-country-rail\)\s*minmax\(0,\s*1fr\)/,
+      /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/,
       "country tabs must share the country navigation track",
     );
     assert.match(
       css,
-      /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--width-rail-compact\)\s*minmax\(0,\s*1fr\)/,
+      /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--rail-compact\)\s*minmax\(0,\s*1fr\)/,
       "country tabs must share the compact tablet navigation track",
     );
   }
-  assert.match(country, /var\(--width-country-context\)/);
+  assert.match(country, /var\(--context\)/);
 });
 
 test("country landing composes PageHero and keeps its approved centered variant", () => {

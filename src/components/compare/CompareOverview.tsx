@@ -184,17 +184,16 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
           display: "grid",
           gridTemplateColumns: gridColumns,
           gap: 1,
-          background: "var(--color-surface-secondary)",
-          borderRadius: "var(--radius-sm)",
+          background: "var(--surface-raised)",
           overflow: "hidden",
           minWidth: 140 + colCount * 180,
         }}
       >
-        <div style={{ background: "var(--color-surface-secondary)", padding: 16 }} />
+        <div style={{ background: "var(--surface-raised)", padding: "var(--s-4)" }} />
         {countries.map((c) => (
           <div
             key={c.jurisdiction.slug}
-            style={{ background: "var(--color-surface-secondary)", padding: 16 }}
+            style={{ background: "var(--surface-raised)", padding: "var(--s-4)" }}
           >
             <CompareColumnHeader
               slug={c.jurisdiction.slug}
@@ -213,20 +212,17 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
             <div
               key={`${row.label}-label`}
               style={{
-                background: "var(--color-surface-primary)",
-                padding: 16,
+                background: "var(--surface-page)",
+                padding: "var(--s-4)",
                 display: "flex",
                 alignItems: "center",
               }}
             >
               <span
                 style={{
-                  fontFamily: "var(--font-body)",
-                  fontWeight: "var(--font-weight-medium)",
+                  fontWeight: "var(--weight-label)",
                   fontSize: "var(--text-12)",
-                  color: "var(--color-text-muted)",
-                  textTransform: "uppercase",
-                  letterSpacing: "var(--tracking-wide)",
+                  color: "var(--ink-3)",
                 }}
               >
                 {row.label}
@@ -241,20 +237,19 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
                 <div
                   key={`${row.label}-${i}`}
                   style={{
-                    background: "var(--color-surface-primary)",
-                    padding: 16,
+                    background: "var(--surface-page)",
+                    padding: "var(--s-4)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    gap: 6,
+                    gap: "var(--s-1)",
                   }}
                 >
                   <span
                     style={{
-                      fontFamily: "var(--font-body)",
                       fontSize: "var(--text-14)",
-                      color: "var(--color-text-primary)",
-                      fontWeight: 400,
+                      color: "var(--ink-1)",
+                      fontWeight: "var(--weight-text)",
                       textAlign: "center",
                     }}
                   >

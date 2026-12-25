@@ -121,9 +121,9 @@ export function CompareCountrySelector({
   ];
   const slotLabels = ["Country A", "Country B", "Country C"];
   const seriesColors = [
-    "var(--series-a)",
-    "var(--series-b)",
-    "var(--series-c)",
+    "var(--series-1)",
+    "var(--series-2)",
+    "var(--series-3)",
   ];
 
   return (

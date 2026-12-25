@@ -5,7 +5,7 @@ import { jurisdictions } from "@/lib/db/schema";
 import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { BetaChip } from "@/components/editorial/BetaChip";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import {
   getPulseV2Changelog,
 } from "@/lib/db/queries-pulse-v2";
@@ -109,8 +109,7 @@ export default async function PulseChangelogPage({
       {/* Canonical full-bleed page hero (shared PageHero shell) — matches the
           government-types explorer hero exactly (same eyebrow pattern, same
           shell width). */}
-      <PageHero
-        eyebrow="Civica Index · Pulse changelog"
+      <PageHeader
         titleId="pulse-changelog-hero-title"
         title={
           <>

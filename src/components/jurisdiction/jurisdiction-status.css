@@ -7,62 +7,53 @@
     align-items: center;
     margin: 0;
     line-height: 1;
-    font-family: var(--font-body);
   }
 
   .jurisdiction-status-disclosure__trigger {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--s-1);
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-chip);
     background: transparent;
     color: inherit;
     font: inherit;
     line-height: 1;
     cursor: pointer;
-    transition: transform var(--duration-micro) var(--ease-smooth-out);
+    transition: transform var(--duration-quick) var(--ease-out);
   }
 
   .jurisdiction-status-disclosure__trigger:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ink-1);
     outline-offset: 2px;
   }
 
-  .jurisdiction-status-disclosure__trigger:active {
-    transform: scale(var(--scale-press));
-  }
-
   .jurisdiction-status-disclosure__hint {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-size: var(--text-12);
-    transition: color var(--duration-quick) var(--ease-smooth-out);
+    transition: color var(--duration-quick) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .jurisdiction-status-disclosure__trigger:hover .jurisdiction-status-disclosure__hint {
-      color: var(--color-text-primary);
+      color: var(--ink-1);
     }
   }
 
   .jurisdiction-status-disclosure__panel {
     position: fixed;
     z-index: var(--z-overlay);
-    width: min(26rem, calc(100vw - var(--space-6)));
-    max-height: calc(100dvh - var(--space-6));
+    width: min(26rem, calc(100vw - var(--s-6)));
+    max-height: calc(100dvh - var(--s-6));
     overflow-y: auto;
-    padding: var(--space-4);
-    border: var(--border-hairline-retina) solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-secondary);
-    box-shadow: var(--elevation-overlay);
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
+    padding: var(--s-3);
+    border: var(--hair) solid var(--rule-hair);
+    background: var(--surface-raised);
+    color: var(--ink-1);
     font-size: var(--text-13);
-    line-height: var(--leading-normal);
+    line-height: var(--lead-text);
     opacity: 0;
     pointer-events: none;
   }
@@ -74,7 +65,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .jurisdiction-status-disclosure__panel[data-positioned="true"] {
-      animation: jurisdiction-disclosure-in var(--duration-quick) var(--ease-smooth-out) both;
+      animation: enter-fade var(--duration-quick) var(--ease-out) both;
     }
   }
 
@@ -88,7 +79,7 @@
   }
 
   .jurisdiction-status-disclosure__panel p {
-    margin: 0 0 var(--space-3);
+    margin: 0 0 var(--s-2);
   }
 
   .jurisdiction-status-disclosure__panel p:last-child {
@@ -96,13 +87,13 @@
   }
 
   .jurisdiction-status-disclosure__meta {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .jurisdiction-status-disclosure__panel ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--s-1) var(--s-3);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -111,23 +102,13 @@
   .jurisdiction-status-disclosure__panel a {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    color: var(--color-accent);
+    gap: var(--s-half);
+    color: var(--ink-1);
   }
 
   .jurisdiction-status-disclosure__panel svg {
-    width: var(--space-3);
-    height: var(--space-3);
+    width: var(--s-2);
+    height: var(--s-2);
   }
 
-  @keyframes jurisdiction-disclosure-in {
-    from {
-      opacity: 0;
-      transform: translateY(calc(var(--space-1) * -1)) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
 }

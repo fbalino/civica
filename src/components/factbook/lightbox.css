@@ -6,15 +6,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-6);
+    padding: var(--s-6);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .factbook-lightbox {
-      animation: factbook-fade-in var(--duration-quick) var(--ease-smooth-out) both;
+      animation: enter-fade var(--duration-quick) var(--ease-out) both;
     }
     .factbook-lightbox__image {
-      animation: factbook-lightbox-in var(--duration-fast) var(--ease-smooth-out) both;
+      animation: enter-pop var(--duration-base) var(--ease-out) both;
     }
   }
 
@@ -23,24 +23,23 @@
     z-index: 2;
     display: inline-grid;
     place-items: center;
-    border: var(--border-hairline) solid transparent;
-    border-radius: var(--radius-full);
-    background: color-mix(in oklab, var(--color-overlay-bg) 55%, transparent);
-    font-family: var(--font-body);
-    font-size: var(--text-24);
+    border: var(--hair) solid transparent;
+    border-radius: var(--radius-mark);
+    background: color-mix(in oklab, var(--overlay-bg) 55%, transparent);
+    font-size: var(--text-22);
     line-height: 1;
     cursor: pointer;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     transition:
-      background-color var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background-color var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   .factbook-lightbox__btn--close {
-    top: var(--space-6);
-    right: var(--space-6);
+    top: var(--s-6);
+    right: var(--s-6);
     width: 44px;
     height: 44px;
   }
@@ -54,30 +53,21 @@
   }
 
   .factbook-lightbox__btn--prev {
-    left: var(--space-6);
+    left: var(--s-6);
   }
 
   .factbook-lightbox__btn--next {
-    right: var(--space-6);
+    right: var(--s-6);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-lightbox__btn:hover {
-      background: color-mix(in oklab, var(--color-overlay-fg) 18%, transparent);
+      background: color-mix(in oklab, var(--overlay-fg) 18%, transparent);
     }
   }
 
-  .factbook-lightbox__btn--close:active {
-    transform: scale(var(--scale-press));
-  }
-
-  .factbook-lightbox__btn--prev:active,
-  .factbook-lightbox__btn--next:active {
-    transform: translateY(-50%) scale(var(--scale-press));
-  }
-
   .factbook-lightbox__btn:focus-visible {
-    outline: 2px solid var(--color-overlay-fg);
+    outline: 2px solid var(--overlay-fg);
     outline-offset: 2px;
   }
 
@@ -85,59 +75,54 @@
     max-width: 90vw;
     max-height: 75vh;
     display: block;
-    border: var(--border-hairline) solid transparent;
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-primary);
-    box-shadow: var(--elevation-overlay);
+    border: var(--hair) solid transparent;
+    background: var(--surface-page);
   }
 
   .factbook-lightbox__caption {
     position: absolute;
-    bottom: var(--space-7);
+    bottom: var(--s-8);
     left: 50%;
     transform: translateX(-50%);
-    font-family: var(--font-body);
-    font-size: var(--text-15);
+    font-size: var(--text-16);
     max-width: 80vw;
     text-align: center;
-    padding: var(--space-3) var(--space-5);
-    border: var(--border-hairline) solid transparent;
-    border-radius: var(--radius-lg);
+    padding: var(--s-2) var(--s-4);
+    border: var(--hair) solid transparent;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
 
   .factbook-lightbox__caption.has-thumbs {
-    bottom: calc(var(--space-7) + 80px);
+    bottom: calc(var(--s-8) + 80px);
   }
 
   .factbook-lightbox__thumbs {
     position: absolute;
-    bottom: var(--space-6);
+    bottom: var(--s-6);
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: var(--space-2);
+    gap: var(--s-1);
     max-width: 90vw;
     overflow-x: auto;
-    padding: var(--space-3) 0;
+    padding: var(--s-2) 0;
   }
 
   .factbook-lightbox__thumb {
     width: 64px;
     height: 48px;
     padding: 0;
-    border: var(--border-hairline) solid transparent;
-    border-radius: var(--radius-md);
+    border: var(--hair) solid transparent;
     overflow: hidden;
     background: transparent;
     opacity: 0.55;
     cursor: pointer;
     flex-shrink: 0;
     transition:
-      opacity var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      opacity var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   .factbook-lightbox__thumb.is-active {
@@ -171,19 +156,5 @@
     }
   }
 
-  @keyframes factbook-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
 
-  @keyframes factbook-lightbox-in {
-    from {
-      opacity: 0;
-      transform: scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
 }

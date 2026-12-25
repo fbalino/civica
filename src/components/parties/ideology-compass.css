@@ -23,26 +23,18 @@
      the `font-size` CSS property on the <text> class (SVG honours it), so no
      pixel font sizes appear in the TSX. */
   .ideology-compass-quadrant {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: var(--weight-label);
   }
 
   .ideology-compass-axis-label {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-wide);
+    font-weight: var(--weight-label);
   }
 
   .ideology-compass-tick {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: var(--weight-label);
   }
 
   /* HTML hover overlay laid over the fluid SVG — mirrors the IndicatorTrendChart
@@ -61,7 +53,7 @@
     display: block;
     pointer-events: auto;
     cursor: pointer;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
   }
 
   .ideology-compass-hover-hit {
@@ -74,37 +66,34 @@
   .ideology-compass-tip {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
     min-width: 168px;
   }
 
   .ideology-compass-tip-name {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--leading-tight);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
   }
 
   .ideology-compass-tip-country {
-    font-family: var(--font-body);
     font-size: var(--text-12);
     opacity: 0.75;
-    margin-bottom: var(--space-1);
+    margin-bottom: var(--s-half);
   }
 
   .ideology-compass-tip-rows {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
   }
 
   .ideology-compass-tip-row {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: var(--space-3);
+    gap: var(--s-2);
     align-items: baseline;
-    font-family: var(--font-body);
     font-size: var(--text-12);
   }
 
@@ -117,17 +106,16 @@
     margin: 0;
     text-align: right;
     font-variant-numeric: tabular-nums;
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
   }
 
   /* Compass caption (honest coverage line) under the chart. */
   .ideology-compass-caption {
-    margin: var(--space-4) auto 0;
+    margin: var(--s-3) auto 0;
     max-width: 720px;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text-tertiary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     text-align: center;
   }
 }

@@ -56,7 +56,7 @@ export function CompareElections({
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
-          gap: "var(--space-4)",
+          gap: "var(--s-3)",
         }}
       >
         {countries.map((c) => {

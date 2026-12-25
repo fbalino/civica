@@ -2,7 +2,7 @@
  * The chart kit. Always import from here: this entry loads the kit's
  * stylesheet, so a chart can never mount unstyled.
  */
-import "@/app/styles/charts.css";
+import "./charts.css";
 
 export { Axis, Grid, type AxisSpec } from "./Axis";
 export { ChartArrival } from "./arrival";

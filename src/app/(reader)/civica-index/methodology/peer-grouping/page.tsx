@@ -6,7 +6,6 @@ import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { Reveal } from "@/components/motion/Reveal";
 import { peerGrouping, civicaIndex } from "@/lib/content/site-state";
 
 const REVIEW_STATUS_LABEL: Record<"pending" | "in-review" | "complete", string> = {
@@ -81,15 +80,15 @@ export default function PeerGroupingMethodologyPage() {
             prose source of truth for sections 1–14. Footnotes via GFM
             (remark-gfm). Per content-templating audit v1.0 §3.6 +
             v1.1 amendment §6.A. */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/methodology-peer-grouping.md"
             stats={null}
             state={state as unknown as Record<string, unknown>}
           />
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="editorial-section" id="cite">
+        <section className="editorial-section" id="cite">
           <h2>Cite this page</h2>
           <CiteAccordion
             subject="Civica Atlas Methodology — Peer grouping"
@@ -97,7 +96,7 @@ export default function PeerGroupingMethodologyPage() {
             url="https://civicaatlas.org/civica-index/methodology/peer-grouping"
             dataVintage={peerGrouping.adoptedAt}
           />
-        </Reveal>
+        </section>
 
         <footer className="editorial-footer-nav">
           <Link href="/civica-index/methodology">

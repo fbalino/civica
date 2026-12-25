@@ -12,12 +12,11 @@ import {
 import { TOKEN_STYLESHEET } from "./token-model";
 
 const TOKENS = `
-:root { --palette-ink-22: oklch(21% 0.04 252); --palette-sand-92: oklch(92% 0.02 92); }
-:root { --text-12: 12px; --space-3: 8px; }
-:root { --color-text-primary: var(--palette-ink-22); }
-[data-theme="dark"] { --color-text-primary: var(--palette-sand-92); }
+:root { --text-12: 12px; --s-2: 8px; }
+:root { --ink-1: oklch(0.19 0.008 260); }
+[data-theme="dark"] { --ink-1: oklch(0.955 0.003 250); }
 `;
-const CLEAN = ".ok { color: var(--color-text-primary); font-size: var(--text-12); padding: var(--space-3); }";
+const CLEAN = ".ok { color: var(--ink-1); font-size: var(--text-12); padding: var(--s-2); }";
 
 function gate(files: Record<string, string>): Finding[] {
   return runTokenGate(
@@ -39,8 +38,10 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   [".a { box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }", "raw-color"],
   // A themed component rule is not a token block.
   ['[data-theme="dark"] .a { color: #fff; }', "raw-color"],
-  [".a { color: color-mix(in oklch, var(--color-text-primary) 10%, transparent); }", "color-space"],
-  [".a { color: var(--palette-ink-22); }", "palette-leak"],
+  [".a { color: color-mix(in oklch, var(--ink-1) 10%, transparent); }", "color-space"],
+  // A token block is the only home of a raw colour, even for a custom property.
+  [":root { --mine: #fff; } .a { color: var(--mine); }", "raw-color"],
+  [".a { color: oklab(from #fff l a b); }", "raw-color"],
   [".a { color: var(--color-ink-navy); }", "undefined-token"],
   [".a { font-size: var(--text-11, 11px); }", "undefined-token"],
   [".a { font-size: 11px; }", "raw-font-size"],
@@ -55,6 +56,11 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   [".a { margin: 0 0 14px; }", "raw-spacing"],
   [".a { gap: 0.5rem; }", "raw-spacing"],
   [".a { border-radius: 10px; }", "raw-radius"],
+  [".a { border-radius: 50%; }", "raw-radius"],
+  [".a { box-shadow: 0 1px 2px var(--ink-1); }", "shadow"],
+  [".a { box-shadow: 0 0 0 1px var(--ink-1), 0 4px 0 var(--ink-1); }", "shadow"],
+  [".a { text-transform: uppercase; }", "uppercase"],
+  ["@keyframes mine { to { opacity: 0; } }", "keyframes"],
   [".a { transition: opacity 120ms ease; }", "raw-motion"],
   ["@media (max-width: 733px) { .a { margin: 0; } }", "breakpoint"],
   ["@media (max-width: 60rem) { .a { margin: 0; } }", "breakpoint"],
@@ -68,7 +74,9 @@ for (const [sample, rule] of BAD_CSS) {
 
 test("geometry, keywords, and documented breakpoints are not findings", () => {
   const css = `
-    .a { padding: 0 1px; margin: 0 auto; border-radius: 50%; line-height: 1; white-space: nowrap; }
+    .a { padding: 0 1px; margin: 0 auto; border-radius: 0; line-height: 1; white-space: nowrap; }
+    .d { box-shadow: inset 0 -2px var(--ink-1); outline: 0; }
+    .e { box-shadow: 0 0 0 2px var(--ink-1); color: oklab(from var(--ink-1) l 0 0); }
     .b { color: currentColor; background: transparent url("/img/#red.png"); font-size: inherit; transition: none; }
     .c { transform: scale(0.97); width: 13px; animation-delay: 0s; }
     @media (max-width: 767px) { .a { margin: 0; } }
@@ -141,9 +149,9 @@ test("a <style> finding points at its line in the component", () => {
 
 test("computed values and token reads pass in every shape", () => {
   const code = `
-    const s = { fontSize: "var(--text-12)", padding: "var(--space-3)" } satisfies React.CSSProperties;
+    const s = { fontSize: "var(--text-12)", padding: "var(--s-2)" } satisfies React.CSSProperties;
     const chart = { padding: 13, margin: { top: 7 } };
-    export const read = ({ size, c }) => [chart, { fontSize: size }, <style>{\`.\${c} { width: \${size}px; color: var(--gov-\${c}); }\`}</style>, s];
+    export const read = ({ size, c }) => [chart, { fontSize: size }, <style>{\`.\${c} { width: \${size}px; color: var(--form-\${c}); }\`}</style>, s];
   `;
   assert.deepEqual(gate({ "src/components/Ok.tsx": code }), []);
 });
@@ -154,7 +162,7 @@ test("a token read by name from script must exist", () => {
     export const colour = (root) => readVar(root, "${name}");
   `;
   assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--color-bg") }), ["undefined-token"]);
-  assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--color-text-primary") }), []);
+  assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--ink-1") }), []);
   assert.deepEqual(rulesFor({ "src/lib/cli.ts": 'export const dry = process.argv.includes("--dry-run");' }), []);
 });
 
@@ -164,21 +172,20 @@ test("runtime values and component-scoped variables are not inline styles", () =
 });
 
 test("a token nothing reads is reported, and so is a colour role with no dark value", () => {
-  const withExtras = `${TOKENS}\n:root { --color-status-info: oklch(50% 0.1 260); --text-13: 13px; }`;
-  const findings = gate({ [TOKEN_STYLESHEET]: withExtras, "src/app/a.css": ".a { color: var(--color-status-info); }" });
+  const withExtras = `${TOKENS}\n:root { --status-info: oklch(50% 0.1 260); --text-13: 13px; }`;
+  const findings = gate({ [TOKEN_STYLESHEET]: withExtras, "src/app/a.css": ".a { color: var(--status-info); }" });
   assert.deepEqual(
     findings.map(({ rule, sample }) => [rule, sample.split(":")[0]]),
     [
-      ["raw-color", "--color-status-info"],
       ["unread-token", "--text-13"],
-      ["theme-gap", "--color-status-info"],
+      ["theme-gap", "--status-info"],
     ],
   );
 });
 
 test("a role in the @theme-independent block may keep one value", () => {
-  const css = `${TOKENS}\n/* @theme-independent: sits on photos. */\n:root { --color-on-media: var(--palette-sand-92); }`;
-  assert.deepEqual(gate({ [TOKEN_STYLESHEET]: css, "src/app/a.css": ".a { color: var(--color-on-media); }" }), []);
+  const css = `${TOKENS}\n/* @theme-independent: sits on photos. */\n:root { --overlay-fg: oklch(1 0 0); }`;
+  assert.deepEqual(gate({ [TOKEN_STYLESHEET]: css, "src/app/a.css": ".a { color: var(--overlay-fg); }" }), []);
 });
 
 test("listing a token on /design-system does not count as using it", () => {
@@ -188,7 +195,7 @@ test("listing a token on /design-system does not count as using it", () => {
 });
 
 test("var() fallbacks are checked like any other value", () => {
-  assert.deepEqual(checkDeclaration("color", "var(--color-text-primary, #000)"), ["raw-color"]);
+  assert.deepEqual(checkDeclaration("color", "var(--ink-1, #000)"), ["raw-color"]);
   assert.deepEqual(checkDeclaration("color", "var(--lead-accent, var(--color-accent))"), []);
 });
 

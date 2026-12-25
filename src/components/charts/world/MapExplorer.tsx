@@ -6,7 +6,7 @@ import { useId, useRef, useState, type CSSProperties, type ReactNode } from "rea
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { useInteractive } from "../interactive";
 import { ReadoutRows } from "../ReadoutBubble";
-import { useHiddenEdges } from "./edges";
+import { useHiddenEdges } from "@/hooks/useHiddenEdges";
 import { hasPlace, WORLD_VIEWS, type WorldView } from "./layout";
 import { MapStage, type MapFill, type MapGroup, type MapPlace } from "./MapStage";
 

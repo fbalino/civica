@@ -10,7 +10,7 @@
 export type Theme = "light" | "dark";
 type Triple = readonly [number, number, number];
 
-const THEME_BLOCK = /(?:^|\n)\s*(:root|@theme inline|\[data-theme="dark"\])\s*\{([^}]*)\}/g;
+const THEME_BLOCK = /(?:^|\n)\s*(:root|\[data-theme="dark"\])\s*\{([^}]*)\}/g;
 const DECLARATION = /(--[\w-]+)\s*:\s*([^;]+);/g;
 const OKLCH = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+(-?[\d.]+)\s*\)$/;
 

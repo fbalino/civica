@@ -2,113 +2,60 @@
 
 import { IntentLink } from "@/components/IntentLink";
 import { usePathname } from "next/navigation";
+import { EDITORIAL_NAV_ITEMS } from "@/components/editorialNavItems";
+import { MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from "@/components/exploreNavItems";
 import { INDEX_NAV_ITEMS } from "@/components/indexNavItems";
 import { METHODOLOGY_NAV_ITEMS } from "@/components/methodologyNavItems";
-import { EXPLORE_NAV_GROUPS } from "@/components/exploreNavItems";
-import { ExploreMenuPanel } from "@/components/ExploreMenuPanel";
-import { EDITORIAL_NAV_ITEMS } from "@/components/editorialNavItems";
 import { NavDropdown } from "@/components/NavDropdown";
-import {
-  isExploreGroupActive,
-  isGovernanceEvidenceGroupActive,
-  isMethodologyGroupActive,
-} from "@/components/navActiveState";
+import { isNavItemActive, navSection } from "@/components/navActiveState";
 
-/** All hrefs that live under the "Explore" dropdown — used to light the
- * trigger active when the reader is on any of the eight browse surfaces. */
-const EXPLORE_HREFS = EXPLORE_NAV_GROUPS.flatMap((g) =>
-  g.items.map((i) => i.href),
-);
+type Item = { href: string; label: string };
 
+/** The header's links on a wide screen. Narrower ones get `MobileNav`. */
 export function NavLinks() {
   const pathname = usePathname();
-
-  const isActiveHref = (href: string) =>
-    href === "/"
-      ? pathname === "/"
-      : pathname === href || pathname.startsWith(href + "/");
-
-  const indexActive = isGovernanceEvidenceGroupActive(pathname);
-
-  const methodologyActive = isMethodologyGroupActive(pathname);
-
-  // Exclude the Methodology surfaces: they physically live under
-  // `/country/methodology`, whose `/country` prefix would otherwise light
-  // BOTH the Explore trigger and the Methodology trigger on the same page.
-  // Methodology wins that overlap — the reader is reading methodology, not
-  // browsing a country.
-  const exploreActive = isExploreGroupActive(pathname, EXPLORE_HREFS);
+  const section = navSection(pathname);
+  const isActive = ({ href }: Item) => isNavItemActive(pathname, href);
 
   return (
-    <nav
-      aria-label="Main"
-      style={{ display: "flex", alignItems: "center", gap: 2 }}
-    >
-      <NavDropdown
-        label="Explore"
-        active={exploreActive}
-        panelId="explore-navigation-panel"
-        panelLabel="Explore Civica Atlas"
-        panelClassName="explore-menu"
-      >
-        {(close) => (
-          <ExploreMenuPanel
-            groups={EXPLORE_NAV_GROUPS}
-            isActiveHref={isActiveHref}
-            onNavigate={close}
-          />
-        )}
-      </NavDropdown>
-
-      <NavDropdown
-        label="Governance Evidence"
-        href="/governance-evidence"
-        active={indexActive}
-        panelLabel="Governance evidence and research sections"
-      >
-        {(close) => <SectionLinks items={INDEX_NAV_ITEMS} onNavigate={close} />}
-      </NavDropdown>
-
-      <NavDropdown
-        label="Methodology"
-        href="/methodology"
-        active={methodologyActive}
-        panelLabel="Methodology sections"
-      >
-        {(close) => (
-          <SectionLinks items={METHODOLOGY_NAV_ITEMS} onNavigate={close} />
-        )}
-      </NavDropdown>
-
-      {EDITORIAL_NAV_ITEMS.map(({ href, label }) => (
-        <IntentLink
-          key={href}
-          href={href}
-          className={`tab-nav ${isActiveHref(href) ? "tab-nav--active" : ""}`}
-          style={{ textDecoration: "none" }}
-        >
-          {label}
+    <nav className="site-nav" aria-label="Main">
+      {PRIMARY_NAV_ITEMS.map((item) => (
+        <IntentLink key={item.href} href={item.href} className="nav-link" aria-current={isActive(item) ? "page" : undefined}>
+          {item.label}
         </IntentLink>
       ))}
+      <NavDropdown label="Evidence" href="/governance-evidence" active={section === "evidence"} panelLabel="Evidence pages">
+        {(close) => <MenuItems items={INDEX_NAV_ITEMS} onNavigate={close} />}
+      </NavDropdown>
+      <NavDropdown label="Methodology" href="/methodology" active={section === "methodology"} panelLabel="Methodology pages">
+        {(close) => <MenuItems items={METHODOLOGY_NAV_ITEMS} onNavigate={close} />}
+      </NavDropdown>
+      <NavDropdown
+        label="More"
+        active={section === null && [...MORE_NAV_ITEMS, ...EDITORIAL_NAV_ITEMS].some(isActive)}
+        panelLabel="More pages"
+      >
+        {(close) => (
+          <>
+            <MenuItems items={MORE_NAV_ITEMS} onNavigate={close} />
+            <MenuItems items={EDITORIAL_NAV_ITEMS} onNavigate={close} />
+          </>
+        )}
+      </NavDropdown>
     </nav>
   );
 }
 
-function SectionLinks({
-  items,
-  onNavigate,
-}: {
-  items: ReadonlyArray<{ href: string; label: string }>;
-  onNavigate: () => void;
-}) {
-  return items.map((item) => (
-    <IntentLink
-      key={item.href}
-      href={item.href}
-      className="nav-dropdown-item"
-      onClick={onNavigate}
-    >
-      {item.label}
-    </IntentLink>
-  ));
+function MenuItems({ items, onNavigate }: { items: readonly Item[]; onNavigate: () => void }) {
+  return (
+    <ul>
+      {items.map(({ href, label }) => (
+        <li key={href}>
+          <IntentLink href={href} className="nav-dropdown-item" onClick={onNavigate}>
+            {label}
+          </IntentLink>
+        </li>
+      ))}
+    </ul>
+  );
 }

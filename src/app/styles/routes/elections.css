@@ -4,25 +4,23 @@
      ============================================================ */
   .cv-container {
     width: 100%;
-    max-width: var(--width-page-standard);
+    max-width: var(--page);
     margin-left: auto;
     margin-right: auto;
-    padding-left: var(--spacing-page-x);
-    padding-right: var(--spacing-page-x);
+    padding-left: var(--margin);
+    padding-right: var(--margin);
   }
 
   /* ============================================================
      Government type row (hub page country list)
      ============================================================ */
   .cv-select {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-regular);
+    font-weight: var(--weight-text);
     font-size: var(--text-14);
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-control);
-    background: var(--color-surface-tertiary);
-    color: var(--color-text-primary);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-sunken);
+    color: var(--ink-1);
     min-width: 200px;
   }
 
@@ -32,54 +30,48 @@
   .index-stats-row {
     display: flex;
     align-items: center;
-    gap: var(--space-6);
-    margin-bottom: var(--space-3);
+    gap: var(--s-6);
+    margin-bottom: var(--s-2);
   }
 
   .index-stat {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
   }
 
   .index-stat__value {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
-    line-height: 1.1;
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
+    line-height: var(--lead-head);
     font-variant-numeric: tabular-nums;
   }
 
   .index-stat__label {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-tertiary);
+    color: var(--ink-2);
   }
 
   .index-stat-divider {
     width: 1px;
     height: 36px;
-    background: var(--color-border-default);
+    background: var(--rule-hair);
   }
 
   .index-continent-chip {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
-    line-height: 1.15;
-    padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
-    border-radius: var(--radius-chip);
+    line-height: var(--lead-head);
+    padding: var(--s-1) var(--s-3);
     text-decoration: none;
-    background: var(--color-surface-secondary);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border-default);
+    background: var(--surface-raised);
+    color: var(--ink-3);
+    border: 1px solid var(--rule-hair);
     transition:
       background-color var(--duration-quick) ease,
       color var(--duration-quick) ease,
@@ -87,44 +79,41 @@
   }
 
   .index-continent-chip:hover {
-    background: var(--color-surface-hover);
-    color: var(--color-text-secondary);
-    border-color: var(--color-border-hover);
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+    border-color: var(--rule-mid);
   }
 
   .index-continent-header {
     display: flex;
     align-items: baseline;
-    gap: var(--space-5);
-    padding-bottom: var(--space-5);
-    border-bottom: 1px solid var(--color-border-default);
-    margin-bottom: 20px;
+    gap: var(--s-4);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--rule-hair);
+    margin-bottom: var(--s-5);
   }
 
   .index-continent-title {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-tight);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
     margin: 0;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .index-continent-meta {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
-    color: var(--color-text-tertiary);
+    color: var(--ink-2);
     display: flex;
-    gap: 6px;
+    gap: var(--s-1);
   }
 
   .index-card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1px;
-    background: var(--color-surface-secondary);
-    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
     overflow: hidden;
   }
 
@@ -134,44 +123,42 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: var(--space-5);
-    padding: 20px var(--space-6);
-    background: var(--color-surface-primary);
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-6);
+    background: var(--surface-page);
   }
 
   .index-country-card:hover {
-    background: var(--color-surface-tertiary);
+    background: var(--surface-sunken);
   }
 
   .index-card-top {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: var(--s-3);
   }
 
   .index-card-name-block {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
     min-width: 0;
   }
 
   .index-card-name {
-    font-family: var(--font-heading);
-    font-size: var(--text-20);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-text-primary);
-    line-height: var(--leading-snug);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    line-height: var(--lead-snug);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .index-card-capital {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -182,31 +169,30 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .index-card-data {
     display: flex;
-    gap: var(--space-4);
+    gap: var(--s-3);
     align-items: center;
   }
 
   .index-card-datum {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .index-card-datum--dim {
-    color: var(--color-text-tertiary);
+    color: var(--ink-2);
   }
 
   /* Responsive: index page */
   @media (max-width: 640px) {
 
     .index-stats-row {
-      gap: var(--space-5);
+      gap: var(--s-4);
       flex-wrap: wrap;
     }
 
@@ -220,11 +206,11 @@
 
     .index-continent-header {
       flex-direction: column;
-      gap: var(--space-2);
+      gap: var(--s-1);
     }
 
     .index-continent-title {
-      font-size: var(--text-24);
+      font-size: var(--text-22);
     }
 
     .index-card-grid {
@@ -232,79 +218,70 @@
     }
 
     .index-country-card {
-      padding: var(--space-5) 20px;
+      padding: var(--s-4) var(--s-5);
     }
   }
 
   /* Sources footnote */
   .elsys-sources {
-    margin-top: var(--space-7);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--color-border-default);
-    font-family: var(--font-body);
+    margin-top: var(--s-8);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-hair);
     font-size: var(--text-13);
-    line-height: 1.7;
-    color: var(--color-text-muted);
+    line-height: var(--lead-text);
+    color: var(--ink-3);
   }
 
-  .elsys-sources strong { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
+  .elsys-sources strong { color: var(--ink-2); font-weight: var(--weight-head); }
 
   /* Callout link from /elections to the explainer */
   .elections-explainer-link {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
-    padding: var(--space-5) var(--space-6);
-    margin-bottom: var(--space-7);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-primary);
-    box-shadow: var(--shadow-hard);
+    gap: var(--s-4);
+    padding: var(--s-4) var(--s-6);
+    margin-bottom: var(--s-8);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
     text-decoration: none;
-    transition: border-color var(--duration-fast) var(--ease-smooth-out),
-      box-shadow var(--duration-fast) var(--ease-smooth-out);
+    transition: border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
   }
 
   .elections-explainer-link:hover {
-    border-color: var(--color-accent);
-    box-shadow: var(--shadow-hard-lg);
+    border-color: var(--ink-1);
   }
 
   .elections-explainer-link__body {
     display: flex;
     flex-direction: column;
-    gap: 3px; /* 3px */
+    gap: var(--s-half); /* 3px */
   }
 
   .elections-explainer-link__eyebrow {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    color: var(--color-accent);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
   }
 
   .elections-explainer-link__title {
-    font-family: var(--font-heading);
-    font-size: var(--text-20);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-text-primary);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
   }
 
   .elections-explainer-link__dek {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    line-height: 1.55;
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     max-width: 62ch;
   }
 
   .elections-explainer-link__arrow {
     margin-left: auto;
-    font-size: var(--text-20);
-    color: var(--color-accent);
-    transition: transform var(--duration-fast) var(--ease-smooth-out);
+    font-size: var(--text-18);
+    color: var(--ink-1);
+    transition: transform var(--duration-base) var(--ease-out);
   }
 
   .elections-explainer-link:hover .elections-explainer-link__arrow {
@@ -320,16 +297,15 @@
      country strip with a live count. The abstract Party A/B/C hues reuse the
      government-form palette. */
   .elsys-intro {
-    font-family: var(--font-body);
     font-size: var(--text-16);
-    line-height: 1.7;
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     max-width: 68ch;
-    margin: 0 0 var(--space-6);
+    margin: 0 0 var(--s-6);
   }
 
   .elsys-tabs {
-    margin: var(--space-6) 0 var(--space-7);
+    margin: var(--s-6) 0 var(--s-8);
     max-width: 100%;
     overflow-x: auto;
   }
@@ -340,31 +316,28 @@
 
   /* Card shell */
   .elsys-card {
-    background: var(--color-surface-primary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hard);
+    background: var(--surface-page);
+    border: 1px solid var(--rule-hair);
     overflow: hidden;
   }
 
   .elsys-card-head {
-    padding: var(--space-6);
-    border-bottom: 1px solid var(--color-border-default);
+    padding: var(--s-6);
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .elsys-card-name {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-snug);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-3);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
+    margin: 0 0 var(--s-2);
   }
 
   .elsys-card-aka {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px; /* 6px — between --space-2(4) and --space-3(8) */
+    gap: var(--s-1); /* 6px — between --space-2(4) and --space-3(8) */
   }
 
   /* Two-column body: explainer | illustration */
@@ -374,33 +347,29 @@
   }
 
   .elsys-explain {
-    padding: var(--space-6);
-    border-right: 1px solid var(--color-border-default);
+    padding: var(--s-6);
+    border-right: 1px solid var(--rule-hair);
   }
 
   .elsys-visual {
-    padding: var(--space-6);
+    padding: var(--s-6);
   }
 
   .elsys-block {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--s-4);
   }
 
   .elsys-label {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-2);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
+    margin: 0 0 var(--s-1);
   }
 
   .elsys-text {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    line-height: 1.65;
-    color: var(--color-text-secondary);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     margin: 0;
   }
 
@@ -408,8 +377,8 @@
   .elsys-proscons {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
-    margin-top: var(--space-5);
+    gap: var(--s-4);
+    margin-top: var(--s-4);
   }
 
   .elsys-list {
@@ -420,181 +389,168 @@
 
   .elsys-list li {
     position: relative;
-    padding-left: 18px; /* 18px — no exact token */
-    margin-bottom: 6px; /* 6px */
-    font-family: var(--font-body);
+    padding-left: var(--s-4);
+    margin-bottom: var(--s-1); /* 6px */
     font-size: var(--text-14);
-    line-height: 1.5;
-    color: var(--color-text-secondary);
+    line-height: var(--lead-small);
+    color: var(--ink-2);
   }
 
   .elsys-list--pro li::before {
     content: "+";
     position: absolute;
     left: 0;
-    font-weight: 700;
-    color: var(--color-status-success);
+    font-weight: var(--weight-head);
+    color: var(--status-success);
   }
 
   .elsys-list--con li::before {
     content: "\2212"; /* minus sign */
     position: absolute;
     left: 0;
-    font-weight: 700;
-    color: var(--color-status-danger);
+    font-weight: var(--weight-head);
+    color: var(--status-danger);
   }
 
   /* Seats-vs-votes bar illustration (abstract Party A/B/C) */
   .elsys-viz-caption {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-4);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
+    margin: 0 0 var(--s-3);
   }
 
   .elsys-viz-caption + .elsys-viz-caption,
   .elsys-bars + .elsys-viz-caption {
-    margin-top: var(--space-6);
+    margin-top: var(--s-6);
   }
 
   .elsys-bars {
     display: flex;
     flex-direction: column;
-    gap: 10px; /* 10px */
+    gap: var(--s-2); /* 10px */
   }
 
   .elsys-bar-row {
     display: flex;
     flex-direction: column;
-    gap: 5px; /* 5px */
+    gap: var(--s-1); /* 5px */
   }
 
   .elsys-bar-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--space-3);
-    font-family: var(--font-body);
+    gap: var(--s-2);
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .elsys-bar-head b {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
   }
 
   .elsys-bar-head span {
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .elsys-bar-track {
     height: 8px;
-    background: var(--color-border-default);
-    border-radius: var(--radius-full);
+    background: var(--rule-hair);
+    border-radius: var(--radius-mark);
     overflow: hidden;
   }
 
   .elsys-bar-fill {
     height: 100%;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
   }
 
   /* District grid — small squares labelled by winning party (FPTP illustration) */
   .elsys-districts {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 6px; /* 6px */
-    margin-bottom: var(--space-5);
+    gap: var(--s-1); /* 6px */
+    margin-bottom: var(--s-4);
   }
 
   .elsys-district {
     aspect-ratio: 1;
-    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-surface-primary);
+    font-weight: var(--weight-head);
+    color: var(--surface-page);
   }
 
   /* Two-ballot / two-round split panels */
   .elsys-split {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px; /* 10px */
-    margin: var(--space-4) 0 var(--space-5);
+    gap: var(--s-2); /* 10px */
+    margin: var(--s-3) 0 var(--s-4);
   }
 
   .elsys-panel {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
-    background: var(--color-surface-secondary);
+    border: 1px solid var(--rule-hair);
+    padding: var(--s-3);
+    background: var(--surface-raised);
   }
 
   .elsys-panel--accent {
-    background: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface-primary));
-    border-color: color-mix(in oklab, var(--color-accent) 32%, transparent);
+    background: color-mix(in oklab, var(--ink-1) 12%, var(--surface-page));
+    border-color: color-mix(in oklab, var(--ink-1) 32%, transparent);
   }
 
   .elsys-panel-big {
-    font-family: var(--font-heading);
-    font-size: var(--text-26);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-accent);
-    margin: var(--space-2) 0 var(--space-1);
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    margin: var(--s-1) 0 var(--s-half);
   }
 
   .elsys-panel-sub {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
-  .elsys-panel-sub b { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+  .elsys-panel-sub b { font-weight: var(--weight-head); color: var(--ink-1); }
 
   /* Illustrative-note callout inside the visual column */
   .elsys-note {
-    margin-top: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid color-mix(in oklab, var(--color-accent) 28%, transparent);
-    background: color-mix(in oklab, var(--color-accent) 10%, var(--color-surface-primary));
-    border-radius: var(--radius-md);
-    font-family: var(--font-body);
+    margin-top: var(--s-3);
+    padding: var(--s-3);
+    border: 1px solid color-mix(in oklab, var(--ink-1) 28%, transparent);
+    background: color-mix(in oklab, var(--ink-1) 10%, var(--surface-page));
     font-size: var(--text-13);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
   /* Country strip: count + provenance + chips */
   .elsys-countries {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--s-4);
     flex-wrap: wrap;
-    padding: var(--space-5) var(--space-6);
-    border-top: 1px solid var(--color-border-default);
+    padding: var(--s-4) var(--s-6);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .elsys-count-block {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
     flex-shrink: 0;
   }
 
   .elsys-count {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
@@ -602,59 +558,53 @@
   .elsys-count-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px; /* 6px */
-    font-family: var(--font-body);
+    gap: var(--s-1); /* 6px */
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    color: var(--color-text-muted);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
   }
 
   .elsys-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px; /* 6px */
+    gap: var(--s-1); /* 6px */
     align-items: center;
   }
 
   .elsys-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
-    border-radius: var(--radius-chip);
-    border: 1px solid var(--color-border-default);
-    background: var(--color-surface-primary);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    padding: var(--s-1) var(--s-3);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
-    color: var(--color-text-secondary);
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
+    color: var(--ink-2);
     text-decoration: none;
-    transition: border-color var(--duration-micro) var(--ease-smooth-out),
-      color var(--duration-micro) var(--ease-smooth-out);
+    transition: border-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out);
   }
 
   .elsys-chip:hover {
-    border-color: var(--color-accent);
-    color: var(--color-text-primary);
+    border-color: var(--ink-1);
+    color: var(--ink-1);
   }
 
   .elsys-chip-more {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     text-decoration: none;
   }
 
-  .elsys-chip-more:hover { color: var(--color-accent); }
+  .elsys-chip-more:hover { color: var(--ink-1); }
 
   @media (max-width: 768px) {
     .elsys-body { grid-template-columns: 1fr; }
     .elsys-explain {
       border-right: none;
-      border-bottom: 1px solid var(--color-border-default);
+      border-bottom: 1px solid var(--rule-hair);
     }
     .elsys-proscons { grid-template-columns: 1fr 1fr; }
   }
@@ -666,17 +616,17 @@
 
   /* ── Calendar and historical timeline ───────────────────────────── */
   .elections-body {
-    padding-top: var(--space-8);
-    padding-bottom: var(--spacing-section-y);
+    padding-top: var(--s-12);
+    padding-bottom: var(--s-16);
   }
-  .elections-stats { margin-bottom: var(--space-7); }
-  .elections-section { margin-bottom: var(--space-8); }
+  .elections-stats { margin-bottom: var(--s-8); }
+  .elections-section { margin-bottom: var(--s-12); }
 
   .elections-exports {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-bottom: var(--space-6);
+    gap: var(--s-2);
+    margin-bottom: var(--s-6);
   }
 
   /* ── Filters ── */
@@ -684,28 +634,28 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-7);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-border-default);
+    gap: var(--s-2);
+    margin-bottom: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--rule-hair);
   }
   .cv-select.elections-region-select {
     min-width: 140px;
-    padding: var(--space-3) var(--space-7) var(--space-3) calc(var(--space-4) + var(--space-1));
+    padding: var(--s-2) var(--s-8) var(--s-2) calc(var(--s-3) + var(--s-half));
     font-size: var(--text-12);
   }
   .elections-type-chip[aria-pressed="true"] {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-surface-primary);
+    background: var(--accent);
+    border-color: var(--ink-1);
+    color: var(--surface-page);
   }
   .elections-country-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--s-half);
   }
   .elections-country-chip__x {
-    font-size: var(--text-15);
+    font-size: var(--text-16);
     line-height: 1;
   }
 
@@ -714,18 +664,18 @@
   .elections-upcoming__date {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
   .index-card-datum.elections-upcoming__estimate {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-style: italic;
   }
-  .index-card-datum.elections-upcoming__source-date { color: var(--color-accent); }
+  .index-card-datum.elections-upcoming__source-date { color: var(--ink-1); }
 
   /* ── Historical timeline ── */
   .elections-timeline {
     position: relative;
-    margin-top: var(--space-3);
+    margin-top: var(--s-2);
   }
   .elections-timeline::before {
     content: "";
@@ -733,34 +683,32 @@
     inset-block: 0;
     left: 20px;
     width: 2px;
-    background: var(--color-border-default);
+    background: var(--rule-hair);
   }
   .elections-timeline__year {
-    margin: var(--space-3) 0 var(--space-5);
-    padding-left: calc(var(--space-8) + var(--space-2));
-    color: var(--color-text-muted);
-    font-family: var(--font-heading);
+    margin: var(--s-2) 0 var(--s-4);
+    padding-left: calc(var(--s-12) + var(--s-1));
+    color: var(--ink-3);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
+    font-weight: var(--weight-head);
   }
   .elections-timeline__empty {
-    padding: calc(var(--space-7) + var(--space-3)) 0;
-    color: var(--color-text-tertiary);
-    font-family: var(--font-body);
-    font-size: var(--text-15);
+    padding: calc(var(--s-8) + var(--s-2)) 0;
+    color: var(--ink-2);
+    font-size: var(--text-16);
     text-align: center;
   }
 
   .elections-event {
     position: relative;
-    padding-bottom: var(--space-7);
-    padding-left: calc(var(--space-8) + var(--space-2));
+    padding-bottom: var(--s-8);
+    padding-left: calc(var(--s-12) + var(--s-1));
   }
   .elections-event--legislative {
-    --election-branch: var(--color-branch-legislative);
+    --election-branch: var(--branch-leg);
   }
   .elections-event--executive {
-    --election-branch: var(--color-branch-executive);
+    --election-branch: var(--branch-exec);
   }
   .elections-event::before {
     content: "";
@@ -771,98 +719,88 @@
     width: 14px;
     height: 14px;
     border: 2px solid var(--election-branch);
-    border-radius: 50%;
-    background: var(--color-surface-primary);
+    border-radius: var(--radius-mark);
+    background: var(--surface-page);
   }
   .elections-event__header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-4);
+    gap: var(--s-2);
+    margin-bottom: var(--s-3);
   }
   .elections-event__country {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
   .elections-event__name {
-    font-family: var(--font-heading);
-    font-size: var(--text-20);
-    font-weight: var(--font-weight-regular);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
   }
   .elections-event__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-5);
-    color: var(--color-text-muted);
-    font-family: var(--font-body);
-    font-size: var(--text-15);
+    gap: var(--s-4);
+    color: var(--ink-3);
+    font-size: var(--text-16);
   }
   .elections-event__sourced {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
   .elections-event__system {
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-tertiary);
-    font-family: var(--font-body);
+    padding: var(--s-half) var(--s-2);
+    border: 1px solid var(--rule-hair);
+    color: var(--ink-2);
     font-size: var(--text-12);
   }
 
-  .elections-turnout { margin-top: var(--space-4); }
+  .elections-turnout { margin-top: var(--s-3); }
   .elections-turnout__label {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2);
-    margin-bottom: var(--space-2);
-    color: var(--color-text-tertiary);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    margin-bottom: var(--s-1);
+    color: var(--ink-2);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
   }
   .elections-turnout__value {
-    color: var(--color-accent);
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
   .elections-turnout__track,
   .elections-result__track {
     overflow: hidden;
-    border-radius: var(--radius-sm);
-    background: var(--color-border-default);
+    background: var(--rule-hair);
   }
   .elections-turnout__track { height: 8px; }
   .elections-turnout__fill,
   .elections-result__fill {
     height: 100%;
-    border-radius: var(--radius-sm);
   }
   .elections-turnout__fill {
-    background: linear-gradient(90deg, var(--color-accent), var(--election-branch));
+    background: linear-gradient(90deg, var(--accent), var(--election-branch));
   }
 
-  .elections-results { margin-top: var(--space-5); }
+  .elections-results { margin-top: var(--s-4); }
   .elections-result {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
-    color: var(--color-text-tertiary);
-    font-family: var(--font-body);
+    gap: var(--s-2);
+    margin-bottom: var(--s-1);
+    color: var(--ink-2);
     font-size: var(--text-12);
   }
   /* Names wrap: a party name is never cut off. */
   .elections-result__name {
     flex: 0 1 45%;
     overflow-wrap: anywhere;
-    color: var(--color-text-body);
+    color: var(--ink-1);
     font-size: var(--text-14);
   }
   .elections-result__track {

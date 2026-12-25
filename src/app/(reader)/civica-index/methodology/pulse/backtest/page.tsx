@@ -8,7 +8,6 @@ import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { Pill } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
-import { Reveal } from "@/components/motion/Reveal";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import {
   getBacktestSnapshot,
@@ -114,7 +113,7 @@ function TrajectorySparkline({
         x2={width - padX}
         y1={yScale(0)}
         y2={yScale(0)}
-        stroke="var(--color-border-default)"
+        stroke="var(--rule-hair)"
         strokeWidth="1"
       />
       {/* threshold lines */}
@@ -123,7 +122,7 @@ function TrajectorySparkline({
         x2={width - padX}
         y1={yScale(thresholdAbs)}
         y2={yScale(thresholdAbs)}
-        stroke="var(--color-text-muted)"
+        stroke="var(--ink-3)"
         strokeWidth="0.5"
         strokeDasharray="2 3"
       />
@@ -132,7 +131,7 @@ function TrajectorySparkline({
         x2={width - padX}
         y1={yScale(-thresholdAbs)}
         y2={yScale(-thresholdAbs)}
-        stroke="var(--color-text-muted)"
+        stroke="var(--ink-3)"
         strokeWidth="0.5"
         strokeDasharray="2 3"
       />
@@ -142,7 +141,7 @@ function TrajectorySparkline({
         y={padY}
         width={xHi - xLo}
         height={innerH}
-        fill="var(--color-accent)"
+        fill="var(--ink-1)"
         opacity="0.06"
       />
       {/* day-0 marker */}
@@ -151,14 +150,14 @@ function TrajectorySparkline({
         x2={x0}
         y1={padY}
         y2={height - padY}
-        stroke="var(--color-accent)"
+        stroke="var(--ink-1)"
         strokeWidth="0.5"
         strokeDasharray="3 2"
       />
       {/* trajectory line */}
       <polyline
         fill="none"
-        stroke="var(--color-text-primary)"
+        stroke="var(--ink-1)"
         strokeWidth="1.5"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -185,32 +184,30 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
   }
 
   return (
-    <Reveal as="section" className="editorial-section" id={caseRow.id}>
+    <section className="editorial-section" id={caseRow.id}>
       <header
         style={{
           display: "flex",
           alignItems: "baseline",
           justifyContent: "space-between",
-          gap: 12,
+          gap: "var(--s-3)",
           flexWrap: "wrap",
-          marginBottom: 8,
+          marginBottom: "var(--s-2)",
         }}
       >
         <h2 style={{ margin: 0 }}>
           {caseRow.countryName} —{" "}
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "var(--text-15)",
-              color: "var(--color-text-muted)",
-              letterSpacing: "0.04em",
+              fontSize: "var(--text-16)",
+              color: "var(--ink-3)",
             }}
           >
             {caseRow.id}
           </span>
         </h2>
         <div
-          style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}
+          style={{ display: "inline-flex", gap: "var(--s-2)", flexWrap: "wrap" }}
         >
           {caseRow.latest ? (
             <Pill variant={VERDICT_VARIANT[caseRow.latest.verdict]}>
@@ -279,29 +276,25 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: 16,
-              marginTop: 12,
+              gap: "var(--s-4)",
+              marginTop: "var(--s-3)",
             }}
           >
             {Array.from(trajectoryByDim.entries()).map(([dim, samples]) => (
               <div
                 key={dim}
                 style={{
-                  background: "var(--color-surface-secondary)",
-                  border: "1px solid var(--color-border-default)",
-                  borderRadius: "var(--radius-md)",
-                  padding: 12,
+                  background: "var(--surface-raised)",
+                  border: "1px solid var(--rule-hair)",
+                  padding: "var(--s-3)",
                 }}
               >
                 <div
                   style={{
-                    fontFamily: "var(--font-body)",
                     fontSize: "var(--text-12)",
-                    fontWeight: "var(--font-weight-medium)",
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    color: "var(--color-text-muted)",
-                    marginBottom: 6,
+                    fontWeight: "var(--weight-label)",
+                    color: "var(--ink-3)",
+                    marginBottom: "var(--s-1)",
                   }}
                 >
                   {DIMENSION_LABELS[dim] ?? dim}
@@ -374,17 +367,15 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
       {caseRow.latest ? (
         <p
           style={{
-            fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
-            color: "var(--color-text-muted)",
-            letterSpacing: "0.04em",
-            marginTop: 8,
+            color: "var(--ink-3)",
+            marginTop: "var(--s-2)",
           }}
         >
           Last ran {formatPublicDate(caseRow.latest.ranAt, "short")}
         </p>
       ) : null}
-    </Reveal>
+    </section>
   );
 }
 
@@ -444,7 +435,7 @@ export default async function BacktestReportPage() {
         accuracy, expert consensus, or readiness to graduate from Beta.
       </Banner>
 
-      <Reveal as="section" className="editorial-section" id="summary">
+      <section className="editorial-section" id="summary">
         <h2>Archived diagnostic summary</h2>
         <table>
           <thead>
@@ -484,9 +475,9 @@ export default async function BacktestReportPage() {
             </tr>
           </tbody>
         </table>
-      </Reveal>
+      </section>
 
-      <Reveal as="section" className="editorial-section" id="verdict-thresholds">
+      <section className="editorial-section" id="verdict-thresholds">
         <h2>Verdict thresholds</h2>
         <p>
           For each expected (dimension, direction) row, the case passes
@@ -505,13 +496,13 @@ export default async function BacktestReportPage() {
             <strong>Catastrophic</strong>: |Δ| ≥ 5.0
           </li>
         </ul>
-      </Reveal>
+      </section>
 
       {snapshot.map((c) => (
         <CaseSection key={c.id} caseRow={c} />
       ))}
 
-      <Reveal as="section" className="editorial-section" id="cite">
+      <section className="editorial-section" id="cite">
         <h2>Cite this page</h2>
         <CiteAccordion
           subject="Civica Atlas Methodology — Pulse backtest report (Beta)"
@@ -519,7 +510,7 @@ export default async function BacktestReportPage() {
           url="https://civicaatlas.org/civica-index/methodology/pulse/backtest"
           dataVintage={stats.lastRunAt ?? undefined}
         />
-      </Reveal>
+      </section>
 
       <nav
         className="editorial-footer-nav"

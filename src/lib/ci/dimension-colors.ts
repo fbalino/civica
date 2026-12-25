@@ -29,35 +29,35 @@ export const DIMENSION_COLORS: Record<CIDimension, DimensionColorMeta> = {
   // Headline governance dimensions — established methodology palette.
   democratic_quality: {
     label: "Democratic Quality",
-    colorVar: "var(--tier-exceptional)", // Deep Teal
+    colorVar: "var(--publisher-vdem)",
   },
   rule_of_law: {
     label: "Rule of Law",
-    colorVar: "var(--tier-strong)", // Green
+    colorVar: "var(--publisher-wb)",
   },
   freedom_rights: {
     label: "Freedoms & Rights",
-    colorVar: "var(--color-accent)", // Terracotta
+    colorVar: "var(--publisher-fh)",
   },
   corruption_control: {
     label: "Corruption Control",
-    colorVar: "var(--tier-weak)", // Ochre
+    colorVar: "var(--publisher-ti)",
   },
   // Remaining dimensions — distinct existing tokens.
   human_development: {
     label: "Human Development",
-    colorVar: "var(--tier-mixed)", // Gold
+    colorVar: "var(--publisher-undp)",
   },
   stability_security: {
     label: "Stability & Security",
-    colorVar: "var(--gov-semi)", // Violet
+    colorVar: "var(--series-7)",
   },
 };
 
 export function dimensionColorVar(dimension: string): string {
   return (
     DIMENSION_COLORS[dimension as CIDimension]?.colorVar ??
-    "var(--color-text-primary)"
+    "var(--ink-1)"
   );
 }
 

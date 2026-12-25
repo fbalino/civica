@@ -3,15 +3,13 @@ import Link from "next/link";
 import { getRankingsMatrix } from "@/lib/db/queries-rankings";
 import { RankingsMatrix } from "./RankingsMatrix";
 import { withOg } from "@/lib/og";
-import { Reveal } from "@/components/motion/Reveal";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import { Banner } from "@/components/editorial/Banner";
 import {
   atlasSurfaceQueryValue,
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 import "@/app/styles/routes/rankings.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -42,10 +40,9 @@ export default async function RankingsPage() {
   return (
     <>
       {/* Canonical full-bleed page hero (shared PageHero shell). */}
-      <PageHero
-        eyebrow="Rankings"
+      <PageHeader
         titleId="rankings-hero-title"
-        title="Countries ordered by source-reported reference measures."
+        title="Countries ordered by source-reported reference measures"
         description={
           <>
             Sort{" "}
@@ -59,7 +56,6 @@ export default async function RankingsPage() {
             remain source-specific.
           </>
         }
-        engraving={pageHeroArt("rankings")}
       />
 
       <div className="editorial-page editorial-page--full">
@@ -85,9 +81,9 @@ export default async function RankingsPage() {
             this as evidence that no source-reported reference measures exist.
           </Banner>
         ) : rows.length > 0 ? (
-          <Reveal as="section">
+          <section>
             <RankingsMatrix rows={rows} />
-          </Reveal>
+          </section>
         ) : (
           <p className="editorial-empty">
             No source-reported ranking rows are currently compiled. This is a

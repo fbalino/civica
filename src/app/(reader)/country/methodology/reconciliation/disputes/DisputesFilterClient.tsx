@@ -414,7 +414,7 @@ export function DisputesFilterClient({
             : "No disputes match the current filters. Try widening the filters above."}
         </p>
       ) : (
-        <div style={{ marginBottom: "var(--space-6)" }}>
+        <div style={{ marginBottom: "var(--s-6)" }}>
           {groups.map((factGroup) => (
             <DisputeGroupCard
               key={factGroup.key}
@@ -515,7 +515,7 @@ function DisputeGroupCard({
 
       <h3
         className="editorial-card-headline"
-        style={{ marginTop: "var(--space-3)" }}
+        style={{ marginTop: "var(--s-2)" }}
       >
         {lead.description ??
           `${KIND_LABELS[lead.disputeKind] ?? "Dispute"} on ${factGroup.factKey}.`}

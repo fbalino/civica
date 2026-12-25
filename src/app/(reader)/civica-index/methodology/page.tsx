@@ -5,7 +5,6 @@ import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { Reveal } from "@/components/motion/Reveal";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { getCIMethodology } from "@/lib/db/queries-index";
@@ -149,7 +148,7 @@ export default async function MethodologyPage() {
         {INDEX_DISPOSITION.publicSummary}
       </p>
 
-      <Reveal as="section" id="disposition" className="editorial-section">
+      <section id="disposition" className="editorial-section">
         <h2>
           <span className="meth-num">Current disposition</span>Source-native
           comparison is the public product
@@ -169,12 +168,12 @@ export default async function MethodologyPage() {
           {" · "}
           <Link href="/civica-index/replication">Review research evidence status</Link>
         </p>
-      </Reveal>
+      </section>
 
       {/* Section 1 — Scale (markdown body). Slice ends at the
           next markdown anchor (normalization), since Section 2
           isn't represented in markdown. */}
-      <Reveal as="section" className="editorial-section">
+      <section className="editorial-section">
         <MarkdownContent
           file="content/methodology-civica-index.md"
           stats={null}
@@ -182,10 +181,10 @@ export default async function MethodologyPage() {
           ctx={ctx}
           slice={{ from: "scale", to: "normalization" }}
         />
-      </Reveal>
+      </section>
 
       {/* Section 2 — Dimensions (TSX: bespoke weights bar + dimensions table) */}
-      <Reveal as="section" id="dimensions" className="editorial-section">
+      <section id="dimensions" className="editorial-section">
         <h2>
           <span className="meth-num">Section 2</span>Dimensions
         </h2>
@@ -269,10 +268,10 @@ export default async function MethodologyPage() {
           was not included in that run or the later four-input temporal
           analysis. Civica has made no factor decision about it.
         </p>
-      </Reveal>
+      </section>
 
       {/* Sections 3-5 (markdown body): Normalization, Weights, input ranges */}
-      <Reveal as="section" className="editorial-section">
+      <section className="editorial-section">
         <MarkdownContent
           file="content/methodology-civica-index.md"
           stats={null}
@@ -280,10 +279,10 @@ export default async function MethodologyPage() {
           ctx={ctx}
           slice={{ from: "normalization", to: "missing" }}
         />
-      </Reveal>
+      </section>
 
       {/* Section 6 — presentation policy. */}
-      <Reveal as="section" id="presentation" className="editorial-section">
+      <section id="presentation" className="editorial-section">
         <h2>
           <span className="meth-num">Section 6</span>Presentation policy
         </h2>
@@ -305,10 +304,10 @@ export default async function MethodologyPage() {
           the output as research beta and link back to the source dimensions
           and limitations on this page.
         </p>
-      </Reveal>
+      </section>
 
       {/* Sections 7-13 (markdown body): Missing, Conditions, Gov-type, Pulse, Vintages, Limitations, Citation */}
-      <Reveal as="section" className="editorial-section">
+      <section className="editorial-section">
         <MarkdownContent
           file="content/methodology-civica-index.md"
           stats={null}
@@ -316,12 +315,12 @@ export default async function MethodologyPage() {
           ctx={ctx}
           slice={{ from: "missing" }}
         />
-      </Reveal>
+      </section>
 
       {/* Cite block — placed after the markdown's §13 Citation prose
           per the page's existing structure. The CiteAccordion needs
           to be a TSX component because it's interactive. */}
-      <Reveal as="section" className="editorial-section">
+      <section className="editorial-section">
         <h3>13.4 · Generate a citation</h3>
         <CiteAccordion
           subject="Civica Atlas Methodology — Civica Index methodology (Beta)"
@@ -329,10 +328,10 @@ export default async function MethodologyPage() {
           url="https://civicaatlas.org/civica-index/methodology"
           dataVintage={civicaIndex.lastRevisionIso}
         />
-      </Reveal>
+      </section>
 
       {/* Section 14 — Versioning (TSX: bespoke version strip). */}
-      <Reveal as="section" id="versioning" className="editorial-section">
+      <section id="versioning" className="editorial-section">
         <h2>
           <span className="meth-num">Section 14</span>Versioning
         </h2>
@@ -364,7 +363,7 @@ export default async function MethodologyPage() {
           the original score under its original methodology,
           regardless of how the methodology evolves afterward.
         </p>
-      </Reveal>
+      </section>
     </MethodologyLayout>
   );
 }

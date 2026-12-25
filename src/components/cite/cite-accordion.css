@@ -1,9 +1,9 @@
 @layer features {
   /* Cite and embed accordion. */
   .cite-accordion {
-    margin: 28px 0 var(--space-4);
-    border: 1px solid var(--color-border-default);
-    background: var(--color-surface-primary);
+    margin: var(--s-6) 0 var(--s-3);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
   }
 
   .cite-accordion-summary {
@@ -11,95 +11,86 @@
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 10px var(--space-5);
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-4);
     user-select: none;
   }
 
   .cite-accordion-summary::-webkit-details-marker { display: none; }
 
-  .cite-accordion-summary:hover { background: var(--color-surface-secondary); }
+  .cite-accordion-summary:hover { background: var(--surface-raised); }
 
   .cite-accordion-title {
-    font-family: var(--font-heading);
-    font-size: var(--text-15);
-    letter-spacing: -0.01em;
-    color: var(--color-text-primary);
+    font-size: var(--text-16);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
   }
 
   .cite-accordion-meta {
     flex: 1;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .cite-accordion-chev {
-    font-size: var(--text-15);
-    color: var(--color-text-muted);
+    font-size: var(--text-16);
+    color: var(--ink-3);
     transition: transform 160ms;
   }
 
   .cite-accordion[open] .cite-accordion-chev { transform: rotate(180deg); }
 
   .cite-accordion-body {
-    border-top: 1px solid var(--color-border-default);
-    padding: 14px var(--space-5) var(--space-5);
+    border-top: 1px solid var(--rule-hair);
+    padding: var(--s-3) var(--s-4) var(--s-4);
   }
 
   .cite-format-tabs {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    border: var(--border-hairline) solid var(--color-border-default);
-    border-radius: var(--radius-control);
-    background: var(--color-surface-secondary);
+    gap: var(--s-half);
+    padding: var(--s-half);
+    border: var(--hair) solid var(--rule-hair);
+    background: var(--surface-raised);
     width: fit-content;
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--s-3);
   }
 
   .cite-format-tab {
     background: transparent;
     border: 0;
-    border-radius: var(--radius-control);
-    padding: var(--space-2) var(--space-4);
-    font-family: var(--font-body);
+    padding: var(--s-1) var(--s-3);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     letter-spacing: 0;
     text-transform: none;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     cursor: pointer;
     transition:
-      background var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out),
-      box-shadow var(--duration-quick) var(--ease-smooth-out);
+      background var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-quick) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .cite-format-tab:hover:not(.on) {
-      color: var(--color-text-primary);
+      color: var(--ink-1);
     }
   }
 
   .cite-format-tab.on {
-    background: var(--color-text-primary);
-    color: var(--color-surface-primary);
-    box-shadow: var(--elevation-raised-sm);
+    background: var(--ink-1);
+    color: var(--surface-page);
   }
 
   .cite-text {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    line-height: 1.5;
-    color: var(--color-text-primary);
-    background: var(--color-surface-secondary);
-    border: 1px solid var(--color-border-default);
-    padding: var(--space-4) 14px;
-    margin: 0 0 10px;
+    line-height: var(--lead-small);
+    color: var(--ink-1);
+    background: var(--surface-raised);
+    border: 1px solid var(--rule-hair);
+    padding: var(--s-3) var(--s-3);
+    margin: 0 0 var(--s-2);
     white-space: pre-wrap;
     word-break: break-word;
     overflow-x: auto;
@@ -108,66 +99,55 @@
   .cite-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .cite-action {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    border: var(--border-hairline) solid var(--color-border-default);
-    border-radius: var(--radius-control);
-    background: var(--color-surface-primary);
-    color: var(--color-text-secondary);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    padding: var(--s-1) var(--s-3);
+    border: var(--hair) solid var(--rule-hair);
+    background: var(--surface-page);
+    color: var(--ink-2);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     letter-spacing: 0;
     text-transform: none;
     cursor: pointer;
     text-decoration: none;
     transition:
-      background var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .cite-action:hover {
-      background: var(--color-surface-secondary);
-      color: var(--color-text-primary);
-      border-color: var(--color-text-primary);
+      background: var(--surface-raised);
+      color: var(--ink-1);
+      border-color: var(--ink-1);
     }
   }
 
-  .cite-action:active {
-    transform: scale(var(--scale-press));
-  }
-
   .cite-sources {
-    margin-top: var(--space-4);
-    font-family: var(--font-body);
+    margin-top: var(--s-3);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    line-height: 1.5;
+    color: var(--ink-3);
+    line-height: var(--lead-small);
   }
 
   .cite-sources-label {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
   }
 
   /* CLM-018 — reuse-rights pointer in the cite accordion, same token recipe
      as .cite-sources. */
   .cite-rights-note {
-    margin-top: var(--space-3);
-    font-family: var(--font-body);
+    margin-top: var(--s-2);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    line-height: var(--leading-normal);
+    color: var(--ink-3);
+    line-height: var(--lead-text);
   }
 }

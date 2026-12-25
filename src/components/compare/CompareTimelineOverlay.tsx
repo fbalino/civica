@@ -49,7 +49,7 @@ export function CompareTimelineOverlay({ series }: { series: TimelineSeries[] })
       style={{ width: "100%", height: 340 }}
       aria-label="Civica Index timeline overlay"
     >
-      <g stroke="var(--color-border-default)" strokeWidth="1" opacity="0.6">
+      <g stroke="var(--rule-hair)" strokeWidth="1" opacity="0.6">
         {[0, 25, 50, 75, 100].map((v) => (
           <line
             key={v}
@@ -65,9 +65,8 @@ export function CompareTimelineOverlay({ series }: { series: TimelineSeries[] })
           key={v}
           x={4}
           y={yAt(v) + 3}
-          fontFamily="var(--font-body)"
           fontSize="10"
-          fill="var(--color-text-muted)"
+          fill="var(--ink-3)"
           fontWeight="500"
         >
           {v}
@@ -94,9 +93,8 @@ export function CompareTimelineOverlay({ series }: { series: TimelineSeries[] })
         );
       })}
       <g
-        fontFamily="var(--font-body)"
         fontSize="10"
-        fill="var(--color-text-muted)"
+        fill="var(--ink-3)"
         fontWeight="500"
       >
         {quarters.map((q, i) =>

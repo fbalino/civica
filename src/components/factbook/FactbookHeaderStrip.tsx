@@ -1,99 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { Info } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 import { CountryFlag } from "@/components/CountryFlag";
-import { Tooltip } from "@/components/editorial/Tooltip";
-import { FactbookLightbox, type LightboxImage } from "./FactbookLightbox";
-import { FactValueDot } from "./FactValueDot";
-import { CountryMapTile } from "./CountryMapTile";
-import { ParallaxImage } from "@/components/motion/ParallaxImage";
-import { BetaChip } from "@/components/editorial/BetaChip";
-import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
-import type { CountryBounds } from "@/lib/data/country-bounds";
-import { formatGdp } from "@/lib/data/format-gdp";
+import { Plate } from "@/components/Plate";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { SourceText } from "@/components/editorial/SourceText";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
+import type { CountryBounds } from "@/lib/data/country-bounds";
+import { formatGdp } from "@/lib/data/format-gdp";
+import { classifyGovernment } from "@/lib/data/government-category";
+import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
-
-function MetaPill({
-  label,
-  value,
-  note,
-  dotColor,
-  className,
-}: {
-  label?: string;
-  value: string;
-  note?: string | null;
-  dotColor?: string;
-  className?: string;
-}) {
-  // The government-type value can ellipsis-truncate (country.css), so it carries
-  // the canonical instant <Tooltip> with the full text — the masthead
-  // government-type fact readable on hover without the slow native `title`.
-  // Short numeric pills (Pop/GDP) never truncate, so no tooltip is added there.
-  const valueCanTruncate = (className ?? "").includes(
-    "factbook-meta-pill--government",
-  );
-  const valueSpan = (
-    <span className="factbook-meta-pill-value">{value}</span>
-  );
-  return (
-    <span
-      className={`factbook-meta-pill${className ? ` ${className}` : ""}`}
-    >
-      <span
-        aria-hidden
-        className="factbook-meta-pill__dot"
-        style={dotColor ? { background: dotColor } : undefined}
-      />
-      {label && (
-        <span className="factbook-meta-pill__label">{label}</span>
-      )}
-      {valueCanTruncate && !note ? (
-        <Tooltip
-          content={value}
-          triggerStyle={{ minWidth: 0, flex: "0 1 auto" }}
-        >
-          {valueSpan}
-        </Tooltip>
-      ) : (
-        valueSpan
-      )}
-      {note ? (
-        <button
-          type="button"
-          className="factbook-meta-pill-help"
-          aria-label={`${value}: ${note}`}
-          data-tooltip={note}
-        >
-          <Info focusable="false" />
-        </button>
-      ) : null}
-    </span>
-  );
-}
-
-function governmentTypeClass(label: string): string {
-  const normalized = label.toLowerCase();
-  if (normalized.includes("semi-presidential"))
-    return "factbook-meta-pill--gov-semi";
-  if (normalized.includes("parliamentary"))
-    return "factbook-meta-pill--gov-parliamentary";
-  if (normalized.includes("presidential"))
-    return "factbook-meta-pill--gov-presidential";
-  if (normalized.includes("theocr")) return "factbook-meta-pill--gov-theocracy";
-  if (normalized.includes("monarch")) return "factbook-meta-pill--gov-monarchy";
-  return "factbook-meta-pill--gov-neutral";
-}
-
-function BetaTag() {
-  return (
-    <BetaChip className="ui-chip--header-tag" />
-  );
-}
+import { posterLines } from "@/lib/text/poster";
+import { CountryMapTile } from "./CountryMapTile";
+import { FactbookLightbox, type LightboxImage } from "./FactbookLightbox";
+import { FactValueDot } from "./FactValueDot";
 
 interface FactbookHeaderStripProps {
   slug: string;
@@ -107,7 +28,6 @@ interface FactbookHeaderStripProps {
   jurisdictionStatus: JurisdictionStatusPresentation;
   population: number | null;
   gdp?: number | null;
-  ciScore?: number | null;
   mapImages?: LightboxImage[];
   photos: LightboxImage[];
   /** Country bounding box + centroid (from country-bounds). When present, the
@@ -116,33 +36,23 @@ interface FactbookHeaderStripProps {
   bounds?: CountryBounds | null;
   /** True when NEXT_PUBLIC_MAPBOX_TOKEN is configured — enables the 3D toggle. */
   mapboxAvailable?: boolean;
-  /** Phase F.4 — resolver output for population_total. When
-   *  provided, the Pop pill renders a `<FactValueDot>` that opens
-   *  the alternate-values panel on click. Falls back to plain pill
-   *  if absent (no reconciled data yet). */
+  /** The resolver's population: its value opens the panel with every source. */
   populationResolver?: FactSourceRef | null;
-  /** Phase F.4 — resolver output for gdp_ppp_usd_billions. */
+  /** The same for GDP at purchasing power parity, in billions of dollars. */
   gdpResolver?: FactSourceRef | null;
-  /** Whether this jurisdiction is covered by the Atlas (sovereign states only).
-   *  Retained for call-site compatibility; no longer toggles any chip. */
-  inAtlas?: boolean;
-  /** When present, the country's landmark engraving renders as the masthead
-   *  backdrop (full 3:2, uncropped) with the header overlaid on top. Resolved
-   *  server-side, so it's only set when the art file actually exists. */
+  /** The country's landmark art, shown as a framed plate. Set only when the
+   *  file exists. */
   engravingSrc?: string | null;
   /** Optional dark-mode version of `engravingSrc`, swapped in by theme. */
   engravingDarkSrc?: string | null;
-  /** Disclosure variant for the shared hero-art shell. Photographic assets are
-   *  still AI-assisted, non-documentary editorial images. */
+  /** What the plate calls the picture. All of them are AI-assisted. */
   heroArtKind?: "engraving" | "photographic" | "watercolor";
-  /** Short description of what the engraving depicts (e.g. "Mount Fuji with a
-   *  five-storied pagoda…"). Rendered as a subtle caption over the hero scrim.
-   *  Only passed when an engraving actually exists; null → no caption. */
+  /** What the art depicts, e.g. "Mount Fuji with a five-storied pagoda". The
+   *  plate discloses what kind of picture it is with or without this. */
   heroCaption?: string | null;
   /** Optional dark-mode caption when the dark engraving depicts a different scene. */
   heroDarkCaption?: string | null;
-  /** Optional methodology disclosure shown on the same baseline as the
-   *  engraving caption. */
+  /** Says when a masthead figure was chosen between several sources. */
   reconciliationNotice?: React.ReactNode;
   /** The post-hero navigation row — the 3-tab <CountryTabBar> on the unified
    *  /country/[slug] page (Factbook · Civica Data · Constitution). */
@@ -169,8 +79,60 @@ function splitGovernmentTypeLabel(label: string): {
   };
 }
 
+/** One masthead figure. Without a value it says so; it is never left out. */
+function MastheadFact({
+  label,
+  value,
+  source,
+}: {
+  label: string;
+  value: string | null;
+  source: FactSourceRef | null | undefined;
+}) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>
+        {value ?? "No source"}
+        {value && source?.canonicalSourceId ? (
+          <FactValueDot source={source} factLabel={label} ariaLabel={`${label} ${value}, see sources`} />
+        ) : null}
+      </dd>
+    </div>
+  );
+}
+
+/** A square of the masthead that opens the maps or the photographs. */
+function GalleryTile({ label, count, noun, image, onOpen }: {
+  label: string;
+  count: number;
+  noun: string;
+  image: LightboxImage | undefined;
+  onOpen: () => void;
+}) {
+  const plural = `${count} ${noun}${count === 1 ? "" : "s"}`;
+  return (
+    <button type="button" className="factbook-hero-box" disabled={count === 0} onClick={onOpen}>
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image.src} alt="" loading="lazy" />
+      ) : (
+        <span className="factbook-hero-box-empty">No {noun}s yet</span>
+      )}
+      <span className="label-strip">
+        {label}
+        {count > 0 ? <span className="factbook-hero-box-count"> {plural}</span> : null}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * The top of every country page: the name as large as its column allows, how
+ * the country is governed, where it lies, and its picture on a plate. The page
+ * stays neutral; the one colour is the small mark beside the form of government.
+ */
 export function FactbookHeaderStrip({
-  slug,
   countryName,
   officialNameForms = [],
   iso2,
@@ -178,7 +140,6 @@ export function FactbookHeaderStrip({
   jurisdictionStatus,
   population,
   gdp,
-  ciScore,
   mapImages = [],
   photos,
   bounds = null,
@@ -193,352 +154,101 @@ export function FactbookHeaderStrip({
   reconciliationNotice,
   nav,
 }: FactbookHeaderStripProps) {
-  const [lbOpen, setLbOpen] = useState(false);
-  const [lbMode, setLbMode] = useState<"map" | "photos">("photos");
+  const [gallery, setGallery] = useState<"map" | "photos" | null>(null);
 
-  // Bug 2 fix (2026-05-04): derive displayed values from the resolver's
-  // canonical pick when available. The legacy `population` / `gdp` props
-  // come from `jurisdictions.population` / `jurisdictions.gdp_billions` —
-  // denormalised cache columns that may be up to 24 h stale and do NOT
-  // reflect the multi-source reconciliation result.
-  //
-  // `populationResolver.canonical.factValueNumeric` is the raw head-count
-  // (e.g. 45_700_000 for Argentina).
-  // `gdpResolver.canonical.factValueNumeric` is in USD billions, so multiply
-  // by 1e9 before passing to `formatGdp` (which expects raw USD).
-  //
-  // Falls back to the legacy props when the resolver returns no canonical
-  // row (no `country_facts` data yet for the country).
-  //
-  // Coordination note: Bug 1 (forecast-vs-measurement resolver fix) is a
-  // separate agent. Once Bug 1 lands, the resolver's canonical pick for
-  // Argentina population will flip from the IMF 2030 forecast (50.4 M) to
-  // the UN/WB 2023 measurement (~45.7 M). This component is agnostic to
-  // that — it just consumes whatever the resolver returns.
-  const resolvedPop = populationResolver?.canonicalValueNumeric ?? null;
-  const resolvedGdpBillions = gdpResolver?.canonicalValueNumeric ?? null;
-
-  const popStr = formatPop(resolvedPop !== null ? resolvedPop : population);
-  const gdpStr = formatGdp(
-    resolvedGdpBillions !== null ? resolvedGdpBillions * 1_000_000_000 : gdp,
-  );
-
-  // Numeric research estimate: neutral ink, never a qualitative tier color.
-  const ciScoreColor =
-    ciScore != null ? "var(--color-text-primary)" : "var(--color-accent)";
-
-  const lightboxImages: LightboxImage[] = lbMode === "map" ? mapImages : photos;
-
-  const coverMap = mapImages[0];
-  const coverPhoto = photos[0];
-  const governmentTypeDisplay = splitGovernmentTypeLabel(governmentTypeLabel);
+  // The resolver's pick, when there is one: `population` and `gdp` are cache
+  // columns that can lag it by a day. GDP facts are in billions of dollars.
+  const popStr = formatPop(populationResolver?.canonicalValueNumeric ?? population);
+  const gdpBillions = gdpResolver?.canonicalValueNumeric ?? null;
+  const gdpStr = formatGdp(gdpBillions !== null ? gdpBillions * 1_000_000_000 : gdp);
+  const government = splitGovernmentTypeLabel(governmentTypeLabel);
+  const { lines, ems } = posterLines(countryName);
 
   return (
     <>
-      <section
-        aria-label="Country header"
-        className={`factbook-hero${engravingSrc ? " factbook-hero--art" : ""}`}
-      >
-        {engravingSrc && (
-          <figure className="factbook-hero-art-figure">
-            <ParallaxImage
-              className="factbook-hero-art-img"
-              src={engravingSrc}
-              darkSrc={engravingDarkSrc}
-              alt=""
-              aria-hidden="true"
-            />
-            <figcaption className="factbook-hero-caption">
-              {reconciliationNotice ? (
-                <span className="factbook-reconciliation-notice">
-                  {reconciliationNotice}
-                </span>
-              ) : null}
-              <span className="factbook-hero-caption-art">
-                <span className="factbook-hero-caption-label">
-                  {heroArtKind === "photographic"
-                    ? "Editorial image"
-                    : heroArtKind === "watercolor"
-                      ? "Editorial painting"
-                      : "Editorial engraving"}
-                </span>
-                {heroCaption ? (
-                  engravingDarkSrc && heroDarkCaption ? (
-                    <>
-                      <span className="factbook-hero-caption-text theme-engraving-light">
-                        {heroCaption}
-                      </span>
-                      <span className="factbook-hero-caption-text theme-engraving-dark">
-                        {heroDarkCaption}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="factbook-hero-caption-text">
-                      {heroCaption}
-                    </span>
-                  )
-                ) : null}
-                {heroArtKind === "photographic" ? (
-                  <Link
-                    href="/licensing#imagery"
-                    className="factbook-hero-caption-link"
-                    aria-label="AI-assisted image; non-documentary editorial art"
-                  >
-                    AI-assisted image
-                  </Link>
-                ) : (
-                  <Link
-                    href="/licensing#imagery"
-                    className="factbook-hero-caption-link"
-                    aria-label="AI-assisted illustration; non-documentary editorial art"
-                  >
-                    AI-assisted illustration
-                  </Link>
-                )}
+      <section aria-label="Country header" className={`masthead${engravingSrc ? "" : " masthead--no-plate"}`}>
+        <Breadcrumbs items={[{ label: "Countries", href: "/country" }, { label: countryName }]} />
+
+        <div className="masthead__name">
+          <h1 style={{ "--name-ems": ems, "--name-lines": lines.length } as CSSProperties}>
+            {lines.map((line, i) => (
+              <span key={line}>
+                {line}
+                {i < lines.length - 1 ? " " : null}
               </span>
-            </figcaption>
-          </figure>
-        )}
-        <div className="factbook-hero-left">
-          <div className="factbook-hero-title-row">
-            <div className="factbook-hero-flag">
-              <CountryFlag iso2={iso2} size={48} />
-            </div>
-            <h1 className="factbook-hero-name">{countryName}</h1>
-          </div>
-
-          {officialNameForms.length > 0 ? (
-            <p className="factbook-hero-official-names">
-              <span className="factbook-hero-official-names__label">
-                Official name{officialNameForms.length > 1 ? "s" : ""} (source
-                language) ·{" "}
-              </span>
-              {officialNameForms.map((form, index) => (
-                <span key={`${form.languageTag}-${form.value}`}>
-                  {index > 0 ? " · " : null}
-                  <SourceText languageTag={form.languageTag}>
-                    {form.value}
-                  </SourceText>
-                </span>
-              ))}
-            </p>
-          ) : null}
-
-          <div className="factbook-government-type-row">
-            {governmentTypeLabel ? (
-              <MetaPill
-                value={governmentTypeDisplay.value}
-                note={governmentTypeDisplay.note}
-                className={`factbook-meta-pill--government ${governmentTypeClass(
-                  governmentTypeDisplay.value,
-                )}`}
-              />
-            ) : null}
-            <JurisdictionStatusDisclosure
-              status={jurisdictionStatus}
-              placement="hero"
-            />
-          </div>
-
-          <div className="factbook-hero-pills">
-            {popStr ? (
-              populationResolver?.canonicalSourceId ? (
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    fontSize: "var(--text-15)",
-                    lineHeight: 1,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <span
-                    style={{
-                      color: "var(--color-text-muted)",
-                      fontSize: "var(--text-15)",
-                    }}
-                  >
-                    Pop
-                  </span>
-                  <span style={{ color: "var(--color-text-primary)" }}>
-                    {popStr}
-                  </span>
-                  <FactValueDot
-                    source={populationResolver}
-                    factLabel="Population"
-                    ariaLabel={`Population ${popStr}, see sources`}
-                  />
-                </span>
-              ) : (
-                <MetaPill label="Pop" value={popStr} />
-              )
-            ) : (
-              // Provenance-display convention (2026-05-01): show the explicit
-              // "No source" placeholder rather than silently omitting the pill.
-              <MetaPill label="Pop" value="No source" />
-            )}
-            {gdpStr ? (
-              gdpResolver?.canonicalSourceId ? (
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    fontSize: "var(--text-15)",
-                    lineHeight: 1,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <span
-                    style={{
-                      color: "var(--color-text-muted)",
-                      fontSize: "var(--text-15)",
-                    }}
-                  >
-                    GDP (PPP)
-                  </span>
-                  <span style={{ color: "var(--color-text-primary)" }}>
-                    {gdpStr}
-                  </span>
-                  <FactValueDot
-                    source={gdpResolver}
-                    factLabel="GDP (PPP)"
-                    ariaLabel={`GDP (PPP) ${gdpStr}, see sources`}
-                  />
-                </span>
-              ) : (
-                <MetaPill label="GDP" value={gdpStr} />
-              )
-            ) : (
-              // Provenance-display convention (2026-05-01): show the explicit
-              // "No source" placeholder rather than silently omitting the pill.
-              <MetaPill label="GDP" value="No source" />
-            )}
-            {ciScore != null && (
-              <Tooltip content="View Civica Index detail">
-                <Link
-                  href={`/country/${slug}/civica-data`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    fontSize: "var(--text-15)",
-                    lineHeight: 1,
-                    color: "var(--color-text-secondary)",
-                    textDecoration: "none",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <span
-                    style={{
-                      color: "var(--color-text-muted)",
-                      fontSize: "var(--text-15)",
-                    }}
-                  >
-                    CI
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-heading)",
-                      fontSize: "var(--text-15)",
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      color: ciScoreColor,
-                    }}
-                  >
-                    {Math.round(ciScore)}
-                  </span>
-                  <BetaTag />
-                </Link>
-              </Tooltip>
-            )}
-          </div>
+            ))}
+          </h1>
         </div>
 
-        <div className="factbook-hero-boxes">
-          {bounds ? (
-            <CountryMapTile
-              bounds={bounds}
-              countryName={countryName}
-              mapboxAvailable={mapboxAvailable}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setLbMode("map");
-                setLbOpen(true);
-              }}
-              aria-label={
-                mapImages.length === 0
-                  ? "No maps available"
-                  : `Open ${mapImages.length} ${mapImages.length === 1 ? "map" : "maps"}`
-              }
-              disabled={mapImages.length === 0}
-              className="factbook-hero-box"
-              style={{ cursor: mapImages.length === 0 ? "default" : "pointer" }}
-            >
-              {coverMap ? (
-                <img
-                  src={coverMap.src}
-                  alt=""
-                  style={{
-                    objectFit: "contain",
-                    background: "var(--color-surface-primary)",
-                  }}
-                />
-              ) : (
-                <div className="factbook-hero-box-empty">No map yet</div>
-              )}
-              {mapImages.length > 0 && (
-                <span className="factbook-hero-box-badge">
-                  {mapImages.length} map{mapImages.length === 1 ? "" : "s"}
-                </span>
-              )}
-              <span className="label-strip">Map</span>
-            </button>
-          )}
+        {engravingSrc ? (
+          <Plate
+            src={engravingSrc}
+            darkSrc={engravingDarkSrc}
+            caption={heroCaption}
+            darkCaption={heroDarkCaption}
+            kind={heroArtKind === "photographic" ? "image" : "illustration"}
+          />
+        ) : null}
 
-          <button
-            type="button"
-            onClick={() => {
-              setLbMode("photos");
-              setLbOpen(true);
-            }}
-            disabled={photos.length === 0}
-            className="factbook-hero-box"
-            style={{ cursor: photos.length === 0 ? "default" : "pointer" }}
-          >
-            {coverPhoto ? (
-              <img
-                src={coverPhoto.src}
-                alt=""
-                loading="lazy"
-                style={{ objectFit: "cover" }}
-              />
+        <div className="masthead__text">
+          <div className="factbook-hero-boxes">
+            {bounds ? (
+              <CountryMapTile bounds={bounds} countryName={countryName} mapboxAvailable={mapboxAvailable} />
             ) : (
-              <div className="factbook-hero-box-empty">No photos yet</div>
+              <GalleryTile label="Map" noun="map" count={mapImages.length} image={mapImages[0]} onOpen={() => setGallery("map")} />
             )}
-            {photos.length > 0 && (
-              <span className="factbook-hero-box-badge">
-                <span className="sr-only">Open </span>
-                {photos.length} photo{photos.length === 1 ? "" : "s"}
-              </span>
+            <GalleryTile label="Images" noun="photo" count={photos.length} image={photos[0]} onOpen={() => setGallery("photos")} />
+          </div>
+
+          <div className="masthead__facts">
+            {government.value ? (
+              <p className="masthead__form">
+                <i className="class-mark" style={{ "--class-mark": classifyGovernment(governmentTypeLabel).color } as CSSProperties} />
+                {government.value}
+              </p>
+            ) : null}
+            {government.note ? <p className="masthead__note">{government.note}</p> : null}
+            {officialNameForms.length > 0 ? (
+              <p className="masthead__official">
+                <CountryFlag iso2={iso2} size={20} decorative />
+                <span>
+                  <span className="masthead__label">Official name{officialNameForms.length > 1 ? "s" : ""}: </span>
+                  {officialNameForms.map((form, i) => (
+                    <span key={`${form.languageTag}-${form.value}`}>
+                      {i > 0 ? ", " : null}
+                      <SourceText languageTag={form.languageTag}>{form.value}</SourceText>
+                    </span>
+                  ))}
+                </span>
+              </p>
+            ) : (
+              <p className="masthead__official">
+                <CountryFlag iso2={iso2} size={20} decorative />
+              </p>
             )}
-            <span className="label-strip">Images</span>
-          </button>
+            <dl className="masthead__figures">
+              <MastheadFact label="Population" value={popStr} source={populationResolver} />
+              <MastheadFact label="GDP (PPP)" value={gdpStr} source={gdpResolver} />
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <JurisdictionStatusDisclosure status={jurisdictionStatus} placement="hero" />
+                </dd>
+              </div>
+            </dl>
+            {reconciliationNotice ? <p className="masthead__notice">{reconciliationNotice}</p> : null}
+          </div>
         </div>
       </section>
 
-      {nav ? <div className="country-tabbar-shell">{nav}</div> : null}
+      {nav}
 
       <FactbookLightbox
-        open={lbOpen}
-        mode={lbMode}
-        images={lightboxImages}
+        open={gallery !== null}
+        mode={gallery ?? "photos"}
+        images={gallery === "map" ? mapImages : photos}
         initialIndex={0}
-        onClose={() => setLbOpen(false)}
+        onClose={() => setGallery(null)}
       />
     </>
   );

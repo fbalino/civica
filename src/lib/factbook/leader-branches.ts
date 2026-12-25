@@ -45,18 +45,18 @@ export function accentForOffice(officeType: string): string {
     case "head_of_government":
     case "deputy_head":
     case "cabinet":
-      return "var(--gov-pres)";
+      return "var(--form-pres)";
     case "legislative_leader":
-      return "var(--gov-parl)";
+      return "var(--form-parl)";
     case "judicial":
     case "judicial_leader":
-      return "var(--gov-other)";
+      return "var(--form-other)";
     case "central_bank":
-      return "var(--gov-mon)";
+      return "var(--form-mon)";
     case "official":
-      return "var(--color-text-muted)";
+      return "var(--ink-3)";
     default:
-      return "var(--color-accent)";
+      return "var(--ink-1)";
   }
 }
 

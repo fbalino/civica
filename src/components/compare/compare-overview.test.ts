@@ -26,7 +26,7 @@ test("GDP names its measure, reads compactly, and government type keeps its sour
             continent: "Europe",
           },
           govStructure: { bodies: [], offices: [], currentTerms: [] },
-          seriesColor: "var(--series-a)",
+          seriesColor: "var(--series-1)",
         },
       ],
     }),

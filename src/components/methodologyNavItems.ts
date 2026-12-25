@@ -1,7 +1,6 @@
 export type MethodologyNavItem = {
   href: string;
   label: string;
-  descriptor: string;
 };
 
 /**
@@ -17,54 +16,14 @@ export type MethodologyNavItem = {
  * Keep them in sync.
  */
 export const METHODOLOGY_NAV_ITEMS: MethodologyNavItem[] = [
-  {
-    href: "/methodology/approach",
-    label: "Approach",
-    descriptor: "Plain-English intro",
-  },
-  {
-    href: "/country/methodology/reconciliation",
-    label: "Reconciliation",
-    descriptor: "Multi-source resolver",
-  },
-  {
-    href: "/methodology/case-studies",
-    label: "Case Studies",
-    descriptor: "Frozen API reproductions",
-  },
-  {
-    href: "/methodology/provenance-coverage",
-    label: "Provenance Coverage",
-    descriptor: "Fact-level audit",
-  },
-  {
-    href: "/methodology/source-coverage",
-    label: "Source Coverage",
-    descriptor: "Domain-level audit",
-  },
-  {
-    href: "/civica-index/methodology",
-    label: "Civica Index",
-    descriptor: "Composite scoring",
-  },
-  {
-    href: "/civica-index/methodology/pca-appendix",
-    label: "PCA Appendix",
-    descriptor: "Weighting math",
-  },
-  {
-    href: "/civica-index/methodology/pulse",
-    label: "Pulse",
-    descriptor: "Event classification",
-  },
-  {
-    href: "/civica-index/methodology/pulse/backtest",
-    label: "Pulse Backtest",
-    descriptor: "Validation",
-  },
-  {
-    href: "/civica-index/methodology/peer-grouping",
-    label: "Peer Grouping",
-    descriptor: "Comparison sets",
-  },
+  { href: "/methodology/approach", label: "Approach" },
+  { href: "/country/methodology/reconciliation", label: "Reconciliation" },
+  { href: "/methodology/case-studies", label: "Case studies" },
+  { href: "/methodology/provenance-coverage", label: "Provenance coverage" },
+  { href: "/methodology/source-coverage", label: "Source coverage" },
+  { href: "/civica-index/methodology", label: "Civica Index" },
+  { href: "/civica-index/methodology/pca-appendix", label: "PCA appendix" },
+  { href: "/civica-index/methodology/pulse", label: "Pulse" },
+  { href: "/civica-index/methodology/pulse/backtest", label: "Pulse backtest" },
+  { href: "/civica-index/methodology/peer-grouping", label: "Peer grouping" },
 ];

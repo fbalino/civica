@@ -6,7 +6,6 @@ import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { Reveal } from "@/components/motion/Reveal";
 import {
   disputeSla,
   reconciliation,
@@ -70,15 +69,15 @@ export default function PoliciesPage() {
           <Link href="#notification">Notification</Link> below.
         </Banner>
 
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/policies.md"
             stats={null}
             state={state as unknown as Record<string, unknown>}
           />
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="editorial-section" id="cite">
+        <section className="editorial-section" id="cite">
           <h2>Cite this page</h2>
           <CiteAccordion
             subject="Civica Atlas — Research publication policies"
@@ -86,7 +85,7 @@ export default function PoliciesPage() {
             url="https://civicaatlas.org/policies"
             dataVintage={PUBLICATION_POLICY_META.effectiveDate}
           />
-        </Reveal>
+        </section>
 
         <footer className="editorial-footer-nav">
           <Link href="/methodology">← Methodology hub</Link>

@@ -13,8 +13,8 @@ test("CD-04: central_bank and official offices are ranked, labeled, tokenized, a
   assert.equal(OFFICE_RANK.official, 7);
   assert.equal(BRANCH_LABELS.central_bank, "Central bank");
   assert.equal(BRANCH_LABELS.official, "Senior officials");
-  assert.equal(accentForOffice("central_bank"), "var(--gov-mon)");
-  assert.equal(accentForOffice("official"), "var(--color-text-muted)");
+  assert.equal(accentForOffice("central_bank"), "var(--form-mon)");
+  assert.equal(accentForOffice("official"), "var(--ink-3)");
 
   const branches = buildOtherOfficeBranches([
     {

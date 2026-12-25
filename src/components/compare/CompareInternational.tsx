@@ -200,8 +200,8 @@ export function CompareInternational({
                   className="compare-intl-cell compare-intl-orgname"
                   style={{
                     background: shared
-                      ? "color-mix(in oklab, var(--color-accent) 8%, var(--color-surface-primary))"
-                      : "var(--color-surface-primary)",
+                      ? "color-mix(in oklab, var(--ink-1) 8%, var(--surface-page))"
+                      : "var(--surface-page)",
                   }}
                 >
                   <div className="compare-intl-org-primary">{org.name}</div>
@@ -218,8 +218,8 @@ export function CompareInternational({
                     className="compare-intl-cell"
                     style={{
                       background: shared
-                        ? "color-mix(in oklab, var(--color-accent) 8%, var(--color-surface-primary))"
-                        : "var(--color-surface-primary)",
+                        ? "color-mix(in oklab, var(--ink-1) 8%, var(--surface-page))"
+                        : "var(--surface-page)",
                     }}
                   >
                     {m ? (

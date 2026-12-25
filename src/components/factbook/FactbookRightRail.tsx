@@ -134,13 +134,10 @@ export function FactbookRightRail({
       <div>
         <h3
           style={{
-            fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
-            textTransform: "uppercase",
-            letterSpacing: "var(--tracking-wider)",
-            color: "var(--color-text-muted)",
-            margin: "0 0 var(--space-4)",
-            fontWeight: 400,
+            color: "var(--ink-3)",
+            margin: "0 0 var(--s-3)",
+            fontWeight: "var(--weight-text)",
           }}
         >
           In this section
@@ -156,18 +153,18 @@ export function FactbookRightRail({
                     onClick={jumpTo(s.id)}
                     style={{
                       display: "block",
-                      padding: "var(--space-2) var(--space-3)",
+                      padding: "var(--s-1) var(--s-2)",
                       fontSize: "var(--text-13)",
                       color: isActive
-                        ? "var(--color-text-primary)"
-                        : "var(--color-text-secondary)",
+                        ? "var(--ink-1)"
+                        : "var(--ink-2)",
                       borderLeft: `2px solid ${
-                        isActive ? "var(--color-text-primary)" : "transparent"
+                        isActive ? "var(--ink-1)" : "transparent"
                       }`,
                       background: isActive
-                        ? "color-mix(in oklab, var(--color-text-primary) 4%, transparent)"
+                        ? "color-mix(in oklab, var(--ink-1) 4%, transparent)"
                         : "transparent",
-                      borderBottom: "1px solid var(--color-border-subtle)",
+                      borderBottom: "1px solid var(--rule-hair)",
                       textDecoration: "none",
                       fontWeight: isActive ? 500 : 400,
                     }}
@@ -182,7 +179,7 @@ export function FactbookRightRail({
           <p
             style={{
               fontSize: "var(--text-13)",
-              color: "var(--color-text-muted)",
+              color: "var(--ink-3)",
               margin: 0,
             }}
           >
@@ -194,24 +191,19 @@ export function FactbookRightRail({
       <div>
         <h3
           style={{
-            fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
-            textTransform: "uppercase",
-            letterSpacing: "var(--tracking-wider)",
-            color: "var(--color-text-muted)",
-            margin: "0 0 var(--space-4)",
-            fontWeight: 400,
+            color: "var(--ink-3)",
+            margin: "0 0 var(--s-3)",
+            fontWeight: "var(--weight-text)",
           }}
         >
           Sources on this page
         </h3>
         <div
           style={{
-            background: "var(--color-surface-secondary)",
-            border: "1px solid var(--color-border-default)",
-            borderRadius: "var(--radius-lg)",
-            boxShadow: "var(--shadow-hard)",
-            padding: "var(--space-5)",
+            background: "var(--surface-raised)",
+            border: "1px solid var(--rule-hair)",
+            padding: "var(--s-4)",
           }}
         >
           {sources.map((src, i) => (

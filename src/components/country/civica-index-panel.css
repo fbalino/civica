@@ -6,109 +6,103 @@
    * chart and Pulse impact states.
    * ---------------------------------------------------------------- */
   .ci-country-detail-container {
-    --chart-line-default: var(--gov-parl);
-    --pulse-impact-mid-pos: var(--color-status-warning);
-    --pulse-impact-strong-neg: var(--color-status-success);
-    --pulse-impact-mid-neg: var(--color-status-warning);
+    --chart-line-default: var(--form-parl);
+    --pulse-impact-mid-pos: var(--status-warning);
+    --pulse-impact-strong-neg: var(--status-success);
+    --pulse-impact-mid-neg: var(--status-warning);
   }
 
   /* ----------------------------------------------------------------
    * Page shell
    * ---------------------------------------------------------------- */
   .ci-country-detail-page {
-    background: var(--color-surface-primary);
+    background: var(--surface-page);
   }
 
   .ci-country-detail-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 var(--spacing-page-x) var(--space-9);
+    padding: 0 var(--margin) var(--s-16);
   }
 
   /* ----------------------------------------------------------------
    * Hero section
    * ---------------------------------------------------------------- */
   .ci-country-score-shell {
-    margin-bottom: var(--space-8);
+    margin-bottom: var(--s-12);
   }
 
   /* ----------------------------------------------------------------
    * Dimension score table
    * ---------------------------------------------------------------- */
   .ci-country-dimensions {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule-hair);
     overflow: hidden;
     display: grid;
     grid-template-columns: 1fr;
     gap: 1px;
-    background: var(--color-surface-secondary);
-    margin-bottom: var(--space-8);
+    background: var(--surface-raised);
+    margin-bottom: var(--s-12);
   }
 
   .ci-country-dim-row {
-    background: var(--color-surface-primary);
-    padding: var(--space-6) var(--space-7);
+    background: var(--surface-page);
+    padding: var(--s-6) var(--s-8);
     display: grid;
     grid-template-columns: 260px 80px minmax(0, 1fr) 80px 180px;
-    gap: var(--space-6);
+    gap: var(--s-6);
     align-items: center;
   }
 
   .ci-country-dim-label {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   .ci-country-dim-name {
-    font-family: var(--font-heading);
     font-size: var(--text-18);
-    color: var(--color-text-primary);
-    line-height: var(--leading-none);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    line-height: var(--lead-head);
   }
 
   .ci-country-dim-source {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .ci-country-dim-weight,
   .ci-country-dim-contribution {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     text-align: right;
   }
 
   .ci-country-dim-bar {
     height: 6px;
-    background: var(--color-border-default);
-    border-radius: 1px;
+    background: var(--rule-hair);
     overflow: hidden;
     position: relative;
   }
 
   .ci-country-dim-bar-fill {
     height: 100%;
-    border-radius: 1px;
   }
 
   .ci-country-dim-score {
-    font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: -0.01em;
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
 
   .ci-country-dim-contribution strong {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-1);
+    font-weight: var(--weight-label);
   }
 
   /* ----------------------------------------------------------------
@@ -117,30 +111,28 @@
   .ci-country-two-col {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
-    gap: var(--space-7);
-    margin-bottom: var(--space-8);
+    gap: var(--s-8);
+    margin-bottom: var(--s-12);
   }
 
   .ci-country-panel {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-primary);
-    padding: var(--space-7) var(--space-7);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
+    padding: var(--s-8) var(--s-8);
   }
 
   .ci-country-panel-title {
-    font-family: var(--font-heading);
-    font-size: var(--text-24);
-    font-weight: var(--font-weight-regular);
-    line-height: 1.15;
-    margin: 0 0 var(--space-6);
-    color: var(--color-text-primary);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    margin: 0 0 var(--s-6);
+    color: var(--ink-1);
   }
 
   .ci-country-panel-copy {
     font-size: var(--text-14);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     margin: 0;
   }
 
@@ -149,24 +141,23 @@
    * ---------------------------------------------------------------- */
   .ci-country-chart-wrap {
     position: relative;
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--s-3);
   }
 
   .ci-country-chart-legend {
     display: flex;
-    gap: var(--space-6);
+    gap: var(--s-6);
     flex-wrap: wrap;
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .ci-country-legend-swatch {
     display: inline-block;
     width: 14px;
     height: 3px;
-    margin-right: 6px;
+    margin-right: var(--s-1);
     vertical-align: middle;
   }
 
@@ -181,16 +172,16 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--s-6);
   }
 
   .ci-country-rank-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--space-5);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--color-border-default);
+    gap: var(--s-4);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .ci-country-rank-row:last-child {
@@ -198,16 +189,14 @@
   }
 
   .ci-country-rank-label {
-    color: var(--color-text-secondary);
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-2);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
   }
 
   .ci-country-rank-value {
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-1);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -217,67 +206,61 @@
    * Compare block
    * ---------------------------------------------------------------- */
   .ci-country-compare-block {
-    margin: var(--space-6) 0;
+    margin: var(--s-6) 0;
   }
 
   .ci-country-compare-label,
   .ci-country-meta-row span {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .ci-country-compare-label {
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--s-2);
   }
 
   .ci-country-compare-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--s-1);
   }
 
   .ci-country-compare-link {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     text-decoration: none;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule-hair);
+    padding: var(--s-2) var(--s-3);
   }
 
   /* ----------------------------------------------------------------
    * Meta grid (right panel — capital, population, quarter, etc.)
    * ---------------------------------------------------------------- */
   .ci-country-meta-grid {
-    border-top: 1px solid var(--color-border-default);
-    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-hair);
+    padding-top: var(--s-4);
     display: grid;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .ci-country-meta-row {
     display: flex;
     justify-content: space-between;
-    gap: var(--space-5);
+    gap: var(--s-4);
     align-items: baseline;
   }
 
   .ci-country-meta-row strong {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     text-align: right;
   }
 
   .ci-country-taxonomy-wrap {
-    margin-top: var(--space-6);
+    margin-top: var(--s-6);
   }
 
   /* ----------------------------------------------------------------
@@ -286,8 +269,8 @@
   .ci-country-peer-lenses {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    margin-block: var(--space-5) var(--space-6);
+    gap: var(--s-3);
+    margin-block: var(--s-4) var(--s-6);
   }
 
   /* ----------------------------------------------------------------
@@ -297,63 +280,52 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    background: var(--color-surface-secondary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    border: 1px solid var(--rule-hair);
     overflow: hidden;
-    margin-bottom: var(--space-8);
+    margin-bottom: var(--s-12);
   }
 
   .ci-country-event-card {
-    background: var(--color-surface-primary);
-    padding: var(--space-6);
+    background: var(--surface-page);
+    padding: var(--s-6);
     display: grid;
     grid-template-columns: 64px 1fr auto;
-    gap: var(--space-5);
+    gap: var(--s-4);
     align-items: start;
     text-decoration: none;
     color: inherit;
   }
 
   .ci-country-event-card.is-link:hover {
-    background: var(--color-surface-tertiary);
+    background: var(--surface-sunken);
   }
 
   .ci-country-event-severity {
-    font-family: var(--font-heading);
-    font-size: var(--text-24);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-snug);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
     line-height: 1;
     text-align: center;
-    padding: var(--space-3) 0;
-    border-radius: var(--radius-sm);
+    padding: var(--s-2) 0;
     min-width: 56px;
   }
 
-  /* Severity badge backgrounds — using color-mix to achieve the ~14%
-     alpha tint against transparent, mirroring the original rgba values
-     (92,170,110,0.14) / (230,140,65,0.14) / (230,180,70,0.14) /
-     (196,189,174,0.08). The color-mix form uses existing signal tokens
-     where available. */
   .ci-country-event-severity.sev-pos {
-    background: color-mix(in oklab, var(--tier-exceptional) 14%, transparent);
-    color: var(--tier-exceptional);
+    color: var(--ink-1);
   }
 
   .ci-country-event-severity.sev-sev {
-    background: color-mix(in oklab, var(--tier-weak) 14%, transparent);
-    color: var(--tier-weak);
+    color: var(--ink-1);
   }
 
   .ci-country-event-severity.sev-sig {
-    background: color-mix(in oklab, var(--tier-mixed) 14%, transparent);
-    color: var(--tier-mixed);
+    color: var(--ink-1);
   }
 
   .ci-country-event-severity.sev-mod {
-    background: color-mix(in oklab, var(--color-text-secondary) 8%, transparent);
-    color: var(--color-text-tertiary);
+    background: color-mix(in oklab, var(--ink-2) 8%, transparent);
+    color: var(--ink-2);
   }
 
   .ci-country-event-body {
@@ -361,76 +333,68 @@
   }
 
   .ci-country-event-category {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-2);
+    color: var(--ink-3);
+    margin-bottom: var(--s-1);
   }
 
   .ci-country-event-headline {
-    font-family: var(--font-heading);
     font-size: var(--text-16);
-    color: var(--color-text-primary);
-    line-height: 1.3;
-    margin: 0 0 var(--space-2);
+    color: var(--ink-1);
+    line-height: var(--lead-snug);
+    margin: 0 0 var(--s-1);
   }
 
   .ci-country-event-justification {
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
-    line-height: 1.55;
+    color: var(--ink-2);
+    line-height: var(--lead-text);
     margin: 0;
   }
 
   .ci-country-event-meta {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
     align-items: flex-end;
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     white-space: nowrap;
   }
 
   .ci-country-event-confidence {
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    color: var(--color-text-faint);
+    color: var(--rule-mid);
   }
 
   /* ----------------------------------------------------------------
    * Citation block
    * ---------------------------------------------------------------- */
   .ci-country-citation {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
-    line-height: 1.7;
+    color: var(--ink-2);
+    line-height: var(--lead-text);
   }
 
   /* ----------------------------------------------------------------
    * Footer links
    * ---------------------------------------------------------------- */
   .ci-country-footer-links {
-    margin-top: var(--space-8);
+    margin-top: var(--s-12);
     display: flex;
-    gap: var(--space-5);
+    gap: var(--s-4);
     flex-wrap: wrap;
-    border-top: 1px solid var(--color-border-default);
-    padding-top: var(--space-6);
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
+    border-top: 1px solid var(--rule-hair);
+    padding-top: var(--s-6);
+    font-weight: var(--weight-label);
     font-size: var(--text-13);
   }
 
   .ci-country-footer-links a {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     text-decoration: none;
   }
 
@@ -438,11 +402,10 @@
    * Empty / loading states
    * ---------------------------------------------------------------- */
   .ci-country-empty-copy {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    color: var(--color-text-tertiary);
+    font-size: var(--text-16);
+    color: var(--ink-2);
     margin: 0;
-    line-height: var(--leading-relaxed);
+    line-height: var(--lead-text);
   }
 
   /* ----------------------------------------------------------------
@@ -450,13 +413,13 @@
    * ---------------------------------------------------------------- */
   @media (max-width: 960px) {
     .ci-country-detail-container {
-      padding: 0 var(--space-6) var(--space-9);
+      padding: 0 var(--s-6) var(--s-16);
     }
 
     .ci-country-dim-row {
       grid-template-columns: 1fr;
-      gap: var(--space-3);
-      padding: var(--space-5) var(--space-6);
+      gap: var(--s-2);
+      padding: var(--s-4) var(--s-6);
     }
 
     .ci-country-dim-weight,
@@ -473,7 +436,7 @@
     .ci-country-meta-row {
       flex-direction: column;
       align-items: flex-start;
-      gap: var(--space-2);
+      gap: var(--s-1);
     }
 
     .ci-country-rank-value,
@@ -489,7 +452,7 @@
       grid-column: 1 / -1;
       align-items: flex-start;
       flex-direction: row;
-      gap: var(--space-4);
+      gap: var(--s-3);
       white-space: normal;
     }
   }
@@ -499,17 +462,17 @@
    * ---------------------------------------------------------------- */
   @media (max-width: 640px) {
     .ci-country-detail-container {
-      padding: 0 var(--space-5) var(--space-9);
+      padding: 0 var(--s-4) var(--s-16);
     }
 
     .ci-country-panel {
-      padding: var(--space-6);
+      padding: var(--s-6);
     }
 
     .ci-country-event-card {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-4);
-      padding: var(--space-5);
+      gap: var(--s-3);
+      padding: var(--s-4);
     }
 
     .ci-country-event-severity {
@@ -520,7 +483,7 @@
     .ci-country-event-meta {
       grid-column: auto;
       flex-direction: column;
-      gap: var(--space-2);
+      gap: var(--s-1);
     }
 
     .ci-country-event-headline,
@@ -550,23 +513,23 @@
    * single-column restacks were a workaround for the old ~584px column). Only
    * collapse to a single column on genuinely narrow panes. */
   .ci-country-detail-page--embedded .ci-country-peer-lenses {
-    gap: var(--space-5);
-    margin-bottom: var(--space-7);
+    gap: var(--s-4);
+    margin-bottom: var(--s-8);
   }
 
   .ci-country-detail-page--embedded .ci-country-compare-links {
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .ci-country-detail-page--embedded .ci-country-compare-link {
-    padding: var(--space-3) var(--space-5);
+    padding: var(--s-2) var(--s-4);
   }
 
   @media (max-width: 768px) {
     .ci-country-detail-page--embedded .ci-country-dim-row {
       grid-template-columns: auto minmax(0, 1fr) auto;
-      column-gap: var(--space-4);
-      row-gap: var(--space-4);
+      column-gap: var(--s-3);
+      row-gap: var(--s-3);
       align-items: center;
     }
     .ci-country-detail-page--embedded .ci-country-dim-label {
@@ -599,7 +562,7 @@
     }
     .ci-country-detail-page--embedded .ci-country-two-col {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
+      gap: var(--s-6);
     }
   }
 
@@ -620,20 +583,16 @@
   }
 
   .ci-country-detail-page--embedded .ci-country-event-confidence.is-low {
-    color: var(--color-status-warning);
-    letter-spacing: var(--tracking-wide);
+    color: var(--status-warning);
   }
 
   /* Rank pill that replaces the standalone page's hero-header rank. Sits above
    * the score block on the embedded tab. */
   .ci-country-rank-strip {
     display: inline-block;
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-4);
+    color: var(--ink-3);
+    margin: 0 0 var(--s-3);
   }
 }

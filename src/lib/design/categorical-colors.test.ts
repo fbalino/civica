@@ -1,7 +1,6 @@
 /**
  * Colours that stand for categories must look different from each other in
- * both themes. In dark, parliamentary and semi-presidential (also Party A and
- * Party B on /elections/systems) once resolved to nearly the same blue.
+ * both themes, and each must stand off the page without an outline.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -14,12 +13,11 @@ const tokens = readTokenModel(readFileSync(TOKEN_STYLESHEET, "utf8"));
 const MIN_DISTANCE = 0.06;
 
 const FAMILIES: Record<string, RegExp> = {
-  "government form": /^--gov-/,
-  "government branch": /^--color-branch-(?!.*-bg$)/,
-  "organization type": /^--cat-/,
-  "income group": /^--peer-income-/,
-  "World Bank region": /^--peer-region-/,
-  "chart series": /^--series-/,
+  "regime class": /^--class-/,
+  "constitutional form": /^--form-/,
+  "branch of government": /^--branch-/,
+  publisher: /^--publisher-/,
+  series: /^--series-/,
 };
 
 function color(name: string, theme: Theme): Oklch {
@@ -43,12 +41,14 @@ for (const [family, pattern] of Object.entries(FAMILIES)) {
     });
   }
 
-  test(`${family} colours reach 3:1 on both dark surfaces`, () => {
+  test(`${family} colours reach 3:1 on the page and on a raised surface`, () => {
     const faint = members.flatMap((name) =>
-      ["--color-surface-primary", "--color-surface-secondary"].flatMap((surface) => {
-        const ratio = contrastRatio(color(name, "dark"), color(surface, "dark"));
-        return ratio < 3 ? [`${name} on ${surface}: ${ratio.toFixed(2)}`] : [];
-      }),
+      (["light", "dark"] as const).flatMap((theme) =>
+        ["--surface-page", "--surface-raised"].flatMap((surface) => {
+          const ratio = contrastRatio(color(name, theme), color(surface, theme));
+          return ratio < 3 ? [`${name} on ${surface}, ${theme}: ${ratio.toFixed(2)}`] : [];
+        }),
+      ),
     );
     assert.deepEqual(faint, []);
   });

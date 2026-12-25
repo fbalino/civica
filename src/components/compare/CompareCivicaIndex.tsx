@@ -201,7 +201,7 @@ export function CompareCivicaIndex({
             ))}
             {ordered.length < 3 &&
               Array.from({ length: 3 - ordered.length }).map((_, i) => (
-                <div key={`empty-${i}`} style={{ color: "var(--color-text-faint)" }}>
+                <div key={`empty-${i}`} style={{ color: "var(--rule-mid)" }}>
                   Country {["A", "B", "C"][ordered.length + i]} —
                 </div>
               ))}
@@ -240,7 +240,7 @@ export function CompareCivicaIndex({
                       ) : (
                         <div
                           className="val"
-                          style={{ color: "var(--color-text-faint)" }}
+                          style={{ color: "var(--rule-mid)" }}
                         >
                           —
                         </div>
@@ -253,7 +253,7 @@ export function CompareCivicaIndex({
                     <div key={`empty-${i}`} className="dim-compare-cell">
                       <div
                         className="val"
-                        style={{ color: "var(--color-text-faint)" }}
+                        style={{ color: "var(--rule-mid)" }}
                       >
                         —
                       </div>

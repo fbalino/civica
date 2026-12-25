@@ -2,8 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { CountryFlag } from "@/components/CountryFlag";
-import { Reveal } from "@/components/motion/Reveal";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { Button } from "@/components/editorial/Button";
@@ -12,7 +11,6 @@ import {
   CountrySearchCombobox,
   type CountrySearchOption,
 } from "@/components/CountrySearchCombobox";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import type {
   CountryElectionCoverage,
@@ -173,11 +171,10 @@ export default function ElectionsClient({
       {/* Canonical full-bleed page hero (shared PageHero shell) with a centered
           country typeahead — the same CountrySearchCombobox the /country landing
           tab uses. Selecting a country narrows every list below client-side. */}
-      <PageHero
+      <PageHeader
         /* PUBLIC_CLAIM: elections.qualified-corpus */
-        eyebrow="Elections"
         titleId="elections-hero-title"
-        title="National election records, audited row by row."
+        title="National election records, audited row by row"
         description={
           <>
             Latest legislative contests, uneven presidential history, and
@@ -185,21 +182,18 @@ export default function ElectionsClient({
             and unresolved-row counts remain visible.
           </>
         }
-        engraving={pageHeroArt("elections")}
-        search={
-          <CountrySearchCombobox
+      >
+        <CountrySearchCombobox
             placeholder="Filter by country&hellip;"
             ariaLabel="Filter elections by country"
             onSelect={(c) => setCountryFilter(c)}
           />
-        }
-      />
+      </PageHeader>
 
       <div className="cv-container elections-body">
         <SourceDotLegend scope={SOURCE_SCOPE} dots={sources} />
         {/* Stats — matching Index page pattern. */}
-        <Reveal
-          as="div"
+        <div
           className="index-stats-row elections-stats"
         >
           {[
@@ -228,11 +222,10 @@ export default function ElectionsClient({
               {i < arr.length - 1 && <div className="index-stat-divider" />}
             </div>
           ))}
-        </Reveal>
+        </div>
 
         {/* Explainer link — how electoral systems turn votes into seats */}
-        <Reveal
-          as="a"
+        <a
           href="/elections/systems"
           className="elections-explainer-link"
         >
@@ -249,9 +242,9 @@ export default function ElectionsClient({
           <span className="elections-explainer-link__arrow" aria-hidden="true">
             →
           </span>
-        </Reveal>
+        </a>
 
-        <Reveal as="aside" className="editorial-banner editorial-banner--info">
+        <aside className="editorial-banner editorial-banner--info">
           <strong>Date semantics:</strong> election dates are Gregorian calendar
           dates without a time of day or source time zone. UTC is used only to
           prevent browser date shifts; it does not mean the event occurs at
@@ -259,10 +252,9 @@ export default function ElectionsClient({
           audited these records on {formatDate(coverage.asOf)}; an election
           dated after that whose day has gone by is listed as &ldquo;
           {DATE_PASSED_LABEL}&rdquo;.
-        </Reveal>
+        </aside>
 
-        <Reveal
-          as="div"
+        <div
           className="elections-exports"
         >
           <Button
@@ -283,11 +275,10 @@ export default function ElectionsClient({
             Rights-filtered: restricted IPU and IDEA rows and fields are named
             in the withheld manifest, not silently omitted.
           </span>
-        </Reveal>
+        </div>
 
         {/* Filters */}
-        <Reveal
-          as="div"
+        <div
           role="group"
           aria-labelledby="election-filter-label"
           className="elections-filters"
@@ -334,7 +325,7 @@ export default function ElectionsClient({
               </span>
             </button>
           )}
-        </Reveal>
+        </div>
 
         <p className="sr-only" aria-live="polite">
           {filteredUpcoming.length} future records,{" "}
@@ -343,7 +334,7 @@ export default function ElectionsClient({
         </p>
 
         {countryFilter && selectedCoverage && (
-          <Reveal as="aside" className="editorial-banner">
+          <aside className="editorial-banner">
             <strong>{countryFilter.name} coverage:</strong>{" "}
             {selectedCoverage.historicalRecords > 0
               ? `${selectedCoverage.historicalRecords} past ${selectedCoverage.historicalRecords === 1 ? "election" : "elections"} on record`
@@ -366,11 +357,11 @@ export default function ElectionsClient({
               !selectedCoverage.hasProjection && (
                 <> No election row in the audited release is qualified for public display.</>
               )}
-          </Reveal>
+          </aside>
         )}
 
         {filteredDatePassed.length > 0 && (
-          <Reveal as="section" className="elections-section">
+          <section className="elections-section">
             <div className="index-continent-header">
               <h2 className="index-continent-title">{DATE_PASSED_LABEL}</h2>
               <div className="index-continent-meta">
@@ -395,13 +386,12 @@ export default function ElectionsClient({
                 />
               ))}
             </div>
-          </Reveal>
+          </section>
         )}
 
         {/* Upcoming Elections */}
         {filteredUpcoming.length > 0 && (
-          <Reveal
-            as="section"
+          <section
             className="elections-section"
           >
             <div className="index-continent-header">
@@ -425,7 +415,7 @@ export default function ElectionsClient({
                 />
               ))}
             </div>
-          </Reveal>
+          </section>
         )}
         {lapsedEstimates > 0 && !anyFilterActive && (
           <p className="editorial-empty">
@@ -437,8 +427,7 @@ export default function ElectionsClient({
           </p>
         )}
         {filteredUpcoming.length === 0 && (
-          <Reveal
-            as="section"
+          <section
             className="elections-section"
           >
             <div className="index-continent-header">
@@ -453,12 +442,12 @@ export default function ElectionsClient({
                   ? "No future date or term-length projection matches these filters."
                   : "No future date or term-length projection is on record."}
             </p>
-          </Reveal>
+          </section>
         )}
 
         {/* Audited historical timeline. Result rows are an optional enhancement;
             absence is rendered as a research-coverage state, not a blank card. */}
-        <Reveal as="section">
+        <section>
           <div className="index-continent-header">
             <h2 className="index-continent-title">Historical Timeline</h2>
             <div className="index-continent-meta">
@@ -504,10 +493,10 @@ export default function ElectionsClient({
               </p>
             )}
           </div>
-        </Reveal>
+        </section>
 
         {/* Audited corpus scope and source-rights posture. */}
-        <Reveal as="section" className="elsys-sources source-note">
+        <section className="elsys-sources source-note">
           <p>
             <strong>Qualification:</strong> the {coverage.baselineRows}-row
             baseline was audited as of {formatDate(coverage.asOf)}. It
@@ -554,7 +543,7 @@ export default function ElectionsClient({
             {coverage.limitedRecognitionJurisdictions} limited-recognition
             jurisdiction records and remain outside sovereign-state totals.
           </p>
-        </Reveal>
+        </section>
       </div>
     </>
   );

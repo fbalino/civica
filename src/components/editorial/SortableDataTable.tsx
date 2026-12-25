@@ -33,7 +33,7 @@ export type SortableColumn<Row> = {
   render: (row: Row) => ReactNode;
   /** Optional provenance / unit node shown under the header label. */
   meta?: ReactNode;
-  /** Fixed width hint (design token string), e.g. "var(--space-8)". */
+  /** Fixed width hint (design token string), e.g. "var(--s-12)". */
   width?: string;
 };
 

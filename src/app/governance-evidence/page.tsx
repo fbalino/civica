@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { Banner } from "@/components/editorial/Banner";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 /* The flagship landing: canonical PageHero (owner mandate 2026-07-06 — every
    browse/landing surface shares the one hero shell) with the country search in
@@ -32,10 +31,9 @@ export default async function GovernanceEvidencePage() {
   return (
     <>
       {/* PageHero owns the required point-of-display non-documentary art disclosure. */}
-      <PageHero
-        eyebrow="Governance Evidence"
+      <PageHeader
         titleId="governance-evidence-hero-title"
-        title="What the established sources report."
+        title="What the established sources report"
         description={
           <>
             Published governance observations from V-Dem, Freedom House, the
@@ -45,16 +43,14 @@ export default async function GovernanceEvidencePage() {
             countries, or resolve their disagreement.
           </>
         }
-        engraving={pageHeroArt("governance-evidence")}
-        search={
-          <CountrySearchCombobox
+      >
+        <CountrySearchCombobox
             directoryScope="sovereign"
             placeholder="Find a country…"
             ariaLabel="Choose a country"
             countryPathPrefix="/governance-evidence"
           />
-        }
-      />
+      </PageHeader>
 
       <div className="editorial-page editorial-page--full">
         <section className="editorial-section" aria-labelledby="ge-how">

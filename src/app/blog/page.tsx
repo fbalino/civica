@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getAllPosts, resolvePostCover } from "@/lib/blog";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { withOg } from "@/lib/og";
-import { Reveal } from "@/components/motion/Reveal";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import "@/app/styles/routes/record.css";
 
@@ -122,7 +121,7 @@ export default function BlogIndex() {
           landmark, so this content block is a <div>. */}
       <div className="record-main">
         {/* Lead story */}
-        <Reveal as="article" className="record-lead">
+        <article className="record-lead">
           <Link
             href={`/blog/${featured.slug}`}
             className="record-lead-cover"
@@ -162,16 +161,16 @@ export default function BlogIndex() {
               <span>{formatPublicDate(featured.date, "long")}</span>
             </div>
           </div>
-        </Reveal>
+        </article>
 
         {/* Stories grid */}
         {rest.length > 0 && (
           <>
-            <Reveal className="record-sec-head">
+            <div className="record-sec-head">
               <span className="record-sec-ey">&sect; 01</span>
               <h2 className="record-sec-title">More from the desk</h2>
-            </Reveal>
-            <Reveal className="record-stories">
+            </div>
+            <div className="record-stories">
               {rest.map((post) => (
                 <article key={post.slug} className="record-story">
                   <Link
@@ -208,7 +207,7 @@ export default function BlogIndex() {
                   </div>
                 </article>
               ))}
-            </Reveal>
+            </div>
           </>
         )}
 

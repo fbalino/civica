@@ -1,13 +1,10 @@
 /**
  * Reads `src/app/styles/tokens.css` into a queryable model: which tokens
- * exist, what each resolves to in each theme, and which layer it belongs to.
+ * exist, and what each resolves to in each theme.
  */
-import postcss, { type Declaration, type Root } from "postcss";
+import postcss, { type Declaration, type Root, type Rule } from "postcss";
 
 export const TOKEN_STYLESHEET = "src/app/styles/tokens.css";
-/** Raw colours. Only the token stylesheet may read these. */
-export const PALETTE_PREFIX = "--palette-";
-
 export type Theme = "light" | "dark";
 
 export interface TokenModel {
@@ -23,6 +20,13 @@ export interface TokenModel {
 
 const ROOT_SELECTOR = /^(?::root|html:root)$/;
 const DARK_SELECTOR = /^\[data-theme="?dark"?\]$/;
+
+/** `:root` or the dark theme, at the top level: the only places a token is defined. */
+export function isTokenBlock(node: { type: string } | undefined): boolean {
+  if (node?.type !== "rule") return false;
+  const { selector, parent } = node as Rule;
+  return parent?.type === "root" && (ROOT_SELECTOR.test(selector) || DARK_SELECTOR.test(selector));
+}
 
 export function readTokenModel(css: string | Root): TokenModel {
   const root = typeof css === "string" ? postcss.parse(css) : css;

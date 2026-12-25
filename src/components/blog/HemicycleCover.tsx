@@ -20,12 +20,12 @@ function seededRandom(seed: number) {
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 const PARTY_COLORS = [
-  "var(--gov-parl)",  // blue — parliamentary
-  "var(--gov-pres)",  // rust/red — presidential
-  "var(--gov-theo)",  // green — theocratic
-  "var(--gov-semi)",  // purple — semi-presidential
-  "var(--gov-mon)",   // gold/amber — monarchy
-  "var(--gov-mil)",   // deep red — military
+  "var(--form-parl)",  // blue — parliamentary
+  "var(--form-pres)",  // rust/red — presidential
+  "var(--form-theo)",  // green — theocratic
+  "var(--form-semi)",  // purple — semi-presidential
+  "var(--form-mon)",   // gold/amber — monarchy
+  "var(--form-mil)",   // deep red — military
 ];
 
 type CoverVariant = "lead" | "card" | "hero";
@@ -114,7 +114,7 @@ function generateCardBenches(rand: () => number): React.ReactElement[] {
   }
   elements.push(
     <line key="aisle" x1={-95} y1={0} x2={95} y2={0}
-      stroke="var(--color-accent)" strokeWidth="1.5" strokeDasharray="4 4" />
+      stroke="var(--ink-1)" strokeWidth="1.5" strokeDasharray="4 4" />
   );
   return elements;
 }
@@ -139,7 +139,7 @@ function generateCardRound(rand: () => number): React.ReactElement[] {
       <circle key={`dot${i}`}
         cx={r2(Math.cos(angle) * radius)}
         cy={r2(Math.sin(angle) * radius)}
-        r={4} fill="var(--color-accent)" />
+        r={4} fill="var(--ink-1)" />
     );
   }
   return elements;
@@ -167,7 +167,7 @@ function generateCardHorseshoe(rand: () => number): React.ReactElement[] {
       stroke="currentColor" strokeWidth="1" />
   );
   elements.push(
-    <circle key="spk" cx={0} cy={0} r={4} fill="var(--color-accent)" />
+    <circle key="spk" cx={0} cy={0} r={4} fill="var(--ink-1)" />
   );
 
   return elements;
@@ -193,9 +193,9 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
             <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.3" />
           </pattern>
         </defs>
-        <rect width={vw} height={vh} fill="var(--color-surface-secondary)" />
-        <rect width={vw} height={vh} fill={`url(#dots-${slug})`} style={{ color: "var(--color-text-muted)" }} />
-        <g transform="translate(300 360)" style={{ color: "var(--color-text-primary)" }}>
+        <rect width={vw} height={vh} fill="var(--surface-raised)" />
+        <rect width={vw} height={vh} fill={`url(#dots-${slug})`} style={{ color: "var(--ink-3)" }} />
+        <g transform="translate(300 360)" style={{ color: "var(--ink-1)" }}>
           <g fill="none" stroke="currentColor" strokeWidth="1.2">
             <path d="M -220 0 A 220 220 0 0 1 220 0" />
             <path d="M -180 0 A 180 180 0 0 1 180 0" />
@@ -204,9 +204,9 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
             <path d="M -60 0 A 60 60 0 0 1 60 0" />
           </g>
           <g>{seats}</g>
-          <line x1="0" y1="0" x2="0" y2="-240" stroke="var(--color-accent)" strokeWidth="1.5" strokeDasharray="6 6" />
+          <line x1="0" y1="0" x2="0" y2="-240" stroke="var(--ink-1)" strokeWidth="1.5" strokeDasharray="6 6" />
         </g>
-        <rect x="12" y="12" width={vw - 24} height={vh - 24} fill="none" stroke="var(--color-text-primary)" strokeWidth="1" />
+        <rect x="12" y="12" width={vw - 24} height={vh - 24} fill="none" stroke="var(--ink-1)" strokeWidth="1" />
       </svg>
     );
   }
@@ -227,9 +227,9 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
             <circle cx="1" cy="1" r="0.8" fill="currentColor" opacity="0.28" />
           </pattern>
         </defs>
-        <rect width={vw} height={vh} fill="var(--color-surface-secondary)" />
-        <rect width={vw} height={vh} fill={`url(#dotsH-${slug})`} style={{ color: "var(--color-text-muted)" }} />
-        <g transform="translate(600 430)" style={{ color: "var(--color-text-primary)" }}>
+        <rect width={vw} height={vh} fill="var(--surface-raised)" />
+        <rect width={vw} height={vh} fill={`url(#dotsH-${slug})`} style={{ color: "var(--ink-3)" }} />
+        <g transform="translate(600 430)" style={{ color: "var(--ink-1)" }}>
           <g fill="none" stroke="currentColor" strokeWidth="1.2">
             <path d="M -440 0 A 440 440 0 0 1 440 0" />
             <path d="M -380 0 A 380 380 0 0 1 380 0" />
@@ -240,7 +240,7 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
             <path d="M -80 0 A 80 80 0 0 1 80 0" />
           </g>
           <g>{seats}</g>
-          <line x1="0" y1="0" x2="0" y2="-480" stroke="var(--color-accent)" strokeWidth="1.5" strokeDasharray="6 6" />
+          <line x1="0" y1="0" x2="0" y2="-480" stroke="var(--ink-1)" strokeWidth="1.5" strokeDasharray="6 6" />
         </g>
       </svg>
     );
@@ -258,9 +258,9 @@ export function HemicycleCover({ slug, variant = "card" }: HemicycleCoverProps) 
       style={{ width: "100%", height: "100%", display: "block" }}
       aria-hidden="true"
     >
-      <rect width={vw} height={vh} fill="var(--color-surface-secondary)" />
+      <rect width={vw} height={vh} fill="var(--surface-raised)" />
       <g transform={`translate(200 ${shapeType === 1 ? 170 : shapeType === 2 ? 170 : 220})`}
-         style={{ color: "var(--color-text-primary)" }}>
+         style={{ color: "var(--ink-1)" }}>
         {shapeType === 0 && generateCardHemicycle(rand)}
         {shapeType === 1 && generateCardBenches(rand)}
         {shapeType === 2 && generateCardRound(rand)}

@@ -379,7 +379,7 @@ export function IndicatorTrendChart({
                   x2={PLOT_X + PLOT_W}
                   y1={y}
                   y2={y}
-                  stroke="var(--color-border-default)"
+                  stroke="var(--rule-hair)"
                   strokeWidth={t === 0 ? 1 : 0.75}
                   strokeOpacity={t === 0 ? 1 : 0.6}
                 />
@@ -402,7 +402,7 @@ export function IndicatorTrendChart({
             x2={PLOT_X}
             y1={PLOT_Y}
             y2={PLOT_Y + PLOT_H}
-            stroke="var(--color-text-primary)"
+            stroke="var(--ink-1)"
             strokeWidth={1}
           />
 
@@ -413,7 +413,7 @@ export function IndicatorTrendChart({
               x2={xAt(hoverYear)}
               y1={PLOT_Y}
               y2={PLOT_Y + PLOT_H}
-              stroke="var(--color-text-primary)"
+              stroke="var(--ink-1)"
               strokeWidth={1}
               strokeOpacity={0.35}
               strokeDasharray="3 3"
@@ -471,7 +471,7 @@ export function IndicatorTrendChart({
                       ),
                     )}
                     r={3.5}
-                    fill="var(--color-surface-primary)"
+                    fill="var(--surface-page)"
                     stroke={trendSeriesColor(s)}
                     strokeWidth={2}
                   />
@@ -485,7 +485,7 @@ export function IndicatorTrendChart({
             x2={PLOT_X + PLOT_W}
             y1={PLOT_Y + PLOT_H}
             y2={PLOT_Y + PLOT_H}
-            stroke="var(--color-text-primary)"
+            stroke="var(--ink-1)"
             strokeWidth={1}
           />
           {xTickYears.map((year) => (

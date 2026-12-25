@@ -51,7 +51,7 @@ test("the drawing never carries text that would scale with it", () => {
       x: { scale: timeScale({ domain: [2000, 2020] }), title: "Year" },
       y: { scale: linearScale({ domain: [0, 1], axis: "y" }), title: "Index" },
       rules: [{ axis: "y", at: 50, label: "Average 0.5" }],
-      endLabels: [{ key: "a", label: "Aland", y: 20, color: "var(--chart-cat-1)" }],
+      endLabels: [{ key: "a", label: "Aland", y: 20, color: "var(--series-1)" }],
       labels: h(PlotLabel, { x: 10, y: 10, children: "Peak" }),
       children: h(PlotLine, { d: "M0 0L100 20" }),
     }),
@@ -137,7 +137,7 @@ test("an anchor is a full-height stop at its value", () => {
 });
 
 test("the legend names every colour in words", () => {
-  const html = render(h(Legend, { items: [{ label: "Broad Front", color: "var(--chart-party-1)", value: 48 }, { label: "No data", shape: "hatch" }] }));
+  const html = render(h(Legend, { items: [{ label: "Broad Front", color: "var(--party-1)", value: 48 }, { label: "No data", shape: "hatch" }] }));
   assert.match(html, /Broad Front/);
   assert.match(html, />48</);
   assert.match(html, /No data/);

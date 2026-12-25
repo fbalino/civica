@@ -56,7 +56,7 @@ export function CountryHoverCard({
 }: CountryHoverCardProps) {
   const [darkImageFailed, setDarkImageFailed] = useState(false);
   const hasDarkImage = Boolean(heroImageDarkUrl && !darkImageFailed);
-  const lightClassName = hasDarkImage ? "theme-engraving-light" : undefined;
+  const lightClassName = hasDarkImage ? "theme-light-only" : undefined;
 
   return (
     <article className="v2-country-card" aria-label={name}>
@@ -97,7 +97,7 @@ export function CountryHoverCard({
             {heroImageDarkUrl && !darkImageFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                className="theme-engraving-dark"
+                className="theme-dark-only"
                 src={optimizedHeroSrc(heroImageDarkUrl)}
                 alt=""
                 aria-hidden="true"

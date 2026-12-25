@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { withOg } from "@/lib/og";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import { getPartiesForBrowser } from "@/lib/db/queries-parties";
 import { buildPartyBrowserModel } from "@/lib/parties/browser-model";
 import { PartyExplorer } from "@/components/parties/PartyExplorer";
@@ -46,8 +46,7 @@ export default async function PartiesPage() {
   return (
     <>
       {/* Canonical full-bleed page hero (shared PageHero shell). */}
-      <PageHero
-        eyebrow="Political parties"
+      <PageHeader
         titleId="parties-hero-title"
         title={
           facets?.distinctPartiesWithPosition

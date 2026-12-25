@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
-import { Reveal } from "@/components/motion/Reveal";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import "./country-directory.css";
@@ -109,9 +108,9 @@ export function CountryDirectory({
   ));
 
   return animated ? (
-    <Reveal className="country-directory">
+    <div className="country-directory">
       {rows}
-    </Reveal>
+    </div>
   ) : (
     <div className="country-directory">{rows}</div>
   );

@@ -48,7 +48,7 @@ export function ReaderSidebar({
       {/* Not a heading: the sidebar comes before the page's own <h1>. */}
       <p className="reader-sidebar-title">On this page</p>
       <ol className="reader-sidebar-list">
-        {items.map((item, idx) => {
+        {items.map((item) => {
           const isActive = item.id === active;
           return (
             <li key={item.id}>
@@ -79,10 +79,7 @@ export function ReaderSidebar({
                   history.replaceState(null, "", `#${item.id}`);
                 }}
               >
-                <span aria-hidden className="reader-sidebar-num">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <span className="reader-sidebar-text">{item.label}</span>
+                {item.label}
               </a>
             </li>
           );

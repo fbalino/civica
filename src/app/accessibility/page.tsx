@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Accessibility & Security",
@@ -11,10 +11,9 @@ export const metadata: Metadata = {
 export default function AccessibilityPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Accessibility & Security"
+      <PageHeader
         titleId="accessibility-hero-title"
-        title="Access, and reporting a problem."
+        title="Access, and reporting a problem"
         description="Civica Atlas is a public reference work; it should be usable by everyone and safe to report issues on. This page states our accessibility commitment, its current limits, and how to reach us — including a responsible-disclosure path for security researchers."
       />
 

@@ -8,7 +8,6 @@ import {
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { Reveal } from "@/components/motion/Reveal";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
 import {
   tier1Publishers,
@@ -115,17 +114,16 @@ export default async function ApproachPage() {
             content/data-approach.md. Wrapped in `.editorial-section`
             so descendant <h2>/<p>/<ul>/etc. inherit the editorial
             typography from src/app/styles/shells.css automatically. */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/data-approach.md"
             stats={stats as unknown as Record<string, unknown> | null}
             state={state as unknown as Record<string, unknown>}
             ctx={ctx}
           />
-        </Reveal>
+        </section>
 
-        <Reveal
-          as="section"
+        <section
           id="cite"
           className="editorial-section"
           aria-labelledby="cite-heading"
@@ -137,7 +135,7 @@ export default async function ApproachPage() {
             url="https://civicaatlas.org/methodology/approach"
             dataVintage={civicaIndex.lastRevisionIso}
           />
-        </Reveal>
+        </section>
       </article>
     </EditorialPage>
   );

@@ -124,13 +124,13 @@ const PASSING_CAPTION_CSS = `
 }
 .factbook-hero-caption-link {
   pointer-events: auto;
-  color: var(--color-text-tertiary);
+  color: var(--ink-2);
 }
 .factbook-hero-caption-link:hover {
-  color: var(--color-accent);
+  color: var(--ink-1);
 }
 .factbook-hero-caption-link:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--ink-1);
 }
 `;
 
@@ -442,7 +442,7 @@ test("checkCaptionLinkStyling flags a missing pointer-events fix", () => {
 
 test("checkCaptionLinkStyling flags a missing hover state", () => {
   const css = PASSING_CAPTION_CSS.replace(
-    ".factbook-hero-caption-link:hover {\n  color: var(--color-accent);\n}",
+    ".factbook-hero-caption-link:hover {\n  color: var(--ink-1);\n}",
     "",
   );
   const issues = checkCaptionLinkStyling(css, "factbook-hero-caption-link");
@@ -451,7 +451,7 @@ test("checkCaptionLinkStyling flags a missing hover state", () => {
 
 test("checkCaptionLinkStyling flags a missing focus state", () => {
   const css = PASSING_CAPTION_CSS.replace(
-    ".factbook-hero-caption-link:focus-visible {\n  outline: 2px solid var(--color-accent);\n}",
+    ".factbook-hero-caption-link:focus-visible {\n  outline: 2px solid var(--ink-1);\n}",
     "",
   );
   const issues = checkCaptionLinkStyling(css, "factbook-hero-caption-link");

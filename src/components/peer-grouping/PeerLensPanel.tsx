@@ -72,7 +72,7 @@ export function PeerLensPanel({ lens, peerSet, rank }: PeerLensPanelProps) {
       ? peerSet.lensUsed
       : lens;
   const meta = getPeerLensValueMeta(metaLens, peerSet.cohortValue);
-  const cohortColor = meta?.colorVar ?? "var(--color-text-muted)";
+  const cohortColor = meta?.colorVar ?? "var(--ink-3)";
 
   return (
     <div className="peer-lens-panel">

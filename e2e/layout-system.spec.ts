@@ -214,7 +214,7 @@ test("country reference shells use the compact rail at tablet width", async ({
   expect(
     await page.locator("html").evaluate((element) =>
       getComputedStyle(element)
-        .getPropertyValue("--width-rail-compact")
+        .getPropertyValue("--rail-compact")
         .trim(),
     ),
   ).toBe("200px");

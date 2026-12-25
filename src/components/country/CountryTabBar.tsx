@@ -3,59 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-interface CountryTabBarProps {
-  slug: string;
-}
-
-// Three-tab strip for the unified /country/[slug] page (Factbook ·
-// Civica Data · Constitution). Rendered under the masthead via the
-// FactbookHeaderStrip post-hero `nav` prop. Uses the canonical `.tab-nav` /
-// `.tab-nav--active` pattern (mixed-case Archivo + accent underline) —
-// matches the global header NavLinks. Layout (horizontal row + bottom
-// hairline rule) lives in `.country-tabbar` in country.css.
-export function CountryTabBar({ slug }: CountryTabBarProps) {
+/**
+ * The three pages of a country. Each is its own address; the strip looks like
+ * `<SectionNav>` but moves between pages, so it stays with the masthead.
+ */
+export function CountryTabBar({ slug }: { slug: string }) {
   const pathname = usePathname();
-
-  const factbookHref = `/country/${slug}`;
-  const civicaDataHref = `/country/${slug}/civica-data`;
-  const constitutionHref = `/country/${slug}/constitution`;
-
-  // Factbook is the index tab — exact match only, so the sub-tab routes
-  // don't also light it up. The others match a prefix so any deeper
-  // sub-route stays highlighted.
-  const tabs: Array<{ href: string; label: string; active: boolean }> = [
-    {
-      href: factbookHref,
-      label: "Factbook",
-      active: pathname === factbookHref,
-    },
-    {
-      href: civicaDataHref,
-      label: "Civica Data",
-      active: pathname === civicaDataHref || pathname.startsWith(civicaDataHref + "/"),
-    },
-    {
-      href: constitutionHref,
-      label: "Constitution",
-      active:
-        pathname === constitutionHref ||
-        pathname.startsWith(constitutionHref + "/"),
-    },
+  const base = `/country/${slug}`;
+  const tabs = [
+    { href: base, label: "Factbook", active: pathname === base },
+    { href: `${base}/civica-data`, label: "Civica Data", active: pathname.startsWith(`${base}/civica-data`) },
+    { href: `${base}/constitution`, label: "Constitution", active: pathname.startsWith(`${base}/constitution`) },
   ];
 
   return (
-    <nav aria-label="Country sections" className="country-tabbar">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          className={`tab-nav ${tab.active ? "tab-nav--active" : ""}`}
-          aria-current={tab.active ? "page" : undefined}
-          style={{ textDecoration: "none" }}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <nav aria-label="Country sections" className="section-nav section-nav--static">
+      <ul className="section-nav__track">
+        {tabs.map(({ href, label, active }) => (
+          <li key={href}>
+            <Link href={href} aria-current={active ? "page" : undefined}>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

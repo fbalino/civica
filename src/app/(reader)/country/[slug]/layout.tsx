@@ -255,7 +255,6 @@ export default async function CountryLayout({
         photos={photos}
         bounds={bounds}
         mapboxAvailable={mapboxAvailable}
-        inAtlas={jurisdiction.type === "sovereign_state"}
         engravingSrc={countryHeroSrc}
         engravingDarkSrc={countryHeroDarkSrc}
         heroArtKind={photoHero ? (photoHero.kind ?? "watercolor") : "engraving"}
@@ -283,9 +282,9 @@ export default async function CountryLayout({
               </span>{" "}
               <Link
                 href="/country/methodology/reconciliation"
-                className="factbook-reconciliation-notice__link"
+               
               >
-                Methodology →
+                Methodology
               </Link>
             </>
           ) : null

@@ -22,12 +22,12 @@ const ORG_TYPE_LABELS: Record<string, string> = {
 };
 
 const ORG_TYPE_COLORS: Record<string, string> = {
-  un: "var(--cat-un)",
-  security: "var(--cat-security)",
-  regional: "var(--cat-regional)",
-  trade: "var(--cat-trade)",
-  cultural: "var(--cat-cultural)",
-  other: "var(--color-text-muted)",
+  un: "var(--series-5)",
+  security: "var(--series-3)",
+  regional: "var(--series-1)",
+  trade: "var(--series-4)",
+  cultural: "var(--series-8)",
+  other: "var(--ink-3)",
 };
 
 const ORG_TYPE_ORDER = [

@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
@@ -9,7 +8,7 @@ import { PowerSection } from "./sections/power";
 import { StatesSection } from "./sections/states";
 import { TimeSection } from "./sections/time";
 import { WorldSection } from "./sections/world";
-import "./gallery.css";
+import "@/app/styles/routes/design-system-charts.css";
 
 const SECTIONS = [
   { id: "power", title: "Who holds power", dek: "Seats, votes, appointments and the rules that turn votes into seats.", Section: PowerSection },
@@ -25,7 +24,7 @@ export default function ChartGalleryPage() {
   return (
     <EditorialPage
       width="full"
-      breadcrumbs={<Link href="/design-system">Design system</Link>}
+      breadcrumbs={[{ label: "Design system", href: "/design-system" }, { label: "Chart kit" }]}
       title="Chart kit"
       meta="The figures below use a fixed excerpt of public Atlas data, so they do not change with the site. Hover or tap a mark, or tab to a chart and use the arrow keys."
     >

@@ -1,14 +1,11 @@
-import Image from "next/image";
+import { BrandMark } from "@/components/BrandMark";
 import { IntentLink } from "@/components/IntentLink";
-import { CivicaLogo } from "@/components/CivicaLogo";
-import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { tier1Publishers } from "@/lib/content/site-state";
 import { RIGHTS_REGISTRY_PATH } from "@/lib/claims/reuse-rights";
 
-// Sources NOT covered by `tier1Publishers` — supporting feeds,
-// governance specialists, and indices. Update by hand when a major
-// new non-Tier-1 source lands. Tier-1 publishers are appended below
-// from `tier1Publishers.filter(p => p.shipped)`.
+// Sources NOT covered by `tier1Publishers`: supporting feeds, governance
+// specialists, and indices. Update by hand when a major new one lands.
+// Shipped tier-1 publishers are appended below.
 const NON_TIER1_FOOTER_SOURCES = [
   "CIA World Factbook (archived)",
   "Wikidata",
@@ -24,245 +21,109 @@ const NON_TIER1_FOOTER_SOURCES = [
   "GDELT",
 ] as const;
 
-// Footer link taxonomy. Every internal href is verified to resolve to a real
-// route under `src/app`; external destinations open in a new tab. The four
-// AGENTS.md footer invariants (Blog, API Docs, Design System, Status Page,
-// Licensing, Contact, GitHub) all appear below and must survive refactors.
-type FooterLink = {
-  label: string;
-  href: string;
-  external?: boolean;
-};
+type FooterLink = { label: string; href: string };
 
-type FooterColumn = {
-  title: string;
-  links: FooterLink[];
-};
-
-const FOOTER_COLUMNS: FooterColumn[] = [
+/**
+ * What the header does not already offer. Blog, API docs, Design system,
+ * Status page, Licensing, Contact, and GitHub must survive any change here
+ * (AGENTS.md, "Footer invariants").
+ */
+const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
-    title: "Explore",
+    title: "Evidence",
     links: [
-      { label: "Evidence Dashboard", href: "/governance-evidence" },
-      { label: "Governance Change", href: "/governance-change" },
-      { label: "Countries", href: "/country" },
-      { label: "World Leaders", href: "/leaders" },
-      { label: "Parties", href: "/parties" },
-      { label: "World Atlas", href: "/atlas" },
-      { label: "Compare", href: "/compare" },
-      { label: "Elections", href: "/elections" },
-      { label: "Electoral Systems", href: "/elections/systems" },
-      { label: "Rankings", href: "/rankings" },
-      { label: "Conditions", href: "/civica-conditions" },
-      { label: "Organizations", href: "/organizations" },
+      { label: "Evidence dashboard", href: "/governance-evidence" },
+      { label: "Governance change", href: "/governance-change" },
+      { label: "Pulse changelog", href: "/civica-index/pulse-changelog" },
+      { label: "Replication", href: "/civica-index/replication" },
+      { label: "Corrections", href: "/civica-index/corrections" },
+      { label: "Report a data issue", href: "/report-data-issue" },
+    ],
+  },
+  {
+    title: "Methodology",
+    links: [
+      { label: "All methods", href: "/methodology" },
+      { label: "Our approach", href: "/methodology/approach" },
+      { label: "Reconciliation", href: "/country/methodology/reconciliation" },
+      { label: "Case studies", href: "/methodology/case-studies" },
+      { label: "Policies", href: "/policies" },
       { label: "Glossary", href: "/glossary" },
     ],
   },
   {
-    title: "Governance Evidence",
+    title: "Use Civica",
     links: [
-      { label: "Evidence Dashboard", href: "/governance-evidence" },
-      { label: "Research Status", href: "/civica-index" },
-      { label: "Index Methodology", href: "/civica-index/methodology" },
-      { label: "The Pulse", href: "/civica-index/methodology/pulse" },
-      { label: "Pulse Changelog", href: "/civica-index/pulse-changelog" },
-      { label: "Replication", href: "/civica-index/replication" },
-      { label: "Corrections", href: "/civica-index/corrections" },
-      { label: "Report a Data Issue", href: "/report-data-issue" },
+      { label: "Blog", href: "/blog" },
+      { label: "API docs", href: "/api-docs" },
+      { label: "Design system", href: "/design-system" },
+      { label: "Embed widget", href: "/civica-index/widget" },
+      { label: "Status page", href: "https://statuspage.incident.io/civica-atlas" },
+      { label: "GitHub", href: "https://github.com/fbalino/civica" },
     ],
   },
   {
-    title: "Research",
-    links: [
-      { label: "Methodology", href: "/methodology" },
-      { label: "Our Approach", href: "/methodology/approach" },
-      {
-        label: "Data Reconciliation",
-        href: "/country/methodology/reconciliation",
-      },
-      { label: "Atlas Case Studies", href: "/methodology/case-studies" },
-      {
-        label: "Peer Grouping",
-        href: "/civica-index/methodology/peer-grouping",
-      },
-      { label: "Policies", href: "/policies" },
-      { label: "The Record (Blog)", href: "/blog" },
-      { label: "API Docs", href: "/api-docs" },
-    ],
-  },
-  {
-    title: "About",
+    title: "Civica Atlas",
     links: [
       { label: "About", href: "/about" },
-      { label: "Advisory Board", href: "/about/advisory-board" },
+      { label: "Advisory board", href: "/about/advisory-board" },
       { label: "Contact", href: "/contact" },
       { label: "Accessibility", href: "/accessibility" },
       { label: "Language", href: "/about#language" },
       { label: "Licensing", href: "/licensing" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
-      { label: "Design System", href: "/design-system" },
-      {
-        label: "Status Page",
-        href: "https://statuspage.incident.io/civica-atlas",
-        external: true,
-      },
-      {
-        label: "GitHub",
-        href: "https://github.com/fbalino/civica",
-        external: true,
-      },
     ],
   },
 ];
 
-function FooterLinkItem({ link }: { link: FooterLink }) {
-  if (link.external) {
-    return (
-      <li>
-        <a href={link.href} target="_blank" rel="noopener noreferrer">
-          {link.label}
-          <span className="site-footer__ext" aria-hidden="true">
-            {" ↗"}
-          </span>
-        </a>
-      </li>
-    );
-  }
-  return (
-    <li>
-      <IntentLink href={link.href}>{link.label}</IntentLink>
-    </li>
-  );
-}
-
 export function SiteFooter() {
-  const tier1ShippedShortNames = tier1Publishers
-    .filter((p) => p.shipped)
-    .map((p) => p.shortName);
-  const footerSourceList = [
+  const sources = [
     ...NON_TIER1_FOOTER_SOURCES,
-    ...tier1ShippedShortNames,
+    ...tier1Publishers.filter((publisher) => publisher.shipped).map((publisher) => publisher.shortName),
   ].join(", ");
 
   return (
     <footer className="site-footer">
-      <section
-        className="site-footer__trust"
-        aria-label="Civica commitments and source publishers"
-      >
-        <div className="site-footer__trust-inner">
-          <div className="site-footer__trust-copy">
-            <h2>Accessible. Traceable. Nonpartisan.</h2>
-            <p>
-              Civica Atlas is free to access. Reuse terms vary by source; see{" "}
-              <IntentLink href={RIGHTS_REGISTRY_PATH}>Licensing</IntentLink> for the
-              current rights posture.
-            </p>
-          </div>
-
-          <div className="site-footer__trust-rule" aria-hidden="true" />
-
-          <div className="site-footer__sources-feature">
-            <p>Source publishers include:</p>
-            <Image
-              className="site-footer__source-logo-strip theme-engraving-light"
-              src="/engravings/trusted-source-logos.webp"
-              width={2000}
-              height={126}
-              alt="World Bank, IMF, United Nations, V-Dem Institute, and Freedom House"
-            />
-            <Image
-              className="site-footer__source-logo-strip theme-engraving-dark"
-              src="/engravings/trusted-source-logos-dark.webp"
-              width={2000}
-              height={126}
-              alt="World Bank, IMF, United Nations, V-Dem Institute, and Freedom House"
-            />
-          </div>
-        </div>
-      </section>
-
       <div className="site-footer__inner">
-        <div className="site-footer__grid">
-          <div className="site-footer__brand">
-            <div className="site-footer__mark">
-              <CivicaLogo size={28} />
-              <span>Civica Atlas</span>
-            </div>
-
-            <p className="site-footer__mission">
-              {/* PUBLIC_CLAIM: home.visible-positioning */}
-              Civica Atlas is a provenance-first comparative reference to how
-              every country is governed.
-            </p>
-
-            <div className="site-footer__search">
-              {/* Real, working country search over the shared jurisdiction
-                  directory (fetched once on first use, never serialized into
-                  the page). Sovereign states only, matching the legacy
-                  footer universe. */}
-              <CountrySearchCombobox
-                directoryScope="sovereign"
-                countryPathPrefix="/country"
-                placeholder="Find a country…"
-                ariaLabel="Find a country"
-              />
-            </div>
-
-            <div className="site-footer__legend">
-              <span>
-                <span className="site-footer__dot site-footer__dot--live" />
-                Live source
-              </span>
-              <span>
-                <span className="site-footer__dot site-footer__dot--frozen" />
-                Archived
-              </span>
-            </div>
-
-            <p className="site-footer__source">
-              Sources include {footerSourceList}.
-            </p>
-          </div>
-
-          <nav
-            className="site-footer__nav"
-            aria-label="Footer navigation"
-          >
-            {FOOTER_COLUMNS.map((column) => (
-              <div className="site-footer__col" key={column.title}>
-                <h3 className="site-footer__col-title">{column.title}</h3>
-                <ul className="site-footer__col-links">
-                  {column.links.map((link) => (
-                    <FooterLinkItem key={link.label} link={link} />
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="site-footer__bottom">
-          <p className="site-footer__copyright">
-            © 2026 Civica Atlas · Source-linked data with per-source reuse terms.
+        <div className="site-footer__about">
+          <p className="site-footer__name">
+            <BrandMark />
+            Civica Atlas
           </p>
-          <div className="site-footer__legal">
-            <IntentLink href="/privacy">Privacy</IntentLink>
-            <span aria-hidden="true">·</span>
-            <IntentLink href="/terms">Terms</IntentLink>
-            <span aria-hidden="true">·</span>
-            <IntentLink href="/licensing">Licensing</IntentLink>
-          </div>
+          <p>
+            {/* PUBLIC_CLAIM: home.visible-positioning */}
+            Civica Atlas is a provenance-first comparative reference to how
+            every country is governed.
+          </p>
+          <p>
+            Free to access. Reuse terms vary by source; see{" "}
+            <IntentLink href={RIGHTS_REGISTRY_PATH}>Licensing</IntentLink>.
+          </p>
+          <p className="site-footer__sources">Sources include {sources}.</p>
         </div>
-      </div>
 
-      {/* The brand moment: a full-bleed CIVICA wordmark cropped flush at the
-          bottom edge. Real text (var(--font-heading)), sized in viewport units
-          to bleed edge-to-edge on one line, very low contrast, static, and
-          hidden from assistive tech (it is pure ornament). */}
-      <div className="site-footer__brandmark" aria-hidden="true">
-        <span className="site-footer__brandmark-word">Civica</span>
+        <nav className="site-footer__nav" aria-label="Footer">
+          {FOOTER_COLUMNS.map(({ title, links }) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <ul>
+                {links.map(({ label, href }) => (
+                  <li key={href}>
+                    {href.startsWith("/") ? (
+                      <IntentLink href={href}>{label}</IntentLink>
+                    ) : (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {label}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
     </footer>
   );

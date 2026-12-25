@@ -39,10 +39,10 @@ interface Props {
 }
 
 const BRANCH_ACCENT: Record<GovBranchKind, string> = {
-  executive: "var(--color-branch-executive)",
-  legislative: "var(--color-branch-legislative)",
-  judicial: "var(--color-branch-judicial)",
-  other: "var(--color-text-muted)",
+  executive: "var(--branch-exec)",
+  legislative: "var(--branch-leg)",
+  judicial: "var(--branch-jud)",
+  other: "var(--ink-3)",
 };
 
 export async function FactbookGovOrgChart({ chart, countryName }: Props) {

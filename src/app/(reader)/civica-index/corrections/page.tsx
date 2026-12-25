@@ -145,7 +145,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
           <li><strong>CI methodology disagreements</strong> — you believe a dimension weight, normalization choice, or composite formula is wrong.</li>
           <li><strong>Pulse event issues</strong> — an event was misclassified, its severity value is too high or low, it does not belong in the Pulse ledger, it is a duplicate, or a significant event is missing entirely.</li>
         </ul>
-        <p style={{ marginTop: "var(--space-3)", marginBottom: 0 }}>
+        <p style={{ marginTop: "var(--s-2)", marginBottom: 0 }}>
           Governments, researchers, NGOs, journalists, and any affected party may submit.
           You do not need to provide your name or email.
         </p>
@@ -163,7 +163,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
         <CorrectionsForm countries={countries} submitted={submitted} />
       </section>
 
-      <hr style={{ border: "none", borderTop: "1px solid var(--color-border-default)", margin: "var(--space-8) 0" }} />
+      <hr style={{ border: "none", borderTop: "1px solid var(--rule-hair)", margin: "var(--s-12) 0" }} />
 
       {/* Public log */}
       <section className="editorial-section">

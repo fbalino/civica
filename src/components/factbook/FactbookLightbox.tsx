@@ -21,10 +21,10 @@ interface FactbookLightboxProps {
 // near-black scrim regardless of the page theme, so these anchor on
 // absolute white + black. The literals live in the :root token-definition
 // block in styles/tokens.css (--color-overlay-*); we only reference the vars here.
-const OVERLAY_BG = "var(--color-overlay-bg)";
-const OVERLAY_FG = "var(--color-overlay-fg)";
-const OVERLAY_CAPTION_BG = "var(--color-overlay-caption-bg)";
-const OVERLAY_BORDER_FG = "var(--color-overlay-border)";
+const OVERLAY_BG = "var(--overlay-bg)";
+const OVERLAY_FG = "var(--overlay-fg)";
+const OVERLAY_CAPTION_BG = "var(--overlay-caption)";
+const OVERLAY_BORDER_FG = "var(--overlay-rule)";
 
 export function FactbookLightbox({
   open,

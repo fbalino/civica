@@ -8,8 +8,7 @@ import {
   type GlossarySeeAlso,
 } from "@/lib/data/glossary";
 import { GlossaryNav } from "./GlossaryNav";
-import { Stagger, StaggerItem } from "@/components/motion/Reveal";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import "@/app/styles/routes/glossary.css";
 
 const TITLE = "Glossary of Governance Terms";
@@ -63,9 +62,9 @@ export default function GlossaryPage() {
   return (
     <>
       {/* Canonical full-bleed page hero (shared PageHero shell). */}
-      <PageHero
-        eyebrow="Reference"
+      <PageHeader
         titleId="glossary-hero-title"
+        display
         title="Glossary"
         description={
           <>
@@ -80,10 +79,9 @@ export default function GlossaryPage() {
       <GlossaryNav activeLetters={activeLetters} />
 
       <div className="glossary-page">
-        <Stagger className="glossary-body">
+        <div className="glossary-body">
           {groups.map((group) => (
-            <StaggerItem
-              as="section"
+            <section
               key={group.letter}
               id={`letter-${group.letter}`}
               className="glossary-lettergroup"
@@ -143,20 +141,19 @@ export default function GlossaryPage() {
                   </article>
                 ))}
               </div>
-            </StaggerItem>
+            </section>
           ))}
 
-          <StaggerItem
-            as="p"
+          <p
             className="glossary-seealso"
-            style={{ marginTop: "var(--space-7)" }}
+            style={{ marginTop: "var(--s-8)" }}
           >
             {termCount} terms. Definitions are written for general readers in our
             own words and paraphrase the cited reference for each entry; for the
             precise measures behind the Civica Index, see the{" "}
             <Link href="/civica-index/methodology">Index methodology</Link>.
-          </StaggerItem>
-        </Stagger>
+          </p>
+        </div>
       </div>
     </>
   );

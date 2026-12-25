@@ -11,32 +11,30 @@
   .govstruct {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   /* ── Branch columns grid ─────────────────────────────────────────────────── */
   .govstruct-branches {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: var(--space-4);
+    gap: var(--s-3);
     align-items: start;
   }
 
   .govstruct-branch {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-secondary);
-    box-shadow: var(--shadow-hard);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-raised);
     overflow: hidden;
   }
 
   /* Branch heading band — a thin coloured top rule + small-caps Archivo label. */
   .govstruct-branch-head {
     position: relative;
-    padding: var(--space-4) var(--space-4) var(--space-3);
-    border-bottom: 1px solid var(--color-border-subtle);
+    padding: var(--s-3) var(--s-3) var(--s-2);
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .govstruct-branch-head::before {
@@ -44,60 +42,55 @@
     position: absolute;
     inset: 0 0 auto 0;
     height: 3px;
-    background: var(--govstruct-accent, var(--color-text-muted));
+    background: var(--govstruct-accent, var(--ink-3));
   }
 
   .govstruct-branch-label {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--govstruct-accent, var(--color-text-primary));
+    font-weight: var(--weight-head);
+    color: var(--govstruct-accent, var(--ink-1));
   }
 
   .govstruct-branch-summary {
-    margin: var(--space-1) 0 0;
-    font-family: var(--font-body);
+    margin: var(--s-half) 0 0;
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     font-variant-numeric: tabular-nums;
   }
 
   .govstruct-branch-body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-3) var(--space-4);
+    gap: var(--s-1);
+    padding: var(--s-2) var(--s-2) var(--s-3);
   }
 
   /* ── Role / office card ──────────────────────────────────────────────────── */
   .govstruct-role {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-3);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-primary);
+    gap: var(--s-2);
+    padding: var(--s-2);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
   }
 
   /* The principal head card carries the branch accent and a touch more weight. */
   .govstruct-role--rank0 {
-    border-color: color-mix(in oklab, var(--govstruct-accent) 40%, var(--color-border-subtle));
-    background: color-mix(in oklab, var(--govstruct-accent) 5%, var(--color-surface-primary));
+    border-color: color-mix(in oklab, var(--govstruct-accent) 40%, var(--rule-hair));
+    background: color-mix(in oklab, var(--govstruct-accent) 5%, var(--surface-page));
   }
 
   /* Deputy / leadership cards are indented one notch. */
   .govstruct-role--rank1 {
-    margin-left: var(--space-3);
+    margin-left: var(--s-2);
   }
 
   /* Member cards (cabinet ministers) are indented and slightly quieter. */
   .govstruct-role--rank2 {
-    margin-left: var(--space-3);
-    padding-block: var(--space-2);
+    margin-left: var(--s-2);
+    padding-block: var(--s-1);
   }
 
   /* Vertical branch-coloured tick on the left edge of each card. */
@@ -106,8 +99,8 @@
     width: 3px;
     align-self: stretch;
     min-height: 1.75rem;
-    border-radius: var(--radius-full);
-    background: var(--govstruct-accent, var(--color-text-muted));
+    border-radius: var(--radius-mark);
+    background: var(--govstruct-accent, var(--ink-3));
   }
 
   .govstruct-role--rank2 .govstruct-role-tick {
@@ -121,12 +114,10 @@
 
   .govstruct-role-title {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-snug);
-    color: var(--color-text-primary);
-    line-height: 1.25;
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    line-height: var(--lead-snug);
   }
 
   .govstruct-role--rank0 .govstruct-role-title {
@@ -134,25 +125,22 @@
   }
 
   .govstruct-role-holder {
-    margin: var(--space-1) 0 0;
-    font-family: var(--font-heading);
+    margin: var(--s-half) 0 0;
     font-size: var(--text-16);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
-    line-height: var(--leading-none);
+    font-weight: var(--weight-text);
+    color: var(--ink-1);
+    line-height: var(--lead-head);
   }
 
   .govstruct-role--rank2 .govstruct-role-holder {
-    font-size: var(--text-15);
+    font-size: var(--text-16);
   }
 
   .govstruct-role-vacant {
-    margin: var(--space-1) 0 0;
-    font-family: var(--font-body);
+    margin: var(--s-half) 0 0;
     font-size: var(--text-13);
     font-style: italic;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   /* Meta row under the holder: "since 2017" + party. */
@@ -160,41 +148,36 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1) var(--space-3);
-    margin-top: var(--space-1);
+    gap: var(--s-half) var(--s-2);
+    margin-top: var(--s-half);
   }
 
   .govstruct-role-since {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
 
   .govstruct-role-party {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    font-family: var(--font-body);
+    gap: var(--s-half);
     font-size: var(--text-12);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .govstruct-role-party-dot {
     width: 0.5rem;
     height: 0.5rem;
-    border-radius: var(--radius-full);
-    background: var(--color-text-muted);
+    border-radius: var(--radius-mark);
+    background: var(--ink-3);
     flex: 0 0 auto;
   }
 
   /* ── Chamber / court block (legislative & judicial named bodies) ──────────── */
   .govstruct-chamber {
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-primary);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
     overflow: hidden;
   }
 
@@ -202,13 +185,13 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-3);
+    gap: var(--s-1);
+    padding: var(--s-2);
     border-bottom: 1px solid transparent;
   }
 
   .govstruct-chamber--has-roles .govstruct-chamber-head {
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--rule-hair);
   }
 
   .govstruct-chamber-headline {
@@ -217,59 +200,50 @@
 
   .govstruct-chamber-name {
     margin: 0;
-    font-family: var(--font-heading);
-    font-size: var(--text-15);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
-    line-height: var(--leading-none);
+    font-size: var(--text-16);
+    font-weight: var(--weight-text);
+    color: var(--ink-1);
+    line-height: var(--lead-head);
   }
 
   .govstruct-chamber-seats {
     flex: 0 0 auto;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-text-secondary);
+    font-weight: var(--weight-head);
+    color: var(--ink-2);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   .govstruct-chamber-tag {
-    margin: var(--space-1) 0 0;
-    font-family: var(--font-body);
+    margin: var(--s-half) 0 0;
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .govstruct-chamber-roles {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    gap: var(--s-half);
+    padding: var(--s-1) var(--s-2) var(--s-2);
   }
 
   .govstruct-chamber-role {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   .govstruct-chamber-role-title {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .govstruct-chamber-role-holder {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-label);
+    color: var(--ink-1);
     text-align: right;
   }
 
@@ -279,59 +253,53 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border-subtle);
+    gap: var(--s-2);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .govstruct-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .govstruct-legend-item {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
+    gap: var(--s-1);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .govstruct-legend-swatch {
     width: 0.625rem;
     height: 0.625rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
     flex: 0 0 auto;
   }
 
   .govstruct-note {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--s-1);
   }
 
   /* ── Empty state ─────────────────────────────────────────────────────────── */
   .govstruct--empty {
-    padding: var(--space-5);
-    border: 1px dashed var(--color-border-default);
-    border-radius: var(--radius-lg);
+    padding: var(--s-4);
+    border: 1px dashed var(--rule-hair);
     text-align: center;
   }
 
   .govstruct-empty-note {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-14);
     font-style: italic;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   /* ── Responsive ──────────────────────────────────────────────────────────── */
@@ -341,7 +309,7 @@
     }
     .govstruct-role--rank1,
     .govstruct-role--rank2 {
-      margin-left: var(--space-2);
+      margin-left: var(--s-1);
     }
   }
 }

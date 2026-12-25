@@ -39,17 +39,17 @@ test("a palette colour never doubles for a sourced one that looks like it", () =
   // A source writes the palette's own first blue as a hex value: another string, the same colour.
   const blue = validation.runs.find(({ set, theme }) => set === "party" && theme === "light")?.colors[0];
   const color = chamberColors([chamber(100, [party("a", 40, { color: blue }), party("b", 35), party("c", 25)])]);
-  assert.deepEqual([color("b"), color("c")], ["var(--chart-party-2)", "var(--chart-party-3)"]);
+  assert.deepEqual([color("b"), color("c")], ["var(--party-2)", "var(--party-3)"]);
   const plain = chamberColors([chamber(100, [party("a", 40, { color: toHex([0.3, 0.3, 0.3]) }), party("b", 60)])]);
-  assert.equal(plain("b"), "var(--chart-party-1)", "a grey takes no slot away");
+  assert.equal(plain("b"), "var(--party-1)", "a grey takes no slot away");
 });
 
 test("a party keeps its colour in both chambers and nobody borrows a sourced one", () => {
   const color = chamberColors([
-    chamber(100, [party("a", 60), party("b", 40, { color: "var(--chart-party-1)" })]),
+    chamber(100, [party("a", 60), party("b", 40, { color: "var(--party-1)" })]),
     chamber(50, [party("c", 30), party("a", 20)]),
   ]);
-  assert.equal(color("b"), "var(--chart-party-1)");
+  assert.equal(color("b"), "var(--party-1)");
   assert.equal(new Set([color("a"), color("b"), color("c")]).size, 3);
 });
 

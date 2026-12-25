@@ -208,7 +208,7 @@ export function IdeologyCompass({
             y={PLOT_Y}
             width={PLOT_W}
             height={PLOT_H}
-            fill="var(--color-surface-primary)"
+            fill="var(--surface-page)"
           />
 
           {/* Quadrant captions — muted uppercase small-caps, one per corner. */}
@@ -217,7 +217,7 @@ export function IdeologyCompass({
             y={PLOT_Y + 18}
             textAnchor="start"
             className="ideology-compass-quadrant"
-            fill="var(--color-text-muted)"
+            fill="var(--ink-3)"
           >
             Left · anti-pluralist
           </text>
@@ -226,7 +226,7 @@ export function IdeologyCompass({
             y={PLOT_Y + 18}
             textAnchor="end"
             className="ideology-compass-quadrant"
-            fill="var(--color-text-muted)"
+            fill="var(--ink-3)"
           >
             Right · anti-pluralist
           </text>
@@ -235,7 +235,7 @@ export function IdeologyCompass({
             y={PLOT_Y + PLOT_H - 10}
             textAnchor="start"
             className="ideology-compass-quadrant"
-            fill="var(--color-text-muted)"
+            fill="var(--ink-3)"
           >
             Left · pluralist
           </text>
@@ -244,7 +244,7 @@ export function IdeologyCompass({
             y={PLOT_Y + PLOT_H - 10}
             textAnchor="end"
             className="ideology-compass-quadrant"
-            fill="var(--color-text-muted)"
+            fill="var(--ink-3)"
           >
             Right · pluralist
           </text>
@@ -256,7 +256,7 @@ export function IdeologyCompass({
             x2={centerX}
             y1={PLOT_Y}
             y2={PLOT_Y + PLOT_H}
-            stroke="var(--color-text-primary)"
+            stroke="var(--ink-1)"
             strokeWidth={1}
             strokeOpacity={0.55}
           />
@@ -265,7 +265,7 @@ export function IdeologyCompass({
             x2={PLOT_X + PLOT_W}
             y1={yAt((AP_MIN + AP_MAX) / 2)}
             y2={yAt((AP_MIN + AP_MAX) / 2)}
-            stroke="var(--color-text-primary)"
+            stroke="var(--ink-1)"
             strokeWidth={1}
             strokeOpacity={0.55}
           />
@@ -277,7 +277,7 @@ export function IdeologyCompass({
             width={PLOT_W}
             height={PLOT_H}
             fill="none"
-            stroke="var(--color-text-primary)"
+            stroke="var(--ink-1)"
             strokeWidth={1}
           />
 
@@ -291,8 +291,8 @@ export function IdeologyCompass({
                 cx={cx}
                 cy={cy}
                 r={r}
-                fill={p.color ?? "var(--color-text-muted)"}
-                stroke="var(--color-surface-secondary)"
+                fill={p.color ?? "var(--ink-3)"}
+                stroke="var(--surface-raised)"
                 strokeWidth={1}
                 fillOpacity={dim ? 0.16 : 0.82}
                 strokeOpacity={dim ? 0.16 : 1}
@@ -310,8 +310,8 @@ export function IdeologyCompass({
                     cx={cx}
                     cy={cy}
                     r={r + 2}
-                    fill={p.color ?? "var(--color-text-muted)"}
-                    stroke="var(--color-text-primary)"
+                    fill={p.color ?? "var(--ink-3)"}
+                    stroke="var(--ink-1)"
                     strokeWidth={1.5}
                     fillOpacity={0.95}
                   />
@@ -324,7 +324,7 @@ export function IdeologyCompass({
             y={PLOT_Y + PLOT_H / 2}
             textAnchor="middle"
             className="ideology-compass-axis-label"
-            fill="var(--color-text-tertiary)"
+            fill="var(--ink-2)"
             transform={`rotate(-90 ${PLOT_X - 8} ${PLOT_Y + PLOT_H / 2})`}
           >
             Pluralist ↔ Anti-pluralist
@@ -334,7 +334,7 @@ export function IdeologyCompass({
             y={PLOT_Y + PLOT_H + 34}
             textAnchor="middle"
             className="ideology-compass-axis-label"
-            fill="var(--color-text-tertiary)"
+            fill="var(--ink-2)"
           >
             Economic left ↔ right
           </text>
@@ -345,7 +345,7 @@ export function IdeologyCompass({
             y={PLOT_Y + PLOT_H + 16}
             textAnchor="start"
             className="ideology-compass-tick"
-            fill="var(--color-text-muted)"
+            fill="var(--ink-3)"
           >
             Left
           </text>
@@ -354,7 +354,7 @@ export function IdeologyCompass({
             y={PLOT_Y + PLOT_H + 16}
             textAnchor="end"
             className="ideology-compass-tick"
-            fill="var(--color-text-muted)"
+            fill="var(--ink-3)"
           >
             Right
           </text>

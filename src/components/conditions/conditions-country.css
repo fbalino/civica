@@ -1,45 +1,40 @@
 @layer features {
   .conditions-country-panel {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .conditions-country-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .conditions-country-eyebrow {
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-body);
+    margin: 0 0 var(--s-1);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    font-weight: var(--weight-label);
+    color: var(--ink-3);
   }
 
   .conditions-country-intro {
     margin: 0;
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text-secondary);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
   .conditions-country-link {
     flex: none;
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-accent);
+    color: var(--ink-1);
   }
 
   .conditions-country-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .conditions-country-grid--stacked {
@@ -49,47 +44,43 @@
   .conditions-country-card {
     display: grid;
     align-content: start;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--color-surface-primary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
+    gap: var(--s-2);
+    padding: var(--s-3);
+    background: var(--surface-page);
+    border: 1px solid var(--rule-hair);
   }
 
   .conditions-country-card-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .conditions-country-card h3 {
     margin: 0;
-    font-family: var(--font-heading);
-    font-size: var(--text-20);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-text-primary);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
   }
 
   .conditions-country-figure {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
     font-variant-numeric: tabular-nums;
   }
 
   .conditions-country-meta {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
   .conditions-country-components {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--s-1);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -97,15 +88,14 @@
 
   .conditions-country-components li {
     display: grid;
-    gap: var(--space-1);
-    font-family: var(--font-body);
+    gap: var(--s-half);
     font-size: var(--text-13);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
   .conditions-country-components strong {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   @media (max-width: 768px) {

@@ -21,7 +21,7 @@ import { LAYOUT_WIDTH } from "@/lib/charts/measure";
 import { placeReadout } from "@/lib/charts/nearest";
 import { HatchPattern, PlotLabel } from "../marks";
 import { moveBubble, ReadoutBubble, spokenText, type ChartMarkRow } from "../ReadoutBubble";
-import { useHiddenEdges } from "./edges";
+import { useHiddenEdges } from "@/hooks/useHiddenEdges";
 import {
   allPlaces,
   bestScroll,

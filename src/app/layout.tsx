@@ -3,8 +3,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeScript } from "@/components/ThemeScript";
 import { AnalyticsConsentProvider } from "@/components/analytics/AnalyticsConsent";
 import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
-import { GlobalSearchWrapper } from "@/components/GlobalSearchWrapper";
-import { CivicaLogo } from "@/components/CivicaLogo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SourceDotNavigation } from "@/components/SourceDotNavigation";
@@ -88,20 +86,13 @@ export default function RootLayout({
         <ThemeScript />
         <link
           rel="preload"
-          href="/fonts/newsreader/newsreader-normal-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/archivo/archivo-normal-latin.woff2"
+          href="/fonts/civica-grotesk/civica-grotesk.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
         />
       </head>
-      <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <body>
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
@@ -114,17 +105,11 @@ export default function RootLayout({
               code until a reader explicitly allows it in the banner below.
               See src/lib/analytics/consent.ts. */}
           <AnalyticsConsentProvider>
-            <SiteHeader
-              searchSlot={<GlobalSearchWrapper />}
-              logoSlot={<CivicaLogo size={40} />}
-              logoSlotSmall={<CivicaLogo size={26} />}
-            />
+            <SiteHeader />
 
             {/* No tabIndex: a focusable <main> would take focus on every click
                 in the page, and the next Tab would jump back to its start. */}
-            <main id="main-content" style={{ flex: 1 }}>
-              {children}
-            </main>
+            <main id="main-content">{children}</main>
 
             <SiteFooter />
             <SourceDotNavigation />

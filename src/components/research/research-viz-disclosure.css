@@ -1,70 +1,69 @@
 @layer features {
   /* ─── Research visualization disclosure ──────────────────────────────── */
   .research-viz-disclosure {
-    margin-top: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-primary);
+    margin-top: var(--s-3);
+    padding: var(--s-3);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
   }
 
   .research-viz-disclosure__description {
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-muted);
+    margin: 0 0 var(--s-2);
+    color: var(--ink-3);
     font-size: var(--text-14);
-    line-height: var(--leading-relaxed);
+    line-height: var(--lead-text);
   }
 
   .research-viz-disclosure__facts {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--s-1);
     margin: 0;
     font-size: var(--text-13);
-    line-height: var(--leading-relaxed);
+    line-height: var(--lead-text);
   }
 
   .research-viz-disclosure__facts > div {
     display: grid;
     grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .research-viz-disclosure__facts dt {
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-3);
+    font-weight: var(--weight-label);
   }
 
   .research-viz-disclosure__facts dd {
     margin: 0;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .research-viz-disclosure__facts a,
   .research-viz-disclosure__table summary {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.16em;
   }
 
   .research-viz-disclosure__table {
-    margin-top: var(--space-3);
+    margin-top: var(--s-2);
   }
 
   .research-viz-disclosure__table summary {
     cursor: pointer;
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
   }
 
   .research-viz-disclosure__table .editorial-table-scroll {
-    margin-top: var(--space-3);
+    margin-top: var(--s-2);
   }
 
   @media (max-width: 640px) {
     .research-viz-disclosure__facts > div {
       grid-template-columns: 1fr;
-      gap: var(--space-1);
+      gap: var(--s-half);
     }
   }
 }

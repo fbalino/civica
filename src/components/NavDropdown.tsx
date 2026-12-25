@@ -26,24 +26,19 @@ export function NavDropdown({
   label,
   href,
   active,
-  panelId,
   panelLabel,
-  panelClassName,
   children,
 }: {
   label: string;
   href?: string;
   active: boolean;
-  panelId?: string;
   panelLabel: string;
-  panelClassName?: string;
   /** Panel content; call `close` when a link inside it is followed. */
   children: (close: () => void) => ReactNode;
 }) {
   const [openedBy, setOpenedBy] = useState<"hover" | "click" | null>(null);
   const open = openedBy !== null;
-  const generatedId = useId();
-  const id = panelId ?? generatedId;
+  const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -70,8 +65,6 @@ export function NavDropdown({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const tabClass = `tab-nav${active ? " tab-nav--active" : ""}`;
-
   return (
     <div
       ref={rootRef}
@@ -92,7 +85,8 @@ export function NavDropdown({
       {href ? (
         <IntentLink
           href={href}
-          className={`${tabClass} nav-dropdown-link`}
+          className="nav-link"
+          aria-current={active ? "true" : undefined}
           onClick={close}
         >
           {label}
@@ -101,7 +95,8 @@ export function NavDropdown({
       <button
         ref={buttonRef}
         type="button"
-        className={href ? "nav-dropdown-toggle" : `${tabClass} nav-dropdown-trigger`}
+        className={href ? "nav-dropdown-toggle" : "nav-dropdown-trigger"}
+        aria-current={!href && active ? "true" : undefined}
         aria-label={href ? `${label} menu` : undefined}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -119,7 +114,7 @@ export function NavDropdown({
       {open ? (
         <div
           id={id}
-          className={`nav-dropdown-menu${panelClassName ? ` ${panelClassName}` : ""}`}
+          className="nav-dropdown-menu"
           role="group"
           aria-label={panelLabel}
         >

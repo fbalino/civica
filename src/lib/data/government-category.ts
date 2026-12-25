@@ -20,7 +20,7 @@ export interface GovernmentCategory {
 const OTHER: GovernmentCategory = {
   key: "other",
   label: "Other",
-  color: "var(--gov-other)",
+  color: "var(--form-other)",
 };
 
 // Order matters: more specific patterns must come first so a string like
@@ -31,7 +31,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "semi-presidential",
       label: "Semi-presidential",
-      color: "var(--gov-semi)",
+      color: "var(--form-semi)",
     },
   },
   {
@@ -39,7 +39,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "constitutional-monarchy",
       label: "Constitutional monarchy",
-      color: "var(--gov-parl)",
+      color: "var(--form-parl)",
     },
   },
   {
@@ -47,7 +47,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "absolute-monarchy",
       label: "Absolute monarchy",
-      color: "var(--gov-abs)",
+      color: "var(--form-abs)",
     },
   },
   {
@@ -59,7 +59,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "theocratic",
       label: "Theocratic",
-      color: "var(--gov-theo)",
+      color: "var(--form-theo)",
     },
   },
   {
@@ -67,7 +67,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "communist",
       label: "Communist",
-      color: "var(--color-status-danger)",
+      color: "var(--status-danger)",
     },
   },
   {
@@ -75,7 +75,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "military",
       label: "Military",
-      color: "var(--gov-mil)",
+      color: "var(--form-mil)",
     },
   },
   {
@@ -83,7 +83,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "one-party",
       label: "One-party",
-      color: "var(--gov-one)",
+      color: "var(--form-one)",
     },
   },
   {
@@ -95,7 +95,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "parliamentary",
       label: "Parliamentary",
-      color: "var(--gov-parl)",
+      color: "var(--form-parl)",
     },
   },
   {
@@ -109,7 +109,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "federal",
       label: "Federal",
-      color: "var(--gov-parl)",
+      color: "var(--form-parl)",
     },
   },
   {
@@ -117,7 +117,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "parliamentary",
       label: "Parliamentary",
-      color: "var(--gov-parl)",
+      color: "var(--form-parl)",
     },
   },
   {
@@ -125,7 +125,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "presidential",
       label: "Presidential",
-      color: "var(--gov-pres)",
+      color: "var(--form-pres)",
     },
   },
   {
@@ -133,7 +133,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "presidential",
       label: "Republic",
-      color: "var(--gov-pres)",
+      color: "var(--form-pres)",
     },
   },
 ];

@@ -26,7 +26,7 @@ function chamber(
       id: `${id}-party-${index}`,
       name,
       seats,
-      color: "var(--color-accent)",
+      color: "var(--ink-1)",
     })),
   };
 }

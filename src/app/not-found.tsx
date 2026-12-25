@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
-import { HeroReveal, HeroRevealItem } from "@/components/motion/Reveal";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import "@/app/styles/routes/not-found.css";
 
@@ -67,34 +66,33 @@ function CompassEngraving() {
 // directory on first use instead of carrying a country list.
 export default function NotFound() {
   return (
-    <HeroReveal as="div" className="editorial-page not-found">
-      <HeroRevealItem>
+    <div className="editorial-page not-found">
+      <div>
         <CompassEngraving />
-      </HeroRevealItem>
+      </div>
 
-      <HeroRevealItem as="p" className="editorial-eyebrow not-found__eyebrow">
+      <p className="editorial-eyebrow not-found__eyebrow">
         Error 404 · Terra incognita
-      </HeroRevealItem>
+      </p>
 
-      <HeroRevealItem as="h1" className="not-found__title">
+      <h1 className="not-found__title">
         This page is off the map.
-      </HeroRevealItem>
+      </h1>
 
-      <HeroRevealItem as="p" className="not-found__dek">
+      <p className="not-found__dek">
         This address isn&rsquo;t in the atlas. It may have moved when routes
         were consolidated, or never existed.
-      </HeroRevealItem>
+      </p>
 
-      <HeroRevealItem className="not-found__search">
+      <div className="not-found__search">
         <CountrySearchCombobox
           countryPathPrefix="/country"
           placeholder="Find a country…"
           ariaLabel="Find a country"
         />
-      </HeroRevealItem>
+      </div>
 
-      <HeroRevealItem
-        as="section"
+      <section
         className="not-found__destinations"
         aria-labelledby="not-found-destinations"
       >
@@ -118,11 +116,11 @@ export default function NotFound() {
             </li>
           ))}
         </ul>
-      </HeroRevealItem>
+      </section>
 
-      <HeroRevealItem as="p" className="not-found__note">
+      <p className="not-found__note">
         Convinced this page should exist? <Link href="/contact">Tell us.</Link>
-      </HeroRevealItem>
-    </HeroReveal>
+      </p>
+    </div>
   );
 }

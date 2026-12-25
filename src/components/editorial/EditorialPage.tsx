@@ -9,10 +9,10 @@ interface EditorialPageProps {
   /**
    * Layout width. Maps to the global modifier classes defined in
    * `src/app/styles/shells.css`:
-   *   narrow → --width-page-reading (short-form editorial / blog posts)
-   *   wide   → --width-page-wide (changelog/list surfaces)
-   *   full   → --width-page-standard (atlas-scale layouts, no sidebar)
-   *   reference → --width-reference-content + gutters (multi-pane references)
+   *   narrow → --width-text (short-form editorial / blog posts)
+   *   wide   → --page (changelog/list surfaces)
+   *   full   → --page (atlas-scale layouts, no sidebar)
+   *   reference → --page + gutters (multi-pane references)
    *
    * IMPORTANT — read DESIGN.md before picking a width. Methodology
    * pages do NOT use any of these widths; they use

@@ -1,595 +1,394 @@
-/* ============================================================
-   Page heading (inner pages — responsive)
-   ============================================================ */
-.page-heading {
-  font-family: var(--font-heading);
-  font-size: var(--text-44);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--tracking-tight);
-  margin: 0 0 var(--space-3);
-  color: var(--color-text-primary);
+/* ── The page ───────────────────────────────────────────────────────
+   Every page sits on one 1440 grid with one margin, so its left edge lines up
+   with the header and the footer. Running text keeps a readable measure inside
+   that grid; tables and figures may use all of it. */
+.page,
+.editorial-page,
+.editorial-tool-page,
+.methodology-layout {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: var(--s-6) var(--margin) 0;
 }
 
-@media (max-width: 640px) {
-  .page-heading {
-    font-size: var(--text-32);
+/* Short pages of prose: the whole column keeps the measure. */
+.editorial-page--text > * {
+  max-width: var(--width-text);
+}
+
+/* ── The heading of a page ──────────────────────────────────────────
+   <PageHeader>: a statement, and beside it either the sentence that explains
+   it or a framed plate. */
+.page-header {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: var(--s-6) var(--margin) var(--s-10);
+}
+
+.page-header__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-6) var(--s-10);
+  align-items: end;
+  padding-top: var(--s-6);
+}
+
+.page-header--plate > .page-header__grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--plate));
+}
+
+.page-header--plate .page-header__text {
+  display: grid;
+  gap: var(--s-6);
+  align-self: end;
+}
+
+.page-header__title {
+  margin: 0;
+  font-size: var(--text-56);
+  font-weight: var(--weight-head);
+  line-height: 1;
+  letter-spacing: var(--track-display);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.page-header__title--display {
+  font-size: var(--text-88);
+}
+
+.page-header__lede {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-18);
+  line-height: var(--lead-small);
+}
+
+.page-header__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  margin-top: var(--s-8);
+}
+
+.page-header__tools > .country-search {
+  max-width: 28rem;
+}
+
+/* ── A framed picture with its caption ──────────────────────────────── */
+.plate {
+  margin: 0;
+  min-width: 0;
+}
+
+.plate__frame {
+  display: block;
+  padding: var(--s-2);
+  border: var(--hair) solid var(--ink-1);
+  background: var(--surface-raised);
+}
+
+.plate__picture {
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  object-fit: cover;
+}
+
+.plate__caption {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--text-13);
+  line-height: var(--lead-small);
+}
+
+@media (max-width: 960px) {
+  .page-header__grid,
+  .page-header--plate > .page-header__grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .page-header .plate {
+    max-width: var(--plate);
   }
 }
 
-/* ── Page container ─────────────────────────────────────────────── */
-.editorial-page {
-  max-width: var(--width-page-reading);
+/* ── The strip that stays ───────────────────────────────────────────
+   <SectionNav>: the sections of this page, at the top edge once the header has
+   scrolled away. More of it than fits slides under a faded edge. */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-rule);
+  border-bottom: var(--hair) solid var(--rule-hair);
+  background: var(--surface-page);
+}
+
+/* Tabs that lead to other pages stay with the heading above them. */
+.section-nav--static {
+  position: static;
+}
+
+.section-nav__track {
+  display: flex;
+  gap: var(--s-6);
+  max-width: var(--page);
   margin: 0 auto;
-  padding: 60px var(--space-6) 80px;
-  color: var(--color-text-primary);
+  padding: 0 var(--margin);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.editorial-page--wide  { max-width: var(--width-page-wide); }
-
-.editorial-page--full  { max-width: var(--width-page-standard); }
-
-.editorial-page--reference { max-width: var(--width-reference-shell); }
-
-@media (max-width: 480px) {
-  .editorial-page { padding: 40px 18px 60px; }
+.section-nav[data-hidden-after] > .section-nav__track {
+  mask-image: linear-gradient(to left, transparent, black var(--s-16));
 }
 
-/* ── Page header (title + subtitle + meta) ──────────────────────── */
+.section-nav[data-hidden-before] > .section-nav__track {
+  mask-image: linear-gradient(to right, transparent, black var(--s-16));
+}
+
+.section-nav[data-hidden-before][data-hidden-after] > .section-nav__track {
+  mask-image: linear-gradient(to right, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
+}
+
+.section-nav a {
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.section-nav a:is(:hover, [aria-current]) {
+  color: var(--ink-1);
+}
+
+.section-nav a[aria-current] {
+  box-shadow: inset 0 calc(-1 * var(--stroke)) var(--ink-1);
+}
+
+.section-nav a:focus-visible {
+  outline-offset: calc(-1 * var(--stroke));
+}
+
+/* ── Titles and lines above the text ────────────────────────────────── */
 .editorial-header {
-  margin-bottom: 28px; /* 28px — no exact token; between --space-6(24) and --space-7(32) */
+  margin-bottom: var(--s-8);
 }
 
+.page-heading,
 .editorial-page-title,
+.editorial-tool-title,
 .editorial-page h1 {
-  font-family: var(--font-heading);
+  margin: var(--s-6) 0 var(--s-4);
   font-size: var(--text-56);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--tracking-tighter);
-  line-height: 1.02;
-  margin: 0 0 var(--space-4);
-  color: var(--color-text-primary);
+  line-height: 1;
+  letter-spacing: var(--track-display);
+  overflow-wrap: break-word;
 }
 
-@media (max-width: 480px) {
-  .editorial-page-title,
-  .editorial-page h1 { font-size: var(--text-32); }
-}
-
-.editorial-page-subtitle {
-  font-family: var(--font-heading);
-  font-size: var(--text-20);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: -0.01em; /* -0.01em — no exact token; between --tracking-snug(-0.02) and --tracking-normal(0) */
-  color: var(--color-text-secondary);
-  margin: 0 0 28px; /* 28px — no exact token */
-  line-height: 1.4;
-  max-width: 640px;
+.editorial-page-subtitle,
+.editorial-tool-dek {
+  max-width: 52ch;
+  margin: 0 0 var(--s-6);
+  color: var(--ink-2);
+  font-size: var(--text-18);
+  line-height: var(--lead-small);
 }
 
 .editorial-meta,
 .editorial-page-meta {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-13);
-  letter-spacing: var(--tracking-wide);
-  color: var(--color-text-muted);
-  margin: 0 0 28px; /* 28px — no exact token */
   display: flex;
-  gap: var(--space-4);
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--s-1) var(--s-4);
+  margin: 0 0 var(--s-8);
+  color: var(--ink-3);
+  font-size: var(--text-13);
 }
 
-/* ── Compact tool header (analytical explorer views) ────────────────
- *   For interactive tool pages (e.g. /civica-conditions) that need a
- *   real editorial header — eyebrow → title → dek — but NOT the tall
- *   full-bleed engraving hero. Smaller title than .editorial-page-title
- *   so the controls/chart sit high on the page. Composes the shared
- *   .editorial-eyebrow + .editorial-breadcrumbs for the eyebrow/crumb. */
-.editorial-tool-page {
-  max-width: var(--width-page-standard);
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-6) 80px; /* 80px — no exact token */
-  color: var(--color-text-primary);
-}
-
-@media (max-width: 480px) {
-  .editorial-tool-page { padding: var(--space-7) 18px 60px; }
-}
-
-.editorial-tool-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-44);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-4);
-}
-
-@media (max-width: 480px) {
-  .editorial-tool-title { font-size: var(--text-32); }
-}
-
-.editorial-tool-dek {
-  font-family: var(--font-body);
-  font-size: var(--text-16);
-  color: var(--color-text-secondary);
-  line-height: var(--leading-relaxed);
-  max-width: 680px; /* 680px — reading measure, no token */
-  margin: 0 0 var(--space-8);
-}
-
-.editorial-page :is(p, li, td, .editorial-tool-dek) a,
-.editorial-tool-page :is(p, li, td, .editorial-tool-dek) a,
-.editorial-footer-nav a,
-.methodology-content :is(p, li, td) a {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
-}
-
-/* ── Content sections ───────────────────────────────────────────── */
+/* ── Sections of text ───────────────────────────────────────────────── */
 .editorial-section {
-  margin-top: 36px; /* 36px — no exact token; between --space-7(32) and --space-8(48) */
+  margin-top: var(--s-12);
 }
 
 .editorial-section h2 {
-  font-family: var(--font-heading);
-  font-size: var(--text-26);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--tracking-snug);
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--s-4);
+  font-size: var(--text-28);
+  letter-spacing: var(--track-head);
 }
 
 .editorial-section h3 {
-  font-family: var(--font-heading);
+  margin: var(--s-8) 0 var(--s-2);
   font-size: var(--text-18);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-primary);
-  margin: var(--space-6) 0 var(--space-3);
 }
 
-.editorial-section p {
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  line-height: 1.7;
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--space-4);
+.editorial-section :is(p, ul, ol, dl) {
+  max-width: var(--width-text);
+  margin: 0 0 var(--s-4);
+  color: var(--ink-2);
 }
 
-.editorial-section ul,
+.editorial-section :is(ul, ol) {
+  padding-inline-start: var(--s-5);
+}
+
+.editorial-section ul {
+  list-style: disc;
+}
+
 .editorial-section ol {
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  line-height: 1.7;
-  color: var(--color-text-secondary);
-  padding-left: 22px; /* 22px — no exact token */
-  margin: 0 0 var(--space-4);
+  list-style: decimal;
 }
 
 .editorial-section li {
-  margin-bottom: 6px; /* 6px — no exact token; between --space-2(4) and --space-3(8) */
+  margin-bottom: var(--s-2);
 }
 
 .editorial-section strong {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
+  color: var(--ink-1);
+  font-weight: var(--weight-head);
 }
 
-/* Prose links only — .btn anchors keep the button component's own colors.
-   Without the :not(.btn) guard this class+type selector outspecifies
-   .btn--primary and recolors button text to the accent (red-on-navy). */
 .editorial-section a:not(.btn) {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
-}
-
-.editorial-section a:not(.btn):hover {
-  color: var(--color-accent);
+  color: var(--ink-1);
 }
 
 .editorial-section code {
+  padding: 1px var(--s-1);
+  background: var(--surface-sunken);
   font-family: var(--font-code);
   font-size: var(--text-14);
-  background: var(--color-surface-secondary);
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
 }
 
-/* ── Footer nav (link row at the bottom of an editorial page) ───── */
+.editorial-section-header,
+.editorial-results-header-block {
+  margin-bottom: var(--s-6);
+}
+
+.editorial-section-header h2,
+.editorial-results-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-28);
+  letter-spacing: var(--track-head);
+}
+
+.editorial-section-header p,
+.editorial-results-dek {
+  max-width: var(--width-text);
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* The links that lead on from the end of a page */
 .editorial-footer-nav {
-  margin-top: 56px; /* 56px — no exact token; between --space-8(48) and --space-9(64) */
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border-default);
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--text-13);
-  color: var(--color-text-secondary);
   display: flex;
-  gap: var(--space-6);
   flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  margin-top: var(--s-16);
+  padding-top: var(--s-4);
+  border-top: var(--hair) solid var(--rule-hair);
+  font-size: var(--text-14);
 }
 
-.editorial-footer-nav a {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
+/* ── Documents: contents on the left, text on the right ─────────────── */
+.methodology-layout {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--s-6) var(--s-16);
 }
 
-.editorial-footer-nav a:hover {
-  text-decoration: underline;
+.methodology-content {
+  min-width: 0;
 }
 
-/* ── Shared reader sidebar + country jump search ───────────────── */
+.methodology-content > .editorial-page {
+  max-width: none;
+  padding: 0;
+}
+
+.methodology-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100dvh;
+  padding-block: var(--s-4) var(--s-8);
+  overflow-y: auto;
+}
+
 .reader-sidebar {
   min-width: 0;
 }
 
 .reader-sidebar > .country-search {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--s-4);
 }
 
 .reader-sidebar-title {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wider);
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--space-4);
-  font-weight: var(--font-weight-regular);
+  margin: 0 0 var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--text-13);
 }
 
 .reader-sidebar-list {
-  list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  border-top: var(--hair) solid var(--ink-1);
+  list-style: none;
 }
 
 .reader-sidebar-link {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-left: 2px solid transparent;
-  color: var(--color-text-secondary);
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  line-height: var(--leading-normal);
+  display: block;
+  padding: var(--s-2) 0;
+  border-bottom: var(--hair) solid var(--rule-hair);
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  line-height: var(--lead-snug);
   text-decoration: none;
 }
 
 .reader-sidebar-link:hover {
-  color: var(--color-text-primary);
+  color: var(--ink-1);
 }
 
 .reader-sidebar-link.is-active {
-  border-left-color: var(--color-text-primary);
-  color: var(--color-text-primary);
-  background: color-mix(in oklab, var(--color-text-primary) 4%, transparent);
-  font-weight: var(--font-weight-medium);
-}
-
-.reader-sidebar-link.is-active .reader-sidebar-num {
-  color: var(--color-text-primary);
-}
-
-.reader-sidebar-num {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  color: var(--color-text-secondary);
-  align-self: center;
-  min-width: 20px;
-}
-
-.reader-sidebar-text {
-  min-width: 0;
-}
-
-/* ── Methodology pages: 1200px shell + left section rail ───────────
- *
- * Methodology pages are product documentation, not narrow essays. The
- * 1200px shell gives the left "On this page" rail room while keeping
- * the article column readable. The rail intentionally omits the country
- * search input used on factbook pages.
- */
-.methodology-layout {
-  max-width: var(--width-page-standard);
-  margin: 0 auto;
-  padding: 0 var(--spacing-page-x);
-  display: grid;
-  grid-template-columns: var(--width-document-rail) minmax(0, 1fr);
-  gap: var(--space-9);
-  color: var(--color-text-primary);
-  overflow-x: clip;
-}
-
-.methodology-sidebar {
-  position: sticky;
-  top: 80px; /* 80px — no exact token; consider calc(var(--header-height) + var(--space-6)) in future */
-  align-self: start;
-  padding: 60px 0 40px; /* 60px/40px — no exact tokens */
-}
-
-.methodology-content {
-  width: 100%;
-  max-width: var(--width-document-body);
-  min-width: 0;
-  padding: 60px 0 80px; /* 60px/80px — no exact tokens */
-}
-
-.methodology-content--wide {
-  max-width: none;
-}
-
-.methodology-content > .editorial-page {
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
+  color: var(--ink-1);
+  font-weight: var(--weight-head);
+  box-shadow: inset 0 calc(-1 * var(--stroke)) var(--ink-1);
 }
 
 @media (max-width: 960px) {
   .methodology-layout {
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding: 0 20px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The contents fold into one sliding row, the same strip as elsewhere. */
   .methodology-sidebar {
     position: static;
-    padding: var(--space-7) 0 0;
-  }
-
-  .methodology-content {
-    max-width: none;
-    padding: var(--space-7) 0 70px; /* 70px — no exact token */
+    max-height: none;
+    padding: 0;
+    overflow: visible;
   }
 
   .methodology-sidebar .reader-sidebar-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--s-6);
+    border-top: 0;
+    border-bottom: var(--hair) solid var(--rule-hair);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .methodology-sidebar .reader-sidebar-link {
-    padding: var(--space-2) 10px; /* 10px — no exact token */
-    border-left: 0;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-  }
-}
-
-/* ── Section header (companion to <SectionHeader>) ──────────────── */
-.editorial-section-header,
-.editorial-results-header-block {
-  margin-bottom: var(--space-5);
-}
-
-.editorial-section-header h2,
-.editorial-results-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-22);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: -0.01em; /* -0.01em — no exact token */
-  color: var(--color-text-primary);
-  margin: 0 0 6px; /* 6px — no exact token */
-}
-
-.editorial-section-header p,
-.editorial-results-dek {
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  color: var(--color-text-secondary);
-  margin: 0 0 20px; /* 20px — no exact token; between --space-5(16) and --space-6(24) */
-}
-
-@media (max-width: 640px) {
-  .editorial-page-title { font-size: var(--text-36); }
-}
-
-/* === /factbook landing — Option C (typeahead + almanac index) ============
-   Full-bleed engraving hero (homepage idiom) with a centered typeahead and
-   region quick-filter chips, over a dense alphabetical almanac index. Token-
-   only; soft hairlines + soft shadows; works light + dark. */
-.factbook-landing {
-  color: var(--color-text-primary);
-}
-
-/* ── Full-bleed hero ──
-   Own class (NOT .factbook-hero — that's the country-page masthead, which sets
-   max-width:1280px + display:grid and would cap this full-bleed band). */
-.factbook-landing-hero {
-  position: relative;
-  overflow: hidden;
-  /* Match the homepage hero: full-bleed band, content vertically centered,
-     shared --hero-height so every hero section reads the same. */
-  display: flex;
-  align-items: center;
-  min-height: var(--hero-height);
-  max-width: none;
-  /* Break out of any centered page container to the viewport edges. */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  border-bottom: 1px solid var(--color-border-default);
-}
-
-.factbook-hero-art {
-  position: absolute;
-  /* Parallax over-scan (see .home-hero-art-img): 20% taller, pulled up 10% so
-     the translateY never reveals a blank edge under overflow:hidden. */
-  inset: -10% 0;
-  width: 100%;
-  height: 120%;
-  object-fit: cover;
-  object-position: var(--position-page-hero-art);
-  background-size: cover;
-  background-position: var(--position-page-hero-art);
-  opacity: 0.85;
-  z-index: 0;
-  will-change: transform;
-}
-
-[data-theme="dark"] .factbook-hero-art:not(.theme-engraving-light):not(.theme-engraving-dark):not(.civica-themed-image) {
-  opacity: 0.42;
-  filter: invert(1) hue-rotate(180deg) brightness(1.04);
-}
-
-[data-theme="dark"] .factbook-hero-art.theme-engraving-dark {
-  opacity: 0.72;
-}
-
-.factbook-hero-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* Multi-stop eased left-protecting wash over editorial artwork. */
-  background: linear-gradient(
-    to right,
-    var(--color-surface-primary) 0%,
-    color-mix(in oklab, var(--color-surface-primary) 90%, transparent) 22%,
-    color-mix(in oklab, var(--color-surface-primary) 68%, transparent) 40%,
-    color-mix(in oklab, var(--color-surface-primary) 28%, transparent) 60%,
-    color-mix(in oklab, var(--color-surface-primary) 6%, transparent) 78%,
-    transparent 92%
-  );
-}
-
-.factbook-hero-inner {
-  position: relative;
-  z-index: 2;
-  /* Left-aligned content (homepage idiom) aligned to the index container below;
-     the engraving's landmark falls on the right, so left content balances it. */
-  max-width: var(--width-page-standard);
-  margin: 0 auto;
-  padding: var(--space-9) var(--space-6) var(--space-8);
-  text-align: left;
-}
-
-.factbook-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-accent);
-  margin-bottom: var(--space-5);
-}
-
-.factbook-hero-eyebrow::before,
-.factbook-hero-eyebrow::after {
-  content: "";
-  width: 26px;
-  height: 1px;
-  background: var(--color-accent);
-  opacity: 0.5;
-}
-
-.factbook-hero-title {
-  font-family: var(--font-heading);
-  font-size: clamp(var(--text-36), 6vw, var(--text-56));
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  font-weight: var(--font-weight-light);
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-4);
-}
-
-.factbook-hero-dek {
-  font-family: var(--font-body);
-  font-size: var(--text-18);
-  line-height: var(--leading-normal);
-  color: var(--color-text-secondary);
-  max-width: 38rem;
-  margin: 0 0 var(--space-6);
-}
-
-.page-hero-art-disclosure {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  color: var(--color-text-muted);
-}
-
-.page-hero-art-disclosure a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
-
-.page-hero-art-disclosure a:hover,
-.page-hero-art-disclosure a:focus-visible {
-  color: var(--color-accent);
-}
-
-/* Left-aligned canonical combobox inside the hero. */
-.factbook-hero-search {
-  max-width: 34rem;
-  margin: 0;
-  text-align: left;
-}
-
-/* ── Region quick-filter chips ── */
-.factbook-hero-chips {
-  display: flex;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-6);
-}
-
-/* The /country landing keeps its original centered browse composition while
-   other PageHero consumers retain the canonical left-aligned engraving layout. */
-.factbook-landing-hero--centered .factbook-hero-scrim {
-  background: radial-gradient(
-    115% 85% at 50% 34%,
-    color-mix(in oklab, var(--color-surface-primary) 56%, transparent) 0%,
-    color-mix(in oklab, var(--color-surface-primary) 36%, transparent) 46%,
-    color-mix(in oklab, var(--color-surface-primary) 74%, transparent) 78%,
-    var(--color-surface-primary) 100%
-  );
-}
-
-.factbook-landing-hero--centered .factbook-hero-inner {
-  text-align: center;
-}
-
-.factbook-landing-hero--centered .factbook-hero-dek {
-  margin-inline: auto;
-}
-
-.factbook-landing-hero--centered .factbook-hero-search {
-  margin-inline: auto;
-}
-
-.factbook-landing-hero--centered .factbook-hero-chips {
-  justify-content: center;
-}
-
-@media (max-width: 768px) {
-  /* Mobile: let the hero size to its content (matches the homepage hero). */
-  .factbook-landing-hero { min-height: auto; }
-  .factbook-hero-inner { padding: var(--space-8) var(--space-5) var(--space-7); }
-  /* Keep the landing H1 inside the viewport on the narrowest phones —
-     wrap long/unbreakable strings and hold the clamp at its small end so the
-     title can never push past the right gutter. */
-  .factbook-hero-title {
-    font-size: clamp(var(--text-32), 7vw, var(--text-44));
-    overflow-wrap: break-word;
-    hyphens: auto;
+    padding-block: var(--s-3);
+    border-bottom: 0;
+    white-space: nowrap;
   }
 }

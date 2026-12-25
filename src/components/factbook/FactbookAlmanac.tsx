@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import {
   AlmanacFilters,
   EMPTY_FILTER_STATE,
@@ -14,7 +14,6 @@ import {
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 /** One country row as fed to the almanac. */
 export interface FactbookAlmanacCountry {
@@ -263,29 +262,23 @@ export function FactbookAlmanac({
   return (
     <div className="factbook-landing">
       {/* ── Canonical full-bleed PageHero with centered browse composition ── */}
-      <PageHero
-        className="factbook-landing-hero--centered"
-        eyebrow="Countries & areas"
-        title="Every country and area, in full."
+      <PageHeader
         titleId="factbook-hero-title"
+        title="Every country and area, in full"
         description={
           <>
             Start typing &mdash; or browse the complete index below. Every entry
             is sourced, structured, and ready to cite.
           </>
         }
-        engraving={pageHeroArt("countries")}
-        search={
-          <CountrySearchCombobox
+      >
+        <CountrySearchCombobox
             countries={searchOptions}
             countryPathPrefix="/country"
             placeholder="Search any country or area&hellip;"
             ariaLabel="Search countries and areas"
           />
-        }
-        chipsAriaLabel="Filter by region"
-        chips={
-          <>
+        <div className="chip-row" role="group" aria-label="Filter by region">
             {REGIONS.map((r) => {
               const active =
                 r.key === "all" ? regions.size === 0 : regions.has(r.key);
@@ -315,18 +308,15 @@ export function FactbookAlmanac({
                 </button>
               );
             })}
-          </>
-        }
-      >
+          </div>
         {/* Advanced filters live WITH the region chips (owner direction):
             dropdown pills right under the hero chips, selections as
-            removable pills. The almanac sub-line is the live match count. */}
-        <AlmanacFilters
+            removable pills. The almanac sub-line is the live match count. */}<AlmanacFilters
           filters={filters}
           onToggle={toggleFilter}
           onClear={clearFilters}
         />
-      </PageHero>
+      </PageHeader>
 
       {/* ── Almanac index ── */}
       <div className="factbook-almanac">

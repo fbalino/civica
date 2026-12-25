@@ -3,7 +3,7 @@
   .home {
     max-width: 1520px;
     margin: 0 auto;
-    padding: 0 var(--spacing-page-x) var(--space-9);
+    padding: 0 var(--margin) var(--s-16);
   }
 
   /* Hero */
@@ -15,9 +15,9 @@
     width: 100vw;
     margin-left: calc(50% - 50vw);
     margin-top: 0;
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--s-8);
     min-height: var(--hero-height);
-    padding: var(--space-8) 0;
+    padding: var(--s-12) 0;
     overflow: hidden;
   }
 
@@ -37,9 +37,9 @@
     will-change: transform;
   }
 
-  [data-theme="dark"] .home-hero-art-img:not(.theme-engraving-light):not(.theme-engraving-dark):not(.civica-themed-image),
-  [data-theme="dark"] .home-engraving img:not(.theme-engraving-light):not(.theme-engraving-dark):not(.civica-themed-image),
-  [data-theme="dark"] .country-card-img:not(.theme-engraving-light):not(.theme-engraving-dark):not(.civica-themed-image) {
+  [data-theme="dark"] .home-hero-art-img:not(.theme-light-only):not(.theme-dark-only):not(.civica-themed-image),
+  [data-theme="dark"] .home-engraving img:not(.theme-light-only):not(.theme-dark-only):not(.civica-themed-image),
+  [data-theme="dark"] .country-card-img:not(.theme-light-only):not(.theme-dark-only):not(.civica-themed-image) {
     filter: invert(1) hue-rotate(180deg) brightness(1.04);
   }
 
@@ -49,12 +49,12 @@
     inset: 0;
     background: linear-gradient(
       to right,
-      var(--color-surface-primary) 0%,
-      var(--color-surface-primary) 18%,
-      color-mix(in oklab, var(--color-surface-primary) 92%, transparent) 30%,
-      color-mix(in oklab, var(--color-surface-primary) 68%, transparent) 44%,
-      color-mix(in oklab, var(--color-surface-primary) 28%, transparent) 58%,
-      color-mix(in oklab, var(--color-surface-primary) 8%, transparent) 70%,
+      var(--surface-page) 0%,
+      var(--surface-page) 18%,
+      color-mix(in oklab, var(--surface-page) 92%, transparent) 30%,
+      color-mix(in oklab, var(--surface-page) 68%, transparent) 44%,
+      color-mix(in oklab, var(--surface-page) 28%, transparent) 58%,
+      color-mix(in oklab, var(--surface-page) 8%, transparent) 70%,
       transparent 82%
     );
     z-index: 1;
@@ -66,7 +66,7 @@
     width: 100%;
     max-width: 1520px;
     margin: 0 auto;
-    padding: 0 var(--spacing-page-x);
+    padding: 0 var(--margin);
   }
 
   .home-hero-main {
@@ -74,21 +74,19 @@
   }
 
   .home-hero-title {
-    font-family: var(--font-heading);
-    font-size: clamp(var(--text-44), 6vw, var(--text-64));
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
-    font-weight: var(--font-weight-light);
-    color: var(--color-text-primary);
+    font-size: clamp(var(--text-40), 6vw, var(--text-56));
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-display);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
     margin: 0;
   }
 
   .home-hero-dek {
-    font-family: var(--font-body);
-    font-size: var(--text-20);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
-    margin: var(--space-5) 0 var(--space-6);
+    font-size: var(--text-18);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
+    margin: var(--s-4) 0 var(--s-6);
     max-width: 34ch;
   }
 
@@ -98,38 +96,33 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--space-4) var(--space-7);
-    margin-top: var(--space-7);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-border-default);
+    gap: var(--s-3) var(--s-8);
+    margin-top: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--rule-hair);
   }
 
-  .home-stat { display: flex; flex-direction: column; gap: var(--space-2); }
+  .home-stat { display: flex; flex-direction: column; gap: var(--s-1); }
 
   .home-stat-value {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
     line-height: 1;
   }
 
   .home-stat-label {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     white-space: nowrap;
   }
 
   /* One quiet posture line beside the count — plain sentence case, no badges. */
   .home-stats-note {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
     max-width: 30ch;
   }
 
@@ -137,60 +130,54 @@
   .home-feature {
     display: grid;
     grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: var(--space-7);
+    gap: var(--s-8);
     align-items: start;
-    padding: var(--space-8) 0;
-    border-top: 1px solid var(--color-border-default);
+    padding: var(--s-12) 0;
+    border-top: 1px solid var(--rule-hair);
   }
 
   .home-feature-num {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    color: var(--color-accent);
-    font-weight: var(--font-weight-medium);
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
     line-height: 1;
   }
 
   .home-eyebrow {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-primary);
-    margin-bottom: var(--space-3);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    margin-bottom: var(--s-2);
   }
 
   .home-feature-title {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
-    line-height: var(--leading-snug);
-    letter-spacing: var(--tracking-snug);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-4);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
+    margin: 0 0 var(--s-3);
   }
 
   .home-feature-desc {
-    font-family: var(--font-body);
     font-size: var(--text-16);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
-    margin: 0 0 var(--space-5);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
+    margin: 0 0 var(--s-4);
     max-width: 46ch;
   }
 
   [data-theme="dark"] .home-feature-num,
   [data-theme="dark"] .home-feature-desc {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .home-feature .btn--text {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     text-decoration: underline;
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--rule-mid);
     text-decoration-thickness: 1px;
-    text-underline-offset: var(--space-1);
+    text-underline-offset: var(--s-half);
   }
   .home-feature-visual-slot {
     min-width: 0;
@@ -198,11 +185,9 @@
 
   /* Feature visual card */
   .home-feature-visual {
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-secondary);
-    box-shadow: var(--shadow-hard);
-    padding: var(--space-6);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-raised);
+    padding: var(--s-6);
   }
 
   .home-engraving {
@@ -221,19 +206,18 @@
     object-position: center;
     background-size: cover;
     background-position: center;
-    border-radius: var(--radius-md);
     opacity: 1;
   }
 
   @media (max-width: 960px) {
-    .home-hero { min-height: auto; padding: var(--space-7) 0; background-position: 72% center; }
+    .home-hero { min-height: auto; padding: var(--s-8) 0; background-position: 72% center; }
     .home-hero::before {
       background: linear-gradient(
         to right,
-        var(--color-surface-primary) 0%,
-        color-mix(in oklab, var(--color-surface-primary) 88%, transparent) 45%,
-        color-mix(in oklab, var(--color-surface-primary) 64%, transparent) 78%,
-        color-mix(in oklab, var(--color-surface-primary) 42%, transparent) 100%
+        var(--surface-page) 0%,
+        color-mix(in oklab, var(--surface-page) 88%, transparent) 45%,
+        color-mix(in oklab, var(--surface-page) 64%, transparent) 78%,
+        color-mix(in oklab, var(--surface-page) 42%, transparent) 100%
       );
     }
     .home-hero-main { max-width: none; }
@@ -243,7 +227,7 @@
   }
 
   @media (max-width: 640px) {
-    .home-feature { grid-template-columns: 1fr; gap: var(--space-5); }
+    .home-feature { grid-template-columns: 1fr; gap: var(--s-4); }
     .home-feature-num { font-size: var(--text-22); }
   }
 
@@ -255,25 +239,22 @@
   .country-card {
     display: flex;
     flex-direction: column;
-    background: var(--color-surface-secondary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hard);
+    background: var(--surface-raised);
+    border: 1px solid var(--rule-hair);
     overflow: hidden;
-    font-family: var(--font-body);
   }
 
   .country-card-body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding: var(--space-6);
+    gap: var(--s-4);
+    padding: var(--s-6);
   }
 
   .country-card-header {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .country-card-flag {
@@ -286,67 +267,63 @@
   .country-card-titles {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--s-half);
     min-width: 0;
     flex: 1;
   }
 
   .country-card-name {
-    font-family: var(--font-heading);
-    font-size: var(--text-24);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-text-primary);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
     margin: 0;
   }
 
   .country-card-native {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
-    line-height: var(--leading-snug);
+    color: var(--ink-3);
+    line-height: var(--lead-snug);
     margin: 0;
   }
 
   .country-card-chip {
-    margin-top: var(--space-2);
+    margin-top: var(--s-1);
   }
 
   .country-card-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-4);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--color-border-subtle);
+    gap: var(--s-4) var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .country-card-stat {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
     min-width: 0;
   }
 
   .country-card-stat-label {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    line-height: var(--leading-none);
+    color: var(--ink-3);
+    line-height: var(--lead-head);
   }
 
   .country-card-stat-value {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    line-height: var(--leading-none);
+    font-size: var(--text-16);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    line-height: var(--lead-head);
     font-variant-numeric: tabular-nums;
   }
 
   .country-card-img-wrap {
-    background: var(--color-surface-secondary);
-    border-top: 1px solid var(--color-border-default);
+    background: var(--surface-raised);
+    border-top: 1px solid var(--rule-hair);
     overflow: hidden;
   }
 
@@ -364,8 +341,8 @@
   .country-card-img.civica-themed-image { aspect-ratio: 3 / 2; }
 
   .country-card-footer {
-    padding: var(--space-4) var(--space-6);
-    border-top: 1px solid var(--color-border-subtle);
+    padding: var(--s-3) var(--s-6);
+    border-top: 1px solid var(--rule-hair);
   }
 
   /* ============================================================

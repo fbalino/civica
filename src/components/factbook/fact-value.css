@@ -6,8 +6,7 @@
     appearance: none;
     background: none;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    padding: 0 var(--space-1);
+    padding: 0 var(--s-half);
     margin: 0;
     font: inherit;
     color: inherit;
@@ -15,7 +14,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-1);
+    gap: var(--s-half);
     line-height: 1;
     vertical-align: middle;
   }
@@ -28,20 +27,19 @@
   .fact-value-trigger::after {
     content: "";
     position: absolute;
-    inset-block: calc(50% - var(--space-5));
-    inset-inline: calc(50% - var(--space-4));
+    inset-block: calc(50% - var(--s-4));
+    inset-inline: calc(50% - var(--s-3));
   }
 
   .fact-value-trigger:hover,
   .fact-value-trigger[aria-expanded="true"] {
-    background: color-mix(in oklab, var(--color-accent) 7%, transparent);
-    border-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+    background: color-mix(in oklab, var(--ink-1) 7%, transparent);
+    border-color: color-mix(in oklab, var(--ink-1) 40%, transparent);
   }
 
   .fact-value-trigger:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ink-1);
     outline-offset: 2px;
-    border-radius: var(--radius-sm);
   }
 
   .fact-value-trigger .source-dot {
@@ -57,22 +55,22 @@
   .fact-value-trigger-more {
     display: inline-grid;
     place-items: center;
-    width: var(--space-4);
-    height: var(--space-4);
-    color: var(--color-text-muted);
-    line-height: var(--leading-none);
+    width: var(--s-3);
+    height: var(--s-3);
+    color: var(--ink-3);
+    line-height: var(--lead-head);
   }
 
   .fact-value-trigger-more svg {
     display: block;
-    width: var(--space-4);
-    height: var(--space-4);
+    width: var(--s-3);
+    height: var(--s-3);
     stroke-width: 2;
   }
 
   .fact-value-trigger:hover .fact-value-trigger-more,
   .fact-value-trigger:focus-visible .fact-value-trigger-more {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   /* The panel itself is positioned by `<FactValueDot>` via a React
@@ -81,21 +79,18 @@
    * Keep `.fact-value-panel` purely visual (border/padding/bg). */
   .fact-value-panel {
     width: 360px;
-    max-width: min(420px, calc(100vw - 2 * var(--space-3)));
-    max-height: calc(100vh - 2 * var(--space-3));
+    max-width: min(420px, calc(100vw - 2 * var(--s-2)));
+    max-height: calc(100vh - 2 * var(--s-2));
     box-sizing: border-box;
-    background: var(--color-surface-primary);
-    border: var(--border-hairline-retina) solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--elevation-overlay);
-    padding: 14px var(--space-5) var(--space-4);
-    font-family: var(--font-body);
+    background: var(--surface-page);
+    border: var(--hair) solid var(--rule-hair);
+    padding: var(--s-3) var(--s-4) var(--s-3);
     text-align: left;
     white-space: normal;
     overflow-wrap: anywhere;
     overflow-y: auto;
     overscroll-behavior: contain;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .fact-value-panel-host {
@@ -108,7 +103,7 @@
        * gets a mobile-friendly bottom-sheet shape via the panel rule. */
     }
     .fact-value-panel {
-      width: calc(100vw - 2 * var(--space-3));
+      width: calc(100vw - 2 * var(--s-2));
       max-width: none;
     }
   }
@@ -117,26 +112,23 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: 10px;
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--color-border-default);
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .fact-value-panel-title {
-    font-family: var(--font-heading);
     font-size: var(--text-18);
-    font-weight: var(--font-weight-regular);
+    font-weight: var(--weight-head);
     margin: 0;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+    letter-spacing: var(--track-sub);
+    line-height: var(--lead-head);
   }
 
   .fact-value-panel-fact-key {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    letter-spacing: 0.02em;
+    color: var(--ink-3);
     white-space: nowrap;
   }
 
@@ -144,11 +136,11 @@
   .fact-value-panel-status {
     display: grid;
     justify-items: start;
-    gap: var(--space-2);
+    gap: var(--s-1);
     margin: 0;
     font-size: var(--text-14);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
   .fact-value-panel-status p {
@@ -157,59 +149,58 @@
 
   .fact-value-disputed-banner {
     display: block;
-    margin-bottom: 10px;
-    padding: var(--space-3) 10px;
-    background: color-mix(in oklab, var(--color-status-warning) 8%, transparent);
-    border-left: 3px solid var(--color-status-warning);
-    font-family: var(--font-body);
+    margin-bottom: var(--s-2);
+    padding: var(--s-2) var(--s-2);
+    background: color-mix(in oklab, var(--status-warning) 8%, transparent);
+    border-left: 3px solid var(--status-warning);
     font-size: var(--text-14);
-    color: var(--color-text-primary);
-    line-height: 1.4;
+    color: var(--ink-1);
+    line-height: var(--lead-small);
   }
 
   .fact-value-evidence {
     display: grid;
-    gap: var(--space-1);
-    margin-bottom: var(--space-3);
-    padding: var(--space-3);
-    border: var(--border-hairline) solid var(--color-border-default);
-    border-left: var(--space-1) solid var(--color-status-info);
-    background: var(--color-surface-tertiary);
+    gap: var(--s-half);
+    margin-bottom: var(--s-2);
+    padding: var(--s-2);
+    border: var(--hair) solid var(--rule-hair);
+    border-left: var(--s-half) solid var(--status-info);
+    background: var(--surface-sunken);
     font-size: var(--text-13);
-    line-height: var(--leading-normal);
+    line-height: var(--lead-text);
   }
 
   .fact-value-evidence--agreement {
-    border-left-color: var(--color-status-success);
+    border-left-color: var(--status-success);
   }
 
   .fact-value-evidence--resolver_selected,
   .fact-value-evidence--unavailable {
-    border-left-color: var(--color-status-warning);
+    border-left-color: var(--status-warning);
   }
 
   .fact-value-evidence p {
     margin: 0;
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .fact-value-evidence-rationale span {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-semibold);
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
   }
 
   .fact-value-decision-trace summary {
     cursor: pointer;
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     text-decoration: underline;
-    text-underline-offset: var(--space-1);
+    text-underline-offset: var(--s-half);
   }
 
   .fact-value-decision-trace ol {
     display: grid;
-    gap: var(--space-2);
-    margin: var(--space-2) 0 0;
-    padding-left: var(--space-4);
+    gap: var(--s-1);
+    margin: var(--s-1) 0 0;
+    padding-left: var(--s-3);
   }
 
   .fact-value-decision-trace li strong,
@@ -219,19 +210,19 @@
   }
 
   .fact-value-decision-trace li strong {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     text-transform: capitalize;
   }
 
   .fact-value-row-lineage {
-    margin-top: var(--space-1);
-    color: var(--color-text-tertiary);
+    margin-top: var(--s-half);
+    color: var(--ink-2);
   }
 
   .fact-value-rows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--s-2);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -241,25 +232,24 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    column-gap: var(--space-4);
-    row-gap: var(--space-2);
+    column-gap: var(--s-3);
+    row-gap: var(--s-1);
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
-    padding: var(--space-3) 10px;
-    border: 1px solid var(--color-border-default);
-    background: var(--color-surface-primary);
-    border-radius: var(--radius-sm);
+    padding: var(--s-2) var(--s-2);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
   }
 
   .fact-value-row--canonical {
-    border-color: var(--color-accent);
-    background: color-mix(in oklab, var(--color-accent) 5%, transparent);
+    border-color: var(--ink-1);
+    background: color-mix(in oklab, var(--ink-1) 5%, transparent);
   }
 
   .fact-value-row--projected {
-    border-color: var(--color-status-info);
-    background: color-mix(in oklab, var(--color-status-info) 12%, var(--color-surface-primary));
+    border-color: var(--status-info);
+    background: color-mix(in oklab, var(--status-info) 12%, var(--surface-page));
   }
 
   .fact-value-row--rejected {
@@ -274,16 +264,15 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-1);
+    gap: var(--s-half);
   }
 
   .fact-value-row-source {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
     min-width: 0;
-    line-height: var(--leading-tight);
+    line-height: var(--lead-head);
     overflow-wrap: anywhere;
   }
 
@@ -291,21 +280,19 @@
   .fact-value-row-projected-tag {
     display: inline-flex;
     align-items: center;
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    border-radius: var(--radius-chip);
-    font-family: var(--font-body);
+    padding: var(--s-half) var(--s-2);
     font-size: var(--text-12);
     letter-spacing: 0;
     text-transform: none;
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
-    color: var(--color-text-primary);
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
+    color: var(--ink-1);
     white-space: nowrap;
   }
 
   .fact-value-row-canonical-tag {
-    background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface-primary));
-    border: var(--border-hairline) solid color-mix(in oklab, var(--color-accent) 32%, transparent);
+    background: color-mix(in oklab, var(--ink-1) 16%, var(--surface-page));
+    border: var(--hair) solid color-mix(in oklab, var(--ink-1) 32%, transparent);
   }
 
   .fact-value-row-value {
@@ -314,13 +301,12 @@
     justify-self: end;
     min-width: 0;
     max-width: 100%;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-label);
+    color: var(--ink-1);
     text-align: right;
     white-space: nowrap;
-    line-height: var(--leading-tight);
+    line-height: var(--lead-head);
   }
 
   .fact-value-row--stacked-value {
@@ -338,59 +324,55 @@
 
   .fact-value-row-meta {
     grid-column: 1 / -1;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
-    line-height: 1.4;
+    color: var(--ink-3);
+    line-height: var(--lead-small);
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
   .fact-value-row-meta a {
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
   }
 
   .fact-value-row-meta a:hover {
-    color: var(--color-accent);
+    color: var(--ink-1);
   }
 
   .fact-value-row-status {
     display: inline-flex;
     align-items: center;
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    border-radius: var(--radius-chip);
-    font-family: var(--font-body);
+    padding: var(--s-half) var(--s-2);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
     letter-spacing: 0;
     text-transform: none;
-    background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-surface-primary));
-    border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
-    color: var(--color-text-primary);
+    background: color-mix(in oklab, var(--status-warning) 16%, var(--surface-page));
+    border: var(--hair) solid color-mix(in oklab, var(--status-warning) 32%, transparent);
+    color: var(--ink-1);
     white-space: nowrap;
   }
 
   .fact-value-row-projected-tag {
-    background: color-mix(in oklab, var(--color-status-info) 16%, var(--color-surface-primary));
-    border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-info) 32%, transparent);
+    background: color-mix(in oklab, var(--status-info) 16%, var(--surface-page));
+    border: var(--hair) solid color-mix(in oklab, var(--status-info) 32%, transparent);
   }
 
   .fact-value-panel-foot {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border-default);
+    margin-top: var(--s-3);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--rule-hair);
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    font-family: var(--font-body);
+    gap: var(--s-1) var(--s-3);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
-    line-height: 1.4;
+    color: var(--ink-3);
+    line-height: var(--lead-small);
   }
 
   .fact-value-panel-foot-cite {
@@ -401,40 +383,35 @@
   .fact-value-panel-foot-link {
     flex: 0 0 auto;
     white-space: nowrap;
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
   .fact-value-panel-foot-link:hover {
-    color: var(--color-accent);
+    color: var(--ink-1);
   }
 
   .fact-value-panel-foot-beta {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-status-warning);
-    font-weight: var(--font-weight-medium);
-    margin-left: var(--space-2);
+    color: var(--status-warning);
+    font-weight: var(--weight-label);
+    margin-left: var(--s-1);
   }
 
   .fact-value-disputed-chip {
     display: inline-flex;
     align-items: center;
-    margin-left: var(--space-1);
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
-    color: var(--color-text-primary);
-    background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-surface-primary));
-    font-family: var(--font-body);
+    margin-left: var(--s-half);
+    padding: var(--s-half) var(--s-2);
+    border: var(--hair) solid color-mix(in oklab, var(--status-warning) 32%, transparent);
+    color: var(--ink-1);
+    background: color-mix(in oklab, var(--status-warning) 16%, var(--surface-page));
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     letter-spacing: 0;
     text-transform: none;
-    border-radius: var(--radius-chip);
-    line-height: 1.15;
+    line-height: var(--lead-head);
   }
 
   .fact-value-panel-backdrop {

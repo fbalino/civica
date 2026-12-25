@@ -1,7 +1,6 @@
 export type IndexNavItem = {
   href: string;
   label: string;
-  descriptor: string;
 };
 
 /**
@@ -18,26 +17,10 @@ export type IndexNavItem = {
  * for non-methodology Index sub-pages only.
  */
 export const INDEX_NAV_ITEMS: IndexNavItem[] = [
-  { href: "/governance-evidence", label: "Evidence Dashboard", descriptor: "Source-native observations" },
-  {
-    href: "/governance-change",
-    label: "Governance Change",
-    descriptor: "Source-native longitudinal windows",
-  },
-  { href: "/civica-index", label: "Research Status", descriptor: "Disposition and evidence" },
-  {
-    href: "/civica-index/pulse-changelog",
-    label: "Pulse Changelog",
-    descriptor: "Experimental event ledger",
-  },
-  {
-    href: "/civica-index/replication",
-    label: "Replication",
-    descriptor: "Replication status",
-  },
-  {
-    href: "/civica-index/corrections",
-    label: "Corrections",
-    descriptor: "Data fixes",
-  },
+  { href: "/governance-evidence", label: "Evidence dashboard" },
+  { href: "/governance-change", label: "Governance change" },
+  { href: "/civica-index", label: "Research status" },
+  { href: "/civica-index/pulse-changelog", label: "Pulse changelog" },
+  { href: "/civica-index/replication", label: "Replication" },
+  { href: "/civica-index/corrections", label: "Corrections" },
 ];

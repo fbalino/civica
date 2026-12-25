@@ -4,7 +4,7 @@ import { Legend, type ChartMark, type ChartTable, type LegendItem } from "@/comp
 import { CHART_CONTEXT, formatChartValue, LAYOUTS, type Layout } from "@/lib/charts";
 import { chamberColors, readChamber, seatShare, type Bloc, type Chamber, type ChamberReading } from "./chamber";
 
-const OPEN = "var(--chart-axis)";
+const OPEN = "var(--rule-mid)";
 /** Stands for every seat of a chamber whose parties cannot be shown. */
 export const NOT_SHOWN: Pick<Bloc, "id" | "name" | "kind"> = { id: "no-party-shown", name: "Parties not shown", kind: "unattributed" };
 

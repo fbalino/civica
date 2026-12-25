@@ -82,7 +82,7 @@ test("observers are not counted or mapped as members", async () => {
 
 const country = (id: string, iso3: string) => ({
   jurisdiction: { id, slug: id, name: id, iso2: null, iso3 },
-  seriesColor: "var(--series-a)",
+  seriesColor: "var(--series-1)",
 });
 const stored = (orgSlug: string, jurisdictionId: string) => ({
   jurisdictionId,

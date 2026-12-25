@@ -16,12 +16,12 @@
   /* ── Centered editorial column ──────────────────────────────────────── */
   .not-found {
     text-align: center;
-    padding-top: var(--space-9);
+    padding-top: var(--s-16);
   }
 
   @media (max-width: 480px) {
     .not-found {
-      padding-top: var(--space-7);
+      padding-top: var(--s-8);
     }
   }
 
@@ -29,7 +29,7 @@
   .not-found__engraving {
     display: flex;
     justify-content: center;
-    margin: 0 0 var(--space-6);
+    margin: 0 0 var(--s-6);
   }
 
   .not-found__engraving :is(img, .civica-themed-image) {
@@ -49,60 +49,55 @@
     /* .editorial-eyebrow already sets the small-caps Archivo register; this only
        centers the eyebrow's implicit block box within the column. */
     margin-inline: auto;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   /* Scoped under .not-found so this out-ranks the shared `.editorial-page h1`
      rule (0,2,0 vs 0,1,1) — the title is an <h1> inside `.editorial-page`, so an
      unscoped `.not-found__title` (0,1,0) would lose the cascade to it. */
   .not-found .not-found__title {
-    font-family: var(--font-heading);
     font-size: var(--text-56);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-tighter);
-    line-height: 1.02;
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-5);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-display);
+    line-height: 1;
+    color: var(--ink-1);
+    margin: 0 0 var(--s-4);
   }
 
   @media (max-width: 480px) {
     .not-found .not-found__title {
-      font-size: var(--text-32);
+      font-size: var(--text-28);
     }
   }
 
   .not-found__dek {
-    font-family: var(--font-heading);
-    font-size: var(--text-20);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: -0.01em; /* -0.01em — matches .editorial-page-subtitle */
-    line-height: 1.4;
-    color: var(--color-text-primary);
+    font-size: var(--text-18);
+    font-weight: var(--weight-text);
+    letter-spacing: var(--track-sub); /* -0.01em — matches .editorial-page-subtitle */
+    line-height: var(--lead-small);
+    color: var(--ink-1);
     max-width: 560px;
-    margin: 0 auto var(--space-8);
+    margin: 0 auto var(--s-12);
   }
 
   /* ── Search slot ────────────────────────────────────────────────────── */
   .not-found__search {
     max-width: 480px;
-    margin: 0 auto var(--space-9);
+    margin: 0 auto var(--s-16);
     text-align: start;
   }
 
   /* ── Destination grid ───────────────────────────────────────────────── */
   .not-found__destinations {
-    border-top: 1px solid var(--color-border-default);
-    padding-top: var(--space-8);
+    border-top: 1px solid var(--rule-hair);
+    padding-top: var(--s-12);
   }
 
   .not-found__destinations-title {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-5);
+    color: var(--ink-1);
+    margin: 0 0 var(--s-4);
   }
 
   .not-found__grid {
@@ -111,7 +106,7 @@
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   @media (max-width: 768px) {
@@ -129,56 +124,52 @@
   .not-found__card {
     display: block;
     height: 100%;
-    padding: var(--space-4) var(--space-5);
-    background: var(--color-surface-secondary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
+    padding: var(--s-3) var(--s-4);
+    background: var(--surface-raised);
+    border: 1px solid var(--rule-hair);
     text-align: start;
     text-decoration: none; /* the card is the link */
     transition:
-      border-color var(--duration-micro) var(--ease-smooth-out),
-      background-color var(--duration-micro) var(--ease-smooth-out);
+      border-color var(--duration-quick) var(--ease-out),
+      background-color var(--duration-quick) var(--ease-out);
   }
 
   .not-found__card:hover {
     border-color: color-mix(
       in oklab,
-      var(--color-text-primary) 24%,
-      var(--color-border-default)
+      var(--ink-1) 24%,
+      var(--rule-hair)
     );
   }
 
   .not-found__card:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ink-1);
     outline-offset: 2px;
   }
 
   .not-found__card-label {
     display: block;
-    font-family: var(--font-heading);
     font-size: var(--text-18);
-    font-weight: var(--font-weight-regular);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--space-1);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    margin: 0 0 var(--s-half);
   }
 
   .not-found__card-desc {
     display: block;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    line-height: var(--leading-normal);
-    color: var(--color-text-primary);
+    line-height: var(--lead-text);
+    color: var(--ink-1);
   }
 
   /* ── Small print ────────────────────────────────────────────────────── */
   .not-found__note {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-primary);
-    margin: var(--space-8) 0 0;
+    color: var(--ink-1);
+    margin: var(--s-12) 0 0;
   }
 
   .not-found__note a:hover {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 }

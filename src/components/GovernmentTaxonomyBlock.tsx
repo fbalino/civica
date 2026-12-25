@@ -27,22 +27,18 @@ function TaxonomyRow({
     >
       <div
         style={{
-          fontFamily: "var(--font-body)",
-          fontWeight: "var(--font-weight-medium)",
+          fontWeight: "var(--weight-label)",
           fontSize: compact ? "var(--text-12)" : "var(--text-12)",
-          color: "var(--color-text-muted)",
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
+          color: "var(--ink-3)",
         }}
       >
         {label}
       </div>
       <div
         style={{
-          fontFamily: "var(--font-body)",
           fontSize: compact ? "var(--text-13)" : "var(--text-14)",
-          lineHeight: 1.45,
-          color: "var(--color-text-primary)",
+          lineHeight: "var(--lead-small)",
+          color: "var(--ink-1)",
         }}
       >
         {value}
@@ -95,21 +91,17 @@ export function GovernmentTaxonomyBlock({
   return (
     <div
       style={{
-        border: "1px solid var(--color-border-default)",
-        borderRadius: "var(--radius-sm)",
+        border: "1px solid var(--rule-hair)",
         padding: compact ? "12px 14px" : "16px 18px",
-        background: "var(--color-surface-secondary)",
+        background: "var(--surface-raised)",
       }}
     >
       {showTitle ? (
         <div
           style={{
-            fontFamily: "var(--font-body)",
-            fontWeight: "var(--font-weight-medium)",
+            fontWeight: "var(--weight-label)",
             fontSize: compact ? "var(--text-12)" : "var(--text-12)",
-            color: "var(--color-text-muted)",
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
+            color: "var(--ink-3)",
             marginBottom: compact ? 10 : 12,
           }}
         >
@@ -132,10 +124,9 @@ export function GovernmentTaxonomyBlock({
         <p
           style={{
             margin: compact ? "10px 0 0" : "12px 0 0",
-            fontFamily: "var(--font-body)",
             fontSize: compact ? "var(--text-12)" : "var(--text-13)",
-            lineHeight: 1.45,
-            color: "var(--color-text-tertiary)",
+            lineHeight: "var(--lead-small)",
+            color: "var(--ink-2)",
           }}
         >
           {classification.overrideNote}

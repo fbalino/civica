@@ -174,7 +174,7 @@ test("the compare view keeps its banner true: components only, never normalized"
         countries: [
           {
             jurisdiction: { id: JAPAN, slug: "japan", name: "Japan", iso2: "JP" },
-            seriesColor: "var(--color-accent)",
+            seriesColor: "var(--ink-1)",
           },
         ],
         release,

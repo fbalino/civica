@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SourceDot } from "@/components/SourceDot";
-import { Reveal } from "@/components/motion/Reveal";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { PROVENANCE_COVERAGE_SUMMARY } from "@/lib/claims/provenance-coverage";
 import { prettyDisplayValue } from "@/lib/data/humanize-label";
@@ -15,7 +14,6 @@ import {
   PROJECT_DISCLOSURE_PUBLIC_SECTIONS,
 } from "@/lib/research/project-disclosure";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -120,9 +118,9 @@ export default async function AboutPage() {
   return (
     <>
       {/* Canonical full-bleed page hero (shared PageHero shell). */}
-      <PageHero
-        eyebrow="About"
+      <PageHeader
         titleId="about-hero-title"
+        display
         title="About Civica Atlas"
         description={
           <>
@@ -130,46 +128,49 @@ export default async function AboutPage() {
             governed.
           </>
         }
-        engraving={pageHeroArt("about")}
+        plate={{
+          src: "/hero-art/pages/home-governance-evidence.webp",
+          darkSrc: "/hero-art/pages/home-governance-evidence-dark.webp",
+          caption: "A reading room with an armillary sphere and open atlases",
+        }}
       />
 
       <div
         className="editorial-page editorial-page--wide"
         style={{
-          paddingTop: "var(--spacing-section-y)",
-          paddingBottom: "var(--spacing-section-y)",
+          paddingTop: "var(--s-16)",
+          paddingBottom: "var(--s-16)",
         }}
       >
         {/* Intro paragraphs — markdown body, sliced to everything
             BEFORE the "How it works" section. */}
-      <Reveal as="section" className="editorial-section about-prose-intro">
+      <section className="editorial-section about-prose-intro">
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
           stats={null}
           slice={{ to: "how-it-works" }}
         />
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 
-      <Reveal as="section">
-        <h2 className="page-heading" style={{ marginBottom: 8 }}>
+      <section>
+        <h2 className="page-heading" style={{ marginBottom: "var(--s-2)" }}>
           What we do
         </h2>
         <p
           style={{
-            fontFamily: "var(--font-body)",
-            fontSize: "var(--text-15)",
-            color: "var(--color-text-tertiary)",
-            lineHeight: "var(--leading-normal)",
-            marginBottom: 24,
+            fontSize: "var(--text-16)",
+            color: "var(--ink-2)",
+            lineHeight: "var(--lead-text)",
+            marginBottom: "var(--s-6)",
             maxWidth: 720,
           }}
         >
@@ -183,28 +184,26 @@ export default async function AboutPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
             gap: 1,
-            background: "var(--color-surface-secondary)",
-            borderRadius: "var(--radius-sm)",
+            background: "var(--surface-raised)",
             overflow: "hidden",
-            marginBottom: 24,
+            marginBottom: "var(--s-6)",
           }}
         >
           <div
             style={{
-              background: "var(--color-surface-primary)",
-              padding: "20px 24px",
+              background: "var(--surface-page)",
+              padding: "var(--s-5) var(--s-6)",
               display: "flex",
               flexDirection: "column",
-              gap: 8,
+              gap: "var(--s-2)",
             }}
           >
             <h3
               style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "var(--text-20)",
-                fontWeight: 400,
+                fontSize: "var(--text-18)",
+                fontWeight: "var(--weight-text)",
                 margin: 0,
-                color: "var(--color-text-primary)",
+                color: "var(--ink-1)",
               }}
             >
               <Link
@@ -216,10 +215,9 @@ export default async function AboutPage() {
             </h3>
             <p
               style={{
-                fontFamily: "var(--font-body)",
-                fontSize: "var(--text-15)",
-                color: "var(--color-text-tertiary)",
-                lineHeight: "var(--leading-normal)",
+                fontSize: "var(--text-16)",
+                color: "var(--ink-2)",
+                lineHeight: "var(--lead-text)",
                 margin: 0,
               }}
             >
@@ -232,20 +230,19 @@ export default async function AboutPage() {
 
           <div
             style={{
-              background: "var(--color-surface-primary)",
-              padding: "20px 24px",
+              background: "var(--surface-page)",
+              padding: "var(--s-5) var(--s-6)",
               display: "flex",
               flexDirection: "column",
-              gap: 8,
+              gap: "var(--s-2)",
             }}
           >
             <h3
               style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "var(--text-20)",
-                fontWeight: 400,
+                fontSize: "var(--text-18)",
+                fontWeight: "var(--weight-text)",
                 margin: 0,
-                color: "var(--color-text-primary)",
+                color: "var(--ink-1)",
               }}
             >
               <Link
@@ -257,10 +254,9 @@ export default async function AboutPage() {
             </h3>
             <p
               style={{
-                fontFamily: "var(--font-body)",
-                fontSize: "var(--text-15)",
-                color: "var(--color-text-tertiary)",
-                lineHeight: "var(--leading-normal)",
+                fontSize: "var(--text-16)",
+                color: "var(--ink-2)",
+                lineHeight: "var(--lead-text)",
                 margin: 0,
               }}
             >
@@ -274,20 +270,19 @@ export default async function AboutPage() {
 
           <div
             style={{
-              background: "var(--color-surface-primary)",
-              padding: "20px 24px",
+              background: "var(--surface-page)",
+              padding: "var(--s-5) var(--s-6)",
               display: "flex",
               flexDirection: "column",
-              gap: 8,
+              gap: "var(--s-2)",
             }}
           >
             <h3
               style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "var(--text-20)",
-                fontWeight: 400,
+                fontSize: "var(--text-18)",
+                fontWeight: "var(--weight-text)",
                 margin: 0,
-                color: "var(--color-text-primary)",
+                color: "var(--ink-1)",
               }}
             >
               <Link
@@ -299,10 +294,9 @@ export default async function AboutPage() {
             </h3>
             <p
               style={{
-                fontFamily: "var(--font-body)",
-                fontSize: "var(--text-15)",
-                color: "var(--color-text-tertiary)",
-                lineHeight: "var(--leading-normal)",
+                fontSize: "var(--text-16)",
+                color: "var(--ink-2)",
+                lineHeight: "var(--lead-text)",
                 margin: 0,
               }}
             >
@@ -315,46 +309,45 @@ export default async function AboutPage() {
             </p>
           </div>
         </div>
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 
       {/* "How it works" + "Methodology" prose — markdown body sliced
           to the range between those two anchors. */}
-      <Reveal as="section" className="editorial-section about-prose-howitworks">
+      <section className="editorial-section about-prose-howitworks">
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
           stats={null}
           slice={{ from: "how-it-works", to: "standing-posture" }}
         />
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 
-      <Reveal as="section" id="sources">
-        <h2 className="page-heading" style={{ marginBottom: 8 }}>
+      <section id="sources">
+        <h2 className="page-heading" style={{ marginBottom: "var(--s-2)" }}>
           Data sources
         </h2>
         <p
           style={{
-            fontFamily: "var(--font-body)",
-            fontSize: "var(--text-15)",
-            color: "var(--color-text-muted)",
-            lineHeight: "var(--leading-normal)",
-            marginBottom: 24,
+            fontSize: "var(--text-16)",
+            color: "var(--ink-3)",
+            lineHeight: "var(--lead-text)",
+            marginBottom: "var(--s-6)",
           }}
         >
           {sourcesForDisplay.length > 0
@@ -368,8 +361,7 @@ export default async function AboutPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
             gap: 1,
-            background: "var(--color-surface-secondary)",
-            borderRadius: "var(--radius-sm)",
+            background: "var(--surface-raised)",
             overflow: "visible",
           }}
         >
@@ -377,21 +369,20 @@ export default async function AboutPage() {
             <div
               key={source.id}
               style={{
-                background: "var(--color-surface-primary)",
-                padding: "20px 24px",
+                background: "var(--surface-page)",
+                padding: "var(--s-5) var(--s-6)",
                 display: "flex",
                 flexDirection: "column",
-                gap: 8,
+                gap: "var(--s-2)",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "var(--s-2)" }}>
                 <h3
                   style={{
-                    fontFamily: "var(--font-heading)",
-                    fontSize: "var(--text-20)",
-                    fontWeight: 400,
+                    fontSize: "var(--text-18)",
+                    fontWeight: "var(--weight-text)",
                     margin: 0,
-                    color: "var(--color-text-primary)",
+                    color: "var(--ink-1)",
                   }}
                 >
                   {source.name}
@@ -403,10 +394,9 @@ export default async function AboutPage() {
               </div>
               <p
                 style={{
-                  fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-15)",
-                  color: "var(--color-text-tertiary)",
-                  lineHeight: "var(--leading-normal)",
+                  fontSize: "var(--text-16)",
+                  color: "var(--ink-2)",
+                  lineHeight: "var(--lead-text)",
                   margin: 0,
                 }}
               >
@@ -414,11 +404,9 @@ export default async function AboutPage() {
               </p>
               <span
                 style={{
-                  fontFamily: "var(--font-body)",
-                  fontWeight: "var(--font-weight-medium)",
+                  fontWeight: "var(--weight-label)",
                   fontSize: "var(--text-12)",
-                  color: "var(--color-text-tertiary)",
-                  letterSpacing: "var(--tracking-wide)",
+                  color: "var(--ink-2)",
                 }}
               >
                 {source.license}
@@ -426,28 +414,27 @@ export default async function AboutPage() {
             </div>
           ))}
         </div>
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 
-      <Reveal as="section">
-        <h2 className="page-heading" style={{ marginBottom: 8 }}>
+      <section>
+        <h2 className="page-heading" style={{ marginBottom: "var(--s-2)" }}>
           Provenance
         </h2>
         {/* PUBLIC_CLAIM: methodology.provenance-coverage */}
         <p
           style={{
-            fontFamily: "var(--font-body)",
-            fontSize: "var(--text-15)",
-            color: "var(--color-text-tertiary)",
-            lineHeight: "var(--leading-normal)",
-            marginBottom: 20,
+            fontSize: "var(--text-16)",
+            color: "var(--ink-2)",
+            lineHeight: "var(--lead-text)",
+            marginBottom: "var(--s-5)",
             maxWidth: 720,
           }}
         >
@@ -462,8 +449,8 @@ export default async function AboutPage() {
           </Link>
           .
         </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-3)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)" }}>
             <span
               className="source-dot source-dot--live"
               data-source=""
@@ -471,15 +458,14 @@ export default async function AboutPage() {
             />
             <span
               style={{
-                fontFamily: "var(--font-body)",
-                fontSize: "var(--text-15)",
-                color: "var(--color-text-tertiary)",
+                fontSize: "var(--text-16)",
+                color: "var(--ink-2)",
               }}
             >
               Green dot &mdash; live or regularly updated source
             </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)" }}>
             <span
               className="source-dot source-dot--frozen"
               data-source=""
@@ -487,9 +473,8 @@ export default async function AboutPage() {
             />
             <span
               style={{
-                fontFamily: "var(--font-body)",
-                fontSize: "var(--text-15)",
-                color: "var(--color-text-tertiary)",
+                fontSize: "var(--text-16)",
+                color: "var(--ink-2)",
               }}
             >
               Amber dot &mdash; frozen archive (CIA World Factbook, January
@@ -498,10 +483,9 @@ export default async function AboutPage() {
           </div>
           <div
             style={{
-              fontFamily: "var(--font-body)",
               fontSize: "var(--text-14)",
-              color: "var(--color-text-muted)",
-              marginTop: 8,
+              color: "var(--ink-3)",
+              marginTop: "var(--s-2)",
               maxWidth: 720,
             }}
           >
@@ -511,37 +495,36 @@ export default async function AboutPage() {
             licenses, and any open dispute markers.
           </div>
         </div>
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 
       {/* "Standing posture" + "Open and free" prose — markdown body
           sliced from `standing-posture` to end of file. */}
-      <Reveal as="section" className="editorial-section about-prose-outro">
+      <section className="editorial-section about-prose-outro">
         <MarkdownContent
           file="content/about.md"
           state={state as unknown as Record<string, unknown>}
           stats={null}
           slice={{ from: "standing-posture" }}
         />
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 
-      <Reveal
-        as="section"
+      <section
         id="project-disclosure"
         className="editorial-section"
       >
@@ -570,13 +553,13 @@ export default async function AboutPage() {
           <Link href={PROJECT_DISCLOSURE.correctionUrl}>report a correction</Link>{" "}
           if this disclosure is incomplete or outdated.
         </p>
-      </Reveal>
+      </section>
 
       <div
         style={{
           height: 1,
-          background: "var(--color-border-default)",
-          margin: "var(--spacing-section-y) 0",
+          background: "var(--rule-hair)",
+          margin: "var(--s-16) 0",
         }}
       />
 

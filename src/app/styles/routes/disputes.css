@@ -7,31 +7,29 @@
   .disputes-controls {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    margin-bottom: var(--space-5);
-    padding: var(--space-4) var(--space-5);
-    background: var(--color-surface-secondary);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
+    gap: var(--s-3);
+    margin-bottom: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    background: var(--surface-raised);
+    border: 1px solid var(--rule-hair);
   }
 
   .disputes-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--space-3) var(--space-4);
+    gap: var(--s-2) var(--s-3);
   }
 
   .disputes-reset {
     align-self: flex-end;
-    margin-bottom: var(--space-1);
+    margin-bottom: var(--s-half);
     padding: 0;
     background: none;
     border: none;
     cursor: pointer;
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-accent);
+    color: var(--ink-1);
   }
 
   .disputes-reset:hover {
@@ -42,40 +40,37 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-3);
-    margin-bottom: var(--space-6);
-    font-family: var(--font-body);
+    gap: var(--s-2);
+    margin-bottom: var(--s-6);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   /* ── Consolidated fact card ─────────────────────────────────────── */
   .disputes-country {
-    font-family: var(--font-heading);
     font-size: var(--text-16);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
+    font-weight: var(--weight-label);
+    color: var(--ink-1);
   }
 
   .disputes-factkey {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
 
   .disputes-subrows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
+    gap: var(--s-3);
+    margin-top: var(--s-3);
   }
 
   /* Sub-rows only get a divider when there is more than one pairwise
      dispute rolled up under the fact (single-dispute cards read flat). */
   .disputes-subrow + .disputes-subrow {
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border-default);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .disputes-subrow-head {
@@ -83,112 +78,97 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
   }
 
   .disputes-pair-label {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-secondary);
+    font-weight: var(--weight-head);
+    color: var(--ink-2);
   }
 
   .disputes-subrow-meta {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
-    font-family: var(--font-body);
+    gap: var(--s-2);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .disputes-facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .disputes-fact-label {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-2);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
+    margin-bottom: var(--s-1);
   }
 
   .disputes-fact-value {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
+    font-size: var(--text-16);
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .disputes-fact-asof {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .disputes-outcome {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border-default);
-    font-family: var(--font-body);
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--rule-hair);
     font-size: var(--text-14);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .disputes-outcome-label {
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-text-muted);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
   }
 
   .disputes-outcome-value {
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .disputes-outcome-date {
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   /* Reviewer note — surfaced prominently in the card body, not buried in
      the audit-history accordion. Accent left rule marks it as editorial. */
   .disputes-note {
-    margin-top: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-border-default);
-    border-left: 3px solid var(--color-accent);
-    border-radius: var(--radius-md);
-    background: color-mix(in oklab, var(--color-accent) 5%, var(--color-surface-secondary));
+    margin-top: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--rule-hair);
+    border-left: 3px solid var(--ink-1);
+    background: color-mix(in oklab, var(--ink-1) 5%, var(--surface-raised));
   }
 
   .disputes-note-label {
     display: block;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-accent);
-    margin-bottom: var(--space-2);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+    margin-bottom: var(--s-1);
   }
 
   .disputes-note-body {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    line-height: var(--leading-relaxed);
-    color: var(--color-text-primary);
+    line-height: var(--lead-text);
+    color: var(--ink-1);
     white-space: pre-wrap;
   }
 
@@ -197,17 +177,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
-    font-family: var(--font-body);
+    gap: var(--s-2);
+    margin-top: var(--s-3);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .disputes-submitter {
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .disputes-audit-toggle {
@@ -215,9 +193,8 @@
     border: none;
     padding: 0;
     cursor: pointer;
-    font-family: var(--font-body);
     font-size: var(--text-13);
-    color: var(--color-accent);
+    color: var(--ink-1);
   }
 
   .disputes-audit-toggle:hover {
@@ -225,26 +202,22 @@
   }
 
   .disputes-audit {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border-default);
+    margin-top: var(--s-3);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .disputes-audit-title {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-3);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
+    margin-bottom: var(--s-2);
   }
 
   .disputes-audit-empty {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   .disputes-audit-list {
@@ -253,32 +226,29 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--s-2);
   }
 
   .disputes-audit-item {
-    border-left: 2px solid var(--color-border-default);
-    padding-left: var(--space-3);
+    border-left: 2px solid var(--rule-hair);
+    padding-left: var(--s-2);
   }
 
   .disputes-audit-meta {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .disputes-audit-headline {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-primary);
-    margin-top: var(--space-1);
+    color: var(--ink-1);
+    margin-top: var(--s-half);
   }
 
   .disputes-audit-notes {
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    color: var(--color-text-secondary);
-    margin-top: var(--space-1);
+    color: var(--ink-2);
+    margin-top: var(--s-half);
   }
 
   /* Discoverability card on the reconciliation methodology page. */
@@ -287,14 +257,12 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    margin: var(--space-5) 0;
-    padding: var(--space-5) var(--space-6);
-    border: 1px solid var(--color-border-default);
-    border-left: 3px solid var(--color-accent);
-    border-radius: var(--radius-lg);
-    background: color-mix(in oklab, var(--color-accent) 4%, var(--color-surface-secondary));
-    box-shadow: var(--shadow-hard);
+    gap: var(--s-3);
+    margin: var(--s-4) 0;
+    padding: var(--s-4) var(--s-6);
+    border: 1px solid var(--rule-hair);
+    border-left: 3px solid var(--ink-1);
+    background: color-mix(in oklab, var(--ink-1) 4%, var(--surface-raised));
   }
 
   .disputes-callout-text {
@@ -302,18 +270,17 @@
   }
 
   .disputes-callout-title {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
   }
 
   .disputes-callout-desc {
-    font-family: var(--font-body);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
   }
 
   @media (max-width: 640px) {
     .disputes-facts {
       grid-template-columns: 1fr;
-      gap: var(--space-3);
+      gap: var(--s-2);
     }
   }
 }

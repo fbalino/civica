@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import { getElectoralSystemBuckets } from "@/lib/elections/electoral-systems";
 import { getSource } from "@/lib/db/queries-sources";
 import { withOg } from "@/lib/og";
-import { Reveal } from "@/components/motion/Reveal";
-import { PageHero } from "@/components/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import ElectoralSystemsClient from "./ElectoralSystemsClient";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { pageHeroArt } from "@/lib/data/page-hero-art";
 import "@/app/styles/routes/elections.css";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
@@ -67,10 +65,9 @@ export default async function ElectoralSystemsPage() {
   return (
     <>
       {/* Canonical full-bleed page hero (shared PageHero shell). */}
-      <PageHero
-        eyebrow="Elections · Explainer"
+      <PageHeader
         titleId="elsys-hero-title"
-        title="How electoral systems work."
+        title="How electoral systems work"
         description={
           <>
             Elected legislatures need rules for turning votes into seats. Those
@@ -79,13 +76,12 @@ export default async function ElectoralSystemsPage() {
             from IPU Parline&rsquo;s own data.
           </>
         }
-        engraving={pageHeroArt("elections")}
       />
 
       <div className="editorial-page editorial-page--full">
         <Breadcrumbs items={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]} />
 
-        <Reveal as="p" className="elsys-intro">
+        <p className="elsys-intro">
           An electoral system is the set of rules that converts the votes people
           cast into the seats parties and candidates hold. The choice of rule is
           studied alongside party systems, district design, thresholds,
@@ -93,7 +89,7 @@ export default async function ElectoralSystemsPage() {
           general patterns, not causal findings for every country. The six
           groupings below follow IPU Parline&rsquo;s classification of each available
           lower or unicameral chamber record.
-        </Reveal>
+        </p>
 
         <ElectoralSystemsClient
           buckets={buckets}
@@ -102,7 +98,7 @@ export default async function ElectoralSystemsPage() {
           dataError={dataError}
         />
 
-        <Reveal as="section" className="elsys-sources source-note">
+        <section className="elsys-sources source-note">
           <p>
             <strong>Classifications:</strong> Inter-Parliamentary Union,{" "}
             <a
@@ -144,7 +140,7 @@ export default async function ElectoralSystemsPage() {
             abstract parties and are illustrative, not results from any specific
             election.
           </p>
-        </Reveal>
+        </section>
       </div>
     </>
   );

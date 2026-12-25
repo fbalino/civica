@@ -1,77 +1,28 @@
 /**
- * The "Explore" dropdown — the single top-level browse surface in the site
- * header. Consolidates the eight destination pages a reader browses to
- * (countries/places + research tools) under one trigger, replacing the old
- * flat Countries / Parties / Atlas / Compare / Constitutions nav links.
- *
- * Shared by the desktop dropdown (`NavLinks` via `ExploreMenuPanel`) and the
- * full-screen mobile menu (`MobileNav`) so the two never drift. The desktop
- * dropdown renders labels only; the mobile menu also shows each entry's
- * one-line description.
- *
- * Every href resolves to a real route under `src/app` (verified against the
- * routing tree). Keep this list in sync with those routes.
+ * Everything a reader can browse to. The header shows the `primary` ones as
+ * plain links and the rest under "More"; the phone menu lists them all. Both
+ * read this array, so the two never disagree.
  */
 export type ExploreNavItem = {
   href: string;
   label: string;
-  description: string;
+  /** Always visible in the header on a wide screen. */
+  primary?: true;
 };
 
-export type ExploreNavGroup = {
-  label: string;
-  items: ExploreNavItem[];
-};
-
-export const EXPLORE_NAV_GROUPS: ExploreNavGroup[] = [
-  {
-    label: "Start with a place",
-    items: [
-      {
-        href: "/country",
-        label: "Countries",
-        description: "Every country, profiled in full",
-      },
-      {
-        href: "/atlas",
-        label: "World Atlas",
-        description: "Explore governments on the map",
-      },
-      {
-        href: "/compare",
-        label: "Compare",
-        description: "Two countries, side by side",
-      },
-      {
-        href: "/constitution",
-        label: "Constitutions",
-        description: "Read and compare founding texts",
-      },
-    ],
-  },
-  {
-    label: "Research tools",
-    items: [
-      {
-        href: "/parties",
-        label: "Parties",
-        description: "Ideology, seats and coalitions",
-      },
-      {
-        href: "/elections",
-        label: "Elections",
-        description: "Audited records, projections and gaps",
-      },
-      {
-        href: "/rankings",
-        label: "Rankings",
-        description: "Every country, ordered by measure",
-      },
-      {
-        href: "/organizations",
-        label: "Organizations",
-        description: "Blocs, unions and memberships",
-      },
-    ],
-  },
+export const EXPLORE_NAV_ITEMS: readonly ExploreNavItem[] = [
+  { href: "/atlas", label: "Atlas", primary: true },
+  { href: "/country", label: "Countries", primary: true },
+  { href: "/compare", label: "Compare", primary: true },
+  { href: "/elections", label: "Elections", primary: true },
+  { href: "/constitution", label: "Constitutions" },
+  { href: "/leaders", label: "Leaders" },
+  { href: "/parties", label: "Parties" },
+  { href: "/rankings", label: "Rankings" },
+  { href: "/organizations", label: "Organizations" },
+  { href: "/civica-conditions", label: "Conditions" },
+  { href: "/glossary", label: "Glossary" },
 ];
+
+export const PRIMARY_NAV_ITEMS = EXPLORE_NAV_ITEMS.filter((item) => item.primary);
+export const MORE_NAV_ITEMS = EXPLORE_NAV_ITEMS.filter((item) => !item.primary);

@@ -21,7 +21,7 @@ function party(overrides: Partial<BrowserParty>): BrowserParty {
     id: "a",
     partyId: "identity-a",
     partyName: "Party A",
-    color: "var(--series-a)",
+    color: "var(--series-1)",
     seatCount: 1,
     seatShare: 1 / 3,
     coalitionStatus: "not_recorded",
@@ -70,7 +70,7 @@ test("the normalized model restores every value the browser shows", () => {
   assert.deepEqual(rows[1], {
     id: "b",
     partyName: "Party B",
-    color: "var(--series-a)",
+    color: "var(--series-1)",
     seatCount: 2,
     seatShare: 0.666667,
     coalitionStatus: "in_government",

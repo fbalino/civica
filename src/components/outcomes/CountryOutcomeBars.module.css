@@ -17,8 +17,7 @@
 
 /* ---- Block ---------------------------------------------------------------- */
 .cob {
-  font-family: var(--font-body);
-  color: var(--color-text-primary);
+  color: var(--ink-1);
 }
 
 /* ---- Header -------------------------------------------------------------- */
@@ -26,37 +25,33 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-text-primary);
-  margin-bottom: var(--space-5);
+  gap: var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--ink-1);
+  margin-bottom: var(--s-4);
 }
 
 .cob__title {
-  font-family: var(--font-heading);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--weight-head);
   font-size: var(--text-22);
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  letter-spacing: var(--track-sub);
+  line-height: var(--lead-head);
   margin: 0;
 }
 
 .cob__eyebrow {
-  font-family: var(--font-body);
   font-size: var(--text-12);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--ink-3);
 }
 
 .cob__eyebrow b {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
+  color: var(--ink-1);
+  font-weight: var(--weight-label);
 }
 
 /* ---- Group divider -------------------------------------------------------- */
 .cob__group {
-  margin-top: var(--space-6);
+  margin-top: var(--s-6);
 }
 
 .cob__group:first-of-type {
@@ -67,25 +62,22 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: 0 0 var(--space-3);
-  padding: var(--space-3) 0 var(--space-2);
-  font-family: var(--font-body);
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) 0 var(--s-1);
   font-size: var(--text-12);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-primary);
-  border-bottom: 1px solid var(--color-border-subtle);
+  font-weight: var(--weight-label);
+  color: var(--ink-2);
+  background: var(--surface-page);
+  border-bottom: 1px solid var(--rule-hair);
 }
 
 /* ---- Row ----------------------------------------------------------------- */
 .cob__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-5) 0 var(--space-6);
-  border-bottom: 1px solid var(--color-border-subtle);
+  gap: var(--s-2);
+  padding: var(--s-4) 0 var(--s-6);
+  border-bottom: 1px solid var(--rule-hair);
   position: relative;
   transition: background 160ms ease;
 }
@@ -95,18 +87,17 @@
    the active comparator. The bar pulls outside the row's content edge so
    it reads as a margin tick rather than padding. */
 .cob__row--gov-accent {
-  padding-left: var(--space-4);
+  padding-left: var(--s-3);
 }
 
 .cob__row--gov-accent::before {
   content: "";
   position: absolute;
-  top: var(--space-5);
-  bottom: var(--space-5);
+  top: var(--s-4);
+  bottom: var(--s-4);
   left: 0;
   width: 2px;
-  background: var(--gov-accent, var(--color-border-default));
-  border-radius: 1px;
+  background: var(--gov-accent, var(--rule-hair));
   opacity: 0.7;
 }
 
@@ -115,43 +106,37 @@
 }
 
 .cob__row:hover {
-  background: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+  background: color-mix(in oklab, var(--ink-1) 3%, transparent);
 }
 
 /* ---- Meta line (name + unit + direction | value + verdict) --------------- */
 .cob__meta {
   display: grid;
   grid-template-columns: 1fr auto;
-  column-gap: var(--space-5);
+  column-gap: var(--s-4);
   align-items: baseline;
 }
 
 .cob__name {
-  font-family: var(--font-heading);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-head);
   font-size: var(--text-18);
-  line-height: var(--leading-none);
-  letter-spacing: -0.01em;
+  line-height: var(--lead-head);
+  letter-spacing: var(--track-sub);
 }
 
 .cob__unit {
-  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-muted);
-  margin-left: var(--space-3);
-  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  margin-left: var(--s-2);
 }
 
 .cob__direction {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-body);
+  gap: var(--s-1);
   font-size: var(--text-12);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  margin-left: var(--space-4);
+  color: var(--ink-3);
+  margin-left: var(--s-3);
   white-space: nowrap;
 }
 
@@ -165,18 +150,17 @@
 .cob__value {
   display: flex;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: var(--s-3);
   justify-content: flex-end;
   text-align: right;
   flex-wrap: nowrap;
 }
 
 .cob__number {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-label);
   font-size: var(--text-22);
-  letter-spacing: -0.01em;
-  color: var(--color-text-primary);
+  letter-spacing: var(--track-sub);
+  color: var(--ink-1);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -189,21 +173,17 @@
 .cob__verdict {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 3px 9px;
-  border-radius: 2px;
-  font-family: var(--font-body);
+  gap: var(--s-1);
+  padding: var(--s-half) var(--s-2);
   font-size: var(--text-12);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   white-space: nowrap;
-  color: var(--color-text-secondary);
-  background: color-mix(in oklab, var(--ramp-indicator-2) 24%, transparent);
-  border: 1px solid color-mix(in oklab, var(--ramp-indicator-4) 45%, transparent);
+  color: var(--ink-2);
+  background: color-mix(in oklab, var(--seq-2) 24%, transparent);
+  border: 1px solid color-mix(in oklab, var(--seq-4) 45%, transparent);
 }
 
 .cob__verdictLabel {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--weight-label);
 }
 
 .cob__verdictSep {
@@ -211,46 +191,36 @@
 }
 
 .cob__verdictRank {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.04em;
+  color: var(--ink-1);
+  font-weight: var(--weight-label);
 }
 
 /* Legacy small-peer-group pill (kept as a fallback look). */
 .cob__rank {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border-default);
-  border-radius: 2px;
-  font-family: var(--font-body);
+  gap: var(--s-1);
+  padding: var(--s-half) var(--s-2);
+  border: 1px solid var(--rule-hair);
   font-size: var(--text-12);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-secondary);
+  color: var(--ink-2);
+  background: var(--surface-raised);
   white-space: nowrap;
 }
 
 .cob__rank b {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.04em;
+  color: var(--ink-1);
+  font-weight: var(--weight-label);
 }
 
 /* ---- Stale badge --------------------------------------------------------- */
 .cob__stale {
   display: inline-block;
-  margin-left: var(--space-3);
-  padding: 1px 6px;
-  font-family: var(--font-body);
+  margin-left: var(--s-2);
+  padding: 1px var(--s-1);
   font-size: var(--text-12);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-status-warning);
-  border: 1px solid color-mix(in oklab, var(--color-status-warning) 50%, transparent);
-  border-radius: 2px;
+  color: var(--status-warning);
+  border: 1px solid color-mix(in oklab, var(--status-warning) 50%, transparent);
   white-space: nowrap;
 }
 
@@ -259,7 +229,7 @@
   position: relative;
   height: 44px;
   width: 100%;
-  margin-top: var(--space-3);
+  margin-top: var(--s-2);
 }
 
 .cob__rail {
@@ -269,8 +239,8 @@
   right: 0;
   transform: translateY(-50%);
   height: 12px;
-  border-top: 1px dashed var(--color-border-subtle);
-  border-bottom: 1px dashed var(--color-border-subtle);
+  border-top: 1px dashed var(--rule-hair);
+  border-bottom: 1px dashed var(--rule-hair);
 }
 
 /*
@@ -284,9 +254,8 @@
   height: 12px;
   left: var(--peer-lo);
   width: calc(var(--peer-hi) - var(--peer-lo));
-  background: color-mix(in oklab, var(--color-text-primary) 8%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-text-primary) 14%, transparent);
-  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink-1) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ink-1) 14%, transparent);
 }
 
 /* Median tick — taller and higher contrast than before */
@@ -297,8 +266,7 @@
   width: 2px;
   left: var(--peer-median);
   transform: translateX(-50%);
-  background: var(--color-text-secondary);
-  border-radius: 1px;
+  background: var(--ink-2);
 }
 
 .cob__median-label {
@@ -306,11 +274,8 @@
   top: calc(100% + 4px);
   left: var(--peer-median);
   transform: translateX(-50%);
-  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-muted);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--ink-3);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -326,9 +291,8 @@
   bottom: 0;
   width: 2px;
   transform: translateX(-50%);
-  background: color-mix(in oklab, var(--ramp-indicator-5) 55%, transparent);
+  background: color-mix(in oklab, var(--seq-5) 55%, transparent);
   z-index: 2;
-  border-radius: 1px;
 }
 
 .cob__marker::before {
@@ -338,14 +302,14 @@
   left: 50%;
   width: 12px;
   height: 12px;
-  background: var(--ramp-indicator-5);
-  border: 2px solid var(--color-surface-primary);
-  border-radius: 50%;
+  background: var(--seq-5);
+  border: 2px solid var(--surface-page);
+  border-radius: var(--radius-mark);
   transform: translateX(-50%);
   box-shadow:
     0 0 0 4px
-      color-mix(in oklab, var(--ramp-indicator-5) 28%, transparent),
-    0 1px 2px color-mix(in oklab, var(--color-text-primary) 25%, transparent);
+      color-mix(in oklab, var(--seq-5) 28%, transparent),
+    0 1px 2px color-mix(in oklab, var(--ink-1) 25%, transparent);
   transition: box-shadow 180ms ease, transform 180ms ease;
 }
 
@@ -363,17 +327,16 @@
   height: 0;
   border: 7px solid transparent;
   background: transparent;
-  border-radius: 0;
   transform: translate(-50%, -50%);
   box-shadow: none;
 }
 
 .cob__marker--outside-low::before {
-  border-right: 10px solid var(--ramp-indicator-5);
+  border-right: 10px solid var(--seq-5);
 }
 
 .cob__marker--outside-high::before {
-  border-left: 10px solid var(--ramp-indicator-5);
+  border-left: 10px solid var(--seq-5);
 }
 
 /* Axis endpoint labels (Peer low / Peer high) */
@@ -382,43 +345,40 @@
   inset: auto 0 -18px 0;
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-body);
   font-size: var(--text-12);
-  color: var(--color-text-muted);
-  letter-spacing: 0.04em;
+  color: var(--ink-3);
   pointer-events: none;
   text-transform: none;
 }
 
 .cob__axis span:first-child {
-  padding-left: var(--space-1);
+  padding-left: var(--s-half);
 }
 
 .cob__axis span:last-child {
-  padding-right: var(--space-1);
+  padding-right: var(--s-half);
 }
 
 /* ---- Dek sentence -------------------------------------------------------- */
 .cob__dek {
-  margin: var(--space-7) 0 0 0;
-  font-family: var(--font-heading);
+  margin: var(--s-8) 0 0 0;
   font-style: italic;
   font-size: var(--text-18);
-  line-height: 1.45;
-  color: var(--color-text-secondary);
+  line-height: var(--lead-small);
+  color: var(--ink-2);
   max-width: 62ch;
 }
 
 /* ---- No-data modifier ---------------------------------------------------- */
 .cob__row--no-data .cob__number,
 .cob__row--no-data .cob__rank {
-  color: var(--color-text-muted);
+  color: var(--ink-3);
 }
 
 .cob__row--no-data .cob__band {
   background: repeating-linear-gradient(
     45deg,
-    var(--color-surface-secondary) 0 6px,
+    var(--surface-raised) 0 6px,
     transparent 6px 12px
   );
   border-style: dashed;
@@ -432,17 +392,14 @@
 
 /* ---- Footer CTA ---------------------------------------------------------- */
 .cob__footer {
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-text-primary);
+  margin-top: var(--s-6);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--ink-1);
 }
 
 .cob__footer a {
-  font-family: var(--font-body);
   font-size: var(--text-12);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--ink-1);
   text-decoration: none;
   border-bottom: 1px solid currentColor;
   padding-bottom: 1px;
@@ -458,15 +415,15 @@
   transform: translateX(-50%) scale(1.08);
   box-shadow:
     0 0 0 6px
-      color-mix(in oklab, var(--ramp-indicator-5) 32%, transparent),
-    0 2px 4px color-mix(in oklab, var(--color-text-primary) 30%, transparent);
+      color-mix(in oklab, var(--seq-5) 32%, transparent),
+    0 2px 4px color-mix(in oklab, var(--ink-1) 30%, transparent);
 }
 
 /* ---- Responsive ---------------------------------------------------------- */
 @media (max-width: 640px) {
   .cob__meta {
     grid-template-columns: 1fr;
-    row-gap: var(--space-2);
+    row-gap: var(--s-1);
   }
 
   .cob__value {
@@ -474,7 +431,7 @@
   }
 
   .cob__number {
-    font-size: var(--text-20);
+    font-size: var(--text-18);
   }
 
   .cob__direction {
@@ -482,12 +439,12 @@
   }
 
   .cob__row--gov-accent {
-    padding-left: var(--space-3);
+    padding-left: var(--s-2);
   }
 
   .cob__verdict {
     font-size: var(--text-12);
-    padding: var(--space-1) 7px;
+    padding: var(--s-half) var(--s-2);
   }
 }
 

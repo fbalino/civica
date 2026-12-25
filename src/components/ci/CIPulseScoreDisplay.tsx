@@ -69,9 +69,9 @@ function ProvenanceDot() {
           position: "relative",
           width: 8,
           height: 8,
-          borderRadius: "999px",
-          background: "var(--color-source-frozen)",
-          boxShadow: "0 0 0 1px color-mix(in oklab, var(--color-status-warning) 28%, transparent)",
+          borderRadius: "var(--radius-mark)",
+          background: "var(--source-frozen)",
+          boxShadow: "0 0 0 1px color-mix(in oklab, var(--status-warning) 28%, transparent)",
         }}
       />
     </span>
@@ -104,11 +104,11 @@ function ScorePane({
   return (
     <div
       style={{
-        background: "var(--color-surface-secondary)",
-        padding: "28px 28px 24px",
+        background: "var(--surface-raised)",
+        padding: "var(--s-6) var(--s-6) var(--s-6)",
         display: "flex",
         flexDirection: "column",
-        gap: 16,
+        gap: "var(--s-4)",
         minWidth: 0,
       }}
     >
@@ -117,7 +117,7 @@ function ScorePane({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
+          gap: "var(--s-3)",
           flexWrap: "wrap",
         }}
       >
@@ -125,19 +125,16 @@ function ScorePane({
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 8,
+            gap: "var(--s-2)",
             minWidth: 0,
           }}
         >
           <ProvenanceDot />
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
+              fontWeight: "var(--weight-label)",
               fontSize: "var(--text-12)",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "var(--color-text-muted)",
+              color: "var(--ink-3)",
             }}
           >
             {title}
@@ -150,15 +147,13 @@ function ScorePane({
         </div>
         <span
           style={{
-            fontFamily: "var(--font-body)",
-            fontWeight: 500,
+            fontWeight: "var(--weight-label)",
             fontSize: "var(--text-12)",
             letterSpacing: 0,
-            color: "var(--color-text-muted)",
-            padding: "4px 8px",
-            borderRadius: "var(--radius-sm)",
-            border: "1px solid var(--color-border-default)",
-            background: "var(--color-surface-primary)",
+            color: "var(--ink-3)",
+            padding: "var(--s-1) var(--s-2)",
+            border: "1px solid var(--rule-hair)",
+            background: "var(--surface-page)",
             whiteSpace: "nowrap",
           }}
         >
@@ -166,15 +161,14 @@ function ScorePane({
         </span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: "var(--s-2)", flexWrap: "wrap" }}>
         <span
           style={{
-            fontFamily: "var(--font-heading)",
-            fontWeight: 400,
+            fontWeight: "var(--weight-text)",
             fontSize: "clamp(64px, 11vw, 88px)",
             letterSpacing: "-0.03em",
-            lineHeight: 0.88,
-            color: "var(--color-text-primary)",
+            lineHeight: 1,
+            color: "var(--ink-1)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -182,12 +176,9 @@ function ScorePane({
         </span>
         <span
           style={{
-            fontFamily: "var(--font-body)",
-            fontWeight: "var(--font-weight-medium)",
+            fontWeight: "var(--weight-label)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-muted)",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
+            color: "var(--ink-3)",
           }}
         >
           {scoreLabel}
@@ -198,11 +189,9 @@ function ScorePane({
       {intervalLine ? (
         <span
           style={{
-            fontFamily: "var(--font-body)",
-            fontWeight: "var(--font-weight-medium)",
+            fontWeight: "var(--weight-label)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-tertiary)",
-            letterSpacing: "0.05em",
+            color: "var(--ink-2)",
             marginTop: -4,
           }}
         >
@@ -210,24 +199,21 @@ function ScorePane({
         </span>
       ) : null}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-2)" }}>
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 12,
+            gap: "var(--s-3)",
             flexWrap: "wrap",
           }}
         >
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
+              fontWeight: "var(--weight-label)",
               fontSize: "var(--text-12)",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "var(--color-text-tertiary)",
+              color: "var(--ink-2)",
             }}
           >
             {scoreValueNumber != null
@@ -236,10 +222,9 @@ function ScorePane({
           </span>
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
+              fontWeight: "var(--weight-label)",
               fontSize: "var(--text-12)",
-              color: "var(--color-text-muted)",
+              color: "var(--ink-3)",
             }}
           >
             {secondaryLine}
@@ -258,10 +243,9 @@ function ScorePane({
       <p
         style={{
           margin: 0,
-          fontFamily: "var(--font-body)",
           fontSize: "var(--text-14)",
-          lineHeight: "var(--leading-relaxed)",
-          color: "var(--color-text-muted)",
+          lineHeight: "var(--lead-text)",
+          color: "var(--ink-3)",
         }}
       >
         {footer}
@@ -309,11 +293,9 @@ export function CIScoreDisplay({
     <section
       aria-label="Civica Index score"
       style={{
-        border: "1px solid var(--color-border-default)",
-        borderRadius: "var(--radius-sm)",
+        border: "1px solid var(--rule-hair)",
         overflow: "hidden",
-        boxShadow: "var(--shadow-hard-lg)",
-        marginBottom: 24,
+        marginBottom: "var(--s-6)",
       }}
     >
       <ScorePane

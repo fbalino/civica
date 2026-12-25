@@ -7,7 +7,6 @@ import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { BetaChip } from "@/components/editorial/BetaChip";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { Reveal } from "@/components/motion/Reveal";
 import { pulse, disputeSla } from "@/lib/content/site-state";
 import { CURRENT_PULSE_RUNTIME_METHOD } from "@/lib/pulse/v2/runtime-contract";
 import { CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY } from "@/lib/pulse/v2/public-numeric-policy";
@@ -272,17 +271,16 @@ export default async function PulseMethodologyPage() {
             .editorial-section so descendant h2/p/ul/table inherit
             shells.css typography. Per content-templating audit
             v1.0 §3.5. */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/methodology-pulse.md"
             stats={null}
             state={state as unknown as Record<string, unknown>}
             ctx={ctx}
           />
-        </Reveal>
+        </section>
 
-        <Reveal
-          as="section"
+        <section
           className="editorial-section"
           id="cite"
         >
@@ -293,7 +291,7 @@ export default async function PulseMethodologyPage() {
             url="https://civicaatlas.org/civica-index/methodology/pulse"
             dataVintage={method.feeds.observedEvidence.observedThrough}
           />
-        </Reveal>
+        </section>
 
         <nav
           className="editorial-footer-nav"

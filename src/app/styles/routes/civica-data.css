@@ -3,17 +3,16 @@
   .ci-country-long-run-sources {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
+    gap: var(--s-3);
+    margin-top: var(--s-3);
   }
 
   .ci-country-long-run-source {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-family: var(--font-body);
+    gap: var(--s-2);
     font-size: var(--text-12);
-    color: var(--color-text-tertiary);
+    color: var(--ink-2);
   }
 
   .ci-country-long-run-table td {
@@ -28,20 +27,19 @@
 
   .ci-country-long-run-table td > small,
   .ci-country-long-run-table td > span > small {
-    margin-top: var(--space-1);
-    color: var(--color-text-muted);
+    margin-top: var(--s-half);
+    color: var(--ink-3);
     font-size: var(--text-12);
-    line-height: 1.45;
+    line-height: var(--lead-small);
   }
 
   .ci-country-long-run-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-    margin-top: var(--space-4);
-    color: var(--color-text-muted);
-    font-family: var(--font-body);
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+    color: var(--ink-3);
     font-size: var(--text-12);
   }
 
@@ -53,94 +51,84 @@
   .factbook-bills-list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--s-3);
   }
 
   .factbook-bill {
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr) 160px;
-    gap: var(--space-5);
+    gap: var(--s-4);
     align-items: start;
-    padding: var(--space-5) var(--space-6);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hard);
-    background: var(--color-surface-primary);
+    padding: var(--s-4) var(--s-6);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-page);
     transition: box-shadow 120ms ease, border-color 120ms ease;
   }
 
   .factbook-bill:hover {
-    border-color: color-mix(in oklab, var(--color-text-primary) 22%, var(--color-border-default));
-    box-shadow: var(--shadow-hard-md);
+    border-color: color-mix(in oklab, var(--ink-1) 22%, var(--rule-hair));
   }
 
   .factbook-bill-idx {
-    font-family: var(--font-heading);
-    font-size: var(--text-32);
-    color: var(--color-text-muted);
-    letter-spacing: var(--tracking-tighter);
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
+    letter-spacing: var(--track-sub);
     line-height: 1;
   }
 
   .factbook-bill-body { min-width: 0; }
 
   .factbook-bill-title {
-    font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: var(--font-weight-regular);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tighter);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-sub);
     margin: 0;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
   }
 
   .factbook-bill-summary {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    color: var(--color-text-secondary);
-    line-height: var(--leading-relaxed);
-    margin: var(--space-3) 0 0;
+    font-size: var(--text-16);
+    color: var(--ink-2);
+    line-height: var(--lead-text);
+    margin: var(--s-2) 0 0;
     max-width: 640px;
   }
 
   .factbook-bill-tags {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--s-2);
     flex-wrap: wrap;
-    margin-top: var(--space-3);
+    margin-top: var(--s-2);
   }
 
   .factbook-bill-tag {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
+    font-weight: var(--weight-label);
+    line-height: var(--lead-head);
     letter-spacing: 0;
     text-transform: none;
-    color: var(--color-text-secondary);
-    background: var(--color-surface-primary);
-    border: var(--border-hairline) solid var(--color-border-default);
-    border-radius: var(--radius-chip);
-    padding: var(--chip-pad-y) var(--chip-pad-x);
+    color: var(--ink-2);
+    background: var(--surface-page);
+    border: var(--hair) solid var(--rule-hair);
+    padding: var(--s-half) var(--s-2);
     white-space: nowrap;
   }
 
   .factbook-bill-meta {
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .factbook-bill-timeline {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
-    margin-top: var(--space-4);
+    gap: var(--s-half);
+    margin-top: var(--s-3);
     max-width: 640px;
   }
 
@@ -155,67 +143,61 @@
   .factbook-bill-dot {
     width: 10px;
     height: 10px;
-    border: 1px solid var(--color-text-muted);
-    border-radius: 50%;
-    background: var(--color-surface-primary);
+    border: 1px solid var(--ink-3);
+    border-radius: var(--radius-mark);
+    background: var(--surface-page);
     flex-shrink: 0;
   }
 
   .factbook-bill-dot.is-done {
-    background: var(--color-text-primary);
-    border-color: var(--color-text-primary);
+    background: var(--ink-1);
+    border-color: var(--ink-1);
   }
 
   .factbook-bill-dot.is-now {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+    background: var(--accent);
+    border-color: var(--ink-1);
     box-shadow:
-      0 0 0 3px var(--color-surface-primary),
-      0 0 0 4px var(--color-accent);
+      0 0 0 3px var(--surface-page),
+      0 0 0 4px var(--ink-1);
   }
 
   .factbook-bill-line {
     flex: 1;
     height: 1px;
-    background: var(--color-border-subtle);
+    background: var(--rule-hair);
   }
 
   .factbook-bill-tlabs {
     display: flex;
     justify-content: space-between;
     max-width: 640px;
-    margin-top: var(--space-2);
-    font-family: var(--font-body);
+    margin-top: var(--s-1);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
+    color: var(--ink-3);
   }
 
   .factbook-bill-vote-bar {
     display: flex;
     height: 6px;
-    margin-top: var(--space-4);
+    margin-top: var(--s-3);
     max-width: 640px;
     overflow: hidden;
   }
 
-  .factbook-bill-vote-yes { background: var(--color-status-success); }
+  .factbook-bill-vote-yes { background: var(--status-success); }
 
-  .factbook-bill-vote-no { background: var(--color-status-danger); }
+  .factbook-bill-vote-no { background: var(--status-danger); }
 
-  .factbook-bill-vote-abs { background: var(--color-border-subtle); }
+  .factbook-bill-vote-abs { background: var(--rule-hair); }
 
   .factbook-bill-vote-row {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    margin-top: var(--s-1);
     font-size: var(--text-12);
-    color: var(--color-text-muted);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
+    color: var(--ink-3);
     max-width: 640px;
     font-variant-numeric: tabular-nums;
   }
@@ -223,7 +205,7 @@
   .factbook-bill-actions {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--s-1);
     align-items: stretch;
   }
 
@@ -231,64 +213,56 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
-    font-family: var(--font-body);
+    gap: var(--s-1);
     font-size: var(--text-14);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     line-height: 1;
     letter-spacing: 0;
     text-transform: none;
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
-    padding: var(--space-3) var(--space-4);
-    border: var(--border-hairline) solid var(--color-border-default);
-    border-radius: var(--radius-control);
+    padding: var(--s-2) var(--s-3);
+    border: var(--hair) solid var(--rule-hair);
     background: transparent;
-    color: var(--color-text-primary);
+    color: var(--ink-1);
     cursor: pointer;
     transition:
-      background var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      box-shadow var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-bill-btn:hover {
-      background: color-mix(in oklab, var(--color-text-primary) 6%, var(--color-surface-primary));
-      border-color: color-mix(in oklab, var(--color-text-primary) 24%, var(--color-border-default));
+      background: color-mix(in oklab, var(--ink-1) 6%, var(--surface-page));
+      border-color: color-mix(in oklab, var(--ink-1) 24%, var(--rule-hair));
     }
   }
 
-  .factbook-bill-btn:active {
-    transform: scale(var(--scale-press));
-  }
-
   .factbook-bill-btn--primary {
-    background: var(--color-text-primary);
+    background: var(--ink-1);
     border-color: transparent;
-    color: var(--color-surface-primary);
-    box-shadow: var(--elevation-raised-sm);
+    color: var(--surface-page);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-bill-btn--primary:hover {
-      background: color-mix(in oklab, var(--color-text-primary), var(--color-tint) 12%);
-      box-shadow: var(--elevation-raised);
+      background: var(--ink-2);
     }
   }
 
   .factbook-bill-btn--primary:active {
-    background: color-mix(in oklab, var(--color-text-primary), var(--color-shade) 8%);
+    background: var(--ink-2);
   }
 
   @media (max-width: 768px) {
     .factbook-bill {
       grid-template-columns: 32px minmax(0, 1fr);
-      gap: var(--space-4);
-      padding: var(--space-4);
+      gap: var(--s-3);
+      padding: var(--s-3);
     }
     .factbook-bill-idx { font-size: var(--text-22); }
     .factbook-bill-actions {
@@ -309,11 +283,11 @@
     /* Same geometry as `.factbook-body` in country.css, minus the right rail. The
    country tabs share one surface and must not drift apart. */
     display: grid;
-    grid-template-columns: var(--width-country-rail) minmax(0, 1fr);
-    gap: var(--space-7);
-    max-width: var(--width-reference-shell);
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: var(--s-8);
+    max-width: var(--page);
     margin: 0 auto;
-    padding: var(--space-7) var(--space-6);
+    padding: var(--s-8) var(--s-6);
     padding-bottom: 120px; /* clearance for the docked Civica AI drawer */
   }
 
@@ -326,9 +300,9 @@
    * the long column visible chapter boundaries. Mirrors `.factbook-section`. */
   .civica-data-section {
     min-width: 0;
-    padding-top: var(--space-8);
-    padding-bottom: var(--space-7);
-    border-bottom: 1px solid var(--color-border-subtle);
+    padding-top: var(--s-12);
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .civica-data-section:first-child {
@@ -342,17 +316,14 @@
   /* Numbered chapter header — eyebrow ("01 · Civica Index") + serif title, in the
    * same register the Factbook tab uses to announce its numbered sections. */
   .civica-data-section-header {
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--s-6);
   }
 
   .civica-data-section-eyebrow {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--color-accent);
-    margin: 0 0 var(--space-3);
+    color: var(--ink-1);
+    margin: 0 0 var(--s-2);
   }
 
   .civica-data-section-num {
@@ -360,55 +331,50 @@
   }
 
   .civica-data-section-title {
-    font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: var(--font-weight-regular);
+    font-weight: var(--weight-head);
     margin: 0;
-    letter-spacing: var(--tracking-tighter);
-    color: var(--color-text-primary);
+    letter-spacing: var(--track-sub);
+    color: var(--ink-1);
   }
 
   .country-evidence-coverage {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .country-evidence-coverage-dek,
   .country-evidence-coverage-links {
     margin: 0;
-    font-family: var(--font-body);
     font-size: var(--text-14);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
   }
 
   .country-evidence-coverage-links a {
-    color: var(--color-accent);
+    color: var(--ink-1);
     text-decoration: underline;
-    text-underline-offset: var(--space-1);
+    text-underline-offset: var(--s-half);
   }
 
   .country-evidence-coverage-table td:first-child {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-semibold);
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
   }
 
   /* Per-section Sources strip: a quiet, full-width provenance row. */
   .civica-data-sources {
-    margin-top: var(--space-8);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--color-border-subtle);
+    margin-top: var(--s-12);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .civica-data-sources-label {
     display: block;
-    font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wider);
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-3);
+    font-weight: var(--weight-head);
+    color: var(--ink-3);
+    margin: 0 0 var(--s-2);
   }
 
   .civica-data-sources-list {
@@ -417,31 +383,29 @@
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--s-1) var(--s-2);
   }
 
   .civica-data-source {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-secondary);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    padding: var(--s-1) var(--s-2);
+    border: 1px solid var(--rule-hair);
+    background: var(--surface-raised);
     font-size: var(--text-13);
   }
 
   .civica-data-source-name {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    color: var(--color-text-primary);
+    gap: var(--s-half);
+    color: var(--ink-1);
   }
 
   .civica-data-source-date {
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     font-size: var(--text-12);
   }
 
@@ -451,17 +415,16 @@
    * chart within the section.
    * ---------------------------------------------------------------- */
   .civica-data-gov-structure {
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--s-8);
   }
 
   /* One-line muted framing under the numbered chapter header, matching the
    * register the Factbook tab uses for section deks. */
   .civica-data-gov-dek {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
-    margin: 0 0 var(--space-5);
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
+    color: var(--ink-2);
+    margin: 0 0 var(--s-4);
   }
 
   /* ----------------------------------------------------------------
@@ -473,21 +436,21 @@
    * ---------------------------------------------------------------- */
   @media (max-width: 1200px) {
     .civica-data-body {
-      grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
-      gap: var(--space-6);
+      grid-template-columns: var(--rail-compact) minmax(0, 1fr);
+      gap: var(--s-6);
     }
   }
 
   @media (max-width: 768px) {
     .civica-data-body {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
+      gap: var(--s-6);
     }
   }
 
   @media (max-width: 640px) {
     .civica-data-body {
-      padding: var(--space-5) var(--space-4);
+      padding: var(--s-4) var(--s-3);
       padding-bottom: 120px;
     }
   }
@@ -496,31 +459,26 @@
    * Section headers
    * ---------------------------------------------------------------- */
   .ci-country-section-eyebrow {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-4);
+    color: var(--ink-3);
+    margin-bottom: var(--s-3);
     display: flex;
     align-items: baseline;
-    gap: var(--space-4);
+    gap: var(--s-3);
     flex-wrap: wrap;
   }
 
   .ci-country-section-eyebrow small {
-    color: var(--color-text-faint);
+    color: var(--rule-mid);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
   }
 
   .ci-country-section-title {
-    font-family: var(--font-heading);
-    font-size: var(--text-32);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--tracking-snug);
-    line-height: 1.1;
-    margin: 0 0 28px;
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    line-height: var(--lead-head);
+    margin: 0 0 var(--s-6);
   }
 }

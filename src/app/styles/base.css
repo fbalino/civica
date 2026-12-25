@@ -12,56 +12,60 @@ html {
   scroll-behavior: auto;
   scrollbar-gutter: stable;
   /* One clearance for everything the browser scrolls to: `#anchors` and items
-     reached with Tab or Shift+Tab stop below the sticky header. Do not add a
-     header offset to an element's own `scroll-margin-top`; the two add up. */
-  scroll-padding-top: calc(
-    var(--header-height) + var(--docked-bar-height, 0px) + var(--space-5)
-  );
+     reached with Tab or Shift+Tab stop below the strip a page docks at the
+     top. Do not add an offset to an element's own `scroll-margin-top`; the two
+     add up. */
+  scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--s-4));
   text-rendering: optimizeLegibility;
+  /* Slant the upright for emphasis; never fake a weight. See fonts.css. */
+  font-synthesis: style;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
 
-/* Pages with a second bar docked under the header. The two bars that wrap onto
-   more lines are given their tallest height at each width, so an anchor clears
-   them before any script runs. Measured in e2e/shell-accessibility.spec.ts. */
-html:has(.factbook-sticky-country-search, .glossary-azbar) {
-  --docked-bar-height: var(--header-height);
+/* Pages with a strip docked at the top edge. The two that wrap onto more lines
+   are given their tallest height at each width, so an anchor clears them
+   before any script runs. Measured in e2e/shell-accessibility.spec.ts. */
+html:has(.section-nav:not(.section-nav--static), .factbook-sticky-country-search, .glossary-azbar) {
+  --docked-bar-height: var(--bar);
 }
 
 html:has(.compare-section-nav) {
-  --docked-bar-height: calc(var(--space-9) + var(--space-7) + var(--space-2));
+  --docked-bar-height: calc(var(--s-16) + var(--s-8) + var(--s-1));
 }
 
 @media (max-width: 1199px) {
   html:has(.glossary-azbar) {
-    --docked-bar-height: calc(var(--space-9) + var(--space-7) + var(--space-2));
+    --docked-bar-height: calc(var(--s-16) + var(--s-8) + var(--s-1));
   }
 }
 
 @media (max-width: 767px) {
   html:has(.compare-section-nav) {
-    --docked-bar-height: calc(var(--space-9) * 2 + var(--space-8));
+    --docked-bar-height: calc(var(--s-16) * 2 + var(--s-12));
   }
 }
 
 /* The reset gives these the browser's monospace; Civica reserves that for
    literal code surfaces, which ask for --font-code themselves. */
-code,
-kbd,
-samp,
-pre {
-  font-family: var(--font-body);
-}
 
 body {
-  background: var(--color-surface-primary);
-  color: var(--color-text-primary);
-  font-family: var(--font-body);
-  line-height: var(--leading-normal);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0;
+  background: var(--surface-page);
+  color: var(--ink-1);
+  font-family: var(--font);
+  font-size: var(--text-16);
+  line-height: var(--lead-text);
   overflow-x: clip;
+}
+
+#main-content {
+  flex: 1;
+  min-width: 0;
 }
 
 /* iOS input auto-zoom guard: Safari zooms the whole viewport when a focused
@@ -84,26 +88,10 @@ body {
   }
 }
 
-.theme-engraving-dark {
+/* Words or pictures that belong to one theme. */
+[data-theme="dark"] .theme-light-only,
+:root:not([data-theme="dark"]) .theme-dark-only {
   display: none !important;
-}
-
-[data-theme="dark"] .theme-engraving-light {
-  display: none !important;
-}
-
-[data-theme="dark"] .theme-engraving-dark {
-  display: block !important;
-}
-
-/* ThemeToggle shows the theme it switches to: moon on light, sun on dark. */
-.theme-toggle__sun,
-[data-theme="dark"] .theme-toggle__moon {
-  display: none;
-}
-
-[data-theme="dark"] .theme-toggle__sun {
-  display: block;
 }
 
 /* Decorative light/dark siblings are both eligible for transfer even when one
@@ -132,10 +120,10 @@ body {
    content (such as a bot trap) must also be hidden from assistive technology. */
 .sr-only {
   position: absolute;
-  width: var(--border-hairline);
-  height: var(--border-hairline);
+  width: var(--hair);
+  height: var(--hair);
   padding: 0;
-  margin: calc(var(--border-hairline) * -1);
+  margin: calc(var(--hair) * -1);
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   clip-path: inset(50%);
@@ -147,15 +135,14 @@ body {
    until focused. */
 .skip-link {
   position: fixed;
-  top: var(--space-2);
-  left: var(--spacing-page-x);
+  top: var(--s-1);
+  left: var(--margin);
   z-index: var(--z-toast);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-control);
-  background: var(--color-text-primary);
-  color: var(--color-surface-primary);
+  padding: var(--s-2) var(--s-4);
+  background: var(--ink-1);
+  color: var(--surface-page);
   font-size: var(--text-14);
-  transform: translateY(calc(-100% - var(--space-5)));
+  transform: translateY(calc(-100% - var(--s-4)));
 }
 
 .skip-link:focus {
@@ -164,29 +151,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-*::-webkit-scrollbar {
-  width: var(--scrollbar-size);
-  height: var(--scrollbar-size);
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: var(--scrollbar-radius);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
-}
-
-*::-webkit-scrollbar-corner {
-  background: var(--scrollbar-track);
+  scrollbar-color: var(--rule-mid) transparent;
 }
 
 h1,
@@ -195,14 +160,14 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading);
-  font-weight: var(--font-weight-regular);
-  font-optical-sizing: auto;
+  color: var(--ink-1);
+  font-weight: var(--weight-head);
+  line-height: var(--lead-head);
   text-wrap: balance;
-  /* Body leading is a reading measure; a wrapped heading set at that value
-     reads as separate lines. */
-  line-height: var(--leading-tight);
-  color: var(--color-text-primary);
+}
+
+p {
+  text-wrap: pretty;
 }
 
 /* The reset sizes <small> relative to its parent, which falls under the 12px
@@ -216,21 +181,28 @@ dialog,
   overscroll-behavior: contain;
 }
 
+/* A link is ink with a quiet line under it, which darkens when pointed at. */
 a {
-  color: var(--color-accent);
-  text-decoration: none;
-  transition: color var(--duration-quick) ease;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.08em;
+  text-decoration-color: var(--rule-mid);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--duration-quick) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  outline: var(--stroke) solid var(--ink-1);
+  outline-offset: var(--stroke);
 }
 
 ::selection {
-  background: var(--color-selection);
-  color: var(--color-text-primary);
+  background: var(--ink-1);
+  color: var(--surface-page);
 }
 
 /* ── Reduced motion ────────────────────────────────────────────── */

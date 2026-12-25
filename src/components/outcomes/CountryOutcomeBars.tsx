@@ -261,18 +261,17 @@ function ArrowDown() {
 
 function SkeletonRow() {
   const pulse: React.CSSProperties = {
-    borderRadius: 2,
-    background: "var(--color-border-subtle)",
+    background: "var(--rule-hair)",
     opacity: 0.45,
   };
   return (
     <div className={styles.cob__row}>
       <div className={styles.cob__meta}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-1)" }}>
           <div style={{ ...pulse, height: 18, width: "42%" }} />
           <div style={{ ...pulse, height: 10, width: "18%", opacity: 0.25 }} />
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "var(--s-2)" }}>
           <div style={{ ...pulse, height: 22, width: 52 }} />
           <div style={{ ...pulse, height: 18, width: 76, opacity: 0.25 }} />
         </div>
@@ -282,7 +281,7 @@ function SkeletonRow() {
           ...pulse,
           height: 44,
           width: "100%",
-          marginTop: 8,
+          marginTop: "var(--s-2)",
           opacity: 0.2,
         }}
       />
@@ -291,7 +290,7 @@ function SkeletonRow() {
           ...pulse,
           height: 17,
           width: "68%",
-          marginTop: 32,
+          marginTop: "var(--s-8)",
           opacity: 0.2,
         }}
       />
@@ -596,13 +595,12 @@ export function CountryOutcomeBars({
       <section
         className={styles.cob}
         aria-label={`Outcomes for ${countryName}`}
-        style={{ padding: "16px 0" }}
+        style={{ padding: "var(--s-4) 0" }}
       >
         <p
           style={{
-            fontFamily: "var(--font-body)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-muted)",
+            color: "var(--ink-3)",
           }}
         >
           Unable to load outcomes data.
@@ -617,13 +615,12 @@ export function CountryOutcomeBars({
       <section
         className={styles.cob}
         aria-label={`Outcomes for ${countryName}`}
-        style={{ padding: "16px 0" }}
+        style={{ padding: "var(--s-4) 0" }}
       >
         <p
           style={{
-            fontFamily: "var(--font-body)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-muted)",
+            color: "var(--ink-3)",
           }}
         >
           No outcomes data available for {countryName}.

@@ -9,10 +9,10 @@ interface StatusDotProps {
 }
 
 const STATE_COLOR: Record<StatusDotState, string> = {
-  active: "var(--color-dot-active)",
-  idle:   "var(--color-dot-idle)",
-  warn:   "var(--color-dot-warn)",
-  down:   "var(--color-dot-down)",
+  active: "var(--status-success)",
+  idle:   "var(--mark-soft)",
+  warn:   "var(--status-warning)",
+  down:   "var(--status-danger)",
 };
 
 export function StatusDot({ state = "active", size = 8, label }: StatusDotProps) {
@@ -20,7 +20,7 @@ export function StatusDot({ state = "active", size = 8, label }: StatusDotProps)
     display: "inline-block",
     width: size,
     height: size,
-    borderRadius: "50%",
+    borderRadius: "var(--radius-mark)",
     background: STATE_COLOR[state],
     flexShrink: 0,
   };

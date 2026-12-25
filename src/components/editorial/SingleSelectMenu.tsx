@@ -157,13 +157,10 @@ export function SingleSelectMenu({
     <div style={{ position: "relative", minWidth }}>
       <div
         style={{
-          fontFamily: "var(--font-body)",
-          fontWeight: "var(--font-weight-medium)" as CSSProperties["fontWeight"],
+          fontWeight: "var(--weight-label)" as CSSProperties["fontWeight"],
           fontSize: "var(--text-12)",
-          letterSpacing: "var(--tracking-caps)",
-          textTransform: "uppercase",
-          color: "var(--color-text-muted)",
-          marginBottom: 6,
+          color: "var(--ink-3)",
+          marginBottom: "var(--s-1)",
         }}
       >
         {label}
@@ -181,13 +178,11 @@ export function SingleSelectMenu({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
-          padding: "10px 12px",
-          borderRadius: "var(--radius-sm)",
-          border: "1px solid var(--color-border-default)",
-          background: "var(--color-surface-tertiary)",
-          color: "var(--color-text-primary)",
-          fontFamily: "var(--font-body)",
+          gap: "var(--s-3)",
+          padding: "var(--s-2) var(--s-3)",
+          border: "1px solid var(--rule-hair)",
+          background: "var(--surface-sunken)",
+          color: "var(--ink-1)",
           fontSize: "var(--text-14)",
           fontVariantNumeric: tabularNums ? "tabular-nums" : "normal",
           cursor: "pointer",
@@ -206,8 +201,7 @@ export function SingleSelectMenu({
         <span
           aria-hidden="true"
           style={{
-            fontFamily: "var(--font-body)",
-            color: "var(--color-text-muted)",
+            color: "var(--ink-3)",
             transition: "transform 140ms ease",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
           }}
@@ -226,17 +220,15 @@ export function SingleSelectMenu({
             zIndex: "var(--z-popover)",
             minWidth: "100%",
             maxWidth: 320,
-            background: "var(--color-surface-secondary)",
-            border: "1px solid var(--color-border-default)",
-            borderRadius: "var(--radius-sm)",
-            boxShadow: "var(--shadow-dark)",
-            padding: "8px",
+            background: "var(--surface-raised)",
+            border: "1px solid var(--rule-hair)",
+            padding: "var(--s-2)",
           }}
         >
           <div
             style={{
               display: "grid",
-              gap: 2,
+              gap: "var(--s-half)",
               maxHeight: 280,
               overflowY: "auto",
             }}
@@ -258,18 +250,16 @@ export function SingleSelectMenu({
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 8,
+                    gap: "var(--s-2)",
                     width: "100%",
-                    padding: "6px 8px",
-                    borderRadius: "var(--radius-sm)",
+                    padding: "var(--s-1) var(--s-2)",
                     border: "none",
                     background: active
-                      ? "var(--color-surface-secondary)"
+                      ? "var(--surface-raised)"
                       : "transparent",
                     color: active
-                      ? "var(--color-text-primary)"
-                      : "var(--color-text-secondary)",
-                    fontFamily: "var(--font-body)",
+                      ? "var(--ink-1)"
+                      : "var(--ink-2)",
                     fontSize: "var(--text-14)",
                     fontVariantNumeric: tabularNums ? "tabular-nums" : "normal",
                     fontWeight: active ? 600 : 400,
@@ -282,7 +272,7 @@ export function SingleSelectMenu({
                     style={{
                       width: 12,
                       flexShrink: 0,
-                      color: "var(--color-accent)",
+                      color: "var(--ink-1)",
                     }}
                   >
                     {active ? "✓" : ""}

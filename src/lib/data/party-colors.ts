@@ -11,11 +11,11 @@ const NAMED_COLORS: Record<string, string> = PARTY_COLOR_REGISTRY.namedColors;
 
 /** Theme-following ink tints (`--party-unassigned-*` in styles/tokens.css). */
 export const UNASSIGNED_PARTY_COLORS = [
-  "var(--party-unassigned-1)",
-  "var(--party-unassigned-2)",
-  "var(--party-unassigned-3)",
-  "var(--party-unassigned-4)",
-  "var(--party-unassigned-5)",
+  "var(--party-1)",
+  "var(--party-2)",
+  "var(--party-3)",
+  "var(--party-4)",
+  "var(--party-5)",
 ];
 
 export interface PartyColorInput {

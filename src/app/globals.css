@@ -13,6 +13,7 @@
 @import "tailwindcss/preflight.css" layer(reset);
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
+@import "./styles/motion.css";
 @import "./styles/base.css" layer(base);
 @import "./styles/shells.css" layer(shells);
 @import "./styles/chrome.css" layer(shells);

@@ -36,22 +36,22 @@ export default function GlobalError({
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "var(--color-surface-primary)",
-          color: "var(--color-text-primary)",
-          fontFamily: "var(--font-body, ui-sans-serif, system-ui, sans-serif)",
+          background: "var(--surface-page)",
+          color: "var(--ink-1)",
+          fontFamily: "var(--font, ui-sans-serif, system-ui, sans-serif)",
         }}
       >
         <main style={{ maxWidth: "32rem", padding: "2rem", textAlign: "center" }}>
           <h1
             style={{
-              fontFamily: "var(--font-heading, Georgia, serif)",
+              fontFamily: "var(--font, Georgia, serif)",
               fontSize: "1.75rem",
               marginBottom: "0.5rem",
             }}
           >
             Something went wrong.
           </h1>
-          <p style={{ lineHeight: 1.5, opacity: 0.85 }}>
+          <p style={{ lineHeight: "var(--lead-small)", opacity: 0.85 }}>
             This is a temporary error, not a missing page. Please try again.
             {error.digest ? ` Reference ${error.digest}.` : ""}
           </p>
@@ -61,11 +61,11 @@ export default function GlobalError({
             style={{
               marginTop: "1.25rem",
               padding: "0.6rem 1.25rem",
-              borderRadius: "999px",
+              borderRadius: "var(--radius-mark)",
               border: "none",
               cursor: "pointer",
-              background: "var(--color-text-primary, CanvasText)",
-              color: "var(--color-surface-primary, Canvas)",
+              background: "var(--ink-1, CanvasText)",
+              color: "var(--surface-page, Canvas)",
               fontSize: "1rem",
             }}
           >

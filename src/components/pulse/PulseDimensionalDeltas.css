@@ -1,17 +1,16 @@
 @layer features {
   @media (max-width: 640px) {
     .pulse-dimensions-panel {
-      padding: var(--space-5) !important;
-      box-shadow: var(--shadow-hard) !important;
+      padding: var(--s-4) !important;
     }
     .pulse-dimensions-heading {
-      row-gap: var(--space-2) !important;
+      row-gap: var(--s-1) !important;
     }
     .pulse-dimension-row {
       grid-template-columns: minmax(0, 1fr) auto !important;
-      gap: var(--space-2) var(--space-4) !important;
+      gap: var(--s-1) var(--s-3) !important;
       align-items: start !important;
-      padding: var(--space-4) 0 !important;
+      padding: var(--s-3) 0 !important;
     }
     .pulse-dimension-row > div:last-child {
       grid-column: 1 / -1;
@@ -23,7 +22,7 @@
     .pulse-dimension-event {
       display: grid !important;
       grid-template-columns: 1fr !important;
-      gap: var(--space-1) !important;
+      gap: var(--s-half) !important;
     }
     .pulse-dimension-event-date {
       min-width: 0 !important;
@@ -47,8 +46,8 @@
   /* The delta number on a limited-signal row reads as provisional, not
    * authoritative: muted color + lighter weight than a confident score. */
   .pulse-dimension-value--limited {
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-regular);
+    color: var(--ink-3);
+    font-weight: var(--weight-text);
   }
 
   /* Keep the dimension name and its evidence qualifier on distinct lines. The
@@ -70,38 +69,21 @@
   .pulse-dimension-limited-tag {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
-    margin-top: var(--space-1);
-    font-family: var(--font-body);
+    gap: var(--s-half);
+    margin-top: var(--s-half);
     font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    font-weight: var(--weight-label);
+    color: var(--ink-3);
   }
 
   /* Hollow dot marking the qualifier as a provenance-weak signal. */
   .pulse-dimension-limited-dot {
-    width: var(--space-2);
-    height: var(--space-2);
+    width: var(--s-1);
+    height: var(--s-1);
     flex-shrink: 0;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius-mark);
+    border: 1px solid var(--ink-3);
     background: transparent;
   }
 
-  @keyframes civ-pulse {
-    0% {
-      transform: scale(0.6);
-      opacity: 0.6;
-    }
-    70% {
-      transform: scale(1.9);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(0.6);
-      opacity: 0;
-    }
-  }
 }

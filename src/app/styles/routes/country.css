@@ -1,544 +1,244 @@
 @layer routes {
   /* Country masthead, tab bar, and the body grid every /country/[slug] tab shares. */
 
-  /* === Hero ================================================================= */
-  .factbook-hero {
-    max-width: var(--width-reference-shell);
-    margin: 0 auto;
-    padding: var(--space-7) var(--space-6) var(--space-5);
+  /* === Masthead ==============================================================
+     Name and plate on one line, the facts under the name. On a phone they
+     follow each other: name, facts, plate. */
+  .masthead {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-6);
-    align-items: stretch;
-    border-bottom: 1px solid var(--color-border-subtle);
+    grid-template:
+      "crumbs crumbs" auto
+      "name plate" 1fr
+      "text plate" auto
+      / minmax(0, 1fr) var(--plate);
+    gap: 0 var(--s-10);
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: var(--s-6) var(--margin) var(--s-8);
   }
 
-  /* Country landmark engraving as the masthead backdrop — full-bleed (edge to
-     edge), with the header overlaid at the bottom over an ivory scrim. Content
-     stays in a centered 1280 column via padding-inline. Dark-mode-specific
-     country art swaps in when present; the old inversion remains only as a
-     temporary fallback while the country batch is incomplete. */
-  .factbook-hero--art {
-    position: relative;
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    max-width: none;
-    aspect-ratio: 3 / 2;
-    max-height: 80vh;
-    /* Explicit rows: the content row absorbs all free height so the caption row
-       stays caption-sized. Without this, both auto rows stretch equally inside
-       the fixed-aspect hero and the title/tab block floats to the vertical
-       middle instead of anchoring to the base over the scrim. */
-    grid-template-rows: minmax(0, 1fr) auto;
+  .masthead--no-plate {
+    grid-template-columns: minmax(0, 1fr) 0;
+  }
+
+  .masthead > .editorial-breadcrumbs {
+    grid-area: crumbs;
+    margin: 0;
+  }
+
+  .masthead > .plate {
+    grid-area: plate;
+    align-self: end;
+  }
+
+  .masthead__name {
+    grid-area: name;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  /* As large as the column allows, whatever the length of the name. The two
+     numbers come from src/lib/text/poster.ts. */
+  .masthead__name > h1 {
+    margin: 0 0 0 -0.045em;
+    padding-block: 0.14em 0.2em;
+    font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(22rem / var(--name-lines)));
+    line-height: 0.86;
+    letter-spacing: var(--track-poster);
+    text-wrap: nowrap;
+  }
+
+  .masthead__name > h1 > span {
+    display: block;
+  }
+
+  .masthead__text {
+    grid-area: text;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-6) var(--s-8);
     align-items: end;
-    border-bottom: none;
-    overflow: hidden;
-    padding-block: var(--space-8) var(--space-6);
-    padding-inline: max(
-      var(--space-6),
-      calc((100vw - var(--width-reference-content)) / 2)
-    );
   }
 
-  .factbook-hero-art-img {
-    position: absolute;
-    /* Parallax over-scan (see .home-hero-art-img): 20% taller, pulled up 10% so
-       the translateY never reveals a blank edge under overflow:hidden. Reset on
-       mobile, where this img becomes an in-flow 5:4 banner (see media query). */
-    inset: -10% 0;
-    width: 100%;
-    height: 120%;
-    object-fit: cover;
-    object-position: var(--position-country-hero-art);
-    background-size: cover;
-    background-position: var(--position-country-hero-art);
-    z-index: 0;
-    will-change: transform;
+  .masthead__facts {
+    display: grid;
+    gap: var(--s-2);
   }
 
-  .factbook-hero-art-figure {
-    display: contents;
+  .masthead__facts p {
+    margin: 0;
   }
 
-  .factbook-hero--art::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      var(--color-surface-primary) 0%,
-      color-mix(in oklab, var(--color-surface-primary) 88%, transparent) 22%,
-      color-mix(in oklab, var(--color-surface-primary) 38%, transparent) 42%,
-      transparent 62%
-    );
-    pointer-events: none;
-    z-index: 1;
+  .masthead__form {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
   }
 
-  .factbook-hero--art > .factbook-hero-left,
-  .factbook-hero--art > .factbook-hero-boxes {
-    position: relative;
-    z-index: 2;
+  .masthead__form::first-letter {
+    text-transform: capitalize;
   }
 
-  [data-theme="dark"] .factbook-hero-art-img:not(.theme-engraving-light):not(.theme-engraving-dark):not(.civica-themed-image) {
-    filter: invert(1) hue-rotate(180deg) brightness(1.04);
+  .masthead__note {
+    max-width: 50ch;
+    color: var(--ink-2);
+    line-height: var(--lead-small);
   }
 
-  /* Subtle plate caption for the masthead engraving. It occupies its own final
-     grid row so the map/photo tiles and country tabs can never cover it. The
-     disclosure remains present even when no landmark caption was resolved. */
-  .factbook-hero-caption {
-    position: relative;
-    order: 4;
-    grid-column: 1 / -1;
-    z-index: 2;
+  .masthead__official {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    overflow-wrap: anywhere;
+  }
+
+  .masthead__label,
+  .masthead__figures dt {
+    color: var(--ink-3);
+  }
+
+  .masthead__figures {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    column-gap: var(--space-5);
-    row-gap: var(--space-1);
-    max-width: none;
-    margin: var(--space-3) 0 0;
-    font-family: var(--font-body);
-    text-align: right;
-    pointer-events: none;
+    gap: var(--s-2) var(--s-6);
+    margin: 0;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
   }
 
-  .factbook-hero-caption-art {
-    flex: 0 1 auto;
-    margin-left: auto;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: flex-end;
-    column-gap: var(--space-3);
-    row-gap: var(--space-1);
+  .masthead__figures dd {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    margin: 0;
+    font-weight: var(--weight-label);
   }
 
-  .factbook-hero-caption-label {
-    flex: 0 0 auto;
-    font-size: var(--text-12);
-    color: var(--color-text-muted);
-  }
-
-  .factbook-hero-caption-text {
+  .masthead__notice {
+    color: var(--ink-3);
     font-size: var(--text-13);
-    font-style: italic;
-    line-height: var(--leading-snug);
-    color: var(--color-text-tertiary);
-  }
-
-  .factbook-hero-caption-link {
-    flex: 0 0 auto;
-    pointer-events: auto;
-    font-size: var(--text-12);
-    color: var(--color-text-tertiary);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  .factbook-hero-caption-link:hover {
-    color: var(--color-accent);
-  }
-
-  .factbook-hero-caption-link:focus-visible {
-    color: var(--color-accent);
-  }
-
-  .factbook-hero-left {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .factbook-hero-title-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
-  }
-
-  .factbook-hero-flag {
-    flex-shrink: 0;
-  }
-
-  .factbook-hero-name {
-    font-family: var(--font-heading);
-    font-size: var(--text-44);
-    font-weight: var(--font-weight-light);
-    margin: 0;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tighter);
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  /* EXP-029 — stored source-language official names under the masthead title. */
-  .factbook-hero-official-names {
-    font-family: var(--font-body);
-    font-size: var(--text-14);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
-    margin: var(--space-2) 0 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .factbook-hero-official-names__label {
-    color: var(--color-text-muted);
-  }
-
-  .factbook-hero-pills {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-5);
-    row-gap: var(--space-4);
-    margin-top: var(--space-3);
-    align-items: center;
-  }
-
-  .factbook-government-type-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    justify-content: flex-start;
-    margin-top: var(--space-3);
-    margin-bottom: var(--space-4);
-  }
-
-  .factbook-government-type-row + .factbook-hero-pills {
-    margin-top: 0;
-  }
-
-  /* v2 — vertical separators between stats (Pop · GDP · CI).
-     Skip the leading government-type pill (it spans full-width via
-     `flex: 1 1 100%`). The separator hangs at 50% height of the row,
-     matching the v2 mockup's hover-card stat column pattern. */
-  .factbook-hero-pills > *:not(.factbook-meta-pill--government) + *:not(.factbook-meta-pill--government)::before {
-    content: "";
-    display: inline-block;
-    width: 1px;
-    height: var(--text-16);
-    background-color: var(--color-border-default);
-    margin-right: var(--space-5);
-    vertical-align: middle;
-    align-self: center;
-  }
-
-  .factbook-meta-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    max-width: 100%;
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    line-height: 1;
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-  }
-
-  .factbook-meta-pill__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: var(--radius-full);
-    background: var(--color-text-muted);
-    align-self: center;
-    flex-shrink: 0;
-  }
-
-  .factbook-meta-pill__label {
-    color: var(--color-text-muted);
-    font-size: var(--text-15);
-  }
-
-  .factbook-meta-pill--government {
-    flex: 0 1 auto;
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    border-radius: var(--radius-chip);
-    border: var(--border-hairline) solid transparent;
-    font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
-    transition:
-      background var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out);
-  }
-
-  .factbook-meta-pill--gov-parliamentary {
-    --factbook-gov-color: var(--gov-parl);
-  }
-
-  .factbook-meta-pill--gov-presidential {
-    --factbook-gov-color: var(--gov-pres);
-  }
-
-  .factbook-meta-pill--gov-semi {
-    --factbook-gov-color: var(--gov-semi);
-  }
-
-  .factbook-meta-pill--gov-monarchy {
-    --factbook-gov-color: var(--gov-mon);
-  }
-
-  .factbook-meta-pill--gov-theocracy {
-    --factbook-gov-color: var(--gov-theo);
-  }
-
-  .factbook-meta-pill--government:not(.factbook-meta-pill--gov-neutral) {
-    color: var(--color-text-primary);
-    background: color-mix(in oklab, var(--factbook-gov-color) 16%, var(--color-surface-primary));
-    border-color: color-mix(in oklab, var(--factbook-gov-color) 32%, transparent);
-  }
-
-  .factbook-meta-pill--gov-neutral {
-    color: var(--color-text-secondary);
-    background: var(--color-surface-secondary);
-    border-color: var(--color-border-default);
-  }
-
-  .factbook-meta-pill--government > .factbook-meta-pill__dot {
-    background: var(--factbook-gov-color, currentColor);
-  }
-
-  .factbook-meta-pill-value {
-    display: inline-block;
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 100%;
-    color: var(--color-text-primary);
-  }
-
-  .factbook-meta-pill--government .factbook-meta-pill-value {
-    color: inherit;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .factbook-meta-pill-help {
-    appearance: none;
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: var(--space-4);
-    height: var(--space-4);
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: var(--radius-chip);
-    background: transparent;
-    color: var(--color-text-muted);
-    line-height: var(--leading-none);
-    cursor: help;
-  }
-
-  .factbook-meta-pill-help:hover,
-  .factbook-meta-pill-help:focus-visible {
-    color: var(--color-text-primary);
-  }
-
-  .factbook-meta-pill-help:focus-visible {
-    outline: 1px solid var(--color-accent);
-    outline-offset: var(--space-1);
-  }
-
-  .factbook-meta-pill-help svg {
-    display: block;
-    width: var(--space-4);
-    height: var(--space-4);
-    stroke-width: 2;
-  }
-
-  .factbook-meta-pill-help::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + var(--space-2));
-    display: none;
-    width: min(28rem, calc(100vw - var(--space-8)));
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-secondary);
-    color: var(--color-text-secondary);
-    font-family: var(--font-body);
-    font-size: var(--text-14);
-    line-height: var(--leading-normal);
-    white-space: normal;
-    text-align: left;
-    z-index: var(--z-tooltip);
-    pointer-events: none;
-  }
-
-  .factbook-meta-pill-help:hover::after,
-  .factbook-meta-pill-help:focus::after,
-  .factbook-meta-pill-help:focus-visible::after {
-    display: block;
-  }
-
-  /* Three-tab strip (Factbook · Civica Data · Constitution) for the
-     unified /country/[slug] page. It follows the complete hero — including its
-     reconciliation and engraving disclosures — because it controls the content
-     below rather than the hero itself. */
-  .country-tabbar-shell {
-    max-width: var(--width-reference-shell);
-    margin: 0 auto;
-    padding: 0 var(--space-6);
-  }
-
-  .country-tabbar {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--color-border-default);
-  }
-
-  .country-tabbar .tab-nav {
-    /* Pull each tab's 2px underline down onto the row's hairline so the
-       active accent line replaces the rule rather than floating above it. */
-    margin-bottom: -1px;
+    line-height: var(--lead-small);
   }
 
   .factbook-hero-boxes {
     display: flex;
-    gap: var(--space-4);
-    flex-shrink: 0;
+    gap: var(--s-3);
   }
 
   .factbook-hero-box {
     position: relative;
-    width: 200px;
-    height: 140px;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hard);
-    background: var(--color-surface-primary);
-    padding: 0;
-    cursor: pointer;
     display: block;
+    width: 8.75rem;
+    height: 8.75rem;
+    padding: 0;
     overflow: hidden;
-    font-family: inherit;
+    border: var(--hair) solid var(--rule-hair);
+    background: var(--surface-page);
     color: inherit;
-    transition:
-      box-shadow var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+    text-align: start;
+    cursor: pointer;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .factbook-hero-box:not([disabled]):hover {
-      box-shadow: var(--elevation-raised-hover);
-      border-color: var(--color-border-strong);
-    }
-  }
-
-  .factbook-hero-box:not([disabled]):active {
-    transform: scale(var(--scale-press));
-  }
-
-  .factbook-hero-box-badge {
-    position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
-    padding: var(--chip-pad-y) var(--chip-pad-x);
-    border-radius: var(--radius-chip);
-    background: color-mix(in oklab, var(--color-overlay-bg) 78%, transparent);
-    border: var(--border-hairline) solid var(--color-overlay-border);
-    color: var(--color-overlay-fg);
-    font-family: var(--font-body);
-    font-size: var(--text-12);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: var(--tracking-wide);
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-
-  .factbook-hero-box-empty {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-body);
-    font-size: var(--text-12);
-    color: var(--color-text-muted);
-    letter-spacing: var(--tracking-wide);
+  .factbook-hero-box:not([disabled]):hover {
+    border-color: var(--ink-1);
   }
 
   .factbook-hero-box[disabled] {
     cursor: default;
   }
 
-  .factbook-hero-box img {
+  .factbook-hero-box > img {
     width: 100%;
     height: 100%;
-    display: block;
+    object-fit: cover;
+  }
+
+  .factbook-hero-box-empty {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    padding: var(--s-2) var(--s-2) var(--s-6);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    text-align: center;
   }
 
   .factbook-hero-box .label-strip {
     position: absolute;
+    inset-inline: 0;
     bottom: 0;
-    left: 0;
-    right: 0;
-    padding: var(--space-2) var(--space-3);
-    font-family: var(--font-body);
-    font-size: var(--text-12);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wider);
-    color: var(--color-text-secondary);
-    border-top: 1px solid var(--color-border-subtle);
-    background: color-mix(in oklab, var(--color-surface-primary) 95%, transparent);
-    text-align: left;
+    padding: var(--s-half) var(--s-2);
+    border-top: var(--hair) solid var(--rule-hair);
+    background: var(--surface-page);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
   }
 
-  .factbook-reconciliation-notice {
-    flex: 1 1 28rem;
-    min-width: 0;
-    font-family: var(--font-body);
-    font-size: var(--text-12);
-    color: var(--color-text-muted);
-    letter-spacing: var(--tracking-wide);
-    text-align: left;
-    text-wrap: pretty;
-    pointer-events: auto;
-  }
-  .factbook-reconciliation-notice__link {
-    color: var(--color-text-secondary);
-    text-decoration: underline;
-    text-underline-offset: var(--space-1);
-    white-space: nowrap;
+  .factbook-hero-box-count {
+    color: var(--ink-3);
   }
 
   .factbook-reconciliation-notice__nowrap {
     white-space: nowrap;
   }
 
+  @media (max-width: 1200px) {
+    .masthead {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    .masthead__text {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .masthead {
+      grid-template:
+        "crumbs" auto
+        "name" auto
+        "text" auto
+        "plate" auto
+        / minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .masthead > .plate {
+      max-width: var(--plate);
+      margin-top: var(--s-8);
+    }
+
+    .factbook-hero-boxes {
+      order: 1;
+    }
+  }
+
   /* === Body grid ============================================================ */
   .factbook-body {
     display: grid;
     grid-template-columns:
-      var(--width-country-rail)
+      var(--rail)
       minmax(0, 1fr)
-      var(--width-country-context);
-    gap: var(--space-7);
-    max-width: var(--width-reference-shell);
+      var(--context);
+    gap: var(--s-8);
+    max-width: var(--page);
     margin: 0 auto;
-    padding: var(--space-7) var(--space-6);
+    padding: var(--s-8) var(--margin);
     padding-bottom: 120px; /* leave room for the docked Civica AI drawer */
   }
 
   .factbook-sidebar {
     position: sticky;
-    top: calc(var(--header-height) + var(--space-9) + var(--space-5));
+    top: calc(var(--bar) + var(--s-8));
     align-self: start;
-    max-height: calc(100vh - var(--header-height) - var(--space-9) - var(--space-6));
+    max-height: calc(100dvh - var(--bar) - var(--s-12));
     overflow-y: auto;
     /* Prevents long sidebar entries from forcing the column wider than
        the grid track and squeezing the main content below 0px on
@@ -548,20 +248,20 @@
 
   .factbook-sticky-country-search {
     position: fixed;
-    top: var(--header-height);
+    top: 0;
     right: 0;
     left: 0;
     z-index: var(--z-sticky);
     display: none;
-    border-bottom: 1px solid var(--color-border-default);
-    background: color-mix(in oklab, var(--color-surface-primary) 96%, transparent);
-    backdrop-filter: blur(var(--space-2));
-    transform: translateY(calc(-1 * var(--space-9)));
+    border-bottom: 1px solid var(--rule-hair);
+    background: color-mix(in oklab, var(--surface-page) 96%, transparent);
+    backdrop-filter: blur(var(--s-1));
+    transform: translateY(calc(-1 * var(--s-16)));
     opacity: 0;
     pointer-events: none;
     transition:
-      transform var(--duration-micro) var(--ease-expo-out),
-      opacity var(--duration-micro) var(--ease-expo-out);
+      transform var(--duration-quick) var(--ease-out),
+      opacity var(--duration-quick) var(--ease-out);
   }
 
   .factbook-sticky-country-search.is-visible,
@@ -574,24 +274,24 @@
   .factbook-sticky-country-search__inner {
     display: grid;
     grid-template-columns:
-      var(--width-country-rail)
+      var(--rail)
       minmax(0, 1fr)
-      var(--width-country-context);
-    gap: var(--space-7);
+      var(--context);
+    gap: var(--s-8);
     align-items: center;
-    max-width: var(--width-reference-shell);
+    max-width: var(--page);
     margin: 0 auto;
-    padding: var(--space-3) var(--space-6);
+    padding: var(--s-2) var(--margin);
   }
 
   .factbook-sticky-country-search__country {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    font-family: var(--font-heading);
-    font-size: var(--text-20);
-    color: var(--color-text-primary);
+    gap: var(--s-2);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
   }
 
   .factbook-sticky-country-search__country span {
@@ -603,11 +303,11 @@
 
   .factbook-rail {
     position: sticky;
-    top: calc(var(--header-height) + var(--space-9) + var(--space-5));
+    top: calc(var(--bar) + var(--s-8));
     align-self: start;
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
+    gap: var(--s-8);
   }
 
   @media (min-width: 769px) {
@@ -618,8 +318,8 @@
 
   @media (max-width: 1200px) and (min-width: 769px) {
     .factbook-sticky-country-search__inner {
-      grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
-      gap: var(--space-6);
+      grid-template-columns: var(--rail-compact) minmax(0, 1fr);
+      gap: var(--s-6);
     }
   }
 
@@ -637,20 +337,11 @@
     min-width: 0;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .factbook-hero-box {
-      transition: none;
-    }
-    .factbook-hero-box:not([disabled]):active {
-      transform: none;
-    }
-  }
-
   /* === Tablet (<= 1200px): drop right rail ================================== */
   @media (max-width: 1200px) {
     .factbook-body {
-      grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
-      gap: var(--space-6);
+      grid-template-columns: var(--rail-compact) minmax(0, 1fr);
+      gap: var(--s-6);
     }
     .factbook-rail {
       display: none;
@@ -659,118 +350,12 @@
 
   /* === Mobile (<= 768px): single column, no sticky =========================== */
   @media (max-width: 768px) {
-    .factbook-hero {
-      grid-template-columns: 1fr;
-      padding: var(--space-5);
-      gap: var(--space-5);
-    }
-    .factbook-hero-name {
-      font-size: var(--text-32);
-    }
-
-    /* --- Country masthead engraving: STACK vertically instead of overlaying ---
-       On mobile the desktop full-bleed overlay (3:2 art with the masthead +
-       cover tiles floated on top of an ivory scrim) breaks — the engraving is
-       hidden behind the scrim and the cover tiles overflow. Here we drop the
-       overlay entirely and lay the hero out as a clean vertical stack:
-         engraving banner → caption → masthead → MAP/IMAGES tiles.
-       The engraving stays full-bleed (edge to edge) but the masthead and tiles
-       get their own side gutters since they're no longer inside the
-       padding-inline overlay column. */
-    .factbook-hero--art {
-      display: flex;
-      flex-direction: column;
-      aspect-ratio: auto;
-      max-height: none;
-      align-items: stretch;
-      gap: var(--space-5);
-      padding-block: 0 var(--space-5);
-      padding-inline: 0;
-    }
-    .factbook-hero--art .factbook-hero-art-img {
-      position: relative;
-      inset: auto;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 5 / 4;
-      object-position: var(--position-country-hero-art-mobile);
-      background-position: var(--position-country-hero-art-mobile);
-      order: 0;
-      /* This img is an in-flow banner on mobile (not an absolute over-scan), so
-         the parallax translateY must NOT displace it out of the vertical stack. */
-      transform: none !important;
-    }
-    /* Neutralize the desktop ivory scrim — the engraving is its own banner now. */
-    .factbook-hero--art::after {
-      display: none;
-    }
-    /* Caption becomes a small muted line directly under the banner. */
-    .factbook-hero--art .factbook-hero-caption {
-      position: static;
-      order: 1;
-      inset: auto;
-      max-width: none;
-      margin: calc(var(--space-3) * -1) var(--space-5) 0;
-      padding: 0;
-      justify-content: flex-start;
-      text-align: left;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: var(--space-2);
-    }
-    .factbook-hero--art .factbook-hero-caption-art {
-      margin-left: 0;
-      justify-content: flex-start;
-    }
-    /* Masthead + tiles regain side gutters and join the vertical stack. */
-    .factbook-hero--art > .factbook-hero-left {
-      order: 2;
-      padding-inline: var(--space-5);
-    }
-    .factbook-hero--art > .factbook-hero-boxes {
-      order: 3;
-      padding-inline: var(--space-5);
-    }
-    .factbook-hero-boxes {
-      width: 100%;
-      gap: var(--space-3);
-    }
-    .factbook-hero-box {
-      flex: 1;
-      width: auto;
-      height: 100px;
-    }
-    .factbook-hero-box.country-map-tile {
-      flex: 0 0 auto;
-      width: 100%;
-      height: 100px;
-    }
-    .factbook-hero-pills {
-      column-gap: var(--space-4);
-      min-width: 0;
-    }
-    .country-tabbar-shell {
-      padding-inline: var(--space-5);
-    }
-    .factbook-meta-pill-help::after {
-      position: fixed;
-      top: calc(56px + var(--space-3));
-      right: var(--space-5);
-      bottom: auto;
-      left: var(--space-5);
-      width: auto;
-      max-width: none;
-    }
-    .factbook-meta-pill--government {
-      max-width: 100%;
-    }
-
     .factbook-body {
       grid-template-columns: 1fr;
-      padding: var(--space-5);
+      padding: var(--s-4);
       /* Keeps the last section clear of the floating launcher at rest. */
       padding-bottom: 120px;
-      gap: var(--space-5);
+      gap: var(--s-4);
     }
 
     .factbook-sticky-country-search {
@@ -778,11 +363,11 @@
     }
     .factbook-sticky-country-search__inner {
       grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: var(--space-3);
-      padding: var(--space-3) var(--space-4);
+      gap: var(--s-2);
+      padding: var(--s-2) var(--s-3);
     }
     .factbook-sticky-country-search__country {
-      gap: var(--space-2);
+      gap: var(--s-1);
       font-size: var(--text-16);
     }
     .factbook-sticky-country-search .country-search__shortcut {
@@ -790,9 +375,9 @@
     }
     .factbook-sticky-country-search .country-search__results {
       position: fixed;
-      top: calc(var(--header-height) + var(--space-8));
-      left: var(--space-4);
-      right: var(--space-4);
+      top: var(--bar);
+      left: var(--s-3);
+      right: var(--s-3);
     }
 
     /* Sidebar collapses to a bordered "On this page" panel. Not sticky on
@@ -801,9 +386,9 @@
       position: static;
       max-height: none;
       overflow-y: visible;
-      border: 1px solid var(--color-border-subtle);
-      padding: var(--space-4);
-      background: color-mix(in oklab, var(--color-text-primary) 2%, transparent);
+      border: 1px solid var(--rule-hair);
+      padding: var(--s-3);
+      background: color-mix(in oklab, var(--ink-1) 2%, transparent);
     }
   }
 }

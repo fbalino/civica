@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Reveal } from "@/components/motion/Reveal";
 import "./government-types-accordion.css";
 
 export type GovernmentTypeLeaf = {
@@ -75,14 +74,14 @@ function getGovShades(govVar: string): string[] {
 }
 
 const SUBTYPE_SHADES: Record<string, string[]> = {
-  "var(--gov-parl)": getGovShades("var(--gov-parl)"),
-  "var(--gov-pres)": getGovShades("var(--gov-pres)"),
-  "var(--gov-semi)": getGovShades("var(--gov-semi)"),
-  "var(--gov-mon)":  getGovShades("var(--gov-mon)"),
-  "var(--gov-abs)":  getGovShades("var(--gov-abs)"),
-  "var(--gov-one)":  getGovShades("var(--gov-one)"),
-  "var(--gov-mil)":  getGovShades("var(--gov-mil)"),
-  "var(--gov-theo)": getGovShades("var(--gov-theo)"),
+  "var(--form-parl)": getGovShades("var(--form-parl)"),
+  "var(--form-pres)": getGovShades("var(--form-pres)"),
+  "var(--form-semi)": getGovShades("var(--form-semi)"),
+  "var(--form-mon)":  getGovShades("var(--form-mon)"),
+  "var(--form-abs)":  getGovShades("var(--form-abs)"),
+  "var(--form-one)":  getGovShades("var(--form-one)"),
+  "var(--form-mil)":  getGovShades("var(--form-mil)"),
+  "var(--form-theo)": getGovShades("var(--form-theo)"),
 };
 
 /** Normalize an inherited color token so keys match SUBTYPE_SHADES. */
@@ -267,7 +266,7 @@ function BeeSwarm({
       role="img"
       aria-label="Distribution of Civica Index scores by government type"
     >
-      <g stroke="var(--color-border-default)" strokeWidth="1">
+      <g stroke="var(--rule-hair)" strokeWidth="1">
         {[0, 20, 40, 60, 80, 100].map((tick) => (
           <line
             key={tick}
@@ -279,10 +278,9 @@ function BeeSwarm({
         ))}
       </g>
       <g
-        fontFamily="var(--font-body)"
         fontSize="10"
         fontWeight={500}
-        fill="var(--color-text-muted)"
+        fill="var(--ink-3)"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
         {[0, 20, 40, 60, 80, 100].map((tick) => (
@@ -320,7 +318,7 @@ function BeeSwarm({
                     toggleRow(row.familyId);
                   }
                 }}
-                style={{ cursor: "pointer", color: "var(--color-text-muted)" }}
+                style={{ cursor: "pointer", color: "var(--ink-3)" }}
               >
                 <rect
                   x={0}
@@ -336,9 +334,8 @@ function BeeSwarm({
               x={labelX}
               y={rowY + 4}
               textAnchor="end"
-              fontFamily="var(--font-heading)"
               fontSize={row.kind === "family" ? "14" : "13"}
-              fill="var(--color-text-primary)"
+              fill="var(--ink-1)"
             >
               {row.label}
             </text>
@@ -347,7 +344,7 @@ function BeeSwarm({
               y1={rowY}
               x2={W - RIGHT}
               y2={rowY}
-              stroke="var(--color-border-default)"
+              stroke="var(--rule-hair)"
               strokeDasharray="2 4"
             />
             <rect
@@ -355,7 +352,7 @@ function BeeSwarm({
               y={rowY - 9}
               width={3}
               height={18}
-              fill="var(--color-text-primary)"
+              fill="var(--ink-1)"
             />
             <g fill={color}>
               {points.map((point, dotIndex) => {
@@ -560,7 +557,7 @@ export function GovernmentTypesAccordionExplorer({
 
       {families.length > 0 ? (
         <>
-          <Reveal as="section" className="callout-strip">
+          <section className="callout-strip">
             <Callout
               label="Highest avg. CI"
               value={highestAvg ? highestAvg.avgScore.toFixed(1) : "—"}
@@ -593,9 +590,9 @@ export function GovernmentTypesAccordionExplorer({
               color="var(--tier-failed)"
               hint={mostDeclined ? mostDeclined.family.label : "Insufficient history"}
             />
-          </Reveal>
+          </section>
 
-          <Reveal as="section">
+          <section>
             <div className="section-eyebrow">
               The full distribution · every country placed by CI
             </div>
@@ -635,9 +632,9 @@ export function GovernmentTypesAccordionExplorer({
 
               <BeeSwarm rows={visibleRows} toggleRow={toggleRow} />
             </div>
-          </Reveal>
+          </section>
 
-          <Reveal as="section">
+          <section>
             <div className="section-eyebrow">
               By the numbers · families first, subtypes on demand
             </div>
@@ -734,9 +731,9 @@ export function GovernmentTypesAccordionExplorer({
                 );
               })}
             </div>
-          </Reveal>
+          </section>
 
-          <Reveal as="section" className="detail-grid">
+          <section className="detail-grid">
             <div className="panel">
               <div className="section-eyebrow no-margin">What the data says</div>
               <h3>
@@ -778,7 +775,7 @@ export function GovernmentTypesAccordionExplorer({
                 </Link>
               </p>
             </div>
-          </Reveal>
+          </section>
 
           <footer className="gov-footer">
             <div>

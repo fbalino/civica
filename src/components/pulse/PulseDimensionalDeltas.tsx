@@ -73,8 +73,8 @@ function ProvenanceDot() {
         style={{
           position: "absolute",
           inset: 0,
-          borderRadius: "999px",
-          background: "var(--color-source-live)",
+          borderRadius: "var(--radius-mark)",
+          background: "var(--source-live)",
           opacity: 0.2,
           animation: "civ-pulse 2s ease-out infinite",
         }}
@@ -84,10 +84,10 @@ function ProvenanceDot() {
           position: "relative",
           width: 8,
           height: 8,
-          borderRadius: "999px",
-          background: "var(--color-source-live)",
+          borderRadius: "var(--radius-mark)",
+          background: "var(--source-live)",
           boxShadow:
-            "0 0 0 1px color-mix(in oklab, var(--color-status-success) 22%, transparent)",
+            "0 0 0 1px color-mix(in oklab, var(--status-success) 22%, transparent)",
         }}
       />
     </span>
@@ -115,8 +115,8 @@ function DimensionRowView({
   const color = limited
     ? undefined
     : significant
-      ? "var(--color-text-primary)"
-      : "var(--color-text-muted)";
+      ? "var(--ink-1)"
+      : "var(--ink-3)";
 
   return (
     <div
@@ -124,19 +124,18 @@ function DimensionRowView({
       style={{
         display: "grid",
         gridTemplateColumns: "minmax(160px, 200px) auto 1fr",
-        gap: 16,
+        gap: "var(--s-4)",
         alignItems: "baseline",
-        padding: "14px 0",
-        borderTop: "1px solid var(--color-border-default)",
+        padding: "var(--s-3) 0",
+        borderTop: "1px solid var(--rule-hair)",
       }}
     >
       <div
         className="pulse-dimension-label"
         style={{
-          fontFamily: "var(--font-body)",
-          fontSize: "var(--text-15)",
-          color: "var(--color-text-primary)",
-          fontWeight: 500,
+          fontSize: "var(--text-16)",
+          color: "var(--ink-1)",
+          fontWeight: "var(--weight-label)",
         }}
       >
         <span className="pulse-dimension-name">
@@ -165,13 +164,11 @@ function DimensionRowView({
             : "pulse-dimension-value"
         }
         style={{
-          fontFamily: "var(--font-body)",
-          fontWeight: limited ? undefined : "var(--font-weight-medium)",
+          fontWeight: limited ? undefined : "var(--weight-label)",
           fontSize: "var(--text-18)",
           color,
           minWidth: 56,
           textAlign: "right",
-          letterSpacing: "0.02em",
         }}
       >
         {hasEvidence && row.delta !== null ? formatDelta(row.delta) : "—"}
@@ -186,7 +183,7 @@ function DimensionRowView({
               padding: 0,
               display: "flex",
               flexDirection: "column",
-              gap: 4,
+              gap: "var(--s-1)",
             }}
           >
             {row.drivingEvents.map((ev) => (
@@ -194,12 +191,11 @@ function DimensionRowView({
                 key={ev.id}
                 className="pulse-dimension-event"
                 style={{
-                  fontFamily: "var(--font-body)",
                   fontSize: "var(--text-14)",
-                  color: "var(--color-text-muted)",
-                  lineHeight: 1.4,
+                  color: "var(--ink-3)",
+                  lineHeight: "var(--lead-small)",
                   display: "flex",
-                  gap: 8,
+                  gap: "var(--s-2)",
                   alignItems: "baseline",
                   minWidth: 0,
                 }}
@@ -208,9 +204,8 @@ function DimensionRowView({
                   aria-hidden="true"
                   className="pulse-dimension-event-date"
                   style={{
-                    fontFamily: "var(--font-body)",
                     fontSize: "var(--text-12)",
-                    color: "var(--color-text-muted)",
+                    color: "var(--ink-3)",
                     flexShrink: 0,
                     minWidth: 60,
                   }}
@@ -222,9 +217,9 @@ function DimensionRowView({
                   className="pulse-dimension-event-link"
                   style={{
                     minWidth: 0,
-                    color: "var(--color-text-muted)",
+                    color: "var(--ink-3)",
                     textDecoration: "none",
-                    borderBottom: "1px dotted var(--color-border-default)",
+                    borderBottom: "1px dotted var(--rule-hair)",
                     overflowWrap: "anywhere",
                   }}
                 >
@@ -236,12 +231,9 @@ function DimensionRowView({
         ) : (
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
+              fontWeight: "var(--weight-label)",
               fontSize: "var(--text-12)",
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-              color: "var(--color-text-muted)",
+              color: "var(--ink-3)",
             }}
           >
             {hasEvidence
@@ -269,12 +261,10 @@ export function PulseDimensionalDeltas({ data }: Props) {
       className="pulse-dimensions-panel"
       aria-label={`Civica Pulse experimental heuristic dimensional effects for ${jurisdiction.name}`}
       style={{
-        background: "var(--color-surface-secondary)",
-        border: "1px solid var(--color-border-default)",
-        borderRadius: "var(--radius-sm)",
-        padding: "24px 28px 20px",
-        boxShadow: "var(--shadow-hard-lg)",
-        marginBottom: 24,
+        background: "var(--surface-raised)",
+        border: "1px solid var(--rule-hair)",
+        padding: "var(--s-6) var(--s-6) var(--s-5)",
+        marginBottom: "var(--s-6)",
       }}
     >
       <header
@@ -282,9 +272,9 @@ export function PulseDimensionalDeltas({ data }: Props) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
+          gap: "var(--s-3)",
           flexWrap: "wrap",
-          marginBottom: 16,
+          marginBottom: "var(--s-4)",
         }}
       >
         <div
@@ -292,7 +282,7 @@ export function PulseDimensionalDeltas({ data }: Props) {
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 8,
+            gap: "var(--s-2)",
             flexWrap: "wrap",
             minWidth: 0,
           }}
@@ -300,12 +290,9 @@ export function PulseDimensionalDeltas({ data }: Props) {
           <ProvenanceDot />
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
+              fontWeight: "var(--weight-label)",
               fontSize: "var(--text-12)",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "var(--color-text-muted)",
+              color: "var(--ink-3)",
             }}
           >
             Civica Pulse
@@ -313,12 +300,9 @@ export function PulseDimensionalDeltas({ data }: Props) {
           {pulse.status === "beta" ? <Pill variant="warn">Beta</Pill> : null}
           <span
             style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
+              fontWeight: "var(--weight-label)",
               fontSize: "var(--text-12)",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "var(--color-text-muted)",
+              color: "var(--ink-3)",
             }}
           >
             Trailing {SCORE_WINDOW_DAYS} days
@@ -328,12 +312,9 @@ export function PulseDimensionalDeltas({ data }: Props) {
         <Link
           href={`/civica-index/pulse-changelog?country=${jurisdiction.slug}`}
           style={{
-            fontFamily: "var(--font-body)",
-            fontWeight: "var(--font-weight-medium)",
+            fontWeight: "var(--weight-label)",
             fontSize: "var(--text-12)",
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            color: "var(--color-accent)",
+            color: "var(--ink-1)",
             textDecoration: "none",
           }}
         >
@@ -357,11 +338,10 @@ export function PulseDimensionalDeltas({ data }: Props) {
       {totalEvents === 0 ? (
         <p
           style={{
-            margin: "8px 0 12px",
-            fontFamily: "var(--font-body)",
-            fontSize: "var(--text-15)",
-            color: "var(--color-text-muted)",
-            lineHeight: 1.5,
+            margin: "var(--s-2) 0 var(--s-3)",
+            fontSize: "var(--text-16)",
+            color: "var(--ink-3)",
+            lineHeight: "var(--lead-small)",
           }}
         >
           No published Pulse events were detected for {jurisdiction.name} in the
@@ -370,14 +350,14 @@ export function PulseDimensionalDeltas({ data }: Props) {
           experimental deltas. See the{" "}
           <Link
             href="/civica-index/pulse-changelog"
-            style={{ color: "var(--color-accent)" }}
+            style={{ color: "var(--ink-1)" }}
           >
             global changelog
           </Link>{" "}
           for current activity, or{" "}
           <Link
             href="/civica-index/methodology/pulse"
-            style={{ color: "var(--color-accent)" }}
+            style={{ color: "var(--ink-1)" }}
           >
             methodology
           </Link>{" "}
@@ -397,19 +377,17 @@ export function PulseDimensionalDeltas({ data }: Props) {
 
       <footer
         style={{
-          marginTop: 16,
-          paddingTop: 12,
-          borderTop: "1px solid var(--color-border-default)",
+          marginTop: "var(--s-4)",
+          paddingTop: "var(--s-3)",
+          borderTop: "1px solid var(--rule-hair)",
           display: "flex",
           alignItems: "baseline",
           justifyContent: "space-between",
-          gap: 12,
+          gap: "var(--s-3)",
           flexWrap: "wrap",
-          fontFamily: "var(--font-body)",
-          fontWeight: "var(--font-weight-medium)",
+          fontWeight: "var(--weight-label)",
           fontSize: "var(--text-12)",
-          letterSpacing: "0.06em",
-          color: "var(--color-text-muted)",
+          color: "var(--ink-3)",
         }}
       >
         <span>

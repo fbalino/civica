@@ -1,0 +1,941 @@
+/*
+ * Chart kit: colour roles and the parts every chart is built from.
+ *
+ * Import components from `@/components/charts`; that entry loads this file, so
+ * no chart can mount without it. Chart code reads the `--chart-*` roles below
+ * and no other colour. Every set is checked in both themes by
+ * src/lib/charts/palette.test.ts, which reads this file.
+ *
+ * Positions arrive from the server as percentages of the plot. The page can
+ * give a chart any width; strokes, dots and text keep their pixel size. Each
+ * plot picks its layout from its own width: narrow below 480px, wide from
+ * 480px, roomy from 840px (LAYOUT_WIDTH in src/lib/charts/measure.ts).
+ */
+@layer features {
+  /* ── Sizes ─────────────────────────────────────────────────────────── */
+  :root {
+    /* Labels printed on a filled mark: near white on fills darker than the turn,
+       near black on lighter ones. All three are OKLab lightness. */
+    --chart-ink-high: 0.985;
+    --chart-ink-low: 0.2;
+    --chart-ink-turn: 0.575;
+
+    --chart-faint: color-mix(in oklab, var(--mark-soft) 60%, var(--surface-page));
+    --chart-highlight: color-mix(in oklab, var(--mark-soft) 12%, transparent);
+    --chart-period: color-mix(in oklab, var(--mark-soft) 18%, transparent);
+
+    /* Sizes. CHART_TEXT and the gutters in src/components/charts mirror them. */
+    --chart-line: 2px;
+    --chart-gap: 2px;
+    --chart-text: var(--text-12);
+    --chart-text-line: 16px;
+    --chart-headroom: 20px;
+    --chart-leader: 18px;
+    --chart-tick-gap: 8px;
+    --chart-key: 12px;
+    --chart-key-long: 20px;
+    --chart-key-thin: 3px;
+    --chart-readout-width: 280px;
+    --chart-tick-mark: 1.5px;
+    --chart-names: 10rem;
+    --chart-names-narrow: 5.5rem;
+    --chart-row-stacked: 24px;
+    --chart-values: 7rem;
+    --chart-title-width: 44ch;
+    --chart-text-width: 68ch;
+    --chart-note-width: 76ch;
+    --chart-hatch: repeating-linear-gradient(135deg, var(--nodata) 0 4px, var(--nodata-line) 4px 5px);
+    --chart-halo: 0 0 2px var(--surface-page), 0 0 2px var(--surface-page), 0 0 3px var(--surface-page), 0 0 3px var(--surface-page);
+    --chart-rule-dash: 6 4;
+    --chart-rule-halo: 4px;
+    --chart-wash: 0.16;
+    --chart-dimmed: 0.25;
+  }
+
+  /* ── Figure ────────────────────────────────────────────────────────── */
+  .chart-figure,
+  .chart-plot,
+  .chart-rows {
+    container: chart / inline-size;
+  }
+
+  .chart-figure {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    color: var(--ink-2);
+  }
+
+  .chart-figure__title {
+    margin: 0;
+    max-width: var(--chart-title-width);
+    font-size: var(--text-18);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-head);
+    color: var(--ink-1);
+    text-wrap: balance;
+  }
+
+  .chart-figure__description {
+    margin: var(--s-1) 0 0;
+    max-width: var(--chart-text-width);
+    text-wrap: pretty;
+  }
+
+  .chart-figure__notes,
+  .chart-figure__source {
+    margin-top: var(--s-3);
+    max-width: var(--chart-note-width);
+    font-size: var(--text-13);
+  }
+
+  .chart-figure .chart-figure__notes > p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .chart-figure .chart-figure__notes > p + p {
+    margin-top: var(--s-1);
+  }
+
+  .chart-figure__notes + .chart-figure__source {
+    margin-top: var(--s-1);
+  }
+
+  .chart-figure__off {
+    margin-top: var(--s-4);
+  }
+
+  .chart-figure__table-link {
+    margin: var(--s-2) 0 0;
+    font-size: var(--text-13);
+  }
+
+  .chart-figure__table {
+    margin-top: var(--s-2);
+  }
+
+  .chart-figure__table > summary {
+    width: fit-content;
+    padding-block: var(--s-1);
+    font-size: var(--text-13);
+    color: var(--ink-1);
+    cursor: pointer;
+  }
+
+  .chart-figure__table :is(th, td)[data-numeric] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-absence {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    padding: var(--s-6) var(--s-4);
+    border: var(--hair) dashed var(--rule-mid);
+  }
+
+  .chart-absence__reason {
+    max-width: var(--chart-text-width);
+  }
+
+  /* ── Legend ────────────────────────────────────────────────────────── */
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+    margin-top: var(--s-3);
+    line-height: var(--lead-small);
+  }
+
+  .chart-legend__title,
+  .chart-legend__name,
+  .chart-legend__value {
+    font-size: var(--text-13);
+    color: var(--ink-1);
+  }
+
+  .chart-legend__title {
+    color: var(--ink-2);
+  }
+
+  .chart-legend > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chart-legend li {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+
+  .chart-legend__value {
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-key {
+    --chart-mark: var(--mark);
+    flex: none;
+    align-self: center;
+    width: var(--chart-key);
+    height: var(--chart-key);
+    background: var(--chart-mark);
+  }
+
+  .chart-key[data-shape="line"] {
+    width: var(--chart-key-long);
+    height: var(--chart-key-thin);
+  }
+
+  .chart-key[data-shape="dot"],
+  .chart-key[data-shape="ring"] {
+    border-radius: var(--radius-mark);
+  }
+
+  .chart-key[data-shape="ring"] {
+    background: none;
+    box-shadow: inset 0 0 0 var(--chart-line) var(--chart-mark);
+  }
+
+  .chart-key[data-shape="interval"] {
+    width: var(--chart-key-long);
+    height: var(--s-2);
+  }
+
+  .chart-key[data-shape="frame"] {
+    width: var(--chart-key-long);
+    height: var(--s-2);
+    background: none;
+    box-shadow: inset 0 0 0 var(--hair) var(--chart-mark);
+  }
+
+  .chart-key[data-shape="tick"] {
+    width: var(--chart-line);
+  }
+
+  .chart-key[data-shape="hatch"],
+  .chart-span[data-kind="missing"] {
+    background: var(--chart-hatch);
+  }
+
+  /* ── Plot ──────────────────────────────────────────────────────────── */
+  .chart-stage {
+    position: relative;
+    margin-top: var(--s-4);
+  }
+
+  .chart-plot {
+    min-width: 0;
+  }
+
+  .chart-plot > * {
+    --chart-height: var(--chart-h);
+    --chart-start: var(--chart-start-wide);
+  }
+
+  .chart-plot__title {
+    margin-bottom: var(--s-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-head);
+    color: var(--ink-1);
+  }
+
+  .chart-plot__frame {
+    display: grid;
+    grid-template-columns: var(--chart-start) minmax(0, 1fr) var(--chart-end);
+  }
+
+  .chart-plot__frame[data-headroom] {
+    padding-top: var(--chart-headroom);
+  }
+
+  .chart-plot__area {
+    position: relative;
+    grid-column: 2;
+    height: var(--chart-height);
+  }
+
+  .chart-plot__below {
+    margin-inline: var(--chart-start) var(--chart-end);
+  }
+
+  .chart-svg,
+  .chart-stretch {
+    display: block;
+    overflow: visible;
+  }
+
+  .chart-plot__area > .chart-svg,
+  .chart-labels {
+    position: absolute;
+    inset: 0;
+  }
+
+  .chart-axis {
+    position: relative;
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-axis[data-side="left"] {
+    grid-column: 1;
+    height: var(--chart-height);
+  }
+
+  .chart-axis[data-side="bottom"] {
+    height: var(--chart-text-line);
+    margin-top: var(--s-2);
+  }
+
+  .chart-axis[data-side="top"] {
+    height: var(--chart-text-line);
+    margin-bottom: var(--s-1);
+  }
+
+  .chart-tick {
+    position: absolute;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .chart-tick[data-edge="start"] {
+    transform: none;
+  }
+
+  .chart-tick[data-edge="end"] {
+    transform: translateX(-100%);
+  }
+
+  .chart-axis[data-side="left"] > .chart-tick {
+    right: var(--chart-tick-gap);
+    transform: translateY(-50%);
+  }
+
+  .chart-axis-title {
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    color: var(--ink-2);
+  }
+
+  .chart-plot > .chart-axis-title {
+    margin-bottom: var(--s-3);
+  }
+
+  .chart-plot__below > .chart-axis-title {
+    margin-top: var(--s-half);
+  }
+
+  .chart-grid > line {
+    stroke: var(--rule-hair);
+    shape-rendering: crispEdges;
+  }
+
+  /* The halo lets it show over a filled mark. */
+  .chart-rule > line:first-child {
+    stroke: var(--surface-page);
+    stroke-width: var(--chart-rule-halo);
+  }
+
+  .chart-rule > line:last-child {
+    stroke: var(--ink-1);
+    stroke-width: var(--chart-tick-mark);
+    stroke-dasharray: var(--chart-rule-dash);
+  }
+
+  .chart-rule-label {
+    position: absolute;
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    white-space: nowrap;
+    color: var(--ink-1);
+  }
+
+  .chart-rule-label[data-axis="x"] {
+    top: calc(-1 * var(--chart-headroom));
+    transform: translateX(-50%);
+  }
+
+  .chart-rule-label[data-axis="x"][data-edge="start"] {
+    transform: none;
+  }
+
+  .chart-rule-label[data-axis="x"][data-edge="end"] {
+    transform: translateX(-100%);
+  }
+
+  .chart-rule-label[data-axis="y"] {
+    right: 0;
+    padding-left: var(--s-1);
+    background: var(--surface-page);
+    transform: translateY(calc(-100% - var(--s-half)));
+  }
+
+  .chart-span {
+    position: absolute;
+    inset-block: 0;
+  }
+
+  .chart-span[data-kind="period"] {
+    background: var(--chart-period);
+    box-shadow:
+      inset var(--hair) 0 var(--rule-mid),
+      inset calc(-1 * var(--hair)) 0 var(--rule-mid);
+  }
+
+  .chart-span__label {
+    position: absolute;
+    bottom: calc(100% + var(--s-1));
+    left: 0;
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    white-space: nowrap;
+  }
+
+  /* ── Marks ─────────────────────────────────────────────────────────── */
+  .chart-line {
+    fill: none;
+    stroke-width: var(--chart-line);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .chart-line--quiet {
+    stroke-width: var(--hair);
+  }
+
+  .chart-area--wash {
+    fill-opacity: var(--chart-wash);
+  }
+
+  .chart-dot {
+    fill: var(--chart-mark);
+    stroke: var(--surface-page);
+    stroke-width: var(--chart-line);
+    paint-order: stroke;
+  }
+
+  .chart-dot--hollow {
+    fill: var(--surface-page);
+    stroke: var(--chart-mark);
+  }
+
+  .chart-bar--fill {
+    stroke: var(--surface-page);
+    stroke-width: var(--chart-gap);
+    paint-order: normal;
+  }
+
+  .chart-bar--outline {
+    fill: none;
+    stroke: var(--chart-mark, var(--rule-mid));
+    stroke-width: var(--hair);
+  }
+
+  .chart-anchor {
+    stroke: transparent;
+  }
+
+  .chart-anchor[data-active] {
+    stroke: var(--ink-2);
+  }
+
+  /* From a name to its mark. */
+  .chart-pointer {
+    stroke: var(--rule-mid);
+  }
+
+  .chart-hatch-ground {
+    fill: var(--nodata);
+  }
+
+  .chart-hatch-line {
+    stroke: var(--nodata-line);
+    stroke-width: var(--chart-tick-mark);
+  }
+
+  /* Drawn more than once, for the layouts named in `data-layouts`. */
+  span.chart-layer {
+    display: contents;
+  }
+
+  .chart-label {
+    position: absolute;
+    top: var(--chart-y);
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    white-space: nowrap;
+    color: var(--ink-1);
+    transform: translate(calc(-50% + var(--chart-dx)), calc(-50% + var(--chart-dy)));
+  }
+
+  /* Over marks and gridlines a name keeps a halo of page colour. */
+  .chart-label:not([data-on-fill]) {
+    text-shadow: var(--chart-halo);
+  }
+
+  .chart-label[data-align="start"] {
+    transform: translate(var(--chart-dx), calc(-50% + var(--chart-dy)));
+  }
+
+  .chart-label[data-align="end"] {
+    transform: translate(calc(-100% + var(--chart-dx)), calc(-50% + var(--chart-dy)));
+  }
+
+  .chart-label[data-ink="soft"] {
+    color: var(--ink-2);
+  }
+
+  /* Works for any fill, including a party colour from the record. */
+  .chart-label[data-on-fill] {
+    color: oklab(
+      from var(--chart-fill)
+      clamp(var(--chart-ink-low), (var(--chart-ink-turn) - l) * 1000, var(--chart-ink-high)) 0 0
+    );
+  }
+
+  @supports not (color: oklab(from black l a b)) {
+    .chart-label[data-on-fill] {
+      background: var(--surface-page);
+      color: var(--ink-1);
+    }
+  }
+
+  .chart-end-label {
+    position: absolute;
+    top: var(--chart-y);
+    left: calc(100% + var(--chart-leader));
+    width: calc(var(--chart-end) - var(--chart-leader));
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    color: var(--ink-1);
+    transform: translateY(-50%);
+  }
+
+  .chart-leader {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    overflow: visible;
+  }
+
+  .chart-leader > line {
+    stroke-width: var(--hair);
+  }
+
+  .chart-leader[data-layout="narrow"] {
+    display: none;
+  }
+
+  /* ── Rows ──────────────────────────────────────────────────────────── */
+  .chart-rows__grid {
+    --chart-columns: fit-content(var(--chart-names)) minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: var(--chart-columns);
+    column-gap: var(--s-4);
+  }
+
+  .chart-rows__grid[data-values] {
+    --chart-columns: fit-content(var(--chart-names)) minmax(0, 1fr) fit-content(var(--chart-values));
+  }
+
+  .chart-rows__grid > ul,
+  .chart-rows__head,
+  .chart-rows__foot,
+  .chart-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .chart-rows__grid > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chart-rows__head {
+    align-items: end;
+  }
+
+  .chart-rows__foot {
+    height: var(--chart-headroom);
+  }
+
+  /* Under the rows, where its line ends and no tick label stands. */
+  .chart-rows__foot .chart-rule-label {
+    top: var(--s-half);
+  }
+
+  .chart-rows__scale {
+    position: relative;
+    grid-column: 2;
+  }
+
+  .chart-rows__value-title {
+    grid-column: 3;
+    margin-bottom: var(--s-2);
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    text-align: right;
+  }
+
+  .chart-row {
+    align-items: center;
+  }
+
+  .chart-rows__grid .chart-row {
+    margin: 0;
+  }
+
+  .chart-row__label,
+  .chart-row__value {
+    font-size: var(--text-14);
+  }
+
+  .chart-row__label,
+  .chart-row .chart-row__label a:hover {
+    color: var(--ink-1);
+  }
+
+  .chart-row__label {
+    line-height: var(--lead-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .chart-row__strip {
+    position: relative;
+    grid-column: 2;
+    align-self: stretch;
+    min-height: var(--chart-row-h);
+  }
+
+  .chart-row__strip > .chart-svg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .chart-row__value {
+    grid-column: 3;
+    color: var(--ink-1);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-row__ends {
+    display: flex;
+    grid-column: 2;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-2);
+    font-size: var(--chart-text);
+    line-height: var(--chart-text-line);
+    color: var(--ink-2);
+  }
+
+  .chart-row__track {
+    stroke: var(--rule-mid);
+  }
+
+  .chart-row[data-selected] {
+    background: var(--chart-highlight);
+  }
+
+  .chart-row[data-selected] > :is(.chart-row__label, .chart-row__value) {
+    font-weight: var(--weight-head);
+  }
+
+  /* ── Reading a mark ────────────────────────────────────────────────── */
+  .chart-stage--interactive {
+    touch-action: pan-y;
+  }
+
+  /* The chart's one tab stop. It lies over the drawing and lets the pointer through. */
+  .chart-reader {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .chart-reader:focus-visible {
+    outline: var(--chart-line) solid var(--ink-1);
+    outline-offset: var(--s-2);
+  }
+
+  .chart-row[data-active] {
+    background: var(--chart-period);
+  }
+
+  .chart-dot[data-active],
+  .chart-bar--fill[data-active] {
+    stroke: var(--ink-1);
+  }
+
+  .chart-stage[data-reading][data-dim-others] [data-mark]:not([data-active]) {
+    opacity: var(--chart-dimmed);
+  }
+
+  .chart-readout {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--z-tooltip);
+    width: max-content;
+    max-width: min(var(--chart-readout-width), 100%);
+    padding: var(--s-2) var(--s-3);
+    background: var(--surface-raised);
+    border: var(--hair) solid var(--ink-1);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+    color: var(--ink-2);
+    pointer-events: none;
+  }
+
+  .chart-readout[data-narrow] {
+    width: 100%;
+    max-width: none;
+  }
+
+  .chart-readout__title {
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
+  }
+
+  .chart-readout dl {
+    display: grid;
+    gap: var(--s-half);
+    margin: var(--s-1) 0 0;
+  }
+
+  .chart-readout dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  .chart-readout dt {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .chart-readout dd {
+    margin: 0;
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .chart-readout__note {
+    padding-top: var(--s-1);
+    font-size: var(--chart-text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chart-stage [data-mark] {
+      transition: opacity var(--duration-quick) var(--ease-out);
+    }
+
+    .chart-label[data-on-fill] {
+      transition: color var(--duration-base) var(--ease-out);
+    }
+  }
+
+  /* ── How a drawing builds itself ───────────────────────────────────── */
+
+  /*
+   * arrival.tsx sets `data-motion` on a drawing and takes it off when the drawing
+   * is complete, so without scripts, in print and in saved pages it is finished.
+   * Only marks move. Names, numbers and axes are there from the first frame.
+   *
+   * Kit marks need nothing. Anything else a form draws says how it arrives with
+   * `data-enter`: fade, pop, grow, rise or sweep.
+   */
+  [data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+    animation: var(--chart-enter, enter-fade) var(--chart-enter-time, var(--duration-slow)) var(--chart-enter-ease, var(--ease-out))
+      calc(var(--at, 0) * var(--duration-draw)) backwards;
+  }
+
+  [data-motion="wait"] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+    animation-play-state: paused;
+  }
+
+  [data-motion] :is(.chart-dot, [data-enter="pop"]) {
+    --chart-enter: enter-pop;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* An amount grows from its zero. */
+  [data-motion] :is(.chart-bar--fill, [data-enter="grow"]) {
+    --chart-enter: enter-grow;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  [data-motion] [data-from="end"] {
+    transform-origin: right center;
+  }
+
+  [data-motion] [data-enter="rise"] {
+    --chart-enter: enter-rise;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  [data-motion] [data-enter="rise"][data-from="end"] {
+    transform-origin: center top;
+  }
+
+  /* Time is uncovered from left to right. A broken line stays broken. */
+  [data-motion] :is(.chart-line, [data-enter="sweep"]) {
+    --chart-enter: enter-sweep;
+    --chart-enter-time: var(--duration-draw);
+    --chart-enter-ease: var(--ease-in-out);
+  }
+
+  /* A name printed on a fill is there before the fill: until then it takes the page's own ink. */
+  [data-motion] .chart-label[data-on-fill] {
+    color: var(--ink-1);
+    text-shadow: var(--chart-halo);
+  }
+
+  /* Nothing moves: the marks appear together with one short fade. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+      animation: enter-fade var(--duration-base) var(--ease-out) backwards;
+    }
+
+    [data-motion="wait"] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+      animation-play-state: paused;
+    }
+  }
+
+  @media print {
+    [data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
+      animation: none;
+    }
+  }
+
+  /* System colours replace backgrounds but not svg paint. */
+  @media (forced-colors: active) {
+    .chart-key,
+    .chart-span {
+      forced-color-adjust: none;
+    }
+
+    .chart-readout {
+      border: var(--hair) solid;
+    }
+  }
+
+  /* ── Layouts ─────────────────────────────────────────────────── */
+  @container chart (min-width: 840px) {
+    :is(.chart-tick, .chart-grid > line, .chart-legend, .chart-legend li, .chart-layer)[data-layouts]:not([data-layouts~="roomy"]) {
+      display: none;
+    }
+  }
+
+  @container chart (min-width: 480px) and (max-width: 839.98px) {
+    :is(.chart-tick, .chart-grid > line, .chart-legend, .chart-legend li, .chart-layer)[data-layouts]:not([data-layouts~="wide"]) {
+      display: none;
+    }
+  }
+
+  @container chart (max-width: 479.98px) {
+    :is(.chart-tick, .chart-grid > line, .chart-legend, .chart-legend li, .chart-layer)[data-layouts]:not([data-layouts~="narrow"]) {
+      display: none;
+    }
+
+    [data-wide-only],
+    .chart-leader[data-layout="wide"] {
+      display: none;
+    }
+
+    .chart-leader[data-layout="narrow"] {
+      display: block;
+    }
+
+    .chart-plot > * {
+      --chart-height: var(--chart-h-narrow);
+      --chart-start: var(--chart-start-narrow);
+    }
+
+    .chart-plot__frame {
+      grid-template-columns: var(--chart-start) minmax(0, 1fr) var(--chart-end-narrow);
+    }
+
+    .chart-plot__below {
+      margin-inline-end: var(--chart-end-narrow);
+    }
+
+    .chart-end-label {
+      top: var(--chart-y-narrow);
+      width: calc(var(--chart-end-narrow) - var(--chart-leader));
+    }
+
+    .chart-label {
+      top: var(--chart-y-narrow);
+    }
+
+    .chart-dot[data-shifts] {
+      cy: var(--chart-cy-narrow);
+    }
+
+    .chart-dot[data-shrinks] {
+      r: var(--chart-r-narrow);
+    }
+
+    .chart-rows__grid {
+      --chart-names: var(--chart-names-narrow);
+      column-gap: var(--s-3);
+    }
+
+    /* The strip fills the row, so gridlines run on where a name takes two lines. */
+    .chart-rows__grid[data-narrow="line"] :is(.chart-row__label, .chart-row__value) {
+      padding-block: var(--s-1);
+      font-size: var(--text-13);
+    }
+
+    .chart-rows__grid[data-narrow="stack"] {
+      --chart-columns: minmax(0, 1fr) auto;
+    }
+
+    .chart-rows__grid[data-narrow="stack"] :is(.chart-rows__scale, .chart-row__strip, .chart-row__ends) {
+      grid-column: 1 / -1;
+    }
+
+    .chart-rows__grid[data-narrow="stack"] .chart-rows__value-title {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+
+    .chart-rows__grid[data-narrow="stack"] .chart-row__strip {
+      min-height: var(--chart-row-stacked);
+    }
+
+    .chart-rows__grid[data-narrow="stack"] .chart-row {
+      align-items: baseline;
+      padding-top: var(--s-2);
+    }
+
+    .chart-rows__grid[data-narrow="stack"] .chart-row__value {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+}

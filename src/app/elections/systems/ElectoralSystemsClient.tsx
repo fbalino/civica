@@ -7,15 +7,14 @@ import { Chip } from "@/components/editorial/Pill";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { Banner } from "@/components/editorial/Banner";
 import { SourceDot } from "@/components/SourceDot";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 
 /* Abstract Party A/B/C illustration hues — reuse the government-type palette
    tokens so bars stay theme-safe (no hardcoded party colors, per DESIGN.md). */
 const PARTY = {
-  A: "var(--gov-parl)", // azure
-  B: "var(--gov-semi)", // violet
-  C: "var(--color-accent)", // terracotta
+  A: "var(--form-parl)", // azure
+  B: "var(--form-semi)", // violet
+  C: "var(--ink-1)", // terracotta
 } as const;
 
 interface SystemCopy {
@@ -255,14 +254,14 @@ function MixedVisual() {
       <p className="elsys-viz-caption">Two-vote structure</p>
       <div className="elsys-split">
         <div className="elsys-panel elsys-panel--accent">
-          <p className="elsys-label" style={{ marginBottom: "var(--space-2)" }}>
+          <p className="elsys-label" style={{ marginBottom: "var(--s-1)" }}>
             Vote 1 · District
           </p>
           <div className="elsys-panel-big">Plurality</div>
           <p className="elsys-panel-sub">a local candidate wins the seat</p>
         </div>
         <div className="elsys-panel elsys-panel--accent">
-          <p className="elsys-label" style={{ marginBottom: "var(--space-2)" }}>
+          <p className="elsys-label" style={{ marginBottom: "var(--s-1)" }}>
             Vote 2 · Party list
           </p>
           <div className="elsys-panel-big">List</div>
@@ -307,7 +306,7 @@ function TrsVisual() {
       <p className="elsys-viz-caption">Two rounds</p>
       <div className="elsys-split">
         <div className="elsys-panel">
-          <p className="elsys-label" style={{ marginBottom: "var(--space-2)" }}>
+          <p className="elsys-label" style={{ marginBottom: "var(--s-1)" }}>
             Round 1
           </p>
           <p className="elsys-panel-sub">
@@ -315,13 +314,13 @@ function TrsVisual() {
             <br />
             Candidate B: 24%
             <br />
-            <span style={{ color: "var(--color-text-muted)" }}>
+            <span style={{ color: "var(--ink-3)" }}>
               others share the rest — no majority
             </span>
           </p>
         </div>
         <div className="elsys-panel elsys-panel--accent">
-          <p className="elsys-label" style={{ marginBottom: "var(--space-2)" }}>
+          <p className="elsys-label" style={{ marginBottom: "var(--s-1)" }}>
             Round 2 · runoff
           </p>
           <p className="elsys-panel-sub">
@@ -538,8 +537,7 @@ export default function ElectoralSystemsClient({
 
   return (
     <>
-      <Reveal
-        as="div"
+      <div
         className="elsys-tabs"
       >
         <div
@@ -571,7 +569,7 @@ export default function ElectoralSystemsClient({
             );
           })}
         </div>
-      </Reveal>
+      </div>
 
       <div
         id={panelId}
@@ -579,15 +577,15 @@ export default function ElectoralSystemsClient({
         aria-labelledby={`elsys-tab-${instanceId}-${active}`}
         tabIndex={0}
       >
-        <Stagger key={active}>
-          <StaggerItem>
+        <div key={active}>
+          <div>
             <SystemCard
               copy={activeCopy}
               countries={buckets[active]}
               sourceRetrievedAt={sourceRetrievedAt}
             />
-          </StaggerItem>
-        </Stagger>
+          </div>
+        </div>
       </div>
     </>
   );

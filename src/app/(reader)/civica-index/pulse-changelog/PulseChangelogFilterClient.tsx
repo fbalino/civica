@@ -213,7 +213,7 @@ export function PulseChangelogFilterClient({
               border: "none",
               padding: 0,
               cursor: "pointer",
-              color: "var(--color-accent)",
+              color: "var(--ink-1)",
               font: "inherit",
               textDecoration: "underline",
             }}
@@ -223,7 +223,7 @@ export function PulseChangelogFilterClient({
           .
         </p>
       ) : (
-        <div style={{ marginBottom: "var(--space-6)" }}>
+        <div style={{ marginBottom: "var(--s-6)" }}>
           {events.map((event) => (
             <PulseEventDetailCard key={event.id} event={event} />
           ))}

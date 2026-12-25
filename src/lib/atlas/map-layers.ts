@@ -9,11 +9,11 @@
  *   - the human-readable value shown in the hover tooltip
  *
  * Color-token mapping (all tokens exist in BOTH light + dark themes):
- *   - regime    → `VDEM_ROW_META[value].colorVar` → `--tier-*` family
+ *   - regime    → `VDEM_ROW_META[value].colorVar` → `--class-*` family
  *     (already the documented tone for V-Dem RoW in lens-metadata.ts).
  *   - income    → `WORLD_BANK_INCOME_GROUP_META[value].colorVar` →
  *     `--peer-income-*` (the canonical income palette used sitewide).
- * Countries with no value for the active layer fall back to `--ramp-no-data`
+ * Countries with no value for the active layer fall back to `--nodata`
  * (a neutral fill, distinct in both themes) and a "No data" legend row —
  * never a wrong category.
  */
@@ -26,7 +26,7 @@ import {
 } from "@/lib/peer-grouping/lens-metadata";
 import type { AtlasCountry, AtlasLayerValues } from "@/lib/atlas/types";
 
-export const NO_DATA_FILL = "var(--ramp-no-data)";
+export const NO_DATA_FILL = "var(--nodata)";
 export const NO_DATA_LABEL = "No data";
 
 /**

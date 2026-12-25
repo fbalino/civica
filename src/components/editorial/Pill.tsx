@@ -12,9 +12,9 @@ import type { ReactNode } from "react";
  * color-mix(in oklab, …) so every tone stays theme-safe (light + dark inherit
  * the same tokens). On white card surfaces the same recipe reads fine.
  *
- *   background: color-mix(in oklab, <hue> 16%, var(--color-surface-primary))
+ *   background: color-mix(in oklab, <hue> 16%, var(--surface-page))
  *   border:     1px solid color-mix(in oklab, <hue> 32%, transparent)
- *   color:      var(--color-text-primary)
+ *   color:      var(--ink-1)
  *
  * `neutral` is the one exception: it uses the explicit hairline/page tokens
  * rather than a tint, matching the spec's default chip.

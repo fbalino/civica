@@ -109,7 +109,7 @@ test("a swarm names the selected country and both extremes, and says how many ha
   for (const name of ["Syldavia 5", "Aland 2", "Borduria 8"]) assert.ok(drawing(html).includes(name), name);
   assert.match(html, /3 of 5 sovereign states have a value, 2 have none\./);
   assert.deepEqual(tableRows(html), [["Aland", "2"], ["Syldavia", "5"], ["Borduria", "8"]]);
-  assert.equal([...html.matchAll(/<circle[^>]*var\(--chart-selected\)/g)].length, 1);
+  assert.equal([...html.matchAll(/<circle[^>]*var\(--here\)/g)].length, 1);
   // The axis runs from 2 to 8, so 5 is in the middle, which is also the median.
   const at = Object.fromEntries([...html.matchAll(/<circle[^>]* cx="([\d.]+)%"[^>]*data-mark="(\w+)"/g)].map(([, cx, key]) => [key, Number(cx)]));
   assert.deepEqual(at, { Aland: 0, Borduria: 100, Syldavia: 50 });

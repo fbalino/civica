@@ -14,66 +14,56 @@
      bottom-anchored sheet with no left/right margin. */
   .factbook-drawer-launcher-wrap {
     position: fixed;
-    right: max(var(--space-5), env(safe-area-inset-right));
-    bottom: max(var(--space-5), env(safe-area-inset-bottom));
+    right: max(var(--s-4), env(safe-area-inset-right));
+    bottom: max(var(--s-4), env(safe-area-inset-bottom));
     z-index: var(--z-popover);
   }
 
   .factbook-drawer-launcher {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border: var(--border-hairline-retina) solid var(--color-border-default);
-    border-radius: var(--radius-control);
-    background: var(--color-surface-secondary);
-    box-shadow: var(--elevation-overlay);
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
+    gap: var(--s-1);
+    padding: var(--s-2) var(--s-3);
+    border: var(--hair) solid var(--rule-hair);
+    background: var(--surface-raised);
+    color: var(--ink-1);
     font-size: var(--text-13);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--weight-label);
     line-height: 1;
     cursor: pointer;
     transition:
-      background-color var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      box-shadow var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background-color var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   .factbook-drawer-launcher__icon {
-    width: var(--space-4);
-    height: var(--space-4);
-    color: var(--color-accent);
+    width: var(--s-3);
+    height: var(--s-3);
+    color: var(--ink-1);
     flex-shrink: 0;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-drawer-launcher:hover {
-      border-color: var(--color-border-strong);
-      box-shadow: var(--elevation-raised-hover);
+      border-color: var(--ink-1);
     }
   }
 
-  .factbook-drawer-launcher:active {
-    transform: scale(var(--scale-press));
-  }
-
   .factbook-drawer-launcher:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ink-1);
     outline-offset: 2px;
   }
 
   .factbook-drawer {
     position: fixed;
-    bottom: max(var(--space-5), env(safe-area-inset-bottom));
+    bottom: max(var(--s-4), env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
-    width: min(720px, calc(100vw - var(--space-6)));
-    background: var(--color-surface-secondary);
-    border: var(--border-hairline-retina) solid var(--color-border-default);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--elevation-overlay);
+    width: min(720px, calc(100vw - var(--s-6)));
+    background: var(--surface-raised);
+    border: var(--hair) solid var(--rule-hair);
     z-index: var(--z-popover);
     display: flex;
     flex-direction: column;
@@ -83,21 +73,16 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .factbook-drawer {
-      animation: factbook-drawer-in var(--duration-fast) var(--ease-smooth-out) both;
+      animation: enter-fade var(--duration-base) var(--ease-out) both;
     }
-  }
-
-  .factbook-drawer--input-only,
-  .factbook-drawer--collapsed {
-    border-radius: var(--radius-control);
   }
 
   .factbook-drawer__handle {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    border-bottom: var(--border-hairline) solid var(--color-border-subtle);
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: var(--hair) solid var(--rule-hair);
     flex-shrink: 0;
   }
 
@@ -108,7 +93,7 @@
   .factbook-drawer__handle-toggle {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--s-2);
     min-width: 0;
     flex: 1;
     border: none;
@@ -119,31 +104,28 @@
   }
 
   .factbook-drawer__status-dot {
-    width: var(--space-2);
-    height: var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--color-source-live);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-status-success) 20%, transparent);
+    width: var(--s-1);
+    height: var(--s-1);
+    border-radius: var(--radius-mark);
+    background: var(--source-live);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-success) 20%, transparent);
     flex-shrink: 0;
   }
 
   .factbook-drawer__status-dot.is-streaming {
-    background: var(--color-status-warning);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-status-warning) 30%, transparent);
+    background: var(--status-warning);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-warning) 30%, transparent);
   }
 
   .factbook-drawer__brand {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--weight-head);
     font-size: var(--text-12);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wider);
-    color: var(--color-text-muted);
+    color: var(--ink-3);
   }
 
   .factbook-drawer__summary {
     font-size: var(--text-13);
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     flex: 1;
   }
 
@@ -151,34 +133,33 @@
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-5);
+    padding: var(--s-4);
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--s-4);
   }
 
   .factbook-drawer__suggestions {
     display: flex;
-    gap: var(--space-2);
-    padding: 0 var(--space-5) var(--space-4);
+    gap: var(--s-1);
+    padding: 0 var(--s-4) var(--s-3);
     flex-wrap: wrap;
     flex-shrink: 0;
   }
 
   .factbook-drawer__suggestion {
     background: none;
-    border: var(--border-hairline) solid var(--color-border-subtle);
-    border-radius: var(--radius-control);
-    padding: var(--space-2) var(--space-4);
+    border: var(--hair) solid var(--rule-hair);
+    padding: var(--s-1) var(--s-3);
     font-size: var(--text-13);
     cursor: pointer;
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     font-family: inherit;
     transition:
-      background-color var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out),
-      border-color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out),
+      border-color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   .factbook-drawer__suggestion:disabled {
@@ -188,18 +169,18 @@
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-drawer__suggestion:not(:disabled):hover {
-      background: var(--color-surface-secondary);
-      color: var(--color-text-primary);
-      border-color: var(--color-border-strong);
+      background: var(--surface-raised);
+      color: var(--ink-1);
+      border-color: var(--ink-1);
     }
   }
 
   .factbook-drawer__form {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
-    border-top: var(--border-hairline) solid var(--color-border-subtle);
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+    border-top: var(--hair) solid var(--rule-hair);
     flex-shrink: 0;
   }
 
@@ -213,59 +194,54 @@
     border: none;
     background: transparent;
     outline: none;
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    color: var(--color-text-primary);
+    font-size: var(--text-16);
+    color: var(--ink-1);
   }
 
   .factbook-drawer__icon-btn {
     display: inline-grid;
     place-items: center;
-    width: var(--space-7);
-    height: var(--space-7);
+    width: var(--s-8);
+    height: var(--s-8);
     border: none;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-mark);
     background: transparent;
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
     font-size: var(--text-16);
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
     transition:
-      background-color var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-drawer__icon-btn:hover {
-      background: var(--color-surface-secondary);
-      color: var(--color-text-primary);
+      background: var(--surface-raised);
+      color: var(--ink-1);
     }
   }
 
-  .factbook-drawer__icon-btn:active {
-    transform: scale(var(--scale-press));
-  }
-
   .factbook-drawer__send {
-    width: var(--space-7);
-    height: var(--space-7);
-    border: var(--border-hairline) solid var(--color-text-primary);
-    border-radius: var(--radius-full);
+    width: var(--s-8);
+    height: var(--s-8);
+    border: var(--hair) solid var(--ink-1);
+    border-radius: var(--radius-mark);
     background: transparent;
     cursor: pointer;
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    font-size: var(--text-15);
-    color: var(--color-text-primary);
+    font-size: var(--text-16);
+    color: var(--ink-1);
     font-family: inherit;
     transition:
-      background-color var(--duration-quick) var(--ease-smooth-out),
-      color var(--duration-quick) var(--ease-smooth-out),
-      opacity var(--duration-quick) var(--ease-smooth-out),
-      transform var(--duration-micro) var(--ease-smooth-out);
+      background-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out),
+      opacity var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
 
   .factbook-drawer__send:disabled {
@@ -275,23 +251,16 @@
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-drawer__send:not(:disabled):hover {
-      background: var(--color-text-primary);
-      color: var(--color-surface-primary);
+      background: var(--ink-1);
+      color: var(--surface-page);
     }
-  }
-
-  .factbook-drawer__send:not(:disabled):active {
-    transform: scale(var(--scale-press));
   }
 
   .factbook-drawer-verification {
     margin: 0;
-    color: var(--color-text-secondary);
-    font-family: var(--font-body);
+    color: var(--ink-2);
     font-size: var(--text-12);
-    letter-spacing: var(--tracking-wider);
     line-height: 1;
-    text-transform: uppercase;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -314,16 +283,16 @@
        scrollY=0 the launcher stays tucked away so hero tiles remain completely
        unobstructed, then glides in smoothly once the reader scrolls past. */
     .factbook-drawer-launcher-wrap {
-      right: max(var(--space-4), env(safe-area-inset-right));
-      bottom: max(var(--space-4), env(safe-area-inset-bottom));
+      right: max(var(--s-3), env(safe-area-inset-right));
+      bottom: max(var(--s-3), env(safe-area-inset-bottom));
       transition:
-        opacity var(--duration-quick) var(--ease-smooth-out),
-        transform var(--duration-quick) var(--ease-smooth-out);
+        opacity var(--duration-quick) var(--ease-out),
+        transform var(--duration-quick) var(--ease-out);
     }
     .factbook-drawer-launcher-wrap[data-scrolled="false"] {
       opacity: 0;
       pointer-events: none;
-      transform: translateY(var(--space-3));
+      transform: translateY(var(--s-2));
     }
     @media (prefers-reduced-motion: reduce) {
       .factbook-drawer-launcher-wrap {
@@ -331,27 +300,12 @@
       }
     }
     .factbook-drawer {
-      width: calc(100vw - var(--space-4));
+      width: calc(100vw - var(--s-3));
       left: 50%;
       right: auto;
       transform: translateX(-50%);
-      bottom: max(var(--space-3), env(safe-area-inset-bottom));
-      border-radius: var(--radius-2xl);
-    }
-    .factbook-drawer--input-only,
-    .factbook-drawer--collapsed {
-      border-radius: var(--radius-control);
+      bottom: max(var(--s-2), env(safe-area-inset-bottom));
     }
   }
 
-  @keyframes factbook-drawer-in {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(var(--space-2)) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-  }
 }

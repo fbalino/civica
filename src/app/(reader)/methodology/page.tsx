@@ -9,7 +9,6 @@ import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { BetaChip } from "@/components/editorial/BetaChip";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { Reveal } from "@/components/motion/Reveal";
 import { civicaIndex, pulse } from "@/lib/content/site-state";
 
 export const metadata: Metadata = {
@@ -198,8 +197,7 @@ export default function MethodologyHubPage() {
         </p>
 
         {SECTIONS.map((section) => (
-          <Reveal
-            as="section"
+          <section
             key={section.id}
             id={section.id}
             className="editorial-section"
@@ -212,10 +210,10 @@ export default function MethodologyHubPage() {
                 style={{
                   listStyle: "none",
                   padding: 0,
-                  margin: "var(--space-4) 0 0 0",
+                  margin: "var(--s-3) 0 0 0",
                   display: "flex",
                   flexDirection: "column",
-                  gap: "var(--space-3)",
+                  gap: "var(--s-2)",
                 }}
               >
                 {section.entries.map((entry) => (
@@ -225,9 +223,8 @@ export default function MethodologyHubPage() {
                       className="methodology-hub-entry"
                       style={{
                         display: "block",
-                        padding: "var(--space-4) var(--space-5)",
-                        border: "1px solid var(--color-border-default)",
-                        borderRadius: "var(--radius-sm)",
+                        padding: "var(--s-3) var(--s-4)",
+                        border: "1px solid var(--rule-hair)",
                         textDecoration: "none",
                         color: "inherit",
                         transition: "border-color 0.15s ease",
@@ -237,18 +234,17 @@ export default function MethodologyHubPage() {
                         style={{
                           display: "flex",
                           alignItems: "baseline",
-                          gap: "var(--space-2)",
-                          marginBottom: "var(--space-2)",
+                          gap: "var(--s-1)",
+                          marginBottom: "var(--s-1)",
                           flexWrap: "wrap",
                         }}
                       >
                         <h3
                           style={{
-                            fontFamily: "var(--font-heading)",
-                            fontSize: "var(--text-20)",
-                            fontWeight: 400,
+                            fontSize: "var(--text-18)",
+                            fontWeight: "var(--weight-text)",
                             margin: 0,
-                            color: "var(--color-text-primary)",
+                            color: "var(--ink-1)",
                           }}
                         >
                           {entry.title}
@@ -259,10 +255,9 @@ export default function MethodologyHubPage() {
                       </div>
                       <p
                         style={{
-                          fontFamily: "var(--font-body)",
-                          fontSize: "var(--text-15)",
-                          color: "var(--color-text-secondary)",
-                          lineHeight: "var(--leading-normal)",
+                          fontSize: "var(--text-16)",
+                          color: "var(--ink-2)",
+                          lineHeight: "var(--lead-text)",
                           margin: 0,
                         }}
                       >
@@ -273,7 +268,7 @@ export default function MethodologyHubPage() {
                 ))}
               </ul>
             )}
-          </Reveal>
+          </section>
         ))}
 
         {/* "BETA meaning" + "Not yet published" prose-only sections —
@@ -281,27 +276,26 @@ export default function MethodologyHubPage() {
             content-templating audit v1.0 §3.2. The markdown's per-
             section anchors ({#beta-meaning}, {#not-yet-published}) are
             mirrored in SIDEBAR_ITEMS so the left rail keeps working. */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/methodology-overview.md"
             stats={null}
             slice={{ from: "beta-meaning", to: "get-in-touch" }}
           />
-        </Reveal>
+        </section>
 
         {/* Get in touch prose — markdown source of truth. The TSX
             shell keeps the per-section <section> wrapper for layout
             consistency with the rest of the methodology hub. */}
-        <Reveal as="section" className="editorial-section">
+        <section className="editorial-section">
           <MarkdownContent
             file="content/methodology-overview.md"
             stats={null}
             slice={{ from: "get-in-touch" }}
           />
-        </Reveal>
+        </section>
 
-        <Reveal
-          as="section"
+        <section
           id="cite"
           className="editorial-section"
           aria-labelledby="cite-heading"
@@ -313,7 +307,7 @@ export default function MethodologyHubPage() {
             url="https://civicaatlas.org/methodology"
             dataVintage={civicaIndex.lastRevisionIso}
           />
-        </Reveal>
+        </section>
       </article>
     </EditorialPage>
   );

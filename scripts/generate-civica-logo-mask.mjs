@@ -5,7 +5,7 @@
  * their original opacities and exact coordinates (whitespace and trailing
  * zeros are removed; no value is rounded).
  * The resulting file is opaque exactly where the mark shows, and the
- * `.civica-logo` class in styles/chrome.css paints it in the `--logo-fg` token.
+ * `.civica-logo` class in styles/chrome.css paints it in the `--ink-1` token.
  *
  * Usage: node scripts/generate-civica-logo-mask.mjs
  */

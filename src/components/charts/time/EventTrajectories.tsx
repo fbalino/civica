@@ -70,7 +70,7 @@ export function EventTrajectories({ event, rows, range: [low, high], threshold, 
         <Legend
           items={[
             { label: `Within ${formatChartValue(threshold)} of zero, which counts as no change`, color: "var(--time-still)" },
-            ...(window ? [{ label: window.label, color: "var(--chart-axis)", shape: "frame" as const }] : []),
+            ...(window ? [{ label: window.label, color: "var(--rule-mid)", shape: "frame" as const }] : []),
           ]}
         />
       }

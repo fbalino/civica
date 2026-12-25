@@ -1,172 +1,174 @@
 /*
  * Distribution forms: the few parts the kit does not already draw. Colours come
- * from the chart roles in src/app/styles/charts.css, and layouts switch at the
+ * from the chart roles in ../charts.css, and layouts switch at the
  * same 480px of the chart's own width.
  */
-:root {
-  --strip-tick: 1.25;
-  --strip-tick-strong: 3;
-  --area-side: clamp(120px, 17cqi, 220px);
-  --bar-cell: 7rem;
-}
+@layer features {
+  :root {
+    --strip-tick: 1.25;
+    --strip-tick-strong: 3;
+    --area-side: clamp(120px, 17cqi, 220px);
+    --bar-cell: 7rem;
+  }
 
-/* ── Panels and two-line names ─────────────────────────────────────── */
-.chart-panels {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-  align-items: start;
-  gap: var(--space-7) var(--space-8);
-}
+  /* ── Panels and two-line names ─────────────────────────────────────── */
+  .chart-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    align-items: start;
+    gap: var(--s-8) var(--s-12);
+  }
 
-.chart-two-lines {
-  display: grid;
-}
+  .chart-two-lines {
+    display: grid;
+  }
 
-.chart-two-lines > :nth-child(2) {
-  font-size: var(--chart-text);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--chart-text-line);
-  color: var(--color-text-secondary);
-}
+  .chart-two-lines > :nth-child(2) {
+    font-size: var(--chart-text);
+    font-weight: var(--weight-text);
+    line-height: var(--chart-text-line);
+    color: var(--ink-2);
+  }
 
-.chart-stage .chart-panels__empty {
-  margin: 0;
-  font-size: var(--text-13);
-}
+  .chart-stage .chart-panels__empty {
+    margin: 0;
+    font-size: var(--text-13);
+  }
 
-/* These bars never touch, so they need no gap, and the smallest stay visible. */
-.chart-bars .chart-bar--fill:not([data-active]) {
-  stroke: none;
-}
+  /* These bars never touch, so they need no gap, and the smallest stay visible. */
+  .chart-bars .chart-bar--fill:not([data-active]) {
+    stroke: none;
+  }
 
-/* ── Strips ────────────────────────────────────────────────────────── */
-.chart-strips {
-  display: grid;
-  gap: var(--space-6);
-}
+  /* ── Strips ────────────────────────────────────────────────────────── */
+  .chart-strips {
+    display: grid;
+    gap: var(--s-6);
+  }
 
-.chart-strips .chart-plot__title {
-  margin-bottom: var(--space-2);
-}
+  .chart-strips .chart-plot__title {
+    margin-bottom: var(--s-1);
+  }
 
-.chart-strips__head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 var(--space-5);
-}
+  .chart-strips__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+  }
 
-.chart-strips__head > :last-child {
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
+  .chart-strips__head > :last-child {
+    font-weight: var(--weight-text);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
 
-.chart-strips__line {
-  stroke: var(--chart-grid);
-}
+  .chart-strips__line {
+    stroke: var(--rule-hair);
+  }
 
-.chart-strips__tick {
-  stroke: var(--chart-context);
-  stroke-width: var(--strip-tick);
-}
+  .chart-strips__tick {
+    stroke: var(--mark-soft);
+    stroke-width: var(--strip-tick);
+  }
 
-.chart-strips__tick[data-active] {
-  stroke: var(--color-text-primary);
-  stroke-width: var(--strip-tick-strong);
-}
+  .chart-strips__tick[data-active] {
+    stroke: var(--ink-1);
+    stroke-width: var(--strip-tick-strong);
+  }
 
-.chart-strips__tick--selected {
-  stroke: var(--chart-selected);
-  stroke-width: var(--strip-tick-strong);
-}
+  .chart-strips__tick--selected {
+    stroke: var(--here);
+    stroke-width: var(--strip-tick-strong);
+  }
 
-/* ── Party positions ───────────────────────────────────────────────── */
-.chart-scatter__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
-  margin-top: var(--space-4);
-}
+  /* ── Party positions ───────────────────────────────────────────────── */
+  .chart-scatter__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-top: var(--s-3);
+  }
 
-.chart-scatter__controls > label {
-  font-size: var(--text-13);
-  color: var(--color-text-primary);
-}
+  .chart-scatter__controls > label {
+    font-size: var(--text-13);
+    color: var(--ink-1);
+  }
 
-.chart-scatter__controls > .chart-legend {
-  margin-top: 0;
-}
+  .chart-scatter__controls > .chart-legend {
+    margin-top: 0;
+  }
 
-.chart-stage .chart-scatter__key {
-  margin: var(--space-4) 0 0;
-  padding-left: var(--space-6);
-  list-style: decimal;
-  font-size: var(--text-13);
-  color: var(--color-text-primary);
-}
+  .chart-stage .chart-scatter__key {
+    margin: var(--s-3) 0 0;
+    padding-left: var(--s-6);
+    list-style: decimal;
+    font-size: var(--text-13);
+    color: var(--ink-1);
+  }
 
-.chart-scatter__key > li {
-  margin: 0;
-}
+  .chart-scatter__key > li {
+    margin: 0;
+  }
 
-/* ── Areas ─────────────────────────────────────────────────────────── */
-.chart-stage > .chart-areas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-5) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  /* ── Areas ─────────────────────────────────────────────────────────── */
+  .chart-stage > .chart-areas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-4) var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-.chart-areas > li {
-  display: grid;
-  margin: 0;
-  padding: 0;
-}
+  .chart-areas > li {
+    display: grid;
+    margin: 0;
+    padding: 0;
+  }
 
-.chart-areas__square {
-  width: calc(var(--chart-side) * var(--area-side));
-  aspect-ratio: 1;
-  margin-bottom: var(--space-3);
-  background: var(--chart-mark);
-}
-
-.chart-areas__name,
-.chart-areas__value {
-  font-size: var(--text-13);
-  line-height: 1.4;
-}
-
-.chart-areas__name,
-.chart-areas > li[data-active] > .chart-areas__value {
-  color: var(--color-text-primary);
-}
-
-.chart-areas > li[data-selected] > .chart-areas__name {
-  font-weight: var(--font-weight-semibold);
-}
-
-.chart-areas__value {
-  font-variant-numeric: tabular-nums;
-}
-
-.chart-areas > li[data-active] > .chart-areas__square {
-  outline: var(--chart-line) solid var(--color-text-primary);
-}
-
-/* ── A bar inside a table cell ─────────────────────────────────────── */
-.chart-bar-cell {
-  display: grid;
-  gap: var(--space-1);
-  min-width: var(--bar-cell);
-}
-
-@media (forced-colors: active) {
   .chart-areas__square {
-    forced-color-adjust: none;
+    width: calc(var(--chart-side) * var(--area-side));
+    aspect-ratio: 1;
+    margin-bottom: var(--s-2);
+    background: var(--chart-mark);
+  }
+
+  .chart-areas__name,
+  .chart-areas__value {
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .chart-areas__name,
+  .chart-areas > li[data-active] > .chart-areas__value {
+    color: var(--ink-1);
+  }
+
+  .chart-areas > li[data-selected] > .chart-areas__name {
+    font-weight: var(--weight-head);
+  }
+
+  .chart-areas__value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-areas > li[data-active] > .chart-areas__square {
+    outline: var(--chart-line) solid var(--ink-1);
+  }
+
+  /* ── A bar inside a table cell ─────────────────────────────────────── */
+  .chart-bar-cell {
+    display: grid;
+    gap: var(--s-half);
+    min-width: var(--bar-cell);
+  }
+
+  @media (forced-colors: active) {
+    .chart-areas__square {
+      forced-color-adjust: none;
+    }
   }
 }

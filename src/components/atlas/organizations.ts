@@ -74,9 +74,9 @@ export const ORG_TYPE_LABEL: Record<OrgType, string> = {
 };
 
 export const ORG_TYPE_COLOR: Record<OrgType, string> = {
-  un: "var(--cat-un)",
-  security: "var(--cat-security)",
-  regional: "var(--cat-regional)",
-  trade: "var(--cat-trade)",
-  cultural: "var(--cat-cultural)",
+  un: "var(--series-5)",
+  security: "var(--series-3)",
+  regional: "var(--series-1)",
+  trade: "var(--series-4)",
+  cultural: "var(--series-8)",
 };

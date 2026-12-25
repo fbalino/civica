@@ -9,8 +9,8 @@ test("the shared sr-only utility keeps content off the visual canvas", () => {
 
   assert.ok(block, "base.css must define the shared .sr-only utility");
   assert.match(block, /position:\s*absolute/);
-  assert.match(block, /width:\s*var\(--border-hairline\)/);
-  assert.match(block, /height:\s*var\(--border-hairline\)/);
+  assert.match(block, /width:\s*var\(--hair\)/);
+  assert.match(block, /height:\s*var\(--hair\)/);
   assert.match(block, /overflow:\s*hidden/);
   assert.match(block, /clip:\s*rect\(0,\s*0,\s*0,\s*0\)/);
   assert.match(block, /clip-path:\s*inset\(50%\)/);
