@@ -122,7 +122,9 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
     rsc: 113_000,
     sample: "/country/methodology/reconciliation/disputes",
   },
-  { route: "/constitution/search", html: 142_000, rsc: 79_000, sample: "/constitution/search?q=court" },
+  // The limit fits a page of results. The address has no search in it, because
+  // a search is counted against its sender in the database.
+  { route: "/constitution/search", html: 142_000, rsc: 79_000, sample: "/constitution/search" },
   // Three of the largest records side by side in eight sections. The redesign
   // draws every seat of six chambers, the five measures on their scales, and
   // five histories, each with its table; the drawing of the seats alone is a
