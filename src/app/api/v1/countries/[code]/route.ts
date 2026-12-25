@@ -272,7 +272,12 @@ export async function GET(
         flatValues[flatField],
       );
       if (!out) continue;
-      const entry = buildApiProvenanceEntry(factKey, out);
+      const entry = buildApiProvenanceEntry(
+        factKey,
+        out,
+        // A published vintage keeps the label it was cut with.
+        selection.mode === "vintage" ? (stored) => stored : undefined,
+      );
       if (entry) provenance[flatField] = entry;
     }
 

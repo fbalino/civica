@@ -22,6 +22,7 @@
  * lands the rule.
  */
 
+import { statedPublisherVintage } from "./publisher-vintage";
 import { eq, sql, and, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -307,10 +308,14 @@ function alternateValue(row: FactRow): number | string | null {
  * rejected) become the `alternates` array. Returns `null` if the
  * resolver returned no canonical row — the caller should omit the
  * provenance entry entirely in that case.
+ *
+ * `vintageOf` names the upstream release: live rows drop labels no publisher
+ * issued; a published vintage passes its stored label through unchanged.
  */
 export function buildApiProvenanceEntry(
   factKey: string,
-  output: ResolverOutput
+  output: ResolverOutput,
+  vintageOf: (stored: string | null) => string | null = statedPublisherVintage,
 ): ApiProvenanceEntry | null {
   const canonical = output.canonical;
   if (!canonical) return null;
@@ -324,7 +329,7 @@ export function buildApiProvenanceEntry(
         value: alternateValue(row),
         asOf: row.asOf,
         publisherDate: storedPublisherDate(row.valueJson),
-        vintageLabel: row.upstreamVintageLabel,
+        vintageLabel: vintageOf(row.upstreamVintageLabel),
         url: buildAlternateUrl(row),
         // Bug 1 — surface the per-row valueType so consumers can
         // render a "projected" badge on alternate rows.
@@ -345,7 +350,7 @@ export function buildApiProvenanceEntry(
     sourceName: sourceName(canonical.sourceId),
     asOf: canonical.asOf,
     publisherDate: storedPublisherDate(canonical.valueJson),
-    vintageLabel: canonical.upstreamVintageLabel,
+    vintageLabel: vintageOf(canonical.upstreamVintageLabel),
     decisionReason: output.decisionReason,
     decisionTrace: output.decisionTrace,
     isDisputed: output.isDisputed,

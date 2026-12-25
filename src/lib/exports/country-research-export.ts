@@ -1,3 +1,4 @@
+import { statedPublisherVintage } from "@/lib/factbook/reconcile/publisher-vintage";
 import type { SourceRightsRecord } from "@/lib/rights/manifest";
 import type {
   DecisionTraceStep,
@@ -210,7 +211,16 @@ export function buildCountryResearchExport(input: {
           `Allowed export row lacks source/rights metadata: ${row.id}`,
         );
       }
-      return observation(row, recordClass, resolution, source, rights);
+      const labelled =
+        input.selection.mode === "live"
+          ? {
+              ...row,
+              upstreamVintageLabel: statedPublisherVintage(
+                row.upstreamVintageLabel,
+              ),
+            }
+          : row;
+      return observation(labelled, recordClass, resolution, source, rights);
     };
 
     const otherRows = stableRows(
