@@ -7,6 +7,7 @@
  * `source-comparison.test.ts` runs the resolver itself over every pair of
  * registered publishers and fails when the two orders disagree.
  */
+import { regimeYear, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { growthMethodologyLabel, isAnnualYoy } from "@/lib/data/growth-methodology";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import type { FactSourceComparison, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
@@ -60,6 +61,8 @@ const NO_YEAR = "no year given";
 /* ── Reading a record ───────────────────────────────────────────────── */
 
 function printedDate(row: FactRow): { year: number | null; when: string } {
+  // The stored date of a V-Dem class is a constant of its importer. The edition says which year the classes describe.
+  if (row.factKey === "vdem_row") return { year: regimeYear(row), when: regimeYearWords(row) };
   const stored = storedPublisherDate(row.valueJson);
   if (stored?.year) {
     const month = stored.month === null ? null : `${stored.year}-${String(stored.month).padStart(2, "0")}-01`;

@@ -1,3 +1,4 @@
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataTable } from "@/components/editorial/DataTable";
@@ -23,13 +24,7 @@ const report = rawReport as DomainCoverageReport;
 const alertPolicy = report.domains[0].threshold;
 const number = new Intl.NumberFormat("en-US");
 const date = (value: string | null) =>
-  value
-    ? new Date(value).toLocaleString("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "UTC",
-      })
-    : "Not recorded";
+  value ? formatPublicDate(value, "dateTime") : "Not recorded";
 
 const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
   { id: "snapshot", label: "Current snapshot" },
@@ -59,7 +54,7 @@ export default function SourceCoveragePage() {
         <section id="snapshot" className="editorial-section">
           <h2>Current snapshot</h2>
           <p>
-            Generated {date(report.generatedAt)} UTC under contract{" "}
+            Generated {date(report.generatedAt)} under contract{" "}
             <code>{report.schemaVersion}</code>. Country coverage uses{" "}
             {number.format(report.scope.eligibleJurisdictions)}{" "}
             <code>{report.scope.eligibleClass}</code> rows from{" "}
@@ -69,7 +64,7 @@ export default function SourceCoveragePage() {
           <BarList
             title={`${complete} of ${report.domains.length} domains have a record for every eligible country`}
             description={`Sovereign states with at least one record, out of ${number.format(report.scope.eligibleJurisdictions)}.`}
-            source={<>Civica database, read {date(report.generatedAt)} UTC. Counted by Civica.</>}
+            source={<>Civica database, read {date(report.generatedAt)}. Counted by Civica.</>}
             measure="Sovereign states with a record"
             rowName="Domain"
             outOf={report.scope.eligibleJurisdictions}
@@ -93,8 +88,7 @@ export default function SourceCoveragePage() {
               { id: "jurisdictions", label: "Jurisdictions", numeric: true, cell: (domain) => (<>{number.format(domain.jurisdictionsCovered)} /{" "}
                     {number.format(domain.eligibleJurisdictions)}</>) },
               { id: "coverage", label: "Coverage", numeric: true, cell: (domain) => <>{domain.countryCoveragePercent.toFixed(1)}%</> },
-              { id: "last-successful-run", label: "Last successful run", cell: (domain) => (<>{date(domain.lastSuccessfulRun)}
-                    {domain.lastSuccessfulRun ? " UTC" : ""}</>) },
+              { id: "last-successful-run", label: "Last successful run", cell: (domain) => (<>{date(domain.lastSuccessfulRun)}</>) },
             ]}
           />
         </section>
@@ -158,8 +152,7 @@ export default function SourceCoveragePage() {
               columns={[
                 { id: "source", label: "Source", cell: (source) => source.label },
                 { id: "family", label: "Family", cell: (source) => source.family.replaceAll("_", " ") },
-                { id: "last-successful-run", label: "Last successful run", cell: (source) => (<>{date(source.lastSuccessfulRun)}
-                      {source.lastSuccessfulRun ? " UTC" : ""}</>) },
+                { id: "last-successful-run", label: "Last successful run", cell: (source) => (<>{date(source.lastSuccessfulRun)}</>) },
               ]}
             />
             <h4>Known gaps</h4>

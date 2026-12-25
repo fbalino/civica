@@ -91,6 +91,10 @@ export function formatPublicDate(
   }).format(date);
 }
 
+/** A stored sentence with its "2026-07-25" as the rest of the page writes it. The record keeps its own form, and a date inside an identifier stays. */
+export const withWrittenDates = (text: string): string =>
+  text.replace(/(?<![\w/=.-])20\d\d-\d\d-\d\d(?![\w/-])/g, (date) => formatPublicDate(date, "long"));
+
 /**
  * English display name for a publisher-supplied BCP-47 language tag, for
  * visible source-language labels. Mechanical `Intl.DisplayNames` lookup in the

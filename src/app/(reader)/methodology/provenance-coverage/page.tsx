@@ -1,3 +1,5 @@
+import { readerName } from "@/lib/jurisdictions/reader-names";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Table, DataTable, type Column } from "@/components/editorial/DataTable";
@@ -111,11 +113,7 @@ const summaryRows = [
 ] as const;
 
 export default function ProvenanceCoveragePage() {
-  const generatedDate = new Date(report.generatedAt).toLocaleString("en-US", {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  const generatedDate = formatPublicDate(report.generatedAt, "dateTime");
 
   return (
     <MethodologyLayout
@@ -135,7 +133,7 @@ export default function ProvenanceCoveragePage() {
         <section id="snapshot" className="editorial-section">
           <h2>Current snapshot</h2>
           <p>
-            Generated {generatedDate} UTC from the live database under schema{" "}
+            Generated {generatedDate} from the live database under schema{" "}
             <code>{report.schemaVersion}</code>. It covers{" "}
             {number.format(report.facts.distinctJurisdictions)} country or area
             records and {number.format(report.facts.distinctFactKeys)} fact
@@ -144,7 +142,7 @@ export default function ProvenanceCoveragePage() {
           <DividedBar
             title={`${number.format(report.facts.oneSource)} of ${number.format(report.facts.total)} facts rest on a single source`}
             description={`Every fact, by what stands behind it. One fact is one country or area and one fact key. ${number.format(report.facts.sourceLinked)} of ${number.format(report.facts.total)} are linked to their source.`}
-            source={<>Civica database, read {generatedDate} UTC. Counted by Civica.</>}
+            source={<>Civica database, read {generatedDate}. Counted by Civica.</>}
             measure="Facts"
             rowName="What stands behind the fact"
             whole={report.facts.total}
@@ -278,7 +276,7 @@ export default function ProvenanceCoveragePage() {
           <BarList
             title={`${compared.length} of ${report.byFactKey.length} fact keys have a second independent producer for some country`}
             description="Countries and areas where two or more independent producers give the same fact."
-            source={<>Civica database, read {generatedDate} UTC. Counted by Civica.</>}
+            source={<>Civica database, read {generatedDate}. Counted by Civica.</>}
             measure="Countries and areas"
             rowName="Fact"
             rows={compared.map((row) => ({ id: row.id, label: factTitle(row.id), value: row.twoPlusIndependentSourceFacts }))}
@@ -307,7 +305,7 @@ export default function ProvenanceCoveragePage() {
             <DataTable
               caption="Provenance by country or area"
               captionHidden
-              rows={report.byCountry}
+              rows={report.byCountry.map((row) => ({ ...row, label: readerName(row.id, row.label) }))}
               rowKey={(row) => row.id}
               columns={[
                 {

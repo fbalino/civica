@@ -1,6 +1,7 @@
 import { getOrgMemberCountryFallback, ORG_TYPE_ORDER, ORGANIZATIONS, type Organization, type OrgType } from "@/lib/data/international-organizations";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { readerName } from "@/lib/jurisdictions/reader-names";
 import { organizationRoster, type OrganizationRoster } from "@/lib/organizations/roster";
 
 /** What an organization is for, in the words of a reader. */
@@ -25,7 +26,7 @@ export interface OrgMember {
   endYear: number | null;
 }
 
-const placeOf = new Map(directory.rows.flatMap((row) => (row.iso3 ? [[row.iso3.toLowerCase(), row] as const] : [])));
+const placeOf = new Map(directory.rows.flatMap((row) => (row.iso3 ? [[row.iso3.toLowerCase(), { ...row, name: readerName(row.slug, row.name) }] as const] : [])));
 
 export const countryName = (iso3: string | undefined): { name: string; slug: string } | null => (iso3 ? (placeOf.get(iso3) ?? null) : null);
 

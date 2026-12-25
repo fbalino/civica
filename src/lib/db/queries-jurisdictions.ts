@@ -24,8 +24,9 @@ async function withReaderFields(rows: JurisdictionRow[]) {
 }
 
 /**
- * The stored row behind a country slug, or null for an unknown slug. Cached
- * for one page render, so the layout, the tab, and each section share a read.
+ * The stored row behind a country slug, under the name readers know the place
+ * by, or null for an unknown slug. Cached for one page render, so the layout,
+ * the tab, and each section share a read.
  */
 export const getJurisdictionRow = cache(
   async (slug: string): Promise<JurisdictionRow | null> => {
@@ -34,7 +35,7 @@ export const getJurisdictionRow = cache(
       .from(jurisdictions)
       .where(eq(jurisdictions.slug, slug))
       .limit(1);
-    return row ?? null;
+    return row ? { ...row, name: readerName(row.slug, row.name) } : null;
   },
 );
 

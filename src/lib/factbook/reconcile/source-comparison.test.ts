@@ -291,6 +291,11 @@ test("a coded fact shows its name, never its code", () => {
   assert.equal(panel.rows[0].number, null);
 });
 
+test("a V-Dem class is dated by its edition, as the maps date it, and never by the day its importer wrote down", () => {
+  const { panel } = open("vdem_row", [record("vdem", { factValue: "Liberal Democracy", factValueNumeric: 9, asOf: "2024-03-01", factYear: 2024, upstreamVintageLabel: "V-Dem v14 (via QoG CS Jan26)" })]);
+  assert.deepEqual([panel.rows[0].year, panel.rows[0].when], [2022, "2022 or the nearest year with data"]);
+});
+
 test("a publisher's name opens a page, and a data file is offered as a file", () => {
   const file = "https://population.un.org/wpp/assets/WPP2024.csv.gz";
   const { panel } = open("population_total", [record("un_data", { sourceUrl: file }), record("cia_factbook", { sourceUrl: "https://www.cia.gov/the-world-factbook/countries/x/" })]);
