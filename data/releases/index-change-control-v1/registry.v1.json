@@ -47127,7 +47127,709 @@
         "validate:index-disposition",
         "validate:index-quarantine"
       ]
+    },
+    {
+      "id": "apr-d181-swiss-design-2026-12-25",
+      "fromVersion": "civica-index-chip-classes-v71",
+      "toVersion": "civica-index-swiss-design-v72",
+      "parentSnapshotSha256": "3c18aac8f3af380a622ebf287c060a56c21b14765289b32723293b7fb3a5a465",
+      "snapshotSha256": "cef09b6d8f448f4deaacfcd374cfe225d9c8bcf447b1caa83e2f0dd9e33c6234",
+      "categories": [
+        "input",
+        "band_or_rank",
+        "presentation"
+      ],
+      "changedPaths": [
+        "src/lib/ci/history-adapters.ts",
+        "src/lib/db/queries-index.ts",
+        "src/lib/db/queries-peer-grouping.ts",
+        "src/lib/db/queries-scores.ts",
+        "src/lib/db/queries-governance-evidence.ts",
+        "src/lib/db/queries-governance-evidence-world.ts",
+        "src/lib/data/production-adapter-registry.ts",
+        "src/lib/ci/tiers.ts",
+        "src/lib/ci/governance-evidence.ts",
+        "src/lib/ci/dimension-colors.ts",
+        "src/components/scores/freshness-label.ts",
+        "src/components/scores/ScoresAndRankings.tsx",
+        "src/components/governance-evidence/GovernanceEvidenceTable.tsx",
+        "src/components/factbook/FactbookHeaderStrip.tsx",
+        "src/app/governance-evidence/page.tsx",
+        "src/app/governance-evidence/[country]/page.tsx",
+        "src/app/(reader)/civica-index/page.tsx",
+        "src/app/(reader)/civica-index/methodology/page.tsx",
+        "src/app/(reader)/civica-index/methodology/pca-appendix/page.tsx",
+        "src/app/(reader)/country/[slug]/civica-data/page.tsx",
+        "src/app/compare/page.tsx",
+        "src/app/rankings/RankingsMatrix.tsx",
+        "src/lib/atlas/map-layers.ts",
+        "src/app/embed/[slug]/route.ts",
+        "src/lib/api/contract/schemas.ts",
+        "src/lib/api/contract/examples.ts",
+        "src/lib/db/queries-pulse-v2.ts",
+        "src/app/api/v1/index/[country_slug]/route.ts",
+        "src/app/api/countries/[slug]/scores/route.ts",
+        "src/app/api/v1/index/[country_slug]/history/route.ts",
+        "src/app/api/v1/index/by-government-type/route.ts",
+        "src/app/api/v1/index/compare/route.ts",
+        "src/app/api/v1/index/methodology/route.ts",
+        "content/methodology-pca-appendix.md",
+        "content/data-approach.md"
+      ],
+      "protectedFiles": [
+        {
+          "path": "src/lib/ci/atomic-ingestion.ts",
+          "category": "input",
+          "sha256": "1c65f6e071d720993bdae70388adae30b2316622ccb68cbd9ad9c73d8e7478b9"
+        },
+        {
+          "path": "src/lib/ci/current-release.ts",
+          "category": "input",
+          "sha256": "31b002ad7416fde22cfd2c7a8b3f60bbce2f938f1585acce953790c793a8dd8a"
+        },
+        {
+          "path": "src/lib/ci/production-source-adapters.ts",
+          "category": "input",
+          "sha256": "6630049f39b2eeb2886879210026ae802f31ad70abed7eb60dbb3d5411be1b82"
+        },
+        {
+          "path": "src/lib/ci/research-panel.ts",
+          "category": "input",
+          "sha256": "db61bc83d1c2b48c1952e3078e926529ccd7c738a3f20fab4223e1336cdfdc57"
+        },
+        {
+          "path": "src/lib/ci/release-selection.ts",
+          "category": "input",
+          "sha256": "5f07685f8ff35a3ab131c1df0804d9db9804b8152bd39af41ba1da046a9792ff"
+        },
+        {
+          "path": "src/lib/ci/release-publication.ts",
+          "category": "input",
+          "sha256": "c8bd2523bcabbca804c55804a5ef930a56f075dc8dcccce4e010945d1977ba0f"
+        },
+        {
+          "path": "src/lib/ci/release-store.ts",
+          "category": "input",
+          "sha256": "ca7f0e7683967549a8ef6c10e0b6b7c22f83677fe8a9b9451fbf05e516157b96"
+        },
+        {
+          "path": "src/lib/ci/series-provenance.ts",
+          "category": "input",
+          "sha256": "3b120071672ac3e54c3ac8cc480585ffbe27c9a69cb5866cd6b09cb3ac9e8287"
+        },
+        {
+          "path": "src/lib/ci/k1-uncertainty-inputs.ts",
+          "category": "input",
+          "sha256": "d7efe443224ec254a093c36c514058bda57ebde7202b642eae7527214b4cc864"
+        },
+        {
+          "path": "src/lib/ci/k4-practice-inputs.ts",
+          "category": "input",
+          "sha256": "ac3fc1df3fc22a3569cadde3fb1938d64f44ab77f7f3f1f8d4b2d27d07329405"
+        },
+        {
+          "path": "src/lib/ci/history-adapters.ts",
+          "category": "input",
+          "sha256": "5fabd13238d129afa8b18fec81f4af1acfcc51d89cb8b569300f649e85a60125"
+        },
+        {
+          "path": "src/lib/ci/ingest.ts",
+          "category": "input",
+          "sha256": "9a00bc16059ea2b62e11e6c135acd548e77dd138fa808f2b4979135e79dfa428"
+        },
+        {
+          "path": "src/lib/ci/longitudinal-validation-inputs.ts",
+          "category": "input",
+          "sha256": "5e8a986acd2cf1a334e8e32ded0ece7157042c322582b1ea4f0e161459348939"
+        },
+        {
+          "path": "src/lib/ci/index-analysis-inputs.ts",
+          "category": "input",
+          "sha256": "0333bb2e018e26163a0cb3452f20465d841ccd17bfb6eba6e1a457abab764627"
+        },
+        {
+          "path": "src/lib/ci/subgroup-fairness-inputs.ts",
+          "category": "input",
+          "sha256": "db2651bd0db4c5bb50b20ca346067bc7750719a6fe21d7bf8a49b78a3ed3f5cd"
+        },
+        {
+          "path": "src/lib/ci/source-utils.ts",
+          "category": "input",
+          "sha256": "4aa706cf288dd4897ee42caa1fa0c08443221079e45f1796e8885319c8280c75"
+        },
+        {
+          "path": "src/lib/db/queries-index.ts",
+          "category": "input",
+          "sha256": "724d1353745e239602a864b81761b407d00ca109217510c595b5482eeb00bf8f"
+        },
+        {
+          "path": "src/lib/db/queries-peer-grouping.ts",
+          "category": "input",
+          "sha256": "65a5bd941edfc992864bad72689301df8d4009f9ae3cee2285910ae3c1f3b62a"
+        },
+        {
+          "path": "src/lib/db/queries-scores.ts",
+          "category": "input",
+          "sha256": "52963ec43391fb5c57349a6f3a73a81fd08394c9760f7f40f4531183f2778945"
+        },
+        {
+          "path": "src/lib/db/queries-governance-evidence.ts",
+          "category": "input",
+          "sha256": "418945064ec58f178d284f39d846186ad1167bc32e38190be74fc456852058bf"
+        },
+        {
+          "path": "src/lib/db/queries-governance-evidence-world.ts",
+          "category": "input",
+          "sha256": "a0253030debbd4c325b0fb27e9d979f1923110efb67e75bc64608baad9cb7a31"
+        },
+        {
+          "path": "src/lib/pulse/v2/country-resolver.ts",
+          "category": "input",
+          "sha256": "acc50b33ab9bb28d31af27d2b80963dcee1f99e1ff75b6005ce92d5f06f88e9c"
+        },
+        {
+          "path": "src/lib/pulse/v2/jurisdiction-entities.ts",
+          "category": "input",
+          "sha256": "b73e772da45e0ce0f0a3b97c035528f3ad6a4be160138123f431e8824fd3b006"
+        },
+        {
+          "path": "src/lib/data/production-adapter-registry.ts",
+          "category": "input",
+          "sha256": "08ed1d755b52d95e3248ad30b75b3720629040cf38da95c205b19bfad53cbeab"
+        },
+        {
+          "path": "src/lib/data/source-input-manifest.ts",
+          "category": "input",
+          "sha256": "298e08300b2b63d02b29155ca31be64dfb6b1205c8749b10e7d86c4ed720a1eb"
+        },
+        {
+          "path": "scripts/apply-pulse-information-environment.ts",
+          "category": "input",
+          "sha256": "38964f37e05930004b353c54d08c8b64792c70df747431b09f5ac04d44df91f6"
+        },
+        {
+          "path": "src/lib/ci/normalize.ts",
+          "category": "transform",
+          "sha256": "28d4970f0097b25a2347d28d4b043e11640d825d3a6f500aa292500c9abae512"
+        },
+        {
+          "path": "src/lib/ci/normalize-v2.ts",
+          "category": "transform",
+          "sha256": "185a04bd4ac235f31202b5c38aa50c671483485e74a10d310963a633ac39b40c"
+        },
+        {
+          "path": "src/lib/ci/calculate.ts",
+          "category": "transform",
+          "sha256": "afff61db299f1f10b4958adaafef093bb1ffc52dbb82b30ceee60c2e50fe371c"
+        },
+        {
+          "path": "src/lib/ci/calculate-v2.ts",
+          "category": "transform",
+          "sha256": "7a76cd922a7dde117b1bbf09d8ffc4d4210393f3b6aa63db46317f4d5e1afceb"
+        },
+        {
+          "path": "src/lib/ci/normalization-table.ts",
+          "category": "transform",
+          "sha256": "9d27f4ef51911a08898943e1fb31d110fc8878909ba9542913b3fe73b6871f6c"
+        },
+        {
+          "path": "src/lib/ci/reproduce-current-release.ts",
+          "category": "transform",
+          "sha256": "6cfdf010f4de81861a18a4ac2a79aa340509dca2ed82ee4425b8fab48d3726fb"
+        },
+        {
+          "path": "src/lib/ci/versioning.ts",
+          "category": "transform",
+          "sha256": "9ef6876543377898e0f502352b02fdce5b51b73e2867861e2b934aafa0e15ad1"
+        },
+        {
+          "path": "scripts/calculate-ci-v2.ts",
+          "category": "transform",
+          "sha256": "e02df9f5a6c3ee6c91e727f0496c720621cf1b0509f20bca427f33d848b4ba39"
+        },
+        {
+          "path": "src/lib/ci/dimensions-v2.ts",
+          "category": "weight_or_model",
+          "sha256": "7a9b6ff64c873c68d9a2a46c3b4027034ba9a6963860bf78e47e126caff3ceb3"
+        },
+        {
+          "path": "src/lib/ci/pca-analysis.generated.json",
+          "category": "weight_or_model",
+          "sha256": "32e97870857661a676d95e5a82b7811f8ad4103f14013a0f5a56c9ca45d841e5"
+        },
+        {
+          "path": "analysis/phase-5-3/results.json",
+          "category": "weight_or_model",
+          "sha256": "621337ff2ba3b45531101626705ca8abd1eead2176da400fa775c1698c3e02d2"
+        },
+        {
+          "path": "analysis/phase-5-3/run_pca.py",
+          "category": "weight_or_model",
+          "sha256": "5e609bb856d8cd514ce22b09c13fc4fa7126921730fc55ae7a7dfccd0d04e0b2"
+        },
+        {
+          "path": "src/lib/ci/candidate-specifications.ts",
+          "category": "weight_or_model",
+          "sha256": "9d99fdeaaf8d689285991cfafbdce6eb4490b723afa256ebc94ef222a0fcc234"
+        },
+        {
+          "path": "src/lib/ci/dimensionality-analysis.ts",
+          "category": "weight_or_model",
+          "sha256": "3760a51940e1725927e33be42764ebc9bceb22cd6872ccfdd6d90c9c9ae615e1"
+        },
+        {
+          "path": "src/lib/ci/incremental-information-analysis.ts",
+          "category": "weight_or_model",
+          "sha256": "42dafc16a8b8e99ebac38f04b8d2c587312eb88a3cdfb1c14c62b633038e4036"
+        },
+        {
+          "path": "src/lib/ci/incremental-information-preregistration.ts",
+          "category": "weight_or_model",
+          "sha256": "cde8795fadb3e5f61ed82b294883f0cbe72cb200216228441a156f2a30058c71"
+        },
+        {
+          "path": "src/lib/ci/longitudinal-analysis.ts",
+          "category": "weight_or_model",
+          "sha256": "32a2b0f64f7c364c051b0c592199a8d0432c50f83b69513675040a6bf77d483a"
+        },
+        {
+          "path": "src/lib/ci/longitudinal-preregistration.ts",
+          "category": "weight_or_model",
+          "sha256": "3325b99738f757a794fda1428a6cbe04f0203b3e7031c9c7ab3c828404aacea0"
+        },
+        {
+          "path": "src/lib/ci/pca-analysis.ts",
+          "category": "weight_or_model",
+          "sha256": "efab3a4c64b117eed8367f329f1a9d115026a70911ba296df8fe4522d602237c"
+        },
+        {
+          "path": "src/lib/ci/reader-task-protocol.ts",
+          "category": "weight_or_model",
+          "sha256": "72020711b924f3300de430f731146169a884943bcb891fc9cf3988a77a06fb08"
+        },
+        {
+          "path": "src/lib/ci/research-charter.ts",
+          "category": "weight_or_model",
+          "sha256": "7185961930cd345ae3fcc211824db5b85ee342733c0da9ced8fbadbdfe181619"
+        },
+        {
+          "path": "src/lib/ci/source-ecosystem-dependence.ts",
+          "category": "weight_or_model",
+          "sha256": "3ee13c6441f204ef90935903cbb7a0348d9f7444f3a6bd335e85ccf0273aec1a"
+        },
+        {
+          "path": "src/lib/ci/subgroup-fairness.ts",
+          "category": "weight_or_model",
+          "sha256": "2327dfd3de8a77681b83f2f09c4d779bca1f3797e400f316e08f3edf8f9e0f81"
+        },
+        {
+          "path": "src/lib/ci/tournament-baselines.ts",
+          "category": "weight_or_model",
+          "sha256": "7a4254489d9ea78e00658785c461466faeae931a7bf90371f35127ef17b3a1f8"
+        },
+        {
+          "path": "src/lib/ci/tournament-candidate-k1.ts",
+          "category": "weight_or_model",
+          "sha256": "e72caf0ff53c97c98b483d0cb5392d26b20b58a6556a471f252c7f13bfbe3c00"
+        },
+        {
+          "path": "src/lib/ci/tournament-candidate-k2.ts",
+          "category": "weight_or_model",
+          "sha256": "5fa234498ce7d0c4a578f705316d44f7b72a0978d86eee70ed94600f8198042f"
+        },
+        {
+          "path": "src/lib/ci/tournament-candidate-k3.ts",
+          "category": "weight_or_model",
+          "sha256": "2711a26cdfff490b04bb977e1cfc34631aba55c8ab808b46745518b4255f91e6"
+        },
+        {
+          "path": "src/lib/ci/tournament-candidate-k4.ts",
+          "category": "weight_or_model",
+          "sha256": "8b63eae64ca335ed868b188f40d760113c0003c164b47358fecfcb8a778f8ac9"
+        },
+        {
+          "path": "src/lib/ci/tournament-candidate-k5.ts",
+          "category": "weight_or_model",
+          "sha256": "9c2cb14429668f433f90c0a798a44279ead6d62cc0c158e9cb1ae561945497a3"
+        },
+        {
+          "path": "src/lib/ci/tournament-evaluation-interface.ts",
+          "category": "weight_or_model",
+          "sha256": "6460ac00b54ef65003e9d168c0a8b994225afc92eb4eee028e094f7fcdc1dcba"
+        },
+        {
+          "path": "src/lib/ci/tournament-decision.ts",
+          "category": "weight_or_model",
+          "sha256": "a400c8fe89233ca3c7c7ad54c9b2af061d1ea68d6cbb79ddf2d380269cc9a746"
+        },
+        {
+          "path": "src/lib/ci/tournament-preregistration.ts",
+          "category": "weight_or_model",
+          "sha256": "356a0e6fba6a31af73d26303d40acf6bef74cedd7bfb4282b67671a6f5891295"
+        },
+        {
+          "path": "src/lib/ci/tournament-results-package.ts",
+          "category": "weight_or_model",
+          "sha256": "9eb8107cc2a086ec63cbce9398ca7540a14c4ef2a9a1430cae2ce22e4e534389"
+        },
+        {
+          "path": "src/lib/ci/types.ts",
+          "category": "weight_or_model",
+          "sha256": "7ad4bb4a71900ba071eb07a3d18fafc4d92c5e29bf379f1a0a1f948fc2493fc8"
+        },
+        {
+          "path": "src/lib/ci/validity-analysis.ts",
+          "category": "weight_or_model",
+          "sha256": "9b634ff923d79527c4a47b71ee0ea4bf99a7708203f0fa3c8c5d5f58ef607b72"
+        },
+        {
+          "path": "src/lib/ci/validity-preregistration.ts",
+          "category": "weight_or_model",
+          "sha256": "d94eb6cdb6fb944dffd620861d189b5effa7ec8aa62bbcfe7777ed50621bc22f"
+        },
+        {
+          "path": "src/lib/pulse/v2/country-attribution.ts",
+          "category": "weight_or_model",
+          "sha256": "e10a8e8a44370ddab8f540c6a95a7d56cd769895a3218e00d8b48bd9f7567d90"
+        },
+        {
+          "path": "src/lib/pulse/v2/classify.ts",
+          "category": "weight_or_model",
+          "sha256": "063440c915a7a830a16ceab31576e52586613b670b2177904f64e76d21390de5"
+        },
+        {
+          "path": "src/lib/pulse/v2/decision-ledger.ts",
+          "category": "weight_or_model",
+          "sha256": "9a6fce03a79b318fa34ec4c331c317eaaf75eff579a29d0d773542b4d786cba5"
+        },
+        {
+          "path": "src/lib/pulse/v2/absorption.ts",
+          "category": "weight_or_model",
+          "sha256": "654e7f2008c2c3e424110c777c87ad31316c9c71bdf87cd131f8d9d5db4db9e1"
+        },
+        {
+          "path": "src/lib/pulse/v2/decouple.ts",
+          "category": "weight_or_model",
+          "sha256": "8ba490e2060a309ad0711b6862252211b70fada971a752c824433ed24886cc0f"
+        },
+        {
+          "path": "src/lib/pulse/v2/score.ts",
+          "category": "weight_or_model",
+          "sha256": "dd4c8920dd81f21275b8df65c1e52f7cb23d679ec3fe5f5b683820b1e5fdd8be"
+        },
+        {
+          "path": "src/lib/pulse/v2/press-freedom.ts",
+          "category": "weight_or_model",
+          "sha256": "7fccf796a2c70b41d8fdb9a7b4644a8fe49ccf40b280fa1f40783a7099ec2af4"
+        },
+        {
+          "path": "src/lib/pulse/v2/corroborate.ts",
+          "category": "weight_or_model",
+          "sha256": "3de77eae681ed9c3105cb093a6f9317114b24e5c112c95dfc54777568efced6a"
+        },
+        {
+          "path": "src/lib/pulse/v2/validation-protocol.ts",
+          "category": "weight_or_model",
+          "sha256": "435d6f4ed46bad211527866d0e6181df7c3e0347c22ea6d20f6751f3a72a5e37"
+        },
+        {
+          "path": "src/lib/ci/missingness-policy.ts",
+          "category": "missingness",
+          "sha256": "7d9e2697abb5cf5375b5d0149956feba31e35a17829f808417f737dcc6965594"
+        },
+        {
+          "path": "src/lib/pulse/v2/information-environment-evidence.ts",
+          "category": "missingness",
+          "sha256": "72c340388bd3c07253ed2b1027cc5f7d48b89803aa5386fc699d576f373d9897"
+        },
+        {
+          "path": "src/lib/ci/uncertainty-policy.ts",
+          "category": "uncertainty",
+          "sha256": "cf3d7064b6b9b70d2bf7d372a42f6b8b356bb0db353cbfe22fddf1e1419e3a3d"
+        },
+        {
+          "path": "src/lib/ci/monte-carlo.ts",
+          "category": "uncertainty",
+          "sha256": "2621526cfc04b95f2d1cabdcea35c5cb7fefb9065b0ac1789885a79bc6382000"
+        },
+        {
+          "path": "src/lib/ci/sensitivity-analysis.ts",
+          "category": "uncertainty",
+          "sha256": "e1cefef801855a0951f27caa2483f67fa6c8f8b10b76a043fd3a4ad64ba91f27"
+        },
+        {
+          "path": "src/lib/ci/bands.ts",
+          "category": "band_or_rank",
+          "sha256": "7f0d893da21789b6c9c00beb43542619e2a1e1e3a8441bd4cde73d4c11d2d69c"
+        },
+        {
+          "path": "src/lib/ci/tiers.ts",
+          "category": "band_or_rank",
+          "sha256": "b9d4df96ca6944ad1ad860a270403756932abe8728969c1876c27b0d3c36362b"
+        },
+        {
+          "path": "src/lib/ci/rank-policy.ts",
+          "category": "band_or_rank",
+          "sha256": "d06873999c72e69d3720953380fef110290b41ca61278c6c5af2e39680011d2c"
+        },
+        {
+          "path": "src/lib/ci/governance-evidence.ts",
+          "category": "presentation",
+          "sha256": "7d7aedc643c4cdd28271a12b42fa684b820bbc14a181b1d23504dd7768cffd14"
+        },
+        {
+          "path": "src/lib/ci/publisher-scores.ts",
+          "category": "presentation",
+          "sha256": "1b59d0d0a8047537e31cbc75a27e86005954405aa3a90909f652acc54be03fa0"
+        },
+        {
+          "path": "src/lib/ci/dimension-colors.ts",
+          "category": "presentation",
+          "sha256": "bb55f95901cfb1e0e10cc81fb0a6f87ed2f116f67a551cf4dacad6c9fc5c5cc4"
+        },
+        {
+          "path": "src/lib/ci/index-disposition.ts",
+          "category": "presentation",
+          "sha256": "e18f3228bbc085a571e1cdf698fa23c13de30481d22241fd0800eda00ef70312"
+        },
+        {
+          "path": "src/lib/ci/misuse-audit.ts",
+          "category": "presentation",
+          "sha256": "14062f75f625a40bdfe971ba114e225bb2302df609e81f87ae06d09bf6f5b515"
+        },
+        {
+          "path": "src/lib/ci/publication-components.ts",
+          "category": "presentation",
+          "sha256": "4dee681e16204f7fc43a2703433ad21e7083a4013daf39d1edde0b5f5d61c66b"
+        },
+        {
+          "path": "src/components/scores/freshness-label.ts",
+          "category": "presentation",
+          "sha256": "ccf3ee5f51cc741965c193c27fe5af146d3228666be10101f3dd148d15f525b3"
+        },
+        {
+          "path": "src/components/scores/ScoresAndRankings.tsx",
+          "category": "presentation",
+          "sha256": "9550ba447eed792e6517f94afa3a42834c6d6bcd52c0acf2990b713586968ea2"
+        },
+        {
+          "path": "src/components/governance-evidence/GovernanceEvidenceTable.tsx",
+          "category": "presentation",
+          "sha256": "2e90ad1936c05dcec9f76110150755a343060aeced597094acecf65c655dba2a"
+        },
+        {
+          "path": "src/components/factbook/FactbookHeaderStrip.tsx",
+          "category": "presentation",
+          "sha256": "63551326a21051ed0867d8f53782dd44e21636fc7ba03b73806f719d64e0aac8"
+        },
+        {
+          "path": "src/app/governance-evidence/page.tsx",
+          "category": "presentation",
+          "sha256": "7f76fb0119be0276d0249b80a780608298a8d998ffc1c78354ed3042660c7432"
+        },
+        {
+          "path": "src/app/governance-evidence/[country]/page.tsx",
+          "category": "presentation",
+          "sha256": "dd565ae1ba5a1d47e8e40288400f144c43b4ba6fead32a4c3ce714a7a00dbae6"
+        },
+        {
+          "path": "src/app/api/governance-evidence/[slug]/route.ts",
+          "category": "presentation",
+          "sha256": "049d499d97a432dfaf1012891b962920ad6bb9712e93f74aa4a1d467182dd87e"
+        },
+        {
+          "path": "src/app/(reader)/civica-index/page.tsx",
+          "category": "presentation",
+          "sha256": "824d22fb78e01e43c99c893798702d0152423c1f9a0b3a2d18f5292b83171563"
+        },
+        {
+          "path": "src/app/(reader)/civica-index/methodology/page.tsx",
+          "category": "presentation",
+          "sha256": "70fbee9367b6111cc3cab1a5469a79cb5e2fd423afb99eadae72c486072be16d"
+        },
+        {
+          "path": "src/app/(reader)/civica-index/methodology/pca-appendix/page.tsx",
+          "category": "presentation",
+          "sha256": "1cbed5db368b338cbc8551eba6ada52f021fc2f510c05d91e09d2949a2d26ab9"
+        },
+        {
+          "path": "src/app/(reader)/country/[slug]/civica-data/page.tsx",
+          "category": "presentation",
+          "sha256": "262e122f3b20997d5d58106bebfcfe753fe487b5b9be5a96fff61890040360ae"
+        },
+        {
+          "path": "src/app/compare/page.tsx",
+          "category": "presentation",
+          "sha256": "053b5ff2af05be83cbb352fef61109ba28bc7137666bb062c0b9ab487acb3159"
+        },
+        {
+          "path": "src/app/rankings/RankingsMatrix.tsx",
+          "category": "presentation",
+          "sha256": "31ed35113db0dd244212d8a1cace951176ed848c8e723a8878dc7e8038b27786"
+        },
+        {
+          "path": "src/lib/atlas/map-layers.ts",
+          "category": "presentation",
+          "sha256": "e903c7c187af89bb0e47b6c980952f97291bd16e290f3e40a97b1ff09f8bb53a"
+        },
+        {
+          "path": "src/app/embed/[slug]/route.ts",
+          "category": "presentation",
+          "sha256": "052514e8ae5bc785468181be651b3ea9b8a3f7fdf67ce1b9d6282006bc642499"
+        },
+        {
+          "path": "src/lib/ci/quarantine-contract.ts",
+          "category": "presentation",
+          "sha256": "cd3df3442dc9ecf087e32d11058119b9f226df0d8ce3e93d052dd59174bb1f97"
+        },
+        {
+          "path": "src/lib/api/contract/registry.ts",
+          "category": "presentation",
+          "sha256": "97ebdec6a5d5d69a04994bb2537c8ec29d88e0188dc82c99b63e1613f6ef8b3b"
+        },
+        {
+          "path": "src/lib/api/contract/schemas.ts",
+          "category": "presentation",
+          "sha256": "d6166fe5bbe9954c56dace0a20634fca7ac490986f365589e4bf9d33ab9a00b2"
+        },
+        {
+          "path": "src/lib/api/contract/shapes.ts",
+          "category": "presentation",
+          "sha256": "9c7bdd1cbe1e0a36686fc71e555cdf47215d36dfd30717ff95a49723cd1ff00e"
+        },
+        {
+          "path": "src/lib/api/contract/examples.ts",
+          "category": "presentation",
+          "sha256": "c5fa8fec9529a938b21df2ad78f37c26bde1d1c9fcb060059c44d02266a971fa"
+        },
+        {
+          "path": "src/lib/db/queries-pulse-v2.ts",
+          "category": "presentation",
+          "sha256": "7c530d1aae777b381292dab43c4c076acf1aeb7d6fdced36a55dc31a28d92f07"
+        },
+        {
+          "path": "src/lib/pulse/v2/publication-consistency.ts",
+          "category": "presentation",
+          "sha256": "a8e1d19c43a46c90b51e28fd5499040530fc4e7edb15492c2088a529e8b17f27"
+        },
+        {
+          "path": "src/app/api/v1/index/[country_slug]/route.ts",
+          "category": "presentation",
+          "sha256": "26c5ed461702bd8c4ef9426394b81b4d7e1e02fd0f62499c2fcaf8a88305e54c"
+        },
+        {
+          "path": "src/app/api/countries/[slug]/scores/route.ts",
+          "category": "presentation",
+          "sha256": "d467cb6e18eca21ed71c6d16acd715b6fb5e712e774e808e21c22b8658c31002"
+        },
+        {
+          "path": "src/app/api/v1/index/[country_slug]/history/route.ts",
+          "category": "presentation",
+          "sha256": "2ab2840dfc62890d28556052f2593431bd36a950263eb15f5631b4e719629c55"
+        },
+        {
+          "path": "src/app/api/v1/index/by-government-type/route.ts",
+          "category": "presentation",
+          "sha256": "372d6b067de88fa48c6549f8afe4d8e869f6bdb73ba1d3f49bba981620cc77fc"
+        },
+        {
+          "path": "src/app/api/v1/index/compare/route.ts",
+          "category": "presentation",
+          "sha256": "834ef0cbea536b9c6b35a999ef19d7a95b59b2a476a617bb7fed254845eb2705"
+        },
+        {
+          "path": "src/app/api/v1/index/methodology/route.ts",
+          "category": "presentation",
+          "sha256": "af1a5c1228a3c7e6af9f3fe85b19ab62190fc36f0b7e7d1eab5c1fc18a0517da"
+        },
+        {
+          "path": "src/app/api/v1/index/rankings/route.ts",
+          "category": "presentation",
+          "sha256": "2c6f08ad059a5426a62e144ad2b4ad32532f0420cf900c47b718a315ac519a2b"
+        },
+        {
+          "path": "src/lib/pulse/v2/runtime-contract.ts",
+          "category": "presentation",
+          "sha256": "62e799b745c61eb474c113ac3adcf70f58ebe6da42ea2883f380785446283df1"
+        },
+        {
+          "path": "src/lib/pulse/v2/observability-live.ts",
+          "category": "presentation",
+          "sha256": "f6f0ddb3f79537b21635a2a86da29d7c0a513147ad8cac178f04786a3cbf3853"
+        },
+        {
+          "path": "content/methodology-civica-index.md",
+          "category": "presentation",
+          "sha256": "f32d52af9f3967e11c3e00ff528607413a5e67b1d800dec0098a9847ae798eb8"
+        },
+        {
+          "path": "content/methodology-pulse.md",
+          "category": "presentation",
+          "sha256": "5e00ea75a26065299e508b4c94006ad95d28628c99b68a8f72958b08289caabc"
+        },
+        {
+          "path": "content/methodology-pca-appendix.md",
+          "category": "presentation",
+          "sha256": "ef46618276ae41e565d9d9bf6992df5b6689e8a478c2105f70919cd94d36d0cb"
+        },
+        {
+          "path": "content/data-approach.md",
+          "category": "presentation",
+          "sha256": "556bc1945164d2f52162889ed1b30f8dd914c8daf047f12011a029b297fc04e2"
+        }
+      ],
+      "evidence": {
+        "documentation": [
+          {
+            "path": "plan/evidence/APR-D181/index-change-note.md",
+            "sha256": "b94abab7ccef949b5fb6f6fb8748bd1dad0f3df0a92ba366a586617fd44a477d"
+          }
+        ],
+        "registry": [
+          {
+            "path": "src/lib/provenance/publisher-attribution-registry.ts",
+            "sha256": "8a5b49f62cc54700d01d4cd188defde9964c7e7cc6914ca3130b7828b235777b"
+          }
+        ],
+        "release_note": [
+          {
+            "path": "plan/evidence/APR-D181/index-change-note.md",
+            "sha256": "b94abab7ccef949b5fb6f6fb8748bd1dad0f3df0a92ba366a586617fd44a477d"
+          }
+        ],
+        "migration_plan": [
+          {
+            "path": "plan/evidence/APR-D181/index-change-note.md",
+            "sha256": "b94abab7ccef949b5fb6f6fb8748bd1dad0f3df0a92ba366a586617fd44a477d"
+          }
+        ],
+        "golden_test": [
+          {
+            "path": "src/components/scores/scores-rankings-closure.test.ts",
+            "sha256": "1cb5fc98c70422c8b6664443935e9921324a01e6ccde7c726fc423864ebacbb0"
+          }
+        ],
+        "contract_test": [
+          {
+            "path": "src/lib/ci/governance-evidence-copy.test.ts",
+            "sha256": "7f392944391b908baefe833aed0d77fe7a32c6b7c4b126319dc2dea0dcf374b8"
+          }
+        ]
+      },
+      "validations": [
+        "validate:cache-consistency",
+        "validate:ci-current-release",
+        "validate:ci-ranking",
+        "validate:ci-release-selection",
+        "validate:ci-research-panel",
+        "validate:ci-series-provenance",
+        "validate:claims-docs",
+        "validate:governance-evidence-review-packet",
+        "validate:index-disposition",
+        "validate:index-quarantine",
+        "validate:publisher-attribution"
+      ]
     }
   ],
-  "currentSnapshotSha256": "3c18aac8f3af380a622ebf287c060a56c21b14765289b32723293b7fb3a5a465"
+  "currentSnapshotSha256": "cef09b6d8f448f4deaacfcd374cfe225d9c8bcf447b1caa83e2f0dd9e33c6234"
 }
