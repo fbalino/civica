@@ -8,8 +8,7 @@
  * `/api/observability/client-error` without leaking browser strings or stacks.
  */
 import { useEffect } from "react";
-import Link from "next/link";
-import { Button } from "@/components/editorial/Button";
+import { ErrorPage } from "@/components/ErrorPage";
 import {
   reportClientBoundaryError,
   type ClientBoundaryErrorClass,
@@ -67,23 +66,8 @@ export default function CountryError({
   }, [error]);
 
   return (
-    <div className="editorial-page">
-      <section className="editorial-section" aria-labelledby="country-error-title">
-        <span className="editorial-eyebrow">Temporary problem</span>
-        <h1 id="country-error-title" className="page-heading">
-          This country profile didn&rsquo;t load.
-        </h1>
-        <p>
-          Something went wrong while rendering this profile — this is a
-          temporary error, not a missing country record. Please try again in a
-          moment.
-          {error.digest ? <> Reference <code>{error.digest}</code>.</> : null}
-        </p>
-        <div className="editorial-footer-nav">
-          <Button onClick={() => reset()}>Try again</Button>
-          <Link href="/">Return home</Link>
-        </div>
-      </section>
-    </div>
+    <ErrorPage title="This country page did not load" digest={error.digest} onRetry={reset}>
+      Something went wrong on our side. The country is in the atlas, so please try again in a moment.
+    </ErrorPage>
   );
 }

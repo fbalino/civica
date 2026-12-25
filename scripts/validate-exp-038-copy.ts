@@ -14,14 +14,11 @@ const expectations: Expectation[] = [
   {
     path: "src/components/home/HomeGrid.tsx",
     present: [
-      "Start with a country. See its institutions, leaders, and source-linked facts.",
-      "Open the profile for source details and known gaps; the summary cards do not show provenance for every value.",
-      "Compare political systems and institutions on one map.",
-      "Browse legislatures, chambers, government systems, and other institutions across countries.",
-      // 2026-08-17 hero cleanup: the retained independence label and the
-      // source-native posture now read as one plain sentence beside the
-      // coverage count, not a row of uppercase badges.
-      "Independent and nonpartisan, built on source-native evidence.",
+      "How every country is governed",
+      "Civica Atlas is a provenance-first comparative reference to how every country is governed.",
+      // The independence label and the source-native posture are one sentence
+      // beside the coverage count.
+      "Independent and nonpartisan, it is built on source-native evidence.",
     ],
   },
   {

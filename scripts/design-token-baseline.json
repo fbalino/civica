@@ -49,14 +49,12 @@
     "src/components/pulse/PulseDimensionalDeltas.tsx": 4
   },
   "raw-layer": {
-    "src/app/styles/routes/atlas.css": 3,
     "src/components/factbook/country-map.css": 1,
     "src/components/outcomes/CountryOutcomeBars.module.css": 1
   },
   "page-size": {
     "src/app/styles/routes/admin.css": 7,
     "src/app/styles/routes/api-docs.css": 4,
-    "src/app/styles/routes/atlas.css": 15,
     "src/app/styles/routes/civica-data.css": 11,
     "src/app/styles/routes/compare.css": 5,
     "src/app/styles/routes/constitution.css": 6,
@@ -64,9 +62,7 @@
     "src/app/styles/routes/disputes.css": 1,
     "src/app/styles/routes/elections.css": 12,
     "src/app/styles/routes/glossary.css": 1,
-    "src/app/styles/routes/home.css": 1,
     "src/app/styles/routes/index-methodology.css": 1,
-    "src/app/styles/routes/not-found.css": 2,
     "src/app/styles/routes/organizations.css": 14,
     "src/app/styles/routes/parties.css": 2,
     "src/app/styles/routes/pulse-changelog.css": 1,
@@ -111,7 +107,6 @@
     "src/app/global-error.tsx": 5,
     "src/app/glossary/page.tsx": 1,
     "src/components/GovernmentTaxonomyBlock.tsx": 7,
-    "src/components/atlas/AtlasWorldMap.tsx": 2,
     "src/components/atlas/OrgDetailPanel.tsx": 3,
     "src/components/blog/HemicycleCover.tsx": 8,
     "src/components/ci/CIPulseScoreDisplay.tsx": 17,

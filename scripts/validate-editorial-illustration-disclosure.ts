@@ -48,8 +48,6 @@ const PLATE_COMPONENT = "src/components/Plate.tsx";
 const PLATE_USERS = [
   "src/components/factbook/FactbookHeaderStrip.tsx",
   "src/components/PageHeader.tsx",
-  "src/components/home/CountryCard.tsx",
-  "src/components/home/HomeGrid.tsx",
 ];
 const ILLUSTRATION_MANIFEST = "src/lib/illustrations/illustration-manifest.generated.json";
 const ABOUT_POINTER_NEEDLE = "/licensing#imagery";

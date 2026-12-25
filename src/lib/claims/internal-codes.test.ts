@@ -2,10 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import {
-  ATLAS_LAYER_DESCRIPTION,
-  ATLAS_LAYER_MISSINGNESS,
-} from "@/lib/atlas/map-layers";
+import { ATLAS_LAYER_MISSINGNESS } from "@/lib/atlas/map-layers";
 import { replicationPackage } from "@/lib/content/site-state";
 import { extractPublicNumericTextFragments } from "./public-numeric-claims";
 
@@ -53,10 +50,7 @@ test("no page claims a system status that nothing measures", () => {
 });
 
 test("map notes speak of countries, not of map eligibility", () => {
-  for (const note of [
-    ...Object.values(ATLAS_LAYER_DESCRIPTION),
-    ...Object.values(ATLAS_LAYER_MISSINGNESS),
-  ]) {
+  for (const note of Object.values(ATLAS_LAYER_MISSINGNESS)) {
     assert.doesNotMatch(note, /eligible/);
   }
 });

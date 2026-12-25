@@ -121,6 +121,7 @@ export function AlmanacFilters({
         {FILTER_GROUPS.map((group) => (
           <MultiSelect
             key={group.category}
+            size="sm"
             label={group.legend}
             options={group.options}
             selected={filters[group.category]}

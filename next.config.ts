@@ -85,8 +85,8 @@ const typesCheckedInSeparateJob =
 const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: typesCheckedInSeparateJob },
   /* cacheComponents: true — re-enable after adding `use cache` to data functions */
-  // CountryHoverCard uses the approved 70-quality preview rendition. Next 16
-  // validates image optimizer quality requests against this explicit allowlist.
+  // The one approved quality for optimized images. Next 16 validates optimizer
+  // requests against this explicit allowlist.
   images: {
     qualities: [70],
   },

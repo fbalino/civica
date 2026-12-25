@@ -1091,6 +1091,13 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "runtime almanac catalog length",
     ),
     runtimeClaim(
+      "almanac.status-split",
+      "src/components/factbook/FactbookAlmanac.tsx",
+      "component:factbook/FactbookAlmanac",
+      "${states} sovereign states and ${countries.length - states} territories and other areas.",
+      "runtime almanac catalog split by jurisdiction-status/v1, omitted when the catalog cannot be read",
+    ),
+    runtimeClaim(
       "home.catalog-count",
       "src/components/home/HomeGrid.tsx",
       "component:home/HomeGrid",

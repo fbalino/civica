@@ -4,11 +4,11 @@
   .factbook-almanac {
     max-width: var(--page);
     margin: 0 auto;
-    padding: var(--s-8) var(--margin) 0;
+    padding: 0 var(--margin);
   }
 
   .factbook-almanac-head {
-    margin-bottom: var(--s-2);
+    margin-bottom: var(--s-4);
   }
 
   .factbook-almanac-title {
@@ -19,15 +19,27 @@
     margin: 0;
   }
 
-  .factbook-almanac-sub {
-    font-size: var(--text-14);
+  .factbook-almanac-source {
+    max-width: var(--width-text);
+    margin: var(--s-6) 0 0;
     color: var(--ink-3);
-    margin: var(--s-1) 0 0;
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
   }
 
   /* Advanced filters: one slim row with a multi-select dropdown per category, a
      live match count, then the active selections as removable chips. */
+  .almanac-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    width: 100%;
+  }
+
   .almanac-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
     margin: 0;
   }
 
@@ -35,7 +47,4 @@
     margin-left: var(--s-1);
   }
 
-  @media (max-width: 768px) {
-    .factbook-almanac { padding: var(--s-8) var(--margin) var(--s-12); }
-  }
 }

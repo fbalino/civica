@@ -28,31 +28,30 @@ export default function GlobalError({
     <html lang="en">
       <head>
         <meta name="robots" content="noindex, nofollow" />
-        <title>Temporary problem — Civica Atlas</title>
+        <title>This page did not load · Civica Atlas</title>
       </head>
       <body
         style={{
           margin: 0,
           minHeight: "100vh",
-          display: "grid",
-          placeItems: "center",
           background: "var(--surface-page)",
           color: "var(--ink-1)",
           fontFamily: "var(--font, ui-sans-serif, system-ui, sans-serif)",
         }}
       >
-        <main style={{ maxWidth: "32rem", padding: "2rem" }}>
+        <main style={{ maxWidth: "32rem", padding: "4rem 2rem" }}>
           <h1
             style={{
-              fontSize: "1.75rem",
-              marginBottom: "0.5rem",
+              margin: "0 0 1rem",
+              fontSize: "2.5rem",
+              lineHeight: "var(--lead-head)",
             }}
           >
-            Something went wrong
+            This page did not load
           </h1>
           <p style={{ lineHeight: "var(--lead-small)", opacity: 0.85 }}>
-            This is a temporary error, not a missing page. Please try again.
-            {error.digest ? ` Reference ${error.digest}.` : ""}
+            Something went wrong on our side. Please try again in a moment.
+            {error.digest ? ` Reference: ${error.digest}` : ""}
           </p>
           <button
             type="button"

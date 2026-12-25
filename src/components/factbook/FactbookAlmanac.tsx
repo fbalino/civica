@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryDirectory } from "@/components/country/CountryDirectory";
@@ -15,6 +16,7 @@ import {
 } from "@/components/factbook/AlmanacFilters";
 import { regimeMark } from "@/lib/country/regime-mark";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Button } from "@/components/editorial/Button";
 import { EmptyState } from "@/components/editorial/Notice";
 import { Toggle } from "@/components/editorial/Toggle";
@@ -94,6 +96,16 @@ const VALID_REGION_KEYS: ReadonlySet<RegionKey> = new Set([
   "oceania",
 ]);
 
+/** States, or everything that is not one: territories, associated states, disputed and special areas. */
+type Kind = "all" | "states" | "areas";
+const KINDS: readonly { value: Kind; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "states", label: "Sovereign states" },
+  { value: "areas", label: "Other areas" },
+];
+const isState = ({ status }: Pick<FactbookAlmanacCountry, "status">) => status.type === "sovereign_state";
+const kindFromParams = (params: URLSearchParams): Kind => KINDS.find(({ value }) => value === params.get("kind"))?.value ?? "all";
+
 /** Query-param name per advanced-filter category. */
 const FILTER_PARAM: Record<FilterCategory, string> = {
   region: "f_region",
@@ -128,8 +140,9 @@ function filtersFromParams(params: URLSearchParams): FilterState {
 }
 
 /** Serialize regions + filters into a query string (stable order). */
-function buildQuery(regions: Set<RegionKey>, filters: FilterState): string {
+function buildQuery(kind: Kind, regions: Set<RegionKey>, filters: FilterState): string {
   const params = new URLSearchParams();
+  if (kind !== "all") params.set("kind", kind);
   for (const r of REGIONS) {
     if (r.key !== "all" && regions.has(r.key)) params.append("region", r.key);
   }
@@ -155,6 +168,7 @@ export function FactbookAlmanac({
   // that would put only a fallback into the static shell (broke `next build`).
   const [regions, setRegions] = useState<Set<RegionKey>>(new Set());
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTER_STATE);
+  const [kind, setKind] = useState<Kind>("all");
 
   // Seed once from the URL (deep links / reloads). Declared BEFORE the
   // write-back effect so mount ordering guarantees the seeded state never
@@ -164,6 +178,7 @@ export function FactbookAlmanac({
     if ([...params.keys()].length === 0) return;
     const seededRegions = regionsFromParams(params);
     const seededFilters = filtersFromParams(params);
+    setKind(kindFromParams(params));
     if (seededRegions.size > 0) setRegions(seededRegions);
     if (totalActiveFilters(seededFilters) > 0) setFilters(seededFilters);
   }, []);
@@ -177,7 +192,7 @@ export function FactbookAlmanac({
       didMount.current = true;
       return;
     }
-    const query = buildQuery(regions, filters);
+    const query = buildQuery(kind, regions, filters);
     const current = new URLSearchParams(window.location.search).toString();
     if (query === current) return;
     router.replace(query ? `?${query}` : "?", { scroll: false });
@@ -185,7 +200,7 @@ export function FactbookAlmanac({
     // user-driven region/filter changes only, and reads the current URL
     // directly from window.location at fire time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [regions, filters]);
+  }, [kind, regions, filters]);
 
   const toggleFilter = useCallback(
     (category: FilterCategory, value: string) => {
@@ -207,10 +222,11 @@ export function FactbookAlmanac({
   // filter bar. The hero region chip and the advanced filters both narrow
   // the same underlying set; they compose.
   const inRegion = useMemo(() => {
-    const regionScoped =
-      regions.size === 0
-        ? countries
-        : countries.filter((c) => regions.has(continentToRegion(c.continent)));
+    const regionScoped = countries.filter(
+      (c) =>
+        (regions.size === 0 || regions.has(continentToRegion(c.continent))) &&
+        (kind === "all" || isState(c) === (kind === "states")),
+    );
     if (activeFilterCount === 0) return regionScoped;
     return regionScoped.filter((c) =>
       countryMatchesFilters(
@@ -222,7 +238,10 @@ export function FactbookAlmanac({
         filters,
       ),
     );
-  }, [countries, regions, filters, activeFilterCount]);
+  }, [countries, kind, regions, filters, activeFilterCount]);
+  const listed = useMemo(() => inRegion.map((country) => ({ ...country, classed: regimeMark(country.regimeType) })), [inRegion]);
+  const states = countries.filter(isState).length;
+  const narrowed = kind !== "all" || regions.size > 0 || activeFilterCount > 0;
 
   // Combobox options always search the full set (search ignores the chip).
   const searchOptions = useMemo(
@@ -242,57 +261,60 @@ export function FactbookAlmanac({
     <div className="factbook-landing">
       <PageHeader
         titleId="factbook-hero-title"
-        title="Every country and area, in full"
+        title="Countries and territories"
         description={
           <>
-            Start typing &mdash; or browse the complete index below. Every entry
-            is sourced, structured, and ready to cite.
+            {catalogAvailable ? `${states} sovereign states and ${countries.length - states} territories and other areas. ` : null}
+            Each page covers how the place is governed, who leads it, its
+            people, and its economy, with the sources.
           </>
         }
       >
         <CountrySearchCombobox
           countries={searchOptions}
           countryPathPrefix="/country"
-          placeholder="Search any country or area&hellip;"
+          placeholder="Find a country or territory"
           ariaLabel="Search countries and areas"
         />
-        <div className="toggles" role="group" aria-label="Filter by region">
-          {REGIONS.map((r) => {
-            const active = r.key === "all" ? regions.size === 0 : regions.has(r.key);
-            return (
-              <Toggle
-                key={r.key}
-                on={active}
-                onClick={() =>
-                  setRegions((prev) => {
-                    if (r.key === "all") return new Set();
-                    const next = new Set(prev);
-                    if (next.has(r.key)) next.delete(r.key);
-                    else next.add(r.key);
-                    return next;
-                  })
-                }
-              >
-                {r.label}
-              </Toggle>
-            );
-          })}
+        <SegmentedControl ariaLabel="Kind of place" value={kind} options={KINDS} onChange={setKind} />
+        <div className="almanac-tools">
+          <div className="toggles" role="group" aria-label="Filter by region">
+            {REGIONS.map((r) => {
+              const active = r.key === "all" ? regions.size === 0 : regions.has(r.key);
+              return (
+                <Toggle
+                  key={r.key}
+                  on={active}
+                  onClick={() =>
+                    setRegions((prev) => {
+                      if (r.key === "all") return new Set();
+                      const next = new Set(prev);
+                      if (next.has(r.key)) next.delete(r.key);
+                      else next.add(r.key);
+                      return next;
+                    })
+                  }
+                >
+                  {r.label}
+                </Toggle>
+              );
+            })}
+          </div>
+          {/* The other filters live with the region chips (owner direction). */}
+          <AlmanacFilters filters={filters} onToggle={toggleFilter} onClear={clearFilters} />
         </div>
-        {/* The other filters live with the region chips (owner direction). */}
-        <AlmanacFilters filters={filters} onToggle={toggleFilter} onClear={clearFilters} />
       </PageHeader>
 
       {/* ── Almanac index ── */}
       <div className="factbook-almanac">
         <div className="factbook-almanac-head">
-          <h2 className="factbook-almanac-title">The complete index</h2>
-          <p className="factbook-almanac-sub" aria-live="polite">
+          <h2 className="factbook-almanac-title" aria-live="polite">
             {!catalogAvailable
               ? "Countries and territories are temporarily unavailable."
-              : regions.size === 0 && activeFilterCount === 0
-              ? `${countries.length} countries and territories, A to Z.`
-              : `${inRegion.length} ${inRegion.length === 1 ? "entry" : "entries"} match your filters.`}
-          </p>
+              : narrowed
+              ? `${inRegion.length} of ${countries.length} places`
+              : `${countries.length} countries and territories, A to Z`}
+          </h2>
         </div>
 
         {inRegion.length === 0 ? (
@@ -310,16 +332,21 @@ export function FactbookAlmanac({
               }
             />
           ) : (
-            <EmptyState title="No countries in this region." />
+            <EmptyState title="No place matches this choice." />
           )
         ) : (
           <CountryDirectory
-            countries={inRegion.map((country) => ({ ...country, classed: regimeMark(country.regimeType) }))}
+            countries={listed}
             hrefPrefix="/country"
-            filtered={regions.size > 0 || activeFilterCount > 0}
+            filtered={narrowed}
             classedBy="V-Dem"
           />
         )}
+        <p className="factbook-almanac-source">
+          The mark is the class V-Dem gives a regime, and the income groups are the World Bank&rsquo;s. Their editions
+          and terms are with the <Link href="/atlas#atlas-sources">world map</Link>. The status of a territory or a
+          disputed area is explained, with its sources, on its own page.
+        </p>
       </div>
     </div>
   );

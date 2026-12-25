@@ -1,190 +1,355 @@
-import { formatPopulation } from "@/lib/i18n/presentation";
-import { formatGovernmentType } from "@/lib/text/clean";
-import {
-  countReferenceJurisdictions,
-  getJurisdictionsBySlugs,
-} from "@/lib/db/queries-jurisdictions";
-import {
-  readFreshCachedFieldFromRow,
-  getCanonicalFactsForJurisdictions,
-} from "@/lib/factbook/reconcile/api";
+import type { ReactNode } from "react";
+import Link from "next/link";
+
+import { ClassMark } from "@/components/country/ClassMark";
+import { SeatStrip } from "@/components/charts/inline";
+import { readChamber } from "@/components/charts/power/chamber";
+import { TenureOverview } from "@/components/charts/time";
+import { incomeLayer, regimeLayer, StateTiles } from "@/components/charts/world";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
-import { PageHeader } from "@/components/PageHeader";
-import { CountryCard, type CountryCardStat } from "@/components/home/CountryCard";
-import { Plate } from "@/components/Plate";
-import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { Button } from "@/components/editorial/Button";
+import { DataTable } from "@/components/editorial/DataTable";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { LinkRows } from "@/components/editorial/LinkRows";
 import { Notice } from "@/components/editorial/Notice";
+import { PageSection } from "@/components/editorial/PageSection";
+import { SourceComparison } from "@/components/sources/SourceComparison";
+import { SourceMark } from "@/components/sources/SourceMark";
+import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
+import { atlasLayerEdition } from "@/lib/atlas/layer-edition";
+import { formatChartDate, formatChartValue } from "@/lib/charts/format";
+import { joinWords } from "@/lib/charts/words";
+import { regimeMark } from "@/lib/country/regime-mark";
+import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
+import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
+import { calendarDate } from "@/lib/elections/date-status";
+import type { NextVote } from "@/lib/elections/next-votes";
+import { loadHome, type CountryBrief, type HomeData, type HomeState } from "@/lib/home/load";
+import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
+import { CountryBriefs, type Brief, type BriefFact } from "./CountryBriefs";
 
-type FeaturedCountryRow = Awaited<
-  ReturnType<typeof getJurisdictionsBySlugs>
->[number];
+/** Heads of government who arrived in this many years or fewer count as recent. */
+const RECENT_YEARS = 4;
+/** Votes shown before the rest is folded. */
+const FIRST_VOTES = 8;
 
-/** The CIA World Factbook's type, never the reconstructed regime class: see GovernmentTaxonomyBlock. */
-function govLabel(row: FeaturedCountryRow): string | null {
-  return formatGovernmentType(row.governmentType) || null;
+/** The Factbook is read in one edition, so its two uses on the page are one note. */
+const exampleNote = (sourceId: string) => (sourceId === "cia_factbook" ? sourceId : `example-${sourceId}`);
+
+/** Every publisher the page may cite. Each is numbered when it is first cited. */
+function publishersOf({ layers, example, leadersReadAt, wikidataElectionsReadAt, briefs }: HomeData) {
+  const compared = Object.fromEntries(
+    (example?.panel.rows ?? []).map((row): [string, PublisherSource] => [
+      exampleNote(row.sourceId),
+      { source: row.sourceId, name: row.publisher, edition: row.edition ? row.edition.charAt(0).toUpperCase() + row.edition.slice(1) : `Figure for ${row.when}`, retrievedAt: example!.panel.canonicalRetrievedAt, url: row.pageUrl ?? undefined },
+    ]),
+  );
+  const chambers = Object.fromEntries(
+    briefs.flatMap(({ chamber }): [string, PublisherSource][] =>
+      chamber?.source ? [[`seats-${chamber.source.id}`, { source: chamber.source.id, name: `${sourceLabel(chamber.source.id)}, seats by party`, edition: "Current record", retrievedAt: chamber.source.retrievedAt, url: chamber.source.id === "ipu_parline" ? "https://data.ipu.org/" : undefined }]] : [],
+    ),
+  );
+  return {
+    ...compared,
+    ...chambers,
+    vdem: { source: "vdem", name: "V-Dem, Regimes of the World", edition: atlasLayerEdition(layers.regime), retrievedAt: layers.regime.lastSyncedAt, url: layers.regime.sourceUrl ?? undefined },
+    income: { source: "world_bank", name: "World Bank, income groups", edition: atlasLayerEdition(layers.income), retrievedAt: layers.income.lastSyncedAt, url: "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519" },
+    leaders: { source: "wikidata", name: "Wikidata, officeholders", edition: "Current record", retrievedAt: leadersReadAt, url: "https://www.wikidata.org/" },
+    wikidata: { source: "wikidata", name: "Wikidata, elections", edition: "Current record", retrievedAt: wikidataElectionsReadAt, url: "https://www.wikidata.org/" },
+    cia_factbook: { source: "cia_factbook", name: "CIA World Factbook", edition: "Archived edition of January 2026", retrievedAt: CIA_FACTBOOK_RETRIEVED_AT, url: "https://github.com/factbook/factbook.json" },
+  } satisfies Record<string, PublisherSource>;
 }
 
-/** Build the (real-data-only) stat columns for a featured CountryCard. */
-function buildCardStats(
-  row: FeaturedCountryRow,
-  cacheReadAt: Date,
-): CountryCardStat[] {
-  const stats: CountryCardStat[] = [];
-  const gov = govLabel(row);
-  if (gov) stats.push({ label: "Government type", value: gov });
-  const people = Number(
-    readFreshCachedFieldFromRow(row, "population_total", {
-      now: cacheReadAt,
-    }).value,
+const CALCULATIONS = {
+  classes: "Civica counted the sovereign states in each class.",
+  gap: CALCULATION_NOTES.gap,
+  recent: "Civica counted the heads of government by the year they took office.",
+};
+
+/** A country's name with the mark of its class. The name says the country; the mark repeats what the tiles show. */
+function Marked({ country: { name, slug, regime } }: { country: Pick<HomeState, "name" | "slug" | "regime"> }) {
+  const classed = regimeMark(regime);
+  return (
+    <span className="marked-country">
+      <ClassMark color={classed?.color ?? null} round={classed?.round} />
+      <Link href={`/country/${slug}`} prefetch={false}>{name}</Link>
+      <span className="sr-only">, {classed ? classed.label : "not coded by V-Dem"}</span>
+    </span>
   );
-  if (people > 0) stats.push({ label: "Population", value: formatPopulation(people) });
-  return stats;
 }
 
 export async function HomeGrid() {
-  const cacheReadAt = new Date();
+  const today = calendarDate(new Date());
   let catalogCount: number | null = null;
-  let featured: FeaturedCountryRow[] = [];
+  let data: HomeData | null = null;
   let catalogAvailable = true;
   try {
-    [catalogCount, featured] = await Promise.all([
-      countReferenceJurisdictions(),
-      getJurisdictionsBySlugs(["japan", "estonia"]),
-    ]);
+    [catalogCount, data] = await Promise.all([countReferenceJurisdictions(), loadHome(today)]);
   } catch (error) {
     // A failed read aborts the cached render (PLT-033).
     rethrowDatabaseFailure(error);
     catalogAvailable = false;
   }
 
-  // Featured cards use the atlas jurisdiction spine, never a derived ranking.
-  const japan = featured.find((row) => row.slug === "japan") ?? null;
-  const estonia = featured.find((row) => row.slug === "estonia") ?? null;
-
-  // Resolve income-group chips for the featured cards (canonical fact layer).
-  const featuredIds = featured.map((row) => row.id);
-  const incomeByJur: Record<string, string | null> = {};
-  if (featuredIds.length > 0) {
-    try {
-      const resolved = await getCanonicalFactsForJurisdictions(featuredIds, [
-        "world_bank_income_group",
-      ]);
-      for (const id of featuredIds) {
-        incomeByJur[id] =
-          resolved[id]?.["world_bank_income_group"]?.canonical?.factValue ?? null;
-      }
-    } catch (error) {
-      // A failed read aborts the cached render (PLT-033).
-      rethrowDatabaseFailure(error);
-    }
-  }
-
   return (
-    <div className="home">
-      <PageHeader
-        display
-        titleId="home-title"
-        title="How every country is governed"
-        /* PUBLIC_CLAIM: home.visible-positioning */
-        description={
-          <>
-            Civica Atlas is a provenance-first comparative reference to how
-            every country is governed. Independent and nonpartisan, it is built
-            on source-native evidence.
-            {/* PROVENANCE_COVERAGE: home.catalog-count */}
-            {catalogCount ? ` It covers ${catalogCount} countries and territories.` : null}
-          </>
-        }
-      >
-        <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
-        {!catalogAvailable ? (
-          <Notice tone="warning">
-            The country catalog is temporarily unavailable. Civica is not
-            treating this as a zero-country atlas.
-          </Notice>
-        ) : null}
-      </PageHeader>
-
-      {/* Factbook */}
-      <section className="home-feature">
-        <div className="home-feature-main">
-          <h2 className="home-feature-title">
-            Start with a country. See its institutions, leaders, and source-linked facts
-          </h2>
-          <p className="home-feature-desc">
-            Each profile brings together government structure, current leaders,
-            legislature, economy, and society. Open the profile for source details
-            and known gaps; the summary cards do not show provenance for every value.
-          </p>
-          <Button href="/country" variant="text">
-            Explore Countries
-          </Button>
-        </div>
-        <div className="home-feature-visual-slot">
-          {japan ? (
-            <CountryCard
-              name={japan.name}
-              iso2={japan.iso2}
-              incomeGroup={incomeByJur[japan.id] ?? null}
-              stats={buildCardStats(japan, cacheReadAt)}
-              iso3="jpn"
-              href={`/country/${japan.slug}`}
-            />
-          ) : null}
-        </div>
-      </section>
-
-      {/* Atlas */}
-      <section className="home-feature">
-        <div className="home-feature-main">
-          <h2 className="home-feature-title">
-            Compare political systems and institutions on one map
-          </h2>
-          <p className="home-feature-desc">
-            Browse legislatures, chambers, government systems, and other institutions
-            across countries.
-          </p>
-          <Button href="/atlas" variant="text">
-            Explore Atlas
-          </Button>
-        </div>
-        <div className="home-feature-visual-slot">
-          {estonia ? (
-            <CountryCard
-              name={estonia.name}
-              iso2={estonia.iso2}
-              incomeGroup={incomeByJur[estonia.id] ?? null}
-              stats={buildCardStats(estonia, cacheReadAt)}
-              iso3="est"
-              href={`/country/${estonia.slug}`}
-            />
-          ) : null}
-        </div>
-      </section>
-
-      {/* Governance Evidence */}
-      <section className="home-feature">
-        <div className="home-feature-main">
-          <h2 className="home-feature-title">Compare what established sources report</h2>
-          {/* PUBLIC_CLAIM: home.secondary-research */}
-          <p className="home-feature-desc">
-            The dashboard presents governance observations on their original
-            scales, with source, vintage, and rights context. It does not average
-            them into a Civica country ranking.
-          </p>
-          <Button href="/governance-evidence" variant="text">
-            Explore Governance Evidence
-          </Button>
-        </div>
-        <div className="home-feature-visual-slot">
-          {/* PROVENANCE_COVERAGE: home.evidence-teaser */}
-          <Plate
-            src="/hero-art/pages/home-governance-evidence.webp"
-            darkSrc="/hero-art/pages/home-governance-evidence-dark.webp"
-          />
-        </div>
-      </section>
+    <div className="page home">
+      {data ? (
+        <Sections data={data} today={today} holds={<AtlasHoldings catalogCount={catalogCount} />} />
+      ) : (
+        <section className="home-opening" aria-labelledby="home-title">
+          <h1 id="home-title" className="page-header__title">How every country is governed</h1>
+          <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
+          {catalogAvailable ? null : (
+            <Notice tone="warning">
+              The country catalog is temporarily unavailable. Civica is not
+              treating this as a zero-country atlas.
+            </Notice>
+          )}
+          <AtlasHoldings catalogCount={null} />
+        </section>
+      )}
     </div>
   );
+}
+
+/** What a reader can go to, and what Civica Atlas is. */
+function AtlasHoldings({ catalogCount }: { catalogCount: number | null }) {
+  return (
+    <PageSection
+      title="What the atlas holds"
+      /* PUBLIC_CLAIM: home.visible-positioning */
+      lead={
+        <p>
+          Civica Atlas is a provenance-first comparative reference to how every
+          country is governed. Independent and nonpartisan, it is built on
+          source-native evidence.
+          {/* PROVENANCE_COVERAGE: home.catalog-count */}
+          {catalogCount ? ` It covers ${catalogCount} countries and territories.` : null}
+        </p>
+      }
+    >
+      <LinkRows
+        rows={[
+          { href: "/country", title: "Countries", text: "Institutions, leaders, people, and economy, with their sources." },
+          { href: "/atlas", title: "World map", text: "Regimes and income groups, drawn where they are." },
+          { href: "/elections", title: "Elections", text: "Results, turnout, and the votes ahead." },
+          { href: "/leaders", title: "World leaders", text: "Every head of state and head of government on record." },
+          { href: "/compare", title: "Compare", text: "Two countries, side by side." },
+          /* PUBLIC_CLAIM: home.secondary-research */
+          { href: "/governance-evidence", title: "Governance evidence", text: "The dashboard presents governance observations on their original scales. It does not average them into a Civica country ranking." },
+          { href: "/methodology/approach", title: "Methodology", text: "How Civica chooses between sources, and what it cannot yet say." },
+          { href: "/blog", title: "The Record", text: "Essays on government and the data behind it." },
+        ]}
+      />
+    </PageSection>
+  );
+}
+
+function Sections({ data, today, holds }: { data: HomeData; today: string; holds: ReactNode }) {
+  const { states, layers, example, briefs, governments, votes } = data;
+  const notes = createSourceNotes({ publishers: publishersOf(data) as Record<string, PublisherSource>, calculations: CALCULATIONS });
+
+  // Cited in the order the page is read.
+  const opening = {
+    regime: notes.cite("vdem"),
+    income: notes.cite("income"),
+    counted: notes.cite("classes"),
+  };
+  const compared = example ? notes.cite(...new Set(example.panel.rows.map(({ sourceId }) => exampleNote(sourceId))), "gap") : [];
+  const gap = notes.cite("gap");
+  const briefly = briefs.map((brief) => ({ brief, office: notes.cite("leaders"), seats: brief.chamber?.source ? notes.cite(`seats-${brief.chamber.source.id}`) : [], vote: notes.cite(...(brief.nextVote?.sources ?? [])) }));
+  const governing = notes.cite("leaders", "recent");
+  const voting = notes.cite("wikidata", "cia_factbook");
+  const arrived = notes.cite("leaders");
+  const listed = notes.list();
+  const used = [...new Map([opening.regime, ...briefly.flatMap(({ office, seats, vote }) => [office, seats, vote])].flat().map((note) => [note.id, note])).values()];
+
+  const thisYear = Number(today.slice(0, 4));
+  const since = thisYear - RECENT_YEARS;
+  const started = governments.people.filter(({ start }) => start !== null);
+  const recent = started.filter(({ start }) => Number(String(start).slice(0, 4)) >= since).length;
+  const publishers = example?.panel.comparison.sources ?? 0;
+
+  return (
+    <>
+      {/* PROVENANCE_COVERAGE: home.records */}
+      <section className="home-atlas" aria-labelledby="home-title">
+        <StateTiles
+          states={states.map(({ iso3, name, slug }) => ({ iso3, name, href: `/country/${slug}` }))}
+          layers={[
+            regimeLayer({
+              values: Object.fromEntries(states.map(({ iso3, regime }) => [iso3, regime])),
+              source: <>{atlasLayerEdition(layers.regime)}.<SourceMark notes={opening.regime} /> Round marks are the classes <span className="nowrap">V-Dem</span> calls democracies, square marks autocracies. Counted by Civica.<SourceMark notes={opening.counted} /></>,
+            }),
+            incomeLayer({
+              values: Object.fromEntries(states.map(({ iso3, income }) => [iso3, income])),
+              source: <>{atlasLayerEdition(layers.income)}.<SourceMark notes={opening.income} /> Counted by Civica.<SourceMark notes={opening.counted} /></>,
+            }),
+          ]}
+        >
+          <h1 id="home-title" className="page-header__title">How every country is governed</h1>
+          <p className="home-atlas__lede">
+            One tile is one sovereign state, whatever its size. The colour is the
+            class <span className="nowrap">V-Dem</span> gives its regime.
+            <SourceMark notes={opening.regime} /> World Bank income groups are one
+            tap away.
+            <SourceMark notes={opening.income} />
+          </p>
+        </StateTiles>
+      </section>
+
+      {example ? (
+        <PageSection
+          id="sources-differ"
+          title={example.panel.comparison.differs ? `Sources disagree about how many people live in ${example.country.name}` : `${formatChartValue(publishers)} publishers count the people of ${example.country.name}`}
+          lead={
+            <p>
+              Civica keeps every figure it collects, shows one by a written rule, and says why. This is how that
+              looks for one fact. <Link href={`/country/${example.country.slug}`}>The page on {example.country.name}</Link> has the others.
+            </p>
+          }
+        >
+          <SourceComparison panel={example.panel} size="figure" gapMark={<SourceMark notes={gap} />} source={<SourceLine notes={compared} />} />
+        </PageSection>
+      ) : null}
+
+      {briefs.length > 0 ? (
+        <PageSection
+          title={new Set(briefs.map(({ country }) => country.regime)).size === briefs.length && briefs.length === 4 ? "Four classes, four countries" : "How a few countries are governed"}
+          lead={<p>What each class looks like in practice: who holds the top offices, who is largest in the legislature, and what comes to a vote next.</p>}
+        >
+          {/* PROVENANCE_COVERAGE: home.country-card */}
+          <CountryBriefs briefs={briefly.map(({ brief, office, seats, vote }) => briefWords(brief, { office: <SourceMark notes={office} />, seats: <SourceMark notes={seats} />, vote: <SourceMark notes={vote} /> }))} />
+          <div className="home-source">
+            <SourceLine notes={used} />
+            <p>A bar runs from the largest party to the smallest. The line marks a majority.</p>
+          </div>
+        </PageSection>
+      ) : null}
+
+      {started.length > 0 ? (
+        <TenureOverview
+          id="governments"
+          lead
+          headingLevel={2}
+          title={`${recent} of ${started.length} heads of government took office in ${since} or later`}
+          description={<>Each dot is one person now in office, over the year they arrived. The stronger dots are {since} or later.</>}
+          source={<SourceLine notes={governing} />}
+          notes={governments.leftOut.length > 0 ? <p>{joinWords(governments.leftOut)} {governments.leftOut.length === 1 ? "is" : "are"} left out: the record names two presidents at once.</p> : undefined}
+          people={governments.people}
+          asOf={data.leadersReadAt}
+          named={4}
+          since={since}
+        />
+      ) : null}
+
+      <div className="home-now">
+        <section aria-labelledby="home-votes">
+          <h2 id="home-votes">Next votes</h2>
+          <VoteTable caption="The next national votes" votes={votes.dated.slice(0, FIRST_VOTES)} />
+          {votes.dated.length > FIRST_VOTES ? (
+            <Disclosure look="line" summary={`${votes.dated.length - FIRST_VOTES} more votes by the end of ${votes.until}`}>
+              <VoteTable caption={`Later national votes, to the end of ${votes.until}`} votes={votes.dated.slice(FIRST_VOTES)} />
+            </Disclosure>
+          ) : null}
+          {votes.yearOnly.length > 0 ? (
+            <p className="home-now__also">
+              {joinWords(votes.yearOnly.map(({ country }) => country.name))} also {votes.yearOnly.length === 1 ? "has" : "have"} a vote due in {votes.until}, with no month on record.
+            </p>
+          ) : null}
+          <div className="home-source">
+            <SourceLine notes={voting} />
+            <p>The Factbook stopped in January 2026, so a date moved since then is not in it. <Link href="/elections">All elections</Link></p>
+          </div>
+        </section>
+        <section aria-labelledby="home-arrivals">
+          <h2 id="home-arrivals">New in office</h2>
+          <ul className="arrivals">
+            {data.newInOffice.map(({ id, name, office, country, start, regime }) => (
+              <li key={id}>
+                <b>{name}</b>
+                <time dateTime={start}>{formatChartDate(start)}</time>
+                <Marked country={{ ...country, regime }} />
+                <span>{office}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="home-source">
+            <SourceLine notes={arrived} />
+            <p><Link href="/leaders">All world leaders</Link></p>
+          </div>
+        </section>
+      </div>
+
+      {holds}
+
+      <PageSection id="sources" title="Sources">
+        <SourceNotes notes={listed} fold />
+      </PageSection>
+    </>
+  );
+}
+
+function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVote<HomeState>[] }) {
+  return (
+    <DataTable
+      caption={caption}
+      captionHidden
+      narrow="lines"
+      rows={votes}
+      rowKey={({ id }) => id}
+      columns={[
+        { id: "when", label: "When", cell: ({ date }) => <span className="nowrap">{formatChartDate(date)}</span> },
+        { id: "country", label: "Country", cell: ({ country }) => <Marked country={country} /> },
+        { id: "office", label: "What is decided", cell: ({ office }) => office },
+        { id: "voters", label: "Who votes", cell: ({ voters }) => voters },
+        {
+          id: "certainty",
+          label: "How sure is the date",
+          cell: ({ certainty, recordUrl, country }) => (
+            <>
+              {certainty}
+              {recordUrl ? <> <a href={recordUrl} rel="external noreferrer">Record<span className="sr-only"> of the vote in {country.name}</span></a></> : null}
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+/** One country's answers in words, with what is missing said in the same place. */
+function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks: Record<"office" | "seats" | "vote", ReactNode>): Brief {
+  const facts: BriefFact[] = offices.map(({ role, name, title, since }) => ({
+    label: role,
+    value: name,
+    detail: <>{title}{since === null ? ", start date not on record" : `, since ${formatChartDate(since)}`}{marks.office}</>,
+    wide: offices.length === 1,
+  }));
+  if (offices.length === 0) facts.push({ label: "Head of state and government", value: null, detail: "Not on record", wide: true });
+
+  if (chamber) {
+    const { reading } = chamber;
+    const { blocs, held, problem, total } = readChamber(reading);
+    const [first] = blocs;
+    facts.push(
+      problem || held === null
+        ? { label: reading.name, value: `${formatChartValue(total)} seats`, detail: problem ?? "The record names no party." }
+        : {
+            label: `Largest in the ${reading.name.replace(/^German /, "")}`,
+            value: first.name,
+            detail: <>{formatChartValue(held)} of {formatChartValue(total)} seats{marks.seats}</>,
+            figure: <SeatStrip chamber={reading} />,
+          },
+    );
+  } else {
+    facts.push({ label: "Legislature", value: null, detail: "No chamber on record" });
+  }
+
+  facts.push(
+    nextVote
+      ? { label: "Next national vote", value: formatChartDate(nextVote.date), detail: <>{nextVote.office}. {nextVote.certainty}{marks.vote}</> }
+      : { label: "Next national vote", value: null, detail: "No date on record" },
+  );
+  return { slug: country.slug, name: country.name, classed: regimeMark(country.regime), facts };
 }

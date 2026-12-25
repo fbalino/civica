@@ -125,7 +125,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
     id: "atlas",
     path: "/atlas",
     description: "source-native map geometry, layer controls, and map table",
-    readySelector: ".world-map path",
+    readySelector: ".world-svg use[data-place]",
     interaction: "atlas-controls",
     requiresFixtureDatabase: true,
     queryBudgetIds: ["country-facts-high-cardinality"],

@@ -93,7 +93,7 @@ const adoptedCollationPaths = [
   "src/components/country/CountryDirectory.tsx",
   "src/lib/ui/table-order.ts",
   "src/components/leaders/WorldLeadersDirectoryClient.tsx",
-  "src/components/atlas/AtlasStandaloneClient.tsx",
+  "src/components/charts/world/WorldMap.tsx",
   "src/components/factbook/PartyBrowser.tsx",
   "src/lib/governance-change/explorer.ts",
 ];

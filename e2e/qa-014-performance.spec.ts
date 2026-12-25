@@ -40,7 +40,7 @@ test.describe("QA-014 — reader performance budgets", () => {
         : null;
 
       if (fixture.interaction === "atlas-controls") {
-        await page.locator(".atlas-country-controls summary").click();
+        await page.locator(".world-key button").first().click();
       } else {
         // The header menu is on every page: a real interaction for the Event
         // Timing observer rather than a synthetic event.

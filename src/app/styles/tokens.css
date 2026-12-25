@@ -328,13 +328,11 @@
 }
 
 /* ── 3. Fixed ───────────────────────────────────────────────────────
-   @theme-independent: these lie on a photograph, a dark viewer, or a map
-   whose own colours do not follow the theme. */
+   @theme-independent: these lie on a photograph or a dark viewer, whose own
+   colours do not follow the theme. */
 /* @theme-independent */
 :root {
   --overlay-bg: oklch(0 0 0 / 0.92);
   --overlay-fg: oklch(1 0 0);
   --overlay-caption: oklch(0 0 0 / 0.6);
-  --map-label-fg: oklch(1 0 0);
-  --map-label-halo: oklch(0.19 0.008 260 / 0.85);
 }

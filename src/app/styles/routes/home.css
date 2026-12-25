@@ -1,113 +1,271 @@
+/* The home page: the states, then a few statements with a figure each. */
 @layer routes {
-  /* Homepage: three ways in, each a statement with something to look at. */
-  .home > .home-feature {
-    max-width: calc(var(--page) - 2 * var(--margin));
-    margin-inline: auto;
-    width: calc(100% - 2 * var(--margin));
-  }
-
-  /* Feature rows */
-  .home-feature {
+  .home {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-8) var(--s-10);
-    align-items: start;
-    padding: var(--s-4) 0 var(--s-16);
-    border-top: var(--stroke) solid var(--ink-1);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-24);
+    padding-top: var(--s-8);
   }
 
-  .home-feature-title {
-    font-size: var(--text-40);
-    letter-spacing: var(--track-head);
-    font-weight: var(--weight-head);
-    line-height: var(--lead-head);
-    color: var(--ink-1);
-    margin: 0 0 var(--s-3);
+  /* The gap between the statements is enough: no lines. */
+  .home > .page-section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .home-feature-desc {
+  .home .page-section__lead,
+  .home .chart-figure[data-lead] > .chart-figure__description {
+    align-self: end;
+    font-size: var(--text-16);
+  }
+
+  .home .chart-figure[data-lead] > .chart-figure__title {
+    max-width: none;
+  }
+
+  @media (min-width: 961px) {
+    .home .chart-figure[data-lead] > .chart-figure__title {
+      font-size: var(--text-40);
+    }
+  }
+
+  .home-opening {
+    display: grid;
+    gap: var(--s-6);
+    max-width: var(--width-text);
+  }
+
+  /* As many words as fit on a line: the column is narrow. */
+  .home-atlas h1 {
+    text-wrap: wrap;
+  }
+
+  .home-atlas__lede {
     font-size: var(--text-16);
     line-height: var(--lead-text);
+    text-wrap: pretty;
+  }
+
+  /* ── A few countries ─────────────────────────────────────────────── */
+  .briefs {
+    margin: 0;
+    padding: 0;
+    border-top: var(--hair) solid var(--ink-1);
+    list-style: none;
+  }
+
+  .briefs > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    border-bottom: var(--hair) solid var(--ink-1);
+  }
+
+  .briefs__country {
+    position: relative;
+    padding-block: var(--s-3) var(--s-6);
+  }
+
+  .briefs__country > h3 {
+    display: flex;
+    gap: var(--s-2);
+    align-items: baseline;
+    margin: 0;
+    font-size: var(--text-28);
+    line-height: var(--lead-head);
+    letter-spacing: var(--track-head);
+  }
+
+  .briefs__country > h3 > a {
+    text-decoration: none;
+  }
+
+  .briefs__country > h3 > a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hair);
+    text-underline-offset: 0.15em;
+  }
+
+  .briefs__country > p {
+    margin: var(--s-1) 0 0;
     color: var(--ink-2);
-    margin: 0 0 var(--s-4);
-    max-width: 46ch;
+    font-size: var(--text-14);
   }
 
-  .home-feature-visual-slot {
-    min-width: 0;
+  .briefs__country > button {
+    display: none;
   }
 
-  @media (max-width: 960px) {
-    .home-feature { grid-template-columns: minmax(0, 1fr); }
+  .briefs dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
   }
 
-  /* ============================================================
-     CountryCard — homepage feature-row data card (spec §7).
-     White elevated surface, hairline border, engraving image,
-     flag + name + income Chip + stat row + footer link.
-     ============================================================ */
-  .country-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
-    overflow: hidden;
+  .briefs dl > div {
+    padding: var(--s-4) var(--s-4) var(--s-6);
+    border-inline-start: var(--hair) solid var(--rule-hair);
   }
 
-  .country-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-    padding: var(--s-6);
+  .briefs dl > [data-wide] {
+    grid-column: span 2;
   }
 
-  .country-card-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--s-3);
+  .briefs :is(dt, dd) {
+    margin: 0;
+    color: var(--ink-2);
+    text-wrap: pretty;
   }
 
-  .country-card-flag {
-    display: inline-flex;
-    align-items: center;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-
-  .country-card-titles {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-half);
-    min-width: 0;
-    flex: 1;
-  }
-
-  .country-card-name {
-    font-size: var(--text-22);
+  .briefs .briefs__value {
+    padding-block: var(--s-half);
+    color: var(--ink-1);
+    font-size: var(--text-18);
     font-weight: var(--weight-head);
     line-height: var(--lead-head);
-    letter-spacing: var(--track-sub);
-    color: var(--ink-1);
-    margin: 0;
+    text-wrap: balance;
   }
 
-  .country-card-native {
-    font-size: var(--text-13);
+  /* ── Votes and arrivals ──────────────────────────────────────────── */
+  .home-now {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: var(--s-16) var(--s-12);
+  }
+
+  .home-now > section {
+    min-width: 0;
+  }
+
+  .home-now h2 {
+    margin: 0 0 var(--s-6);
+    font-size: var(--text-40);
+    letter-spacing: var(--track-head);
+  }
+
+  .home-now__also,
+  .home-source {
+    margin: var(--s-4) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .home-source {
     color: var(--ink-3);
-    line-height: var(--lead-snug);
+    font-size: var(--text-13);
+  }
+
+  .home-source > p {
+    margin: var(--s-1) 0 0;
+  }
+
+  .home-source > p a {
+    color: var(--ink-1);
+  }
+
+  .marked-country {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: baseline;
+  }
+
+  .marked-country > a {
+    text-decoration: none;
+  }
+
+  .marked-country > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .arrivals {
     margin: 0;
+    padding: 0;
+    border-top: var(--stroke) solid var(--ink-1);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+    list-style: none;
   }
 
-  .country-card-chip {
-    margin-top: var(--s-1);
+  .arrivals > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-half) var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: var(--hair) solid var(--rule-hair);
   }
 
-  .country-card-plate {
-    padding: 0 var(--s-6) var(--s-6);
+  .arrivals b {
+    font-weight: var(--weight-head);
   }
 
-  .country-card-footer {
-    padding: var(--s-3) var(--s-6);
-    border-top: var(--hair) solid var(--rule-hair);
+  .arrivals :is(time, li > :last-child) {
+    text-align: end;
+  }
+
+  .arrivals > li > span {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 1200px) {
+    .home-now {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .briefs > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .briefs__country {
+      padding-bottom: 0;
+    }
+
+    .briefs dl > div:first-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home {
+      gap: var(--s-16);
+      padding-top: var(--s-6);
+    }
+
+    .home :is(.page-section__head > h2, .home-now h2) {
+      font-size: var(--text-28);
+    }
+
+    .briefs__country {
+      padding-block: var(--s-3);
+    }
+
+    .briefs dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-4);
+    }
+
+    .briefs dl > div {
+      padding: 0 0 var(--s-4);
+      border-inline-start: 0;
+    }
+  }
+
+  /* One country open at a time is enough on a phone. */
+  @media screen and (scripting: enabled) and (max-width: 767px) {
+    .briefs__country > button {
+      position: absolute;
+      inset: 0 0 0 auto;
+      display: inline-flex;
+      aspect-ratio: 1;
+      padding: 0;
+    }
+
+    .briefs > li:not([data-open]) > dl {
+      display: none;
+    }
   }
 }
