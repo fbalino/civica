@@ -38,6 +38,8 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
         await page.goto(scenario.path, { waitUntil: "networkidle" });
         await setTheme(page, theme);
         await expect(page.locator("main")).toBeVisible();
+        // A label on a fill changes its ink while the fill arrives, for under a second.
+        await expect(page.locator('[data-motion="run"]')).toHaveCount(0);
 
         const audit = await auditAccessibility(page);
         await testInfo.attach(`axe-${scenario.name}-${theme}.json`, {

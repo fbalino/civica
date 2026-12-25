@@ -18,7 +18,7 @@
   }
 
   .name-columns {
-    columns: 12rem;
+    columns: 10rem;
     column-gap: var(--s-6);
     margin: 0;
     padding: 0;
