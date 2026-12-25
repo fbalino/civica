@@ -616,7 +616,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -668,7 +668,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -720,7 +720,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -772,7 +772,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -824,7 +824,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -876,7 +876,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -928,7 +928,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -980,7 +980,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -1032,7 +1032,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -1132,7 +1132,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -1184,7 +1184,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -1236,7 +1236,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -1288,7 +1288,7 @@
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values."
       ],
       "coverage": [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state."
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
@@ -2155,5 +2155,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "9e8eb9bff8c77a81ceb536415601257f384c8896ae73d629981f807cff0486b1"
+  "semanticSha256": "94038755f4bd762686459cb7ef0c962e6b9f27d0d6782bff6cc8c99b59a53353"
 }

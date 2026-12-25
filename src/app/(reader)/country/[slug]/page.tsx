@@ -5,7 +5,7 @@ import {
   getAllSources,
 } from "@/lib/db/queries";
 import { reconciliation } from "@/lib/content/site-state";
-import { jsonbToFields } from "@/lib/data/factbook-fields";
+import { factbookSectionFields } from "@/lib/data/factbook-fields";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
 import { FactbookSection } from "@/components/FactbookSection";
 import { Banner } from "@/components/editorial/Banner";
@@ -168,7 +168,7 @@ export default async function CountryFactbookTab({
     const subs: SubsectionEntry[] = [];
     const data = sectionDataMap.get(section.sourceKey);
     if (data) {
-      const fields = jsonbToFields(data);
+      const fields = factbookSectionFields(section.sourceKey, data);
       for (const f of fields) {
         if (f.kind === "group") {
           const label = humanizeSectionLabel(f.label);
@@ -230,7 +230,9 @@ export default async function CountryFactbookTab({
         ) : (
           visibleSections.map((section) => {
           const data = sectionDataMap.get(section.sourceKey);
-          const fields = data ? jsonbToFields(data) : [];
+          const fields = data
+            ? factbookSectionFields(section.sourceKey, data)
+            : [];
 
           return (
             <section

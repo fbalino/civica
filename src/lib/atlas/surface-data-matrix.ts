@@ -781,7 +781,7 @@ const factbookRows: AtlasSurfaceMatrixRow[] = factbookSections.map(
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values.",
       ],
       coverage: [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state.",
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state.",
       ],
       states: serverStates({
         empty:

@@ -15,6 +15,7 @@ import {
   elections,
 } from "@/lib/db/schema";
 import { formatGovernmentDisplay } from "@/lib/text/clean";
+import { decodeHtmlEntities } from "@/lib/text/html-entities";
 import { readCachedFieldFromRow } from "@/lib/factbook/reconcile/api";
 import type {
   CountryFactSource,
@@ -111,20 +112,6 @@ function normalizeKey(key: string): string {
     .toLowerCase()
     .replace(/\s+/g, "_")
     .replace(/[^a-z0-9_]/g, "");
-}
-
-function decodeHtmlEntities(value: string): string {
-  return value.replace(/&([a-z]+);/gi, (_, entity: string) => {
-    const map: Record<string, string> = {
-      amp: "&",
-      lt: "<",
-      gt: ">",
-      quot: '"',
-      apos: "'",
-      nbsp: " ",
-    };
-    return map[entity.toLowerCase()] ?? `&${entity};`;
-  });
 }
 
 function cleanText(value: string): string {
