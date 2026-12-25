@@ -118,6 +118,8 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     const legislature = page.locator("#legislature figure").first();
     await legislature.scrollIntoViewIfNeeded();
     await expect(legislature.locator("figcaption")).toContainText(/National Assembly, party seats: .+Senate, party seats: /);
+    // A seat without a reported party is never a seat nobody holds.
+    await expect(legislature).toContainText("Seats the source gives to no party stay open");
     await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await legislature.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(legislature.getByRole("table")).toBeVisible();

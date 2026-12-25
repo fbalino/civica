@@ -130,9 +130,18 @@ test.describe("QA-012 — keyboard journeys", () => {
     const stage = page.locator("#longitudinal figure [tabindex='0']").first();
     await waitForReactHydration(stage);
     await stage.focus();
+    // The reading names the year it is of, and each press moves to the one before.
+    const reading = page.locator("#longitudinal figure").first().locator(".chart-readout");
+    const year = async () => Number(/\d{4}/.exec((await reading.innerText()).trim())?.[0]);
+    await expect(reading).toContainText(/\d{4}/);
+    const from = await year();
     await page.keyboard.press("ArrowLeft");
+    await expect.poll(year).toBe(from - 1);
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(year).toBe(from - 2);
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(year).toBe(from - 1);
     await expect(stage).toBeFocused();
-    await expect(page.locator("#longitudinal figure").first()).toContainText(/\d{4}/);
   });
 
   test("a constitution's contents move the reader, and the focus, to the article", async ({
