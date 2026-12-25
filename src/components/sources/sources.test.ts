@@ -96,7 +96,7 @@ test("the three sizes say the same gap, each marked as Civica's", () => {
 test("a figure carries every record as a table", () => {
   const rows = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" })).querySelectorAll("table tbody tr");
   assert.equal(rows.length, SAMPLES.differ.panel.rows.length);
-  assert.match(rows[0].textContent, /World Bank.*4,184,688.*2025.*Shown/s);
+  assert.match(rows[0].textContent, /World Bank[^]*4,184,688[^]*2025[^]*Shown/);
 });
 
 test("a list puts the widest gap first and leaves out facts with one measurement", () => {
