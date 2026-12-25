@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { parse } from "node-html-parser";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,6 +13,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SeatMeter, SeatStrip } from "@/components/charts/inline";
 import { StateTiles } from "@/components/charts/world";
 import { regimeLayer } from "@/components/charts/world/layers";
+import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
 import { SectionNav } from "@/components/SectionNav";
 import { regimeMark } from "@/lib/country/regime-mark";
 import { AnswerStrip } from "./AnswerStrip";
@@ -109,4 +111,11 @@ test("a strip of sections marks one as current and can lead back to the top", ()
   const nav = render(h(SectionNav, { items: [{ id: "a", label: "A" }, { id: "b", label: "B" }], lead: "Uruguay" }));
   assert.deepEqual(nav.querySelectorAll("a").map((link) => link.getAttribute("href")), ["#main-content", "#a", "#b"]);
   assert.equal(nav.querySelectorAll("[aria-current='location']").length, 1);
+});
+
+test("the masthead's GDP says its year and whose dollars it is in", () => {
+  const source = { jurisdictionId: "x", factKey: "gdp_ppp_usd_billions", canonicalSourceId: "cia_factbook", canonicalValueNumeric: 108.5, canonicalRowId: "r", canonicalRetrievedAt: null, isDisputed: false, when: "2024", differs: false };
+  const strip = (more: object) => parse(renderToStaticMarkup(h(PathnameContext.Provider, { value: "/country/ardenia" }, h(FactbookHeaderStrip, { slug: "ardenia", countryName: "Ardenia", governmentTypeLabel: "", jurisdictionStatus: { includeInSovereignStateCounts: true } as never, population: null, gdpResolver: source, gdpBasis: "in 2021 dollars", ...more })))).textContent;
+  assert.match(strip({}), /GDP \(PPP\)\$108\.5B2024, in 2021 dollars/);
+  assert.match(strip({ gdpResolver: { ...source, canonicalSourceId: "imf_weo", when: "2031", isForecast: true }, gdpBasis: "in current international dollars" }), /forecast for 2031, in current international dollars/);
 });

@@ -36,6 +36,8 @@ interface FactbookHeaderStripProps {
   populationResolver?: FactSourceRef | null;
   /** The same for GDP at purchasing power parity, in billions of dollars. */
   gdpResolver?: FactSourceRef | null;
+  /** Whose dollars: "in 2021 dollars". The figure per person in the record below counts others. */
+  gdpBasis?: string | null;
   /** Area and life expectancy as the page prints them, with their sources. */
   area?: MastheadFigure | null;
   lifeExpectancy?: MastheadFigure | null;
@@ -79,6 +81,7 @@ export function FactbookHeaderStrip({
   gdp,
   populationResolver,
   gdpResolver,
+  gdpBasis = null,
   engravingSrc = null,
   engravingDarkSrc = null,
   heroArtKind = "engraving",
@@ -133,7 +136,7 @@ export function FactbookHeaderStrip({
         <StatPairs>
           <StatPair label="Population" value={figure("Population", popStr, populationResolver)} note={forecast(populationResolver)} />
           {area ? <StatPair label="Area" value={<>{figure("Area", area.value, area.source)} km²</>} /> : null}
-          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} note={forecast(gdpResolver) ?? gdpResolver?.when ?? undefined} />
+          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} note={[forecast(gdpResolver) ?? gdpResolver?.when, gdpBasis].filter(Boolean).join(", ")} />
           {lifeExpectancy ? <StatPair label="Life expectancy" value={<>{figure("Life expectancy", lifeExpectancy.value, lifeExpectancy.source)} years</>} /> : null}
           {/* A place that is not a sovereign state says so before anything else is read about it. */}
           {jurisdictionStatus.includeInSovereignStateCounts ? null : <StatPair label="Status" value={status} />}

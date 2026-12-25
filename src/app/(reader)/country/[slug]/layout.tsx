@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { regimeYear } from "@/lib/atlas/layer-edition";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
+import { shownBasis } from "@/lib/factbook/reconcile/source-comparison";
 import { notFound } from "next/navigation";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import {
@@ -209,6 +210,7 @@ export default async function CountryLayout({
               )
             : null
         }
+        gdpBasis={headerFacts["gdp_ppp_usd_billions"] ? shownBasis(headerFacts["gdp_ppp_usd_billions"], "gdp_ppp_usd_billions") : null}
         engravingSrc={countryHeroSrc}
         engravingDarkSrc={countryHeroDarkSrc}
         heroArtKind={photoHero ? (photoHero.kind ?? "watercolor") : "engraving"}

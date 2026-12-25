@@ -81,8 +81,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
       {women.length > 0 || terms.length > 0 ? (
         <p>
           {terms.length > 0 ? `Members serve ${sameTerm ? sameTerm : joinWords(terms)}. ` : null}
-          {now.length > 0 ? `Women hold ${sharesOf(now)}. ` : null}
-          {before.length > 0 ? `In the Factbook’s entry, which ends in ${overtaken.get(before[0].slot)}, women held ${sharesOf(before)}.` : null}
+          {[...(now.length > 0 ? [`Women hold ${sharesOf(now)}.`] : []), ...(before.length > 0 ? [`In the Factbook’s entry, which ends in ${overtaken.get(before[0].slot)}, women held ${sharesOf(before)}.`] : [])].join(" ")}
           <SourceMark notes={cite("cia")} />
         </p>
       ) : null}
