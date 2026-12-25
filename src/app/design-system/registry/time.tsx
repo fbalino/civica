@@ -167,7 +167,7 @@ function RangedDumbbell() {
       description="The thin line under each later dot is the range the change takes when the end years move by one."
       source={INVENTED}
       dates={["2010", "2020"]}
-      rangeName="Range with neighbouring years"
+      rangeName="Range with neighboring years"
       byDirection
       items={[
         { id: "north", label: "Northland", from: 22, to: 61, range: { low: 28, high: 46 } },
