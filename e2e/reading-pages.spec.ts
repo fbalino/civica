@@ -68,3 +68,44 @@ test("The Record lists every article once and opens each with words", async ({ p
   // Every picture says what it is.
   expect(await page.locator(".plate").count()).toBe(await page.locator('.plate a[href="/licensing#imagery"]').count());
 });
+
+test("a contents list longer than its rail keeps the current part in sight and fades where there is more", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto("/api-docs", { waitUntil: "networkidle" });
+  const contents = page.getByRole("complementary", { name: "Page sections" });
+  await expect(contents).toHaveAttribute("data-hidden-after", "");
+  await page.evaluate(() => document.getElementById("bulk-data")!.scrollIntoView());
+  const at = await page.evaluate(() => scrollY);
+  const current = contents.locator(".is-active");
+  await expect(current).toHaveText("Bulk data");
+  await expect(current).toBeInViewport({ ratio: 1 });
+  await expect(contents).toHaveAttribute("data-hidden-before", "");
+  // Moving the list must not move the page.
+  expect(await page.evaluate(() => scrollY)).toBe(at);
+});
+
+test("on paper every comparison is open, with its reason and its steps", async ({ page }) => {
+  await page.goto(RECONCILIATION, { waitUntil: "networkidle" });
+  const why = page.getByRole("heading", { name: /^Why .+ figure is shown$/, includeHidden: true });
+  const steps = page.getByText("Which records count", { exact: true });
+  const comparisons = await why.count();
+  expect(comparisons).toBeGreaterThan(1);
+  await expect(why.last()).toBeHidden();
+  await page.emulateMedia({ media: "print" });
+  for (let i = 0; i < comparisons; i += 1) await expect(why.nth(i)).toBeVisible();
+  await expect(steps.last()).toBeVisible();
+});
+
+test("a dispute says which figure Civica shows, how it stands, and prints no code", async ({ page }) => {
+  await page.goto(`${RECONCILIATION}/disputes`, { waitUntil: "networkidle" });
+  const rows = page.locator(".dispute");
+  await expect(rows.first()).toContainText("Civica shows");
+  const count = await rows.count();
+  for (let i = 0; i < count; i += 1) await rows.nth(i).evaluate((row: HTMLDetailsElement) => { row.open = true; });
+  const text = await page.locator(".disputes-list").innerText();
+  expect(text).not.toMatch(/[a-z]_[a-z]|\b[AB] wins\b|\bcron\b|\bstale\b/);
+  await rows.first().getByRole("button", { name: "Show audit history" }).first().click();
+  await expect(rows.first().getByRole("button", { name: "Hide audit history" })).toBeVisible();
+  await expect(page.getByText("Loading audit history")).toHaveCount(0);
+  expect(await rows.first().innerText()).not.toMatch(/[a-z]_[a-z]/);
+});
