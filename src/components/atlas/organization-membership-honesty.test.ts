@@ -39,6 +39,7 @@ function detail(coverage: "complete" | "selected", memberCount: number): OrgDeta
       license: "terms",
       retrievedAt: "2026-07-12T00:00:00.000Z",
       coverage,
+      release: coverage === "complete" ? null : { sourceId: "civica_organization_roster_v1", version: "release/v1" },
     },
   };
 }

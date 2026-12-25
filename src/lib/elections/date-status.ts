@@ -37,16 +37,34 @@ export function hasElectionDatePassed(
     : date < today;
 }
 
-/** Split rows into dates still ahead and dates already behind `today`. */
+export interface ElectionDateSplit<Row> {
+  ahead: Row[];
+  /** A source gave the date and it has gone by. */
+  passed: Row[];
+  /**
+   * Term-length estimates whose year has ended. No date was ever recorded for
+   * them, so they are never listed as an election that has taken place.
+   */
+  lapsedEstimates: Row[];
+}
+
+/** Sort rows dated after the audit by what is true of them on `today`. */
 export function splitByElectionDate<Row>(
   rows: readonly Row[],
   dateOf: (row: Row) => FutureElectionDate,
   today: string,
-): { ahead: Row[]; passed: Row[] } {
-  const ahead: Row[] = [];
-  const passed: Row[] = [];
+): ElectionDateSplit<Row> {
+  const split: ElectionDateSplit<Row> = {
+    ahead: [],
+    passed: [],
+    lapsedEstimates: [],
+  };
   for (const row of rows) {
-    (hasElectionDatePassed(dateOf(row), today) ? passed : ahead).push(row);
+    const date = dateOf(row);
+    if (!hasElectionDatePassed(date, today)) split.ahead.push(row);
+    else if (date.temporalClass === "projection_due") {
+      split.lapsedEstimates.push(row);
+    } else split.passed.push(row);
   }
-  return { ahead, passed };
+  return split;
 }

@@ -437,10 +437,12 @@ export function OrgDetailPanel({
         </Reveal>
 
         <div className="org-section-source">
-          <SourceDot
-            source="civica_organization_roster_v1"
-            retrievedAt={detail.membershipSource.retrievedAt}
-          />
+          {detail.membershipSource.release ? (
+            <SourceDot
+              source={detail.membershipSource.release.sourceId}
+              retrievedAt={detail.membershipSource.retrievedAt}
+            />
+          ) : null}
           <span>
             {detail.membershipSource.coverage === "complete"
               ? "Every current member is listed. "
@@ -466,11 +468,13 @@ export function OrgDetailPanel({
           description="The highlighted map is a geographic index of the roster. The member list above is its text equivalent."
           sources={[
             {
-              id: "civica_organization_roster_v1",
+              id: detail.membershipSource.release?.sourceId,
               label: detail.membershipSource.label,
               href: detail.membershipSource.url,
               retrievedAt: detail.membershipSource.retrievedAt,
-              upstreamVintage: "organization-membership-release/2026-07-v1",
+              upstreamVintage:
+                detail.membershipSource.release?.version ??
+                `publisher list checked ${detail.membershipSource.retrievedAt.slice(0, 10)}`,
             },
           ]}
           missingData={

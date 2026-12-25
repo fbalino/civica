@@ -134,10 +134,7 @@ export async function getLegislatureContext(
     today,
   );
   const next = ahead[0];
-  const passedSourceDated = passed.findLast(
-    (row) =>
-      getElectionAuditRow(row.id)?.temporalClass === "source_dated_upcoming",
-  );
+  const passedSourceDated = passed.at(-1);
   const nextAudit = next ? getElectionAuditRow(next.id) : null;
   const pastAudit = past ? getElectionAuditRow(past.id) : null;
   const timingAudit =

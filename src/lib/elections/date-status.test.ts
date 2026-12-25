@@ -40,6 +40,20 @@ test("the split follows the render date, not the audit's frozen label", () => {
   assert.deepEqual(at("2027-05-02"), [3, 0]);
 });
 
+test("an estimate whose year has ended is not an election with a passed date", () => {
+  const rows: FutureElectionDate[] = [
+    { electionDate: "2026-06-30", temporalClass: "projection_due" },
+    { electionDate: "2026-12-05", temporalClass: "source_dated_upcoming" },
+    { electionDate: "2027-06-30", temporalClass: "projection_due" },
+  ];
+  const split = splitByElectionDate(rows, (row) => row, "2027-01-02");
+  assert.deepEqual(split, {
+    ahead: [rows[2]],
+    passed: [rows[1]],
+    lapsedEstimates: [rows[0]],
+  });
+});
+
 test("calendar dates are read in UTC", () => {
   assert.equal(calendarDate(new Date("2026-12-24T23:30:00-03:00")), "2026-12-25");
 });

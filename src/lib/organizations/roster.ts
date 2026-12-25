@@ -8,7 +8,9 @@ import {
 } from "@/lib/jurisdictions/status-taxonomy";
 import {
   ORGANIZATION_DATABASE_SLUGS,
+  ORGANIZATION_MEMBERSHIP_RELEASE_VERSION,
   ORGANIZATION_MEMBERSHIP_RETRIEVED_AT,
+  ORGANIZATION_MEMBERSHIP_SOURCE_ID,
   ORGANIZATION_MEMBERSHIP_SOURCES,
   releaseOrganizationMembership,
   type OrganizationRosterCoverage,
@@ -28,6 +30,8 @@ export interface OrganizationRoster {
   /** `complete`: absence means "not a member". `selected`: it means unknown. */
   coverage: OrganizationRosterCoverage;
   retrievedAt: string;
+  /** Registered source row and release behind every listed member, if one is. */
+  release: { sourceId: string; version: string } | null;
 }
 
 /**
@@ -54,6 +58,10 @@ export function organizationRoster(orgId: string): OrganizationRoster {
       members: checked,
       coverage: ORGANIZATION_MEMBERSHIP_SOURCES[orgId].coverage,
       retrievedAt: ORGANIZATION_MEMBERSHIP_RETRIEVED_AT,
+      release: {
+        sourceId: ORGANIZATION_MEMBERSHIP_SOURCE_ID,
+        version: ORGANIZATION_MEMBERSHIP_RELEASE_VERSION,
+      },
     };
   }
   const known = new Set(checked.map((member) => member.countryId));
@@ -73,6 +81,8 @@ export function organizationRoster(orgId: string): OrganizationRoster {
     ],
     coverage: "complete",
     retrievedAt: `${JURISDICTION_STATUS_REVIEWED_AT}T00:00:00.000Z`,
+    // The organization release holds only the hand-checked members.
+    release: null,
   };
 }
 

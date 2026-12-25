@@ -56,6 +56,8 @@ export interface OrgDetail {
     license: string;
     retrievedAt: string;
     coverage: "complete" | "selected";
+    /** Null when the members come from the publisher's list, not a release. */
+    release: { sourceId: string; version: string } | null;
   };
 }
 

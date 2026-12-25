@@ -33,6 +33,7 @@ test("GDP names its measure, reads compactly, and government type keeps its sour
   assert.match(markup, />GDP \(PPP\)</);
   assert.match(markup, />\$5\.2T</);
   assert.doesNotMatch(markup, /5247/);
+  assert.match(markup, />Civica grouping</);
   const government = markup.slice(
     markup.indexOf("Federal Parliamentary Republic"),
     markup.indexOf("Taxonomy"),

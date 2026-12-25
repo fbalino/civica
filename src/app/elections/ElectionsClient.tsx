@@ -151,6 +151,7 @@ function electionYear(dateStr: string | null): number | null {
 export default function ElectionsClient({
   upcoming,
   datePassed,
+  lapsedEstimates,
   recent,
   stats,
   coverage,
@@ -163,6 +164,8 @@ export default function ElectionsClient({
   upcoming: ElectionRow[];
   /** Rows dated after the audit whose date is now behind the render date. */
   datePassed: ElectionRow[];
+  /** Term-length estimates left out because their year has ended. */
+  lapsedEstimates: number;
   recent: ElectionRow[];
   stats: Stats | null;
   coverage: Coverage | null;
@@ -534,6 +537,15 @@ export default function ElectionsClient({
               ))}
             </div>
           </Reveal>
+        )}
+        {lapsedEstimates > 0 && !anyFilterActive && (
+          <p className="editorial-empty">
+            {lapsedEstimates}{" "}
+            {lapsedEstimates === 1
+              ? "term-length estimate is left out because its year has"
+              : "term-length estimates are left out because their year has"}{" "}
+            ended and Civica has no newer date.
+          </p>
         )}
         {filteredUpcoming.length === 0 && (
           <Reveal

@@ -51,6 +51,7 @@ const render = (props: Partial<Props>) =>
       createElement(ElectionsClient, {
         upcoming: [],
         datePassed: [],
+        lapsedEstimates: 0,
         recent: [],
         stats: null,
         coverage: null,
@@ -82,6 +83,15 @@ test("an election whose date has gone by is never listed as a future date", () =
   assert.match(ahead, /Kenya/);
   assert.match(ahead, /Tentative source date/);
   assert.doesNotMatch(ahead, /Zambia/);
+});
+
+test("estimates whose year has ended are counted, not listed as past elections", () => {
+  const markup = render({ lapsedEstimates: 3 });
+  assert.match(
+    markup,
+    /3 term-length estimates are left out because their year has ended and Civica has no newer date\./,
+  );
+  assert.doesNotMatch(markup, />Date passed, result not yet recorded<\/h2>/);
 });
 
 test("result rows show whole party names and count one seat as one seat", () => {

@@ -174,7 +174,8 @@ test("the org detail renderer surfaces an explicit Withdrawn status, a start–e
   assert.match(src, /\$\{m\.joinYear[^}]*\}–\$\{m\.endYear\}/);
   assert.match(src, /intl-mem-row--historical/);
   assert.match(src, /SourceDot/);
-  assert.match(src, /source="civica_organization_roster_v1"/);
+  // The dot names the release the roster came from (see roster.test.ts).
+  assert.match(src, /source=\{detail\.membershipSource\.release\.sourceId\}/);
   assert.match(src, /detail\.membershipSource\.url/);
   // The stat band and map fill must key off current members, not the raw list.
   assert.match(src, /currentMembers/);

@@ -40,6 +40,7 @@ export default async function ElectionsPage() {
   const today = calendarDate(new Date());
   let upcoming: Awaited<ReturnType<typeof getUpcomingElections>> = [];
   let datePassed: typeof upcoming = [];
+  let lapsedEstimates = 0;
   type ResearchRow = Awaited<
     ReturnType<typeof getQualifiedElectionResearchRows>
   >[number];
@@ -105,6 +106,7 @@ export default async function ElectionsPage() {
     );
     upcoming = split.ahead;
     datePassed = split.passed;
+    lapsedEstimates = split.lapsedEstimates.length;
     stats.projectionGroups = upcoming.filter(
       (row) => row.audit?.temporalClass === "projection_due",
     ).length;
@@ -196,6 +198,7 @@ export default async function ElectionsPage() {
     <ElectionsClient
       upcoming={upcoming}
       datePassed={datePassed}
+      lapsedEstimates={lapsedEstimates}
       recent={recent}
       stats={stats}
       coverage={coverage}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -162,4 +163,20 @@ test("only a recorded governing role is a status; everything else is unknown", (
   for (const unknown of [false, null, undefined]) {
     assert.equal(recordedCoalitionStatus(unknown), "not_recorded");
   }
+});
+
+test("party seats have one read path, so no surface can skip the rule", () => {
+  const readers = globSync("src/**/*.{ts,tsx}")
+    .filter((file) => !file.endsWith(".test.ts"))
+    .filter((file) =>
+      /(?:from|Join)\(\s*legislatureParties\b/.test(readFileSync(file, "utf8")),
+    )
+    .sort();
+  assert.deepEqual(readers, [
+    "src/lib/db/queries-chamber-composition.ts",
+    // Reads party colours only, to colour officeholders.
+    "src/lib/factbook/officeholders-sync.ts",
+    // The writer compares incoming rows with stored ones.
+    "src/lib/legislatures/composition-writer.ts",
+  ]);
 });

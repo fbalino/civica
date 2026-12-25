@@ -48,3 +48,12 @@ test("a missing row means non-membership only under a complete roster", () => {
   assert.equal(membershipWithoutRow("european-union", null), "not_recorded");
   assert.equal(membershipWithoutRow("unknown-body", "FRA"), "not_recorded");
 });
+
+test("a roster names the release behind it, and the UN list claims none", () => {
+  assert.deepEqual(organizationRoster("ecowas").release, {
+    sourceId: "civica_organization_roster_v1",
+    version: "organization-membership-release/2026-07-v1",
+  });
+  // That release holds 23 of the 193 names; the rest come from the UN's page.
+  assert.equal(organizationRoster("un").release, null);
+});

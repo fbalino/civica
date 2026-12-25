@@ -75,6 +75,8 @@ interface Row {
   source?: string;
   /** Civica's retrieval date for `source`, when one is recorded. */
   sourceRetrievedAt?: string;
+  /** Replaces "No source record" when the value is Civica's own label. */
+  sourceNote?: string;
   /**
    * Phase F.4 — when set, we look up `facts[factKey]` per country and
    * render a `<FactValueDot>` for any column where the resolver
@@ -119,8 +121,8 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
     {
       label: "Continent",
       values: countries.map((c) => c.jurisdiction.continent),
-      source: "cia_factbook",
-      sourceRetrievedAt: CIA_FACTBOOK_RETRIEVED_AT,
+      // Civica folds the CIA's eleven regions into continents.
+      sourceNote: "Civica grouping",
     },
     {
       label: "Population",
@@ -275,7 +277,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
                   )}
                   {hasSourceGap ? (
                     <span className="compare-overview-provenance-gap">
-                      No source record
+                      {row.sourceNote ?? "No source record"}
                     </span>
                   ) : null}
                 </div>

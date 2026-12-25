@@ -139,9 +139,7 @@ export function CompareElections({
                         {e.election.electionName ?? "Election"}
                       </div>
                       <div className="compare-election-sub">
-                        {e.audit?.temporalClass === "projection_due"
-                          ? `Est. ${String(e.election.electionDate).slice(0, 4)}`
-                          : formatDate(e.election.electionDate)}
+                        {formatDate(e.election.electionDate)}
                         {e.election.electionType
                           ? ` · ${e.election.electionType}`
                           : ""}

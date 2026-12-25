@@ -108,6 +108,7 @@ export default async function OrgDetailPage({
       ...ORGANIZATION_MEMBERSHIP_SOURCES[org.id],
       coverage: roster.coverage,
       retrievedAt: roster.retrievedAt,
+      release: roster.release,
     },
   };
 
