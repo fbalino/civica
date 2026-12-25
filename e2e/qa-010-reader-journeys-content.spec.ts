@@ -53,7 +53,7 @@ test.describe("organizations (QA-010)", () => {
 test.describe("the Record / blog (QA-010)", () => {
   test("blog index and a real article render", async ({ page, errors }) => {
     await page.goto("/blog");
-    await expect(page.locator(".record-nameplate")).toContainText("The Record");
+    await expect(page.getByRole("heading", { level: 1, name: "The Record" })).toBeVisible();
     // At least one article card links into /blog/<slug>.
     expect(await page.locator('a[href^="/blog/"]').count()).toBeGreaterThan(0);
 

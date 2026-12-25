@@ -102,7 +102,7 @@ test.describe("QA-012 — WCAG AA audit matrix", () => {
       await page.goto("/contact", { waitUntil: "networkidle" });
       await setTheme(page, theme);
       await page.getByRole("button", { name: "Send message" }).click();
-      await expect(page.locator(".contact-validation-summary")).toBeVisible();
+      await expect(page.locator("form [role=alert]")).toBeVisible();
 
       const audit = await auditAccessibility(page);
       await testInfo.attach(`axe-contact-validation-${theme}.json`, {
