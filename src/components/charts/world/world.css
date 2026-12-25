@@ -773,8 +773,8 @@
     }
   }
 
-  /* Too narrow for the heads side by side: stand them up. */
-  @container chart (max-width: 339.98px) {
+  /* Too narrow for the heads side by side, as on every phone with six groups: stand them up. */
+  @container chart (max-width: 399.98px) {
     [data-turns] > .world-matrix__group {
       justify-self: center;
       writing-mode: vertical-rl;

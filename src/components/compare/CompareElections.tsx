@@ -130,7 +130,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
         captionHidden
         narrow="columns"
         rows={[
-          row("next", "Next vote", ({ ahead }) =>
+          row("next", "Next election", ({ ahead }) =>
             ahead.length > 0
               ? ahead.map((day) => <VotingDay key={day[0].id} day={day} />)
               : <span className="compare-absent">No date and no estimate.</span>,

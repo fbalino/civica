@@ -372,8 +372,8 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
 
   facts.push(
     nextVote
-      ? { label: "Next national vote", value: nextVote.when, detail: <>{nextVote.votes}. {nextVote.certainty}{marks.vote}</> }
-      : { label: "Next national vote", value: null, detail: "No date on record" },
+      ? { label: "Next election", value: nextVote.when, detail: <>{nextVote.votes}. {nextVote.certainty}{marks.vote}</> }
+      : { label: "Next election", value: null, detail: "No date on record" },
   );
   return { slug: country.slug, name: country.name, classed: regimeMark(country.regime), facts };
 }

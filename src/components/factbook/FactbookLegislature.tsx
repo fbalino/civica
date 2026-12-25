@@ -81,10 +81,10 @@ export async function FactbookLegislature({
     rows.push({ term: "Election dated", value: dated(day), note: `${votesInWords(day)}. ${passedElectionNote(chambers.some((c) => c.parties.length > 0))}` });
   }
   if (facts && facts.nextElections.length > 0) {
-    rows.push({ term: "Next election", value: dated(facts.nextElections), note: `${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}` });
+    rows.push({ term: "Next election of the legislature", value: dated(facts.nextElections), note: `${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}` });
   } else if (facts?.lastElectionYear && !appointed) {
     rows.push({ term: "Last election", value: <>{facts.lastElectionYear} {dot(context?.electionEvidence)}</>, note: facts.lastElectionName ?? undefined });
-    rows.push({ term: "Next election", value: "Not on record", note: "no source date and no estimate from the length of the term" });
+    rows.push({ term: "Next election of the legislature", value: "Not on record", note: "no source date and no estimate from the length of the term" });
   }
   if (facts?.lastElectionResultsStatus && !appointed) {
     rows.push({
