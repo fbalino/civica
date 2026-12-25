@@ -34,7 +34,7 @@ import { Tag } from "@/components/editorial/Tag";
 import { Notice, EmptyState } from "@/components/editorial/Notice";
 
 export interface ScoresAndRankingsProps {
-  /** UUID jurisdictionId or slug. */
+  /** The jurisdiction's id. */
   jurisdictionId: string;
   /** Country name — used in empty-state copy. */
   countryName: string;
