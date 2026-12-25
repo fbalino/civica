@@ -98,7 +98,7 @@ test.describe("home → search → country tabs (QA-010)", () => {
       .click();
     await setTheme(page, "dark"); // re-assert after client navigation
     await expect(page.locator("#evidence-coverage h2")).toContainText(
-      "Evidence coverage",
+      "What Civica holds",
     );
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);

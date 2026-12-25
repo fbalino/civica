@@ -101,14 +101,14 @@ test("a phone and a tablet fold the long texts and give them back", async ({ pag
 
 test("a text that fits its two lines offers nothing to open", async ({ page }) => {
   await open(page, "uruguay");
-  const cut = await page.locator(".long-text").evaluateAll((texts) =>
+  // Each text measures itself once it is live, which can be after the strip is.
+  await expect.poll(() => page.locator(".long-text").evaluateAll((texts) =>
     texts.filter((text) => {
       const body = text.querySelector(".long-text__body")!;
       const button = text.querySelector<HTMLElement>(".long-text__more")!;
       return body.clientHeight > 0 && button.offsetHeight > 0 && body.scrollHeight <= body.clientHeight + 1;
     }).length,
-  );
-  expect(cut).toBe(0);
+  )).toBe(0);
 });
 
 test("the name of the country and its three pages stay in the docked strip at every width", async ({ page }) => {
