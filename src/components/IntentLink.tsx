@@ -13,7 +13,7 @@ type IntentLinkProps = Omit<ComponentProps<typeof Link>, "prefetch">;
  *    and its tabs, `/constitution/[country]`, `/organizations/[slug]`, and
  *    every other route whose `generateStaticParams` returns nothing). After a
  *    deploy none of them is in the page cache, so prefetching one renders it:
- *    one country page in view would also render its two other tabs, about 70
+ *    one country page in view would also render its two other tabs, about 50
  *    database queries nobody asked for. A list of many such links takes
  *    `prefetch={false}` instead, because a pointer crosses a list on its way.
  *    `src/lib/routing/on-demand-links.test.ts` holds this.

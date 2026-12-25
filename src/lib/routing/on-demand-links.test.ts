@@ -6,7 +6,7 @@ import test from "node:test";
  * A page whose `generateStaticParams` returns nothing is rendered on its first
  * visit. `next/link` prefetches a page when its link comes into view, so after
  * a deploy each such link would render a page nobody opened. On 2026-12-25 that
- * tripled the work of eight country pages and the database ran out of memory.
+ * nearly tripled the work of eight country pages and the database ran out of memory.
  */
 const read = (file: string) => readFileSync(file, "utf8");
 
