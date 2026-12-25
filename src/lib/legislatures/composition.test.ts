@@ -175,7 +175,7 @@ test("the seats of one partial vote are what parties won in it, with its date, a
   assert.deepEqual([half.last?.covers, half.last?.votedOn, half.last?.seats, half.last?.parties.length], ["part", "2025-07-20", 125, 3]);
   assert.equal(
     half.status === "withheld" && half.reason,
-    "This chamber is elected in parts. The source gives the 125 of its 248 seats that were voted on in July 2025, and who holds the others is not on record, so Civica does not show seats by party.",
+    "This chamber is elected in parts. The source gives the 125 of its 248 seats that were voted on in July 2025, and who holds the others is not on record, so Civica does not show them as the seats held today.",
   );
   // The same rows of a chamber elected whole leave the rest of the seats without a party.
   assert.equal(voted(80, "20240715", [["A", 37], ["B", 16]], {}).status, "reported");

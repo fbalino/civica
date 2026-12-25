@@ -133,7 +133,7 @@ export function FactbookHeaderStrip({
         <StatPairs>
           <StatPair label="Population" value={figure("Population", popStr, populationResolver)} note={forecast(populationResolver)} />
           {area ? <StatPair label="Area" value={<>{figure("Area", area.value, area.source)} km²</>} /> : null}
-          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} note={forecast(gdpResolver)} />
+          <StatPair label="GDP (PPP)" value={figure("GDP (PPP)", gdpStr, gdpResolver)} note={forecast(gdpResolver) ?? gdpResolver?.when ?? undefined} />
           {lifeExpectancy ? <StatPair label="Life expectancy" value={<>{figure("Life expectancy", lifeExpectancy.value, lifeExpectancy.source)} years</>} /> : null}
           {/* A place that is not a sovereign state says so before anything else is read about it. */}
           {jurisdictionStatus.includeInSovereignStateCounts ? null : <StatPair label="Status" value={status} />}

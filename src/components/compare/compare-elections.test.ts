@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { electionLines, NO_ELECTIONS } from "@/lib/country/elections";
+import { electionLines, electionOutlook, NO_ELECTIONS } from "@/lib/country/elections";
 import { CompareElections } from "./CompareElections";
 
 const place = (slug: string, name: string) => ({ id: slug, slug, name, iso2: null, iso3: null, color: "var(--series-1)" });
@@ -63,4 +63,13 @@ test("a country without a vote of some kind is not said to have held one", () =>
   assert.match(markup, /The election record holds no vote of this kind\./);
   // No winner of a presidency is on record anywhere: a row of absences says nothing.
   assert.doesNotMatch(markup, /contest-presidency/);
+});
+
+test("members who were appointed were not voted on, and an indirect vote says so", () => {
+  const rows = [election("h", "house", "House election", []), election("s", "senate", "Senate election", [])];
+  const chambers = [{ id: "house", chamberType: "lower" }, { id: "senate", chamberType: "upper" }];
+  const outlook = electionOutlook({ place: "Arvenia", rows, bodies: chambers.map((chamber) => ({ ...chamber, name: chamber.id === "house" ? "House" : "Senate" })), isOwnState: true, today: "2026-12-25", edition: "2026-01-23", government: { "Legislative branch - lower chamber": { "chamber name": { text: "House" }, "number of seats": { text: "550 (all appointed)" } }, "Legislative branch - upper chamber": { "chamber name": { text: "Senate" }, "number of seats": { text: "100 (all indirectly elected)" } } } });
+  const markup = renderToStaticMarkup(createElement(CompareElections, { countries: [{ place: place("arvenia", "Arvenia"), chambers, electionAvailability: { status: "available", rows, outlook } }] }));
+  assert.match(markup, /Its members were appointed on October 27, 2024\. Nobody voted\./);
+  assert.match(markup, /Voted on October 27, 2024 \(indirect\)\. The election record holds no result by party\./);
 });

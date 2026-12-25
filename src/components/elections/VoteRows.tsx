@@ -109,7 +109,7 @@ export function VoteRows({
                   {contest.seated ? <a href={`/country/${country.slug}#legislature`}>Its seats today</a> : null}
                 </div>
               ))}
-              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? NO_RESULT : "Winner not on record"} /> : null}
+              {contests.length === 0 ? <DataValueState status="missing" label={type === "legislative" ? NO_RESULT : "No winner in the election record"} /> : null}
             </div>
           </li>
         );

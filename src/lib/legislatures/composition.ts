@@ -160,6 +160,8 @@ export type ChamberComposition<Row extends CompositionPartyRow> = {
 );
 
 const NOT_SHOWN = "so Civica does not show seats by party.";
+/** Of the result of a vote, which pages draw as such, with its date. */
+const NOT_HELD = "so Civica does not show them as the seats held today.";
 
 /** The one sentence said of seats by party that nobody has signed, on every page and in the API. */
 export const NO_PUBLISHER = "The record names no publisher for this chamber’s seats by party, so Civica does not show them.";
@@ -243,14 +245,14 @@ function overtaken<Row extends CompositionPartyRow>(
   if (last?.covers === "part") {
     return {
       code: "partial_renewal",
-      reason: `This chamber is elected in parts. The source gives the ${reported} of its ${totalSeats} seats that were voted on in ${monthOf(votedOn)}, and who holds the others is not on record, ${NOT_SHOWN}`,
+      reason: `This chamber is elected in parts. The source gives the ${reported} of its ${totalSeats} seats that were voted on in ${monthOf(votedOn)}, and who holds the others is not on record, ${NOT_HELD}`,
       last,
     };
   }
   if (last?.newer) {
     return {
       code: "newer_vote",
-      reason: `The source gives the seats after the vote of ${monthOf(votedOn)}. ${last.newer.held ? `The chamber was elected again in ${monthOf(last.newer.date)}` : `A newer vote was due in ${monthOf(last.newer.date)}`}, and that result is not on record, ${NOT_SHOWN}`,
+      reason: `The source gives the seats after the vote of ${monthOf(votedOn)}. ${last.newer.held ? `The chamber was elected again in ${monthOf(last.newer.date)}` : `A newer vote was due in ${monthOf(last.newer.date)}`}, and that result is not on record, ${NOT_HELD}`,
       last,
     };
   }

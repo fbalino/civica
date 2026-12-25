@@ -186,7 +186,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
     <section id="past" className="politics-section">
       <SectionHeader
         title="Past votes"
-        dek={`${plural(past.filter(isVote).length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
+        dek={`${plural(past.filter(isVote).length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents this list has the day and the turnout, and the country’s page has the result where the Factbook prints one.`}
       />
       <Filters label="Filter past votes">
         <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...REGIONS.map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />

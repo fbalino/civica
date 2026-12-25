@@ -57,7 +57,7 @@ test("filters narrow the past votes and say how many are left", async ({ page })
   await past.getByRole("group", { name: "Filter past votes" }).getByText("Legislature", { exact: true }).click();
   await past.getByLabel("Only with seats by party").check();
   await expect(past.getByRole("status")).not.toHaveText(before!);
-  await expect(past.getByText("Winner not on record")).toHaveCount(0);
+  await expect(past.getByText("No winner in the election record")).toHaveCount(0);
   await past.getByRole("combobox", { name: "Region" }).selectOption("Oceania");
   await expect(past.locator("details.disclosure--row").first()).toHaveAttribute("open", "");
 });

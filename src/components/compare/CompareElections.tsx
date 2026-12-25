@@ -7,7 +7,7 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, monthOnly, remarkOn, unsettledInWords, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import { formatPublicDate } from "@/lib/i18n/presentation";
@@ -92,11 +92,15 @@ function Contest({ row, place: { name, color } }: { row: QualifiedElection; plac
 
 const NO_RESULT: Readonly<Record<ContestKind, string>> = { presidency: "no result", lower: "no result by party", upper: "no result by party", other: "no result" };
 /** What is known where no result is: whether there is such an office, and the day of its last vote. */
-const absenceOf = (kind: ContestKind, { hasUpper, open }: { hasUpper: boolean; open: Partial<Record<ContestKind, QualifiedElection>> }) => {
+const absenceOf = (kind: ContestKind, { hasUpper, open, howOf }: { hasUpper: boolean; open: Partial<Record<ContestKind, QualifiedElection>>; howOf: HowOf }) => {
   if (kind === "upper" && !hasUpper) return "It has no upper chamber on record.";
   const vote = open[kind];
-  return vote ? `Voted on ${dateOf(vote)}. The election record holds ${NO_RESULT[kind]}.` : "The election record holds no vote of this kind.";
+  return vote ? withoutResult(vote, howOf(vote), NO_RESULT[kind]) : "The election record holds no vote of this kind.";
 };
+/** How the body of a stored vote was filled where voters did not do it themselves: "indirect", or its members were appointed. */
+type HowOf = (vote: QualifiedElection) => string | null;
+const withoutResult = (vote: QualifiedElection, how: string | null, missing: string) =>
+  how === APPOINTED ? `Its members were appointed on ${dateOf(vote)}. Nobody voted.` : `Voted on ${dateOf(vote)}${how ? ` (${how})` : ""}. The election record holds ${missing}.`;
 
 /** When each country votes next, and how its last votes ended, contest beside contest. */
 export function CompareElections({ countries }: CompareElectionsProps) {
@@ -115,6 +119,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
         rows.map((row) => (borrowed.has(row.election.id) ? { ...row, election: { ...row.election, turnoutPercent: null } } : row)),
         chambers ?? [],
       ),
+      howOf: ((vote) => outlook.held.find(({ id }) => id === vote.election.id)?.how ?? null) satisfies HowOf,
       hasUpper: chambers === null || chambers.some(({ chamberType }) => chamberType?.toLowerCase() === "upper"),
     };
   });
@@ -157,7 +162,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                     return held ? (
                       <>
                         <Contest row={held} place={country.place} />
-                        {later ? <span className="compare-aside">A later vote, on {dateOf(later)}, has {NO_RESULT[kind]} in the election record.</span> : null}
+                        {later ? <span className="compare-aside">{country.howOf(later) === APPOINTED ? `Its members were appointed on ${dateOf(later)}, and nobody voted.` : `A later vote, on ${dateOf(later)}, has ${NO_RESULT[kind]} in the election record.`}</span> : null}
                       </>
                     ) : (
                       <span className="compare-absent">
@@ -171,9 +176,9 @@ export function CompareElections({ countries }: CompareElectionsProps) {
           ),
           ...(known.length > 0 && known.every(({ latest, open }) => Object.keys(latest).length === 0 && !open.lower && !open.upper)
             ? [
-                row("contest-none", "Latest vote", ({ open }) => {
+                row("contest-none", "Latest vote", ({ open, howOf }) => {
                   const last = open.presidency ?? open.other;
-                  return <span className="compare-absent">{last ? `Voted on ${dateOf(last)}. The election record holds no result.` : "No past vote is on record."}</span>;
+                  return <span className="compare-absent">{last ? withoutResult(last, howOf(last), "no result") : "No past vote is on record."}</span>;
                 }),
               ]
             : []),

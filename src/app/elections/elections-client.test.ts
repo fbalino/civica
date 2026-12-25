@@ -76,7 +76,7 @@ test("a vote shows every party whole, largest first, and says seats where it mea
 
 test("what is not on record is said for each vote, and a president's winner is not a party's seats", () => {
   const text = words(page(model({ past: [past("Kenya", "2022-08-09", { type: "presidential" }), past("Zambia", "2021-08-12")] })));
-  assert.match(text, /Kenya President No turnout on record.*?Winner not on record/);
+  assert.match(text, /Kenya President No turnout on record.*?No winner in the election record/);
   assert.match(text, /Zambia Legislature No turnout on record.*?No result by party in the election record/);
 });
 
