@@ -157,7 +157,8 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
             ))}
           </g>
         ))}
-        {[...sorted.filter((item) => item !== chosen), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
+        {/* In one order whatever the measure, so that each dot can travel to its next place. */}
+        {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
           <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={sizes.narrow === radius ? undefined : key === selected ? sizes.narrow + HERE : sizes.narrow} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
         ))}
       </Plot>

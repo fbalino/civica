@@ -800,6 +800,14 @@
       transition: opacity var(--duration-quick) var(--ease-out);
     }
 
+    /* Another measure of the same things: each dot travels to its next place. */
+    .chart-stage .chart-dot[data-mark] {
+      transition:
+        opacity var(--duration-quick) var(--ease-out),
+        cx var(--duration-slow) var(--ease-in-out),
+        cy var(--duration-slow) var(--ease-in-out);
+    }
+
     .chart-label[data-on-fill] {
       transition: color var(--duration-base) var(--ease-out);
     }

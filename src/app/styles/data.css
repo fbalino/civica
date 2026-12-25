@@ -284,7 +284,9 @@
   display: inline-flex;
   align-items: baseline;
   gap: var(--s-half);
-  padding: 0;
+  /* A target of its own height, without moving the words. */
+  margin-block: calc(-1 * var(--s-1));
+  padding: var(--s-1) 0;
   border: 0;
   background: none;
   color: inherit;
