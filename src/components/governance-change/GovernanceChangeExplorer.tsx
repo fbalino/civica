@@ -184,10 +184,10 @@ function WindowResult({
     </>
   );
   const coverage = (
-    <>
+    <span>
       {result.comparableJurisdictions} of {result.eligibleJurisdictions}{" "}
       sovereign-state records have a figure for both years.
-    </>
+    </span>
   );
 
   return (

@@ -83,10 +83,6 @@ const SHOWN: Record<EvidenceMeasureId, Omit<EvidenceMeasure, "id">> = {
 /** In the order of the evidence contract. */
 export const EVIDENCE_MEASURES: readonly EvidenceMeasure[] = GOVERNANCE_EVIDENCE_INDICATORS.map(({ identity }) => ({ id: identity, ...SHOWN[identity] }));
 
-type Identified = Pick<GovernanceEvidenceRow, "sourceId" | "indicatorId">;
-export const evidenceMeasureOf = ({ sourceId, indicatorId }: Identified): EvidenceMeasure | undefined =>
-  EVIDENCE_MEASURES.find(({ id }) => id === `${sourceId}:${indicatorId}`);
-
 /** One country's figure on one measure. */
 export interface EvidenceValue {
   key: string;

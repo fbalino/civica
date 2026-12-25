@@ -27,6 +27,9 @@ const OVERVIEW_FACT_KEYS = [
   "capital",
   "official_languages",
   "currency_code",
+  "gdp_per_capita_ppp",
+  "life_expectancy_years",
+  "median_age",
 ];
 
 const readCountries = cache(async (slugKey: string) => {

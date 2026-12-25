@@ -155,25 +155,21 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
 
     const longitudinal = page.locator("#longitudinal");
-    const ruleOfLaw = longitudinal.getByRole("button", { name: "Rule of law" });
-    await waitForReactHydration(ruleOfLaw);
-    await ruleOfLaw.click();
+    await waitForReactHydration(longitudinal.getByRole("radio", { name: "50 years" }));
+    await longitudinal.scrollIntoViewIfNeeded();
+    await expect(longitudinal).toContainText("A line stops where a year has no published value");
 
-    const disclosure = longitudinal.getByRole("region", {
-      name: /comparison data disclosure/,
-    });
-    await disclosure.scrollIntoViewIfNeeded();
-    await expect(disclosure).toContainText("Years without a published observation stay absent");
-    await expect(
-      disclosure.getByRole("link", { name: "Download France CSV" }),
-    ).toHaveAttribute("href", /indicator=rl\.est/);
-
-    const tableToggle = disclosure.locator("summary", { hasText: "Show source-native observation table" });
-    await tableToggle.focus();
+    const downloads = longitudinal.locator("summary", { hasText: "Definitions, years held, and downloads" });
+    await downloads.focus();
     await page.keyboard.press("Enter");
     await expect(
-      disclosure.getByRole("table", { name: /comparison data table/ }),
-    ).toBeVisible();
+      longitudinal.getByRole("link", { name: "Download CSV, Rule of law, France" }),
+    ).toHaveAttribute("href", /indicator=rl\.est/);
+
+    const tableToggle = longitudinal.locator("summary", { hasText: "Show this chart as a table" });
+    await tableToggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(longitudinal.locator("figure").getByRole("table")).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

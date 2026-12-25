@@ -1,58 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import {
-  CompareCountrySelector,
-  type SelectedCountryCard,
-} from "./CompareCountrySelector";
-import { SectionNav } from "@/components/SectionNav";
-import { CompareOverview } from "@/components/compare/CompareOverview";
-import { formatPopulation } from "@/lib/i18n/presentation";
-import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
+
 import { CompareChambers } from "@/components/compare/CompareChambers";
-import { CompareElections } from "@/components/compare/CompareElections";
-import { CompareInternational } from "@/components/compare/CompareInternational";
-import { withOg } from "@/lib/og";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { PageHeader } from "@/components/PageHeader";
-import { CompareIndicatorHistory } from "@/components/compare/CompareIndicatorHistory";
 import { CompareConditions } from "@/components/compare/CompareConditions";
-import { SOURCE_RIGHTS } from "@/lib/rights/manifest";
+import { CompareElections } from "@/components/compare/CompareElections";
+import { CompareEvidence } from "@/components/compare/CompareEvidence";
+import { CompareIndicatorHistory } from "@/components/compare/CompareIndicatorHistory";
+import { CompareInternational } from "@/components/compare/CompareInternational";
+import { CompareGovernment, CompareOverview } from "@/components/compare/CompareOverview";
+import { CountryFlag } from "@/components/CountryFlag";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { EmptyState, Notice } from "@/components/editorial/Notice";
+import { PageSection } from "@/components/editorial/PageSection";
+import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
+import { PageHeader } from "@/components/PageHeader";
+import { SectionNav } from "@/components/SectionNav";
 import {
   atlasSurfaceQueryValue,
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
-import { parseCountrySlugs } from "@/lib/constitution/slugs";
-import { formatGovernmentType } from "@/lib/text/clean";
-import "@/app/styles/routes/compare.css";
-import "@/components/conditions/conditions-country.css";
+import { comparedPlace, comparePath, formsSentence, partnersFor, SUGGESTED_COMPARISONS } from "@/lib/compare/compared";
 import {
   COMPARE_MAX_COUNTRIES,
   COMPARE_MIN_COUNTRIES,
   getComparedCountries,
-  getComparisonFacts,
   loadComparison,
   type Comparison,
   type ComparedCountry,
 } from "@/lib/compare/load-comparison";
-import { Notice, Note, EmptyState } from "@/components/editorial/Notice";
+import { parseCountrySlugs } from "@/lib/constitution/slugs";
+import { withOg } from "@/lib/og";
+import { SOURCE_RIGHTS } from "@/lib/rights/manifest";
+import { governmentInWords } from "@/lib/text/clean";
+import { CompareCountrySelector } from "./CompareCountrySelector";
+import "@/components/factbook/legislature.css";
+import "@/app/styles/routes/compare.css";
 
 // Request-live: the compared countries are an open-ended query.
 const SECTIONS = [
-  { id: "overview", label: "Overview" },
+  { id: "overview", label: "At a glance" },
+  { id: "government", label: "Government" },
+  { id: "chambers", label: "Legislature" },
+  { id: "elections", label: "Elections" },
   { id: "governance-evidence", label: "Evidence" },
   { id: "longitudinal", label: "History" },
   { id: "conditions", label: "Conditions" },
-  { id: "chambers", label: "Chambers" },
-  { id: "elections", label: "Elections" },
-  { id: "international", label: "International" },
+  { id: "international", label: "Organizations" },
 ];
 
 export const revalidate = 0;
-
-// Series colors resolve from the global roles in styles/tokens.css.
-// No fallback literals — the globals are always present.
-const SERIES_VARS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
 
 export async function generateMetadata({
   searchParams,
@@ -84,12 +80,12 @@ export async function generateMetadata({
   return {
     title,
     description:
-      "Compare any two or three countries side by side: source-native governance evidence, factbook overview, parliamentary chambers, recent elections, and international memberships.",
+      "Compare any two or three countries side by side: size and people, government, parliamentary chambers, elections, published governance evidence, and international memberships.",
     alternates: { canonical },
     openGraph: withOg({
       title: `${title} · Civica Atlas`,
       description:
-        "Compare source-native governance evidence, chambers, elections, and global memberships for any two or three countries.",
+        "Compare government, chambers, elections, published evidence, and memberships for any two or three countries.",
       url: canonical,
     }),
   };
@@ -97,13 +93,13 @@ export async function generateMetadata({
 
 const UNAVAILABLE_LABELS: Array<[keyof Comparison, string]> = [
   ["governanceEvidence", "governance evidence"],
-  ["governmentStructures", "overview"],
+  ["governmentStructures", "government"],
   ["chambers", "chambers"],
   ["memberships", "international memberships"],
   ["indicatorHistories", "longitudinal indicators"],
   ["conditions", "Conditions"],
   ["sources", "source freshness"],
-  ["facts", "canonical overview facts"],
+  ["facts", "reconciled figures"],
 ];
 
 export default async function ComparePage({
@@ -112,74 +108,44 @@ export default async function ComparePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const validSlugs = parseCountrySlugs(sp?.c, COMPARE_MAX_COUNTRIES);
-
+  const requested = parseCountrySlugs(sp?.c, COMPARE_MAX_COUNTRIES);
   const countriesResult = await captureAtlasSurfaceQuery(() =>
-    getComparedCountries(validSlugs),
+    getComparedCountries(requested),
   );
-  const selectedJurisdictions = atlasSurfaceQueryValue(countriesResult) ?? [];
-  // The sections exist only once two countries are chosen. One chosen country
-  // shows its picker card, which needs its reconciled population.
+  const countries = atlasSurfaceQueryValue(countriesResult) ?? [];
+  // The sections exist only once two countries are chosen.
   const comparison =
-    selectedJurisdictions.length >= COMPARE_MIN_COUNTRIES
-      ? await loadComparison(selectedJurisdictions)
+    countries.length >= COMPARE_MIN_COUNTRIES
+      ? await loadComparison(countries)
       : null;
-  const factsByJurisdiction =
-    atlasSurfaceQueryValue(
-      comparison?.facts ?? (await getComparisonFacts(selectedJurisdictions)),
-    ) ?? {};
-
-  // Resolver-canonical population (canonical → legacy cache fallback),
-  // mirroring CompareOverview's precedence so picker + row agree.
-  const resolvedPopulation = (jurisdiction: ComparedCountry): number | null =>
-    factsByJurisdiction[jurisdiction.id]?.["population_total"]?.canonical
-      ?.factValueNumeric ??
-    jurisdiction.population ??
-    null;
-
-  const selectedCards = selectedJurisdictions.map(
-    (jurisdiction): SelectedCountryCard => {
-      const popN = resolvedPopulation(jurisdiction);
-      return {
-        slug: jurisdiction.slug,
-        name: jurisdiction.name,
-        iso2: jurisdiction.iso2 ?? null,
-        status: jurisdiction.jurisdictionStatus,
-        // The CIA type, never the reconstructed regime class: see GovernmentTaxonomyBlock.
-        governmentType: formatGovernmentType(jurisdiction.governmentType) || null,
-        continent: jurisdiction.continent ?? null,
-        populationLabel: popN != null && popN > 0 ? formatPopulation(popN) : null,
-      };
-    },
+  const forms = formsSentence(
+    countries.map(({ name, governmentType, governmentTypeDetail }) => ({
+      name,
+      form: governmentInWords(governmentTypeDetail ?? governmentType),
+    })),
   );
-
-  const countryLabels = selectedJurisdictions.map((c) => c.name);
-  const hasInvalidSelection =
-    validSlugs.length > 0 && selectedJurisdictions.length !== validSlugs.length;
 
   return (
     <>
       <PageHeader
         titleId="compare-hero-title"
         title={
-          countryLabels.length === 0
+          countries.length === 0
             ? "Compare countries, side by side"
-            : countryLabels.join(" vs. ")
+            : countries.map(({ name }) => name).join(" vs. ")
         }
         description={
-          <>
-            Overview, source-native governance evidence, chambers, elections,
-            and international memberships &mdash; any two or three countries in
-            one view.
-          </>
+          comparison && forms
+            ? forms
+            : "Two or three countries in the same rows, on the same scales: size and people, government, legislatures, elections, published evidence, and memberships."
         }
       />
 
-      <EditorialPage width="full">
-        <section className="picker-row" aria-label="Country selection">
-          <Suspense fallback={null}>
-            <CompareCountrySelector selectedCards={selectedCards} />
-          </Suspense>
+      <div className="page compare-page">
+        <section aria-label="Countries compared">
+          <CompareCountrySelector
+            selected={countries.map(({ slug, name, iso2, jurisdictionStatus }) => ({ slug, name, iso2, status: jurisdictionStatus }))}
+          />
         </section>
 
         {countriesResult.status === "unavailable" ? (
@@ -187,237 +153,211 @@ export default async function ComparePage({
             The country catalog is temporarily unavailable. This does not mean
             that Civica has no country records.
           </Notice>
-        ) : null}
-
-        {hasInvalidSelection && countriesResult.status === "available" ? (
+        ) : countries.length !== requested.length ? (
           <Notice tone="warning">
             One or more requested country records are no longer available for
             comparison. Choose two listed countries to continue.
           </Notice>
         ) : null}
 
-        {validSlugs.length === 0 && (
-          <EmptyState title="Choose two or three countries above to begin comparing.">
-            <p>
-              You&apos;ll see an overview, source-native governance evidence,
-              parliamentary chambers side-by-side, recent elections, and
-              international memberships.
-            </p>
-          </EmptyState>
+        {comparison || countriesResult.status === "unavailable" ? null : (
+          <Suggestions chosen={countries[0]} />
         )}
+      </div>
 
-        {validSlugs.length === 1 && (
-          <EmptyState title="Pick one more country to start the comparison." />
-        )}
-
-        {comparison ? (
-          <ComparisonSections
-            countries={selectedJurisdictions}
-            comparison={comparison}
-          />
-        ) : null}
-      </EditorialPage>
+      {comparison ? (
+        <ComparisonSections countries={countries} comparison={comparison} />
+      ) : null}
     </>
   );
 }
 
+/** Where to begin: whole comparisons for a reader without a country, partners for one with a first. */
+async function Suggestions({ chosen }: { chosen?: ComparedCountry }) {
+  const pairs = chosen
+    ? partnersFor(chosen.slug).map((slug) => ({ slugs: [chosen.slug, slug], why: null }))
+    : SUGGESTED_COMPARISONS;
+  const known = await captureAtlasSurfaceQuery(() =>
+    getComparedCountries([...new Set(pairs.flatMap(({ slugs }) => slugs))]),
+  );
+  const bySlug = new Map(
+    (atlasSurfaceQueryValue(known) ?? []).map((country) => [country.slug, country]),
+  );
+  const ready = pairs.flatMap(({ slugs, why }) => {
+    const own = slugs.flatMap((slug) => bySlug.get(slug) ?? []);
+    return own.length === slugs.length ? [{ slugs, why, own }] : [];
+  });
+  if (ready.length === 0) return null;
+  return (
+    <section className="compare-suggestions" aria-labelledby="compare-suggestions-title">
+      <h2 id="compare-suggestions-title">
+        {chosen ? `Compare ${chosen.name} with` : "Or begin with one of these"}
+      </h2>
+      <ul>
+        {ready.map(({ slugs, why, own }) => {
+          const named = chosen ? own.slice(1) : own;
+          return (
+            <li key={slugs.join(" ")}>
+              <Link href={comparePath(slugs)}>
+                <span className="compare-suggestions__flags">
+                  {named.map(({ slug, iso2 }) => (
+                    <CountryFlag key={slug} iso2={iso2} size={28} decorative />
+                  ))}
+                </span>
+                <span className="compare-suggestions__names">
+                  {named.map(({ name }) => name).join(", ")}
+                </span>
+                {why ? <span className="compare-suggestions__why">{why}</span> : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function ComparisonSections({
-  countries: selectedJurisdictions,
+  countries,
   comparison,
 }: {
   countries: readonly ComparedCountry[];
   comparison: Comparison;
 }) {
-  const unavailableSections = UNAVAILABLE_LABELS.flatMap(([key, label]) =>
+  const places = countries.map(comparedPlace);
+  const unavailable = UNAVAILABLE_LABELS.flatMap(([key, label]) =>
     comparison[key].status === "unavailable" ? [label] : [],
   );
   const facts = atlasSurfaceQueryValue(comparison.facts) ?? {};
-  const governmentStructures = atlasSurfaceQueryValue(
-    comparison.governmentStructures,
-  );
+  const governments = atlasSurfaceQueryValue(comparison.governmentStructures);
   const chambers = atlasSurfaceQueryValue(comparison.chambers);
   const elections = atlasSurfaceQueryValue(comparison.elections);
   const histories = atlasSurfaceQueryValue(comparison.indicatorHistories);
-  const governanceEvidence =
-    atlasSurfaceQueryValue(comparison.governanceEvidence) ?? [];
+  const evidence = atlasSurfaceQueryValue(comparison.governanceEvidence) ?? [];
   const sources = atlasSurfaceQueryValue(comparison.sources);
-  const sourceFreshness = sources
-    ? Object.fromEntries(
-        sources.map((source) => [
-          source.id,
-          source.lastSyncAt?.toISOString() ?? null,
-        ]),
-      )
+  const readAt = sources
+    ? Object.fromEntries(sources.map(({ id, lastSyncAt }) => [id, lastSyncAt?.toISOString() ?? null]))
     : null;
-  const downloadableSourceIds = SOURCE_RIGHTS.filter(
-    (rights) => rights.publicExport === "allowed",
-  ).map((rights) => rights.sourceId);
-
-  // One entry per compared country, in column order.
-  const columns = selectedJurisdictions.map((jurisdiction, index) => ({
-    jurisdiction,
-    identity: {
-      id: jurisdiction.id,
-      slug: jurisdiction.slug,
-      name: jurisdiction.name,
-      iso2: jurisdiction.iso2,
-      iso3: jurisdiction.iso3,
-    },
-    seriesColor: SERIES_VARS[index] ?? SERIES_VARS[0],
-    index,
-  }));
-  const identityColumns = columns.map(({ identity, seriesColor }) => ({
-    jurisdiction: identity,
-    seriesColor,
-  }));
 
   return (
     <>
       <SectionNav label="Compare sections" items={SECTIONS} />
-
-      {unavailableSections.length > 0 ? (
-        <Notice tone="warning">
-          Some comparison data is temporarily unavailable: {unavailableSections.join(", ")}. This does not mean the selected countries have no records in those sections.
-        </Notice>
-      ) : null}
-
-      <section id="overview" className="compare-section">
-        <h2 className="compare-section-heading">
-          The shape of each country.
-        </h2>
-        <CompareOverview
-          countries={columns.map(({ jurisdiction, seriesColor, index }) => ({
-            jurisdiction,
-            govStructure: governmentStructures?.[index] ?? {
-              bodies: [],
-              offices: [],
-              currentTerms: [],
-            },
-            seriesColor,
-            facts: facts[jurisdiction.id] ?? {},
-          }))}
-        />
-      </section>
-
-      <section id="governance-evidence" className="compare-section">
-        <h2 className="compare-section-heading">
-          What established sources report.
-        </h2>
-        <Note>
-          Each source keeps its native scale. Civica does not average the
-          rows or turn them into a country-quality ranking.
-        </Note>
-        {governanceEvidence.length === 0 ? (
-          <EmptyState title="No source-native governance observations are currently compiled for the selected countries.">
-            <p>This is a coverage gap, not a country-quality finding.</p>
-          </EmptyState>
-        ) : governanceEvidence.flatMap((evidence) =>
-          evidence
-            ? [
-                <div
-                  key={evidence.country.slug}
-                  className="editorial-section"
-                >
-                  <h3>{evidence.country.name}</h3>
-                  <GovernanceEvidenceTable
-                    countryName={evidence.country.name}
-                    rows={evidence.rows}
-                  />
-                </div>,
-              ]
-            : [],
-        )}
-      </section>
-
-      <section id="longitudinal" className="compare-section">
-        <h2 className="compare-section-heading">
-          How the same published measure changes over time.
-        </h2>
-        <Note>
-          Choose one source-native indicator, then toggle countries or the
-          time range. The chart uses one visual 0–100 axis while hover and
-          downloads retain the publisher&apos;s original units.
-        </Note>
-        {comparison.indicatorHistories.status === "unavailable" ? (
+      <div className="page compare-page">
+        {unavailable.length > 0 ? (
           <Notice tone="warning">
-            Longitudinal comparison is temporarily unavailable. A data
-            outage does not mean that the selected countries have no
-            history.
+            Some comparison data is temporarily unavailable:{" "}
+            {unavailable.join(", ")}. This does not mean the selected countries
+            have no records in those sections.
           </Notice>
-        ) : (
-          <CompareIndicatorHistory
-            countries={columns.map(({ jurisdiction, seriesColor, index }) => ({
-              slug: jurisdiction.slug,
-              name: jurisdiction.name,
-              colorVar: seriesColor,
-              series: histories?.[index] ?? [],
+        ) : null}
+
+        <PageSection id="overview" title="At a glance">
+          <CompareOverview
+            countries={countries.map((jurisdiction, index) => ({
+              place: places[index],
+              jurisdiction,
+              facts: facts[jurisdiction.id] ?? {},
             }))}
-            downloadableSourceIds={downloadableSourceIds}
-            sourceFreshness={sourceFreshness}
           />
-        )}
-      </section>
+        </PageSection>
 
-      <section id="conditions" className="compare-section">
-        <h2 className="compare-section-heading">
-          Material indicators, without a hidden composite.
-        </h2>
-        <CompareConditions
-          countries={identityColumns}
-          release={atlasSurfaceQueryValue(comparison.conditions)}
-          releaseUnavailable={comparison.conditions.status === "unavailable"}
-        />
-      </section>
+        <PageSection id="government" title="Government">
+          <CompareGovernment
+            wikidataReadAt={readAt?.wikidata ?? null}
+            countries={countries.map((jurisdiction, index) => ({
+              place: places[index],
+              jurisdiction,
+              government: governments?.[index] ?? { bodies: [], offices: [], currentTerms: [] },
+            }))}
+          />
+        </PageSection>
 
-      <section id="chambers" className="compare-section">
-        <h2 className="compare-section-heading">
-          Who sits in the legislature?
-        </h2>
-        <CompareChambers
-          countries={columns.map(({ identity, seriesColor, index }) => ({
-            jurisdiction: identity,
-            chambers: chambers?.[index] ?? [],
-            seriesColor,
-          }))}
-        />
-      </section>
+        <PageSection id="chambers" title="Legislature">
+          <CompareChambers
+            countries={places.map((place, index) => ({ place, chambers: chambers?.[index] ?? [] }))}
+          />
+        </PageSection>
 
-      <section id="elections" className="compare-section">
-        <h2 className="compare-section-heading">
-          When and how they vote.
-        </h2>
-        <CompareElections
-          countries={columns.map(({ identity, seriesColor, index }) => ({
-            jurisdiction: identity,
-            electionAvailability: elections
-              ? { status: "available", rows: elections[index] }
-              : { status: "temporarily_unavailable" },
-            seriesColor,
-          }))}
-        />
-      </section>
+        <PageSection id="elections" title="Elections">
+          <CompareElections
+            countries={places.map((place, index) => ({
+              place,
+              electionAvailability: elections
+                ? { status: "available", rows: elections[index] }
+                : { status: "temporarily_unavailable" },
+            }))}
+          />
+        </PageSection>
 
-      <section id="international" className="compare-section">
-        <h2 className="compare-section-heading">
-          How they show up in the world.
-        </h2>
-        <CompareInternational
-          countries={identityColumns}
-          memberships={atlasSurfaceQueryValue(comparison.memberships) ?? []}
-        />
-      </section>
+        <PageSection id="governance-evidence" title="Evidence">
+          {evidence.some((entry) => entry) ? (
+            <CompareEvidence countries={places} evidence={evidence}>
+              {evidence.flatMap((entry) =>
+                entry
+                  ? [
+                      <Disclosure key={entry.country.slug} summary={`${entry.country.name}: every figure, its edition, and its terms`}>
+                        <GovernanceEvidenceTable countryName={entry.country.name} rows={entry.rows} />
+                      </Disclosure>,
+                    ]
+                  : [],
+              )}
+            </CompareEvidence>
+          ) : (
+            <EmptyState title="No published governance figures are held for the selected countries.">
+              <p>This is a coverage gap, not a country-quality finding.</p>
+            </EmptyState>
+          )}
+        </PageSection>
 
-      <footer className="compare-page-footer">
-        {selectedJurisdictions.map((c) => (
-          <Link key={c.slug} href={`/country/${c.slug}`}>
-            {c.name} profile →
-          </Link>
-        ))}
-        <Link href="/governance-evidence">Governance Evidence →</Link>
-        <span className="compare-footer-meta">
-          Source-native observations · no Civica country-quality composite
-        </span>
-      </footer>
+        <PageSection id="longitudinal" title="History">
+          {histories ? (
+            <CompareIndicatorHistory
+              countries={places.map((place, index) => ({ place, series: histories[index] }))}
+              downloadableSourceIds={SOURCE_RIGHTS.filter(({ publicExport }) => publicExport === "allowed").map(({ sourceId }) => sourceId)}
+              sourceFreshness={readAt}
+            />
+          ) : (
+            <Notice tone="warning">
+              Longitudinal comparison is temporarily unavailable. A data outage
+              does not mean that the selected countries have no history.
+            </Notice>
+          )}
+        </PageSection>
+
+        <PageSection id="conditions" title="Conditions">
+          <CompareConditions
+            countries={places}
+            release={atlasSurfaceQueryValue(comparison.conditions)}
+            releaseUnavailable={comparison.conditions.status === "unavailable"}
+          />
+        </PageSection>
+
+        <PageSection
+          id="international"
+          title="Organizations"
+          lead={
+            <p>
+              Not recorded means that the list Civica holds is not complete, so
+              the country may still be a member.
+            </p>
+          }
+        >
+          <CompareInternational
+            countries={places}
+            memberships={atlasSurfaceQueryValue(comparison.memberships) ?? []}
+          />
+        </PageSection>
+
+        <nav className="editorial-footer-nav" aria-label="Where to go next">
+          {places.map(({ slug, name }) => (
+            <Link key={slug} href={`/country/${slug}`}>
+              {name}
+            </Link>
+          ))}
+          <Link href="/governance-evidence">Governance evidence for every country</Link>
+          <Link href="/rankings">Every country, one measure at a time</Link>
+        </nav>
+      </div>
     </>
   );
 }

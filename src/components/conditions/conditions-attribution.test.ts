@@ -173,10 +173,7 @@ test("the compare view keeps its banner true: components only, never normalized"
     renderToStaticMarkup(
       createElement(CompareConditions, {
         countries: [
-          {
-            jurisdiction: { id: JAPAN, slug: "japan", name: "Japan", iso2: "JP" },
-            seriesColor: "var(--ink-1)",
-          },
+          { id: JAPAN, slug: "japan", name: "Japan", iso2: "JP", iso3: "JPN", color: "var(--series-1)" },
         ],
         release,
       }),
@@ -185,7 +182,10 @@ test("the compare view keeps its banner true: components only, never normalized"
   assert.match(markup, /Reference years can differ across countries or conditions; Civica does\s+not normalize, rank, or combine them here\./);
   assert.equal(markup.includes("/ 100"), false);
   assert.equal(markup.includes("Civica calculation"), false);
-  assert.match(markup, />0\.92<\/span> on a 0 to 1 scale/);
+  // The publisher's figure, its year, its unit, and who published it.
+  assert.match(markup, />0\.920<.*>2023</);
+  assert.match(markup, /on a 0 to 1 scale\. <a href="https:\/\/example\.test\/license">UNDP</);
+  assert.match(markup, />1\.34</);
 });
 
 test("the explorer heads the position column as a Civica calculation and lists the formulas", () => {

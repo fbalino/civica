@@ -182,7 +182,7 @@ function MeasureTable({ rows, measure: chosen, sort, onSort, here }: {
   }, [rows, chosen]);
 
   return (
-    <section className="rankings-table">
+    <section className="rankings-order">
       <SourceDotLegend scope={SOURCE_SCOPE} dots={rows.flatMap((row) => Object.values(row.metrics))} />
       <DataTable
         caption={`${rows.length} jurisdictions. Press a heading to order by it.`}

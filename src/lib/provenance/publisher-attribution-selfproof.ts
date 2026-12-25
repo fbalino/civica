@@ -140,7 +140,7 @@ export const PUBLISHER_ATTRIBUTION_SEEDED_MUTATIONS: readonly SeededMutation[] =
     rule: "disclosure-evidence-missing",
     build: (clean) =>
       withSource(clean, "src/components/compare/CompareConditions.tsx", (source) =>
-        source.replaceAll("showCivicaPosition={false}", ""),
+        source.replaceAll("component.nativeValue", "calculation.normalizedScore"),
       ),
   },
   {

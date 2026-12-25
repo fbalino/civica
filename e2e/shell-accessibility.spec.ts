@@ -397,7 +397,7 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
     "/compare?c=saint-vincent-and-the-grenadines&c=bosnia-and-herzegovina&c=sao-tome-and-principe";
   for (const { route, targets, link } of [
     { route: "/glossary", targets: ".glossary-term[id]", link: "E" },
-    { route: longNames, targets: ".compare-section[id]", link: "Conditions" },
+    { route: longNames, targets: ".page-section[id]", link: "Conditions" },
   ]) {
     await openHydrated(page, route);
     const strip = page.locator(".section-nav");
@@ -423,9 +423,9 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
 });
 
 test("party names stay readable in a column of any width", async ({ page }) => {
-  // Compare puts two or three party browsers side by side.
+  // Compare puts the parties of two or three chambers side by side.
   await openHydrated(page, "/compare?c=uruguay&c=france");
-  const browser = page.locator(".party-browser").first();
+  const browser = page.locator(".seat-chart").first();
   test.skip((await browser.count()) === 0, "needs party records");
   for (const width of [168, 224, 373, 568, 1100]) {
     const result = await browser.evaluate((element, columnWidth) => {
@@ -433,7 +433,7 @@ test("party names stay readable in a column of any width", async ({ page }) => {
       const right = element.getBoundingClientRect().right;
       return {
         narrowestName: Math.min(
-          ...[...element.querySelectorAll(".party-browser-name")].map(
+          ...[...element.querySelectorAll(".seat-list > li > span:nth-child(2)")].map(
             (name) => name.getBoundingClientRect().width,
           ),
         ),

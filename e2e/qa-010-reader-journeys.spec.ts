@@ -199,7 +199,7 @@ test.describe("compare (QA-010)", () => {
 
     // Scope to the picker cards (the global SiteFooter also renders a
     // "Find a country" combobox on this page — scoping avoids ambiguity).
-    const cards = page.locator(".ci-compare-picker-card");
+    const cards = page.locator(".compare-slot");
 
     await cards.nth(0).getByRole("combobox").click();
     await cards.nth(0).getByRole("combobox").fill("Japan");
@@ -211,11 +211,9 @@ test.describe("compare (QA-010)", () => {
     await cards.nth(1).getByRole("option", { name: /France/i }).first().click();
     await expect(page).toHaveURL(/c=japan.*c=france|c=france.*c=japan/);
 
-    // The comparison body renders both column headers, each linking back to
-    // the country's own page. Every compare section (overview, chambers,
-    // elections, international) repeats the header, so scope to the
-    // overview section's — the always-present first section.
-    const overviewHeaders = page.locator("#overview .compare-col-header-name");
+    // Every table of the comparison has a column for each country; the
+    // overview is the always-present first section.
+    const overviewHeaders = page.locator("#overview").getByRole("columnheader");
     await expect(overviewHeaders.filter({ hasText: "Japan" })).toBeVisible();
     await expect(overviewHeaders.filter({ hasText: "France" })).toBeVisible();
     await expect(page.locator("#compare-hero-title")).toContainText(

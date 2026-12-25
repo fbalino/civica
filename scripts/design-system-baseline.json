@@ -2,7 +2,6 @@
   "unregistered": {
     "src/components/GovernmentTaxonomyBlock.tsx": 1,
     "src/components/ci/CountryTrendSection.tsx": 1,
-    "src/components/conditions/CivicaConditionsPanel.tsx": 1,
     "src/components/governance-evidence/GovernanceEvidenceTable.tsx": 1
   },
   "registry-entry": {},
@@ -16,7 +15,6 @@
     "src/components/ci/GovernmentTypesAccordionExplorer.tsx": 12,
     "src/components/ci/IndicatorTrendChart.tsx": 11,
     "src/components/compare/CompareCivicaIndex.tsx": 1,
-    "src/components/compare/CompareElections.tsx": 1,
     "src/components/compare/CompareTimelineOverlay.tsx": 3,
     "src/components/country/CivicaIndexPanel.tsx": 5,
     "src/components/editorial/ScorePosition.tsx": 3,
@@ -38,7 +36,6 @@
   },
   "plain-button": {
     "src/app/(reader)/country/methodology/reconciliation/disputes/DisputesFilterClient.tsx": 1,
-    "src/app/compare/CompareCountrySelector.tsx": 1,
     "src/app/global-error.tsx": 1,
     "src/components/CountrySearchCombobox.tsx": 1,
     "src/components/MobileNav.tsx": 1,
@@ -63,7 +60,6 @@
     "src/app/styles/routes/admin.css": 8,
     "src/app/styles/routes/atlas.css": 4,
     "src/app/styles/routes/civica-data.css": 2,
-    "src/app/styles/routes/compare.css": 2,
     "src/app/styles/routes/constitution.css": 3,
     "src/app/styles/routes/design-system.css": 1,
     "src/app/styles/routes/disputes.css": 2,

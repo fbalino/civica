@@ -243,7 +243,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
   {
     id: "conditions.position.compare",
     summary:
-      "Compare Conditions: publisher components only; Civica positions are hidden, matching the banner.",
+      "Compare Conditions: publisher components only, each with its unit and year; Civica's positions are never read, matching the note.",
     routes: ["/compare"],
     files: ["src/components/compare/CompareConditions.tsx"],
     origins: ["publisher_published"],
@@ -251,7 +251,11 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       {
         file: "src/components/compare/CompareConditions.tsx",
-        mustContain: "showCivicaPosition={false}",
+        mustContain: "component.nativeValue",
+      },
+      {
+        file: "src/components/compare/CompareConditions.tsx",
+        mustContain: "component.referenceYear",
       },
     ],
     verification: "unit",
@@ -328,7 +332,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
   {
     id: "compare.indicator-history",
     summary:
-      "Compare indicator history: the shared visual index is described as a comparison aid; the table keeps publisher values.",
+      "Compare indicator history: every panel keeps the publisher's own scale and values; the change in the title is Civica's subtraction and says so.",
     routes: ["/compare"],
     files: ["src/components/compare/CompareIndicatorHistory.tsx"],
     origins: ["civica_calculation", "publisher_published"],
@@ -336,7 +340,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       {
         file: "src/components/compare/CompareIndicatorHistory.tsx",
-        mustContain: "its shared visual index is only a comparison aid",
+        mustContain: "is Civica&rsquo;s subtraction of two published values",
       },
     ],
     verification: "static",
@@ -414,10 +418,11 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
   {
     id: "governance-evidence.world",
     summary:
-      "Governance Evidence figures: every estimate and interval is the publisher's. How many states share an interval or a figure is counted by Civica, and the Freedom House figure is the sum of its two ratings; both are said in the words of the figure.",
-    routes: ["/governance-evidence", "/governance-evidence/[country]"],
+      "Governance Evidence and Compare figures: every estimate and interval is the publisher's. How many states share an interval or a figure is counted by Civica, and the Freedom House figure is the sum of its two ratings; both are said in the words of the figure.",
+    routes: ["/governance-evidence", "/governance-evidence/[country]", "/compare"],
     files: [
       "src/components/governance-evidence/EvidenceCurve.tsx",
+      "src/components/compare/CompareEvidence.tsx",
       "src/lib/governance-evidence/measures.ts",
     ],
     origins: ["civica_calculation", "publisher_published"],
@@ -425,6 +430,8 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "by Civica’s count" },
       { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "{measure.caution}" },
+      { file: "src/components/compare/CompareEvidence.tsx", mustContain: "Civica counted the intervals" },
+      { file: "src/components/compare/CompareEvidence.tsx", mustContain: "{caution}" },
       { file: "src/lib/governance-evidence/measures.ts", mustContain: "Civica added the two ratings" },
     ],
     verification: "unit",
@@ -645,6 +652,12 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     file: "src/app/(reader)/country/[slug]/page.tsx",
     class: "records_only",
     note: "The publishers behind the page and the day each was last read for this country.",
+  },
+  {
+    file: "src/components/compare/CompareEvidence.tsx",
+    class: "surface",
+    surfaceIds: ["governance-evidence.world"],
+    note: "Publisher estimates and intervals side by side; Civica's count of intervals that overlap is stated beside them.",
   },
   {
     file: "src/components/governance-evidence/EvidenceCurve.tsx",

@@ -13,7 +13,7 @@
     color: var(--ink-1);
   }
 
-  .rankings-table {
+  .rankings-order {
     padding-block: var(--s-6) var(--s-8);
     border-top: var(--hair) solid var(--rule-hair);
   }
