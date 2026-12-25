@@ -182,11 +182,27 @@ const worldRow = z.object({ measure: z.string(), key: z.string(), name: z.string
 export type IndicatorWorldFigure = z.infer<typeof worldRow>;
 
 /**
- * Every sovereign state on the two measures the evidence release does not
- * hold: Freedom House's score, for the release's own year, and the Human
- * Development Index, for its newest. A publisher's new edition changes the rows
- * of every country it covers, so it also rebuilds the pages that draw them.
+ * Which rows of `indicator_history history` every country's data page draws:
+ * Freedom House's score for the year of the evidence release, and the Human
+ * Development Index for the newest year that is as good as complete, because a
+ * new edition can arrive a few countries at a time. The shared fingerprint in
+ * `src/lib/platform/page-fingerprints.ts` covers the same rows, so a change in
+ * any state rebuilds the pages it is drawn on.
  */
+export const INDICATOR_WORLD_ROWS = sql`history.value IS NOT NULL
+  AND (
+    (history.source_id = 'freedom_house' AND history.indicator = 'fh_total_score' AND history.year = ${GOVERNANCE_EVIDENCE_YEAR})
+    OR (history.source_id = 'undp_hdi' AND history.indicator = 'hdi' AND history.year = (
+      SELECT year FROM (
+        SELECT year, count(*) AS held, max(count(*)) OVER () AS most
+        FROM indicator_history
+        WHERE source_id = 'undp_hdi' AND indicator = 'hdi' AND value IS NOT NULL
+        GROUP BY year
+      ) years WHERE held >= 0.9 * most ORDER BY year DESC LIMIT 1
+    ))
+  )`;
+
+/** Every sovereign state on the two measures the evidence release does not hold. */
 export const getIndicatorWorld = sharedRead(async (): Promise<IndicatorWorldFigure[]> => {
   const result = await db.execute(sql`
     SELECT history.source_id || ':' || history.indicator AS "measure",
@@ -197,13 +213,7 @@ export const getIndicatorWorld = sharedRead(async (): Promise<IndicatorWorldFigu
     FROM indicator_history history
     INNER JOIN jurisdictions jurisdiction ON jurisdiction.id = history.jurisdiction_id
     WHERE jurisdiction.type = 'sovereign_state'
-      AND history.value IS NOT NULL
-      AND (
-        (history.indicator = 'fh_total_score' AND history.source_id = 'freedom_house' AND history.year = ${GOVERNANCE_EVIDENCE_YEAR})
-        OR (history.indicator = 'hdi' AND history.source_id = 'undp_hdi' AND history.year = (
-          SELECT max(year) FROM indicator_history WHERE indicator = 'hdi' AND source_id = 'undp_hdi' AND value IS NOT NULL
-        ))
-      )
+      AND ${INDICATOR_WORLD_ROWS}
   `);
   return parseRows(result, worldRow);
 });

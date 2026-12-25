@@ -51,7 +51,7 @@ export const gapInWords = ({ recorded, factbook }: SizeGap, publisher: string): 
   : recorded.name.toLowerCase() === factbook.name.toLowerCase() ? `${recorded.name}: ${seatsOf(recorded.seats)} in ${publisher}, ${factbook.seats.toLocaleString("en-US")} in the Factbook.`
   : `${recorded.name}, ${seatsOf(recorded.seats)}, in ${publisher}; ${factbook.name}, ${seatsOf(factbook.seats)}, in the Factbook.`;
 
-export function legislatureSection({ name, slug, hasBills, chambers, governing, seatSources, sizes, sizesBy, partyList, factbook, held, facts }: {
+export function legislatureSection({ name, slug, hasBills, chambers, governing, seatSources, seatPages, sizes, sizesBy, partyList, factbook, held, facts }: {
   name: string;
   slug: string;
   /** Civica follows the bills of this parliament. */
@@ -60,6 +60,8 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
   /** Parties the record of the seats has as in government. */
   governing: readonly string[];
   seatSources: readonly ("ipu" | "wikidata")[];
+  /** Where each chamber's seats can be checked, by the chamber's name. */
+  seatPages: readonly (readonly [chamber: string, url: string])[];
   /** Where the two sources count the chambers differently. */
   sizes: readonly SizeGap[];
   /** Whose count is beside the Factbook's: "IPU Parline", or "Civica’s record". */
@@ -78,11 +80,11 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
   const [now, before] = [women.filter(({ slot }) => !overtaken.has(slot)), women.filter(({ slot }) => overtaken.has(slot))];
   const about = (
     <>
-      {facts?.electoralSystem || facts?.turnoutPercent != null ? (
+      {facts && (facts.electoralSystem || facts.turnoutPercent != null || facts.lastElectionResultsStatus) ? (
         <p>
           {facts.electoralSystem ? `${facts.electionChamber ? `The ${facts.electionChamber.replace(/^the /i, "")} is elected by` : "Elected by"} ${SYSTEMS[facts.electoralSystem] ?? facts.electoralSystem.toLowerCase()}. ` : null}
           {facts.turnoutPercent != null ? <>{facts.turnoutPercent.toFixed(1)}% of voters turned out in {facts.lastElectionYear}.<SourceMark notes={cite("idea")} /></> : null}
-          {facts.lastElectionResultsStatus === "compiled" ? <> <Link href="/elections">The result by party</Link> is under Elections.</> : null}
+          {facts.lastElectionResultsStatus === "compiled" ? <> <Link href="/elections">The result by party</Link> is under Elections.</> : facts.lastElectionResultsStatus === "not_compiled" ? " The result of that vote by party is not compiled under Elections." : null}
         </p>
       ) : null}
       {governing.length > 0 ? <p>Recorded as in government: {joinWords(governing)}.<SourceMark notes={cite(...seatSources)} /></p> : null}
@@ -131,6 +133,7 @@ export function legislatureSection({ name, slug, hasBills, chambers, governing, 
               {told.map((line) => <p key={line}>{line}</p>)}
               {differ}
               {shown.length < chambers.length || answer?.past ? listed : null}
+              {seatPages.length > 0 ? <p>The publisher’s own record: {seatPages.map(([chamber, url], i) => <span key={chamber}>{i > 0 ? ", " : null}<a href={url} rel="external noreferrer">{chamber}</a></span>)}.</p> : null}
               <p>These seats are not offered as a file until their publisher’s <a href="/licensing#rights-manifest">terms</a> are settled.</p>
             </>
         }

@@ -394,18 +394,18 @@ export function isOvertaken({ personName, officeName, officeType }: Pick<LeaderR
  * Someone with two posts is one person with both.
  */
 export function cabinetOf(rows: readonly LeaderRow[], highest: readonly Holder[] = [], rosterDay: string | null = null): CabinetPost[] {
-  const people = new Map<string, { person: string; roles: string[] }>();
+  const people = new Map<string, { person: string; roles: string[]; party: string | null }>();
   for (const row of rows) {
     const { isCurrent, officeType, personName, officeName } = row;
     if (!isCurrent || (officeType !== "deputy_head" && officeType !== "cabinet") || isOvertaken(row, highest, rosterDay)) continue;
     const role = roleInWords(officeName);
     if (HIGHEST.test(role) && highest.some(({ person }) => sameName(person, personName))) continue;
     const known = people.get(personName);
-    if (!known) people.set(personName, { person: personName, roles: [role] });
+    if (!known) people.set(personName, { person: personName, roles: [role], party: partyInOffice(row.partyName, null) });
     else if (!known.roles.includes(role)) known.roles.push(role);
   }
   return [...people.values()]
-    .map(({ person, roles }) => ({ person, roles: roles.toSorted((a, b) => seniority(a) - seniority(b)) }))
+    .map(({ person, roles, party }) => ({ person, party, roles: roles.toSorted((a, b) => seniority(a) - seniority(b)) }))
     .toSorted((a, b) => seniority(a.roles[0]) - seniority(b.roles[0]))
-    .map(({ person, roles }) => ({ person: rosterName(person), role: `${roles.slice(0, POSTS_SHOWN).join("; ")}${roles.length > POSTS_SHOWN ? `; ${roles.length - POSTS_SHOWN} more` : ""}`, all: roles.length > POSTS_SHOWN ? roles.join("; ") : null }));
+    .map(({ person, roles, party }) => ({ person: rosterName(person), role: `${roles.slice(0, POSTS_SHOWN).join("; ")}${roles.length > POSTS_SHOWN ? `; ${roles.length - POSTS_SHOWN} more` : ""}${party ? `, ${party}` : ""}`, all: roles.length > POSTS_SHOWN ? roles.join("; ") : null }));
 }

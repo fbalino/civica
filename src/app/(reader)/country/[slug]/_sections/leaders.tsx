@@ -23,7 +23,8 @@ const creditOf = ({ photoUrl, photoCredit, photoLicense }: PersonMedia) =>
  * first day each are drawn on one line of time; one alone has nothing to be
  * compared with, so the day is written beside the name.
  */
-export function leadersFigure({ principals, posts, readOn }: {
+export function leadersFigure({ slug, principals, posts, readOn }: {
+  slug: string;
   principals: readonly Principal[];
   posts: TopPosts;
   /** The day this country's officeholders were last read, "2026-12-08". Time in office is counted to it. */
@@ -41,6 +42,7 @@ export function leadersFigure({ principals, posts, readOn }: {
     <>
       {named.length > 0 ? <p>{[...new Set(named.map(({ words }) => words))].join(" ")}{differ.length > 0 && held.some(({ body }) => !body) ? " The people shown are Wikidata’s." : null}<SourceMark notes={cite("cia")} /></p> : null}
       <p>Portraits are from Wikimedia Commons, only where one is free to use. <IntentLink href="/leaders">Every country’s leaders, by time in office</IntentLink></p>
+      <p><a href={`/api/countries/${encodeURIComponent(slug)}/leaders`} download>Everybody on record, current and former, as JSON</a></p>
     </>
   );
   const source = <SourceLine notes={cite(...(named.length > 0 ? sources.add("cia") : sources))} />;

@@ -55,6 +55,7 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
             {bars.length > 0 ? `The bar at ${intervalYear} is the interval the publisher gives for that year: ${joinWords(bars.map(({ publisher }) => publisher))}.` : null}
             {revised.length > 0 ? ` ${joinWords(revised.map(({ publisher }) => publisher))} published it with an earlier edition than the line.` : null}
             {missing.length > 0 ? ` Not on record for ${name}: ${joinWords(missing.map(({ measure, publisher }) => `${measure} (${publisher})`))}.` : null}
+            {" "}<IntentLink href={`/country/${slug}/civica-data#downloads`}>What each series covers, where it breaks, and its file</IntentLink>.
             {ended.map(({ key, publisher, values }) => ` ${publisher}’s series ends in ${values.at(-1)!.year}.${key === "vdem" && ended.some((each) => each.key === "vdem" && longView(each)) ? " It is under History." : ""}`).join("")}
           </p>
         }
