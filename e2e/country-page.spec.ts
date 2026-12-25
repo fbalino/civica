@@ -170,3 +170,15 @@ test("every page of a country leads to a comparison that starts with it", async 
   await open(page, "uruguay");
   await expect(page.getByRole("link", { name: "Compare Uruguay with another country" })).toHaveAttribute("href", "/compare?c=uruguay");
 });
+
+test("two chambers side by side keep their lists apart, whatever a chamber is called", async ({ page }) => {
+  // The result of one vote has a name twice as long as the chamber's own.
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await open(page, "japan");
+  const [lower, upper] = await page.locator("#legislature .seat-chamber").evaluateAll((chambers) => chambers.map((chamber) => {
+    const cells = [...chamber.querySelectorAll(".seat-list li > *")].map((cell) => cell.getBoundingClientRect());
+    return { top: chamber.getBoundingClientRect().top, left: Math.min(...cells.map((cell) => cell.left)), right: Math.max(...cells.map((cell) => cell.right)) };
+  }));
+  expect(upper.top).toBe(lower.top);
+  expect(lower.right).toBeLessThan(upper.left);
+});

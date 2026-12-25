@@ -276,7 +276,8 @@
       padding-inline: var(--own-left) var(--own-right);
     }
 
-    .seat-chart__chambers[data-count="2"] .seat-chamber > .seat-list {
+    /* The drawings share the width. A long name or list takes what its own drawing leaves it. */
+    .seat-chart__chambers[data-count="2"] .seat-chamber > :is(.seat-chamber__name, .seat-list) {
       width: 0;
       min-width: 100%;
     }
