@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { GATE_SETS, buildCoreRuns } from "../src/lib/platform/gate-registry";
 import {
   FULL_BUILD_TOKEN,
   FULL_STEPS,
@@ -60,24 +61,23 @@ test("the token has no effect on production planning", () => {
   assert.deepEqual(plan.steps, FULL_STEPS);
 });
 
-test("every preview step is a real package script or next build", () => {
-  for (const [command, sub, name] of PREVIEW_STEPS) {
-    assert.equal(command, "npm");
-    if (sub === "run") {
-      assert.ok(packageScripts[name], `missing package script ${name}`);
-    } else {
-      assert.equal(sub, "exec");
-    }
-  }
+test("a preview runs exactly the gates verify cannot cover, then next build", () => {
+  assert.deepEqual(PREVIEW_STEPS, [
+    ["npm", "run", "validate:preview-gates"],
+    ["npm", "exec", "--", "next", "build"],
+  ]);
+  assert.equal(packageScripts["validate:preview-gates"], "tsx scripts/run-gates.ts preview");
+  assert.deepEqual(GATE_SETS.preview.gates, [
+    "validate:env -- --context=build",
+    "validate:build-prereqs",
+    "validate:jurisdiction-directory",
+    "validate:content-templates",
+  ]);
 });
 
 test("preview-only live-database validators are part of the full build", () => {
-  const buildCore = packageScripts["build:core"];
-  const claimsGate = readFileSync("src/lib/ci/claims-docs-gate.ts", "utf8");
-  assert.ok(buildCore.includes("npm run validate:jurisdiction-directory"));
-  assert.ok(buildCore.includes("npm run validate:claims-docs"));
-  assert.ok(claimsGate.includes('npmScript: "validate:content-templates"'));
-  assert.ok(buildCore.endsWith("next build"));
+  assert.ok(buildCoreRuns(packageScripts, "validate:jurisdiction-directory"));
+  assert.ok(buildCoreRuns(packageScripts, "validate:content-templates"));
   assert.ok(packageScripts.prebuild.includes("validate:env"));
 });
 
@@ -90,12 +90,13 @@ test("vercel-build delegates to this planner and never mutates a database", () =
   assert.equal(vercel.buildCommand, "npm run vercel-build");
 });
 
-test("previews keep every prebuild gate, which verify's --ignore-scripts run skips", () => {
-  const prebuild = packageScripts["prebuild"];
-  const previewScripts = PREVIEW_STEPS.filter(([, sub]) => sub === "run").map(
-    ([, , name]) => name,
-  );
-  for (const match of prebuild.matchAll(/npm run ([\w:-]+)/g)) {
-    assert.ok(previewScripts.includes(match[1]), `preview build skips prebuild gate ${match[1]}`);
+test("previews keep every prebuild gate", () => {
+  const previewGates: readonly string[] = GATE_SETS.preview.gates;
+  const prebuildGates = packageScripts["prebuild"]
+    .split(" && ")
+    .map((command) => command.replace(/^npm run /, ""));
+  assert.equal(prebuildGates.length, 2);
+  for (const gate of prebuildGates) {
+    assert.ok(previewGates.includes(gate), `preview build skips prebuild gate ${gate}`);
   }
 });

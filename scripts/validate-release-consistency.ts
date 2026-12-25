@@ -10,6 +10,7 @@ import {
   CI_RELEASE_CONTRACTS,
   ciReleaseContractErrors,
 } from "../src/lib/ci/release-selection";
+import { buildCoreRuns } from "../src/lib/platform/gate-registry";
 import { releaseFamilyPolicyErrors } from "../src/lib/platform/release-consistency";
 import { AUTHORITATIVE_MIGRATIONS } from "../src/lib/db/authoritative-migration-manifest";
 import { MIGRATION_ARTIFACTS } from "../src/lib/db/migration-registry";
@@ -186,7 +187,7 @@ export function releasePackageScriptErrors(
   for (const [name, command] of Object.entries(expected))
     if (scripts[name] !== command)
       errors.push(`package script ${name} must equal ${JSON.stringify(command)}`);
-  if (!(scripts["build:core"] ?? "").includes("npm run validate:release-consistency"))
+  if (!buildCoreRuns(scripts, "validate:release-consistency"))
     errors.push("build:core omits validate:release-consistency");
   return errors;
 }

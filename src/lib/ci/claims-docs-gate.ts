@@ -2,7 +2,7 @@
  * Pure manifest + orchestration logic for the claims-and-documentation CI
  * gate (CLM-017). This module contains no process execution — it only
  * describes which npm validators satisfy which Done-when category and
- * evaluates pass/fail results supplied by the caller. `scripts/validate-claims-docs.ts`
+ * evaluates pass/fail results supplied by the caller. `scripts/run-gates.ts`
  * is the only place that actually spawns child processes; tests import this
  * module directly so the orchestration logic is provable without a database,
  * network access, or a real npm run.
@@ -226,9 +226,9 @@ export interface SeededFixture {
   expectedOk: boolean;
   /** When expectedOk is false, the category the seeded failure must surface. */
   expectedFailedCategory?: GateCategory;
-  /** Existing semantic negative fixture exercised by the `npm test` child.
-   * The in-process result map proves orchestration fail-closed; this pointer
-   * proves the validator-level stale-copy case is also part of the gate. */
+  /** Existing semantic negative fixture exercised by `npm test`. The
+   * in-process result map proves orchestration fails closed; this pointer
+   * names the validator-level stale-copy case. */
   semanticFixtureEvidence?: string;
 }
 
@@ -277,4 +277,29 @@ export function buildSeededFixtures(manifest: GateManifest): SeededFixture[] {
   }
 
   return fixtures;
+}
+
+/**
+ * Replays the seeded fixtures through `evaluateGate` and lists every one whose
+ * verdict is wrong. The gate runner refuses to run while this is non-empty, so
+ * an edit to the orchestration cannot quietly swallow a real failure.
+ */
+export function seededFixtureProblems(manifest: GateManifest): string[] {
+  const problems = [...validateManifest(manifest).errors];
+  for (const fixture of buildSeededFixtures(manifest)) {
+    const evaluation = evaluateGate(manifest, fixture.results);
+    if (evaluation.ok !== fixture.expectedOk) {
+      problems.push(
+        `fixture "${fixture.label}" expected ok=${fixture.expectedOk} but got ok=${evaluation.ok}`,
+      );
+    } else if (
+      fixture.expectedFailedCategory &&
+      !evaluation.failedCategories.includes(fixture.expectedFailedCategory)
+    ) {
+      problems.push(
+        `fixture "${fixture.label}" did not surface category ${fixture.expectedFailedCategory}`,
+      );
+    }
+  }
+  return problems;
 }

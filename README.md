@@ -5,8 +5,8 @@
   will be overwritten on the next regeneration. Edit the template,
   then run:
       npm run regenerate:readme
-  Template SHA-256: 9511e799608fac5966137ca102dd5c3e5b3896925701168537317cab11ef9bb9
-  Generated body SHA-256: 7d41c06e68c2e6d2f41b0f99a5d5b94f59e8af89d444bf7637f29375512355ae
+  Template SHA-256: fad5d29005fac1de1c3e2a6993ce66a56c45ee7d9527fe9ca3f2583690aba598
+  Generated body SHA-256: fe2d940a0b91fb789c44d33cbf5658da3e4bc3fb18d72d5ae3def77cd971f177
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -->
 # Civica Atlas
@@ -208,26 +208,25 @@ npm run validate:claims-docs     # Claims-and-documentation CI gate (see below)
 registered public-claim, mutable-number, route/anchor, API-example,
 methodology-fixture, experimental-label, and research-terminology checks. It reuses the existing focused
 validators rather than duplicating their logic — see
-`src/lib/ci/claims-docs-gate.ts` for the manifest and
-`.github/workflows/claims-docs.yml` for the CI wiring. It covers:
+`src/lib/ci/claims-docs-gate.ts` for the manifest and `scripts/run-gates.ts`
+for the runner, which starts the validators in parallel and reports every
+failure. It covers:
 
 - **Registry coverage + prohibited claim language** — `validate:public-claims`
 - **Numeric templates** — `validate:numeric-claims`, `validate:content-templates`
 - **Routes/anchors** — `validate:doc-sources`, `validate:doc-references`
 - **API examples** — `validate:api-docs`
-- **Methodology fixtures** — the full unit-test suite (`npm test`), `validate:pulse-runtime`
+- **Methodology fixtures** — `validate:publisher-attribution`
 - **Experimental labels** — `validate:metadata`, `validate:public-claims`
 - **Terminology/policy overclaims** — `validate:terminology`, `validate:policy-surface`
 
 Before running any real validator, it re-proves one seeded orchestration
 failure per category so a child failure cannot be swallowed. The semantic
-stale-copy fixtures live in the focused unit tests and run through the gate's
-`npm test` child. The gate then runs every real validator and exits nonzero if
-any child fails. `npm run build` runs it
-automatically alongside the non-claims guards (sync-freshness, replication
-surface, editorial-illustration disclosure) before `next build`.
+stale-copy fixtures live in the focused unit tests, which `npm test` runs.
+`npm run build` includes these validators in its own parallel gate run, next to
+the migration, provenance, rights, and platform gates, before `next build`.
 
-Vercel production builds run this whole chain through `npm run build`; pull-request previews (not bare branch pushes) run only the Vercel-environment checks plus `next build`, because GitHub `verify` already runs the rest (see "Build and deploy pipeline" in [AGENTS.md](./AGENTS.md)).
+Vercel production builds run this whole chain through `npm run build`; pull-request previews (not bare branch pushes) run only the Vercel-environment checks plus `next build`, because GitHub `verify` already runs the rest (see "Page Caching & Build Pipeline" in [AGENTS.md](./AGENTS.md)).
 
 Full script reference: see [AGENTS.md](./AGENTS.md).
 
