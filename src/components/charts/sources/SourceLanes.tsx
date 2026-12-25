@@ -1,7 +1,6 @@
 import type { ComparedPanel } from "@/lib/factbook/reconcile/compared-panel";
 import { round2 } from "@/lib/charts/measure";
 import { publisherColor } from "@/lib/charts/palette";
-import { ChartArrival } from "../arrival";
 import { Plot, PlotDiamond, PlotDot, PlotLabel } from "..";
 import { families, isForecast, onOneScale, type PlacedRow } from "./records";
 
@@ -46,7 +45,10 @@ function place(rows: readonly PlacedRow[], x: (value: number) => number): Placed
   return placed;
 }
 
-/** The scale inside a source card: every comparable record on it, and the shown one named. */
+/**
+ * The scale inside a source card: every comparable record on it, and the shown
+ * one named. The reader has asked and waited for it, so it is there at once.
+ */
 export function SourceLanes({ panel }: { panel: Pick<ComparedPanel, "rows" | "comparison"> }) {
   const scale = onOneScale(panel);
   if (!scale) return null;
@@ -64,11 +66,11 @@ export function SourceLanes({ panel }: { panel: Pick<ComparedPanel, "rows" | "co
     const path = group.map((row) => marks.find((mark) => mark.row === row)!).sort((a, b) => a.x - b.x);
     return path.slice(1).map((to, i) => ({ from: path[i], to }));
   });
-  // The figure shown lands last, over the others.
+  // The figure shown is drawn last, over the others.
   const drawn = [...marks].sort((a, b) => Number(a === shown) - Number(b === shown) || a.x - b.x);
 
   return (
-    <ChartArrival className="source-lanes" onLoad>
+    <div className="source-lanes">
       <Plot
         height={height}
         x={{ scale: scale.x }}
@@ -87,11 +89,11 @@ export function SourceLanes({ panel }: { panel: Pick<ComparedPanel, "rows" | "co
           </svg>
         ))}
         {joined.map(({ from, to }) => <line key={to.row.id} className="source-kin" x1={pct(from.x)} y1={pct(y(from))} x2={pct(to.x)} y2={pct(y(to))} />)}
-        {drawn.map((mark, i) => {
-          const props = { x: mark.x, y: y(mark), color: publisherColor(mark.row.publisher), hollow: mark !== shown, at: mark === shown ? 1 : (i / drawn.length) * 0.6 };
+        {drawn.map((mark) => {
+          const props = { x: mark.x, y: y(mark), color: publisherColor(mark.row.publisher), hollow: mark !== shown };
           return isForecast(mark.row) ? <PlotDiamond key={mark.row.id} {...props} r={5.5} /> : <PlotDot key={mark.row.id} {...props} r={mark === shown ? 6 : 5} />;
         })}
       </Plot>
-    </ChartArrival>
+    </div>
   );
 }

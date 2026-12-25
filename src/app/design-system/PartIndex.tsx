@@ -12,7 +12,7 @@ export interface IndexGroup {
   parts: readonly { name: string; purpose: string }[];
 }
 
-/** Every part by name, with what it is for. Whole without scripts. */
+/** Every part by name. A search also reads what each is for, and then says it. Whole without scripts. */
 export function PartIndex({ groups }: { groups: readonly IndexGroup[] }) {
   const [query, setQuery] = useState("");
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -34,11 +34,11 @@ export function PartIndex({ groups }: { groups: readonly IndexGroup[] }) {
               {title}
             </Link>
           </h3>
-          <ul className="ds-parts">
+          <ul className="ds-parts" data-found={words.length > 0 ? "" : undefined}>
             {parts.map(({ name, purpose }) => (
               <li key={name}>
                 <Link href={`/design-system/${id}#${name}`}>{name}</Link>
-                <span>{purpose}</span>
+                {words.length > 0 ? <span>{purpose}</span> : null}
               </li>
             ))}
           </ul>

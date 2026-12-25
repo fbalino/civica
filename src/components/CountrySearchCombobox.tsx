@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -27,7 +28,7 @@ import {
 export interface CountrySearchOption {
   slug: string;
   name: string;
-  iso2: string | null;
+  iso2?: string | null;
   iso3?: string | null;
   capital?: string | null;
   /** Only the display label is required here — callers with a full
@@ -40,7 +41,9 @@ interface CountrySearchComboboxProps {
   /**
    * Explicit options. Omit to search the shared site-wide jurisdiction
    * directory, which is fetched once (lazily, on first use) and never
-   * serialized into the page. Pass a list only for a page-specific subset.
+   * serialized into the page. Pass a list only for a page-specific subset: a
+   * name and the last part of its address are enough, and the directory adds
+   * the flag, the capital, and the kind of place when it is there.
    */
   countries?: ReadonlyArray<CountrySearchOption>;
   /** Countries to leave out of the results (already chosen elsewhere). */
@@ -51,11 +54,29 @@ interface CountrySearchComboboxProps {
   ariaLabel?: string;
   countryPathPrefix?: string;
   hrefForCountry?: (country: CountrySearchOption) => string;
+  /** What to do with the choice, where it stays on this page: a map, a chart, or a table. Otherwise it opens the country. */
   onSelect?: (country: CountrySearchOption) => void;
   autoFocus?: boolean;
   className?: string;
   /** The field itself, for a page that returns the reader to it. */
   fieldRef?: RefObject<HTMLInputElement | null>;
+}
+
+/** The list opens over the field when there is more room there: under a map, the end of the window is near. */
+function useRoomForResults(ref: RefObject<HTMLElement | null>, open: boolean, count: number) {
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || !open) return;
+    const place = () => {
+      const { top, bottom } = root.getBoundingClientRect();
+      const below = (window.visualViewport?.height ?? window.innerHeight) - bottom;
+      const needed = root.querySelector<HTMLElement>(".country-search__results")?.offsetHeight ?? 0;
+      root.toggleAttribute("data-above", needed > below && top > below);
+    };
+    place();
+    window.visualViewport?.addEventListener("resize", place);
+    return () => window.visualViewport?.removeEventListener("resize", place);
+  }, [ref, open, count]);
 }
 
 export function CountrySearchCombobox({
@@ -80,12 +101,19 @@ export function CountrySearchCombobox({
   const [selectedIdx, setSelectedIdx] = useState(0);
   // The reader waits for the directory: to open the best match, after Enter, or only to see the list.
   const [waiting, setWaiting] = useState<"open" | "list" | null>(null);
-  const directory = useJurisdictionDirectory(
-    directoryScope,
-    explicitCountries === undefined,
-  );
-  const countries: ReadonlyArray<CountrySearchOption> =
-    explicitCountries ?? directory.countries;
+  const directory = useJurisdictionDirectory(explicitCountries ? "all" : directoryScope);
+  const countries = useMemo((): ReadonlyArray<CountrySearchOption> => {
+    if (!explicitCountries) return directory.countries;
+    const known = new Map(directory.countries.map((country) => [country.slug, country]));
+    return explicitCountries.map((country) => {
+      const entry = known.get(country.slug);
+      return entry
+        ? { ...country, iso2: country.iso2 ?? entry.iso2, iso3: country.iso3 ?? entry.iso3, capital: country.capital ?? entry.capital, status: country.status ?? entry.status }
+        : country;
+    });
+  }, [explicitCountries, directory.countries]);
+  // A list of the page's own answers at once, whatever becomes of the directory.
+  const status = explicitCountries ? "ready" : directory.status;
   const loadDirectory = directory.load;
 
   const filtered = useMemo(
@@ -102,12 +130,14 @@ export function CountrySearchCombobox({
   // always read the selection through the clamp so Enter acts on a real row.
   const activeIdx = clampSelectedIndex(selectedIdx, filtered.length);
   const listOpen = open && filtered.length > 0;
+  const rootRef = useRef<HTMLDivElement>(null);
+  useRoomForResults(rootRef, open, filtered.length);
   const asking = open && query.trim() !== "";
   // Without the directory an empty result is no answer: it has not come yet, or it failed.
-  const noMatches = asking && directory.status === "ready" && filtered.length === 0;
-  const failed = asking && directory.status === "failed";
+  const noMatches = asking && status === "ready" && filtered.length === 0;
+  const failed = asking && status === "failed";
   // After a failure Enter is not answered late: the reader has been told, and may have moved on.
-  if (waiting && directory.status === "failed") setWaiting(null);
+  if (waiting && status === "failed") setWaiting(null);
   const optionId = (index: number) => `${resultsId}-${index}`;
 
   useEffect(() => {
@@ -135,13 +165,13 @@ export function CountrySearchCombobox({
 
   const best = filtered[activeIdx];
   useEffect(() => {
-    if (!waiting || directory.status !== "ready") return;
+    if (!waiting || status !== "ready") return;
     const answer = setTimeout(() => {
       setWaiting(null);
       if (waiting === "open" && best) selectCountry(best);
     });
     return () => clearTimeout(answer);
-  }, [waiting, directory.status, best, selectCountry]);
+  }, [waiting, status, best, selectCountry]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
@@ -155,7 +185,7 @@ export function CountrySearchCombobox({
     } else if (event.key === "Enter" && listOpen) {
       event.preventDefault();
       selectCountry(filtered[activeIdx]);
-    } else if (event.key === "Enter" && query.trim() !== "" && directory.status !== "ready") {
+    } else if (event.key === "Enter" && query.trim() !== "" && status !== "ready") {
       event.preventDefault();
       setWaiting("open");
       directory.ask();
@@ -170,6 +200,7 @@ export function CountrySearchCombobox({
 
   return (
     <div
+      ref={rootRef}
       className={className ? `country-search ${className}` : "country-search"}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return;
@@ -271,7 +302,7 @@ export function CountrySearchCombobox({
               onClick={() => selectCountry(country)}
             >
               <span className="country-search__flag" aria-hidden="true">
-                <CountryFlag iso2={country.iso2} size={20} decorative />
+                <CountryFlag iso2={country.iso2 ?? null} size={20} decorative />
               </span>
               <span className="country-search__result-main">
                 <span className="country-search__result-name">

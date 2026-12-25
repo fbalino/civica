@@ -27,14 +27,12 @@ export const differs = (leaf: Leaf, facts: ReconciledFacts): boolean => {
 interface Reconciled {
   /** True when the figure shown is another publisher's than the Factbook. */
   byAnother: boolean;
-  /** The figure with its sources. Only when it is another publisher's. */
+  /** The figure in its unit, with its sources. Only when it is another publisher's. */
   figure: ReactNode;
-  /** What it counts, when the figure does not say. */
-  unit: string | null;
   /** "World Bank, 2025", and what the figure counts where publishers count differently. */
   by: string;
   /** A figure the Factbook itself prints, as the control that opens its sources. */
-  sourced: (value: string) => ReactNode;
+  sourced: (value: string, unit?: string | null) => ReactNode;
 }
 
 /** The value Civica shows for a fact the Factbook also prints. Null when Civica holds no other record of it. */
@@ -45,8 +43,8 @@ export function reconciledValue(leaf: Leaf, name: string, facts: ReconciledFacts
   if (!factKey || !output || !shown) return null;
   const number = factNumber({ ...shown, factKey });
   const source = factSourceRefOf(output, factKey);
-  const sourced = (value: string) => <SourceCard source={source} label={name} value={value} />;
-  if (number === null || shown.sourceId === FACTBOOK) return { byAnother: false, figure: null, unit: null, by: "", sourced };
+  const sourced = (value: string, unit?: string | null) => <SourceCard source={source} label={name} value={value} unit={unit} />;
+  if (number === null || shown.sourceId === FACTBOOK) return { byAnother: false, figure: null, by: "", sourced };
   const format = factFormat(factKey);
   const measured = growthMethodologyTooltip(shown.growthMethodology);
   const when = [shownWhen(output), shown.valueType === "projected" ? "forecast" : null].filter(Boolean).join(" ");
@@ -54,11 +52,10 @@ export function reconciledValue(leaf: Leaf, name: string, facts: ReconciledFacts
     byAnother: true,
     figure: (
       <>
-        {sourced(format.value(number))}
+        {sourced(format.value(number), format.unit)}
         {measured ? <InfoTip content={measured} label={`${name}, how this figure is measured`} /> : null}
       </>
     ),
-    unit: format.unit,
     by: [publisherWords(shown.sourceId).name, when, projectionBeside(shownProjection(output, factKey), shown.sourceId), shownBasis(output, factKey)].filter(Boolean).join(", "),
     sourced,
   };
@@ -93,7 +90,7 @@ export function AlsoShown({ factKey, label, facts }: { factKey: string; label: s
   const also = reconciledValue({ id: factKey, field: "", text: "", note: false, factKey }, label, facts);
   return also?.byAnother ? (
     <div className="almanac-note">
-      {label}: {also.figure} {also.unit} {also.by}
+      {label}: {also.figure} {also.by}
     </div>
   ) : null;
 }

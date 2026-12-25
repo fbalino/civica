@@ -100,6 +100,30 @@ test("every step opens inside the card, which stays in the window", async ({ pag
   expect(box.y + box.height).toBeLessThanOrEqual(620);
 });
 
+test("the records are drawn as soon as they are there, and the name and the way out stay above the steps", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await page.route(PANEL_REQUESTS, (route) => route.fulfill({ json: SAMPLES.differ.panel }));
+  await open(page);
+  await onRequest(page).click();
+  const dialog = page.getByRole("dialog", { name: "GDP on request" });
+  await dialog.locator(".chart-dot").first().waitFor({ state: "attached" });
+  const held = await dialog.locator(".chart-dot").evaluateAll((dots) => dots.filter((dot) => getComputedStyle(dot).opacity !== "1" || dot.getAnimations().length > 0).length);
+  expect(held, "dots still on their way").toBe(0);
+  await dialog.getByText("Every step", { exact: true }).click();
+  await expect(dialog.locator(".source-steps > li").first()).toBeInViewport();
+  /** What a reader sees, and a press reaches, in the middle of an element. */
+  const onTop = (name: string) => dialog.locator(name).evaluate((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  });
+  expect(await onTop(".popover__title")).toBe(true);
+  expect(await onTop('button[aria-label="Close"]')).toBe(true);
+  expect(await onTop("summary")).toBe(true);
+  await expect(dialog).not.toContainText(/CC-BY|US-PUBLIC|CC0-1/);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
 test("sweeping over a figure asks the server for nothing", async ({ page }) => {
   const asked: string[] = [];
   await page.route(PANEL_REQUESTS, async (route) => {

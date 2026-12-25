@@ -111,13 +111,31 @@ test("a text that fits its two lines offers nothing to open", async ({ page }) =
   expect(cut).toBe(0);
 });
 
-test("on a phone the docked strip starts on the sections of the page", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, "uruguay");
-  const strip = page.getByRole("navigation", { name: "Country sections" });
-  await expect(strip.getByRole("link", { name: "Government", exact: true })).not.toBeInViewport();
-  await page.locator(".answer-strip dt").nth(2).evaluate((question) => question.scrollIntoView({ block: "start" }));
-  await expect(strip.getByRole("link", { name: "Government", exact: true })).toBeInViewport();
+test("the name of the country and its three pages stay in the docked strip at every width", async ({ page }) => {
+  for (const path of ["saint-vincent-and-the-grenadines", "uruguay"]) {
+    await open(page, path);
+    const strip = page.getByRole("navigation", { name: "Country sections" });
+    for (const width of [360, 390, 640, 768, 960, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const section of ["power", "sources"]) {
+        const seen = await page.evaluate((id) => {
+          document.getElementById(id)!.scrollIntoView();
+          const room = document.documentElement.clientWidth;
+          const pages = [...document.querySelectorAll(".section-nav__pages a")].map((link) => link.getBoundingClientRect());
+          return {
+            within: pages.map(({ left, right }) => left >= 0 && right <= room),
+            apart: pages.slice(1).every(({ left }, i) => left >= pages[i].right),
+            below: document.getElementById(id)!.getBoundingClientRect().top - document.querySelector(".section-nav")!.getBoundingClientRect().bottom,
+          };
+        }, section);
+        expect(seen.within, `${path}, ${section} at ${width}px`).toEqual([true, true, true, true]);
+        expect(seen.apart, `${path}, ${section} at ${width}px`).toBe(true);
+        expect(seen.below, `${path}, ${section} at ${width}px`).toBeGreaterThanOrEqual(0);
+        // The sections slide along, so the one being read is always there.
+        await expect(strip.locator('[aria-current="location"]'), `${path} at ${width}px`).toBeInViewport({ ratio: 0.95 });
+      }
+    }
+  }
 });
 
 for (const theme of ["light", "dark"] as const) {

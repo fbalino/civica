@@ -11,6 +11,10 @@
     margin-top: 0;
   }
 
+  .ds-glance + .ds-section {
+    margin-top: var(--s-16);
+  }
+
   .ds-section > h2 {
     margin: 0 0 var(--s-4);
     font-size: var(--text-40);
@@ -76,7 +80,19 @@
     }
   }
 
-  .ds-parts,
+  .ds-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-6);
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-14);
+    line-height: var(--lead-text);
+    list-style: none;
+  }
+
+  /* What was found says what it is for. */
+  .ds-parts[data-found],
   .ds-pages > ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--context)), 1fr));
@@ -86,16 +102,97 @@
     list-style: none;
   }
 
-  .ds-parts > li {
+  .ds-parts[data-found] > li {
     display: grid;
     align-content: start;
     justify-items: start;
-    font-size: var(--text-14);
     line-height: var(--lead-small);
   }
 
   .ds-parts span {
     color: var(--ink-2);
+  }
+
+  /* The front page: what the system looks like, in four columns */
+  .ds-glance {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--s-8);
+  }
+
+  /* The name, the words, and the specimens of neighbors start on the same lines. */
+  .ds-glance__panel {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    align-content: start;
+    padding-top: var(--s-3);
+    border-top: var(--stroke) solid var(--ink-1);
+    font-size: var(--text-14);
+    line-height: var(--lead-small);
+  }
+
+  .ds-glance__panel p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .ds-glance__panel > h2 {
+    margin: 0 0 var(--s-1);
+    font-size: var(--text-22);
+  }
+
+  .ds-glance__panel > h2 + p {
+    margin-bottom: var(--s-6);
+    color: var(--ink-2);
+  }
+
+  .ds-ribbons,
+  .ds-glance__parts {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    margin: 0;
+  }
+
+  .ds-ribbons {
+    gap: var(--s-2);
+  }
+
+  .ds-ribbons dt,
+  .ds-glance__panel .ds-glance__note {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .ds-ribbons dd {
+    display: flex;
+    height: var(--s-6);
+    margin: 0;
+    border: var(--hair) solid var(--rule-hair);
+  }
+
+  .ds-ribbons i {
+    flex: 1;
+    background: var(--sample);
+  }
+
+  .ds-glance__panel .ds-glance__letters {
+    font-size: var(--text-88);
+    font-weight: var(--weight-head);
+    line-height: 1;
+    letter-spacing: var(--track-head);
+  }
+
+  .ds-glance__panel .ds-glance__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    margin-top: var(--s-4);
+    font-size: var(--text-18);
+    line-height: var(--lead-head);
   }
 
   .ds-pages {
@@ -199,6 +296,11 @@
     line-height: var(--lead-small);
   }
 
+  .ds-open-card__name {
+    margin: 0 0 var(--s-2);
+    font-weight: var(--weight-head);
+  }
+
   .ds-states {
     display: grid;
     gap: var(--s-4);
@@ -271,9 +373,33 @@
     background: var(--mark);
   }
 
+  @media (max-width: 1200px) {
+    .ds-glance {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ds-glance__panel {
+      padding-bottom: var(--s-10);
+    }
+  }
+
   @media (max-width: 768px) {
     .ds-entry,
     .ds-family {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ds-family {
+      row-gap: var(--s-2);
+    }
+
+    .ds-parts {
+      row-gap: var(--s-2);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ds-glance {
       grid-template-columns: minmax(0, 1fr);
     }
   }

@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { SourceKey, SourceLanes, unusedValue } from "@/components/charts/sources";
 import { Button } from "@/components/editorial/Button";
 import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
-import { sourceRightsDisclosure } from "@/lib/data/sources";
+import { sourceRightsDisclosure, sourceTermsInWords } from "@/lib/data/sources";
 import { RecordHistory } from "./RecordHistory";
 import { SourceSteps } from "./SourceSteps";
 import type { FactSourcePanelState } from "./useFactSourcePanel";
@@ -19,9 +19,9 @@ export const METHOD_RULES = `${METHOD_PAGE}#how-civica-chooses`;
 const FIGURE = 24;
 
 export interface SourceCardBodyProps {
-  label: string;
   /** The figure as the page prints it. It heads the card before anything has loaded. */
   value: string;
+  unit?: string | null;
   /** The year or month it is for. */
   when: string | null;
   state: FactSourcePanelState;
@@ -30,21 +30,21 @@ export interface SourceCardBodyProps {
   onRetry: () => void;
 }
 
-/** What a source card says, in reading order. It fetches nothing itself, so any state can be shown. */
-export function SourceCardBody({ label, value, when, state, outdated = false, onRetry }: SourceCardBodyProps) {
+/** What a source card says under its name, in reading order. It fetches nothing itself, so any state can be shown. */
+export function SourceCardBody({ value, unit = null, when, state, outdated = false, onRetry }: SourceCardBodyProps) {
   const panel = state.status === "ready" ? state.panel : null;
   const shown = panel?.rows.find((row) => row.role === "shown");
   // The record prints the figure in full where the page may have shortened it.
   // Words keep the page's own capitals, so the headline does not change under the reader.
   const figure = shown && !outdated && shown.display.toLowerCase() !== value.toLowerCase() ? shown.display : value;
+  const measured = shown && !outdated ? panel?.comparison.unit : unit;
   const said = shown && !outdated ? (shown.year === null ? null : shown.when) : when;
   const date = said === null || figure.length > FIGURE ? said : said.startsWith("forecast") ? said : `in ${said}`;
   return (
     <div className="source-card" aria-busy={state.status === "loading"}>
-      <p className="source-card__title">{label}</p>
       <p className="source-card__figure" data-long={figure.length > FIGURE ? "" : undefined}>
         <b>{panel && !shown ? "No value" : figure}</b>
-        {shown && panel?.comparison.unit ? <span> {panel.comparison.unit}</span> : null}
+        {measured && !(panel && !shown) ? <span> {measured}</span> : null}
         {date && !(panel && !shown) ? <> <span className="source-card__quiet source-card__date">{date}</span></> : null}
       </p>
       {state.status === "loading" ? (
@@ -152,7 +152,7 @@ function EveryStep({ panel }: { panel: FactSourcePanel }) {
         // The steps are longer than the card: bring the first one to its top.
         const scroller = details.open ? details.closest("[data-scroller]") : null;
         scroller?.scrollBy({
-          top: details.getBoundingClientRect().top - scroller.getBoundingClientRect().top - parseFloat(getComputedStyle(scroller).paddingTop),
+          top: details.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         });
       }}
@@ -161,18 +161,21 @@ function EveryStep({ panel }: { panel: FactSourcePanel }) {
       <SourceSteps steps={panel.comparison.steps} />
       <h2>Editions and terms</h2>
       <ul className="source-card__quiet">
-        {panel.rows.map((row) => (
-          <li key={row.id}>
-            {row.publisher}
-            {row.edition ? `, ${row.edition}` : null}
-            {row.fileUrl ? (
-              <>
-                , <a href={row.fileUrl}>data file</a>
-              </>
-            ) : null}
-            . {sourceRightsDisclosure(row.sourceId).license}.
-          </li>
-        ))}
+        {panel.rows.map((row) => {
+          const rights = sourceRightsDisclosure(row.sourceId);
+          return (
+            <li key={row.id}>
+              {row.publisher}
+              {row.edition ? `, ${row.edition}` : null}
+              {row.fileUrl ? (
+                <>
+                  , <a href={row.fileUrl}>data file</a>
+                </>
+              ) : null}
+              . <a href={rights.termsUrl}>{sourceTermsInWords(rights)}</a>.
+            </li>
+          );
+        })}
       </ul>
       {open && panel.canonicalId ? <RecordHistory recordId={panel.canonicalId} /> : null}
     </details>

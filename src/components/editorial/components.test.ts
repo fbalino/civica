@@ -1,6 +1,7 @@
 /** What the shared components send in the server's HTML. Keys and focus are in e2e/components.spec.ts. */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -64,6 +65,13 @@ test("the chosen row is brought up from below the ones in sight, and marked as s
   const html = table({ sort: { by: "people", direction: "descending" }, limit: { rows: 1, noun: "places", keep: true }, selected: "Tamm" });
   assert.equal(html.match(/data-later/g)?.length, 1);
   assert.match(html, /<tr data-row="Tamm" data-apart=""[^>]*aria-current="true"/);
+});
+
+test("a table of countries can be searched, whole without scripts", () => {
+  const element = DataTable({ caption: "Places", columns, rows, rowKey: ({ name }) => name, limit: { rows: 1, noun: "places", keep: true }, findCountry: true });
+  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: {} as never }, element));
+  assert.match(html, /role="combobox"[^>]*aria-label="Find a country: Places"/);
+  assert.equal(rowNames(html).length, 3);
 });
 
 test("a stacked table keeps its meaning and carries the label of every cell", () => {

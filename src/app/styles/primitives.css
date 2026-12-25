@@ -159,6 +159,12 @@
   background: var(--surface-raised);
 }
 
+.country-search[data-above] > .country-search__results,
+.country-search[data-above] > [role="status"] > .country-search__results {
+  top: auto;
+  bottom: calc(100% + var(--s-1));
+}
+
 /* The header's panel grows around its results, so nothing hangs over its lower edge. */
 .header-panel .country-search__results {
   position: static;

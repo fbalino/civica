@@ -138,12 +138,12 @@ function measureSpread(records: readonly SourceRecord[], factKey: string): FactS
   const found = { year: shown.year, count: values.length };
   const percent = share === null ? null : share * 100;
   // Rounding decides: a gap that prints as zero is not a difference.
-  const amount =
+  const printed =
     format.gap === "share" && percent !== null
       ? `${percent < 0.05 ? "0" : percent.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
-      : `${format.value(format.round(gap)).replace(/%$/, "")}${format.gapUnit}`;
-  if (!/[1-9]/.test(amount)) return { kind: "same", ...none, ...found };
-  return { kind: "apart", amount, share, ...found };
+      : format.value(format.round(gap)).replace(/%$/, "");
+  if (!/[1-9]/.test(printed)) return { kind: "same", ...none, ...found };
+  return { kind: "apart", amount: format.gap === "share" ? printed : `${printed}${format.gapUnit}`, share, ...found };
 }
 
 const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];

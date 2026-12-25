@@ -1,4 +1,5 @@
 /** EXP-033 — Reading a country on the world map, and going on from it. */
+import { chooseCountry } from "./harness/country-search";
 import {
   needsRecords,
   test,
@@ -29,20 +30,24 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await expect(page.getByRole("heading", { level: 1, name: "World map" })).toBeVisible();
       const map = page.locator("#atlas-map");
       const reading = map.locator(".world-reading");
-      const finder = map.getByRole("combobox", { name: "Find a country" });
+      const finder = map.getByRole("combobox", { name: "Find a country on the map" });
       await waitForReactHydration(finder);
 
-      // A press on a country, a choice from the list, and the keyboard all
+      // A press on a country, a choice in the search, and the keyboard all
       // lead to the same reading.
       const brazil = map.locator('use[data-place="BRA"]').first();
       await brazil.scrollIntoViewIfNeeded();
       const box = await brazil.boundingBox();
       if (!box) throw new Error("Brazil is missing from the visible Atlas map.");
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      await expect(finder).toHaveValue("BRA");
       await expect(reading.locator(".world-reading__name")).toHaveText("Brazil");
 
-      await finder.selectOption("FRA");
+      // What was chosen can be let go, and the reader is back at the search.
+      await map.getByRole("button", { name: "Clear Brazil" }).click();
+      await expect(reading.locator(".world-reading__name")).toHaveCount(0);
+      await expect(finder).toBeFocused();
+
+      await chooseCountry(map, "Find a country on the map", "France");
       await expect(reading.locator(".world-reading__name")).toHaveText("France");
       await expect(reading).toContainText("Capital");
 
@@ -58,11 +63,11 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await expect(map.locator(".world-frame")).toHaveAttribute("data-view", "europe");
 
       // A state too small to see in this view opens the one it belongs to.
-      await finder.selectOption("NRU");
+      await chooseCountry(map, "Find a country on the map", "Nauru");
       await expect(map.locator(".world-frame")).toHaveAttribute("data-view", "oceania");
 
       // From the reading to the comparison, and to the country.
-      await finder.selectOption("FRA");
+      await chooseCountry(map, "Find a country on the map", "France");
       await expect(reading.getByRole("link", { name: "Open France" })).toHaveAttribute("href", "/country/france");
       const compare = reading.getByRole("link", { name: "Compare" });
       await compare.focus();

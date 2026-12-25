@@ -180,6 +180,17 @@ export function sourceRightsDisclosure(sourceId: string): SourceRightsDisclosure
   return VERIFIED_SOURCE_RIGHTS[sourceId] ?? PENDING_SOURCE_RIGHTS;
 }
 
+const LICENSE_NAMES: Readonly<Record<string, string>> = {
+  "US-PUBLIC-DOMAIN": "Public domain",
+  "CC0-1.0": "CC0",
+  "CC-BY-4.0": "CC BY 4.0",
+};
+
+/** The terms in a reader's words, the same wherever they are printed. The rights record behind them is on /licensing. */
+export function sourceTermsInWords({ license, reviewStatus }: SourceRightsDisclosure): string {
+  return reviewStatus === "pending" ? "Publisher’s own terms, review pending" : (LICENSE_NAMES[license] ?? license);
+}
+
 export type SourcePresentationState =
   | "live"
   | "frozen"

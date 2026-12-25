@@ -27,17 +27,15 @@ import { capital } from "@/lib/text/case";
 import { noteOfSource, type Cite, type NoteKey } from "./notes";
 
 /** The figures the record opens with, in reading order. Their names come from `factTitle`. */
-const FIGURES: readonly (readonly [key: string, unit?: string])[] = [
-  ["population_total"],
-  ["area_total_km2", "km²"],
-  ["gdp_per_capita_usd"],
-  ["life_expectancy_years", "years"],
-  ["urbanization_rate"],
-  ["unemployment_rate_pct"],
-  ["world_bank_income_group"],
+export const RECORD_FACT_KEYS: readonly string[] = [
+  "population_total",
+  "area_total_km2",
+  "gdp_per_capita_usd",
+  "life_expectancy_years",
+  "urbanization_rate",
+  "unemployment_rate_pct",
+  "world_bank_income_group",
 ];
-
-export const RECORD_FACT_KEYS: readonly string[] = FIGURES.map(([key]) => key);
 
 /**
  * "World Bank, 2025, in current international dollars", or "IMF, forecast for
@@ -83,7 +81,7 @@ export function recordSection({ name, iso2, iso3, official, status, government, 
         <>
           {sentence.text.slice(0, sentence.text.indexOf(people))}
           <span className="country-record__figure">
-            <SourceCard source={factSourceRefOf(facts.population_total, "population_total")} label="Population" value={people} href={compared.has("population_total") ? `#${comparisonId("population_total")}` : undefined} />
+            <SourceCard source={factSourceRefOf(facts.population_total, "population_total")} label="Population" value={people} mark={!panels.has("population_total")} href={compared.has("population_total") ? `#${comparisonId("population_total")}` : undefined} />
             {marked(noteOfSource(population.sourceId))}
           </span>
           {sentence.text.slice(sentence.text.indexOf(people) + people.length)}
@@ -141,7 +139,7 @@ export function recordSection({ name, iso2, iso3, official, status, government, 
     ...regimeRow(),
     ...(independence ? [{ term: "Independence", value: <>{capital(daysAsHere(firstClause(independence)))}{marked("cia")}</> }] : []),
     ...(pictures.bounds || pictures.mapImages.length + pictures.photos.length > 0 ? [{ term: "Maps and photos", value: <CountryPictures name={name} {...pictures} /> }] : []),
-    ...FIGURES.flatMap(([key, unit]): DefinitionRow[] => {
+    ...RECORD_FACT_KEYS.flatMap((key): DefinitionRow[] => {
       const term = factTitle(key);
       const output = facts[key];
       const panel = panels.get(key);
@@ -154,7 +152,7 @@ export function recordSection({ name, iso2, iso3, official, status, government, 
           term,
           value: (
             <>
-              <SourceCard source={factSourceRefOf(output, key)} label={term} value={shown.display} href={href} />{unit ? `\u00a0${unit}` : null} <span className="country-record__when">{saidBy(shown)}</span>
+              <SourceCard source={factSourceRefOf(output, key)} label={term} value={shown.display} unit={panel.comparison.unit} mark={false} href={href} /> <span className="country-record__when">{saidBy(shown)}</span>
               {marked(noteOfSource(output.canonical.sourceId))}
             </>
           ),

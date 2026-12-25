@@ -159,9 +159,8 @@
     margin-top: var(--s-3);
   }
 
-  .chart-scatter__controls > label {
-    font-size: var(--text-13);
-    color: var(--ink-1);
+  .chart-scatter__controls > .country-search {
+    flex: 0 1 var(--context);
   }
 
   .chart-scatter__controls > .chart-legend {

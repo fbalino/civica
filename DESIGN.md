@@ -89,12 +89,12 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 | Document with sections | `<MethodologyLayout header facts items>`: the title over the page, contents on the left, text on the right | `/methodology/*`, `/privacy`, `/about`, `/api-docs`, `/blog/[slug]` |
 | One form | `<PageHeader>`, then `.form-page`: the form, and what to know beside it (`src/app/styles/routes/forms.css`) | `/contact`, `/report-data-issue` |
 | Long page read by section | `<PageHeader>` and `<SectionNav>` | `/glossary`, `/design-system/*` |
-| Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked, with the country's mark and name; on the first page also its sections), then `.page`. The first page: `<AnswerStrip>` (who governs, last change at the top, who controls the legislature, next election), the record, then one `<CountrySection>` for each entry of `COUNTRY_SECTIONS` | `/country/[slug]` and its tabs |
+| Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked: the country's name and its three pages always in sight, then the sections of the first page, which alone slide; two lines of one strip below 960px), then `.page`. The first page: `<AnswerStrip>` (who governs, last change at the top, who controls the legislature, next election), the record, then one `<CountrySection>` for each entry of `COUNTRY_SECTIONS` | `/country/[slug]` and its tabs |
 | Only prose | `<EditorialPage>` | |
 
 - A long document shows what each section says and folds the rest: `fold` on `<MarkdownContent>`, `<ReadOn>` in a page, `<Disclosure>` for one item of a list. Every word stays in the page, a link into a fold opens it, and nothing a reader must know (a limit, a disclosure, a state) is folded away.
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
-- The header scrolls away, and one strip at most is docked. A page that docks another bar sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
+- The header scrolls away, and one strip at most is docked. A page that docks another bar, or a strip of another height, sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
 - Contents that stand beside a long text or its sections come back on a phone as a `<PlaceBar>`: the name of the place, and a sheet of the others.
 - Breakpoints are 480, 640, 768, 960, 1200, and 1280px, or the 1px complement. Use a container query when the switch depends on the component.
 - Large type steps down on a phone by itself. Controls a finger uses are at least 44px.
@@ -127,7 +127,7 @@ Contracts that a part's entry on `/design-system` does not show:
 - **Dates and numbers**: `formatPublicDate` and `formatPublicNumber` in `src/lib/i18n/presentation.ts`. Dates are UTC, and clock times say so.
 - **Color in charts**: a country chart is never black and grey. Amounts take `CHART_AMOUNT`, publishers `publisherColor()`, branches `BRANCH_COLORS`, parties their slot, and the country being read `CHART_SELECTED`. Ink is for words, rules, and majority lines.
 - **Parts no page uses yet** are listed under `waiting` in `scripts/dead-code-baseline.json` with the page they are for.
-- **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong.
+- **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong. On a map or a chart `onSelect` shows the choice in place; over a long table of countries it is `findCountry` on `DataTable`. A `Select` of countries only filters among other filters, or stands in a form that works without scripts.
 - **The header's links** live in `src/components/exploreNavItems.ts`, `src/components/indexNavItems.ts`, `src/components/methodologyNavItems.ts`, and `src/components/editorialNavItems.ts`, read by the wide bar and the phone menu alike.
 - **The almanac**: `src/lib/almanac/build.ts` puts every stored value in exactly one row, and `src/lib/almanac/plan.ts` says which subject a heading goes under.
 - **Charts**: import from `@/components/charts` or one of its families, which load their own styles. The headline states the finding, and the source stands with the figure.

@@ -16,9 +16,11 @@ import { regimeLayer } from "@/components/charts/world/layers";
 import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
 import { SectionNav } from "@/components/SectionNav";
 import { regimeMark } from "@/lib/country/regime-mark";
+import { COUNTRY_SECTIONS } from "@/lib/country/sections";
 import { AnswerStrip } from "./AnswerStrip";
 import { CountryDirectory } from "./CountryDirectory";
 import { CountryMasthead } from "./CountryMasthead";
+import { CountryTabBar } from "./CountryTabBar";
 import { filedUnder } from "./LetterPicker";
 import { StatPair } from "./StatPair";
 
@@ -107,10 +109,23 @@ test("every tile is a link that says the state and its class", () => {
   assert.ok(order.indexOf("Liberal democracy") < order.indexOf("URYUruguay, Liberal democracy"), "a state is read after the name of its class");
 });
 
-test("a strip of sections marks one as current and can lead back to the top", () => {
-  const nav = render(h(SectionNav, { items: [{ id: "a", label: "A" }, { id: "b", label: "B" }], lead: "Uruguay" }));
-  assert.deepEqual(nav.querySelectorAll("a").map((link) => link.getAttribute("href")), ["#main-content", "#a", "#b"]);
+test("a strip of sections marks one as current", () => {
+  const nav = render(h(SectionNav, { items: [{ id: "a", label: "A" }, { id: "b", label: "B" }] }));
+  assert.deepEqual(nav.querySelectorAll("a").map((link) => link.getAttribute("href")), ["#a", "#b"]);
   assert.equal(nav.querySelectorAll("[aria-current='location']").length, 1);
+});
+
+test("the name of a country and its three pages stand outside the part of the strip that slides", () => {
+  const strip = (pathname: string) => parse(renderToStaticMarkup(h(PathnameContext.Provider, { value: pathname }, h(CountryTabBar, { slug: "ardenia", name: "Ardenia" }))));
+  const hrefs = (page: ReturnType<typeof strip>, list: string) => page.querySelectorAll(`${list} a`).map((link) => link.getAttribute("href"));
+  const pages = ["#main-content", "/country/ardenia", "/country/ardenia/civica-data", "/country/ardenia/constitution"];
+  const first = strip("/country/ardenia");
+  assert.deepEqual(hrefs(first, ".section-nav__pages"), pages);
+  assert.deepEqual(hrefs(first, ".section-nav__track"), COUNTRY_SECTIONS.map(({ id }) => `#${id}`));
+  const other = strip("/country/ardenia/constitution");
+  assert.deepEqual(hrefs(other, ".section-nav__pages"), pages);
+  assert.equal(other.querySelector(".section-nav__track"), null, "another page has no sections of the first one");
+  assert.equal(other.querySelector("[aria-current='page']")?.textContent, "Constitution");
 });
 
 test("the masthead's GDP says its year and whose dollars it is in", () => {

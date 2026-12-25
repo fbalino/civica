@@ -99,7 +99,7 @@ export const controls: RegistryGroup = {
       name: "CountrySearchCombobox",
       file: "src/components/CountrySearchCombobox.tsx",
       purpose: "Every search for a country.",
-      rule: "Searches the shared directory unless it is given countries. Focus stays in the field while arrow keys move through the results; a search that finds nothing says so.",
+      rule: "Wherever a reader looks for one country, on a page, over a map, a chart, or a long table. It opens the country, or with onSelect shows it in place; then the page names the choice and offers to clear it. It searches the shared directory unless it is given countries. The list opens upwards near the end of the window. A Select of countries is only for a form that must work without scripts, or for one filter among others. Focus stays in the field while arrow keys move through the results; a search that finds nothing says so.",
       examples: [{ state: "Three countries to choose from", show: <CountrySearchCombobox countries={PLACES} ariaLabel="Example country search" placeholder="Try “kenya”" /> }],
     },
     {

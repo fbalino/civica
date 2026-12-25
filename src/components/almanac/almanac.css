@@ -165,6 +165,12 @@
     line-height: var(--lead-snug);
   }
 
+  /* The number is what a reader looks for; its unit stands by it, smaller. */
+  .almanac-lead .source-figure__unit {
+    font-size: var(--text-16);
+    font-weight: var(--weight-label);
+  }
+
   .almanac-mates {
     margin-top: var(--s-2);
     font-size: var(--text-14);
@@ -211,6 +217,11 @@
     font-size: var(--text-22);
     font-weight: var(--weight-head);
     letter-spacing: var(--track-sub);
+  }
+
+  .almanac-ledes .source-figure__unit {
+    font-size: var(--text-14);
+    font-weight: var(--weight-text);
   }
 
   .almanac .almanac-within {

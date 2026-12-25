@@ -411,14 +411,8 @@
   /* ── Reading one country ───────────────────────────────────────────── */
   .world-finder {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-1) var(--s-2);
-  }
-
-  .world-finder > select {
-    min-width: 0;
-    max-width: 100%;
+    gap: var(--s-2);
   }
 
   .world-reading {
@@ -691,10 +685,6 @@
       grid-template-columns: var(--world-side) minmax(0, 1fr);
       gap: var(--s-8);
       min-height: 8rem;
-    }
-
-    .world[data-band] .world-finder > * {
-      width: 100%;
     }
 
     .world[data-band] .world-reading {

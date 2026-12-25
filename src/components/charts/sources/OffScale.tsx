@@ -19,7 +19,7 @@ export function OffScale({ panel }: { panel: Pick<ComparedPanel, "rows" | "compa
             <li key={row.id}>
               <SourceKey publisher={row.publisher} role={row.role} forecast={row.isProjected} />
               <span>{row.publisher}</span>
-              {value === null ? null : <b>{value}</b>}
+              {value === null ? null : <b>{value}{row.role !== "not_used" && row.number !== null && panel.comparison.unit ? ` ${panel.comparison.unit}` : null}</b>}
               <span className="source-off__why">
                 {[row.year === null ? null : capital(row.when), row.role === "not_used" ? "Not used" : null, row.remark].filter(Boolean).join(". ")}.
               </span>

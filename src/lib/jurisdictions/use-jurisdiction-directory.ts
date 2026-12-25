@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import type { JurisdictionDirectoryAsset } from "./directory-asset";
 import { JURISDICTION_DIRECTORY_ASSET_PATH } from "./directory-asset.generated";
 import { readerName } from "./reader-names";
@@ -118,23 +118,16 @@ function askForDirectory() {
 
 /**
  * Read the shared directory. `load` fetches it ahead of use; `ask` is for a
- * reader who is waiting for it. When `enabled` is false the hook returns an empty
- * list and never fetches (callers that pass their own country list).
+ * reader who is waiting for it.
  */
-export function useJurisdictionDirectory(
-  scope: DirectoryScope,
-  enabled: boolean,
-): {
+export function useJurisdictionDirectory(scope: DirectoryScope): {
   countries: ReadonlyArray<DirectoryCountry>;
   status: DirectoryStatus;
   load: () => void;
   ask: () => void;
 } {
   const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const load = useCallback(() => {
-    if (enabled) void loadJurisdictionDirectory();
-  }, [enabled]);
-  return enabled
-    ? { countries: current[scope], status: current.status, load, ask: askForDirectory }
-    : { countries: EMPTY, status: "ready", load, ask: load };
+  return { countries: current[scope], status: current.status, load, ask: askForDirectory };
 }
+
+const load = () => void loadJurisdictionDirectory();
