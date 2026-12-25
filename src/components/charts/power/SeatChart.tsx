@@ -166,5 +166,7 @@ const RADIUS = 0.42;
 type Seat = Seating["seats"][number];
 /** A line too short to see, whose round ends make it a dot. */
 const seatDot = ({ x, y }: Seat) => `M${x} ${y}h.01`;
-/** The same dot as an outline. */
-const openSeat = ({ x, y }: Seat) => `M${round2(x - RADIUS)} ${y}a${RADIUS} ${RADIUS} 0 1 0 ${2 * RADIUS} 0a${RADIUS} ${RADIUS} 0 1 0 ${-2 * RADIUS} 0`;
+/** ".42": a chamber can have 3,000 open seats, and each is written out. */
+const SHORT = `${RADIUS}`.slice(1);
+/** The same dot as an outline: one arc from its top almost back to it. */
+const openSeat = ({ x, y }: Seat) => `M${x} ${round2(y - RADIUS)}a${SHORT}${SHORT} 0 1 0 .01 0z`;

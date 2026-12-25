@@ -48,7 +48,7 @@ test("seats stand where the layout puts them, from the largest party at the left
   const html = render(h(SeatChart, { ...text, form: "grid", chambers: [senate] }));
   // Three rows, filled column by column: the 16th seat opens the sixth column and the first empty one follows it.
   assert.match(html, /<g class="seat-bloc" data-mark="fa"[^>]*>.*?<path[^>]* d="M0\.5 0\.5h\.01M0\.5 1\.5h\.01M0\.5 2\.5h\.01M1\.5 0\.5h\.01[^"]*M5\.5 0\.5h\.01"/);
-  assert.match(html, /<path class="seat-bloc seat-bloc--open" data-mark="no-party-reported"[^>]* d="M5\.08 1\.5a0\.42 0\.42 0 1 0 0\.84 0/);
+  assert.match(html, /<path class="seat-bloc seat-bloc--open" data-mark="no-party-reported"[^>]* d="M5\.5 1\.08a\.42\.42 0 1 0 \.01 0z/);
   // The line steps round the 16th seat, the last one a majority needs.
   assert.match(html, /<path class="seat-majority" d="M6 -0\.55V1H5V3"/);
 });
