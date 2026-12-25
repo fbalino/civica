@@ -115,13 +115,6 @@ const CURATED: Record<string, CountryGallery> = {
   },
 };
 
-/** Wikimedia file URL via the FilePath redirector — survives hash schema
- *  changes and works for any valid Commons filename. */
-export function wikimediaUrl(file: string, width = 1200): string {
-  const safe = encodeURIComponent(file).replace(/'/g, "%27");
-  return `https://commons.wikimedia.org/wiki/Special:FilePath/${safe}?width=${width}`;
-}
-
 export function getCountryGallery(
   identity:
     | string

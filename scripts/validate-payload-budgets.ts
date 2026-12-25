@@ -7,7 +7,7 @@
  *     page built without one is smaller, so the check is only strict on a
  *     pull request's Vercel preview. A production build reports without
  *     failing. Pages rendered on demand (country tabs, constitutions) are not
- *     measured here.
+ *     measured here, but the scripts of the country tabs are.
  *
  *   npm run validate:payload-budgets -- --base-url=http://localhost:3000
  *     Requests every budgeted page, including the on-demand ones, from a
@@ -20,10 +20,12 @@ import {
   PAYLOAD_BUDGET_VERSION,
   payloadBudgetBlocksBuild,
   payloadBudgetErrors,
+  SCRIPT_BUDGETS,
+  scriptBudgetErrors,
   unmeasuredPayloadsBlockBuild,
   type PayloadMeasurement,
 } from "@/lib/platform/payload-budget";
-import { measureBuildDirectory } from "@/lib/platform/payload-files";
+import { measureBuildDirectory, measurePageScripts } from "@/lib/platform/payload-files";
 
 const BUILD_DIRECTORY = ".next";
 
@@ -80,7 +82,18 @@ async function main() {
       console.log(`${route}\thtml ${html}\trsc ${rsc}`);
     }
   }
-  const errors = payloadBudgetErrors(measurements);
+  const scripts = baseUrl ? [] : SCRIPT_BUDGETS.map(({ page }) => ({ page, bytes: measurePageScripts(BUILD_DIRECTORY, page) }));
+  const unlisted = scripts.filter(({ bytes }) => bytes === null).map(({ page }) => page);
+  if (unlisted.length > 0) {
+    const message = `NOT MEASURED: the build does not say which scripts these pages load: ${unlisted.join(", ")}`;
+    if (unmeasuredPayloadsBlockBuild(process.env)) throw new Error(message);
+    console.warn(message);
+  }
+  const scriptSizes = scripts.flatMap(({ page, bytes }) => (bytes === null ? [] : [{ page, bytes }]));
+  if (process.argv.includes("--print")) {
+    for (const { page, bytes } of scriptSizes) console.log(`${page}\tscripts ${bytes}`);
+  }
+  const errors = [...payloadBudgetErrors(measurements), ...scriptBudgetErrors(scriptSizes)];
   if (errors.length > 0) {
     const message = `Payload budget exceeded:\n${errors.map((error) => `- ${error}`).join("\n")}`;
     if (payloadBudgetBlocksBuild(process.env)) throw new Error(message);
@@ -88,7 +101,7 @@ async function main() {
     return;
   }
   console.log(
-    `${PAYLOAD_BUDGET_VERSION}: ${measurements.length} pages are within their HTML and RSC limits.`,
+    `${PAYLOAD_BUDGET_VERSION}: ${measurements.length} pages are within their HTML and RSC limits, and ${scriptSizes.length} within their script limits.`,
   );
 }
 

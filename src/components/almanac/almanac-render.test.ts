@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sample from "@/app/design-system/registry/fixtures/almanac.json";
 import { buildAlmanac, leavesInOrder } from "@/lib/almanac/build";
 import { findFacts, type FactPlace } from "@/lib/almanac/find";
+import { COUNTRY_SECTIONS } from "@/lib/country/sections";
 import { Almanac } from "./Almanac";
 import { ThumbIndex } from "./ThumbIndex";
 
@@ -22,6 +23,12 @@ test("the server's page holds every value once, at its own anchor", () => {
   const expected = subjects.flatMap(leavesInOrder).map(({ id }) => id);
   assert.deepEqual(page.querySelectorAll("[data-fact]").map(({ id }) => id).sort(), [...expected].sort());
   assert.equal(new Set(ids).size, ids.length, "two elements share an anchor");
+});
+
+test("no subject is a region under the same name as a part of the country's page", () => {
+  const regions = page.querySelectorAll(".almanac-subject").map((subject) => subject.getAttribute("aria-label")!);
+  assert.ok(regions.includes("Almanac: Government"), regions.join(", "));
+  assert.equal(new Set([...regions, ...COUNTRY_SECTIONS.map(({ label }) => label)]).size, regions.length + COUNTRY_SECTIONS.length);
 });
 
 test("old links to a section or a heading still lead somewhere", () => {

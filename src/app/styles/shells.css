@@ -221,7 +221,7 @@
   outline-offset: calc(-1 * var(--stroke));
 }
 
-/* A country's strip ends in a button, which stays put while the links slide. */
+/* A country's strip ends in what to do with it, which stays put while the links slide. */
 .section-nav--country {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -244,6 +244,11 @@
 .section-nav__within {
   padding-inline-start: var(--s-6);
   background: linear-gradient(var(--rule-mid), var(--rule-mid)) no-repeat left center / var(--hair) var(--s-4);
+}
+
+.section-nav__tools {
+  display: flex;
+  gap: var(--s-6);
 }
 
 .section-nav__tool {
@@ -274,13 +279,17 @@
 
 /* The icon alone, named for a screen reader, on a phone. Without scripts it could do nothing. */
 @media (max-width: 767px) {
+  .section-nav__tools {
+    gap: var(--s-1);
+  }
+
   .section-nav__tool > span {
     display: none;
   }
 }
 
 @media (scripting: none) {
-  .section-nav__tool {
+  button.section-nav__tool {
     display: none;
   }
 }

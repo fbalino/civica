@@ -361,6 +361,10 @@
      "purpose": "The three pages of a country."
     },
     {
+     "name": "AskCivica",
+     "purpose": "Questions about one country, answered from what Civica has on record."
+    },
+    {
      "name": "CountrySection",
      "purpose": "One part of a country's page, under a heavy rule and a large title."
     },
@@ -736,6 +740,21 @@
     }
    ],
    "figure": true
+  },
+  "AskCivica": {
+   "props": [
+    {
+     "name": "slug",
+     "type": "string",
+     "required": true,
+     "note": "The country it answers about, and its name."
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": true
+    }
+   ]
   },
   "BarCell": {
    "props": [
@@ -1403,7 +1422,7 @@
      "name": "ask",
      "type": "boolean",
      "default": "false",
-     "note": "A button that opens `CivicaAIDrawer`. Only where the page has one."
+     "note": "A button that opens `AskCivica`. Only where the page has one."
     }
    ]
   },
@@ -3433,7 +3452,7 @@
      "name": "children",
      "type": "ReactNode",
      "required": true,
-     "note": "Pressing anything in it marked `data-close` closes the sheet."
+     "note": "Pressing anything in it marked `data-close` closes the sheet. The focus starts on the close button, or on what is marked `data-first-focus`."
     }
    ]
   },

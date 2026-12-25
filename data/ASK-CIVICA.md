@@ -31,7 +31,7 @@ The request is sent from Civica's server to Anthropic's Messages API to obtain t
 
 `ASK_CIVICA_PROMPT_VERSION` is a content hash of the checked-in static system prompt. The configured model identifier is `claude-sonnet-4-6`. A prompt or model/provider change requires a new checked version and this document's review; it is not silently folded into historical operations.
 
-If the model key is absent, the country evidence cannot be read, or the provider fails, the feature returns a fixed unavailable message. It does not fall back to a different provider, stale chat history, broader web knowledge, or a cached answer. Failures produce a closed PLT-018 monitoring identity and the content-free audit event only.
+If the model key is absent, the country evidence cannot be read, or the provider fails, the feature returns a fixed unavailable message. It does not fall back to a different provider, stale chat history, broader web knowledge, or a cached answer. The browser (`src/lib/ask-civica/conversation.ts`) prints the server's own sentence where it is written for a reader and never a browser or developer message; the panel names every kind of fact an answer may rest on (`src/lib/ask-civica/scope.ts`, which has to list them all to compile). Failures produce a closed PLT-018 monitoring identity and the content-free audit event only.
 
 ## Validation and owner follow-up
 

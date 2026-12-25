@@ -166,10 +166,17 @@
 }
 
 .country-search__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
   margin: 0;
   padding: var(--s-2);
   color: var(--ink-2);
   font-size: var(--text-14);
+}
+
+.country-search__empty > p {
+  margin: 0;
 }
 
 .country-search__result {

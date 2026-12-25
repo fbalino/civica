@@ -369,6 +369,13 @@
     max-width: var(--width-text);
   }
 
+  /* Each link is then a row as high as a finger. */
+  @media (pointer: coarse) {
+    .source-line {
+      row-gap: 0;
+    }
+  }
+
   .source-line b,
   .source-notes__mark {
     font-weight: var(--weight-head);
@@ -429,7 +436,8 @@
   }
 
   @container notes (max-width: 799.98px) {
-    /* The name on a line of its own, then the rest as running words. */
+    /* Three short lines: the name; the edition and the day it was read; then the
+       terms, the state, and the link, each whole, so that a line ends between them. */
     .source-notes > ol:not(.source-notes__calculations) > li {
       position: relative;
       display: block;
@@ -447,8 +455,23 @@
       font-size: var(--text-14);
     }
 
-    .source-notes > ol:not(.source-notes__calculations) > li > :is(span, a) + :is(span, a) {
-      margin-inline-start: var(--s-2);
+    .source-notes > ol:not(.source-notes__calculations) > li > :is(span, a):not(.source-notes__mark, .source-notes__edition) {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-end: var(--s-4);
+    }
+
+    .source-notes__edition {
+      display: block;
+    }
+
+    /* The last two lines can hold a link each: room between them for a mouse too. */
+    @media (pointer: fine) {
+      .source-notes > ol:not(.source-notes__calculations) > li a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--s-6);
+      }
     }
   }
 

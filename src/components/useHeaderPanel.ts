@@ -20,6 +20,8 @@ function focusSection(section: HTMLElement) {
  * the search. It closes on Escape, on arriving at another page, and on
  * following a link within this one, which then gets the focus. `covers` says
  * the panel hides the page, which is then out of reach and does not scroll.
+ * One that hides only part of it closes when the focus goes on into the page,
+ * so that it never lies over what the reader is on.
  */
 export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
   const pathname = usePathname();
@@ -51,6 +53,11 @@ export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
       const target = event.target as Node;
       if (!panelRef.current?.contains(target) && !buttonRef.current?.contains(target)) setOpen(false);
     };
+    // Not on leaving the window: nothing in the page takes the focus then.
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Node;
+      if (!covers && !panelRef.current?.contains(target) && !buttonRef.current?.contains(target)) setOpen(false);
+    };
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.("a");
       if (!link || !panelRef.current?.contains(link) || link.target) return;
@@ -63,13 +70,15 @@ export function useHeaderPanel({ covers = false }: { covers?: boolean } = {}) {
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("focusin", onFocusIn);
     document.addEventListener("click", onClick);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("click", onClick);
     };
-  }, [open]);
+  }, [open, covers]);
 
   useEffect(() => {
     if (!open || !covers) return;

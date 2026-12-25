@@ -14,7 +14,8 @@ import { MAP_COUNTRIES } from "@/lib/jurisdictions/map-countries";
 import type { OrganizationRoster } from "@/lib/organizations/roster";
 import { OrgMembers } from "./OrgMembers";
 import { OrganizationsNav } from "./OrganizationsNav";
-import { countryName, membersByRegion, membershipNote, nounOf, NO_REGION, ORG_KIND, ORGANIZATIONS_BY_KIND, type OrgMember } from "./organizations";
+import { membersByRegion, membershipNote, NO_REGION, type OrgMember } from "./org-members";
+import { countryName, nounOf, ORG_KIND, ORGANIZATIONS_BY_KIND } from "./organizations";
 
 /** The part of the map to open on, where every member is in it. */
 const VIEW: Record<string, "africa" | "asia" | "europe" | "oceania"> = { Africa: "africa", Asia: "asia", Europe: "europe", Oceania: "oceania" };

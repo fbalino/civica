@@ -49,12 +49,12 @@
   color: var(--on-accent);
 }
 
-.btn:is(.btn--primary, .btn--danger):is(:active, [aria-expanded="true"]) {
+.btn:is(.btn--primary, .btn--danger)[aria-expanded="true"] {
   background: var(--ink-2);
   border-color: var(--ink-2);
 }
 
-.btn:is(.btn--secondary, .btn--quiet):is(:active, [aria-expanded="true"]) {
+.btn:is(.btn--secondary, .btn--quiet)[aria-expanded="true"] {
   background: var(--surface-sunken);
   border-color: var(--ink-1);
 }
@@ -188,6 +188,27 @@
 
 .link-plain:hover {
   text-decoration-color: currentColor;
+}
+
+/* Under a finger. A link that stands in a list with others is a row of its own,
+   so that the next publisher is not opened by mistake; one that stands alone
+   keeps its place and only reaches further. A link in a sentence stays as it is. */
+@media (pointer: coarse) {
+  :is(.source-line, .source-notes, .constitution-search-result__links) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  :is(.btn--text, .jurisdiction-status-disclosure__trigger, .country-section__more > a, .editorial-breadcrumbs a, .editorial-footer-nav > a, .data-formats > a) {
+    position: relative;
+  }
+
+  :is(.btn--text, .jurisdiction-status-disclosure__trigger, .country-section__more > a, .editorial-breadcrumbs a, .editorial-footer-nav > a, .data-formats > a)::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1.375rem) calc(-1 * var(--s-1));
+  }
 }
 
 /* ── Fields ─────────────────────────────────────────────────────────────

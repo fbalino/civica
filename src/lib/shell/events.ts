@@ -6,7 +6,7 @@
 // ref or a passed-down callback can't reliably cross the boundary.
 //
 // Solution: a tiny typed CustomEvent bus on `window`. The chat surface
-// (factbook's CivicaAIDrawer) listens; triggers dispatch.
+// (`AskCivica`, in the country layout) listens; triggers dispatch.
 
 export const CIVICA_ASK_EVENT = "civica:ask";
 

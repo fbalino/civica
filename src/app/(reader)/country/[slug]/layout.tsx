@@ -19,7 +19,7 @@ import {
   type JsonLdNode,
 } from "@/lib/seo/jsonld";
 import { FactbookHeaderStrip } from "@/components/factbook/FactbookHeaderStrip";
-import { CivicaAIDrawer } from "@/components/factbook/CivicaAIDrawer";
+import { AskCivica } from "@/components/ask-civica/AskCivica";
 import { locatorOf } from "@/components/charts/world/locator";
 import { LocatorMap } from "@/components/charts/world/LocatorMap";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
@@ -33,6 +33,7 @@ import {
   territoryHeroPhoto,
 } from "@/lib/data/country-hero-photos";
 import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
+import { OpenAtTheName } from "./OpenAtTheName";
 
 export async function generateMetadata({
   params,
@@ -215,15 +216,8 @@ export default async function CountryLayout({
 
       {children}
 
-      <CivicaAIDrawer
-        countryName={jurisdiction.name}
-        threadKey={`country:${slug}`}
-        suggestions={[
-          `How does ${jurisdiction.name}'s government work?`,
-          "Recent Pulse events",
-          "When's the next election?",
-        ]}
-      />
+      <OpenAtTheName />
+      <AskCivica slug={slug} name={jurisdiction.name} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { existsSync, globSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 
 import type { PayloadMeasurement } from "./payload-budget";
 
@@ -45,4 +46,19 @@ export function measureBuildDirectory(buildDirectory: string): BuildPayloads {
     payloads.measured.push({ path: route, html: largest(".html"), rsc: largest(".rsc") });
   }
   return payloads;
+}
+
+/**
+ * Bytes of script a page adds to what every page loads, whether or not the
+ * build rendered it. `next build` writes beside each page which files its
+ * browser components need. Null when that list is not there.
+ */
+export function measurePageScripts(buildDirectory: string, page: string): number | null {
+  const list = path.join(buildDirectory, "server/app", page, "page_client-reference-manifest.js");
+  if (!existsSync(list)) return null;
+  const written: { __RSC_MANIFEST?: Record<string, { entryJSFiles?: Record<string, string[]> }> } = {};
+  runInNewContext(readFileSync(list, "utf8"), written);
+  const files = written.__RSC_MANIFEST?.[`/${page}/page`]?.entryJSFiles;
+  if (!files) return null;
+  return [...new Set(Object.values(files).flat())].reduce((sum, file) => sum + statSync(path.join(buildDirectory, file)).size, 0);
 }

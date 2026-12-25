@@ -120,9 +120,10 @@ function SubjectSection({ subject, facts, retrievedAt, remark, aboveIn }: { subj
   const opens = lead.length + features.length > 0;
   const more = themes.length + elsewhere.length + above.length > 0;
   return (
-    <section className="almanac-subject" id={id} aria-labelledby={`${id}--title`}>
+    // The page has sections of its own on some of these subjects.
+    <section className="almanac-subject" id={id} aria-label={`Almanac: ${title}`}>
       <header>
-        <h3 id={`${id}--title`}>{title}</h3>
+        <h3>{title}</h3>
         <p>
           {counted(count)}, CIA World Factbook
           <SourceDot source="cia_factbook" retrievedAt={retrievedAt} />

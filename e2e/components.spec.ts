@@ -104,6 +104,113 @@ test("a Sheet holds the focus, gives Escape to a card inside it first, and retur
   await expect(opener).toBeFocused();
 });
 
+test.describe("AskCivica", () => {
+  /** Answers in small pieces, as the route does. Nothing reaches the server, let alone the model. */
+  const reply = (page: Page, answer: { text?: string; status?: number; type?: string; hold?: boolean }) =>
+    page.evaluate(({ text = "", status = 200, type = "text/plain; charset=utf-8", hold = false }) => {
+      const real = window.fetch;
+      window.fetch = (input, init) => {
+        if (!String(input).includes("/api/chat")) return real(input, init);
+        const pieces = text.match(/[\s\S]{1,12}/g) ?? [];
+        const body = new ReadableStream({
+          async start(controller) {
+            for (const [at, piece] of pieces.entries()) {
+              if (hold && at === 1) await new Promise((release) => window.addEventListener("test:go-on", release, { once: true }));
+              controller.enqueue(new TextEncoder().encode(piece));
+            }
+            controller.close();
+          },
+        });
+        return Promise.resolve(new Response(body, { status, headers: { "Content-Type": type } }));
+      };
+    }, answer);
+  const ANSWER = "The **capital** is Montevideo.\n\nSources: [Wikidata](https://civicaatlas.org/country/uruguay#cite)";
+
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/chat", (route) => route.abort());
+    await open(page, "AskCivica");
+  });
+  const opener = (page: Page) => page.getByRole("button", { name: "Ask about Uruguay" });
+  const sheet = (page: Page) => page.getByRole("dialog", { name: "Ask Civica AI about Uruguay" });
+  const field = (page: Page) => sheet(page).getByRole("textbox", { name: "Your question" });
+  const start = async (page: Page) => {
+    await waitForReactHydration(opener(page));
+    await opener(page).press("Enter");
+    await expect(field(page)).toBeFocused();
+  };
+
+  test("the keyboard asks, keeps the field while the answer arrives, asks again, and leaves", async ({ page }) => {
+    await start(page);
+    await reply(page, { text: ANSWER, hold: true });
+    await page.keyboard.type("What is the capital?");
+    await page.keyboard.press("Enter");
+    const log = sheet(page).getByRole("log", { name: "Conversation" });
+    await expect(sheet(page).getByText(/^The \W*capita/)).toBeVisible();
+    await expect(log.getByText("Montevideo")).toHaveCount(0);
+    await page.keyboard.type("And the currency?");
+    await page.evaluate(() => window.dispatchEvent(new Event("test:go-on")));
+    // Whole answers only: what joins the log is read out.
+    await expect(log.getByText("Montevideo")).toBeVisible();
+    await expect(log.getByRole("link", { name: "Wikidata" })).toHaveAttribute("href", "/country/uruguay#cite");
+    await expect(field(page)).toBeFocused();
+    await expect(field(page)).toHaveValue("And the currency?");
+
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(opener(page)).toBeFocused();
+  });
+
+  test("the conversation is kept, and never opens by itself", async ({ page }) => {
+    await start(page);
+    await reply(page, { text: ANSWER });
+    await field(page).fill("What is the capital?");
+    await page.keyboard.press("Enter");
+    await expect(sheet(page).getByRole("log").getByText("Montevideo")).toBeVisible();
+
+    await page.reload();
+    await waitForReactHydration(opener(page));
+    await page.waitForTimeout(300);
+    await expect(sheet(page)).toHaveCount(0);
+    await opener(page).click();
+    await expect(sheet(page).getByRole("log").getByText("Montevideo")).toBeVisible();
+
+    await sheet(page).getByRole("button", { name: "Clear it" }).click();
+    await expect(sheet(page).getByRole("status")).toHaveText("The conversation was cleared.");
+    await expect(field(page)).toBeFocused();
+    await sheet(page).getByRole("button", { name: "Bring it back" }).click();
+    await expect(sheet(page).getByText("Montevideo")).toBeVisible();
+  });
+
+  test("a question another button brings is sent once, or waits in the field", async ({ page }) => {
+    await waitForReactHydration(opener(page));
+    await reply(page, { text: ANSWER, hold: true });
+    const bring = (question: string, autoSend: boolean) =>
+      page.evaluate((detail) => window.dispatchEvent(new CustomEvent("civica:ask", { detail })), { question, autoSend });
+    await bring("What is the capital?", true);
+    await expect(sheet(page).getByText(/^The \W*capita/)).toBeVisible();
+    await bring("And the currency?", true);
+    await expect(field(page)).toHaveValue("And the currency?");
+    await page.evaluate(() => window.dispatchEvent(new Event("test:go-on")));
+    await expect(sheet(page).getByRole("log").getByText("Montevideo")).toBeVisible();
+    await expect(sheet(page).getByRole("log").getByText("You", { exact: true })).toHaveCount(1);
+    await bring("How large is the economy?", false);
+    await expect(field(page)).toHaveValue("How large is the economy?");
+  });
+
+  test("a refusal is said in the server's own words, and the question can be asked again", async ({ page }) => {
+    await start(page);
+    await reply(page, { status: 429, type: "application/json", text: JSON.stringify({ error: "Hourly chat limit reached. Please try again later.", code: "RATE_LIMITED" }) });
+    await field(page).fill("What is the capital?");
+    await page.keyboard.press("Enter");
+    await expect(sheet(page).getByRole("alert")).toContainText("Hourly chat limit reached. Please try again later.");
+    await reply(page, { text: ANSWER });
+    await sheet(page).getByRole("button", { name: "Ask again" }).click();
+    await expect(sheet(page).getByRole("log").getByText("Montevideo")).toBeVisible();
+    await expect(sheet(page).getByRole("alert")).toHaveCount(0);
+    await expect(sheet(page).getByText("What is the capital?")).toHaveCount(1);
+  });
+});
+
 test("a Tooltip describes the control inside it and makes a bare mark a stop", async ({ page }) => {
   await open(page, "Tooltip");
   const [control, mark] = [entry(page, "Tooltip").getByRole("button"), entry(page, "Tooltip").getByRole("img")];

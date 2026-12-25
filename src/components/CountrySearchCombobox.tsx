@@ -13,6 +13,7 @@ import {
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CountryFlag } from "@/components/CountryFlag";
+import { Button } from "@/components/editorial/Button";
 import {
   clampSelectedIndex,
   filterCountryOptions,
@@ -77,8 +78,8 @@ export function CountrySearchCombobox({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
-  // Enter pressed before the directory arrived; answered when it does.
-  const [waiting, setWaiting] = useState(false);
+  // The reader waits for the directory: to open the best match, after Enter, or only to see the list.
+  const [waiting, setWaiting] = useState<"open" | "list" | null>(null);
   const directory = useJurisdictionDirectory(
     directoryScope,
     explicitCountries === undefined,
@@ -101,9 +102,12 @@ export function CountrySearchCombobox({
   // always read the selection through the clamp so Enter acts on a real row.
   const activeIdx = clampSelectedIndex(selectedIdx, filtered.length);
   const listOpen = open && filtered.length > 0;
-  // An empty `countries` means the directory is still loading, not "no match".
-  const noMatches =
-    open && query.trim() !== "" && countries.length > 0 && filtered.length === 0;
+  const asking = open && query.trim() !== "";
+  // Without the directory an empty result is no answer: it has not come yet, or it failed.
+  const noMatches = asking && directory.status === "ready" && filtered.length === 0;
+  const failed = asking && directory.status === "failed";
+  // After a failure Enter is not answered late: the reader has been told, and may have moved on.
+  if (waiting && directory.status === "failed") setWaiting(null);
   const optionId = (index: number) => `${resultsId}-${index}`;
 
   useEffect(() => {
@@ -131,13 +135,13 @@ export function CountrySearchCombobox({
 
   const best = filtered[activeIdx];
   useEffect(() => {
-    if (!waiting || countries.length === 0) return;
+    if (!waiting || directory.status !== "ready") return;
     const answer = setTimeout(() => {
-      setWaiting(false);
-      if (best) selectCountry(best);
+      setWaiting(null);
+      if (waiting === "open" && best) selectCountry(best);
     });
     return () => clearTimeout(answer);
-  }, [waiting, countries, best, selectCountry]);
+  }, [waiting, directory.status, best, selectCountry]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
@@ -151,11 +155,11 @@ export function CountrySearchCombobox({
     } else if (event.key === "Enter" && listOpen) {
       event.preventDefault();
       selectCountry(filtered[activeIdx]);
-    } else if (event.key === "Enter" && query.trim() !== "" && countries.length === 0) {
+    } else if (event.key === "Enter" && query.trim() !== "" && directory.status !== "ready") {
       event.preventDefault();
-      setWaiting(true);
-      loadDirectory();
-    } else if (event.key === "Escape" && (listOpen || noMatches)) {
+      setWaiting("open");
+      directory.ask();
+    } else if (event.key === "Escape" && (listOpen || noMatches || failed)) {
       // The first Escape closes only this list: it keeps the typed text and
       // does not reach a surrounding dialog such as the full-screen menu.
       event.preventDefault();
@@ -170,7 +174,7 @@ export function CountrySearchCombobox({
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return;
         setOpen(false);
-        setWaiting(false);
+        setWaiting(null);
       }}
     >
       <div
@@ -189,7 +193,7 @@ export function CountrySearchCombobox({
           placeholder={placeholder}
           onChange={(event) => {
             setQuery(event.target.value);
-            setWaiting(false);
+            setWaiting(null);
             setSelectedIdx(0);
             setOpen(true);
           }}
@@ -212,10 +216,30 @@ export function CountrySearchCombobox({
           existing live region, which screen readers announce. */}
       {open ? (
         <div role="status">
-          {noMatches ? (
-            <p className="country-search__results country-search__empty">
-              No country matches
-            </p>
+          {noMatches || failed || waiting ? (
+            <div className="country-search__results country-search__empty">
+              {noMatches ? (
+                "No country matches"
+              ) : failed ? (
+                <>
+                  <p>The list of countries could not be loaded.</p>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      // The button leaves with the message.
+                      inputRef.current?.focus();
+                      setWaiting("list");
+                      directory.ask();
+                    }}
+                  >
+                    Try again
+                  </Button>
+                </>
+              ) : (
+                "Loading the list of countries"
+              )}
+            </div>
           ) : null}
         </div>
       ) : null}

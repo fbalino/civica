@@ -17,7 +17,10 @@ export interface SheetProps {
   side?: "bottom" | "end" | "full";
   /** Controls beside the close button. */
   actions?: ReactNode;
-  /** Pressing anything in it marked `data-close` closes the sheet. */
+  /**
+   * Pressing anything in it marked `data-close` closes the sheet. The focus
+   * starts on the close button, or on what is marked `data-first-focus`.
+   */
   children: ReactNode;
 }
 
@@ -104,8 +107,8 @@ export function Sheet({ label, hideLabel = false, open, onClose, side = "bottom"
     if (open) {
       if (!dialog.open) {
         dialog.showModal();
-        // The way out first, whatever controls stand before it.
-        closeRef.current?.focus();
+        // The way out first, whatever controls stand before it, unless the sheet is there to be written in.
+        (dialog.querySelector<HTMLElement>("[data-first-focus]") ?? closeRef.current)?.focus();
       }
       return;
     }

@@ -1,4 +1,5 @@
 import { BrandMark } from "@/components/BrandMark";
+import { EXPLORE_NAV_ITEMS } from "@/components/exploreNavItems";
 import { IntentLink } from "@/components/IntentLink";
 import { tier1Publishers } from "@/lib/content/site-state";
 import { RIGHTS_REGISTRY_PATH } from "@/lib/claims/reuse-rights";
@@ -24,11 +25,14 @@ const NON_TIER1_FOOTER_SOURCES = [
 type FooterLink = { label: string; href: string };
 
 /**
- * What the header does not already offer. Blog, API docs, Design system,
+ * Every part of the atlas, then what the header does not already offer. The
+ * header's menus need scripts, so without them, and for a crawler that reads
+ * only the first HTML, the first column is the way to those pages. Blog, API docs, Design system,
  * Status page, Licensing, Contact, and GitHub must survive any change here
  * (AGENTS.md, "Footer invariants").
  */
-const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
+const FOOTER_COLUMNS: { title: string; links: readonly FooterLink[] }[] = [
+  { title: "Explore", links: EXPLORE_NAV_ITEMS },
   {
     title: "Evidence",
     links: [
@@ -48,7 +52,6 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Reconciliation", href: "/country/methodology/reconciliation" },
       { label: "Case studies", href: "/methodology/case-studies" },
       { label: "Policies", href: "/policies" },
-      { label: "Glossary", href: "/glossary" },
     ],
   },
   {
@@ -83,7 +86,7 @@ export function SiteFooter() {
   ].join(", ");
 
   return (
-    <footer className="site-footer">
+    <footer id="site-footer" className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__about">
           <p className="site-footer__name">

@@ -90,15 +90,32 @@
   margin-inline-start: auto;
 }
 
+.nav-link--unscripted {
+  display: none;
+}
+
 /* Without scripts the buttons do nothing, so the links take their place. */
 @media (scripting: none) {
-  .site-header__tools {
+  .site-header :is(.site-header__tools, .nav-dropdown > button, .nav-dropdown:not(:has(> a))) {
     display: none;
   }
 
   .site-nav {
     display: flex;
+    min-width: 0;
     overflow-x: auto;
+  }
+
+  .nav-link--unscripted {
+    display: inline-flex;
+  }
+}
+
+/* The links are then one sliding line, which fades where it goes on. */
+@media (scripting: none) and (max-width: 767px) {
+  .site-nav {
+    padding-inline-end: var(--s-8);
+    mask-image: linear-gradient(to left, transparent, black var(--s-8));
   }
 }
 
@@ -111,12 +128,14 @@
 }
 
 /* Down to 320px the name, both tools, and the word "Menu" fit on the bar. */
-@media (max-width: 480px) {
+@media (max-width: 480px) and (scripting: enabled) {
   .site-header__bar,
   .site-header__tools {
     gap: 0;
   }
+}
 
+@media (max-width: 480px) {
   /* The word ends where the page does, and the open button's ground reaches past it. */
   .site-header .menu-button {
     margin-inline-end: calc(-1 * var(--s-2));

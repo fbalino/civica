@@ -10,9 +10,9 @@ import postcss, { type AtRule, type Declaration, type Rule } from "postcss";
 
 const LAYERS = /@layer ([\w, ]+);/.exec(readFileSync("src/app/globals.css", "utf8"))?.[1].split(", ") ?? [];
 
-test("library CSS beats element defaults and loses to every Civica class", () => {
+test("library CSS beats element defaults and loses to every Civica class, and a press shows on all of them", () => {
   // Below `base`, our `a { color }` repainted the map's attribution links.
-  assert.deepEqual(LAYERS, ["reset", "base", "vendor", "shells", "primitives", "features", "routes"]);
+  assert.deepEqual(LAYERS, ["reset", "base", "vendor", "shells", "primitives", "features", "routes", "press"]);
 });
 
 /** Declarations inside `@media` that a later plain rule for the same selector resets. */

@@ -10,7 +10,8 @@ import { getOrganizationBySlug } from "@/lib/data/international-organizations";
 import { organizationRoster } from "@/lib/organizations/roster";
 import { membershipSummary, OrganizationDirectory } from "./OrganizationDirectory";
 import { OrgDetailPanel } from "./OrgDetailPanel";
-import { membershipNote, organizationLines, rosterMembers } from "./organizations";
+import { membershipNote } from "./org-members";
+import { organizationLines, rosterMembers } from "./organizations";
 
 const REGIONS = [
   { id: "fra", region: "Europe" }, { id: "deu", region: "Europe" }, { id: "usa", region: "Americas" }, { id: "bfa", region: "Africa" }, { id: "nga", region: "Africa" },

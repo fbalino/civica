@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ASK_CIVICA_QUESTION_MAX } from "@/lib/ask-civica/scope";
 import {
   ADVISORY_APPLICATION_LIMITS,
   ADVISORY_APPLICATION_POLICY_VERSION,
@@ -298,7 +299,7 @@ const chatContextSchema = z
   .strict();
 export const chatBodySchema = z
   .object({
-    message: text(4_000, 1),
+    message: text(ASK_CIVICA_QUESTION_MAX, 1),
     context: chatContextSchema,
   })
   .strict();

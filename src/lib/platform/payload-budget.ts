@@ -162,3 +162,36 @@ export function payloadBudgetErrors(
       );
   });
 }
+
+export interface ScriptBudget {
+  /** The page's folder under `src/app`, with its route groups. */
+  page: string;
+  /** Bytes of script it may add to what every page loads, uncompressed. */
+  limit: number;
+}
+
+export interface ScriptMeasurement {
+  page: string;
+  bytes: number;
+}
+
+/**
+ * The pages of a country are the heaviest on the site and render on demand, so
+ * nothing above measures them in a build. Their scripts it can: each limit is
+ * about 15% above the size on 2026-12-25. A page usually outgrows it because a
+ * component imports one function from a module that also loads a catalogue, or
+ * because a part few readers open is loaded for everyone.
+ */
+export const SCRIPT_BUDGETS: readonly ScriptBudget[] = [
+  { page: "(reader)/country/[slug]", limit: 376_000 },
+  { page: "(reader)/country/[slug]/civica-data", limit: 292_000 },
+  { page: "(reader)/country/[slug]/constitution", limit: 239_000 },
+];
+
+/** One line per page over its script limit. */
+export function scriptBudgetErrors(measurements: readonly ScriptMeasurement[]): string[] {
+  return measurements.flatMap(({ page, bytes }) => {
+    const limit = SCRIPT_BUDGETS.find((budget) => budget.page === page)?.limit ?? Infinity;
+    return bytes > limit ? [`${page}: scripts are ${bytes.toLocaleString("en-US")} bytes, over the ${limit.toLocaleString("en-US")}-byte limit`] : [];
+  });
+}

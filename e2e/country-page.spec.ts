@@ -129,3 +129,44 @@ for (const theme of ["light", "dark"] as const) {
     expect(formatA11yViolations(violations)).toBe("");
   });
 }
+
+test("on a phone a country opens at its name, and its tabs keep to the strip", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "uruguay");
+  const top = () => page.evaluate(() => Math.round(window.scrollY));
+  /** From wherever the reader is, by the search in the header. */
+  const goTo = async (slug: string) => {
+    await page.keyboard.press("Control+k");
+    await page.locator("#site-search").getByRole("combobox").fill(slug);
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**/country/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(slug, "i"));
+  };
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  await goTo("japan");
+  expect(await top()).toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+
+  const strip = page.getByRole("navigation", { name: "Country sections" });
+  await strip.getByRole("link", { name: "Civica Data" }).click();
+  await page.waitForURL("**/civica-data");
+  await expect(strip).toBeInViewport();
+  expect(await top()).toBeGreaterThan(0);
+
+  // Back returns to the place that was left, not to the top.
+  await strip.getByRole("link", { name: "Factbook" }).click();
+  await page.waitForURL("**/country/japan");
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  // In the page itself: the test's own click would first scroll the strip into view.
+  await strip.getByRole("link", { name: "Compare Japan with another country" }).evaluate((link: HTMLElement) => link.click());
+  await page.waitForURL("**/compare?c=japan");
+  await page.goBack();
+  await page.waitForURL("**/country/japan");
+  await expect.poll(top).toBe(2500);
+});
+
+test("every page of a country leads to a comparison that starts with it", async ({ page }) => {
+  await open(page, "uruguay");
+  await expect(page.getByRole("link", { name: "Compare Uruguay with another country" })).toHaveAttribute("href", "/compare?c=uruguay");
+});

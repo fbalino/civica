@@ -71,7 +71,7 @@ export const PRIVACY_DATA_FLOWS: readonly PrivacyDataFlow[] = [
     sourcePaths: [
       "src/components/ThemeProvider.tsx",
       "src/lib/theme.ts",
-      "src/components/factbook/CivicaAIDrawer.tsx",
+      "src/lib/ask-civica/conversation.ts",
     ],
     publicSummary: true,
   },
@@ -208,7 +208,7 @@ export const PRIVACY_DATA_FLOWS: readonly PrivacyDataFlow[] = [
     sourcePaths: [
       "src/app/api/chat/route.ts",
       "src/lib/ask-civica/contract.ts",
-      "src/components/factbook/CivicaAIDrawer.tsx",
+      "src/lib/ask-civica/conversation.ts",
     ],
     publicSummary: true,
   },
