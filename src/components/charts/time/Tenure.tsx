@@ -20,10 +20,14 @@ import {
   CHART_SELECTED,
   CHART_TEXT,
   chartDateInterval,
+  estimateTextWidth,
+  fittingTicks,
   formatChartDate,
   LAYOUT_WIDTH,
+  LAYOUTS,
   round2,
   timeScale,
+  type Tick,
 } from "@/lib/charts";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { CALLOUT_GAP, pileByYear, placeCallouts, sortHolders, timeInOffice, type DatedHolder, type OfficeHolder, type YearPile } from "./holders";
@@ -196,6 +200,43 @@ const LINE = CHART_TEXT.line;
 /** Pixels a count of two digits needs. */
 const COUNT_ROOM = 13;
 
+/** Between two of the short labels, in pixels. */
+const YEAR_GAP = 3;
+
+/**
+ * Every tenth year of the columns, or every fifth of a short run, and after the last of those as many more as have room, back from
+ * the latest: 2010, 2020, ’22, ’24, ’26. Most officeholders arrived in these years, and a reader must be able to tell them apart.
+ * Where not even the latest fits beside the last round year, it takes that one's place, in full.
+ */
+export function yearTicks(first: number, last: number): Tick[] {
+  const years = last - first + 1;
+  const at = (year: number) => round2(((year - first + 0.5) / years) * 100);
+  const every = years > 30 ? 10 : 5;
+  const round = Array.from({ length: years }, (_, i) => first + i).filter((year) => year % every === 0);
+  const short = (year: number) => `’${String(year).slice(2)}`;
+  const shown = new Map<string, { year: number; label: string; layouts: (typeof LAYOUTS)[number][] }>();
+  for (const layout of LAYOUTS) {
+    const year = LAYOUT_WIDTH[layout] / years;
+    const fits = (from: string, to: string, apart: number) => apart * year >= (estimateTextWidth(from) + estimateTextWidth(to)) / 2 + YEAR_GAP;
+    let kept = fittingTicks(round.map((each) => ({ at: at(each), label: String(each) })), LAYOUT_WIDTH[layout]).map((i) => round[i]);
+    const end = kept.at(-1);
+    let recent: { year: number; label: string }[] = [];
+    if (end === undefined || (end < last && !fits(String(end), short(last), last - end))) {
+      kept = kept.filter((each) => fits(String(each), String(last), last - each));
+      recent = [{ year: last, label: String(last) }];
+    } else if (end < last) {
+      const step = Array.from({ length: last - end }, (_, i) => i + 1).find((each) => fits(short(last), short(last), each)) ?? last - end;
+      for (let each = last; each > end && fits(String(end), short(each), each - end); each -= step) recent.unshift({ year: each, label: short(each) });
+    }
+    for (const each of [...kept.map((each) => ({ year: each, label: String(each) })), ...recent]) {
+      const known = shown.get(each.label) ?? { ...each, layouts: [] };
+      known.layouts.push(layout);
+      shown.set(each.label, known);
+    }
+  }
+  return [...shown.values()].sort((a, b) => a.year - b.year).map(({ year, label, layouts }) => ({ at: at(year), label, layouts, centred: label !== String(year) }));
+}
+
 /**
  * Hundreds of officeholders at once: one dot each, piled up over the year they
  * took office. That year is all the drawing says, so a start known only to the
@@ -214,7 +255,6 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
   const years = lastYear - firstYear + 1;
   const { piles } = pileByYear(dated);
   const middleOf = (year: number) => round2(((year - firstYear + 0.5) / years) * 100);
-  const decades = Array.from({ length: years }, (_, i) => firstYear + i).filter((year) => year % (years > 30 ? 10 : 5) === 0);
   const chosen = dated.find(({ selected }) => selected);
   const longest = dated.slice(0, named);
   const pileOf = new Map(piles.map((pile) => [pile.id, pile]));
@@ -243,7 +283,8 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
       spare: Math.floor(height - Math.max(top, ...stacks.map((stack) => stack.top))),
       step: across === 2 ? step / 2 : 0,
       y: ({ row }: YearPile) => units((Math.floor(row / across) + 0.5) * step),
-      counts: counts.map(({ year, count }) => ({ year, count, y: units(topOf(count) + LINE / 2) })),
+      // Two counts beside each other at one height need a wide figure: on a narrower one the higher year keeps its own.
+      counts: counts.map(({ year, count }) => ({ year, count, y: units(topOf(count) + LINE / 2), crowded: counts.some((other) => Math.abs(other.year - year) === 1 && Math.abs(topOf(other.count) - topOf(count)) < LINE && (other.count > count || (other.count === count && other.year > year))) })),
       names: labels.filter(({ bottom }) => bottom + LINE <= height).map((label) => ({ ...label, y: units(label.bottom + LINE / 2), head: units(label.bottom + LINE - 2) })),
     };
   };
@@ -271,15 +312,26 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
   };
   const subject = chosen && pileOf.get(chosen.id);
   return (
-    <ChartFigure {...figure} startAt={chosen?.id}>
+    <ChartFigure
+      {...figure}
+      startAt={chosen?.id}
+      legend={
+        since === undefined ? undefined : (
+          <Legend items={[{ label: `Took office in ${since} or later`, color: CHART_AMOUNT_STRONG, shape: "dot" }, { label: "Earlier", color: CHART_AMOUNT_SOFT, shape: "dot" }]} />
+        )
+      }
+    >
       <div className="tenure-overview" style={{ "--tenure-r": `${wide.r}px`, "--tenure-step-wide": `${wide.step}px`, "--tenure-step-narrow": `${narrow.step}px`, "--tenure-spare": `${Math.max(0, roomy.spare)}px` } as CSSProperties}>
         <Plot
           height={wide.height}
           heightNarrow={narrow.height}
-          x={{ scale: { ticks: decades.map((year) => ({ at: middleOf(year), label: String(year) })) }, title: "Year they took office" }}
+          x={{ scale: { ticks: yearTicks(firstYear, lastYear) }, title: "Year they took office" }}
           labels={layers.map(([name, { names, counts }]) => (
             <span key={name} className="chart-layer" data-layouts={name}>
-              {counts.map(({ year, count, y }) => <PlotLabel key={year} x={middleOf(year)} y={y} align="center"><strong>{count}</strong></PlotLabel>)}
+              {counts.map(({ year, count, y, crowded }) => {
+                const words = <PlotLabel key={year} x={middleOf(year)} y={y} align="center"><strong>{count}</strong></PlotLabel>;
+                return crowded ? <span key={year} className="tenure-overview__crowded">{words}</span> : words;
+              })}
               {names.map(({ key, at, y, align, label }) => (
                 <PlotLabel key={key} x={at} y={y} dx={align === "start" ? CALLOUT_GAP : -CALLOUT_GAP} align={align}>{key === chosen?.id ? <strong>{label}</strong> : label}</PlotLabel>
               ))}

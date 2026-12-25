@@ -34,11 +34,12 @@ export const LAYOUTS = Object.keys(LAYOUT_WIDTH) as readonly Layout[];
  * label is, so no line is left without a number.
  */
 export function tickLayouts(ticks: readonly Tick[], gutter: { narrow: number; wide: number } = { narrow: 0, wide: 0 }): Layout[][] {
+  const free = ticks.filter(({ layouts }) => layouts === undefined);
   const kept = LAYOUTS.map((layout) => ({
     layout,
-    ticks: fittingTicks(ticks, LAYOUT_WIDTH[layout] - (layout === "narrow" ? gutter.narrow : gutter.wide)),
+    ticks: new Set(fittingTicks(free, LAYOUT_WIDTH[layout] - (layout === "narrow" ? gutter.narrow : gutter.wide)).map((i) => free[i])),
   }));
-  return ticks.map((_, i) => kept.flatMap(({ layout, ticks: fitting }) => (fitting.includes(i) ? [layout] : [])));
+  return ticks.map((tick) => (tick.layouts ? [...tick.layouts] : kept.flatMap(({ layout, ticks: fitting }) => (fitting.has(tick) ? [layout] : []))));
 }
 
 /** For `data-layouts`: undefined where a part shows in every layout. */

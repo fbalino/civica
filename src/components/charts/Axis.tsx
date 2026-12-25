@@ -30,7 +30,7 @@ export function Axis({ scale, side, gutter }: { scale: TickedScale; side: "top" 
       {scale.ticks.map((tick, i) => {
         if (layouts?.[i].length === 0) return null;
         const style: CSSProperties = horizontal ? { left: `${tick.at}%` } : { top: `${tick.at}%` };
-        const edge = !horizontal ? undefined : tick.at < EDGE_TICK ? "start" : tick.at > 100 - EDGE_TICK ? "end" : undefined;
+        const edge = !horizontal || tick.centred ? undefined : tick.at < EDGE_TICK ? "start" : tick.at > 100 - EDGE_TICK ? "end" : undefined;
         return (
           <span key={`${tick.at} ${tick.label}`} className="chart-tick" data-edge={edge} data-layouts={layouts && layoutsAttribute(layouts[i])} style={style}>
             {tick.label}

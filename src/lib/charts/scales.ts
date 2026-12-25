@@ -1,11 +1,15 @@
 import { chartDateInterval, type ChartDate } from "./dates";
 import { formatChartDate, formatChartValue, type ValueFormat } from "./format";
-import { round2 } from "./measure";
+import { round2, type LAYOUT_WIDTH } from "./measure";
 
 export interface Tick {
   /** Position in plot units, 0 to 100. */
   at: number;
   label: string;
+  /** The layouts it is labelled in, where the caller has worked out the room. Left out, labels that would collide are dropped evenly. */
+  layouts?: readonly (keyof typeof LAYOUT_WIDTH)[];
+  /** The label stands in the middle of its mark also at the end of the axis, over a column. */
+  centred?: boolean;
 }
 
 /** What an axis, a grid or a plot needs from any scale. */
