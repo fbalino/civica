@@ -167,6 +167,8 @@ export function CiteAccordion({
     <details
       className="cite-accordion"
       ref={dateWhenOpen}
+      // The same early opening leaves an `open` attribute the server never sent.
+      suppressHydrationWarning
       onToggle={(event) => dateWhenOpen(event.currentTarget)}
     >
       <summary className="cite-accordion-summary">
