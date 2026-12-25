@@ -181,6 +181,22 @@ test.describe("AskCivica", () => {
     await expect(sheet(page).getByText("Montevideo")).toBeVisible();
   });
 
+  test("a question another button brings is sent once, or waits in the field", async ({ page }) => {
+    await waitForReactHydration(opener(page));
+    await reply(page, { text: ANSWER, hold: true });
+    const bring = (question: string, autoSend: boolean) =>
+      page.evaluate((detail) => window.dispatchEvent(new CustomEvent("civica:ask", { detail })), { question, autoSend });
+    await bring("What is the capital?", true);
+    await expect(sheet(page).getByText(/^The \W*capita/)).toBeVisible();
+    await bring("And the currency?", true);
+    await expect(field(page)).toHaveValue("And the currency?");
+    await page.evaluate(() => window.dispatchEvent(new Event("test:go-on")));
+    await expect(sheet(page).getByRole("log").getByText("Montevideo")).toBeVisible();
+    await expect(sheet(page).getByRole("log").getByText("You", { exact: true })).toHaveCount(1);
+    await bring("How large is the economy?", false);
+    await expect(field(page)).toHaveValue("How large is the economy?");
+  });
+
   test("a refusal is said in the server's own words, and the question can be asked again", async ({ page }) => {
     await start(page);
     await reply(page, { status: 429, type: "application/json", text: JSON.stringify({ error: "Hourly chat limit reached. Please try again later.", code: "RATE_LIMITED" }) });

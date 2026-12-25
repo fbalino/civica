@@ -20,7 +20,9 @@
     .disclosure--row > summary,
     .source-row > summary,
     .site-menu :is(a, summary),
-    .state-tiles__key button
+    .state-tiles__key button,
+    .compare-suggestions a,
+    .data-contents a
   ):active:not(:disabled, [aria-disabled="true"], [data-empty], [aria-pressed="true"], [aria-current], :has(:checked)) {
   background-color: var(--surface-pressed);
   color: var(--ink-1);
@@ -35,7 +37,7 @@
 
 /* Words: a full line under them, twice as heavy as on hover. */
 :is(
-    a:not(.btn, .source-figure, .toggle, .segmented__item, .letter-picker__letter, .nav-dropdown-item, .country-directory__item, .site-menu a),
+    a:not(.btn, .source-figure, .toggle, .segmented__item, .letter-picker__letter, .nav-dropdown-item, .country-directory__item, .site-menu a, .compare-suggestions a, .data-contents a),
     .btn--text,
     .tabs__tab,
     .nav-dropdown-trigger,
