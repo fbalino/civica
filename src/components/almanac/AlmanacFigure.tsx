@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { FactValueDot } from "@/components/factbook/FactValueDot";
 import { InfoTip } from "@/components/editorial/Tooltip";
+import { SourceCard } from "@/components/sources/SourceCard";
 import { dated, minus, yearText } from "@/lib/almanac/amount";
 import type { Leaf } from "@/lib/almanac/read";
 import { growthMethodologyTooltip } from "@/lib/data/growth-methodology";
@@ -31,8 +31,8 @@ interface Reconciled {
   unit: string | null;
   /** "World Bank, 2025" */
   by: string;
-  /** Opens the sources of a value the Factbook itself prints. */
-  sources: ReactNode;
+  /** A figure the Factbook itself prints, as the control that opens its sources. */
+  sourced: (value: string) => ReactNode;
 }
 
 /** The value Civica shows for a fact the Factbook also prints. Null when Civica holds no other record of it. */
@@ -42,8 +42,9 @@ export function reconciledValue(leaf: Leaf, name: string, facts: ReconciledFacts
   const shown = output?.canonical;
   if (!factKey || !output || !shown) return null;
   const number = factNumber({ ...shown, factKey });
-  const sources = <FactValueDot source={factSourceRefOf(output, factKey)} factLabel={name} ariaLabel={`${name}, see sources`} />;
-  if (number === null || shown.sourceId === FACTBOOK) return { byAnother: false, figure: null, unit: null, by: "", sources };
+  const source = factSourceRefOf(output, factKey);
+  const sourced = (value: string) => <SourceCard source={source} label={name} value={value} />;
+  if (number === null || shown.sourceId === FACTBOOK) return { byAnother: false, figure: null, unit: null, by: "", sourced };
   const format = factFormat(factKey);
   const measured = growthMethodologyTooltip(shown.growthMethodology);
   const when = [shownWhen(output), shown.valueType === "projected" ? "forecast" : null].filter(Boolean).join(" ");
@@ -51,14 +52,13 @@ export function reconciledValue(leaf: Leaf, name: string, facts: ReconciledFacts
     byAnother: true,
     figure: (
       <>
-        {format.value(number)}
-        {sources}
+        {sourced(format.value(number))}
         {measured ? <InfoTip content={measured} label={`${name}, how this figure is measured`} /> : null}
       </>
     ),
     unit: format.unit,
     by: [publisherWords(shown.sourceId).name, when].filter(Boolean).join(", "),
-    sources,
+    sourced,
   };
 }
 

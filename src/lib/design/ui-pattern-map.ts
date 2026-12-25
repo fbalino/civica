@@ -247,7 +247,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
         pattern: "Provenance markers",
         kind: "primitive",
         primitives: ["src/components/SourceDot.tsx"],
-        note: "Every data point carries a SourceDot (green live / amber frozen); never hand-rolled.",
+        note: "Every data point carries its source: a SourceCard, a SourceMark, or a SourceDot (filled live / open frozen); never hand-rolled.",
       },
       {
         pattern: "Art and its disclosure",

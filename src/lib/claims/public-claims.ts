@@ -430,7 +430,7 @@ export const PUBLIC_CLAIMS = [
     evidenceSources: [
       "content/about.md",
       "src/lib/factbook/reconcile/api.ts",
-      "src/components/factbook/FactValueDot.tsx",
+      "src/components/sources/SourceCard.tsx",
       "src/app/(reader)/country/[slug]/page.tsx",
     ],
     implementationOwner: "Atlas reconciliation and reader platform",
@@ -796,7 +796,7 @@ export const PUBLIC_CLAIMS = [
     tier: "reconciled-fact",
     evidenceSources: [
       "README.template.md",
-      "src/components/factbook/FactValueDot.tsx",
+      "src/components/sources/SourceCard.tsx",
       "src/lib/factbook/reconcile/api.ts",
     ],
     implementationOwner: "Atlas reconciliation and reader platform",
@@ -879,7 +879,7 @@ export const PUBLIC_CLAIMS = [
     evidenceSources: [
       "CITATION.cff",
       "src/lib/factbook/reconcile/api.ts",
-      "src/components/factbook/FactValueDot.tsx",
+      "src/components/sources/SourceCard.tsx",
     ],
     implementationOwner: "Atlas reconciliation and publication",
     methodologyVersion: "reconciliation-v0.2-beta",

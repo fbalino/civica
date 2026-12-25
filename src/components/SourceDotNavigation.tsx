@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 
-const DOT = ".source-dot[tabindex]";
+/** Source dots everywhere, and in a table the figures that open a source card. */
+const DOT = ".source-dot[tabindex], table .source-figure";
 /** A dot belongs to the nearest of these; its neighbours are one keypress away. */
 const GROUP = "table, section, aside, [data-source-dot-group]";
 const HINT_ID = "source-dot-keys";
@@ -101,8 +102,8 @@ function destination(
 }
 
 /**
- * Keyboard access to every `<SourceDot>` on the page without one tab stop per
- * value. Each table, section, or aside is one stop; arrow keys, Home, and End
+ * Keyboard access to every `<SourceDot>` on the page, and to every
+ * `<SourceCard>` in a table, without one tab stop per value. Each table, section, or aside is one stop; arrow keys, Home, and End
  * move between its dots, and each dot is announced with its full provenance.
  * In a table the stop follows the reader: from a link in row 90, the next Tab
  * reaches row 90's sources. A long list of cards needs `data-source-dot-group`

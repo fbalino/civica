@@ -51,3 +51,12 @@ test("a docked strip counts as the top edge", () => {
   assert.equal(place({ anchor, size, sides: ["above", "below"] }).side, "above");
   assert.equal(place({ anchor, size, sides: ["above", "below"], bounds: { ...WINDOW, top: 60 } }).side, "below");
 });
+
+test("a surface beside its anchor stays there when it grows past the window", () => {
+  const grown = { size: { width: 300, height: 2000 } };
+  assert.equal(place({ ...grown, current: "right" }).side, "right");
+  assert.equal(place({ ...grown, current: "right" }).room, WINDOW.bottom - WINDOW.top);
+  // Not when there is no room beside it any more, and never when it can be shown whole.
+  assert.notEqual(place({ ...grown, anchor: at(900, 300), current: "right" }).side, "right");
+  assert.equal(place({ current: "right" }).side, "below");
+});

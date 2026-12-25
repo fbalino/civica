@@ -248,15 +248,16 @@ Pinning a citation to a specific vintage gives the reader a value that does not 
 
 ---
 
-## How to read a SourceDot
+## How to read a source mark
 
-Every reconciled fact on the site carries a small dot to the right of the value. The dot colour signals freshness:
+A figure that Civica chose between publishers is a control: point at it, tap it, or press Enter to open its source card. Any other sourced value carries a small square, whose shape says whether its source is still updated:
 
-- **Green dot.** The upstream source still updates and our last sync succeeded. The hover tooltip shows the source name, license, and the measurement date.
-- **Amber dot.** The upstream source is frozen (the CIA Factbook after January 2026, for example) or our sync has not refreshed within the expected cadence.
-- **Disputed chip.** A small `(disputed)` chip appears next to the dot when the fact has an open dispute. The fact continues to render its prior canonical value while the dispute is open.
+- **Filled square.** The publisher still updates the source. The words on hover, focus, or tap give the source name, its terms, and when Civica read it.
+- **Open square.** The source is a fixed edition (the CIA Factbook after January 2026, for example).
+- **Two dots.** Two publishers print different figures for the year shown.
+- **Under review.** These words follow a figure with an open dispute. The fact continues to render its prior canonical value while the dispute is open.
 
-Click the dot (or the small `+` affordance next to it) to open the alternate-values panel. The panel lists every source row Civica holds for that fact, with the canonical row highlighted, the rejected rows shown with the reason, the measurement date for each row, the editorial role tag (*canonical*, *alternate*, or *projection*), and a direct link to the upstream reference. The panel header carries the methodology version. When a dispute is open, the panel surfaces a banner naming the contested rows.
+The source card gives the reason this value is shown, the records on one scale, and a line for every source row Civica holds for that fact: the one shown, the alternates, forecasts with a shape of their own, and rejected rows with the reason. Each publisher links to its reference, records that repeat one producer say so, and "Every step" lists the resolver's six steps, the editions read, their terms, and any published change. The foot of the card carries the methodology version.
 
 On factbook reader pages, multi-year series (inflation, public debt, GDP variants, unemployment, military expenditure, current-account balance, exports, imports) get a "Civica canonical (reconciled)" row prepended above the CIA's per-year prose. The CIA's historical context is preserved; the reconciled current canonical sits at the top.
 

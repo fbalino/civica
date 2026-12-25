@@ -107,7 +107,7 @@ export const RIGHTS_ARTIFACT_CLASSES: readonly RightsArtifactClassRow[] = [
     currentPermissionPosture:
       "Varies by source. The CIA Factbook archive is public domain; Wikidata is CC0. IPU Parline and Constitute Project carry non-commercial upstream terms. Each publisher-restricted research dataset has its own terms — check the specific source, not a category average or a site's free-access posture.",
     governingBasis:
-      "The exact designation the upstream publisher attaches to that source. Civica reproduces that designation; it does not relicense it. Coverage of per-row license disclosure on reader-facing surfaces (e.g. FactValueDot) varies and is not yet complete everywhere.",
+      "The exact designation the upstream publisher attaches to that source. Civica reproduces that designation; it does not relicense it. Coverage of per-row license disclosure on reader-facing surfaces (e.g. source cards) varies and is not yet complete everywhere.",
     readerAction:
       "Check the license shown with the specific data point or source row before reuse; do not assume site-wide access implies a reuse grant.",
   },

@@ -45,8 +45,7 @@ function Value({ leaf, name, facts, year = true, beneath }: {
   const printed = dated(leaf.text);
   return (
     <>
-      {minus(printed.text)}
-      {reconciled?.sources}
+      {reconciled ? reconciled.sourced(minus(printed.text)) : minus(printed.text)}
       {year ? <Year>{yearText(printed)}</Year> : null}
     </>
   );
@@ -390,8 +389,7 @@ export function AlmanacLead({ figure: { title, leaf, row }, facts }: { figure: L
         {/* In a run of years the value is printed again over its own year, and that one is the anchor. */}
         <div {...(row.kind === "series" && row.points.length > 1 ? null : place(leaf))}>
           <b data-long={(figure?.length ?? 0) > 16 ? "" : undefined}>
-            {figure === null ? reconciled?.figure : minus(figure)}
-            {reconciled?.byAnother ? null : reconciled?.sources}
+            {figure === null ? reconciled?.figure : reconciled ? reconciled.sourced(minus(figure)) : minus(figure)}
           </b>
           {beside ? <span className="almanac-by">{beside}</span> : null}
           {!reconciled?.byAnother ? null : row.kind === "series" && row.points.length > 1 ? <RunBy points={row.points} /> : <PrintedByFactbook leaf={leaf} />}

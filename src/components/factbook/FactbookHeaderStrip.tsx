@@ -14,7 +14,7 @@ import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-
 import { posterLines } from "@/lib/text/poster";
 import { CountryMapTile } from "./CountryMapTile";
 import { FactbookLightbox, type LightboxImage } from "./FactbookLightbox";
-import { FactValueDot } from "./FactValueDot";
+import { SourceCard } from "@/components/sources/SourceCard";
 
 interface FactbookHeaderStripProps {
   slug: string;
@@ -93,10 +93,7 @@ function MastheadFact({
     <div>
       <dt>{label}</dt>
       <dd>
-        {value ?? "No source"}
-        {value && source?.canonicalSourceId ? (
-          <FactValueDot source={source} factLabel={label} ariaLabel={`${label} ${value}, see sources`} />
-        ) : null}
+        {value && source?.canonicalSourceId ? <SourceCard source={source} label={label} value={value} /> : (value ?? "No source")}
       </dd>
     </div>
   );

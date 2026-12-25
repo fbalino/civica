@@ -1,0 +1,167 @@
+import "@/components/charts/ignore-css";
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { parse } from "node-html-parser";
+import { createElement as h, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { SAMPLES } from "@/app/design-system/registry/sample-sources";
+import { CALCULATION_NOTES, createSourceNotes } from "@/lib/provenance/source-notes";
+import { SourceCard } from "./SourceCard";
+import { SourceCardBody, type SourceCardBodyProps } from "./SourceCardBody";
+import { SourceComparison, SourceComparisonList } from "./SourceComparison";
+import { SourceMark } from "./SourceMark";
+import { SourceLine, SourceNotes } from "./SourceNotes";
+
+const render = (element: ReactElement) => parse(renderToStaticMarkup(element));
+const words = (element: ReactElement) => render(element).textContent.replace(/\s+/g, " ").trim();
+const card = (props: Partial<SourceCardBodyProps>) =>
+  h(SourceCardBody, { label: "Population", value: "4.2M", when: "2025", state: { status: "ready", panel: SAMPLES.differ.panel }, onRetry: () => {}, ...props });
+
+test("the figure is a link that says its name, its value, and that sources differ", () => {
+  const link = render(h(SourceCard, { ...SAMPLES.differ, label: "Population", value: "4.2M", place: "Sample Country" })).querySelector("a")!;
+  assert.equal(link.getAttribute("aria-label"), "Population, Sample Country: 4.2M, sources differ");
+  assert.equal(link.getAttribute("aria-haspopup"), "dialog");
+  // Without scripts it still leads somewhere that explains the choice.
+  assert.equal(link.getAttribute("href"), "/country/methodology/reconciliation");
+  const agreeing = render(h(SourceCard, { ...SAMPLES.same, label: "Birth rate", value: "9.8" })).querySelector("a")!;
+  assert.equal(agreeing.getAttribute("aria-label"), "Birth rate: 9.8");
+  const disputed = render(h(SourceCard, { ...SAMPLES.review, label: "Inflation", value: "4.7%" }));
+  assert.match(disputed.querySelector("a")!.getAttribute("aria-label")!, /under review$/);
+  assert.match(disputed.textContent, /under review/);
+});
+
+test("the card gives the value, the reason, the records, and then the steps", () => {
+  const text = words(card({}));
+  const order = ["Population", "4,184,688", "in 2025", "The newest measurement.", "World Bank", "United Nations", "IMF", "Compilations, not independent evidence", "CIA World Factbook", "Wikidata", "Every step", "How Civica chooses"];
+  let from = 0;
+  for (const part of order) {
+    const at = text.indexOf(part, from);
+    assert.ok(at >= from, `${part} is missing or out of order`);
+    from = at;
+  }
+  assert.match(text, /2\.3% apart among figures printed for 2025, a Civica calculation\./);
+  assert.match(text, /IMF forecast for 2031/);
+  assert.match(text, /CC-BY-4\.0/);
+});
+
+test("the figure is on the card before the records are, and stays when they do not come", () => {
+  for (const status of ["loading", "error"] as const) {
+    const html = render(card({ state: { status } }));
+    assert.match(html.textContent, /4\.2M/);
+    assert.match(html.textContent, /in 2025/);
+  }
+  assert.ok(render(card({ state: { status: "loading" } })).querySelector('[role="status"]'));
+  assert.match(render(card({ state: { status: "error" } })).querySelector('[role="alert"]')!.textContent, /Try again/);
+});
+
+test("a page older than its record keeps its own figure and says so", () => {
+  const text = words(card({ outdated: true }));
+  assert.match(text, /^Population ?4\.2M/);
+  assert.match(text, /This record changed after the page was made/);
+});
+
+test("a fact without a usable record shows no figure and why", () => {
+  const text = words(card({ label: "Military spending", value: "No value", when: null, state: { status: "ready", panel: SAMPLES.unused.panel } }));
+  assert.match(text, /No value/);
+  assert.match(text, /Outside the range this fact can take, 0% to 100%/);
+  assert.doesNotMatch(text, /trillion|2,010/);
+});
+
+test("figures in other prices never share a scale", () => {
+  assert.equal(render(card({ state: { status: "ready", panel: SAMPLES.forecast.panel } })).querySelector(".source-lanes"), null);
+  assert.ok(render(card({})).querySelector(".source-lanes"));
+});
+
+test("a forecast has its own shape and one record alone is filled", () => {
+  const html = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" }));
+  const drawn = html.querySelectorAll(".chart-row .chart-dot");
+  assert.equal(drawn.filter((mark) => !mark.classNames.includes("chart-dot--hollow")).length, 1);
+  assert.deepEqual(drawn.map((mark) => mark.tagName.toLowerCase()).filter((tag) => tag === "path").length, 1);
+});
+
+test("the three sizes say the same gap, each marked as Civica's", () => {
+  for (const size of ["inline", "row", "figure"] as const) {
+    const text = words(h(SourceComparison, { panel: SAMPLES.differ.panel, size }));
+    assert.match(text, /2\.3%/, size);
+    assert.match(text, /Civica calculation/, size);
+  }
+  const marked = words(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "inline", gapMark: "[a]" }));
+  assert.match(marked, /\[a\]$/);
+  assert.doesNotMatch(marked, /Civica calculation/);
+});
+
+test("a figure carries every record as a table", () => {
+  const rows = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" })).querySelectorAll("table tbody tr");
+  assert.equal(rows.length, SAMPLES.differ.panel.rows.length);
+  assert.match(rows[0].textContent, /World Bank.*4,184,688.*2025.*Shown/s);
+});
+
+test("a list puts the widest gap first and leaves out facts with one measurement", () => {
+  const panels = [SAMPLES.years, SAMPLES.words, SAMPLES.family, SAMPLES.same, SAMPLES.differ, SAMPLES.forecast].map(({ panel }) => panel);
+  const html = render(h("div", null, h(SourceComparisonList, { panels })));
+  assert.deepEqual(html.querySelectorAll("summary > b").map((title) => title.textContent), ["Population", "Life expectancy at birth", "Birth rate", "Unemployment rate"]);
+  assert.equal(html.querySelectorAll("details.source-row[open]").length, 1);
+});
+
+/* ── Numbered notes ─────────────────────────────────────────────────── */
+
+const registry = () =>
+  createSourceNotes({
+    publishers: {
+      wb: { source: "world_bank", retrievedAt: "2026-10-02" },
+      cia: { source: "cia_factbook", name: "The Factbook", edition: "Archived edition", retrievedAt: "2026-01-23", url: "https://example.org/" },
+      ipu: { source: "ipu_parline", retrievedAt: null },
+    },
+    calculations: { ...CALCULATION_NOTES, share: "Civica divided the seats." },
+  });
+
+test("numbers follow the order of reading, whatever order the sources are declared in", () => {
+  const notes = registry();
+  const page = h(
+    "main",
+    null,
+    h("p", null, "First", h(SourceMark, { notes: notes.cite("ipu", "share") })),
+    h("p", null, "Again", h(SourceMark, { notes: notes.cite("gap", "wb", "ipu") })),
+    h(SourceNotes, { notes: notes.list() }),
+  );
+  const html = render(page);
+  const marks = html.querySelectorAll("sup a");
+  assert.deepEqual(marks.map((mark) => mark.textContent), ["1", "a", "1", "2", "b"]);
+  const first = [...new Set(marks.map((mark) => mark.textContent))];
+  assert.deepEqual(first.filter((mark) => /\d/.test(mark)), ["1", "2"]);
+  assert.deepEqual(html.querySelectorAll(".source-notes__mark").map((mark) => mark.textContent), ["1", "2", "a", "b"]);
+  for (const mark of marks) assert.ok(html.querySelector(mark.getAttribute("href")!), `${mark.outerHTML} leads nowhere`);
+  // The Factbook is declared and never cited, so it is not listed.
+  assert.doesNotMatch(html.textContent, /The Factbook/);
+  assert.equal(marks[0].getAttribute("aria-label"), "Source 1: IPU Parline");
+  assert.match(marks[1].getAttribute("aria-label")!, /worked out by Civica/);
+});
+
+test("a source cited after the list, or never declared, is an error and not a missing note", () => {
+  const notes = registry();
+  notes.cite("wb");
+  notes.list();
+  assert.throws(() => notes.cite("cia"), /after the page's notes were listed/);
+  assert.throws(() => registry().cite("nobody" as "wb"), /No note is registered/);
+});
+
+test("letters go on after z", () => {
+  const calculations = Object.fromEntries(Array.from({ length: 28 }, (_, i) => [`c${i}`, `Sum ${i}`]));
+  const notes = createSourceNotes({ publishers: {}, calculations });
+  const marks = Object.keys(calculations).map((key) => notes.cite(key as never)[0].mark);
+  assert.deepEqual([marks[0], marks[25], marks[26], marks[27]], ["a", "z", "aa", "ab"]);
+});
+
+test("the full note states edition, terms, and whether the source is still updated", () => {
+  const notes = registry();
+  const line = notes.cite("cia", "wb");
+  const text = words(h(SourceNotes, { notes: notes.list() }));
+  assert.match(text, /The Factbook ?Archived edition\. Read January 23, 2026/);
+  assert.match(text, /US-PUBLIC-DOMAIN/);
+  assert.match(text, /Frozen source vintage/);
+  assert.match(text, /Live or regularly updated source/);
+  assert.equal(render(h(SourceLine, { notes: line })).querySelectorAll('a[href="#source-cia"]').length, 1);
+});

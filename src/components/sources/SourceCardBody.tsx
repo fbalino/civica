@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { SourceKey, SourceLanes } from "@/components/charts/sources";
 import { Button } from "@/components/editorial/Button";
 import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
+import { sourceRightsDisclosure } from "@/lib/data/sources";
 import { RecordHistory } from "./RecordHistory";
 import { SourceSteps } from "./SourceSteps";
 import type { FactSourcePanelState } from "./useFactSourcePanel";
@@ -138,29 +139,25 @@ function Publisher({ row, children }: { row: FactSourcePanelRow; children: React
 
 function EveryStep({ panel }: { panel: FactSourcePanel }) {
   const [open, setOpen] = useState(false);
-  const editions = panel.rows.filter((row) => row.edition || row.fileUrl);
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Every step</summary>
       <SourceSteps steps={panel.comparison.steps} />
-      {editions.length > 0 ? (
-        <>
-          <h4>Editions read</h4>
-          <ul className="source-card__quiet">
-            {editions.map((row) => (
-              <li key={row.id}>
-                {row.publisher}
-                {row.edition ? `, ${row.edition}` : null}
-                {row.fileUrl ? (
-                  <>
-                    , <a href={row.fileUrl}>data file</a>
-                  </>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
+      <h4>Editions and terms</h4>
+      <ul className="source-card__quiet">
+        {panel.rows.map((row) => (
+          <li key={row.id}>
+            {row.publisher}
+            {row.edition ? `, ${row.edition}` : null}
+            {row.fileUrl ? (
+              <>
+                , <a href={row.fileUrl}>data file</a>
+              </>
+            ) : null}
+            . {sourceRightsDisclosure(row.sourceId).license}.
+          </li>
+        ))}
+      </ul>
       {open && panel.canonicalId ? <RecordHistory recordId={panel.canonicalId} /> : null}
     </details>
   );

@@ -1,7 +1,7 @@
 /** ATL-020 — fixture-backed release-history reader journeys. */
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./harness/fixtures";
+import { expect, test, waitForReactHydration } from "./harness/fixtures";
 
 const FACT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const HISTORY_PATTERN = /\/api\/citations\/fact\/[^/]+\/history/;
@@ -72,12 +72,15 @@ async function openFirstFactHistory(page: Page) {
   await page.goto("/country/united-states", {
     waitUntil: "domcontentloaded",
   });
-  const trigger = page.locator(".fact-value-trigger").first();
-  await expect(trigger).toBeVisible();
-  await trigger.click();
-  await expect(page.getByRole("dialog").first()).toBeVisible();
+  const figure = page.locator("a.source-figure").first();
+  await waitForReactHydration(figure);
+  await figure.click();
+  const card = page.getByRole("dialog");
+  await expect(card).toBeVisible();
+  // Nothing about history is asked for until a reader wants the steps.
+  await card.getByText("Every step", { exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Release history" }),
+    card.getByRole("heading", { name: "Changes to this record" }),
   ).toBeVisible();
 }
 
@@ -113,15 +116,13 @@ test("recorded refresh, public correction, withheld detail, and pagination remai
   });
 
   await openFirstFactHistory(page);
-  await expect(page.getByText("Routine refresh", { exact: true })).toBeVisible();
-  await expect(page.getByText("Private correction detail withheld")).toBeVisible();
-  await expect(page.getByText(/Public correction status/)).toHaveCount(0);
+  await expect(page.getByText(/Routine update\. Publisher annual refresh/)).toBeVisible();
+  await expect(page.getByText(/Private correction detail withheld/)).toBeVisible();
+  await expect(page.getByText(/report confirmed and corrected/)).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Load earlier changes" }).click();
-  await expect(page.getByText("Corrected publisher transcription")).toBeVisible();
-  await expect(page.getByText(/Public correction status/)).toContainText(
-    "Resolved Corrected",
-  );
+  await page.getByRole("button", { name: "Earlier changes" }).click();
+  await expect(page.getByText(/Corrected publisher transcription/)).toBeVisible();
+  await expect(page.getByText(/report confirmed and corrected/)).toBeVisible();
   expect(requestedOffsets).toContain(0);
   expect(requestedOffsets).toContain(2);
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
@@ -139,10 +140,7 @@ test("no recorded history is not presented as a missing entity", async ({
   });
 
   await openFirstFactHistory(page);
-  await expect(page.getByText("No recorded public history")).toBeVisible();
-  await expect(
-    page.getByText(/Public history begins with releases recorded/),
-  ).toBeVisible();
+  await expect(page.getByText("No change has been published.")).toBeVisible();
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
 });
 
@@ -159,7 +157,7 @@ test("unavailable history preserves the current observation", async ({
 
   await openFirstFactHistory(page);
   await expect(
-    page.getByText(/Release history is temporarily unavailable/),
+    page.getByText(/The changes could not be loaded/),
   ).toBeVisible();
-  await expect(page.locator(".fact-value-row--canonical").first()).toBeVisible();
+  await expect(page.locator(".source-card__records li[data-shown]")).toBeVisible();
 });

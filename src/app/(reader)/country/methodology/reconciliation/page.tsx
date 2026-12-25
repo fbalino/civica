@@ -111,7 +111,7 @@ const SECTIONS = [
   { id: "multi-canonical", label: "Multi-canonical scope" },
   { id: "two-fact-keys", label: "Two-fact-key splits" },
   { id: "vintaging", label: "Vintaging" },
-  { id: "source-dot", label: "Reading a SourceDot" },
+  { id: "source-dot", label: "Reading a source mark" },
   { id: "editorial-canonical", label: "Editorial vs displayed" },
   { id: "canonical-flips", label: "Canonical-flip handoffs" },
   { id: "disputes", label: "Disputes" },
@@ -1224,41 +1224,42 @@ export default async function ReconciliationMethodologyPage() {
       </section>
 
       <section className="editorial-section" id="source-dot">
-        <h2>How to read a SourceDot</h2>
+        <h2>How to read a source mark</h2>
         <p>
-          Every reconciled fact on the site carries a small dot to
-          the right of the value. The dot colour signals freshness:
+          A figure that Civica chose between publishers is a control: point
+          at it, tap it, or press Enter to open its source card. Any other
+          sourced value carries a small square, whose shape says whether
+          its source is still updated:
         </p>
         <ul>
           <li>
-            <strong>Green dot.</strong> The upstream source still
-            updates and our last sync succeeded. The hover tooltip
-            shows the source name, license, and the measurement date.
+            <strong>Filled square.</strong> The publisher still updates the
+            source. The words on hover, focus, or tap give the source name,
+            its terms, and when Civica read it.
           </li>
           <li>
-            <strong>Amber dot.</strong> The upstream source is frozen
-            (the CIA Factbook after January 2026, for example) or our
-            sync has not refreshed within the expected cadence.
+            <strong>Open square.</strong> The source is a fixed edition (the
+            CIA Factbook after January 2026, for example).
           </li>
           <li>
-            <strong>Disputed chip.</strong> A small{" "}
-            <code>(disputed)</code> chip appears next to the dot when
-            the fact has an open dispute. The fact continues to
-            render its prior canonical value while the dispute is
-            open.
+            <strong>Two dots.</strong> Two publishers print different
+            figures for the year shown.
+          </li>
+          <li>
+            <strong>Under review.</strong> These words follow a figure with
+            an open dispute. The fact continues to render its prior
+            canonical value while the dispute is open.
           </li>
         </ul>
         <p>
-          Click the dot (or the small <code>+</code> affordance next
-          to it) to open the alternate-values panel. The panel lists
-          every source row Civica holds for that fact, with the
-          canonical row highlighted, the rejected rows shown with the
-          reason, the measurement date for each row, the editorial
-          role tag (<em>canonical</em>, <em>alternate</em>, or{" "}
-          <em>projection</em>), and a direct link to the upstream
-          reference. The panel header carries the methodology
-          version. When a dispute is open, the panel surfaces a
-          banner naming the contested rows.
+          The source card gives the reason this value is shown, the records
+          on one scale, and a line for every source row Civica holds for
+          that fact: the one shown, the alternates, forecasts with a shape
+          of their own, and rejected rows with the reason. Each publisher
+          links to its reference, records that repeat one producer say so,
+          and &ldquo;Every step&rdquo; lists the resolver&rsquo;s six steps,
+          the editions read, their terms, and any published change. The
+          foot of the card carries the methodology version.
         </p>
         <p>
           On factbook reader pages, multi-year series (inflation,

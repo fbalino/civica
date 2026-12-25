@@ -61,13 +61,13 @@ When the World Bank says one number and the IMF says another, Civica does not si
 
 ## What you see on reader pages {#reader-pages}
 
-On supported resolver-backed rows in the country factbook, a small chevron called a *FactValueDot* opens the available source record and alternates. Compact summaries such as homepage cards and Atlas hover cards do not yet carry that control for each value. Where a FactValueDot is present, click or hover it and you can see:
+On supported resolver-backed rows in the country factbook, the figure itself opens a source card. Compact summaries such as homepage cards and Atlas hover cards do not yet carry that control for each value. Where a figure has a card, point at it, tap it, or press Enter and you can see:
 
-- **The canonical pick.** Which source the resolver chose, the value, the as-of date.
-- **Every alternate source.** Every other publisher that has a value for this country and indicator, with their value, date, and license.
-- **The freshness winner.** Which source has the most recent measurement date.
-- **The editorial canonical.** Which publisher Civica regards as the domain canonical, when that's a different question from freshness.
-- **Provenance dots.** A green dot for live, regularly updated sources; an amber dot for frozen archives like the CIA Factbook.
+- **The canonical pick.** Which source the resolver chose, the value, its date, and one sentence on why.
+- **Every alternate source.** Every other publisher that has a value for this country and indicator, with its value and date. Edition and terms are under "Every step".
+- **The gap.** How far apart the figures printed for the same year are. Two dots after a figure mean there is one.
+- **Who made the figure.** Records that repeat one producer are joined, so they never look like separate support. Forecasts have their own shape.
+- **Source marks.** A filled square is a source that is still updated; an open one is a fixed edition such as the CIA Factbook archive.
 - **A dispute marker** when sources materially disagree on the value.
 
 Multi-year values (inflation, public debt, GDP variants, unemployment, military expenditure, current-account balance, exports, imports) get a "Civica canonical (reconciled)" row prepended above the CIA's per-year prose. The CIA's historical context is preserved; the reconciled current canonical sits at the top.

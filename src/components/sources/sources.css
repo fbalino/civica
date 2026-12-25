@@ -44,6 +44,14 @@
     background: var(--ink-1);
   }
 
+  .source-figure__review {
+    margin-inline-start: var(--s-1);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
+    letter-spacing: normal;
+  }
+
   /* A finger cannot hover: the line stands, and the target grows. */
   @media (hover: none) {
     .source-figure__value {
@@ -262,14 +270,19 @@
   }
 
   .sheet .source-card__records a,
-  .sheet .source-card footer :is(a, summary) {
+  .sheet .source-card footer a {
     display: inline-block;
     padding-block: var(--s-3);
     margin-block: calc(-1 * var(--s-3));
   }
 
-  .sheet .source-card > footer > * {
+  .sheet .source-card > footer > p,
+  .sheet .source-card summary {
     padding-block: var(--s-3);
+  }
+
+  .sheet .source-card > footer > details {
+    padding-block: 0;
   }
 
   /* ── The resolver's steps ────────────────────────────────────────── */

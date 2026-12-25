@@ -4,7 +4,7 @@ import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { formatGovernmentType } from "@/lib/text/clean";
 import type { getGovernmentStructure } from "@/lib/db/queries-government";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
-import { FactValueDot } from "@/components/factbook/FactValueDot";
+import { SourceCard } from "@/components/sources/SourceCard";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { CompareColumnHeader } from "./CompareColumnHeader";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
@@ -44,9 +44,7 @@ interface CompareOverviewProps {
     seriesColor: string;
     /**
      * Phase F.4 — resolver outputs keyed by fact-key for this country.
-     * When a fact has a `canonical` row, the row is rendered with a
-     * `<FactValueDot>` next to the value so the alternates panel is one
-     * click away. When absent (e.g. capital not yet synced), we fall
+     * When a fact has a `canonical` row, its value is a `<SourceCard>`. When absent (e.g. capital not yet synced), we fall
      * back to the legacy `jurisdictions` cache value with no dot.
      */
     facts?: Record<string, ResolverOutput>;
@@ -77,7 +75,7 @@ interface Row {
   sourceNote?: string;
   /**
    * Phase F.4 — when set, we look up `facts[factKey]` per country and
-   * render a `<FactValueDot>` for any column where the resolver
+   * render a `<SourceCard>` for any column where the resolver
    * returned a canonical row.
    */
   factKey?: string;
@@ -253,15 +251,17 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
                       textAlign: "center",
                     }}
                   >
-                    {val ?? "No value recorded"}
+                    {val && row.factKey && hasCanonical && fact ? (
+                      <SourceCard
+                        source={factSourceRefOf(fact, row.factKey)}
+                        label={row.label}
+                        place={country.jurisdiction.name}
+                        value={val}
+                      />
+                    ) : (
+                      (val ?? "No value recorded")
+                    )}
                   </span>
-                  {val && row.factKey && hasCanonical && fact ? (
-                    <FactValueDot
-                      source={factSourceRefOf(fact, row.factKey)}
-                      factLabel={row.label}
-                      ariaLabel={`${row.label} ${val}, see sources`}
-                    />
-                  ) : null}
                   {val && row.source && !hasCanonical && (
                     <SourceDot
                       source={row.source}

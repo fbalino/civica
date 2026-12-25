@@ -1,11 +1,13 @@
 /* ============================================================
-   SourceDot tooltip
+   SourceDot: where one value comes from. A small square, because round
+   marks are data. Its shape says the state, so it needs no colour: filled
+   is still updated, open is a fixed edition.
    ============================================================ */
 .source-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-mark);
+  width: 7px;
+  height: 7px;
+  border: var(--hair) solid var(--ink-3);
   margin-left: var(--s-1);
   vertical-align: middle;
   position: relative;
@@ -14,19 +16,23 @@
 }
 
 .source-dot--live {
-  background-color: var(--source-live);
-}
-
-.source-dot--frozen {
-  background-color: var(--source-frozen);
+  background: var(--ink-3);
 }
 
 .source-dot--experimental {
-  background-color: var(--status-info);
+  background: linear-gradient(to top, var(--ink-3) 50%, transparent 50%);
 }
 
 .source-dot--unknown {
-  background-color: var(--ink-3);
+  border-style: dotted;
+}
+
+.source-dot:is(:hover, :focus-visible) {
+  border-color: var(--ink-1);
+}
+
+.source-dot--live:is(:hover, :focus-visible) {
+  background: var(--ink-1);
 }
 
 .source-dot::after {
@@ -48,7 +54,7 @@
   z-index: var(--z-tooltip);
   min-width: max-content;
   max-width: min(24rem, calc(100vw - var(--s-12)));
-  text-align: center;
+  text-align: start;
 }
 
 .source-dot:hover::after,

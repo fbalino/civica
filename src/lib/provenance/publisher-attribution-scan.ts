@@ -154,7 +154,8 @@ function tokensIn(code: string): string[] {
   return DERIVED_FIELD_TOKENS.filter((token) => TOKEN_PATTERNS.get(token)!.test(code));
 }
 
-const PROVENANCE_RENDER_PATTERN = /<(?:SourceDot|FactValueDot)\b/;
+/** Everything that puts a publisher's name, number, or record beside a value. */
+const PROVENANCE_RENDER_PATTERN = /<(?:SourceDot|SourceCard|SourceMark|SourceComparison|SourceComparisonList)\b/;
 
 function approvalResolves(id: string, input: PublisherAttributionScanInput): boolean {
   if (/^APR-D\d{3}$/.test(id)) {
@@ -322,7 +323,7 @@ export function scanPublisherAttribution(
   const renderingFiles = new Set<string>();
   for (const [path, source] of input.sources) {
     // JSX exists only in .tsx files; a .ts string that spells the tag is data.
-    if (!path.endsWith(".tsx") || !/<(?:SourceDot|FactValueDot)\b/.test(source)) continue;
+    if (!path.endsWith(".tsx") || !PROVENANCE_RENDER_PATTERN.test(source)) continue;
     if (PROVENANCE_RENDER_PATTERN.test(code(path) ?? "")) renderingFiles.add(path);
   }
   for (const path of [...renderingFiles].sort()) {
@@ -330,7 +331,7 @@ export function scanPublisherAttribution(
       report(
         "provenance-renderer-unregistered",
         path,
-        "renders a SourceDot or FactValueDot but is not classified in PROVENANCE_RENDERERS",
+        "renders a SourceDot, SourceCard, SourceMark or SourceComparison but is not classified in PROVENANCE_RENDERERS",
       );
     }
   }
@@ -339,7 +340,7 @@ export function scanPublisherAttribution(
       report(
         "provenance-renderer-stale",
         renderer.file,
-        "is registered as a provenance renderer but renders no SourceDot or FactValueDot",
+        "is registered as a provenance renderer but renders no SourceDot, SourceCard, SourceMark or SourceComparison",
       );
     }
     if (renderer.class === "surface") {

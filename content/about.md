@@ -36,7 +36,7 @@ Civica separates source ingestion, reconciliation, and reader presentation. Each
 
 **Reconciliation resolver.** When two or more sources publish a value for the same country and fact-key, the resolver picks a canonical based on freshness rules, editorial assertions, and forecast-vs-measurement distinctions. When sources disagree by more than a configurable threshold, it creates a dispute record routed to human review rather than silently picking.
 
-**Reader surfaces.** Country pages consume the resolver for supported fact keys. Values backed by a canonical resolver record can render a *FactValueDot* — a small chevron that opens a panel showing the selected source, available alternatives, freshness dates, and licenses. Coverage is incomplete and will be published explicitly rather than implied to be universal.
+**Reader surfaces.** Country pages consume the resolver for supported fact keys. Values backed by a canonical resolver record open a source card: the selected source and why it was selected, the available alternatives, their dates, and their terms. Coverage is incomplete and will be published explicitly rather than implied to be universal.
 
 For a plain-English walkthrough, see [How we approach data](/methodology/approach). For the deep technical specification, see [Methodology — Reconciliation](/country/methodology/reconciliation).
 

@@ -262,7 +262,7 @@ export const peerGrouping = {
  *  `country_facts`.
  *
  *  - `name`     — full Civica orchestrator label (e.g., "World Bank WDI"),
- *                 used in source-list tables, FactValueDot panels, and
+ *                 used in source-list tables, source panels, and
  *                 the API.
  *  - `shortName` — organization-level shorthand (e.g., "World Bank"),
  *                  used in flowing prose where the full label reads as

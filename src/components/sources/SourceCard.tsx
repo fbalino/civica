@@ -42,11 +42,12 @@ export function SourceCard({ source, label, value, place, href = METHOD_PAGE, pa
       href={href}
       onOpenChange={setOpen}
       triggerClassName="source-figure"
-      triggerLabel={`${name}: ${value}${source.differs ? ", sources differ" : ""}`}
+      triggerLabel={`${name}: ${value}${source.differs ? ", sources differ" : ""}${source.isDisputed ? ", under review" : ""}`}
       trigger={
         <>
           <span className="source-figure__value">{value}</span>
           {source.differs ? <DifferMark /> : null}
+          {source.isDisputed ? <span className="source-figure__review">under review</span> : null}
         </>
       }
     >
@@ -63,7 +64,7 @@ export function SourceCard({ source, label, value, place, href = METHOD_PAGE, pa
 }
 
 /** The figure shown, and one that is not. */
-export const DifferMark = () => (
+const DifferMark = () => (
   <span className="source-figure__differs" aria-hidden="true">
     <i />
     <i />

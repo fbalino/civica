@@ -41,6 +41,7 @@ export function useAnchored(
         bounds: { left: MARGIN, top: windowTop() + MARGIN, right: clientWidth - MARGIN, bottom: clientHeight - MARGIN },
         sides: order.split(" ") as Side[],
         align,
+        current: surface.dataset.side as Side | undefined,
       });
       surface.dataset.side = placed.side;
       surface.style.left = `${placed.left}px`;

@@ -24,7 +24,7 @@ import { dimensionColorVar } from "@/lib/ci/dimension-colors";
 import { displayDimensionScore } from "@/lib/ci/normalize-v2";
 import { V2_WEIGHTS } from "@/lib/ci/dimensions-v2";
 import { civicaIndex } from "@/lib/content/site-state";
-import { FactValueDot } from "@/components/factbook/FactValueDot";
+import { SourceCard } from "@/components/sources/SourceCard";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
@@ -893,14 +893,11 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
                     gap: "var(--s-1)",
                   }}
                 >
-                  <span>{resolvedCapital ?? "—"}</span>
-                  {capitalFact?.canonical ? (
-                    <FactValueDot
-                      source={factSourceRefOf(capitalFact, "capital")}
-                      factLabel="Capital"
-                      ariaLabel={`Capital ${resolvedCapital ?? ""}, see sources`}
-                    />
-                  ) : null}
+                  {capitalFact?.canonical && resolvedCapital ? (
+                    <SourceCard source={factSourceRefOf(capitalFact, "capital")} label="Capital" value={resolvedCapital} />
+                  ) : (
+                    (resolvedCapital ?? "—")
+                  )}
                 </strong>
               </div>
               <div className="ci-country-meta-row">
@@ -912,16 +909,15 @@ export async function CivicaIndexPanel({ slug, quarter }: CivicaIndexPanelProps)
                     gap: "var(--s-1)",
                   }}
                 >
-                  <span>{formatPopulationLong(resolvedPopulation)}</span>
                   {populationFact?.canonical ? (
-                    <FactValueDot
+                    <SourceCard
                       source={factSourceRefOf(populationFact, "population_total")}
-                      factLabel="Population"
-                      ariaLabel={`Population ${formatPopulationLong(
-                        resolvedPopulation
-                      )}, see sources`}
+                      label="Population"
+                      value={formatPopulationLong(resolvedPopulation)}
                     />
-                  ) : null}
+                  ) : (
+                    formatPopulationLong(resolvedPopulation)
+                  )}
                 </strong>
               </div>
               <div className="ci-country-meta-row">

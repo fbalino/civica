@@ -67,7 +67,7 @@ test("EXP-024: representative layers bind to their documented roles", () => {
     ["src/app/styles/chrome.css", "z-index: var(--z-sticky)"],
     ["src/components/editorial/SingleSelectMenu.tsx", "var(--z-popover)"],
     ["src/components/factbook/FactbookLightbox.tsx", "var(--z-modal)"],
-    ["src/components/factbook/FactValueDot.tsx", "var(--z-overlay)"],
+    ["src/app/styles/floating.css", "z-index: var(--z-overlay)"],
     ["src/components/factbook/country-map.css", "z-index: var(--z-modal)"],
   ] as const;
 

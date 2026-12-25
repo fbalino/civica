@@ -1,18 +1,12 @@
 /**
  * Canonical provenance-source metadata, shared across every surface that
- * renders a `<SourceDot>` (or the clickable `<FactValueDot>` variant).
+ * renders a `<SourceDot>` or a numbered `<SourceMark>`.
  *
- * Previously `SourceDot.tsx` and `factbook/FactValueDot.tsx` each carried
- * their own copies — a fuller map/frozen-set in `SourceDot` and a smaller,
- * disagreeing frozen-set in `FactValueDot`. They are unified here so the
- * green ("live") vs amber ("frozen archive") dot reads identically wherever
- * a source is shown.
- *
- * The /about + data-approach legend defines green = "live or regularly
- * updated" and amber = "frozen archive", so every academic reference
- * vintage and the quarterly Civica Index composite itself must read amber —
- * not just the CIA Factbook. Genuinely live/cron-synced feeds (wikidata,
- * parliament/bills, World Bank WDI, Pulse news wires) stay green by omission.
+ * `live` is a source its publisher still updates and `frozen` a fixed edition.
+ * Every academic reference vintage and the quarterly Civica Index composite
+ * read as frozen, not just the CIA Factbook. Feeds that are really synced
+ * (Wikidata, parliaments and bills, World Bank WDI, Pulse news wires) are live
+ * by omission.
  */
 
 /** Human-readable display name for a source id. */
@@ -68,13 +62,13 @@ export const CIA_FACTBOOK_RETRIEVED_AT = "2026-01-23";
 /**
  * Sources whose data is a frozen annual/quarterly vintage (not a live feed).
  * Canonical set — the fuller 17-source list (the union of every frozen
- * academic / quarterly vintage), so a frozen dot renders amber consistently.
+ * academic / quarterly vintage), so a fixed edition is marked the same everywhere.
  */
 export const FROZEN_SOURCES = new Set<string>([
   "cia_factbook",
   "vdem",
   // V-Party v2 is a fixed Feb-2022 academic release (coverage through 2019),
-  // not a live feed → amber. Per plan/party-ideology-sourcing-resolution-v1.md §4.1.
+  // not a live feed → frozen. Per plan/party-ideology-sourcing-resolution-v1.md §4.1.
   "vparty",
   "vdem_pulse",
   "worldbank_wgi",
@@ -93,7 +87,7 @@ export const FROZEN_SOURCES = new Set<string>([
   "civica_curated",
   "civica_organization_roster_v1",
   // International IDEA turnout is a periodically-updated bulk vintage (a sync
-  // run of a downloadable dataset, not a live feed) → amber, per the elections
+  // run of a downloadable dataset, not a live feed) → frozen, per the elections
   // resolution's SourceDot posture (plan/elections-data-sourcing-resolution-v1.md §3).
   "international_idea",
 ]);
@@ -103,7 +97,7 @@ export function sourceLabel(id: string): string {
   return SOURCE_NAMES[id] ?? id;
 }
 
-/** Whether a source is a frozen vintage (amber dot) vs a live feed (green dot). */
+/** Whether a source is a fixed edition or one its publisher still updates. */
 export function isFrozenSource(id: string): boolean {
   return FROZEN_SOURCES.has(id);
 }

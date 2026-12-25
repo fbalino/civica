@@ -62,7 +62,7 @@ Older raw sizes, spacing, weights, leading, tracking, durations, and fixed inlin
 - **Ink**: `--ink-1` to read, `--ink-2` to support, `--ink-3` for sources and captions.
 - **Lines**: `--rule-hair` separates, `--rule-mid` outlines a control, and a line of ink (`--stroke` wide) starts a section.
 - **Controls**: `--accent` with `--on-accent` for the pressed button of a set and the primary action.
-- **State**: `--status-*` for a system or a form, `--source-live` and `--source-frozen` for `<SourceDot>`. Never for a country.
+- **State**: `--status-*` for a system or a form, `--source-live` and `--source-frozen` for a feed that runs or is fixed. Never for a country. `<SourceDot>` says the same by shape, without a colour.
 
 Colour that carries data has a role, never a page choice:
 
@@ -136,6 +136,10 @@ Build with shared parts before adding markup or CSS:
 - **`<Breadcrumbs>` (`src/components/editorial/Breadcrumbs.tsx`)**: the one trail, starting at Home. Pass items to `<EditorialPage breadcrumbs>`, or use `<SmartBreadcrumbs>` where the URL is the trail.
 - **Forms**: `input`, `select`, and `textarea` are styled once in `src/app/styles/base.css`; a page adds no look of its own.
 - **`EditorialPage`, `SectionHeader`, `Banner`, `DataTable`, `SourceDot` / `SourceDotLegend`**: canonical structural and provenance primitives. Repeated rows (Factbook facts, Bills) share a single `SourceDotLegend`.
+- **`SourceCard` (`src/components/sources/SourceCard.tsx`)**: every figure Civica chose between publishers. The figure is the control; its card opens on rest, press, Enter, or tap, and says why this value is shown, what the others are, and each step. Two dots after a figure mean that two publishers differ for the year shown. Never print a code, a field key, or the resolver's own wording: `src/lib/factbook/reconcile/reader-language.ts` is the one map from codes to words, and its test fails when a code has none.
+- **`SourceComparison` (`src/components/sources/SourceComparison.tsx`)**: one fact as several publishers give it, `inline` beside a value, as a `row` in `SourceComparisonList`, or as a `figure`. All sizes read the panel from `buildFactSourcePanel`. Filled is the figure shown, open another measurement, a diamond a forecast; records of one producer are joined. A gap compares only figures printed for one year and measured one way, and is marked as Civica's arithmetic.
+- **`SourceMark`, `SourceLine`, `SourceNotes`**: numbers for publishers and letters for Civica's arithmetic, given in reading order by `createSourceNotes` (`src/lib/provenance/source-notes.ts`). Cite in the page's own body, list once at its foot.
+- **`SourceDot`**: a small square for a sourced value on a page without numbered notes. Filled is still updated, open a fixed edition.
 - **Reaching source dots from the keyboard**: every value keeps its dot, and `<SourceDotNavigation>` (mounted once in the root layout) makes each table, section, or aside one tab stop. Arrow keys, Home, and End move between its dots; in a table, up and down stay in the column, and the stop follows the reader to the row they are on. Each dot is announced with its full provenance. Put `data-source-dot-group` on each card of a long list, so a card's sources are the next Tab from its controls. Without JavaScript every dot is its own tab stop.
 - **`TableScroll` (`src/components/editorial/TableScroll.tsx`)**: the only wrapper for a table that may be wider than its column; `DataTable` and `MarkdownContent` include it. While the table overflows, it is a named region that takes focus and scrolls with the arrow keys.
 - **`SortableDataTable` (`src/components/editorial/SortableDataTable.tsx`)**: a table readers can sort, inside `TableScroll`. A long name wraps at 40 characters, so one row never pushes the later columns out of view; only the last column may be wider.

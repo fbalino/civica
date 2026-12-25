@@ -21,6 +21,8 @@ export interface PlacementRequest {
   sides: readonly Side[];
   /** Along the anchor: centred on it, or starting where it starts. */
   align: "center" | "start";
+  /** The side it already stands on. Beside its anchor it stays there when it grows past the window. */
+  current?: Side;
   gap?: number;
 }
 
@@ -37,7 +39,7 @@ export interface Placement {
 
 const between = (low: number, value: number, high: number) => Math.max(low, Math.min(value, Math.max(low, high)));
 
-export function placeFloating({ anchor, size, bounds, sides, align, gap = 8 }: PlacementRequest): Placement {
+export function placeFloating({ anchor, size, bounds, sides, align, current, gap = 8 }: PlacementRequest): Placement {
   const space: Record<Side, number> = {
     below: bounds.bottom - anchor.bottom - gap,
     above: anchor.top - gap - bounds.top,
@@ -47,8 +49,9 @@ export function placeFloating({ anchor, size, bounds, sides, align, gap = 8 }: P
   const vertical = (side: Side) => side === "below" || side === "above";
   const fits = (side: Side) =>
     vertical(side) ? size.height <= space[side] : size.width <= space[side] && size.height <= bounds.bottom - bounds.top;
-  // Nothing fits: take the roomier of above and below, and let it scroll.
-  const side = sides.find(fits) ?? (space.below >= space.above ? "below" : "above");
+  const stays = current !== undefined && !vertical(current) && size.width <= space[current];
+  // Nothing fits: stay beside the anchor, or take the roomier of above and below, and let it scroll.
+  const side = sides.find(fits) ?? (stays ? current : undefined) ?? (space.below >= space.above ? "below" : "above");
 
   const room = vertical(side) ? Math.max(0, space[side]) : bounds.bottom - bounds.top;
   const height = Math.min(size.height, room);

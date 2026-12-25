@@ -25,13 +25,13 @@
  * up-front so the sidebar + right rail don't list a phantom anchor.
  *
  * Visual contract: matches `<CanonicalLeafRow>` from `FactbookSection`
- * — same `<dt>/<dd>` shape, same tokens, same `<FactValueDot>` source
+ * — same `<dt>/<dd>` shape, same tokens, same `<SourceCard>` source
  * dot. Renders inside a single `<dl>` so the rows look like a normal
  * factbook fact list.
  */
 
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
-import { FactValueDot } from "./FactValueDot";
+import { SourceCard } from "@/components/sources/SourceCard";
 import {
   factSourceRefOf,
   formatFactRowValue,
@@ -136,12 +136,7 @@ export function FactbookAdditionalIndicators({
                 flexWrap: "wrap",
               }}
             >
-              <span>{value}</span>
-              <FactValueDot
-                source={factSourceRefOf(resolverOutput, row.factKey)}
-                factLabel={row.label}
-                ariaLabel={`${row.label}, see all sources`}
-              />
+              <SourceCard source={factSourceRefOf(resolverOutput, row.factKey)} label={row.label} value={value} />
             </dd>
           </div>
         );

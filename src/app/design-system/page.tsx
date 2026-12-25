@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislatureChart";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { Button } from "@/components/editorial/Button";
-import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import { SourceDot } from "@/components/SourceDot";
 import { TableScroll } from "@/components/editorial/TableScroll";
 import { DataValueState } from "@/components/DataValueState";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
@@ -192,75 +192,6 @@ export default function DesignSystemPage() {
             <div className="ds-comp">
               <h4>Segmented control</h4>
               <SegmentedControlDemo />
-            </div>
-
-            <div className="ds-comp">
-              <h4>Source dot</h4>
-              <div
-                className="ds-row"
-                style={{
-                  fontSize: "var(--text-14)",
-                  color: "var(--ink-2)",
-                }}
-              >
-                <span>
-                  Live{" "}
-                  <SourceDot
-                    source="wikidata"
-                    retrievedAt="2026-06-01T12:34:56Z"
-                    upstreamVintage="Wikidata revision at retrieval"
-                  />
-                </span>
-                <span>
-                  Frozen{" "}
-                  <SourceDot
-                    source="cia_factbook"
-                    retrievedAt="2026-01-15"
-                    upstreamVintage="CIA World Factbook 2026 archive"
-                  />
-                </span>
-                <span>
-                  Experimental{" "}
-                  <SourceDot
-                    source="wikidata"
-                    retrievedAt={null}
-                    state="experimental"
-                    upstreamVintage={null}
-                  />
-                </span>
-              </div>
-              <p className="ds-component-note">
-                Each table, section, or aside is one tab stop. Arrow keys, Home,
-                and End move between its dots.
-              </p>
-            </div>
-
-            <div className="ds-comp">
-              <h4>Source dots with a shared legend</h4>
-              <p className="ds-component-note">
-                For long lists that repeat one disclosure: one{" "}
-                <code>SourceDotLegend</code> describes it once and each dot
-                references it, with the same tooltip and accessible name.
-              </p>
-              <SourceDotLegend
-                scope="ds-demo"
-                dots={[{ source: "world_bank", retrievedAt: "2026-06-01" }]}
-              />
-              <dl className="factbook-fact-list">
-                {["Land", "Water"].map((label) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>
-                      Shared provenance
-                      <SourceDot
-                        source="world_bank"
-                        retrievedAt="2026-06-01"
-                        legendScope="ds-demo"
-                      />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
             </div>
 
             <div className="ds-comp">

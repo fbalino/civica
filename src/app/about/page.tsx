@@ -461,7 +461,7 @@ export default async function AboutPage() {
                 color: "var(--ink-2)",
               }}
             >
-              Green dot &mdash; live or regularly updated source
+              Filled square: a source that is still updated
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--s-3)" }}>
@@ -476,8 +476,8 @@ export default async function AboutPage() {
                 color: "var(--ink-2)",
               }}
             >
-              Amber dot &mdash; frozen archive (CIA World Factbook, January
-              2026)
+              Open square: a fixed edition, such as the CIA World Factbook
+              archive of January 2026
             </span>
           </div>
           <div
@@ -488,10 +488,11 @@ export default async function AboutPage() {
               maxWidth: 720,
             }}
           >
-            On reader pages, multi-source reconciled facts also display a small
-            chevron (the FactValueDot) next to the value. Click or hover it to
-            see the canonical pick, every alternate source, freshness dates,
-            licenses, and any open dispute markers.
+            A figure Civica chose between publishers opens a card of its own.
+            Point at it, tap it, or press Enter to see why it was chosen, what
+            the other publishers give and for which year, the editions and
+            their terms, and whether the figure is under review. Two dots after
+            a figure mean that two publishers differ for the same year.
           </div>
         </div>
       </section>

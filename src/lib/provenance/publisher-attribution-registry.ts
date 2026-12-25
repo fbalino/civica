@@ -6,8 +6,8 @@
  *   1. Surfaces — every place a number sits beside a publisher's name, with
  *      the origin of the number and the visible disclosure the scan requires.
  *      Known gaps are registered exceptions tied to an open follow-up.
- *   2. Provenance renderers — every source file that renders a `SourceDot` or
- *      `FactValueDot` is classified. A new provenance surface fails the scan
+ *   2. Provenance renderers — every source file that renders a `SourceDot`,
+ *      `SourceCard`, `SourceMark` or `SourceComparison` is classified. A new provenance surface fails the scan
  *      until someone decides what its numbers are.
  *   3. Derived-field readers — every source file that reads a Civica-derived
  *      field (rescaled scores, ranks, composite tables, the legacy
@@ -412,6 +412,22 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     },
   },
   {
+    id: "source-comparison.gap",
+    summary:
+      "Source cards and comparisons: each figure is its publisher's own; the gap between figures for one year is Civica arithmetic and says so, or carries the page's letter.",
+    routes: ["/country/[slug]", CIVICA_DATA, "/compare"],
+    files: ["src/components/sources/SourceCardBody.tsx", "src/components/sources/SourceComparison.tsx"],
+    origins: ["civica_calculation", "publisher_published"],
+    disclosure: "adjacent_statement",
+    evidence: [
+      { file: "src/components/sources/SourceCardBody.tsx", mustContain: "printed for {year}, a Civica calculation." },
+      { file: "src/components/sources/SourceComparison.tsx", mustContain: 'gapMark ?? " The gap is a Civica calculation."' },
+      { file: "src/components/sources/SourceComparison.tsx", mustContain: 'gapMark ?? ", a Civica calculation"' },
+      { file: "src/components/sources/SourceComparison.tsx", mustContain: 'gapMark ?? ", by Civica’s calculation"' },
+    ],
+    verification: "unit",
+  },
+  {
     id: "legislature.seat-shares",
     summary:
       "Legislature and chamber composition: seat shares, the top-two share, and the majority line are Civica arithmetic on publisher seat counts.",
@@ -486,6 +502,17 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   { file: "src/app/about/page.tsx", class: "records_only", note: "Source list with names and retrieval dots." },
   { file: "src/app/design-system/page.tsx", class: "design_system_demo", note: "Primitive demonstrations." },
   {
+    file: "src/app/design-system/registry/sources.tsx",
+    class: "design_system_demo",
+    note: "Every state of the source components, for a country that does not exist.",
+  },
+  {
+    file: "src/components/sources/SourceComparison.tsx",
+    class: "surface",
+    surfaceIds: ["source-comparison.gap"],
+    note: "Publisher figures side by side and the gap between them.",
+  },
+  {
     file: "src/app/elections/ElectionsClient.tsx",
     class: "surface",
     surfaceIds: ["elections.projected-dates"],
@@ -539,7 +566,7 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   {
     file: "src/components/compare/CompareOverview.tsx",
     class: "publisher_values",
-    note: "FactValueDot beside resolver-selected publisher facts.",
+    note: "Resolver-selected publisher facts, each with its source card.",
   },
   {
     file: "src/components/constitution/ConstitutionCrossReferencePane.tsx",

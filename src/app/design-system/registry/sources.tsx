@@ -1,4 +1,5 @@
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import { Table } from "@/components/editorial/DataTable";
 import { SourceCard } from "@/components/sources/SourceCard";
 import { SourceComparison, SourceComparisonList } from "@/components/sources/SourceComparison";
 import { SourceMark } from "@/components/sources/SourceMark";
@@ -46,6 +47,34 @@ export const sources: RegistryGroup = {
               <SourceCard {...family} label="Life expectancy at birth" value="78.3" /> years on average, in an economy of{" "}
               <SourceCard {...forecast} label="GDP, purchasing power parity" value="$108.5 billion" />.
             </p>
+          ),
+        },
+        {
+          state: "In a table: one tab stop, then the arrow keys",
+          wide: true,
+          show: (
+            <Table>
+              <thead>
+                <tr>
+                  <th scope="col">Country</th>
+                  <th scope="col">Population</th>
+                  <th scope="col">Life expectancy</th>
+                </tr>
+              </thead>
+              <tbody>
+                {["Sample Country", "Example Island"].map((place) => (
+                  <tr key={place}>
+                    <th scope="row">{place}</th>
+                    <td>
+                      <SourceCard {...differ} label="Population" place={place} value="4,184,688" />
+                    </td>
+                    <td>
+                      <SourceCard {...family} label="Life expectancy" place={place} value="78.3" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
           ),
         },
         { state: "Several that differ", show: <OpenCard label="Population" value="4,184,688" when="2025" state={{ status: "ready", panel: differ.panel }} /> },
