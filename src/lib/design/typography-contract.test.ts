@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 
 const repo = process.cwd();
 const read = (path: string) => readFileSync(resolve(repo, path), "utf8");
 
-const globals = read("src/app/globals.css");
+const fonts = read("src/app/styles/fonts.css");
+const tokens = read("src/app/styles/tokens.css");
 const layout = read("src/app/layout.tsx");
-const home = read("src/app/home.css");
-const factbook = read("src/app/factbook.css");
-const editorial = read("src/app/editorial.css");
-const designSystem = read("src/app/design-system/design-system.css");
+const home = read("src/app/styles/routes/home.css");
+const country = read("src/app/styles/routes/country.css");
+const countries = read("src/app/styles/routes/countries.css");
+const shells = read("src/app/styles/shells.css");
+const constitution = read("src/app/styles/routes/constitution.css");
+const designSystem = read("src/app/styles/routes/design-system.css");
 const designSystemPage = read("src/app/design-system/page.tsx");
 const designGuide = read("DESIGN.md");
 
@@ -26,7 +29,7 @@ test("production uses calibrated self-hosted Newsreader and Archivo faces", () =
     /href="\/fonts\/archivo\/archivo-normal-latin\.woff2"/,
   );
 
-  const faceBlocks = [...globals.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(
+  const faceBlocks = [...fonts.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(
     (match) => match[1],
   );
   const familyDescriptor = ["font", "family"].join("-");
@@ -51,15 +54,15 @@ test("production uses calibrated self-hosted Newsreader and Archivo faces", () =
   });
 
   assert.match(
-    globals,
+    tokens,
     /--font-heading:\s*"Civica Newsreader"[^;]+;/,
   );
-  assert.match(globals, /--font-body:\s*"Civica Archivo"[^;]+;/);
+  assert.match(tokens, /--font-body:\s*"Civica Archivo"[^;]+;/);
 });
 
 test("every referenced production font asset exists and is WOFF2", () => {
   const urls = [
-    ...globals.matchAll(/url\("(\/fonts\/[^"]+\.woff2)"\)/g),
+    ...fonts.matchAll(/url\("(\/fonts\/[^"]+\.woff2)"\)/g),
   ].map((match) => match[1]);
 
   assert.equal(urls.length, 12);
@@ -91,22 +94,22 @@ test("the canonical leading scale preserves the approved 120 percent setting", (
   };
 
   Object.entries(expected).forEach(([token, value]) => {
-    assert.match(globals, new RegExp(`${token}:\\s*${value};`));
+    assert.match(tokens, new RegExp(`${token}:\\s*${value};`));
   });
 });
 
 test("large hero titles are Light while lower headings are Regular", () => {
-  assert.match(globals, /--font-weight-light:\s*300;/);
+  assert.match(tokens, /--font-weight-light:\s*300;/);
   assert.match(
     home,
     /\.home-hero-title\s*\{[^}]*font-weight:\s*var\(--font-weight-light\)/,
   );
   assert.match(
-    factbook,
+    country,
     /\.factbook-hero-name\s*\{[^}]*font-weight:\s*var\(--font-weight-light\)/,
   );
   assert.match(
-    factbook,
+    shells,
     /\.factbook-hero-title\s*\{[^}]*font-weight:\s*var\(--font-weight-light\)/,
   );
   assert.match(
@@ -114,11 +117,11 @@ test("large hero titles are Light while lower headings are Regular", () => {
     /\.home-feature-title\s*\{[^}]*font-weight:\s*var\(--font-weight-regular\)/,
   );
   assert.match(
-    factbook,
+    countries,
     /\.factbook-almanac-title\s*\{[^}]*font-weight:\s*var\(--font-weight-regular\)/,
   );
   assert.match(
-    editorial,
+    constitution,
     /\.constitution-reader-body > :where\(section\) h1,[^}]*font-weight:\s*var\(--font-weight-regular\)/,
   );
   assert.match(
@@ -132,4 +135,16 @@ test("the canonical documentation and specimen name the active system", () => {
   assert.match(designGuide, /Use Archivo for body\/interface text/);
   assert.match(designSystemPage, /Newsreader, Archivo, mono\./);
   assert.doesNotMatch(designSystemPage, /Source Serif 4|\bInter\b/);
+});
+
+test("no page, component, or stylesheet names a retired typeface", () => {
+  // "Inter-Parliamentary Union" and similar are names, so a hyphen after the
+  // word is allowed. RankingsMatrix.tsx is an Index-protected file whose stale
+  // comment waits for the next Index change-control record.
+  const retired = /Source Serif|Fraunces|\bInter\b(?!-)/;
+  const offenders = readdirSync(resolve(repo, "src"), { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.(?:tsx?|css)$/.test(file) && !/\.test\.tsx?$/.test(file))
+    .filter((file) => file !== "app/rankings/RankingsMatrix.tsx")
+    .filter((file) => retired.test(read(`src/${file}`)));
+  assert.deepEqual(offenders, []);
 });

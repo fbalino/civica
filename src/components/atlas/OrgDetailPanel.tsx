@@ -14,7 +14,6 @@ import {
 } from "./organizations";
 import { SourceDot } from "@/components/SourceDot";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
-import "@/app/organizations-section.css";
 
 const ORG_MAP_MARKER_COORDS: Record<string, [number, number]> = {
   and: [1.52, 42.51],
@@ -203,8 +202,8 @@ export function OrgDetailPanel({
                       data-id={p.id || undefined}
                       className={isMember ? "member" : ""}
                       style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
-                        stroke: "var(--atlas-paper)",
+                        fill: isMember ? typeVar : "var(--color-surface-tertiary)",
+                        stroke: "var(--color-surface-primary)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
                         cursor: isMember && p.id ? "pointer" : "default",
@@ -230,8 +229,8 @@ export function OrgDetailPanel({
                     <path
                       d={data.d}
                       style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
-                        stroke: "var(--atlas-paper)",
+                        fill: isMember ? typeVar : "var(--color-surface-tertiary)",
+                        stroke: "var(--color-surface-primary)",
                         strokeWidth: 0.6,
                         opacity: isMember ? 0.9 : 0.4,
                         cursor: isMember ? "pointer" : "default",
@@ -261,7 +260,7 @@ export function OrgDetailPanel({
                   className="member-marker"
                   style={{
                     fill: typeVar,
-                    stroke: "var(--atlas-paper)",
+                    stroke: "var(--color-surface-primary)",
                     strokeWidth: 3,
                     cursor: "default",
                   }}

@@ -4,7 +4,7 @@ import { CivicaLogo } from "@/components/CivicaLogo";
 import { Chip } from "@/components/editorial/Pill";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { CodingNav } from "./CodingNav";
-import "@/app/admin.css";
+import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
 

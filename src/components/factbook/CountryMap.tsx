@@ -20,7 +20,7 @@
  * `data-theme` flips.
  */
 import { useEffect, useRef, useState } from "react";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "./maplibre.css";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import {
   CIVICA_MAP_BASE_STYLE,

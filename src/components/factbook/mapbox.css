@@ -1,0 +1,3 @@
+/* Layered so Civica classes win over the library. Its own rules still win over
+   our element defaults, such as the accent colour on every link. */
+@import "mapbox-gl/dist/mapbox-gl.css" layer(vendor);

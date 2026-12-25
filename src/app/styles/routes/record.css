@@ -1,0 +1,525 @@
+@layer routes {
+  /* ============================================================
+     The Record — Blog index page (editorial card aesthetic)
+     ============================================================ */
+  .record-page {
+    background: var(--color-surface-primary);
+  }
+
+  /* ---- Masthead: refined title block (hairline rule, serif nameplate) ---- */
+  .record-masthead {
+    border-bottom: 1px solid var(--color-border-default);
+    padding: 28px var(--spacing-page-x) 22px;
+    text-align: center;
+  }
+
+  .record-masthead-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    gap: var(--space-6);
+  }
+
+  .record-masthead-date,
+  .record-masthead-vol {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .record-masthead-vol {
+    text-align: right;
+  }
+
+  .record-nameplate {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-light);
+    font-size: 72px;
+    line-height: 1;
+    letter-spacing: var(--tracking-tighter);
+    text-align: center;
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  .record-dot {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .record-tag {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: var(--text-15);
+    color: var(--color-text-secondary);
+    margin: var(--space-4) 0 0;
+    letter-spacing: 0.02em;
+  }
+
+  .record-subnav {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: var(--space-4) var(--spacing-page-x);
+    border-bottom: 1px solid var(--color-border-default);
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .record-subnav-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .record-subnav-link:hover {
+    color: var(--color-accent);
+  }
+
+  .record-subnav-active {
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+    padding-bottom: var(--space-1);
+  }
+
+  .record-subnav-grow {
+    flex: 1;
+  }
+
+  .record-main {
+    max-width: var(--width-page-standard);
+    margin: 0 auto;
+    padding: var(--space-8) var(--spacing-page-x) 120px;
+  }
+
+  .record-empty {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-14);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Featured lead story ---- */
+  .record-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(18rem, 0.78fr);
+    gap: var(--space-7);
+    align-items: center;
+    padding-bottom: 52px;
+    border-bottom: 1px solid var(--color-border-default);
+    margin-bottom: 44px;
+  }
+
+  .record-lead-cover {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--color-surface-secondary);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hard-md);
+    text-decoration: none;
+    transition:
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .record-lead-cover:hover {
+    box-shadow: var(--shadow-hard-lg);
+    transform: translateY(-2px);
+  }
+
+  .blog-cover-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .record-lead-cover .blog-cover-image {
+    object-fit: contain;
+  }
+
+  /* Tinted category chip for the lead (sits above the headline). */
+  .record-lead-cat {
+    margin-bottom: var(--space-5);
+  }
+
+  .record-lead-title {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-regular);
+    font-size: 44px;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+    color: var(--color-text-primary);
+  }
+
+  .record-lead-dek {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-light);
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    margin: 0 0 20px;
+    max-width: 42ch;
+  }
+
+  .record-read-link {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-14);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .record-read-link:hover {
+    text-decoration: underline;
+  }
+
+  .record-byline {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-muted);
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--color-border-default);
+    padding-top: var(--space-5);
+    margin-top: 18px;
+  }
+
+  .record-byline strong {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0;
+  }
+
+  .record-byline-dot {
+    width: 3px;
+    height: 3px;
+    background: var(--color-text-muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ---- Section head (hairline label rule) ---- */
+  .record-sec-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    margin: 44px 0 28px;
+  }
+
+  .record-sec-head::after {
+    content: "";
+    grid-column: 2;
+    height: 1px;
+    background: var(--color-border-default);
+  }
+
+  .record-sec-ey {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    grid-row: 1;
+  }
+
+  .record-sec-title {
+    grid-row: 1;
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-regular);
+    font-size: 30px;
+    letter-spacing: var(--tracking-snug);
+    margin: 0;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  /* ---- Stories card grid ---- */
+  .record-stories {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+
+  .record-story {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-secondary);
+    box-shadow: var(--shadow-hard);
+    overflow: hidden;
+    transition:
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .record-story:hover {
+    box-shadow: var(--shadow-hard-lg);
+    transform: translateY(-2px);
+  }
+
+  .record-story-cover {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--color-surface-secondary);
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border-default);
+    text-decoration: none;
+  }
+
+  .record-story-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px 22px 22px;
+  }
+
+  .record-story-cat {
+    align-self: flex-start;
+    margin-bottom: 13px;
+  }
+
+  .record-story-title {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: 22px;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    margin: 0 0 10px;
+    color: var(--color-text-primary);
+  }
+
+  .record-story-title a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .record-story:hover .record-story-title a {
+    color: var(--color-accent);
+  }
+
+  .record-story-dek {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-light);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    margin: 0 0 18px;
+    flex: 1;
+  }
+
+  .record-story-meta {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-muted);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border-default);
+  }
+
+  .record-story-meta strong {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---- Two-col: "In the margins" list + sidebar ---- */
+  .record-two-col {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 56px;
+    margin-top: 56px;
+  }
+
+  .record-list {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .record-list-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 18px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--color-border-default);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .record-list-row:last-child {
+    border-bottom: 0;
+  }
+
+  .record-list-row:hover .record-list-title {
+    color: var(--color-accent);
+  }
+
+  .record-list-n {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-light);
+    font-size: 32px;
+    color: var(--color-accent);
+    line-height: 1;
+    letter-spacing: var(--tracking-snug);
+  }
+
+  .record-list-cat {
+    margin-bottom: var(--space-3);
+  }
+
+  .record-list-title {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: 21px;
+    line-height: var(--leading-none);
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    color: var(--color-text-primary);
+    transition: color var(--duration-quick);
+  }
+
+  .record-list-by {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-muted);
+  }
+
+  .record-list-by strong {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---- Sidebar (Editor's note / Topics / Colophon) ---- */
+  .record-sidebar {
+    border-left: 1px solid var(--color-border-default);
+    padding-left: 40px;
+  }
+
+  .record-sidebar-block {
+    margin-bottom: 40px;
+  }
+
+  .record-sidebar-heading {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin: 0 0 14px;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  .record-sidebar-quote {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: var(--font-weight-light);
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--color-text-primary);
+    padding: var(--space-2) 0 var(--space-2) 18px;
+    border-left: 2px solid var(--color-accent);
+    margin: 0;
+  }
+
+  .record-tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  /* Topics chips ride the shared tinted .editorial-chip pattern; the modifier
+     below just relaxes the cursor + sizing for a non-interactive tag cloud. */
+  .record-tag-chip {
+    cursor: default;
+    font-size: var(--text-13);
+    line-height: 1.15;
+    padding: var(--chip-pad-y-md) var(--chip-pad-x-md);
+  }
+
+  .record-sidebar-colophon {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: var(--font-weight-light);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  .record-sidebar-colophon strong {
+    font-style: normal;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 960px) {
+    .record-lead {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .record-stories {
+      grid-template-columns: 1fr 1fr;
+    }
+    .record-two-col {
+      grid-template-columns: 1fr;
+    }
+    .record-sidebar {
+      border-left: 0;
+      border-top: 1px solid var(--color-border-default);
+      padding: var(--space-7) 0 0;
+    }
+    .record-nameplate {
+      font-size: 52px;
+    }
+    .record-lead-title {
+      font-size: 36px;
+    }
+    .record-masthead-grid {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .record-masthead-date,
+    .record-masthead-vol {
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .record-stories {
+      grid-template-columns: 1fr;
+    }
+    .record-sec-title {
+      font-size: 26px;
+    }
+  }
+}

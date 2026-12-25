@@ -1,0 +1,196 @@
+/* ============================================================
+   Base styles
+   ============================================================ */
+html {
+  /* No CSS smooth scrolling on the root scroller. A global
+     `scroll-behavior: smooth` turns the router's scroll-to-top on navigation
+     into an animated scroll that the new page's render cancels mid-flight —
+     the reader lands mid-page (reported on both mobile and desktop, even with
+     Next's data-scroll-behavior opt-in). Every intentional smooth scroll is
+     JS-driven with an explicit `behavior: "smooth"` (section navs, reader
+     sidebars, constitution outline), which this rule does not affect. */
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* The reset gives these the browser's monospace; Civica reserves that for
+   literal code surfaces, which ask for --font-code themselves. */
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-body);
+}
+
+body {
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  line-height: var(--leading-normal);
+  margin: 0;
+  transition:
+    background-color var(--duration-medium) ease,
+    color var(--duration-fast) ease;
+  overflow-x: clip;
+}
+
+/* iOS input auto-zoom guard: Safari zooms the whole viewport when a focused
+   input's font-size is under 16px — and never zooms back out on blur. Floor
+   every form control at 16px on touch devices so the auto-zoom never fires.
+   (The alternative — viewport maximum-scale=1 — breaks pinch-zoom on Android
+   and is an accessibility violation; the font-size floor is the sanctioned
+   fix.) Desktop typography is untouched. */
+@media (hover: none) and (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    /* 16px literal (= --text-16): LightningCSS drops max(var(),…) in
+       font-size, and iOS keys the auto-zoom on the COMPUTED 16px anyway.
+       !important so this floor beats every higher-specificity control skin
+       (.country-search input, .cv-select, .editorial-inline-select, the
+       atlas/constitution search fields, …) — a bare element selector loses
+       that cascade and the guard silently stops guarding. */
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+.theme-engraving-dark {
+  display: none !important;
+}
+
+[data-theme="dark"] .theme-engraving-light {
+  display: none !important;
+}
+
+[data-theme="dark"] .theme-engraving-dark {
+  display: block !important;
+}
+
+/* Decorative light/dark siblings are both eligible for transfer even when one
+   is display:none. This renderer resolves exactly one background image from
+   the active color scheme; navigation mounts it only while open. */
+.civica-themed-image {
+  display: block;
+  background-image: var(--civica-themed-image-light);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+[data-theme="dark"] .civica-themed-image {
+  background-image: var(--civica-themed-image-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .civica-themed-image {
+    background-image: var(--civica-themed-image-dark);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Canonical screen-reader-only utility. Keep semantic text in the accessibility
+   tree while clipping it from the visual canvas; add aria-hidden only when the
+   content (such as a bot trap) must also be hidden from assistive technology. */
+.sr-only {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  padding: 0;
+  margin: calc(var(--border-hairline) * -1);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--scrollbar-radius);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-regular);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  /* Body leading is a reading measure; a wrapped heading set at that value
+     reads as separate lines. */
+  line-height: var(--leading-tight);
+  color: var(--color-text-primary);
+}
+
+/* The reset sizes <small> relative to its parent, which falls under the 12px
+   floor inside 14px table cells. */
+small {
+  font-size: var(--text-12);
+}
+
+dialog,
+[role="dialog"] {
+  overscroll-behavior: contain;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--duration-quick) ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text-primary);
+}
+
+/* ── Reduced motion ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

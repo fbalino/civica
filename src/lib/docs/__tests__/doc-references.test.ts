@@ -10,6 +10,8 @@
 
 import assert from "node:assert/strict";
 import {
+  extractDesignNames,
+  findUnknownDesignNames,
   extractNpmScriptMentions,
   findUnknownNpmScripts,
   extractRouteMentions,
@@ -306,6 +308,24 @@ test("project-memory Atlas redirect guard rejects /factbook and accepts /country
   assert.equal(mentionsCurrentAtlasRedirectTarget(stale), false);
   assert.equal(hasStaleAtlasRedirectMemoryClaim(current), false);
   assert.equal(mentionsCurrentAtlasRedirectTarget(current), true);
+});
+
+test("design documents may only name tokens, classes, and components that exist", () => {
+  const defined = {
+    tokens: new Set(["--space-1", "--color-accent"]),
+    classes: new Set(["btn", "btn--primary", "btn--text"]),
+    components: new Set(["PageHero"]),
+  };
+  const clean = "Use `var(--space-*)`, `--color-accent`, `.btn--{primary,text}`, and `<PageHero width>`. Run `npm run x -- --prune`.";
+  assert.deepEqual(findUnknownDesignNames(extractDesignNames(clean), defined), []);
+
+  const stale = "width: var(--width-navigation-summary)\n`--aspect-*` `.meth-formula` `<DesignSystemSwatch>`";
+  assert.deepEqual(findUnknownDesignNames(extractDesignNames(stale), defined), [
+    "token --width-navigation-summary",
+    "token --aspect-*",
+    "class .meth-formula",
+    "component <DesignSystemSwatch>",
+  ]);
 });
 
 console.log(`\n  ${passed} test(s) passed.`);

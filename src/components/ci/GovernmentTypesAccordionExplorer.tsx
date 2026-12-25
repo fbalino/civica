@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Reveal } from "@/components/motion/Reveal";
+import "./government-types-accordion.css";
 
 export type GovernmentTypeLeaf = {
   id: string;
@@ -266,7 +267,7 @@ function BeeSwarm({
       role="img"
       aria-label="Distribution of Civica Index scores by government type"
     >
-      <g stroke="var(--color-divider)" strokeWidth="1">
+      <g stroke="var(--color-border-default)" strokeWidth="1">
         {[0, 20, 40, 60, 80, 100].map((tick) => (
           <line
             key={tick}
@@ -281,7 +282,7 @@ function BeeSwarm({
         fontFamily="var(--font-body)"
         fontSize="10"
         fontWeight={500}
-        fill="var(--color-text-30)"
+        fill="var(--color-text-muted)"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
         {[0, 20, 40, 60, 80, 100].map((tick) => (
@@ -319,7 +320,7 @@ function BeeSwarm({
                     toggleRow(row.familyId);
                   }
                 }}
-                style={{ cursor: "pointer", color: "var(--color-text-30)" }}
+                style={{ cursor: "pointer", color: "var(--color-text-muted)" }}
               >
                 <rect
                   x={0}
@@ -346,7 +347,7 @@ function BeeSwarm({
               y1={rowY}
               x2={W - RIGHT}
               y2={rowY}
-              stroke="var(--color-divider)"
+              stroke="var(--color-border-default)"
               strokeDasharray="2 4"
             />
             <rect

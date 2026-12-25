@@ -11,7 +11,7 @@ import { ResearchVisualizationDisclosure } from "@/components/research/ResearchV
  * Print-inspired editorial aesthetic per DESIGN.md: flat fills, hard
  * 1px ink axis rules, no decorative shadows. Bars use design-token
  * colors only — `var(--color-accent)` for the dominant PC (the only
- * one above the Kaiser threshold), `var(--color-text-30)` for
+ * one above the Kaiser threshold), `var(--color-text-muted)` for
  * subordinate components. Cumulative-variance overlay uses the
  * accent color as a thin path. Kaiser threshold (eigenvalue = 1.0) is
  * a dashed horizontal rule.
@@ -138,7 +138,7 @@ export function EigenvalueChart({
           y={PLOT_Y}
           width={PLOT_W}
           height={PLOT_H}
-          fill="var(--color-grid-cell)"
+          fill="var(--color-surface-primary)"
         />
 
         {/* ─── Y-axis gridlines (hairline rules at integer ticks) ──── */}
@@ -151,7 +151,7 @@ export function EigenvalueChart({
               x2={PLOT_X + PLOT_W}
               y1={y}
               y2={y}
-              stroke="var(--color-divider)"
+              stroke="var(--color-border-default)"
               strokeWidth={0.75}
             />
           );
@@ -173,9 +173,9 @@ export function EigenvalueChart({
           y={yEigen(kaiserThreshold) - 6}
           textAnchor="end"
           fontSize={11}
-          fontFamily="var(--font-mono)"
+          fontFamily="var(--font-body)"
           letterSpacing="0.06em"
-          fill="var(--color-text-50)"
+          fill="var(--color-text-tertiary)"
         >
           KAISER λ = {kaiserThreshold.toFixed(1)}
         </text>
@@ -197,7 +197,7 @@ export function EigenvalueChart({
                 fill={
                   isDominant
                     ? "var(--color-accent)"
-                    : "var(--color-text-30)"
+                    : "var(--color-text-muted)"
                 }
                 stroke="var(--color-text-primary)"
                 strokeWidth={1}
@@ -208,7 +208,7 @@ export function EigenvalueChart({
                 y={y - 8}
                 textAnchor="middle"
                 fontSize={12}
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--font-body)"
                 fill="var(--color-text-primary)"
                 fontWeight={500}
               >
@@ -235,7 +235,7 @@ export function EigenvalueChart({
                 cx={cx}
                 cy={cy}
                 r={3.5}
-                fill="var(--color-bg)"
+                fill="var(--color-surface-primary)"
                 stroke="var(--color-accent)"
                 strokeWidth={1.5}
               />
@@ -243,7 +243,7 @@ export function EigenvalueChart({
                 x={cx + 8}
                 y={cy + 4}
                 fontSize={11}
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--font-body)"
                 fill="var(--color-accent)"
               >
                 {(d.cumulative * 100).toFixed(1)}%
@@ -278,8 +278,8 @@ export function EigenvalueChart({
                 y={y + 4}
                 textAnchor="end"
                 fontSize={11}
-                fontFamily="var(--font-mono)"
-                fill="var(--color-text-50)"
+                fontFamily="var(--font-body)"
+                fill="var(--color-text-tertiary)"
               >
                 {t}
               </text>
@@ -312,8 +312,8 @@ export function EigenvalueChart({
                 x={PLOT_X + PLOT_W + 8}
                 y={y + 4}
                 fontSize={11}
-                fontFamily="var(--font-mono)"
-                fill="var(--color-text-50)"
+                fontFamily="var(--font-body)"
+                fill="var(--color-text-tertiary)"
               >
                 {pct}%
               </text>
@@ -339,7 +339,7 @@ export function EigenvalueChart({
               y={PLOT_Y + PLOT_H + 22}
               textAnchor="middle"
               fontSize={12}
-              fontFamily="var(--font-mono)"
+              fontFamily="var(--font-body)"
               fill="var(--color-text-primary)"
               fontWeight={500}
               letterSpacing="0.05em"
@@ -355,8 +355,8 @@ export function EigenvalueChart({
           y={PLOT_Y + PLOT_H / 2}
           textAnchor="middle"
           fontSize={10}
-          fontFamily="var(--font-mono)"
-          fill="var(--color-text-30)"
+          fontFamily="var(--font-body)"
+          fill="var(--color-text-muted)"
           letterSpacing="0.12em"
           transform={`rotate(-90 ${PLOT_X - 44} ${PLOT_Y + PLOT_H / 2})`}
         >
@@ -367,8 +367,8 @@ export function EigenvalueChart({
           y={PLOT_Y + PLOT_H / 2}
           textAnchor="middle"
           fontSize={10}
-          fontFamily="var(--font-mono)"
-          fill="var(--color-text-30)"
+          fontFamily="var(--font-body)"
+          fill="var(--color-text-muted)"
           letterSpacing="0.12em"
           transform={`rotate(-90 ${PLOT_X + PLOT_W + 44} ${
             PLOT_Y + PLOT_H / 2

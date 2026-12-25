@@ -30,15 +30,15 @@ function sourceFiles(directory: string): string[] {
 }
 
 test("EXP-024: the design system documents a strictly ordered shared layer scale", () => {
-  const globals = readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
+  const tokens = readFileSync(path.join(ROOT, "app/styles/tokens.css"), "utf8");
   const designSystem = readFileSync(
     path.join(ROOT, "app/design-system/page.tsx"),
     "utf8",
   );
 
   const values = STACK_TOKENS.map((token) => {
-    const match = globals.match(new RegExp(`${token}:\\s*(\\d+)`));
-    assert.ok(match, `missing ${token} in globals.css`);
+    const match = tokens.match(new RegExp(`${token}:\\s*(\\d+)`));
+    assert.ok(match, `missing ${token} in tokens.css`);
     assert.match(designSystem, new RegExp(`token: "${token}"`));
     return Number(match[1]);
   });
@@ -69,7 +69,7 @@ test("EXP-024: representative layers bind to their documented roles", () => {
     ["src/components/editorial/Tooltip.tsx", "editorial-tooltip"],
     ["src/components/factbook/FactbookLightbox.tsx", "var(--z-modal)"],
     ["src/components/factbook/FactValueDot.tsx", "var(--z-overlay)"],
-    ["src/app/factbook.css", "z-index: var(--z-modal)"],
+    ["src/components/factbook/country-map.css", "z-index: var(--z-modal)"],
   ] as const;
 
   for (const [relativePath, binding] of requiredBindings) {
@@ -78,7 +78,7 @@ test("EXP-024: representative layers bind to their documented roles", () => {
   }
 
   const tooltipStyles = readFileSync(
-    path.join(ROOT, "app/editorial.css"),
+    path.join(ROOT, "app/styles/primitives.css"),
     "utf8",
   );
   assert.match(

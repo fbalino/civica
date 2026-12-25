@@ -53,10 +53,11 @@ const stubDeps = (existing: Record<string, boolean>): UiPatternMapDeps => ({
   readFile: (path) => {
     // Minimal token corpus + a class so the happy paths in a seeded map pass.
     if (path.endsWith(".css"))
-      return ":root{--font-heading:x;--space-1:x;--color-bg:x} .editorial-page{}";
+      return ":root{--font-heading:x;--space-1:x;--color-surface-primary:x} .editorial-page{}";
     throw new Error(`no read stub for ${path}`);
   },
   fileExists: (path) => existing[path] ?? false,
+  stylesheets: () => ["seeded.css"],
 });
 
 test("a missing required family fails", () => {

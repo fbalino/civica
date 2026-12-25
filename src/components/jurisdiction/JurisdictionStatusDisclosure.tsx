@@ -13,6 +13,7 @@ import { ExternalLink } from "lucide-react";
 
 import { Chip } from "@/components/editorial/Pill";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import "./jurisdiction-status.css";
 
 function tone(
   type: JurisdictionStatusPresentation["type"],

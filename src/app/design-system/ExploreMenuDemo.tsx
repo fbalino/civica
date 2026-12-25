@@ -6,7 +6,7 @@ import { ExploreMenuPanel } from "@/components/ExploreMenuPanel";
  * the shared `EXPLORE_NAV_GROUPS` source the live header consumes — so the
  * demo can never drift from the shipped component. The `.explore-menu--static`
  * modifier just unpins it from the absolute dropdown position and forces it
- * visible; every other style is inherited from globals.css.
+ * visible; every other style is inherited from styles/chrome.css.
  */
 export function ExploreMenuDemo() {
   return (

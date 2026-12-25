@@ -94,7 +94,7 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
   }) => {
     await page.goto("/design-system", { waitUntil: "networkidle" });
     await page.addStyleTag({
-      content: ":root { --color-text-primary: var(--color-bg) !important; }",
+      content: ":root { --color-text-primary: var(--color-surface-primary) !important; }",
     });
 
     const audit = await auditAccessibility(page);

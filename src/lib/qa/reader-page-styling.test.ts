@@ -3,7 +3,7 @@
  * primitives and never ship a per-page `<style>` block for layout, typography,
  * filters, or cards. This guard locks the owner mandate (restated after
  * repeated drift): no local page themes; a missing pattern is added to
- * `editorial.css` once and reused, never re-declared per page.
+ * the shared stylesheets once and reused, never re-declared per page.
  *
  * Pure: no DB, no network. Runs under `npm test`.
  */

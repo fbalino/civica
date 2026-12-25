@@ -20,7 +20,7 @@ export function ThemeToggle() {
         width: 32,
         height: 32,
         borderRadius: "var(--radius-md)",
-        color: "var(--color-text-40)",
+        color: "var(--color-text-muted)",
         background: "none",
         border: "none",
         cursor: "pointer",

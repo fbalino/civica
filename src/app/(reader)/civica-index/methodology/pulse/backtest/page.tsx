@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { BetaChip } from "@/components/editorial/BetaChip";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
@@ -122,7 +123,7 @@ function TrajectorySparkline({
         x2={width - padX}
         y1={yScale(0)}
         y2={yScale(0)}
-        stroke="var(--color-card-border)"
+        stroke="var(--color-border-default)"
         strokeWidth="1"
       />
       {/* threshold lines */}
@@ -131,7 +132,7 @@ function TrajectorySparkline({
         x2={width - padX}
         y1={yScale(thresholdAbs)}
         y2={yScale(thresholdAbs)}
-        stroke="var(--color-text-30)"
+        stroke="var(--color-text-muted)"
         strokeWidth="0.5"
         strokeDasharray="2 3"
       />
@@ -140,7 +141,7 @@ function TrajectorySparkline({
         x2={width - padX}
         y1={yScale(-thresholdAbs)}
         y2={yScale(-thresholdAbs)}
-        stroke="var(--color-text-30)"
+        stroke="var(--color-text-muted)"
         strokeWidth="0.5"
         strokeDasharray="2 3"
       />
@@ -208,9 +209,9 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
           {caseRow.countryName} —{" "}
           <span
             style={{
-              fontFamily: "var(--font-mono)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--text-15)",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
               letterSpacing: "0.04em",
             }}
           >
@@ -295,20 +296,20 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
               <div
                 key={dim}
                 style={{
-                  background: "var(--color-card-bg)",
-                  border: "1px solid var(--color-card-border)",
+                  background: "var(--color-surface-secondary)",
+                  border: "1px solid var(--color-border-default)",
                   borderRadius: "var(--radius-md)",
                   padding: 12,
                 }}
               >
                 <div
                   style={{
-                    fontFamily: "var(--font-mono)",
+                    fontFamily: "var(--font-body)",
                     fontSize: "var(--text-12)",
-                    fontWeight: "var(--font-weight-mono)",
+                    fontWeight: "var(--font-weight-medium)",
                     letterSpacing: "0.06em",
                     textTransform: "uppercase",
-                    color: "var(--color-text-40)",
+                    color: "var(--color-text-muted)",
                     marginBottom: 6,
                   }}
                 >
@@ -382,9 +383,9 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
       {caseRow.latest ? (
         <p
           style={{
-            fontFamily: "var(--font-mono)",
+            fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             letterSpacing: "0.04em",
             marginTop: 8,
           }}
@@ -443,14 +444,14 @@ export default async function BacktestReportPage() {
         production ensemble is accurate.
       </p>
 
-      <div className="editorial-warning">
+      <Banner variant="warn">
         <strong>These are not current-runtime validation results.</strong>{" "}
         The displayed run predates the cross-vendor production ensemble and
         used an earlier single-model architecture. The scenarios are
         hand-curated rather than a representative, independently labelled
         sample. Their pass/partial/fail labels therefore do not establish
         accuracy, expert consensus, or readiness to graduate from Beta.
-      </div>
+      </Banner>
 
       <Reveal as="section" className="editorial-section" id="summary" amount={0.3}>
         <h2>Archived diagnostic summary</h2>

@@ -111,15 +111,15 @@ export function FactbookAdditionalIndicators({
             key={row.factKey}
             style={{
               padding: "10px 0",
-              borderBottom: "1px solid var(--color-stat-border)",
+              borderBottom: "1px solid var(--color-border-subtle)",
             }}
           >
             <dt
               style={{
-                fontFamily: "var(--font-mono)",
-                fontWeight: "var(--font-weight-mono)",
+                fontFamily: "var(--font-body)",
+                fontWeight: "var(--font-weight-medium)",
                 fontSize: "var(--text-13)",
-                color: "var(--color-text-40)",
+                color: "var(--color-text-muted)",
                 marginBottom: 4,
               }}
             >
@@ -130,7 +130,7 @@ export function FactbookAdditionalIndicators({
                 fontFamily: "var(--font-body)",
                 fontSize: "var(--text-15)",
                 lineHeight: "var(--leading-relaxed)",
-                color: "var(--color-text-85)",
+                color: "var(--color-text-body)",
                 margin: 0,
                 display: "flex",
                 alignItems: "center",

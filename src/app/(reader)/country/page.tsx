@@ -8,11 +8,12 @@ import {
   type FactbookAlmanacCountry,
 } from "@/components/factbook/FactbookAlmanac";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/countries.css";
 
 // /country landing — a full-bleed engraving hero (homepage style) with a
 // centered typeahead + region quick-filter chips, over a dense alphabetical
 // "almanac" index of every country. All layout/styling lives in the
-// `.factbook-landing-*` classes in factbook.css.
+// `.factbook-landing-*` classes in styles/shells.css.
 
 export const metadata: Metadata = {
   title: "Countries & Areas — Reference Dossiers",

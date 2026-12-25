@@ -29,7 +29,7 @@ function MetaPill({
   dotColor?: string;
   className?: string;
 }) {
-  // The government-type value can ellipsis-truncate (factbook.css), so it carries
+  // The government-type value can ellipsis-truncate (country.css), so it carries
   // the canonical instant <Tooltip> with the full text — the masthead
   // government-type fact readable on hover without the slow native `title`.
   // Short numeric pills (Pop/GDP) never truncate, so no tooltip is added there.
@@ -362,7 +362,7 @@ export function FactbookHeaderStrip({
                 >
                   <span
                     style={{
-                      color: "var(--color-text-40)",
+                      color: "var(--color-text-muted)",
                       fontSize: "var(--text-15)",
                     }}
                   >
@@ -399,7 +399,7 @@ export function FactbookHeaderStrip({
                 >
                   <span
                     style={{
-                      color: "var(--color-text-40)",
+                      color: "var(--color-text-muted)",
                       fontSize: "var(--text-15)",
                     }}
                   >
@@ -432,14 +432,14 @@ export function FactbookHeaderStrip({
                     gap: 6,
                     fontSize: "var(--text-15)",
                     lineHeight: 1,
-                    color: "var(--color-text-60)",
+                    color: "var(--color-text-secondary)",
                     textDecoration: "none",
                     whiteSpace: "nowrap",
                   }}
                 >
                   <span
                     style={{
-                      color: "var(--color-text-40)",
+                      color: "var(--color-text-muted)",
                       fontSize: "var(--text-15)",
                     }}
                   >
@@ -492,7 +492,7 @@ export function FactbookHeaderStrip({
                   alt=""
                   style={{
                     objectFit: "contain",
-                    background: "var(--color-bg)",
+                    background: "var(--color-surface-primary)",
                   }}
                 />
               ) : (

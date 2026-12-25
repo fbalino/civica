@@ -14,6 +14,7 @@ import {
   CIVICA_CALCULATION_COLUMN_LABEL,
   describeDisplayedValueOrigin,
 } from "@/lib/provenance/publisher-attribution";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 const DIMENSION_LABEL: Record<string, string> = {
   human_development: "Human development",
@@ -159,11 +160,7 @@ export function ConditionsReleaseExplorer({
 }) {
   return (
     <section className="editorial-tool-page" aria-labelledby="conditions-title">
-      <nav className="editorial-breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Civica</Link>
-        <span>/</span>
-        <span aria-current="page">Civica Conditions</span>
-      </nav>
+      <Breadcrumbs items={[{ label: "Civica Conditions" }]} />
       <h1 id="conditions-title" className="editorial-tool-title">Civica Conditions</h1>
       <p className="editorial-tool-dek">
         Separate, source-native material indicators. They are not a governance

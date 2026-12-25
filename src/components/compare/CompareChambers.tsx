@@ -3,6 +3,7 @@ import { CompareColumnHeader } from "./CompareColumnHeader";
 import type { getLegislatureComposition } from "@/lib/db/queries";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
+import "@/components/factbook/legislature.css";
 
 type Composition = Awaited<ReturnType<typeof getLegislatureComposition>>;
 
@@ -40,7 +41,7 @@ function toCanonicalChamber(
       id: party.id,
       name: party.partyName,
       seats: party.seatCount ?? 0,
-      color: party.partyColor ?? "var(--color-text-40)",
+      color: party.partyColor ?? "var(--color-text-muted)",
     })),
   };
 }

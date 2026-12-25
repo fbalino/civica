@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
@@ -64,7 +65,7 @@ export default function PeerGroupingMethodologyPage() {
           <span>{reviewStatusLabel}</span>
         </div>
 
-        <div className="editorial-warning">
+        <Banner variant="warn">
           <strong>{reviewStatusLabel}.</strong>{" "}
           This methodology page is published in {peerGrouping.version} form
           before external comparative-politics review. Material revisions, if
@@ -74,7 +75,7 @@ export default function PeerGroupingMethodologyPage() {
           World, Bjørnskov-Rode / CGV) are externally-attested standards
           published by their respective institutions; Civica is citing them,
           not asserting a novel composite.
-        </div>
+        </Banner>
 
         {/* Markdown body — content/methodology-peer-grouping.md is the
             prose source of truth for sections 1–14. Footnotes via GFM

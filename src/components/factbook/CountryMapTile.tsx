@@ -12,6 +12,7 @@ import { CountryMap } from "./CountryMap";
 import { MapExplorerModal } from "./MapExplorerModal";
 import type { CountryBounds } from "@/lib/data/country-bounds";
 import { isPmtilesEnabled } from "@/lib/map/civica-map-style";
+import "./country-map.css";
 
 interface CountryMapTileProps {
   bounds: CountryBounds;

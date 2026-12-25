@@ -4,7 +4,7 @@ import { getAdminSession } from "@/lib/admin/session";
 import { getAdminCounts } from "@/lib/admin/counts";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { AdminNav } from "./AdminNav";
-import "@/app/admin.css";
+import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
 

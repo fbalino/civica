@@ -315,7 +315,7 @@ function TrsVisual() {
             <br />
             Candidate B: 24%
             <br />
-            <span style={{ color: "var(--color-text-40)" }}>
+            <span style={{ color: "var(--color-text-muted)" }}>
               others share the rest — no majority
             </span>
           </p>

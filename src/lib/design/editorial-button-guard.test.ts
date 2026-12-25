@@ -5,12 +5,13 @@ import { join } from "node:path";
 
 /**
  * EXP-040 regression guard. `.editorial-section a` is a class+type selector,
- * so without an explicit `:not(.btn)` exclusion it outspecifies `.btn--primary`
- * and recolors canonical button text to the accent (red text on the navy
- * primary). The token ratchet cannot catch this class of drift because every
+ * so without an explicit `:not(.btn)` exclusion it once outspecified
+ * `.btn--primary` and recolored button text to the accent. The primitives layer
+ * now wins regardless; the exclusion keeps the prose rules honest about what
+ * they style. The token ratchet cannot catch this class of drift because every
  * value involved is a token; this source-level check can.
  */
-const css = readFileSync(join(process.cwd(), "src/app/editorial.css"), "utf8");
+const css = readFileSync(join(process.cwd(), "src/app/styles/shells.css"), "utf8");
 
 test("editorial prose anchor rules exclude .btn", () => {
   // Every `.editorial-section a…` selector must carry the :not(.btn) guard.
@@ -27,12 +28,12 @@ test("editorial prose anchor rules exclude .btn", () => {
 
 test("no other shared editorial scope colors bare anchors", () => {
   // New prose scopes must not reintroduce the same leak under another name.
-  // Link-only components (breadcrumbs, pagination, warnings, empty states)
+  // Link-only components (breadcrumbs, pagination, empty states)
   // are allowlisted: anchors there ARE the component and buttons never nest
   // inside them. A new scope must either carry :not(.btn) or be consciously
   // added here.
   const LINK_ONLY_SCOPES =
-    /breadcrumbs|pagination|warning|empty|caption-link|footer-nav|index-grid/;
+    /breadcrumbs|pagination|empty|caption-link|footer-nav|index-grid/;
   const offenders = (
     css.match(/\.(editorial|methodology)[\w-]* a(?![\w-])[^{,]*(?=[,{])/g) ?? []
   ).filter(

@@ -3,6 +3,7 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { Reveal } from "@/components/motion/Reveal";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
+import "./country-directory.css";
 
 export interface CountryDirectoryEntry {
   id?: string | number;

@@ -12,14 +12,14 @@ import type { ReactNode } from "react";
  * color-mix(in oklab, …) so every tone stays theme-safe (light + dark inherit
  * the same tokens). On white card surfaces the same recipe reads fine.
  *
- *   background: color-mix(in oklab, <hue> 16%, var(--color-page-bg))
+ *   background: color-mix(in oklab, <hue> 16%, var(--color-surface-primary))
  *   border:     1px solid color-mix(in oklab, <hue> 32%, transparent)
  *   color:      var(--color-text-primary)
  *
  * `neutral` is the one exception: it uses the explicit hairline/page tokens
  * rather than a tint, matching the spec's default chip.
  *
- * Styling lives in CSS classes (`.ui-chip*` in src/app/editorial.css), never in
+ * Styling lives in CSS classes (`.ui-chip*` in src/app/styles/primitives.css), never in
  * inline style objects.
  */
 
@@ -67,7 +67,7 @@ interface ChipProps {
 
 /**
  * Class names are the whole styling contract: `.ui-chip` plus a tone modifier
- * and, for the medium size, `.ui-chip--md` (all in editorial.css). No inline
+ * and, for the medium size, `.ui-chip--md` (all in primitives.css). No inline
  * style is emitted, so repeated chips cost a short class string instead of a
  * style object in every page's HTML and React payload.
  */

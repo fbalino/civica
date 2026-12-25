@@ -242,7 +242,7 @@ export function FactbookLegislatureChart({
             {/* Rostrum */}
             <path
               d="M -50 0 A 50 50 0 0 1 50 0 L 50 -8 L -50 -8 Z"
-              fill="var(--color-surface-elevated)"
+              fill="var(--color-surface-secondary)"
               stroke="var(--color-text-primary)"
               strokeWidth="1"
             />
@@ -250,10 +250,10 @@ export function FactbookLegislatureChart({
               x={0}
               y={-18}
               textAnchor="middle"
-              fontFamily="var(--font-mono)"
+              fontFamily="var(--font-body)"
               fontSize="6"
               letterSpacing="1.2"
-              fill="var(--color-text-40)"
+              fill="var(--color-text-muted)"
             >
               ROSTRUM
             </text>
@@ -271,7 +271,7 @@ export function FactbookLegislatureChart({
               <text
                 x={3}
                 y={-230}
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--font-body)"
                 fontSize="5"
                 letterSpacing="1"
                 fill="var(--color-accent)"

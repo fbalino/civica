@@ -57,7 +57,7 @@ function useMounted(): boolean {
  * closes it. On touch/coarse pointers a tap toggles it (the <InfoTip> trigger is
  * a real <button> so it is keyboard- and touch-operable).
  *
- * Styling lives entirely in editorial.css under `.editorial-tooltip` — tokens
+ * Styling lives entirely in primitives.css under `.editorial-tooltip` — tokens
  * only, no hardcoded colors/fonts/spacing here.
  */
 

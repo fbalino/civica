@@ -20,6 +20,7 @@ import {
   CountrySearchCombobox,
   type CountrySearchOption,
 } from "@/components/CountrySearchCombobox";
+import "./civica-index-filter-bar.css";
 
 interface LensOption {
   key: string;

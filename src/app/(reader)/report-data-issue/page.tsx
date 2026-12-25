@@ -11,6 +11,7 @@ import {
 } from "@/lib/corrections/data-error-report";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
 import { ReportDataIssueForm } from "./ReportDataIssueForm";
+import "@/app/styles/routes/corrections.css";
 
 export const revalidate = 0;
 
@@ -68,14 +69,7 @@ export default async function ReportDataIssuePage({
   return (
     <EditorialPage
       width="wide"
-      breadcrumbs={
-        <ol className="editorial-breadcrumbs-list">
-          <li>
-            <Link href="/">Home</Link>
-          </li>
-          <li aria-current="page">Report a data issue</li>
-        </ol>
-      }
+      breadcrumbs={[{ label: "Report a data issue" }]}
       title="Report a data issue"
       meta="Precise record intake · immediate receipt · accountable triage"
     >

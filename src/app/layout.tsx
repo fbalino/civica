@@ -11,14 +11,6 @@ import { JsonLd } from "@/lib/seo/json-ld";
 import { buildOrganization, buildWebSite } from "@/lib/seo/jsonld";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
-import "./editorial.css";
-import "./atlas.css";
-import "./home.css";
-import "./shell.css";
-import "./civica-index.css";
-import "./civica-index-detail.css";
-import "./factbook.css";
-import "./civica-chat.css";
 
 // Canonical host. The apex `civicaatlas.org` is the production domain and is
 // what every other surface already declares — sitemap.ts, robots.ts,
@@ -81,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      // The root scroller uses NO CSS smooth scrolling (globals.css sets
+      // The root scroller uses NO CSS smooth scrolling (styles/base.css sets
       // `scroll-behavior: auto`) so the router's scroll-to-top on navigation
       // is always instant and can never be canceled mid-animation by the new
       // page's render. In-page smooth scrolling is JS-driven with explicit

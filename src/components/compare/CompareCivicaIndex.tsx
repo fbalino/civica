@@ -8,6 +8,7 @@ import { CompareTimelineOverlay } from "./CompareTimelineOverlay";
 import type { compareCICountries, getCICountryHistory } from "@/lib/db/queries";
 import { displayDimensionScore } from "@/lib/ci/normalize-v2";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
+import "./compare-civica-index.css";
 
 /**
  * Per-dimension DISPLAY score on the v2 fixed-bound scale so /compare
@@ -197,7 +198,7 @@ export function CompareCivicaIndex({
             ))}
             {ordered.length < 3 &&
               Array.from({ length: 3 - ordered.length }).map((_, i) => (
-                <div key={`empty-${i}`} style={{ color: "var(--color-text-20)" }}>
+                <div key={`empty-${i}`} style={{ color: "var(--color-text-faint)" }}>
                   Country {["A", "B", "C"][ordered.length + i]} —
                 </div>
               ))}
@@ -236,7 +237,7 @@ export function CompareCivicaIndex({
                       ) : (
                         <div
                           className="val"
-                          style={{ color: "var(--color-text-20)" }}
+                          style={{ color: "var(--color-text-faint)" }}
                         >
                           —
                         </div>
@@ -249,7 +250,7 @@ export function CompareCivicaIndex({
                     <div key={`empty-${i}`} className="dim-compare-cell">
                       <div
                         className="val"
-                        style={{ color: "var(--color-text-20)" }}
+                        style={{ color: "var(--color-text-faint)" }}
                       >
                         —
                       </div>

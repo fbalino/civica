@@ -226,6 +226,56 @@ export function extractRepoFilePointers(text: string): string[] {
 }
 
 /* ────────────────────────────────────────────────────────────────
+ * Design-system names (DESIGN.md)
+ * ──────────────────────────────────────────────────────────────── */
+
+/** What a design document names, or what the code defines. */
+export interface DesignNames {
+  /** `--space-3`; a trailing `*` names a family. */
+  tokens: Set<string>;
+  /** `btn--primary`, without the dot. */
+  classes: Set<string>;
+  /** `PageHero`, from `<PageHero>`. */
+  components: Set<string>;
+}
+
+/** Expands `badge--{a,b}` to `badge--a` and `badge--b`. */
+function expandBraces(name: string): string[] {
+  const match = /^(.*)\{([^}]+)\}(.*)$/.exec(name);
+  return match ? match[2].split(",").map((part) => `${match[1]}${part.trim()}${match[3]}`) : [name];
+}
+
+/** Tokens in `var()` or code spans, and `.class` and `<Component>` code spans. */
+export function extractDesignNames(markdown: string): DesignNames {
+  const names: DesignNames = { tokens: new Set(), classes: new Set(), components: new Set() };
+  for (const match of markdown.matchAll(/var\((--[\w-]+\*?)/g)) names.tokens.add(match[1]);
+  for (const [, span] of markdown.matchAll(/`([^`\n]+)`/g)) {
+    if (/^--[a-z]/.test(span)) names.tokens.add(span);
+    if (/^\.(?!env)[a-z]/.test(span)) {
+      for (const [, name] of span.matchAll(/\.([a-z][\w-]*(?:\{[^}]+\})?)/g)) {
+        for (const expanded of expandBraces(name)) names.classes.add(expanded);
+      }
+    }
+    const component = /^<([A-Z]\w*)/.exec(span);
+    if (component) names.components.add(component[1]);
+  }
+  return names;
+}
+
+/** Documented names the code does not define, each as a short message. */
+export function findUnknownDesignNames(documented: DesignNames, defined: DesignNames): string[] {
+  const isDefined = (name: string) =>
+    name.endsWith("*")
+      ? [...defined.tokens].some((token) => token.startsWith(name.slice(0, -1)))
+      : defined.tokens.has(name);
+  return [
+    ...[...documented.tokens].filter((name) => !isDefined(name)).map((name) => `token ${name}`),
+    ...[...documented.classes].filter((name) => !defined.classes.has(name)).map((name) => `class .${name}`),
+    ...[...documented.components].filter((name) => !defined.components.has(name)).map((name) => `component <${name}>`),
+  ];
+}
+
+/* ────────────────────────────────────────────────────────────────
  * Schema table count
  * ──────────────────────────────────────────────────────────────── */
 

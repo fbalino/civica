@@ -16,8 +16,8 @@ import {
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 
-import "../parties.css";
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/parties.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

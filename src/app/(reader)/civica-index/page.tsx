@@ -5,6 +5,7 @@ import { Button } from "@/components/editorial/Button";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
+import "@/app/styles/routes/index-methodology.css";
 
 export const metadata: Metadata = {
   title: "Civica Index Research Status",

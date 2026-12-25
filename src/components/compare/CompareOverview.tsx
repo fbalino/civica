@@ -174,17 +174,17 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
           display: "grid",
           gridTemplateColumns: gridColumns,
           gap: 1,
-          background: "var(--color-grid-bg)",
+          background: "var(--color-surface-secondary)",
           borderRadius: "var(--radius-sm)",
           overflow: "hidden",
           minWidth: 140 + colCount * 180,
         }}
       >
-        <div style={{ background: "var(--color-card-bg)", padding: 16 }} />
+        <div style={{ background: "var(--color-surface-secondary)", padding: 16 }} />
         {countries.map((c) => (
           <div
             key={c.jurisdiction.slug}
-            style={{ background: "var(--color-card-bg)", padding: 16 }}
+            style={{ background: "var(--color-surface-secondary)", padding: 16 }}
           >
             <CompareColumnHeader
               slug={c.jurisdiction.slug}
@@ -203,7 +203,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
             <div
               key={`${row.label}-label`}
               style={{
-                background: "var(--color-bg)",
+                background: "var(--color-surface-primary)",
                 padding: 16,
                 display: "flex",
                 alignItems: "center",
@@ -211,10 +211,10 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
             >
               <span
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: "var(--font-weight-mono)",
+                  fontFamily: "var(--font-body)",
+                  fontWeight: "var(--font-weight-medium)",
                   fontSize: "var(--text-12)",
-                  color: "var(--color-text-30)",
+                  color: "var(--color-text-muted)",
                   textTransform: "uppercase",
                   letterSpacing: "var(--tracking-wide)",
                 }}
@@ -231,7 +231,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
                 <div
                   key={`${row.label}-${i}`}
                   style={{
-                    background: "var(--color-bg)",
+                    background: "var(--color-surface-primary)",
                     padding: 16,
                     display: "flex",
                     alignItems: "center",
@@ -241,7 +241,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
                 >
                   <span
                     style={{
-                      fontFamily: "var(--font-mono)",
+                      fontFamily: "var(--font-body)",
                       fontSize: "var(--text-14)",
                       color: "var(--color-text-primary)",
                       fontWeight: 400,
@@ -274,7 +274,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
         {/* Government taxonomy block row — full-width per column */}
         <div
           style={{
-            background: "var(--color-bg)",
+            background: "var(--color-surface-primary)",
             padding: 16,
             display: "flex",
             alignItems: "flex-start",
@@ -282,10 +282,10 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
         >
           <span
             style={{
-              fontFamily: "var(--font-mono)",
-              fontWeight: "var(--font-weight-mono)",
+              fontFamily: "var(--font-body)",
+              fontWeight: "var(--font-weight-medium)",
               fontSize: "var(--text-12)",
-              color: "var(--color-text-30)",
+              color: "var(--color-text-muted)",
               textTransform: "uppercase",
               letterSpacing: "var(--tracking-wide)",
             }}
@@ -297,7 +297,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
           <div
             key={`taxonomy-${c.jurisdiction.slug}`}
             style={{
-              background: "var(--color-bg)",
+              background: "var(--color-surface-primary)",
               padding: 16,
               display: "flex",
               alignItems: "flex-start",

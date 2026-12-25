@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
+import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
+
 type EditorialWidth = "narrow" | "wide" | "full" | "reference";
 
 interface EditorialPageProps {
   children: ReactNode;
   /**
    * Layout width. Maps to the global modifier classes defined in
-   * `src/app/editorial.css`:
+   * `src/app/styles/shells.css`:
    *   narrow → --width-page-reading (short-form editorial / blog posts)
    *   wide   → --width-page-wide (changelog/list surfaces)
    *   full   → --width-page-standard (atlas-scale layouts, no sidebar)
@@ -31,7 +33,8 @@ interface EditorialPageProps {
    * here for backwards compatibility.
    */
   className?: string;
-  breadcrumbs?: ReactNode;
+  /** The trail after Home. The last item is this page and has no `href`. */
+  breadcrumbs?: readonly Crumb[];
   title?: ReactNode;
   meta?: ReactNode;
   footer?: ReactNode;
@@ -58,9 +61,7 @@ export function EditorialPage({
 
   return (
     <div className={wrapClass}>
-      {breadcrumbs ? (
-        <nav className="editorial-breadcrumbs">{breadcrumbs}</nav>
-      ) : null}
+      {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
       {title || meta ? (
         <header className="editorial-header">
           {title ? <h1 className="editorial-page-title">{title}</h1> : null}

@@ -124,7 +124,7 @@ export function CompareInternational({
           display: "grid",
           gridTemplateColumns: `minmax(200px, 1.6fr) repeat(${colCount}, minmax(0, 1fr))`,
           gap: 1,
-          background: "var(--color-grid-bg)",
+          background: "var(--color-surface-secondary)",
           borderRadius: "var(--radius-sm)",
           overflow: "hidden",
         }}
@@ -165,8 +165,8 @@ export function CompareInternational({
                   className="compare-intl-cell compare-intl-orgname"
                   style={{
                     background: shared
-                      ? "color-mix(in oklch, var(--color-accent) 8%, var(--color-bg))"
-                      : "var(--color-bg)",
+                      ? "color-mix(in oklab, var(--color-accent) 8%, var(--color-surface-primary))"
+                      : "var(--color-surface-primary)",
                   }}
                 >
                   <div className="compare-intl-org-primary">{org.orgName}</div>
@@ -185,8 +185,8 @@ export function CompareInternational({
                     className="compare-intl-cell"
                     style={{
                       background: shared
-                        ? "color-mix(in oklch, var(--color-accent) 8%, var(--color-bg))"
-                        : "var(--color-bg)",
+                        ? "color-mix(in oklab, var(--color-accent) 8%, var(--color-surface-primary))"
+                        : "var(--color-surface-primary)",
                     }}
                   >
                     {m ? (

@@ -1,3 +1,4 @@
+import "@/app/styles/routes/constitution.css";
 export default function Loading() {
   return (
     <div className="editorial-page editorial-page--full">

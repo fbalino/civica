@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { ConstitutionSearchForm } from "@/components/constitution/ConstitutionSearchForm";
@@ -21,6 +20,8 @@ import { shapeConstitutionSearchError } from "@/lib/constitution/search-error-re
 import { withOg } from "@/lib/og";
 import { checkRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
+import "@/app/styles/routes/constitution.css";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 export const revalidate = 0;
 
@@ -126,11 +127,7 @@ export default async function ConstitutionSearchPage({
   return (
     <EditorialPage width="reference">
       <header className="constitution-search-page-header">
-        <nav className="editorial-breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/constitution">Constitutions</Link>
-          <span aria-hidden>›</span>
-          <span>Search</span>
-        </nav>
+        <Breadcrumbs items={[{ label: "Constitutions", href: "/constitution" }, { label: "Search" }]} />
         <div className="constitution-page-eyebrow">Constitution research</div>
         <h1 className="editorial-page-title">Search constitutional text</h1>
         <p className="editorial-page-subtitle">

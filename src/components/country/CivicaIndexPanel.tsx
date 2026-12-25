@@ -30,6 +30,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { assessCiCompleteness } from "@/lib/ci/missingness-policy";
+import "./civica-index-panel.css";
 
 /**
  * Reusable Civica Index country body. Extracted from
@@ -107,11 +108,11 @@ function findRankInList<T extends { slug?: string | null }>(
 }
 
 function pulseImpactColor(impact: number): string {
-  if (impact > 2) return "var(--color-danger)";
+  if (impact > 2) return "var(--color-status-danger)";
   if (impact > 0) return "var(--pulse-impact-mid-pos)";
   if (impact < -2) return "var(--pulse-impact-strong-neg)";
   if (impact < 0) return "var(--pulse-impact-mid-neg)";
-  return "var(--color-text-30)";
+  return "var(--color-text-muted)";
 }
 
 function formatQuarter(q: string): string {
@@ -214,7 +215,7 @@ function HistoryChart({
             textAnchor="end"
             dominantBaseline="middle"
             fontSize="10"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-body)"
             fill="currentColor"
             fillOpacity="0.35"
           >
@@ -256,7 +257,7 @@ function HistoryChart({
             y={PAD.top + chartH + 16}
             textAnchor="middle"
             fontSize="9"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-body)"
             fill="currentColor"
             fillOpacity="0.35"
           >

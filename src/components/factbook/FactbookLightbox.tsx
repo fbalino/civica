@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./lightbox.css";
 
 export interface LightboxImage {
   src: string;
@@ -19,7 +20,7 @@ interface FactbookLightboxProps {
 // Lightbox-specific overlay chrome. The dialog renders on top of a
 // near-black scrim regardless of the page theme, so these anchor on
 // absolute white + black. The literals live in the :root token-definition
-// block in globals.css (--color-overlay-*); we only reference the vars here.
+// block in styles/tokens.css (--color-overlay-*); we only reference the vars here.
 const OVERLAY_BG = "var(--color-overlay-bg)";
 const OVERLAY_FG = "var(--color-overlay-fg)";
 const OVERLAY_CAPTION_BG = "var(--color-overlay-caption-bg)";

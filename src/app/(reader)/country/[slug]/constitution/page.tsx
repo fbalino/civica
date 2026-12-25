@@ -17,8 +17,9 @@ import {
   atlasSurfaceQueryValue,
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
-import "@/app/civica-data.css";
 import { fallbackWithoutDatabase, isCachedRenderFailure } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/civica-data.css";
+import "@/app/styles/routes/constitution.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

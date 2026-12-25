@@ -1,0 +1,522 @@
+/*
+ * Civica design tokens: the only file a new theme has to change.
+ *
+ *   1. Palette   raw colours. `--palette-*` is private to this file.
+ *   2. Scales    type, space, shape, motion, and layout measures.
+ *   3. Roles     what components consume, for paper (light) and dark.
+ *
+ * Components read roles and scales, never `--palette-*` or raw values.
+ * `npm run validate:design-tokens` enforces that, and also fails on a token
+ * nothing reads, a `var()` nothing defines, and a colour role that forgets
+ * its dark value. DESIGN.md explains when to use which role.
+ */
+
+/* ── 1. Palette ─────────────────────────────────────────────────────
+   Named hue-lightness, in OKLCH. */
+:root {
+  --palette-white: oklch(100% 0 0);
+  --palette-black: oklch(0% 0 0);
+
+  /* Paper */
+  --palette-ivory-99: oklch(98.01% 0.0074 80.7);
+  --palette-ivory-98: oklch(97.71% 0.0074 80.7);
+  --palette-ivory-96: oklch(96.2% 0.0115 84.6);
+  --palette-ivory-95: oklch(95.28% 0.0127 86.8);
+  --palette-ivory-94: oklch(93.52% 0.0103 81.8);
+  --palette-ivory-91: oklch(91.07% 0.0075 80.7);
+  --palette-ivory-90: oklch(90.4% 0.016 74);
+  --palette-ivory-85: oklch(85.21% 0.0131 86.8);
+
+  /* Ink */
+  --palette-ink-22: oklch(21.85% 0.0417 252.7);
+  --palette-ink-33: oklch(33.01% 0.0359 258.3);
+  --palette-ink-43: oklch(42.67% 0.0293 254.1);
+  --palette-ink-52: oklch(52.08% 0.0299 248.4);
+  --palette-ink-56: oklch(56.23% 0.0314 258.4);
+  --palette-ink-75: oklch(75.18% 0.0207 260.2);
+  --palette-ink-82: oklch(82% 0.035 258);
+
+  /* Dark surfaces and the type set on them */
+  --palette-umber-19: oklch(19.17% 0.0102 88.8);
+  --palette-umber-24: oklch(23.68% 0.0158 84.5);
+  --palette-umber-27: oklch(27% 0.0237 89.4);
+  --palette-umber-34: oklch(34.23% 0.0197 86.4);
+  --palette-umber-61: oklch(61.07% 0.029 90.2);
+  --palette-sand-71: oklch(71.42% 0.0258 85.8);
+  --palette-sand-76: oklch(75.91% 0.0254 85.8);
+  --palette-sand-80: oklch(79.99% 0.0221 86);
+  --palette-sand-92: oklch(92.45% 0.022 92.5);
+
+  /* Warm hues */
+  --palette-terracotta-34: oklch(34% 0.07 45);
+  --palette-terracotta-54: oklch(54.28% 0.1581 34.3);
+  --palette-terracotta-56: oklch(55.9% 0.1422 40);
+  --palette-terracotta-58: oklch(58.06% 0.1421 40.9);
+  --palette-terracotta-60: oklch(59.5% 0.139 39);
+  --palette-terracotta-62: oklch(62% 0.14 40);
+  --palette-terracotta-69: oklch(69% 0.13 45);
+  --palette-terracotta-70: oklch(70% 0.13 45);
+  --palette-ochre-64: oklch(63.99% 0.1053 55.2);
+  --palette-ochre-66: oklch(66% 0.1 55);
+  --palette-gold-68: oklch(68.2% 0.1139 77.2);
+  --palette-gold-73: oklch(73.1% 0.115 85);
+  --palette-gold-74: oklch(73.84% 0.1197 77.5);
+  --palette-gold-75: oklch(75% 0.14 75);
+  --palette-gold-77: oklch(77% 0.12 78);
+  --palette-red-50: oklch(49.68% 0.1935 28.3);
+  --palette-red-65: oklch(65% 0.18 25);
+  --palette-rose-55: oklch(54.81% 0.1626 3.4);
+
+  /* Greens */
+  --palette-sage-53: oklch(53.4% 0.025 126);
+  --palette-sage-55: oklch(54.9% 0.026 135);
+  --palette-leaf-56: oklch(55.89% 0.0893 158.2);
+  --palette-leaf-58: oklch(57.76% 0.0913 158.3);
+  --palette-leaf-64: oklch(63.71% 0.1105 155.5);
+  --palette-green-48: oklch(48.47% 0.109 152.2);
+  --palette-green-53: oklch(52.99% 0.1002 158);
+  --palette-green-64: oklch(64% 0.11 155);
+  --palette-green-66: oklch(66% 0.11 155);
+  --palette-green-67: oklch(67.2% 0.1178 149.8);
+  --palette-green-68: oklch(68% 0.14 145);
+  --palette-teal-35: oklch(35.22% 0.0586 219.6);
+  --palette-teal-66: oklch(66% 0.09 215);
+
+  /* Blues and violets */
+  --palette-azure-50: oklch(49.54% 0.1749 260.2);
+  --palette-azure-53: oklch(53.27% 0.1708 258.8);
+  --palette-azure-56: oklch(55.69% 0.1874 261.2);
+  --palette-azure-70: oklch(70% 0.13 260);
+  --palette-sky-52: oklch(52% 0.1 240);
+  --palette-sky-68: oklch(68% 0.1 240);
+  --palette-sky-69: oklch(68.59% 0.1139 239.6);
+  --palette-blue-68: oklch(68% 0.12 245);
+  --palette-indigo-43: oklch(43.35% 0.0606 284.8);
+  --palette-indigo-76: oklch(76% 0.075 284);
+  --palette-violet-49: oklch(48.8% 0.1506 294.2);
+  --palette-violet-56: oklch(55.5% 0.167 295);
+  --palette-violet-72: oklch(72% 0.13 300);
+
+  /* Sequential navy, light to dark */
+  --palette-navy-90: oklch(90.2% 0.026 254);
+  --palette-navy-83: oklch(82.8% 0.045 247);
+  --palette-navy-81: oklch(81.3% 0.045 242);
+  --palette-navy-65: oklch(64.53% 0.0566 239.4);
+  --palette-navy-62: oklch(62% 0.09 245);
+  --palette-navy-61: oklch(60.5% 0.067 246);
+  --palette-navy-60: oklch(60.5% 0.054 243);
+  --palette-navy-50: oklch(50.3% 0.07 246);
+  --palette-navy-49: oklch(49.2% 0.057 242);
+  --palette-navy-40: oklch(40% 0.0882 249.7);
+  --palette-navy-39: oklch(39.4% 0.083 247);
+  --palette-navy-37: oklch(37% 0.046 248);
+  --palette-navy-27: oklch(26.8% 0.027 251);
+}
+
+/* ── 2. Scales ──────────────────────────────────────────────────────
+   Media queries cannot read custom properties, so breakpoints are written
+   out: 480, 640, 768, 960, 1200, 1280px and their 1px complements. The gate
+   rejects any other width. */
+:root {
+  /* Families */
+  --font-heading: "Civica Newsreader", "Georgia", "Times New Roman", serif;
+  --font-body: "Civica Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  /* Literal code and API snippets only. */
+  --font-code: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type sizes: names are pixels, with a 12px floor. */
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-32: 32px;
+  --text-36: 36px;
+  --text-40: 40px;
+  --text-44: 44px;
+  --text-56: 56px;
+  --text-64: 64px;
+
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --leading-none: 1.2;
+  --leading-tight: 1.26;
+  --leading-snug: 1.32;
+  --leading-normal: 1.98;
+  --leading-relaxed: 2.04;
+  --leading-loose: 2.1;
+
+  --tracking-tighter: -0.04em;
+  --tracking-tight: -0.03em;
+  --tracking-snug: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.03em;
+  --tracking-wider: 0.08em;
+  --tracking-caps: 0.15em;
+
+  /* Space */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --spacing-page-x: 40px;
+  --spacing-section-y: 60px;
+  --spacing-content-top: 32px;
+  --chip-pad-y: 3px;
+  --chip-pad-x: 9px;
+  --chip-pad-y-md: 4px;
+  --chip-pad-x-md: 11px;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+  --radius-control: var(--radius-full);
+  --radius-chip: var(--radius-full);
+  --radius-search: var(--radius-full);
+  --border-hairline: 1px;
+  --border-hairline-retina: var(--border-hairline);
+  --stroke-icon-light: 1.5;
+  --stroke-seat-unattributed: 0.5;
+
+  /* Page widths: a page picks one of the first four and never invents a
+     fifth. The rest are internal tracks that belong to a named shell. */
+  --width-page-reading: 760px;
+  --width-page-wide: 960px;
+  --width-page-standard: 1200px;
+  --width-reference-content: 1280px;
+  --width-reference-shell: calc(
+    var(--width-reference-content) + var(--space-6) + var(--space-6)
+  );
+  --width-document-rail: 220px;
+  --width-document-body: 800px;
+  --width-rail-compact: 200px;
+  --width-country-rail: 240px;
+  --width-country-context: 280px;
+  --width-constitution-outline: 180px;
+  --width-constitution-context: 360px;
+  --width-record-rail: var(--width-rail-compact);
+  --width-record-body: 680px;
+
+  --header-height: 56px;
+  --hero-height: clamp(460px, 44vw, 640px);
+  --position-home-hero-art: center center;
+  --position-country-hero-art: center 28%;
+  --position-country-hero-art-mobile: center 30%;
+  --position-page-hero-art: center 42%;
+
+  /* Motion */
+  --duration-micro: 100ms;
+  --duration-quick: 150ms;
+  --duration-fast: 200ms;
+  --duration-medium: 300ms;
+  --duration-slow: 450ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --scale-press: 0.97;
+
+  /* Stacking */
+  --z-base: 1;
+  --z-rule: 5;
+  --z-sticky: 20;
+  --z-popover: 40;
+  --z-tooltip: 50;
+  --z-overlay-backdrop: 60;
+  --z-overlay: 70;
+  --z-modal-backdrop: 90;
+  --z-modal: 100;
+  --z-toast: 200;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --spacing-page-x: 20px;
+  }
+}
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+  :root {
+    --border-hairline-retina: 0.5px;
+  }
+}
+
+/* ── 3. Roles ───────────────────────────────────────────────────────
+   Roles defined from another role follow it into the dark theme and are not
+   repeated there. */
+:root {
+  /* Surfaces, from the page up */
+  --color-surface-primary: var(--palette-ivory-98);
+  --color-surface-secondary: var(--palette-white);
+  --color-surface-tertiary: var(--palette-ivory-95);
+  --color-surface-hover: var(--palette-ivory-96);
+  --color-surface-nav: color-mix(in oklab, var(--color-surface-primary) 92%, transparent);
+  --color-scrim: color-mix(in oklab, var(--palette-ink-22) 50%, transparent);
+
+  /* Text. New work uses primary, secondary, and muted. */
+  --color-text-primary: var(--palette-ink-22);
+  --color-text-body: color-mix(in oklab, var(--color-text-primary) 88%, transparent);
+  --color-text-secondary: var(--palette-ink-33);
+  --color-text-tertiary: var(--palette-ink-43);
+  --color-text-muted: var(--palette-ink-52);
+  /* Ornament only: separators and glyphs that carry no meaning. */
+  --color-text-faint: color-mix(in oklab, var(--color-text-primary) 32%, transparent);
+
+  --color-border-default: var(--palette-ivory-91);
+  --color-border-subtle: var(--palette-ivory-94);
+  --color-border-hover: var(--palette-ivory-85);
+  --color-border-strong: var(--color-text-primary);
+
+  --color-accent: var(--palette-terracotta-56);
+  --color-selection: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  --logo-fg: var(--color-text-primary);
+
+  /* Status */
+  --color-status-success: var(--palette-green-53);
+  --color-status-warning: var(--palette-gold-68);
+  --color-status-danger: var(--palette-red-50);
+  --color-status-info: var(--palette-azure-50);
+  /* <StatusDot> fills */
+  --color-dot-active: var(--palette-green-53);
+  --color-dot-idle: var(--palette-ink-75);
+  --color-dot-warn: var(--palette-gold-68);
+  --color-dot-down: var(--palette-red-50);
+  /* API method badges */
+  --color-badge-get: var(--palette-green-53);
+  --color-badge-post: var(--palette-azure-50);
+  --color-badge-text: var(--palette-white);
+
+  /* Categories. Members of a family differ by hue only and never borrow a
+     status or series token: in dark, two of them once collapsed into the same
+     blue that way. The gate keeps every pair 0.06 apart in OKLab. */
+  --gov-parl: var(--palette-azure-50);
+  --gov-pres: var(--palette-terracotta-56);
+  --gov-semi: var(--palette-violet-49);
+  --gov-mon: var(--palette-gold-68);
+  --gov-abs: var(--palette-rose-55);
+  --gov-theo: var(--palette-leaf-56);
+  --gov-one: var(--palette-indigo-43);
+  --gov-mil: var(--palette-ink-33);
+  --gov-other: var(--palette-ink-56);
+  --color-branch-executive: var(--palette-terracotta-56);
+  --color-branch-legislative: var(--palette-azure-50);
+  --color-branch-judicial: var(--palette-sage-53);
+  --color-branch-executive-bg: color-mix(in oklab, var(--color-branch-executive) 12%, transparent);
+  --color-branch-legislative-bg: color-mix(in oklab, var(--color-branch-legislative) 12%, transparent);
+  /* Organization types */
+  --cat-security: var(--palette-terracotta-56);
+  --cat-regional: var(--palette-azure-50);
+  --cat-trade: var(--palette-green-53);
+  --cat-un: var(--palette-violet-49);
+  --cat-cultural: var(--palette-ink-33);
+  /* World Bank high-income group; the other three are theme-independent. */
+  --peer-income-high: var(--palette-navy-39);
+
+  /* Non-country state. Never map a country score to these. */
+  --tier-exceptional: var(--palette-teal-35);
+  --tier-strong: var(--palette-green-53);
+  --tier-mixed: var(--palette-gold-68);
+  --tier-weak: var(--palette-ochre-64);
+  --tier-failed: var(--palette-terracotta-56);
+
+  /* Chart series and the sequential indicator ramp */
+  --series-a: var(--palette-terracotta-58);
+  --series-b: var(--palette-azure-53);
+  --series-c: var(--palette-leaf-58);
+  --ramp-indicator-1: var(--palette-navy-90);
+  --ramp-indicator-2: var(--palette-navy-83);
+  --ramp-indicator-3: var(--palette-navy-60);
+  --ramp-indicator-4: var(--palette-navy-50);
+  --ramp-indicator-5: var(--palette-navy-40);
+  --ramp-no-data: var(--palette-ivory-90);
+
+  /* A legislature seat with no reported party is an open, neutral seat; it
+     never borrows a party colour. */
+  --color-seat-unattributed: var(--color-surface-tertiary);
+  --color-seat-unattributed-ring: var(--color-text-muted);
+
+  /* Elevation: soft shadow plus a hairline. The `--shadow-hard*` names are
+     legacy; their values are soft. */
+  --shadow-hard:
+    0 1px 2px color-mix(in oklab, var(--palette-ink-22) 6%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 5%, transparent);
+  --shadow-hard-sm: 0 1px 2px color-mix(in oklab, var(--palette-ink-22) 5%, transparent);
+  --shadow-hard-md:
+    0 2px 6px color-mix(in oklab, var(--palette-ink-22) 8%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 5%, transparent);
+  --shadow-hard-lg:
+    0 4px 12px color-mix(in oklab, var(--palette-ink-22) 10%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 6%, transparent);
+  --shadow-dark: 0 4px 16px color-mix(in oklab, var(--palette-ink-22) 16%, transparent);
+  --elevation-raised-sm:
+    0 1px 2px color-mix(in oklab, var(--palette-ink-22) 5%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 4%, transparent);
+  --elevation-raised:
+    0 1px 2px color-mix(in oklab, var(--palette-ink-22) 6%, transparent),
+    0 4px 12px color-mix(in oklab, var(--palette-ink-22) 5%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 6%, transparent);
+  --elevation-raised-hover:
+    0 2px 6px color-mix(in oklab, var(--palette-ink-22) 8%, transparent),
+    0 8px 20px color-mix(in oklab, var(--palette-ink-22) 6%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 9%, transparent);
+  --elevation-overlay:
+    0 4px 16px color-mix(in oklab, var(--palette-ink-22) 12%, transparent),
+    0 16px 40px color-mix(in oklab, var(--palette-ink-22) 10%, transparent),
+    0 0 0 var(--border-hairline) color-mix(in oklab, var(--palette-ink-22) 8%, transparent);
+
+  --scrollbar-size: var(--space-3);
+  --scrollbar-radius: var(--radius-md);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: color-mix(in oklab, var(--color-text-muted) 50%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--color-text-secondary) 65%, transparent);
+  --navigation-mobile-divider-mix: 64%;
+  --navigation-mobile-selection-mix: 7%;
+}
+
+/* @theme-independent
+   These keep one value because of what they sit on: a data fill, an accent
+   button, a photo or near-black lightbox, or a dot whose colour is its
+   meaning. */
+:root {
+  --color-on-accent: var(--palette-white);
+  --color-on-media: var(--palette-ivory-99);
+  /* For lightening or darkening another colour inside color-mix(). */
+  --color-tint: var(--palette-white);
+  --color-shade: var(--palette-black);
+  --color-source-live: var(--palette-green-53);
+  --color-source-frozen: var(--palette-gold-68);
+  --map-label-fg: var(--palette-white);
+  --map-label-halo: color-mix(in oklab, var(--palette-ink-22) 85%, transparent);
+  --color-overlay-bg: color-mix(in oklab, var(--palette-black) 92%, transparent);
+  --color-overlay-fg: var(--palette-white);
+  --color-overlay-caption-bg: color-mix(in oklab, var(--palette-black) 60%, transparent);
+  --color-overlay-border: color-mix(in oklab, var(--palette-white) 20%, transparent);
+  /* World Bank income groups. Categorical: never read as good to bad. */
+  --peer-income-low: var(--palette-terracotta-60);
+  --peer-income-lower-mid: var(--palette-gold-73);
+  --peer-income-upper-mid: var(--palette-sage-55);
+  /* World Bank regions: reference swatches, at least 3:1 on every surface. */
+  --peer-region-eap: var(--palette-azure-56);
+  --peer-region-eca: var(--palette-navy-61);
+  --peer-region-lac: var(--palette-terracotta-60);
+  --peer-region-mena: var(--palette-gold-73);
+  --peer-region-na: var(--palette-sky-69);
+  --peer-region-sa: var(--palette-violet-56);
+  --peer-region-ssa: var(--palette-leaf-64);
+}
+
+[data-theme="dark"] {
+  --color-surface-primary: var(--palette-umber-19);
+  --color-surface-secondary: var(--palette-umber-24);
+  --color-surface-tertiary: var(--palette-umber-27);
+  --color-surface-hover: var(--palette-umber-27);
+  --color-scrim: color-mix(in oklab, var(--palette-black) 62%, transparent);
+
+  --color-text-primary: var(--palette-sand-92);
+  --color-text-secondary: var(--palette-sand-80);
+  --color-text-tertiary: var(--palette-sand-76);
+  --color-text-muted: var(--palette-sand-71);
+  --color-text-faint: color-mix(in oklab, var(--color-text-primary) 40%, transparent);
+
+  --color-border-default: var(--palette-umber-34);
+  --color-border-subtle: var(--palette-umber-34);
+  --color-border-hover: var(--palette-umber-61);
+
+  --color-accent: var(--palette-terracotta-69);
+  --color-selection: var(--palette-terracotta-34);
+
+  --color-status-success: var(--palette-green-68);
+  --color-status-warning: var(--palette-gold-75);
+  --color-status-danger: var(--palette-red-65);
+  --color-status-info: var(--palette-sky-68);
+  --color-dot-active: var(--palette-green-67);
+  --color-dot-idle: var(--palette-sand-80);
+  --color-dot-warn: var(--palette-gold-74);
+  --color-dot-down: var(--palette-terracotta-54);
+  --color-badge-get: var(--palette-green-48);
+  --color-badge-post: var(--palette-sky-52);
+  --color-badge-text: var(--palette-sand-92);
+
+  --gov-parl: var(--palette-azure-70);
+  --gov-pres: var(--palette-terracotta-69);
+  --gov-semi: var(--palette-violet-72);
+  --gov-mon: var(--palette-gold-75);
+  --gov-abs: var(--palette-red-65);
+  --gov-theo: var(--palette-green-68);
+  --gov-one: var(--palette-indigo-76);
+  --gov-mil: var(--palette-ink-82);
+  --gov-other: var(--palette-sand-71);
+  --color-branch-executive: var(--palette-terracotta-69);
+  --color-branch-legislative: var(--palette-azure-70);
+  --color-branch-judicial: var(--palette-green-68);
+  --color-branch-executive-bg: color-mix(in oklab, var(--color-branch-executive) 15%, transparent);
+  --color-branch-legislative-bg: color-mix(in oklab, var(--color-branch-legislative) 15%, transparent);
+  --cat-security: var(--palette-terracotta-69);
+  --cat-regional: var(--palette-azure-70);
+  --cat-trade: var(--palette-green-68);
+  --cat-un: var(--palette-violet-72);
+  --cat-cultural: var(--palette-sand-80);
+  /* The light navy is 1.8:1 on a raised dark surface. */
+  --peer-income-high: var(--palette-navy-62);
+
+  --tier-exceptional: var(--palette-teal-66);
+  --tier-strong: var(--palette-green-64);
+  --tier-mixed: var(--palette-gold-77);
+  --tier-weak: var(--palette-ochre-66);
+  --tier-failed: var(--palette-terracotta-62);
+
+  --series-a: var(--palette-terracotta-70);
+  --series-b: var(--palette-blue-68);
+  --series-c: var(--palette-green-66);
+  --ramp-indicator-1: var(--palette-navy-27);
+  --ramp-indicator-2: var(--palette-navy-37);
+  --ramp-indicator-3: var(--palette-navy-49);
+  --ramp-indicator-4: var(--palette-navy-65);
+  --ramp-indicator-5: var(--palette-navy-81);
+  --ramp-no-data: var(--color-surface-tertiary);
+
+  /* Dark elevation adds a faint light top edge in place of the hairline. */
+  --shadow-hard:
+    0 1px 2px color-mix(in oklab, var(--palette-black) 35%, transparent),
+    0 8px 18px color-mix(in oklab, var(--palette-black) 50%, transparent);
+  --shadow-hard-sm: 0 1px 2px color-mix(in oklab, var(--palette-black) 40%, transparent);
+  --shadow-hard-md:
+    0 1px 2px color-mix(in oklab, var(--palette-black) 35%, transparent),
+    0 4px 10px color-mix(in oklab, var(--palette-black) 45%, transparent);
+  --shadow-hard-lg:
+    0 1px 2px color-mix(in oklab, var(--palette-black) 35%, transparent),
+    0 12px 28px color-mix(in oklab, var(--palette-black) 55%, transparent);
+  --shadow-dark: 0 4px 12px color-mix(in oklab, var(--palette-black) 55%, transparent);
+  --elevation-raised-sm:
+    0 1px 2px color-mix(in oklab, var(--palette-black) 35%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--palette-white) 5%, transparent);
+  --elevation-raised:
+    0 1px 2px color-mix(in oklab, var(--palette-black) 38%, transparent),
+    0 8px 18px color-mix(in oklab, var(--palette-black) 48%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--palette-white) 6%, transparent);
+  --elevation-raised-hover:
+    0 2px 6px color-mix(in oklab, var(--palette-black) 42%, transparent),
+    0 12px 26px color-mix(in oklab, var(--palette-black) 52%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--palette-white) 8%, transparent);
+  --elevation-overlay:
+    0 6px 18px color-mix(in oklab, var(--palette-black) 50%, transparent),
+    0 20px 44px color-mix(in oklab, var(--palette-black) 60%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--palette-white) 8%, transparent);
+}

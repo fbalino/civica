@@ -10,7 +10,7 @@ import {
 import { GlossaryNav } from "./GlossaryNav";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { PageHero } from "@/components/PageHero";
-import "../glossary.css";
+import "@/app/styles/routes/glossary.css";
 
 const TITLE = "Glossary of Governance Terms";
 const DESCRIPTION =

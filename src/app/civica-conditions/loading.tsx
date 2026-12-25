@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div
       style={{
-        maxWidth: "var(--max-w-content)",
+        maxWidth: "var(--width-page-standard)",
         margin: "0 auto",
         padding: "var(--spacing-content-top) var(--spacing-page-x) 80px",
       }}
@@ -69,7 +69,7 @@ export default function Loading() {
         style={{
           marginTop: 20,
           paddingTop: 16,
-          borderTop: "1px solid var(--color-divider)",
+          borderTop: "1px solid var(--color-border-default)",
           display: "flex",
           justifyContent: "space-between",
           gap: 12,

@@ -8,6 +8,8 @@ import ElectoralSystemsClient from "./ElectoralSystemsClient";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
+import "@/app/styles/routes/elections.css";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -81,16 +83,7 @@ export default async function ElectoralSystemsPage() {
       />
 
       <div className="editorial-page editorial-page--full">
-        <Reveal as="nav" amount={0.5} className="editorial-breadcrumbs">
-          <ol className="editorial-breadcrumbs-list">
-            <li className="editorial-breadcrumbs-item">
-              <a href="/elections">Elections</a>
-            </li>
-            <li className="editorial-breadcrumbs-item" aria-current="page">
-              Electoral systems
-            </li>
-          </ol>
-        </Reveal>
+        <Breadcrumbs items={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]} />
 
         <Reveal as="p" amount={0.4} className="elsys-intro">
           An electoral system is the set of rules that converts the votes people

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
@@ -254,19 +255,19 @@ export default async function PulseMethodologyPage() {
           run rather than a live or continuous governance measure.
         </p>
 
-        <div className="editorial-warning">
+        <Banner variant="warn">
           <strong>This is an experimental system.</strong> Pulse classifications
           and numeric effects have not completed independent review and should
           not be treated as established measurements. The current production
           ensemble has not completed representative evaluation or independent
           review. The published historical smoke test predates the current
           classifier and is not a graduation result.
-        </div>
+        </Banner>
 
         {/* Markdown body — content/methodology-pulse.md is the prose
             source of truth for sections 1–15. Wrapped in
             .editorial-section so descendant h2/p/ul/table inherit
-            editorial.css typography. Per content-templating audit
+            shells.css typography. Per content-templating audit
             v1.0 §3.5. */}
         <Reveal as="section" className="editorial-section" amount={0.15}>
           <MarkdownContent

@@ -1,0 +1,61 @@
+@layer features {
+  /* ─── Neutral numeric position ─────────────────────────────────────
+   *
+   * Canonical replacement for categorical country grades. The sequential-blue
+   * marker communicates location on a declared numeric scale only. Optional
+   * range shading represents input variation; neither color nor position is a
+   * qualitative verdict.
+   */
+  .score-position {
+    display: grid;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .score-position__track {
+    position: relative;
+    height: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-border-default);
+  }
+
+  .score-position__range {
+    position: absolute;
+    inset-block: 0;
+    left: var(--score-range-start);
+    width: var(--score-range-width);
+    border-radius: var(--radius-full);
+    background: var(--ramp-indicator-2);
+  }
+
+  .score-position__marker {
+    position: absolute;
+    top: 50%;
+    left: var(--score-position);
+    width: var(--space-5);
+    aspect-ratio: 1;
+    border: var(--space-1) solid var(--color-surface-secondary);
+    border-radius: var(--radius-full);
+    background: var(--ramp-indicator-5);
+    box-shadow: var(--shadow-hard);
+    transform: translate(-50%, -50%);
+  }
+
+  .score-position__scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-position--compact .score-position__track {
+    height: var(--space-2);
+  }
+
+  .score-position--compact .score-position__marker {
+    width: var(--space-4);
+    border-width: var(--space-1);
+  }
+}

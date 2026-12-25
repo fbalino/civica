@@ -8,6 +8,7 @@ import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Banner } from "@/components/editorial/Banner";
 import { Chip, type ChipVariant } from "@/components/editorial/Pill";
 import { disputeSla } from "@/lib/content/site-state";
+import "@/app/styles/routes/corrections.css";
 
 export const revalidate = 0;
 
@@ -129,13 +130,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
   return (
     <EditorialPage
       width="wide"
-      breadcrumbs={
-        <>
-          <Link href="/civica-index">← Civica Index</Link>
-          <span>/</span>
-          Corrections
-        </>
-      }
+      breadcrumbs={[{ label: "Civica Index", href: "/civica-index" }, { label: "Corrections" }]}
       title="Corrections."
     >
       <p className="editorial-page-subtitle">
@@ -171,7 +166,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
         <CorrectionsForm countries={countries} submitted={submitted} />
       </section>
 
-      <hr style={{ border: "none", borderTop: "1px solid var(--color-card-border)", margin: "var(--space-8) 0" }} />
+      <hr style={{ border: "none", borderTop: "1px solid var(--color-border-default)", margin: "var(--space-8) 0" }} />
 
       {/* Public log */}
       <section className="editorial-section">

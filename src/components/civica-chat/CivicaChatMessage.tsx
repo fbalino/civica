@@ -1,6 +1,7 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
+import "./civica-chat.css";
 
 export interface CivicaChatMessageProps {
   /** "user" renders as the right-aligned filled bubble; "ai" as left
@@ -31,7 +32,7 @@ export interface CivicaChatMessageProps {
  *
  * Markdown rendering is identical across both surfaces — the variant
  * only affects layout chrome (avatar, alignment). All typography +
- * styling lives in `src/app/civica-chat.css` so the two surfaces stay
+ * styling lives in `./civica-chat.css` so the two surfaces stay
  * in sync visually.
  */
 export function CivicaChatMessage({

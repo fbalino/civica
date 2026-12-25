@@ -192,13 +192,7 @@ export default function ContactClient() {
 
   return (
     <EditorialPage
-      breadcrumbs={
-        <>
-          <Link href="/about">About</Link>
-          <span>/</span>
-          Contact
-        </>
-      }
+      breadcrumbs={[{ label: "About", href: "/about" }, { label: "Contact" }]}
       title="Contact the editors"
     >
       <section className="editorial-section">

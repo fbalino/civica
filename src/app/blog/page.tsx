@@ -4,6 +4,7 @@ import { getAllPosts, resolvePostCover } from "@/lib/blog";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { withOg } from "@/lib/og";
 import { Reveal } from "@/components/motion/Reveal";
+import "@/app/styles/routes/record.css";
 
 const SITE_URL = "https://civicaatlas.org";
 
@@ -289,7 +290,7 @@ export default function BlogIndex() {
               <div className="record-sidebar-block">
                 <h5 className="record-sidebar-heading">Colophon</h5>
                 <p className="record-sidebar-colophon">
-                  Set in <strong>Source Serif 4</strong> and <strong>Inter</strong>.
+                  Set in <strong>Newsreader</strong> and <strong>Archivo</strong>.
                   Published in warm paper and starless dark.
                   Letterpress-inspired, web-native.
                 </p>

@@ -23,6 +23,7 @@ import type {
   PeerSetFallbackReason,
   PeerSetResult,
 } from "@/lib/peer-grouping";
+import "./peer-lens-panel.css";
 
 interface PeerLensPanelProps {
   /** Which lens this panel displays. */
@@ -71,7 +72,7 @@ export function PeerLensPanel({ lens, peerSet, rank }: PeerLensPanelProps) {
       ? peerSet.lensUsed
       : lens;
   const meta = getPeerLensValueMeta(metaLens, peerSet.cohortValue);
-  const cohortColor = meta?.colorVar ?? "var(--color-text-30)";
+  const cohortColor = meta?.colorVar ?? "var(--color-text-muted)";
 
   return (
     <div className="peer-lens-panel">

@@ -10,7 +10,7 @@
  * absent.
  */
 import { useEffect, useRef, useState } from "react";
-import "mapbox-gl/dist/mapbox-gl.css";
+import "./mapbox.css";
 import type { Map as MapboxMap } from "mapbox-gl";
 import type { CountryBounds } from "@/lib/data/country-bounds";
 

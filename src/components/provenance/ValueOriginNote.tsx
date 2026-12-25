@@ -17,7 +17,7 @@ import {
  *
  * The explanation is also rendered as screen-reader text, because the InfoTip
  * bubble is only described while it is open. Server-safe: only InfoTip is a
- * client component. Styled by `.value-origin-note` in globals.css (tokens only).
+ * client component. Styled by `.value-origin-note` in styles/primitives.css (tokens only).
  */
 export function ValueOriginNote({ origin }: { origin: DisplayedValueOrigin }) {
   const note = describeDisplayedValueOrigin(origin);

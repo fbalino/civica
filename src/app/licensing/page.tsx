@@ -35,13 +35,7 @@ export const metadata: Metadata = {
 export default function LicensingPage() {
   return (
     <EditorialPage
-      breadcrumbs={
-        <>
-          <Link href="/about">About</Link>
-          <span>/</span>
-          Licensing
-        </>
-      }
+      breadcrumbs={[{ label: "About", href: "/about" }, { label: "Licensing" }]}
       title="Licensing"
     >
       <section className="editorial-section">

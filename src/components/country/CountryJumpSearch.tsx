@@ -6,6 +6,7 @@ import {
   type FactbookCountryOption,
 } from "@/components/factbook/FactbookCountrySearch";
 import { FactbookStickyCountrySearch } from "@/components/factbook/FactbookStickyCountrySearch";
+import "./country-jump-search.css";
 
 /**
  * CountryJumpSearch — the reusable "jump to another country" handoff.

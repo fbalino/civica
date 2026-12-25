@@ -1,0 +1,115 @@
+@layer features {
+  /* Leaderboard filter bar: a segmented region control, four peer-lens selects,
+     and a country search. */
+  .ci-filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0 0 28px;
+    padding: 18px 20px; /* matches .editorial-filter-bar */
+    background: var(--color-surface-secondary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .ci-filter-bar-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) 28px;
+    align-items: flex-end;
+  }
+
+  .ci-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ci-filter-group--selects {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .ci-filter-label {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .ci-filter-select-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ci-filter-select {
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-secondary);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    letter-spacing: 0;
+    padding: var(--space-3) var(--space-4);
+    max-width: 100%;
+    cursor: pointer;
+  }
+
+  .ci-filter-select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .ci-filter-clear {
+    align-self: flex-end;
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-primary);
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    font-weight: var(--font-weight-medium);
+    padding: var(--space-3) var(--space-4);
+    cursor: pointer;
+    transition:
+      color var(--duration-quick) var(--ease-smooth-out),
+      border-color var(--duration-quick) var(--ease-smooth-out),
+      background var(--duration-quick) var(--ease-smooth-out),
+      transform var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ci-filter-clear:hover {
+      color: var(--color-text-primary);
+      border-color: var(--color-accent);
+    }
+  }
+
+  .ci-filter-clear:active {
+    transform: scale(var(--scale-press));
+  }
+
+  /* The segmented control fits the filter bar; let it wrap on narrow widths. */
+  .ci-filter-segmented {
+    flex-wrap: wrap;
+  }
+
+  .ci-filter-search {
+    max-width: 420px;
+    width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .ci-filter-group--selects { flex-direction: column; align-items: stretch; }
+    .ci-filter-select-wrap { width: 100%; }
+    .ci-filter-select { width: 100%; }
+    .ci-filter-search { max-width: 100%; }
+  }
+}

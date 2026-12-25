@@ -20,6 +20,8 @@ import { ShareButtons } from "@/components/blog/ShareButtons";
 import { withOg } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildArticle } from "@/lib/seo/jsonld";
+import "@/app/styles/routes/record.css";
+import "@/app/styles/routes/record-article.css";
 
 const SITE_URL = "https://civicaatlas.org";
 
@@ -161,10 +163,10 @@ function makeMdxComponents(slug: string, coverSlug: string | null) {
           style={{
             margin: "2em 0",
             padding: "var(--space-5) var(--space-6)",
-            border: "1px dashed var(--color-card-border)",
+            border: "1px dashed var(--color-border-default)",
             borderRadius: "var(--radius-lg)",
             background:
-              "color-mix(in oklab, var(--color-text-40) 5%, var(--color-page-bg))",
+              "color-mix(in oklab, var(--color-text-muted) 5%, var(--color-surface-primary))",
           }}
         >
           <span
@@ -185,7 +187,7 @@ function makeMdxComponents(slug: string, coverSlug: string | null) {
               fontFamily: "var(--font-body)",
               fontSize: "var(--text-13)",
               lineHeight: "var(--leading-normal)",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
             }}
           >
             {children}
@@ -204,10 +206,10 @@ function makeMdxComponents(slug: string, coverSlug: string | null) {
     <code
       {...props}
       style={{
-        fontFamily: "var(--font-mono)",
+        fontFamily: "var(--font-body)",
         fontSize: "var(--text-13)",
-        background: "var(--color-surface-elevated)",
-        border: "1px solid var(--color-divider)",
+        background: "var(--color-surface-secondary)",
+        border: "1px solid var(--color-border-default)",
         padding: "2px 6px",
         borderRadius: "var(--radius-sm)",
       }}

@@ -134,11 +134,11 @@ export function FactbookRightRail({
       <div>
         <h4
           style={{
-            fontFamily: "var(--font-mono)",
+            fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
             textTransform: "uppercase",
             letterSpacing: "var(--tracking-wider)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             margin: "0 0 var(--space-4)",
             fontWeight: 400,
           }}
@@ -160,14 +160,14 @@ export function FactbookRightRail({
                       fontSize: "var(--text-13)",
                       color: isActive
                         ? "var(--color-text-primary)"
-                        : "var(--color-text-60)",
+                        : "var(--color-text-secondary)",
                       borderLeft: `2px solid ${
                         isActive ? "var(--color-text-primary)" : "transparent"
                       }`,
                       background: isActive
                         ? "color-mix(in oklab, var(--color-text-primary) 4%, transparent)"
                         : "transparent",
-                      borderBottom: "1px solid var(--color-stat-border)",
+                      borderBottom: "1px solid var(--color-border-subtle)",
                       textDecoration: "none",
                       fontWeight: isActive ? 500 : 400,
                     }}
@@ -182,7 +182,7 @@ export function FactbookRightRail({
           <p
             style={{
               fontSize: "var(--text-13)",
-              color: "var(--color-text-40)",
+              color: "var(--color-text-muted)",
               margin: 0,
             }}
           >
@@ -194,11 +194,11 @@ export function FactbookRightRail({
       <div>
         <h4
           style={{
-            fontFamily: "var(--font-mono)",
+            fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
             textTransform: "uppercase",
             letterSpacing: "var(--tracking-wider)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
             margin: "0 0 var(--space-4)",
             fontWeight: 400,
           }}
@@ -207,8 +207,8 @@ export function FactbookRightRail({
         </h4>
         <div
           style={{
-            background: "var(--color-card-bg)",
-            border: "1px solid var(--color-card-border)",
+            background: "var(--color-surface-secondary)",
+            border: "1px solid var(--color-border-default)",
             borderRadius: "var(--radius-lg)",
             boxShadow: "var(--shadow-hard)",
             padding: "var(--space-5)",

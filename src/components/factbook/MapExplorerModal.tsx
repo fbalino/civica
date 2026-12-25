@@ -14,6 +14,7 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { CountryMap } from "./CountryMap";
 import { isPmtilesEnabled } from "@/lib/map/civica-map-style";
 import type { CountryBounds } from "@/lib/data/country-bounds";
+import "./country-map.css";
 
 const Country3DView = dynamic(
   () => import("./Country3DView").then((m) => m.Country3DView),

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SourceDot } from "@/components/SourceDot";
+import "./research-viz-disclosure.css";
 
 export interface ResearchVisualizationSource {
   /** Omit for a Civica-derived method/release that has no single source row. */

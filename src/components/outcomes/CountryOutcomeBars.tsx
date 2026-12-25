@@ -262,7 +262,7 @@ function ArrowDown() {
 function SkeletonRow() {
   const pulse: React.CSSProperties = {
     borderRadius: 2,
-    background: "var(--color-stat-border)",
+    background: "var(--color-border-subtle)",
     opacity: 0.45,
   };
   return (
@@ -602,7 +602,7 @@ export function CountryOutcomeBars({
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
           }}
         >
           Unable to load outcomes data.
@@ -623,7 +623,7 @@ export function CountryOutcomeBars({
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-13)",
-            color: "var(--color-text-40)",
+            color: "var(--color-text-muted)",
           }}
         >
           No outcomes data available for {countryName}.

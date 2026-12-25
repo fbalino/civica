@@ -1,0 +1,661 @@
+@layer routes {
+  /* ============================================================
+     The Record — Individual post page (editorial long-form)
+     ============================================================ */
+  .post-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--color-accent);
+    width: 0;
+    z-index: var(--z-toast);
+    transition: width 80ms linear;
+    pointer-events: none;
+  }
+
+  .post-article {
+    max-width: var(--width-reference-shell);
+    margin: 0 auto;
+    padding: var(--space-7) var(--spacing-page-x) 120px;
+  }
+
+  /* ---- Article header = scrim hero with overlaid copy ---- */
+  .post-head {
+    margin: 0 0 var(--space-3);
+  }
+
+  .post-hero-fig {
+    position: relative;
+    margin: 0;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-hard-md);
+    background: var(--color-surface-secondary);
+  }
+
+  .post-hero-img {
+    /* Explicit full width so the aspect-ratio can't shrink the width to honor
+       max-height on wide screens (that left a white gap on the right). */
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 480px;
+    background: var(--color-surface-secondary);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* The article hero is a fixed editorial masthead, so the cover fills the frame.
+     Inline article figures keep their natural ratio below so vertical art shows. */
+  .post-hero-img img,
+  .post-hero-img > * {
+    width: 100%;
+    height: 100%;
+  }
+
+  .post-hero-img .blog-cover-image {
+    object-fit: cover;
+  }
+
+  /* Dark gradient scrim so the overlaid serif headline + byline read over
+     both photographic covers and the light hemicycle SVG fallback. */
+  .post-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-shade) 80%, transparent) 0%,
+      color-mix(in oklab, var(--color-shade) 42%, transparent) 46%,
+      color-mix(in oklab, var(--color-shade) 8%, transparent) 100%
+    );
+    pointer-events: none;
+  }
+
+  .post-hero-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 42px clamp(24px, 5vw, 48px) 36px;
+    max-width: 900px;
+  }
+
+  .post-crumbs {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-accent) 55%, var(--color-overlay-fg));
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .post-crumbs a:hover {
+    color: var(--color-overlay-fg);
+  }
+
+  .post-crumbs-dot {
+    width: 3px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 50%;
+    opacity: 0.7;
+  }
+
+  .post-title {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-regular);
+    font-size: 54px;
+    line-height: 1.04;
+    letter-spacing: var(--tracking-snug);
+    margin: 14px 0 var(--space-5);
+    max-width: 20ch;
+    color: var(--color-on-media);
+  }
+
+  .post-title em {
+    font-style: italic;
+    font-weight: var(--font-weight-regular);
+    color: color-mix(in oklab, var(--color-accent) 40%, var(--color-overlay-fg));
+  }
+
+  .post-byline {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    letter-spacing: 0;
+    text-transform: none;
+    color: color-mix(in oklab, var(--color-overlay-fg) 80%, transparent);
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .post-byline strong {
+    color: var(--color-on-media);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0;
+  }
+
+  .post-byline-dot {
+    width: 3px;
+    height: 3px;
+    background: color-mix(in oklab, var(--color-overlay-fg) 55%, transparent);
+    border-radius: 50%;
+  }
+
+  /* Caption strip below the hero (provenance / wordcount / tags). */
+  .post-hero-cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: var(--space-4) var(--space-1) 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-muted);
+  }
+
+  /* Body grid: rail + column */
+  .post-body-grid {
+    display: grid;
+    grid-template-columns:
+      var(--width-record-rail)
+      minmax(0, var(--width-record-body))
+      var(--width-record-rail);
+    gap: var(--space-8);
+    justify-content: center;
+  }
+
+  .post-rail {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-12);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .post-rail-stuck {
+    position: sticky;
+    top: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .post-rail-block {
+    border-top: 1px solid var(--color-text-primary);
+    padding-top: 10px;
+  }
+
+  .post-rail-block b {
+    display: block;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-2);
+  }
+
+  .post-rail-block span {
+    color: var(--color-text-secondary);
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.4;
+  }
+
+  .post-share {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .post-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-control);
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-13);
+    line-height: var(--leading-none);
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+    transition:
+      background var(--duration-quick) var(--ease-smooth-out),
+      border-color var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out),
+      transform var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .post-share-btn:hover {
+      background: var(--color-surface-secondary);
+      border-color: var(--color-border-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  .post-share-btn:active {
+    transform: scale(var(--scale-press));
+  }
+
+  /* Prose */
+  .post-prose {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    line-height: 1.74;
+    color: var(--color-text-primary);
+    /* Allow this grid track to shrink below its min-content (e.g. a wide
+       .post-table whose own scroll wrapper handles overflow), so the
+       reading column never blows out the page width on mobile. */
+    min-width: 0;
+  }
+
+  /* Lede — light italic intro that opens the reading column (no drop cap). */
+  .post-lede {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-light);
+    font-size: 21px;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    margin: 0 0 26px;
+  }
+
+  /* Drop cap on the first body paragraph. The lede paragraph (.post-lede)
+     is skipped — the cap lands on the paragraph that follows it, or on the
+     first paragraph when there is no lede. */
+  .post-prose > .post-lede + p::first-letter,
+  .post-prose > p:first-child:not(.post-lede)::first-letter {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    float: left;
+    font-size: 78px;
+    line-height: 0.78;
+    padding: var(--space-3) 14px 0 0;
+    margin-top: var(--space-2);
+    color: var(--color-accent);
+  }
+
+  .post-prose p {
+    margin: 0 0 26px;
+  }
+
+  /* Inline article engraving (Codex art wired in from an "Image placeholder").
+     Full-color illustration — NO dark-invert filter.
+     Portrait (vertical) engravings display fully — no forced aspect-ratio crop.
+     Landscape images are naturally constrained by max-height. */
+  .post-figure {
+    margin: var(--space-7) 0;
+    text-align: center;
+  }
+
+  .post-figure img {
+    display: block;
+    /* Let the image size to its natural ratio — portrait engravings won't be
+       cropped. A max-height cap keeps very tall images reasonable on screen,
+       while max-width: 100% prevents overflow on narrow viewports. */
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 640px;
+    object-fit: contain;
+    margin: 0 auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-default);
+    box-shadow: var(--shadow-hard);
+  }
+
+  .post-figure figcaption {
+    margin-top: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    font-style: italic;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .post-prose h2 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: 27px;
+    line-height: var(--leading-none);
+    letter-spacing: -0.01em;
+    margin: 46px 0 18px;
+    scroll-margin-top: 80px;
+    color: var(--color-text-primary);
+  }
+
+  .post-prose h3 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-medium);
+    font-style: italic;
+    font-size: 22px;
+    margin: 36px 0 10px;
+    color: var(--color-text-primary);
+  }
+
+  .post-prose a {
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-accent);
+    text-decoration: none;
+  }
+
+  .post-prose a:hover {
+    color: var(--color-accent);
+  }
+
+  .post-prose em {
+    font-style: italic;
+  }
+
+  .post-prose strong {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .post-prose hr {
+    border: 0;
+    text-align: center;
+    margin: var(--space-8) 0;
+    font-family: var(--font-heading);
+    color: var(--color-text-muted);
+    font-size: 22px;
+    letter-spacing: 1em;
+  }
+
+  .post-prose hr::before {
+    content: "\00A7 \00A7 \00A7";
+  }
+
+  .post-table-scroll {
+    margin: var(--space-7) 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-border-default);
+    background: var(--color-surface-primary);
+  }
+
+  .post-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-family: var(--font-body);
+    font-size: var(--text-15);
+    line-height: 1.45;
+    color: var(--color-text-primary);
+  }
+
+  .post-table th,
+  .post-table td {
+    padding: var(--space-4) var(--space-5);
+    border-right: 1px solid var(--color-border-default);
+    border-bottom: 1px solid var(--color-border-default);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .post-table th:last-child,
+  .post-table td:last-child {
+    border-right: 0;
+  }
+
+  .post-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .post-table thead th {
+    background: var(--color-surface-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .post-table tbody tr:nth-child(even) td {
+    background: color-mix(in oklab, var(--color-text-primary) 3%, transparent);
+  }
+
+  .post-table tbody tr:hover td {
+    background: color-mix(in oklab, var(--color-accent) 9%, transparent);
+  }
+
+  /* Pull quote — MDX blockquotes render as .post-callout. Large serif italic
+     on a terracotta hairline, per the longform mockup. */
+  .post-callout {
+    margin: 40px 0;
+    padding: 6px 0 6px 28px;
+    border-left: 2px solid var(--color-accent);
+    background: transparent;
+  }
+
+  .post-callout h4 {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin: 0 0 10px;
+  }
+
+  .post-callout p {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: var(--font-weight-light);
+    font-size: 27px;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-4);
+  }
+
+  .post-callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* A trailing attribution line in a pull-quote (often a short italic/em or a
+     final one-liner) reads as the citation. */
+  .post-callout cite,
+  .post-callout p em:only-child {
+    font-family: var(--font-body);
+    font-style: normal;
+    font-size: var(--text-13);
+    color: var(--color-text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* Author card — soft rounded surface card with avatar initials. */
+  .post-author {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 56px;
+    padding: var(--space-6) 28px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-secondary);
+    box-shadow: var(--shadow-hard);
+  }
+
+  .post-author-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-on-media);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+
+  .post-author h4 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: 20px;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  .post-author p {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  /* More stories */
+  .post-more {
+    margin-top: 72px;
+  }
+
+  .post-more-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-5);
+    border-bottom: 1px solid var(--color-border-default);
+    padding-bottom: var(--space-4);
+    margin-bottom: 28px;
+  }
+
+  .post-more-ey {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .post-more-head h2 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-regular);
+    font-size: 30px;
+    margin: 0;
+    letter-spacing: var(--tracking-snug);
+    color: var(--color-text-primary);
+  }
+
+  .post-more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .post-more-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-secondary);
+    box-shadow: var(--shadow-hard);
+    overflow: hidden;
+    transition:
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .post-more-card:hover {
+    box-shadow: var(--shadow-hard-lg);
+    transform: translateY(-2px);
+  }
+
+  .post-more-card-cover {
+    aspect-ratio: 16 / 9;
+    background: var(--color-surface-secondary);
+    border-bottom: 1px solid var(--color-border-default);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .post-more-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 20px 20px;
+  }
+
+  .post-more-card-cat {
+    margin-bottom: 11px;
+  }
+
+  .post-more-card h4 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    font-size: 19px;
+    line-height: var(--leading-none);
+    margin: 0 0 var(--space-3);
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+    transition: color var(--duration-quick);
+  }
+
+  .post-more-card:hover h4 {
+    color: var(--color-accent);
+  }
+
+  .post-more-card-by {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-muted);
+  }
+
+  /* Responsive — post page */
+  @media (max-width: 960px) {
+    .post-body-grid {
+      grid-template-columns: 1fr;
+    }
+    .post-rail {
+      display: none;
+    }
+    .post-prose {
+      font-size: 18px;
+    }
+    .post-callout p {
+      font-size: 23px;
+    }
+    .post-figure {
+      margin: var(--space-7) 0;
+    }
+    .post-more-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .post-hero-img {
+      aspect-ratio: auto;
+      height: 320px;
+    }
+    .post-hero-copy {
+      padding: 28px 22px 26px;
+    }
+    .post-title {
+      font-size: 34px;
+    }
+  }
+}

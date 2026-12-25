@@ -13,7 +13,7 @@ import { useAnalyticsConsent } from "@/components/analytics/AnalyticsConsent";
  * nothing is loaded while the banner is open — declining is not a "reject
  * after the fact" but a state the reader was already in.
  *
- * All presentation comes from the `.cookie-consent` block in `globals.css`
+ * All presentation comes from the `.cookie-consent` block in `styles/chrome.css`
  * and the shared `<Button>` primitive; this component sets no local styles.
  */
 export function CookieConsentBanner() {

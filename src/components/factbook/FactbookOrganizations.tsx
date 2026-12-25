@@ -6,7 +6,6 @@ import {
 } from "@/lib/db/queries-organizations";
 import { SourceDot } from "@/components/SourceDot";
 import { Banner } from "@/components/editorial/Banner";
-import "@/app/organizations-section.css";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 
 interface FactbookOrganizationsProps {
@@ -33,7 +32,7 @@ const ORG_TYPE_COLORS: Record<string, string> = {
   regional: "var(--cat-regional)",
   trade: "var(--cat-trade)",
   cultural: "var(--cat-cultural)",
-  other: "var(--color-text-40)",
+  other: "var(--color-text-muted)",
 };
 
 const ORG_TYPE_ORDER = [
