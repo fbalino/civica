@@ -462,6 +462,12 @@
   margin-top: var(--s-6);
 }
 
+/* A part of a part: under a fold there is no line above it, only room. */
+.methodology-content :is(.editorial-section, .disclosure__body) h4 {
+  margin: var(--s-6) 0 var(--s-2);
+  font-size: var(--text-16);
+}
+
 /* A table or a figure stands clear of the text around it. */
 .methodology-content .editorial-section > :is(.table-frame, .table-scroll, .source-comparison, .stat-pairs, .score-position),
 .methodology-content .chart-figure {

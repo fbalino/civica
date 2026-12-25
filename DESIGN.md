@@ -82,11 +82,13 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 | Page type | Use | Examples |
 | --- | --- | --- |
 | Browse, tool, landing | `<PageHeader>`, then `.page` or `<EditorialPage width="full">` | `/elections`, `/parties`, `/compare` |
-| Document with sections | `<MethodologyLayout>`: contents on the left, text on the right | `/methodology/*`, `/privacy`, `/terms`, `/policies` |
+| Document with sections | `<MethodologyLayout header facts items>`: the title over the page, contents on the left, text on the right | `/methodology/*`, `/privacy`, `/about`, `/api-docs`, `/blog/[slug]` |
+| One form | `<PageHeader>`, then `.form-page`: the form, and what to know beside it (`src/app/styles/routes/forms.css`) | `/contact`, `/report-data-issue` |
 | Long page read by section | `<PageHeader>` and `<SectionNav>` | `/glossary`, `/design-system/*` |
 | Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked, with the country's mark and name), then `.page` | `/country/[slug]` and its tabs |
-| Only prose | `<EditorialPage>` | `/contact` |
+| Only prose | `<EditorialPage>` | |
 
+- A long document shows what each section says and folds the rest: `fold` on `<MarkdownContent>`, `<ReadOn>` in a page, `<Disclosure>` for one item of a list. Every word stays in the page, a link into a fold opens it, and nothing a reader must know (a limit, a disclosure, a state) is folded away.
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
 - The header scrolls away, and one strip at most is docked. A page that docks another bar sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
 - Breakpoints are 480, 640, 768, 960, 1200, and 1280px, or the 1px complement. Use a container query when the switch depends on the component.

@@ -463,6 +463,13 @@
   break-inside: avoid;
 }
 
+/* On a phone the names give way to the values. */
+@media (max-width: 640px) {
+  .definition-rows > div {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  }
+}
+
 .definition-rows dt {
   color: var(--ink-3);
 }
