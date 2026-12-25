@@ -196,7 +196,7 @@ test("advice does not fill a body", () => {
 test("an electoral diagram carries its count as a table and says the voters are invented", () => {
   const html = render(h(ElectoralSystemDiagram, { rule: "plurality" }));
   assert.match(words(html), /party A gets 42% of the votes and 6 of 10 seats/);
-  assert.match(html, /An invented electorate/);
+  assert.match(html, /1,000 invented ballots/);
   assert.match(tableOf(html), /All votes 420 350 230 1,000 votes District 1 45 35 20 Party A/);
   assert.match(tableOf(html), /Seats 6 3 1 10 seats/);
   assert.match(html, /<div class="ballots-bar__part" data-mark="A" style="[^"]*flex-grow:420">/);

@@ -25,7 +25,7 @@ const ALL = "all";
 /** Rows drawn at first: the full list is close to a thousand. */
 const PAGE_SIZE = 25;
 
-const NO_SOURCE = <DataValueState status="missing" label="Source not recorded" />;
+const NO_SOURCE = <DataValueState status="missing" label="Not recorded" />;
 
 /**
  * Who published this party's seats, read from the record of the chamber and
