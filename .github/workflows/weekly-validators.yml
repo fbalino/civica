@@ -21,6 +21,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          # Several checks compare against frozen commits or read all of history.
+          fetch-depth: 0
       - name: Use supported Node runtime
         uses: actions/setup-node@v6
         with:
