@@ -5,10 +5,13 @@ import { CivicaConditionsPanel } from "@/components/conditions/CivicaConditionsP
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { EmptyState, Notice } from "@/components/editorial/Notice";
 import { SourceDot } from "@/components/SourceDot";
-import { joinWords, type ValueFormat } from "@/lib/charts";
+import { DataValueState } from "@/components/DataValueState";
+import { DefinitionRows, type DefinitionRow } from "@/components/editorial/DefinitionRows";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { formatChartValue, joinWords, type ValueFormat } from "@/lib/charts";
 import { conditionsReleasePath, type ConditionsPublicComponent, type ConditionsReleaseSlice } from "@/lib/conditions/public-release";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
-import { absenceInWords, conditionsFinding, editionInWords } from "@/lib/country/data-findings";
+import { absenceInWords, conditionsFinding, editionUnrecorded } from "@/lib/country/data-findings";
 import { sourceLabel } from "@/lib/data/sources";
 import type { ConditionsExtremes } from "@/lib/db/queries-conditions";
 import { inSentence } from "@/lib/text/place-in-sentence";
@@ -69,54 +72,67 @@ export function CountryConditions({ slug, jurisdictionId, countryName, release, 
     return <EmptyState title={`The conditions release has no figures for ${place}.`} />;
   }
   const older = newerHdi ? components.find(({ componentId, nativeValue }) => componentId === "hdi" && nativeValue !== null) : undefined;
+  // The year most states report: a handful of late reporters is no field to stand in.
+  const fieldOf = (id: string) => extremes.filter(({ releaseId, componentId }) => releaseId === release.release.releaseId && componentId === id).sort((x, y) => y.states - x.states)[0];
   const years = new Set<number>();
-  const measures = components
-    .filter((component) => component !== older)
-    .flatMap((component): Measure[] => {
-      const { label, format, scale: own } = DRAWN[component.componentId];
-      const value = component.nativeValue;
-      // The year most states report: a handful of late reporters is no field to stand in.
-      const ends = extremes.filter(({ releaseId, componentId }) => releaseId === release.release.releaseId && componentId === component.componentId).sort((x, y) => y.states - x.states)[0];
-      const inside = ends && ends.low < ends.high && (value === null || (value >= ends.low && value <= ends.high));
-      const scale = own ?? (inside ? { low: ends.low, high: ends.high, lowMeans: ends.lowName, highMeans: ends.highName } : { low: Math.min(0, value ?? 0), high: Math.max(1, value ?? 1) });
-      if (!own && inside) years.add(ends.referenceYear);
-      return [
-        {
-          id: component.componentId,
-          label,
-          publisher: [publisherOf(component), editionInWords(component.upstreamRelease) ?? component.referenceYear].filter(Boolean).join(", "),
-          provenance: <SourceDot source={component.sourceId} retrievedAt={retrieved(component.sourceId)} />,
-          scale: { ...scale, format, ticks: [scale.low, scale.high] },
-          estimates: [{ id: slug, label: countryName, value, absence: absenceInWords(component.valueStatusReason) ?? undefined }],
-        },
-      ];
-    });
+  const measures: Measure[] = [];
+  /** Figures with no line to stand on: a rate of another year than the other states'. */
+  const alone: DefinitionRow[] = [];
+  for (const component of components) {
+    if (component === older) continue;
+    const { componentId, nativeValue: value, referenceYear, sourceId } = component;
+    const { label, format, scale: own } = DRAWN[componentId];
+    const field = own ? undefined : fieldOf(componentId);
+    const publisher = [publisherOf(component), referenceYear].filter(Boolean).join(", ");
+    const provenance = <SourceDot source={sourceId} retrievedAt={retrieved(sourceId)} />;
+    const absence = absenceInWords(component.valueStatusReason) ?? undefined;
+    const comparable = field && field.low < field.high && (value === null || referenceYear === field.referenceYear);
+    if (!own && !comparable) {
+      alone.push({ key: componentId, term: label, value: value === null ? <DataValueState status="missing" reason={absence} /> : formatChartValue(value, format), note: <>{publisher} {provenance}</> });
+      continue;
+    }
+    if (field) years.add(field.referenceYear);
+    const scale = own ?? { low: field!.low, high: field!.high, lowMeans: field!.lowName, highMeans: field!.highName };
+    measures.push({ id: componentId, label, publisher, provenance, scale: { ...scale, format, ticks: [scale.low, scale.high] }, estimates: [{ id: slug, label: countryName, value, absence }] });
+  }
+  const undatedEditions = components.filter((component) => component !== older && component.nativeValue !== null && editionUnrecorded(component.upstreamRelease)).map(({ componentId }) => DRAWN[componentId].label);
+  const title = conditionsFinding(components) ?? `What is on record about conditions in ${place}`;
+  const words = (
+    <>
+      <p>Each figure is its publisher&rsquo;s own, in the unit it is published in. Civica does not add them up.</p>
+      {years.size > 0 ? <p>The line under a percentage runs from the lowest sovereign state to the highest in {joinWords([...years].sort().map(String))}{measures.some(({ id }) => DRAWN[id].scale) ? "; the one under an index is its whole scale" : ""}.</p> : null}
+      <p><Link href={conditionsReleasePath(release.release.releaseId)}>Every country in this release</Link></p>
+    </>
+  );
+  const source = (
+    <>
+      {[...new Set(components.filter((component) => component !== older).map(publisherOf))].join(", ")}, as Civica&rsquo;s conditions release holds them.{" "}
+      {older ? <>The Human Development Index is under <a href="#longitudinal">Indicator history</a>.</> : null}
+    </>
+  );
   return (
     <>
-      <MeasureRows
-        beside
-        title={conditionsFinding(components) ?? `What is on record about conditions in ${place}`}
-        description={
-          <>
-            <p>Each figure is its publisher&rsquo;s own, in the unit it is published in. Civica does not add them up.</p>
-            {years.size > 0 ? <p>The line under a percentage runs from the lowest sovereign state to the highest in {joinWords([...years].sort().map(String))}{measures.some(({ id }) => DRAWN[id].scale) ? "; the one under an index is its whole scale" : ""}.</p> : null}
-            <p><Link href={conditionsReleasePath(release.release.releaseId)}>Every country in this release</Link></p>
-          </>
-        }
-        intervalName="Publisher’s range"
-        measures={measures}
-        source={
-          <>
-            {[...new Set(components.filter((component) => component !== older).map(publisherOf))].join(", ")}, as Civica&rsquo;s conditions release holds them.{" "}
-            {older ? <>The Human Development Index is under <a href="#longitudinal">Indicator history</a>.</> : null}
-          </>
-        }
-      />
+      {measures.length > 0 ? (
+        <MeasureRows
+          beside
+          title={title}
+          description={words}
+          intervalName="Publisher’s range"
+          measures={measures}
+          notes={undatedEditions.length > 0 ? <p>The release does not record which edition of the {joinWords(undatedEditions)} it holds.</p> : undefined}
+          source={source}
+        />
+      ) : null}
+      {alone.length > 0 ? (
+        <FigureSection title={measures.length > 0 ? alone.length === 1 ? "One figure from another year" : "Figures from other years" : title} notes={measures.length > 0 ? <p>Most states’ figures are of a different year, so it is not set among them.</p> : words} source={measures.length > 0 ? undefined : source}>
+          <DefinitionRows rows={alone} />
+        </FigureSection>
+      ) : null}
       <Disclosure summary="How Civica checks these figures, and the positions it works out from them">
         {older ? (
           <p>
-            This release never changes, and its Human Development Index, {conditionsFigure(older.nativeValue as number, older.nativeUnit).figure}, is the one Civica held{" "}
-            {editionInWords(older.upstreamRelease)?.replace("as held ", "") ?? "when it was made"}. The series under <a href="#longitudinal">Indicator history</a> is from a newer edition.
+            This release never changes. Its Human Development Index, {conditionsFigure(older.nativeValue as number, older.nativeUnit).figure}, can differ from the series under{" "}
+            <a href="#longitudinal">Indicator history</a>{editionUnrecorded(older.upstreamRelease) ? ", and the release does not record which edition it came from" : ""}.
           </p>
         ) : null}
         <CivicaConditionsPanel jurisdictionId={jurisdictionId} release={{ ...release, calculations }} showHeading={false} />

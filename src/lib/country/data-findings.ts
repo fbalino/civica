@@ -80,16 +80,8 @@ export function conditionsFinding(components: readonly Component[]): string | nu
   return null;
 }
 
-/**
- * "as held at the end of 2023", for a figure whose release names only the
- * quarter it was taken in. That is not the year the figure describes, so it is
- * never printed as one. Null for a release that dates its observations.
- */
-export function editionInWords(upstreamRelease: string): string | null {
-  const [, year, quarter] = /represented by (\d{4})-Q([1-4])$/.exec(upstreamRelease) ?? [];
-  if (!year) return null;
-  return quarter === "4" ? `as held at the end of ${year}` : `as held in quarter ${quarter} of ${year}`;
-}
+/** Whether a release says which edition of the publisher's list a figure came from. "…represented by 2023-Q4" only repeats its year. */
+export const editionUnrecorded = (upstreamRelease: string): boolean => /represented by \d{4}-Q[1-4]$/.test(upstreamRelease);
 
 /** Why there is no figure, in place of the note the import left. */
 export const absenceInWords = (reason: string | null): string | null =>

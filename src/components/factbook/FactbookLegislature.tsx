@@ -54,7 +54,9 @@ export async function FactbookLegislature({
   const appointed = read.length > 0 && read.every(({ parties }) => parties.length > 0 && parties.every(({ name }) => /^appointed\b/i.test(name)));
   const drawn = appointed ? read.map((chamber) => ({ ...chamber, noMajority: true })) : read;
   const recorded = chambers.filter(({ parties, withheldReason }) => parties.length > 0 || withheldReason !== null);
-  const answer = chamberAnswer(drawn) ?? oneChamberAnswer(drawn);
+  // Half a legislature makes a headline only on seats with a publisher on record.
+  const half = oneChamberAnswer(drawn);
+  const answer = chamberAnswer(drawn) ?? (half && chambers.find(({ id }) => id === half.of)?.source ? half : null);
   const hasParties = drawn.some((chamber) => readChamber(chamber).held !== null);
   const governing = chambers.flatMap((chamber) =>
     chamber.parties.filter(({ id }) => chamber.governingPartyIds.includes(id)).map(({ name }) => name),

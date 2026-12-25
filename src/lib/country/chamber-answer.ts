@@ -95,10 +95,10 @@ export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | nul
 }
 
 /** For two chambers of which only one can be read: that one's answer, saying which it is of. */
-export function oneChamberAnswer(chambers: readonly Chamber[]): { headline: string; detail: string } | null {
+export function oneChamberAnswer(chambers: readonly Chamber[]): { headline: string; detail: string; /** Id of the chamber. */ of: string } | null {
   const [only, ...others] = chambers.filter((chamber) => readChamber(chamber).problem === null);
   if (chambers.length < 2 || !only || others.length > 0) return null;
   const answer = chamberAnswer([only]);
   const missing = joinWords(chambers.filter((chamber) => chamber !== only).map(({ name }) => `the ${name.replace(/^the /i, "")}`));
-  return answer && { headline: `${answer.headline} in the ${only.name.replace(/^the /i, "")}`, detail: `${answer.detail} The parties of ${missing} are not shown.` };
+  return answer && { headline: `${answer.headline} in the ${only.name.replace(/^the /i, "")}`, detail: `${answer.detail} The parties of ${missing} are not shown.`, of: only.id };
 }

@@ -75,7 +75,7 @@ test("a coalition written out as a list is named by its first party", () => {
 test("one readable chamber of two is answered by name, and the other is said to be missing", () => {
   const spain = [chamber("Congress", 350, { "People's Party": 137, Other: 121 }), chamber("Senate", 265, {}, "Withheld.")];
   assert.equal(chamberAnswer(spain), null);
-  assert.deepEqual(oneChamberAnswer(spain), { headline: "People's Party leads in the Congress", detail: "39 seats short of a majority. The parties of the Senate are not shown." });
+  assert.deepEqual(oneChamberAnswer(spain), { headline: "People's Party leads in the Congress", detail: "39 seats short of a majority. The parties of the Senate are not shown.", of: "congress" });
   assert.equal(oneChamberAnswer([chamber("Assembly", 10, {}, "Withheld.")]), null);
   assert.equal(oneChamberAnswer([chamber("Senate", 10, { A: 6 }), chamber("House", 10, { A: 6 })]), null);
 });

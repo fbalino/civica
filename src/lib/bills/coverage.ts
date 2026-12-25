@@ -12,13 +12,17 @@
  * fails a test instead of silently rotting.
  *
  * Consumers:
- *  - `src/components/factbook/FactbookBills.tsx` — explicit unsupported and
- *    supported-zero-row coverage states, plus chamber/source details when
+ *  - `src/app/(reader)/country/[slug]/civica-data/page.tsx` — the line an
+ *    unsupported country shows in place of its bills.
+ *  - `src/components/factbook/FactbookBills.tsx` — the supported-zero-row
+ *    coverage state, plus chamber/source details when
  *    tracked rows exist on the Civica Data → Bills section.
  *  - `src/app/api/countries/[slug]/bills/route.ts` — the public bills API;
  *    returns an explicit `coverage` object (not a bare empty array) for
  *    jurisdictions outside this list.
  */
+
+import { inSentence } from "@/lib/text/place-in-sentence";
 
 export interface BillsSupportedJurisdiction {
   /** `jurisdictions.slug` — matches the cron's `jurisdictionSlug` option. */
@@ -109,8 +113,8 @@ export const BILLS_STAGE_LABELS: readonly string[] = [
  */
 export function billsCoverageMessage(countryName?: string): string {
   const names = BILLS_SUPPORTED_JURISDICTION_NAMES.join(", ");
-  const subject = countryName ? `${countryName} is` : "This jurisdiction is";
-  return `Civica's bills and legislative-activity tracking currently covers six jurisdictions: ${names}. ${subject} not yet in that set — this is a coverage gap, not a claim that no legislation is being considered.`;
+  const subject = countryName ? inSentence(countryName).replace(/^the /, "The ") : "This jurisdiction";
+  return `Civica's bills and legislative-activity tracking currently covers six jurisdictions: ${names}. ${subject} is not yet in that set. That is a gap in coverage, and says nothing about what is being debated there.`;
 }
 
 /**

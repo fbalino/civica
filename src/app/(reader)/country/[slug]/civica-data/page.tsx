@@ -17,7 +17,10 @@ import { getScoresForJurisdiction } from "@/lib/db/queries-scores";
 import { isCiReleaseConsistencyError } from "@/lib/ci/release-selection";
 import { getEvidenceField } from "@/lib/db/queries-evidence-field";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
-import { isBillsSupportedSlug } from "@/lib/bills/coverage";
+import {
+  billsCoverageMessage,
+  isBillsSupportedSlug,
+} from "@/lib/bills/coverage";
 import { countryFiles } from "@/lib/country/downloads";
 import { absenceInWords, inWords } from "@/lib/country/data-findings";
 import directory from "@/lib/jurisdictions/directory.generated.json";
@@ -288,6 +291,9 @@ export default async function CountryCivicaDataTab({
   const factsHeld = Object.values(resolverFacts ?? {}).filter(
     ({ canonical }) => canonical,
   ).length;
+  const newerHdi = (indicatorHistory ?? []).some(
+    ({ sourceId, points }) => sourceId === "undp_hdi" && points.length > 0,
+  );
   const files = countryFiles({
     slug,
     facts: factsHeld,
@@ -376,9 +382,7 @@ export default async function CountryCivicaDataTab({
         release={conditionsRelease}
         releaseStatus={conditionsReleaseResult.status}
         extremes={conditionsExtremes}
-        newerHdi={(indicatorHistory ?? []).some(
-          ({ sourceId, points }) => sourceId === "undp_hdi" && points.length > 0,
-        )}
+        newerHdi={newerHdi}
         retrieved={retrieved}
       />
     ),
@@ -440,7 +444,11 @@ export default async function CountryCivicaDataTab({
     `${formatPublicNumber(n)} ${n === 1 ? one : many}`;
   const conditionsHeld = (conditionsRelease?.calculations ?? [])
     .flatMap(({ components }) => components)
-    .filter(({ nativeValue }) => nativeValue !== null).length;
+    .filter(({ nativeValue }) => nativeValue !== null);
+  // The Human Development Index stands under Indicator history where a series holds it.
+  const conditionsShown = conditionsHeld.filter(
+    ({ componentId }) => !(newerHdi && componentId === "hdi"),
+  );
   const members = organizations?.memberships.filter(
     ({ status }) => status === "current",
   ).length;
@@ -475,8 +483,8 @@ export default async function CountryCivicaDataTab({
       : scoresRows?.length
         ? `${count(scoresRows.length, "figure", "figures")} from a frozen release`
         : NOTHING,
-    conditions: conditionsHeld
-      ? count(conditionsHeld, "figure", "figures")
+    conditions: conditionsShown.length
+      ? count(conditionsShown.length, "figure", "figures")
       : outsideRelease
         ? "Not in this release"
         : NOTHING,
@@ -538,7 +546,7 @@ export default async function CountryCivicaDataTab({
   if (indicatorHistoryResult.status === "available" && !indicatorHistory?.length) {
     absentById.longitudinal = `No published series on record covers ${place}. That does not mean that nothing changed.`;
   }
-  if (conditionsReleaseResult.status === "available" && conditionsHeld === 0) {
+  if (conditionsReleaseResult.status === "available" && conditionsHeld.length === 0) {
     absentById.conditions = outsideRelease
       ? `The conditions release, too, has rows only for the states in Civica’s sovereign-state total.`
       : `The conditions release has no figure for ${place}.`;
@@ -557,9 +565,8 @@ export default async function CountryCivicaDataTab({
   if (!isBillsSupportedSlug(slug)) {
     absentById.bills = (
       <>
-        Civica does not follow the bills of {place} yet. That says nothing about
-        what is being debated there.{" "}
-        <a href="/methodology/source-coverage#bills">Which countries it follows</a>
+        {billsCoverageMessage(name)}{" "}
+        <a href="/methodology/source-coverage#bills">How complete each one is</a>
       </>
     );
   }

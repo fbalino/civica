@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { absenceInWords, billsFinding, conditionsFinding, editionInWords, intervalFinding, medianFinding, membershipFinding, tenureFinding } from "./data-findings";
+import { absenceInWords, billsFinding, conditionsFinding, editionUnrecorded, intervalFinding, medianFinding, membershipFinding, tenureFinding } from "./data-findings";
 
 test("the evidence headline prints the publisher's figure with its own range", () => {
   assert.equal(
@@ -54,10 +54,9 @@ test("the conditions headline says up, down or neither, and gives each year it n
   assert.equal(conditionsFinding([growth(null)]), null);
 });
 
-test("the quarter a figure was taken in is never printed as the year it describes", () => {
-  assert.equal(editionInWords("undp_hdi release represented by 2023-Q4"), "as held at the end of 2023");
-  assert.equal(editionInWords("undp_hdi release represented by 2023-Q2"), "as held in quarter 2 of 2023");
-  assert.equal(editionInWords("World Bank API indicators 2020:2024; capture 67e5"), null);
+test("a release label that only repeats the year is no edition", () => {
+  assert.equal(editionUnrecorded("undp_hdi release represented by 2023-Q4"), true);
+  assert.equal(editionUnrecorded("World Bank API indicators 2020:2024; capture 67e5"), false);
 });
 
 test("an import's own note never reaches a reader", () => {

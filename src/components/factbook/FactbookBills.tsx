@@ -13,19 +13,17 @@ import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import {
   BILLS_SOURCE_LABELS,
   BILLS_STAGE_LABELS,
-  billsCoverageMessage,
   billsSupportedCoverageNote,
-  isBillsSupportedSlug,
 } from "@/lib/bills/coverage";
 import { FactbookBillAskButton } from "./FactbookBillAskButton";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { EmptyState, Notice } from "@/components/editorial/Notice";
+import { Notice } from "@/components/editorial/Notice";
 
 /**
  * The latest bills on record for the six countries whose parliaments Civica
- * follows, each with where it stands. A country outside that set, a set with
- * no rows and a failed read say three different things, and none of them is
- * "no legislation is being considered".
+ * follows, each with where it stands. A set with no rows and a failed read say
+ * different things, and neither is "no legislation is being considered". The
+ * page itself says so of a country outside that set.
  *
  * Every bill names its parliament, whose record carries a SourceDot with this
  * country's latest bill from it. "Ask Civica" sends a question to the page's
@@ -53,18 +51,6 @@ export async function FactbookBills({
   countryName,
   initialResult,
 }: FactbookBillsProps) {
-  if (!isBillsSupportedSlug(countrySlug)) {
-    return (
-      <EmptyState title={`Civica does not follow bills in ${countryName} yet.`}>
-        <p>
-          {billsCoverageMessage(countryName)} The{" "}
-          <a href="/methodology/source-coverage#bills">source coverage report</a>{" "}
-          says how complete each of them is.
-        </p>
-      </EmptyState>
-    );
-  }
-
   let result: Awaited<ReturnType<typeof getBillsForJurisdiction>>;
   if (initialResult === null) {
     return (
