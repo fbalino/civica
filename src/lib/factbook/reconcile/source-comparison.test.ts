@@ -196,6 +196,26 @@ test("a gap compares measurements printed for the year shown, on one basis, afte
   assert.equal(spread("capital", [record("cia_factbook", { factValue: "A", factValueNumeric: null }), record("wikidata", { factValue: "B", factValueNumeric: null })]).kind, "words");
 });
 
+test("figures of one producer are never offered as agreement or as two sides", () => {
+  const comparison = (rows: FactRow[]) => open("population_total", rows).panel.comparison;
+  const same = comparison([record("un_data"), record("world_bank")]);
+  assert.equal(same.finding, `Both figures for ${same.spread.year} are the UN’s population estimates, so they are one source, not several`);
+  assert.match(same.summary, /^2 sources, both \d{4} figures from one producer$/);
+  const apart = comparison([record("un_data"), record("world_bank", { factValueNumeric: 90_000_000 })]);
+  assert.match(apart.finding, /^Both figures for \d{4} are the UN’s population estimates, printed .+ apart$/);
+  // A compilation does not say where its figure is from, so nothing is claimed about it.
+  assert.doesNotMatch(comparison([record("un_data"), record("cia_factbook")]).finding, /one source|estimates/);
+});
+
+test("a newer figure is said to have failed a check only when the trace has the failure", () => {
+  const { output, panel } = open("population_total", [record("cia_factbook"), record("world_bank", { asOf: "2025-01-01", factValueNumeric: 90_000_000 })]);
+  assert.ok(output.decisionTrace.some(({ outcome }) => outcome === "challenger_rejected"));
+  assert.match(panel.comparison.choice.sentence, /did not pass a check/);
+  const quiet = buildFactSourcePanel("population_total", { ...output, decisionTrace: output.decisionTrace.map((step) => (step.outcome === "challenger_rejected" ? { ...step, outcome: "guards_passed" } : step)) });
+  assert.doesNotMatch(quiet.comparison.choice.sentence, /did not pass a check/);
+  assert.match(quiet.comparison.choice.sentence, /newer figure from the World Bank/);
+});
+
 test("the mark on the page and the card say the same", () => {
   const records = [record("world_bank", { asOf: "2025-01-01" }), record("cia_factbook", { asOf: "2025-01-01", dataVintageYear: 2024, factValueNumeric: 1_019_000 })];
   const { output, panel } = open("population_total", records);

@@ -28,7 +28,7 @@ Both gates run in every build:
 | Command | Fails on |
 | --- | --- |
 | `npm run validate:design-tokens` | A token, animation, or class that nothing defines or nothing uses. A raw colour, size, space, line, time, layer, or font. A shadow, a rounded corner, or capitals by CSS. A page stylesheet that sets a size of its own. A breakpoint that is not listed below. |
-| `npm run validate:design-system` | A shared component that `/design-system` does not show. A drawing made from data outside `src/components/charts`. A hand-made control, table, dialog, or tab list. A class or a block of CSS that repeats a shared one. Properties on `/design-system` that no longer match the source. |
+| `npm run validate:design-system` | A shared component that `/design-system` does not show. A drawing made from data outside `src/components/charts`. A hand-made control, table, dialog, or tab list, or a bare button. A class or a block of CSS that repeats a shared one. Properties on `/design-system` that no longer match the source. |
 
 What predates a rule is counted per file in `scripts/design-token-baseline.json` and `scripts/design-system-baseline.json`. Those counts only go down: fix some, then run the command with `-- --update-baseline`. `-- --list=<rule>` prints what is left. The few exceptions stand in `src/lib/design/system-gate.ts`, each with its reason.
 
@@ -61,13 +61,13 @@ Ink on a neutral page. No text sits on a saturated field, and no words are set i
 | `--publisher-*` | A publisher, the same on every page, from `publisherColor()` in `src/lib/charts/palette.ts` |
 | `--series-*` | Compared countries and other named things, in this order |
 | `--party-*` | Parties without a recorded colour, largest first |
-| `--seq-*` | How much, least to most |
+| `--seq-*` | How much, least to most; the two `--seq-tint-*` only in lined cells that print their number |
 | `--below-*`, `--reference`, `--above-*` | Around a named value; neither side is the good one |
 | `--here` | The one country, party, or point the figure is about |
-| `--mark`, `--mark-soft`, `--interval`, `--nodata`, `--nodata-line` | No identity, context, interval, nothing to show |
+| `--mark`, `--mark-soft`, `--interval`, `--land`, `--nodata`, `--nodata-line` | No identity, context, interval, plain land, nothing to show |
 | `--status-*`, `--source-*` | State of a system, a form, or a source, never of a country |
 
-No colour is a verdict. Classes and forms are names of similar weight, in no order, and never run from green to red. `src/lib/charts/palette.test.ts` measures every set in both themes: 3:1 against the page, separation for colour-blind readers, readable labels on fills. Every colour has a dark value unless it lies on a picture or a map. Mix colours `in oklab`.
+No colour is a verdict. Classes and forms are names of similar weight, in no order, and never run from green to red. `src/lib/charts/palette.test.ts` measures every set in both themes: 3:1 against the page for the colour or for the edge the kit draws around a pale one (`needsEdge`), separation for colour-blind readers, readable labels on fills. Every colour has a dark value unless it lies on a picture or a map. Mix colours `in oklab`.
 
 ## Type
 
@@ -84,7 +84,7 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 | Browse, tool, landing | `<PageHeader>`, then `.page` or `<EditorialPage width="full">` | `/elections`, `/parties`, `/compare` |
 | Document with sections | `<MethodologyLayout>`: contents on the left, text on the right | `/methodology/*`, `/privacy`, `/terms`, `/policies` |
 | Long page read by section | `<PageHeader>` and `<SectionNav>` | `/glossary`, `/design-system/*` |
-| Country page | `<CountryMasthead>`, `<CountryTabBar>`, then `.page` | `/country/[slug]` and its tabs |
+| Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked, with the country's mark and name), then `.page` | `/country/[slug]` and its tabs |
 | Only prose | `<EditorialPage>` | `/contact` |
 
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
@@ -117,6 +117,8 @@ Contracts that a part's entry on `/design-system` does not show:
 - **Absence**: `DataValueState` says which kind of absence it is. Never a dash, a blank, or a zero. An outage is a `Notice`, never an `EmptyState`.
 - **Over the page**: `Popover`, `Sheet`, and `Tooltip` take their place from `src/lib/ui/placement.ts`. An element marked `data-close` closes the card or sheet it is in. `Sheet` is the only modal.
 - **Dates and numbers**: `formatPublicDate` and `formatPublicNumber` in `src/lib/i18n/presentation.ts`. Dates are UTC, and clock times say so.
+- **Colour in charts**: a country chart is never black and grey. Amounts take `CHART_AMOUNT`, publishers `publisherColor()`, branches `BRANCH_COLORS`, parties their slot, and the country being read `CHART_SELECTED`. Ink is for words, rules, and majority lines.
+- **Parts no page uses yet** are listed under `waiting` in `scripts/dead-code-baseline.json` with the page they are for.
 - **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong.
 - **The header's links** live in `src/components/exploreNavItems.ts`, `src/components/indexNavItems.ts`, `src/components/methodologyNavItems.ts`, and `src/components/editorialNavItems.ts`, read by the wide bar and the phone menu alike.
 - **The almanac**: `src/lib/almanac/build.ts` puts every stored value in exactly one row, and `src/lib/almanac/plan.ts` says which subject a heading goes under.

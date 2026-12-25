@@ -18,6 +18,7 @@ export const SYSTEM_RULES = {
   "registry-entry": "This entry does not match the source. Its file must export the name, and it needs an example or `seenAt`.",
   "chart-outside-kit": "A drawing made from data belongs in src/components/charts. Use a form of the kit, or add one.",
   "hand-made": "This element exists as a shared component. Use that.",
+  "plain-button": "A bare <button> makes its own look and states. Use Button, Toggle, or the control it stands for, or move it into a shared component.",
   "duplicate-class": "This class makes again what a shared component already is. Use the component.",
   "duplicate-name": "Two files export a component with this name. Keep one.",
   "copied-style": "The same block of declarations stands in two stylesheets. Give it one class or one component.",
@@ -73,6 +74,7 @@ export const INSTEAD: Readonly<Record<string, string>> = {
   "role switch": "Toggle or Checkbox",
   "role tooltip": "Tooltip or InfoTip",
   btn: "Button",
+  popover: "Popover",
 };
 
 /** Hand-made on purpose. Each needs its reason, and leaves this list when the element does. */
@@ -89,6 +91,11 @@ export const HAND_MADE: Readonly<Record<string, string>> = {
   "src/components/sources/SourceCardBody.tsx: details": "The full trace inside a source card, fetched when opened.",
   "src/components/almanac/AlmanacRow.tsx: table": "The Factbook's own small tables, inside a row of the almanac.",
   "src/components/charts/inline/AgeBars.tsx: table": "A drawing whose cells are its bars.",
+};
+
+/** Files with more than one element behind the same reason. */
+const TIMES: Readonly<Record<string, number>> = {
+  "src/components/sources/SourceComparison.tsx: details": 2,
 };
 
 /** The last word of a class that names something the system already has. */
@@ -139,6 +146,8 @@ interface Module {
   source: ts.SourceFile;
   /** Components it defines and exports. */
   components: Map<string, number>;
+  /** The component it exports as default. */
+  main?: string;
   /** `export { A } from "./A"`, by exported name. */
   reexports: Map<string, { from: string; name: string }>;
   imports: { from: string; name: string }[];
@@ -176,8 +185,16 @@ function readModule(file: GateFile, known: ReadonlySet<string>): Module {
       for (const element of statement.exportClause.elements) {
         if (!element.isTypeOnly) mod.reexports.set(element.name.text, { from, name: (element.propertyName ?? element.name).text });
       }
+    } else if (ts.isExportAssignment(statement)) {
+      // `export default Name`, or wrapped: `export default memo(Name)`.
+      const name = statement.expression.getText(source).match(/\b[A-Z]\w*[a-z]\w*\b/)?.[0];
+      if (name && isComponentName(name)) {
+        mod.main = name;
+        mod.components.set(name, line(statement));
+      }
     } else if (ts.isFunctionDeclaration(statement) && statement.name && isExported(statement) && isComponentName(statement.name.text)) {
       mod.components.set(statement.name.text, line(statement));
+      if (ts.getModifiers(statement)?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword)) mod.main = statement.name.text;
     } else if (ts.isVariableStatement(statement) && isExported(statement)) {
       for (const { name, initializer } of statement.declarationList.declarations) {
         if (!ts.isIdentifier(name) || !isComponentName(name.text) || !initializer) continue;
@@ -244,6 +261,7 @@ function checkRegistry(files: readonly GateFile[], modules: ReadonlyMap<string, 
   const define = (from: string, name: string, seen = new Set<string>()): string | null => {
     const target = modules.get(from);
     if (!target || seen.has(from)) return null;
+    if (name === "default" && target.main) return `${from}#${target.main}`;
     if (target.components.has(name)) return `${from}#${name}`;
     const next = target.reexports.get(name);
     return next ? define(next.from, next.name, seen.add(from)) : null;
@@ -300,7 +318,8 @@ function checkCharts(mod: Module, findings: SystemFinding[]): void {
     findings.push({ rule: "chart-outside-kit", file: mod.path, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1, sample: sample.replace(/\s+/g, " ").slice(0, 100) });
   const visit = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-      const tag = node.tagName.getText(source);
+      // motion.path is a path.
+      const tag = node.tagName.getText(source).replace(/^(?:motion|m)\./, "");
       if (tag === "canvas") report(node, "<canvas>");
       if (SHAPES.has(tag)) {
         // An icon is written out; a mark is placed by its data.
@@ -320,6 +339,10 @@ function checkCharts(mod: Module, findings: SystemFinding[]): void {
     if (ts.isPropertyAssignment(node) && EXTENT.test(node.name.getText(source).replace(/^["'\[]+|["'\]]+$/g, "")) && ts.isTemplateExpression(node.initializer)) {
       if (node.initializer.templateSpans.some((span) => span.literal.text.startsWith("%"))) report(node, node.getText(source));
     }
+    // A bar stretched from its data, or a pie.
+    if ((ts.isTemplateExpression(node) && /scale[XY]?\($/.test(node.head.text)) || (ts.isTemplateLiteralToken(node) && /conic-gradient\(/.test(node.text)) || (ts.isStringLiteral(node) && /conic-gradient\(/.test(node.text))) {
+      report(node, node.getText(source));
+    }
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /^(?:d3(?:-|$)|recharts|@visx\/|chart\.js|victory|@nivo\/)/.test(node.moduleSpecifier.text)) {
       report(node, node.getText(source));
     }
@@ -331,6 +354,7 @@ function checkCharts(mod: Module, findings: SystemFinding[]): void {
 function checkElements(mod: Module, findings: SystemFinding[], allowed: Set<string>): void {
   if (mod.path.startsWith(`${COMPONENTS}editorial/`)) return;
   const { source } = mod;
+  const excused = new Map<string, number>();
   const visit = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const attribute = (name: string) => {
@@ -338,12 +362,20 @@ function checkElements(mod: Module, findings: SystemFinding[], allowed: Set<stri
         return match && ts.isJsxAttribute(match) ? (match.initializer?.getText(source) ?? "") : "";
       };
       const tag = node.tagName.getText(source);
-      const word = (name: string) => attribute(name).replace(/["'{}]/g, "");
-      const found = [tag, `${tag} ${word("type")}`, `role ${word("role")}`].filter((key) => Object.hasOwn(INSTEAD, key));
+      /** Every value an attribute can take, also behind a condition. */
+      const words = (name: string) => [...attribute(name).matchAll(/["'`]([\w-]+)["'`]/g)].map((match) => match[1]);
+      const found = [tag, ...words("type").map((type) => `${tag} ${type}`), ...words("role").map((role) => `role ${role}`)].filter((key) => Object.hasOwn(INSTEAD, key));
+      if (attribute("popover") || node.attributes.properties.some((entry) => ts.isJsxAttribute(entry) && entry.name.getText(source) === "popover")) found.push("popover");
+      // .icon-button is a shared class with an entry of its own.
+      if (tag === "button" && !mod.path.startsWith(KIT) && !mod.path.startsWith(DESIGN_SYSTEM) && !/["'`\s]icon-button["'`\s]/.test(attribute("className"))) {
+        findings.push({ rule: "plain-button", file: mod.path, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1, sample: node.getText(source).replace(/\s+/g, " ").slice(0, 100) });
+      }
       if (/["'`\s]btn["'`\s]/.test(attribute("className"))) found.push("btn");
       for (const element of new Set(found)) {
         const key = `${mod.path}: ${element}`;
-        if (key in HAND_MADE) allowed.add(key);
+        // One reason excuses one element, or as many as TIMES says.
+        excused.set(key, (excused.get(key) ?? 0) + 1);
+        if (key in HAND_MADE && (excused.get(key) ?? 0) <= (TIMES[key] ?? 1)) allowed.add(key);
         else findings.push({ rule: "hand-made", file: mod.path, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1, sample: `${element}: use ${INSTEAD[element]}` });
       }
     }

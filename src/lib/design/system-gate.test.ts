@@ -90,6 +90,14 @@ for (const [fields, sample] of BAD_ENTRIES) {
   });
 }
 
+test("unregistered: a default export is a component like any other", () => {
+  const files = {
+    "src/components/editorial/Knob.tsx": "function Knob() { return <i />; }\nexport default Knob;",
+    "src/app/about/page.tsx": 'import Dial from "@/components/editorial/Knob"; export const page = Dial;',
+  };
+  assert.ok(gate(files).some(({ rule, sample }) => rule === "unregistered" && sample.startsWith("Knob")));
+});
+
 test("an entry may say where on the site it stands instead of showing it", () => {
   assert.deepEqual(gate({ [REGISTRY]: entry(button.replace(/examples: \[.*\] \}$/, 'seenAt: "On every page.", examples: [] }')) }), []);
 });
@@ -110,6 +118,12 @@ const BAD_PARTS: [jsx: string, rule: SystemRule][] = [
   ['<ul role="listbox" />', "hand-made"],
   ['<a className="btn btn--primary" href="/" />', "hand-made"],
   ["<a className={`btn ${kind}`} href='/' />", "hand-made"],
+  ['<div role={open ? "dialog" : undefined} />', "hand-made"],
+  ['<div popover="auto" />', "hand-made"],
+  ['<button type="button" onClick={go}>Go</button>', "plain-button"],
+  ["<svg><motion.path d={line(points)} /></svg>", "chart-outside-kit"],
+  ["<i style={{ transform: `scaleX(${share})` }} />", "chart-outside-kit"],
+  ["<i style={{ background: `conic-gradient(red ${share}turn, blue 0)` }} />", "chart-outside-kit"],
 ];
 for (const [jsx, rule] of BAD_PARTS) {
   test(`${rule}: ${jsx}`, () => {

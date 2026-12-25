@@ -137,7 +137,6 @@ export default async function AboutPage() {
       <div
         className="editorial-page"
         style={{
-          paddingTop: "var(--s-16)",
           paddingBottom: "var(--s-16)",
         }}
       >

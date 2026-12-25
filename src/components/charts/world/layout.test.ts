@@ -45,6 +45,7 @@ test("the checked geometry is what the generator makes from Natural Earth", () =
   const built = buildWorld();
   assert.equal(built.svg, svg);
   assert.equal(placesFile(built.places), readFileSync(new URL("./geometry/places.json", import.meta.url), "utf8"));
+  assert.equal(placesFile(built.boxes), readFileSync(new URL("./geometry/boxes.json", import.meta.url), "utf8"));
 });
 
 test("countries keep their true relative area", () => {

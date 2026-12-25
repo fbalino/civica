@@ -85,7 +85,7 @@ function Sources({ panel, outdated }: { panel: FactSourcePanel; outdated: boolea
       ) : null}
       <p className="source-card__why">{comparison.choice.sentence}</p>
       <SourceLanes panel={panel} />
-      <Gap spread={comparison.spread} />
+      <Gap spread={comparison.spread} finding={comparison.finding} />
       <Records rows={rows.filter((row) => row.role !== "not_used" && !compiled(row))} />
       <Records rows={compilations} title={compilations.length === 1 ? "Compilation, not independent evidence" : "Compilations, not independent evidence"} />
       <Records rows={unused} title="Not used" />
@@ -101,10 +101,10 @@ function Sources({ panel, outdated }: { panel: FactSourcePanel; outdated: boolea
 }
 
 /** The gap is Civica's arithmetic on the publishers' figures, and says so. */
-function Gap({ spread: { kind, amount, year } }: { spread: FactSourcePanel["comparison"]["spread"] }) {
-  if (kind === "same") return <p className="source-card__quiet">The same in {year}, after rounding.</p>;
+function Gap({ spread: { kind }, finding }: Pick<FactSourcePanel["comparison"], "spread" | "finding">) {
+  if (kind === "same") return <p className="source-card__quiet">{finding}.</p>;
   if (kind !== "apart") return null;
-  return <p className="source-card__quiet">{amount} apart among figures printed for {year}, a Civica calculation.</p>;
+  return <p className="source-card__quiet">{finding}, a Civica calculation.</p>;
 }
 
 function Records({ rows, title }: { rows: readonly FactSourcePanelRow[]; title?: string }) {

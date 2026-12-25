@@ -18,6 +18,20 @@ export interface DeadCodeBaseline {
   /** Unreachable module -> why it stays. */
   modules: Record<string, string>;
   exports: string[];
+  /** Component that only /design-system shows -> the page that waits for it. */
+  waiting?: Record<string, string>;
+}
+
+const GALLERY = "src/app/design-system/";
+
+/**
+ * Components that no page uses and only /design-system imports. An entry in the
+ * registry is a promise of a user, not one.
+ */
+export function onlyInGallery(graph: ModuleGraph, npmScripts: Readonly<Record<string, string>>): string[] {
+  const pages: ModuleGraph = new Map([...graph].map(([file, node]) => [file, file.startsWith(GALLERY) ? { ...node, imports: new Map(), namedFiles: [] } : node]));
+  const dead = new Set(findDeadCode(graph, npmScripts).modules);
+  return findDeadCode(pages, npmScripts).modules.filter((file) => file.startsWith("src/components/") && !dead.has(file));
 }
 
 export interface DeadCodeComparison {

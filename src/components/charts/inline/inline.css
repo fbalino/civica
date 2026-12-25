@@ -102,10 +102,18 @@
   }
 
   /* ── Amounts ───────────────────────────────────────────────────────── */
+  /* The rows share their columns, so every track starts and ends in one line. */
+  .amount-bars ul {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.4fr) minmax(4rem, auto);
+    column-gap: var(--s-3);
+    overflow-wrap: break-word;
+  }
+
   .amount-bars li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(4rem, auto);
-    gap: 0 var(--s-3);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
     padding-block: var(--s-half);
     color: var(--ink-2);
@@ -126,8 +134,8 @@
   }
 
   @container amount-bars (min-width: 26rem) {
-    .amount-bars li:has(> small) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 4rem 6rem;
+    .amount-bars ul:has(small) {
+      grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.4fr) minmax(4rem, auto) minmax(auto, 6rem);
     }
 
     .amount-bars small {

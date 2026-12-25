@@ -40,11 +40,6 @@ export const READER_DEGRADATION_MODES = [
       "Reader prose and primary landmarks remain available from server-rendered HTML; client-only controls are progressive enhancements.",
   },
   {
-    id: "atlas-geometry-cdn",
-    posture:
-      "The Atlas uses checked local geometry when the external TopoJSON CDN cannot load, and retains its table alternative.",
-  },
-  {
     id: "country-map-provider",
     posture:
       "Country maps try the keyless OpenFreeMap style after a self-hosted failure, then expose a visible status instead of a blank canvas.",
@@ -74,7 +69,6 @@ const REQUIRED_PROJECTS: readonly ReaderBrowserProject[] = [
 
 const REQUIRED_DEGRADATIONS = new Set([
   "no-javascript",
-  "atlas-geometry-cdn",
   "country-map-provider",
   "external-portrait",
   "ask-civica-provider",

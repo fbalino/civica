@@ -16,7 +16,7 @@ export type ReaderPerformanceFixtureId =
   | "record-article";
 
 export type ReaderPerformanceInteraction =
-  | "explore-menu"
+  | "header-menu"
   | "atlas-controls"
   | "keyboard-navigation";
 
@@ -102,7 +102,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
     path: "/",
     description: "homepage shell, navigation, and font preload",
     readySelector: "main",
-    interaction: "explore-menu",
+    interaction: "header-menu",
     requiresFixtureDatabase: false,
     queryBudgetIds: [],
     budget: {

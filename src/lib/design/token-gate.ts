@@ -135,7 +135,7 @@ export function checkDeclaration(property: string, value: string): RuleId[] {
   // 0 and -1 say "in the page" and "behind it"; anything above has a name.
   if (property === "z-index" && /^[1-9]\d*$/.test(literal)) broken.push("raw-layer");
   if (/^border(?:-\w+)*-radius$/.test(property) && !isKeyword && /[\d.]+(?:px|r?em|%)/.test(literal)) broken.push("raw-radius");
-  if (property === "box-shadow" && castsShadow(literal)) broken.push("shadow");
+  if ((property === "box-shadow" && castsShadow(literal)) || (/^(?:backdrop-)?filter$/.test(property) && /drop-shadow\(/.test(literal))) broken.push("shadow");
   if (property === "text-transform" && /\buppercase\b/.test(literal)) broken.push("uppercase");
   if (/^(?:transition|animation)(?:-duration|-delay|-timing-function)?$/.test(property) && !isKeyword) {
     const durations = (literal.match(DURATION) ?? []).filter((time) => !/^0(?:\.0+)?m?s$/.test(time));

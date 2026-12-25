@@ -10,6 +10,8 @@ import { moreMenu, phoneMenu } from "./harness/navigation";
 
 /** The largest engraving is about 370 KB; one file may not exceed this. */
 const MAX_ART_BYTES = 400_000;
+/** The largest country engraving today is 574 KB. */
+const MAX_COUNTRY_ART_BYTES = 600_000;
 
 /** The file a response serves, looking through the Next.js image optimizer. */
 function localPath(url: string): string {
@@ -64,9 +66,11 @@ test.describe("EXP-017: navigation and plate asset budget", () => {
         const downloads = await artworkDownloads(page, route, theme);
         expect(downloads.length).toBeGreaterThan(0);
         expect(downloads.filter(({ path }) => path.endsWith("-dark.webp") !== (theme === "dark"))).toEqual([]);
-        // Country engravings on the home page need the database, and run larger.
-        const own = downloads.filter(({ path }) => !path.startsWith("/hero-art/countries/"));
-        expect(own.filter(({ bytes }) => bytes > MAX_ART_BYTES)).toEqual([]);
+        // The picture each page opens or closes with, and nothing over its cap. Country art needs the database and runs larger.
+        const painting = `/hero-art/pages/home-governance-evidence${theme === "dark" ? "-dark" : ""}.webp`;
+        expect(downloads.map(({ path }) => path)).toContain(painting);
+        const cap = (path: string) => (path.startsWith("/hero-art/countries/") ? MAX_COUNTRY_ART_BYTES : MAX_ART_BYTES);
+        expect(downloads.filter(({ path, bytes }) => bytes > cap(path))).toEqual([]);
       });
     }
   }
@@ -75,5 +79,6 @@ test.describe("EXP-017: navigation and plate asset budget", () => {
     const slug = "governing-the-very-small";
     const paths = (await artworkDownloads(page, `/blog/${slug}`, "light")).map(({ path }) => path);
     expect(paths).toContain(`/blog/${slug}/cover.webp`);
+    expect(paths.filter((path) => path.startsWith("/hero-art/pages/")), "no page's painting").toEqual([]);
   });
 });

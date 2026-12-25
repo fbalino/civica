@@ -53,6 +53,7 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   [".a { border-radius: 50%; }", "raw-radius"],
   [".a { box-shadow: 0 1px 2px var(--ink-1); }", "shadow"],
   [".a { box-shadow: 0 0 0 1px var(--ink-1), 0 4px 0 var(--ink-1); }", "shadow"],
+  [".a { filter: drop-shadow(0 1px 2px var(--ink-1)); }", "shadow"],
   [".a { text-transform: uppercase; }", "uppercase"],
   ["@keyframes mine { to { opacity: 0; } }", "keyframes"],
   ["@keyframes mine { to { opacity: 0; } }", "unread-keyframes"],

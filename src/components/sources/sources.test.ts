@@ -42,7 +42,7 @@ test("the card gives the value, the reason, the records, and then the steps", ()
     assert.ok(at >= from, `${part} is missing or out of order`);
     from = at;
   }
-  assert.match(text, /2\.3% apart among figures printed for 2025, a Civica calculation\./);
+  assert.match(text, /The two figures printed for 2025 are 2\.3% apart, a Civica calculation\./);
   assert.match(text, /IMF forecast for 2031/);
   assert.match(text, /CC-BY-4\.0/);
 });

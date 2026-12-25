@@ -23,14 +23,6 @@ const STATE_KEYS = [
   "no-source",
 ] as const;
 
-function isKnownDesignSystemHydrationArtifact(message: string): boolean {
-  return (
-    message.includes("Hydration failed because the server rendered HTML") &&
-    message.includes("ds-ramp") &&
-    message.includes("tooltip-anchor")
-  );
-}
-
 for (const viewport of [DESKTOP, MOBILE]) {
   for (const theme of ["light", "dark"] as const satisfies Theme[]) {
     test(`Atlas reader states remain explicit in ${viewport.name}/${theme}`, async ({
@@ -73,8 +65,7 @@ for (const viewport of [DESKTOP, MOBILE]) {
       }
 
       const unexpectedFailures = errors
-        .hardFailures()
-        .filter((failure) => !isKnownDesignSystemHydrationArtifact(failure));
+        .hardFailures();
       expect(unexpectedFailures, unexpectedFailures.join("\n")).toEqual([]);
     });
   }

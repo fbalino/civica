@@ -31,12 +31,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--s-6) var(--s-10);
-  align-items: end;
+  /* The explanation ends on the title's last line. */
+  align-items: last baseline;
   padding-top: var(--s-6);
 }
 
 .page-header--plate > .page-header__grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--plate));
+  align-items: end;
 }
 
 .page-header--plate .page-header__text {
@@ -77,6 +79,15 @@
 
 .page-header__tools > .country-search {
   max-width: 28rem;
+}
+
+/* The heading has already left its own space before the text. */
+.page-header + .editorial-page.editorial-page {
+  padding-top: 0;
+}
+
+.page-header + .editorial-page > .editorial-section:first-child {
+  margin-top: 0;
 }
 
 /* ── A framed picture with its caption ──────────────────────────────── */
@@ -126,59 +137,6 @@
   z-index: var(--z-rule);
   border-bottom: var(--hair) solid var(--rule-hair);
   background: var(--surface-page);
-}
-
-/* A country's strip ends in a button, which stays put while the links slide. */
-.section-nav--country {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s-4);
-  padding-inline: max(var(--margin), calc(50% - var(--page) / 2 + var(--margin)));
-}
-
-.section-nav--country > .section-nav__track {
-  width: 100%;
-  max-width: none;
-  padding: 0;
-}
-
-.section-nav__tool {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  height: var(--bar);
-  min-width: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-2);
-  font-size: var(--text-14);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.section-nav__tool:hover {
-  color: var(--ink-1);
-}
-
-.section-nav__tool > svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  stroke-width: var(--stroke-icon);
-}
-
-/* The icon alone, named for a screen reader, on a phone. Without scripts it could do nothing. */
-@media (max-width: 767px) {
-  .section-nav__tool > span {
-    display: none;
-  }
-}
-
-@media (scripting: none) {
-  .section-nav__tool {
-    display: none;
-  }
 }
 
 .section-nav__track {
@@ -236,6 +194,59 @@
 
 .section-nav a:focus-visible {
   outline-offset: calc(-1 * var(--stroke));
+}
+
+/* A country's strip ends in a button, which stays put while the links slide. */
+.section-nav--country {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+  padding-inline: max(var(--margin), calc(50% - var(--page) / 2 + var(--margin)));
+}
+
+.section-nav--country > .section-nav__track {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.section-nav__tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: var(--bar);
+  min-width: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--text-14);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.section-nav__tool:hover {
+  color: var(--ink-1);
+}
+
+.section-nav__tool > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: var(--stroke-icon);
+}
+
+/* The icon alone, named for a screen reader, on a phone. Without scripts it could do nothing. */
+@media (max-width: 767px) {
+  .section-nav__tool > span {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .section-nav__tool {
+    display: none;
+  }
 }
 
 /* ── Titles and lines above the text ────────────────────────────────── */
@@ -434,6 +445,26 @@
 @media (max-width: 768px) {
   .methodology-layout {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  /* The page's own parts share the grid with its contents, so the breadcrumbs,
+     the title, and its first sentence can come before them. */
+  .methodology-content,
+  .methodology-content > .editorial-page {
+    display: contents;
+  }
+
+  :is(.methodology-content, .methodology-content > .editorial-page) > :is(.editorial-breadcrumbs, .editorial-page-title, .editorial-page-subtitle) {
+    order: -1;
+  }
+
+  :is(.methodology-content, .methodology-content > .editorial-page) > * {
+    min-width: 0;
+  }
+
+  .methodology-sidebar {
+    margin-block: var(--s-4) var(--s-6);
   }
 
   /* The contents fold into one sliding row, the same strip as elsewhere. */
@@ -451,6 +482,18 @@
     border-bottom: var(--hair) solid var(--rule-hair);
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .reader-sidebar[data-hidden-after] > .reader-sidebar-list {
+    mask-image: linear-gradient(to left, transparent, black var(--s-16));
+  }
+
+  .reader-sidebar[data-hidden-before] > .reader-sidebar-list {
+    mask-image: linear-gradient(to right, transparent, black var(--s-16));
+  }
+
+  .reader-sidebar[data-hidden-before][data-hidden-after] > .reader-sidebar-list {
+    mask-image: linear-gradient(to right, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
   }
 
   :is(.methodology-sidebar, .factbook-sidebar) .reader-sidebar-link {

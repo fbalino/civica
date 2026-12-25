@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CountryFlag } from "@/components/CountryFlag";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { REGIME_CLASSES } from "@/lib/charts/palette";
 import { ClassMark } from "./ClassMark";
 import { filedUnder, LetterPicker } from "./LetterPicker";
 import "./country-directory.css";
@@ -42,6 +43,9 @@ const DEFAULT_STATUS_LABEL = "UN member state";
 const anchorOf = (letter: string) => `country-letter-${letter}`;
 const filingName = (name: string) => name.replace(/^The /, "");
 
+/** The key lists the classes as their publisher does. */
+const publisherOrder = (label: string) => REGIME_CLASSES.findIndex((each) => each.label === label);
+
 /**
  * The A to Z of countries, for every page that browses them. The caller owns
  * filtering and where a name leads. On a wide page the letters lead down the
@@ -73,7 +77,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
       ) : null}
       {classedBy && classes.size > 0 ? (
         <ul className="country-directory__key" aria-label={`Classes by ${classedBy}`}>
-          {[...classes.values()].sort((a, b) => Number(b.round) - Number(a.round) || comparePublicLabels(a.label, b.label)).map(({ label, color, round }) => (
+          {[...classes.values()].sort((a, b) => publisherOrder(a.label) - publisherOrder(b.label)).map(({ label, color, round }) => (
             <li key={label}><ClassMark color={color} round={round} /> {label}</li>
           ))}
           <li><ClassMark color={null} /> Not classed by {classedBy}</li>

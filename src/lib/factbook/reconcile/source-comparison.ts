@@ -136,9 +136,28 @@ function measureSpread(records: readonly SourceRecord[], factKey: string): FactS
 const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const inWords = (count: number) => WORDS[count] ?? String(count);
 
+/**
+ * What the compared figures all come from, when one producer stands behind every
+ * one of them. Its republishers are no second opinion (APR-D158), and the words
+ * must not let them pass for one.
+ */
+function commonOrigin(records: readonly SourceRecord[], { kind, year }: FactSourceComparison["spread"]): string | null {
+  if (kind !== "apart" && kind !== "same") return null;
+  const compared = records.filter((record) => (record.role === "shown" || record.role === "measurement") && record.year === year && record.number !== null);
+  const families = new Set(compared.map(({ lineage }) => lineage.familyId));
+  return families.size === 1 && !compared.some(isCompilation) ? familyWords(compared[0].lineage.familyId) : null;
+}
+
 /** What the records show together: a heading, and a few words beside a value. */
-function describeSpread({ kind, amount, count, year }: FactSourceComparison["spread"], sources: number, forecasts: number): { finding: string; summary: string } {
+function describeSpread({ kind, amount, count, year }: FactSourceComparison["spread"], sources: number, forecasts: number, origin: string | null): { finding: string; summary: string } {
   const held = counted(sources, "source");
+  if (origin) {
+    const which = count === 2 ? "Both" : `All ${inWords(count)}`;
+    return {
+      finding: `${which} figures for ${year} are ${origin}${kind === "apart" ? `, printed ${amount} apart` : ", so they are one source, not several"}`,
+      summary: `${held}, ${which.toLowerCase()} ${year} figures from one producer`,
+    };
+  }
   switch (kind) {
     case "apart":
       return { finding: `The ${inWords(count)} figures printed for ${year} are ${amount} apart`, summary: `${held}, ${amount} apart in ${year}` };
@@ -245,7 +264,7 @@ function forecastSentence(records: readonly SourceRecord[]): string {
 }
 
 /** One or two plain sentences on why the value on the page is this one. */
-function choiceSentence(code: ChoiceCode, records: readonly SourceRecord[], iso3: string | null): string {
+function choiceSentence(code: ChoiceCode, records: readonly SourceRecord[], iso3: string | null, /** The trace says a guard turned a newer record away. */ guarded: boolean): string {
   const shown = records.find((record) => record.role === "shown");
   const others = records.filter((record) => record.role === "measurement");
   if (code === "none" || !shown) {
@@ -304,7 +323,9 @@ function choiceSentence(code: ChoiceCode, records: readonly SourceRecord[], iso3
       return "The newest figure that compares a year with the year before. Newer ones measure growth another way.";
     case "held_back": {
       const newer = others.filter((record) => dataDate(record.row) >= dataDate(shown.row));
-      return `A newer figure is held back: ${all(newer)} did not pass a check.`;
+      return guarded
+        ? `A newer figure is held back: ${all(newer)} did not pass a check.`
+        : `There is a newer figure from ${all(newer)}, which Civica’s rule did not choose. Every step says how it was decided.`;
     }
     case "agreement":
       return `The sources agree within the margin set for this fact, so ${possessive(said(shown))} record stays.`;
@@ -439,11 +460,11 @@ export function describeSources(
     comparison: {
       title: factTitle(factKey),
       unit: records[0]?.role === "shown" && records[0].number !== null ? factFormat(factKey).unit : null,
-      choice: { code, sentence: choiceSentence(code, records, iso3) },
+      choice: { code, sentence: choiceSentence(code, records, iso3, output.decisionTrace.some((step) => step.outcome === "challenger_rejected")) },
       steps: output.decisionTrace.map((step) => ({ code: step.code, title: STEP_TITLES[step.code], sentence: stepSentence(step, code, records) })),
       spread,
       differs: spread.kind === "apart",
-      ...describeSpread(spread, sources, forecasts),
+      ...describeSpread(spread, sources, forecasts, commonOrigin(records, spread)),
       ticks: sharedTicks(records, factKey),
       sources,
       forecasts,

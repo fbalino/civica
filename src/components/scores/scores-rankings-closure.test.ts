@@ -451,6 +451,8 @@ test("the empty Rankings state prints no number", () => {
   const [state] = nodes;
   assert.ok(isElement(state));
   assert.equal(state.getAttribute("class"), "empty-state");
+  // Nor does an attribute a reader hears or hovers, on it or inside it.
+  for (const element of [state, ...state.querySelectorAll("*")]) assert.deepEqual(attributeErrors(element, "the empty state"), []);
   assert.deepEqual(state.querySelectorAll("*").filter((child) => !["p", "div"].includes(child.rawTagName)), []);
   assert.equal(
     collapse(state.structuredText),

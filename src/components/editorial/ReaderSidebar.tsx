@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useHiddenEdges } from "@/hooks/useHiddenEdges";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { CountrySearchCombobox, type CountrySearchOption } from "@/components/CountrySearchCombobox";
 
@@ -28,11 +29,21 @@ export function ReaderSidebar({
 }: ReaderSidebarProps) {
   const ids = useMemo(() => items.map((i) => i.id), [items]);
   const active = useActiveSection(ids);
+  // On a phone the list is one sliding row: it fades where there is more, and keeps the current entry in sight.
+  const listRef = useRef<HTMLOListElement>(null);
+  const { onScroll, attributes } = useHiddenEdges(listRef);
+  useEffect(() => {
+    const list = listRef.current;
+    const link = list?.querySelector<HTMLElement>(".is-active");
+    if (!list || !link || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2 });
+  }, [active]);
 
   return (
     <aside
       aria-label="Page sections"
       className={`reader-sidebar${className ? ` ${className}` : ""}`}
+      {...attributes}
     >
       {countries.length > 0 ? (
         <CountrySearchCombobox
@@ -44,7 +55,7 @@ export function ReaderSidebar({
       ) : null}
       {/* Not a heading: the sidebar comes before the page's own <h1>. */}
       <p className="reader-sidebar-title">On this page</p>
-      <ol className="reader-sidebar-list">
+      <ol ref={listRef} className="reader-sidebar-list" onScroll={onScroll}>
         {items.map((item) => {
           const isActive = item.id === active;
           return (
