@@ -23,6 +23,13 @@ export interface CoverageMatrixProps extends FigureText {
   groupLabel: string;
   groups: readonly MatrixGroup[];
   fields: readonly { id: string; label: string }[];
+  /**
+   * The number in a cell. `missing`, the default, suits a list of gaps.
+   * `held` prints "6 of 37" for columns named by what they hold, in paler
+   * shades, for a grid where most cells lack something. The shade is the share
+   * missing in both.
+   */
+  counts?: "missing" | "held";
 }
 
 const GAP_STEPS = [
@@ -34,7 +41,10 @@ const GAP_STEPS = [
 ] as const;
 
 /** Every cell has a line around it and prints its number, so one missing record can be a whisper. */
-const COLORS = [undefined, ...CHART_TINTS, CHART_SEQUENTIAL[1], CHART_SEQUENTIAL[3]];
+const COLORS = {
+  missing: [undefined, ...CHART_TINTS, CHART_SEQUENTIAL[1], CHART_SEQUENTIAL[3]],
+  held: [undefined, ...CHART_TINTS, CHART_SEQUENTIAL[0], CHART_SEQUENTIAL[1]],
+} as const;
 
 /** Groups that fit as columns on a phone. */
 const SIDE_BY_SIDE = 7;
@@ -44,12 +54,13 @@ export const gapStep = (missing: number, size: number): number =>
   missing === 0 ? 0 : GAP_STEPS.findIndex(({ upTo }, i) => i > 0 && missing / size <= upTo + 1e-9);
 
 /**
- * What a collection still lacks, by group and field. The shade and the number
- * are both what is missing, so a full collection is a blank grid. It grades
+ * What a collection still lacks, by group and field. The shade is what is
+ * missing, so a full collection is a blank grid. It grades
  * the records, not the groups. The narrow layout turns the grid on its side,
  * unless there are too many groups to stand beside one another.
  */
-export function CoverageMatrix({ unit, groupLabel, groups, fields, ...text }: CoverageMatrixProps) {
+export function CoverageMatrix({ unit, groupLabel, groups, fields, counts = "missing", ...text }: CoverageMatrixProps) {
+  const colors = COLORS[counts];
   const cells = groups.flatMap((group, row) =>
     fields.map((field, column) => {
       const held = group.held[field.id];
@@ -66,7 +77,7 @@ export function CoverageMatrix({ unit, groupLabel, groups, fields, ...text }: Co
       legend={
         <Legend
           title={`Share of ${unit} missing`}
-          items={GAP_STEPS.map(({ label }, i) => ({ label, color: COLORS[i] ?? "var(--world-full)" }))}
+          items={GAP_STEPS.map(({ label }, i) => ({ label, color: colors[i] ?? "var(--world-full)" }))}
         />
       }
       table={{
@@ -92,16 +103,18 @@ export function CoverageMatrix({ unit, groupLabel, groups, fields, ...text }: Co
             <span data-short="">{group.short ?? group.label}</span> <span className="world-matrix__size">{group.size}</span>
           </div>
         ))}
-        {cells.map(({ id: cell, row, column, missing, step }) => (
+        {cells.map(({ id: cell, group, row, column, held, missing, step }) => (
           <div
             key={cell}
             className="world-matrix__cell"
             data-mark={cell}
             data-step={step}
-            style={{ "--world-row": row + 2, "--world-column": column + 2, "--chart-mark": COLORS[step], "--at": Math.round((column / fields.length) * 100) / 100 } as CSSProperties}
+            style={{ "--world-row": row + 2, "--world-column": column + 2, "--chart-mark": colors[step], "--at": Math.round((column / fields.length) * 100) / 100 } as CSSProperties}
           >
             <i className="world-matrix__fill" data-enter="fade" />
-            <PlotLabel x={50} y={50} onFill={COLORS[step]} soft={step === 0}>{missing}</PlotLabel>
+            <PlotLabel x={50} y={50} onFill={colors[step]} soft={step === 0 && counts === "missing"}>
+              {counts === "missing" ? missing : <>{held}<span className="world-matrix__of"> of {group.size}</span></>}
+            </PlotLabel>
           </div>
         ))}
       </div>

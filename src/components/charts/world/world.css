@@ -620,6 +620,11 @@
       grid-template-columns: minmax(var(--world-field-column), 1fr) repeat(var(--world-groups), minmax(max-content, 1fr));
     }
 
+    /* The size stands beside the group's name. */
+    .world-matrix__of {
+      display: none;
+    }
+
     [data-turns] > .world-matrix__field {
       grid-row: var(--world-at);
       grid-column: 1;

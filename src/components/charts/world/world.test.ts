@@ -134,6 +134,16 @@ test("the matrix prints and shades what is missing, and its table what is held",
   assert.match(matrix(54), /data-step="0"[^>]*><i[^>]*><\/i><span[^>]*>0<\/span>/);
 });
 
+test("a matrix of what is held prints that, out of how many, and keeps shading what is missing", () => {
+  const draw = (held: number) => render(h(CoverageMatrix, { title: "A finding", description: "What is drawn.", source: "Civica.", unit: "facts", groupLabel: "Subject", counts: "held", groups: [{ id: "geo", label: "Geography", size: 11, held: { on: held } }], fields: [{ id: "on", label: "On record" }] }));
+  const cell = (html: string) => text(/data-mark="geo on".*?<\/div>/.exec(html)?.[0].replace(/^[^>]*>/, "") ?? "").trim();
+  assert.equal(cell(draw(11)), "11 of 11");
+  assert.match(draw(11), /data-mark="geo on" data-step="0"/);
+  assert.equal(cell(draw(2)), "2 of 11");
+  assert.match(draw(2), /data-mark="geo on" data-step="4"/);
+  assert.match(tableOf(draw(2)), /Geography 11 2/);
+});
+
 test("a cell stands in its group's row and its field's column", () => {
   const html = render(h(CoverageMatrix, {
     title: "What is missing", description: "D.", source: "S.", unit: "states", groupLabel: "Continent",

@@ -206,6 +206,26 @@ export const world: RegistryGroup = {
             />
           ),
         },
+        {
+          state: "By what is held",
+          wide: true,
+          show: (
+            <CoverageMatrix
+              title="Every kind of fact is on record, and few have a second source"
+              description="Invented counts. A cell says how many are held, and its colour says how many are missing."
+              source="Invented numbers, for this page only. No country is described."
+              unit="kinds of fact"
+              groupLabel="Subject"
+              counts="held"
+              groups={[
+                { id: "geography", label: "Geography", size: 11, held: { held: 11, several: 1 } },
+                { id: "people", label: "People", size: 16, held: { held: 15, several: 9 } },
+                { id: "economy", label: "Economy", size: 37, held: { held: 34, several: 31 } },
+              ]}
+              fields={[{ id: "held", label: "On record" }, { id: "several", label: "Several sources" }]}
+            />
+          ),
+        },
       ],
     },
     {
