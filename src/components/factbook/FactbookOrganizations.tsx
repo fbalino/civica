@@ -4,7 +4,9 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { EmptyState, Notice } from "@/components/editorial/Notice";
 import { SourceDot } from "@/components/SourceDot";
-import { inWords } from "@/lib/country/data-findings";
+import { Unfold } from "@/components/almanac/Unfold";
+import { membershipFinding } from "@/lib/country/data-findings";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import type { CountryOrganizationsData, OrgMembershipDetail } from "@/lib/db/queries-organizations";
 
 interface FactbookOrganizationsProps {
@@ -43,6 +45,12 @@ const ORG_DESCRIPTIONS: Record<string, string> = {
     "The bloc of EU states that have adopted the euro as their currency.",
   "council-of-europe":
     "Pan-European body upholding human rights, democracy, and the rule of law.",
+  oas: "Forum of the states of the Americas for democracy, human rights, and security.",
+  "arab-league":
+    "Regional organisation of Arab states in the Middle East and Africa.",
+  commonwealth:
+    "Voluntary association of states, most of them once part of the British Empire.",
+  brics: "Group of emerging economies that coordinate on finance and trade.",
   asean: "Political and economic union of Southeast Asian states.",
   "african-union":
     "Continental union of African states for political and economic integration.",
@@ -52,6 +60,7 @@ const ORG_DESCRIPTIONS: Record<string, string> = {
   imf: "International organisation that promotes monetary cooperation and financial stability.",
   oecd: "Forum of market economies coordinating economic and social policy.",
   g7: "Forum of seven major advanced economies coordinating global economic policy.",
+  "world-bank": "Lender to governments for development, and publisher of statistics on them.",
   g20: "Forum of major advanced and emerging economies for international economic cooperation.",
   "la-francophonie":
     "Organisation of states and governments that share the French language.",
@@ -70,26 +79,23 @@ function standing({ orgType, role, status, disputed }: OrgMembershipDetail): str
   return [status === "current" ? (said ?? "Member") : capital(status), status === "current" ? null : said, disputed ? "disputed" : null].filter(Boolean).join(", ");
 }
 
-function membershipFinding(countryName: string, current: readonly OrgMembershipDetail[], founding: number, first: number | null): string {
-  const count = current.length;
-  const belongs = `${countryName} belongs to ${count} of the organizations Civica follows`;
-  if (count === 0) return `No current membership of ${countryName} is on record`;
-  if (founding > 0) return `${belongs}, ${inWords(founding)} of them as a founder`;
-  return first === null ? belongs : `${belongs}, the first since ${first}`;
-}
+/** A currency area has no seat, whatever country the record files it under. */
+const WITHOUT_SEAT: ReadonlySet<string> = new Set(["eurozone"]);
 
 export function FactbookOrganizations({ countryName, data }: FactbookOrganizationsProps) {
+  const place = inSentence(countryName);
   if (data === null) {
     return (
       <Notice tone="warning">
-        International memberships are temporarily unavailable. That does not mean that {countryName} belongs to no organizations.
+        International memberships are temporarily unavailable. That does not mean that {place} belongs to no organizations.
       </Notice>
     );
   }
-  const { memberships, hostsOrgs } = data;
+  const { memberships } = data;
+  const seats = data.hostsOrgs.filter(({ slug }) => !WITHOUT_SEAT.has(slug));
   if (memberships.length === 0) {
     return (
-      <EmptyState title={`No sourced record of the organizations ${countryName} belongs to is on file yet.`}>
+      <EmptyState title={`No sourced record of the organizations ${place} belongs to is on file yet.`}>
         <p>That does not mean that it belongs to none.</p>
       </EmptyState>
     );
@@ -97,7 +103,6 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
 
   const kindOf = ({ orgType }: OrgMembershipDetail) => (KIND_ORDER.includes(orgType) ? orgType : "other");
   const current = memberships.filter(({ status }) => status === "current");
-  const years = current.flatMap(({ joinDate }) => yearOf(joinDate) ?? []);
   const rows = [...memberships].sort(
     (a, b) => Number(a.status !== "current") - Number(b.status !== "current") || KIND_ORDER.indexOf(kindOf(a)) - KIND_ORDER.indexOf(kindOf(b)) || a.orgName.localeCompare(b.orgName),
   );
@@ -105,13 +110,13 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
   return (
     <FigureSection
       wide
-      title={membershipFinding(countryName, current, current.filter(({ role }) => role?.toLowerCase() === "founding").length, years.length > 0 ? Math.min(...years) : null)}
+      title={membershipFinding(countryName, current.length, current.filter(({ role }) => role?.toLowerCase() === "founding").length)}
       notes={
         <>
-          {hostsOrgs.length > 0 ? (
+          {seats.length > 0 ? (
             <p>
-              {countryName} hosts the seat of{" "}
-              {hostsOrgs.map(({ slug, name }, i) => (
+              Seats on record here:{" "}
+              {seats.map(({ slug, name }, i) => (
                 <span key={slug}>{i > 0 ? ", " : ""}<Link href={`/organizations/${slug}`}>{name}</Link></span>
               ))}
               .
@@ -119,7 +124,7 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
           ) : null}
           <p>
             {memberships.some((m) => m.sourceId === null) ? "UN membership is read from the United Nations list of member states. " : ""}
-            Some lists of members are partial on purpose; absence is not evidence of non-membership.
+            The lists are partial, so an organization that is not here may still have {place} as a member.
           </p>
         </>
       }
@@ -130,49 +135,51 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
         </>
       }
     >
-      <DataTable
-        caption={`International organizations of ${countryName}`}
-        captionHidden
-        narrow="stack"
-        rows={rows}
-        rowKey={(m) => m.orgId}
-        columns={[
-          {
-            id: "organization",
-            label: "Organization",
-            sortValue: (m) => m.orgName,
-            cell: (m) => (
-              <>
-                {m.orgSlug ? <Link href={`/organizations/${m.orgSlug}`}>{m.orgName}</Link> : m.orgName}
-                {m.orgFullName && m.orgFullName !== m.orgName ? <span className="data-more">{m.orgFullName}</span> : null}
-              </>
-            ),
-          },
-          { id: "purpose", label: "What it does", priority: 3, cell: (m) => ORG_DESCRIPTIONS[m.orgSlug] ?? null },
-          { id: "kind", label: "Kind", priority: 2, sortValue: (m) => KIND_ORDER.indexOf(kindOf(m)), cell: (m) => KIND[kindOf(m)] },
-          {
-            id: "since",
-            label: "Since",
-            numeric: true,
-            sortValue: (m) => yearOf(m.joinDate),
-            cell: (m) => {
-              const [from, to] = [yearOf(m.joinDate), yearOf(m.endDate)];
-              return from === null ? null : to === null ? from : `${from}–${to}`;
+      <Unfold when="phone" closedLabel={`Show the ${rows.length} ${rows.length === 1 ? "organization" : "organizations"}`} openLabel="Fold the organizations">
+        <DataTable
+          caption={`International organizations of ${countryName}`}
+          captionHidden
+          narrow="stack"
+          rows={rows}
+          rowKey={(m) => m.orgId}
+          columns={[
+            {
+              id: "organization",
+              label: "Organization",
+              sortValue: (m) => m.orgName,
+              cell: (m) => (
+                <>
+                  {m.orgSlug ? <Link href={`/organizations/${m.orgSlug}`}>{m.orgName}</Link> : m.orgName}
+                  {m.orgFullName && m.orgFullName !== m.orgName ? <span className="data-more">{m.orgFullName}</span> : null}
+                </>
+              ),
             },
-          },
-          { id: "standing", label: "Standing", cell: standing },
-          {
-            id: "source",
-            label: "Source",
-            priority: 2,
-            cell: (m) => (
-              <a href={m.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Member list of ${m.orgName}`}>
-                Member list
-              </a>
-            ),
-          },
-        ]}
-      />
+            { id: "purpose", label: "What it does", priority: 3, cell: (m) => ORG_DESCRIPTIONS[m.orgSlug] ?? null },
+            { id: "kind", label: "Kind", priority: 2, sortValue: (m) => KIND_ORDER.indexOf(kindOf(m)), cell: (m) => KIND[kindOf(m)] },
+            {
+              id: "since",
+              label: "Since",
+              numeric: true,
+              sortValue: (m) => yearOf(m.joinDate),
+              cell: (m) => {
+                const [from, to] = [yearOf(m.joinDate), yearOf(m.endDate)];
+                return from === null ? null : to === null ? from : `${from}–${to}`;
+              },
+            },
+            { id: "standing", label: "Standing", cell: standing },
+            {
+              id: "source",
+              label: "Source",
+              priority: 2,
+              cell: (m) => (
+                <a href={m.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Member list of ${m.orgName}`}>
+                  Member list
+                </a>
+              ),
+            },
+          ]}
+        />
+      </Unfold>
     </FigureSection>
   );
 }

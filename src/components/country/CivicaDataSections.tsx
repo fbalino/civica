@@ -10,8 +10,8 @@ export interface CivicaDataSectionItem {
   label: string;
   /** What the section says, in a few words, for the list the page opens with. */
   says: string;
-  /** Figures and tables in it: the length of its tab at the edge of the page. */
-  figures: number;
+  /** For its tab at the edge of the page, when the label is too long to stand on one. */
+  short?: string;
   /** What is not on record, when there is nothing else to show. The section then takes one line. */
   absent?: ReactNode;
   content: ReactNode;
@@ -39,7 +39,7 @@ export function CivicaDataSections({ items }: { items: readonly CivicaDataSectio
         </ol>
       </nav>
       <div className="thumb-indexed">
-        <ThumbIndex label="Sections of this page" unit={["figure", "figures"]} subjects={items.map(({ id, label, figures }) => ({ id, label, count: figures, themes: [] }))} />
+        <ThumbIndex label="Sections of this page" subjects={items.map(({ id, label, short, absent }) => ({ id, label, short, count: absent ? 0 : 1, themes: [] }))} />
         <div className="data-sections">
           {items.map(({ id, label, absent, content }) => (
             <CountrySection key={id} id={id} title={label} absent={absent}>

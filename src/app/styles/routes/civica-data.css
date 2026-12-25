@@ -62,6 +62,10 @@
     font-size: var(--text-14);
   }
 
+  .civica-data p + .conditions-country-panel {
+    margin-top: var(--s-4);
+  }
+
   /* ── One bill ────────────────────────────────────────────────────── */
   .bill {
     display: grid;
@@ -115,7 +119,12 @@
 
   @media (max-width: 640px) {
     .data-contents > ol {
-      grid-template-columns: minmax(0, 1fr);
+      gap: 0 var(--s-4);
+    }
+
+    .data-contents a {
+      padding-block: var(--s-2) var(--s-3);
+      font-size: var(--text-13);
     }
   }
 }

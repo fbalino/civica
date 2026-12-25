@@ -15,6 +15,7 @@ import rawCoverage from "@/lib/provenance/fact-coverage.generated.json";
 import type { FactCoverageReport } from "@/lib/provenance/fact-coverage";
 import { COVERAGE_FIELDS, coverageGroups, coverageTotals } from "@/lib/country/coverage-matrix";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import { Notice } from "@/components/editorial/Notice";
 
 const coverageReport = rawCoverage as FactCoverageReport;
@@ -32,7 +33,7 @@ function Count({ value }: { value: number | null }) {
     return (
       <DataValueState
         status="unknown"
-        reason="The current resolver query was unavailable."
+        reason="The count could not be made when this page was built."
       />
     );
   }
@@ -49,71 +50,71 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
     meaning: string;
   }> = [
     {
-      property: "Held fact-key groups",
+      property: "Kinds of fact held",
       count: facts,
-      denominator: `${number.format(registered)} registered keys`,
+      denominator: `${number.format(registered)} kinds Civica looks for`,
       meaning:
-        "Registered fact keys with at least one active observation for this country or area.",
+        "Kinds of fact with at least one figure in use for this place.",
     },
     {
-      property: "No active fact group",
+      property: "Kinds of fact not held",
       count: model.coverage.noActiveFactGroup,
-      denominator: `${number.format(registered)} registered keys`,
+      denominator: `${number.format(registered)} kinds Civica looks for`,
       meaning:
-        "Civica currently holds no active observation for the registered key. This can include genuine absence and keys that do not apply.",
+        "Civica holds no figure in use. Some do not apply to every place, and some do not exist.",
     },
     {
-      property: "Source-linked groups",
+      property: "With a source for every figure",
       count: model.coverage.sourceLinkedFactGroups,
-      denominator: `${number.format(facts)} held groups`,
+      denominator: `${number.format(facts)} kinds held`,
       meaning:
-        "Every active observation resolves to source identity, terms, and a row- or source-level URL.",
+        "Each figure leads to its source, the source’s terms, and an address.",
     },
     {
-      property: "One-source groups",
+      property: "From one source",
       count: model.coverage.oneSourceFactGroups,
-      denominator: `${number.format(facts)} held groups`,
+      denominator: `${number.format(facts)} kinds held`,
       meaning:
-        "Only one source ID is present, so Civica makes no source-agreement claim.",
+        "There is nothing to compare it with, so Civica says nothing about agreement.",
     },
     {
-      property: "Two-plus producing families",
+      property: "From two producers or more",
       count: model.coverage.twoPlusIndependentFamilyFactGroups,
-      denominator: `${number.format(facts)} held groups`,
+      denominator: `${number.format(facts)} kinds held`,
       meaning:
-        "At least two measured observations resolve to distinct producing families after republishers are collapsed.",
+        "At least two were measured by producers that do not draw on each other. A source that repeats another does not count.",
     },
     {
-      property: "Within-tolerance agreement",
+      property: "Sources that agree",
       count: model.resolver.withinToleranceAgreement,
       denominator: model.resolver.available
-        ? `${number.format(model.resolver.multiSourceFactGroups ?? 0)} current multi-source groups`
-        : "Current resolver unavailable",
+        ? `${number.format(model.resolver.multiSourceFactGroups ?? 0)} kinds that can be compared today`
+        : "Not available now",
       meaning:
-        "Multiple eligible source records agree under the fact key's registered comparison rule.",
+        "Several sources stay within the distance Civica allows for that kind of fact.",
     },
     {
-      property: "Resolver-selected differences",
+      property: "Sources that differ",
       count: model.resolver.resolverSelectedDifference,
       denominator: model.resolver.available
-        ? `${number.format(model.resolver.multiSourceFactGroups ?? 0)} current multi-source groups`
-        : "Current resolver unavailable",
+        ? `${number.format(model.resolver.multiSourceFactGroups ?? 0)} kinds that can be compared today`
+        : "Not available now",
       meaning:
-        "Multiple eligible source records differ; the deterministic precedence rule selects the displayed row.",
+        "Several sources are further apart, and Civica’s fixed order of sources decides which is shown.",
     },
     {
-      property: "Unresolved disputes",
+      property: "Open disputes",
       count: model.coverage.unresolvedDisputes,
-      denominator: `${number.format(facts)} held groups`,
+      denominator: `${number.format(facts)} kinds held`,
       meaning:
-        "An open or in-review evidence conflict is recorded for the fact key.",
+        "A conflict between sources is on file and has not been settled.",
     },
     {
-      property: "Stale live rows",
+      property: "Figures not checked lately",
       count: model.coverage.staleLiveRows,
-      denominator: "Active source rows",
+      denominator: "Figures in use",
       meaning:
-        "Non-frozen rows older than the checked 180-day retrieval threshold.",
+        "Not from an archive, and last retrieved more than 180 days before this check.",
     },
   ];
 
@@ -121,10 +122,10 @@ function EvidenceTable({ model }: { model: CountryEvidenceCoverageModel }) {
     <Table className="country-evidence-coverage-table">
       <thead>
         <tr>
-          <th>Evidence property</th>
+          <th>What is counted</th>
           <th className="num">Count</th>
-          <th>Denominator</th>
-          <th>What it measures</th>
+          <th>Out of</th>
+          <th>What it means</th>
         </tr>
       </thead>
       <tbody>
@@ -179,15 +180,16 @@ export function CountryEvidenceCoverage({
       {groups && totals ? (
         <CoverageMatrix
           beside
-          title={`${totals.held} of ${totals.size} kinds of fact are on record for ${countryName}, ${totals.independent === 0 ? "none" : totals.independent} of them from two producers`}
+          title={`${totals.held} of ${totals.size} kinds of fact are on record for ${inSentence(countryName)}, ${totals.independent === 0 ? "none" : totals.independent} of them from two producers`}
           description={
             <>
-              <p>The stronger a cell’s colour, the more is missing; its number says how many. The number beside a subject is how many kinds of fact it has at most.</p>
+              <p>Each cell says how many of a subject’s kinds of fact Civica holds. The stronger its colour, the more is missing.</p>
               <p>Two sources that repeat one producer count as several sources, but not as two producers. This describes Civica&apos;s records. It does not grade the country.</p>
             </>
           }
           unit="kinds of fact"
           groupLabel="Subject"
+          counts="held"
           groups={groups}
           fields={COVERAGE_FIELDS}
           source={

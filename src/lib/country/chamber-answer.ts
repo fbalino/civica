@@ -1,5 +1,6 @@
 import type { Chamber } from "@/components/charts/power/chamber";
 import { readChamber } from "@/components/charts/power/chamber";
+import { joinWords } from "@/lib/charts";
 
 /** Who controls the legislature, in the words of a page's opening. */
 export interface ChamberAnswer {
@@ -14,6 +15,19 @@ export interface ChamberAnswer {
 
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const inWords = (count: number) => NUMBERS[count] ?? count.toLocaleString("en-US");
+/** "Liberal Democrats lead", "the party and its allies have a majority". */
+const MANY = /(?:allies|members|Democrats|Republicans|Greens|Conservatives|Socialists|Moderates|Patriots|parties|states)$/i;
+const leads = (party: string) => (MANY.test(party) ? "lead" : "leads");
+const has = (party: string) => (MANY.test(party) ? "have" : "has");
+/**
+ * A list of three or more names is a coalition written out: a headline names
+ * the first and leaves the rest to the list under the chamber. Two names with
+ * a dash can be one party, as Burundi's CNDD-FDD is, and stay whole.
+ */
+function spoken(party: string): string {
+  const partners = party.split(" - ");
+  return partners.length < 3 ? party : `${partners[0].replace(/^Coalition /, "").replace(/ \([^)]*\)$/, "")} and its allies`;
+}
 const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 
 function standing(held: number, needed: number): string {
@@ -23,8 +37,20 @@ function standing(held: number, needed: number): string {
 }
 
 /**
+ * Two leaders whose names do not match may still be one party that the sources
+ * write in two ways, so this never says that they differ. It says who has a
+ * majority and where, which is true either way.
+ */
+function splitHeadline(read: readonly { name: string; needed: number; leader: { name: string; seats: number } | null }[]): string {
+  const won = read.flatMap(({ name, needed, leader }) => (leader && leader.seats >= needed ? [{ party: spoken(leader.name), chamber: `the ${name.replace(/^the /i, "")}` }] : []));
+  if (won.length === 0) return `No party has a majority in ${read.length === 2 ? "either" : "any"} chamber`;
+  const [first, ...rest] = won;
+  return joinWords([`${first.party} ${has(first.party)} a majority in ${first.chamber}`, ...rest.map(({ party, chamber }) => `${party} in ${chamber}`)]);
+}
+
+/**
  * Null when any chamber's parties cannot be shown: half an answer would read
- * as the whole one.
+ * as the whole one. `oneChamberAnswer` gives the half, by its chamber's name.
  */
 export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | null {
   if (chambers.length === 0) return null;
@@ -50,20 +76,29 @@ export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | nul
     const same = new Set(read.map(({ leader: own, needed }) => own!.seats - needed)).size === 1 || everywhere;
     const parts = read.map(({ name, leader: own, needed }) => `${standing(own!.seats, needed)}${several ? ` in the ${name}` : ""}`);
     return {
-      headline: `${leader.name} ${everywhere ? "has a majority" : "leads"}`,
+      headline: `${spoken(leader.name)} ${everywhere ? `${has(spoken(leader.name))} a majority` : leads(spoken(leader.name))}`,
       detail: several && same && everywhere ? sentence(`a majority in ${read.length === 2 ? "both chambers" : "every chamber"}`) : sentence(parts.join("; ")),
       seats,
       split: false,
     };
   }
   return {
-    headline: !several ? "No party leads" : seats.length === read.length ? "A different party leads each chamber" : "No party leads every chamber",
+    headline: several ? splitHeadline(read) : "No party leads",
     detail: sentence(
       read
-        .map(({ name, leader: own, needed }) => `${several ? `${name}: ` : ""}${own ? `${own.name} ${own.seats >= needed ? "has a majority" : `leads, ${standing(own.seats, needed)}`}` : "the largest parties are level"}`)
+        .map(({ name, leader: own, needed, parties }) => `${several ? `${name}: ` : ""}${own ? `${own.name} ${own.seats >= needed ? `${has(own.name)} a majority` : `${leads(own.name)}, ${standing(own.seats, needed)}`}` : parties.length === 0 ? "no party on record" : "the largest parties are level"}`)
         .join("; "),
     ),
     seats: several ? seats : [],
     split: several,
   };
+}
+
+/** For two chambers of which only one can be read: that one's answer, saying which it is of. */
+export function oneChamberAnswer(chambers: readonly Chamber[]): { headline: string; detail: string } | null {
+  const [only, ...others] = chambers.filter((chamber) => readChamber(chamber).problem === null);
+  if (chambers.length < 2 || !only || others.length > 0) return null;
+  const answer = chamberAnswer([only]);
+  const missing = joinWords(chambers.filter((chamber) => chamber !== only).map(({ name }) => `the ${name.replace(/^the /i, "")}`));
+  return answer && { headline: `${answer.headline} in the ${only.name.replace(/^the /i, "")}`, detail: `${answer.detail} The parties of ${missing} are not shown.` };
 }

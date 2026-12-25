@@ -18,6 +18,7 @@ import {
   modelOperationVersion,
 } from "@/lib/model-operations/contract";
 import type * as schema from "@/lib/db/schema";
+import { SUMMARY_TITLE_LETTERS } from "./summary-key";
 
 type Db = NeonHttpDatabase<typeof schema>;
 
@@ -48,7 +49,7 @@ function getAnthropic(): Anthropic {
 /** A model change receives a fresh cache namespace rather than silently
  * serving a prior model's text as current output. */
 export function makeCacheKey(iso2: string, billTitle: string): string {
-  return `${BILLS_SUMMARY_MODEL_VERSION}::${iso2}::${billTitle.slice(0, 120)}`;
+  return `${BILLS_SUMMARY_MODEL_VERSION}::${iso2}::${billTitle.slice(0, SUMMARY_TITLE_LETTERS)}`;
 }
 
 /**

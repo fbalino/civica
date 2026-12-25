@@ -21,6 +21,7 @@ import {
   type PersonGroup,
   type PersonMedia,
 } from "@/lib/factbook/leader-branches";
+import { tenureFinding } from "@/lib/country/data-findings";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { titleCaseTitle } from "@/lib/text/title-case";
@@ -157,52 +158,61 @@ export async function FactbookLeaders({
     office: officeOf(offices),
     start: startOf(offices),
   }));
-  const dated = people.flatMap((person) => (person.start ? [{ ...person, start: person.start }] : [])).sort((a, b) => a.start.localeCompare(b.start));
+  const dated = people.flatMap(({ name, start }) => (start ? [{ name, start }] : []));
   const branches = buildOtherOfficeBranches(groups);
   const asOf = retrievedAt?.slice(0, 10) ?? null;
   const wikidata = <>Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} /></>;
 
+  const both = principals.length === 1 && principals[0].offices.length > 1;
+  const finding = both ? `${principals[0].personName} is both head of state and head of government` : null;
+  const download = <a href={`/api/countries/${encodeURIComponent(countrySlug)}/leaders`} download>Download officeholder rows, current and former, as JSON</a>;
+  const portraitOf = ({ personName, offices, media }: (typeof principals)[number]) => (
+    <LeaderPortrait photoFile={media.photoUrl} personName={personName} office={officeOf(offices)} credit={media.photoUrl ? portraitCredit(media) : null} />
+  );
+  const moreOf = ({ offices, media }: (typeof principals)[number]) => {
+    const party = offices.find(({ partyName }) => partyName)?.partyName;
+    return { party, born: media.dateOfBirth ? `Born ${formatPublicDate(media.dateOfBirth, "long")}` : null };
+  };
+
   return (
     <>
-      {principals.length > 0 ? (
+      {asOf && principals.length > 0 && dated.length === people.length ? (
+        <TenureTimeline
+          beside
+          title={finding ?? tenureFinding(dated) ?? ""}
+          description={<p>Each bar runs from the day the present term began to the day the record was read.</p>}
+          people={principals.map((principal, i) => {
+            const { party, born } = moreOf(principal);
+            return { ...people[i], portrait: portraitOf(principal), more: party || born ? <>{party}{party && born ? <br /> : null}{born}</> : undefined };
+          })}
+          asOf={asOf}
+          source={<>{wikidata}. Portraits: Wikimedia Commons, only where one is free to use. {download}</>}
+        />
+      ) : principals.length > 0 ? (
+        // Without every start date the bars would leave somebody out.
         <FigureSection
-          title={principals.length === 1 && principals[0].offices.length > 1 ? `${principals[0].personName} is both head of state and head of government` : "Head of state and head of government"}
-          source={<>{wikidata}. Portraits: Wikimedia Commons, only where one is free to use.</>}
+          title={finding ?? (principals.length > 1 ? "Head of state and head of government" : officeOf(principals[0].offices))}
+          source={<>{wikidata}. Portraits: Wikimedia Commons, only where one is free to use. {download}</>}
         >
           <ul className="lead-principals">
-            {principals.map(({ personName, offices, media }) => {
-              const party = offices.find(({ partyName }) => partyName)?.partyName;
-              const start = startOf(offices);
+            {principals.map((principal) => {
+              const { party, born } = moreOf(principal);
+              const start = startOf(principal.offices);
               return (
-                <li key={personName}>
-                  <LeaderPortrait photoFile={media.photoUrl} personName={personName} office={officeOf(offices)} credit={media.photoUrl ? portraitCredit(media) : null} />
+                <li key={principal.personName}>
+                  {portraitOf(principal)}
                   <div>
-                    <p>{officeOf(offices)}</p>
-                    <h4>{personName}</h4>
+                    <p>{officeOf(principal.offices)}</p>
+                    <h4>{principal.personName}</h4>
                     {party ? <p>{party}</p> : null}
                     <p>{start ? `In office since ${formatPublicDate(start, "long")}` : "No start date on record"}</p>
-                    {media.dateOfBirth ? <p>Born {formatPublicDate(media.dateOfBirth, "long")}</p> : null}
+                    {born ? <p>{born}</p> : null}
                   </div>
                 </li>
               );
             })}
           </ul>
         </FigureSection>
-      ) : null}
-
-      {asOf && dated.length > 1 ? (
-        <TenureTimeline
-          beside
-          title={`${dated[0].name} has been in office longer, since ${formatPublicDate(dated[0].start, { year: "numeric", month: "long" })}`}
-          description={<p>Each bar runs from the day the present term began to the day the record was read.</p>}
-          people={people}
-          asOf={asOf}
-          source={
-            <>
-              {wikidata}. <a href={`/api/countries/${encodeURIComponent(countrySlug)}/leaders`} download>Download officeholder rows, current and former, as JSON</a>
-            </>
-          }
-        />
       ) : null}
 
       {branches.length > 0 ? (

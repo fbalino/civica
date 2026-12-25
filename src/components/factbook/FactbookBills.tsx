@@ -7,6 +7,7 @@ import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { Button } from "@/components/editorial/Button";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { summaryIsOf } from "@/lib/bills/summary-key";
 import { billsFinding } from "@/lib/country/data-findings";
 import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import {
@@ -36,7 +37,7 @@ const SOURCE_TAG = BILLS_SOURCE_LABELS;
 const STAGE_LABELS = BILLS_STAGE_LABELS;
 
 /** Bills on show before the reader asks for the rest. */
-const OPEN = 5;
+const OPEN = 3;
 /** The last of the stages: the bill has become law. */
 const ENACTED = STAGE_LABELS.length - 1;
 
@@ -200,15 +201,17 @@ export async function FactbookBills({
   const row = (b: Bill) => {
     const title = b.longTitle ? `${b.title}: ${b.longTitle}` : b.title;
     const chamber = b.bodyId ? bodyMap.get(b.bodyId) : undefined;
+    const publisher = SOURCE_TAG[b.sourceId] ?? b.sourceId;
+    // "Bundestag" and "German Bundestag, lower house" are one house said twice.
+    const house = !chamber ? publisher : chamber.name.includes(publisher) ? chamber.name : `${publisher}, ${chamber.name}${chamber.chamberType ? ` (${chamber.chamberType} house)` : ""}`;
     const votes = b.voteYes != null && b.voteNo != null ? { yes: b.voteYes, no: b.voteNo, abstained: b.voteAbstain ?? 0 } : null;
     return (
       <article key={b.id} className="bill">
         <div>
           <h4>{title}</h4>
-          {b.summary ? <p>{b.summary}</p> : null}
+          {b.summary && summaryIsOf(b) ? <p>{b.summary}</p> : null}
           <p className="bill__record">
-            <span>{SOURCE_TAG[b.sourceId] ?? b.sourceId} <SourceDot source={b.sourceId} retrievedAt={sourceMap.get(b.sourceId) ?? null} legendScope={legendScope} /></span>
-            {chamber ? <span>{chamber.name}{chamber.chamberType ? `, ${chamber.chamberType} house` : ""}</span> : null}
+            <span>{house} <SourceDot source={b.sourceId} retrievedAt={sourceMap.get(b.sourceId) ?? null} legendScope={legendScope} /></span>
             {b.introducedDate ? <span>Introduced {formatPublicDate(b.introducedDate, "short")}</span> : null}
             {b.lastActionDate ? <span>Last action {formatPublicDate(b.lastActionDate, "short")}</span> : null}
             {b.sponsorName ? <span>Sponsor: {b.sponsorName}</span> : null}
@@ -238,8 +241,9 @@ export async function FactbookBills({
             {totalCount != null && totalCount > result.rows.length ? `, of ${formatPublicNumber(totalCount)} on record` : ""}. Civica files every
             parliament&rsquo;s own status under the same five stages.
           </p>
+          {result.rows.some((b) => b.summary && summaryIsOf(b)) ? <p>The sentence under a title was written by an AI model from the title alone. The official text decides.</p> : null}
           <p>
-            {billsSupportedCoverageNote()} See the <a href="/methodology/source-coverage#bills">source coverage report</a> for how complete each one is.
+            The <a href="/methodology/source-coverage#bills">source coverage report</a> says how complete this record is, and which other parliaments Civica follows.
           </p>
         </>
       }

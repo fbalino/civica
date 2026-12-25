@@ -20,6 +20,8 @@ import {
 } from "@/lib/indicators/history-catalog";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { sourceRights } from "@/lib/rights/manifest";
+import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
+import { inSentence } from "@/lib/text/place-in-sentence";
 
 /** Four of the five series start after this; the long one has a figure of its own. */
 const FROM = 1990;
@@ -34,12 +36,15 @@ export async function CountryTrendSection({
   countryName = "This country",
   initialSeries,
   initialSources,
+  evidence = null,
 }: {
   slug: string;
   countryName?: string;
   /** Null when the read failed, which is not the same as no history. */
   initialSeries?: IndicatorHistorySeries[] | null;
   initialSources?: Awaited<ReturnType<typeof getAllSources>>;
+  /** The one year with the publishers' own ranges, from the evidence release. */
+  evidence?: { year: number; rows: readonly GovernanceEvidenceRow[] } | null;
 }) {
   const unavailable = (
     <Notice tone="warning">
@@ -75,15 +80,16 @@ export async function CountryTrendSection({
   const availability = series.flatMap((item) =>
     item.availability.map((state) => ({ ...state, indicator: item.indicator, sourceId: item.sourceId })),
   );
-  const measures = measureSeries(series, null);
+  const measures = measureSeries(series, evidence);
   if (measures.length === 0 && availability.length === 0) {
     return (
-      <EmptyState title={`No published series on record covers ${countryName}.`}>
+      <EmptyState title={`No published series on record covers ${inSentence(countryName)}.`}>
         <p>That is the scope of the publishers. It does not mean that nothing changed.</p>
       </EmptyState>
     );
   }
 
+  const place = inSentence(countryName);
   const countries = [{ key: slug, label: countryName }];
   const dotOf = (key: string) => {
     const sourceId = MEASURES.find((measure) => measure.key === key)?.sourceId ?? key;
@@ -93,6 +99,13 @@ export async function CountryTrendSection({
     .map((measure) => ({ ...measure, values: measure.values.filter(({ year }) => year >= FROM) }))
     .filter(({ values }) => values.some(({ value }) => value !== null));
   const missing = MEASURES.filter(({ key }) => !recent.some((measure) => measure.key === key));
+  const revised = recent.filter(({ intervalOfOtherEdition }) => intervalOfOtherEdition);
+  // A range the evidence release prints beside a figure that this edition has since moved away from.
+  const apart = recent.filter(({ key, values }) => {
+    const { sourceId, indicator } = MEASURES.find((measure) => measure.key === key)!;
+    const row = evidence?.rows.find((each) => each.sourceId === sourceId && each.indicatorId === indicator);
+    return row?.uncertaintyLower != null && values.some(({ year, value, low }) => year === evidence?.year && value !== null && low === undefined);
+  });
   const long = measures.find(({ key }) => key === "vdem");
   const span = long ? extremes(long) : null;
   const downloadable = series.some((item) => sourceRights(item.sourceId)?.publicExport === "allowed");
@@ -102,7 +115,7 @@ export async function CountryTrendSection({
       {recent.length > 0 ? (
         <IndicatorPanels
           beside
-          title={tenYearFinding(recent) ?? `What five publishers have recorded about ${countryName}`}
+          title={tenYearFinding(recent) ?? `What five publishers have recorded about ${place}`}
           description={
             <>
               <p>Latest: {latestValues(recent)}.</p>
@@ -119,7 +132,15 @@ export async function CountryTrendSection({
             values: { [slug]: values },
           }))}
           source={`${joinWords(recent.map(({ publisher }) => publisher))}. Civica compared the first and the last of ten years.`}
-          notes={missing.length > 0 ? <p>Not on record for {countryName}: {joinWords(missing.map(({ measure, publisher }) => `${measure} (${publisher})`))}.</p> : undefined}
+          notes={
+            revised.length + apart.length + missing.length > 0 ? (
+              <>
+                {revised.length > 0 ? <p>The interval for {joinWords(revised.map(({ measure }) => measure))} comes from an earlier edition than its line.</p> : null}
+                {apart.length > 0 ? <p>{joinWords(apart.map(({ publisher }) => publisher))} gives a range for {evidence?.year} around the figure of an earlier edition, under <a href="#governance-evidence">Governance evidence</a>.</p> : null}
+                {missing.length > 0 ? <p>Not on record for {place}: {joinWords(missing.map(({ measure, publisher }) => `${measure} (${publisher})`))}.</p> : null}
+              </>
+            ) : undefined
+          }
         />
       ) : null}
 
@@ -127,7 +148,7 @@ export async function CountryTrendSection({
         <IndicatorPanels
           beside
           title={span.finding}
-          description={<p>The whole of V-Dem&rsquo;s Liberal Democracy Index for {countryName}, from {span.from} to {span.to}. The line breaks where a year has no value.</p>}
+          description={<p>The whole of V-Dem&rsquo;s Liberal Democracy Index for {place}, from {span.from} to {span.to}. The line breaks where a year has no value.</p>}
           countries={countries}
           panels={[{ id: "long", measure: long.measure, publisher: long.publisher, reading: long.reading, format: long.format, range: long.range, provenance: dotOf("vdem"), values: { [slug]: long.values } }]}
           source="V-Dem Institute. Civica found the lowest and the highest year."

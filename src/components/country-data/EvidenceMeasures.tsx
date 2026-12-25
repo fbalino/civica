@@ -4,13 +4,14 @@ import type { ValueFormat } from "@/lib/charts";
 import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
 import { intervalFinding } from "@/lib/country/data-findings";
 import type { IndicatorHistorySeries } from "@/lib/db/queries-indicators";
+import { inSentence } from "@/lib/text/place-in-sentence";
 
 /** Which measures are drawn, in this order, with the ends of each scale in its publisher's terms. */
-const DRAWN: Readonly<Record<string, { publisher: string; lowMeans: string; highMeans: string; format?: ValueFormat; ticks: readonly number[] }>> = {
-  "vdem:v2x_libdem": { publisher: "V-Dem", lowMeans: "least liberal-democratic", highMeans: "most", format: { digits: 3 }, ticks: [0, 1] },
-  "worldbank_wgi:va.est": { publisher: "World Bank", lowMeans: "weakest", highMeans: "strongest", format: { digits: 2 }, ticks: [-2.5, 2.5] },
-  "worldbank_wgi:rl.est": { publisher: "World Bank", lowMeans: "weakest", highMeans: "strongest", format: { digits: 2 }, ticks: [-2.5, 2.5] },
-  "transparency_intl:score": { publisher: "Transparency International", lowMeans: "seen as highly corrupt", highMeans: "very clean", format: { maxDigits: 1 }, ticks: [0, 100] },
+const DRAWN: Readonly<Record<string, { publisher: string; /** Publisher and measure as they read in a sentence. */ said: readonly [publisher: string, measure: string]; lowMeans: string; highMeans: string; format?: ValueFormat; ticks: readonly number[] }>> = {
+  "vdem:v2x_libdem": { publisher: "V-Dem", said: ["V-Dem", "the Liberal Democracy Index"], lowMeans: "least liberal-democratic", highMeans: "most", format: { digits: 3 }, ticks: [0, 1] },
+  "worldbank_wgi:va.est": { publisher: "World Bank", said: ["The World Bank", "Voice and Accountability"], lowMeans: "weakest", highMeans: "strongest", format: { digits: 2 }, ticks: [-2.5, 2.5] },
+  "worldbank_wgi:rl.est": { publisher: "World Bank", said: ["The World Bank", "the Rule of Law"], lowMeans: "weakest", highMeans: "strongest", format: { digits: 2 }, ticks: [-2.5, 2.5] },
+  "transparency_intl:score": { publisher: "Transparency International", said: ["Transparency International", "the Corruption Perceptions Index"], lowMeans: "seen as highly corrupt", highMeans: "very clean", format: { maxDigits: 1 }, ticks: [0, 100] },
 };
 
 export interface EvidenceMeasuresProps {
@@ -29,6 +30,7 @@ export interface EvidenceMeasuresProps {
  * whole scale, with the range it gives around its own figure.
  */
 export function EvidenceMeasures({ slug, countryName, year, rows, history, retrieved }: EvidenceMeasuresProps) {
+  const place = inSentence(countryName);
   const own = { id: slug, label: countryName };
   const measures: Measure[] = rows.flatMap((row) => {
     const drawn = DRAWN[`${row.sourceId}:${row.indicatorId}`];
@@ -61,16 +63,16 @@ export function EvidenceMeasures({ slug, countryName, year, rows, history, retri
     rows.flatMap((row) => {
       const drawn = DRAWN[`${row.sourceId}:${row.indicatorId}`];
       if (!drawn || row.value === null || row.uncertaintyLower === null || row.uncertaintyUpper === null) return [];
-      return [{ publisher: drawn.publisher, measure: row.label, value: row.value, low: row.uncertaintyLower, high: row.uncertaintyUpper, digits: drawn.format?.digits }];
+      return [{ publisher: drawn.said[0], measure: drawn.said[1], value: row.value, low: row.uncertaintyLower, high: row.uncertaintyUpper, digits: drawn.format?.digits }];
     }),
   );
   return (
     <MeasureRows
       beside
-      title={finding ?? `What each publisher says about ${countryName} in ${year}`}
+      title={finding ?? `What each publisher says about ${place} in ${year}`}
       description={
         <>
-          <p>Each line is one publisher&rsquo;s whole scale. The dot is its figure for {countryName} in {year}, and the band is the range it gives around that figure.</p>
+          <p>Each line is one publisher&rsquo;s whole scale. The dot is its figure for {place} in {year}, and the band is the range it gives around that figure.</p>
           <p>Civica does not average them, and agreement between them does not make them independent.</p>
         </>
       }

@@ -2,6 +2,7 @@ import { StripDistribution } from "@/components/charts/distribution";
 import { SourceDot } from "@/components/SourceDot";
 import { medianFinding } from "@/lib/country/data-findings";
 import type { EvidenceFieldRow } from "@/lib/db/queries-evidence-field";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 
 const SOVEREIGN_STATES = directory.rows.filter(({ statusType }) => statusType === "sovereign_state").length;
@@ -13,6 +14,10 @@ const STRIPS = [
   { sourceId: "worldbank_wgi", indicatorId: "rl.est", label: "Rule of Law, World Bank, −2.5 to 2.5", domain: [-2.5, 2.5], format: { digits: 2 } },
   { sourceId: "transparency_intl", indicatorId: "score", label: "Corruption Perceptions Index, Transparency International, 0 to 100", domain: [0, 100], format: undefined },
 ] as const;
+
+/** How many of the scales have the country on them. */
+export const scalesWith = (slug: string, field: readonly EvidenceFieldRow[]) =>
+  STRIPS.filter(({ sourceId, indicatorId }) => field.some((row) => row.slug === slug && row.sourceId === sourceId && row.indicatorId === indicatorId)).length;
 
 /**
  * The country among every sovereign state, measure by measure on each
@@ -32,11 +37,11 @@ export function AmongStates({ slug, countryName, year, field, retrieved }: {
     format,
     values: field.filter((row) => row.sourceId === sourceId && row.indicatorId === indicatorId).map((row) => ({ key: row.slug, name: row.name, value: row.value })),
   }));
-  const finding = medianFinding(countryName, strips.map(({ values }) => ({ own: values.find(({ key }) => key === slug)?.value ?? null, values: values.map(({ value }) => value) })));
+  const finding = medianFinding(strips.map(({ values }) => ({ own: values.find(({ key }) => key === slug)?.value ?? null, values: values.map(({ value }) => value) })));
   return (
     <StripDistribution
       beside
-      title={finding ?? `None of these measures covers ${countryName}`}
+      title={finding ?? `None of these measures covers ${inSentence(countryName)}`}
       description={
         <>
           <p>Each tick is one sovereign state in {year}. A higher number means more of what the publisher measures; on the last line it means less corruption is perceived.</p>

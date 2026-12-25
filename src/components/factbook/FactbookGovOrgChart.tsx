@@ -6,6 +6,7 @@ import {
   getCabinetRosterProvenance,
 } from "@/lib/factbook/cabinet-roster-provenance";
 import type { GovBranch, GovBranchKind, GovChamber, GovRole, GovStructure } from "@/lib/factbook/gov-org-chart";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import "./gov-chart.css";
 
 const BRANCH_COLOR: Readonly<Record<GovBranchKind, string>> = {
@@ -18,7 +19,7 @@ const BRANCH_COLOR: Readonly<Record<GovBranchKind, string>> = {
 /** "Frank-Walter Steinmeier is President of Germany, and Friedrich Merz is Federal Chancellor". */
 export function headsFinding({ branches }: GovStructure): string | null {
   const heads = (branches.find(({ kind }) => kind === "executive")?.roles ?? []).filter((role) => role.rank === 0 && role.holderName);
-  const said = heads.slice(0, 2).map(({ holderName, title }) => `${holderName} is ${title}`);
+  const said = heads.slice(0, 2).map(({ holderName, title }) => `${holderName} is ${/^Head of (?:State|Government)/.test(title) ? title.toLowerCase() : title}`);
   return said.length > 0 ? said.join(", and ") : null;
 }
 
@@ -38,7 +39,7 @@ export async function FactbookGovOrgChart({ chart, countryName, retrievedAt }: {
   const updated = formatRosterDate(roster?.rosterUpdated ?? null);
   return (
     <FigureSection
-      title={headsFinding(chart) ?? `The institutions of ${countryName} on record`}
+      title={headsFinding(chart) ?? `The institutions of ${inSentence(countryName)} on record`}
       notes={
         <>
           <p>{chart.officeholderCount} {chart.officeholderCount === 1 ? "person is" : "people are"} on record in an office today. The line over each column has the colour of its branch.</p>

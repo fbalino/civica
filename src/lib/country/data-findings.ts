@@ -5,13 +5,17 @@
  */
 import { formatChartValue, joinWords } from "@/lib/charts";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import { inSentence } from "@/lib/text/place-in-sentence";
 
 const NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 export const inWords = (count: number) => NUMBERS[count] ?? String(count);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 interface Interval {
+  /** With its article: "The World Bank". */
   publisher: string;
+  /** As it reads in a sentence: "the Liberal Democracy Index", "Voice and Accountability". */
   measure: string;
   value: number;
   low: number;
@@ -24,11 +28,14 @@ export function intervalFinding(measures: readonly Interval[]): string | null {
   const [first] = measures;
   if (!first) return null;
   const print = (value: number) => formatChartValue(value, { digits: first.digits });
-  return `${first.publisher} puts the ${first.measure} at ${print(first.value)}, somewhere from ${print(first.low)} to ${print(first.high)}`;
+  return `${first.publisher} puts ${first.measure} at ${print(first.value)}, somewhere from ${print(first.low)} to ${print(first.high)}`;
 }
 
-/** Where a country's figure stands against the middle one, counted over the measures that have it. */
-export function medianFinding(name: string, measures: readonly { own: number | null; values: readonly number[] }[]): string | null {
+/**
+ * Where a country's figures stand against the middle one, counted over the
+ * measures that have it. The page names the country; the sentence need not.
+ */
+export function medianFinding(measures: readonly { own: number | null; values: readonly number[] }[]): string | null {
   const read = measures.flatMap(({ own, values }) => {
     if (own === null || values.length === 0) return [];
     const sorted = [...values].sort((a, b) => a - b);
@@ -39,11 +46,12 @@ export function medianFinding(name: string, measures: readonly { own: number | n
   if (read.length === 0) return null;
   const above = read.filter((side) => side > 0).length;
   const below = read.filter((side) => side < 0).length;
+  const same = read.length - above - below;
   const all = read.length;
-  if (all === 1) return `${name}’s figure is ${above ? "higher than" : below ? "lower than" : "the same as"} the median state’s on the one measure that covers it`;
-  if (above === all || below === all) return `${name}’s figures are ${above ? "higher" : "lower"} than the median state’s on ${all === 2 ? "both" : `all ${inWords(all)}`} measures`;
-  const parts = [above > 0 ? `higher on ${inWords(above)}` : null, below > 0 ? `lower on ${inWords(below)}` : null, all - above - below > 0 ? `the same on ${inWords(all - above - below)}` : null].filter((part) => part !== null);
-  return `Against the median state, ${name}’s figure is ${joinWords(parts)}`;
+  if (all === 1) return `${above ? "Higher than" : below ? "Lower than" : "The same as"} the median state on the one measure that covers it`;
+  if (above === all || below === all) return `${above ? "Higher" : "Lower"} than the median state on ${all === 2 ? "both" : `all ${inWords(all)}`} measures`;
+  const parts = [above > 0 ? `higher on ${inWords(above)}` : null, below > 0 ? `lower on ${inWords(below)}` : null, same > 0 ? `the same on ${inWords(same)}` : null].filter((part) => part !== null);
+  return `Against the median state: ${joinWords(parts)}`;
 }
 
 interface Component {
@@ -72,10 +80,52 @@ export function conditionsFinding(components: readonly Component[]): string | nu
   return null;
 }
 
+/**
+ * "as held at the end of 2023", for a figure whose release names only the
+ * quarter it was taken in. That is not the year the figure describes, so it is
+ * never printed as one. Null for a release that dates its observations.
+ */
+export function editionInWords(upstreamRelease: string): string | null {
+  const [, year, quarter] = /represented by (\d{4})-Q([1-4])$/.exec(upstreamRelease) ?? [];
+  if (!year) return null;
+  return quarter === "4" ? `as held at the end of ${year}` : `as held in quarter ${quarter} of ${year}`;
+}
+
+/** Why there is no figure, in place of the note the import left. */
+export const absenceInWords = (reason: string | null): string | null =>
+  reason === null ? null : /no non-null observation|no_observation_for/.test(reason) ? "The publisher has no figure for this place in these years" : reason.replace(/\.$/, "");
+
 /** "12 of the 20 latest bills have been enacted". */
 export function billsFinding(stages: readonly (number | null)[], enacted: number): string {
   const done = stages.filter((stage) => stage === enacted).length;
   const all = stages.length;
   if (all === 1) return done ? "The latest bill has been enacted" : "The latest bill is still on its way";
   return done === 0 ? `None of the ${all} latest bills has been enacted` : done === all ? `All ${all} latest bills have been enacted` : `${done} of the ${all} latest bills ${done === 1 ? "has" : "have"} been enacted`;
+}
+
+/**
+ * "Civica has 13 memberships on record for Germany, three of them as a
+ * founder". The lists are partial, so it counts records and never says how
+ * many organizations a country belongs to, or which was its first.
+ */
+export function membershipFinding(countryName: string, current: number, founding: number): string {
+  const place = inSentence(countryName);
+  if (current === 0) return `No current membership of ${place} is on record`;
+  const held = `Civica has ${current} ${current === 1 ? "membership" : "memberships"} on record for ${place}`;
+  if (founding === 0) return held;
+  return `${held}, ${current === 1 ? "" : founding === current ? "all " : `${inWords(founding)} of them `}as a founder`;
+}
+
+/** Who has been in office longest, or that they started together. Dates are recorded days, "2025-05-06". */
+export function tenureFinding(people: readonly { name: string; start: string }[]): string | null {
+  const [first, ...rest] = [...people].sort((a, b) => a.start.localeCompare(b.start));
+  if (!first) return null;
+  const day = formatPublicDate(first.start, "long");
+  const month = formatPublicDate(first.start, { year: "numeric", month: "long" });
+  if (rest.length === 0) return `${first.name} has been in office since ${month}`;
+  const together = [first, ...rest.filter(({ start }) => start === first.start)];
+  if (together.length === people.length) return `${people.length === 2 ? "Both" : `All ${inWords(people.length)}`} took office on ${day}`;
+  // Two starts in one month need the day to be told apart.
+  const since = rest.some(({ start }) => start !== first.start && start.slice(0, 7) === first.start.slice(0, 7)) ? day : month;
+  return `${joinWords(together.map(({ name }) => name))} ${together.length === 1 ? "has" : "have"} been in office ${people.length === 2 ? "longer" : "longest"}, since ${since}`;
 }

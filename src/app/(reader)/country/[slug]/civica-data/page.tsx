@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
-import { getConditionsForJurisdictions } from "@/lib/db/queries-conditions";
+import { getConditionsExtremes, getConditionsForJurisdictions } from "@/lib/db/queries-conditions";
 import {
   getGovernmentStructure,
   getLeaderTimeline,
@@ -17,6 +17,11 @@ import { getScoresForJurisdiction } from "@/lib/db/queries-scores";
 import { isCiReleaseConsistencyError } from "@/lib/ci/release-selection";
 import { getEvidenceField } from "@/lib/db/queries-evidence-field";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
+import { isBillsSupportedSlug } from "@/lib/bills/coverage";
+import { countryFiles } from "@/lib/country/downloads";
+import { absenceInWords, inWords } from "@/lib/country/data-findings";
+import directory from "@/lib/jurisdictions/directory.generated.json";
+import { inSentence } from "@/lib/text/place-in-sentence";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { FactbookGovOrgChart } from "@/components/factbook/FactbookGovOrgChart";
 import { buildOrgChartFromGovernmentStructure } from "@/lib/factbook/gov-org-chart";
@@ -33,7 +38,7 @@ import {
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { sourceLabel } from "@/lib/data/sources";
 import { CountryTrendSection } from "@/components/ci/CountryTrendSection";
-import { AmongStates } from "@/components/country-data/AmongStates";
+import { AmongStates, scalesWith } from "@/components/country-data/AmongStates";
 import { CountryConditions } from "@/components/country-data/CountryConditions";
 import { CountryDownloads } from "@/components/country-data/CountryDownloads";
 import { EvidenceMeasures } from "@/components/country-data/EvidenceMeasures";
@@ -124,19 +129,19 @@ type SectionId =
   | "rankings"
   | "downloads";
 
-type SectionPlan = { id: SectionId; label: string };
+type SectionPlan = { id: SectionId; label: string; short?: string };
 
 const SECTION_PLAN: SectionPlan[] = [
-  { id: "governance-evidence", label: "Governance evidence" },
-  { id: "longitudinal", label: "Indicator history" },
-  { id: "rankings", label: "Among all states" },
+  { id: "governance-evidence", label: "Governance evidence", short: "Evidence" },
+  { id: "longitudinal", label: "Indicator history", short: "History" },
+  { id: "rankings", label: "Among all states", short: "States" },
   { id: "conditions", label: "Conditions" },
   { id: "government", label: "Government" },
   { id: "legislature", label: "Legislature" },
   { id: "leaders", label: "Leaders" },
   { id: "bills", label: "Bills" },
   { id: "organizations", label: "Organizations" },
-  { id: "evidence-coverage", label: "Evidence coverage" },
+  { id: "evidence-coverage", label: "Evidence coverage", short: "Coverage" },
   { id: "downloads", label: "Downloads" },
 ];
 
@@ -169,6 +174,7 @@ export default async function CountryCivicaDataTab({
     conditionsReleaseResult,
     countrySourceDates,
     evidenceFieldResult,
+    conditionsExtremesResult,
   ] = await Promise.all([
     // With a configured database any failed read aborts the cached render,
     // so the page cache keeps the last good page (PLT-033). The unavailable
@@ -227,6 +233,10 @@ export default async function CountryCivicaDataTab({
     captureAtlasSurfaceQuery(() => getEvidenceField(), {
       rethrow: isCachedRenderFailure,
     }),
+    // The lowest and the highest state on each conditions figure.
+    captureAtlasSurfaceQuery(() => getConditionsExtremes(), {
+      rethrow: isCachedRenderFailure,
+    }),
   ]);
   // APR-D179: every date on this tab is the country's own latest record from
   // that source, not the source-wide sync time, so the cached page changes
@@ -241,6 +251,7 @@ export default async function CountryCivicaDataTab({
           ...row,
           lastSyncAt:
             countrySourceDates.get(row.sourceId)?.toISOString() ?? null,
+          missingReason: absenceInWords(row.missingReason),
         })),
       }
     : null;
@@ -262,21 +273,35 @@ export default async function CountryCivicaDataTab({
         govStructure.currentTerms,
       )
     : null;
-  const visibleSections = SECTION_PLAN;
 
   // The day Civica last recorded this country's own rows from a source
   // (APR-D179): a retrieval clock, never a publisher's date.
   const retrieved = (sourceId: string): string | null =>
     countrySourceDates.get(sourceId)?.toISOString() ?? null;
   const evidenceField = atlasSurfaceQueryValue(evidenceFieldResult);
+  const conditionsExtremes =
+    atlasSurfaceQueryValue(conditionsExtremesResult) ?? [];
   const wikidataRetrievedAt = retrieved("wikidata");
+  const name = jurisdiction.name;
+  const place = inSentence(name);
+
+  const factsHeld = Object.values(resolverFacts ?? {}).filter(
+    ({ canonical }) => canonical,
+  ).length;
+  const files = countryFiles({
+    slug,
+    facts: factsHeld,
+    evidence: governanceEvidence !== null,
+    series: indicatorHistory ?? [],
+    officeholders: leadersRows?.length ?? 0,
+  });
 
   const contentById: Record<SectionId, React.ReactNode> = {
     "governance-evidence":
       governanceEvidenceResult.status === "unavailable" ? (
         <Notice tone="warning">
           The publishers&rsquo; estimates are temporarily unavailable. That does
-          not mean that none covers {jurisdiction.name}.
+          not mean that none covers {place}.
         </Notice>
       ) : governanceEvidence ? (
         <>
@@ -304,6 +329,7 @@ export default async function CountryCivicaDataTab({
         countryName={jurisdiction.name}
         initialSeries={indicatorHistory}
         initialSources={allSources}
+        evidence={governanceEvidence}
       />
     ),
     rankings: (
@@ -322,7 +348,11 @@ export default async function CountryCivicaDataTab({
           />
         )}
         <FigureSection
-          title="Two figures as Civica’s frozen release holds them"
+          title={
+            scoresRows?.length
+              ? `${inWords(scoresRows.length).replace(/^./, (first) => first.toUpperCase())} ${scoresRows.length === 1 ? "figure" : "figures"} as Civica’s frozen release holds ${scoresRows.length === 1 ? "it" : "them"}`
+              : "Civica’s frozen release"
+          }
           notes={
             <p>
               Released sets do not change, so a citation of one stays right.{" "}
@@ -340,10 +370,15 @@ export default async function CountryCivicaDataTab({
     ),
     conditions: (
       <CountryConditions
+        slug={slug}
         jurisdictionId={jurisdiction.id}
         countryName={jurisdiction.name}
         release={conditionsRelease}
         releaseStatus={conditionsReleaseResult.status}
+        extremes={conditionsExtremes}
+        newerHdi={(indicatorHistory ?? []).some(
+          ({ sourceId, points }) => sourceId === "undp_hdi" && points.length > 0,
+        )}
         retrieved={retrieved}
       />
     ),
@@ -351,7 +386,7 @@ export default async function CountryCivicaDataTab({
       govStructureResult.status === "unavailable" ? (
         <Notice tone="warning">
           The records of the government are temporarily unavailable. That does
-          not mean that {jurisdiction.name} has no institutions.
+          not mean that {place} has no institutions.
         </Notice>
       ) : orgChart ? (
         <FactbookGovOrgChart
@@ -396,7 +431,7 @@ export default async function CountryCivicaDataTab({
         resolverFacts={resolverFacts}
       />
     ),
-    downloads: <CountryDownloads slug={slug} countryName={jurisdiction.name} />,
+    downloads: <CountryDownloads countryName={name} files={files} />,
   };
 
   // The list the page opens with says what each section holds, from the same
@@ -406,9 +441,6 @@ export default async function CountryCivicaDataTab({
   const conditionsHeld = (conditionsRelease?.calculations ?? [])
     .flatMap(({ components }) => components)
     .filter(({ nativeValue }) => nativeValue !== null).length;
-  const factsHeld = Object.values(resolverFacts ?? {}).filter(
-    ({ canonical }) => canonical,
-  ).length;
   const members = organizations?.memberships.filter(
     ({ status }) => status === "current",
   ).length;
@@ -416,83 +448,134 @@ export default async function CountryCivicaDataTab({
     ({ branch }) => branch === "legislative",
   );
   const NOTHING = "Nothing on record yet";
+  // The release has a row for every state in the sovereign-state total, and for
+  // nowhere else. A place outside it can still be covered by the publishers.
+  const outsideRelease =
+    governanceEvidenceResult.status === "available" && !governanceEvidence;
   const estimates =
     governanceEvidence?.rows.filter(({ value }) => value !== null).length ?? 0;
+  const scales = scalesWith(slug, evidenceField ?? []);
+  const seriesHeld = (indicatorHistory ?? []).filter(
+    ({ points }) => points.length > 0,
+  );
+  const ministers = leadersRows?.some(
+    ({ officeType }) => officeType === "cabinet",
+  );
   const says: Record<SectionId, string> = {
     "governance-evidence": estimates && governanceEvidence
-      ? `${count(estimates, "measure", "measures")} for ${governanceEvidence.year}, with their ranges`
+      ? `${count(estimates, "measure", "measures")} for ${governanceEvidence.year}`
+      : outsideRelease
+        ? "Not in this release"
+        : NOTHING,
+    longitudinal: seriesHeld.length
+      ? `${count(seriesHeld.length, "series", "series")}, from ${Math.min(...seriesHeld.flatMap(({ points }) => points.map(({ year }) => year)))}`
       : NOTHING,
-    longitudinal: indicatorHistory?.length
-      ? `${count(indicatorHistory.length, "series", "series")}, from ${Math.min(...indicatorHistory.flatMap(({ points }) => points.map(({ year }) => year)))}`
-      : NOTHING,
-    rankings: estimates
-      ? "Its place on four publishers’ scales"
-      : NOTHING,
+    rankings: scales
+      ? `Its place on ${inWords(scales)} published ${scales === 1 ? "scale" : "scales"}`
+      : scoresRows?.length
+        ? `${count(scoresRows.length, "figure", "figures")} from a frozen release`
+        : NOTHING,
     conditions: conditionsHeld
-      ? `${count(conditionsHeld, "figure", "figures")} on the economy, peace, and development`
+      ? count(conditionsHeld, "figure", "figures")
       : NOTHING,
     government: orgChart
       ? count(orgChart.officeholderCount, "person in office", "people in office")
       : NOTHING,
     legislature: chambers?.length
-      ? chambers.map(({ name }) => name).join(" and ")
+      ? chambers.map((chamber) => chamber.name).join(" and ")
       : NOTHING,
     leaders: leadersRows?.length
-      ? "Who leads, since when, and the cabinet"
+      ? `Who leads, since when${ministers ? ", and the cabinet" : ""}`
       : NOTHING,
     bills: bills?.rows.length
       ? `The latest ${bills.rows.length}, and where each one stands`
-      : "Not followed for this country",
-    organizations: members ? count(members, "membership", "memberships") : NOTHING,
+      : "Not followed here",
+    organizations: members ? `${count(members, "membership", "memberships")} on record` : NOTHING,
     "evidence-coverage": resolverFacts
       ? `${count(factsHeld, "kind of fact", "kinds of fact")} on record`
       : "What is held, and what is missing",
-    downloads: "Four files, as CSV or JSON",
-  };
-  const FIGURES: Record<SectionId, number> = {
-    "governance-evidence": 2, longitudinal: 3, rankings: 2, conditions: 1,
-    government: 1, legislature: 2, leaders: 3, bills: 1, organizations: 1,
-    "evidence-coverage": 2, downloads: 1,
+    downloads: files.length
+      ? count(files.length, "file", "files")
+      : NOTHING,
   };
 
   // A section with nothing on record keeps its place and its address, in one
   // line that says whose gap it is. A failed read is never one of these: it
   // has its own notice in the section's content.
-  const name = jurisdiction.name;
   const absentById: Partial<Record<SectionId, React.ReactNode>> = {};
-  if (governanceEvidenceResult.status === "available" && estimates === 0) {
-    absentById["governance-evidence"] = `None of the publishers Civica follows gives ${name} a figure. That is their scope, and says nothing about the place.`;
-    if (scoresRowsResult.status === "available" && !scoresRows?.length) {
-      absentById.rankings = `${name} has no figure on these scales, so it has no place among the others.`;
-    }
+  const status = directory.rows.find((row) => row.slug === slug)?.statusLabel;
+  if (outsideRelease) {
+    absentById["governance-evidence"] = (
+      <>
+        This release has a row only for the states in Civica&rsquo;s
+        sovereign-state total.{" "}
+        {status
+          ? `Civica files ${place} as “${status}”, so it has none here.`
+          : `It has none for ${place}.`}
+        {seriesHeld.length ? (
+          <>
+            {" "}What the publishers print about it is under{" "}
+            <a href="#longitudinal">Indicator history</a>.
+          </>
+        ) : null}
+      </>
+    );
+  } else if (governanceEvidence && estimates === 0) {
+    absentById["governance-evidence"] = `No publisher in this release has a figure for ${place} in ${governanceEvidence.year}. That is their scope, and says nothing about the place.`;
+  }
+  if (
+    evidenceFieldResult.status === "available" &&
+    scales === 0 &&
+    scoresRowsResult.status === "available" &&
+    !scoresRows?.length
+  ) {
+    absentById.rankings = outsideRelease
+      ? `The scales compare the states in Civica’s sovereign-state total, which leaves out ${place}.`
+      : `No figure for ${place} is on these scales, so it has no place among the others.`;
   }
   if (indicatorHistoryResult.status === "available" && !indicatorHistory?.length) {
-    absentById.longitudinal = `No published series on record covers ${name}. That does not mean that nothing changed.`;
+    absentById.longitudinal = `No published series on record covers ${place}. That does not mean that nothing changed.`;
   }
   if (conditionsReleaseResult.status === "available" && conditionsHeld === 0) {
-    absentById.conditions = `The conditions release has no figure for ${name}.`;
+    absentById.conditions = outsideRelease
+      ? `The conditions release, too, has rows only for the states in Civica’s sovereign-state total.`
+      : `The conditions release has no figure for ${place}.`;
   }
   if (govStructureResult.status === "available") {
     if (!orgChart) {
-      absentById.government = `No sourced record of the institutions of ${name} is on file yet. That does not mean that it has none.`;
+      absentById.government = `No sourced record of the institutions of ${place} is on file yet. That does not mean that it has none.`;
     }
     if (!chambers?.length) {
-      absentById.legislature = `No chamber of ${name} is on file. That does not mean that it has none.`;
+      absentById.legislature = `No chamber of ${place} is on file. That does not mean that it has none.`;
     }
   }
   if (leadersRowsResult.status === "available" && !leadersRows?.length) {
-    absentById.leaders = `No sourced record of who holds office in ${name} is on file yet.`;
+    absentById.leaders = `No sourced record of who holds office in ${place} is on file yet.`;
+  }
+  if (!isBillsSupportedSlug(slug)) {
+    absentById.bills = (
+      <>
+        Civica does not follow the bills of {place} yet. That says nothing about
+        what is being debated there.{" "}
+        <a href="/methodology/source-coverage#bills">Which countries it follows</a>
+      </>
+    );
   }
   if (organizationsResult.status === "available" && !organizations?.memberships.length) {
-    absentById.organizations = `No sourced record of the organizations ${name} belongs to is on file yet. That does not mean that it belongs to none.`;
+    absentById.organizations = `No sourced record of the organizations ${place} belongs to is on file yet. That does not mean that it belongs to none.`;
+  }
+  if (files.length === 0) {
+    absentById.downloads = `There is no file about ${place} to take away yet.`;
   }
 
+  // Every section, whatever it holds.
+  const visibleSections = SECTION_PLAN;
   const items: CivicaDataSectionItem[] = visibleSections.map((s) => ({
     absent: absentById[s.id],
     id: s.id,
     label: s.label,
+    short: s.short,
     says: says[s.id],
-    figures: FIGURES[s.id],
     content: contentById[s.id],
   }));
 
@@ -525,9 +608,8 @@ export default async function CountryCivicaDataTab({
       <section
         id="cite"
         className="editorial-section"
-        aria-labelledby="cite-heading"
+        aria-label="Cite this page"
       >
-        <h2 id="cite-heading">Cite this page</h2>
         <CiteAccordion
           subject={`Civica Atlas — ${jurisdiction.name}`}
           pageTitle="Civica Data"
