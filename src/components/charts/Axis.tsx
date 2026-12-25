@@ -44,15 +44,16 @@ export function Axis({ scale, side, gutter }: { scale: TickedScale; side: "top" 
 /**
  * Hairlines at a scale's ticks. Goes inside the plot's svg, before the marks.
  * `layouts`, from `tickLayouts`, hides a line where its label has no room.
+ * Vertical lines can start lower, at `from`, under names that stand over the marks.
  */
-export function Grid({ scale, axis, layouts }: { scale: TickedScale; axis: "x" | "y"; layouts?: readonly Layout[][] }) {
+export function Grid({ scale, axis, layouts, from = 0 }: { scale: TickedScale; axis: "x" | "y"; layouts?: readonly Layout[][]; from?: number }) {
   return (
     <g className="chart-grid">
       {scale.ticks.map(({ at }, i) => {
         if (layouts?.[i].length === 0) return null;
         const shown = layouts && layoutsAttribute(layouts[i]);
         return axis === "x" ? (
-          <line key={at} x1={`${at}%`} x2={`${at}%`} y1="0" y2="100%" data-layouts={shown} />
+          <line key={at} x1={`${at}%`} x2={`${at}%`} y1={from ? `${from}%` : "0"} y2="100%" data-layouts={shown} />
         ) : (
           <line key={at} x1="0" x2="100%" y1={`${at}%`} y2={`${at}%`} data-layouts={shown} />
         );

@@ -1,5 +1,5 @@
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText } from "@/components/charts";
-import { RuleLine } from "../Axis";
+import { Grid, RuleLine } from "../Axis";
 import {
   beeswarm,
   CHART_AMOUNT,
@@ -13,6 +13,7 @@ import {
   logScale,
   round2,
   stackLabels,
+  tickLayouts,
   type StackedLabel,
   type Swarm,
   type ValueFormat,
@@ -48,10 +49,10 @@ export interface BeeswarmProps extends FigureText {
 const LINE = CHART_TEXT.line;
 /** How much larger the country the figure is about is, in pixels. */
 const HERE = 3;
-/** More dots than this shrink in the narrow layout. */
-const CROWD = 100;
-/** Between the names and the topmost dot. */
-const CLEAR = 6;
+/** On a phone the dots shrink, by quarters of a pixel and never under the smallest, until the drawing with its axis is about 320 pixels tall. */
+const PHONE = { swarm: 225, largest: 3, smallest: 1.75, step: 0.25 } as const;
+/** Between the names and the topmost dot, and between the lowest dot and the median's name. */
+const CLEAR = 10;
 
 interface Layout {
   height: number;
@@ -84,10 +85,17 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   // What lies beyond the axis stands at its end.
   const isBeyond = (value: number) => value > drawTo;
   const x = (value: number) => (isBeyond(value) ? 100 : scale(value));
-  // A whole world of dots on a phone would be taller than the screen: they are smaller there.
-  const sizes = { wide: radius, narrow: sorted.length > CROWD ? Math.min(radius, 3) : radius };
-  const swarmOf = (layout: "wide" | "narrow") => beeswarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? sizes[layout] + HERE : sizes[layout] })), { width: LAYOUT_WIDTH[layout], first: selected });
-  const swarm = { wide: swarmOf("wide"), narrow: swarmOf("narrow") };
+  const swarmOf = (layout: "wide" | "narrow", r: number) => beeswarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? r + HERE : r })), { width: LAYOUT_WIDTH[layout], first: selected });
+  const fitted = () => {
+    let r = radius;
+    let swarm = swarmOf("narrow", r);
+    while (swarm.height > PHONE.swarm && r > PHONE.smallest) {
+      r = Math.max(PHONE.smallest, Math.min(PHONE.largest, r - PHONE.step));
+      swarm = swarmOf("narrow", r);
+    }
+    return { r, swarm };
+  };
+  const small = fitted();
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
   const others = chosen ? CHART_CONTEXT : CHART_AMOUNT;
@@ -95,7 +103,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   const ends = (highest[0].value === lowest[0].value ? [lowest] : [lowest, highest]).filter((at) => at[0].key !== selected);
   const named: ValueLabel[] = [
     ...(chosen ? [{ key: chosen.key, at: x(chosen.value), label: `${chosen.name} ${print(chosen.value)}`, strong: true }] : []),
-    ...ends.map((at) => ({ key: at[0].key, at: x(at[0].value), label: `${extremeText(at, print)}${isBeyond(at[0].value) ? `${beyond.length > 1 ? `, and ${beyond.length - 1} more` : ""} above ${print(drawTo)}` : ""}` })),
+    ...ends.map((at) => ({ key: at[0].key, at: x(at[0].value), label: `${extremeText(at, print)}${isBeyond(at[0].value) && beyond.length > at.length ? `, and ${beyond.length - at.length} more` : ""}` })),
   ];
   // The median is named under the dots, where nothing else is.
   const below = LINE + CLEAR;
@@ -114,9 +122,10 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
       }),
     };
   };
-  const wide = layout(swarm.wide, LAYOUT_WIDTH.wide);
-  const narrow = layout(swarm.narrow, LAYOUT_WIDTH.narrow);
+  const wide = layout(swarmOf("wide", radius), LAYOUT_WIDTH.wide);
+  const narrow = layout(small.swarm, LAYOUT_WIDTH.narrow);
   const layouts = [["wide roomy", wide], ["narrow", narrow]] as const;
+  const grid = tickLayouts(scale.ticks);
   const missing = population.count - values.length;
   return (
     <ChartFigure
@@ -150,19 +159,21 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
       <Plot
         height={wide.height}
         heightNarrow={narrow.height}
-        x={{ scale, title: measure, grid: true }}
+        x={{ scale, title: measure }}
         spans={band ? [{ kind: "period", from: scale(band.from), to: scale(band.to) }] : undefined}
         labels={layouts.map(([name, { names }]) => (
           <span key={name} className="chart-layer" data-layouts={name}>
             {names.map(({ key, at, y, dx, align, label, strong }) => (
               <PlotLabel key={key} x={at} y={y} dx={dx} align={align}>{strong ? <strong>{label}</strong> : label}</PlotLabel>
             ))}
-            <PlotLabel x={middle} y={100} dx={middle > 60 ? -6 : 6} dy={-LINE / 2} align={middle > 60 ? "end" : "start"} soft>Median {print(median)}</PlotLabel>
+            <PlotLabel x={middle} y={100} dx={middle > 60 ? -6 : 6} dy={-LINE / 2} align={middle > 60 ? "end" : "start"} ground="page" soft>Median {print(median)}</PlotLabel>
           </span>
         ))}
       >
         {layouts.map(([name, { names, dot, under }]) => (
           <g key={name} className="chart-layer" data-layouts={name}>
+            {/* Under the names, so that no line runs through a word. */}
+            <Grid axis="x" scale={scale} layouts={grid} from={under} />
             <RuleLine axis="x" at={middle} from={under} />
             {names.map(({ key, at, pointer }) => (
               <line key={key} className={key === selected ? "chart-pointer chart-pointer--here" : "chart-pointer"} x1={`${at}%`} x2={`${at}%`} y1={`${pointer}%`} y2={`${dot(key)}%`} />
@@ -171,7 +182,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
         ))}
         {/* In one order whatever the measure, so that each dot can travel to its next place. */}
         {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={sizes.narrow === radius ? undefined : key === selected ? sizes.narrow + HERE : sizes.narrow} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} hollow={isBeyond(value)} />
+          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={small.r === radius ? undefined : key === selected ? small.r + HERE : small.r} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} hollow={isBeyond(value)} />
         ))}
       </Plot>
     </ChartFigure>

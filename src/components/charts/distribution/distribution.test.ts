@@ -463,9 +463,30 @@ test("a value beyond the axis stands open at its end, is named, and counts for t
   assert.match(html, /Open dot at the end of the axis, above 50%: Tamm 220%\./);
   assert.match(drawing(html), /chart-dot--hollow"[^>]*cx="100%"[^>]*data-mark="t"/);
   assert.doesNotMatch(drawing(html), /chart-dot--hollow"[^>]*data-mark="b"/);
-  assert.match(html, /Tamm 220% above 50%/);
+  // The key says what an open dot is.
+  assert.match(html, />Tamm 220%</);
+  assert.match(html, />Above 50%</);
+  const two = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 90 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
+  assert.match(drawing(two), />Tamm 220%, and 1 more</);
   assert.match(html, /Median 3%/);
   assert.deepEqual(tableRows(html).at(-1), ["Tamm", "220%"]);
+});
+
+test("a whole world of dots stays short on a phone, under its names and clear of its gridlines", () => {
+  // 190 values, half of them within three points of the middle one, like a year of growth.
+  const crowd = Array.from({ length: 190 }, (_, i) => ({ key: `c${i}`, name: `Country ${i}`, value: 3 + ((i * 37) % 190 - 94.5) * Math.abs((i * 37) % 190 - 94.5) * 0.0013 }));
+  const html = drawing(render(h(Beeswarm, { ...text, measure: "Growth", domain: [-20, 20], values: crowd, population: { count: 194, name: "states" } })));
+  const height = Number(html.match(/--chart-h-narrow:(\d+(?:\.\d+)?)px/)?.[1]);
+  // With the axis and its title under it, about 320 pixels.
+  assert.ok(height <= 280, `${height} px`);
+  const narrow = html.slice(html.indexOf('<span class="chart-layer" data-layouts="narrow">'));
+  const names = [...narrow.slice(0, narrow.indexOf("Median")).matchAll(/--chart-y:([\d.]+)%[^>]*>Country/g)].map(([, y]) => (Number(y) / 100) * height + LINE / 2);
+  const tops = [...html.matchAll(/--chart-cy-narrow:([\d.]+)%;--chart-r-narrow:([\d.]+)px/g)].map(([, cy, r]) => (Number(cy) / 100) * height - Number(r));
+  assert.equal(tops.length, 190);
+  assert.ok(Math.min(...tops) - Math.max(...names) >= 8, "no name touches a dot");
+  const grid = [...html.matchAll(/<g class="chart-grid"><line [^>]*y1="([\d.]+)%"/g)].map(([, y1]) => Number(y1));
+  assert.equal(grid.length, 2);
+  assert.ok((grid[1] / 100) * height >= Math.max(...names) - 0.1, "no gridline runs through a name");
 });
 
 test("a place without a shape keeps its column, its figure and the reason", () => {
