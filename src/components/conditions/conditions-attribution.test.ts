@@ -4,6 +4,7 @@
  * and its formula, the comparison view shows publisher components only, and
  * the explorer heads the position column as a Civica calculation.
  */
+import "@/components/charts/ignore-css";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

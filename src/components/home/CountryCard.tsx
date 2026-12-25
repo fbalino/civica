@@ -3,6 +3,7 @@ import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
 import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 
 /*
  * CountryCard (component spec v1 §7) — the recurring rich country data
@@ -83,14 +84,11 @@ export function CountryCard({
         </div>
 
         {stats.length > 0 ? (
-          <div className="country-card-stats">
+          <StatPairs>
             {stats.map((s) => (
-              <div key={s.label} className="country-card-stat">
-                <span className="country-card-stat-label">{s.label}</span>
-                <span className="country-card-stat-value">{s.value}</span>
-              </div>
+              <StatPair key={s.label} label={s.label} value={s.value} />
             ))}
-          </div>
+          </StatPairs>
         ) : null}
       </div>
 

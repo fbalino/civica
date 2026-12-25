@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Tag } from "@/components/editorial/Tag";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 
 export type CountryHoverCardStat = {
   label: string;
@@ -108,22 +109,11 @@ export function CountryHoverCard({
           </div>
         )}
 
-        <div className="v2-country-card__stats">
+        <StatPairs>
           {stats.map((stat) => (
-            <div key={stat.label} className="v2-country-card__stat">
-              <span className="v2-country-card__stat-label">{stat.label}</span>
-              <span className="v2-country-card__stat-value">
-                {stat.value}
-                {stat.year && (
-                  <span className="v2-country-card__stat-year">
-                    {" "}
-                    ({stat.year})
-                  </span>
-                )}
-              </span>
-            </div>
+            <StatPair key={stat.label} label={stat.label} value={stat.value} note={stat.year ? `in ${stat.year}` : undefined} />
           ))}
-        </div>
+        </StatPairs>
       </div>
     </article>
   );

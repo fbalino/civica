@@ -23,7 +23,7 @@ const count = new Intl.NumberFormat("en-US");
 
 const COLUMNS: Column<Place>[] = [
   { id: "name", label: "Country", sortValue: (row) => row.name, cell: (row) => row.name },
-  { id: "people", label: "People", numeric: true, meta: "in 2025", sortValue: (row) => row.people, cell: (row) => row.people && count.format(row.people) },
+  { id: "people", label: "People", numeric: true, absent: "not_observed", meta: "in 2025", sortValue: (row) => row.people, cell: (row) => row.people && count.format(row.people) },
   { id: "area", label: "Area", numeric: true, meta: "km²", priority: 2, sortValue: (row) => row.area, cell: (row) => count.format(row.area) },
   { id: "capital", label: "Capital", priority: 3, sortValue: (row) => row.capital, cell: (row) => row.capital },
   { id: "legislature", label: "Legislature", priority: 3, cell: (row) => row.legislature },

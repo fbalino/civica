@@ -72,6 +72,10 @@
     margin-top: var(--s-3);
   }
 
+  .constitution-country-bar > .country-search {
+    flex: 0 1 22rem;
+  }
+
   .constitution-reader-nav-toggle:focus-visible,
 .constitution-reader-nav-part:focus-visible,
 .constitution-reader-nav-article:focus-visible,
@@ -420,16 +424,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--s-2);
-  }
-
-  .constitution-xref-loading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-
-  .constitution-xref-skeleton {
-    height: calc(var(--s-16) + var(--s-8));
   }
 
   .constitution-xref-card {

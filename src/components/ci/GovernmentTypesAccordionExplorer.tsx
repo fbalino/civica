@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import "./government-types-accordion.css";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { EmptyState } from "@/components/editorial/Notice";
+import { Button } from "@/components/editorial/Button";
 
 export type GovernmentTypeLeaf = {
   id: string;
@@ -781,13 +783,7 @@ export function GovernmentTypesAccordionExplorer({
           </footer>
         </>
       ) : (
-        <div className="empty-state">
-          <p>No Civica Index data available yet.</p>
-          <p className="empty-hint">
-            Run <code>npm run ingest:ci</code> and <code>npm run calculate:ci</code> to populate scores.
-          </p>
-          <Link href="/civica-index">← Back to Index</Link>
-        </div>
+        <EmptyState title="No Civica Index data available yet." action={<Button variant="text" href="/civica-index">Back to the Index</Button>} />
       )}
     </div>
   );

@@ -12,6 +12,7 @@ import {
 import { EmptyState } from "@/components/editorial/Notice";
 import { ChamberComposition } from "./ChamberComposition";
 import { PartyBrowser } from "./PartyBrowser";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 
 /**
  * Client-side hemicycle chart for the factbook Legislature section.
@@ -354,30 +355,12 @@ export function FactbookLegislatureChart({
       </div>
 
       {/* Stats grid — total / majority / coalition / next election */}
-      <div className="factbook-legislature-stats-frame">
-        <div className="factbook-legislature-stats">
-          <div className="factbook-legislature-stat">
-            <div className="factbook-legislature-stat-key">Total seats</div>
-            <div className="factbook-legislature-stat-val">{chamber.total}</div>
-          </div>
-          <div className="factbook-legislature-stat">
-            <div className="factbook-legislature-stat-key">Majority line</div>
-            <div className="factbook-legislature-stat-val">{majorityLine ?? "—"}</div>
-          </div>
-          <div className="factbook-legislature-stat">
-            <div className="factbook-legislature-stat-key">Largest party</div>
-            <div className="factbook-legislature-stat-val factbook-legislature-stat-val--text">
-              {sortedParties[0]?.name ?? (withheldReason ? "Not shown" : "—")}
-            </div>
-          </div>
-          <div className="factbook-legislature-stat">
-            <div className="factbook-legislature-stat-key">Parties</div>
-            <div className="factbook-legislature-stat-val">
-              {sortedParties.length || "—"}
-            </div>
-          </div>
-        </div>
-      </div>
+      <StatPairs>
+        <StatPair label="Total seats" value={chamber.total} />
+        <StatPair label="Majority line" value={majorityLine} absence="Not computed" />
+        <StatPair label="Largest party" value={sortedParties[0]?.name} absence={withheldReason ? "Not shown" : "Not on record"} />
+        <StatPair label="Parties" value={sortedParties.length || null} absence={withheldReason ? "Not shown" : "Not on record"} />
+      </StatPairs>
 
       {/* Party browser — sortable, expandable per-party detail. Replaces the
           old flat list; the hemicycle dim-on-click lives here now too. */}

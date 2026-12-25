@@ -591,6 +591,10 @@
   background: none;
 }
 
+.search-field > input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+
 /* ── Toggle: on or off, and there may be many ───────────────────────── */
 .toggle {
   display: inline-flex;

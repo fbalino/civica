@@ -1,3 +1,4 @@
+import "@/components/charts/ignore-css";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
@@ -44,7 +45,7 @@ function renderChart(target: LegislatureChamber): string {
 function statValue(markup: string, key: string): string | null {
   const match = markup.match(
     new RegExp(
-      `factbook-legislature-stat-key">${key}</div><div class="factbook-legislature-stat-val">([^<]*)</div>`,
+      `<dt>${key}</dt><dd>([^<]*)</dd>`,
     ),
   );
   return match?.[1] ?? null;
@@ -111,7 +112,7 @@ test("a coalition one seat short of the absolute majority has no majority", () =
 
 test("an empty chamber total shows the missing-value fallback, not a threshold", () => {
   const markup = renderChart(chamber("empty", 0, []));
-  assert.equal(statValue(markup, "Majority line"), "—");
+  assert.equal(statValue(markup, "Majority line"), "Not computed");
   assert.doesNotMatch(markup, /MAJORITY/);
 });
 

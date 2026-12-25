@@ -28,6 +28,7 @@ import { Note, EmptyState } from "@/components/editorial/Notice";
 import { Select, Filters } from "@/components/editorial/Field";
 import { Toggle } from "@/components/editorial/Toggle";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 
 /** Every dot on the page references one shared provenance legend. */
 const SOURCE_SCOPE = "elections";
@@ -194,36 +195,13 @@ export default function ElectionsClient({
 
       <div className="cv-container elections-body">
         <SourceDotLegend scope={SOURCE_SCOPE} dots={sources} />
-        {/* Stats — matching Index page pattern. */}
-        <div
-          className="index-stats-row elections-stats"
-        >
-          {[
-            {
-              value: coverage.qualifiedEvents,
-              label: "Elections on record",
-            },
-            {
-              value: coverage.sovereignJurisdictions,
-              label: "Sovereign jurisdictions",
-            },
-            {
-              value: available ? upcoming.length - projectionCount : "—",
-              label: "Dates still ahead",
-            },
-            {
-              value: available ? projectionCount : "—",
-              label: "Due-date projections",
-            },
-          ].map((s, i, arr) => (
-            <div key={s.label} style={{ display: "contents" }}>
-              <div className="index-stat">
-                <span className="index-stat__value">{s.value}</span>
-                <span className="index-stat__label">{s.label}</span>
-              </div>
-              {i < arr.length - 1 && <div className="index-stat-divider" />}
-            </div>
-          ))}
+        <div className="elections-stats">
+          <StatPairs>
+            <StatPair label="Elections on record" value={coverage.qualifiedEvents} />
+            <StatPair label="Sovereign jurisdictions" value={coverage.sovereignJurisdictions} />
+            <StatPair label="Dates still ahead" value={available ? upcoming.length - projectionCount : null} absence="Unavailable" />
+            <StatPair label="Due-date projections" value={available ? projectionCount : null} absence="Unavailable" />
+          </StatPairs>
         </div>
 
         {/* Explainer link — how electoral systems turn votes into seats */}

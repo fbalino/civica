@@ -59,17 +59,16 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
     }
   });
 
-  test("Atlas retains local geometry and a table alternative when the CDN fails", async ({
+  test("Atlas retains local geometry and a table alternative when every other host fails", async ({
     page,
   }, testInfo) => {
     requireControlledFixtureDatabase(testInfo.project.name);
-    let blocked = 0;
-    await page.route(/https:\/\/unpkg\.com\//, async (route) => {
-      blocked += 1;
-      await route.abort("failed");
-    });
+    // The map's shapes ship with the site, so nothing it needs is elsewhere.
+    await page.route(
+      (url) => url.hostname !== "localhost" && url.hostname !== "127.0.0.1" && url.origin !== process.env.E2E_BASE_URL,
+      (route) => route.abort("failed"),
+    );
     await page.goto("/atlas", { waitUntil: "domcontentloaded" });
-    await expect.poll(() => blocked).toBeGreaterThan(0);
     await expect(page.locator(".world-map path[data-id]").first()).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Map layer table alternative" }),
@@ -87,7 +86,9 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
       });
     });
     await page.goto("/country/switzerland", { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Explore the interactive map of Switzerland" }).click();
+    const openMap = page.getByRole("button", { name: "Explore the interactive map of Switzerland" });
+    await waitForReactHydration(openMap);
+    await openMap.click();
     await expect(page.locator(".country-map-unavailable")).toBeVisible();
   });
 
@@ -124,6 +125,9 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
     await page.goto("/country/switzerland/civica-data", {
       waitUntil: "domcontentloaded",
     });
+    const launcher = page.getByRole("button", { name: "Ask Civica AI about Switzerland" });
+    await waitForReactHydration(launcher);
+    await launcher.click();
     const prompt = page.getByRole("textbox", {
       name: /Ask anything about Switzerland/,
     });

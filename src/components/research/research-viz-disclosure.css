@@ -17,7 +17,8 @@
   .research-viz-disclosure__facts {
     display: grid;
     gap: var(--s-1);
-    margin: 0;
+    /* Room to tap the download link and the disclosure under it apart. */
+    margin: 0 0 var(--s-1);
     font-size: var(--text-13);
     line-height: var(--lead-text);
   }

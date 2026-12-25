@@ -15,15 +15,15 @@ test("Pulse changelog changes its server-query URL instead of client filtering a
   );
 
   await expect(page.getByText("Page 2", { exact: true })).toBeVisible();
-  const previous = page.getByRole("button", { name: "← Page 1" });
+  const previous = page.getByRole("button", { name: "Previous" });
   await waitForReactHydration(previous);
   await previous.click();
   await expect(page).toHaveURL(/\/civica-index\/pulse-changelog$/);
 
-  await page.getByRole("button", { name: "Rule of Law" }).click();
+  await page.getByRole("combobox", { name: "Dimension" }).selectOption({ label: "Rule of Law" });
   await expect(page).toHaveURL(/\?dimension=rule_of_law$/);
 
-  await page.getByRole("button", { name: "Show review outcomes" }).click();
+  await page.getByRole("checkbox", { name: "Show review outcomes" }).check();
   await expect(page).toHaveURL(
     /\?dimension=rule_of_law&review=1$/,
   );

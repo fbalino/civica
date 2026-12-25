@@ -1,32 +1,5 @@
 @layer routes {
   /* ── Versioned Conditions release reader ─────────────────────────── */
-  .conditions-release-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-3);
-    margin: var(--s-6) 0;
-  }
-
-  .conditions-release-stat {
-    display: grid;
-    gap: var(--s-1);
-    padding: var(--s-3);
-    background: var(--surface-page);
-    border: 1px solid var(--rule-hair);
-  }
-
-  .conditions-release-stat span {
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    color: var(--ink-3);
-  }
-
-  .conditions-release-stat strong {
-    overflow-wrap: anywhere;
-    font-size: var(--text-14);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-  }
 
   .conditions-release-components {
     display: grid;
@@ -43,11 +16,5 @@
 
   .conditions-release-component strong {
     color: var(--ink-1);
-  }
-
-  @media (max-width: 768px) {
-    .conditions-release-summary {
-      grid-template-columns: 1fr;
-    }
   }
 }

@@ -141,46 +141,6 @@
     margin-top: var(--s-half);
   }
 
-  /* Stats grid below hemicycle: four across, two by two in a narrow column. */
-  .factbook-legislature-stats-frame { container-type: inline-size; }
-
-  .factbook-legislature-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border: 1px solid var(--rule-hair);
-    margin-top: var(--s-4);
-  }
-
-  .factbook-legislature-stat {
-    padding: var(--s-3) var(--s-4);
-    border-right: 1px solid var(--rule-hair);
-    min-width: 0;
-  }
-
-  .factbook-legislature-stat:last-child { border-right: 0; }
-
-  .factbook-legislature-stat-key {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .factbook-legislature-stat-val {
-    font-size: var(--text-22);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    margin-top: var(--s-half);
-    color: var(--ink-1);
-    overflow-wrap: anywhere;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .factbook-legislature-stat-val--text {
-    font-size: var(--text-16);
-    line-height: var(--lead-snug);
-    letter-spacing: 0;
-    font-weight: var(--weight-text);
-  }
-
   /* Bicameral divider */
   .factbook-legislature-divider {
     position: relative;
@@ -198,29 +158,8 @@
     color: var(--ink-3);
   }
 
-  @media (max-width: 960px) {
-    .factbook-legislature-stat { padding: var(--s-2) var(--s-3); }
-    .factbook-legislature-stat-val { font-size: var(--text-18); }
-  }
-
   @media (max-width: 640px) {
     .factbook-legislature-name { font-size: var(--text-22); }
-  }
-
-  @container (max-width: 480px) {
-    .factbook-legislature-stats {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .factbook-legislature-stat {
-      border-right: 0;
-      border-bottom: 1px solid var(--rule-hair);
-    }
-    .factbook-legislature-stat:nth-child(odd) {
-      border-right: 1px solid var(--rule-hair);
-    }
-    .factbook-legislature-stat:nth-last-child(-n + 2) {
-      border-bottom: 0;
-    }
   }
 
   /* The blocks around the hemicycle: <FactbookLegislature> key facts,

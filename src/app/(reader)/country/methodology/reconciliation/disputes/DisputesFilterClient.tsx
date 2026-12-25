@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import type {
@@ -33,6 +33,7 @@ import { EmptyState } from "@/components/editorial/Notice";
 import { Select, Filters } from "@/components/editorial/Field";
 import { Button } from "@/components/editorial/Button";
 import { Pagination } from "@/components/editorial/Pagination";
+import { Skeleton } from "@/components/editorial/Skeleton";
 
 const KIND_LABELS: Record<string, string> = {
   material_error: "Material error",
@@ -145,14 +146,16 @@ export function DisputesFilterClient({
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const statusBucket = query.status ?? "all";
-  const kind = query.kind ?? "";
-  const group = query.group ?? "";
-  const factKey = query.factKey ?? "";
-  const sourcePair = query.sourcePair ?? "";
-  const severityBucket = query.severity ?? "";
-  const ageBucket = query.age ?? "";
-  const sort = query.sort;
+  // The controls hold what was just chosen while the server fetches its rows.
+  const [chosen, setChosen] = useOptimistic(query);
+  const statusBucket = chosen.status ?? "all";
+  const kind = chosen.kind ?? "";
+  const group = chosen.group ?? "";
+  const factKey = chosen.factKey ?? "";
+  const sourcePair = chosen.sourcePair ?? "";
+  const severityBucket = chosen.severity ?? "";
+  const ageBucket = chosen.age ?? "";
+  const sort = chosen.sort;
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [auditCache, setAuditCache] = useState<
     Record<string, PublicAuditLogRow[] | "loading">
@@ -161,11 +164,14 @@ export function DisputesFilterClient({
 
   function navigate(next: Partial<PublicDisputesPageQuery>) {
     const nextQuery: PublicDisputesPageQuery = {
-      ...query,
+      ...chosen,
       ...next,
       page: next.page ?? 1,
     };
-    router.push(`${pathname}${publicDisputesSearch(nextQuery)}`);
+    startTransition(() => {
+      setChosen(nextQuery);
+      router.push(`${pathname}${publicDisputesSearch(nextQuery)}`);
+    });
   }
 
   const hasActiveFilter =
@@ -517,7 +523,7 @@ function DisputeSubRow({
         <div className="disputes-audit">
           <div className="disputes-audit-title">Audit history</div>
           {auditState === "loading" || auditState === undefined ? (
-            <EmptyState title="Loading audit history…" />
+            <Skeleton label="Loading audit history" />
           ) : auditState.length === 0 ? (
             <EmptyState title="No audit entries on this dispute.">
               <p>The audit log starts at 2026-05-05; pre-R.21 reviewer decisions are recoverable from the resolution metadata above.</p>

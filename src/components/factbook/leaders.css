@@ -9,47 +9,6 @@
   }
 
   /* ---- Section stat strip ------------------------------------------------- */
-  .lead-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-3);
-  }
-
-  .lead-stat {
-    border: 1px solid var(--rule-hair);
-    background: var(--surface-raised);
-    padding: var(--s-3) var(--s-4);
-    min-width: 0;
-  }
-
-  .lead-stat-k {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin: 0 0 var(--s-1);
-  }
-
-  .lead-stat-v {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    line-height: 1;
-    color: var(--ink-1);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .lead-stat-unit {
-    font-size: var(--text-16);
-    color: var(--ink-2);
-  }
-
-  .lead-stat-sub {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-    margin-top: var(--s-1);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 
   /* ---- Subsection scaffolding -------------------------------------------- */
   .lead-block {
@@ -512,9 +471,6 @@
 
   /* ---- Responsive --------------------------------------------------------- */
   @media (max-width: 640px) {
-    .lead-stats {
-      grid-template-columns: 1fr;
-    }
     .lead-principals {
       grid-template-columns: 1fr;
     }

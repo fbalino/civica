@@ -13,6 +13,7 @@ import type { TopicCategory, TopicLeaf } from "@/lib/constitute/topics";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import { Notice } from "@/components/editorial/Notice";
 import { Toggle } from "@/components/editorial/Toggle";
+import { Skeleton } from "@/components/editorial/Skeleton";
 
 interface ConstitutionCrossReferencePaneProps {
   categories: TopicCategory[];
@@ -215,10 +216,7 @@ export function ConstitutionCrossReferencePane({
       {selectedTopic ? (
         <div className="constitution-xref-results">
           {loading ? (
-            <div className="constitution-xref-loading">
-              <div className="skeleton constitution-xref-skeleton" />
-              <div className="skeleton constitution-xref-skeleton" />
-            </div>
+            <Skeleton lines={5} label="Loading the passages" />
           ) : loadError ? (
             <Notice tone="danger" live="alert">
                 These comparison passages could not be loaded. Try this topic

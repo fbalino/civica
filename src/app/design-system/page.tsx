@@ -20,6 +20,9 @@ import "@/app/styles/routes/design-system.css";
 import "@/app/styles/routes/factbook.css";
 import "@/components/factbook/legislature.css";
 
+/** Its examples run the real resolver, whose module can reach the database. */
+export const revalidate = 2592000;
+
 const STACKING_LAYERS = [
   { token: "--z-base", purpose: "Document content and local artwork" },
   { token: "--z-rule", purpose: "Local rules and anchored controls" },

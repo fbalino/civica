@@ -83,7 +83,7 @@ test.describe("rankings (/rankings)", () => {
     page,
   }) => {
     await page.goto("/rankings");
-    await expect(page.getByRole("cell").filter({ hasText: "India" }).first()).toBeVisible();
+    await expect(page.getByRole("rowheader").filter({ hasText: "India" }).first()).toBeVisible();
     // The rankings table renders one flag per row next to the visible
     // country name; none should surface as a separately-named image.
     await expect(page.getByRole("img", { name: /^Flag/i })).toHaveCount(0);

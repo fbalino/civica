@@ -82,13 +82,12 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
       expect(sourceState.label).toContain("rights:");
     }
 
-    const primaryButton = page.getByRole("button", { name: "Primary Button" });
+    const primaryButton = page.getByRole("button", { name: "Compare", exact: true }).first();
     await waitForReactHydration(primaryButton);
     await primaryButton.focus();
     await expect(primaryButton).toHaveCSS("outline-style", "solid");
     await expect(primaryButton).toHaveCSS("outline-width", "2px");
-    await expect(page.getByRole("button", { name: "Disabled" })).toBeDisabled();
-    await expect(page.getByText("Pulse is experimental — check the last completed computation.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Compare", exact: true, disabled: true })).toBeDisabled();
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 

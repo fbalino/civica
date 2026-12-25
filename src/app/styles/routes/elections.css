@@ -17,39 +17,6 @@
   /* ============================================================
      Country Index — Atlas-style redesign
      ============================================================ */
-  .index-stats-row {
-    display: flex;
-    align-items: center;
-    gap: var(--s-6);
-    margin-bottom: var(--s-2);
-  }
-
-  .index-stat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-half);
-  }
-
-  .index-stat__value {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    color: var(--ink-1);
-    line-height: var(--lead-head);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .index-stat__label {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-2);
-  }
-
-  .index-stat-divider {
-    width: 1px;
-    height: 36px;
-    background: var(--rule-hair);
-  }
 
   .index-continent-header {
     display: flex;
@@ -158,19 +125,6 @@
 
   /* Responsive: index page */
   @media (max-width: 640px) {
-
-    .index-stats-row {
-      gap: var(--s-4);
-      flex-wrap: wrap;
-    }
-
-    .index-stat__value {
-      font-size: var(--text-22);
-    }
-
-    .index-stat-divider {
-      height: 28px;
-    }
 
     .index-continent-header {
       flex-direction: column;

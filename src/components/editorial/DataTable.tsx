@@ -23,7 +23,7 @@ export interface Column<Row> {
    * goes first, then 2. "Every column" above the table brings them back.
    */
   priority?: 1 | 2 | 3;
-  /** Which kind of absence an empty cell is. */
+  /** Which kind of absence an empty cell is, where that is known. Otherwise it says only "Not on record". */
   absent?: Exclude<DataValueStatus, "observed" | "disputed">;
 }
 
@@ -69,10 +69,10 @@ export function DataTable<Row>({ columns, rows, rowKey, sort, selected, narrow =
       key,
       selected: key === selected,
       cells: Object.fromEntries(
-        columns.map(({ id, cell, absent = "not_observed" }) => {
+        columns.map(({ id, cell, absent }) => {
           const content = cell(row);
           const empty = content === null || content === undefined || content === "" || content === false;
-          return [id, empty ? <DataValueState status={absent} /> : content];
+          return [id, empty ? <DataValueState status={absent ?? "missing"} label={absent ? undefined : "Not on record"} /> : content];
         }),
       ),
       values: columns.map(({ sortValue }) => sortValue?.(row) ?? null),

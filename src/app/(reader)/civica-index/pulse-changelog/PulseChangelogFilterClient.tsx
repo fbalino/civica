@@ -1,5 +1,6 @@
 "use client";
 
+import { startTransition, useOptimistic } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { PulseEventDetailCard } from "@/components/pulse/PulseEventDetailCard";
 import {
@@ -39,17 +40,19 @@ export function PulseChangelogFilterClient({
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const selectedCountry = query.country;
-  const selectedDimension = query.dimension;
-  const selectedSeverity = query.severity;
+  // The controls hold what was just chosen while the server fetches its events.
+  const [chosen, setChosen] = useOptimistic(query);
 
   function navigate(next: Partial<PulseChangelogPageQuery>) {
     const nextQuery: PulseChangelogPageQuery = {
-      ...query,
+      ...chosen,
       ...next,
       page: next.page ?? 1,
     };
-    router.push(`${pathname}${pulseChangelogSearch(nextQuery)}`);
+    startTransition(() => {
+      setChosen(nextQuery);
+      router.push(`${pathname}${pulseChangelogSearch(nextQuery)}`);
+    });
   }
 
   return (
@@ -57,25 +60,25 @@ export function PulseChangelogFilterClient({
       <Filters label="Filter events">
         <Select
           label="Country"
-          value={selectedCountry ?? ""}
+          value={chosen.country ?? ""}
           options={[{ value: "", label: "All countries" }, ...countries.map(({ slug, name }) => ({ value: slug, label: name }))]}
           onValueChange={(country) => navigate({ country: country || undefined })}
         />
         <Select
           label="Dimension"
-          value={selectedDimension ?? ""}
+          value={chosen.dimension ?? ""}
           options={[{ value: "", label: "All dimensions" }, ...PULSE_DIMENSIONS.map((id) => ({ value: id, label: DIMENSION_LABELS[id] }))]}
           onValueChange={(dimension) => navigate({ dimension: (dimension || undefined) as (typeof PULSE_DIMENSIONS)[number] | undefined })}
         />
         <Select
           label="Severity"
-          value={selectedSeverity ?? ""}
+          value={chosen.severity ?? ""}
           options={[{ value: "", label: "Any severity" }, ...Object.entries(SEVERITY_TIER_LABELS).map(([value, label]) => ({ value, label }))]}
           onValueChange={(severity) => navigate({ severity: severity || undefined })}
         />
         <Checkbox
           label="Show review outcomes"
-          checked={query.showReview}
+          checked={chosen.showReview}
           onChange={(event) => navigate({ showReview: event.target.checked })}
         />
       </Filters>

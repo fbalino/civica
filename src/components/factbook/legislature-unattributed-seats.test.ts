@@ -1,3 +1,4 @@
+import "@/components/charts/ignore-css";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";

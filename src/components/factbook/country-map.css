@@ -51,6 +51,7 @@
     position: relative;
     flex: 1;
     min-height: 0;
+    height: calc(100% - var(--s-10));
   }
 
   .map-explorer-foot {

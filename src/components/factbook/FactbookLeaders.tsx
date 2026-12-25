@@ -28,6 +28,7 @@ import "./leaders.css";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Tag } from "@/components/editorial/Tag";
 import { Notice, Note } from "@/components/editorial/Notice";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 
 /*
  * FactbookLeaders — the Leaders section of the Civica Data tab.
@@ -306,28 +307,15 @@ export async function FactbookLeaders({
   return (
     <div className="lead">
       {/* Stat strip — the at-a-glance summary of who currently governs. */}
-      <div className="lead-stats">
-        <div className="lead-stat">
-          <p className="lead-stat-k">Current officeholders</p>
-          <p className="lead-stat-v">{distinctOfficeholders}</p>
-          <p className="lead-stat-sub">tracked by Civica</p>
-        </div>
-        <div className="lead-stat">
-          <p className="lead-stat-k">Principal offices</p>
-          <p className="lead-stat-v">{principalCount}</p>
-          <p className="lead-stat-sub">
-            {dualHolders.length > 0 ? "head of state & government" : "head of state / government"}
-          </p>
-        </div>
-        <div className="lead-stat">
-          <p className="lead-stat-k">Longest serving</p>
-          <p className="lead-stat-v">
-            {longest ? longest.years : "—"}
-            {longest ? <span className="lead-stat-unit"> yrs</span> : null}
-          </p>
-          <p className="lead-stat-sub">{longest ? longest.name : "date unknown"}</p>
-        </div>
-      </div>
+      <StatPairs>
+        <StatPair label="Current officeholders" value={distinctOfficeholders} note="tracked by Civica" />
+        <StatPair
+          label="Principal offices"
+          value={principalCount}
+          note={dualHolders.length > 0 ? "head of state & government" : "head of state / government"}
+        />
+        <StatPair label="Longest serving" value={longest ? `${longest.years} yrs` : null} absence="Date unknown" note={longest?.name} />
+      </StatPairs>
 
       {/* Principal leadership cards. */}
       {principals.length > 0 && (

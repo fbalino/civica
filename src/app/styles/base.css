@@ -11,6 +11,9 @@ html {
      sidebars, constitution outline), which this rule does not affect. */
   scroll-behavior: auto;
   scrollbar-gutter: stable;
+  /* Checkboxes, radios, select menus, and scrollbars drawn by the browser
+     follow the theme the reader chose. */
+  color-scheme: light;
   /* One clearance for everything the browser scrolls to: `#anchors` and items
      reached with Tab or Shift+Tab stop below the strip a page docks at the
      top. Do not add an offset to an element's own `scroll-margin-top`; the two
@@ -22,6 +25,10 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* Pages with a strip docked at the top edge: one line, always this high. */

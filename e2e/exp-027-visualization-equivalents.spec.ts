@@ -29,10 +29,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
       }),
     ).toHaveAttribute("href", "/downloads/civica-atlas-2026-07-11.json.gz");
 
-    const tableToggle = disclosure.getByText(
-      "Show every mapped country and its value in this layer",
-      { exact: true },
-    );
+    const tableToggle = disclosure.locator("summary", { hasText: "Show every mapped country and its value in this layer" });
     await tableToggle.focus();
     await page.keyboard.press("Enter");
     await expect(
@@ -122,7 +119,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     });
     await legislature.scrollIntoViewIfNeeded();
     await expect(legislature).toContainText("neither implies zero seats");
-    await legislature.getByText("Show legislature composition table", { exact: true }).press("Enter");
+    await legislature.locator("summary", { hasText: "Show legislature composition table" }).press("Enter");
     await expect(
       legislature.getByRole("table", {
         name: "France legislature composition data table",
@@ -138,7 +135,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
         name: "Download officeholder rows, current and former, as JSON",
       }),
     ).toHaveAttribute("href", "/api/countries/france/leaders");
-    await tenure.getByText("Show tenure timeline table", { exact: true }).press("Enter");
+    await tenure.locator("summary", { hasText: "Show tenure timeline table" }).press("Enter");
     await expect(
       tenure.getByRole("table", {
         name: "France current-officeholder tenure data table",
@@ -171,9 +168,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
       disclosure.getByRole("link", { name: "Download France CSV" }),
     ).toHaveAttribute("href", /indicator=rl\.est/);
 
-    const tableToggle = disclosure.getByText("Show source-native observation table", {
-      exact: true,
-    });
+    const tableToggle = disclosure.locator("summary", { hasText: "Show source-native observation table" });
     await tableToggle.focus();
     await page.keyboard.press("Enter");
     await expect(

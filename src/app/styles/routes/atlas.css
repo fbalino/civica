@@ -466,40 +466,6 @@
     filter: invert(1) hue-rotate(180deg) brightness(1.04);
   }
 
-  .v2-country-card__stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: var(--s-4) var(--s-3);
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  .v2-country-card__stat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
-    min-width: 0;
-  }
-
-  .v2-country-card__stat-label {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    line-height: var(--lead-head);
-  }
-
-  .v2-country-card__stat-value {
-    font-size: var(--text-16);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    line-height: var(--lead-head);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .v2-country-card__stat-year {
-    font-weight: var(--weight-text);
-    color: var(--ink-3);
-  }
-
   /* ===== COMPARE BANNER ===== */
   .atlas-compare-banner {
     position: absolute;

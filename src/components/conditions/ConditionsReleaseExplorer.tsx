@@ -16,6 +16,7 @@ import {
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { Tag } from "@/components/editorial/Tag";
 import { Note, EmptyState } from "@/components/editorial/Notice";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
 
 const DIMENSION_LABEL: Record<string, string> = {
   human_development: "Human development",
@@ -185,19 +186,12 @@ export function ConditionsReleaseExplorer({
         <EmptyState title="No versioned Conditions release is currently available." />
       ) : (
         <>
-          <section className="conditions-release-summary" aria-label="Selected Conditions release">
-            <div className="conditions-release-stat">
-              <span>Release</span>
-              <strong>{release.release.releaseId}</strong>
-            </div>
-            <div className="conditions-release-stat">
-              <span>Method</span>
-              <strong>{release.release.methodologyVersion}</strong>
-            </div>
-            <div className="conditions-release-stat">
-              <span>Manifest</span>
-              <strong>{release.release.manifestSha256.slice(0, 12)}</strong>
-            </div>
+          <section className="editorial-section" aria-label="Selected Conditions release">
+            <StatPairs>
+              <StatPair label="Release" value={release.release.releaseId} />
+              <StatPair label="Method" value={release.release.methodologyVersion} />
+              <StatPair label="Manifest" value={release.release.manifestSha256.slice(0, 12)} />
+            </StatPairs>
           </section>
 
           <section className="editorial-section" aria-labelledby="conditions-coverage-title">
