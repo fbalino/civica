@@ -106,9 +106,6 @@ export default async function PulseChangelogPage({
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell) — matches the
-          government-types explorer hero exactly (same eyebrow pattern, same
-          shell width). */}
       <PageHeader
         titleId="pulse-changelog-hero-title"
         title={

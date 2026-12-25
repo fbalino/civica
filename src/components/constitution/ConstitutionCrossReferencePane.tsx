@@ -333,7 +333,7 @@ function leadingHeadingText(html: string): string | null {
 
 /**
  * True when the excerpt HTML begins with a heading whose text matches the
- * article label — in which case the small-caps eyebrow is a DUPLICATE of the
+ * article label — in which case the small label is a DUPLICATE of the
  * excerpt's own heading and should be suppressed (we keep the excerpt heading).
  * Matches when either normalized string starts with the other (handles minor
  * trailing differences).
@@ -384,7 +384,7 @@ function ExcerptCard({
       <div className="constitution-xref-card-body">
         {entry.excerpts.map((ex, i) => {
           // Dedupe: when the excerpt's own leading heading repeats the article
-          // label, keep the excerpt heading and suppress the small-caps eyebrow
+          // label, keep the excerpt heading and suppress the small label
           // so the card doesn't show the title twice.
           const showLabel =
             !!ex.articleLabel &&

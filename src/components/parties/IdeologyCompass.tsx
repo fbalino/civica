@@ -28,7 +28,7 @@
  *   • hairline 1px ink axes through the centre, NO decorative shadows;
  *   • all fills/strokes from `var(--*)` design tokens (party brand colours are
  *     runtime source data, not hardcoded literals);
- *   • Archivo labels; quadrant captions are muted uppercase small-caps;
+ *   • quadrant captions are muted;
  *   • EVERY coordinate rounded to 2 decimals so SSR (Node) and the browser
  *     serialise byte-identical attributes (the hydration rule).
  */

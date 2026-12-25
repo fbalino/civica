@@ -84,7 +84,7 @@
   /* ── Left nav ─────────────────────────────────────────────────────────────── */
   .admin-nav {
     position: sticky;
-    top: calc(var(--bar) + var(--s-4));
+    top: var(--s-4);
     align-self: start;
     min-width: 0;
   }
@@ -877,7 +877,7 @@
 
   .coding-sticky-form {
     position: sticky;
-    top: calc(var(--bar) + var(--s-4));
+    top: var(--s-4);
   }
 
   .coding-evidence-card {

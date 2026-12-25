@@ -2,7 +2,7 @@
  * CLM-014 — pure, DB-free contract checks for the editorial-illustration
  * (AI-assisted country/territory engraving) disclosure across three
  * surfaces: the canonical `/licensing#imagery` policy, the short About
- * pointer, and the always-on country-page caption disclosure.
+ * pointer, and the caption of every plate.
  *
  * Every function here takes plain strings (already-read file contents) and
  * returns a list of issues — no filesystem access. `scripts/validate-
@@ -22,9 +22,7 @@
 export type DisclosureSurface =
   | "licensing-imagery"
   | "about-pointer"
-  | "country-caption"
-  | "page-hero-disclosure"
-  | "caption-styling";
+  | "plate";
 
 export interface DisclosureIssue {
   surface: DisclosureSurface;
@@ -423,180 +421,43 @@ export function checkAboutImageryPointer(paragraphText: string | null): Disclosu
 }
 
 // ---------------------------------------------------------------------------
-// Country-caption always-on disclosure
+// The plate: the one component that shows art
 // ---------------------------------------------------------------------------
 
 /**
- * Validates the country/territory hero caption component: the disclosure
- * ("Editorial engraving" label + "AI-assisted illustration" link to
- * /licensing#imagery) must render whenever an engraving image exists, even
- * when the landmark caption text is missing — never gated on the caption.
+ * Checks `<Plate>`: the picture and its caption share a <figure>, the
+ * disclosure is always in the caption, whether or not the picture has a
+ * description, and the drawing itself stays decorative so it is announced once.
  */
-const GUARD_LOOKBACK_CHARS = 500;
+export function checkPlateDisclosure(componentSource: string): DisclosureIssue[] {
+  const issue = (ruleId: string, description: string): DisclosureIssue => ({ surface: "plate", ruleId, description });
+  const figure = /<figure[\s\S]*<\/figure>/.exec(componentSource)?.[0] ?? "";
+  const caption = /<figcaption[\s\S]*<\/figcaption>/.exec(figure)?.[0];
+  if (!caption) return [issue("missing-caption-block", "The picture and its <figcaption> must share a <figure>.")];
 
-export function checkCountryCaptionDisclosure(componentSource: string): DisclosureIssue[] {
   const issues: DisclosureIssue[] = [];
-
-  const figcaptionIndex = componentSource.indexOf("<figcaption");
-  if (figcaptionIndex === -1) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "missing-caption-block",
-      description: "No <figcaption> disclosure block found in the country header component.",
-    });
-    return issues;
+  // What is left once every `{...}` block is gone is always shown.
+  let always = caption;
+  for (let previous = ""; previous !== always; ) {
+    previous = always;
+    always = always.replace(/\{[^{}]*\}/g, " ");
   }
-
-  // Bounded lookback rather than full brace-balancing: real components gate
-  // the figcaption on the immediately preceding `{engravingSrc && (`, only a
-  // few dozen chars back, so a short window can't accidentally cross into an
-  // unrelated earlier JSX block yet is enough to see the real guard.
-  const guardText = componentSource.slice(
-    Math.max(0, figcaptionIndex - GUARD_LOOKBACK_CHARS),
-    figcaptionIndex,
-  );
-  if (/heroCaption/.test(guardText)) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "caption-gated-on-landmark-name",
-      description:
-        "The disclosure figcaption must render whenever engravingSrc exists, not only when heroCaption is also present.",
-      match: guardText.trim(),
-    });
+  if (!/Editorial/.test(always)) {
+    issues.push(issue("missing-editorial-label", 'The caption must always call the picture "Editorial".'));
   }
-  if (!/engravingSrc/.test(guardText)) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "caption-not-gated-on-engraving",
-      description: "The disclosure figcaption must be gated on engravingSrc so it only renders when an engraving exists.",
-      match: guardText.trim(),
-    });
+  if (!/<(?:Link|a)\b[^>]*href=["']\/licensing#imagery["'][^>]*>\s*AI-assisted, non-documentary\s*<\/(?:Link|a)>/.test(always)) {
+    issues.push(
+      issue("missing-ai-assisted-link", 'The caption must always link "AI-assisted, non-documentary" to /licensing#imagery.'),
+    );
   }
-
-  // Scope the rest of the checks to the figcaption element itself.
-  const figcaptionEnd = componentSource.indexOf("</figcaption>", figcaptionIndex);
-  const figcaptionSource =
-    figcaptionEnd >= 0
-      ? componentSource.slice(figcaptionIndex, figcaptionEnd + "</figcaption>".length)
-      : componentSource.slice(figcaptionIndex);
-
-  const figureStart = componentSource.lastIndexOf("<figure", figcaptionIndex);
-  const figureEnd = componentSource.indexOf("</figure>", figcaptionIndex);
-  if (figureStart === -1 || figureEnd === -1 || figureEnd < figcaptionEnd) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "invalid-figcaption-parent",
-      description: "The engraving image and figcaption must share a semantic <figure> parent.",
-    });
-  }
-
-  if (!/Editorial engraving/i.test(figcaptionSource)) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "missing-editorial-engraving-label",
-      description: 'The disclosure must carry the "Editorial engraving" label.',
-    });
-  }
-
-  const linkPattern = /<(?:Link|a)\b[^>]*href=["']\/licensing#imagery["'][^>]*>\s*AI-assisted illustration\s*<\/(?:Link|a)>/i;
-  if (!linkPattern.test(figcaptionSource)) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "missing-ai-assisted-illustration-link",
-      description: 'The disclosure must carry a visible link reading "AI-assisted illustration" to /licensing#imagery.',
-    });
-  }
-
-  if (!/aria-label=["'][^"']*non-documentary[^"']*["']/i.test(figcaptionSource)) {
-    issues.push({
-      surface: "country-caption",
-      ruleId: "missing-non-documentary-accessible-name",
-      description: "The country/territory imagery link must identify the art as non-documentary to screen readers.",
-    });
-  }
-
-  return issues;
-}
-
-export function checkPageHeroDisclosure(componentSource: string): DisclosureIssue[] {
-  const issues: DisclosureIssue[] = [];
-  if (!/engraving\s*\?\s*\([\s\S]*?page-hero-art-disclosure/.test(componentSource)) {
-    issues.push({
-      surface: "page-hero-disclosure",
-      ruleId: "page-disclosure-not-gated-on-art",
-      description: "PageHero must render its art disclosure whenever an engraving is supplied.",
-    });
-  }
-  if (!/Editorial illustration/.test(componentSource) || !/AI-assisted, non-documentary/.test(componentSource)) {
-    issues.push({
-      surface: "page-hero-disclosure",
-      ruleId: "missing-page-art-language",
-      description: "PageHero must visibly identify engraving art as AI-assisted and non-documentary.",
-    });
-  }
-  if (!/href=["']\/licensing#imagery["']/.test(componentSource)) {
-    issues.push({
-      surface: "page-hero-disclosure",
-      ruleId: "missing-page-art-policy-link",
-      description: "PageHero art disclosure must link to /licensing#imagery.",
-    });
-  }
-  if (!/alt=["']["'][\s\S]{0,80}aria-hidden=["']true["']/.test(componentSource)) {
-    issues.push({
-      surface: "page-hero-disclosure",
-      ruleId: "page-art-not-decorative",
-      description: "The background art must stay decorative so its disclosure is announced once.",
-    });
+  if (!/<ThemedDecorativeImage\b/.test(figure)) {
+    issues.push(issue("art-not-decorative", "The drawing must stay decorative, so the caption is its only announcement."));
   }
   return issues;
 }
 
-/**
- * Validates that the tokenized caption-link class has real interactive
- * styling: clickable despite sitting inside a decorative (pointer-events:
- * none) caption overlay, plus visible hover and focus states.
- */
-export function checkCaptionLinkStyling(cssText: string, className: string): DisclosureIssue[] {
-  const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const blockPattern = new RegExp(`\\.${escaped}\\s*\\{([^}]*)\\}`);
-  const blockMatch = blockPattern.exec(cssText);
-
-  if (!blockMatch) {
-    return [
-      {
-        surface: "caption-styling",
-        ruleId: "missing-caption-link-class",
-        description: `No .${className} rule block found in the stylesheet.`,
-      },
-    ];
-  }
-
-  const issues: DisclosureIssue[] = [];
-  if (!/pointer-events\s*:\s*auto/i.test(blockMatch[1])) {
-    issues.push({
-      surface: "caption-styling",
-      ruleId: "missing-pointer-events-fix",
-      description: `.${className} must set pointer-events: auto to stay clickable inside the decorative (pointer-events: none) caption overlay.`,
-    });
-  }
-
-  const hoverPattern = new RegExp(`\\.${escaped}:hover\\s*\\{[^}]*\\}`);
-  if (!hoverPattern.test(cssText)) {
-    issues.push({
-      surface: "caption-styling",
-      ruleId: "missing-hover-state",
-      description: `.${className}:hover must define a real hover state.`,
-    });
-  }
-
-  const focusPattern = new RegExp(`\\.${escaped}:focus(-visible)?\\s*\\{[^}]*\\}`);
-  if (!focusPattern.test(cssText)) {
-    issues.push({
-      surface: "caption-styling",
-      ruleId: "missing-focus-state",
-      description: `.${className}:focus(-visible) must define a real focus state.`,
-    });
-  }
-
-  return issues;
+/** Checks a component that shows art: it must do so through `<Plate>`. */
+export function checkUsesPlate(componentSource: string): DisclosureIssue[] {
+  if (/<Plate\b/.test(componentSource) && !/<ThemedDecorativeImage\b|<img[^>]*engraving/i.test(componentSource)) return [];
+  return [{ surface: "plate", ruleId: "art-outside-plate", description: "Art must be shown through <Plate>, which discloses it." }];
 }

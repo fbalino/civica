@@ -1,129 +1,64 @@
 /**
  * Design-system composition guard.
  *
- * Token scanning cannot detect a hand-built hero, a fifth page width, CSS
- * multi-column reading-order drift, or a row header that sits above the table
+ * Token scanning cannot detect a hand-built page heading, a second page width,
+ * CSS multi-column reading-order drift, or a row header that sits above the table
  * hover surface. These source-level contracts keep those known failure modes
  * mechanical while visual baselines remain an explicit human-review gate.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 function source(path: string): string {
   return readFileSync(path, "utf8");
 }
 
-test("four canonical outer widths and named structural tracks drive layouts", () => {
+test("one page width and one margin line every shell up", () => {
   const tokens = source("src/app/styles/tokens.css");
   const shells = source("src/app/styles/shells.css");
-  const constitution = source("src/app/styles/routes/constitution.css");
-  const article = source("src/app/styles/routes/record-article.css");
+  const chrome = source("src/app/styles/chrome.css");
   const country = source("src/app/styles/routes/country.css");
   const civicaData = source("src/app/styles/routes/civica-data.css");
 
-  const expectedOuterWidths = [
-    ["--width-text", "760px"],
-    ["--page", "960px"],
-    ["--page", "1200px"],
-    ["--page", "1280px"],
-  ] as const;
-  const declaredOuterWidthTokens = [
-    ...tokens.matchAll(
-      /^\s*(--width-(?:page-[a-z-]+|reference-content))\s*:/gm,
-    ),
-  ].map((match) => match[1]);
-  assert.deepEqual(
-    declaredOuterWidthTokens.sort(),
-    expectedOuterWidths.map(([token]) => token).sort(),
-    "outer page widths must remain the exact four canonical roles",
-  );
-  for (const [token, value] of expectedOuterWidths) {
-    assert.match(
-      tokens,
-      new RegExp(`${token}:\\s*${value};`),
-      `${token} must retain its canonical value`,
-    );
+  assert.match(tokens, /--page:\s*90rem;/);
+  const onTheGrid: [css: string, selector: string][] = [
+    [shells, ".methodology-layout"],
+    [shells, ".page-header"],
+    [shells, ".section-nav__track"],
+    [chrome, ".site-header__bar"],
+    [chrome, ".site-footer__inner"],
+    [country, ".masthead"],
+    [country, ".factbook-body"],
+    [civicaData, ".civica-data-body"],
+  ];
+  for (const [css, selector] of onTheGrid) {
+    const rule = new RegExp(`${selector.replaceAll(".", "\\.")} \\{([^}]*max-width[^}]*)\\}`).exec(css)?.[1] ?? "";
+    assert.match(rule, /max-width:\s*var\(--page\)/, `${selector} takes the page width`);
+    assert.match(rule, /padding[^;]*var\(--margin\)/, `${selector} takes the page margin`);
   }
-
-  for (const token of [
-    "--page",
-    "--rail",
-    "--width-text",
-    "--rail-compact",
-    "--rail",
-    "--context",
-    "--rail",
-    "--context",
-    "--rail-compact",
-    "--width-text",
-  ]) {
-    assert.match(tokens, new RegExp(`${token}:`), `${token} is not defined`);
-  }
-
-  assert.match(
-    shells,
-    /\.editorial-page\s*\{[^}]*max-width:\s*var\(--width-text\)/,
-  );
-  assert.match(
-    shells,
-    /\.editorial-page--wide\s*\{[^}]*max-width:\s*var\(--page\)/,
-  );
-  assert.match(
-    shells,
-    /\.editorial-page--full\s*\{[^}]*max-width:\s*var\(--page\)/,
-  );
-  assert.match(
-    shells,
-    /\.editorial-page--reference\s*\{[^}]*max-width:\s*var\(--page\)/,
-  );
-  assert.match(
-    shells,
-    /\.methodology-layout\s*\{[^}]*grid-template-columns:\s*var\(--rail\)/,
-  );
-  assert.match(
-    shells,
-    /\.methodology-content\s*\{[^}]*max-width:\s*var\(--width-text\)/,
-  );
-  assert.match(
-    constitution,
-    /\.constitution-explorer\s*\{[^}]*var\(--context\)/,
-  );
-  assert.match(
-    constitution,
-    /\.constitution-reader-layout\s*\{[^}]*var\(--rail\)/,
-  );
-  assert.match(
-    article,
-    /\.post-body-grid\s*\{[^}]*var\(--rail-compact\)[^}]*var\(--width-text\)/,
-  );
 
   for (const css of [country, civicaData]) {
-    assert.match(
-      css,
-      /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/,
-      "country tabs must share the country navigation track",
-    );
+    assert.match(css, /grid-template-columns:\s*var\(--rail\)\s*minmax\(0,\s*1fr\)/, "country tabs share one rail");
     assert.match(
       css,
       /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--rail-compact\)\s*minmax\(0,\s*1fr\)/,
-      "country tabs must share the compact tablet navigation track",
+      "country tabs share the compact rail",
     );
   }
-  assert.match(country, /var\(--context\)/);
 });
 
-test("country landing composes PageHero and keeps its approved centered variant", () => {
-  const almanac = source("src/components/factbook/FactbookAlmanac.tsx");
-  const shells = source("src/app/styles/shells.css");
+test("pages open with PageHeader, and art appears only on a plate", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".tsx"))
+    .map((file) => [file, source(`src/${file}`)] as const);
+  assert.ok(files.filter(([, text]) => /<PageHeader\b/.test(text)).length >= 12);
 
-  assert.match(almanac, /import \{ PageHero \}/);
-  assert.match(almanac, /<PageHero[\s\S]*className="factbook-landing-hero--centered"/);
-  assert.doesNotMatch(almanac, /<section[^>]+factbook-landing-hero/);
-  assert.match(
-    shells,
-    /\.factbook-landing-hero--centered \.factbook-hero-inner\s*\{[^}]*text-align:\s*center/,
-  );
+  // Every use of the drawn art goes through the component that discloses it.
+  const disclosed = new Set(["components/Plate.tsx", "components/ThemedDecorativeImage.tsx", "components/home/CountryCard.tsx", "components/home/HomeGrid.tsx"]);
+  const elsewhere = files.filter(([file, text]) => /<ThemedDecorativeImage\b/.test(text) && !disclosed.has(file)).map(([file]) => file);
+  assert.deepEqual(elsewhere, []);
+  assert.match(source("src/components/factbook/FactbookHeaderStrip.tsx"), /<Plate\b/);
 });
 
 test("country directory is sequential and does not use CSS multi-column flow", () => {

@@ -16,7 +16,6 @@ export interface CountryDirectoryEntry {
 interface CountryDirectoryProps {
   countries: ReadonlyArray<CountryDirectoryEntry>;
   hrefPrefix: string;
-  animated?: boolean;
 }
 
 /**
@@ -43,7 +42,6 @@ function indexLetter(name: string): string {
 export function CountryDirectory({
   countries,
   hrefPrefix,
-  animated = false,
 }: CountryDirectoryProps) {
   const byLetter = new Map<string, CountryDirectoryEntry[]>();
   for (const country of [...countries].sort((a, b) =>
@@ -107,11 +105,5 @@ export function CountryDirectory({
     </section>
   ));
 
-  return animated ? (
-    <div className="country-directory">
-      {rows}
-    </div>
-  ) : (
-    <div className="country-directory">{rows}</div>
-  );
+  return <div className="country-directory">{rows}</div>;
 }

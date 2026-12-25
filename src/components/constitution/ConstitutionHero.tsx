@@ -9,9 +9,9 @@ import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 /**
  * ConstitutionHero — the /constitution landing hero, built on the canonical
- * <PageHero> shell (eyebrow → serif title → dek → canonical typeahead). This
+ * <PageHeader>. This
  * stays a thin client wrapper only because the typeahead routes to
- * the reader page via an inline `hrefForCountry` callback; PageHero
+ * the reader page via an inline `hrefForCountry` callback; PageHeader
  * itself is the shared shell that every browse/landing page uses.
  */
 export function ConstitutionHero({

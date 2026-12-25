@@ -50,17 +50,17 @@ test("similar names never borrow another party's hue", () => {
   for (const [name, country] of borrowed) {
     assert.ok(
       UNASSIGNED_PARTY_COLORS.includes(color(name, country)),
-      `${name} (${country}) must be neutral`,
+      `${name} (${country}) must take a slot, not a brand colour`,
     );
   }
   assert.ok(UNASSIGNED_PARTY_COLORS.includes(color("Labour Party", null)));
   assert.ok(UNASSIGNED_PARTY_COLORS.includes(color(null, "GB")));
 });
 
-test("neutral tints vary by position and exist as theme tokens", () => {
+test("slots vary by position and exist as theme tokens", () => {
   assert.notEqual(color("A", "FR", null, 0), color("B", "FR", null, 1));
   const css = readFileSync("src/app/styles/tokens.css", "utf8");
   for (const token of UNASSIGNED_PARTY_COLORS) {
-    assert.ok(css.includes(`${token.slice(4, -1)}: color-mix(`), token);
+    assert.ok(css.includes(`${token.slice(4, -1)}: `), token);
   }
 });

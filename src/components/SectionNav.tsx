@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useActiveSection } from "@/hooks/useActiveSection";
 import { useHiddenEdges } from "@/hooks/useHiddenEdges";
+import { useLandedSection } from "@/hooks/useLandedSection";
 
 export interface SectionNavItem {
   id: string;
@@ -16,7 +16,7 @@ export interface SectionNavItem {
  */
 export function SectionNav({ items, label = "On this page" }: { items: readonly SectionNavItem[]; label?: string }) {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
-  const active = useActiveSection(ids);
+  const active = useLandedSection(ids);
   const trackRef = useRef<HTMLUListElement>(null);
   const { onScroll, attributes } = useHiddenEdges(trackRef);
 

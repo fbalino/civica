@@ -3,8 +3,8 @@
 import { useRef, type KeyboardEvent } from "react";
 
 /*
- * SegmentedControl (component spec v1 §5) — NEW.
- * Controlled toggle: a container "well" with a navy active segment.
+ * SegmentedControl.
+ * Controlled toggle: one choice of a few, the pressed one filled.
  * Token-only; all visual treatment lives in `.segmented*` (styles/primitives.css).
  */
 

@@ -80,12 +80,8 @@ export interface ReaderPerformanceFixture {
  *   chrome therefore prefetches through `IntentLink` (on hover, focus, or
  *   touch only), which keeps viewport prefetch to page-body links. The
  *   Record article measured 343,641 B of RSC on 2026-09-30 with that rule.
- * - `fontBytes` moved to per-fixture caps. The owner-approved 2026-07-26
- *   Newsreader/Archivo self-hosted faces have a hard floor of 222,104 bytes
- *   (both upright Latin subsets) that the original 200 kB cap predated.
- *   Each fixture cap sits less than one smallest-subset-file (~27 kB) above
- *   its exact measured payload, so loading any additional font file still
- *   fails the budget.
+ * - `fontBytes` is one cap for every page: Civica Grotesk is one file of
+ *   46,496 bytes, and loading any second font fails the budget (2026-12-25).
  */
 const SHARED_BUDGET = {
   rscBytes: 900_000,
@@ -104,7 +100,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
   {
     id: "home",
     path: "/",
-    description: "homepage shell, navigation, font preload, and editorial art",
+    description: "homepage shell, navigation, and font preload",
     readySelector: "main",
     interaction: "explore-menu",
     requiresFixtureDatabase: false,
@@ -117,7 +113,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
       // Measured 1,521,309 B with the database-backed featured grid
       // (2026-08-17); the prior 1.5 MB cap predated home imagery growth.
       imageBytes: 1_600_000,
-      fontBytes: 240_000,
+      fontBytes: 50_000,
       requestCount: 120,
       serverResponseMs: 4_000,
       lcpMs: 4_000,
@@ -139,7 +135,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
       javascriptBytes: 1_300_000,
       cssBytes: 500_000,
       imageBytes: 2_500_000,
-      fontBytes: 240_000,
+      fontBytes: 50_000,
       requestCount: 105,
       serverResponseMs: 10_000,
       lcpMs: 10_000,
@@ -162,8 +158,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
       javascriptBytes: 3_000_000,
       cssBytes: 650_000,
       imageBytes: 3_800_000,
-      // Upright Latin floor plus Archivo italic (constitution body prose).
-      fontBytes: 340_000,
+      fontBytes: 50_000,
       requestCount: 125,
       serverResponseMs: 7_000,
       lcpMs: 7_000,
@@ -185,8 +180,7 @@ export const READER_PERFORMANCE_FIXTURES: readonly ReaderPerformanceFixture[] = 
       javascriptBytes: 1_200_000,
       cssBytes: 500_000,
       imageBytes: 3_000_000,
-      // Upright Latin floor plus both italic faces (long-form article prose).
-      fontBytes: 490_000,
+      fontBytes: 50_000,
       requestCount: 120,
       serverResponseMs: 4_000,
       lcpMs: 4_000,

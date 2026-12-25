@@ -45,7 +45,6 @@ export default async function PartiesPage() {
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell). */}
       <PageHeader
         titleId="parties-hero-title"
         title={

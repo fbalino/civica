@@ -6,7 +6,7 @@ import { join } from "node:path";
 /**
  * EXP-040 regression guard. `.editorial-section a` is a class+type selector,
  * so without an explicit `:not(.btn)` exclusion it once outspecified
- * `.btn--primary` and recolored button text to the accent. The primitives layer
+ * `.btn--primary` and recolored button text. The primitives layer
  * now wins regardless; the exclusion keeps the prose rules honest about what
  * they style. The token ratchet cannot catch this class of drift because every
  * value involved is a token; this source-level check can.
@@ -16,7 +16,7 @@ const css = readFileSync(join(process.cwd(), "src/app/styles/shells.css"), "utf8
 test("editorial prose anchor rules exclude .btn", () => {
   // Every `.editorial-section a…` selector must carry the :not(.btn) guard.
   const selectors = css.match(/\.editorial-section a[^{,]*(?=[,{])/g) ?? [];
-  assert.ok(selectors.length >= 2, "expected the prose anchor rules to exist");
+  assert.ok(selectors.length >= 1, "expected the prose anchor rules to exist");
   for (const selector of selectors) {
     assert.match(
       selector,

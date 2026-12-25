@@ -63,8 +63,7 @@
     max-width: 100%;
   }
 
-  /* Small qualifier label sitting under the dimension name. Archivo,
-   * small-caps eyebrow treatment — never monospace. Block-level flex so
+  /* Small qualifier label sitting under the dimension name. Block-level flex so
    * it drops onto its own line beneath the dimension name. */
   .pulse-dimension-limited-tag {
     display: flex;

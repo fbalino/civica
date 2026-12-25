@@ -103,14 +103,12 @@ function MastheadFact({
 }
 
 /** A square of the masthead that opens the maps or the photographs. */
-function GalleryTile({ label, count, noun, image, onOpen }: {
-  label: string;
+function GalleryTile({ count, noun, image, onOpen }: {
   count: number;
   noun: string;
   image: LightboxImage | undefined;
   onOpen: () => void;
 }) {
-  const plural = `${count} ${noun}${count === 1 ? "" : "s"}`;
   return (
     <button type="button" className="factbook-hero-box" disabled={count === 0} onClick={onOpen}>
       {image ? (
@@ -119,10 +117,7 @@ function GalleryTile({ label, count, noun, image, onOpen }: {
       ) : (
         <span className="factbook-hero-box-empty">No {noun}s yet</span>
       )}
-      <span className="label-strip">
-        {label}
-        {count > 0 ? <span className="factbook-hero-box-count"> {plural}</span> : null}
-      </span>
+      {count > 0 ? <span className="label-strip">{`${count} ${noun}${count === 1 ? "" : "s"}`}</span> : null}
     </button>
   );
 }
@@ -195,9 +190,9 @@ export function FactbookHeaderStrip({
             {bounds ? (
               <CountryMapTile bounds={bounds} countryName={countryName} mapboxAvailable={mapboxAvailable} />
             ) : (
-              <GalleryTile label="Map" noun="map" count={mapImages.length} image={mapImages[0]} onOpen={() => setGallery("map")} />
+              <GalleryTile noun="map" count={mapImages.length} image={mapImages[0]} onOpen={() => setGallery("map")} />
             )}
-            <GalleryTile label="Images" noun="photo" count={photos.length} image={photos[0]} onOpen={() => setGallery("photos")} />
+            <GalleryTile noun="photo" count={photos.length} image={photos[0]} onOpen={() => setGallery("photos")} />
           </div>
 
           <div className="masthead__facts">

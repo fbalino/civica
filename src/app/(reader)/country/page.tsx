@@ -8,7 +8,7 @@ import {
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/countries.css";
 
-// /country landing — a full-bleed engraving hero (homepage style) with a
+// /country landing — a page heading with a
 // centered typeahead + region quick-filter chips, over a dense alphabetical
 // "almanac" index of every country. All layout/styling lives in the
 // `.factbook-landing-*` classes in styles/shells.css.

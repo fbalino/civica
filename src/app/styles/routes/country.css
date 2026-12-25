@@ -181,10 +181,6 @@
     line-height: var(--lead-small);
   }
 
-  .factbook-hero-box-count {
-    color: var(--ink-3);
-  }
-
   .factbook-reconciliation-notice__nowrap {
     white-space: nowrap;
   }
@@ -237,9 +233,9 @@
   @media (min-width: 769px) {
     .factbook-sidebar {
       position: sticky;
-      top: calc(var(--bar) + var(--s-8));
+      top: calc(var(--docked-bar-height, 0px) + var(--s-4));
       align-self: start;
-      max-height: calc(100dvh - var(--bar) - var(--s-12));
+      max-height: calc(100dvh - var(--docked-bar-height, 0px) - var(--s-8));
       overflow-y: auto;
       /* Prevents long sidebar entries from forcing the column wider than
          the grid track and squeezing the main content below 0px on
@@ -305,7 +301,7 @@
 
   .factbook-rail {
     position: sticky;
-    top: calc(var(--bar) + var(--s-8));
+    top: calc(var(--docked-bar-height, 0px) + var(--s-4));
     align-self: start;
     display: flex;
     flex-direction: column;

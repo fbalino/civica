@@ -5,11 +5,8 @@
  * (the long-run indicator trend chart, and future multi-series widgets) reads
  * from here so a dimension's established color is consistent site-wide.
  *
- * Colors are design-system tokens ONLY (no hex): the four headline governance
- * dimensions inherit the established methodology-page palette
- * (src/app/(reader)/civica-index/methodology/page.tsx → DIMENSION_PRESENTATION);
- * the two remaining dimensions reuse existing tokens that are otherwise unused
- * in that palette, so all six stay visually distinct.
+ * Colors are design-system tokens ONLY (no hex): a dimension takes the
+ * colour of the publisher whose figures it uses, the same as everywhere else.
  *
  * The CI dimension bar breakdown also uses these fixed identity colors. Color
  * therefore means "which source dimension," never a qualitative judgment
@@ -26,7 +23,7 @@ export interface DimensionColorMeta {
 }
 
 export const DIMENSION_COLORS: Record<CIDimension, DimensionColorMeta> = {
-  // Headline governance dimensions — established methodology palette.
+  // Headline governance dimensions — each in its publisher's colour.
   democratic_quality: {
     label: "Democratic Quality",
     colorVar: "var(--publisher-vdem)",

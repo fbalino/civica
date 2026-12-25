@@ -28,7 +28,6 @@
     gap: var(--s-1);
   }
 
-  /* Canonical small-caps label: Archivo + uppercase + letter-spacing. */
   .corr-label {
     font-weight: var(--weight-head);
     font-size: var(--text-12);

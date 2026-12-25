@@ -64,7 +64,7 @@ test("EXP-024: document-level stacking uses named tokens instead of raw high z-i
 
 test("EXP-024: representative layers bind to their documented roles", () => {
   const requiredBindings = [
-    ["src/components/SiteHeader.tsx", "var(--z-sticky)"],
+    ["src/app/styles/chrome.css", "z-index: var(--z-sticky)"],
     ["src/components/editorial/SingleSelectMenu.tsx", "var(--z-popover)"],
     ["src/components/editorial/Tooltip.tsx", "editorial-tooltip"],
     ["src/components/factbook/FactbookLightbox.tsx", "var(--z-modal)"],

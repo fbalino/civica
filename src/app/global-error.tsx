@@ -41,15 +41,14 @@ export default function GlobalError({
           fontFamily: "var(--font, ui-sans-serif, system-ui, sans-serif)",
         }}
       >
-        <main style={{ maxWidth: "32rem", padding: "2rem", textAlign: "center" }}>
+        <main style={{ maxWidth: "32rem", padding: "2rem" }}>
           <h1
             style={{
-              fontFamily: "var(--font, Georgia, serif)",
               fontSize: "1.75rem",
               marginBottom: "0.5rem",
             }}
           >
-            Something went wrong.
+            Something went wrong
           </h1>
           <p style={{ lineHeight: "var(--lead-small)", opacity: 0.85 }}>
             This is a temporary error, not a missing page. Please try again.
@@ -61,7 +60,6 @@ export default function GlobalError({
             style={{
               marginTop: "1.25rem",
               padding: "0.6rem 1.25rem",
-              borderRadius: "var(--radius-mark)",
               border: "none",
               cursor: "pointer",
               background: "var(--ink-1, CanvasText)",

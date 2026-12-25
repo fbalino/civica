@@ -30,7 +30,7 @@ test("every tone and legacy variant renders classes only", () => {
   for (const [variant, tone] of cases) {
     const html = renderToStaticMarkup(Chip({ variant, children: "x" }));
     assert.equal(html, `<span class="ui-chip ui-chip--${tone}">x</span>`);
-    if (tone !== "neutral") {
+    if (["sage", "sand", "rose"].includes(tone)) {
       assert.match(css, new RegExp(`\\.ui-chip--${tone}\\b`), `${tone} is styled in primitives.css`);
     }
   }
@@ -55,10 +55,10 @@ test("medium size, custom class, and accessible props are forwarded", () => {
 test("BetaChip uses modifiers instead of style overrides", () => {
   assert.equal(
     renderToStaticMarkup(BetaChip({ inHeading: true })),
-    '<span class="ui-chip ui-chip--sand ui-chip--heading-inline">Beta</span>',
+    '<span class="ui-chip ui-chip--neutral ui-chip--heading-inline">Beta</span>',
   );
   assert.equal(
     renderToStaticMarkup(BetaChip({ className: "ui-chip--header-tag" })),
-    '<span class="ui-chip ui-chip--sand ui-chip--header-tag">Beta</span>',
+    '<span class="ui-chip ui-chip--neutral ui-chip--header-tag">Beta</span>',
   );
 });

@@ -12,7 +12,7 @@
  * CONSTRUCTION STYLE — follows the factbook hemicycle / EigenvalueChart:
  *   • server-renderable inline SVG, fluid `viewBox` scaling
  *   • hairline 1px ink axes, NO decorative shadows
- *   • Archivo tabular-nums axis labels (never monospace)
+ *   • tabular-nums axis labels (never monospace)
  *   • all fills/strokes from `var(--*)` design tokens
  *   • every coordinate rounded to 2 decimals (SSR/CSR hydration rule)
  *
@@ -369,7 +369,7 @@ export function IndicatorTrendChart({
         >
           <title id={svgTitleId}>{title}</title>
           <desc id={svgDescId}>{svgDescription}</desc>
-          {/* Horizontal gridlines + y-axis tick labels (Archivo tabular-nums). */}
+          {/* Horizontal gridlines + y-axis tick labels (tabular-nums). */}
           {Y_TICKS.map((t) => {
             const y = yAt(t);
             return (

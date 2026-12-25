@@ -5,7 +5,7 @@ import {
   CompareCountrySelector,
   type SelectedCountryCard,
 } from "./CompareCountrySelector";
-import { CompareSectionNav } from "./CompareSectionNav";
+import { SectionNav } from "@/components/SectionNav";
 import {
   CompareOverview,
   formatNumber,
@@ -39,6 +39,16 @@ import {
 } from "@/lib/compare/load-comparison";
 
 // Request-live: the compared countries are an open-ended query.
+const SECTIONS = [
+  { id: "overview", label: "Overview" },
+  { id: "governance-evidence", label: "Evidence" },
+  { id: "longitudinal", label: "History" },
+  { id: "conditions", label: "Conditions" },
+  { id: "chambers", label: "Chambers" },
+  { id: "elections", label: "Elections" },
+  { id: "international", label: "International" },
+];
+
 export const revalidate = 0;
 
 // Series colors resolve from the global roles in styles/tokens.css.
@@ -163,7 +173,6 @@ export default async function ComparePage({
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell). */}
       <PageHeader
         titleId="compare-hero-title"
         title={
@@ -285,9 +294,7 @@ function ComparisonSections({
 
   return (
     <>
-      <CompareSectionNav
-        countryLabels={selectedJurisdictions.map((country) => country.name)}
-      />
+      <SectionNav label="Compare sections" items={SECTIONS} />
 
       {unavailableSections.length > 0 ? (
         <Banner variant="warn">

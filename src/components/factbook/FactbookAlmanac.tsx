@@ -261,7 +261,6 @@ export function FactbookAlmanac({
 
   return (
     <div className="factbook-landing">
-      {/* ── Canonical full-bleed PageHero with centered browse composition ── */}
       <PageHeader
         titleId="factbook-hero-title"
         title="Every country and area, in full"
@@ -273,49 +272,37 @@ export function FactbookAlmanac({
         }
       >
         <CountrySearchCombobox
-            countries={searchOptions}
-            countryPathPrefix="/country"
-            placeholder="Search any country or area&hellip;"
-            ariaLabel="Search countries and areas"
-          />
-        <div className="chip-row" role="group" aria-label="Filter by region">
-            {REGIONS.map((r) => {
-              const active =
-                r.key === "all" ? regions.size === 0 : regions.has(r.key);
-              return (
-                <button
-                  key={r.key}
-                  type="button"
-                  className={[
-                    "editorial-chip",
-                    "factbook-region-chip",
-                    active ? "editorial-chip--active" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-pressed={active}
-                  onClick={() =>
-                    setRegions((prev) => {
-                      if (r.key === "all") return new Set();
-                      const next = new Set(prev);
-                      if (next.has(r.key)) next.delete(r.key);
-                      else next.add(r.key);
-                      return next;
-                    })
-                  }
-                >
-                  {r.label}
-                </button>
-              );
-            })}
-          </div>
-        {/* Advanced filters live WITH the region chips (owner direction):
-            dropdown pills right under the hero chips, selections as
-            removable pills. The almanac sub-line is the live match count. */}<AlmanacFilters
-          filters={filters}
-          onToggle={toggleFilter}
-          onClear={clearFilters}
+          countries={searchOptions}
+          countryPathPrefix="/country"
+          placeholder="Search any country or area&hellip;"
+          ariaLabel="Search countries and areas"
         />
+        <div className="chip-row" role="group" aria-label="Filter by region">
+          {REGIONS.map((r) => {
+            const active = r.key === "all" ? regions.size === 0 : regions.has(r.key);
+            return (
+              <button
+                key={r.key}
+                type="button"
+                className={`editorial-chip factbook-region-chip${active ? " editorial-chip--active" : ""}`}
+                aria-pressed={active}
+                onClick={() =>
+                  setRegions((prev) => {
+                    if (r.key === "all") return new Set();
+                    const next = new Set(prev);
+                    if (next.has(r.key)) next.delete(r.key);
+                    else next.add(r.key);
+                    return next;
+                  })
+                }
+              >
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
+        {/* The other filters live with the region chips (owner direction). */}
+        <AlmanacFilters filters={filters} onToggle={toggleFilter} onClear={clearFilters} />
       </PageHeader>
 
       {/* ── Almanac index ── */}
@@ -330,7 +317,6 @@ export function FactbookAlmanac({
               : `${inRegion.length} ${inRegion.length === 1 ? "entry" : "entries"} match your filters. Jump to a letter or pick from the list.`}
           </p>
         </div>
-
 
         <nav className="factbook-alpha-rail" aria-label="Jump to letter">
           {alphabet.map((letter) => {
@@ -369,11 +355,7 @@ export function FactbookAlmanac({
             <p className="factbook-almanac-empty">No countries in this region.</p>
           )
         ) : (
-          <CountryDirectory
-            countries={inRegion}
-            hrefPrefix="/country"
-            animated
-          />
+          <CountryDirectory countries={inRegion} hrefPrefix="/country" />
         )}
       </div>
     </div>

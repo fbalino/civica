@@ -4,10 +4,9 @@ import Link from "next/link";
 import { withOg } from "@/lib/og";
 import {
   getGlossaryGroups,
-  type GlossaryTag,
   type GlossarySeeAlso,
 } from "@/lib/data/glossary";
-import { GlossaryNav } from "./GlossaryNav";
+import { SectionNav } from "@/components/SectionNav";
 import { PageHeader } from "@/components/PageHeader";
 import { Chip } from "@/components/editorial/Pill";
 import "@/app/styles/routes/glossary.css";
@@ -39,12 +38,11 @@ function SeeAlsoLink({ link }: { link: GlossarySeeAlso }) {
 
 export default function GlossaryPage() {
   const groups = getGlossaryGroups();
-  const activeLetters = groups.map((g) => g.letter);
+  const letters = groups.map(({ letter }) => ({ id: `letter-${letter}`, label: letter }));
   const termCount = groups.reduce((sum, g) => sum + g.terms.length, 0);
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell). */}
       <PageHeader
         titleId="glossary-hero-title"
         display
@@ -59,7 +57,7 @@ export default function GlossaryPage() {
         }
       />
 
-      <GlossaryNav activeLetters={activeLetters} />
+      <SectionNav label="Alphabetical index" items={letters} />
 
       <div className="glossary-page">
         <div className="glossary-body">

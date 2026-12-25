@@ -54,9 +54,9 @@
 
   .constitution-explorer-right {
     position: sticky;
-    top: 72px;
+    top: calc(var(--docked-bar-height, 0px) + var(--s-4));
     align-self: start;
-    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - var(--docked-bar-height, 0px) - var(--s-8));
     overflow-y: auto;
     overscroll-behavior: contain;
     min-width: 0;
@@ -332,9 +332,9 @@
 
   .constitution-reader-nav {
     position: sticky;
-    top: 72px;
+    top: calc(var(--docked-bar-height, 0px) + var(--s-4));
     align-self: start;
-    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - var(--docked-bar-height, 0px) - var(--s-8));
     overflow-y: auto;
     overscroll-behavior: contain;
     min-width: 0;

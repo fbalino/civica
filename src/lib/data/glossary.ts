@@ -41,7 +41,7 @@ export interface GlossarySource {
 export interface GlossaryTerm {
   /** Stable kebab-case id used for the in-page anchor. */
   id: string;
-  /** Display name (serif). */
+  /** Display name. */
   term: string;
   /** 1–3 sentence definition, plain and precise, in our own words. */
   definition: string;
@@ -978,8 +978,3 @@ export function getGlossaryGroups(): GlossaryGroup[] {
     }))
     .sort((a, b) => a.letter.localeCompare(b.letter, "en"));
 }
-
-/** The 26 uppercase letters of the alphabet, for the A–Z index strip. */
-export const ALPHABET = Array.from({ length: 26 }, (_, i) =>
-  String.fromCharCode(65 + i)
-);

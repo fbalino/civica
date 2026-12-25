@@ -168,9 +168,6 @@ export default function ElectionsClient({
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell) with a centered
-          country typeahead — the same CountrySearchCombobox the /country landing
-          tab uses. Selecting a country narrows every list below client-side. */}
       <PageHeader
         /* PUBLIC_CLAIM: elections.qualified-corpus */
         titleId="elections-hero-title"

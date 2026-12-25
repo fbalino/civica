@@ -69,7 +69,6 @@
     "src/app/about/page.tsx": 39,
     "src/app/blog/[slug]/page.tsx": 9,
     "src/app/blog/page.tsx": 1,
-    "src/app/compare/CompareSectionNav.tsx": 1,
     "src/app/contact/ContactClient.tsx": 1,
     "src/app/design-system/page.tsx": 9,
     "src/app/elections/ElectionsClient.tsx": 1,

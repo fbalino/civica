@@ -6,53 +6,6 @@
     padding: 0 var(--margin);
   }
 
-  /* ── Sticky A–Z index strip ──────────────────────────────────── */
-  .glossary-azbar {
-    position: sticky;
-    top: 0;
-    z-index: var(--z-sticky);
-    background: var(--surface-page);
-    border-bottom: 1px solid var(--rule-hair);
-    margin-bottom: var(--s-2);
-  }
-
-  .glossary-azbar-inner {
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: var(--s-2) var(--margin);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-half);
-  }
-
-  .glossary-azbar a {
-    font-size: var(--text-13);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-    min-width: var(--s-8);
-    height: var(--s-10);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-  }
-
-  .glossary-azbar a:hover {
-    color: var(--ink-1);
-    text-decoration: none;
-    background: var(--surface-sunken);
-  }
-
-  .glossary-azbar a.is-active {
-    color: var(--surface-page);
-    background: var(--accent);
-  }
-
-  .glossary-azbar a.is-off {
-    color: color-mix(in oklab, var(--ink-3) 55%, transparent);
-    pointer-events: none;
-  }
-
   /* ── Glossary body ───────────────────────────────────────────── */
   .glossary-body {
     padding: var(--s-6) 0 var(--s-16);

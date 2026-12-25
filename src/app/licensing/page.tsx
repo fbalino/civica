@@ -63,7 +63,7 @@ export default function LicensingPage() {
       <section id="rights-manifest" className="editorial-section">
         <SectionHeader
           title="Source and export rights registry"
-          dek="Pending means the source stays out of public bulk downloads until its terms record is verified."
+          dek={`Pending means the source stays out of public bulk downloads until its terms record is verified. Registry version ${RIGHTS_MANIFEST_VERSION}.`}
         />
 
         <p>

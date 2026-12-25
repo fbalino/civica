@@ -64,7 +64,6 @@ export default async function ElectoralSystemsPage() {
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell). */}
       <PageHeader
         titleId="elsys-hero-title"
         title="How electoral systems work"

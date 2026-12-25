@@ -16,11 +16,10 @@
  *   2. The About page's imagery pointer — must link to /licensing#imagery,
  *      name the illustrations as AI-assisted, and stay a short pointer
  *      rather than duplicating the full policy.
- *   3. The country/territory hero caption component — the disclosure must
- *      render whenever an engraving image exists (never gated on the
- *      landmark caption text), carry the "Editorial engraving" label, and
- *      link "AI-assisted illustration" to /licensing#imagery with real
- *      hover/focus styling and a pointer-events fix.
+ *   3. `<Plate>`, the one component that shows art: its caption always calls
+ *      the picture editorial and links "AI-assisted, non-documentary" to
+ *      /licensing#imagery. The country masthead and the page heading must show
+ *      their art through it.
  *
  * This validator is intentionally decoupled from the UI slice that
  * implements the disclosure: it reads the real source files and reports
@@ -33,10 +32,9 @@ import path from "node:path";
 
 import {
   checkAboutImageryPointer,
-  checkCaptionLinkStyling,
-  checkCountryCaptionDisclosure,
   checkLicensingImagerySection,
-  checkPageHeroDisclosure,
+  checkPlateDisclosure,
+  checkUsesPlate,
   extractParagraphContaining,
   extractSectionById,
   type DisclosureIssue,
@@ -46,11 +44,9 @@ const ROOT = process.cwd();
 
 const LICENSING_PAGE = "src/app/licensing/page.tsx";
 const ABOUT_CONTENT = "content/about.md";
-const COUNTRY_CAPTION_COMPONENT = "src/components/factbook/FactbookHeaderStrip.tsx";
-const CAPTION_STYLESHEET = "src/app/styles/routes/country.css";
-const PAGE_HERO_COMPONENT = "src/components/PageHero.tsx";
+const PLATE_COMPONENT = "src/components/Plate.tsx";
+const PLATE_USERS = ["src/components/factbook/FactbookHeaderStrip.tsx", "src/components/PageHeader.tsx"];
 const ILLUSTRATION_MANIFEST = "src/lib/illustrations/illustration-manifest.generated.json";
-const CAPTION_LINK_CLASS = "factbook-hero-caption-link";
 const ABOUT_POINTER_NEEDLE = "/licensing#imagery";
 
 async function readFile(relativePath: string): Promise<string | null> {
@@ -74,13 +70,10 @@ function printIssues(label: string, issues: DisclosureIssue[]): void {
 }
 
 async function main(): Promise<void> {
-  const [licensingSource, aboutSource, captionComponentSource, captionStylesheet, pageHeroSource, manifestSource] =
+  const [licensingSource, aboutSource, manifestSource] =
     await Promise.all([
       readFile(LICENSING_PAGE),
       readFile(ABOUT_CONTENT),
-      readFile(COUNTRY_CAPTION_COMPONENT),
-      readFile(CAPTION_STYLESHEET),
-      readFile(PAGE_HERO_COMPONENT),
       readFile(ILLUSTRATION_MANIFEST),
     ]);
 
@@ -116,17 +109,16 @@ async function main(): Promise<void> {
     allIssues.push(...issues);
   }
 
-  if (pageHeroSource === null) {
-    const issue: DisclosureIssue = {
-      surface: "page-hero-disclosure",
-      ruleId: "missing-page-hero-component",
-      description: `${PAGE_HERO_COMPONENT} does not exist.`,
-    };
-    printIssues(PAGE_HERO_COMPONENT, [issue]);
-    allIssues.push(issue);
-  } else {
-    const issues = checkPageHeroDisclosure(pageHeroSource);
-    printIssues(PAGE_HERO_COMPONENT, issues);
+  for (const [file, check] of [
+    [PLATE_COMPONENT, checkPlateDisclosure],
+    ...PLATE_USERS.map((user) => [user, checkUsesPlate] as const),
+  ] as const) {
+    const source = await readFile(file);
+    const issues: DisclosureIssue[] =
+      source === null
+        ? [{ surface: "plate", ruleId: "missing-component", description: `${file} does not exist.` }]
+        : check(source);
+    printIssues(file, issues);
     allIssues.push(...issues);
   }
 
@@ -145,36 +137,8 @@ async function main(): Promise<void> {
     allIssues.push(...issues);
   }
 
-  if (captionComponentSource === null) {
-    const issue: DisclosureIssue = {
-      surface: "country-caption",
-      ruleId: "missing-caption-component",
-      description: `${COUNTRY_CAPTION_COMPONENT} does not exist.`,
-    };
-    printIssues(COUNTRY_CAPTION_COMPONENT, [issue]);
-    allIssues.push(issue);
-  } else {
-    const issues = checkCountryCaptionDisclosure(captionComponentSource);
-    printIssues(COUNTRY_CAPTION_COMPONENT, issues);
-    allIssues.push(...issues);
-  }
-
-  if (captionStylesheet === null) {
-    const issue: DisclosureIssue = {
-      surface: "caption-styling",
-      ruleId: "missing-caption-stylesheet",
-      description: `${CAPTION_STYLESHEET} does not exist.`,
-    };
-    printIssues(CAPTION_STYLESHEET, [issue]);
-    allIssues.push(issue);
-  } else {
-    const issues = checkCaptionLinkStyling(captionStylesheet, CAPTION_LINK_CLASS);
-    printIssues(`${CAPTION_STYLESHEET} (.${CAPTION_LINK_CLASS})`, issues);
-    allIssues.push(...issues);
-  }
-
   console.log(
-    `\n${allIssues.length === 0 ? "PASS" : "FAIL"} — ${allIssues.length} issue${allIssues.length === 1 ? "" : "s"} across licensing, about, page-hero, and country/territory-caption surfaces.`,
+    `\n${allIssues.length === 0 ? "PASS" : "FAIL"} — ${allIssues.length} issue${allIssues.length === 1 ? "" : "s"} across the licensing page, About, and every plate.`,
   );
 
   if (allIssues.length > 0) {

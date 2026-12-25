@@ -3,10 +3,9 @@ import { test } from "node:test";
 
 import {
   checkAboutImageryPointer,
-  checkCaptionLinkStyling,
-  checkCountryCaptionDisclosure,
   checkLicensingImagerySection,
-  checkPageHeroDisclosure,
+  checkPlateDisclosure,
+  checkUsesPlate,
   extractParagraphContaining,
   extractSectionById,
   findDocumentaryLanguage,
@@ -84,53 +83,18 @@ Country and territory hero images are AI-assisted editorial illustrations, not p
 More prose here.
 `;
 
-const PASSING_CAPTION_COMPONENT = `
-        {engravingSrc && (
-          <figure className="factbook-hero-art-figure">
-            <ParallaxImage
-              className="factbook-hero-art-img"
-              src={engravingSrc}
-              darkSrc={engravingDarkSrc}
-              alt=""
-            />
-            <figcaption className="factbook-hero-caption">
-            <span className="factbook-hero-caption-label">Editorial engraving</span>
-            {heroCaption ? (
-              <span className="factbook-hero-caption-text">{heroCaption}</span>
-            ) : null}
-            <Link href="/licensing#imagery" className="factbook-hero-caption-link" aria-label="AI-assisted illustration; non-documentary editorial art">
-              AI-assisted illustration
-            </Link>
-            </figcaption>
-          </figure>
-        )}
-`;
-
-const PASSING_PAGE_HERO = `
-  {engraving ? (
-    <ParallaxImage alt="" aria-hidden="true" src={engraving.src} />
-  ) : null}
-  {engraving ? (
-    <HeroRevealItem className="page-hero-art-disclosure">
-      <span>Editorial illustration</span>
-      <Link href="/licensing#imagery">AI-assisted, non-documentary</Link>
-    </HeroRevealItem>
-  ) : null}
-`;
-
-const PASSING_CAPTION_CSS = `
-.factbook-hero-caption {
-  pointer-events: none;
-}
-.factbook-hero-caption-link {
-  pointer-events: auto;
-  color: var(--ink-2);
-}
-.factbook-hero-caption-link:hover {
-  color: var(--ink-1);
-}
-.factbook-hero-caption-link:focus-visible {
-  outline: 2px solid var(--ink-1);
+const PASSING_PLATE = `
+export function Plate({ src, darkSrc, caption, kind }) {
+  return (
+    <figure className="plate">
+      <ThemedDecorativeImage src={src} darkSrc={darkSrc} />
+      <figcaption>
+        {caption ? sentence(caption) : null}
+        Editorial {kind},{" "}
+        <Link href="/licensing#imagery">AI-assisted, non-documentary</Link>.
+      </figcaption>
+    </figure>
+  );
 }
 `;
 
@@ -348,112 +312,34 @@ test("checkAboutImageryPointer flags a paragraph missing the /licensing#imagery 
 });
 
 // ---------------------------------------------------------------------------
-// checkCountryCaptionDisclosure
+// checkPlateDisclosure, checkUsesPlate
 // ---------------------------------------------------------------------------
 
-test("checkCountryCaptionDisclosure accepts the passing caption component", () => {
-  const issues = checkCountryCaptionDisclosure(PASSING_CAPTION_COMPONENT);
-  assert.deepEqual(issues, []);
+const ruleIds = (source: string) => checkPlateDisclosure(source).map((issue) => issue.ruleId);
+
+test("a plate that always discloses its picture passes", () => {
+  assert.deepEqual(ruleIds(PASSING_PLATE), []);
 });
 
-test("checkCountryCaptionDisclosure flags gating the disclosure on the landmark caption text", () => {
-  const broken = PASSING_CAPTION_COMPONENT.replace(
-    "{engravingSrc && (\n          <figure",
-    "{engravingSrc && heroCaption && (\n          <figure",
-  );
-  const issues = checkCountryCaptionDisclosure(broken);
-  assert.ok(issues.some((i) => i.ruleId === "caption-gated-on-landmark-name"), JSON.stringify(issues));
+test("a plate fails when its caption drops, or only sometimes shows, the disclosure", () => {
+  const link = '<Link href="/licensing#imagery">AI-assisted, non-documentary</Link>.';
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace("Editorial {kind}", "{kind}")), ["missing-editorial-label"]);
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace(link, "")), ["missing-ai-assisted-link"]);
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace(link, `{caption && ${link}}`)), ["missing-ai-assisted-link"]);
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace("AI-assisted, non-documentary", "Learn more")), ["missing-ai-assisted-link"]);
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace("/licensing#imagery", "/about")), ["missing-ai-assisted-link"]);
 });
 
-test("checkCountryCaptionDisclosure flags a missing 'Editorial engraving' label", () => {
-  const broken = PASSING_CAPTION_COMPONENT.replace("Editorial engraving", "Engraving");
-  const issues = checkCountryCaptionDisclosure(broken);
-  assert.ok(issues.some((i) => i.ruleId === "missing-editorial-engraving-label"), JSON.stringify(issues));
+test("a plate fails when the caption leaves the figure or the drawing is announced", () => {
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace("</figure>", "").replace("<figcaption>", "</figure><figcaption>")), [
+    "missing-caption-block",
+  ]);
+  assert.deepEqual(ruleIds(PASSING_PLATE.replace("<ThemedDecorativeImage", "<img alt={caption}")), ["art-not-decorative"]);
 });
 
-test("checkCountryCaptionDisclosure flags a missing AI-assisted illustration link", () => {
-  const broken = PASSING_CAPTION_COMPONENT.replace(/<Link href="\/licensing#imagery"[\s\S]*?<\/Link>/, "");
-  const issues = checkCountryCaptionDisclosure(broken);
-  assert.ok(
-    issues.some((i) => i.ruleId === "missing-ai-assisted-illustration-link"),
-    JSON.stringify(issues),
-  );
-});
-
-test("checkCountryCaptionDisclosure requires a non-documentary accessible name", () => {
-  const broken = PASSING_CAPTION_COMPONENT.replace(' aria-label="AI-assisted illustration; non-documentary editorial art"', "");
-  const issues = checkCountryCaptionDisclosure(broken);
-  assert.ok(issues.some((i) => i.ruleId === "missing-non-documentary-accessible-name"), JSON.stringify(issues));
-});
-
-test("checkCountryCaptionDisclosure flags a link whose visible text isn't the disclosure copy", () => {
-  const broken = PASSING_CAPTION_COMPONENT.replace(
-    ">\n              AI-assisted illustration\n            </Link>",
-    ">\n              Learn more\n            </Link>",
-  );
-  const issues = checkCountryCaptionDisclosure(broken);
-  assert.ok(
-    issues.some((i) => i.ruleId === "missing-ai-assisted-illustration-link"),
-    JSON.stringify(issues),
-  );
-});
-
-test("checkCountryCaptionDisclosure reports a missing figcaption as a single clear issue", () => {
-  const issues = checkCountryCaptionDisclosure("export function FactbookHeaderStrip() { return null; }");
-  assert.equal(issues.length, 1);
-  assert.equal(issues[0].ruleId, "missing-caption-block");
-});
-
-test("checkCountryCaptionDisclosure rejects a figcaption outside figure", () => {
-  const broken = PASSING_CAPTION_COMPONENT.replace('<figure className="factbook-hero-art-figure">', "").replace("</figure>", "");
-  const issues = checkCountryCaptionDisclosure(broken);
-  assert.ok(issues.some((i) => i.ruleId === "invalid-figcaption-parent"), JSON.stringify(issues));
-});
-
-test("checkPageHeroDisclosure accepts visible policy copy and decorative background art", () => {
-  assert.deepEqual(checkPageHeroDisclosure(PASSING_PAGE_HERO), []);
-});
-
-test("checkPageHeroDisclosure catches missing non-documentary copy", () => {
-  const issues = checkPageHeroDisclosure(PASSING_PAGE_HERO.replace("AI-assisted, non-documentary", "AI-assisted"));
-  assert.ok(issues.some((i) => i.ruleId === "missing-page-art-language"), JSON.stringify(issues));
-});
-
-// ---------------------------------------------------------------------------
-// checkCaptionLinkStyling
-// ---------------------------------------------------------------------------
-
-test("checkCaptionLinkStyling accepts the passing stylesheet", () => {
-  const issues = checkCaptionLinkStyling(PASSING_CAPTION_CSS, "factbook-hero-caption-link");
-  assert.deepEqual(issues, []);
-});
-
-test("checkCaptionLinkStyling flags a missing class entirely", () => {
-  const issues = checkCaptionLinkStyling(".factbook-hero-caption { pointer-events: none; }", "factbook-hero-caption-link");
-  assert.equal(issues.length, 1);
-  assert.equal(issues[0].ruleId, "missing-caption-link-class");
-});
-
-test("checkCaptionLinkStyling flags a missing pointer-events fix", () => {
-  const css = PASSING_CAPTION_CSS.replace("pointer-events: auto;", "");
-  const issues = checkCaptionLinkStyling(css, "factbook-hero-caption-link");
-  assert.ok(issues.some((i) => i.ruleId === "missing-pointer-events-fix"), JSON.stringify(issues));
-});
-
-test("checkCaptionLinkStyling flags a missing hover state", () => {
-  const css = PASSING_CAPTION_CSS.replace(
-    ".factbook-hero-caption-link:hover {\n  color: var(--ink-1);\n}",
-    "",
-  );
-  const issues = checkCaptionLinkStyling(css, "factbook-hero-caption-link");
-  assert.ok(issues.some((i) => i.ruleId === "missing-hover-state"), JSON.stringify(issues));
-});
-
-test("checkCaptionLinkStyling flags a missing focus state", () => {
-  const css = PASSING_CAPTION_CSS.replace(
-    ".factbook-hero-caption-link:focus-visible {\n  outline: 2px solid var(--ink-1);\n}",
-    "",
-  );
-  const issues = checkCaptionLinkStyling(css, "factbook-hero-caption-link");
-  assert.ok(issues.some((i) => i.ruleId === "missing-focus-state"), JSON.stringify(issues));
+test("a component may only show art through a plate", () => {
+  assert.deepEqual(checkUsesPlate("<header><Plate src={src} /></header>"), []);
+  for (const source of ["<header><ThemedDecorativeImage src={src} /></header>", "<Plate /><ThemedDecorativeImage />"]) {
+    assert.deepEqual(checkUsesPlate(source).map((issue) => issue.ruleId), ["art-outside-plate"]);
+  }
 });

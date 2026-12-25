@@ -111,9 +111,10 @@ export async function HomeGrid() {
         description={
           <>
             Civica Atlas is a provenance-first comparative reference to how
-            every country is governed.
+            every country is governed. Independent and nonpartisan, it is built
+            on source-native evidence.
             {/* PROVENANCE_COVERAGE: home.catalog-count */}
-            {catalogCount ? ` It holds ${catalogCount} countries and territories.` : null}
+            {catalogCount ? ` It covers ${catalogCount} countries and territories.` : null}
           </>
         }
       >

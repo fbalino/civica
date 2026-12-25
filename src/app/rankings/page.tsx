@@ -39,7 +39,6 @@ export default async function RankingsPage() {
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell). */}
       <PageHeader
         titleId="rankings-hero-title"
         title="Countries ordered by source-reported reference measures"

@@ -61,55 +61,6 @@
     color: var(--ink-2);
   }
 
-  .compare-section-nav {
-    position: sticky;
-    /* Docks below the sticky site header, which outranks it in the stack. */
-    top: var(--bar);
-    z-index: var(--z-sticky);
-    background: var(--surface-page);
-    border-bottom: 1px solid var(--rule-hair);
-    margin: var(--s-6) 0 var(--s-8);
-  }
-
-  .compare-section-nav-inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-4);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--s-3) 0;
-  }
-
-  .compare-section-nav-countries {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .compare-section-nav-links {
-    display: flex;
-    gap: var(--s-4);
-    flex-wrap: wrap;
-  }
-
-  .compare-section-nav-link {
-    font-size: var(--text-13);
-    letter-spacing: 0;
-    color: var(--ink-3);
-    text-decoration: none;
-    padding: var(--s-1) 0;
-    border-bottom: 2px solid transparent;
-  }
-
-  .compare-section-nav-link:hover {
-    color: var(--ink-1);
-  }
-
-  .compare-section-nav-link.is-active {
-    color: var(--ink-1);
-    border-bottom-color: var(--ink-1);
-    font-weight: var(--weight-label);
-  }
-
   .compare-section {
     padding: var(--s-8) 0;
   }

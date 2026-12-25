@@ -35,7 +35,7 @@ export default async function ElectionsPage() {
     () => null,
   );
 
-  // The full-bleed engraving hero (with the country typeahead) lives inside
+  // The page heading (with the country typeahead) lives inside
   // ElectionsClient so the hero search can drive the client-side filter.
   return (
     <ElectionsClient

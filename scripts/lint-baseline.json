@@ -15,8 +15,6 @@
     "src/app/api/cron/pulse/calculate/route.ts\t@typescript-eslint/no-unused-vars": 1,
     "src/app/api/cron/pulse/classify/route.ts\t@typescript-eslint/no-unused-vars": 1,
     "src/app/api/cron/pulse/ingest/route.ts\t@typescript-eslint/no-unused-vars": 1,
-    "src/components/MobileNav.tsx\treact-hooks/exhaustive-deps": 1,
-    "src/components/factbook/FactbookHeaderStrip.tsx\t@next/next/no-img-element": 2,
     "src/components/factbook/FactbookLightbox.tsx\t@next/next/no-img-element": 2,
     "src/components/outcomes/MetricStripPlot.tsx\t@typescript-eslint/no-unused-vars": 1,
     "src/components/outcomes/OutcomesExplorer.tsx\t@typescript-eslint/no-unused-vars": 1,

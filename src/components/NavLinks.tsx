@@ -24,7 +24,7 @@ export function NavLinks() {
           {item.label}
         </IntentLink>
       ))}
-      <NavDropdown label="Evidence" href="/governance-evidence" active={section === "evidence"} panelLabel="Evidence pages">
+      <NavDropdown label="Evidence" href="/governance-evidence" active={section === "evidence"} panelLabel="Governance Evidence pages">
         {(close) => <MenuItems items={INDEX_NAV_ITEMS} onNavigate={close} />}
       </NavDropdown>
       <NavDropdown label="Methodology" href="/methodology" active={section === "methodology"} panelLabel="Methodology pages">

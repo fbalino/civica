@@ -1,5 +1,5 @@
 @layer routes {
-  /* ── /parties page shell (composes <PageHero> + <EditorialPage width="full">) ── */
+  /* ── /parties page shell (composes <PageHeader> + <EditorialPage width="full">) ── */
   .parties-compass-panel {
     margin: 0 0 var(--s-12);
     padding: var(--s-6);

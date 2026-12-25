@@ -81,18 +81,6 @@
   }
 }
 
-/* Without scripts the buttons do nothing, so the links take their place. */
-@media (scripting: none) {
-  .site-header__tools {
-    display: none;
-  }
-
-  .site-nav {
-    display: flex;
-    overflow-x: auto;
-  }
-}
-
 .nav-link,
 .nav-dropdown-trigger {
   display: inline-flex;
@@ -122,6 +110,18 @@
   align-items: center;
   gap: var(--s-1);
   margin-inline-start: auto;
+}
+
+/* Without scripts the buttons do nothing, so the links take their place. */
+@media (scripting: none) {
+  .site-header__tools {
+    display: none;
+  }
+
+  .site-nav {
+    display: flex;
+    overflow-x: auto;
+  }
 }
 
 /* A square the size of a fingertip around one icon. */

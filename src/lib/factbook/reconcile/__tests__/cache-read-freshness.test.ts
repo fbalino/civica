@@ -113,7 +113,7 @@ test("HomeGrid and the countries API cannot bypass the timestamp-aware reader", 
   );
   // The hero search reads the shared checked jurisdiction directory asset
   // (deploy-frozen, like the header search); HomeGrid ships no capital list.
-  assert.doesNotMatch(homeGrid, /<GlobalSearch countries=/);
+  assert.doesNotMatch(homeGrid, /<CountrySearchCombobox[^>]*\bcountries=/);
   assert.match(
     homeGrid,
     /readFreshCachedFieldFromRow\(row, "population_total"/,

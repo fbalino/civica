@@ -18,9 +18,9 @@
     color: var(--ink-2);
   }
 
-  /* The government-types explorer header is the canonical full-bleed <PageHero>
+  /* The government-types explorer header is the <PageHeader>
      (rendered by the server page); the client explorer renders with
-     renderHeader={false} so PageHero's H1 is the page's only H1. */
+     renderHeader={false} so PageHeader's H1 is the page's only H1. */
   .civica-govtypes {
     max-width: 1200px;
     margin: 0 auto;

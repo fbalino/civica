@@ -3,7 +3,7 @@
 /**
  * SingleSelectMenu — the canonical tokenised single-select popover for compact
  * filter controls inside a tool/editorial surface (region, country, metric,
- * lens, year, …). A small-caps label sits above a token-styled trigger button
+ * lens, year, …). A label sits above a token-styled trigger button
  * that opens a `role="listbox"` popover of options with a check on the active
  * item.
  *

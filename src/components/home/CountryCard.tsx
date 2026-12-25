@@ -13,7 +13,7 @@ import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
  * data is dropped rather than faked, and the income Chip only renders when
  * the canonical world_bank_income_group fact resolved.
  *
- * Prefers the full-bleed Tonalist hero painting pair
+ * Prefers the Tonalist hero painting pair
  * (`/hero-art/countries/<iso3>{,-dark}.webp`) and falls back to the legacy
  * engraving path if a country has no painting pair registered.
  */
@@ -24,7 +24,7 @@ export interface CountryCardStat {
 }
 
 export interface CountryCardProps {
-  /** Country display name (serif heading). */
+  /** Country display name. */
   name: string;
   /** Native / official name shown muted below the name. Omitted if absent. */
   nativeName?: string | null;

@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 const TOLERANCE_PX = 32;
 
 /**
- * The section the reader is in, for a bar of in-page links docked under the
- * header. It is the last section whose top has reached the line where the
+ * The section the reader is in, for a strip of in-page links docked at the
+ * top. It is the last section whose top has reached the line where the
  * browser lands an anchor (the root's `scroll-padding-top`), so following a
- * link in the bar always marks that same link, at any window size.
+ * link in the strip always marks that same link, at any window size.
  */
 export function useLandedSection(ids: ReadonlyArray<string>): string {
   const [current, setCurrent] = useState(ids[0] ?? "");

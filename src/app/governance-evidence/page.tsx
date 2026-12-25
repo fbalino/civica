@@ -7,10 +7,7 @@ import { Banner } from "@/components/editorial/Banner";
 import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 
-/* The flagship landing: canonical PageHero (owner mandate 2026-07-06 — every
-   browse/landing surface shares the one hero shell) with the country search in
-   the hero slot, followed by a how-to-read section and the full country index.
-   There is deliberately NO default country; each country has its own page. */
+/* The landing page of the evidence dashboard: a search, then every country. */
 
 // Served from the page cache; operations.refresh-pages rebuilds it nightly
 // (APR-D179).
@@ -30,7 +27,6 @@ export default async function GovernanceEvidencePage() {
   );
   return (
     <>
-      {/* PageHero owns the required point-of-display non-documentary art disclosure. */}
       <PageHeader
         titleId="governance-evidence-hero-title"
         title="What the established sources report"

@@ -1094,8 +1094,8 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "home.catalog-count",
       "src/components/home/HomeGrid.tsx",
       "component:home/HomeGrid",
-      '{catalogCount ?? "—"} Countries &amp; territories',
-      "runtime countReferenceJurisdictions catalog count with nonnumeric fallback",
+      "It covers ${catalogCount} countries and territories.",
+      "runtime countReferenceJurisdictions catalog count, omitted when it cannot be read",
     ),
     runtimeClaim(
       "country-history.observation-count",

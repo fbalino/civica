@@ -42,7 +42,7 @@
  *
  * Known limitation (documented, not silently ignored): heading order and h1
  * presence are frequently composed from imported components (e.g. a shared
- * `PageHero` that renders the literal `<h1>`), so this script does NOT flag
+ * `PageHeader` that renders the literal `<h1>`), so this script does NOT flag
  * "zero `<h1>` in page.tsx" as a violation — that would be overwhelmingly
  * false positives. It only catches the two-or-more-in-one-file class, and the
  * unambiguous nested-`<main>` / manual banner-contentinfo-role classes.

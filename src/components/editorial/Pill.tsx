@@ -1,29 +1,13 @@
 import type { ReactNode } from "react";
 
 /*
- * Chip (component spec v1 §2) — tinted, fully rounded, SANS, MIXED-CASE.
- *
- * Replaces the old mono/uppercase Pill entirely. One component now backs every
- * filter chip, status pill, income/tier tag, AND the Beta tag. Never uppercase,
- * never mono.
- *
- * Tonal recipe (per spec): a subtle wash on the paper bg, a same-hue low-alpha
- * border, and role-text foreground for AA contrast. Computed with
- * color-mix(in oklab, …) so every tone stays theme-safe (light + dark inherit
- * the same tokens). On white card surfaces the same recipe reads fine.
- *
- *   background: color-mix(in oklab, <hue> 16%, var(--surface-page))
- *   border:     1px solid color-mix(in oklab, <hue> 32%, transparent)
- *   color:      var(--ink-1)
- *
- * `neutral` is the one exception: it uses the explicit hairline/page tokens
- * rather than a tint, matching the spec's default chip.
- *
- * Styling lives in CSS classes (`.ui-chip*` in src/app/styles/primitives.css), never in
- * inline style objects.
+ * Chip: a short name in a thin frame, in sentence case. The tones sage, sand,
+ * and rose add a small mark of the state's colour before the words; the others
+ * only name. All styling is in `.ui-chip*` (src/app/styles/primitives.css),
+ * never in inline style objects.
  */
 
-/** Canonical tonal variants from the spec. */
+/** The tones a caller may name. */
 export type ChipTone = "neutral" | "sage" | "sand" | "rose" | "blue" | "accent";
 
 /**

@@ -3,9 +3,9 @@
  * measuring anything in the browser.
  *
  * The widths are Civica Grotesk's own, at the headline weight, in thousandths
- * of an em. poster.test.ts checks them against the font file.
+ * of an em. Read them again from the font file when it changes.
  */
-export const HEADLINE_WIDTHS: Readonly<Record<string, number>> = {
+const HEADLINE_WIDTHS: Readonly<Record<string, number>> = {
   " ": 199, "&": 662, "'": 218, "(": 304, ")": 304, ",": 225, "-": 398, ".": 225,
   A: 668, B: 634, C: 670, D: 666, E: 567, F: 567, G: 687, H: 643, I: 234, J: 359, K: 611, L: 548, M: 825,
   N: 655, O: 698, P: 616, Q: 699, R: 613, S: 596, T: 592, U: 652, V: 648, W: 995, X: 615, Y: 615, Z: 590,
@@ -33,7 +33,7 @@ function breaks(words: readonly string[], lines: number): string[][] {
   );
 }
 
-export interface PosterLines {
+interface PosterLines {
   lines: string[];
   /** Width of the longest line, in em. */
   ems: number;

@@ -134,8 +134,7 @@ export function OrgDetailPanel({
   const regionOrder = ["Americas", "Europe", "Africa", "Asia", "Oceania"];
   const totalMembers = currentMembers.length || 1;
 
-  const foundedLine = o.foundedYear ? `FOUNDED ${o.foundedYear}` : null;
-  const hqLine = o.hqCountry ? `HQ ${o.hqCountry.toUpperCase()}` : null;
+  const hqLine = o.hqCountry ? `Headquarters in ${o.hqCountry}` : null;
   const membershipMapTitle = `${o.name} current membership map`;
   const membershipMapDescription = isComplete
     ? `All ${highlightedCount} members as of ${checkedOn} are highlighted. The member list below gives each country, its join year and role where recorded, and withdrawn memberships.`

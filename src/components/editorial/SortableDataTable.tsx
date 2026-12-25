@@ -14,7 +14,7 @@ import { comparePublicLabels } from "@/lib/i18n/presentation";
  * Design-system rules honoured:
  *  - numeric columns use `.num` (right-aligned, tabular figures);
  *  - a missing cell value renders an em-dash, never a crash;
- *  - headers are the canonical uppercase-Archivo table headers;
+ *  - headers are the canonical table headers;
  *  - the whole table is meant to sit inside `.editorial-table-scroll`
  *    so wide content scrolls INSIDE the container, not the page.
  */

@@ -5,7 +5,7 @@
    *
    * Branch-columned hierarchy. Tokens only (no raw hex / px font-sizes /
    * magic-number spacing / monospace on labels). Reads as a piece of the
-   * /design-system almanac language: warm paper, hairline rules, ink-navy
+   * /design-system language: neutral page, hairline rules, ink
    * type, branch-coloured accents, provenance-first.
    * ========================================================================== */
   .govstruct {
@@ -30,7 +30,7 @@
     overflow: hidden;
   }
 
-  /* Branch heading band — a thin coloured top rule + small-caps Archivo label. */
+  /* Branch heading band — a thin coloured top rule + label. */
   .govstruct-branch-head {
     position: relative;
     padding: var(--s-3) var(--s-3) var(--s-2);

@@ -29,7 +29,7 @@ function useMounted(): boolean {
  *
  * A beautiful, INSTANT tooltip: it appears the moment the pointer enters the
  * trigger (or the trigger takes keyboard focus) — no native `title` delay. The
- * surface is INVERTED (ink navy in light mode, ivory in dark) with a fine-press
+ * surface is a dark card in both themes with a
  * fade-and-rise entrance, so a data point can be inspected without a jarring
  * browser bubble.
  *

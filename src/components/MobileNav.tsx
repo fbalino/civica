@@ -33,7 +33,7 @@ export function MobileNav() {
         <div ref={panelRef} id="site-menu" className="header-panel site-menu">
           <nav aria-label="Main">
             <MenuLinks items={EXPLORE_NAV_ITEMS} />
-            <MenuSection title="Evidence" items={INDEX_NAV_ITEMS} />
+            <MenuSection title="Governance Evidence" items={INDEX_NAV_ITEMS} />
             <MenuSection title="Methodology" href="/methodology" items={METHODOLOGY_NAV_ITEMS} />
             <MenuLinks items={EDITORIAL_NAV_ITEMS} />
           </nav>

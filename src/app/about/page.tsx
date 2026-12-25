@@ -117,7 +117,6 @@ export default async function AboutPage() {
 
   return (
     <>
-      {/* Canonical full-bleed page hero (shared PageHero shell). */}
       <PageHeader
         titleId="about-hero-title"
         display

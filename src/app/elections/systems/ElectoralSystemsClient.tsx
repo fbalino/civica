@@ -12,9 +12,9 @@ import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems
 /* Abstract Party A/B/C illustration hues — reuse the government-type palette
    tokens so bars stay theme-safe (no hardcoded party colors, per DESIGN.md). */
 const PARTY = {
-  A: "var(--form-parl)", // azure
-  B: "var(--form-semi)", // violet
-  C: "var(--ink-1)", // terracotta
+  A: "var(--party-1)",
+  B: "var(--party-2)",
+  C: "var(--party-3)",
 } as const;
 
 interface SystemCopy {

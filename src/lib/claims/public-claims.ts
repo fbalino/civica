@@ -101,7 +101,7 @@ export const PUBLIC_CLAIMS = [
     source: {
       path: "src/components/home/HomeGrid.tsx",
       fragment:
-        "A provenance-first comparative reference to how every country is governed.",
+        "Civica Atlas is a provenance-first comparative reference to how every country is governed.",
       mirrors: ["src/components/SiteFooter.tsx"],
     },
   },
@@ -1007,7 +1007,7 @@ export const PUBLIC_CLAIMS = [
     gate: "G2",
     source: {
       path: "src/app/elections/ElectionsClient.tsx",
-      fragment: "National election records, audited row by row.",
+      fragment: "National election records, audited row by row",
     },
   },
   {

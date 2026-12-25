@@ -34,7 +34,7 @@ function estimateReadTime(content: string): number {
  * Map a category/tag to one of the tonal `.editorial-chip` modifiers so each
  * card carries a tinted rounded chip (per the approved Record mockups). The
  * mapping keys on common Civica desk categories; anything else falls back to
- * the terracotta accent tone. Deterministic so SSR/CSR agree.
+ * the accent tone. Deterministic so SSR/CSR agree.
  */
 function categoryTone(tag: string | undefined): string {
   switch ((tag ?? "").toLowerCase()) {

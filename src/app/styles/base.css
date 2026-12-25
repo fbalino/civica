@@ -24,27 +24,9 @@ html {
   overflow-x: clip;
 }
 
-/* Pages with a strip docked at the top edge. The two that wrap onto more lines
-   are given their tallest height at each width, so an anchor clears them
-   before any script runs. Measured in e2e/shell-accessibility.spec.ts. */
-html:has(.section-nav:not(.section-nav--static), .factbook-sticky-country-search, .glossary-azbar) {
+/* Pages with a strip docked at the top edge: one line, always this high. */
+html:has(.section-nav:not(.section-nav--static), .factbook-sticky-country-search) {
   --docked-bar-height: var(--bar);
-}
-
-html:has(.compare-section-nav) {
-  --docked-bar-height: calc(var(--s-16) + var(--s-8) + var(--s-1));
-}
-
-@media (max-width: 1199px) {
-  html:has(.glossary-azbar) {
-    --docked-bar-height: calc(var(--s-16) + var(--s-8) + var(--s-1));
-  }
-}
-
-@media (max-width: 767px) {
-  html:has(.compare-section-nav) {
-    --docked-bar-height: calc(var(--s-16) * 2 + var(--s-12));
-  }
 }
 
 /* The reset gives these the browser's monospace; Civica reserves that for

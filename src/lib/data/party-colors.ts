@@ -9,14 +9,8 @@ const PARTIES_BY_COUNTRY: Record<
 > = PARTY_COLOR_REGISTRY.partiesByCountry;
 const NAMED_COLORS: Record<string, string> = PARTY_COLOR_REGISTRY.namedColors;
 
-/** Theme-following ink tints (`--party-unassigned-*` in styles/tokens.css). */
-export const UNASSIGNED_PARTY_COLORS = [
-  "var(--party-1)",
-  "var(--party-2)",
-  "var(--party-3)",
-  "var(--party-4)",
-  "var(--party-5)",
-];
+/** The design system's party slots, for a party whose source gives no colour. */
+export const UNASSIGNED_PARTY_COLORS = Array.from({ length: 8 }, (_, i) => `var(--party-${i + 1})`);
 
 export interface PartyColorInput {
   /** Colour recorded on this exact party row by its source. */
@@ -24,7 +18,7 @@ export interface PartyColorInput {
   partyName: string | null | undefined;
   /** ISO 3166-1 alpha-2 code of the party's own country. */
   countryIso2: string | null | undefined;
-  /** Position in the list, used only to vary the neutral tint. */
+  /** Position in the list, used only to pick the slot. */
   index: number;
 }
 
@@ -43,7 +37,7 @@ function registeredNameCandidates(partyName: string): string[] {
  * A party gets a hue only when that hue belongs to it: recorded on its own row,
  * or registered for that exact name in that country. "Labour Party" in Mexico
  * is not the UK's, and similar names never share a colour. Everything else gets
- * a neutral tint that claims no brand.
+ * a slot of the design system, which names no brand.
  */
 export function resolvePartyColor({
   recordedColor,
