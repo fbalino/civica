@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText } from "@/components/charts";
 import { Grid, RuleLine } from "../Axis";
 import {
@@ -96,6 +98,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
     return { r, swarm };
   };
   const small = fitted();
+  const shrinks = small.r !== radius;
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
   const others = chosen ? CHART_CONTEXT : CHART_AMOUNT;
@@ -180,10 +183,12 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
             ))}
           </g>
         ))}
-        {/* In one order whatever the measure, so that each dot can travel to its next place. */}
-        {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={small.r === radius ? undefined : key === selected ? small.r + HERE : small.r} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} hollow={isBeyond(value)} />
-        ))}
+        {/* The phone size is said once for all dots. They keep one order whatever the measure, so that each can travel to its next place. */}
+        <g data-shrinks={shrinks ? "" : undefined} style={shrinks ? ({ "--chart-r-narrow": `${small.r}px` } as CSSProperties) : undefined}>
+          {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
+            <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={shrinks && key === selected ? small.r + HERE : undefined} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} hollow={isBeyond(value)} />
+          ))}
+        </g>
       </Plot>
     </ChartFigure>
   );

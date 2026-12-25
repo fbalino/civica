@@ -537,7 +537,10 @@ test("a whole world of dots stays short on a phone, under its names and clear of
   assert.ok(height <= 280, `${height} px`);
   const narrow = html.slice(html.indexOf('<span class="chart-layer" data-layouts="narrow">'));
   const names = [...narrow.slice(0, narrow.indexOf("Median")).matchAll(/--chart-y:([\d.]+)%[^>]*>Country/g)].map(([, y]) => (Number(y) / 100) * height + LINE / 2);
-  const tops = [...html.matchAll(/--chart-cy-narrow:([\d.]+)%;--chart-r-narrow:([\d.]+)px/g)].map(([, cy, r]) => (Number(cy) / 100) * height - Number(r));
+  // One size for all of them, said once: a page with a world of dots repeats everything it says of each.
+  const sizes = [...html.matchAll(/--chart-r-narrow:([\d.]+)px/g)].map(([, r]) => Number(r));
+  assert.equal(sizes.length, 1);
+  const tops = [...html.matchAll(/--chart-cy-narrow:([\d.]+)%/g)].map(([, cy]) => (Number(cy) / 100) * height - sizes[0]);
   assert.equal(tops.length, 190);
   assert.ok(Math.min(...tops) - Math.max(...names) >= 8, "no name touches a dot");
   const grid = [...html.matchAll(/<g class="chart-grid"><line [^>]*y1="([\d.]+)%"/g)].map(([, y1]) => Number(y1));

@@ -1065,7 +1065,9 @@
       cy: var(--chart-cy-narrow);
     }
 
-    .chart-dot[data-shrinks] {
+    /* On a dot, or once for all the dots of a group. */
+    .chart-dot[data-shrinks],
+    [data-shrinks] > .chart-dot {
       r: var(--chart-r-narrow);
     }
 
