@@ -357,25 +357,27 @@ export function FactbookLegislatureChart({
       </div>
 
       {/* Stats grid — total / majority / coalition / next election */}
-      <div className="factbook-legislature-stats">
-        <div className="factbook-legislature-stat">
-          <div className="factbook-legislature-stat-key">Total seats</div>
-          <div className="factbook-legislature-stat-val">{chamber.total}</div>
-        </div>
-        <div className="factbook-legislature-stat">
-          <div className="factbook-legislature-stat-key">Majority line</div>
-          <div className="factbook-legislature-stat-val">{majorityLine ?? "—"}</div>
-        </div>
-        <div className="factbook-legislature-stat">
-          <div className="factbook-legislature-stat-key">Largest party</div>
-          <div className="factbook-legislature-stat-val factbook-legislature-stat-val--text">
-            {sortedParties[0]?.name ?? (withheldReason ? "Not shown" : "—")}
+      <div className="factbook-legislature-stats-frame">
+        <div className="factbook-legislature-stats">
+          <div className="factbook-legislature-stat">
+            <div className="factbook-legislature-stat-key">Total seats</div>
+            <div className="factbook-legislature-stat-val">{chamber.total}</div>
           </div>
-        </div>
-        <div className="factbook-legislature-stat">
-          <div className="factbook-legislature-stat-key">Parties</div>
-          <div className="factbook-legislature-stat-val">
-            {sortedParties.length || "—"}
+          <div className="factbook-legislature-stat">
+            <div className="factbook-legislature-stat-key">Majority line</div>
+            <div className="factbook-legislature-stat-val">{majorityLine ?? "—"}</div>
+          </div>
+          <div className="factbook-legislature-stat">
+            <div className="factbook-legislature-stat-key">Largest party</div>
+            <div className="factbook-legislature-stat-val factbook-legislature-stat-val--text">
+              {sortedParties[0]?.name ?? (withheldReason ? "Not shown" : "—")}
+            </div>
+          </div>
+          <div className="factbook-legislature-stat">
+            <div className="factbook-legislature-stat-key">Parties</div>
+            <div className="factbook-legislature-stat-val">
+              {sortedParties.length || "—"}
+            </div>
           </div>
         </div>
       </div>

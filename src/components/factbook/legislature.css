@@ -140,8 +140,6 @@
     color: var(--color-text-muted);
   }
 
-  .factbook-legislature-source a { color: var(--color-text-primary); }
-
   /* Hover tooltip — positioned via clientX/clientY in the component */
   .factbook-legislature-tip {
     pointer-events: none;
@@ -168,7 +166,9 @@
     margin-top: var(--space-1);
   }
 
-  /* Stats grid below hemicycle */
+  /* Stats grid below hemicycle: four across, two by two in a narrow column. */
+  .factbook-legislature-stats-frame { container-type: inline-size; }
+
   .factbook-legislature-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -237,6 +237,9 @@
 
   @media (max-width: 640px) {
     .factbook-legislature-name { font-size: var(--text-24); }
+  }
+
+  @container (max-width: 480px) {
     .factbook-legislature-stats {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -490,6 +493,7 @@
 
   /* ---- Party browser (below the hemicycle) -------------------------------- */
   .party-browser {
+    container-type: inline-size;
     margin-top: 18px;
     border: 1px solid var(--color-border-subtle);
     background: var(--color-surface-primary);
@@ -628,7 +632,7 @@
 
   .party-browser-rowmain {
     display: grid;
-    grid-template-columns: 14px 1fr minmax(80px, 200px) auto;
+    grid-template-columns: 14px minmax(0, 1fr) minmax(80px, 200px) auto;
     gap: var(--space-4);
     align-items: center;
     flex: 1;
@@ -835,16 +839,38 @@
     .chamber-comp-conc-cell:last-child {
       border-bottom: 0;
     }
+  }
+
+  /* The browser follows its own width: it sits in a full column on country
+     pages and in half or a third of one on Compare. The share bar gives way
+     first, then the figures move under the name, so names keep their room. */
+  @container (max-width: 480px) {
     .party-browser-head {
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-2);
     }
+    .party-browser-controls {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+    }
     .party-browser-rowmain {
-      grid-template-columns: 12px 1fr auto;
+      grid-template-columns: 12px minmax(0, 1fr) auto;
     }
     .party-browser-bar {
       display: none;
+    }
+  }
+
+  @container (max-width: 280px) {
+    .party-browser-rowmain {
+      grid-template-columns: 12px minmax(0, 1fr);
+      row-gap: var(--space-1);
+    }
+    .party-browser-figs {
+      grid-column: 2;
+      justify-content: flex-start;
     }
   }
 }
