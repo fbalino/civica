@@ -1518,7 +1518,8 @@ given night, so rewriting them is pure cost. Accepted consequence: data that
 lands after 07:00 UTC (Pulse) reaches pages the next night unless the job is
 forced by hand.
 
-**Implementation amendment, 2026-12-25 (the owner rule is unchanged):**
+**Implementation amendment, 2026-12-25 (the owner rule is unchanged; proposed
+with this change and awaiting owner sign-off):**
 
 - A country now has five cached pages: the three tabs, `/governance-evidence/<slug>`,
   and `/constitution/<slug>`. The first four share one fingerprint. The
@@ -1527,9 +1528,11 @@ forced by hand.
   rewrite a 1-2 MB constitution page and an edited constitution does not
   rebuild every country.
 - Pages are regenerated in place instead of being invalidated and then warmed.
-  Next.js applies `revalidatePath()` only after a route handler returns, so the
-  job's own requests were answered with the old copies and each invalidated
-  page was then rebuilt by its next visitor, which the rule forbids. A page
+  Next.js 16.5.1 applies `revalidatePath()` only after a route handler returns.
+  In a local production server the job's own requests were therefore answered
+  with the old copies, and each invalidated page was then rebuilt by its next
+  visitor, which the rule forbids. In-place regeneration was verified on the
+  same local server; confirm it on Vercel with one forced country. A page
   that fails, or that a full rebuild (about 1,220 pages) does not reach inside
   one run, now keeps its cached copy and is rebuilt the next night.
 

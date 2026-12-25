@@ -83,8 +83,8 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
  * Whether an oversized page fails the build. A pull request's preview builds
  * with live data and does fail, so a change that bloats a page is caught
  * before it merges. The production build only reports: its code has passed
- * that check, so what is left is growth in the data, which must never block a
- * deploy (a hotfix above all).
+ * that check, so what is left is growth in the data since then. When the data
+ * alone outgrows a limit, the next pull request raises that limit.
  */
 export function payloadBudgetBlocksBuild(
   env: Readonly<Record<string, string | undefined>>,
