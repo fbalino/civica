@@ -7,6 +7,7 @@
  * `source-comparison.test.ts` runs the resolver itself over every pair of
  * registered publishers and fails when the two orders disagree.
  */
+import { regimeDefinition } from "@/lib/country/regime-definitions";
 import { regimeYear, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { growthMethodologyLabel, isAnnualYoy } from "@/lib/data/growth-methodology";
 import { parseDataValueStatus } from "@/lib/data/value-state";
@@ -468,7 +469,7 @@ function readerRow(record: SourceRecord, records: readonly SourceRecord[], factK
   const remark =
     role === "not_used"
       ? unusedRecordWords(row.status, row.statusReason, factFormat(factKey).value)
-      : [basisRemark(record, records), record.projection ? projectionWords(record.projection) : null, producerRemark(record, records, factKey)].filter(Boolean).join(". ") || null;
+      : [factKey === "vdem_row" ? regimeDefinition(row.factValue)?.replace(/\.$/, "") : null, basisRemark(record, records), record.projection ? projectionWords(record.projection) : null, producerRemark(record, records, factKey)].filter(Boolean).join(". ") || null;
   return {
     sourceId: row.sourceId,
     publisher: words.name,

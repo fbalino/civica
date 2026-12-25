@@ -12,6 +12,7 @@
 // normative research terms are generated from `src/lib/research-terminology.ts`
 // so their published definitions and the terminology lint cannot drift.
 
+import { REGIME_DEFINITIONS, REGIME_PAPER } from "@/lib/country/regime-definitions";
 import { RESEARCH_TERMS } from "@/lib/research-terminology";
 
 /** Tonal category of a term, mapped to a tinted tag colour on the page. */
@@ -128,7 +129,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     term: "Autocracy",
     tag: "regime type",
     definition:
-      "A regime in which one person or a narrow group holds power without effective electoral or institutional constraint. The Regimes of the World classification distinguishes closed autocracies, where executives are not chosen through multiparty elections, from electoral autocracies, where elections occur but fall short of being free and fair.",
+      "A regime in which one person or a narrow group holds power without effective electoral or institutional constraint. The Regimes of the World classification distinguishes closed autocracies, where the chief executive is not chosen in multiparty elections, from electoral autocracies, where elections occur but fall short of being free and fair.",
     source: {
       name: "Encyclopædia Britannica",
       url: "https://www.britannica.com/topic/autocracy",
@@ -225,6 +226,18 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     seeAlso: [
       { label: "Rule of Law", href: "#rule-of-law" },
       { label: "Index methodology →", href: "/civica-index/methodology" },
+    ],
+  },
+  {
+    id: "closed-autocracy",
+    term: "Closed Autocracy",
+    tag: "regime type",
+    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Closed Autocracy"]}`,
+    source: REGIME_PAPER,
+    seeAlso: [
+      { label: "Electoral autocracy", href: "#electoral-autocracy" },
+      { label: "Autocracy", href: "#autocracy" },
+      { label: "V-Dem / Regimes of the World", href: "#v-dem-regimes-of-the-world" },
     ],
   },
   {
@@ -334,18 +347,27 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     ],
   },
   {
+    id: "electoral-autocracy",
+    term: "Electoral Autocracy",
+    tag: "regime type",
+    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Electoral Autocracy"]}`,
+    source: REGIME_PAPER,
+    seeAlso: [
+      { label: "Closed autocracy", href: "#closed-autocracy" },
+      { label: "Electoral democracy", href: "#electoral-democracy" },
+      { label: "V-Dem / Regimes of the World", href: "#v-dem-regimes-of-the-world" },
+    ],
+  },
+  {
     id: "electoral-democracy",
     term: "Electoral Democracy",
     tag: "regime type",
-    definition:
-      "A regime that holds free and fair multiparty elections with broad suffrage, but where the additional guarantees of a liberal democracy — robust rule of law, strong checks on the executive, and protected minority rights — are not yet fully in place. It is the Regimes of the World tier between electoral autocracy and liberal democracy.",
-    source: {
-      name: "V-Dem Institute (Regimes of the World)",
-      url: "https://www.v-dem.net/",
-    },
+    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Electoral Democracy"]}`,
+    source: REGIME_PAPER,
     seeAlso: [
-      { label: "Democracy", href: "#democracy" },
-      { label: "Suffrage", href: "#suffrage" },
+      { label: "Liberal democracy", href: "#liberal-democracy" },
+      { label: "Electoral autocracy", href: "#electoral-autocracy" },
+      { label: "V-Dem / Regimes of the World", href: "#v-dem-regimes-of-the-world" },
     ],
   },
   {
@@ -539,6 +561,18 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     seeAlso: [
       { label: "Rule of Law", href: "#rule-of-law" },
       { label: "Separation of powers", href: "#separation-of-powers" },
+    ],
+  },
+  {
+    id: "liberal-democracy",
+    term: "Liberal Democracy",
+    tag: "regime type",
+    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Liberal Democracy"]}`,
+    source: REGIME_PAPER,
+    seeAlso: [
+      { label: "Electoral democracy", href: "#electoral-democracy" },
+      { label: "Democracy", href: "#democracy" },
+      { label: "V-Dem / Regimes of the World", href: "#v-dem-regimes-of-the-world" },
     ],
   },
   {
@@ -887,14 +921,16 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     term: "V-Dem / Regimes of the World",
     tag: "regime type",
     definition:
-      "V-Dem (Varieties of Democracy) is a research project that scores hundreds of indicators of democratic practice across the world. Its Regimes of the World classification sorts countries into four tiers — closed autocracy, electoral autocracy, electoral democracy, and liberal democracy — which Civica adopts as its default lens for governance comparison.",
+      "V-Dem (Varieties of Democracy) is a research project that scores hundreds of indicators of democratic practice across the world. Its Regimes of the World classification sorts countries into four classes: closed autocracy, electoral autocracy, electoral democracy, and liberal democracy. The world maps and country pages show the class with the year it is for.",
     source: {
       name: "V-Dem Institute (V-Dem Codebook)",
       url: "https://www.v-dem.net/",
     },
     seeAlso: [
-      { label: "Regime type", href: "#regime-type" },
-      { label: "Peer grouping →", href: "/civica-index/methodology/peer-grouping" },
+      { label: "Closed autocracy", href: "#closed-autocracy" },
+      { label: "Electoral autocracy", href: "#electoral-autocracy" },
+      { label: "Electoral democracy", href: "#electoral-democracy" },
+      { label: "Liberal democracy", href: "#liberal-democracy" },
     ],
   },
   {

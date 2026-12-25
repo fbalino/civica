@@ -23,6 +23,8 @@ export interface Brief {
   slug: string;
   name: string;
   classed: { label: string; color: string; round: boolean } | null;
+  /** The year the class is for. */
+  classYear: number | null;
   facts: readonly BriefFact[];
 }
 
@@ -36,14 +38,14 @@ export function CountryBriefs({ briefs }: { briefs: readonly Brief[] }) {
   const toggle = (slug: string) => setOpen((now) => new Set(now.has(slug) ? [...now].filter((each) => each !== slug) : [...now, slug]));
   return (
     <ul className="briefs">
-      {briefs.map(({ slug, name, classed, facts }) => (
+      {briefs.map(({ slug, name, classed, classYear, facts }) => (
         <li key={slug} data-open={open.has(slug) ? "" : undefined}>
           <div className="briefs__country">
             <h3>
               <ClassMark color={classed?.color ?? null} round={classed?.round} />
               <IntentLink href={`/country/${slug}`}>{name}</IntentLink>
             </h3>
-            <p>{classed?.label ?? NO_REGIME_CLASS}</p>
+            <p>{classed ? `${classed.label}${classYear ? ` in ${classYear}` : ""}, V-Dem` : NO_REGIME_CLASS}</p>
             <Button variant="quiet" className="briefs__open" aria-expanded={open.has(slug)} aria-controls={`${base}${slug}`} aria-label={`Offices, legislature and next vote of ${name}`} onClick={() => toggle(slug)}>
               {open.has(slug) ? <Minus aria-hidden /> : <Plus aria-hidden />}
             </Button>

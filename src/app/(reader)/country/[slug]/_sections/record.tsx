@@ -18,6 +18,9 @@ import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import { regimeYearWords } from "@/lib/atlas/layer-edition";
+import { MISSING_CLASSES_NOTE, missingFromRecord, regimeDefinition } from "@/lib/country/regime-definitions";
+import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { daysAsHere, firstClause } from "@/lib/country/dates";
 import { noteOfSource, type Cite, type NoteKey } from "./notes";
 
@@ -49,9 +52,10 @@ export interface OfficialNames {
   source: "cia" | "wikidata";
 }
 
-export function recordSection({ name, iso2, official, status, government, sentence, people, facts, panels, compared, method, pictures }: {
+export function recordSection({ name, iso2, iso3, official, status, government, sentence, people, facts, panels, compared, method, pictures }: {
   name: string;
   iso2: string | null;
+  iso3: string | null;
   official: OfficialNames | null;
   status: JurisdictionStatusPresentation;
   government: unknown;
@@ -90,6 +94,27 @@ export function recordSection({ name, iso2, official, status, government, senten
       {sentence.ofFactbook ? marked("cia") : null}
     </p>
   );
+  /** V-Dem's class with its year and its meaning, or that a state has none on record. */
+  const regimeRow = (): DefinitionRow[] => {
+    const output = facts.vdem_row;
+    const mark = regimeMark(output?.canonical?.factValue);
+    if (output?.canonical && mark) {
+      return [
+        {
+          term: "Regime",
+          value: (
+            <>
+              <SourceCard source={factSourceRefOf(output, "vdem_row")} label="Regime" value={mark.label} /> <span className="country-record__when">V-Dem’s class for {regimeYearWords(output.canonical)}</span>
+              {marked("regimes")}
+            </>
+          ),
+          note: regimeDefinition(output.canonical.factValue),
+        },
+      ];
+    }
+    if (!status.includeInSovereignStateCounts) return [];
+    return [{ term: "Regime", value: NO_REGIME_CLASS, note: missingFromRecord(iso3) ? MISSING_CLASSES_NOTE : undefined }];
+  };
   const independence = fieldOf(government, "Independence");
   const rows: DefinitionRow[] = [
     ...(official
@@ -113,6 +138,7 @@ export function recordSection({ name, iso2, official, status, government, senten
         ]
       : []),
     ...(status.includeInSovereignStateCounts ? [{ term: "Status", value: <JurisdictionStatusDisclosure status={status} /> }] : []),
+    ...regimeRow(),
     ...(independence ? [{ term: "Independence", value: <>{sentenceCase(daysAsHere(firstClause(independence)))}{marked("cia")}</> }] : []),
     ...(pictures.bounds || pictures.mapImages.length + pictures.photos.length > 0 ? [{ term: "Maps and photos", value: <CountryPictures name={name} {...pictures} /> }] : []),
     ...FIGURES.flatMap(([key, unit]): DefinitionRow[] => {

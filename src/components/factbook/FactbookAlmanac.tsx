@@ -343,6 +343,7 @@ export function FactbookAlmanac({
             hrefPrefix="/country"
             filtered={narrowed}
             classedBy="V-Dem"
+            classedFor={regimeYears}
           />
         )}
         <p className="factbook-almanac-source">

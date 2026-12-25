@@ -30,6 +30,8 @@ interface CountryDirectoryProps {
   filtered?: boolean;
   /** Who gives the classes, for the key over the list: "V-Dem". Only with `classed` entries. */
   classedBy?: string;
+  /** The year the classes are for, for the same key: "2022". */
+  classedFor?: string;
 }
 
 /**
@@ -52,7 +54,7 @@ const publisherOrder = (label: string) => REGIME_CLASSES.findIndex((each) => eac
  * filtering and where a name leads. On a wide page the letters lead down the
  * list; on a phone they show one letter at a time, so the list stays short.
  */
-export function CountryDirectory({ countries, hrefPrefix, filtered = false, classedBy }: CountryDirectoryProps) {
+export function CountryDirectory({ countries, hrefPrefix, filtered = false, classedBy, classedFor }: CountryDirectoryProps) {
   const groups = useMemo(() => Map.groupBy([...countries].sort((a, b) => comparePublicLabels(filingName(a.name), filingName(b.name))), ({ name }) => filedUnder(name)), [countries]);
   const letters = useMemo(() => new Set(groups.keys()), [groups]);
   const [picked, setPicked] = useState("A");
@@ -79,6 +81,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
             <li key={label}><ClassMark color={color} round={round} /> {label}</li>
           ))}
           <li><ClassMark color={null} /> No {classedBy} class on record</li>
+          {classedFor ? <li>Classes for {classedFor}</li> : null}
         </ul>
       ) : null}
       {[...groups].map(([each, entries]) => (

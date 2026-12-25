@@ -25,28 +25,47 @@ test("a page with source cards asks for the facts all publishers write to, never
   assert.deepEqual(Object.entries(asked).flatMap(([page, keys]) => keys.filter((key) => SHADOWS.includes(key)).map((key) => `${page}: ${key}`)), []);
 });
 
-test("the record calls GDP per person what its series is, and says in whose dollars", () => {
-  const factKey = "gdp_per_capita_usd";
+/** One fact through the real resolver. */
+function resolved(factKey: string, partial: Partial<FactRow>): ResolverOutput {
   const def = getFactKey(factKey)!;
   const row = {
-    id: "row", jurisdictionId: "sample", factKey, factGroup: def.group, category: def.category, sourceId: "world_bank",
-    sourceUrl: "https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD", references: [{ url: "https://www.worldbank.org/" }],
-    factValue: null, factValueNumeric: 38_315, factYear: 2025, asOf: "2025-01-01", dataVintageYear: null, retrievedAt: "2026-10-02T00:00:00Z",
-    status: "active", valueType: "measured", growthMethodology: null, methodologyVersion: "v0.3-beta",
+    id: "row", jurisdictionId: "sample", factKey, factGroup: def.group, category: def.category, sourceUrl: null,
+    references: [{ url: "https://www.worldbank.org/" }], factValue: null, factValueNumeric: null, factYear: 2025, asOf: "2025-01-01",
+    dataVintageYear: null, retrievedAt: "2026-10-02T00:00:00Z", upstreamVintageLabel: null, status: "active", valueType: "measured", growthMethodology: null, methodologyVersion: "v0.3-beta",
+    ...partial,
   } as unknown as FactRow;
-  const output: ResolverOutput = { jurisdictionId: "sample", jurisdictionIso3: null, factKey, isDisputed: false, ...resolveFromRows([row], def, null) };
-  const text = renderToStaticMarkup(
+  return { jurisdictionId: "sample", jurisdictionIso3: null, factKey, isDisputed: false, ...resolveFromRows([row], def, null) };
+}
+
+/** The words of the record that opens a country's page. */
+const recordOf = (facts: Record<string, ResolverOutput>, { iso3 = null, isState = false }: { iso3?: string | null; isState?: boolean } = {}) =>
+  renderToStaticMarkup(
     recordSection(
       {
-        name: "Sampleland", iso2: null, official: null, status: { includeInSovereignStateCounts: false } as never, government: null,
-        sentence: { text: "Home to people.", ofFactbook: false }, people: null, facts: { [factKey]: output },
-        panels: new Map([[factKey, buildFactSourcePanel(factKey, output)]]), compared: new Set(), method: "v0.3 beta",
+        name: "Sampleland", iso2: null, iso3, official: null, status: { includeInSovereignStateCounts: isState, sources: [], label: "Sovereign state", note: "" } as never, government: null,
+        sentence: { text: "Home to people.", ofFactbook: false }, people: null, facts,
+        panels: new Map(Object.entries(facts).map(([key, output]) => [key, buildFactSourcePanel(key, output)])), compared: new Set(), method: "v0.3 beta",
         pictures: { bounds: null, mapImages: [], photos: [], has3D: false },
       },
       (() => []) as unknown as Cite,
     ),
   ).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  assert.equal(factTitle(factKey), "GDP per person (PPP)");
+
+test("the record calls GDP per person what its series is, and says in whose dollars", () => {
+  const text = recordOf({ gdp_per_capita_usd: resolved("gdp_per_capita_usd", { sourceId: "world_bank", factValueNumeric: 38_315 }) });
+  assert.equal(factTitle("gdp_per_capita_usd"), "GDP per person (PPP)");
   assert.match(text, /GDP per person \(PPP\) .*\$38,315 .*World Bank, 2025, in current international dollars/);
   assert.doesNotMatch(text, /market prices/);
+});
+
+test("the class of a regime stands with the year it is for and what it means", () => {
+  const text = recordOf({ vdem_row: resolved("vdem_row", { sourceId: "vdem", factValue: "Liberal Democracy", factValueNumeric: 9, upstreamVintageLabel: "V-Dem v14 (via QoG CS Jan26)" }) }, { isState: true });
+  assert.match(text, /Liberal democracy .*V-Dem’s class for 2022 or the nearest year with data/);
+  assert.match(text, /Elections are free and fair, and the law, the courts, and the legislature/);
+});
+
+test("a state without a class says so, and says when the gap is Civica's", () => {
+  assert.match(recordOf({}, { isState: true, iso3: "SDN" }), /No V-Dem class on record .*V-Dem does class Sudan\. Its class is missing from Civica’s record\./);
+  assert.doesNotMatch(recordOf({}, { isState: true, iso3: "AND" }), /missing from Civica/);
+  assert.doesNotMatch(recordOf({}), /V-Dem/);
 });
