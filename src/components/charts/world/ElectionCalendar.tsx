@@ -96,7 +96,7 @@ export function stackMarks(contests: readonly Pick<Contest, "id" | "date">[]): M
   return up;
 }
 
-/** One year from January to December, with every contest named over its date. On a phone the names stand in a list by month. */
+/** One year from January to December, with every contest named over its date. Where that has no room, the names stand in a list by month. */
 function Year({ year, contests, marker }: { year: number; contests: readonly DrawnContest[]; marker?: ElectionCalendarProps["marker"] }) {
   const x = timeScale({ domain: [year, year + 1], ticks: 6 });
   const middle = (date: ChartDate) => {
@@ -110,9 +110,8 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
   const nameOf = ({ contest, month }: DrawnContest) =>
     `${month ? "" : `${new Date(start(contest)).getUTCDate()} `}${contest.country}${several(contest.country) ? `, ${insideSentence(contest.contest)}` : ""}`;
   const names = contests.map((drawn) => ({ key: drawn.contest.id, at: middle(drawn.contest.date), label: nameOf(drawn) }));
-  const drawings = [["roomy", flagLabels(names, LAYOUT_WIDTH.roomy)], ["wide", flagLabels(names, LAYOUT_WIDTH.wide)]] as const;
-  // The two layouts share a height: that of the one whose names need more lines.
-  const lines = Math.max(1, ...drawings.map(([, { lines: needed }]) => needed));
+  const flags = flagLabels(names, LAYOUT_WIDTH.roomy);
+  const lines = Math.max(1, flags.lines);
   const height = lines * LINE + CLEAR + tallest + FOOT;
   const units = (pixels: number) => round2((pixels / height) * 100);
   const base = height - FOOT;
@@ -125,20 +124,12 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
           height={height}
           x={{ scale: x }}
           rules={marker ? [{ axis: "x", at: x(marker.date), label: marker.label }] : []}
-          labels={drawings.map(([name, { labels }]) => (
-            <span key={name} className="chart-layer" data-layouts={name}>
-              {labels.map(({ key, at, line, align, label }) => (
-                <PlotLabel key={key} x={at} y={units(topOfName(line) + LINE / 2)} dx={align === "start" ? 4 : -4} align={align} soft={contests.find(({ contest }) => contest.id === key)?.past}>{label}</PlotLabel>
-              ))}
-            </span>
+          labels={flags.labels.map(({ key, at, line, align, label }) => (
+            <PlotLabel key={key} x={at} y={units(topOfName(line) + LINE / 2)} dx={align === "start" ? 4 : -4} align={align} soft={contests.find(({ contest }) => contest.id === key)?.past}>{label}</PlotLabel>
           ))}
         >
           <line className="world-calendar__line" x1="0" x2="100%" y1={`${units(base)}%`} y2={`${units(base)}%`} />
-          {drawings.map(([name, { labels }]) => (
-            <g key={name} className="chart-layer" data-layouts={name}>
-              {labels.map(({ key, at, line }) => <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${units(topOfName(line) + 2)}%`} y2={`${units(base - (up.get(key) as number))}%`} />)}
-            </g>
-          ))}
+          {flags.labels.map(({ key, at, line }) => <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${units(topOfName(line) + 2)}%`} y2={`${units(base - (up.get(key) as number))}%`} />)}
           {contests.map(({ contest, open, past, month, others }) => {
             const { from, to } = x.span(contest.date);
             const mark = { color: past ? CHART_CONTEXT : colorOf(contest), mark: contest.id, at: from / 100 };

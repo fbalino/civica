@@ -95,7 +95,7 @@ const NO_RESULT: Readonly<Record<ContestKind, string>> = { presidency: "no resul
 const absenceOf = (kind: ContestKind, { hasUpper, open }: { hasUpper: boolean; open: Partial<Record<ContestKind, QualifiedElection>> }) => {
   if (kind === "upper" && !hasUpper) return "It has no upper chamber on record.";
   const vote = open[kind];
-  return `${vote ? `Voted on ${dateOf(vote)}. ` : ""}The election record holds ${NO_RESULT[kind]}.`;
+  return vote ? `Voted on ${dateOf(vote)}. The election record holds ${NO_RESULT[kind]}.` : "The election record holds no vote of this kind.";
 };
 
 /** When each country votes next, and how its last votes ended, contest beside contest. */
@@ -148,7 +148,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
               ]
             : []),
           ...CONTESTS.flatMap(({ kind, label }) =>
-            known.some(({ latest, open }) => latest[kind] || (kind !== "other" && open[kind]))
+            known.some(({ latest, open }) => latest[kind] || ((kind === "lower" || kind === "upper") && open[kind]))
               ? [
                   row(`contest-${kind}`, label, (country) => {
                     const [held, later] = [country.latest[kind], country.open[kind]];
@@ -167,8 +167,13 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                 ]
               : [],
           ),
-          ...(known.length > 0 && known.every(({ latest, open }) => Object.keys(latest).length === 0 && Object.keys(open).length === 0)
-            ? [row("contest-none", "Latest vote", () => <span className="compare-absent">No past vote is on record.</span>)]
+          ...(known.length > 0 && known.every(({ latest, open }) => Object.keys(latest).length === 0 && !open.lower && !open.upper)
+            ? [
+                row("contest-none", "Latest vote", ({ open }) => {
+                  const last = open.presidency ?? open.other;
+                  return <span className="compare-absent">{last ? `Voted on ${dateOf(last)}. The election record holds no result.` : "No past vote is on record."}</span>;
+                }),
+              ]
             : []),
         ]}
         rowKey={({ id }) => id}

@@ -56,7 +56,7 @@
     stroke: var(--rule-mid);
   }
 
-  /* On a phone a year of dates has no room for its names: they stand in a list by month. */
+  /* Under this width a year of dates has no room for its names: they stand in a list by month. */
   .world-agenda {
     display: none;
   }
@@ -92,7 +92,7 @@
     max-width: var(--chart-key);
   }
 
-  @container chart (max-width: 479.98px) {
+  @container chart (max-width: 839.98px) {
     .world-calendar__drawing {
       display: none;
     }

@@ -268,7 +268,8 @@ const POLE = 4;
  * pointer and takes the lowest line where nothing is in its way, so a name is
  * never far from its date. Where the plot ends too soon a name hangs to the
  * left of its pointer. No name lies over another, and none over a pointer that
- * runs past it. That needs `LAYOUT_WIDTH.wide`: a phone lists the names instead.
+ * runs past it. That needs `LAYOUT_WIDTH.roomy`: a narrower
+ * calendar lists the names instead.
  */
 export function flagLabels(labels: readonly ValueLabel[], width: number): { lines: number; labels: FlagLabel[] } {
   const all = labels.map((label) => ({ label, x: (label.at / 100) * width, size: widthOf(label) + POLE + SPACE / 2 })).sort((a, b) => a.x - b.x);

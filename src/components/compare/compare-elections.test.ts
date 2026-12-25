@@ -48,3 +48,12 @@ test("a vote without a result keeps its day, and a day known for one office is n
   assert.match(markup, /Voted on October 27, 2024\. The election record holds no result by party\./);
   assert.match(markup, /October 28, 2029<\/b>.*?Presidential and House elections, on record, may change; only the month is known for the House election/);
 });
+
+test("a country without a vote of some kind is not said to have held one", () => {
+  const president = { ...election("x", "", "Presidential election", []), election: { id: "x", electionDate: "2024-10-07", electionType: "presidential", electionName: "Presidential election", bodyId: null, turnoutPercent: null } } as unknown as QualifiedElection;
+  const compared = (slug: string, rows: QualifiedElection[]) => ({ place: place(slug, slug), chambers: [{ id: "house", chamberType: "lower" }], electionAvailability: { status: "available" as const, rows, outlook: NO_ELECTIONS } });
+  const markup = renderToStaticMarkup(createElement(CompareElections, { countries: [compared("arvenia", [election("h", "house", "House election", []), president]), compared("brask", [])] }));
+  assert.match(markup, /The election record holds no vote of this kind\./);
+  // No winner of a presidency is on record anywhere: a row of absences says nothing.
+  assert.doesNotMatch(markup, /contest-presidency/);
+});

@@ -224,7 +224,7 @@ test("votes that share a month or a day stand on top of each other, and every ma
   assert.doesNotMatch(html, /translate\((?!0 )/);
   const up = stackMarks([contest("H", "2028-03-05"), contest("I", "2028-03-05")]);
   assert.ok(up.get("I")! - up.get("H")! >= 10, "a dot is ten pixels across");
-  // On a phone the same votes are a list, a line for each month.
+  // Without the room the same votes are a list, a line for each month.
   assert.match(text(html), /Mar 5 H 5 I A B C D E F G Apr J/);
 });
 
