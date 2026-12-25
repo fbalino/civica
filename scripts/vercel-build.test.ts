@@ -77,7 +77,8 @@ test("preview-only live-database validators are part of the full build", () => {
   assert.ok(buildCore.includes("npm run validate:jurisdiction-directory"));
   assert.ok(buildCore.includes("npm run validate:claims-docs"));
   assert.ok(claimsGate.includes('npmScript: "validate:content-templates"'));
-  assert.ok(buildCore.endsWith("next build"));
+  assert.ok(buildCore.endsWith("next build && npm run validate:payload-budgets"));
+  assert.deepEqual(PREVIEW_STEPS.at(-1), ["npm", "run", "validate:payload-budgets"]);
   assert.ok(packageScripts.prebuild.includes("validate:env"));
 });
 

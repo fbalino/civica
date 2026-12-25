@@ -6,7 +6,7 @@
  * validator chain, which GitHub Actions `verify` already runs on every pull
  * request through `npm run build:ci`, and runs only what needs this
  * environment: the Vercel environment contract, the validators that read the
- * live database, and `next build` itself.
+ * live database, `next build` itself, and the size check on the pages it wrote.
  *
  * Put `[full-build]` in the head commit message to force the complete chain on
  * a preview. The canonical description is the "Build and deploy pipeline"
@@ -33,6 +33,9 @@ export const PREVIEW_STEPS: readonly (readonly string[])[] = [
   ["npm", "run", "validate:jurisdiction-directory"],
   ["npm", "run", "validate:content-templates"],
   ["npm", "exec", "--", "next", "build"],
+  // Reads the pages `next build` just wrote with real data; `verify` builds
+  // without a database, so its pages are smaller than a reader's.
+  ["npm", "run", "validate:payload-budgets"],
 ];
 
 export const FULL_STEPS: readonly (readonly string[])[] = [

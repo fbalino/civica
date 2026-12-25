@@ -150,13 +150,18 @@ export function ciScriptGraphErrors(scripts: PackageScripts): string[] {
     "npm run validate:privacy-data-handling",
     "npm run validate:claims-docs",
     "next build",
+    "npm run validate:payload-budgets",
   ]) {
     if (!buildCore.includes(required)) {
       errors.push(`build:core must contain ${required}`);
     }
   }
-  if (!buildCore.endsWith("next build")) {
-    errors.push("build:core must end with next build");
+  // The page-size check reads what `next build` wrote, so it is the only step
+  // that may follow the build.
+  if (!buildCore.endsWith("next build && npm run validate:payload-budgets")) {
+    errors.push(
+      "build:core must end with next build followed by validate:payload-budgets",
+    );
   }
   if (buildCore.includes(":live")) {
     errors.push("build:core must not invoke live/database-mutating validators");

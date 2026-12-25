@@ -1,0 +1,108 @@
+/**
+ * Upper bounds for what one page sends to a reader: the HTML document and the
+ * React Server Component (RSC) payload fetched on client navigation. Bytes are
+ * uncompressed, so a limit does not move with the host's compression.
+ */
+export const PAYLOAD_BUDGET_VERSION = "civica-payload-budget/v1";
+
+export interface PayloadSize {
+  html: number;
+  rsc: number;
+}
+
+export interface PayloadBudget extends PayloadSize {
+  /** A route pattern; `[x]` stands for one path segment. */
+  route: string;
+  /** A real address to request when a running server is measured. */
+  sample?: string;
+}
+
+export interface PayloadMeasurement extends PayloadSize {
+  path: string;
+}
+
+/** Applies to every page without its own entry. */
+export const DEFAULT_PAYLOAD_BUDGET: PayloadSize = { html: 300_000, rsc: 150_000 };
+
+/**
+ * Pages that need more than the default, each about 15% above its measured
+ * size on 2026-12-25; a pattern is measured on its largest known page. Lower a limit when a page shrinks. Raise one only with a
+ * reason a reviewer can check; a page usually outgrows its limit because a
+ * whole database row, or a field no reader sees, reached a client component.
+ */
+export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
+  { route: "/elections", html: 2_060_000, rsc: 370_000 },
+  { route: "/civica-conditions", html: 1_110_000, rsc: 640_000 },
+  { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000 },
+  { route: "/parties", html: 980_000, rsc: 430_000 },
+  { route: "/leaders", html: 865_000, rsc: 345_000 },
+  { route: "/civica-index/methodology/pulse/backtest", html: 760_000, rsc: 430_000 },
+  { route: "/rankings", html: 720_000, rsc: 220_000 },
+  { route: "/api-docs", html: 640_000, rsc: 285_000 },
+  { route: "/atlas", html: 435_000, rsc: 105_000 },
+  { route: "/methodology/provenance-coverage", html: 380_000, rsc: 225_000 },
+  { route: "/governance-change", html: 345_000, rsc: 245_000 },
+  { route: "/about", html: 305_000, rsc: 155_000 },
+  { route: "/country", html: 310_000, rsc: 125_000 },
+  { route: "/organizations/[slug]", html: 275_000, rsc: 46_000, sample: "/organizations/un" },
+  { route: "/country/[slug]", html: 560_000, rsc: 295_000, sample: "/country/india" },
+  {
+    route: "/country/[slug]/civica-data",
+    html: 620_000,
+    rsc: 260_000,
+    sample: "/country/india/civica-data",
+  },
+  {
+    route: "/country/[slug]/constitution",
+    html: 1_950_000,
+    rsc: 875_000,
+    sample: "/country/india/constitution",
+  },
+  {
+    route: "/constitution/[country]",
+    html: 2_230_000,
+    rsc: 1_135_000,
+    sample: "/constitution/india",
+  },
+  {
+    route: "/governance-change/[series]",
+    html: 215_000,
+    rsc: 115_000,
+    sample: "/governance-change/rule-of-law",
+  },
+  {
+    route: "/compare",
+    html: 650_000,
+    rsc: 235_000,
+    sample: "/compare?c=united-states&c=india&c=brazil",
+  },
+];
+
+function routePattern(route: string): RegExp {
+  return new RegExp(`^${route.replace(/\[[^\]]+\]/g, "[^/]+")}$`);
+}
+
+/** The limit for one path; an exact route wins over a pattern. */
+export function payloadBudgetFor(path: string): PayloadSize {
+  const pathname = path.split("?")[0];
+  return (
+    PAYLOAD_BUDGETS.find((budget) => budget.route === pathname) ??
+    PAYLOAD_BUDGETS.find((budget) => routePattern(budget.route).test(pathname)) ??
+    DEFAULT_PAYLOAD_BUDGET
+  );
+}
+
+/** One line per payload over its limit; empty when every page fits. */
+export function payloadBudgetErrors(
+  measurements: readonly PayloadMeasurement[],
+): string[] {
+  return measurements.flatMap((measured) => {
+    const budget = payloadBudgetFor(measured.path);
+    return (["html", "rsc"] as const)
+      .filter((kind) => measured[kind] > budget[kind])
+      .map(
+        (kind) =>
+          `${measured.path}: ${kind.toUpperCase()} is ${measured[kind].toLocaleString("en-US")} bytes, over the ${budget[kind].toLocaleString("en-US")}-byte limit`,
+      );
+  });
+}
