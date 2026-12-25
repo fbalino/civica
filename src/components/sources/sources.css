@@ -456,15 +456,23 @@
       font-size: var(--text-14);
     }
 
-    .source-notes > ol:not(.source-notes__calculations) > li > :is(span, a):not(.source-notes__mark) {
+    .source-notes > ol:not(.source-notes__calculations) > li > :is(span, a):not(.source-notes__mark, .source-notes__edition) {
       display: inline-flex;
       align-items: center;
       margin-inline-end: var(--s-4);
     }
 
-    .source-notes > ol:not(.source-notes__calculations) > li > .source-notes__edition {
+    .source-notes__edition {
       display: block;
-      margin-inline-end: 0;
+    }
+
+    /* The last two lines can hold a link each: room between them for a mouse too. */
+    @media (pointer: fine) {
+      .source-notes > ol:not(.source-notes__calculations) > li a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--s-6);
+      }
     }
   }
 
