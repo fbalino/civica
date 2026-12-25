@@ -39,6 +39,9 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/design-system/distribution", html: 720_000, rsc: 410_000 },
   { route: "/design-system/power", html: 590_000, rsc: 325_000 },
   { route: "/design-system/sources", html: 325_000, rsc: 180_000 },
+  // Every sovereign state as a tile and a link, every head of government as a
+  // dot with its table, and a year of votes, all of it in the page.
+  { route: "/", html: 490_000, rsc: 180_000 },
   { route: "/elections", html: 2_060_000, rsc: 370_000 },
   { route: "/civica-conditions", html: 1_110_000, rsc: 640_000 },
   { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000 },
@@ -47,7 +50,8 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/civica-index/methodology/pulse/backtest", html: 760_000, rsc: 430_000 },
   { route: "/rankings", html: 720_000, rsc: 220_000 },
   { route: "/api-docs", html: 640_000, rsc: 285_000 },
-  { route: "/atlas", html: 435_000, rsc: 105_000 },
+  // The table under the map has every layer, and each country its reading.
+  { route: "/atlas", html: 365_000, rsc: 187_000 },
   { route: "/methodology/provenance-coverage", html: 380_000, rsc: 225_000 },
   { route: "/governance-change", html: 345_000, rsc: 245_000 },
   { route: "/about", html: 305_000, rsc: 155_000 },

@@ -41,8 +41,9 @@ export function governmentStarts(rows: readonly Row[]): { people: GovernmentStar
   return {
     people: heads
       .filter(({ jurisdictionId }) => !contradicted.has(jurisdictionId))
-      .map(({ personId, personName, officeName, jurisdictionId, jurisdictionName, startDate }) => ({
-        id: `${jurisdictionId}-${personId}`,
+      // Printed on every mark, reading, and row, so it is short.
+      .map(({ personName, officeName, jurisdictionName, startDate }, i) => ({
+        id: `g${i}`,
         name: personName,
         office: officeName.charAt(0).toUpperCase() + officeName.slice(1),
         place: jurisdictionName,

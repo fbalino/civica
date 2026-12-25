@@ -48,10 +48,6 @@ export function AtlasMap({ countries, layerData: { values, sources } }: { countr
     name: country.name,
     href: `/country/${country.slug}`,
     facts: factsOf(country),
-    actions: [
-      { href: `/country/${country.slug}`, label: `Open ${country.name}` },
-      { href: `/compare?c=${country.slug}`, label: "Compare" },
-    ],
   }));
 
   const layers: Record<AtlasLayerKey, MapLayer> = {
@@ -73,6 +69,7 @@ export function AtlasMap({ countries, layerData: { values, sources } }: { countr
         countries={shown}
         scopeLabel="Sovereign states"
         layerParam="layer"
+        compareAt="/compare?c="
         layers={[first, ...others]}
         notes={
           <>

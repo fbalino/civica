@@ -140,7 +140,7 @@ function votersOf(group: readonly Contest[]): string | null {
   return `${chambers}; the ${office} ${own === executive ? `by ${executive === "Voters" ? "the voters" : executive.toLowerCase()}` : own}`;
 }
 
-function describe<Country extends { id: string }>(country: Country, date: string, group: readonly Contest[], chambers: number, today: string): NextVote<Country> {
+function describe<Country extends { name: string }>(country: Country, date: string, group: readonly Contest[], chambers: number, today: string): NextVote<Country> {
   const recorded = group.find(({ wikidata }) => wikidata);
   const other = recorded?.factbook ?? null;
   const day = precision(date) === "day";
@@ -155,7 +155,7 @@ function describe<Country extends { id: string }>(country: Country, date: string
     certainty = without.length === 0 ? "Day from the Factbook." : `Day from the Factbook for the ${group.find((contest) => !without.includes(contest))!.office.toLowerCase()}; only the month for the rest.`;
   }
   return {
-    id: `${country.id}-${date}`,
+    id: `${country.name} ${date}`,
     country,
     office: officesOf(group, chambers),
     voters: votersOf(group),

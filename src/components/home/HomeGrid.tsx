@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ClassMark } from "@/components/country/ClassMark";
 import { SeatStrip } from "@/components/charts/inline";
 import { readChamber } from "@/components/charts/power/chamber";
-import { TenureOverview } from "@/components/charts/time";
 import { incomeLayer, regimeLayer, StateTiles } from "@/components/charts/world";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { DataTable } from "@/components/editorial/DataTable";
@@ -27,6 +26,7 @@ import { loadHome, type CountryBrief, type HomeData, type HomeState } from "@/li
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
 import { CountryBriefs, type Brief, type BriefFact } from "./CountryBriefs";
+import { GovernmentStarts } from "./GovernmentStarts";
 
 /** Heads of government who arrived in this many years or fewer count as recent. */
 const RECENT_YEARS = 4;
@@ -229,7 +229,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
       ) : null}
 
       {started.length > 0 ? (
-        <TenureOverview
+        <GovernmentStarts
           id="governments"
           lead
           headingLevel={2}
