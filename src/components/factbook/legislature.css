@@ -59,6 +59,9 @@
   gap: var(--space-2);
   padding: 9px 18px;
 }
+.legislature-keyfacts-source:empty {
+  display: none;
+}
 .legislature-keyfacts-source-label {
   font-family: var(--font-body);
   font-size: var(--text-12);

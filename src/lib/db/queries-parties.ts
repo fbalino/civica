@@ -243,6 +243,8 @@ export interface WithheldChamber {
   country: PartyCountry;
   chamber: string;
   reason: string;
+  /** Source of the rows left out, or null when none is recorded. */
+  sourceId: string | null;
 }
 
 /** Coverage + filter-facet aggregates for the browser header, caption, and filters. */
@@ -380,6 +382,7 @@ export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
         country,
         chamber: body.chamber,
         reason: composition.reason,
+        sourceId: composition.sourceRow?.sourceId ?? null,
       });
       continue;
     }

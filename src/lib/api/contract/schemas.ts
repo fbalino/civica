@@ -792,6 +792,7 @@ const zPartyComposition = z
   .object({
     status: z.enum(["reported", "withheld", "not_recorded"]),
     reason: z.string().nullable(),
+    sourceId: z.string().nullable(),
   })
   .strict();
 

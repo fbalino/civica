@@ -67,7 +67,14 @@ export interface CompositionPartyRow {
   wikidataQid?: string | null;
 }
 
-export type ChamberComposition<Row extends CompositionPartyRow> =
+/**
+ * `sourceRow` is a stored row that names the composition's source, or null
+ * when no row does. A withheld composition keeps it: the reader must still
+ * learn whose rows were left out.
+ */
+export type ChamberComposition<Row extends CompositionPartyRow> = {
+  sourceRow: Row | null;
+} & (
   | {
       status: "reported";
       /** Recorded chamber size, or the party-seat sum when none is recorded. */
@@ -83,7 +90,8 @@ export type ChamberComposition<Row extends CompositionPartyRow> =
       totalSeats: number;
       parties: [];
     }
-  | { status: "not_recorded"; totalSeats: number; parties: [] };
+  | { status: "not_recorded"; totalSeats: number; parties: [] }
+);
 
 const NOT_SHOWN = "so Civica does not show seats by party.";
 
@@ -187,8 +195,12 @@ export function resolveChamberCompositions<Row extends CompositionPartyRow>(
       const reportedSeats = bodyRows.reduce((sum, row) => sum + row.seatCount, 0);
       const totalSeats = body.totalSeats || reportedSeats;
       if (bodyRows.length === 0) {
-        return [body.id, { status: "not_recorded", totalSeats, parties: [] }];
+        return [
+          body.id,
+          { status: "not_recorded", totalSeats, parties: [], sourceRow: null },
+        ];
       }
+      const sourceRow = bodyRows.find((row) => row.sourceId) ?? null;
       const withheld = withheldReason(
         bodyRows,
         totalSeats,
@@ -197,12 +209,24 @@ export function resolveChamberCompositions<Row extends CompositionPartyRow>(
       if (withheld) {
         return [
           body.id,
-          { status: "withheld", ...withheld, totalSeats, parties: [] },
+          {
+            status: "withheld",
+            ...withheld,
+            totalSeats,
+            parties: [],
+            sourceRow,
+          },
         ];
       }
       return [
         body.id,
-        { status: "reported", totalSeats, reportedSeats, parties: bodyRows },
+        {
+          status: "reported",
+          totalSeats,
+          reportedSeats,
+          parties: bodyRows,
+          sourceRow,
+        },
       ];
     }),
   );

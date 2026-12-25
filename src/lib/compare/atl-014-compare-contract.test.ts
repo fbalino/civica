@@ -57,6 +57,7 @@ test("ATL-014 chamber comparison retains composition-run provenance", () => {
 
   assert.match(query, /partyCompositionRuns/);
   assert.match(query, /sourceRetrievedAt/);
-  assert.match(chambers, /source-bound composition release/);
-  assert.match(chambers, /SourceDot/);
+  // The rendered statement is covered in factbook/chamber-source.test.ts.
+  assert.match(chambers, /<ChamberSource chamber=\{lowerChamber\}/);
+  assert.match(chambers, /<ChamberSource chamber=\{upperChamber\}/);
 });

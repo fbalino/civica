@@ -1,8 +1,6 @@
-import { Fragment } from "react";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
 import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { SourceDot } from "@/components/SourceDot";
-import { sourceLabel } from "@/lib/data/sources";
 import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
@@ -12,6 +10,7 @@ import {
   attributeSeats,
   UNATTRIBUTED_SEAT_LABEL,
 } from "@/lib/legislatures/seat-attribution";
+import { ChamberSource, chamberSourceLabel } from "./ChamberSource";
 import { FactbookLegislatureChart } from "./FactbookLegislatureChart";
 import "./legislature.css";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -78,12 +77,7 @@ export async function FactbookLegislature({
     ? [data.lower, ...(data.upper ? [data.upper] : [])]
     : [];
   const totalSeatsAcross = chambers.reduce((sum, c) => sum + c.total, 0);
-  // Chambers of one country can come from different publishers.
-  const compositionSources = [
-    ...new Map(
-      chambers.flatMap((c) => (c.source ? [[c.source.id, c.source]] : [])),
-    ).values(),
-  ];
+  const showsPartySeats = chambers.some((c) => c.parties.length > 0);
 
   // Build the key-facts strip from whatever is genuinely available.
   const keyFactCells: Array<{
@@ -126,7 +120,9 @@ export async function FactbookLegislature({
     keyFactCells.push({
       key: "Election dated",
       val: calendarDateLabel(facts.passedElectionDate),
-      sub: `${DATE_PASSED_LABEL}; seats shown may predate it`,
+      sub: showsPartySeats
+        ? `${DATE_PASSED_LABEL}; seats shown may predate it`
+        : DATE_PASSED_LABEL,
     });
   }
 
@@ -210,17 +206,6 @@ export async function FactbookLegislature({
             ))}
           </div>
           <div className="legislature-keyfacts-source">
-            {compositionSources.map((source) => (
-              <Fragment key={source.id}>
-                <SourceDot
-                  source={source.id}
-                  retrievedAt={source.retrievedAt}
-                />
-                <span className="legislature-keyfacts-source-label">
-                  Composition · {sourceLabel(source.id)}
-                </span>
-              </Fragment>
-            ))}
             {facts?.electoralSystem && context?.systemEvidence && (
               <>
                 <SourceDot
@@ -259,11 +244,14 @@ export async function FactbookLegislature({
       )}
 
       {data && (
-        <FactbookLegislatureChart
-          chamber={data.lower}
-          houseLabel={lowerLabel}
-          countryName={countryName}
-        />
+        <>
+          <FactbookLegislatureChart
+            chamber={data.lower}
+            houseLabel={lowerLabel}
+            countryName={countryName}
+          />
+          <ChamberSource chamber={data.lower} />
+        </>
       )}
 
       {data?.upper && (
@@ -282,6 +270,7 @@ export async function FactbookLegislature({
             houseLabel="Upper house"
             countryName={countryName}
           />
+          <ChamberSource chamber={data.upper} />
         </>
       )}
 
@@ -289,10 +278,10 @@ export async function FactbookLegislature({
         <ResearchVisualizationDisclosure
           title="Legislature composition"
           description="The hemicycle is a visual reading of the exact chamber-party rows in the table below. Seats the source does not assign to a party are drawn as open neutral seats and listed as “No party reported”; they never take a party colour. Party browser controls provide a second native-document route to the same composition."
-          sources={compositionSources.map((source) => ({
-            id: source.id,
-            label: `${sourceLabel(source.id)} party seats`,
-            retrievedAt: source.retrievedAt,
+          sources={chambers.map((chamber) => ({
+            id: chamber.source?.id,
+            label: chamberSourceLabel(chamber),
+            retrievedAt: chamber.source?.retrievedAt ?? null,
           }))}
           missingData="A chamber whose stored party rows cannot be its current membership is drawn in neutral seats with the reason. A chamber with no recorded parties says so; neither implies zero seats."
           dataAccess={{

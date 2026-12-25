@@ -27,7 +27,7 @@ export interface LegislatureChamber {
   withheldReason: string | null;
   /** Recorded governing parties, by `LegislatureParty.id`. Empty when unknown. */
   governingPartyIds: string[];
-  /** Where the shown party seats come from; null when unrecorded or withheld. */
+  /** Where the stored party seats come from, shown or withheld; null when unrecorded. */
   source: { id: string; url: string | null; retrievedAt: string | null } | null;
 }
 
@@ -38,7 +38,7 @@ export function toLegislatureChamber(
   slot: "lower" | "upper",
 ): LegislatureChamber {
   const rows = composition?.parties ?? [];
-  const sourced = rows.find((row) => row.sourceId);
+  const sourced = composition?.sourceRow;
   const parties = rows.map((row, index) => ({
     id: row.id,
     name: row.partyName,
@@ -75,7 +75,8 @@ export function toLegislatureChamber(
 
 /**
  * Party seats of one chamber as the public APIs publish them. `parties` is
- * empty unless the composition is shown, `partyComposition` says why, and
+ * empty unless the composition is shown, `partyComposition` says why and names
+ * the source of the rows, shown or withheld (null when unrecorded), and
  * `isRulingCoalition` is `true` or `null` (unknown), never `false`.
  */
 export function publicChamberComposition(
@@ -85,6 +86,7 @@ export function publicChamberComposition(
     partyComposition: {
       status: composition?.status ?? ("not_recorded" as const),
       reason: composition?.status === "withheld" ? composition.reason : null,
+      sourceId: composition?.sourceRow?.sourceId ?? null,
     },
     parties: (composition?.parties ?? []).map((row) => ({
       name: row.partyName,

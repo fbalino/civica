@@ -1,8 +1,7 @@
 import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislatureChart";
 import { CompareColumnHeader } from "./CompareColumnHeader";
 import type { getLegislatureComposition } from "@/lib/db/queries";
-import { SourceDot } from "@/components/SourceDot";
-import { sourceLabel } from "@/lib/data/sources";
+import { ChamberSource } from "@/components/factbook/ChamberSource";
 import { toLegislatureChamber } from "@/lib/legislatures/chamber-view";
 
 type Composition = Awaited<ReturnType<typeof getLegislatureComposition>>;
@@ -21,35 +20,6 @@ function classifyChamber(
   const name = (body.chamberType ?? "").toLowerCase();
   if (name === "upper" || name === "lower" || name === "unicameral") return name;
   return "other";
-}
-
-function ChamberProvenance({ entry }: { entry: Composition[number] }) {
-  if (entry.composition?.status === "withheld") return null;
-  const source = entry.composition?.parties.find((row) => row.sourceId);
-  if (!source?.sourceId) {
-    return (
-      <p className="compare-chamber-provenance">
-        No source-bound composition release is recorded for this chamber. This
-        is a provenance gap, not evidence that the chamber has no seats.
-      </p>
-    );
-  }
-  const label = `${sourceLabel(source.sourceId)} composition release`;
-  return (
-    <p className="compare-chamber-provenance">
-      <SourceDot
-        source={source.sourceId}
-        retrievedAt={source.sourceRetrievedAt?.toISOString() ?? null}
-      />{" "}
-      {source.sourceUrl ? (
-        <a href={source.sourceUrl} target="_blank" rel="noreferrer">
-          {label}
-        </a>
-      ) : (
-        label
-      )}
-    </p>
-  );
 }
 
 export function CompareChambers({ countries }: CompareChambersProps) {
@@ -74,6 +44,11 @@ export function CompareChambers({ countries }: CompareChambersProps) {
           (b) => classifyChamber(b.body) === "upper"
         );
 
+        const lowerChamber =
+          lower && toLegislatureChamber(lower.body, lower.composition, "lower");
+        const upperChamber =
+          upper && toLegislatureChamber(upper.body, upper.composition, "upper");
+
         return (
           <div
             key={c.jurisdiction.slug}
@@ -86,7 +61,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
               seriesColor={c.seriesColor}
             />
 
-            {lower ? (
+            {lower && lowerChamber ? (
               <div className="compare-chamber-block">
                 <div className="compare-chamber-eyebrow">
                   {classifyChamber(lower.body) === "unicameral"
@@ -94,7 +69,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
                     : "LOWER CHAMBER"}
                 </div>
                 <FactbookLegislatureChart
-                  chamber={toLegislatureChamber(lower.body, lower.composition, "lower")}
+                  chamber={lowerChamber}
                   houseLabel={
                     classifyChamber(lower.body) === "unicameral"
                       ? "Legislature"
@@ -102,7 +77,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
                   }
                   countryName={c.jurisdiction.name}
                 />
-                <ChamberProvenance entry={lower} />
+                <ChamberSource chamber={lowerChamber} />
               </div>
             ) : (
               <div className="compare-chamber-placeholder">
@@ -110,15 +85,15 @@ export function CompareChambers({ countries }: CompareChambersProps) {
               </div>
             )}
 
-            {upper && (
+            {upper && upperChamber && (
               <div className="compare-chamber-block">
                 <div className="compare-chamber-eyebrow">UPPER CHAMBER</div>
                 <FactbookLegislatureChart
-                  chamber={toLegislatureChamber(upper.body, upper.composition, "upper")}
+                  chamber={upperChamber}
                   houseLabel="Upper house"
                   countryName={c.jurisdiction.name}
                 />
-                <ChamberProvenance entry={upper} />
+                <ChamberSource chamber={upperChamber} />
               </div>
             )}
           </div>

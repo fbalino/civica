@@ -95,7 +95,8 @@ function WithheldChambers({ chambers }: { chambers: WithheldChamber[] }) {
             <strong>
               {entry.country.name}, {entry.chamber}.
             </strong>{" "}
-            {entry.reason}
+            {entry.reason} Source:{" "}
+            {entry.sourceId ? sourceLabel(entry.sourceId) : "not recorded"}.
           </li>
         ))}
       </ul>
