@@ -434,9 +434,10 @@ test("party names stay readable in a column of any width", async ({ page }) => {
       const right = element.getBoundingClientRect().right;
       return {
         narrowestName: Math.min(
-          ...[...element.querySelectorAll(".seat-list > li > span:nth-child(2)")].map(
-            (name) => name.getBoundingClientRect().width,
-          ),
+          // The line that counts the later parties shows only on a phone.
+          ...[...element.querySelectorAll(".seat-list > li > span:nth-child(2)")]
+            .filter((name) => name.checkVisibility())
+            .map((name) => name.getBoundingClientRect().width),
         ),
         overflow: Math.max(
           ...[...element.querySelectorAll("*")].map(
