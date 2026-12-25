@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { stackMarks } from "./ElectionCalendar";
+import { monthsBetween } from "./ElectionCalendar";
 import { CoverageMatrix, ElectionCalendar, incomeLayer, MembershipMap, regimeLayer, WorldMap, type Contest, type Roster } from ".";
 import { gapStep } from "./CoverageMatrix";
 
@@ -197,35 +197,48 @@ const contest = (id: string, date: Contest["date"], more: Partial<Contest> = {})
 const calendar = (contests: Contest[]) =>
   render(h(ElectionCalendar, { title: "Elections", description: "Next.", source: "Source: Civica Atlas.", contests, from: "2027", to: "2029" }));
 
-test("a day is a dot, a month is a bar as long as the month, a year is never drawn", () => {
-  const day = calendar([contest("Aland", "2028-01-01")]);
-  // The first of 366 days, drawn at its middle, on the line of its year.
-  assert.match(day, /<circle class="chart-dot" cx="0\.14%"/);
-  assert.doesNotMatch(day, /<rect/);
-  assert.equal(day.match(/class="world-calendar__year"/g)?.length, 2, "2027 and 2028 each have a line");
-  assert.match(text(day), /1 Aland/);
-  const month = calendar([contest("Aland", "2028-01")]);
-  assert.match(month, /<rect[^>]*x="0%" width="8\.47%"/);
-  assert.doesNotMatch(month, /<circle/);
+/** The cell of one month, "May" of 2028, as markup. */
+const cellOf = (html: string, month: string, year: number) => html.split('<li class="world-month"').slice(1).find((cell) => cell.includes(`>${month}</b>`) && cell.includes(`world-month__year">${year}<`))?.split("</div></li>")[0] ?? "";
+const pieces = (cell: string) => cell.match(/<rect class="chart-bar/g)?.length ?? 0;
+
+test("the calendar has a cell for each month from the first one to the last, also for a month without a vote", () => {
+  assert.deepEqual(monthsBetween("2026-12", "2027-03"), ["2026-12", "2027-01", "2027-02"]);
+  assert.deepEqual(monthsBetween("2027", "2028").length, 12);
+  const html = calendar([contest("Aland", "2028-01-01")]);
+  assert.equal(html.match(/<li class="world-month"/g)?.length, 24);
+  assert.match(text(cellOf(html, "July", 2027)), /None on record/);
+  // Every January says that a year begins, and so does the first cell.
+  assert.equal(html.match(/<li class="world-month" data-first=""/g)?.length, 2);
+});
+
+test("a day is written with a round mark, a month has a long one and no day, a year is never drawn", () => {
+  const day = cellOf(calendar([contest("Aland", "2028-01-01")]), "January", 2028);
+  assert.match(day, /data-shape="dot".*?world-month__day">1<.*?Aland/);
+  const month = cellOf(calendar([contest("Aland", "2028-01")]), "January", 2028);
+  assert.match(month, /data-shape="interval".*?world-month__day"><\/span>.*?Aland/);
   const year = calendar([contest("Aland", 2028)]);
-  assert.doesNotMatch(year, /<circle|<rect/);
+  assert.doesNotMatch(year, /data-mark=/);
   assert.match(text(year), /Only the year is known 2028, 1 contest Aland legislative/);
 });
 
-test("votes that share a month or a day stand on top of each other, and every mark stays inside its own date", () => {
-  const votes = ["A", "B", "C", "D", "E", "F", "G"].map((id) => contest(id, "2028-03"));
-  const html = calendar([...votes, contest("H", "2028-03-05"), contest("I", "2028-03-05"), contest("J", "2028-04")]);
-  const bars = [...html.matchAll(/<g transform="translate\(([-\d.]+) ([-\d.]+)\)"><rect[^>]*x="([\d.]+)%" width="([\d.]+)%"/g)].map(([, dx, dy, from, width]) => ({ dx: Number(dx), dy: Number(dy), from: Number(from), to: Number(from) + Number(width) }));
-  assert.equal(bars.length, 8);
-  assert.ok(bars.every(({ dx }) => dx === 0));
-  // March is days 61 to 91 of 366, and April the 30 after it.
-  assert.ok(bars.every(({ from, to }, i) => (i < 7 ? from >= 16.38 && to <= 24.87 : from >= 24.86 && to <= 33.07)), JSON.stringify(bars));
-  assert.equal(new Set(bars.slice(0, 7).map(({ dy }) => dy)).size, 7, "no bar hides another");
-  assert.doesNotMatch(html, /translate\((?!0 )/);
-  const up = stackMarks([contest("H", "2028-03-05"), contest("I", "2028-03-05")]);
-  assert.ok(up.get("I")! - up.get("H")! >= 10, "a dot is ten pixels across");
-  // Without the room the same votes are a list, a line for each month.
-  assert.match(text(html), /Mar 5 H 5 I A B C D E F G Apr J/);
+test("a crowded month is seen by its number and its bar: one piece for each vote, all pieces of one size", () => {
+  const html = calendar([...["A", "B", "C", "D"].map((id) => contest(id, "2028-03", { branch: "legislative" })), contest("H", "2028-03-15", { branch: "executive" }), contest("I", "2028-03-05"), contest("J", "2028-04")]);
+  const [march, april] = [cellOf(html, "March", 2028), cellOf(html, "April", 2028)];
+  assert.match(text(march), /March Mar 2028 6 votes/);
+  assert.match(text(april), /April Apr 2028 1 vote(?!s)/);
+  assert.equal(pieces(march), 6);
+  assert.equal(pieces(april), 1);
+  const widths = [...(march + april).matchAll(/<rect class="chart-bar[^>]* width="([\d.]+)%"/g)].map(([, width]) => Number(width));
+  assert.ok(widths.every((width) => Math.abs(width - 100 / 6) < 0.02), JSON.stringify(widths));
+  // The days in order, then those that may be any day of the month.
+  assert.match(text(march), / 5 I Legislative 15 H Legislative A Legislative B .* D /);
+});
+
+test("a vote says what it is for, without the word that every line would repeat", () => {
+  const html = calendar([contest("Aland", "2028-03", { contest: "Presidential and Senate elections (indirect)" }), contest("Borduria", "2028-03"), contest("Borduria", "2028-09", { id: "again" })]);
+  assert.match(text(cellOf(html, "March", 2028)), /Aland Presidential and Senate \(indirect\)/);
+  // A phone leaves the kind out, except where a country votes more than once.
+  assert.equal(html.match(/world-month__kind" data-needed=""/g)?.length, 2);
 });
 
 test("a contest outside the calendar is listed with its date, not dropped", () => {
@@ -233,28 +246,31 @@ test("a contest outside the calendar is listed with its date, not dropped", () =
   assert.match(html, /Outside the calendar 2032, 1 contest Borduria legislative, November 2(?!, 2032)/);
 });
 
-test("sources that disagree are named with their dates", () => {
-  const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] })]);
-  assert.match(text(html), /Sources disagree on one date Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
-  // June 4 is 155 of 366 days along; the middle of that day is drawn.
-  assert.match(html, /<line class="world-other-date"[^>]* x1="42\.49%"/);
-  // A short tick over the line of its year. Safari and Firefox do not read calc() in an attribute and drew it from the top.
-  assert.match(html, /<line class="world-other-date"[^>]* y1="(?!0%)[\d.]+%" y2="100%"/);
-  assert.doesNotMatch(html, /"calc\(/);
+test("a date another source gives has its own mark, under the vote and in its own month", () => {
+  const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] }), contest("Borduria", "2028-08-01", { elsewhere: [{ date: "2028-08-02", source: "A second publisher" }] })]);
+  assert.match(text(html), /Sources disagree on 2 dates Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
+  const [may, june, august] = [cellOf(html, "May", 2028), cellOf(html, "June", 2028), cellOf(html, "August", 2028)];
+  assert.match(may, /data-shape="tick".*?A second publisher: June 4, 2028/);
+  assert.match(text(june), /4 Aland A second publisher, for the vote on May 7, 2028/);
+  // It is one vote: the other month neither counts it nor says that it has none.
+  assert.equal(pieces(june), 0);
+  assert.doesNotMatch(text(june), /None on record|1 vote/);
+  assert.equal(august.match(/data-shape="tick"/g)?.length, 1, "in the same month it is said once");
+  assert.match(text(html), /Another source’s date/);
   assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: June 4, 2028/);
 });
 
 test("sources that agree are named, and nothing says they disagree", () => {
   const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-05-07", source: "Wikidata" }] })]);
   assert.doesNotMatch(text(html), /disagree/);
-  assert.doesNotMatch(html, /world-other-date/);
+  assert.doesNotMatch(html, /data-shape="tick"/);
   assert.match(tableOf(html), /Tentative source date\. Wikidata: May 7, 2028/);
 });
 
 test("a contest with a branch takes its color, and a past one stays pale", () => {
   const html = calendar([contest("Aland", "2028-05-07", { branch: "legislative" }), contest("Borduria", "2028-06-07", { branch: "executive", contest: "Presidential" })]);
-  assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-leg\)/);
-  assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-exec\)/);
+  assert.match(cellOf(html, "May", 2028), /<rect[^>]*fill="var\(--branch-leg\)".*data-shape="dot" style="--chart-mark:var\(--branch-leg\)"/);
+  assert.match(cellOf(html, "June", 2028), /<rect[^>]*fill="var\(--branch-exec\)".*data-shape="dot" style="--chart-mark:var\(--branch-exec\)"/);
   assert.match(text(html), /Day on record Presidential Legislative/);
 });
 
@@ -264,10 +280,11 @@ test("a tentative date is an open mark, a past one is pale, and the key says bot
     marker: { date: "2028-01-01", label: "Read on January 1, 2028" },
     contests: [contest("Past", "2027-05-07"), contest("Open", "2028-05-07", { tentative: true }), contest("Month", "2028-06", { tentative: true })],
   }));
-  assert.match(html, /<circle class="chart-dot" [^>]*--chart-mark:var\(--mark-soft\)/);
-  assert.match(html, /<circle class="chart-dot chart-dot--hollow" [^>]*--chart-mark:var\(--mark\)/);
-  assert.match(html, /<rect class="chart-bar chart-bar--outline"/);
+  assert.match(cellOf(html, "May", 2027), /data-past="".*data-shape="dot" style="--chart-mark:var\(--mark-soft\)"/);
+  assert.match(cellOf(html, "May", 2028), /data-shape="ring" style="--chart-mark:var\(--mark\)"/);
+  assert.match(cellOf(html, "June", 2028), /data-shape="frame"/);
   assert.match(text(html), /Day on record Day on record, tentative Month on record, tentative Past when read/);
-  // The marker stands at the start of its own year.
-  assert.match(html, /style="left:0%"[^>]*>Read on January 1, 2028<|data-edge="start"[^>]*>Read on January 1, 2028</);
+  // The day the records were read stands in its own month.
+  assert.match(text(cellOf(html, "January", 2028)), /Read on January 1, 2028/);
+  assert.equal(html.match(/Read on January 1, 2028/g)?.length, 1);
 });

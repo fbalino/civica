@@ -29,86 +29,239 @@
     --world-year-column: 10rem;
     --world-list-column: 14rem;
     --world-reading-row: 1.5rem;
+    --world-day-column: 2.25ch;
   }
 
   /* ── Calendar ──────────────────────────────────────────────────────── */
-  .world-calendar {
-    display: grid;
-    gap: var(--s-6);
-  }
-
-  .world-calendar__year {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    align-items: end;
-  }
-
-  /* Level with the line of its year, over the names of the months. */
-  .world-calendar__year > b {
-    padding-bottom: calc(var(--chart-text-line) + var(--s-2));
-    font-size: var(--text-16);
-    font-weight: var(--weight-head);
-    line-height: var(--chart-text-line);
-    color: var(--ink-1);
-  }
-
-  .world-calendar__line {
-    stroke: var(--rule-mid);
-  }
-
-  /* Under this width a year of dates has no room for its names: they stand in a list by month. */
-  .world-agenda {
-    display: none;
-  }
-
-  .chart-figure .world-agenda :is(ul, p) {
+  .chart-figure :is(.world-months, .world-month__votes ul, .world-month__votes p) {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .chart-figure .world-agenda li {
+  .world-months {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    margin: 0;
-    padding: var(--s-2) 0;
-    border-top: var(--hair) solid var(--rule-hair);
-    color: var(--ink-2);
+    gap: var(--s-8) var(--s-4);
   }
 
-  .world-agenda__votes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-1) var(--s-4);
+  .chart-figure .world-month {
+    margin: 0;
+    min-width: 0;
+    padding-top: var(--s-2);
+    border-top: var(--hair) solid var(--ink-1);
     color: var(--ink-1);
   }
 
-  .world-agenda__votes > span {
-    display: inline-flex;
-    gap: var(--s-2);
+  .world-month__head {
+    display: flex;
+    gap: var(--s-1);
+    align-items: baseline;
+    font-size: var(--text-16);
+    line-height: var(--lead-head);
   }
 
-  .world-agenda .chart-key {
+  .world-month__long,
+  .world-month__count {
+    font-weight: var(--weight-head);
+  }
+
+  .world-month__year {
+    color: var(--ink-3);
+  }
+
+  /* Where a year begins. */
+  .world-month[data-first] .world-month__year {
+    color: var(--ink-1);
+    font-weight: var(--weight-head);
+  }
+
+  .world-month__count {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .world-month__short {
+    display: none;
+  }
+
+  .world-month__bar {
+    height: var(--s-2);
+    margin-block: var(--s-2) var(--s-3);
+  }
+
+  .chart-figure .world-month__votes > p {
+    margin-bottom: var(--s-1);
+    font-size: var(--text-13);
+  }
+
+  .chart-figure .world-month__votes li {
+    display: grid;
+    grid-template-columns: var(--chart-key) var(--world-day-column) minmax(0, 1fr);
+    column-gap: var(--s-1);
+    margin: 0;
+    padding-block: var(--s-1);
+    color: inherit;
+  }
+
+  /* On the first line of the name, whatever stands under it. */
+  .world-month__votes .chart-key {
+    align-self: start;
     max-width: var(--chart-key);
+    margin-top: calc((1lh - var(--chart-key)) / 2);
   }
 
-  @container chart (max-width: 839.98px) {
-    .world-calendar__drawing {
+  .world-month__votes .chart-key[data-shape="frame"],
+  .world-month__votes .chart-key[data-shape="interval"] {
+    margin-top: calc((1lh - var(--s-2)) / 2);
+  }
+
+  .world-month__votes li > .chart-key[data-shape="tick"] {
+    justify-self: center;
+  }
+
+  .world-month__day {
+    font-weight: var(--weight-head);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .world-month__what {
+    display: grid;
+    padding-inline-start: var(--s-half);
+  }
+
+  .world-month__kind,
+  .world-month__other {
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-snug);
+  }
+
+  .world-month__other {
+    margin-top: var(--s-half);
+  }
+
+  .world-month__other > .chart-key {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 var(--s-half) 0 0;
+  }
+
+  .world-month__votes li[data-past] {
+    color: var(--ink-2);
+  }
+
+  .world-month__votes li[data-active] {
+    background: var(--chart-period);
+  }
+
+  @container chart (min-width: 600px) {
+    .world-months {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container chart (min-width: 840px) {
+    .world-months {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container chart (min-width: 1120px) {
+    .world-months {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* A line for each month, with its countries after each other. */
+  @container chart (max-width: 599.98px) {
+    .world-months {
+      gap: 0;
+    }
+
+    .chart-figure .world-month {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      padding-block: var(--s-2);
+      border-top-color: var(--rule-hair);
+    }
+
+    .world-month__head {
+      display: contents;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .world-month__short {
+      display: block;
+      grid-row: 2;
+      grid-column: 1;
+      color: var(--ink-2);
+    }
+
+    .world-month__votes {
+      grid-row: 2;
+      grid-column: 2;
+    }
+
+    .world-month__long,
+    .world-month__count,
+    .world-month__bar,
+    .world-month:not([data-first]) .world-month__year,
+    .world-month__kind:not([data-needed]) {
       display: none;
     }
 
-    .world-agenda {
-      display: block;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .world-calendar__year {
-      grid-template-columns: minmax(0, 1fr);
+    .chart-figure .world-month[data-first] {
+      padding-top: 0;
+      border-top: 0;
     }
 
-    .world-calendar__year > b {
+    .chart-figure .world-month[data-first]:not(:first-child) {
+      padding-top: var(--s-6);
+    }
+
+    .world-month__year {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      margin-bottom: var(--s-2);
       padding-bottom: var(--s-1);
+      border-bottom: var(--hair) solid var(--rule-hair);
+      color: var(--ink-1);
+      font-size: var(--text-16);
+      font-weight: var(--weight-head);
+    }
+
+    .chart-figure .world-month__votes ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-1) var(--s-4);
+    }
+
+    .chart-figure .world-month__votes li {
+      display: inline-flex;
+      gap: var(--s-2);
+      padding: 0;
+    }
+
+    .chart-figure .world-month__votes li[data-differs] {
+      width: 100%;
+    }
+
+    .world-month__day:empty {
+      display: none;
+    }
+
+    .world-month__what {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--s-2);
+      align-items: baseline;
+      padding: 0;
+    }
+
+    .world-month__other {
+      width: 100%;
     }
   }
 
@@ -571,11 +724,6 @@
 
   .world-years + .world-years {
     margin-top: var(--s-6);
-  }
-
-  .world-other-date {
-    stroke: var(--mark);
-    stroke-width: var(--chart-line);
   }
 
   .world-years__title {

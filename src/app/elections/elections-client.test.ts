@@ -118,14 +118,16 @@ test("the page says how many rows are held back, whose terms apply, and that sea
   assert.match(text, /added up by Civica/);
 });
 
-test("the vote ahead names its office, and two votes of one day are two marks", () => {
+test("the vote ahead names its office, and the calendar runs two years from the present month", () => {
   const both = [{ ...dated("Kenya", "2027-08-10", "August 10, 2027"), id: "p", votes: "Presidential election", branch: "executive" as const }, { ...dated("Zambia", "2027-08-10", "August 10, 2027"), id: "l" }];
   const html = render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [...both, dated("Sri Lanka", "2036-01-01", "January 1, 2036")] }) }));
   assert.match(words(html), /The next vote on record is in Kenya, on August 10, 2027: presidential election/);
-  // One stands over the other. Beside it, it would point at another day.
-  assert.deepEqual([...html.matchAll(/<g transform="translate\(([^)]+)\)">/g)].map(([, shift]) => shift), ["0 -11"]);
-  // The calendar starts with the first vote ahead; one ten years out is in the table alone.
-  assert.doesNotMatch(html, /<b>2026<\/b>|<b>2036<\/b>/);
+  const august = html.split('<li class="world-month"').find((cell) => cell.includes(">August</b>") && cell.includes(">2027<")) ?? "";
+  assert.match(words(august), /2 votes 10 Kenya Presidential 10 Zambia Legislative/);
+  // Every month from today's on, with a vote or without; one ten years out is in the table alone.
+  const months = [...html.matchAll(/world-month__long">(\w+)<.*?world-month__year">(\d+)</g)].map(([, month, year]) => `${year} ${month}`);
+  assert.equal(months.length, 24);
+  assert.deepEqual([months[0], months.at(-1)], ["2026 December", "2028 November"]);
   assert.match(words(html), /one, further out, is only in the table/);
   assert.match(words(html), /Sri Lanka Legislative election January 1, 2036/);
 });

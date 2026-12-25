@@ -228,20 +228,20 @@ export const world: RegistryGroup = {
     {
       name: "ElectionCalendar",
       file: "src/components/charts/world/ElectionCalendar.tsx",
-      purpose: "Elections over months, each drawn only as exactly as its date is known.",
-      rule: "A dot is a day, a bar is a month, and a year alone stays off the calendar and is listed. An open mark is a date nobody has settled. Give every contest its branch to color it. Two sources that disagree are both named.",
+      purpose: "Elections month by month, each written only as exactly as its date is known.",
+      rule: "A cell for each month, with a bar of one piece for each vote, so that a crowded month is seen at once. A round mark has its day, a long one only the month, and a year alone is listed under the calendar. An open mark is a date nobody has settled. A date another source gives has its own mark in its own month. Start at the present month, and show 12 or 24 so that the rows are full at every width. On a phone it is a list. Give every contest its branch to color it.",
       examples: [
         {
           state: "Two years of contests, all tentative",
           wide: true,
           show: (
             <ElectionCalendar
-              title={`${contests.filter(({ date }) => String(date).length > 4).length} national contests have a day on record before 2029, none of them settled`}
+              title={`${contests.filter(({ date }) => String(date).length > 4).length} national contests have a day on record, none of them settled`}
               description="National elections from August 2026. The source calls every one of these dates tentative. The other contests are known only by their year."
               source={<>Source: Civica Atlas election calendar, audited July 12, 2026. Days from Wikidata, CC0. Excerpt captured {CAPTURED}.</>}
               contests={contests}
               from="2026-08"
-              to="2029"
+              to="2028-08"
               marker={{ date: DATA.captured.date, label: `Read on ${CAPTURED}` }}
             />
           ),
@@ -252,7 +252,7 @@ export const world: RegistryGroup = {
           show: (
             <ElectionCalendar
               title="Example: three ways to know a date"
-              description="A dot is a day, a bar is a month, and a year alone stays off the calendar. An open mark is not settled."
+              description="A round mark is a day, a long one a month, and a year alone stays off the calendar. An open mark is not settled. A second publisher puts one vote in another month."
               source="Invented contests, to show the form."
               contests={EXAMPLE_CONTESTS}
               from="2027"
