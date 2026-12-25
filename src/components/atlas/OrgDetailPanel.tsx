@@ -89,9 +89,7 @@ export function OrgDetailPanel({
   ).length;
   // The Francophonie's published total counts observers, so its roster does.
   const membersNoun = observers > 0 ? "members and observers" : "members";
-  const checkedOn = new Date(
-    detail.membershipSource.retrievedAt,
-  ).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
+  const { checkedOn } = detail.membershipSource;
 
   const memberIds = new Set(currentMembers.map((m) => m.id));
   const memberById = new Map(currentMembers.map((m) => [m.id, m]));

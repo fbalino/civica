@@ -1482,7 +1482,7 @@
   .org-masthead .founded { grid-column: 1 / -1; text-align: left; }
   .org-detail-content { padding: 0 16px 40px; }
   .org-stats { grid-template-columns: 1fr 1fr; margin: 16px; }
-  .org-detail-content .org-stats { margin: 16px 0; }
+  .org-detail-content .org-stats { grid-template-columns: 1fr 1fr; margin: 16px 0; }
   .org-stats .cell:nth-child(2n) { border-right: 0; }
   .org-stats .cell { border-bottom: 1px solid var(--atlas-rule); }
   .org-stats .cell:nth-last-child(-n+2) { border-bottom: 0; }

@@ -102,7 +102,14 @@ export default async function OrgDetailPage({
       extra: (org.extra ?? null) as Record<string, unknown> | null,
     },
     members,
-    membershipSource: { ...roster.source, coverage: roster.coverage },
+    membershipSource: {
+      ...roster.source,
+      coverage: roster.coverage,
+      checkedOn: new Date(roster.source.retrievedAt).toLocaleDateString(
+        "en-US",
+        { dateStyle: "long", timeZone: "UTC" },
+      ),
+    },
   };
 
   const groups: OrgGroup[] = ORG_TYPE_ORDER.map((type) => ({

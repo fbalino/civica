@@ -38,6 +38,7 @@ function detail(coverage: "complete" | "selected", memberCount: number): OrgDeta
       url: "https://example.test/members",
       license: "terms",
       retrievedAt: "2026-07-12T00:00:00.000Z",
+      checkedOn: "July 12, 2026",
       coverage,
       release: coverage === "complete" ? null : { sourceId: "civica_organization_roster_v1", version: "release/v1" },
       vintage: "release/v1",
@@ -73,8 +74,8 @@ test("a complete roster maps non-members and shows regional shares", async () =>
 
 test("a complete roster dates its claim instead of calling the list current", async () => {
   const markup = await render(detail("complete", 2));
-  assert.match(markup, /2 members as of 12 July 2026/);
-  assert.match(markup, /Every member as of 12 July 2026 is listed\./);
+  assert.match(markup, /2 members as of July 12, 2026/);
+  assert.match(markup, /Every member as of July 12, 2026 is listed\./);
   assert.doesNotMatch(markup, /[Ee]very current member/);
 });
 

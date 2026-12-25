@@ -55,6 +55,8 @@ export interface OrgDetail {
     url: string;
     license: string;
     retrievedAt: string;
+    /** `retrievedAt` in words, written on the server so both renders agree. */
+    checkedOn: string;
     coverage: "complete" | "selected";
     /** Null when the members come from the publisher's list, not a release. */
     release: { sourceId: string; version: string } | null;

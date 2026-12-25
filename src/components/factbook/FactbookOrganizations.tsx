@@ -318,7 +318,10 @@ export async function FactbookOrganizations({
           }
         />
         <span>
-          Only source-backed relationships are shown. Some organization rosters
+          Only source-backed relationships are shown.{" "}
+          {memberships.some((m) => m.sourceId === null) &&
+            "UN membership is read from the United Nations list of member states. "}
+          Some organization rosters
           are intentionally partial; absence is not evidence of non-membership.
         </span>
       </div>
