@@ -25,9 +25,20 @@ function setAttribute(element: HTMLElement, name: string, value: string | null) 
   else element.setAttribute(name, value);
 }
 
+/** The first dot in the table row that holds a link or button. */
+function firstDotInRow(control: HTMLElement): HTMLElement | undefined {
+  const row = control.closest<HTMLElement>("tr");
+  if (!row) return undefined;
+  const group = groupOf(row);
+  return Array.from(row.querySelectorAll<HTMLElement>(DOT)).find(
+    (dot) => groupOf(dot) === group && isShown(dot),
+  );
+}
+
 /**
  * Leave one tab stop per group. The stop stays on the dot the reader last
- * used while that dot is still shown, otherwise it is the first shown dot.
+ * used, or in the table row they last reached, while that dot is still shown.
+ * Otherwise it is the first shown dot.
  */
 function syncTabStops(lastUsed: WeakMap<HTMLElement, HTMLElement>) {
   const groups = new Map<HTMLElement, HTMLElement[]>();
@@ -93,6 +104,9 @@ function destination(
  * Keyboard access to every `<SourceDot>` on the page without one tab stop per
  * value. Each table, section, or aside is one stop; arrow keys, Home, and End
  * move between its dots, and each dot is announced with its full provenance.
+ * In a table the stop follows the reader: from a link in row 90, the next Tab
+ * reaches row 90's sources. A long list of cards needs `data-source-dot-group`
+ * on each card for the same reason.
  *
  * Mounted once in the root layout. Dots are server-rendered as tab stops, so
  * without JavaScript every one of them stays reachable with Tab.
@@ -115,8 +129,10 @@ export function SourceDotNavigation() {
     });
 
     const onFocusIn = (event: FocusEvent) => {
-      const dot = event.target;
-      if (!(dot instanceof HTMLElement) || !dot.matches(DOT)) return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const dot = target.matches(DOT) ? target : firstDotInRow(target);
+      if (!dot) return;
       const group = groupOf(dot);
       const previous = lastUsed.get(group);
       lastUsed.set(group, dot);

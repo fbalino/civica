@@ -483,6 +483,7 @@ export default function ElectionsClient({
                   <article
                     key={e.election.id}
                     className="index-country-card"
+                    data-source-dot-group
                   >
                     <div className="index-card-top">
                       <CountryFlag iso2={e.jurisdiction.iso2} size={28} decorative />
@@ -754,9 +755,7 @@ function TimelineCard({ election: e }: { election: ElectionRow }) {
         }}
       />
 
-      <div
-        className="cv-card"
-      >
+      <div className="cv-card" data-source-dot-group>
         {/* Header */}
         <div
           style={{
