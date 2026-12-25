@@ -28,6 +28,8 @@ export function chamberContexts<Row extends CompositionPartyRow>({ bodies, gover
     ([[lower, "lower"], [upper, "upper"]] as const).flatMap(([body, slot]) => {
       if (!body) return [];
       // A vote for the parliament that names no chamber fills the lower one.
+      // `lapsed` is not among the votes due: the Factbook expected those before its own edition, and that
+      // edition still describes the older chamber. Ukraine's of May 2025 was not held under martial law.
       const own = (lines: readonly ElectionLine[]) => lines.filter(({ office }) => office === slot || (office === null && slot === "lower")).map(({ date }) => date);
       const latest = results.filter(({ bodyId }) => bodyId === body.id).toSorted((a, b) => b.votedOn.localeCompare(a.votedOn))[0];
       return [[body.id, { ...factbookChamberLines(government, slot, body.name), held: own(elections.held), due: own(elections.passed), result: latest ?? null }] as const];
