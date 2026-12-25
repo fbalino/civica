@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useCallback, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { Copy, Check, Download } from "lucide-react";
 import {
   formatAPA,
@@ -81,7 +81,12 @@ export function CiteAccordion({
   // Pages are served from a cache that can be days old, so the date in the
   // HTML is only a stand-in. Opening the accordion sets the real access date,
   // and the text below is keyed by it so the browser replaces the cached one.
+  // It also runs when the element attaches: a reader can open the accordion
+  // before the page's JavaScript is there to hear the toggle.
   const [accessedAt, setAccessedAt] = useState(() => new Date());
+  const dateWhenOpen = useCallback((details: HTMLDetailsElement | null) => {
+    if (details?.open) setAccessedAt(new Date());
+  }, []);
 
   // The DATA's vintage — the publication date of the citation, read as a UTC
   // date. Unparseable/absent → null → formatters emit "n.d.".
@@ -161,9 +166,8 @@ export function CiteAccordion({
   return (
     <details
       className="cite-accordion"
-      onToggle={(event) => {
-        if (event.currentTarget.open) setAccessedAt(new Date());
-      }}
+      ref={dateWhenOpen}
+      onToggle={(event) => dateWhenOpen(event.currentTarget)}
     >
       <summary className="cite-accordion-summary">
         <span className="cite-accordion-title">Cite this page</span>
