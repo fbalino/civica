@@ -67,6 +67,8 @@
     text-underline-offset: var(--space-1);
   }
 
+  .ds-skeleton { height: var(--space-8); }
+
   /* Sections */
   .ds-section { margin-bottom: var(--space-9); }
 

@@ -14,7 +14,7 @@ interface GlossaryNavProps {
  * `#letter-X` group anchor; unused letters render dimmed and inert. As the
  * reader scrolls, the strip highlights the letter group nearest the top.
  *
- * Letters are plain anchors; `scroll-padding-top` on the root (globals.css)
+ * Letters are plain anchors; `scroll-padding-top` on the root (styles/base.css)
  * lands the group heading just below the two sticky bars.
  */
 export function GlossaryNav({ activeLetters }: GlossaryNavProps) {

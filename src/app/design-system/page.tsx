@@ -732,6 +732,15 @@ export default function DesignSystemPage() {
             </div>
 
             <div className="ds-comp">
+              <h4>Loading placeholder (real .skeleton)</h4>
+              <p className="ds-component-note">
+                Stands in for content that a control on the page has just
+                requested. Never the first view of a page: its server HTML is
+                complete.
+              </p>
+              <div className="skeleton ds-skeleton" aria-hidden="true" />
+            </div>
+            <div className="ds-comp">
               <h4>Chips (real)</h4>
               <div className="ds-row">
                 <Pill>Neutral</Pill>
@@ -953,7 +962,7 @@ export default function DesignSystemPage() {
                       <td>--header-height</td>
                       <td>Sticky header clearance</td>
                       <td>Anchors and keyboard focus on every page</td>
-                      <td>globals.css</td>
+                      <td>styles/tokens.css</td>
                     </tr>
                   </tbody>
                 </table>
