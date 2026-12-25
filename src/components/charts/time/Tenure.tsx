@@ -204,11 +204,12 @@ const COUNT_ROOM = 13;
 const YEAR_GAP = 3;
 
 /**
- * Every tenth year of the columns, or every fifth of a short run, and after the last of those as many more as have room, back from
- * the latest: 2010, 2020, ’22, ’24, ’26. Most officeholders arrived in these years, and a reader must be able to tell them apart.
- * Where not even the latest fits beside the last round year, it takes that one's place, in full.
+ * Every tenth year of the columns, or every fifth of a short run, and after the last of those the latest year, the year the
+ * title counts from, and as many more as have room: 2010, 2020, ’22, ’24, ’26. Most officeholders arrived in these years, and a
+ * reader must be able to tell them apart. Where the year the title counts from has no room beside the last round year, or not
+ * even the latest has, the round year gives way.
  */
-export function yearTicks(first: number, last: number): Tick[] {
+export function yearTicks(first: number, last: number, since?: number): Tick[] {
   const years = last - first + 1;
   const at = (year: number) => round2(((year - first + 0.5) / years) * 100);
   const every = years > 30 ? 10 : 5;
@@ -225,8 +226,15 @@ export function yearTicks(first: number, last: number): Tick[] {
       kept = kept.filter((each) => fits(String(each), String(last), last - each));
       recent = [{ year: last, label: String(last) }];
     } else if (end < last) {
-      const step = Array.from({ length: last - end }, (_, i) => i + 1).find((each) => fits(short(last), short(last), each)) ?? last - end;
-      for (let each = last; each > end && fits(String(end), short(each), each - end); each -= step) recent.unshift({ year: each, label: short(each) });
+      const clear = (year: number, chosen: readonly number[]) => chosen.every((other) => fits(short(year), short(other), Math.abs(year - other)));
+      const chosen = [last];
+      if (since !== undefined && since > end && clear(since, chosen)) {
+        chosen.push(since);
+        if (!fits(String(end), short(since), since - end)) kept.pop();
+      }
+      const round = kept.at(-1) ?? first - 1;
+      for (let each = last - 1; each > end; each -= 1) if (clear(each, chosen) && fits(String(round), short(each), each - round)) chosen.push(each);
+      recent = chosen.map((each) => ({ year: each, label: short(each) }));
     }
     for (const each of [...kept.map((each) => ({ year: each, label: String(each) })), ...recent]) {
       const known = shown.get(each.label) ?? { ...each, layouts: [] };
@@ -330,7 +338,7 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
         <Plot
           height={wide.height}
           heightNarrow={narrow.height}
-          x={{ scale: { ticks: yearTicks(firstYear, lastYear) }, title: "Year they took office" }}
+          x={{ scale: { ticks: yearTicks(firstYear, lastYear, since) }, title: "Year they took office" }}
           labels={layers.map(([name, { names, counts }]) => (
             <span key={name} className="chart-layer" data-layouts={name}>
               {counts.map(({ year, count, y, crowded }) => {

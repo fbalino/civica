@@ -257,6 +257,8 @@ test("a date another source gives has its own mark, under the vote and in its ow
   assert.doesNotMatch(text(june), /None on record|1 vote/);
   assert.equal(august.match(/data-shape="tick"/g)?.length, 1, "in the same month it is said once");
   assert.match(text(html), /Another source’s date/);
+  // Safari and Firefox do not read calc() in an attribute.
+  assert.doesNotMatch(html, /"calc\(/);
   assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: June 4, 2028/);
 });
 
