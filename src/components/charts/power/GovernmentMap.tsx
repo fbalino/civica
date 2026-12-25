@@ -32,7 +32,7 @@ const BRANCHES = [
 const branchOf = (kind: GovernmentBody["kind"]) => BRANCHES.find(({ kinds }) => (kinds as readonly string[]).includes(kind));
 
 /**
- * Who elects, appoints and approves whom. A box wears the colour of its branch
+ * Who elects, appoints and approves whom. A box wears the color of its branch
  * and a line that of the body that acts. The lines draw from the voters
  * outward. Each body acts through one line that
  * branches to the bodies it helps to fill; the verb stands where it arrives.
@@ -129,7 +129,7 @@ function Body({ body: { id, name, kind, facts = [], chambers = [], origin }, fil
 interface Words {
   box(body: GovernmentBody): ReactNode;
   verb(power: GovernmentPower): string;
-  /** The colour of the body that acts, for its lines. */
+  /** The color of the body that acts, for its lines. */
   branch(id: string): object;
 }
 

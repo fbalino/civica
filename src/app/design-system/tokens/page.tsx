@@ -14,13 +14,13 @@ import { GroupLinks } from "../GroupLinks";
 import { COLOR_FAMILIES, VALUE_FAMILIES, type TokenFamily } from "./families";
 
 export const metadata: Metadata = {
-  title: "Colour, type, and space, design system",
+  title: "Color, type, and space, design system",
   description: "Every design token of Civica Atlas with its value in both themes, read from the stylesheet itself.",
   robots: { index: false, follow: true },
 };
 
 const SECTIONS = [
-  { id: "colour", label: "Colour" },
+  { id: "color", label: "Color" },
   { id: "type", label: "Type" },
   { id: "space", label: "Space and lines" },
   { id: "motion", label: "Motion" },
@@ -50,16 +50,16 @@ export default function TokensPage() {
   return (
     <div className="ds-page">
       <PageHeader
-        breadcrumbs={[{ label: "Design system", href: "/design-system" }, { label: "Colour, type, and space" }]}
-        title="Colour, type, and space"
+        breadcrumbs={[{ label: "Design system", href: "/design-system" }, { label: "Color, type, and space" }]}
+        title="Color, type, and space"
         description="Every value the site may use, read from src/app/styles/tokens.css. If none fits, add one there first."
       />
       <SectionNav items={SECTIONS} />
       <div className="page">
-        <section className="ds-section" id="colour">
-          <h2>Colour</h2>
+        <section className="ds-section" id="color">
+          <h2>Color</h2>
           <p className="ds-note">
-            The page is neutral. Colour belongs to data, each set has one job, and no colour is a verdict. The left half of a
+            The page is neutral. Color belongs to data, each set has one job, and no color is a verdict. The left half of a
             swatch is the light theme, the right half the dark one.
           </p>
           {COLOR_FAMILIES.map((family) => (

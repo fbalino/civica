@@ -96,13 +96,14 @@ export const rows: RegistryGroup = {
       examples: [
         { state: "Short of a majority", show: <SeatMeter name="Representatives" held={48} total={99} /> },
         { state: "A majority", show: <SeatMeter name="Senate" held={16} total={31} color="var(--party-2)" /> },
+        { state: "Too many seats without a party on record to say", show: <SeatMeter name="Assembly" held={17} total={80} open /> },
       ],
     },
     {
       name: "SeatStrip",
       file: "src/components/charts/inline/SeatStrip.tsx",
       purpose: "A whole chamber as one thin bar, largest party first, with the line where a majority starts.",
-      rule: "Under words that name the largest party and its seats, in a list of countries. Only that party has a colour. It names nobody else, so give the reader a way to the chamber itself. For a figure with names and counts, use SeatBar.",
+      rule: "Under words that name the largest party and its seats, in a list of countries. Only that party has a color. It names nobody else, so give the reader a way to the chamber itself. For a figure with names and counts, use SeatBar.",
       examples: [
         {
           state: "Under the largest party",

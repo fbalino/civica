@@ -330,7 +330,7 @@
   {
    "id": "country",
    "title": "Country pages",
-   "intro": "The parts of a page about one country, and the ways to find one. The page stays neutral: the one colour is the small mark of the class a publisher gives.",
+   "intro": "The parts of a page about one country, and the ways to find one. The page stays neutral: the one color is the small mark of the class a publisher gives.",
    "parts": [
     {
      "name": "CountryMasthead",
@@ -424,7 +424,7 @@
     },
     {
      "name": "Legend",
-     "purpose": "Names every colour and shape in a figure."
+     "purpose": "Names every color and shape in a figure."
     },
     {
      "name": "ChartArrival",
@@ -591,7 +591,7 @@
    "parts": [
     {
      "name": "WorldMap",
-     "purpose": "Countries coloured by the class a publisher gives them."
+     "purpose": "Countries colored by the class a publisher gives them."
     },
     {
      "name": "StateTiles",
@@ -764,7 +764,7 @@
      "name": "color",
      "type": "string",
      "default": "CHART_AMOUNT",
-     "note": "The colour a compared country or a publisher keeps on the page."
+     "note": "The color a compared country or a publisher keeps on the page."
     },
     {
      "name": "children",
@@ -978,7 +978,7 @@
     {
      "name": "byDirection",
      "type": "boolean",
-     "note": "Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
+     "note": "Colors a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
     }
    ],
    "figure": true
@@ -1025,7 +1025,7 @@
     {
      "name": "byDirection",
      "type": "boolean",
-     "note": "Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
+     "note": "Colors a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
     }
    ],
    "figure": true
@@ -1299,7 +1299,7 @@
     {
      "name": "classed",
      "type": "{ label: ReactNode; color: string; round?: boolean; by?: ReactNode }",
-     "note": "The class a publisher gives the country, with the one spot of colour on the page. Leave it out where no publisher classes the place."
+     "note": "The class a publisher gives the country, with the one spot of color on the page. Leave it out where no publisher classes the place."
     },
     {
      "name": "summary",
@@ -1951,7 +1951,7 @@
      "name": "countries",
      "type": "readonly PanelCountry[]",
      "required": true,
-     "note": "One country: each publisher's own colour, with the latest value in large type. Several: one colour each, named at the line ends."
+     "note": "One country: each publisher's own color, with the latest value in large type. Several: one color each, named at the line ends."
     },
     {
      "name": "panels",
@@ -2009,7 +2009,7 @@
      "name": "publisher",
      "type": "string",
      "required": true,
-     "note": "Gives the marks the colour the publisher keeps on every page."
+     "note": "Gives the marks the color the publisher keeps on every page."
     },
     {
      "name": "scale",
@@ -2737,7 +2737,7 @@
      "name": "color",
      "type": "string",
      "default": "CHART_NEUTRAL",
-     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+     "note": "A `--chart-*` role, or a sourced party color. Default: the neutral mark."
     },
     {
      "name": "at",
@@ -2798,7 +2798,7 @@
     {
      "name": "color",
      "type": "string",
-     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+     "note": "A `--chart-*` role, or a sourced party color. Default: the neutral mark."
     },
     {
      "name": "at",
@@ -2816,7 +2816,7 @@
      "name": "color",
      "type": "string",
      "default": "CHART_NEUTRAL",
-     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+     "note": "A `--chart-*` role, or a sourced party color. Default: the neutral mark."
     },
     {
      "name": "at",
@@ -2888,7 +2888,7 @@
      "name": "color",
      "type": "string",
      "default": "CHART_NEUTRAL",
-     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+     "note": "A `--chart-*` role, or a sourced party color. Default: the neutral mark."
     },
     {
      "name": "at",
@@ -2937,7 +2937,7 @@
     {
      "name": "onFill",
      "type": "string",
-     "note": "The colour of the mark this text is printed on. Picks a readable ink in both themes."
+     "note": "The color of the mark this text is printed on. Picks a readable ink in both themes."
     },
     {
      "name": "wideOnly",
@@ -2962,7 +2962,7 @@
      "name": "color",
      "type": "string",
      "default": "CHART_NEUTRAL",
-     "note": "A `--chart-*` role, or a sourced party colour. Default: the neutral mark."
+     "note": "A `--chart-*` role, or a sourced party color. Default: the neutral mark."
     },
     {
      "name": "at",
@@ -3321,7 +3321,13 @@
      "name": "color",
      "type": "string",
      "default": "CHART_PARTY[0]",
-     "note": "The party's own colour on this page. Default: the first party slot."
+     "note": "The party's own color on this page. Default: the first party slot."
+    },
+    {
+     "name": "open",
+     "type": "boolean",
+     "default": "false",
+     "note": "Seats without a party on record could close the gap, so nothing is said of a majority."
     }
    ]
   },
@@ -3847,7 +3853,7 @@
      "name": "layers",
      "type": "readonly [MapLayer, ...MapLayer[]]",
      "required": true,
-     "note": "Publishers' classes to colour by. The first is shown first."
+     "note": "Publishers' classes to color by. The first is shown first."
     },
     {
      "name": "defaultView",

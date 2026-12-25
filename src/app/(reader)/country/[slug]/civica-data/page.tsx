@@ -21,6 +21,9 @@ import {
   billsCoverageMessage,
   isBillsSupportedSlug,
 } from "@/lib/bills/coverage";
+import { topPosts } from "@/lib/country/top-posts";
+import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
+import { calendarDate } from "@/lib/elections/date-status";
 import { countryFiles } from "@/lib/country/downloads";
 import { absenceInWords, inWords } from "@/lib/country/data-findings";
 import directory from "@/lib/jurisdictions/directory.generated.json";
@@ -178,6 +181,7 @@ export default async function CountryCivicaDataTab({
     countrySourceDates,
     evidenceWorldResult,
     conditionsExtremesResult,
+    factbookTextsResult,
   ] = await Promise.all([
     // With a configured database any failed read aborts the cached render,
     // so the page cache keeps the last good page (PLT-033). The unavailable
@@ -240,6 +244,10 @@ export default async function CountryCivicaDataTab({
     captureAtlasSurfaceQuery(() => getConditionsExtremes(), {
       rethrow: isCachedRenderFailure,
     }),
+    // Whom the Factbook names for the two highest posts, beside the record.
+    captureAtlasSurfaceQuery(() => getFactbookGovernmentTexts([jurisdiction.id]), {
+      rethrow: isCachedRenderFailure,
+    }),
   ]);
   // APR-D179: every date on this tab is the country's own latest record from
   // that source, not the source-wide sync time, so the cached page changes
@@ -269,11 +277,14 @@ export default async function CountryCivicaDataTab({
   const organizations = atlasSurfaceQueryValue(organizationsResult);
   const scoresRows = atlasSurfaceQueryValue(scoresRowsResult);
   const conditionsRelease = atlasSurfaceQueryValue(conditionsReleaseResult);
+  const factbookPosts = atlasSurfaceQueryValue(factbookTextsResult)?.get(jurisdiction.id)?.government;
+  const posts = topPosts(leadersRows ?? [], factbookPosts, calendarDate(new Date()));
   const orgChart = govStructure
     ? buildOrgChartFromGovernmentStructure(
         govStructure.bodies,
         govStructure.offices,
         govStructure.currentTerms,
+        posts,
       )
     : null;
 
@@ -395,6 +406,7 @@ export default async function CountryCivicaDataTab({
       ) : orgChart ? (
         <FactbookGovOrgChart
           chart={orgChart}
+          posts={posts}
           countryName={jurisdiction.name}
           retrievedAt={wikidataRetrievedAt}
         />
@@ -411,6 +423,7 @@ export default async function CountryCivicaDataTab({
         countryName={jurisdiction.name}
         countrySlug={slug}
         retrievedAt={wikidataRetrievedAt}
+        factbook={factbookPosts}
         initialRows={leadersRows}
       />
     ),

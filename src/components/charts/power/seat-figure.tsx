@@ -89,7 +89,7 @@ export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
   };
 }
 
-/** Parties that share the context colour are counted together; the table names them all. */
+/** Parties that share the context color are counted together; the table names them all. */
 function listed(reading: ChamberReading, colorOf: SeatFigure["colorOf"]): Pick<Bloc, "id" | "name" | "short" | "kind" | "seats">[] {
   const blocs = drawnBlocs(reading);
   const parties = blocs.filter(({ kind }) => kind === "party");

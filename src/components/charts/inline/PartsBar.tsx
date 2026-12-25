@@ -9,9 +9,9 @@ export interface InlinePart {
   /** As printed: "36.5%". */
   text: ReactNode;
   value: number;
-  /** A colour the part keeps wherever it appears. Without one it takes the next free slot. */
+  /** A color the part keeps wherever it appears. Without one it takes the next free slot. */
   color?: string;
-  /** Named by nobody: "Other", "None or unspecified". It takes the quiet colour. */
+  /** Named by nobody: "Other", "None or unspecified". It takes the quiet color. */
   other?: boolean;
   item?: ItemAttributes;
 }
@@ -27,7 +27,7 @@ interface PartsBarProps {
   item?: ItemAttributes;
 }
 
-/** Colours for the parts: their own first, then free slots in order. */
+/** Colors for the parts: their own first, then free slots in order. */
 export function partColors(parts: readonly InlinePart[]): string[] {
   const free = CHART_CATEGORICAL.filter((slot) => !parts.some(({ color }) => color === slot));
   return parts.map(({ color, other }) => (other ? CHART_CONTEXT : (color ?? free.shift() ?? CHART_CONTEXT)));

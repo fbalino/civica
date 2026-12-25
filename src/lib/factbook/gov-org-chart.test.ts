@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { postsFinding, topPosts } from "@/lib/country/top-posts";
 import { buildGovStructure, type GovOfficeInput, type GovTermInput } from "./gov-org-chart";
 
 const bodies = [
@@ -123,4 +124,30 @@ test("attribution distinguishes the CIA roster from unsourced legacy offices", (
     roles(legacy).find((role) => role.title === "Secretary of State")?.sinceYear,
     undefined,
   );
+});
+
+/** A Factbook government section with these two lines. */
+const factbook = (state: string, head: string) => ({ "Executive branch": { "chief of state": state, "head of government": head } });
+const chartOf = (rows: { name: string; title: string; type: "head_of_state" | "head_of_government"; since: string | null }[], printed: unknown) => {
+  const posts = topPosts(rows.map(({ name, title, type, since }) => ({ personName: name, officeName: title, officeType: type, partyName: null, startDate: since, endDate: null, isCurrent: true })), printed, "2026-12-25");
+  const structure = buildGovStructure({ bodies, posts, offices: rows.map(({ title, type }) => office(type, title, type, null)), currentTerms: rows.map(({ name, type, since }) => term(type, name, name, since)) });
+  return { finding: postsFinding(posts), heads: roles(structure).map(({ title, holderName, differ }) => [title, holderName, differ]) };
+};
+
+test("the chart names nobody whose term is over", () => {
+  const { finding, heads } = chartOf([{ name: "Old Captain", title: "Captain Regent of Fixturia", type: "head_of_state", since: "2025-04-01" }], factbook("co-chiefs of state Captain Regent Ana SAMPLE and Captain Regent Leo EXAMPLE (for the period 1 October 2025 - 31 March 2026)", "Secretary of State Mia PLACE (since 8 January 2020)"));
+  assert.equal(finding, "Mia Place is Secretary of State");
+  assert.deepEqual(heads, [["Secretary of State", "Mia Place", undefined], ["Head of State", undefined, undefined]]);
+});
+
+test("where the sources name two people for a post, the chart gives both and its title says so", () => {
+  const { finding, heads } = chartOf([{ name: "Ana Regent", title: "King of Fixturia", type: "head_of_state", since: "2015-01-23" }, { name: "Ana Regent", title: "Prime Minister", type: "head_of_government", since: "2015-01-23" }], factbook("King Ana REGENT (since 23 January 2015)", "Prime Minister Leo PRINCE (since 27 September 2022)"));
+  assert.equal(finding, "Ana Regent is King, and the sources differ on who is head of government");
+  assert.deepEqual(heads, [["Prime Minister", "Leo Prince or Ana Regent", true], ["King of Fixturia", "Ana Regent", undefined]]);
+});
+
+test("a post stored under a title that names no office goes by what it is", () => {
+  const { finding, heads } = chartOf([{ name: "Nia Sample", title: "Padre y esposo Coughlan", type: "head_of_state", since: "2023-02-28" }], null);
+  assert.equal(finding, "Nia Sample is head of state");
+  assert.deepEqual(heads, [["Head of State", "Nia Sample", undefined]]);
 });

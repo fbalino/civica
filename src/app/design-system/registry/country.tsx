@@ -72,13 +72,13 @@ const figures = (
 export const country: RegistryGroup = {
   id: "country",
   title: "Country pages",
-  intro: "The parts of a page about one country, and the ways to find one. The page stays neutral: the one colour is the small mark of the class a publisher gives.",
+  intro: "The parts of a page about one country, and the ways to find one. The page stays neutral: the one color is the small mark of the class a publisher gives.",
   entries: [
     {
       name: "CountryMasthead",
       file: "src/components/country/CountryMasthead.tsx",
       purpose: "The top of a country page: its name as large as the column allows, its class, where it lies, and its picture.",
-      rule: "Only on country pages; every other page opens with PageHeader. The page stays neutral behind it. The one colour is the small mark beside the class, and the class always names who gives it. Where nobody classes a place, the summary takes the line.",
+      rule: "Only on country pages; every other page opens with PageHeader. The page stays neutral behind it. The one color is the small mark beside the class, and the class always names who gives it. Where nobody classes a place, the summary takes the line.",
       examples: [
         {
           state: "A short name, with everything",
@@ -116,7 +116,7 @@ export const country: RegistryGroup = {
       name: "AnswerStrip",
       file: "src/components/country/AnswerStrip.tsx",
       purpose: "The four things a reader most often comes for, before anything else.",
-      rule: "Directly under the masthead, always four, always in this order: who governs, the last transfer of power, who controls the legislature, the next national election. An answer Civica does not hold says so. Where a head of state and a head of government are two people, both are named at one size. chamberAnswer() in src/lib/country writes the third one. The people and parties here are invented.",
+      rule: "Directly under the masthead, always four, always in this order: who governs, the last transfer of power, who controls the legislature, the next national election. An answer Civica does not hold says so. Where a head of state and a head of government are two people, both are named at one size. whoControls() in src/lib/country writes the third one. The people and parties here are invented.",
       examples: [
         {
           state: "All four",

@@ -28,7 +28,7 @@ export default function DesignSystemPage() {
           <h2>How it is built</h2>
           <DefinitionRows
             rows={[
-              { term: "Tokens", value: <><Link href="/design-system/tokens">Every colour, size, and time</Link>, once. Nothing else writes a value.</> },
+              { term: "Tokens", value: <><Link href="/design-system/tokens">Every color, size, and time</Link>, once. Nothing else writes a value.</> },
               { term: "Components", value: "One implementation of each control, table, note, and card." },
               { term: "Chart kit", value: "One frame, one set of marks, and finished forms. No chart is drawn outside it." },
               { term: "Pages", value: "They arrange what is above, and add no look of their own." },

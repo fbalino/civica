@@ -7,22 +7,19 @@ import {
   StateTiles,
   WorldMap,
   type Contest,
-  type MapCountry,
   type MapLayer,
   type Roster,
 } from "@/components/charts/world";
 import { CHART_SEQUENTIAL } from "@/lib/charts";
 import { getMembersOfOrg } from "@/lib/data/international-organizations";
 import directory from "@/lib/jurisdictions/directory.generated.json";
+import { MAP_COUNTRIES } from "@/lib/jurisdictions/map-countries";
 import { ORGANIZATION_MEMBERSHIP_SOURCES } from "@/lib/organizations/membership-release";
 import { CAPTURED, DATA, FactbookSource } from "./chart-data";
 import excerpt from "./fixtures/world.json";
 import type { RegistryGroup } from "./types";
 
-const COUNTRIES: MapCountry[] = directory.rows.flatMap(({ slug, name, iso3, statusType }) =>
-  iso3 ? [{ iso3, name, href: `/country/${slug}`, uncounted: statusType !== "sovereign_state" }] : [],
-);
-const STATES = COUNTRIES.filter(({ uncounted }) => !uncounted).map(({ iso3, name, href }) => ({ iso3, name, href: href! }));
+const STATES = MAP_COUNTRIES.filter(({ uncounted }) => !uncounted).map(({ iso3, name, href }) => ({ iso3, name, href: href! }));
 const codeBySlug = new Map(directory.rows.map(({ slug, iso3 }) => [slug, iso3]));
 
 const income = incomeLayer({
@@ -100,8 +97,8 @@ export const world: RegistryGroup = {
     {
       name: "WorldMap",
       file: "src/components/charts/world/WorldMap.tsx",
-      purpose: "Countries coloured by the class a publisher gives them.",
-      rule: "Only a publisher's own classes, or bands the figure says Civica set. Name every layer's source, and give each layer its own finding, so that the title never speaks of another. Where there is no value, the hatch, never a colour. When small states matter as much as large ones, use StateTiles.",
+      purpose: "Countries colored by the class a publisher gives them.",
+      rule: "Only a publisher's own classes, or bands the figure says Civica set. Name every layer's source, and give each layer its own finding, so that the title never speaks of another. Where there is no value, the hatch, never a color. When small states matter as much as large ones, use StateTiles.",
       examples: [
         {
           state: "Two layers",
@@ -110,7 +107,7 @@ export const world: RegistryGroup = {
             <WorldMap
               title="Most low-income states are in Africa"
               description="Select a class to isolate it, or a country to read it. The World Bank publishes its groups in this order."
-              countries={COUNTRIES}
+              countries={MAP_COUNTRIES}
               scopeLabel="Sovereign states"
               layers={[income, lifeExpectancy]}
             />
@@ -152,7 +149,7 @@ export const world: RegistryGroup = {
               title={`${euRoster.members.length} states make up the European Union`}
               description="Members of the European Union. The roster is complete, so every other state is not a member."
               source={<RosterSource id="eu" />}
-              countries={COUNTRIES}
+              countries={MAP_COUNTRIES}
               scopeLabel="Sovereign states"
               roster={euRoster}
               defaultView="europe"
@@ -166,7 +163,7 @@ export const world: RegistryGroup = {
             <MembershipMap
               title="Members of the United Nations on record in Civica"
               source={<RosterSource id="un" />}
-              countries={COUNTRIES}
+              countries={MAP_COUNTRIES}
               scopeLabel="Sovereign states"
               roster={rosterOf("un", 193)}
             />
@@ -178,7 +175,7 @@ export const world: RegistryGroup = {
       name: "LocatorMap",
       file: "src/components/charts/world/LocatorMap.tsx",
       purpose: "Where a country lies.",
-      rule: "Beside a name, never for data: a WorldMap colours countries by value. A country too small to see is ringed.",
+      rule: "Beside a name, never for data: a WorldMap colors countries by value. A country too small to see is ringed.",
       examples: [
         { state: "In a continent", show: <LocatorMap iso3="TCD" name="Chad" /> },
         { state: "Too small to see", show: <LocatorMap iso3="MLT" name="Malta" /> },
@@ -212,7 +209,7 @@ export const world: RegistryGroup = {
           show: (
             <CoverageMatrix
               title="Every kind of fact is on record, and few have a second source"
-              description="Invented counts. A cell says how many are held, and its colour says how many are missing."
+              description="Invented counts. A cell says how many are held, and its color says how many are missing."
               source="Invented numbers, for this page only. No country is described."
               unit="kinds of fact"
               groupLabel="Subject"
@@ -232,7 +229,7 @@ export const world: RegistryGroup = {
       name: "ElectionCalendar",
       file: "src/components/charts/world/ElectionCalendar.tsx",
       purpose: "Elections over months, each drawn only as exactly as its date is known.",
-      rule: "A dot is a day, a bar is a month, and a year alone stays off the calendar and is listed. An open mark is a date nobody has settled. Give every contest its branch to colour it. Two sources that disagree are both named.",
+      rule: "A dot is a day, a bar is a month, and a year alone stays off the calendar and is listed. An open mark is a date nobody has settled. Give every contest its branch to color it. Two sources that disagree are both named.",
       examples: [
         {
           state: "Two years of contests, all tentative",

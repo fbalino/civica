@@ -1,5 +1,5 @@
 @layer features {
-  /* A column for each branch of government, under a line in its colour. */
+  /* A column for each branch of government, under a line in its color. */
   .branches {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

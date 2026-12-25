@@ -16,9 +16,10 @@ import {
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
-import { factbookNames, topPosts } from "@/lib/country/top-posts";
+import { factbookNames, lapsedInWords, lapsedPosts, POST_WORDS, topPosts } from "@/lib/country/top-posts";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { calendarDate } from "@/lib/elections/date-status";
+import { joinWords } from "@/lib/charts/words";
 import { stripUndefined } from "@/lib/data/strip-undefined";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -52,15 +53,18 @@ export default async function WorldLeadersDirectoryPage() {
       rethrowDatabaseFailure(error);
     }
   }
-  const counts = leaderDirectoryCountSummary(rows);
-
-  const named = new Map(
-    [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].map(([id, own]) => [
-      own[0].jurisdictionSlug,
-      factbookNames(topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, calendarDate(new Date()))),
-    ]),
-  );
-  const entries = leaderDirectoryEntries(rows).map((entry) => {
+  const today = calendarDate(new Date());
+  const read = [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].map(([id, own]) => {
+    const government = factbook.get(id)?.government;
+    const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), government, today);
+    return { id, slug: own[0].jurisdictionSlug, name: own[0].jurisdictionName, named: factbookNames(posts), lapsed: lapsedPosts(posts, government, today) };
+  });
+  const named = new Map(read.map(({ slug, named: names }) => [slug, names]));
+  // Somebody whose term is over leads nobody: the country is named under the list instead.
+  const lapsed = read.filter((place) => place.lapsed.length > 0);
+  const inOffice = rows.filter(({ jurisdictionId, officeType }) => !lapsed.some((place) => place.id === jurisdictionId && place.lapsed.some(({ type }) => type === officeType)));
+  const counts = leaderDirectoryCountSummary(inOffice);
+  const entries = leaderDirectoryEntries(inOffice).map((entry) => {
     const otherwise = named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [];
     return otherwise.length > 0 ? { ...entry, otherwise } : entry;
   });
@@ -126,6 +130,7 @@ export default async function WorldLeadersDirectoryPage() {
                   where the source&rsquo;s own title says so. People who share one office are marked as co-leadership. Where the source names
                   several holders that contradict each other, the office is left out.
                 </p>
+                {lapsed.map((place) => <p key={place.id}>{place.name} is left out for {joinWords(place.lapsed.map(({ type }) => POST_WORDS[type]))}. {place.lapsed.map(lapsedInWords).join(" ")} Nobody is on record since.</p>)}
               </div>
             </section>
           </>

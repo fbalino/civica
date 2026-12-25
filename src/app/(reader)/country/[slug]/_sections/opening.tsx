@@ -2,14 +2,13 @@ import type { ReactNode } from "react";
 
 import { SeatMeter } from "@/components/charts/inline";
 import type { Chamber } from "@/components/charts/power/chamber";
-import { chamberColors, readChamber } from "@/components/charts/power/chamber";
+import { chamberColors } from "@/components/charts/power/chamber";
 import { AnswerStrip, type Answer } from "@/components/country/AnswerStrip";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
-import { chamberAnswer } from "@/lib/country/chamber-answer";
-import { NO_PARTY_SEATS } from "@/lib/country/chambers";
+import { whoControls } from "@/lib/country/chamber-answer";
 import { datedWords, writtenDate } from "@/lib/country/dates";
-import { APPOINTED, nextElections, votesInWords, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, nextElections, thenInWords, votesInWords, type ElectionLine } from "@/lib/country/elections";
 import { lastChange, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import { NOTE_SOURCES, type Cite, type NoteKey, type PublisherKey } from "./notes";
@@ -30,8 +29,6 @@ export interface OpeningInput {
   seatSources: readonly ("ipu" | "wikidata")[];
   /** The legislature by its own name. */
   legislature: string | null;
-  /** Ids of the chambers with party seats of no recorded publisher. */
-  unsigned: readonly string[];
   /** The source says that nobody votes for any member. */
   allAppointed: boolean;
   /** Where the Factbook's own list of seats is in the Almanac. */
@@ -42,9 +39,6 @@ export interface OpeningInput {
   passed: readonly ElectionLine[];
   held: readonly ElectionLine[];
 }
-
-/** Said of seats by party that nobody has signed. They are drawn further down, and answer nothing. */
-export const NO_PUBLISHER = "The record names no publisher for its seats by party.";
 
 function whoGoverns({ head, state, lapsed, authority }: OpeningInput, cite: Cite): Answer {
   const question = "Who governs";
@@ -74,7 +68,7 @@ function told(post: PostToday, role: string, cite: Cite): { answer: string; deta
 
 /** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
 function inOffice({ holder: { post, party, since } }: PostToday, role: string): string {
-  const title = [post, party].filter((part) => part && part.toLowerCase() !== role.toLowerCase()).join(", ");
+  const title = [post, party].filter((part) => part && !role.toLowerCase().includes(part.toLowerCase())).join(", ");
   return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.`;
 }
 
@@ -103,7 +97,7 @@ function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer
 
 const recordBefore = ({ person, party, since }: Holder) => `The record before: ${person}${party ? `, ${party}` : ""}${since ? `, from ${writtenDate(since)}` : ""}.`;
 
-function whoControls({ chambers, legislature, seatSources, unsigned, allAppointed, seatsInWords, partyList }: OpeningInput, cite: Cite): Answer {
+function legislatureAnswer({ chambers, legislature, seatSources, allAppointed, seatsInWords, partyList }: OpeningInput, cite: Cite): Answer {
   const question = legislature ? `Who controls the ${legislature.replace(/^the /i, "")}` : "Who controls the legislature";
   const list = partyList ? <> <a href={partyList}>The Factbook lists seats by party</a>.</> : null;
   if (allAppointed) return { question, answer: "All members are appointed", detail: <>{seatsInWords}<SourceMark notes={cite("cia")} /></> };
@@ -111,23 +105,17 @@ function whoControls({ chambers, legislature, seatSources, unsigned, allAppointe
     return seatsInWords ? { question, answer: null, absence: partyList ? "Seats by party are in the Almanac" : "Party seats not on record", detail: <>{seatsInWords}{list}<SourceMark notes={cite("cia")} /></> } : { question, answer: null, absence: "No legislature on record" };
   }
   const colorOf = chamberColors(chambers);
-  const problemOf = (chamber: Chamber) => readChamber(chamber).problem;
-  const shown = chambers.filter((chamber) => !unsigned.includes(chamber.id) && problemOf(chamber) === null);
-  const hidden = chambers.filter((chamber) => !shown.includes(chamber));
-  const answer = chamberAnswer(shown);
-  const reasonOf = (chamber: Chamber) => (unsigned.includes(chamber.id) ? NO_PUBLISHER : (problemOf(chamber) ?? NO_PARTY_SEATS));
-  const reasons = [...new Set(hidden.map(reasonOf))];
-  const why = reasons.length === 1 && shown.length === 0 ? reasons[0] : hidden.map((chamber) => `${chamber.name}: ${reasonOf(chamber).replace(/^The /, "the ")}`).join(" ");
+  const { answer, shown, why } = whoControls(chambers);
   if (!answer) return { question, answer: null, absence: "Party seats not shown", detail: <>{why}<SourceMark notes={cite(...seatSources)} />{list}</> };
   const idOf = (party: string) => shown.flatMap(({ parties }) => parties).find(({ name }) => name === party)?.id;
-  const partial = hidden.length > 0;
+  const partial = shown.length < chambers.length;
   return {
     question,
-    answer: partial ? `${answer.headline} in the ${shown[0].name.replace(/^the /i, "")}` : answer.headline,
+    answer: answer.headline,
     figure:
       answer.seats.length > 0 ? (
         <>
-          {answer.seats.map(({ id, name, party, held, total }) => <SeatMeter key={id} name={answer.split ? party : name} held={held} total={total} color={colorOf(idOf(party) ?? party)} />)}
+          {answer.seats.map(({ id, name, party, held, total, open }) => <SeatMeter key={id} name={answer.split ? party : name} held={held} total={total} open={open} color={colorOf(idOf(party) ?? party)} />)}
         </>
       ) : undefined,
     detail: <>{[answer.detail, why].filter(Boolean).join(" ")}<SourceMark notes={cite(...seatSources, "majority")} />{partial ? list : null}</>,
@@ -164,7 +152,7 @@ function nextElection({ ahead, passed, held, allAppointed, chambers, legislature
       <>
         {votesInWords(exact)}{inMonth.length > 0 ? `, and in ${writtenDate(inMonth[0].date)} ${votesInWords(inMonth, true)}` : ""}. {STANDING[lead.state]}
         {lead.also ? ` The Factbook gives ${datedWords(lead.also)}.` : null}
-        {later.length > 0 ? ` After it: ${votesInWords(later, true)}, ${datedWords(later[0])}${later[0].state === "estimate" ? " (an estimate)" : ""}.` : null}
+        {later.length > 0 ? ` ${thenInWords(lead, later)}` : null}
         {gone}
         <SourceMark notes={cite(...new Set([...electionNotes([...next, ...later, ...passed]), ...(lead.also ? (["cia"] as const) : [])]))} />
       </>
@@ -191,7 +179,7 @@ export function openingAnswers(input: OpeningInput, cite: Cite): ReactNode {
     for (const key of keys) if (key in NOTE_SOURCES) used.add(key as PublisherKey);
     return cite(...keys);
   };
-  const answers = [whoGoverns(input, watched), lastAtTheTop(input, watched), whoControls(input, watched), nextElection(input, watched)] as const;
+  const answers = [whoGoverns(input, watched), lastAtTheTop(input, watched), legislatureAnswer(input, watched), nextElection(input, watched)] as const;
   const sources: SourceNote[] = cite(...used);
   return <AnswerStrip answers={answers} source={<SourceLine notes={sources} />} />;
 }

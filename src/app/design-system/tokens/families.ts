@@ -7,7 +7,7 @@ export interface TokenFamily {
 
 export const COLOR_FAMILIES: readonly TokenFamily[] = [
   { title: "Surfaces", use: "The page, what lies on it, and what is set into it. Never a saturated field.", match: /^--(?:surface|scrim)/ },
-  { title: "Ink", use: "1 to read, 2 to support, 3 for sources and captions. The on- colours are for dark surfaces.", match: /^--(?:ink|on-)/ },
+  { title: "Ink", use: "1 to read, 2 to support, 3 for sources and captions. The on- colors are for dark surfaces.", match: /^--(?:ink|on-)/ },
   { title: "Lines", use: "Hair separates. Mid outlines a control. A section starts under a line of ink.", match: /^--rule/ },
   { title: "The chosen control", use: "The pressed button in a set, the primary action.", match: /^--accent/ },
   { title: "The one being read", use: "The country, party, or point a figure is about.", match: /^--here/ },
@@ -16,9 +16,9 @@ export const COLOR_FAMILIES: readonly TokenFamily[] = [
   { title: "Constitutional form", use: "Forms of government as the CIA Factbook words them. Names, in no order.", match: /^--form/ },
   { title: "Branches of government", use: "Voters, executive, legislature, courts.", match: /^--branch/ },
   { title: "Electoral systems", use: "The rule that turns votes into seats, on a map.", match: /^--system/ },
-  { title: "Publishers", use: "Each keeps its colour on every page. publisherColor() finds it.", match: /^--publisher/ },
+  { title: "Publishers", use: "Each keeps its color on every page. publisherColor() finds it.", match: /^--publisher/ },
   { title: "Series", use: "Compared countries and other named things, in this order only. A ninth joins “Other”.", match: /^--series/ },
-  { title: "Parties", use: "Largest party first, when the record gives no colour.", match: /^--party/ },
+  { title: "Parties", use: "Largest party first, when the record gives no color.", match: /^--party/ },
   { title: "Amounts", use: "Least to most, in one hue.", match: /^--seq/ },
   { title: "Around a reference", use: "Below and above a named value. Neither side is the good one.", match: /^--(?:below|reference|above)/ },
   { title: "State", use: "Of a system, a form, or a source. Never of a country.", match: /^--(?:status|source)/ },

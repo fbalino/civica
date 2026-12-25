@@ -8,7 +8,7 @@ import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
-import { chamberAnswer, leads, type ChamberAnswer } from "@/lib/country/chamber-answer";
+import { leads, whoControls, type ChamberAnswer } from "@/lib/country/chamber-answer";
 import type { SizeGap } from "@/lib/country/chambers";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
@@ -27,13 +27,12 @@ const SYSTEMS: Readonly<Record<string, string>> = {
 const FILLED = { directly: "all directly elected", indirectly: "all indirectly elected", "by appointment": "all appointed" } as const;
 
 /** The answer of the page's opening in one line, without saying "a majority" twice. */
-function titleOf({ headline, detail, seats, split }: ChamberAnswer, only: string | null): string {
-  const where = only ? `${headline} in the ${only}` : headline;
-  if (split && seats.length > 0) return joinWords(seats.map(({ party, name }) => `${party} ${leads(party)} the ${name.replace(/^the /i, "")}`));
-  if (seats.length === 0) return where;
+function titleOf({ headline, detail, seats, split }: ChamberAnswer): string {
+  if (split && seats.length > 0 && seats.every(({ open }) => !open)) return joinWords(seats.map(({ party, name }) => `${party} ${leads(party)} the ${name.replace(/^the /i, "")}`));
+  if (split || seats.length === 0) return headline;
   const rest = detail.slice(0, -1);
-  if (/ a majority$/.test(headline)) return `${where}${rest.slice("A majority".length)}`;
-  return `${where}: ${rest.charAt(0).toLowerCase()}${rest.slice(1)}`;
+  if (/ a majority\b/.test(headline)) return `${headline}${rest.slice("A majority".length)}`;
+  return `${headline}: ${rest.charAt(0).toLowerCase()}${rest.slice(1)}`;
 }
 
 /** One chamber in the Factbook's figures: "31 seats, all directly elected". */
@@ -48,13 +47,11 @@ export const gapInWords = ({ recorded, factbook }: SizeGap, publisher: string): 
   : recorded.name.toLowerCase() === factbook.name.toLowerCase() ? `${recorded.name}: ${seatsOf(recorded.seats)} in ${publisher}, ${factbook.seats.toLocaleString("en-US")} in the Factbook.`
   : `${recorded.name}, ${seatsOf(recorded.seats)}, in ${publisher}; ${factbook.name}, ${seatsOf(factbook.seats)}, in the Factbook.`;
 
-export function legislatureSection({ name, slug, chambers, seatSources, unsigned, sizes, sizesBy, partyList, factbook, facts }: {
+export function legislatureSection({ name, slug, chambers, seatSources, sizes, sizesBy, partyList, factbook, facts }: {
   name: string;
   slug: string;
   chambers: readonly Chamber[];
   seatSources: readonly ("ipu" | "wikidata")[];
-  /** Ids of the chambers with party seats of no recorded publisher. */
-  unsigned: readonly string[];
   /** Where the two sources count the chambers differently. */
   sizes: readonly SizeGap[];
   /** Whose count is beside the Factbook's: "IPU Parline", or "Civica’s record". */
@@ -102,10 +99,10 @@ export function legislatureSection({ name, slug, chambers, seatSources, unsigned
     );
   }
   const [lower, upper] = chambers;
-  const shown = chambers.filter((chamber) => !unsigned.includes(chamber.id) && readChamber(chamber).problem === null);
-  const answer = chamberAnswer(shown);
-  const nameOf = (id: string) => (chambers.find((chamber) => chamber.id === id)?.name ?? "").replace(/^the /i, "");
-  const title = answer ? titleOf(answer, shown.length < chambers.length ? shown[0].name : null) : `Seats in the ${joinWords(chambers.map(({ id }) => nameOf(id)))}`;
+  const { answer, shown } = whoControls(chambers);
+  const unsigned = chambers.filter((chamber) => chamber.unsigned && readChamber(chamber).problem === null);
+  const namesOf = (some: readonly Chamber[]) => joinWords(some.map(({ name: own }) => own.replace(/^the /i, "")));
+  const title = answer ? titleOf(answer) : `Seats in the ${namesOf(chambers)}`;
   return (
     <CountrySection id="legislature" title="Legislature" more={more}>
       <SeatChart
@@ -117,7 +114,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, unsigned
         notes={
           unsigned.length > 0 || differ || (listed && shown.length < chambers.length) ? (
             <>
-              {unsigned.length > 0 ? <p>The record names no publisher for the seats by party{chambers.length > 1 ? ` in the ${joinWords(unsigned.map(nameOf))}` : ""}, so no finding rests on them.</p> : null}
+              {unsigned.length > 0 ? <p>The record names no publisher for the seats by party{chambers.length > 1 ? ` in the ${namesOf(unsigned)}` : ""}, so no finding rests on them.</p> : null}
               {differ}
               {shown.length < chambers.length ? listed : null}
             </>

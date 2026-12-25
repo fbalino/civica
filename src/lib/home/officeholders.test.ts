@@ -36,6 +36,12 @@ test("two people keep their own offices, without the country's name repeated", (
   assert.equal(chair.title, "Chairman of the Council of Ministers");
 });
 
+test("a term that is over makes nobody an officeholder, and a title that names no office is not printed", () => {
+  const captains = { "San Marino": { state: "co-chiefs of state Captain Regent Ana SAMPLE and Captain Regent Leo EXAMPLE (for the period 1 October 2025 - 31 March 2026)" } };
+  assert.deepEqual(read([row("San Marino", "head_of_state", "Old Captain", "Captain Regent", "2025-04-01")], captains), []);
+  assert.equal(read([row("Cyprus", "head_of_state", "Nia", "Padre y esposo Coughlan", "2023-02-28")])[0].officeName, "Head of state");
+});
+
 test("a country with two presidents on record is left out of the count and named", () => {
   const rows = [
     ...SPLIT,

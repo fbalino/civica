@@ -36,8 +36,8 @@ test("withheld and missing parties leave a chamber without blocs and with a reas
   assert.throws(() => readChamber(chamber(0, [])), RangeError);
 });
 
-test("a palette colour never doubles for a sourced one that looks like it", () => {
-  // A source writes the palette's own first blue as a hex value: another string, the same colour.
+test("a palette color never doubles for a sourced one that looks like it", () => {
+  // A source writes the palette's own first blue as a hex value: another string, the same color.
   const blue = validation.runs.find(({ set, theme }) => set === "party" && theme === "light")?.colors[0];
   const color = chamberColors([chamber(100, [party("a", 40, { color: blue }), party("b", 35), party("c", 25)])]);
   assert.deepEqual([color("b"), color("c")], ["var(--party-2)", "var(--party-3)"]);
@@ -45,7 +45,7 @@ test("a palette colour never doubles for a sourced one that looks like it", () =
   assert.equal(plain("b"), "var(--party-1)", "a grey takes no slot away");
 });
 
-test("a party keeps its colour in both chambers and nobody borrows a sourced one", () => {
+test("a party keeps its color in both chambers and nobody borrows a sourced one", () => {
   const color = chamberColors([
     chamber(100, [party("a", 60), party("b", 40, { color: "var(--party-1)" })]),
     chamber(50, [party("c", 30), party("a", 20)]),

@@ -198,7 +198,7 @@ export const figures: RegistryGroup = {
     {
       name: "Legend",
       file: "src/components/charts/Legend.tsx",
-      purpose: "Names every colour and shape in a figure.",
+      purpose: "Names every color and shape in a figure.",
       rule: "Only when the marks cannot be named where they stand. A key mirrors its mark, and the hatch always means no data. With one series there is no key.",
       examples: [
         {

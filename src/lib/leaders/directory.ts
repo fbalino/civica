@@ -1,3 +1,5 @@
+import { officeTitle } from "@/lib/country/leaders";
+
 export const PRINCIPAL_LEADER_OFFICE_TYPES = [
   "head_of_state",
   "head_of_government",
@@ -102,7 +104,7 @@ export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): Lea
     const offices = terms
       .map((term) => ({
         type: term.officeType,
-        name: term.officeName,
+        name: officeTitle(term.officeName, term.officeType),
         nameForms: otherForms(term.officeName, term.officeNameForms),
         startDate: term.startDate ?? undefined,
         capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,

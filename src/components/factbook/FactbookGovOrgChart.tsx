@@ -5,6 +5,8 @@ import {
   formatRosterDate,
   getCabinetRosterProvenance,
 } from "@/lib/factbook/cabinet-roster-provenance";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
+import { postsFinding, type TopPosts } from "@/lib/country/top-posts";
 import type { GovBranch, GovBranchKind, GovChamber, GovRole, GovStructure } from "@/lib/factbook/gov-org-chart";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import "./gov-chart.css";
@@ -16,42 +18,41 @@ const BRANCH_COLOR: Readonly<Record<GovBranchKind, string>> = {
   other: CHART_NEUTRAL,
 };
 
-/** "Frank-Walter Steinmeier is President of Germany, and Friedrich Merz is Federal Chancellor". */
-export function headsFinding({ branches }: GovStructure): string | null {
-  const heads = (branches.find(({ kind }) => kind === "executive")?.roles ?? []).filter((role) => role.rank === 0 && role.holderName);
-  const said = heads.slice(0, 2).map(({ holderName, title }) => `${holderName} is ${/^Head of (?:State|Government)/.test(title) ? title.toLowerCase() : title}`);
-  return said.length > 0 ? said.join(", and ") : null;
-}
-
 /**
  * The institutions on record, a column for each branch: who leads them, and
  * the chambers with their size. The full cabinet stands under Leaders. Only
  * what a record holds is shown: a post without a name says so, and nothing
  * here claims who appoints whom.
  */
-export async function FactbookGovOrgChart({ chart, countryName, retrievedAt }: {
+export async function FactbookGovOrgChart({ chart, posts, countryName, retrievedAt }: {
   chart: GovStructure;
+  /** The two highest posts by the rule every page shares: the headline and their cards say the same. */
+  posts: TopPosts;
   countryName: string;
   /** The day Civica last read this country's officeholders from Wikidata. */
   retrievedAt?: string | null;
 }) {
   const roster = chart.hasRosterOffices && chart.executiveBodyId ? await getCabinetRosterProvenance({ executiveBodyId: chart.executiveBodyId }) : null;
+  const publishers = new Set(Object.values(posts).flatMap((post) => (post ? [post.source, post.datedBy, ...(post.other ? [post.other.source] : [])] : [])));
   const updated = formatRosterDate(roster?.rosterUpdated ?? null);
   return (
     <FigureSection
-      title={headsFinding(chart) ?? `The institutions of ${inSentence(countryName)} on record`}
+      title={postsFinding(posts) ?? `The institutions of ${inSentence(countryName)} on record`}
       notes={
         <>
-          <p>{chart.officeholderCount} {chart.officeholderCount === 1 ? "person is" : "people are"} on record in an office today. The line over each column has the colour of its branch.</p>
+          <p>{chart.officeholderCount} {chart.officeholderCount === 1 ? "person is" : "people are"} on record in an office today. The line over each column has the color of its branch.</p>
           {chart.hasUnsourcedOffices ? <p>Some offices are older Civica records without a cited source.</p> : null}
         </>
       }
       source={
         <>
-          Heads of state and government: Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} />
+          {publishers.size > 0 ? "Heads of state and government: " : null}
+          {publishers.has("wikidata") ? <>Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} /></> : null}
+          {publishers.size > 1 ? " and the " : null}
+          {publishers.has("cia") ? <>CIA World Factbook <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></> : null}
           {roster?.hasRosterRows ? (
             <>
-              . Other posts: CIA World Leaders, {updated ? `roster of ${updated}` : "roster date not recorded"}{" "}
+              {publishers.size > 0 ? ". " : null}Other posts: CIA World Leaders, {updated ? `roster of ${updated}` : "roster date not recorded"}{" "}
               <SourceDot source="cia_world_leaders" retrievedAt={roster.retrievedAt} upstreamVintage={roster.rosterUpdated ? `Roster last updated ${roster.rosterUpdated}` : null} />
             </>
           ) : null}
@@ -91,8 +92,8 @@ function Branch({ branch: { kind, label, roles, chambers, summary } }: { branch:
   );
 }
 
-function Post({ role: { title, holderName, sinceYear, party } }: { role: GovRole }) {
-  const more = [party, sinceYear ? `since ${sinceYear}` : null].filter(Boolean).join(", ");
+function Post({ role: { title, holderName, sinceYear, party, differ } }: { role: GovRole }) {
+  const more = [differ ? "the sources differ" : null, party, sinceYear ? `since ${sinceYear}` : null].filter(Boolean).join(", ");
   return (
     <li>
       <span>{title}</span>

@@ -98,7 +98,7 @@ export function governmentSection({ name, slug, government, reading, remarks, is
           description={
             <>
               <p>A line is a power the CIA World Factbook states. Where its sentence says more than a line can, the box quotes it.</p>
-              <p>Colour names a branch of government. A line takes the colour of the body that acts.</p>
+              <p>Color names a branch of government. A line takes the color of the body that acts.</p>
             </>
           }
           bodies={reading.bodies}

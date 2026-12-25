@@ -29,7 +29,7 @@ const Factbook = ({ country, href }: { country: string; href: string }) => (
 const uruguaySource = <Factbook country="Uruguay" href="https://www.cia.gov/the-world-factbook/countries/uruguay/" />;
 const germanySource = <Factbook country="Germany" href="https://www.cia.gov/the-world-factbook/countries/germany/" />;
 
-/** One colour per party in every Uruguayan figure of this page. */
+/** One color per party in every Uruguayan figure of this page. */
 const [faColor, pnColor, pcColor, caColor] = CHART_PARTY;
 
 const FA = { id: "fa", name: "Broad Front", short: "FA", color: faColor };
@@ -253,7 +253,7 @@ export const power: RegistryGroup = {
               elected="orsi"
               first={{
                 name: "First round",
-                date: "27 October 2024",
+                date: "October 27, 2024",
                 shares: [
                   { ...orsi, share: 46.2 },
                   { ...delgado, share: 28.2 },
@@ -261,7 +261,7 @@ export const power: RegistryGroup = {
                   { id: "others", name: "Others", share: 8.7, remainder: true },
                 ],
               }}
-              runoff={{ name: "Runoff", date: "24 November 2024", shares: [{ ...orsi, share: 52.1 }, { ...delgado, share: 47.9 }] }}
+              runoff={{ name: "Runoff", date: "November 24, 2024", shares: [{ ...orsi, share: 52.1 }, { ...delgado, share: 47.9 }] }}
             />
           ),
         },

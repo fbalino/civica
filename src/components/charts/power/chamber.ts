@@ -8,7 +8,7 @@ export interface ChamberParty {
   /** Abbreviation, printed beside the seats on small screens. */
   short?: string;
   seats: number;
-  /** A sourced party colour. Without one the party takes a palette slot. */
+  /** A sourced party color. Without one the party takes a palette slot. */
   color?: string;
   /** The source's own remainder, such as "Other": several parties it does not name. */
   remainder?: boolean;
@@ -24,8 +24,8 @@ export interface Chamber {
   withheld?: string;
   /** Nobody can win it, as with a council whose members are all appointed: no majority is marked. */
   noMajority?: boolean;
-  /** Nobody is measured against the majority: the blocs may be delegations or appointees, or no source stands behind them. */
-  unmeasured?: boolean;
+  /** No source stands behind the seats by party, and some may be delegations or appointees: they are drawn, and nobody is measured against the majority. */
+  unsigned?: boolean;
 }
 
 /** One party's block of seats, or the seats no party is reported for. */
@@ -63,7 +63,7 @@ const RANK = { party: 0, remainder: 1, unattributed: 2 } as const;
  * party rows that add up to more seats than the chamber has are not scaled
  * down, they are left out and the reader is told.
  */
-export function readChamber({ id, name, total, parties, withheld, noMajority, unmeasured = false }: Chamber): ChamberReading {
+export function readChamber({ id, name, total, parties, withheld, noMajority, unsigned = false }: Chamber): ChamberReading {
   const needed = absoluteMajorityThreshold(total);
   if (needed === null) throw new RangeError(`${name} needs a whole number of seats, got ${total}`);
   const bare = (problem: string): ChamberReading => ({ id, name, total, needed, blocs: [], held: null, measured: false, problem, noMajority });
@@ -84,13 +84,13 @@ export function readChamber({ id, name, total, parties, withheld, noMajority, un
   }
   blocs.sort((a, b) => RANK[a.kind] - RANK[b.kind] || b.seats - a.seats);
   const held = blocs.find(({ kind }) => kind === "party")?.seats ?? null;
-  const measured = !unmeasured && !noMajority && held !== null && (held >= needed || held + unattributedSeats < needed);
+  const measured = !unsigned && !noMajority && held !== null && (held >= needed || held + unattributedSeats < needed);
   return { id, name, total, needed, blocs, held, measured, problem: null, noMajority };
 }
 
 /**
- * One colour per party across every chamber in the figure. Remainders and
- * parties past the last slot share the context colour, which names nobody.
+ * One color per party across every chamber in the figure. Remainders and
+ * parties past the last slot share the context color, which names nobody.
  */
 export function chamberColors(chambers: readonly Chamber[]): (id: string) => string {
   const readings = chambers.map(readChamber);

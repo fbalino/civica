@@ -162,7 +162,6 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const factbookChambers = chambersOf(government);
   const publishers = [legislature?.lower, legislature?.upper].map((chamber) => chamber?.source?.id);
   const seatSources = (["ipu", "wikidata"] as const).filter((key) => publishers.includes(NOTE_SOURCES[key]));
-  const unsigned = [legislature?.lower, legislature?.upper].flatMap((chamber) => (chamber && !chamber.source && chamber.parties.length > 0 && !chamber.withheldReason ? [chamber.id] : []));
   const allAppointed = factbookChambers.length > 0 && factbookChambers.every(({ filled }) => filled === "by appointment");
   const legislatureName = lineOf(government, "Legislative branch", "legislature name");
 
@@ -200,7 +199,6 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       lapsed: !state && chief?.until && chief.until < today ? { ...chief, until: chief.until } : null,
       authority: remarks.authority,
       seatSources,
-      unsigned,
       allAppointed,
       partyList: partyListAnchor(government),
       legislature: legislatureName ? englishName(legislatureName) : null,
@@ -246,7 +244,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       { name, slug, government, reading, remarks: remarks.others, isOwnState, posts: [...(state && !state.other ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && !head.other && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders, [head, state].flatMap((post) => (post ? [post.holder.person] : []))), isRoster: roster?.hasRosterRows ?? false, rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
       cite,
     ),
-    legislatureSection({ name, slug, chambers, seatSources, unsigned, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
+    legislatureSection({ name, slug, chambers, seatSources, sizes: sizeGaps(chambers, factbookChambers), sizesBy, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
     electionsSection({ name, appointed: allAppointed ? (factbookChambers[0]?.name ?? null) : null, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
     historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background"), independence: fieldOf(government, "Independence"), related }, cite),
@@ -302,14 +300,14 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
             <h3 className="country-sources__title">Also behind the reconciled figures</h3>
             <ul className="country-sources">
               {others.map((source) => {
-                const date = dates.get(source.id) ?? "Not yet synced";
+                const date = dates.get(source.id);
                 return (
                   <li key={source.id}>
                     <span>
                       {source.name}
-                      <SourceDot source={source.id} retrievedAt={date} />
+                      <SourceDot source={source.id} retrievedAt={date ?? null} />
                     </span>
-                    <span>{date}</span>
+                    <span>{date ? writtenDate(date) : "Not yet synced"}</span>
                   </li>
                 );
               })}

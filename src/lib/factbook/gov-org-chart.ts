@@ -35,6 +35,8 @@ import {
   isUnlistedRosterOffice,
   publishedTermStartDate,
 } from "@/lib/factbook/cabinet-roster";
+import { officeTitle } from "@/lib/country/leaders";
+import { POST_WORDS, type TopPost, type TopPosts } from "@/lib/country/top-posts";
 import { titleCaseTitle } from "@/lib/text/title-case";
 
 // ─── Public model (what the renderer consumes) ─────────────────────────────
@@ -52,7 +54,7 @@ export interface GovRole {
   sinceYear?: number;
   /** Holder's party, when sourced (sparse). */
   party?: string;
-  /** Party swatch colour, when sourced. Always a hex/string from the DB —
+  /** Party swatch color, when sourced. Always a hex/string from the DB —
    *  rendered as an inline style on a small dot, never on text. */
   partyColor?: string;
   /** Tier within the branch column: 0 = principal (head), 1 = deputy /
@@ -61,6 +63,8 @@ export interface GovRole {
   rank: 0 | 1 | 2;
   /** True when this card has no current holder (role exists, seat data thin). */
   vacant: boolean;
+  /** The sources name two people for the post, and `holderName` gives both. */
+  differ?: true;
 }
 
 /** A legislative chamber (or, generically, a named body within a branch). */
@@ -149,6 +153,8 @@ export interface BuildGovStructureInput {
   currentTerms: GovTermInput[];
   /** Wikidata persons sometimes leak QIDs into person.name; filter them. */
   isQid?: (name: string) => boolean;
+  /** The two highest posts as every page reads them. Without it the raw rows stand. */
+  posts?: TopPosts;
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
@@ -223,6 +229,36 @@ function compareHolders(a: CurrentHolder, b: CurrentHolder): number {
   return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 }
 
+/**
+ * Sets the two highest posts by the shared rule. The raw rows of a post stand
+ * while the rule names the same person. Otherwise one card takes their place:
+ * both names where the sources differ, everybody who holds the post together,
+ * or nobody once the term is over.
+ */
+function readTopPosts({ offices, currentTerms }: BuildGovStructureInput, posts: TopPosts): Pick<BuildGovStructureInput, "offices" | "currentTerms"> & { told: GovRole[] } {
+  const told: GovRole[] = [];
+  const replaced = new Set<string>();
+  for (const type of Object.keys(POST_WORDS) as TopPost[]) {
+    const own = offices.filter(({ officeType }) => officeType === type);
+    const post = posts[type];
+    const names = currentTerms.filter(({ term }) => own.some(({ id }) => id === term.officeId)).map(({ person }) => person.name);
+    if (post && !post.other && names.length === own.length && names.some((name) => name.startsWith(post.holder.person))) continue;
+    for (const { id } of own) replaced.add(id);
+    if (!post && own.length === 0) continue;
+    told.push({
+      id: `post:${type}`,
+      title: post?.holder.post || titleCaseTitle(POST_WORDS[type]),
+      holderName: post ? [post.holder, post.other?.holder].flatMap((holder) => holder?.person ?? []).join(" or ") : undefined,
+      sinceYear: post && !post.other ? yearOf(post.holder.since) : undefined,
+      party: (!post?.other && post?.holder.party) || undefined,
+      rank: 0,
+      vacant: !post,
+      ...(post?.other ? { differ: true } : null),
+    });
+  }
+  return { offices: offices.filter(({ id }) => !replaced.has(id)), currentTerms: currentTerms.filter(({ term }) => !replaced.has(term.officeId)), told };
+}
+
 // ─── Builder ─────────────────────────────────────────────────────────────────
 
 /**
@@ -234,10 +270,11 @@ function compareHolders(a: CurrentHolder, b: CurrentHolder): number {
 export function buildGovStructure(
   input: BuildGovStructureInput
 ): GovStructure | null {
-  const { bodies, offices, currentTerms } = input;
+  const { posts, bodies } = input;
+  const { offices, currentTerms, told } = posts ? readTopPosts(input, posts) : { ...input, told: [] };
   const isQid = input.isQid ?? ((s: string) => /^Q\d+$/.test(s));
 
-  if (offices.length === 0 && bodies.length <= 1) return null;
+  if (offices.length === 0 && told.length === 0 && bodies.length <= 1) return null;
 
   const officeTypeById = new Map(offices.map((o) => [o.id, o.officeType]));
 
@@ -286,7 +323,7 @@ export function buildGovStructure(
       // Display-only title-casing of stored office names (some are raw
       // lowercase Wikidata labels, e.g. "monarch of Spain"). Never mutates
       // stored data; safe on already-correct titles. See title-case.ts.
-      title: titleCaseTitle(o.name),
+      title: titleCaseTitle(officeTitle(o.name, o.officeType)),
       holderName: holder?.name,
       sinceYear: holder?.sinceYear,
       party: holder?.party,
@@ -345,7 +382,7 @@ export function buildGovStructure(
   // ── Assign offices to branches via their parent body ─────────────────────
   // Group sub-offices (cabinet members, chamber leaders) by their target.
   const branchRoles: Record<GovBranchKind, GovRole[]> = {
-    executive: [...executiveRoles],
+    executive: [...told, ...executiveRoles],
     legislative: [],
     judicial: [],
     other: [],
@@ -520,7 +557,8 @@ function summarise(kind: GovBranchKind, chambers: GovChamber[]): string | undefi
 export function buildOrgChartFromGovernmentStructure(
   bodies: GovBodyInput[],
   offices: GovOfficeInput[],
-  currentTerms: GovTermInput[]
+  currentTerms: GovTermInput[],
+  posts?: TopPosts,
 ): GovStructure | null {
-  return buildGovStructure({ bodies, offices, currentTerms });
+  return buildGovStructure({ bodies, offices, currentTerms, posts });
 }

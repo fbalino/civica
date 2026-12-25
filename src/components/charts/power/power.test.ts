@@ -226,7 +226,7 @@ test("power is drawn from the body that acts: its line first, the arrow last", (
   const lines = at(/class="govmap-(?:riser|track)" data-mark="p"[^>]*--at:([\d.]+)/g);
   const [arrow] = at(/class="govmap-arrival" data-mark="p"[^>]*--at:([\d.]+)/g);
   assert.ok(lines.length > 0 && lines.every((line) => line < arrow), `${lines} before ${arrow}`);
-  // A line has the colour of the body that acts, a box that of its own branch.
+  // A line has the color of the body that acts, a box that of its own branch.
   assert.match(html, /class="govmap-arrival" data-mark="p"[^>]*--chart-mark:var\(--branch-exec\)/);
   assert.match(html, /class="govmap-body" data-kind="judiciary"[^>]*--chart-mark:var\(--branch-jud\)/);
 });
@@ -255,7 +255,7 @@ test("nobody is measured against a majority the record cannot settle", () => {
   assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [open] })), /seat-bracket/);
   assert.match(label({ ...open, parties: [...open.parties, { id: "b", name: "Rest", seats: 5 }] }), /6 for a majority/);
   // The caller knows that the blocs are not parties.
-  const delegations = { id: "d", name: "Council", total: 10, unmeasured: true, parties: [{ id: "a", name: "North", seats: 7 }, { id: "b", name: "South", seats: 3 }] };
+  const delegations = { id: "d", name: "Council", total: 10, unsigned: true, parties: [{ id: "a", name: "North", seats: 7 }, { id: "b", name: "South", seats: 3 }] };
   assert.match(label(delegations), /6 for a majority/);
 });
 

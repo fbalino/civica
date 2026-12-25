@@ -51,7 +51,7 @@ const chamber = (id: string, total: number, parties: [string, number][], withhel
 });
 const finding = (one: LegislatureChamber) => chamberFinding(seatChambers([one]).get(one.id)!);
 
-test("a party keeps one colour in both chambers of its country, and no recorded colour is used", () => {
+test("a party keeps one color in both chambers of its country, and no recorded color is used", () => {
   const chambers = seatChambers([chamber("house", 10, [["Red", 6], ["Blue", 4]]), chamber("senate", 5, [["Blue", 3], ["Red", 2]])]);
   const colors = (id: string) => Object.fromEntries(chambers.get(id)!.parties.map(({ name, color }) => [name, color]));
   assert.deepEqual(colors("house"), colors("senate"));
@@ -63,7 +63,7 @@ test("a chamber without a size is left out instead of drawn at zero", () => {
 });
 
 test("who leads a chamber is said only as far as the record goes", () => {
-  assert.equal(finding(chamber("h", 99, [["Front", 48], ["National", 51]])), "National holds a majority");
+  assert.equal(finding(chamber("h", 99, [["Front", 48], ["National", 51]])), "National has a majority");
   assert.equal(finding(chamber("h", 99, [["Front", 48], ["National", 29], ["Rest", 22]])), "Front leads, 2 short of a majority");
   assert.equal(finding(chamber("h", 10, [["Front", 4], ["National", 4], ["Rest", 2]])), "Front and National hold as many seats");
   // Half of the seats carry no party: nobody can be called short of anything.
@@ -75,9 +75,9 @@ test("who leads a chamber is said only as far as the record goes", () => {
 test("delegations, appointees and leftovers are never called a party that leads or wins", () => {
   // Rows without a source hold more than parties, and nothing stored tells which.
   assert.equal(finding(chamber("council", 69, [["CDU/CSU-led states", 32], ["SPD-led states", 37]], null, null)), "SPD-led states: 37 of 69 seats");
-  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]], null, null)), "Appointed Members: 150 of 151 seats");
+  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]], null, null)), "150 of 151 seats are appointed");
   // A source's own leftover is the largest row, and still nobody's.
-  assert.equal(finding(chamber("h", 329, [["Others", 99], ["Front", 46], ["Law", 184]])), "Law holds a majority");
+  assert.equal(finding(chamber("h", 329, [["Others", 99], ["Front", 46], ["Law", 184]])), "Law has a majority");
   assert.equal(finding(chamber("h", 329, [["Others", 200], ["Front", 80], ["Law", 49]])), "Front leads, 85 short of a majority");
   const [others] = seatChambers([chamber("h", 10, [["Independents", 6], ["Front", 4]])]).get("h")!.parties;
   assert.deepEqual([others.remainder, others.color], [true, undefined]);
@@ -166,11 +166,13 @@ const vote = (id: string, electionDate: string, electionType: string, bodyId: st
 
 test("votes stand beside each other by what they filled, never by which came last", () => {
   const chambers = [{ id: "house", chamberType: "lower" }, { id: "senate", chamberType: "upper" }];
-  const latest = latestContests(
+  const { latest, open } = latestContests(
     [vote("old", "2019-10-27", "legislative", "house"), vote("house", "2024-10-27", "legislative", "house"), vote("senate", "2024-10-27", "legislative", "senate"), vote("bare", "2025-01-01", "legislative", "senate", 0), vote("lost", "2023-01-01", "legislative", "gone"), vote("runoff", "2024-11-24", "Presidential", null)],
     chambers,
   );
   assert.deepEqual(Object.fromEntries(Object.entries(latest).map(([kind, row]) => [kind, row!.election.id])), { lower: "house", upper: "senate", other: "lost", presidency: "runoff" });
+  // The day of a later vote is kept, though its result is not on record.
+  assert.deepEqual(Object.entries(open).map(([kind, row]) => [kind, row!.election.id]), [["upper", "bare"]]);
   // One chamber, whatever the source calls it, is compared with the lower houses.
   assert.equal(contestOf(vote("x", "2024-01-01", "legislative", "only"), [{ id: "only", chamberType: "unicameral" }]), "lower");
 });

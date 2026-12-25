@@ -329,7 +329,7 @@ export const time: RegistryGroup = {
       name: "ChangeDumbbell",
       file: "src/components/charts/time/Change.tsx",
       purpose: "Many countries at two dates, sorted by how much they changed.",
-      rule: "For ten or more. Changes are worked out before rounding. The colour marks a direction and never says that it is good.",
+      rule: "For ten or more. Changes are worked out before rounding. The color marks a direction and never says that it is good.",
       examples: [
         { state: "Two dates, with one country picked out", show: <Dumbbell /> },
         { state: "byDirection, with the range of each change and an earlier value missing", show: <RangedDumbbell /> },

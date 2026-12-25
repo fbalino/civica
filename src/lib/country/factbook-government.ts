@@ -156,12 +156,15 @@ const CHAMBERS = [
   ["Legislative branch", "only"],
 ] as const;
 
-/** The anchor of the Factbook's own list of parties and seats in the Almanac, when it has one. */
+const PARTY_LIST = "parties elected and seats per party";
+
+/** The anchor of the Factbook's own list of parties and seats in the Almanac, when it has one: the line itself, which every way of setting its heading prints. */
 export function partyListAnchor(government: unknown): string | null {
+  const entries = readSection("government", government);
   for (const [heading] of CHAMBERS) {
-    if (!lineOf(government, heading, "parties elected and seats per party")) continue;
-    const entry = readSection("government", government).find(({ name }) => name === heading.toLowerCase());
-    return entry ? `#${entry.id}` : null;
+    if (!lineOf(government, heading, PARTY_LIST)) continue;
+    const line = entries.find(({ name }) => name === heading.toLowerCase())?.leaves.find(({ field }) => field === PARTY_LIST);
+    return line ? `#${line.id}` : null;
   }
   return null;
 }

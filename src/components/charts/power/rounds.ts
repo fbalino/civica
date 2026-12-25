@@ -7,7 +7,7 @@ export interface RoundShare {
   short?: string;
   /** Percent of the votes counted in this round, as the source gives it. */
   share: number;
-  /** A sourced party colour. Without one the candidate takes a palette slot. */
+  /** A sourced party color. Without one the candidate takes a palette slot. */
   color?: string;
   /** The source's own remainder, such as "Others". */
   remainder?: boolean;

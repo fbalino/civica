@@ -70,7 +70,7 @@ export const notes: RegistryGroup = {
       name: "Note",
       file: "src/components/editorial/Notice.tsx",
       purpose: "An aside that belongs to what is above it.",
-      rule: "A limit, a definition, or how something was counted. It has no colour and no box.",
+      rule: "A limit, a definition, or how something was counted. It has no color and no box.",
       examples: [
         {
           state: "Default",
@@ -165,7 +165,7 @@ export const notes: RegistryGroup = {
       name: "ScorePosition",
       file: "src/components/editorial/ScorePosition.tsx",
       purpose: "Where a research-beta estimate falls on its scale, with its input-variation range.",
-      rule: "Only for the Civica Index, always beside the word Beta. No grade, no colour that ranks.",
+      rule: "Only for the Civica Index, always beside the word Beta. No grade, no color that ranks.",
       examples: [
         {
           state: "compact, with a range",

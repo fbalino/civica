@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chambersOfLegislature, partyIdOf, sizeGaps } from "./chambers";
-import { electionLines, nextElections, votesInWords } from "./elections";
+import { electionLines, monthOnly, nextElections, thenInWords, votesInWords, votingDays } from "./elections";
 import { factbookVotes, partialDate, type FactbookVote } from "./factbook-elections";
 import { chambersOf } from "./factbook-government";
 import { firstClause } from "./dates";
@@ -50,6 +50,15 @@ test("elections are told apart by what is true of them today", () => {
 test("a date somebody gives comes before an estimate for the same year", () => {
   const { ahead } = electionLines([election("estimate", "Next House election", "2027-01-15", "projection_due"), election("dated", "2027 presidential election", "2027-04-18", "source_dated_upcoming")], { place: "Ardenia", today: "2026-12-25" });
   assert.equal(nextElections(ahead)[0].id, "dated");
+});
+
+test("a vote known by its year is not put after one of the same year, and a month is not given a day", () => {
+  const { ahead } = electionLines([election("d", "2029 presidential election", "2029-10-28", "source_dated_upcoming")], { place: "Ardenia", today: "2026-12-25", factbookExpected: [expectation("lower", "House election", "2029-10"), expectation("upper", "Senate election", "2029")] });
+  const [first, second] = votingDays(ahead);
+  assert.equal(monthOnly(first), "only the month is known for the House election");
+  assert.equal(monthOnly(second), null);
+  assert.equal(thenInWords(first[0], second), "Also in 2029: Senate election.");
+  assert.equal(thenInWords(first[0], [{ ...second[0], date: "2030" }]), "After it: Senate election, 2030.");
 });
 
 const expectation = (office: FactbookVote["office"], name: string, date: string, how: string | null = null): FactbookVote => ({ office, name, date, about: null, how, counted: false });

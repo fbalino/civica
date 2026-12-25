@@ -13,7 +13,7 @@ interface SeatStripProps {
 /**
  * Who holds a chamber, as one thin bar: the largest party first, then the
  * others in order, with the line where a majority starts. Only the largest has
- * a colour, because the words beside the bar name it and nobody else. Everyone
+ * a color, because the words beside the bar name it and nobody else. Everyone
  * is named to assistive technology here, and to every reader where the chamber
  * has its own figure.
  */

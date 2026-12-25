@@ -183,7 +183,7 @@ function ShareBar({ tally, words, at = 0, divided = false }: { tally: Tally; wor
   );
 }
 
-/** Text on a party's fill, in the ink the kit picks for that colour. */
+/** Text on a party's fill, in the ink the kit picks for that color. */
 function Ink({ party, children }: { party: Party; children: ReactNode }) {
   return (
     <span className="chart-label ballots-ink" data-on-fill="" style={{ "--chart-fill": color(party) } as CSSProperties}>

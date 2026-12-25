@@ -23,10 +23,20 @@ const PLACE = /^((?:[\p{L}-]+ ){0,3}(?:President|Minister|Chancellor|Premier|Mon
 /** "monarch of Tuvalu" on Tuvalu's own page: "Monarch". */
 export const postWithoutPlace = (office: string) => titleCaseTitle(office.replace(PLACE, "$1"));
 
+/** A title that names an office. The record also holds one that is something else altogether. */
+const NAMES_AN_OFFICE = /presiden|minister|premier|chancellor|head of|leader|taoiseach|king|queen|monarch|sultan|emir|emperor|pope|prince|captain|chair|governor|ao o le malo/i;
+const POST_TITLES: Readonly<Record<string, string>> = { head_of_state: "Head of state", head_of_government: "Head of government" };
+/**
+ * The title of a post as every page prints it. Cyprus's president is stored
+ * under a title that names no office: one of the two highest posts then goes
+ * by what it is. The record keeps its own words.
+ */
+export const officeTitle = (office: string, type: string): string => (POST_TITLES[type] && !NAMES_AN_OFFICE.test(office) ? POST_TITLES[type] : office);
+
 const holderOf = (row: LeaderRow): Holder => ({
   // "Philippe of Belgium", on Belgium's own page.
   person: row.officeType === "head_of_state" || row.officeType === "head_of_government" ? row.personName.replace(/ of (?:the )?\p{Lu}[\p{L}' -]+$/u, "") : row.personName,
-  post: postWithoutPlace(row.officeName),
+  post: postWithoutPlace(officeTitle(row.officeName, row.officeType)),
   // Wikidata files having no party as a party of its own.
   party: row.partyName && /^(?:independent politician|independent|non-?partisan(?:ism)?)$/i.test(row.partyName) ? "independent" : row.partyName,
   since: publishedTermStartDate(row.officeType, row.startDate)?.toString().slice(0, 10) ?? null,

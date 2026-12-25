@@ -1,5 +1,5 @@
 /**
- * The compared countries as every section of /compare shows them: one colour
+ * The compared countries as every section of /compare shows them: one color
  * each, in the order they were chosen.
  */
 import { CHART_CATEGORICAL } from "@/lib/charts/palette";

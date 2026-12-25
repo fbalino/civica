@@ -1,6 +1,6 @@
 /*
  * Power forms: chambers, rounds, government maps and electoral systems.
- * Colours come from the `--chart-*` roles in ../charts.css.
+ * Colors come from the `--chart-*` roles in ../charts.css.
  */
 @layer features {
   :root {
@@ -102,7 +102,7 @@
     stroke-width: 0.84;
   }
 
-  /* A pale seat is drawn a little smaller, over one in the colour of its edge. */
+  /* A pale seat is drawn a little smaller, over one in the color of its edge. */
   .seat-bloc[data-edge] {
     stroke-width: 0.75;
   }
@@ -124,7 +124,7 @@
     stroke-width: 1.4;
   }
 
-  /* A seat with no reported party is open; it never borrows a colour. */
+  /* A seat with no reported party is open; it never borrows a color. */
   .seat-bloc--open {
     stroke: var(--rule-mid);
     stroke-width: var(--power-line);

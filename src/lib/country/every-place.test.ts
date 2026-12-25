@@ -1,8 +1,13 @@
+import "@/components/charts/ignore-css";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { gunzipSync } from "node:zlib";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { Almanac } from "@/components/almanac/Almanac";
 import { layoutGovernment } from "@/components/charts/power/government";
 import { buildAlmanac } from "@/lib/almanac/build";
 import { electionLines, nextElections } from "./elections";
@@ -13,6 +18,7 @@ import { cabinetOf, lastChange, postToday, type LeaderRow } from "./leaders";
 import { officialNames } from "./names";
 import { governmentFinding, readGovernment } from "./powers";
 import { remarksOn } from "./remarks";
+import { postsFinding, topPosts } from "./top-posts";
 
 /**
  * What the first page of a country may never say, checked over all 253 places
@@ -32,7 +38,7 @@ const places = Object.entries(PLACES).map(([slug, { type, government, leaders }]
   const head = postToday(leaders, "head_of_government", premier, EDITION, TODAY);
   const state = postToday(leaders, "head_of_state", chief, EDITION, TODAY);
   const elections = electionLines([], { place: slug, today: TODAY, edition: EDITION, factbookChambers: chambersOf(government), factbookHeld: factbookVotes(government, "most recent election date", isOwnState), factbookExpected: factbookVotes(government, "expected date of next election", isOwnState) });
-  return { slug, isOwnState, government, printed: [chief, premier].filter((post) => post !== null), head, state, elections, reading: readGovernment(government, { headOfGovernmentPost: head?.holder.post }) };
+  return { slug, isOwnState, government, leaders, printed: [chief, premier].filter((post) => post !== null), head, state, elections, reading: readGovernment(government, { headOfGovernmentPost: head?.holder.post }) };
 });
 
 /** Every place a claim is wrong for, in one message. */
@@ -50,6 +56,20 @@ test("a person is a name, and nothing of the post or the sentence came along", (
   none("printed holders", ({ printed }) => printed.find(({ person }) => !isName(person) || /\b(?:for|Affairs|represented|former)\b/.test(person))?.person);
   none("holders in the answers", ({ head, state }) => [head, state].flatMap((post) => (post ? [post.holder.person, post.other?.holder.person ?? "X"] : [])).find((person) => !/^\p{Lu}/u.test(person)));
   assert.equal(places.find(({ slug }) => slug === "san-marino")?.head?.holder.person, "Luca Beccari");
+});
+
+test("the data tab's headline names only people the country page names, and nobody where the sources differ or the term is over", () => {
+  none("government headline", ({ leaders, government, head, state }) => {
+    const posts = topPosts(leaders, government, TODAY);
+    const finding = postsFinding(posts) ?? "";
+    if (/Padre/.test(finding)) return finding;
+    // The same two posts, whichever page reads them.
+    if (posts.head_of_state?.holder.person !== state?.holder.person || posts.head_of_government?.holder.person !== head?.holder.person) return "two readings";
+    return [head, state].some((post) => post?.other) !== /sources differ/.test(finding) ? finding : false;
+  });
+  const finding = (slug: string) => postsFinding(topPosts(PLACES[slug].leaders, PLACES[slug].government, TODAY));
+  assert.doesNotMatch(finding("san-marino") ?? "", /Bronzetti|Righi/);
+  assert.match(finding("saudi-arabia") ?? "", /the sources differ on who is head of government/);
 });
 
 test("the last change at the top is never earlier than a change on record", () => {
@@ -90,6 +110,15 @@ test("nothing the Almanac prints is denied: a date of a vote and a list of seats
   none("lists", ({ government }) => {
     const has = ["Legislative branch", "Legislative branch - lower chamber", "Legislative branch - upper chamber"].some((heading) => lineOf(government, heading, "parties elected and seats per party"));
     return has && !partyListAnchor(government);
+  });
+});
+
+test("the link to the Factbook's list of parties, and every link inside the Almanac, leads to something the page prints", () => {
+  none("links", ({ slug, government }) => {
+    if (!government) return false;
+    const page = renderToStaticMarkup(createElement(Almanac, { place: slug, sections: { government }, facts: {}, retrievedAt: EDITION }));
+    const ids = new Set([...page.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id));
+    return [partyListAnchor(government), ...[...page.matchAll(/ href="(#[^"]+)"/g)].map(([, href]) => href)].filter((href) => href && !ids.has(href.slice(1))).join(" ");
   });
 });
 

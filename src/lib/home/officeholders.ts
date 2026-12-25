@@ -2,7 +2,8 @@ import type { ChartDate } from "@/lib/charts/dates";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
 import { postOf } from "@/lib/country/factbook-government";
-import { namedByFactbook, topPosts, type TopPost } from "@/lib/country/top-posts";
+import { officeTitle } from "@/lib/country/leaders";
+import { lapsedPosts, namedByFactbook, topPosts, type TopPost } from "@/lib/country/top-posts";
 
 type Row = Pick<LeaderDirectoryRow, "personId" | "personName" | "officeName" | "officeType" | "startDate" | "jurisdictionId" | "jurisdictionName" | "jurisdictionSlug" | "jurisdictionStatus">;
 
@@ -16,9 +17,6 @@ export interface OfficeRecord extends Omit<Row, "startDate"> {
 const OFFICE_WORDS = { head_of_state: "Head of state", head_of_government: "Head of government" } as const;
 const BOTH_OFFICES = "Head of state and government";
 
-/** A label that names an office. The record also holds a few that are something else altogether. */
-const NAMES_AN_OFFICE = /presiden|minister|premier|chancellor|head of|leader|taoiseach|king|queen|monarch|sultan|emir|emperor|pope|prince|captain|chair|governor|ao o le malo/i;
-
 /**
  * The officeholder record as the page may repeat it. The record stores every
  * start as a day, so one known only by its year reads as January 1: it counts
@@ -26,17 +24,20 @@ const NAMES_AN_OFFICE = /presiden|minister|premier|chancellor|head of|leader|tao
  */
 export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string, { government: unknown }>, today: string): OfficeRecord[] {
   const contradicted = new Set<string>();
+  const over = new Set<string>();
   for (const [id, own] of Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)) {
     const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, today);
     for (const post of Object.keys(posts) as TopPost[]) if (namedByFactbook(posts[post])) contradicted.add(`${id} ${post}`);
+    for (const { type } of lapsedPosts(posts, factbook.get(id)?.government, today)) over.add(`${id} ${type}`);
   }
-  return rows.map(({ startDate, ...row }) => {
+  // Somebody whose term is over holds no office, and nobody on record followed.
+  return rows.filter(({ jurisdictionId, officeType }) => !over.has(`${jurisdictionId} ${officeType}`)).map(({ startDate, ...row }) => {
     const day = startDate?.slice(0, 10) ?? null;
     const differs = contradicted.has(`${row.jurisdictionId} ${row.officeType}`);
     const printed = postOf(factbook.get(row.jurisdictionId)?.government, row.officeType === "head_of_state" ? "chief of state" : "head of government");
     return {
       ...row,
-      officeName: NAMES_AN_OFFICE.test(row.officeName) ? row.officeName : OFFICE_WORDS[row.officeType],
+      officeName: officeTitle(row.officeName, row.officeType),
       start: day?.endsWith("-01-01") && (differs || printed?.since !== day) ? Number(day.slice(0, 4)) : day,
       contradicted: differs,
     };

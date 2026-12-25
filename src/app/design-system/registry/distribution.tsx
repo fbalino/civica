@@ -471,7 +471,7 @@ export const distribution: RegistryGroup = {
       rule: "Only for land or another real area. A reader judges squares poorly, so every value is printed.",
       examples: [
         { state: "Smallest to largest", wide: true, show: <Areas /> },
-        { state: "columns, each place in the colour it has on its page", wide: true, show: <AreaColumns /> },
+        { state: "columns, each place in the color it has on its page", wide: true, show: <AreaColumns /> },
       ],
     },
     {

@@ -7,9 +7,9 @@ import { FigureSection } from "@/components/editorial/FigureSection";
 import { Note, Notice } from "@/components/editorial/Notice";
 import { SourceDot } from "@/components/SourceDot";
 import { joinWords } from "@/lib/charts";
-import { chamberAnswer, oneChamberAnswer } from "@/lib/country/chamber-answer";
+import { whoControls } from "@/lib/country/chamber-answer";
 import { chambersOfLegislature } from "@/lib/country/chambers";
-import { remarkOn, votesInWords, votingDays, whenInWords, type ElectionLine } from "@/lib/country/elections";
+import { monthOnly, remarkOn, votesInWords, votingDays, whenInWords, type ElectionLine } from "@/lib/country/elections";
 import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { passedElectionNote } from "@/lib/elections/date-status";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
@@ -50,16 +50,14 @@ export async function FactbookLegislature({
     contextResult.status === "fulfilled" ? contextResult.value : null;
 
   const chambers = data ? [data.lower, ...(data.upper ? [data.upper] : [])] : [];
-  const read = chambersOfLegislature(data);
+  const drawn = chambersOfLegislature(data);
   // A council whose members are all appointed is won by nobody and elected by nobody.
-  const appointed = read.length > 0 && read.every(({ parties }) => parties.length > 0 && parties.every(({ name }) => /^appointed\b/i.test(name)));
-  const drawn = appointed ? read.map((chamber) => ({ ...chamber, noMajority: true })) : read;
+  const appointed = drawn.length > 0 && drawn.every(({ noMajority }) => noMajority);
   const recorded = chambers.filter(({ parties, withheldReason }) => parties.length > 0 || withheldReason !== null);
-  // Half a legislature makes a headline only on seats with a publisher on record.
-  const half = oneChamberAnswer(drawn);
-  const answer = chamberAnswer(drawn) ?? (half && chambers.find(({ id }) => id === half.of)?.source ? half : null);
+  // The country page's own answer, on the same seats.
+  const { answer, why } = whoControls(drawn);
   const hasParties = drawn.some((chamber) => readChamber(chamber).held !== null);
-  const governing = chambers.flatMap((chamber) =>
+  const governing = chambers.filter(({ source }) => source !== null).flatMap((chamber) =>
     chamber.parties.filter(({ id }) => chamber.governingPartyIds.includes(id)).map(({ name }) => name),
   );
   const facts = context?.keyFacts;
@@ -81,7 +79,7 @@ export async function FactbookLegislature({
     rows.push({ term: "Election dated", value: dated(day), note: `${votesInWords(day)}. ${passedElectionNote(chambers.some((c) => c.parties.length > 0))}` });
   }
   if (facts && facts.nextElections.length > 0) {
-    rows.push({ term: "Next election of the legislature", value: dated(facts.nextElections), note: `${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}` });
+    rows.push({ term: "Next election of the legislature", value: dated(facts.nextElections), note: [`${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}`, monthOnly(facts.nextElections)].filter(Boolean).join("; ") });
   } else if (facts?.lastElectionYear && !appointed) {
     rows.push({ term: "Last election", value: <>{facts.lastElectionYear} {dot(context?.electionEvidence)}</>, note: facts.lastElectionName ?? undefined });
     rows.push({ term: "Next election of the legislature", value: "Not on record", note: "no source date and no estimate from the length of the term" });
@@ -108,8 +106,8 @@ export async function FactbookLegislature({
           title={answer ? answer.headline : `${formatPublicNumber(drawn.reduce((sum, { total }) => sum + total, 0))} seats in ${drawn.length === 1 ? "one chamber" : "two chambers"}`}
           description={
             <>
-              {answer ? <p>{answer.detail}</p> : null}
-              <p>One dot is one seat{drawn.length > 1 ? ", at the same size in both chambers" : ""}.{hasParties ? " A party without a recorded colour takes one of Civica\u2019s." : null}</p>
+              {answer || why ? <p>{[answer?.detail, why].filter(Boolean).join(" ")}</p> : null}
+              <p>One dot is one seat{drawn.length > 1 ? ", at the same size in both chambers" : ""}.{hasParties ? " A party without a recorded color takes one of Civica\u2019s." : null}</p>
               {governing.length > 0 ? <p>Recorded as in government: {joinWords([...new Set(governing)])}.</p> : null}
             </>
           }
