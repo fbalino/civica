@@ -166,7 +166,7 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
             label: "Source",
             priority: 2,
             cell: (m) => (
-              <a href={m.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Source of ${countryName}’s membership in ${m.orgName}`}>
+              <a href={m.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Member list of ${m.orgName}`}>
                 Member list
               </a>
             ),
