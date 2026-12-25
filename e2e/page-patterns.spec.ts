@@ -28,8 +28,10 @@ test("the thumb index opens at rest, follows the reader, and works from the keyb
   await page.mouse.move(400, 300);
   await expect(index(page)).not.toHaveAttribute("data-open", "");
 
-  // The finder is at the top, so the one stop of the index is its first subject.
+  // The finder is at the top, so the one stop of the index is its first subject
+  // once the page has scrolled there.
   await finder(page).focus();
+  await expect(index(page).locator("a[aria-current]").first()).toContainText("Geography");
   await page.keyboard.press("Tab");
   await expect(index(page)).toHaveAttribute("data-open", "");
   const stop = page.locator(":focus");

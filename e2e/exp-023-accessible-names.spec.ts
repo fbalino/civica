@@ -48,13 +48,13 @@ test.describe("country page (/country/switzerland)", () => {
     page,
   }) => {
     await page.goto(`/country/${COUNTRY_SLUG}`);
-    // CountryMap.tsx renders the masthead locator preview with
-    // role="img" aria-label="Map of Switzerland" — maps are the MEANINGFUL
+    // LocatorMap.tsx draws the masthead's map with role="img" and says which
+    // country it marks on which part of the world — maps are the MEANINGFUL
     // class in DESIGN.md's policy (they carry information the adjacent
     // heading text does not), so unlike the flag/portrait it must keep a
     // real, describing accessible name rather than being hidden.
     await expect(
-      page.getByRole("img", { name: `Map of ${COUNTRY_NAME}` }),
+      page.getByRole("img", { name: `${COUNTRY_NAME} on a map of Europe` }),
     ).toBeVisible();
   });
 
