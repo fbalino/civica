@@ -80,10 +80,7 @@ export function PeerLensPanel({ lens, peerSet, rank }: PeerLensPanelProps) {
         <span className="peer-lens-panel__lens-label">{lensDisplay}</span>
         <SourceDot source={sourceId} retrievedAt={peerSet.retrievedAt} />
       </div>
-      <div
-        className="peer-lens-panel__cohort-label"
-        style={{ color: cohortColor }}
-      >
+      <div className="peer-lens-panel__cohort-label">
         <span
           aria-hidden="true"
           className="peer-lens-panel__cohort-swatch"

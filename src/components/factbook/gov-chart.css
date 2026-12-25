@@ -49,7 +49,6 @@
     margin: 0;
     font-size: var(--text-12);
     font-weight: var(--weight-head);
-    color: var(--govstruct-accent, var(--ink-1));
   }
 
   .govstruct-branch-summary {

@@ -210,9 +210,9 @@ export default function PcaAppendixPage() {
             <thead>
               <tr>
                 <th>Dimension</th>
-                <th>Provisional</th>
-                <th>PCA-suggested</th>
-                <th>Adopted</th>
+                <th className="editorial-td-num">Provisional</th>
+                <th className="editorial-td-num">PCA-suggested</th>
+                <th className="editorial-td-num">Adopted</th>
               </tr>
             </thead>
             <tbody>
@@ -282,10 +282,10 @@ export default function PcaAppendixPage() {
             <thead>
               <tr>
                 <th></th>
-                <th>Demo. quality</th>
-                <th>Rule of law</th>
-                <th>Freedoms &amp; rights</th>
-                <th>Corruption ctrl</th>
+                <th className="editorial-td-num">Demo. quality</th>
+                <th className="editorial-td-num">Rule of law</th>
+                <th className="editorial-td-num">Freedoms &amp; rights</th>
+                <th className="editorial-td-num">Corruption ctrl</th>
               </tr>
             </thead>
             <tbody>
@@ -331,9 +331,9 @@ export default function PcaAppendixPage() {
             <thead>
               <tr>
                 <th>Component</th>
-                <th>Eigenvalue</th>
-                <th>Var. explained</th>
-                <th>Cumulative</th>
+                <th className="editorial-td-num">Eigenvalue</th>
+                <th className="editorial-td-num">Var. explained</th>
+                <th className="editorial-td-num">Cumulative</th>
               </tr>
             </thead>
             <tbody>
@@ -384,10 +384,10 @@ export default function PcaAppendixPage() {
             <thead>
               <tr>
                 <th>Dimension</th>
-                <th>PC1</th>
-                <th>PC2</th>
-                <th>PC3</th>
-                <th>PC4</th>
+                <th className="editorial-td-num">PC1</th>
+                <th className="editorial-td-num">PC2</th>
+                <th className="editorial-td-num">PC3</th>
+                <th className="editorial-td-num">PC4</th>
               </tr>
             </thead>
             <tbody>

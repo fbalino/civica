@@ -67,7 +67,7 @@ const CATEGORIES: { matchers: RegExp[]; cat: GovernmentCategory }[] = [
     cat: {
       key: "communist",
       label: "Communist",
-      color: "var(--status-danger)",
+      color: "var(--form-one)",
     },
   },
   {

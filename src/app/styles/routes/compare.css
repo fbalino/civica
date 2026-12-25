@@ -61,6 +61,11 @@
     color: var(--ink-2);
   }
 
+  /* The strip sits inside the page margin here. */
+  .section-nav__track {
+    padding-inline: 0;
+  }
+
   .compare-section {
     padding: var(--s-8) 0;
   }

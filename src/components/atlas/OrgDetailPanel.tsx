@@ -134,7 +134,7 @@ export function OrgDetailPanel({
   const regionOrder = ["Americas", "Europe", "Africa", "Asia", "Oceania"];
   const totalMembers = currentMembers.length || 1;
 
-  const hqLine = o.hqCountry ? `Headquarters in ${o.hqCountry}` : null;
+  const hqLine = o.hqCountry ? `Headquarters: ${o.hqCountry.toUpperCase()}` : null;
   const membershipMapTitle = `${o.name} current membership map`;
   const membershipMapDescription = isComplete
     ? `All ${highlightedCount} members as of ${checkedOn} are highlighted. The member list below gives each country, its join year and role where recorded, and withdrawn memberships.`
@@ -152,9 +152,6 @@ export function OrgDetailPanel({
         className="org-masthead"
         style={{ "--org-color": typeVar } as CSSProperties}
       >
-        <div className="badge" aria-hidden="true">
-          {o.name.slice(0, 3)}
-        </div>
         <div>
           <h1>{o.name}</h1>
           <div className="full">{o.fullName}</div>

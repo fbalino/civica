@@ -1,3 +1,4 @@
+import { TableScroll } from "@/components/editorial/TableScroll";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Banner } from "@/components/editorial/Banner";
@@ -223,45 +224,47 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
       <p>{caseRow.description}</p>
 
       <h3>Expected vs. computed</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Dimension</th>
-            <th>Expected</th>
-            <th>Peak Δ</th>
-            <th>Peak day</th>
-            <th>Verdict</th>
-          </tr>
-        </thead>
-        <tbody>
-          {caseRow.expected.map((exp, i) => {
-            const detail = caseRow.latest?.detail.find(
-              (d) => d.expected.dimension === exp.dimension
-            );
-            return (
-              <tr key={`${exp.dimension}-${i}`}>
-                <td>{DIMENSION_LABELS[exp.dimension] ?? exp.dimension}</td>
-                <td>
-                  {exp.magnitude} {exp.direction}
-                </td>
-                <td className="editorial-td-num">
-                  {detail
-                    ? `${detail.peakDelta > 0 ? "+" : ""}${detail.peakDelta.toFixed(2)}`
-                    : "—"}
-                </td>
-                <td className="editorial-td-num">
-                  {detail
-                    ? `${detail.peakDay > 0 ? "+" : ""}${detail.peakDay}d`
-                    : "—"}
-                </td>
-                <td>
-                  {detail ? (detail.pass ? "✓" : "✕") : "—"}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <TableScroll>
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Expected</th>
+              <th className="editorial-td-num">Peak Δ</th>
+              <th className="editorial-td-num">Peak day</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            {caseRow.expected.map((exp, i) => {
+              const detail = caseRow.latest?.detail.find(
+                (d) => d.expected.dimension === exp.dimension
+              );
+              return (
+                <tr key={`${exp.dimension}-${i}`}>
+                  <td>{DIMENSION_LABELS[exp.dimension] ?? exp.dimension}</td>
+                  <td>
+                    {exp.magnitude} {exp.direction}
+                  </td>
+                  <td className="editorial-td-num">
+                    {detail
+                      ? `${detail.peakDelta > 0 ? "+" : ""}${detail.peakDelta.toFixed(2)}`
+                      : "—"}
+                  </td>
+                  <td className="editorial-td-num">
+                    {detail
+                      ? `${detail.peakDay > 0 ? "+" : ""}${detail.peakDay}d`
+                      : "—"}
+                  </td>
+                  <td>
+                    {detail ? (detail.pass ? "✓" : "✕") : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </TableScroll>
 
       {caseRow.latest && trajectoryByDim.size > 0 ? (
         <>
@@ -437,44 +440,46 @@ export default async function BacktestReportPage() {
 
       <section className="editorial-section" id="summary">
         <h2>Archived diagnostic summary</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Metric</th>
-              <th>Count</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Total cases</td>
-              <td className="editorial-td-num">{stats.totalCases}</td>
-            </tr>
-            <tr>
-              <td>Earlier-harness pass</td>
-              <td className="editorial-td-num">{stats.passCount}</td>
-            </tr>
-            <tr>
-              <td>Earlier-harness partial</td>
-              <td className="editorial-td-num">{stats.partialCount}</td>
-            </tr>
-            <tr>
-              <td>Earlier-harness fail</td>
-              <td className="editorial-td-num">{stats.failCount}</td>
-            </tr>
-            <tr>
-              <td>Not yet run</td>
-              <td className="editorial-td-num">{stats.unrunCount}</td>
-            </tr>
-            <tr>
-              <td>Last diagnostic run</td>
-              <td className="editorial-td-num">
-                {stats.lastRunAt
-                  ? formatPublicDate(stats.lastRunAt, "short")
-                  : "(never)"}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <TableScroll>
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th className="editorial-td-num">Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total cases</td>
+                <td className="editorial-td-num">{stats.totalCases}</td>
+              </tr>
+              <tr>
+                <td>Earlier-harness pass</td>
+                <td className="editorial-td-num">{stats.passCount}</td>
+              </tr>
+              <tr>
+                <td>Earlier-harness partial</td>
+                <td className="editorial-td-num">{stats.partialCount}</td>
+              </tr>
+              <tr>
+                <td>Earlier-harness fail</td>
+                <td className="editorial-td-num">{stats.failCount}</td>
+              </tr>
+              <tr>
+                <td>Not yet run</td>
+                <td className="editorial-td-num">{stats.unrunCount}</td>
+              </tr>
+              <tr>
+                <td>Last diagnostic run</td>
+                <td className="editorial-td-num">
+                  {stats.lastRunAt
+                    ? formatPublicDate(stats.lastRunAt, "short")
+                    : "(never)"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </TableScroll>
       </section>
 
       <section className="editorial-section" id="verdict-thresholds">

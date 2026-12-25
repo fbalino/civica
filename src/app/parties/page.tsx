@@ -48,9 +48,11 @@ export default async function PartiesPage() {
       <PageHeader
         titleId="parties-hero-title"
         title={
-          facets?.distinctPartiesWithPosition
-            ? `Where ${formatPublicNumber(facets.distinctPartiesWithPosition)} parties sit on two V-Party measures`
-            : "Where parties sit on two V-Party measures"
+          <>
+            Where{" "}
+            {facets?.distinctPartiesWithPosition ? `${formatPublicNumber(facets.distinctPartiesWithPosition)} ` : null}
+            parties sit on two <span className="nowrap">V-Party</span> measures
+          </>
         }
         description={
           <>

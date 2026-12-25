@@ -130,12 +130,7 @@ export function CompareCivicaIndex({
               </div>
               {score != null ? (
                 <>
-                  <div
-                    className="compare-ci-card-score"
-                    style={{ color: seriesColor }}
-                  >
-                    {Math.round(score)}
-                  </div>
+                  <div className="compare-ci-card-score">{Math.round(score)}</div>
                   <div className="compare-ci-card-meta">
                     Research beta
                     {rank ? ` · rank ${rank}` : ""}

@@ -13,31 +13,32 @@ export interface OrganizationsNavProps {
  * Replaces the shell's ShellOrgRail left rail — no shell mode toggle, no
  * ShellContext. Layout lives in organizations.css under `.org-standalone`.
  */
-export function OrganizationsNav({ groups, selectedSlug }: OrganizationsNavProps) {
+export function OrganizationsNav({
+  groups,
+  selectedSlug,
+}: OrganizationsNavProps) {
   return (
-    <nav className="org-standalone-nav" aria-label="International organizations">
+    <nav
+      className="org-standalone-nav"
+      aria-label="International organizations"
+    >
       {groups.map((g) => (
         <div key={g.type} className="type-group">
-          <div className="type-label" style={{ color: g.color }}>
+          <div className="type-label">
             {g.label}
           </div>
-          {g.organizations.map((o) => {
-            const initials = o.name.length <= 4 ? o.name : o.name.slice(0, 3);
-            return (
-              <Link
-                key={o.id}
-                href={`/organizations/${o.slug}`}
-                className={`org-row${selectedSlug === o.slug ? " on" : ""}`}
-                aria-current={selectedSlug === o.slug ? "page" : undefined}
-              >
-                <span className="initials" style={{ background: g.color }}>
-                  {initials}
-                </span>
-                <span className="nm">{o.name}</span>
-                <span className="count">{o.memberCount}</span>
-              </Link>
-            );
-          })}
+          {g.organizations.map((o) => (
+            <Link
+              key={o.id}
+              href={`/organizations/${o.slug}`}
+              className={`org-row${selectedSlug === o.slug ? " on" : ""}`}
+              aria-current={selectedSlug === o.slug ? "page" : undefined}
+            >
+              <i className="mark" style={{ background: g.color }} />
+              <span className="nm">{o.name}</span>
+              <span className="count">{o.memberCount}</span>
+            </Link>
+          ))}
         </div>
       ))}
     </nav>

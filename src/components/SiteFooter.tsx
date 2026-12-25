@@ -57,7 +57,6 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Blog", href: "/blog" },
       { label: "API docs", href: "/api-docs" },
       { label: "Design system", href: "/design-system" },
-      { label: "Embed widget", href: "/civica-index/widget" },
       { label: "Status page", href: "https://statuspage.incident.io/civica-atlas" },
       { label: "GitHub", href: "https://github.com/fbalino/civica" },
     ],

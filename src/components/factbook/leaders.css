@@ -183,7 +183,7 @@
     gap: var(--s-1);
     font-weight: var(--weight-head);
     font-size: var(--text-12);
-    color: var(--lead-accent, var(--ink-1));
+    color: var(--ink-2);
     margin: 0;
   }
 

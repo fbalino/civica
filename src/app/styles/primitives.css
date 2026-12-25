@@ -665,7 +665,7 @@
   background: var(--surface-sunken);
 }
 
-.editorial-section td.editorial-td-num,
+.editorial-section :is(td, th).editorial-td-num,
 .editorial-data-table td.num,
 .editorial-data-table th.num {
   font-variant-numeric: tabular-nums;
@@ -873,6 +873,7 @@ fieldset.editorial-filter-row {
   align-items: center;
   gap: var(--s-2);
   flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .editorial-filter-label {
@@ -998,6 +999,11 @@ legend.editorial-filter-label {
   display: inline-flex;
   gap: var(--s-1);
   align-items: center;
+  max-width: 100%;
+}
+
+.editorial-filter-form select {
+  min-width: 0;
 }
 
 .editorial-filter-form button {

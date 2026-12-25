@@ -41,6 +41,7 @@
   .api-method-badge--patch  { background: var(--status-info); }
 
   .api-endpoint-path {
+    min-width: 0;
     font-family: var(--font-code);
     font-weight: var(--weight-label);
     color: var(--ink-1);

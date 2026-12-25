@@ -219,7 +219,7 @@ export default async function MethodologyPage() {
           <thead>
             <tr>
               <th>Dimension</th>
-              <th>Weight</th>
+              <th className="editorial-td-num">Weight</th>
               <th>Primary source</th>
               <th>Candidate cross-check (not currently ingested)</th>
             </tr>

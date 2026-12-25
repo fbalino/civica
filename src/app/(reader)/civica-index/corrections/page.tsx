@@ -128,7 +128,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
     <EditorialPage
       width="full"
       breadcrumbs={[{ label: "Civica Index", href: "/civica-index" }, { label: "Corrections" }]}
-      title="Corrections."
+      title="Corrections"
     >
       <p className="editorial-page-subtitle">
         Every score in the Civica Index traces to a public data source.

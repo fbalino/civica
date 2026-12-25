@@ -188,7 +188,7 @@ export function FactbookOrganizations({
           const color = ORG_TYPE_COLORS[type] ?? ORG_TYPE_COLORS.other;
           return (
             <section key={type} className="org-group">
-              <header className="org-group-head" style={{ color }}>
+              <header className="org-group-head">
                 <span
                   className="org-group-dot"
                   style={{ background: color }}

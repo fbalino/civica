@@ -147,15 +147,8 @@
      ============================================ */
   .org-masthead {
     padding: 0 0 var(--s-4); border-bottom: var(--stroke) solid var(--ink-1);
-    display: grid; grid-template-columns: auto 1fr auto;
+    display: grid; grid-template-columns: 1fr auto;
     gap: var(--s-4); align-items: end;
-  }
-
-  .org-masthead .badge {
-    width: 72px; height: 72px; display: grid; place-items: center; font-size: var(--text-22); font-weight: var(--weight-head);
-    color: var(--on-accent);
-    background: var(--org-color, var(--accent));
-    border: 1px solid var(--ink-1);
   }
 
   .org-masthead h1 { font-weight: var(--weight-head); font-size: var(--text-40);
@@ -340,7 +333,7 @@
   }
 
   .org-standalone-nav .org-row {
-    display: grid; grid-template-columns: 28px 1fr auto;
+    display: grid; grid-template-columns: auto 1fr auto;
     gap: var(--s-2); align-items: center; padding: var(--s-1) var(--s-1);
     cursor: pointer; color: var(--ink-2);
     text-decoration: none;
@@ -352,9 +345,8 @@
 
   .org-standalone-nav .org-row.on .count { color: var(--surface-page); }
 
-  .org-standalone-nav .org-row .initials {
-    width: 26px; height: 26px; display: grid; place-items: center; font-size: var(--text-12); font-weight: var(--weight-head);
-    color: var(--on-accent);
+  .org-standalone-nav .org-row .mark {
+    width: var(--s-3); height: var(--s-3);
   }
 
   .org-standalone-nav .org-row .nm {
@@ -376,7 +368,7 @@
   }
 
   @media (max-width: 768px) {
-    .org-masthead { grid-template-columns: auto 1fr; }
+    .org-masthead { grid-template-columns: 1fr; }
     .org-masthead .founded { grid-column: 1 / -1; text-align: left; }
     .org-detail-content .org-stats { grid-template-columns: 1fr 1fr; margin: var(--s-4) 0; }
     .org-stats .cell:nth-child(2n) { border-right: 0; }

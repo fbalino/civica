@@ -270,7 +270,7 @@ export default async function CountryLayout({
             <>
               Some figures reconciled across multiple sources via Civica&apos;s
               methodology{" "}
-              <span className="factbook-reconciliation-notice__nowrap">
+              <span className="nowrap">
                 ({reconciliation.version.replace(/-beta$/, "")}
                 {reconciliation.status === "beta" ? (
                   <>

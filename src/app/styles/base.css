@@ -42,7 +42,13 @@ body {
   font-family: var(--font);
   font-size: var(--text-16);
   line-height: var(--lead-text);
+  /* Hashes and addresses in running text break rather than leave the page. */
+  overflow-wrap: break-word;
   overflow-x: clip;
+}
+
+pre {
+  overflow-x: auto;
 }
 
 #main-content {
@@ -97,6 +103,11 @@ body {
        that cascade and the guard silently stops guarding. */
     font-size: max(16px, 1em) !important;
   }
+}
+
+/* A name that must not split over two lines. */
+.nowrap {
+  white-space: nowrap;
 }
 
 /* Words or pictures that belong to one theme. */
