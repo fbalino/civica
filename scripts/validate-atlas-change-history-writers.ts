@@ -75,7 +75,6 @@ const HISTORICAL_EXCEPTIONS = new Set([
   "scripts/backfill-upstream-vintage-labels.ts",
   "scripts/bridge-cia-legacy-to-canonical.ts",
   "scripts/cleanup-bad-offices.ts",
-  "scripts/enrich-hierarchy.ts",
   "scripts/reseed-bug3-corrupted.ts",
   "scripts/restore-overdemoted-disputes.ts",
   "scripts/seed-elections.ts",
