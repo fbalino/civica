@@ -16,5 +16,5 @@ export const ATLAS_LAYER_MISSINGNESS: Record<AtlasLayerKey, string> = {
   regime:
     "Hatched countries have no V-Dem class on record. That is a gap, not a class.",
   income:
-    "The World Bank leaves a few countries without an income group; they are hatched too.",
+    "A country the World Bank gives no income group is hatched too.",
 };
