@@ -1,5 +1,3 @@
-"use client";
-
 function hashString(str: string): number {
   let hash = 5381;
   for (let i = 0; i < str.length; i++) {
