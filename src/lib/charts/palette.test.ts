@@ -149,7 +149,9 @@ test("every party slot steps aside for a sourced colour that looks like it, in e
 
 test("a pale colour from a source gets an edge, and a dark one does not", () => {
   assert.ok(needsEdge("#ffed00") && needsEdge("var(--party-2)"));
-  assert.ok(!needsEdge("#0b2a6f") && !needsEdge("var(--party-1)") && !needsEdge(undefined));
+  // Black and navy are lost on a dark page, as pale yellow is on a light one.
+  assert.ok(needsEdge("#000000") && needsEdge("#0b2a6f"));
+  assert.ok(!needsEdge("#0087dc") && !needsEdge("var(--party-1)") && !needsEdge(undefined));
 });
 
 test("an entity keeps its colour when others are filtered out or sorted differently", () => {
