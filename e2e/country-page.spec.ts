@@ -154,12 +154,16 @@ test("on a phone a country opens at its name, and its tabs keep to the strip", a
   await expect(strip).toBeInViewport();
   expect(await top()).toBeGreaterThan(0);
 
-  // Back to the tab, then to the country before it, each where it was left.
+  // Back returns to the place that was left, not to the top.
+  await strip.getByRole("link", { name: "Factbook" }).click();
+  await page.waitForURL("**/country/japan");
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  // In the page itself: the test's own click would first scroll the strip into view.
+  await strip.getByRole("link", { name: "Compare Japan with another country" }).evaluate((link: HTMLElement) => link.click());
+  await page.waitForURL("**/compare?c=japan");
   await page.goBack();
   await page.waitForURL("**/country/japan");
-  await page.goBack();
-  await page.waitForURL("**/country/uruguay");
-  await expect.poll(top).toBeGreaterThan(2000);
+  await expect.poll(top).toBe(2500);
 });
 
 test("every page of a country leads to a comparison that starts with it", async ({ page }) => {
