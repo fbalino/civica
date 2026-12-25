@@ -48,15 +48,15 @@ export function ElectionRounds({ first, runoff, elected, notes, ...text }: Elect
     </div>
   );
   const bar = (segments: readonly RoundSegment[], side: "first" | "runoff") => (
-    <svg className="rounds__bar" data-side={side} width="100%" height="100%" aria-hidden="true" focusable="false">
+    <svg className="rounds__bar" data-side={side} data-enter={side === "first" ? "sweep" : undefined} width="100%" height="100%" aria-hidden="true" focusable="false">
       {segments.map(({ id, x0, x1 }) => {
         const color = colors.get(id);
         const place = { x: `${x0}%`, width: `${round2(Math.max(0, x1 - x0))}%` };
         // The first round is uncovered as one bar; the runoff's shares grow from both ends and meet.
-        const enters = side === "first" ? { "data-enter": "sweep" } : { "data-enter": "grow", "data-from": x1 === 100 ? "end" : undefined };
+        const enters = side === "first" ? { "data-enter": "still" } : { "data-enter": "grow", "data-from": x1 === 100 ? "end" : undefined };
         return (
           <g key={id} data-mark={id}>
-            <rect className="chart-bar chart-bar--fill" {...enters} data-edge={needsEdge(color) ? "" : undefined} style={{ "--at": side === "first" ? 0 : 0.8, "--chart-mark": color } as CSSProperties} {...place} y="0" height="100%" fill={color} />
+            <rect className="chart-bar chart-bar--fill" {...enters} data-edge={needsEdge(color) ? "" : undefined} style={{ "--at": 0.8, "--chart-mark": color } as CSSProperties} {...place} y="0" height="100%" fill={color} />
             {side === "runoff" && id === elected ? <rect className="rounds__won" data-enter="fade" style={{ "--at": 1 } as CSSProperties} {...place} y="100%" /> : null}
           </g>
         );

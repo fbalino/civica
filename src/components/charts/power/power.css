@@ -445,38 +445,55 @@
     isolation: isolate;
   }
 
-  .govmap-track,
-  .govmap-riser,
   .govmap-pass,
   .govmap-arrow,
   .govmap-rail {
     border: 0 solid var(--chart-mark);
   }
 
-  .govmap-track {
+  /* The line is laid over its own halo, which cuts the lines of others. Both are
+     inside the element, so the order holds while it is being drawn. */
+  :is(.govmap-track, .govmap-riser),
+  :is(.govmap-track, .govmap-riser)::before,
+  :is(.govmap-track, .govmap-riser)::after {
     position: absolute;
-    border-top-width: var(--govmap-line);
   }
 
-  .govmap-riser {
-    position: absolute;
-    border-left-width: var(--govmap-line);
-  }
-
-  .govmap-track::before,
-  .govmap-riser::before {
+  :is(.govmap-track, .govmap-riser)::before {
     content: "";
-    position: absolute;
     z-index: -1;
     background: var(--surface-page);
   }
 
+  :is(.govmap-track, .govmap-riser)::after {
+    content: "";
+    border: 0 solid var(--chart-mark);
+  }
+
+  .govmap-track {
+    height: var(--govmap-line);
+  }
+
+  .govmap-riser {
+    width: var(--govmap-line);
+  }
+
   .govmap-track::before {
-    inset: calc(-1 * var(--govmap-line) - var(--chart-line) * 2) 0 calc(-1 * var(--chart-line) * 2);
+    inset: calc(-2 * var(--govmap-line)) 0;
   }
 
   .govmap-riser::before {
-    inset: 0 calc(-1 * var(--chart-line) * 2) 0 calc(-1 * var(--govmap-line) - var(--chart-line) * 2);
+    inset: 0 calc(-2 * var(--govmap-line));
+  }
+
+  .govmap-track::after {
+    inset: 0;
+    border-top-width: var(--govmap-line);
+  }
+
+  .govmap-riser::after {
+    inset: 0;
+    border-left-width: var(--govmap-line);
   }
 
   .govmap-pass {

@@ -420,7 +420,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     origins: ["civica_calculation", "publisher_published"],
     disclosure: "adjacent_statement",
     evidence: [
-      { file: "src/components/sources/SourceCardBody.tsx", mustContain: "printed for {year}, a Civica calculation." },
+      { file: "src/components/sources/SourceCardBody.tsx", mustContain: "{finding}, a Civica calculation." },
       { file: "src/components/sources/SourceComparison.tsx", mustContain: 'gapMark ?? " The gap is a Civica calculation."' },
       { file: "src/components/sources/SourceComparison.tsx", mustContain: 'gapMark ?? ", a Civica calculation"' },
       { file: "src/components/sources/SourceComparison.tsx", mustContain: 'gapMark ?? ", by Civica’s calculation"' },

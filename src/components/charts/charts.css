@@ -808,7 +808,7 @@
    * Only marks move. Names, numbers and axes are there from the first frame.
    *
    * Kit marks need nothing. Anything else a form draws says how it arrives with
-   * `data-enter`: fade, pop, grow, rise or sweep.
+   * `data-enter`: fade, pop, grow, rise, sweep, or still.
    */
   [data-motion] :is(.chart-dot, .chart-bar, .chart-line, .chart-area, [data-enter]) {
     animation: var(--chart-enter, enter-fade) var(--chart-enter-time, var(--duration-slow)) var(--chart-enter-ease, var(--ease-out))
@@ -851,6 +851,11 @@
     --chart-enter: enter-sweep;
     --chart-enter-time: var(--duration-draw);
     --chart-enter-ease: var(--ease-in-out);
+  }
+
+  /* A mark whose whole drawing arrives together, on an element around it. */
+  [data-motion] [data-enter="still"] {
+    animation: none;
   }
 
   /* A name printed on a fill is there before the fill: until then it takes the page's own ink. */

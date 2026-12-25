@@ -208,3 +208,18 @@ test("no form puts text where it would scale with the drawing", () => {
     assert.doesNotMatch(render(element), /<text/);
   }
 });
+
+test("power is drawn from the body that acts: its line first, the arrow last", () => {
+  const html = render(h(GovernmentMap, {
+    ...text,
+    bodies: [{ id: "e", kind: "electorate", name: "Voters" }, { id: "p", kind: "executive", name: "President" }, { id: "a", kind: "legislature", name: "Assembly" }, { id: "c", kind: "judiciary", name: "Court" }],
+    powers: [{ by: "e", verb: "elects", body: "p" }, { by: "e", verb: "elects", body: "a" }, { by: "p", verb: "nominates", body: "c" }, { by: "a", verb: "approves", body: "c" }],
+  }));
+  const at = (pattern: RegExp) => [...html.matchAll(pattern)].map(([, value]) => Number(value));
+  const lines = at(/class="govmap-(?:riser|track)" data-mark="p"[^>]*--at:([\d.]+)/g);
+  const [arrow] = at(/class="govmap-arrival" data-mark="p"[^>]*--at:([\d.]+)/g);
+  assert.ok(lines.length > 0 && lines.every((line) => line < arrow), `${lines} before ${arrow}`);
+  // A line has the colour of the body that acts, a box that of its own branch.
+  assert.match(html, /class="govmap-arrival" data-mark="p"[^>]*--chart-mark:var\(--branch-exec\)/);
+  assert.match(html, /class="govmap-body" data-kind="judiciary"[^>]*--chart-mark:var\(--branch-jud\)/);
+});
