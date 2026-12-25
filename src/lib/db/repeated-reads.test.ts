@@ -12,7 +12,7 @@ const previousFetch = neonConfig.fetchFunction;
 const previousUrl = process.env.DATABASE_URL;
 
 before(() => {
-  process.env.DATABASE_URL = "postgresql://reader:secret@database.invalid/atlas";
+  process.env.DATABASE_URL = "postgresql://invalid:invalid@database.invalid/atlas";
   neonConfig.fetchFunction = async (_url: string, init: { body: string }) => {
     asked.push((JSON.parse(init.body) as { query: string }).query);
     return new Response(JSON.stringify({ fields: [], rows: [], rowCount: 0, command: "SELECT" }));

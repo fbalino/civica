@@ -240,7 +240,7 @@ test("the driver uses one transport however often it is installed", async () => 
   const database = counting();
   neonConfig.fetchFunction = database.send;
   try {
-    const connection = "postgresql://reader:secret@database.invalid/atlas";
+    const connection = "postgresql://invalid:invalid@database.invalid/atlas";
     createServerlessSql(connection);
     const installed = neonConfig.fetchFunction;
     createServerlessSql(connection);
