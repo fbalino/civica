@@ -16,11 +16,12 @@ const PLACES = [TOP, ...COUNTRY_SECTIONS.map(({ id }) => id)];
 
 /**
  * The three pages of a country, in a strip that stays at the top edge and says
- * whose they are. It looks like `<SectionNav>` but moves between pages. A long
- * country page always keeps its name and the way to its other two in sight.
- * On the first page its sections follow in the same strip, so a page never has
- * two of them. At its end stand what a reader can do with the country from any
- * of the three: set it beside another, or ask about it.
+ * whose they are. It looks like `<SectionNav>` but moves between pages. The name
+ * and the three pages never leave it, at any width. On the first page its
+ * sections follow in the same strip, and they alone slide when there is no room:
+ * beside the pages on a wide window, in a line under them on a narrow one. At
+ * its end stands what a reader can do with the country from any of the three:
+ * set it beside another, or ask about it.
  */
 export function CountryTabBar({ slug, name, mark, ask = false }: {
   slug: string;
@@ -31,8 +32,6 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
   ask?: boolean;
 }) {
   const pathname = usePathname();
-  const trackRef = useRef<HTMLUListElement>(null);
-  const { onScroll, attributes } = useHiddenEdges(trackRef);
   const base = `/country/${slug}`;
   const tabs = [
     { href: base, label: "Factbook", active: pathname === base },
@@ -45,37 +44,18 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
 
   // The masthead before the strip has gone: the reader is on the page itself.
   const navRef = useRef<HTMLElement>(null);
-  const [docked, setDocked] = useState(false);
+  const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const masthead = navRef.current?.previousElementSibling;
     if (!masthead) return;
-    const watch = new IntersectionObserver(([entry]) => setDocked(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0));
+    const watch = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0));
     watch.observe(masthead);
     return () => watch.disconnect();
   }, []);
 
-  // After a long name the page being read can stand outside a phone's strip.
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const reading = track.querySelector<HTMLElement>('[aria-current="location"]');
-    if (reading) {
-      track.scrollTo({ left: reading.offsetLeft - (track.clientWidth - reading.offsetWidth) / 2 });
-      return;
-    }
-    // Between the masthead and the first section, a narrow strip starts on the sections of the page.
-    const sections = track.querySelector<HTMLElement>(".section-nav__within");
-    if (docked && sections && track.scrollWidth > track.clientWidth) {
-      track.scrollTo({ left: sections.offsetLeft - track.offsetLeft });
-      return;
-    }
-    const link = track.querySelector<HTMLElement>("[aria-current]");
-    track.scrollTo({ left: link && link.offsetLeft + link.offsetWidth > track.clientWidth ? link.offsetLeft - track.clientWidth / 2 : 0 });
-  }, [pathname, section, docked]);
-
   return (
-    <nav ref={navRef} aria-label="Country sections" className="section-nav section-nav--country" {...attributes}>
-      <ul ref={trackRef} className="section-nav__track" onScroll={onScroll}>
+    <nav ref={navRef} aria-label="Country sections" className="section-nav section-nav--country" data-stuck={stuck ? "" : undefined}>
+      <ul className="section-nav__pages">
         <li>
           <a href="#main-content" className="section-nav__lead">
             {mark ? <ClassMark color={mark.color} round={mark.round} /> : null}
@@ -89,16 +69,8 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
             </IntentLink>
           </li>
         ))}
-        {pathname === base
-          ? COUNTRY_SECTIONS.map(({ id, label }, i) => (
-              <li key={id} className={i === 0 ? "section-nav__within" : undefined}>
-                <a href={`#${id}`} aria-current={id === section ? "location" : undefined}>
-                  {label}
-                </a>
-              </li>
-            ))
-          : null}
       </ul>
+      {pathname === base ? <Sections current={section} /> : null}
       <div className="section-nav__tools">
         <IntentLink href={`/compare?c=${encodeURIComponent(slug)}`} className="section-nav__tool" aria-label={`Compare ${name} with another country`}>
           Compare
@@ -111,5 +83,27 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
         ) : null}
       </div>
     </nav>
+  );
+}
+
+/** The sections of the first page, sliding along with the reader. */
+function Sections({ current }: { current: string | null }) {
+  const trackRef = useRef<HTMLUListElement>(null);
+  const { onScroll, attributes } = useHiddenEdges(trackRef);
+  useEffect(() => {
+    const track = trackRef.current;
+    const link = track?.querySelector<HTMLElement>("[aria-current]");
+    track?.scrollTo({ left: link ? link.offsetLeft - track.offsetLeft - (track.clientWidth - link.offsetWidth) / 2 : 0 });
+  }, [current]);
+  return (
+    <ul ref={trackRef} className="section-nav__track" aria-label="On this page" onScroll={onScroll} {...attributes}>
+      {COUNTRY_SECTIONS.map(({ id, label }) => (
+        <li key={id}>
+          <a href={`#${id}`} aria-current={id === current ? "location" : undefined}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

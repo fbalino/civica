@@ -36,6 +36,19 @@ html:has(.section-nav, .country-directory__letters) {
   --docked-bar-height: var(--bar);
 }
 
+/* A country's strip on a narrow window: a second line for its sections, or one low line without them. */
+@media (max-width: 959px) {
+  html:has(.section-nav--country > .section-nav__track) {
+    --docked-bar-height: 5.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  html:has(.section-nav--country > .section-nav__pages + .section-nav__tools) {
+    --docked-bar-height: 2.75rem;
+  }
+}
+
 /* On a phone the contents of a document dock the same way. */
 @media (max-width: 768px) {
   html:has(.page-header + .methodology-layout) {

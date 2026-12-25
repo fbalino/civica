@@ -3336,11 +3336,6 @@
      "name": "label",
      "type": "string",
      "default": "\"On this page\""
-    },
-    {
-     "name": "lead",
-     "type": "ReactNode",
-     "note": "What the page is about, first in the strip and leading back to its top: a country's mark and name."
     }
    ]
   },

@@ -153,7 +153,8 @@
 .section-nav {
   position: sticky;
   top: 0;
-  z-index: var(--z-rule);
+  /* What a long section docks under it is pushed out beneath it, never over it. */
+  z-index: calc(var(--z-rule) + 1);
   border-bottom: var(--hair) solid var(--rule-hair);
   background: var(--surface-page);
 }
@@ -169,15 +170,15 @@
   scrollbar-width: none;
 }
 
-.section-nav[data-hidden-after] > .section-nav__track {
+.section-nav__track[data-hidden-after] {
   mask-image: linear-gradient(to left, transparent, black var(--s-16));
 }
 
-.section-nav[data-hidden-before] > .section-nav__track {
+.section-nav__track[data-hidden-before] {
   mask-image: linear-gradient(to right, transparent, black var(--s-16));
 }
 
-.section-nav[data-hidden-before][data-hidden-after] > .section-nav__track {
+.section-nav__track[data-hidden-before][data-hidden-after] {
   mask-image: linear-gradient(to right, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
 }
 
@@ -189,12 +190,6 @@
   font-size: var(--text-14);
   text-decoration: none;
   white-space: nowrap;
-}
-
-.section-nav__lead > span:last-child {
-  max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .section-nav a.section-nav__lead {
@@ -221,17 +216,52 @@
   outline-offset: calc(-1 * var(--stroke));
 }
 
-/* A country's strip ends in what to do with it, which stays put while the links slide. */
+/* A country's strip: its name and its three pages, the sections of the page
+   being read, and what to do with the country. Only the sections slide. */
 .section-nav--country {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--s-4);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--s-6);
   padding-inline: max(var(--margin), calc(50% - var(--page) / 2 + var(--margin)));
 }
 
+.section-nav__pages {
+  display: flex;
+  gap: var(--s-6);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-nav__pages > li {
+  flex: none;
+}
+
+/* The name alone gives way: to two lines, then to an ellipsis. */
+.section-nav__pages > li:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.section-nav__pages .section-nav__lead > span:last-child {
+  display: -webkit-box;
+  min-width: 0;
+  max-width: 9.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: var(--lead-head);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  white-space: normal;
+}
+
 .section-nav--country > .section-nav__track {
+  gap: var(--s-6);
   width: 100%;
   max-width: none;
+  margin: 0;
   padding: 0;
 }
 
@@ -240,14 +270,9 @@
   box-shadow: inset 0 calc(-1 * var(--stroke)) var(--rule-mid);
 }
 
-/* Where the pages of a country end and the sections of this one begin. */
-.section-nav__within {
-  padding-inline-start: var(--s-6);
-  background: linear-gradient(var(--rule-mid), var(--rule-mid)) no-repeat left center / var(--hair) var(--s-4);
-}
-
 .section-nav__tools {
   display: flex;
+  grid-column: -2;
   gap: var(--s-6);
 }
 
@@ -277,14 +302,116 @@
   stroke-width: var(--stroke-icon);
 }
 
-/* The icon alone, named for a screen reader, on a phone. Without scripts it could do nothing. */
-@media (max-width: 767px) {
-  .section-nav__tools {
+/* Where the pages of a country end and the sections of this one begin. */
+@media (min-width: 960px) {
+  .section-nav__pages:has(+ .section-nav__track) {
+    padding-inline-end: var(--s-6);
+    background: linear-gradient(var(--rule-mid), var(--rule-mid)) no-repeat right center / var(--hair) var(--s-4);
+  }
+}
+
+/* The icon alone, named for a screen reader, where the sections need the room. */
+@media (max-width: 1280px) {
+  .section-nav--country,
+  .section-nav--country > :is(.section-nav__pages, .section-nav__track) {
+    gap: 0 var(--s-4);
+  }
+
+  .section-nav__pages:has(+ .section-nav__track) {
+    padding-inline-end: var(--s-4);
+  }
+
+  .section-nav__track + .section-nav__tools {
     gap: var(--s-1);
   }
 
-  .section-nav__tool > span {
+  .section-nav__track + .section-nav__tools > .section-nav__tool > span {
     display: none;
+  }
+}
+
+/* Two lines of one strip: whose pages, then the sections of this one. */
+@media (max-width: 959px) {
+  .section-nav--country {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .section-nav--country:has(> .section-nav__track) :is(a, .section-nav__tool) {
+    height: 2.75rem;
+  }
+
+  .section-nav--country > .section-nav__track {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .section-nav__tools {
+    grid-area: 1 / 2;
+  }
+
+  .section-nav__track + .section-nav__tools {
+    gap: var(--s-4);
+  }
+
+  .section-nav__track + .section-nav__tools > .section-nav__tool > span {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .section-nav--country > .section-nav__pages {
+    grid-column: 1 / -1;
+  }
+
+  .section-nav--country > .section-nav__track {
+    grid-area: 2 / 1;
+  }
+
+  .section-nav--country :is(a, .section-nav__tool) {
+    height: 2.75rem;
+  }
+
+  .section-nav__tools {
+    grid-area: 2 / 2;
+  }
+
+  .section-nav__pages + .section-nav__tools {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .section-nav__track + .section-nav__tools {
+    gap: var(--s-1);
+  }
+
+  .section-nav__track + .section-nav__tools > .section-nav__tool > span {
+    display: none;
+  }
+
+  /* With no sections to lead to, the second line stays behind on the page. Its
+     height goes to the margin, so that nothing under it moves. */
+  .section-nav--country[data-stuck]:not(:focus-within):has(> .section-nav__pages + .section-nav__tools) {
+    margin-bottom: calc(var(--s-10) + var(--s-1));
+  }
+
+  .section-nav--country[data-stuck]:not(:focus-within) > .section-nav__pages + .section-nav__tools {
+    display: none;
+  }
+}
+
+/* The name keeps what the three pages leave it, down to the narrowest phone. */
+@media (max-width: 480px) {
+  .section-nav--country > .section-nav__pages {
+    container: pages / inline-size;
+    gap: var(--s-3);
+  }
+
+  .section-nav__pages a {
+    font-size: var(--text-13);
+  }
+}
+
+@container pages (max-width: 18rem) {
+  .section-nav__pages > li + li {
+    margin-inline-start: calc(-1 * var(--s-1));
   }
 }
 

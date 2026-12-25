@@ -24,6 +24,13 @@
     transform: rotate(45deg);
   }
 
+  /* In the strip of a country on the narrowest phones, the letters of its name need this room. */
+  @container pages (max-width: 20.5rem) {
+    .class-mark {
+      display: none;
+    }
+  }
+
   @media (forced-colors: active) {
     .class-mark {
       forced-color-adjust: none;
