@@ -19,19 +19,22 @@ import {
   SEVERITY_BUCKET_LABELS,
   formatSeverity,
   type SeverityBucket,
-  type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { loadAuditLog } from "./actions";
+import type { DisputeWords, SideWords } from "./word-types";
 import {
   DISPUTES_PAGE_SIZE,
   publicDisputesSearch,
   type PublicDisputesPageQuery,
 } from "./query";
-import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
 import { Select, Filters } from "@/components/editorial/Field";
 import { Button } from "@/components/editorial/Button";
+import { DataTable } from "@/components/editorial/DataTable";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { Pagination } from "@/components/editorial/Pagination";
 import { Skeleton } from "@/components/editorial/Skeleton";
 
@@ -43,29 +46,6 @@ const KIND_LABELS: Record<string, string> = {
   rank_demoted: "Rank demoted",
   public_correction: "Public correction",
   other: "Other",
-};
-
-const KIND_VARIANT: Record<
-  string,
-  TagTone
-> = {
-  material_error: "danger",
-  plausibility_envelope: "warning",
-  group_a_override: "warning",
-  group_c_override: "warning",
-  rank_demoted: "none",
-  public_correction: "none",
-  other: "none",
-};
-
-const SEVERITY_VARIANT: Record<
-  SeverityBucket,
-  TagTone
-> = {
-  lo: "none",
-  mid: "warning",
-  hi: "danger",
-  xhi: "danger",
 };
 
 const STATUS_BUCKET_VARIANT: Record<
@@ -86,7 +66,7 @@ const SORT_LABELS: Record<DisputeSortKey, string> = {
 };
 
 function formatDate(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "Not recorded";
   return formatPublicDate(iso, {
     year: "numeric",
     month: "short",
@@ -105,28 +85,6 @@ function formatDateTime(iso: string): string {
   });
 }
 
-function formatFactValue(
-  fact: {
-    factValue: string | null;
-    factValueNumeric: number | null;
-    factUnit: string | null;
-  } | null,
-): string {
-  if (!fact) return "—";
-  if (fact.factValueNumeric !== null) {
-    const formatted = formatPublicNumber(fact.factValueNumeric, {
-      maximumFractionDigits: 4,
-    });
-    return fact.factUnit ? `${formatted} ${fact.factUnit}` : formatted;
-  }
-  return fact.factValue ?? "—";
-}
-
-function severityBadgeVariant(score: SeverityScore) {
-  if (score.bucket == null) return "none" as const;
-  return SEVERITY_VARIANT[score.bucket];
-}
-
 interface Props {
   groups: DisputeFactGroup<PublicDisputeRow>[];
   distributions: DisputeFilterDistributions;
@@ -134,6 +92,9 @@ interface Props {
   totalMatching: number;
   totalGroups: number;
   query: PublicDisputesPageQuery;
+  /** By dispute id: the fact, and each side in words. */
+  words: Readonly<Record<string, DisputeWords>>;
+  factNames: Readonly<Record<string, string>>;
 }
 
 export function DisputesFilterClient({
@@ -143,6 +104,8 @@ export function DisputesFilterClient({
   totalMatching,
   totalGroups,
   query,
+  words,
+  factNames,
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
@@ -235,10 +198,10 @@ export function DisputesFilterClient({
     ...AGE_BUCKETS.map((b) => ({ value: b, label: b })),
   ];
   const factKeyItems = [
-    { value: "", label: "Any fact-key" },
+    { value: "", label: "Any fact" },
     ...distributions.factKeys.map((fk) => ({
       value: fk.value,
-      label: `${fk.value} (${fk.count})`,
+      label: `${factNames[fk.value] ?? fk.value} (${fk.count})`,
     })),
   ];
   const sourcePairItems = [
@@ -274,7 +237,7 @@ export function DisputesFilterClient({
           <Select label="Kind" value={kind} options={kindItems} onValueChange={(v) => {
               navigate({ kind: v || undefined });
             }} />
-          <Select label="Fact-key" value={factKey} options={factKeyItems} onValueChange={(v) => {
+          <Select label="Fact" value={factKey} options={factKeyItems} onValueChange={(v) => {
               navigate({ factKey: v || undefined });
             }} />
           <Select label="Severity" value={severityBucket} options={severityItems} onValueChange={(v) => {
@@ -297,20 +260,10 @@ export function DisputesFilterClient({
         </Filters>
       </div>
 
-      <p className="disputes-summary">
-        <span>{totalAll} total disputes on record</span>
-        <span aria-hidden>·</span>
-        <span>
-          {totalGroups} {totalGroups === 1 ? "fact" : "facts"} in conflict
-          {totalMatching !== totalGroups
-            ? ` (${totalMatching} source pairs)`
-            : ""}
-          {hasActiveFilter ? " · filtered" : ""}
-        </span>
-        <span aria-hidden>·</span>
-        <span>
-          Page {query.page} of {totalPages}
-        </span>
+      <p className="disputes-summary" role="status">
+        {totalGroups} {totalGroups === 1 ? "fact" : "facts"} in conflict
+        {totalMatching !== totalGroups ? `, ${totalMatching} source pairs` : ""}
+        {hasActiveFilter ? ", filtered" : ""}. {totalAll} disputes on record.
       </p>
 
       {groups.length === 0 ? (
@@ -324,10 +277,11 @@ export function DisputesFilterClient({
           </EmptyState>
         )
       ) : (
-        <div style={{ marginBottom: "var(--s-6)" }}>
+        <div className="disputes-list">
           {groups.map((factGroup) => (
             <DisputeGroupCard
               key={factGroup.key}
+              words={words}
               factGroup={factGroup}
               expandedId={expandedId}
               auditCache={auditCache}
@@ -343,213 +297,130 @@ export function DisputesFilterClient({
 }
 
 /**
- * One consolidated card per (jurisdiction, fact_key). The header carries the
- * fact and status; the body lists every pairwise sub-dispute (source A vs B,
- * outcome, reviewer notes, audit history) as its own sub-row. When a fact has
- * a single pairwise dispute the card reads like a normal dispute; when it has
- * several, they roll up under one heading instead of scattering as near-dupes.
+ * One fact, one row: what it is, what each side prints, and how it stands. It
+ * opens to every pair of sources that disagreed about it, with the outcome, the
+ * reviewer's note and the audit history.
  */
 function DisputeGroupCard({
   factGroup,
+  words,
   expandedId,
   auditCache,
   onToggleAudit,
 }: {
   factGroup: DisputeFactGroup<PublicDisputeRow>;
+  words: Props["words"];
   expandedId: string | null;
   auditCache: Record<string, PublicAuditLogRow[] | "loading">;
   onToggleAudit: (id: string) => void;
 }) {
   const { lead, members } = factGroup;
-  const multi = members.length > 1;
-
+  const { fact, a, b } = words[lead.id];
   return (
-    <article
-      className="editorial-card disputes-group"
+    <Disclosure
       id={`dispute-${lead.id}`}
+      className="dispute"
+      summary={
+        <>
+          <span className="dispute__fact">
+            <b>{factGroup.country.name}</b>
+            {fact}
+          </span>
+          <SideCell side={a} />
+          <SideCell side={b} />
+          <Tag tone={STATUS_BUCKET_VARIANT[lead.statusBucket]}>{PUBLIC_DISPUTE_STATUS_LABELS[lead.statusBucket]}</Tag>
+        </>
+      }
     >
-      <header className="editorial-card-head">
-        <div className="editorial-card-head-left">
-          <span className="disputes-country">{factGroup.country.name}</span>
-          <span className="disputes-factkey">{factGroup.factKey}</span>
-          {multi ? (
-            <span className="disputes-factkey">
-              · {members.length} source pairs
-            </span>
-          ) : null}
-        </div>
-        <div className="editorial-card-pills">
-          {lead.severity.severity != null ? (
-            <Tag tone={severityBadgeVariant(lead.severity)}>
-              {formatSeverity(lead.severity)}
-            </Tag>
-          ) : null}
-          <Tag tone={KIND_VARIANT[lead.disputeKind] ?? "none"}>
-            {KIND_LABELS[lead.disputeKind] ?? lead.disputeKind}
-          </Tag>
-          <Tag>{`Group ${factGroup.factGroup}`}</Tag>
-          <Tag tone={STATUS_BUCKET_VARIANT[lead.statusBucket]}>
-            {PUBLIC_DISPUTE_STATUS_LABELS[lead.statusBucket]}
-          </Tag>
-          {factGroup.hasReviewerNotes ? (
-            <Tag>Reviewer note</Tag>
-          ) : null}
-        </div>
-      </header>
-
-      <h3
-        className="editorial-card-headline"
-        style={{ marginTop: "var(--s-2)" }}
-      >
-        {lead.description ??
-          `${KIND_LABELS[lead.disputeKind] ?? "Dispute"} on ${factGroup.factKey}.`}
-      </h3>
-
-      <div className="disputes-subrows">
-        {members.map((dispute) => (
-          <DisputeSubRow
-            key={dispute.id}
-            dispute={dispute}
-            showPairHeading={multi}
-            expanded={expandedId === dispute.id}
-            auditState={auditCache[dispute.id]}
-            onToggle={() => onToggleAudit(dispute.id)}
-          />
-        ))}
-      </div>
-    </article>
+      {members.map((dispute) => (
+        <DisputeSubRow
+          key={dispute.id}
+          dispute={dispute}
+          words={words[dispute.id]}
+          expanded={expandedId === dispute.id}
+          auditState={auditCache[dispute.id]}
+          onToggle={() => onToggleAudit(dispute.id)}
+        />
+      ))}
+    </Disclosure>
   );
 }
 
+const SideCell = ({ side }: { side: SideWords }) => (
+  <span className="dispute__side">
+    <b>{side.value}</b>
+    {[side.publisher, side.when].filter(Boolean).join(", ")}
+  </span>
+);
+
 function DisputeSubRow({
   dispute,
-  showPairHeading,
+  words: { a, b },
   expanded,
   auditState,
   onToggle,
 }: {
   dispute: PublicDisputeRow;
-  showPairHeading: boolean;
+  words: DisputeWords;
   expanded: boolean;
   auditState: PublicAuditLogRow[] | "loading" | undefined;
   onToggle: () => void;
 }) {
+  const auditId = `audit-${dispute.id}`;
   return (
-    <div className="disputes-subrow">
-      {showPairHeading ? (
-        <div className="disputes-subrow-head">
-          <span className="disputes-pair-label">
-            {dispute.factA?.sourceId ?? "—"} × {dispute.factB?.sourceId ?? "—"}
-          </span>
-          <span className="disputes-subrow-meta">
-            <Tag tone={STATUS_BUCKET_VARIANT[dispute.statusBucket]}>
-              {PUBLIC_DISPUTE_STATUS_LABELS[dispute.statusBucket]}
-            </Tag>
-            <span>created {formatDate(dispute.createdAt)}</span>
-          </span>
-        </div>
-      ) : (
-        <div className="disputes-subrow-head">
-          <span className="disputes-subrow-meta">
-            created {formatDate(dispute.createdAt)}
-          </span>
-        </div>
-      )}
-
-      <div className="disputes-facts">
-        <div className="disputes-fact">
-          <div className="disputes-fact-label">
-            A · {dispute.factA?.sourceId ?? "—"}
-          </div>
-          <div className="disputes-fact-value">
-            {formatFactValue(dispute.factA)}
-          </div>
-          {dispute.factA?.asOf ? (
-            <div className="disputes-fact-asof">as of {dispute.factA.asOf}</div>
-          ) : null}
-        </div>
-        <div className="disputes-fact">
-          <div className="disputes-fact-label">
-            B · {dispute.factB?.sourceId ?? "—"}
-          </div>
-          <div className="disputes-fact-value">
-            {formatFactValue(dispute.factB)}
-          </div>
-          {dispute.factB?.asOf ? (
-            <div className="disputes-fact-asof">as of {dispute.factB.asOf}</div>
-          ) : null}
-        </div>
-      </div>
-
-      {dispute.statusBucket !== "open" ? (
-        <div className="disputes-outcome">
-          <span className="disputes-outcome-label">Outcome</span>
-          <span className="disputes-outcome-value">
-            {dispute.resolutionLabel ?? "—"}
-          </span>
-          {dispute.resolvedAt ? (
-            <span className="disputes-outcome-date">
-              · {formatDate(dispute.resolvedAt)}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-
-      {dispute.reviewerNotes ? (
-        <div className="disputes-note">
-          <span className="disputes-note-label">Reviewer note</span>
-          <p className="disputes-note-body">{dispute.reviewerNotes}</p>
-        </div>
-      ) : null}
-
-      <div className="disputes-subrow-foot">
-        {dispute.submitterName ? (
-          <span className="disputes-submitter">
-            Submitted by {dispute.submitterName}
-          </span>
+    <div className="dispute__pair">
+      <DefinitionRows
+        rows={[
+          { term: "Between", value: `${a.publisher}, ${a.value}, and ${b.publisher}, ${b.value}` },
+          {
+            term: "Why it was raised",
+            value: KIND_LABELS[dispute.disputeKind] ?? dispute.disputeKind,
+            note: [
+              dispute.severity.severity === null ? null : formatSeverity(dispute.severity),
+              `Group ${dispute.factGroup}`,
+              `created ${formatDate(dispute.createdAt)}`,
+            ]
+              .filter(Boolean)
+              .join(", "),
+          },
+          ...(dispute.statusBucket === "open"
+            ? []
+            : [{ term: "Outcome", value: dispute.resolutionLabel ?? "Not recorded", note: dispute.resolvedAt ? formatDate(dispute.resolvedAt) : undefined }]),
+          ...(dispute.reviewerNotes ? [{ term: "Reviewer note", value: dispute.reviewerNotes }] : []),
+          ...(dispute.description ? [{ term: "The resolver’s record", value: dispute.description }] : []),
+          ...(dispute.submitterName ? [{ term: "Submitted by", value: dispute.submitterName }] : []),
+        ]}
+      />
+      <Button variant="quiet" size="sm" aria-expanded={expanded} aria-controls={auditId} onClick={onToggle}>
+        {expanded ? "Hide audit history" : "Show audit history"}
+      </Button>
+      <div id={auditId}>
+        {!expanded ? null : auditState === "loading" || auditState === undefined ? (
+          <Skeleton label="Loading audit history" />
+        ) : auditState.length === 0 ? (
+          <EmptyState title="No audit entries on this dispute.">
+            <p>The audit log starts on 5 May 2026. Earlier reviewer decisions are in the outcome above.</p>
+          </EmptyState>
         ) : (
-          <span />
+          <DataTable
+            caption="Audit history"
+            narrow="stack"
+            rows={auditState}
+            rowKey={(row) => row.id}
+            columns={[
+              { id: "when", label: "When", cell: (row) => formatDateTime(row.createdAt) },
+              { id: "who", label: "Who", cell: (row) => row.actorLabel },
+              { id: "action", label: "Action", cell: (row) => row.action.replaceAll("_", " ") },
+              {
+                id: "change",
+                label: "Change",
+                cell: (row) => (row.beforeStatus && row.afterStatus ? `${row.beforeStatus} → ${row.afterStatus}`.replaceAll("_", " ") : "None"),
+              },
+              { id: "notes", label: "Notes", cell: (row) => row.notes ?? "None" },
+            ]}
+          />
         )}
-        <button
-          type="button"
-          onClick={onToggle}
-          className="disputes-audit-toggle"
-        >
-          {expanded ? "Hide audit history ↑" : "Show audit history →"}
-        </button>
       </div>
-
-      {expanded ? (
-        <div className="disputes-audit">
-          <div className="disputes-audit-title">Audit history</div>
-          {auditState === "loading" || auditState === undefined ? (
-            <Skeleton label="Loading audit history" />
-          ) : auditState.length === 0 ? (
-            <EmptyState title="No audit entries on this dispute.">
-              <p>The audit log starts at 2026-05-05; pre-R.21 reviewer decisions are recoverable from the resolution metadata above.</p>
-            </EmptyState>
-          ) : (
-            <ul className="disputes-audit-list">
-              {auditState.map((row) => (
-                <li key={row.id} className="disputes-audit-item">
-                  <div className="disputes-audit-meta">
-                    {formatDateTime(row.createdAt)} · {row.actorLabel}
-                  </div>
-                  <div className="disputes-audit-headline">
-                    <strong>{row.action}</strong>
-                    {row.beforeStatus && row.afterStatus
-                      ? `: ${row.beforeStatus} → ${row.afterStatus}`
-                      : ""}
-                  </div>
-                  {row.notes ? (
-                    <div className="disputes-audit-notes">{row.notes}</div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ) : null}
     </div>
   );
 }

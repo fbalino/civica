@@ -1,258 +1,68 @@
+/* The public disputes log and its filters: one fact to a row. */
 @layer routes {
-  /* ── Data disputes log (reader) ─────────────────────────────────────
-     A compact, designed control bar (one SegmentedControl for status + a
-     wrapping row of SingleSelectMenu dropdowns) over consolidated fact
-     cards. One fact = one card; its N pairwise sub-disputes roll up as
-     sub-rows instead of scattering as near-identical list items. */
   .disputes-controls {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    margin-bottom: var(--s-4);
-    padding: var(--s-3) var(--s-4);
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
   }
 
   .disputes-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s-2);
+    margin: var(--s-6) 0 var(--s-3);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .disputes-list {
     margin-bottom: var(--s-6);
-    font-size: var(--text-13);
-    color: var(--ink-3);
   }
 
-  /* ── Consolidated fact card ─────────────────────────────────────── */
-  .disputes-country {
-    font-size: var(--text-16);
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-  }
-
-  .disputes-factkey {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .disputes-subrows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    margin-top: var(--s-3);
-  }
-
-  /* Sub-rows only get a divider when there is more than one pairwise
-     dispute rolled up under the fact (single-dispute cards read flat). */
-  .disputes-subrow + .disputes-subrow {
-    padding-top: var(--s-3);
-    border-top: var(--hair) solid var(--rule-hair);
-  }
-
-  .disputes-subrow-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2);
-    margin-bottom: var(--s-2);
-  }
-
-  .disputes-pair-label {
-    font-size: var(--text-13);
-    font-weight: var(--weight-head);
-    color: var(--ink-2);
-  }
-
-  .disputes-subrow-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .disputes-facts {
+  .dispute > summary > .disclosure__summary {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-4);
-  }
-
-  .disputes-fact-label {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-    margin-bottom: var(--s-1);
-  }
-
-  .disputes-fact-value {
-    font-size: var(--text-16);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-1);
-  }
-
-  .disputes-fact-asof {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-  }
-
-  .disputes-outcome {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    gap: var(--s-1) var(--s-6);
     align-items: baseline;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
-    padding-top: var(--s-2);
-    border-top: var(--hair) solid var(--rule-hair);
-    font-size: var(--text-14);
+    font-weight: var(--weight-text);
+  }
+
+  .dispute > summary .tag {
+    justify-self: start;
+  }
+
+  .dispute__fact,
+  .dispute__side {
+    display: grid;
     color: var(--ink-2);
-  }
-
-  .disputes-outcome-label {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-  }
-
-  .disputes-outcome-value {
-    color: var(--ink-1);
-  }
-
-  .disputes-outcome-date {
-    color: var(--ink-3);
-  }
-
-  /* Reviewer note — surfaced prominently in the card body, not buried in
-     the audit-history accordion. Accent left rule marks it as editorial. */
-  .disputes-note {
-    margin-top: var(--s-2);
-    padding: var(--s-2) var(--s-3);
-    border: var(--hair) solid var(--rule-hair);
-    border-left: 3px solid var(--ink-1);
-    background: color-mix(in oklab, var(--ink-1) 5%, var(--surface-raised));
-  }
-
-  .disputes-note-label {
-    display: block;
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    margin-bottom: var(--s-1);
-  }
-
-  .disputes-note-body {
-    margin: 0;
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-1);
-    white-space: pre-wrap;
-  }
-
-  .disputes-subrow-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
     font-size: var(--text-13);
-    color: var(--ink-3);
+    line-height: var(--lead-small);
   }
 
-  .disputes-submitter {
-    font-size: var(--text-13);
-    color: var(--ink-3);
-  }
-
-  .disputes-audit-toggle {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    font-size: var(--text-13);
+  .dispute summary b {
     color: var(--ink-1);
-  }
-
-  .disputes-audit-toggle:hover {
-    text-decoration: underline;
-  }
-
-  .disputes-audit {
-    margin-top: var(--s-3);
-    padding-top: var(--s-2);
-    border-top: var(--hair) solid var(--rule-hair);
-  }
-
-  .disputes-audit-title {
-    font-size: var(--text-12);
+    font-size: var(--text-16);
     font-weight: var(--weight-head);
-    color: var(--ink-3);
-    margin-bottom: var(--s-2);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
 
-  .disputes-audit-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-
-  .disputes-audit-item {
-    border-left: var(--stroke) solid var(--rule-hair);
-    padding-left: var(--s-2);
-  }
-
-  .disputes-audit-meta {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .disputes-audit-headline {
-    font-size: var(--text-14);
-    color: var(--ink-1);
-    margin-top: var(--s-half);
-  }
-
-  .disputes-audit-notes {
-    font-size: var(--text-14);
-    color: var(--ink-2);
-    margin-top: var(--s-half);
-  }
-
-  /* Discoverability card on the reconciliation methodology page. */
-  .disputes-callout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-3);
-    margin: var(--s-4) 0;
-    padding: var(--s-4) var(--s-6);
-    border: var(--hair) solid var(--rule-hair);
-    border-left: 3px solid var(--ink-1);
-    background: color-mix(in oklab, var(--ink-1) 4%, var(--surface-raised));
-  }
-
-  .disputes-callout-text {
-    max-width: 62ch;
-  }
-
-  .disputes-callout-title {
+  .dispute__side > b {
     font-weight: var(--weight-label);
   }
 
-  .disputes-callout-desc {
-    color: var(--ink-2);
+  .dispute__pair + .dispute__pair {
+    margin-top: var(--s-6);
   }
 
-  @media (max-width: 640px) {
-    .disputes-facts {
-      grid-template-columns: 1fr;
-      gap: var(--s-2);
+  .dispute__pair > .btn {
+    margin-top: var(--s-2);
+  }
+
+  @media (max-width: 767px) {
+    .dispute > summary > .disclosure__summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dispute__fact {
+      grid-column: 1 / -1;
     }
   }
 }
