@@ -27,7 +27,7 @@ import { createHash } from "node:crypto";
  */
 
 /** Names the dependency map. Changing it rebuilds every page once. */
-export const PAGE_FINGERPRINT_VERSION = "page-fingerprint/v2";
+export const PAGE_FINGERPRINT_VERSION = "page-fingerprint/v3";
 
 export const SITE_PAGE_KEY = "site";
 

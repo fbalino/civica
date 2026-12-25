@@ -12,10 +12,12 @@ import {
   type StoredFingerprint,
 } from "@/lib/platform/page-rebuild-plan";
 import { resultRows } from "@/lib/db/rows";
+import { calendarDate } from "@/lib/elections/date-status";
+import { readCountryReadings } from "./page-clock";
 
 /**
  * APR-D179 — content fingerprints of the database rows each cached page group
- * renders (dependency map `page-fingerprint/v2`).
+ * renders (dependency map `page-fingerprint/v3`).
  *
  * Fingerprints are computed from row CONTENT, never from bookkeeping
  * timestamps: many tables have no reliable `updated_at` and some writers
@@ -25,8 +27,9 @@ import { resultRows } from "@/lib/db/rows";
  * Timestamps that a page does render, such as `country_facts.retrieved_at`
  * and `statements.retrieved_at`, stay in the fingerprint.
  *
- * One component is a clock, not content: how many of a country's elections
- * are dated before today, because a page says so once the date passes.
+ * One component is a clock, not content: what the pages say of votes, terms,
+ * and the cabinet list on the day of the run (`page-clock.ts`), because a
+ * date can pass without a row changing.
  *
  * A code or checked-in file change needs no fingerprint: every deployment
  * starts with an empty page cache.
@@ -182,14 +185,6 @@ export function countryFingerprintQuery(): SQL {
           FROM election_results r2 WHERE r2.election_id = x.id
         ) r ON true
         GROUP BY x.jurisdiction_id
-      -- A country page labels an election "date passed" against its render
-      -- date (estimates against its year), so a date passing must rebuild that
-      -- country without a row change.
-      UNION ALL SELECT x.jurisdiction_id, 'elections-passed',
-        concat_ws(':',
-          count(*) FILTER (WHERE x.election_date < (now() AT TIME ZONE 'UTC')::date),
-          count(*) FILTER (WHERE x.election_date < date_trunc('year', now() AT TIME ZONE 'UTC')::date))
-        FROM election_rows x GROUP BY x.jurisdiction_id
       UNION ALL SELECT x.jurisdiction_id, 'constitution',
         md5(coalesce(string_agg(concat_ws(':', x.id, x.constitute_project_id,
           x.year, x.year_updated, x.last_fetched, md5(x.structured_articles::text)),
@@ -237,11 +232,12 @@ export function sharedFingerprintQuery(): SQL {
   `;
 }
 
-/** Compute the current fingerprints (two read-only statements). */
-export async function readCurrentPageFingerprints(): Promise<CurrentFingerprints> {
-  const [countries, sharedRows] = await Promise.all([
+/** Compute the current fingerprints. It only reads. */
+export async function readCurrentPageFingerprints(now: Date = new Date()): Promise<CurrentFingerprints> {
+  const [countries, sharedRows, readings] = await Promise.all([
     db.execute(countryFingerprintQuery()),
     db.execute(sharedFingerprintQuery()),
+    readCountryReadings(calendarDate(now)),
   ]);
   const shared = resultRows(sharedRows)[0];
   if (!shared?.profile || !shared.constitution) {
@@ -252,12 +248,17 @@ export async function readCurrentPageFingerprints(): Promise<CurrentFingerprints
       profile: String(shared.profile),
       constitution: String(shared.constitution),
     },
-    countries: resultRows(countries).map((row) => ({
-      jurisdictionId: String(row.jurisdiction_id),
-      slug: String(row.slug),
-      profile: String(row.profile),
-      constitution: String(row.constitution),
-    })),
+    countries: resultRows(countries).map((row) => {
+      const jurisdictionId = String(row.jurisdiction_id);
+      const reading = readings.get(jurisdictionId);
+      if (reading === undefined) throw new Error(`page fingerprint found no dated reading for ${row.slug}`);
+      return {
+        jurisdictionId,
+        slug: String(row.slug),
+        profile: `${row.profile}:${reading}`,
+        constitution: String(row.constitution),
+      };
+    }),
   };
 }
 
