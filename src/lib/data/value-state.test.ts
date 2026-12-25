@@ -154,7 +154,7 @@ test("indicator grouping keeps observed zero, retains disputed values, and recor
     substitutionReason: null,
     methodVersion: "fixture/v1",
   }));
-  const [series] = buildIndicatorHistorySeries(rows);
+  const [series] = buildIndicatorHistorySeries(rows, null);
   assert.deepEqual(series.points, [
     { year: 2000, value: 0 },
     { year: 2005, value: 0 },

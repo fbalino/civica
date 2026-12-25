@@ -1,5 +1,6 @@
 import { eq, asc } from "drizzle-orm";
 import { parseDataValueStatus } from "@/lib/data/value-state";
+import { isBorrowed } from "@/lib/indicators/borrowed-years";
 import { db } from "./index";
 import { getJurisdictionRow } from "./queries-jurisdictions";
 import { indicatorHistory } from "./schema";
@@ -59,11 +60,14 @@ type IndicatorHistoryValueRow = {
   methodVersion: string;
 };
 
+/** `iso3`: the country the rows belong to, whose borrowed years are left out (`borrowed-years.ts`). */
 export function buildIndicatorHistorySeries(
   rows: IndicatorHistoryValueRow[],
+  iso3: string | null,
 ): IndicatorHistorySeries[] {
   const byIndicator = new Map<string, IndicatorHistorySeries>();
   for (const r of rows) {
+    if (isBorrowed({ ...r, iso3 })) continue;
     const seriesKey = `${r.sourceId}:${r.indicator}`;
     let series = byIndicator.get(seriesKey);
     if (!series) {
@@ -164,5 +168,5 @@ export async function getIndicatorHistoryForCountry(
     .where(eq(indicatorHistory.jurisdictionId, jurisdiction.id))
     .orderBy(asc(indicatorHistory.indicator), asc(indicatorHistory.year));
 
-  return buildIndicatorHistorySeries(rows);
+  return buildIndicatorHistorySeries(rows, jurisdiction.iso3);
 }

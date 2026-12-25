@@ -7,8 +7,26 @@ import {
   jurisdictions,
   sources,
 } from "@/lib/db/schema";
+import { isBorrowed } from "@/lib/indicators/borrowed-years";
 import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import type { GovernanceChangeArchive } from "./explorer";
+
+/**
+ * One country's run from its first own year to its last, with a hole where it
+ * has no value. Years that hold another state's values are such holes. None
+ * where nothing of its own is left.
+ */
+export function archivedRun(
+  { name, slug, iso3, years, values }: { name: string; slug: string; iso3: string | null; years: readonly number[]; values: readonly number[] },
+  series: { sourceId: string; indicator: string },
+): GovernanceChangeArchive["countries"][number][] {
+  const own = years.flatMap((year, index) => (isBorrowed({ ...series, iso3, year }) ? [] : [{ year, value: values[index] }]));
+  if (own.length === 0) return [];
+  const firstYear = own[0].year;
+  const run = new Array<number | null>(own.at(-1)!.year - firstYear + 1).fill(null);
+  for (const { year, value } of own) run[year - firstYear] = value;
+  return [{ name, slug, firstYear, values: run }];
+}
 
 /**
  * Every retained observation of one publisher series, plus its release
@@ -54,6 +72,7 @@ export async function getGovernanceChangeArchive(
       .select({
         name: readerNameColumn,
         slug: jurisdictions.slug,
+        iso3: jurisdictions.iso3,
         years: sql<
           number[]
         >`array_agg(${indicatorHistory.year} ORDER BY ${indicatorHistory.year})`,
@@ -67,19 +86,11 @@ export async function getGovernanceChangeArchive(
         eq(indicatorHistory.jurisdictionId, jurisdictions.id),
       )
       .where(observed)
-      .groupBy(jurisdictions.id, readerNameColumn, jurisdictions.slug)
+      .groupBy(jurisdictions.id, readerNameColumn, jurisdictions.slug, jurisdictions.iso3)
       .orderBy(asc(readerNameColumn)),
   ]);
   return {
-    countries: rows.map(({ name, slug, years, values }) => {
-      const run = new Array<number | null>(years.at(-1)! - years[0] + 1).fill(
-        null,
-      );
-      years.forEach((year, index) => {
-        run[year - years[0]] = values[index];
-      });
-      return { name, slug, firstYear: years[0], values: run };
-    }),
+    countries: rows.flatMap((row) => archivedRun(row, { sourceId, indicator })),
     isInverted: metadata?.isInverted ?? false,
     sourceLastSyncAt: metadata?.sourceLastSyncAt?.toISOString() ?? null,
     // As readers are told them: the archive travels to the browser.

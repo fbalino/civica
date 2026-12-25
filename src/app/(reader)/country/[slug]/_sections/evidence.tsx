@@ -1,3 +1,4 @@
+import { COUNTRIES_WITH_BORROWED_YEARS } from "@/lib/indicators/borrowed-years";
 import { IntentLink } from "@/components/IntentLink";
 import type { ReactNode } from "react";
 
@@ -69,9 +70,10 @@ export const PlaceLinks = ({ places }: { places: readonly { href: string; label:
 /** The year of the first date in the Factbook's line on independence. */
 const yearOf = (independence: string | null) => Number(independence?.match(/\b(1[0-9]{3}|20\d\d)\b/)?.[1] ?? NaN);
 
-export function historySection({ name, slug, series, background, independence, related }: {
+export function historySection({ name, slug, iso3, series, background, independence, related }: {
   name: string;
   slug: string;
+  iso3: string | null;
   series: readonly MeasureSeries[];
   background: string | null;
   independence: string | null;
@@ -92,7 +94,7 @@ export function historySection({ name, slug, series, background, independence, r
           title={view.finding}
           description={
             <>
-              <p>V-Dem’s Liberal Democracy Index from {view.from} to {view.to}, on its full scale. The line breaks where a year has no value.<SourceMark notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} /></p>
+              <p>V-Dem’s Liberal Democracy Index from {view.from} to {view.to}, on its full scale. The line breaks where a year has no value.{iso3 && COUNTRIES_WITH_BORROWED_YEARS.includes(iso3) ? ` The file also gives ${name} the values of a state it once belonged to; those years are left out.` : null}<SourceMark notes={cite("vdem", ...(view.named ? (["extremes"] as const) : []))} /></p>
               {ended && view.to < start ? <p>The series ends before {start}, the year the Factbook gives for independence. It describes an earlier state on this ground, not {name} as it is today.</p> : ended ? <p>V-Dem gives no value after {view.to}, so the line says nothing of {name} today.</p> : null}
               {elsewhere ? <p>{elsewhere}</p> : null}
             </>

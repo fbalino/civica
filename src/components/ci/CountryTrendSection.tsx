@@ -17,6 +17,7 @@ import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import {
   indicatorHistoryCatalogEntry,
   indicatorObservationBreaks,
+  readThroughWords,
 } from "@/lib/indicators/history-catalog";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { sourceRights } from "@/lib/rights/manifest";
@@ -132,7 +133,7 @@ export async function CountryTrendSection({
             provenance: dotOf(key),
             values: { [slug]: values },
           }))}
-          source={`${joinWords(recent.map(({ publisher }) => publisher))}. Civica compared the first and the last of ten years.`}
+          source={`${joinWords(recent.map(({ publisher }) => publisher))}.${recent.some(({ key }) => key !== "wgi") ? " All but the World Bank’s are read through Our World in Data." : ""} Civica compared the first and the last of ten years.`}
           notes={
             revised.length + apart.length + missing.length > 0 ? (
               <>
@@ -152,7 +153,7 @@ export async function CountryTrendSection({
           description={<p>The whole of V-Dem&rsquo;s Liberal Democracy Index for {place}, from {span.from} to {span.to}. The line breaks where a year has no value.</p>}
           countries={countries}
           panels={[{ id: "long", measure: long.measure, publisher: long.publisher, reading: long.reading, format: long.format, range: long.range, provenance: dotOf("vdem"), values: { [slug]: long.values } }]}
-          source={`V-Dem Institute.${span.named ? " Civica found the lowest and the highest year." : ""}`}
+          source={`V-Dem Institute${readThroughWords("vdem")}.${span.named ? " Civica found the lowest and the highest year." : ""}`}
         />
       ) : null}
 
