@@ -97,11 +97,18 @@ function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upco
   return (
     <>
       <Disclosure look="line" summary={`${undated.length} more have no start date on record`}>
-        <p>{undated.map(describe).join("; ")}.</p>
+        <ul className="tenure-undated">{undated.map((person) => <li key={person.id}>{describe(person)}</li>)}</ul>
       </Disclosure>
       {upcoming.length > 0 ? list : null}
     </>
   );
+}
+
+/** At most five years, evenly spaced from the first: what a phone has room to name. */
+function wholeYears(first: number, asOf: string): number[] {
+  const years = Number(asOf.slice(0, 4)) - first + 1;
+  const step = [1, 2, 5, 10, 20].find((each) => years / each <= 5) ?? 50;
+  return Array.from({ length: Math.ceil(years / step) }, (_, i) => first + i * step);
 }
 
 /**
@@ -113,6 +120,7 @@ export function TenureTimeline(props: TenureProps) {
   const { dated, firstYear, figure } = tenureFigure(props);
   if (dated.length === 0) return <ChartFigure {...figure} absence={NOBODY} />;
   const x = timeScale({ domain: [firstYear, props.asOf], ticks: 5 });
+  const cards = dated.some(({ portrait }) => portrait);
   const precisions = new Set(dated.map(({ start }) => chartDateInterval(start).precision));
   const inexact = precisions.has("month") || precisions.has("year");
   return (
@@ -133,8 +141,9 @@ export function TenureTimeline(props: TenureProps) {
     >
       <RowPlot
         x={{ scale: x }}
-        rowHeight={dated.some(({ portrait }) => portrait) ? 144 : 44}
-        narrow="stack"
+        rowHeight={cards ? 144 : 44}
+        narrow={cards ? "card" : "stack"}
+        narrowScale={cards ? timeScale({ domain: [firstYear, props.asOf], ticks: wholeYears(firstYear, props.asOf) }) : undefined}
         valueTitle="In office since"
         rows={dated.map((person) => {
           const start = x.span(person.start);

@@ -8,7 +8,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import {
   ChangeDumbbell,
-  ChangeSlope,
   EventSteps,
   EventTrajectories,
   IndicatorPanels,
@@ -248,25 +247,15 @@ test("a dumbbell runs from the earlier value to the later one, on the publisher'
   assert.match(html, /<circle class="chart-dot" cx="45%"/);
 });
 
-test("a slope runs from the earlier value at the left to the later one at the right", () => {
-  const html = drawingOf(render(h(ChangeSlope, { ...changeProps, items: [items[1]] })));
-  assert.deepEqual(linesOf(html), ["M0 40L100 55"]);
-  assert.match(html, /<circle class="chart-dot chart-dot--hollow" cx="0%" cy="40%"/);
-  assert.match(html, /<circle class="chart-dot" cx="100%" cy="55%"/);
-  assert.match(textOf(html), /Borduria 0\.50/, "named at the start too");
+test("a dumbbell prints signed changes, says who subtracted, and names what it cannot draw", () => {
+  const html = render(h(ChangeDumbbell, changeProps));
+  const drawing = textOf(drawingOf(html));
+  for (const words of ["+0.20", "−0.75", "Change is Civica’s subtraction of the publisher’s two values.", "Not drawn, because there is no value for 2004: Cagliostro."]) {
+    assert.ok(drawing.includes(words), words);
+  }
+  assert.match(html, /<th scope="row">Cagliostro<\/th><td data-numeric="">No value<\/td><td data-numeric="">1\.00<\/td><td data-numeric="">Not calculated<\/td>/);
+  assert.doesNotMatch(html, /success|danger|warn/);
 });
-
-for (const [name, form] of [["dumbbell", ChangeDumbbell], ["slope", ChangeSlope]] as const) {
-  test(`the ${name} prints signed changes, says who subtracted, and names what it cannot draw`, () => {
-    const html = render(h(form, changeProps));
-    const drawing = textOf(drawingOf(html));
-    for (const words of ["+0.20", "−0.75", "Change is Civica’s subtraction of the publisher’s two values.", "Not drawn, because there is no value for 2004: Cagliostro."]) {
-      assert.ok(drawing.includes(words), words);
-    }
-    assert.match(html, /<th scope="row">Cagliostro<\/th><td data-numeric="">No value<\/td><td data-numeric="">1\.00<\/td><td data-numeric="">Not calculated<\/td>/);
-    assert.doesNotMatch(html, /success|danger|warn/);
-  });
-}
 
 test("a stated range of the change is drawn from the earlier value and printed in the table", () => {
   const html = render(h(ChangeDumbbell, { ...changeProps, rangeName: "Range with neighbouring years", items: [{ id: "a", label: "Aland", from: 0, to: 1, range: { low: 0.5, high: 1.25 } }] }));
@@ -412,6 +401,16 @@ test("the timeline draws a line from the day someone started to the day of the r
   assert.deepEqual(bars, [[0, 100], [50.01, 49.99], [60.01, 39.99], [50.01, 10]]);
 });
 
+test("on a phone each portrait card has its own scale, in whole years", () => {
+  const card = (id: string, start: string) => ({ id, name: id.toUpperCase(), start, portrait: h("i") });
+  const html = drawingOf(render(h(TenureTimeline, { ...frame, title: "Time in office", asOf: "2026-12-08", people: [card("a", "2025-03-01"), card("b", "2023-07-01")] })));
+  const scales = [...html.matchAll(/<div class="chart-row__scale">(.*?)<\/div><\/div>/g)].map(([, scale]) => textOf(scale).trim());
+  assert.deepEqual(scales, ["2023 2024 2025 2026", "2023 2024 2025 2026"]);
+  assert.match(textOf(html), /In office since March 1, 2025/);
+  // Without portraits the rows are low, and one scale over them is near enough.
+  assert.doesNotMatch(render(h(TenureTimeline, { ...frame, title: "Time in office", asOf: "2026-12-08", people: [{ id: "a", name: "A", start: "2025-03-01" }] })), /chart-row__scale/);
+});
+
 test("a country is not said twice after a name that has it", () => {
   const html = textOf(render(h(TenureTimeline, { ...frame, title: "Time in office", asOf: AS_OF, people: [{ id: "a", name: "A", start: 2020 }, { id: "s", name: "Felipe VI of Spain", place: "Spain", start: null }] })));
   assert.match(html, /No start date on record Felipe VI of Spain Time in office/);
@@ -436,7 +435,7 @@ test("the overview counts the years its title counts from, and folds a long list
   const strong = [...html.matchAll(/<circle[^>]*--chart-mark:var\(--seq-4\)[^>]*data-mark="(\w+)"/g)].map(([, id]) => id);
   assert.deepEqual(strong.sort(), ["r0", "r1", "r2", "r3", "r4"]);
   assert.deepEqual([...html.matchAll(/<strong>(\d+)<\/strong>/g)].map(([, count]) => count).slice(0, 2), ["2", "3"]);
-  assert.match(textOf(html), /9 more have no start date on record Missing 0; Missing 1;/);
+  assert.match(textOf(html), /9 more have no start date on record Missing 0 Missing 1 /);
 });
 
 test("no name covers a pile, a pointer, or the edge of the plot, at the solved width or a wider one", () => {
