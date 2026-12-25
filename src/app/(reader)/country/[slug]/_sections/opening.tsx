@@ -34,6 +34,8 @@ export interface OpeningInput {
   seatSources: readonly ("ipu" | "wikidata")[];
   /** The legislature by its own name. */
   legislature: string | null;
+  /** Chambers with party seats of no recorded publisher. */
+  unnamed: readonly string[];
   /** Where the Factbook's own list of seats is in the Almanac. */
   partyList: string | null;
   /** What the Factbook says of a legislature Civica holds no seats for. */
@@ -89,7 +91,7 @@ function lastTransfer({ head, state }: OpeningInput, cite: Cite): Answer {
 
 const recordBefore = ({ person, party, since }: Holder) => `The record before: ${person}${party ? `, ${party}` : ""}${since ? `, from ${writtenDate(since)}` : ""}.`;
 
-function whoControls({ chambers, legislature, seatSources, seatsInWords, partyList }: OpeningInput, cite: Cite): Answer {
+function whoControls({ chambers, legislature, seatSources, unnamed, seatsInWords, partyList }: OpeningInput, cite: Cite): Answer {
   const question = legislature ? `Who controls the ${legislature.replace(/^the /i, "")}` : "Who controls the legislature";
   if (chambers.length === 0) {
     return seatsInWords ? { question, answer: null, absence: "Party seats not on record", detail: <>{seatsInWords}<SourceMark notes={cite("cia")} /></> } : { question, answer: null, absence: "No legislature on record" };
@@ -104,6 +106,7 @@ function whoControls({ chambers, legislature, seatSources, seatsInWords, partyLi
   if (!answer) return { question, answer: null, absence: "Party seats not shown", detail: <>{why}<SourceMark notes={cite(...seatSources)} />{partyList ? <> <a href={partyList}>The Factbook’s list</a></> : null}</> };
   const idOf = (party: string) => shown.flatMap(({ parties }) => parties).find(({ name }) => name === party)?.id;
   const partial = hidden.length > 0;
+  const unsigned = unnamed.length === 0 ? "" : chambers.length === 1 ? "The record names no publisher for these seats." : `The record names no publisher for the ${joinWords(unnamed.map((name) => name.replace(/^the /i, "")))}.`;
   return {
     question,
     answer: partial ? null : answer.headline,
@@ -114,7 +117,7 @@ function whoControls({ chambers, legislature, seatSources, seatsInWords, partyLi
           {answer.seats.map(({ id, name, party, held, total }) => <SeatMeter key={id} name={answer.split ? party : name} held={held} total={total} color={colorOf(idOf(party) ?? party)} />)}
         </>
       ) : undefined,
-    detail: <>{answer.detail} {why}{marks}</>,
+    detail: <>{[answer.detail, why, unsigned].filter(Boolean).join(" ")}{marks}</>,
   };
 }
 

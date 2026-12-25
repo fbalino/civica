@@ -181,6 +181,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       state,
       chambers,
       seatSources,
+      unnamed,
       partyList: partyListAnchor(government),
       legislature: legislatureName ? englishName(legislatureName) : null,
       seatsInWords: factbookChambers.length > 0 ? `${factbookChambers.map((chamber) => `${chamber.name}: ${chamberInWords(chamber)}`).join(". ")}.` : null,
