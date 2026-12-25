@@ -8,7 +8,7 @@ export function CountryDownloads({ countryName, files }: { countryName: string; 
   return (
     <FigureSection
       title={`What is on record about ${inSentence(countryName)}, to take away`}
-      notes={<p>Free to read. What you may do with the data depends on each publisher: see <a href="/licensing#rights-manifest">the terms by source</a>.</p>}
+      notes={<p>Free to read. What you may do with the data depends on each publisher: see <a href="/licensing#rights-manifest">the terms by source</a>. Seats by party are not among the files until their publishers’ terms are settled.</p>}
     >
       <DataTable
         caption={`Downloads for ${countryName}`}

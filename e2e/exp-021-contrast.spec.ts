@@ -26,7 +26,7 @@ const SCENARIOS: { name: string; path: string; records?: boolean }[] = [
   { name: "conditions-codebook", path: "/civica-conditions/methodology" },
   {
     name: "indicator-chart",
-    path: "/country/switzerland/civica-data?section=longitudinal",
+    path: "/country/switzerland#evidence",
     records: true,
   },
 ];

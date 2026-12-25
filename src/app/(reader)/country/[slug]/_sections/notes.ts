@@ -17,7 +17,8 @@ const CALCULATIONS = {
   extremes: "Civica picked the lowest and the highest value of the series.",
 } as const;
 
-export type PublisherKey = "cia" | "wikidata" | "roster" | "ipu" | "idea" | "vdem" | "wgi" | "fh" | "ti" | "undp" | "regimes";
+type MeasurePublisher = "vdem" | "wgi" | "fh" | "ti" | "undp";
+export type PublisherKey = MeasurePublisher | "cia" | "wikidata" | "roster" | "ipu" | "idea" | "regimes";
 /** The publisher of a reconciled figure, by its source id. */
 type FigureSource = `figure-${string}`;
 export type NoteKey = PublisherKey | FigureSource | keyof typeof CALCULATIONS;
@@ -50,6 +51,21 @@ export const sourceOfNote = (noteId: string): string => {
   return NOTE_SOURCES[key as PublisherKey] ?? key.replace(/^figure-/, "");
 };
 
+/**
+ * The publishers of the five measures, as both pages of a country cite them.
+ * `spans` gives the first and last year held of each.
+ */
+export function measurePublishers(readOn: (sourceId: string) => string | null, spans: Readonly<Partial<Record<PublisherKey, string>>>) {
+  const of = (key: MeasurePublisher, name: string, url: string): PublisherSource => ({ source: NOTE_SOURCES[key], retrievedAt: readOn(NOTE_SOURCES[key]), edition: spans[key], name: `${name}${readThroughWords(NOTE_SOURCES[key])}`, url });
+  return {
+    vdem: of("vdem", "V-Dem, Liberal Democracy Index", "https://www.v-dem.net/data/the-v-dem-dataset/"),
+    wgi: of("wgi", "World Bank, Worldwide Governance Indicators", "https://www.worldbank.org/en/publication/worldwide-governance-indicators"),
+    fh: of("fh", "Freedom House, Freedom in the World", "https://freedomhouse.org/report/freedom-world"),
+    ti: of("ti", "Transparency International, Corruption Perceptions Index", "https://www.transparency.org/en/cpi"),
+    undp: of("undp", "UNDP, Human Development Reports", "https://hdr.undp.org/data-center"),
+  } satisfies Record<MeasurePublisher, PublisherSource>;
+}
+
 /** The numbered notes of one country's page. `readOn` gives the day this country's rows were last read from a source. */
 export function countryNotes({ readOn, regimeEdition, rosterDate, spans, seatVotes, figures }: {
   readOn: (sourceId: string) => string | null;
@@ -72,12 +88,8 @@ export function countryNotes({ readOn, regimeEdition, rosterDate, spans, seatVot
     roster: of("roster", { name: rosterDate ? `CIA World Leaders, ${rosterDate}` : undefined, edition: rosterDate ? `Roster of ${rosterDate}` : undefined, url: "https://www.cia.gov/resources/world-leaders/foreign-governments" }),
     ipu: of("ipu", { name: seatVotes.length > 0 ? `IPU Parline, ${seatVotes.length > 1 ? "elections" : "election"} of ${joinWords(seatVotes)}` : undefined, edition: "Result of each chamber’s last election", url: "https://data.ipu.org/" }),
     idea: of("idea", { name: "International IDEA, Voter Turnout Database", edition: "The live database", url: "https://www.idea.int/data-tools/data/voter-turnout-database" }),
-    vdem: of("vdem", { name: `V-Dem, Liberal Democracy Index${readThroughWords(NOTE_SOURCES.vdem)}`, url: "https://www.v-dem.net/data/the-v-dem-dataset/" }),
+    ...measurePublishers(readOn, spans),
     regimes: of("regimes", { name: "V-Dem, Regimes of the World", edition: regimeEdition ?? undefined, url: REGIME_PAPER.url }),
-    wgi: of("wgi", { name: "World Bank, Worldwide Governance Indicators", url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators" }),
-    fh: of("fh", { name: `Freedom House, Freedom in the World${readThroughWords(NOTE_SOURCES.fh)}`, url: "https://freedomhouse.org/report/freedom-world" }),
-    ti: of("ti", { name: `Transparency International, Corruption Perceptions Index${readThroughWords(NOTE_SOURCES.ti)}`, url: "https://www.transparency.org/en/cpi" }),
-    undp: of("undp", { name: `UNDP, Human Development Reports${readThroughWords(NOTE_SOURCES.undp)}`, url: "https://hdr.undp.org/data-center" }),
   };
   const more = Object.fromEntries(
     figures.map(({ sourceId, edition }) => [`figure-${sourceId}`, { source: sourceId, name: publisherWords(sourceId).name, edition: edition ? edition.charAt(0).toUpperCase() + edition.slice(1) : undefined, url: publisherWords(sourceId).page, retrievedAt: readOn(sourceId) }]),

@@ -314,15 +314,12 @@ const seniority = (role: string) => {
 };
 
 /** "Wycliffe Sample, Dr." and "Muhammad al-SAMPLE", as the roster prints them. Initials stay capital. */
-const rosterName = (name: string) =>
+export const rosterName = (name: string) =>
   name
     .replace(/,+\s*(?:(?:Lt|Maj|Brig)\.? )?(?:(?:Dr|Hon|Prof|Eng|Sir|Gen|Col)\.?)?$/, "")
     .replace(/\p{Lu}{3,}/gu, (word) => word.charAt(0) + word.slice(1).toLowerCase())
     .replace(/\b(\p{Lu})\.(\p{Ll})\./gu, (_, a: string, b: string) => `${a}.${b.toUpperCase()}.`)
     .replace(/\bMc(\p{Ll})/gu, (_, letter: string) => `Mc${letter.toUpperCase()}`);
-
-/** The most posts of one person that fit under a name. */
-const POSTS_SHOWN = 2;
 
 /** The roster lists some heads of government among their ministers. Their other portfolios stay. */
 const HIGHEST = /^(?:President|Prime Minister|Premier|Chancellor|Federal Chancellor|Head of Government)\b/;
@@ -404,5 +401,5 @@ export function cabinetOf(rows: readonly LeaderRow[], highest: readonly Holder[]
   return [...people.values()]
     .map(({ person, roles }) => ({ person, roles: roles.toSorted((a, b) => seniority(a) - seniority(b)) }))
     .toSorted((a, b) => seniority(a.roles[0]) - seniority(b.roles[0]))
-    .map(({ person, roles }) => ({ person: rosterName(person), role: `${roles.slice(0, POSTS_SHOWN).join("; ")}${roles.length > POSTS_SHOWN ? `; ${roles.length - POSTS_SHOWN} more` : ""}` }));
+    .map(({ person, roles }) => ({ person: rosterName(person), role: roles.join("; ") }));
 }

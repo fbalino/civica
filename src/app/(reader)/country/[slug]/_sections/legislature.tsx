@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { IntentLink } from "@/components/IntentLink";
 import type { ReactNode } from "react";
 
@@ -49,10 +51,14 @@ export const gapInWords = ({ recorded, factbook }: SizeGap, publisher: string): 
   : recorded.name.toLowerCase() === factbook.name.toLowerCase() ? `${recorded.name}: ${seatsOf(recorded.seats)} in ${publisher}, ${factbook.seats.toLocaleString("en-US")} in the Factbook.`
   : `${recorded.name}, ${seatsOf(recorded.seats)}, in ${publisher}; ${factbook.name}, ${seatsOf(factbook.seats)}, in the Factbook.`;
 
-export function legislatureSection({ name, slug, chambers, seatSources, sizes, sizesBy, partyList, factbook, held, facts }: {
+export function legislatureSection({ name, slug, hasBills, chambers, governing, seatSources, sizes, sizesBy, partyList, factbook, held, facts }: {
   name: string;
   slug: string;
+  /** Civica follows the bills of this parliament. */
+  hasBills: boolean;
   chambers: readonly Chamber[];
+  /** Parties the record of the seats has as in government. */
+  governing: readonly string[];
   seatSources: readonly ("ipu" | "wikidata")[];
   /** Where the two sources count the chambers differently. */
   sizes: readonly SizeGap[];
@@ -76,8 +82,10 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
         <p>
           {facts.electoralSystem ? `${facts.electionChamber ? `The ${facts.electionChamber.replace(/^the /i, "")} is elected by` : "Elected by"} ${SYSTEMS[facts.electoralSystem] ?? facts.electoralSystem.toLowerCase()}. ` : null}
           {facts.turnoutPercent != null ? <>{facts.turnoutPercent.toFixed(1)}% of voters turned out in {facts.lastElectionYear}.<SourceMark notes={cite("idea")} /></> : null}
+          {facts.lastElectionResultsStatus === "compiled" ? <> <Link href="/elections">The result by party</Link> is under Elections.</> : null}
         </p>
       ) : null}
+      {governing.length > 0 ? <p>Recorded as in government: {joinWords(governing)}.<SourceMark notes={cite(...seatSources)} /></p> : null}
       {women.length > 0 || terms.length > 0 ? (
         <p>
           {terms.length > 0 ? `Members serve ${sameTerm ? sameTerm : joinWords(terms)}. ` : null}
@@ -90,7 +98,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
   const listed = partyList ? <p><a href={partyList}>The Factbook’s own list of seats by party</a> is in the Almanac.</p> : null;
   const differ = sizes.length > 0 ? <p>The sources do not count the same seats. {sizes.map((gap) => gapInWords(gap, sizesBy(gap.recorded?.id))).join(" ")}</p> : null;
   if (chambers.length === 0 && factbook.length === 0) return <CountrySection id="legislature" title="Legislature" absent={<>No source on record names a legislature for {name}.</>} />;
-  const more = <IntentLink href={`/country/${slug}/civica-data#legislature`}>Parties and bills</IntentLink>;
+  const more = hasBills ? <IntentLink href={`/country/${slug}/civica-data#bills`}>Its latest bills</IntentLink> : undefined;
   const drawn = chambers.filter((chamber) => readChamber(chamber).problem === null && chamber.parties.some(({ remainder }) => !remainder));
   if (drawn.length === 0) {
     // An arc of empty seats says no more than its number.

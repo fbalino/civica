@@ -27,7 +27,7 @@ export function evidenceSection({ name, slug, series, intervalYear }: { name: st
   const revised = bars.filter(({ intervalOfOtherEdition }) => intervalOfOtherEdition);
   const last = Math.max(...recent.flatMap(({ values }) => values.map(({ year }) => year)));
   return (
-    <CountrySection id="evidence" title="Evidence" more={<IntentLink href={`/country/${slug}/civica-data#governance-evidence`}>More measures and downloads</IntentLink>}>
+    <CountrySection id="evidence" title="Evidence" more={<IntentLink href={`/country/${slug}/civica-data#rankings`}>{name} among all states</IntentLink>}>
       <IndicatorPanels
         beside
         title={finding?.title ?? "What five publishers measure"}

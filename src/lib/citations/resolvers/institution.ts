@@ -43,7 +43,7 @@ export function buildInstitutionCitation(
     label: `${row.jurisdictionName} — ${row.name}`,
     citationUrl: buildCitationUrl("institution", row.id),
     readerUrl: absoluteUrl(
-      `/country/${encodeURIComponent(row.jurisdictionSlug)}/civica-data`,
+      `/country/${encodeURIComponent(row.jurisdictionSlug)}`,
     ),
     source,
     jurisdictionSlug: row.jurisdictionSlug,

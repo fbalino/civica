@@ -117,15 +117,15 @@ test.describe("QA-012 — keyboard journeys", () => {
     page,
   }) => {
     needsRecords();
-    await page.goto("/country/switzerland/civica-data?section=longitudinal", {
+    await page.goto("/country/switzerland#evidence", {
       waitUntil: "networkidle",
     });
 
-    const stage = page.locator("#longitudinal figure [tabindex='0']").first();
+    const stage = page.locator("#evidence figure [tabindex='0']").first();
     await waitForReactHydration(stage);
     await stage.focus();
     // The reading names the year it is of, and each press moves to the next one.
-    const reading = page.locator("#longitudinal figure").first().locator(".chart-readout");
+    const reading = page.locator("#evidence figure").first().locator(".chart-readout");
     const year = async () => Number(/\d{4}/.exec((await reading.innerText()).trim())?.[0]);
     await expect(reading).toContainText(/\d{4}/);
     const from = await year();
@@ -162,14 +162,14 @@ test.describe("QA-012 — keyboard journeys", () => {
     await bar.focus();
     await page.keyboard.press("Enter");
     const sheet = page.getByRole("dialog", { name: "Sections" });
-    await expect(sheet.getByRole("link")).toHaveCount(11);
+    await expect(sheet.getByRole("link")).toHaveCount(7);
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(bar).toBeFocused();
     await page.keyboard.press("Enter");
-    await sheet.getByRole("link", { name: /Leaders/ }).click();
-    await expect(page).toHaveURL(/#leaders$/);
-    await expect(bar).toContainText("Leaders");
+    await sheet.getByRole("link", { name: /Organizations/ }).click();
+    await expect(page).toHaveURL(/#organizations$/);
+    await expect(bar).toContainText("Organizations");
   });
 
   test("the way to a comparison opens on the comparison", async ({ page }) => {

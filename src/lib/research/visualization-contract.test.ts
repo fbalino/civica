@@ -61,7 +61,7 @@ test("in-scope component witnesses retain the primitives their contracts rely on
     ],
     // The three figures of the kit are held by the next test, on the figure itself.
     "index-methodology-weights": ["dimension-weights-table"],
-    "indicator-history": ["IndicatorPanels", "SourceDot"],
+    "indicator-history": ["IndicatorPanels", "SourceMark"],
     // The kit's figure carries the source, the gaps, and the table itself.
     "compare-indicator-history": [
       "IndicatorPanels",
@@ -80,7 +80,7 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "SourceDot",
       "/licensing#rights-manifest",
     ],
-    "leader-tenure": ["TenureTimeline", "Download officeholder rows"],
+    "leader-tenure": ["TenureTimeline", "SourceLine", "No start date on record"],
     "index-history": [
       "HistoryChart",
       "ScorePosition",

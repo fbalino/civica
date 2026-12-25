@@ -79,11 +79,6 @@
     font-size: var(--text-18);
   }
 
-  .country-cite {
-    margin-top: var(--s-8);
-    scroll-margin-top: var(--s-4);
-  }
-
   .country-sources {
     margin: 0;
     padding: 0;

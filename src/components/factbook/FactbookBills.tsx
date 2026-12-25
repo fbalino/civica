@@ -1,9 +1,9 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import type { ReactNode } from "react";
+import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bills, governmentBodies } from "@/lib/db/schema";
 import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
 import { EventSteps } from "@/components/charts/time";
-import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { Button } from "@/components/editorial/Button";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { FigureSection } from "@/components/editorial/FigureSection";
@@ -25,8 +25,8 @@ import { Notice } from "@/components/editorial/Notice";
  * different things, and neither is "no legislation is being considered". The
  * page itself says so of a country outside that set.
  *
- * Every bill names its parliament, whose record carries a SourceDot with this
- * country's latest bill from it. "Ask Civica" sends a question to the page's
+ * Every bill names its parliament, with the number of its record in the page's
+ * list of sources. "Ask Civica" sends a question to the page's
  * assistant.
  */
 
@@ -44,12 +44,18 @@ export interface FactbookBillsProps {
   countryName: string;
   /** A route-level prefetch preserves an outage separately from no bill rows. */
   initialResult?: Awaited<ReturnType<typeof getBillsForJurisdiction>> | null;
+  /** The numbered note of each parliament's record, by its source id. */
+  marks: Readonly<Record<string, ReactNode>>;
+  /** Those notes in one line. */
+  source: ReactNode;
 }
 
 export async function FactbookBills({
   countrySlug,
   countryName,
   initialResult,
+  marks,
+  source,
 }: FactbookBillsProps) {
   let result: Awaited<ReturnType<typeof getBillsForJurisdiction>>;
   if (initialResult === null) {
@@ -98,38 +104,6 @@ export async function FactbookBills({
           for per-jurisdiction freshness and field completeness.
         </Notice>
     );
-  }
-
-  // APR-D179: each source's date is this country's own latest bill record
-  // from that source, not the source-wide sync time, so the cached page
-  // changes only when this country's bills change.
-  const sourceIds = Array.from(new Set(result.rows.map((b) => b.sourceId)));
-  const sourceMap = new Map<string, string | null>();
-  if (sourceIds.length > 0) {
-    try {
-      const rows = await db
-        .select({
-          id: bills.sourceId,
-          latest: sql<Date | null>`max(${bills.updatedAt})`.mapWith(
-            bills.updatedAt,
-          ),
-        })
-        .from(bills)
-        .where(
-          and(
-            eq(bills.jurisdictionId, result.jurisdiction.id),
-            inArray(bills.sourceId, sourceIds),
-          ),
-        )
-        .groupBy(bills.sourceId);
-      for (const r of rows) {
-        sourceMap.set(r.id, r.latest ? r.latest.toISOString() : null);
-      }
-    } catch (error) {
-      // A failed read aborts the cached render (PLT-033).
-      rethrowDatabaseFailure(error);
-      /* best-effort */
-    }
   }
 
   // Chamber — `bodyId` is a FK into `government_bodies`, populated by the
@@ -181,8 +155,6 @@ export async function FactbookBills({
     /* best-effort */
   }
 
-  const legendScope = `bills-${countrySlug}`;
-
   type Bill = (typeof result.rows)[number];
   const row = (b: Bill) => {
     const title = b.longTitle ? `${b.title}: ${b.longTitle}` : b.title;
@@ -197,7 +169,7 @@ export async function FactbookBills({
           <h4>{title}</h4>
           {b.summary && summaryIsOf(b) ? <p>{b.summary}</p> : null}
           <p className="bill__record">
-            <span>{house} <SourceDot source={b.sourceId} retrievedAt={sourceMap.get(b.sourceId) ?? null} legendScope={legendScope} /></span>
+            <span>{house}{marks[b.sourceId]}</span>
             {b.introducedDate ? <span>Introduced {formatPublicDate(b.introducedDate, "long")}</span> : null}
             {b.lastActionDate ? <span>Last action {formatPublicDate(b.lastActionDate, "long")}</span> : null}
             {b.sponsorName ? <span>Sponsor: {b.sponsorName}</span> : null}
@@ -233,16 +205,8 @@ export async function FactbookBills({
           </p>
         </>
       }
+      source={source}
     >
-      {/* Every bill's dot repeats its source's disclosure; describe each
-          distinct disclosure once and let the dots reference it. */}
-      <SourceDotLegend
-        scope={legendScope}
-        dots={result.rows.map((b) => ({
-          source: b.sourceId,
-          retrievedAt: sourceMap.get(b.sourceId) ?? null,
-        }))}
-      />
       <div>
         {result.rows.slice(0, OPEN).map(row)}
         {result.rows.length > OPEN ? (

@@ -213,35 +213,30 @@ export async function getConditionsForJurisdictions(
   });
 }
 
-const extremeRow = z.object({
+const figureRow = z.object({
   releaseId: z.string(),
   componentId: z.string(),
-  referenceYear: z.number(),
-  low: z.number(),
-  lowName: z.string(),
-  high: z.number(),
-  highName: z.string(),
-  /** States with a figure for that year. */
-  states: z.number(),
+  key: z.string(),
+  name: z.string(),
+  value: z.number(),
+  year: z.number().nullable(),
 });
 
-/** The lowest and the highest sovereign state on one figure in one year of a release. */
-export type ConditionsExtremes = z.infer<typeof extremeRow>;
+/** One sovereign state's figure in a release. `key` is its slug. */
+export type ConditionsWorldFigure = z.infer<typeof figureRow>;
 
 /**
- * The ends of each figure among all sovereign states, to place one country
- * between them. Releases never change, so a cached country page stays right.
+ * Every sovereign state's figure on every measure, to place one country among
+ * them. Releases never change, so a cached country page stays right.
  */
-export const getConditionsExtremes = sharedRead(async (): Promise<ConditionsExtremes[]> => {
+export const getConditionsWorld = sharedRead(async (): Promise<ConditionsWorldFigure[]> => {
   const result = await db.execute(sql`
     SELECT calculation.release_id AS "releaseId",
       component.component_id AS "componentId",
-      component.reference_year AS "referenceYear",
-      min(component.native_value) AS "low",
-      (array_agg(jurisdiction.name ORDER BY component.native_value ASC, jurisdiction.name))[1] AS "lowName",
-      max(component.native_value) AS "high",
-      (array_agg(jurisdiction.name ORDER BY component.native_value DESC, jurisdiction.name))[1] AS "highName",
-      count(*)::int AS "states"
+      jurisdiction.slug AS "key",
+      ${readerNameOf("jurisdiction")} AS "name",
+      component.native_value AS "value",
+      component.reference_year AS "year"
     FROM civica_conditions_components component
     INNER JOIN civica_conditions_calculations calculation
       ON calculation.calculation_key = component.calculation_key
@@ -249,10 +244,11 @@ export const getConditionsExtremes = sharedRead(async (): Promise<ConditionsExtr
       ON jurisdiction.id = calculation.jurisdiction_id
     WHERE jurisdiction.type = 'sovereign_state'
       AND component.native_value IS NOT NULL
-      AND component.reference_year IS NOT NULL
-    GROUP BY 1, 2, 3
+      AND calculation.release_id = (
+        SELECT id FROM civica_conditions_releases ORDER BY created_at DESC, id DESC LIMIT 1
+      )
   `);
-  return parseRows(result, extremeRow);
+  return parseRows(result, figureRow);
 });
 
 /**

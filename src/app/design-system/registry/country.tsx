@@ -254,7 +254,7 @@ export const country: RegistryGroup = {
           state: "With a link to the rest",
           wide: true,
           show: (
-            <CountrySection id="sample-government" title="Government" more={<IntentLink href="/country/uruguay/civica-data">Leaders in detail</IntentLink>}>
+            <CountrySection id="sample-government" title="Government" more={<IntentLink href="/country/uruguay/civica-data">Uruguay among all states</IntentLink>}>
               <FigureSection title="The cabinet" notes={<p>Four posts, besides the two highest.</p>}>
                 <NameList people={SAMPLE_CABINET} />
               </FigureSection>

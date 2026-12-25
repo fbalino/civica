@@ -53,7 +53,7 @@ test.describe("home → search → country tabs (QA-010)", () => {
       await expect(
         page.locator("#evidence-coverage").getByRole("heading", {
           level: 2,
-          name: "Evidence coverage",
+          name: "What Civica holds",
         }),
       ).toBeVisible();
 
@@ -112,14 +112,14 @@ test.describe("source/provenance (QA-010)", () => {
   }) => {
     await page.goto(`/country/${SAMPLE_COUNTRY_SLUG}`);
     // SourceDot renders role="img" aria-label="Source: <label>, <date>".
-    const dots = page.getByRole("img", { name: /^Source:/ });
-    await expect(dots.first()).toBeVisible();
-    expect(await dots.count()).toBeGreaterThan(0);
+    await expect(page.locator(".source-mark a").first()).toBeVisible();
+    const lost = await page.evaluate(() => [...document.querySelectorAll('.source-mark a, .source-line a[href^="#"]')].map((link) => link.getAttribute("href")!).filter((href) => !document.querySelector(`#sources [id="${href.slice(1)}"]`)));
+    expect(lost).toEqual([]);
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("Civica Data tab carries provenance SourceDots too", async ({
+  test("every mark on the Civica Data tab leads to its note in the list of sources", async ({
     page,
     errors,
   }) => {
@@ -213,15 +213,15 @@ test.describe("compare (QA-010)", () => {
 });
 
 test.describe("indicator history (QA-010)", () => {
-  test("Civica Data tab's Indicator History section renders a series table", async ({
+  test("Civica Data tab says what each published series is", async ({
     page,
     errors,
   }) => {
     await page.goto(`/country/${SAMPLE_COUNTRY_SLUG}/civica-data`);
     const table = page.getByRole("table", {
-      name: "Indicator history definitions and provenance",
+      name: "Definition, years, edition and file of each series",
     });
-    await page.locator("#longitudinal summary", { hasText: "What each series measures" }).click();
+    await page.locator("#downloads summary", { hasText: "What each series measures" }).click();
     await table.scrollIntoViewIfNeeded();
     await expect(table).toBeVisible();
     // At least one indicator row beyond the header.

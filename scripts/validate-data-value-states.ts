@@ -16,7 +16,7 @@ const migration = read("drizzle/migrations/0023_data_value_states.sql");
 const schema = read("src/lib/db/schema.ts");
 const apiSchemas = read("src/lib/api/contract/schemas.ts");
 const countryRoute = read("src/app/api/v1/countries/[code]/route.ts");
-const indicatorUi = read("src/components/ci/CountryTrendSection.tsx");
+const indicatorUi = read("src/app/(reader)/country/[slug]/civica-data/_sections/series.tsx");
 const designSystem = read("src/app/design-system/registry/notes.tsx");
 const dictionary = read("data/schema-data-dictionary.v1.json");
 

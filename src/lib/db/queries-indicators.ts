@@ -1,18 +1,23 @@
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, sql } from "drizzle-orm";
+import { z } from "zod";
+import { GOVERNANCE_EVIDENCE_YEAR } from "@/lib/ci/governance-evidence";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import { isBorrowed } from "@/lib/indicators/borrowed-years";
 import { db } from "./index";
 import { getJurisdictionRow } from "./queries-jurisdictions";
+import { readerNameOf } from "./reader-name";
+import { parseRows } from "./rows";
 import { indicatorHistory } from "./schema";
+import { sharedRead } from "./shared-read";
 
 /**
  * Long-run indicator history for a country — every year of every source
  * indicator in `indicator_history` for the given slug, grouped by dimension.
  *
- * Backs the multi-series `<IndicatorTrendChart>` on the Civica Data tab.
+ * Backs the measures on a country's first page and the list of series on its
+ * data page.
  * Values are returned in each source's NATIVE scale (with bounds +
- * orientation) so the chart owns display normalisation. Soft-fails to an
- * empty result when the country has no history rows.
+ * orientation). Empty when the country has no history rows.
  */
 export interface IndicatorHistorySeries {
   dimension: string;
@@ -170,3 +175,35 @@ export async function getIndicatorHistoryForCountry(
 
   return buildIndicatorHistorySeries(rows, jurisdiction.iso3);
 }
+
+const worldRow = z.object({ measure: z.string(), key: z.string(), name: z.string(), year: z.number(), value: z.number() });
+
+/** One sovereign state's figure of one year. `key` is its slug, `measure` is "undp_hdi:hdi". */
+export type IndicatorWorldFigure = z.infer<typeof worldRow>;
+
+/**
+ * Every sovereign state on the two measures the evidence release does not
+ * hold: Freedom House's score, for the release's own year, and the Human
+ * Development Index, for its newest. A publisher's new edition changes the rows
+ * of every country it covers, so it also rebuilds the pages that draw them.
+ */
+export const getIndicatorWorld = sharedRead(async (): Promise<IndicatorWorldFigure[]> => {
+  const result = await db.execute(sql`
+    SELECT history.source_id || ':' || history.indicator AS "measure",
+      jurisdiction.slug AS "key",
+      ${readerNameOf("jurisdiction")} AS "name",
+      history.year AS "year",
+      history.value AS "value"
+    FROM indicator_history history
+    INNER JOIN jurisdictions jurisdiction ON jurisdiction.id = history.jurisdiction_id
+    WHERE jurisdiction.type = 'sovereign_state'
+      AND history.value IS NOT NULL
+      AND (
+        (history.indicator = 'fh_total_score' AND history.source_id = 'freedom_house' AND history.year = ${GOVERNANCE_EVIDENCE_YEAR})
+        OR (history.indicator = 'hdi' AND history.source_id = 'undp_hdi' AND history.year = (
+          SELECT max(year) FROM indicator_history WHERE indicator = 'hdi' AND source_id = 'undp_hdi' AND value IS NOT NULL
+        ))
+      )
+  `);
+  return parseRows(result, worldRow);
+});

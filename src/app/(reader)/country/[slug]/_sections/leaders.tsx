@@ -1,0 +1,90 @@
+import type { ReactNode } from "react";
+
+import { IntentLink } from "@/components/IntentLink";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { LeaderPortrait } from "@/components/factbook/LeaderPortrait";
+import { SourceMark } from "@/components/sources/SourceMark";
+import { SourceLine } from "@/components/sources/SourceNotes";
+import { TenureTimeline } from "./figures";
+import { tenureFinding } from "@/lib/country/data-findings";
+import { writtenDate } from "@/lib/country/dates";
+import type { Principal } from "@/lib/country/principals";
+import { factbookNames, postsFinding, type TopPosts } from "@/lib/country/top-posts";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import type { PersonMedia } from "@/lib/factbook/leader-branches";
+import type { Cite, PublisherKey } from "./notes";
+
+/** Where links to the leaders of a country arrive. */
+export const LEADERS_ID = "leaders";
+
+/** "Photo: name, license, Wikimedia Commons", as much of it as is on record. */
+const creditOf = ({ photoUrl, photoCredit, photoLicense }: PersonMedia) =>
+  photoUrl ? `Photo: ${[photoCredit === "Wikimedia Commons" ? null : photoCredit, photoLicense, "Wikimedia Commons"].filter(Boolean).join(", ")}` : null;
+
+/**
+ * The people in the two highest posts, with their faces. Two or more with a
+ * first day each are drawn on one line of time; one alone has nothing to be
+ * compared with, so the day is written beside the name.
+ */
+export function leadersFigure({ principals, posts, readOn }: {
+  principals: readonly Principal[];
+  posts: TopPosts;
+  /** The day this country's officeholders were last read, "2026-12-08". Time in office is counted to it. */
+  readOn: string | null;
+}, cite: Cite): ReactNode {
+  if (principals.length === 0) return null;
+  const held = Object.values(posts).filter((post) => post !== null);
+  const sources = new Set<PublisherKey>(held.flatMap(({ source, datedBy, body }) => [...(source === "wikidata" || body ? (["wikidata"] as const) : []), ...(source === "cia" || datedBy === "cia" ? (["cia"] as const) : [])]));
+  const named = factbookNames(posts);
+  const differ = named.filter(({ type }) => !posts[type]?.body);
+  const dated = principals.flatMap(({ name, since }) => (since ? [{ name, start: since }] : []));
+  const isTimed = principals.length > 1 && dated.length === principals.length;
+  const title = (isTimed && differ.length === 0 ? tenureFinding(dated) : null) ?? postsFinding(posts) ?? principals[0].office;
+  const about = (
+    <>
+      {named.length > 0 ? <p>{[...new Set(named.map(({ words }) => words))].join(" ")}{differ.length > 0 && held.some(({ body }) => !body) ? " The people shown are Wikidata’s." : null}<SourceMark notes={cite("cia")} /></p> : null}
+      <p>Portraits are from Wikimedia Commons, only where one is free to use. <IntentLink href="/leaders">Every country’s leaders, by time in office</IntentLink></p>
+    </>
+  );
+  const source = <SourceLine notes={cite(...sources, ...(named.length > 0 ? (["cia"] as const) : []))} />;
+  const portrait = ({ name, office, media }: Principal) => <LeaderPortrait photoFile={media.photoUrl} personName={name} office={office} credit={creditOf(media)} />;
+  const born = ({ media }: Principal) => (media.dateOfBirth ? `Born ${formatPublicDate(media.dateOfBirth, "long")}` : null);
+  if (isTimed && readOn) {
+    return (
+      <TenureTimeline
+        id={LEADERS_ID}
+        beside
+        title={title}
+        description={<>{about}<p>Each bar runs from the day the present term began to the day the record was read.</p></>}
+        people={principals.map((person) => ({
+          id: person.name,
+          name: person.name,
+          office: person.office,
+          start: person.since,
+          portrait: portrait(person),
+          more: person.party || born(person) ? <>{person.party}{person.party && born(person) ? <br /> : null}{born(person)}</> : undefined,
+        }))}
+        asOf={readOn}
+        source={source}
+      />
+    );
+  }
+  return (
+    <FigureSection id={LEADERS_ID} title={title} notes={about} source={source}>
+      <ul className="lead-principals">
+        {principals.map((person) => (
+          <li key={person.name}>
+            {portrait(person)}
+            <div>
+              <h4>{person.name}</h4>
+              <p>{person.office}</p>
+              {person.party ? <p>{person.party}</p> : null}
+              <p>{person.since ? `In office since ${writtenDate(person.since)}` : "No start date on record"}</p>
+              {born(person) ? <p>{born(person)}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </FigureSection>
+  );
+}

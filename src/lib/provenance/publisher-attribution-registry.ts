@@ -162,6 +162,7 @@ export interface ScaleSuffixAllowance {
 
 const CIVICA_DATA = "/country/[slug]/civica-data";
 const COUNTRY_SECTIONS_DIR = "src/app/(reader)/country/[slug]/_sections";
+const CIVICA_DATA_SECTIONS_DIR = "src/app/(reader)/country/[slug]/civica-data/_sections";
 
 export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurface[] = [
   {
@@ -315,38 +316,22 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     verification: "live",
   },
   {
-    id: "indicator-history.findings",
-    summary:
-      "Country indicator history: every value is drawn on its publisher's own scale; the count of measures above or below ten years earlier, and the lowest and highest year, are Civica's and say so beside the figure.",
-    routes: [CIVICA_DATA],
-    files: ["src/components/ci/CountryTrendSection.tsx"],
-    origins: ["civica_calculation", "publisher_published"],
-    disclosure: "adjacent_statement",
-    evidence: [
-      {
-        file: "src/components/ci/CountryTrendSection.tsx",
-        mustContain: "Civica compared the first and the last of ten years.",
-      },
-      {
-        file: "src/components/ci/CountryTrendSection.tsx",
-        mustContain: "Civica found the lowest and the highest year.",
-      },
-    ],
-    verification: "static",
-  },
-  {
     id: "country-among-states.median",
     summary:
-      "Country Civica Data, Among all states: every state's value is its publisher's own; the median on each scale is Civica's and says so in the key and under the figure. No rank is printed.",
+      "Country Civica Data, Among all states and Conditions: every state's value is its publisher's own, with the publisher's own range around the country's; the median on each scale is Civica's and says so in the key and under a lettered note. No rank is printed.",
     routes: [CIVICA_DATA],
     files: [
-      "src/components/country-data/AmongStates.tsx",
+      `${CIVICA_DATA_SECTIONS_DIR}/among.tsx`,
+      `${CIVICA_DATA_SECTIONS_DIR}/conditions.tsx`,
+      `${CIVICA_DATA_SECTIONS_DIR}/notes.ts`,
       "src/components/charts/distribution/StripDistribution.tsx",
     ],
     origins: ["civica_calculation", "publisher_published"],
     disclosure: "adjacent_statement",
     evidence: [
-      { file: "src/components/country-data/AmongStates.tsx", mustContain: "Civica worked out the medians." },
+      { file: `${CIVICA_DATA_SECTIONS_DIR}/notes.ts`, mustContain: "Civica worked out the medians." },
+      { file: `${CIVICA_DATA_SECTIONS_DIR}/among.tsx`, mustContain: '.map(({ note }) => note)), "median")}' },
+      { file: `${CIVICA_DATA_SECTIONS_DIR}/conditions.tsx`, mustContain: '.map(({ note }) => note)), "median")}' },
       { file: "src/components/charts/distribution/StripDistribution.tsx", mustContain: '"Median, calculated by Civica"' },
     ],
     verification: "static",
@@ -511,9 +496,8 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     id: "legislature.seat-shares",
     summary:
       "Legislature and chamber composition: seat shares, the top-two share, and the majority line are Civica arithmetic on publisher seat counts.",
-    routes: [CIVICA_DATA, "/compare"],
+    routes: ["/compare"],
     files: [
-      "src/components/factbook/FactbookLegislature.tsx",
       "src/components/factbook/ChamberSource.tsx",
       "src/components/compare/CompareChambers.tsx",
     ],
@@ -561,22 +545,6 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
 export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   { file: "src/app/(admin)/admin/pulse-review/[id]/page.tsx", class: "admin_only", note: "Admin review of Pulse source chips." },
   { file: "src/app/(admin)/admin/pulse-review/page.tsx", class: "admin_only", note: "Admin queue source chips." },
-  {
-    file: "src/components/country-data/EvidenceMeasures.tsx",
-    class: "publisher_values",
-    note: "One country's publisher estimates with the publishers' own ranges, on their whole scales.",
-  },
-  {
-    file: "src/components/country-data/AmongStates.tsx",
-    class: "surface",
-    surfaceIds: ["country-among-states.median"],
-    note: "Every sovereign state on four publishers' scales, with Civica's median marked.",
-  },
-  {
-    file: "src/components/country-data/CountryConditions.tsx",
-    class: "publisher_values",
-    note: "Conditions components in the unit each publisher prints; Civica's positions stay in the panel folded under them.",
-  },
   {
     file: "src/components/constitution/ConstitutionLanding.tsx",
     class: "records_only",
@@ -657,12 +625,6 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
   },
   { file: "src/components/atlas/OrgDetailPanel.tsx", class: "records_only", note: "Organization roster records." },
   {
-    file: "src/components/ci/CountryTrendSection.tsx",
-    class: "surface",
-    surfaceIds: ["indicator-history.findings"],
-    note: "Indicator history on native scales, with its definitions and downloads.",
-  },
-  {
     file: "src/components/compare/CompareElections.tsx",
     class: "surface",
     surfaceIds: ["elections.projected-dates"],
@@ -700,12 +662,6 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     class: "publisher_values",
     note: "Resolver-selected publisher facts.",
   },
-  { file: "src/components/factbook/FactbookBills.tsx", class: "records_only", note: "Bill records." },
-  {
-    file: "src/components/factbook/FactbookGovOrgChart.tsx",
-    class: "records_only",
-    note: "Offices and officeholders.",
-  },
   {
     file: "src/components/factbook/FactbookHeaderStrip.tsx",
     class: "publisher_values",
@@ -715,20 +671,8 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     file: "src/components/factbook/ChamberSource.tsx",
     class: "surface",
     surfaceIds: ["legislature.seat-shares"],
-    note: "Names the publisher of one chamber's party seats, on country pages and Compare.",
+    note: "Names the publisher of one chamber's party seats, on Compare.",
   },
-  {
-    file: "src/components/factbook/FactbookLeaders.tsx",
-    class: "records_only",
-    note: "Leader records; tenure is calendar arithmetic on publisher dates.",
-  },
-  {
-    file: "src/components/factbook/FactbookLegislature.tsx",
-    class: "surface",
-    surfaceIds: ["legislature.seat-shares"],
-    note: "Legislature key facts and composition.",
-  },
-  { file: "src/components/factbook/FactbookOrganizations.tsx", class: "records_only", note: "Membership records." },
   {
     file: "src/components/factbook/FactbookOutcomesGraph.tsx",
     class: "not_rendered",
@@ -738,6 +682,29 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     file: "src/app/(reader)/country/[slug]/page.tsx",
     class: "records_only",
     note: "The publishers behind the page and the day each was last read for this country. Its parts are in _sections.",
+  },
+  {
+    file: `${COUNTRY_SECTIONS_DIR}/leaders.tsx`,
+    class: "records_only",
+    note: "The two highest posts; time in office is calendar arithmetic on recorded dates.",
+  },
+  {
+    file: "src/app/(reader)/country/[slug]/civica-data/page.tsx",
+    class: "records_only",
+    note: "The numbered records behind the page. Its comparisons are in _sections.",
+  },
+  ...(["among", "conditions"] as const).map(
+    (part): ProvenanceRenderer => ({
+      file: `${CIVICA_DATA_SECTIONS_DIR}/${part}.tsx`,
+      class: "surface",
+      surfaceIds: ["country-among-states.median"],
+      note: "Every sovereign state on its publishers' scales, with Civica's median marked.",
+    }),
+  ),
+  {
+    file: `${CIVICA_DATA_SECTIONS_DIR}/series.tsx`,
+    class: "records_only",
+    note: "Definitions, years, editions and files of the publishers' series.",
   },
   ...(["opening", "legislature", "elections", "evidence", "record", "differ"] as const).map(
     (part): ProvenanceRenderer => ({

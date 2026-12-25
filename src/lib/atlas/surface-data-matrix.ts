@@ -927,6 +927,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
     renderer: "src/app/(reader)/country/[slug]/page.tsx",
     dataAccess: [
       { symbol: "getLeaderTimeline", file: "src/lib/db/queries-government.ts" },
+      { symbol: "getGovernmentStructure", file: "src/lib/db/queries-government.ts" },
       { symbol: "getLegislatureForJurisdiction", file: "src/lib/factbook/legislature.ts" },
       { symbol: "getLegislatureContext", file: "src/lib/db/queries-legislature.ts" },
       { symbol: "getElectionOutlook", file: "src/lib/db/queries-election-outlook.ts" },
@@ -947,7 +948,8 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
     fields: [
       "who governs and since when",
       "powers the Factbook states",
-      "cabinet, courts, constitution",
+      "portraits and birth dates of the two highest posts",
+      "cabinet, other posts, vacancies, courts, constitution",
       "seats by party",
       "presidential votes and election dates",
       "five publisher-native measures",
@@ -967,6 +969,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
       "src/lib/country/powers.test.ts",
       "src/lib/country/factbook-government.test.ts",
       "src/lib/country/leaders.test.ts",
+      "src/lib/country/principals.test.ts",
       "src/lib/country/country-page.test.ts",
     ],
     testGap: null,
@@ -1046,28 +1049,8 @@ const civicaModules: Array<{
       "Evidence-audit metadata describes the reader surface and remains outside the frozen observation export.",
   },
   {
-    id: "governance-evidence",
-    renderer: "src/components/governance-evidence/GovernanceEvidenceTable.tsx",
-    access: {
-      symbol: "getGovernanceEvidence",
-      file: "src/lib/db/queries-governance-evidence.ts",
-    },
-    storage: ["ci_research_panel_rows", "sources"],
-    fields: [
-      "native observation",
-      "availability",
-      "uncertainty",
-      "vintage",
-      "artifact hash",
-    ],
-    source: "Per-row publisher/source metadata and SourceDot.",
-    relation: "excluded_experimental",
-    reason:
-      "Research-panel observations are outside the Atlas canonical-fact export.",
-  },
-  {
-    id: "longitudinal",
-    renderer: "src/components/ci/CountryTrendSection.tsx",
+    id: "downloads",
+    renderer: "src/app/(reader)/country/[slug]/civica-data/_sections/series.tsx",
     access: {
       symbol: "getIndicatorHistoryForCountry",
       file: "src/lib/db/queries-indicators.ts",
@@ -1096,7 +1079,7 @@ const civicaModules: Array<{
   },
   {
     id: "conditions",
-    renderer: "src/components/conditions/CivicaConditionsPanel.tsx",
+    renderer: "src/app/(reader)/country/[slug]/civica-data/_sections/conditions.tsx",
     access: {
       symbol: "getConditionsForJurisdictions",
       file: "src/lib/db/queries-conditions.ts",
@@ -1122,48 +1105,6 @@ const civicaModules: Array<{
     relation: "excluded_experimental",
     reason:
       "Conditions remains a secondary research surface and is excluded from the frozen Atlas canonical-fact export.",
-  },
-  {
-    id: "government",
-    renderer: "src/components/factbook/FactbookGovOrgChart.tsx",
-    access: { symbol: "getGovernmentStructure", file: "src/lib/db/queries-government.ts" },
-    storage: ["government_bodies", "offices", "terms", "persons", "statements"],
-    fields: ["branches", "bodies", "offices", "current terms"],
-    source:
-      "Wikidata heads of state and government and the CIA World Leaders cabinet roster; the roster date comes from the sourced roster statement.",
-    relation: "excluded_surface_only",
-    reason: "The current export excludes institution graph tables.",
-  },
-  {
-    id: "legislature",
-    renderer: "src/components/factbook/FactbookLegislature.tsx",
-    access: {
-      symbol: "getLegislatureForJurisdiction",
-      file: "src/lib/factbook/legislature.ts",
-    },
-    storage: ["government_bodies", "legislature_parties", "elections"],
-    fields: [
-      "chambers",
-      "seat totals",
-      "parties",
-      "coalition",
-      "next election",
-    ],
-    source:
-      "Each chamber's recorded composition run (IPU Parline or Wikidata) with its own retrieval date.",
-    relation: "excluded_restricted_source",
-    reason: "IPU-derived rows are excluded from public bulk export.",
-  },
-  {
-    id: "leaders",
-    renderer: "src/components/factbook/FactbookLeaders.tsx",
-    access: { symbol: "getLeaderTimeline", file: "src/lib/db/queries-government.ts" },
-    storage: ["offices", "terms", "persons", "statements"],
-    fields: ["office", "person", "term dates", "current status"],
-    source:
-      "Wikidata heads of state and government with term dates, and the undated CIA World Leaders cabinet roster; the roster date comes from the sourced roster statement.",
-    relation: "excluded_surface_only",
-    reason: "The current export excludes offices, people, and term tables.",
   },
   {
     id: "bills",
@@ -1199,26 +1140,27 @@ const civicaModules: Array<{
   },
   {
     id: "rankings",
-    renderer: "src/components/scores/ScoresAndRankings.tsx",
+    renderer: "src/app/(reader)/country/[slug]/civica-data/_sections/among.tsx",
     access: {
-      symbol: "getScoresForJurisdiction",
-      file: "src/lib/db/queries-scores.ts",
+      symbol: "getGovernanceEvidenceWorld",
+      file: "src/lib/db/queries-governance-evidence-world.ts",
     },
-    storage: ["ci_dimension_scores"],
+    storage: ["ci_research_panel_rows", "ci_dimension_scores", "indicator_history", "sources"],
     fields: [
-      "V-Dem Liberal Democracy Index",
-      "Freedom House status",
-      "value origin",
-      "publisher edition",
-      "observation year",
-      "retrieval time",
+      "native observation of every sovereign state",
+      "publisher uncertainty of the country's own figure",
+      "median, calculated by Civica",
+      "availability",
+      "vintage",
+      "artifact hash",
+      "Freedom House status with its rule note",
       "Civica release",
     ],
     source:
-      "Each row's SourceDot names the publisher edition, observation year, and manifest retrieval time; the Freedom House status carries its rule note (publisher-attribution/v1).",
+      "Numbered notes name the publisher, edition, and day read of every figure; the median carries a lettered note, and the Freedom House status its rule note (publisher-attribution/v1).",
     relation: "excluded_experimental",
     reason:
-      "Frozen Index release rows and restricted publisher values are excluded from DAT-017.",
+      "Research-panel observations, frozen Index release rows, and restricted publisher values are outside the Atlas canonical-fact export.",
   },
 ];
 
@@ -1239,7 +1181,7 @@ countryRows.push(
       coverage: [
         module.id === "evidence-coverage"
           ? "The section is always present. The checked DAT-005 country row supplies coverage and missingness; an absent row and a resolver outage remain explicit states."
-          : module.id === "longitudinal"
+          : module.id === "downloads"
             ? "The section is always present and reports every available documented series; an empty result remains visible as an availability state."
             : "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module.",
       ],
@@ -1247,13 +1189,13 @@ countryRows.push(
         empty:
           module.id === "evidence-coverage"
             ? "A missing checked country row is named explicitly and never becomes zero coverage or a country-quality judgment."
-            : module.id === "longitudinal"
+            : module.id === "downloads"
               ? "A named no-observations state remains visible; missing years are never rendered as zero or no change."
               : "A fulfilled empty result remains visible as a source-coverage state; it is never removed from the reader navigation.",
         error:
           module.id === "evidence-coverage"
             ? "The checked snapshot remains visible while current resolver counts render an explicit unavailable state."
-            : module.id === "longitudinal"
+            : module.id === "downloads"
               ? "A named temporarily-unavailable state remains visible while the rest of the tab continues to render."
               : "A named temporarily-unavailable state remains visible while the rest of the tab continues to render.",
       }),
@@ -1262,12 +1204,11 @@ countryRows.push(
         "e2e/atl-018-data-states.spec.ts",
         ...(module.id === "evidence-coverage"
           ? ["src/lib/provenance/country-evidence-coverage.test.ts"]
-          : module.id === "governance-evidence"
-            ? ["src/lib/ci/governance-evidence.test.ts"]
-            : module.id === "longitudinal"
+          : module.id === "downloads"
               ? ["src/lib/indicators/history-catalog.test.ts"]
               : module.id === "rankings"
                 ? [
+                    "src/lib/ci/governance-evidence.test.ts",
                     "src/lib/ci/publisher-scores.test.ts",
                     "src/components/scores/scores-rankings.test.ts",
                     "src/components/scores/scores-rankings-closure.test.ts",

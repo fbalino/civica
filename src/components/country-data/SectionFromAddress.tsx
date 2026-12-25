@@ -1,15 +1,28 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 /**
- * Takes an address with `?section=` to that section. New links use `#`, which
- * the browser follows by itself. Read here and not on the server, so every
+ * Takes an older address to what it named. `?section=` goes to that section:
+ * new links use `#`, which the browser follows by itself. A section that has
+ * moved to another page is opened there; without scripts its address still ends
+ * at the link that leads to it. Read here and not on the server, so every
  * visitor shares one cached page (PLT-033).
  */
-export function SectionFromAddress({ ids }: { ids: readonly string[] }) {
+export function SectionFromAddress({ ids, moved }: {
+  ids: readonly string[];
+  /** Where sections of the past stand now, by id. */
+  moved: Readonly<Record<string, string>>;
+}) {
+  const router = useRouter();
   useEffect(() => {
-    const section = new URLSearchParams(window.location.search).get("section");
+    const asked = new URLSearchParams(window.location.search).get("section");
+    const section = decodeURIComponent(window.location.hash.slice(1)) || asked;
+    if (section && Object.hasOwn(moved, section)) {
+      router.replace(moved[section]);
+      return;
+    }
     if (window.location.hash || !section || !ids.includes(section)) return;
     const go = () => document.getElementById(section)?.scrollIntoView();
     go();
@@ -21,6 +34,6 @@ export function SectionFromAddress({ ids }: { ids: readonly string[] }) {
     };
     window.addEventListener("load", again, { once: true });
     return () => window.removeEventListener("load", again);
-  }, [ids]);
+  }, [ids, moved, router]);
   return null;
 }

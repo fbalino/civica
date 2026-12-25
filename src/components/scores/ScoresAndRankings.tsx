@@ -1,5 +1,6 @@
 /**
- * `<ScoresAndRankings>` — the country Civica Data "Rankings" section
+ * `<ScoresAndRankings>` — two publisher measures in Civica's
+ * frozen release, folded under "Among all states" on a country's data page
  * (CLM-020, publisher-attribution/v1).
  *
  * A server-rendered `DataTable` of the two publisher measures held in the
@@ -19,6 +20,8 @@
  * "temporarily unavailable" banners keep a query outage distinct from an empty
  * result.
  */
+
+import type { ReactNode } from "react";
 
 import { Table } from "@/components/editorial/DataTable";
 import { SourceDot } from "@/components/SourceDot";
@@ -41,12 +44,15 @@ export interface ScoresAndRankingsProps {
   /** Pre-fetched rows. When present the component skips the DB call; null
    *  means the query was unavailable. */
   rows?: ScoreRow[] | null;
+  /** The numbered note of each source, by its id, on a page that lists its sources at the foot. */
+  marks?: Readonly<Record<string, ReactNode>>;
 }
 
 export async function ScoresAndRankings({
   jurisdictionId,
   countryName,
   rows: prefetched,
+  marks,
 }: ScoresAndRankingsProps) {
   if (prefetched === null) {
     return (
@@ -77,16 +83,18 @@ export async function ScoresAndRankings({
     }
   }
 
-  return <ScoresAndRankingsView rows={rows} countryName={countryName} />;
+  return <ScoresAndRankingsView rows={rows} countryName={countryName} marks={marks} />;
 }
 
 /** Pure presentational table; server-renderable without a database. */
 export function ScoresAndRankingsView({
   rows,
   countryName,
+  marks,
 }: {
   rows: readonly ScoreRow[];
   countryName: string;
+  marks?: ScoresAndRankingsProps["marks"];
 }) {
   if (rows.length === 0) {
     return (
@@ -129,11 +137,13 @@ export function ScoresAndRankingsView({
               </td>
               <td className="num">
                 {row.observationPeriod}{" "}
-                <SourceDot
-                  source={row.source}
-                  retrievedAt={row.retrievedAt}
-                  upstreamVintage={`${row.publisherEdition}, ${row.observationPeriodLabel}`}
-                />
+                {marks?.[row.source] ?? (
+                  <SourceDot
+                    source={row.source}
+                    retrievedAt={row.retrievedAt}
+                    upstreamVintage={`${row.publisherEdition}, ${row.observationPeriodLabel}`}
+                  />
+                )}
               </td>
             </tr>
           );

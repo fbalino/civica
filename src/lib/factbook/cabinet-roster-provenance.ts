@@ -12,7 +12,6 @@ import {
   CIA_ROSTER_SOURCE_ID,
   timestampEpoch,
 } from "@/lib/factbook/cabinet-roster";
-import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { resultRows } from "@/lib/db/rows";
 
@@ -89,12 +88,4 @@ export async function getCabinetRosterProvenance(
     rethrowDatabaseFailure(error);
     return null;
   }
-}
-
-/** "August 27, 2026" for an ISO date, in UTC. */
-export function formatRosterDate(isoDate: string | null): string | null {
-  if (!isoDate) return null;
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return null;
-  return formatPublicDate(date, "long");
 }

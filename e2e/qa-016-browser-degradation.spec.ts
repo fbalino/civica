@@ -100,7 +100,7 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
       blocked += 1;
       await route.abort("failed");
     });
-    await page.goto("/country/france/civica-data", {
+    await page.goto("/country/france", {
       waitUntil: "domcontentloaded",
     });
     const portrait = page.locator(".lead-avatar-photo").first();

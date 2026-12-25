@@ -61,7 +61,7 @@ test("whatever reads today's date behind a country page is known, and what the p
   const files = filesBehind(["src/app/layout.tsx", `${COUNTRY}/layout.tsx`, `${COUNTRY}/page.tsx`, `${COUNTRY}/civica-data/page.tsx`, `${COUNTRY}/constitution/page.tsx`, "src/app/governance-evidence/[country]/page.tsx"]);
   assert.ok(files.length > 300, `only ${files.length} files found`);
   const readers = files.filter((file) => /^(?!\s*(?:\*|\/\/)).*(?:new Date\(\)|Date\.now\(\)|CURRENT_DATE)/m.test(readFileSync(file, "utf8")));
-  const PRINTED = [`${COUNTRY}/civica-data/page.tsx`, `${COUNTRY}/page.tsx`, "src/components/factbook/FactbookLeaders.tsx", "src/lib/db/queries-election-outlook.ts", "src/lib/factbook/cabinet-roster.ts"];
+  const PRINTED = [`${COUNTRY}/page.tsx`, "src/lib/db/queries-election-outlook.ts", "src/lib/factbook/cabinet-roster.ts"];
   const IN_THE_BROWSER = ["src/components/cite/CiteAccordion.tsx", "src/components/editorial/Popover.tsx", "src/lib/analytics/consent.ts"];
   // Writers, and readers for the API and the world map, which live in a file the page takes something else from.
   const NOT_ON_THE_PAGE = ["src/lib/api/deprecation.ts", "src/lib/db/source-freshness.ts", "src/lib/factbook/reconcile/api.ts", "src/lib/i18n/name-form-store.ts"];
