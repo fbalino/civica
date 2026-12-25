@@ -11,6 +11,7 @@ import { Plate } from "@/components/Plate";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { chamberAnswer } from "@/lib/country/chamber-answer";
+import { darkEngravingCaption, engravingCaption } from "@/lib/data/engraving-captions";
 import { regimeMark } from "@/lib/country/regime-mark";
 import fixtures from "../charts/sections/world-fixtures.json";
 import { LetterPickerDemo } from "./country-demos";
@@ -42,7 +43,7 @@ const SEATS = [
   { id: "d", label: "Independents", value: 15 },
 ];
 
-const plate = <Plate src="/engravings/countries/ury.webp" darkSrc="/engravings/countries/ury-dark.webp" caption="The Palacio Salvo and the Rambla, Montevideo" />;
+const plate = <Plate src="/engravings/countries/ury.webp" darkSrc="/engravings/countries/ury-dark.webp" caption={engravingCaption("ury")} darkCaption={darkEngravingCaption("ury")} />;
 const figures = (
   <StatPairs>
     <StatPair label="Population" value="3,449,444" note="2025 est." />
