@@ -42,6 +42,9 @@
  *      their command/file pointers participate in checks 1/5, and the
  *      current architecture summary names `/country/:slug` (not the
  *      retired `/factbook/:slug`) as the Atlas redirect target.
+ *   8. Design names — every token, class, and component DESIGN.md and
+ *      AGENTS.md name exists in tokens.css, a stylesheet, or a component
+ *      export.
  */
 
 import { promises as fs } from "node:fs";
@@ -53,7 +56,9 @@ import {
   findUnknownNpmScripts,
   extractRouteMentions,
   routeMentionResolves,
+  extractDesignNames,
   extractRepoFilePointers,
+  findUnknownDesignNames,
   countPgTableDeclarations,
   extractDocumentedTableCount,
   hasStaleCronSecretScopeClaim,
@@ -64,6 +69,7 @@ import {
   computeGeneratedReadmeBodyHash,
   hasStaleAtlasRedirectMemoryClaim,
   mentionsCurrentAtlasRedirectTarget,
+  type DesignNames,
 } from "../src/lib/docs/doc-references";
 import { scanAppRoutes } from "../src/lib/docs/routes";
 
@@ -307,6 +313,36 @@ async function runProjectMemoryCheck(report: Report): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
+// 8. Design-system names
+// ─────────────────────────────────────────────────────────────────────
+
+const DESIGN_NAME_SURFACES = ["DESIGN.md", "AGENTS.md"];
+
+async function readDefinedDesignNames(): Promise<DesignNames> {
+  const defined: DesignNames = { tokens: new Set(), classes: new Set(), components: new Set() };
+  const collect = (into: Set<string>, text: string, pattern: RegExp) => {
+    for (const match of text.matchAll(pattern)) into.add(match[1]);
+  };
+  collect(defined.tokens, await readFile("src/app/styles/tokens.css"), /^\s*(--[\w-]+):/gm);
+  for (const file of await fs.readdir(path.join(ROOT, "src"), { recursive: true })) {
+    if (file.endsWith(".css")) collect(defined.classes, await readFile(`src/${file}`), /\.([a-z][\w-]*)/g);
+    if (file.startsWith("components/") && file.endsWith(".tsx")) {
+      collect(defined.components, await readFile(`src/${file}`), /export (?:default )?(?:async )?(?:function|const|class) ([A-Z]\w*)/g);
+    }
+  }
+  return defined;
+}
+
+async function runDesignNameCheck(report: Report): Promise<void> {
+  const defined = await readDefinedDesignNames();
+  for (const surface of DESIGN_NAME_SURFACES) {
+    const unknown = findUnknownDesignNames(extractDesignNames(await readFile(surface)), defined);
+    for (const name of unknown) report.errors.push(`[design-names] ${surface}: ${name} does not exist`);
+    report.info.push(`[design-names] ${surface}: ${unknown.length} unknown token, class, or component name(s)`);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────
 // Main
 // ─────────────────────────────────────────────────────────────────────
 
@@ -335,6 +371,7 @@ async function main(): Promise<void> {
   await runFilePointerCheck(report);
   await runReadmeFreshnessCheck(report);
   await runProjectMemoryCheck(report);
+  await runDesignNameCheck(report);
 
   for (const line of report.info) console.log(`✓ ${line}`);
   if (report.errors.length > 0) {

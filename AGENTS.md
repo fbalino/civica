@@ -7,10 +7,11 @@ Civica Atlas (`civicaatlas.org`) is a provenance-first comparative reference to 
 ## Design System (Non-Negotiable)
 
 - Read `DESIGN.md` before any UI work and inspect `/design-system` as the visual reference.
-- Never hard-code colors, pixel font sizes, or raw font families in components or page CSS — use `var(--color-*)`, `--font-*`, `--text-*`, and `--space-*`. Run `npm run validate:design-tokens` before every UI commit.
+- Never hard-code design values in components or page CSS — use the roles and scales in `src/app/styles/tokens.css` (`var(--color-*)`, `--font-*`, `--text-*`, `--space-*`). Run `npm run validate:design-tokens` before every UI commit; its baseline only goes down.
+- Stylesheets are layered (DESIGN.md, "Stylesheets"): shared styles in `src/app/styles/`, one route's styles in `src/app/styles/routes/`, one component's styles beside the component. Import them where they are used, never in the root layout.
 - Typography: Newsreader (`--font-heading`, light/regular display) and Archivo (`--font-body`, UI/labels/tabular numeric). Reserve `--font-code` strictly for literal code/API snippets.
-- Build on shared primitives: `<EditorialPage>`, `<SectionHeader>`, `<Banner>`, `<Chip>`, `<Button>`, `<SegmentedControl>`, `<DataTable>`, and `<SourceDot>` (`src/components/SourceDot.tsx`). Compose `src/app/editorial.css` classes rather than page-local `<style>` blocks.
-- Maintain `html { scrollbar-gutter: stable; }` in global CSS (`src/app/globals.css`).
+- Build on shared primitives: `<EditorialPage>`, `<SectionHeader>`, `<Banner>`, `<Chip>`, `<Button>`, `<SegmentedControl>`, `<DataTable>`, and `<SourceDot>` (`src/components/SourceDot.tsx`). Compose the shared shell and primitive classes rather than page-local `<style>` blocks.
+- Maintain `html { scrollbar-gutter: stable; }` in `src/app/styles/base.css`.
 - Footer invariants: preserve links to Blog, API Docs, Design System, Status Page (`https://statuspage.incident.io/civica-atlas`), Licensing, Contact, and GitHub.
 
 <!-- BEGIN:nextjs-agent-rules -->

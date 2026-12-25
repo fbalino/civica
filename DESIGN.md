@@ -2,13 +2,13 @@
 name: Civica Design System
 version: 0.4
 updated: 2026-12-13
-source: src/app/globals.css
+source: src/app/styles/tokens.css
 canonical_preview: /design-system
 tokens:
   color:
-    bg: var(--color-surface-primary)
     surface_primary: var(--color-surface-primary)
     surface_secondary: var(--color-surface-secondary)
+    surface_tertiary: var(--color-surface-tertiary)
     text_primary: var(--color-text-primary)
     text_secondary: var(--color-text-secondary)
     text_muted: var(--color-text-muted)
@@ -21,15 +21,6 @@ tokens:
   spacing:
     scale: var(--space-1) through var(--space-9)
   navigation:
-    summary_width: var(--width-navigation-summary)
-    heading_measure: var(--measure-navigation-heading)
-    summary_measure: var(--measure-navigation-summary)
-    square_aspect: var(--aspect-square)
-    plate_aspect: var(--aspect-navigation-plate)
-    art_rest_scale: var(--navigation-art-rest-scale)
-    art_surface_mix: var(--navigation-art-surface-mix)
-    selection_border_mix: var(--navigation-selection-border-mix)
-    selection_surface_mix: var(--navigation-selection-surface-mix)
     mobile_divider_mix: var(--navigation-mobile-divider-mix)
     mobile_selection_mix: var(--navigation-mobile-selection-mix)
     icon_stroke: var(--stroke-icon-light)
@@ -49,7 +40,6 @@ tokens:
   border:
     hairline: var(--border-hairline)
     hairline_retina: var(--border-hairline-retina)
-    image_outline: var(--color-image-outline)
   legislature:
     seat_unattributed: var(--color-seat-unattributed)
     seat_unattributed_ring: var(--color-seat-unattributed-ring)
@@ -60,33 +50,69 @@ tokens:
 
 ## Overview
 
-Civica uses a fine-press almanac system: warm ivory paper, ink-navy type, a terracotta editorial accent, hairline rules, artwork-led headers, and provenance-first data display. The canonical implementation lives in `src/app/globals.css`; the canonical visual preview is `/design-system`.
+Civica uses a fine-press almanac system: warm ivory paper, ink-navy type, a terracotta editorial accent, hairline rules, artwork-led headers, and provenance-first data display. Tokens live in `src/app/styles/tokens.css`; the visual reference is `/design-system`.
 
 Any page that does not feel like an extension of `/design-system` is off-system.
 
+## Stylesheets
+
+`src/app/globals.css` declares the layer order and imports what every page needs. A later layer beats an earlier one whatever the selector, so a component never has to out-specify the prose around it.
+
+| Layer | Holds | Where |
+| --- | --- | --- |
+| `reset`, `vendor` | Tailwind's preflight; map library CSS | `globals.css`, `src/components/factbook/maplibre.css`, `src/components/factbook/mapbox.css` |
+| (none) | Fonts and tokens | `src/app/styles/fonts.css`, `src/app/styles/tokens.css` |
+| `base` | Element defaults, `.sr-only`, theme images | `src/app/styles/base.css` |
+| `shells` | Page containers, prose, hero, sidebars, site chrome | `src/app/styles/shells.css`, `src/app/styles/chrome.css` |
+| `primitives` | Buttons, chips, banners, tables, tooltips, search | `src/app/styles/primitives.css` |
+| `features` | One component | Beside the component, imported by it |
+| `routes` | One route or route family | `src/app/styles/routes/`, imported by the page |
+
+- Tailwind is here for its reset only. There are no utility classes and no Tailwind theme; do not add either.
+- Import a stylesheet where its classes are used, never in the root layout. If a unit test renders the component, import its stylesheet from the page instead, because the test runner cannot load CSS.
+- `npm run validate:css-usage` fails on a class no code names, on a class loaded only where it is not used, and on a route that uses a class it never loads. `-- --prune` deletes unused rules. It runs as part of `npm run validate:design-tokens`.
+- Research components that no route renders keep their CSS beside them, so readers do not download it.
+
+## Tokens
+
+`tokens.css` has three parts. A new theme changes this file and nothing else, plus `src/app/styles/fonts.css` when the typeface changes.
+
+1. **Palette** (`--palette-*`): raw OKLCH values, private to the file.
+2. **Scales**: type, space, radius, motion, stacking, and page measures.
+3. **Roles**: what components read, with paper (light) values, then dark ones. Roles that keep one value in both themes sit in the `@theme-independent` block with the reason.
+
+`npm run validate:design-tokens` parses every stylesheet and TSX file. It allows nothing undefined, unread, or raw in colour and font family, no palette value outside `tokens.css`, and no undocumented breakpoint. Older raw sizes, spacing, weights, leading, tracking, radii, durations, and fixed inline styles are recorded per file in `scripts/design-token-baseline.json`, which only goes down: fix some, then run it with `-- --update-baseline`.
+
 ## Colors
 
-Core surface, text, signal, and editorial palette tokens in `src/app/globals.css` are defined in perceptual **OKLCH** across light (`#FAF7F2` paper / `#0B1B2D` ink) and dark (`data-theme="dark"`) themes. Always reference role tokens (`var(--color-surface-primary)`, `var(--color-surface-primary)`, `var(--color-surface-secondary)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-text-muted)`, `var(--color-border-default)`, `var(--color-accent)`, `var(--color-image-outline)`, `var(--color-status-*)`, and `--gov-*`). Hex, `rgb`, `rgba`, and raw `oklch` literals are allowed only inside token-definition blocks and `<DesignSystemSwatch>`.
+Colours are OKLCH roles for light (`#FAF7F2` paper, `#0B1B2D` ink) and dark (`data-theme="dark"`):
 
-Legacy numeric text suffixes (`--color-text-body` through `--color-text-faint`) do not reflect exact alpha percentages and are kept for backwards compatibility only; use `var(--color-text-primary)`, `var(--color-text-secondary)`, and `var(--color-text-muted)` in new code.
+- **Surfaces**: `--color-surface-primary` (the page), `--color-surface-secondary` (raised cards, tables, tooltips), `--color-surface-tertiary` (wells and fields), `--color-surface-hover`.
+- **Text**: `--color-text-primary`, `--color-text-secondary`, `--color-text-muted`. `--color-text-body` and `--color-text-tertiary` serve existing prose and captions; `--color-text-faint` is for ornament that carries no meaning.
+- **Borders**: `--color-border-default`, `--color-border-subtle`, `--color-border-hover`, `--color-border-strong`.
+- **Signals**: `--color-accent`, `--color-status-*`.
+- **Categories**: `--gov-*`, `--color-branch-*`, `--cat-*`, `--peer-*`, `--series-*`. Give each member its own light and dark value and never alias one to a status or series token. Every pair in a family stays at least 0.06 apart in OKLab, and at least 3:1 against both dark surfaces.
+
+Tint with `color-mix(in oklab, …)`. Other colour spaces shift the hue: mixed in OKLCH, a blue banner on ivory comes out khaki. Lighten or darken with `--color-tint` and `--color-shade`.
 
 ## Typography
 
-Use Newsreader for display and country/editorial headings through **`var(--font-heading)`** (light `--font-weight-light` for hero and country masthead titles; `--font-weight-regular` for H2 and lower editorial headings; `--font-heading` is a deprecated alias). Canonical page H1 size is `var(--text-56)` except `/blog`, which keeps its editorial nameplate.
+Use Newsreader for display and country/editorial headings through **`var(--font-heading)`** (`--font-weight-light` for hero and country masthead titles; `--font-weight-regular` for H2 and lower editorial headings). Canonical page H1 size is `var(--text-56)` except `/blog`, which keeps its editorial nameplate.
 
-Use Archivo for body/interface text through **`var(--font-body)`** (`--font-body` and `--font-body` are deprecated aliases). **Monospace (`var(--font-code)`) is reserved for literal code/API snippets only** — never for labels, IDs, source/meta rows, eyebrows, tabs, or readable data (`--font-body` resolves to Archivo as a safety net). Eyebrow labels use Archivo + `text-transform: uppercase` + `--tracking-*`; aligned numeric columns use Archivo + `font-variant-numeric: tabular-nums`.
+Use Archivo for body/interface text through **`var(--font-body)`**. **Monospace (`var(--font-code)`) is reserved for literal code/API snippets only** — never for labels, IDs, source/meta rows, eyebrows, tabs, or readable data. Eyebrow labels use Archivo + `text-transform: uppercase` + `--tracking-*`; aligned numeric columns use Archivo + `font-variant-numeric: tabular-nums`.
 
-- **Sizes, weights, leading, tracking**: always consume `var(--text-*)`, named weights (`--font-weight-light` through `--font-weight-bold`), the calibrated `--leading-*` tokens (`--leading-none` 1.2 through `--leading-loose` 2.1), and `--tracking-*` instead of raw pixel, weight, or em values.
+- **Sizes, weights, leading, tracking**: always consume `var(--text-*)`, named weights (`--font-weight-light` through `--font-weight-semibold`), the calibrated `--leading-*` tokens (`--leading-none` 1.2 through `--leading-loose` 2.1), and `--tracking-*` instead of raw pixel, weight, or em values. Headings default to `--leading-tight`; `<small>` is `--text-12`.
 
 ## Layout
 
-Use exactly four outer container widths from `src/app/globals.css`:
+Use one of four outer container widths, or the methodology layout:
 
 - `.editorial-page` (`width="narrow"`, `--width-page-reading`) — short-form essays and blog posts.
 - `.editorial-page--wide` (`width="wide"`, `--width-page-wide`) — filterable lists and changelogs.
 - `.editorial-page--full` (`width="full"`, `--width-page-standard`) — standard product and editorial pages.
 - `.editorial-page--reference` (`width="reference"`, `--width-reference-content` + standard `--space-6` gutters) — multi-pane reference surfaces (`/constitution`, `/country/[slug]`, Record articles).
-- `.methodology-layout` — standard page width paired with sticky `<ReaderSidebar>` (`--width-document-rail` + `--width-document-body`).
+
+The methodology layout, `.methodology-layout`, is the standard page width paired with a sticky `<ReaderSidebar>` (`--width-document-rail` + `--width-document-body`).
 
 Every `/country/[slug]` tab (Factbook, Civica Data, Constitution) shares one reference surface built on `.factbook-body`, the shared `<FactbookSidebar>` / `<ReaderSidebar>` outline rail, and `<CountryJumpSearch>`.
 
@@ -105,19 +131,20 @@ Every image is either **meaningful** (descriptive `alt`) or **decorative** (`alt
 
 ## Elevation, Shapes & Motion
 
-- **Spacing & rules**: use `var(--space-*)` and `var(--border-hairline)` (`var(--border-hairline-retina)` where high-DPI sharpening is needed). The Explore menu consumes its semantic geometry tokens (`--width-navigation-summary`, `--measure-navigation-*`, `--aspect-*`, `--navigation-*`, `--stroke-icon-light`).
+- **Spacing & rules**: use `var(--space-*)` and `var(--border-hairline)` (`var(--border-hairline-retina)` where high-DPI sharpening is needed).
 - **Elevation**: use soft navy-tinted surfaces via `var(--elevation-raised-sm)`, `var(--elevation-raised)`, `var(--elevation-raised-hover)`, and `var(--elevation-overlay)` paired with 1px hairline borders. Legacy `--shadow-hard*` names alias soft values and remain for backwards compatibility.
 - **Shapes**: structural surfaces use `var(--radius-sm)` (4px) through `var(--radius-2xl)` (24px, default card `var(--radius-lg)`). Interactive pills and controls are fully rounded: buttons use `var(--radius-control)`, search inputs use `var(--radius-search)`, and **every chip, pill, and badge uses `var(--radius-chip)` (9999px)**.
-- **Stacking, motion & breakpoints**: use `--z-base` through `--z-toast`, `--duration-*` + `--ease-*` (legacy `--motion-*` aliases retained), `--header-height` (56px, e.g. `scroll-margin-top: calc(var(--header-height) + var(--space-5))`), and documented `@media` breakpoints matching `--bp-sm` (480px) through `--bp-2xl` (1280px).
+- **Stacking, motion & breakpoints**: use `--z-base` through `--z-toast`, `--duration-*` + `--ease-*`, and `--header-height` (56px, e.g. `scroll-margin-top: calc(var(--header-height) + var(--space-5))`). Media queries use 480, 640, 768, 960, 1200, or 1280px, or the 1px complement; use a container query when the switch depends on the component rather than the page.
 
 ## Components
 
 Build with shared primitives before adding custom markup or CSS:
 
+- **`<Breadcrumbs>` (`src/components/editorial/Breadcrumbs.tsx`)**: the one trail, starting at Home. Pass items to `<EditorialPage breadcrumbs>`, or use `<SmartBreadcrumbs>` where the URL is the trail.
 - **`EditorialPage`, `SectionHeader`, `Banner`, `DataTable`, `SourceDot` / `SourceDotLegend`**: canonical structural and provenance primitives. Repeated rows (Factbook facts, Bills) share a single `SourceDotLegend`.
 - **Pills, chips & badges (2-size closed contract)**: every pill uses Archivo, `border-radius: var(--radius-chip)`, `line-height: 1.15`, mixed case, and one of two sizes:
   - **Small (`sm`)**: `var(--text-12)`, `padding: var(--chip-pad-y) var(--chip-pad-x)` — `<Chip>` / legacy `<Pill>` (`.ui-chip`, `src/components/editorial/Pill.tsx`), `.gov-badge` + `.gov-badge--{parl,pres,semi,mon,theo}`, `.factbook-meta-pill--government`, `.pulse-event-source-chip`, `.api-method-badge`. Tinted pills pair `var(--color-text-primary)` with `color-mix(in oklab, hue 16%, var(--color-surface-primary))` background and `32%` border; gov pills anchor hue on the leading status dot.
-  - **Medium (`md`)**: `var(--text-13)`, `padding: var(--chip-pad-y-md) var(--chip-pad-x-md)` — `<Chip size="md">`, `.editorial-chip` (plus tonal `--active` / `--sage` / `--sand` / `--rose` / `--blue` / `--accent`), `.constitution-country-chip`, `.constitution-topic-chip`, `.elsys-chip`, `.index-continent-chip`, `.record-tag-chip`.
+  - **Medium (`md`)**: `var(--text-13)`, `padding: var(--chip-pad-y-md) var(--chip-pad-x-md)` — `<Chip size="md">`, `.editorial-chip` (tones: `.editorial-chip--{active,sage,sand,rose,blue,accent}`), `.constitution-country-chip`, `.constitution-topic-chip`, `.elsys-chip`, `.index-continent-chip`, `.record-tag-chip`.
 - **`Button` (`src/components/editorial/Button.tsx`)**: `.btn--primary`, `.btn--secondary`, `.btn--tertiary`, `.btn--text` across `.btn--sm` / `.btn--lg`.
 - **`SegmentedControl` (`src/components/editorial/SegmentedControl.tsx`)**: pill well for mutually exclusive toggles.
 - **Search fields (`CountrySearchCombobox`, `GlobalSearch`)**: full `--radius-search` with leading magnifier and `useJurisdictionDirectory` (use `directoryScope="sovereign"` where restricted).
@@ -126,13 +153,13 @@ Build with shared primitives before adding custom markup or CSS:
 - **`ValueOriginNote` (`src/components/provenance/ValueOriginNote.tsx`)**: publisher-attribution marker registered in `src/lib/provenance/publisher-attribution-registry.ts` and enforced by `npm run validate:publisher-attribution`.
 - **`Tooltip` / `InfoTip` (`src/components/editorial/Tooltip.tsx`)**: instant portalled tooltip replacing native `title` attributes.
 - **`SingleSelectMenu` (`src/components/editorial/SingleSelectMenu.tsx`)**: canonical listbox filter popover with Lucide `ChevronDown`.
-- **`ExploreMenuPanel` (`src/components/exploreNavItems.ts`), `MobileNav`, `CookieConsentBanner` (`src/lib/analytics/consent.ts`), `IntentLink`**: shared chrome, menu, consent, and hover-prefetch primitives.
+- **`ExploreMenuPanel` (`src/components/ExploreMenuPanel.tsx`, links in `src/components/exploreNavItems.ts`), `MobileNav`, `CookieConsentBanner` (`src/lib/analytics/consent.ts`), `IntentLink`**: shared chrome, menu, consent, and hover-prefetch primitives.
 - **`CivicaLogo` (`src/components/CivicaLogo.tsx`)**: CSS mask from `public/brand/civica-logo-mask.svg` (regenerate from `public/civica-logo.svg` via `node scripts/generate-civica-logo-mask.mjs`).
-- **Country Reference & Charts**: `FactbookSection` (`factbook.css`), `FactbookLegislatureChart` (`src/lib/legislatures/majority.ts`, `src/lib/legislatures/seat-attribution.ts`), `ConstitutionReader`, `<EigenvalueChart>` (`src/components/methodology/EigenvalueChart.tsx`), `<IndicatorTrendChart>` (`src/components/ci/IndicatorTrendChart.tsx` using `src/lib/ci/dimension-colors.ts`), `<IdeologyCompass>` (`src/components/parties/IdeologyCompass.tsx`), and `<MarkdownContent>` (`src/components/content/MarkdownContent.tsx`). Tabs use Archivo with normal casing.
+- **Country Reference & Charts**: `FactbookSection` (`src/app/styles/routes/factbook.css`), `FactbookLegislatureChart` (`src/lib/legislatures/majority.ts`, `src/lib/legislatures/seat-attribution.ts`), `ConstitutionReader`, `<EigenvalueChart>` (`src/components/methodology/EigenvalueChart.tsx`), `<IndicatorTrendChart>` (`src/components/ci/IndicatorTrendChart.tsx` using `src/lib/ci/dimension-colors.ts`), `<IdeologyCompass>` (`src/components/parties/IdeologyCompass.tsx`), and `<MarkdownContent>` (`src/components/content/MarkdownContent.tsx`). Tabs use Archivo with normal casing.
 
 ## Editorial layout classes
 
-Reader pages compose `src/app/editorial.css` without page-local `<style>` blocks.
+Reader pages compose the shells and primitives without page-local `<style>` blocks.
 
 ### Picking the layout — read this before writing a new page
 
@@ -147,7 +174,7 @@ Reader pages compose `src/app/editorial.css` without page-local `<style>` blocks
 
 Browse/landing pages wrap `<PageHero>` above one of these container rows. Page exclusions from `<PageHero>`: `/blog` (nameplate), methodology pages (`methodology-layout`), and compact interactive tools (`/civica-conditions`). `DESIGN.md` governs width selection over component-prop docstrings if they conflict.
 
-Key CSS helpers in `editorial.css`: chrome (`.editorial-breadcrumbs`, `.editorial-page-title`, `.editorial-page-subtitle`, `.editorial-page-meta`, `.editorial-warning`), `.editorial-section`, cards/filters (`.editorial-card`, `.editorial-filter-bar`, `.editorial-chip`, `.editorial-pagination`, `.editorial-empty`, `.editorial-footer-nav`), and methodology blocks (`.meth-abstract`, `.meth-num`, `.meth-formula`, `.meth-weights-bar`, `<ScorePosition>`, `.meth-version-strip`, `.meth-figure`).
+Key classes: page headers (`.editorial-page-title`, `.editorial-page-subtitle`, `.editorial-page-meta`), `.editorial-section`, cards/filters (`.editorial-card`, `.editorial-filter-bar`, `.editorial-chip`, `.editorial-pagination`, `.editorial-empty`, `.editorial-footer-nav`), and methodology blocks (`.meth-abstract`, `.meth-num`, `.meth-weights-bar`, `<ScorePosition>`, `.meth-version-strip`, `.meth-figure`).
 
 ## Do's & Don'ts
 
