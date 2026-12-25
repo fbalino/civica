@@ -38,11 +38,7 @@
     margin-top: var(--s-12);
   }
 
-  /* The sections, from a bar that stays with the reader on a phone */
-  .data-bar {
-    display: none;
-  }
-
+  /* The same list, in the sheet a phone opens */
   .data-sheet {
     margin: 0;
     padding: 0;
@@ -70,39 +66,6 @@
   .data-sheet a > span {
     color: var(--ink-3);
     font-size: var(--text-13);
-  }
-
-  @media (max-width: 767px) and (scripting: enabled) {
-    .data-bar {
-      position: sticky;
-      top: var(--docked-bar-height, 0px);
-      z-index: var(--z-rule);
-      display: block;
-      margin: var(--s-6) calc(-1 * var(--margin)) 0;
-      border-block: var(--hair) solid var(--rule-hair);
-      background: var(--surface-page);
-    }
-
-    .data-bar > .btn {
-      display: flex;
-      justify-content: flex-start;
-      gap: var(--s-3);
-      width: 100%;
-      min-height: var(--bar);
-      padding: 0 var(--margin);
-      font-weight: var(--weight-label);
-    }
-
-    .data-bar > .btn > svg {
-      flex: none;
-      width: var(--s-5);
-      height: var(--s-5);
-      stroke-width: var(--stroke-icon);
-    }
-
-    html:has(.data-bar) {
-      scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--bar) + var(--s-3));
-    }
   }
 
   /* A second line in a cell, under the name it belongs to */

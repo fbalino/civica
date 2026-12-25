@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Columns2, List } from "lucide-react";
+import { Columns2 } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 
-import { Button } from "@/components/editorial/Button";
+import { PlaceBar } from "@/components/editorial/PlaceBar";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
-import { Sheet } from "@/components/editorial/Sheet";
 import { useReadingPosition } from "@/hooks/useReadingPosition";
 import type { GuideEntry, ReadingGuide } from "@/lib/constitution/reading-guide";
 import { constitutionReaderPath } from "@/lib/constitution/slugs";
@@ -26,6 +25,9 @@ interface ConstitutionGuideProps {
   topics: ReadingGuide["topics"];
   topicCount: number;
 }
+
+/** The sheet opens on the part being read, not on the first one. */
+const showPlace = () => document.querySelector(".constitution-guide--sheet [aria-current]")?.scrollIntoView({ block: "center" });
 
 /** Up to here the chapters of every part are on show at once; a longer text shows those of the part being read. */
 const FEW_PARTS = 4;
@@ -49,7 +51,6 @@ function placeName(path: readonly GuideEntry[]): string {
 export function ConstitutionGuide({ country, slug, entries, topics, topicCount }: ConstitutionGuideProps) {
   const ids = useMemo(() => idsOf(entries), [entries]);
   const current = useReadingPosition(ids);
-  const [open, setOpen] = useState(false);
   const here = useMemo(() => {
     const path: GuideEntry[] = [];
     for (let level: readonly GuideEntry[] = entries; ; ) {
@@ -70,27 +71,15 @@ export function ConstitutionGuide({ country, slug, entries, topics, topicCount }
     if (top < rail.scrollTop + rail.clientHeight * 0.1 || bottom > rail.scrollTop + rail.clientHeight * 0.8) rail.scrollTo({ top: top - rail.clientHeight * 0.3 });
   }, [current]);
 
-  // The sheet opens on the part being read, not on the first one.
-  useEffect(() => {
-    if (open) requestAnimationFrame(() => document.querySelector(".constitution-guide--sheet [aria-current]")?.scrollIntoView({ block: "center" }));
-  }, [open]);
-
   const lists = <Lists slug={slug} country={country} entries={entries} topics={topics} topicCount={topicCount} current={current} />;
   return (
     <>
-      <div className="constitution-bar">
-        <Button variant="quiet" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <List aria-hidden focusable="false" />
-          <span>{placeName(here)}</span>
-          <span className="sr-only">, open the contents and topics</span>
-        </Button>
-      </div>
+      <PlaceBar place={placeName(here)} label="Find your place" onOpen={showPlace}>
+        <div className="constitution-guide constitution-guide--sheet">{lists}</div>
+      </PlaceBar>
       <nav className="constitution-guide" aria-label={`Contents of the constitution of ${country}`} ref={railRef}>
         {lists}
       </nav>
-      <Sheet label="Find your place" open={open} onClose={() => setOpen(false)}>
-        <div className="constitution-guide constitution-guide--sheet">{lists}</div>
-      </Sheet>
     </>
   );
 }

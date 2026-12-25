@@ -91,6 +91,14 @@ export const pages: RegistryGroup = {
       examples: [],
     },
     {
+      name: "PlaceBar",
+      file: "src/components/editorial/PlaceBar.tsx",
+      purpose: "On a phone, the name of the place being read, and a sheet with the way to all the others.",
+      rule: "For a page whose contents stand beside the text when there is room: a constitution, or sections with a ThumbIndex. Put it first in what it leads through, so that it stays as long as that does. It is hidden on wider pages and without scripts, where the contents are on the page.",
+      seenAt: "Over a country’s constitution and its data, on a phone.",
+      examples: [],
+    },
+    {
       name: "SectionHeader",
       file: "src/components/editorial/SectionHeader.tsx",
       purpose: "The heading of a section, and a sentence when the title cannot carry it.",

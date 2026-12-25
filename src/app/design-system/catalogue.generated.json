@@ -26,6 +26,10 @@
      "purpose": "The sections of a long page, in one strip that stays at the top edge."
     },
     {
+     "name": "PlaceBar",
+     "purpose": "On a phone, the name of the place being read, and a sheet with the way to all the others."
+    },
+    {
      "name": "SectionHeader",
      "purpose": "The heading of a section, and a sentence when the title cannot carry it."
     },
@@ -2255,6 +2259,33 @@
     }
    ],
    "figure": true
+  },
+  "PlaceBar": {
+   "props": [
+    {
+     "name": "place",
+     "type": "string",
+     "required": true,
+     "note": "Where the reader is: \"Leaders\", \"Chapter III\"."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": true,
+     "note": "Names the sheet, and what the bar opens: \"Sections\"."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true,
+     "note": "The way to every other place, as links. A link marked `data-close` closes the sheet."
+    },
+    {
+     "name": "onOpen",
+     "type": "() => void",
+     "note": "Told when the sheet opens, to bring the reader's place into view in it."
+    }
+   ]
   },
   "Plate": {
    "props": [

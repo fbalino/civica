@@ -1,0 +1,44 @@
+@layer features {
+  .place-bar {
+    display: none;
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) {
+    .place-bar {
+      position: sticky;
+      top: var(--docked-bar-height, 0px);
+      z-index: var(--z-rule);
+      display: block;
+      margin: 0 calc(-1 * var(--margin)) var(--s-5);
+      border-bottom: var(--hair) solid var(--rule-hair);
+      background: var(--surface-page);
+    }
+
+    html:has(.place-bar) {
+      scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--bar) + var(--s-3));
+    }
+
+    .place-bar > button {
+      display: flex;
+      justify-content: flex-start;
+      gap: var(--s-3);
+      width: 100%;
+      min-height: var(--bar);
+      padding: 0 var(--margin);
+      font-weight: var(--weight-label);
+    }
+
+    .place-bar > button > svg {
+      flex: none;
+      width: var(--s-5);
+      height: var(--s-5);
+      stroke-width: var(--stroke-icon);
+    }
+
+    .place-bar > button > span:not(.sr-only) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

@@ -45,10 +45,6 @@
     border-top: var(--stroke) solid var(--ink-1);
   }
 
-  .constitution-bar {
-    display: none;
-  }
-
   .constitution-reader-layout > .constitution-guide,
   .constitution-margin,
   .constitution-compare__topics {
@@ -868,43 +864,6 @@
       .constitution-reader-layout > .constitution-guide {
         display: none;
       }
-
-      .constitution-bar {
-        position: sticky;
-        top: var(--docked-bar-height, 0px);
-        z-index: var(--z-rule);
-        display: block;
-        margin: 0 calc(-1 * var(--margin)) var(--s-5);
-        border-bottom: var(--hair) solid var(--rule-hair);
-        background: var(--surface-page);
-      }
-
-      html:has(.constitution-bar) {
-        scroll-padding-top: calc(var(--docked-bar-height, 0px) + var(--bar) + var(--s-3));
-      }
-    }
-
-    .constitution-bar > .btn {
-      display: flex;
-      justify-content: flex-start;
-      gap: var(--s-3);
-      width: 100%;
-      min-height: var(--bar);
-      padding: 0 var(--margin);
-      font-weight: var(--weight-label);
-    }
-
-    .constitution-bar > .btn > svg {
-      flex: none;
-      width: var(--s-5);
-      height: var(--s-5);
-      stroke-width: var(--stroke-icon);
-    }
-
-    .constitution-bar > .btn > span:not(.sr-only) {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .constitution-guide--sheet {
