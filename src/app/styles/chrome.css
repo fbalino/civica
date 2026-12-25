@@ -1076,8 +1076,6 @@
   }
 }
 
-/* ── Analytics consent ─────────────────────────────────────────── */
-
 /* Bottom-anchored consent bar for optional product analytics. Fixed so the
    reader can keep reading while deciding, and never a blocking modal — the
    undecided state already loads no analytics, so there is nothing to trap

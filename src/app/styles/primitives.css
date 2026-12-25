@@ -236,13 +236,9 @@
   transform: scale(var(--scale-press));
 }
 
-/* Site-header primary CTA ("Explore Countries") — wide-desktop only. Hidden
-   below the xl breakpoint (--bp-xl: 1200px): between md and xl the full nav (6
-   items + 2 dropdowns) already fills the bar, so showing the CTA there crowds
-   the wordmark and wraps "The Record". Compound `.btn.site-header__cta` beats
-   `.btn`'s unlayered `display`, which a layered Tailwind `hidden` utility could not. */
+/* Header CTA: the desktop bar only has room for it from 1200px. */
 @media (max-width: 1199px) {
-  .btn.site-header__cta {
+  .site-header__cta {
     display: none;
   }
 }
