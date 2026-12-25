@@ -415,8 +415,12 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     id: "source-comparison.gap",
     summary:
       "Source cards and comparisons: each figure is its publisher's own; the gap between figures for one year is Civica arithmetic and says so, or carries the page's letter.",
-    routes: ["/country/[slug]", CIVICA_DATA, "/compare"],
-    files: ["src/components/sources/SourceCardBody.tsx", "src/components/sources/SourceComparison.tsx"],
+    routes: ["/country/[slug]", CIVICA_DATA, "/compare", "/country/methodology/reconciliation"],
+    files: [
+      "src/components/sources/SourceCardBody.tsx",
+      "src/components/sources/SourceComparison.tsx",
+      "src/app/(reader)/country/methodology/reconciliation/page.tsx",
+    ],
     origins: ["civica_calculation", "publisher_published"],
     disclosure: "adjacent_statement",
     evidence: [
@@ -498,6 +502,12 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     class: "surface",
     surfaceIds: ["governance-change.native-change"],
     note: "Publisher-native difference between two years.",
+  },
+  {
+    file: "src/app/(reader)/country/methodology/reconciliation/page.tsx",
+    class: "surface",
+    surfaceIds: ["source-comparison.gap"],
+    note: "Eight facts as Civica holds them now, each in the shared comparison, which prints the publishers' own figures and marks the gap.",
   },
   { file: "src/app/about/page.tsx", class: "records_only", note: "Source list with names and retrieval dots." },
   { file: "src/app/design-system/registry/notes.tsx", class: "design_system_demo", note: "A fixed source, as one of the reader states." },
