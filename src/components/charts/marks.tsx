@@ -1,0 +1,170 @@
+import type { CSSProperties, ReactNode } from "react";
+
+import { CHART_NEUTRAL } from "@/lib/charts/palette";
+import { round2 } from "@/lib/charts/measure";
+
+/*
+ * Marks. All positions are plot units (0 to 100), straight from a scale; all
+ * sizes are pixels. Every mark except PlotLabel goes in the children of `Plot`
+ * or the `marks` of a `RowPlot` row.
+ *
+ * `mark` ties a drawing to an entry of the figure's `marks`: the reader's
+ * pointer finds it, arrow keys visit it, and it is highlighted while it is
+ * read. Several drawings may share one id (a party's seats, or one year in
+ * every panel).
+ */
+
+const pct = (value: number) => `${round2(value)}%`;
+
+interface MarkProps {
+  mark?: string;
+  /** A `--chart-*` role, or a sourced party colour. Default: the neutral mark. */
+  color?: string;
+}
+
+/** A line from `linePath`. Stops at gaps; its width does not stretch. */
+export function PlotLine({ d, color = CHART_NEUTRAL, mark, quiet = false }: MarkProps & {
+  d: string;
+  /** Thinner, for series that only give context. */
+  quiet?: boolean;
+}) {
+  if (!d) return null;
+  return (
+    <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+      <path className={quiet ? "chart-line chart-line--quiet" : "chart-line"} d={d} stroke={color} data-mark={mark} />
+    </svg>
+  );
+}
+
+/** A filled shape from `bandPath`, such as a published interval over time. */
+export function PlotArea({ d, color = CHART_NEUTRAL, mark, wash = false }: MarkProps & {
+  d: string;
+  /** Tinted, so lines and other areas stay visible through it. */
+  wash?: boolean;
+}) {
+  if (!d) return null;
+  return (
+    <svg className="chart-stretch" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+      <path className={wash ? "chart-area chart-area--wash" : "chart-area"} d={d} fill={color} data-mark={mark} />
+    </svg>
+  );
+}
+
+export interface PlotDotProps extends MarkProps {
+  x: number;
+  y?: number;
+  /** Position in the narrow layout, when it differs (see `responsiveSwarm`). */
+  yNarrow?: number;
+  /** Radius in pixels. Default 5. */
+  r?: number;
+  /** An outline, for an earlier value or an estimate. */
+  hollow?: boolean;
+}
+
+/** A value. Carries a ring of page colour so that crossing marks stay apart. */
+export function PlotDot({ x, y = 50, yNarrow, r = 5, color = CHART_NEUTRAL, mark, hollow = false }: PlotDotProps) {
+  const style = {
+    "--chart-mark": color,
+    ...(yNarrow === undefined ? null : { "--chart-cy-narrow": pct(yNarrow) }),
+  } as CSSProperties;
+  return (
+    <circle
+      className={hollow ? "chart-dot chart-dot--hollow" : "chart-dot"}
+      cx={pct(x)}
+      cy={pct(y)}
+      r={r}
+      style={style}
+      data-mark={mark}
+      data-shifts={yNarrow === undefined ? undefined : ""}
+    />
+  );
+}
+
+export interface PlotBarProps extends MarkProps {
+  /** Two edges in any order. A bar for an amount starts at the scale's zero. */
+  x0: number;
+  x1: number;
+  y0?: number;
+  y1?: number;
+  /** Fixed thickness in pixels, centred between y0 and y1. */
+  thickness?: number;
+  /** `outline`: recorded as absent. Default `fill`. */
+  look?: "fill" | "outline";
+}
+
+/** A bar, a segment, an interval or a tile. Touching bars keep a gap of page colour. */
+export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color = CHART_NEUTRAL, mark, look = "fill" }: PlotBarProps) {
+  const [left, right] = [Math.min(x0, x1), Math.max(x0, x1)];
+  const [top, bottom] = [Math.min(y0, y1), Math.max(y0, y1)];
+  if (right - left <= 0 || bottom - top <= 0) return null;
+  const vertical =
+    thickness === undefined
+      ? { y: pct(top), height: pct(bottom - top) }
+      : { y: pct((top + bottom) / 2), height: thickness, transform: `translate(0 ${round2(-thickness / 2)})` };
+  return (
+    <rect
+      className={`chart-bar chart-bar--${look}`}
+      x={pct(left)}
+      width={pct(right - left)}
+      {...vertical}
+      fill={look === "fill" ? color : undefined}
+      data-mark={mark}
+    />
+  );
+}
+
+/**
+ * An invisible full-height stop at one x, for charts read by date or category.
+ * It becomes the crosshair while its mark is read. Give one per x value; repeat
+ * the same ids in every panel of a set of small multiples.
+ */
+export function PlotAnchor({ x, mark }: { x: number; mark: string }) {
+  return <line className="chart-anchor" x1={pct(x)} x2={pct(x)} y1="0" y2="100%" data-mark={mark} />;
+}
+
+export interface PlotLabelProps {
+  x: number;
+  y: number;
+  yNarrow?: number;
+  /** Pixel offsets from the position, as returned by `placeLabels`. */
+  dx?: number;
+  dy?: number;
+  align?: "start" | "center" | "end";
+  /** Quieter text, for labels that only support others. */
+  soft?: boolean;
+  /** The colour of the mark this text is printed on. Picks a readable ink in both themes. */
+  onFill?: string;
+  /** Hide in the narrow layout. The name must then be in the legend, the notes or the reading. */
+  wideOnly?: boolean;
+  children: ReactNode;
+}
+
+/** Text at a position. Goes in the `labels` of `Plot`; it is HTML, so it never scales. */
+export function PlotLabel({ x, y, yNarrow, dx = 0, dy = 0, align = "center", soft = false, onFill, wideOnly = false, children }: PlotLabelProps) {
+  const style = {
+    left: pct(x),
+    "--chart-y": pct(y),
+    "--chart-y-narrow": pct(yNarrow ?? y),
+    "--chart-dx": `${dx}px`,
+    "--chart-dy": `${dy}px`,
+    ...(onFill ? { "--chart-fill": onFill } : null),
+  } as CSSProperties;
+  return (
+    <span className="chart-label" data-align={align} data-ink={soft ? "soft" : undefined} data-on-fill={onFill ? "" : undefined} data-wide-only={wideOnly ? "" : undefined} style={style}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * The no-data hatch as an svg pattern, for maps and other free-form drawings:
+ * put it in the svg and use `fill="url(#id)"`.
+ */
+export function HatchPattern({ id }: { id: string }) {
+  return (
+    <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect className="chart-hatch-ground" width="6" height="6" />
+      <line className="chart-hatch-line" x1="0" y1="0" x2="0" y2="6" />
+    </pattern>
+  );
+}
