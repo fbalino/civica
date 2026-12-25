@@ -1,4 +1,4 @@
-import { plainText } from "@/lib/almanac/read";
+import { plainText, readSection } from "@/lib/almanac/read";
 
 /**
  * Reads the few lines of the Factbook's Government section that a country page
@@ -53,6 +53,7 @@ const familyName = (name: string) =>
   personInWords(
     name
       .split(" ")
+      .map((word) => word.replace(/,$/, ""))
       .filter((word) => word.length > 1 && /\p{L}{2}/u.test(word) && word === word.toUpperCase())
       .join(" "),
   );
@@ -117,6 +118,16 @@ const CHAMBERS = [
   ["Legislative branch - upper chamber", "upper"],
   ["Legislative branch", "only"],
 ] as const;
+
+/** The anchor of the Factbook's own list of parties and seats in the Almanac, when it has one. */
+export function partyListAnchor(government: unknown): string | null {
+  for (const [heading] of CHAMBERS) {
+    if (!lineOf(government, heading, "parties elected and seats per party")) continue;
+    const entry = readSection("government", government).find(({ name }) => name === heading.toLowerCase());
+    return entry ? `#${entry.id}` : null;
+  }
+  return null;
+}
 
 /** A name without its local form: "General Assembly (Asamblea General)", or "Parlement - Parliament". */
 export function englishName(name: string): string {

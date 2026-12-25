@@ -14,6 +14,10 @@ export interface ChamberAnswer {
 
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const inWords = (count: number) => NUMBERS[count] ?? count.toLocaleString("en-US");
+/** "Liberal Democrats lead", "the party and its allies have a majority". */
+const MANY = /(?:allies|members|Democrats|Republicans|Greens|Conservatives|Socialists|Moderates|Patriots|parties|states)$/i;
+export const leads = (party: string) => (MANY.test(party) ? "lead" : "leads");
+const has = (party: string) => (MANY.test(party) ? "have" : "has");
 const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 
 function standing(held: number, needed: number): string {
@@ -50,7 +54,7 @@ export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | nul
     const same = new Set(read.map(({ leader: own, needed }) => own!.seats - needed)).size === 1 || everywhere;
     const parts = read.map(({ name, leader: own, needed }) => `${standing(own!.seats, needed)}${several ? ` in the ${name}` : ""}`);
     return {
-      headline: `${leader.name} ${everywhere ? "has a majority" : "leads"}`,
+      headline: `${leader.name} ${everywhere ? `${has(leader.name)} a majority` : leads(leader.name)}`,
       detail: several && same && everywhere ? sentence(`a majority in ${read.length === 2 ? "both chambers" : "every chamber"}`) : sentence(parts.join("; ")),
       seats,
       split: false,
@@ -60,7 +64,7 @@ export function chamberAnswer(chambers: readonly Chamber[]): ChamberAnswer | nul
     headline: !several ? "No party leads" : seats.length === read.length ? "A different party leads each chamber" : "No party leads every chamber",
     detail: sentence(
       read
-        .map(({ name, leader: own, needed }) => `${several ? `${name}: ` : ""}${own ? `${own.name} ${own.seats >= needed ? "has a majority" : `leads, ${standing(own.seats, needed)}`}` : "the largest parties are level"}`)
+        .map(({ name, leader: own, needed, parties }) => `${several ? `${name}: ` : ""}${own ? `${own.name} ${own.seats >= needed ? `${has(own.name)} a majority` : `${leads(own.name)}, ${standing(own.seats, needed)}`}` : parties.length === 0 ? "no party on record" : "the largest parties are level"}`)
         .join("; "),
     ),
     seats: several ? seats : [],

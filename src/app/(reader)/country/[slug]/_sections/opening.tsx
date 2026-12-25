@@ -7,6 +7,7 @@ import { SourceLine } from "@/components/sources/SourceNotes";
 import type { Chamber } from "@/components/charts/power/chamber";
 import { chamberColors } from "@/components/charts/power/chamber";
 import { chamberAnswer } from "@/lib/country/chamber-answer";
+import { NO_PARTY_SEATS } from "@/lib/country/chambers";
 import { nextElections, type ElectionLine } from "@/lib/country/elections";
 import type { Holder, LeaderSource, PostToday } from "@/lib/country/leaders";
 import { joinWords } from "@/lib/charts";
@@ -33,6 +34,8 @@ export interface OpeningInput {
   seatSources: readonly ("ipu" | "wikidata")[];
   /** The legislature by its own name. */
   legislature: string | null;
+  /** Where the Factbook's own list of seats is in the Almanac. */
+  partyList: string | null;
   /** What the Factbook says of a legislature Civica holds no seats for. */
   seatsInWords: string | null;
   ahead: readonly ElectionLine[];
@@ -49,11 +52,11 @@ function whoGoverns({ head, state }: OpeningInput, cite: Cite): Answer {
   const second = state && state !== post && state.holder.person !== holder.person ? state : null;
   // Which of two posts has the power is not for this page to say, so both stand at one size.
   const also = second
-    ? { answer: second.holder.person, detail: <>{inOffice(second, "Head of state")}{second.other ? ` ${named(second.other)}.${second.tied ? "" : " The later start is shown."}` : null}<SourceMark notes={cite(...sourcesOf(second))} /></> }
+    ? { answer: second.holder.person, detail: <>{inOffice(second, "Head of state")}{second.other ? ` ${named(second.other)}.${second.tied ? "" : ` ${whyShown(second)}`}` : null}<SourceMark notes={cite(...sourcesOf(second))} /></> }
     : undefined;
   if (tied && other) return { question, answer: "Sources differ", detail: <>{named({ holder, source })}. {named(other)}. Neither is the newer record.{marks}</>, also };
   const role = !head ? "Head of state" : second || !state ? "Head of government" : "Head of state and head of government";
-  return { question, answer: holder.person, detail: <>{inOffice(post, role)}{other ? ` ${named(other)}. The later start is shown.` : null}{marks}</>, also };
+  return { question, answer: holder.person, detail: <>{inOffice(post, role)}{other ? ` ${named(other)}. ${whyShown(post)}` : null}{marks}</>, also };
 }
 
 /** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
@@ -61,6 +64,9 @@ function inOffice({ holder: { post, party, since } }: PostToday, role: string): 
   const title = [post, party].filter((part) => part && part.toLowerCase() !== role.toLowerCase()).join(", ");
   return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.`;
 }
+
+/** Why this name and not the other one. */
+const whyShown = ({ holder, other }: PostToday) => (holder.since && other?.holder.since ? "The later start is shown." : "The dated record is shown.");
 
 const sourcesOf = ({ source, datedBy, other }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : [])])];
 
@@ -86,7 +92,7 @@ function lastTransfer({ head, state }: OpeningInput, cite: Cite): Answer {
 
 const recordBefore = ({ person, party, since }: Holder) => `The record before: ${person}${party ? `, ${party}` : ""}${since ? `, from ${writtenDate(since)}` : ""}.`;
 
-function whoControls({ chambers, legislature, seatSources, seatsInWords }: OpeningInput, cite: Cite): Answer {
+function whoControls({ chambers, legislature, seatSources, seatsInWords, partyList }: OpeningInput, cite: Cite): Answer {
   const question = legislature ? `Who controls the ${legislature.replace(/^the /i, "")}` : "Who controls the legislature";
   if (chambers.length === 0) {
     return seatsInWords ? { question, answer: null, absence: "Party seats not on record", detail: <>{seatsInWords}<SourceMark notes={cite("cia")} /></> } : { question, answer: null, absence: "No legislature on record" };
@@ -96,9 +102,9 @@ function whoControls({ chambers, legislature, seatSources, seatsInWords }: Openi
   const hidden = chambers.filter((chamber) => !shown.includes(chamber));
   const answer = chamberAnswer(shown);
   const marks = <SourceMark notes={cite(...seatSources, "majority")} />;
-  const reasons = [...new Set(hidden.map(({ withheld }) => withheld ?? "The source gives no parties."))];
-  const why = reasons.length === 1 && shown.length === 0 ? reasons[0] : hidden.map(({ name, withheld }) => `${name}: ${withheld ?? "The source gives no parties."}`).join(" ");
-  if (!answer) return { question, answer: null, absence: "Party seats not shown", detail: <>{why}<SourceMark notes={cite(...seatSources)} /></> };
+  const reasons = [...new Set(hidden.map(({ withheld }) => withheld ?? NO_PARTY_SEATS))];
+  const why = reasons.length === 1 && shown.length === 0 ? reasons[0] : hidden.map(({ name, withheld }) => `${name}: ${withheld ?? NO_PARTY_SEATS}`).join(" ");
+  if (!answer) return { question, answer: null, absence: "Party seats not shown", detail: <>{why}<SourceMark notes={cite(...seatSources)} />{partyList ? <> <a href={partyList}>The Factbook’s list</a></> : null}</> };
   const idOf = (party: string) => shown.flatMap(({ parties }) => parties).find(({ name }) => name === party)?.id;
   const partial = hidden.length > 0;
   return {

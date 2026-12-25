@@ -8,7 +8,7 @@ import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { joinWords } from "@/lib/charts";
-import { chamberAnswer, type ChamberAnswer } from "@/lib/country/chamber-answer";
+import { chamberAnswer, leads, type ChamberAnswer } from "@/lib/country/chamber-answer";
 import type { FactbookChamber } from "@/lib/country/factbook-government";
 import type { LegislatureKeyFacts } from "@/lib/db/queries-legislature";
 import type { Cite } from "./notes";
@@ -28,7 +28,7 @@ const FILLED = { directly: "all directly elected", indirectly: "all indirectly e
 /** The answer of the page's opening in one line, without saying "a majority" twice. */
 function titleOf({ headline, detail, seats, split }: ChamberAnswer, only: string | null): string {
   const where = only ? `${headline} in the ${only}` : headline;
-  if (split && seats.length > 0) return joinWords(seats.map(({ party, name }) => `${party} leads the ${name.replace(/^the /i, "")}`));
+  if (split && seats.length > 0) return joinWords(seats.map(({ party, name }) => `${party} ${leads(party)} the ${name.replace(/^the /i, "")}`));
   if (seats.length === 0) return where;
   const rest = detail.slice(0, -1);
   if (rest.startsWith("A majority")) return `${where}${rest.slice("A majority".length)}`;
@@ -38,11 +38,12 @@ function titleOf({ headline, detail, seats, split }: ChamberAnswer, only: string
 /** One chamber in the Factbook's figures: "31 seats, all directly elected". */
 export const chamberInWords = ({ seats, filled, mix }: FactbookChamber) => `${seats.toLocaleString("en-US")} seats${filled ? `, ${FILLED[filled]}` : mix ? `, ${mix}` : ""}`;
 
-export function legislatureSection({ name, slug, chambers, seatSources, factbook, facts }: {
+export function legislatureSection({ name, slug, chambers, seatSources, partyList, factbook, facts }: {
   name: string;
   slug: string;
   chambers: readonly Chamber[];
   seatSources: readonly ("ipu" | "wikidata")[];
+  partyList: string | null;
   factbook: readonly FactbookChamber[];
   facts: LegislatureKeyFacts | null;
 }, cite: Cite): ReactNode {
@@ -66,6 +67,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, factbook
       ) : null}
     </>
   );
+  const listed = partyList ? <p><a href={partyList}>The Factbook’s own list of seats</a> is in the Almanac.</p> : undefined;
   if (chambers.length === 0) {
     if (factbook.length === 0) return <CountrySection id="legislature" title="Legislature" absent={<>No source on record names a legislature for {name}.</>} />;
     return (
@@ -87,7 +89,7 @@ export function legislatureSection({ name, slug, chambers, seatSources, factbook
         description={about}
         chambers={upper ? [lower, upper] : [lower]}
         source={<SourceLine notes={cite(...seatSources, ...(facts?.turnoutPercent != null ? (["idea"] as const) : []), "cia", "majority")} />}
-        notes={seatSources.length > 0 ? undefined : <p>The record does not name the publisher of these party seats.</p>}
+        notes={shown.length < chambers.length ? listed : seatSources.length > 0 ? undefined : <p>The record does not name the publisher of these party seats.</p>}
       />
     </CountrySection>
   );

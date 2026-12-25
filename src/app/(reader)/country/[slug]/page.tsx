@@ -13,7 +13,7 @@ import { reconciliation } from "@/lib/content/site-state";
 import { chambersOfLegislature } from "@/lib/country/chambers";
 import { electionLines, factbookExpects } from "@/lib/country/elections";
 import { measureSeries } from "@/lib/country/evidence";
-import { chambersOf, englishName, fieldOf, lineOf, postOf, presidentialVoteDates, presidentialVotes } from "@/lib/country/factbook-government";
+import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes } from "@/lib/country/factbook-government";
 import { cabinetOf, postToday, type Holder, type PostToday } from "@/lib/country/leaders";
 import { readGovernment } from "@/lib/country/powers";
 import { peopleInWords, placeInWords } from "@/lib/country/sentence";
@@ -176,6 +176,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       state,
       chambers,
       seatSources,
+      partyList: partyListAnchor(government),
       legislature: legislatureName ? englishName(legislatureName) : null,
       seatsInWords: factbookChambers.length > 0 ? `${factbookChambers.map((chamber) => `${chamber.name}: ${chamberInWords(chamber)}`).join(". ")}.` : null,
       ahead: elections.ahead,
@@ -216,7 +217,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
       { name, slug, government, reading, isOwnState: status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area", posts: [...(state ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders).filter(({ person }) => person !== head?.holder.person && person !== state?.holder.person), rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
       cite,
     ),
-    legislatureSection({ name, slug, chambers, seatSources, factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
+    legislatureSection({ name, slug, chambers, seatSources, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),
     electionsSection({ name, chambers, votes: presidentialVotes(government), dates: presidentialVoteDates(government), ...elections }, cite),
     evidenceSection({ name, slug, series, intervalYear: intervals?.year ?? null }, cite),
     historySection({ name, slug, series, background: fieldOf(stored.introduction, "Background") }, cite),

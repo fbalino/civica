@@ -36,6 +36,7 @@ test("the Factbook can date a record that has no day, and says that it did", () 
 
 test("the record before is one that came earlier in the same post", () => {
   const rows = [row("Ana Sample", "2026-07-20"), row("Tom Example", "2024-07-05", { isCurrent: false }), row("Leo Later", "2026-09-01", { isCurrent: false })];
+  assert.equal(today([row("Ana Sample", "2023-10-30"), row("Mia Long-Ago", "2003-01-01", { isCurrent: false })], null)?.before, null);
   assert.equal(today(rows, null)?.before?.person, "Tom Example");
 });
 

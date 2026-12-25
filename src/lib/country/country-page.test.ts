@@ -20,6 +20,13 @@ test("a party has one id in both chambers, and a group of members outside partie
   assert.deepEqual([partyIdOf("GL", chambers), partyIdOf("green list", chambers), partyIdOf("XX", chambers), partyIdOf(null, chambers)], ["green list", "green list", null, null]);
 });
 
+test("a party named in full in one chamber and shortened in the other is one party, and two parties never become one", () => {
+  const ids = (lower: string[], upper: string[]) => chambersOfLegislature({ lower: chamber("House", 99, lower.map((name) => party(name, 9))), upper: { ...chamber("Senate", 31, upper.map((name) => party(name, 9))), slot: "upper" } }).map(({ parties }) => parties.map(({ id }) => id));
+  assert.deepEqual(ids(["Sample Green Party", "Labour Party", "Popular Union (PU)"], ["SGP", "Labour", "Partido Unido (PU)"]), [["sample green party", "labour party", "popular union"], ["sample green party", "labour party", "popular union"]]);
+  assert.deepEqual(ids(["Popular Party", "People's Party"], ["Patriotic Party"]), [["popular party", "people's party"], ["patriotic party"]]);
+  assert.equal(new Set(ids(["Popular Party"], ["Popular", "Popular Party"])[1]).size, 2);
+});
+
 test("a chamber without a recorded size is not drawn, and a withheld one keeps its reason", () => {
   assert.deepEqual(chambersOfLegislature({ lower: chamber("House", 0, []), upper: null }), []);
   assert.equal(chambersOfLegislature({ lower: chamber("House", 60, [], "Held back."), upper: null })[0].withheld, "Held back.");
@@ -83,5 +90,10 @@ test("the opening sentence works without the country's name, and falls back to i
   for (const form of [null, "In transition", "Theocratic", "Dictatorship, single-party communist state", "Republic of Sample - presidential republic"]) {
     assert.equal(say(form), "A UN member state of 3.4 million people in Asia. The capital is Sample City.", String(form));
   }
+  const capital = (printed: string) => say("Republic", { people: null, continent: null, capital: printed }).replace("A republic.", "").trim();
+  assert.deepEqual(
+    ["Sample (Sampel)", "Alpha (administrative capital); Beta (legislative capital)", "Alpha (political capital), Beta (commercial capital)", "Alpha; note - Beta is the seat of the legislature", "no official capital; offices in Alpha", "Alpha (aka Beta); Gamma is the administrative capital"].map(capital),
+    ["The capital is Sample.", "The capitals are Alpha and Beta.", "The capitals are Alpha and Beta.", "The capital is Alpha.", "", "The capital is Alpha."],
+  );
   assert.deepEqual([peopleInWords(1_410_000_000), peopleInWords(836_000), peopleInWords(496), peopleInWords(0), peopleInWords(null)], ["1.41 billion", "836,000", "496", null, null]);
 });

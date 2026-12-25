@@ -64,6 +64,8 @@ function alike(a: string, b: string): boolean {
 }
 
 const DAY = 86_400_000;
+/** An older record is not the one before: others are missing between the two. In years. */
+const LONGEST_STAY = 12;
 
 /** Whether two sources mean the same person. When it cannot be told, they are taken to, and nothing is claimed. */
 export function samePerson(a: Pick<Holder, "person" | "since">, b: Pick<Holder, "person" | "since">): boolean {
@@ -101,7 +103,7 @@ export function postToday(rows: readonly LeaderRow[], post: Post, factbook: Fact
   const [record] = inPost(rows, post, true);
   const printed: Holder | null = factbook && { person: factbook.person, post: factbook.title, party: null, since: factbook.since };
   if (!record) return printed && { holder: printed, source: "cia", datedBy: "cia", other: null, tied: false, before: null };
-  const before = inPost(rows, post, false).find(({ person, since }) => person !== record.person && since !== null && record.since !== null && since < record.since) ?? null;
+  const before = inPost(rows, post, false).find(({ person, since }) => person !== record.person && since !== null && record.since !== null && since < record.since && Number(record.since.slice(0, 4)) - Number(since.slice(0, 4)) <= LONGEST_STAY) ?? null;
   const own = { holder: record, source: "wikidata" as const, datedBy: "wikidata" as const };
   if (!printed || samePerson(record, printed)) {
     const dated = record.since === null && printed?.since ? { ...record, since: printed.since } : record;
