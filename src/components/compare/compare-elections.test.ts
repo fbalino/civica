@@ -34,6 +34,6 @@ test("each chamber's vote has its own row, and a bar runs to all the seats the v
   assert.match(row("upper"), /Senate election.*It has no upper chamber on record/);
   // 48 of 100 seats is just under half of the track, not all of it.
   assert.match(row("lower"), /width="48%"/);
-  assert.match(row("lower"), /A full bar is all 100 seats filled/);
+  assert.match(row("lower"), /A full bar is the 100 seats in these results/);
   assert.doesNotMatch(markup, /The one before|contest-other|contest-none/);
 });

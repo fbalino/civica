@@ -79,7 +79,7 @@ function Contest({ row, place: { name, color } }: { row: QualifiedElection; plac
         }))}
       />
       <span className="compare-aside">
-        {filled === null ? null : `A full bar is all ${seatCountLabel(filled)} filled. `}
+        {filled === null ? null : `A full bar is the ${seatCountLabel(filled)} in these results. `}
         {results.length > top.length ? `The first ${top.length} of ${results.length}. ` : null}
         {resultsFrom ? <>Results <SourceDot source={resultsFrom.sourceId} retrievedAt={resultsFrom.retrievedAt} /></> : null}
         {election.turnoutPercent != null ? (

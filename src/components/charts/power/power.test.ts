@@ -246,7 +246,7 @@ test("nobody is measured against a majority the record cannot settle", () => {
   assert.match(label(open), /6 for a majority/);
   assert.doesNotMatch(label(open), /4 held/);
   assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [open] })), /seat-bracket/);
-  assert.match(label({ ...open, parties: [...open.parties, { id: "b", name: "Rest", seats: 5 }] }), /4 held, 6 needed|5 held, 6 needed|6 for a majority/);
+  assert.match(label({ ...open, parties: [...open.parties, { id: "b", name: "Rest", seats: 5 }] }), /6 for a majority/);
   // The caller knows that the blocs are not parties.
   const delegations = { id: "d", name: "Council", total: 10, unmeasured: true, parties: [{ id: "a", name: "North", seats: 7 }, { id: "b", name: "South", seats: 3 }] };
   assert.match(label(delegations), /6 for a majority/);

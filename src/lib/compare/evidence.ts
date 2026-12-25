@@ -35,7 +35,7 @@ export function gapSentences({ outside, without }: EvidenceGaps): string[] {
   const names = (places: readonly ComparedPlace[]) => joinWords(places.map(({ name }) => name));
   return [
     ...(outside.length > 0 ? [`This evidence edition covers sovereign states only, so ${names(outside)} ${outside.length === 1 ? "is" : "are"} not in it.`] : []),
-    ...(without.length > 0 ? [`None of the four publishers has a figure for ${names(without)} in this edition.`] : []),
+    ...(without.length > 0 ? [`None of the publishers has a figure for ${names(without)} in this edition.`] : []),
   ];
 }
 

@@ -118,7 +118,7 @@ test("a country a publisher leaves out keeps its row and the reason", () => {
   assert.deepEqual(comparedMeasures(beyond, [evidence[0], null]).map(({ estimates }) => estimates.map(({ label }) => label)), Array.from({ length: 5 }, () => ["Arvenia"]));
   assert.deepEqual(gapSentences(evidenceGaps(beyond, [evidence[0], null])), ["This evidence edition covers sovereign states only, so Tamm is not in it."]);
   const empty = { ...evidence[1], rows: evidence[1]!.rows.slice(0, 1) } as CountryEvidence;
-  assert.deepEqual(gapSentences(evidenceGaps([arvenia, brask], [evidence[0], empty])), ["None of the four publishers has a figure for Brask in this edition."]);
+  assert.deepEqual(gapSentences(evidenceGaps([arvenia, brask], [evidence[0], empty])), ["None of the publishers has a figure for Brask in this edition."]);
 });
 
 const history = (own: ComparedPlace, points: [number, number][]): CountryHistory => ({
