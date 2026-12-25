@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import {
   ChartFigure,
   Legend,
@@ -166,10 +168,13 @@ export function TenureTimeline(props: TenureProps) {
   );
 }
 
-/** Dot size for a pile as wide as one year of the axis, in pixels. */
-const radiusFor = (width: number, years: number) => Math.max(1.5, Math.min(4, Math.floor(width / years - 1) / 2));
-/** Between the names and the tallest pile. */
-const CLEAR = 10;
+const SMALLEST = 1.5;
+/** How much larger a roomy plot is drawn, as `--tenure-grow` in time.css. */
+const GROWTH = 1.6;
+/** Two dots stand side by side in a pile where a year of the axis has room for them. */
+const sideBySide = (width: number, years: number) => (width / years >= 2 * (SMALLEST * 2 + 1) ? 2 : 1);
+/** Dot size for that many dots in the width of one year, in pixels. */
+const radiusFor = (width: number, years: number, across: number) => Math.max(SMALLEST, Math.min(4, Math.floor(width / years / across - 1) / 2));
 const LINE = CHART_TEXT.line;
 /** Pixels a count of two digits needs. */
 const COUNT_ROOM = 13;
@@ -190,7 +195,7 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
   if (dated.length === 0) return <ChartFigure {...figure} absence={NOBODY} />;
   const lastYear = new Date(chartDateInterval(props.asOf).start).getUTCFullYear();
   const years = lastYear - firstYear + 1;
-  const { piles, tallest } = pileByYear(dated);
+  const { piles } = pileByYear(dated);
   const middleOf = (year: number) => round2(((year - firstYear + 0.5) / years) * 100);
   const decades = Array.from({ length: years }, (_, i) => firstYear + i).filter((year) => year % (years > 30 ? 10 : 5) === 0);
   const chosen = dated.find(({ selected }) => selected);
@@ -199,65 +204,82 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
   const counted = since === undefined ? [] : [...Map.groupBy(piles.filter(({ year }) => year >= since), ({ year }) => year)].map(([year, { length }]) => ({ year, count: length }));
 
   const highest = Math.max(0, ...counted.map(({ count }) => count));
-  const layout = (width: number) => {
-    const r = radiusFor(width, years);
-    const step = r * 2 + 1;
+  const heights = Map.groupBy(piles, ({ year }) => year);
+  const layout = (width: number, smaller?: { r: number; across: number; height: number }) => {
+    const across = smaller?.across ?? sideBySide(width, years);
+    const r = smaller?.r ?? radiusFor(width, years, across);
+    const step = (r * 2 + 1) * (smaller ? GROWTH : 1);
+    const topOf = (count: number) => Math.ceil(count / across) * step;
+    // Where the piles stand closer than their counts are wide, only the tallest keeps its own.
+    const counts = counted.filter(({ count }) => width / years >= COUNT_ROOM || count === highest);
+    const stacks = [...heights].map(([year, { length }]) => ({ at: middleOf(year), top: topOf(length) + (counts.some((each) => each.year === year) ? LINE : 0) }));
     const callout = (person: DatedHolder) => ({ key: person.id, at: middleOf((pileOf.get(person.id) as YearPile).year), label: shortName(person) });
-    const { lines, labels } = placeCallouts(longest.map(callout), width, chosen && !longest.includes(chosen) ? callout(chosen) : undefined);
-    const band = lines * LINE + CLEAR + (counted.length > 0 ? LINE : 0);
-    const height = band + tallest * step;
-    const units = (pixels: number) => round2((pixels / height) * 100);
+    const { top, labels } = placeCallouts(longest.map(callout), width, stacks, chosen && !longest.includes(chosen) ? callout(chosen) : undefined);
+    const height = smaller ? smaller.height * GROWTH : Math.max(top, ...stacks.map((stack) => stack.top));
+    /** From pixels over the foot of the plot to its own units. */
+    const units = (pixels: number) => round2(100 - (pixels / height) * 100);
     return {
       r,
+      across,
       height,
-      y: ({ row }: YearPile) => units(height - (row + 0.5) * step),
-      // Where the piles stand closer than their counts are wide, only the tallest keeps its own.
-      counts: counted.filter(({ count }) => width / years >= COUNT_ROOM || count === highest).map(({ year, count }) => ({ year, count, y: units(height - count * step - LINE / 2) })),
-      names: labels.map((label) => ({ ...label, y: units(label.line * LINE + LINE / 2), head: units(label.line * LINE + 2) })),
+      step: across === 2 ? step / 2 : 0,
+      y: ({ row }: YearPile) => units((Math.floor(row / across) + 0.5) * step),
+      counts: counts.map(({ year, count }) => ({ year, count, y: units(topOf(count) + LINE / 2) })),
+      names: labels.filter(({ bottom }) => bottom + LINE <= height).map((label) => ({ ...label, y: units(label.bottom + LINE / 2), head: units(label.bottom + LINE - 2) })),
     };
   };
   const [wide, narrow] = [layout(LAYOUT_WIDTH.wide), layout(LAYOUT_WIDTH.narrow)];
-  const layers = [["wide roomy", wide], ["narrow", narrow]] as const;
+  // A roomy plot is the wide one drawn larger, with the words at their own size: the names come down to their dots.
+  const roomy = layout(LAYOUT_WIDTH.roomy, wide);
+  const layers = [["roomy", roomy], ["wide", wide], ["narrow", narrow]] as const;
   const calledOut = new Set(longest.map(({ id }) => id));
   return (
     <ChartFigure {...figure} startAt={chosen?.id}>
-      <Plot
-        height={wide.height}
-        heightNarrow={narrow.height}
-        x={{ scale: { ticks: decades.map((year) => ({ at: middleOf(year), label: String(year) })) }, title: "Year they took office" }}
-        labels={layers.map(([name, { names, counts }]) => (
-          <span key={name} className="chart-layer" data-layouts={name}>
-            {counts.map(({ year, count, y }) => <PlotLabel key={year} x={middleOf(year)} y={y} align="center"><strong>{count}</strong></PlotLabel>)}
-            {names.map(({ key, at, y, align, label }) => (
-              <PlotLabel key={key} x={at} y={y} dx={align === "start" ? CALLOUT_GAP : -CALLOUT_GAP} align={align}>{key === chosen?.id ? <strong>{label}</strong> : label}</PlotLabel>
-            ))}
-          </span>
-        ))}
-      >
-        {layers.map(([name, { names, y }]) => (
-          <g key={name} className="chart-layer" data-layouts={name}>
-            {names.map(({ key, at, head }) => (
-              <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${head}%`} y2={`${y(pileOf.get(key) as YearPile)}%`} />
-            ))}
-          </g>
-        ))}
-        {piles.map((pile) => {
-          const mine = pile.id === chosen?.id;
-          return (
-            <PlotDot
-              key={pile.id}
-              x={middleOf(pile.year)}
-              y={wide.y(pile)}
-              yNarrow={narrow.y(pile)}
-              r={wide.r + (mine ? 1.5 : 0)}
-              rNarrow={narrow.r + (mine ? 1.5 : 0)}
-              color={mine ? CHART_SELECTED : (since === undefined ? calledOut.has(pile.id) : pile.year >= since) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
-              mark={pile.id}
-              at={mine ? 1 : (pile.year - firstYear) / years}
-            />
-          );
-        })}
-      </Plot>
+      <div className="tenure-overview" style={{ "--tenure-r": `${wide.r}px`, "--tenure-step-wide": `${wide.step}px`, "--tenure-step-narrow": `${narrow.step}px` } as CSSProperties}>
+        <Plot
+          height={wide.height}
+          heightNarrow={narrow.height}
+          x={{ scale: { ticks: decades.map((year) => ({ at: middleOf(year), label: String(year) })) }, title: "Year they took office" }}
+          labels={layers.map(([name, { names, counts }]) => (
+            <span key={name} className="chart-layer" data-layouts={name}>
+              {counts.map(({ year, count, y }) => <PlotLabel key={year} x={middleOf(year)} y={y} align="center"><strong>{count}</strong></PlotLabel>)}
+              {names.map(({ key, at, y, align, label }) => (
+                <PlotLabel key={key} x={at} y={y} dx={align === "start" ? CALLOUT_GAP : -CALLOUT_GAP} align={align}>{key === chosen?.id ? <strong>{label}</strong> : label}</PlotLabel>
+              ))}
+            </span>
+          ))}
+        >
+          {layers.map(([name, { names, y }]) => (
+            <g key={name} className="chart-layer" data-layouts={name}>
+              {names.map(({ key, at, head }) => (
+                <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${head}%`} y2={`${y(pileOf.get(key) as YearPile)}%`} />
+              ))}
+            </g>
+          ))}
+          {[...heights].map(([year, pile]) =>
+            (["left", "right"] as const).map((side, half) => (
+              <g key={`${year} ${side}`} className="tenure-overview__column" data-side={pile.length > 1 ? side : undefined}>
+                {pile.filter(({ row }) => row % 2 === half).map((dot) => {
+                  const mine = dot.id === chosen?.id;
+                  return (
+                    <PlotDot
+                      key={dot.id}
+                      x={middleOf(year)}
+                      y={wide.y(dot)}
+                      yNarrow={narrow.y(dot)}
+                      r={wide.r}
+                      rNarrow={narrow.r + (mine ? 1.5 : 0)}
+                      color={mine ? CHART_SELECTED : (since === undefined ? calledOut.has(dot.id) : year >= since) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
+                      mark={dot.id}
+                      at={mine ? 1 : (year - firstYear) / years}
+                    />
+                  );
+                })}
+              </g>
+            )),
+          )}
+        </Plot>
+      </div>
     </ChartFigure>
   );
 }

@@ -398,28 +398,40 @@ test("the overview counts the years its title counts from, and folds a long list
   assert.match(textOf(html), /9 more have no start date on record Missing 0; Missing 1;/);
 });
 
-test("no pointer runs through a name, and no name leaves the plot, at the solved width or a wider one", () => {
+test("no name covers a pile, a pointer, or the edge of the plot, at the solved width or a wider one", () => {
   const callouts = Array.from({ length: 9 }, (_, i) => ({ key: `${i}`, label: `Somebody ${i}, Some Country, 19${70 + i * 3}`, at: 1 + i * 5 }));
+  // Low piles, and a high one the longest names would run into.
+  const piles = [...callouts.map(({ at }) => ({ at, top: 7 })), { at: 60, top: 90 }];
   for (const solved of [270, 480]) {
     for (const subject of [undefined, { key: "me", label: "Yamandú Orsi, Uruguay, 2025", at: 97 }]) {
-      const { labels } = placeCallouts(callouts, solved, subject);
+      const { labels } = placeCallouts(callouts, solved, piles, subject);
       assert.ok(labels.length > (subject ? 1 : 0));
-      if (subject) assert.equal(labels[0].key, "me");
+      if (subject) assert.ok(labels.every(({ key, bottom }) => key === "me" || bottom < labels.at(-1)!.bottom), "the subject stands over the rest");
       for (const width of [solved, solved + 90, 1150]) {
-        const boxes = labels.map(({ key, at, align, label, line }) => {
+        const boxes = labels.map(({ key, at, align, label, bottom }) => {
           const x = (at / 100) * width;
           const left = align === "start" ? x + CALLOUT_GAP : x - CALLOUT_GAP - estimateTextWidth(label);
-          return { key, line, x, left, right: left + estimateTextWidth(label) };
+          return { key, bottom, x, left, right: left + estimateTextWidth(label) };
         });
         for (const box of boxes) {
           assert.ok(box.left >= 0 && box.right <= width, `${box.key} leaves the plot at ${width}`);
-          for (const above of boxes.filter(({ line }) => line < box.line)) {
+          for (const above of boxes.filter(({ bottom }) => bottom > box.bottom)) {
             assert.ok(above.x <= box.left || above.x >= box.right, `the pointer of ${above.key} strikes ${box.key} at ${width}`);
+          }
+          for (const { at, top } of piles) {
+            const x = (at / 100) * width;
+            assert.ok(x < box.left || x > box.right || top < box.bottom, `${box.key} covers a pile at ${width}`);
           }
         }
       }
     }
   }
+});
+
+test("a name that could only stand far over its dot is left out", () => {
+  const callouts = [{ key: "low", label: "A, 1990", at: 5 }, { key: "high", label: "B, 2019", at: 80 }];
+  const { labels } = placeCallouts(callouts, 480, [{ at: 5, top: 7 }, { at: 80, top: 7 }, { at: 90, top: 200 }]);
+  assert.deepEqual(labels.map(({ key }) => key), ["low"]);
 });
 
 /* ── Sparkline ───────────────────────────────────────────────────── */
