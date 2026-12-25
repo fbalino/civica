@@ -9,10 +9,11 @@ import { SourceDot } from "@/components/SourceDot";
 import { joinWords } from "@/lib/charts";
 import { chamberAnswer, oneChamberAnswer } from "@/lib/country/chamber-answer";
 import { chambersOfLegislature } from "@/lib/country/chambers";
+import { remarkOn, votesInWords, votingDays, whenInWords, type ElectionLine } from "@/lib/country/elections";
 import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { passedElectionNote } from "@/lib/elections/date-status";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
-import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import { ChamberSource } from "./ChamberSource";
@@ -75,25 +76,15 @@ export async function FactbookLegislature({
   if (facts?.turnoutPercent != null) {
     rows.push({ term: "Turnout", value: <>{facts.turnoutPercent.toFixed(1)}% {dot(context?.turnoutEvidence)}</>, note: of(facts.electionChamber, facts.lastElectionYear) });
   }
-  if (facts?.passedElectionDate) {
-    rows.push({ term: "Election dated", value: formatPublicDate(facts.passedElectionDate, "long"), note: passedElectionNote(chambers.some((c) => c.parties.length > 0)) });
+  const dated = ([first]: readonly ElectionLine[]) => <>{whenInWords(first)} {dot(first.source ? { sourceId: first.source, retrievedAt: first.retrievedAt } : null)}</>;
+  for (const day of votingDays(facts?.passedElections ?? [])) {
+    rows.push({ term: "Election dated", value: dated(day), note: `${votesInWords(day)}. ${passedElectionNote(chambers.some((c) => c.parties.length > 0))}` });
   }
-  const projected = facts?.nextElectionBasis === "term_projection";
-  if (appointed && projected) {
-    // An election worked out from the length of a term would be one that nobody holds.
-  } else if (facts?.nextElectionYear) {
-    rows.push({
-      term: projected ? "Next election, estimated" : "Next election",
-      value: <>{facts.nextElectionYear} {dot(context?.electionEvidence)}</>,
-      note: projected
-        ? "worked out from the length of the term"
-        : facts.nextElectionStatus === "tentative"
-          ? "tentative source date; schedule not independently verified"
-          : "source-dated; schedule not independently verified",
-    });
-  } else if (facts?.lastElectionYear) {
+  if (facts && facts.nextElections.length > 0) {
+    rows.push({ term: "Next election", value: dated(facts.nextElections), note: `${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}` });
+  } else if (facts?.lastElectionYear && !appointed) {
     rows.push({ term: "Last election", value: <>{facts.lastElectionYear} {dot(context?.electionEvidence)}</>, note: facts.lastElectionName ?? undefined });
-    rows.push({ term: "Next election", value: "Not on record", note: "no qualified source date or term-length projection" });
+    rows.push({ term: "Next election", value: "Not on record", note: "no source date and no estimate from the length of the term" });
   }
   if (facts?.lastElectionResultsStatus && !appointed) {
     rows.push({

@@ -30,7 +30,7 @@ export function formatChartValue(value: number, format: ValueFormat = {}): strin
   return unit === "%" ? `${text}%` : `${text} ${unit}`;
 }
 
-/** "1994", "August 2026" or "Aug 13, 2026": never more precise than the record. */
+/** "1994", "August 2026" or "August 13, 2026": never more precise than the record. */
 export function formatChartDate(value: ChartDate): string {
   const { precision, isoStart } = chartDateInterval(value);
   if (precision === "year") return isoStart.slice(0, 4);
@@ -38,6 +38,6 @@ export function formatChartDate(value: ChartDate): string {
     isoStart,
     precision === "month"
       ? { year: "numeric", month: "long" }
-      : { year: "numeric", month: "short", day: "numeric" },
+      : { year: "numeric", month: "long", day: "numeric" },
   );
 }

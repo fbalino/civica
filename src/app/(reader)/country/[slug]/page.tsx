@@ -12,8 +12,6 @@ import { atlasSurfaceQueryValue, captureAtlasSurfaceQuery } from "@/lib/atlas/su
 import { reconciliation } from "@/lib/content/site-state";
 import { chambersOfLegislature, sizeGaps } from "@/lib/country/chambers";
 import { writtenDate } from "@/lib/country/dates";
-import { electionLines } from "@/lib/country/elections";
-import { factbookVotes } from "@/lib/country/factbook-elections";
 import { measureSeries } from "@/lib/country/evidence";
 import { chambersOf, englishName, fieldOf, lineOf, partyListAnchor, postOf, presidentialVoteDates, presidentialVotes } from "@/lib/country/factbook-government";
 import { cabinetOf, postToday, type Holder, type PostToday } from "@/lib/country/leaders";
@@ -27,7 +25,8 @@ import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { db } from "@/lib/db";
 import { getCountrySourceDates, withCountrySourceDates } from "@/lib/db/queries-country-source-dates";
-import { getCountryElections } from "@/lib/db/queries-elections";
+import { NO_ELECTIONS } from "@/lib/country/elections";
+import { getElectionOutlook } from "@/lib/db/queries-election-outlook";
 import { getFactbookSections } from "@/lib/db/queries-factbook";
 import { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
 import { getLeaderTimeline } from "@/lib/db/queries-government";
@@ -125,7 +124,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
     read(() => getLeaderTimeline(id)),
     read(() => getLegislatureForJurisdiction(id)),
     read(() => getLegislatureContext(id)),
-    read(() => getCountryElections(id)),
+    read(() => getElectionOutlook(id)),
     read(() => getIndicatorHistoryForCountry(slug)),
     read(() => getGovernanceEvidence(slug)),
     read(() => getCabinetRosterProvenance({ jurisdictionId: id })),
@@ -167,15 +166,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const allAppointed = factbookChambers.length > 0 && factbookChambers.every(({ filled }) => filled === "by appointment");
   const legislatureName = lineOf(government, "Legislative branch", "legislature name");
 
-  const elections = electionLines(atlasSurfaceQueryValue(electionsResult) ?? [], {
-    place: name,
-    today,
-    chambers,
-    factbookChambers,
-    factbookHeld: factbookVotes(government, "most recent election date", isOwnState),
-    factbookExpected: factbookVotes(government, "expected date of next election", isOwnState),
-    edition: CIA_FACTBOOK_RETRIEVED_AT,
-  });
+  const elections = atlasSurfaceQueryValue(electionsResult) ?? NO_ELECTIONS;
   const intervals = atlasSurfaceQueryValue(intervalsResult) ?? null;
   const series = measureSeries(atlasSurfaceQueryValue(historyResult) ?? [], intervals);
 

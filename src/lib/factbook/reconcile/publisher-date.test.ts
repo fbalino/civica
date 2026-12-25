@@ -47,7 +47,7 @@ test("day precision retains its exact date and structured disclosure", () => {
   assert.equal(parsed.asOf, "2024-06-30");
   assert.equal(
     formatPublisherDate(parsed.valueJson!.publisherDate),
-    "Jun 30, 2024",
+    "June 30, 2024",
   );
 });
 
@@ -70,6 +70,6 @@ test("stored publisher dates fail closed on malformed precision", () => {
       month: 4,
       day: null,
     }),
-    "Apr 2025",
+    "April 2025",
   );
 });

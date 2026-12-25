@@ -1,14 +1,9 @@
 import { isEligibleElectionField } from "@/lib/elections/corpus-audit-runtime";
 import { getCountryElections } from "@/lib/db/queries-elections";
 import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
-import {
-  latestLegislativeElection,
-  legislativeElectionsAfterAudit,
-} from "@/lib/elections/calendar";
-import {
-  calendarDate,
-  splitByElectionDate,
-} from "@/lib/elections/date-status";
+import { getElectionOutlook } from "@/lib/db/queries-election-outlook";
+import { nextElections, type ElectionLine } from "@/lib/country/elections";
+import { latestLegislativeElection } from "@/lib/elections/calendar";
 
 /**
  * Election context for the Civica Data → Legislature section.
@@ -31,21 +26,16 @@ export interface LegislatureKeyFacts {
   lastElectionYear: string | null;
   /** Display name of that election, e.g. "2025 German federal election". */
   lastElectionName: string | null;
-  /**
-   * A source-dated election whose date is already behind the render date while
-   * its outcome is not in Civica's records (YYYY-MM-DD).
-   */
-  passedElectionDate: string | null;
-  /** Four-digit year of the next legislative election still ahead, if any. */
-  nextElectionYear: string | null;
-  /** A source date is not necessarily an official schedule; projections are separate. */
-  nextElectionBasis: "source_dated" | "term_projection" | null;
-  nextElectionStatus: "tentative" | "source_dated" | "held" | "unknown" | null;
+  /** Votes for the legislature whose date is behind, with no result on record. */
+  passedElections: readonly ElectionLine[];
+  /** The next vote for the legislature, by the rule every page follows. A source date is not an official schedule. */
+  nextElections: readonly ElectionLine[];
   lastElectionResultsStatus: "compiled" | "not_compiled" | null;
 }
 
 export interface LegislatureContext {
   keyFacts: LegislatureKeyFacts;
+  /** Who dates the last election. */
   electionEvidence: {
     sourceId: string;
     retrievedAt: string | null;
@@ -76,11 +66,11 @@ function yearOf(value: unknown): string | null {
  */
 export async function getLegislatureContext(
   jurisdictionId: string,
-  today: string = calendarDate(new Date()),
 ): Promise<LegislatureContext> {
-  const [bodies, elections] = await Promise.all([
+  const [bodies, elections, outlook] = await Promise.all([
     getLegislativeBodies(jurisdictionId),
     getCountryElections(jurisdictionId),
+    getElectionOutlook(jurisdictionId),
   ]);
 
   // Electoral system + turnout from the most recent PAST legislative
@@ -88,19 +78,8 @@ export async function getLegislatureContext(
   //    so we match case-insensitively. A row belongs to one chamber, named
   //    beside its facts when the country has more than one.
   const past = latestLegislativeElection(elections, bodies);
-  const { ahead, passed } = splitByElectionDate(
-    legislativeElectionsAfterAudit(elections),
-    (row) => ({
-      electionDate: row.election.electionDate,
-      temporalClass: row.audit.temporalClass,
-    }),
-    today,
-  );
-  const next = ahead[0];
-  const passedSourceDated = passed.at(-1);
-  const nextAudit = next?.audit ?? null;
+  const ofLegislature = ({ office }: ElectionLine) => office !== "executive";
   const pastAudit = past?.audit ?? null;
-  const timingAudit = passedSourceDated?.audit ?? nextAudit ?? pastAudit;
 
   const systemStatement = past?.statements.find((statement) => {
     if (
@@ -137,36 +116,18 @@ export async function getLegislatureContext(
           : null,
       lastElectionYear: yearOf(past?.election.electionDate),
       lastElectionName: past?.election.electionName ?? null,
-      passedElectionDate: passedSourceDated?.election.electionDate ?? null,
-      nextElectionYear: yearOf(next?.election.electionDate),
-      nextElectionBasis:
-        nextAudit?.temporalClass === "source_dated_upcoming"
-          ? "source_dated"
-          : nextAudit?.temporalClass === "projection_due"
-            ? "term_projection"
-            : null,
-      nextElectionStatus:
-        nextAudit?.temporalClass === "projection_due"
-          ? "unknown"
-          : nextAudit?.sourceEventStatus === "tentative"
-            ? "tentative"
-            : nextAudit?.sourceEventStatus === "source_dated"
-              ? "source_dated"
-              : nextAudit?.sourceEventStatus === "held"
-                ? "held"
-                : nextAudit
-                  ? "unknown"
-                  : null,
+      passedElections: outlook.passed.filter(ofLegislature),
+      nextElections: nextElections(outlook.ahead.filter(ofLegislature)),
       lastElectionResultsStatus: past
         ? isEligibleElectionField(past.election.id, "results")
           ? "compiled"
           : "not_compiled"
         : null,
     },
-    electionEvidence: timingAudit?.evidence.sourceId
+    electionEvidence: pastAudit?.evidence.sourceId
       ? {
-          sourceId: timingAudit.evidence.sourceId,
-          retrievedAt: timingAudit.evidence.retrievedAt,
+          sourceId: pastAudit.evidence.sourceId,
+          retrievedAt: pastAudit.evidence.retrievedAt,
         }
       : null,
     turnoutEvidence: pastAudit?.fieldEvidence.turnout

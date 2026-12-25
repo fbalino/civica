@@ -1,6 +1,8 @@
 import { cache } from "react";
 
 import { getConditionsForJurisdictions } from "@/lib/db/queries-conditions";
+import { NO_ELECTIONS } from "@/lib/country/elections";
+import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import {
   getGovernmentStructure,
@@ -106,11 +108,10 @@ export async function loadComparison(countries: readonly ComparedCountry[]) {
       each((country) => getLegislatureComposition(country.id)),
     ),
     section("elections", async () => {
-      const byCountry = Map.groupBy(
-        await getQualifiedElections({ jurisdictionIds: ids }),
-        (row) => row.election.jurisdictionId,
-      );
-      return ids.map((id) => byCountry.get(id) ?? []);
+      const rows = await getQualifiedElections({ jurisdictionIds: ids });
+      const outlooks = await getElectionOutlooks({ ids, rows });
+      const byCountry = Map.groupBy(rows, (row) => row.election.jurisdictionId);
+      return ids.map((id) => ({ rows: byCountry.get(id) ?? [], outlook: outlooks.get(id) ?? NO_ELECTIONS }));
     }),
     section("international memberships", () =>
       getInternationalMemberships(ids),

@@ -25,7 +25,7 @@ function Change({ event }: { event: Event }) {
   return (
     <li>
       <p>
-        <time dateTime={event.recordedAt}>{formatPublicDate(event.recordedAt, "short")}</time> {CHANGE_KINDS[event.changeKind]}
+        <time dateTime={event.recordedAt}>{formatPublicDate(event.recordedAt, "long")}</time> {CHANGE_KINDS[event.changeKind]}
         {event.correction ? `, ${CORRECTION_STATUSES[event.correction.status]}` : null}. {event.reason}.
       </p>
       {describeChanges(event.changes).map(({ field, name, values }) => (

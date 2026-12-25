@@ -94,7 +94,7 @@ export function formatPublisherDate(
   if (publisherDate.precision === "month" || !publisherDate.day) {
     return new Intl.DateTimeFormat(locale, {
       year: "numeric",
-      month: "short",
+      month: "long",
       timeZone: "UTC",
     }).format(
       new Date(
@@ -104,7 +104,7 @@ export function formatPublisherDate(
   }
   return new Intl.DateTimeFormat(locale, {
     year: "numeric",
-    month: "short",
+    month: "long",
     day: "numeric",
     timeZone: "UTC",
   }).format(

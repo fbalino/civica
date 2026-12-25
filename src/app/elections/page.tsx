@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import ElectionsClient from "./ElectionsClient";
 import { withOg } from "@/lib/og";
@@ -35,7 +36,11 @@ export const metadata: Metadata = {
 export default async function ElectionsPage() {
   const today = calendarDate(new Date());
   const elections = await readOrCredentialFreeFallback(
-    async () => stripUndefined(buildElectionsPageModel(await getQualifiedElections(), today)),
+    async () => {
+      const rows = await getQualifiedElections();
+      const outlooks = [...(await getElectionOutlooks({ rows, today })).values()];
+      return stripUndefined(buildElectionsPageModel(rows, { outlooks, today }));
+    },
     () => null,
   );
 

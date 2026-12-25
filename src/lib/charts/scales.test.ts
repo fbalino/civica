@@ -80,13 +80,13 @@ test("a month is a stretch of time and a day is a day", () => {
 test("impossible dates are refused, and early years are not moved to the 1900s", () => {
   assert.throws(() => timeScale({ domain: ["2026-02-30", "2027"] }), /real date/);
   assert.throws(() => timeScale({ domain: ["soon", "2027"] }), /Not a chart date/);
-  assert.equal(formatChartDate("0044-03-15"), "Mar 15, 44");
+  assert.equal(formatChartDate("0044-03-15"), "March 15, 44");
 });
 
 test("dates are never printed more precisely than they were recorded", () => {
   assert.equal(formatChartDate(2026), "2026");
   assert.equal(formatChartDate("2026-08"), "August 2026");
-  assert.equal(formatChartDate("2026-08-13"), "Aug 13, 2026");
+  assert.equal(formatChartDate("2026-08-13"), "August 13, 2026");
 });
 
 test("values print with a unit, a sign and grouped digits", () => {

@@ -80,14 +80,14 @@ function CaseBody({ caseRow }: { caseRow: BacktestSnapshotCase }) {
           headingLevel={4}
           title={findingOf(rows)}
           description="Diagnostic delta of each dimension, sampled every 30 days from −180 to +360 around the event. This is the earlier harness, not a current-production evaluation."
-          event={formatPublicDate(caseRow.eventDate, "short")}
+          event={formatPublicDate(caseRow.eventDate, "long")}
           rows={rows}
           range={[-15, 10]}
           band={{ within: 1, label: "Within 1 of zero, below the moderate threshold" }}
           window={{ ...JUDGED_DAYS, label: "Verdict window, day −30 to +90" }}
           source={
             <>
-              Archived Pulse backtest case, run {formatPublicDate(caseRow.latest.ranAt, "short")}. Raw backtest event
+              Archived Pulse backtest case, run {formatPublicDate(caseRow.latest.ranAt, "long")}. Raw backtest event
               evidence is not publicly redistributed; the table exposes only the derived samples drawn here.{" "}
               <a href="/licensing#rights-manifest">See source-rights policy.</a>
             </>
@@ -165,7 +165,7 @@ export default async function BacktestReportPage() {
       }}
       facts={[
         ...(pulse.status === "beta" ? ["Beta"] : []),
-        <>Last diagnostic run {stats.lastRunAt ? formatPublicDate(stats.lastRunAt, "short") : "(never)"}</>,
+        <>Last diagnostic run {stats.lastRunAt ? formatPublicDate(stats.lastRunAt, "long") : "(never)"}</>,
       ]}
       items={sidebarItems}
     >

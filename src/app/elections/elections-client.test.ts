@@ -17,10 +17,10 @@ type Past = Model["past"][number];
 const NAMES = ["Kenya", "Zambia", "Sri Lanka"];
 const TODAY = "2026-12-25";
 
-const item = (name: string, date: string) => ({ id: `${name}-${date}`, country: NAMES.indexOf(name), type: "legislative", date, source: null });
-const dated = (name: string, date: string): Upcoming => ({ ...item(name, date), projected: false, status: "tentative" });
-const projected = (name: string, date: string): Upcoming => ({ ...item(name, date), projected: true, status: "projected" });
-const past = (name: string, date: string, more: Partial<Past> = {}): Past => ({ ...item(name, date), ...more });
+const item = (name: string, date: string) => ({ id: `${name}-${date}`, country: NAMES.indexOf(name), date, source: null });
+const dated = (name: string, date: string, when: string): Upcoming => ({ ...item(name, date), votes: "Legislative election", when, remark: "on record, may change", branch: "legislative" });
+const projected = (name: string, year: string): Upcoming => ({ ...dated(name, year, `Est. ${year}`), remark: "estimated from the length of the term", projected: true });
+const past = (name: string, date: string, more: Partial<Past> = {}): Past => ({ ...item(name, date), type: "legislative", ...more });
 
 const model = (more: Partial<Model>): Model => ({
   countries: NAMES.map((name) => ({ slug: name.toLowerCase(), name, iso2: null, continent: null })),
@@ -38,27 +38,26 @@ const page = (elections: Model | null) => render(createElement(ElectionsClient, 
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 
 test("an election whose date has gone by is never called the next one", () => {
-  const text = words(render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [dated("Kenya", "2027-08-10")], datePassed: [dated("Zambia", "2026-08-13")] }) })));
-  assert.match(text, /The next vote with a date is for the legislature in Kenya, on August 10, 2027/);
-  assert.match(text, /the day of 1 vote ahead.*1 date went by without a result on record Aug 13, 2026, Zambia , legislative/);
-  assert.match(text, /Zambia Legislative Aug 13, 2026 Date passed, result not yet recorded/);
-  assert.match(text, /Kenya Legislative Aug 10, 2027 Tentative date in the source/);
+  const text = words(render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [dated("Kenya", "2027-08-10", "August 10, 2027")], datePassed: [dated("Zambia", "2026-08-13", "August 13, 2026")] }) })));
+  assert.match(text, /The next vote on record is in Kenya, on August 10, 2027: legislative election/);
+  assert.match(text, /the day or the month of 1 vote ahead.*1 date went by without a result on record August 13, 2026, Zambia , legislative election/);
+  assert.match(text, /Zambia Legislative election August 13, 2026 Date passed, result not yet recorded/);
+  assert.match(text, /Kenya Legislative election August 10, 2027 On record, may change/);
 });
 
 test("an estimated year is never given a day, and never stands on the calendar", () => {
-  const elections = model({ upcoming: [projected("Kenya", "2028-05-01"), projected("Zambia", "2028-09-01"), projected("Sri Lanka", "2029-01-01")] });
+  const elections = model({ upcoming: [projected("Kenya", "2028"), projected("Zambia", "2028"), dated("Sri Lanka", "2029", "2029")] });
   const text = words(render(createElement(TermsEnding, { model: elections })));
-  assert.match(text, /2 legislatures reach the end of their term in 2028, more than in any other year/);
-  assert.match(text, /Est\. 2028 2 countries Kenya Zambia/);
+  assert.match(text, /3 countries have a vote ahead of which only the year is known/);
+  assert.match(text, /2029 1 vote Sri Lanka Legislative election .*Est\. 2028 2 votes Kenya Legislative election Zambia/);
   assert.match(text, /No source has confirmed a date/);
-  assert.doesNotMatch(text, /May|Sep/);
   assert.equal(render(createElement(VoteCalendar, { today: TODAY, model: elections })), "");
 });
 
 test("a term that has run out is named without a year still to come, and is no past election", () => {
-  const elections = model({ upcoming: [projected("Kenya", "2028-05-01")], termOver: [projected("Zambia", "2026-08-13")] });
+  const elections = model({ upcoming: [projected("Kenya", "2028")], termOver: [projected("Zambia", "2026")] });
   const text = words(render(createElement(TermsEnding, { model: elections })));
-  assert.match(text, /For 2 countries Civica holds no date/);
+  assert.match(text, /For 1 vote nobody gives a date/);
   assert.match(text, /Term over 1 country, no newer vote on record Zambia/);
   assert.doesNotMatch(text, /Est\. 2026/);
   assert.match(words(page(elections)), /No past vote is on record/);
@@ -70,7 +69,7 @@ test("a vote shows every party whole, largest first, and says seats where it mea
     page(model({ past: [past("Sri Lanka", "2024-11-14", { contests: [{ id: "one", chamber: "Parliament", results: [{ label: name, seats: 159 }, { label: "Labour Party", seats: 1 }] }] })] })),
   );
   assert.ok(text.includes(`${name} 159 Labour Party 1`), text);
-  assert.match(text, /Nov 14 .*Sri Lanka Parliament/);
+  assert.match(text, /November 14 .*Sri Lanka Parliament/);
   assert.match(text, /2024 1 vote, 1 with seats/);
   assert.doesNotMatch(text, /% of (the )?votes/);
 });
@@ -91,7 +90,7 @@ test("every past vote is in the page, the newest year open and the others folded
 
 test("a full year shows its first votes and unfolds the rest in place", () => {
   const votes = Array.from({ length: 14 }, (_, i) => past("Kenya", `2024-01-${String(28 - i)}`));
-  assert.match(words(page(model({ past: votes }))), /The other 2 in 2024 Jan 16 /);
+  assert.match(words(page(model({ past: votes }))), /The other 2 in 2024 January 16 /);
 });
 
 test("an outage is not an empty record", () => {
@@ -109,15 +108,15 @@ test("the page says how many rows are held back, whose terms apply, and that sea
 });
 
 test("the vote ahead names its office, and two votes of one day are two marks", () => {
-  const both = [{ ...dated("Kenya", "2027-08-10"), id: "p", type: "presidential" }, { ...dated("Kenya", "2027-08-10"), id: "l" }];
-  const html = render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [...both, dated("Zambia", "2036-01-01")] }) }));
-  assert.match(words(html), /The next vote with a date is for president in Kenya/);
+  const both = [{ ...dated("Kenya", "2027-08-10", "August 10, 2027"), id: "p", votes: "Presidential election", branch: "executive" as const }, { ...dated("Zambia", "2027-08-10", "August 10, 2027"), id: "l" }];
+  const html = render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [...both, dated("Sri Lanka", "2036-01-01", "January 1, 2036")] }) }));
+  assert.match(words(html), /The next vote on record is in Kenya, on August 10, 2027: presidential election/);
   const shifts = [...html.matchAll(/<g transform="translate\((-?\d+) 0\)">/g)].map(([, shift]) => Number(shift));
   assert.deepEqual(shifts.sort((a, b) => a - b), [-6, 6]);
   // The calendar starts with the first vote ahead; one ten years out is in the table alone.
   assert.doesNotMatch(html, /<b>2026<\/b>|<b>2036<\/b>/);
   assert.match(words(html), /one, further out, is only in the table/);
-  assert.match(words(html), /Zambia Legislative Jan 1, 2036/);
+  assert.match(words(html), /Sri Lanka Legislative election January 1, 2036/);
 });
 
 test("two chambers of one day each show their own name, system, and seats, or say what is missing", () => {

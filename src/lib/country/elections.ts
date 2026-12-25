@@ -1,11 +1,11 @@
 import { joinWords } from "@/lib/charts/words";
 import { splitByElectionDate } from "@/lib/elections/date-status";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import type { Chamber } from "@/components/charts/power/chamber";
-import type { FactbookChamber } from "./factbook-government";
-import type { FactbookVote, Office } from "./factbook-elections";
+import { datedWords } from "./dates";
+import { chambersOf, type FactbookChamber } from "./factbook-government";
+import { factbookVotes, type FactbookVote, type Office } from "./factbook-elections";
 
-type Row = Pick<QualifiedElection, "election" | "audit">;
+type Row = Pick<QualifiedElection, "election" | "audit"> & Partial<Pick<QualifiedElection, "eventSourceUrl">>;
 
 export interface ElectionLine {
   id: string;
@@ -24,6 +24,14 @@ export interface ElectionLine {
   how: string | null;
   /** Another source's date for the same vote. */
   also: { date: string; about: string | null } | null;
+  /** The Factbook's date for the same vote, whether or not it differs. */
+  factbook: { date: string; about: string | null } | null;
+  /** The day the source was read. For the Factbook, of the edition Civica keeps. */
+  retrievedAt: string | null;
+  /** The source calls its own date tentative. */
+  tentative: boolean;
+  /** The source's record of the event. */
+  url: string | null;
 }
 
 /** "2024 Uruguayan presidential election" beside its date: "Presidential election". */
@@ -43,10 +51,14 @@ const byDate = (a: ElectionLine, b: ElectionLine) => a.date.localeCompare(b.date
 const FACTBOOK = "cia_factbook";
 
 const plainName = (name: string) => name.toLowerCase().replace(/[’']/g, "'").replace(/^the /, "");
-/** How the Factbook says a recorded chamber is filled. Null when the two name different bodies. */
+/**
+ * How the Factbook says a recorded chamber is filled. Null when the two name
+ * different bodies: Guinea's elected assembly followed the appointed council
+ * the Factbook still describes.
+ */
 const filledAs = (name: string, factbook: readonly FactbookChamber[]) => factbook.find((each) => plainName(each.name) === plainName(name)) ?? null;
 
-function officeOf({ election }: Row, chambers: readonly Chamber[]): Office | null {
+function officeOf({ election }: Row, chambers: readonly Body[]): Office | null {
   const at = chambers.findIndex(({ id }) => id === election.bodyId);
   if (at >= 0) return at === 0 ? "lower" : "upper";
   if (election.electionType === "presidential" || /\bpresidential election/i.test(election.electionName ?? "")) return "executive";
@@ -54,12 +66,15 @@ function officeOf({ election }: Row, chambers: readonly Chamber[]): Office | nul
   return named < 0 ? null : named === 0 ? "lower" : "upper";
 }
 
+/** A chamber on record. */
+type Body = { id: string; name: string };
+
 export interface ElectionContext {
   place: string;
   /** YYYY-MM-DD. */
   today: string;
   /** The chambers on record, the lower one first. */
-  chambers?: readonly Chamber[];
+  chambers?: readonly Body[];
   factbookChambers?: readonly FactbookChamber[];
   /** The votes the Factbook dates, behind and ahead. */
   factbookHeld?: readonly FactbookVote[];
@@ -72,8 +87,10 @@ export interface CountryElections {
   held: ElectionLine[];
   /** A source dated them, the date is behind, and no result is on record. */
   passed: ElectionLine[];
-  /** Still to come, the earliest first. No two are for one office in one year. */
+  /** Still to come, the earliest first, one for each office. */
   ahead: ElectionLine[];
+  /** Terms that have run out by Civica's count, where nobody dates the vote that ends them. No date was ever recorded for it. */
+  termOver: ElectionLine[];
 }
 
 /** Whether a date is wholly behind today. One known only to its year is taken to stand at the middle of it. */
@@ -107,6 +124,10 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
       source: row.audit.evidence?.sourceId ?? null,
       state,
       office,
+      retrievedAt: row.audit.evidence?.retrievedAt ?? null,
+      tentative: row.audit.sourceEventStatus === "tentative",
+      url: row.eventSourceUrl ?? null,
+      factbook: null,
       how: chamber?.filled === "by appointment" ? APPOINTED : office === "executive" ? (factbookHeld.concat(factbookExpected).find((vote) => vote.office === "executive")?.how ?? null) : chamber && chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null,
       also: null,
     };
@@ -116,7 +137,7 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
   const split = splitByElectionDate(later, ({ election, audit }) => ({ electionDate: election.electionDate, temporalClass: audit.temporalClass }), today);
   const voted = ({ how }: ElectionLine) => how !== APPOINTED;
 
-  const ofFactbook = ({ office, name, date, about, how }: FactbookVote, state: ElectionLine["state"]): ElectionLine => ({ id: `factbook-${state}-${office}-${date}`, office, name, date, about, how, turnout: null, source: FACTBOOK, state, also: null });
+  const ofFactbook = ({ office, name, date, about, how }: FactbookVote, state: ElectionLine["state"]): ElectionLine => ({ id: `factbook-${state}-${office}-${date}`, office, name, date, about, how, turnout: null, source: FACTBOOK, state, also: null, factbook: { date, about }, retrievedAt: edition, tentative: false, url: null });
   // Where no other source dates a vote this recent for an office, the Factbook's last one stands.
   const known = (vote: FactbookVote) =>
     vote.office === "executive"
@@ -137,37 +158,114 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
   const twin = (a: ElectionLine) => open.find((b) => b.office !== null && b.office === a.office && b.date.slice(0, 4) === a.date.slice(0, 4));
   const given = published.map((each) => {
     const other = twin(each);
-    return other && !each.date.startsWith(other.date) ? { ...each, also: { date: other.date, about: other.about } } : each;
+    if (!other) return each;
+    const factbook = { date: other.date, about: other.about };
+    return { ...each, factbook, also: each.date.startsWith(other.date) ? null : factbook };
   });
   const stated = [...given, ...open.filter((each) => !published.some((row) => twin(row) === each))];
-  const estimates = split.ahead
-    .filter(({ audit }) => audit.temporalClass === "projection_due")
-    .filter(({ election }) => String(election.electionDate).slice(0, 10) >= today)
-    .map((row) => line(row, "estimate"))
-    .filter((each) => voted(each) && ![...stated, ...due].some(({ office }) => office !== null && office === each.office));
+  // Only the year of an estimate is ever printed. Once the counted day is behind, the year would point at a date that has gone by.
+  const isOver = ({ election }: Row) => String(election.electionDate).slice(0, 10) < today;
+  const counted = [...split.ahead, ...split.lapsedEstimates].filter(({ audit }) => audit.temporalClass === "projection_due");
+  const undated = (row: Row) => {
+    const each = line(row, "estimate");
+    return voted(each) && ![...stated, ...due].some(({ office }) => office !== null && office === each.office) ? [each] : [];
+  };
+  const estimates = counted.filter((row) => !isOver(row)).flatMap(undated);
+  const over = counted.filter(isOver).flatMap(undated).filter((each) => !passed.some((row) => sameOffice(row, each)) && !estimates.some(({ office }) => office === each.office));
   return {
     held,
     passed: [...passed, ...due.map((each) => ({ ...each, state: "passed" as const }))].sort(byDate),
     // One vote per office: the ones after it follow from the length of its term.
     ahead: [...stated, ...estimates].sort(inTime).filter(({ office }, i, all) => office === null || all.findIndex((each) => each.office === office) === i),
+    termOver: over.filter((each) => !isUpperBeside(each, over) && !isUpperBeside(each, estimates)),
   };
+}
+
+export const NO_ELECTIONS: CountryElections = { held: [], passed: [], ahead: [], termOver: [] };
+
+const isLower = ({ office }: ElectionLine) => office === "lower" || office === null;
+/**
+ * An estimate for an upper chamber, where the lower one has a line of its own.
+ * An upper chamber often has a term of its own or is chosen by other bodies,
+ * and is not what readers mean by a country's next election.
+ */
+const isUpperBeside = (line: ElectionLine, others: readonly ElectionLine[]) => line.state === "estimate" && line.office === "upper" && others.some(isLower);
+
+export interface OutlookInput {
+  place: string;
+  rows: readonly Row[];
+  /** The legislative bodies on record, in the record's own order. */
+  bodies: readonly { id: string; name: string; chamberType: string | null }[];
+  /** The Factbook's Government section, or the lines of it that `factbookVotes` and `chambersOf` read. */
+  government: unknown;
+  isOwnState: boolean;
+  /** YYYY-MM-DD. */
+  today: string;
+  /** The day the Factbook's edition was archived. */
+  edition: string;
+}
+
+/**
+ * What a country voted on and votes on next, by the one rule every page
+ * follows. Pages read it through `getElectionOutlooks`, never on their own.
+ */
+export function electionOutlook({ place, rows, bodies, government, isOwnState, today, edition }: OutlookInput): CountryElections {
+  const lower = bodies.find(({ chamberType }) => chamberType === "lower") ?? bodies[0];
+  const upper = bodies.find(({ chamberType, id }) => chamberType === "upper" && id !== lower?.id);
+  return electionLines(rows, {
+    place,
+    today,
+    edition,
+    chambers: [lower, upper].filter((body) => body !== undefined),
+    factbookChambers: chambersOf(government),
+    factbookHeld: factbookVotes(government, "most recent election date", isOwnState),
+    factbookExpected: factbookVotes(government, "expected date of next election", isOwnState),
+  });
 }
 
 /** Said of a body nobody votes for. */
 export const APPOINTED = "appointed";
 
 /**
- * The votes of the next date on record, the most exactly dated first: several
- * bodies often vote together, and a source may give one the day and another
- * the month.
+ * The votes ahead by the day they fall on, the earliest first, and in each the
+ * most exactly dated first: several bodies often vote together, and a source
+ * may give one the day and another the month.
  */
-export function nextElections(ahead: readonly ElectionLine[]): ElectionLine[] {
-  const [first] = ahead;
-  if (!first) return [];
-  return ahead.filter(({ date }) => date === first.date || (first.date.length >= 7 && date.slice(0, 7) === first.date.slice(0, 7))).toSorted((a, b) => b.date.length - a.date.length);
+export function votingDays(ahead: readonly ElectionLine[]): ElectionLine[][] {
+  const days: ElectionLine[][] = [];
+  let left = ahead.filter((line) => !isUpperBeside(line, ahead));
+  while (left.length > 0) {
+    const [first] = left;
+    const day = left.filter(({ date }) => date === first.date || (first.date.length >= 7 && date.slice(0, 7) === first.date.slice(0, 7)));
+    days.push(day.toSorted((a, b) => b.date.length - a.date.length));
+    left = left.filter((line) => !day.includes(line));
+  }
+  return days;
 }
 
+/** The votes of the next date on record. */
+export const nextElections = (ahead: readonly ElectionLine[]): ElectionLine[] => votingDays(ahead)[0] ?? [];
+
+/** Expected this month by an edition that is months old: it may be over, or moved. */
+export const isUnconfirmed = ({ state, date }: ElectionLine, today: string) => state === "expected" && date.length === 7 && today.startsWith(date);
+
+/** What a date is worth, in the words every page uses. One that was held needs no remark. */
+const REMARK: Readonly<Record<ElectionLine["state"], string | null>> = {
+  held: null,
+  dated: "on record, may change",
+  expected: "expected by the CIA World Factbook",
+  passed: "date passed, no result on record yet",
+  estimate: "estimated from the length of the term",
+};
+/** Of a vote no other source on record dates, who does. */
+export const remarkOn = ({ state, source, also }: ElectionLine): string | null => (state === "held" && source === FACTBOOK ? "dated by the CIA World Factbook" : also ? `on record, while the Factbook gives ${datedWords(also)}` : REMARK[state]);
+
+/** The date as every page writes it, and "Est. 2031" for Civica's own count. */
+export const whenInWords = (line: ElectionLine): string => (line.state === "estimate" ? `Est. ${line.date}` : datedWords(line));
+
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+/** "presidential and Senate elections": a kind of vote loses its capital, the name of a body keeps it. */
+export const insideSentence = (votes: string) => votes.replace(/^(?:Presidential|Parliamentary|Legislative|General|National|Vote)(?=,| and | elections?\b| for )/, lowerFirst);
 
 /**
  * "Presidential, Senate and House of Representatives elections". A vote that
@@ -184,5 +282,5 @@ export function votesInWords(lines: readonly ElectionLine[], inside = false): st
     return `${joinWords(own)}${by ? ` (${by})` : ""}`;
   });
   const all = joinWords(said);
-  return inside ? all.replace(/^(?:Presidential|Parliamentary|Legislative|General|National)(?=,| and | elections?\b)/, lowerFirst) : all.charAt(0).toUpperCase() + all.slice(1);
+  return inside ? insideSentence(all) : all.charAt(0).toUpperCase() + all.slice(1);
 }

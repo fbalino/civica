@@ -79,6 +79,7 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       { symbol: "loadAtlasLayerData", file: "src/lib/atlas/load-atlas-data.ts" },
       { symbol: "getWorldLeadersDirectory", file: "src/lib/leaders/query.ts" },
       { symbol: "getQualifiedElections", file: "src/lib/db/queries-elections.ts" },
+      { symbol: "getElectionOutlooks", file: "src/lib/db/queries-election-outlook.ts" },
       { symbol: "getFactbookGovernmentTexts", file: "src/lib/db/queries-factbook-government.ts" },
       { symbol: "getChamberCompositions", file: "src/lib/db/queries-chamber-composition.ts" },
       { symbol: "getCanonicalFactsForJurisdiction", file: "src/lib/factbook/reconcile/api.ts" },
@@ -308,6 +309,10 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
         file: "src/lib/db/queries-elections.ts",
       },
       {
+        symbol: "getElectionOutlooks",
+        file: "src/lib/db/queries-election-outlook.ts",
+      },
+      {
         symbol: "getInternationalMemberships",
         file: "src/lib/db/queries-organizations.ts",
       },
@@ -386,6 +391,10 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       {
         symbol: "getQualifiedElections",
         file: "src/lib/db/queries-elections.ts",
+      },
+      {
+        symbol: "getElectionOutlooks",
+        file: "src/lib/db/queries-election-outlook.ts",
       },
       {
         symbol: "ELECTION_CORPUS_AUDIT",
@@ -920,7 +929,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
       { symbol: "getLeaderTimeline", file: "src/lib/db/queries-government.ts" },
       { symbol: "getLegislatureForJurisdiction", file: "src/lib/factbook/legislature.ts" },
       { symbol: "getLegislatureContext", file: "src/lib/db/queries-legislature.ts" },
-      { symbol: "getCountryElections", file: "src/lib/db/queries-elections.ts" },
+      { symbol: "getElectionOutlook", file: "src/lib/db/queries-election-outlook.ts" },
       { symbol: "getIndicatorHistoryForCountry", file: "src/lib/db/queries-indicators.ts" },
       { symbol: "getGovernanceEvidence", file: "src/lib/db/queries-governance-evidence.ts" },
       { symbol: "getCanonicalFactsForJurisdiction", file: "src/lib/factbook/reconcile/api.ts" },

@@ -130,7 +130,7 @@ export default async function AtlasCorrectionDetail({
                 <li key={change.id}>
                   {change.changeKind} · {change.entityType} ·{" "}
                   {change.releaseId} ·{" "}
-                  {formatPublicDate(change.recordedAt, "short")}
+                  {formatPublicDate(change.recordedAt, "long")}
                 </li>
               ))}
             </ul>

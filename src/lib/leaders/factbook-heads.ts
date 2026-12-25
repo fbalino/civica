@@ -1,5 +1,5 @@
 import { chartDateInterval, type ChartDate } from "@/lib/charts/dates";
-import { readFactbookDate } from "@/lib/elections/factbook-votes";
+import { readFactbookDate } from "./factbook-fields";
 import { stripHtml } from "@/lib/text/clean";
 
 /**

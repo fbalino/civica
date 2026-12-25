@@ -29,7 +29,8 @@ test("country legislature keeps sparse, outage, result and timing states visible
   const query = read("src/lib/db/queries-legislature.ts");
   const component = read("src/components/factbook/FactbookLegislature.tsx");
 
-  assert.match(query, /nextElectionStatus/);
+  // When the legislature votes next is read by the rule every page shares.
+  assert.match(query, /getElectionOutlook/);
   assert.match(query, /lastElectionResultsStatus/);
   assert.match(query, /systemStatement\s+\? \(past\?\.election\.electoralSystem/);
   assert.match(query, /predicate !== "ipu_last_election"/);
@@ -37,8 +38,8 @@ test("country legislature keeps sparse, outage, result and timing states visible
   assert.match(component, /Chamber composition is temporarily unavailable/);
   assert.match(component, /No chamber composition is available/);
   assert.match(component, /No qualified legislative election record/);
-  assert.match(component, /no qualified source date or term-length projection/);
+  assert.match(component, /no source date and no estimate from the length of the term/);
   assert.match(component, /Not compiled/);
-  assert.match(component, /tentative source date; schedule not independently verified/);
+  assert.match(component, /remarkOn\(facts\.nextElections\[0\]\)/);
   assert.match(component, /No time of day or source timezone is\s+recorded/);
 });

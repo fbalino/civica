@@ -316,7 +316,7 @@ function ComparisonSections({
             countries={places.map((place, index) => ({
               place,
               electionAvailability: elections
-                ? { status: "available", rows: elections[index] }
+                ? { status: "available", ...elections[index] }
                 : { status: "temporarily_unavailable" },
               chambers: chambers ? chambers[index].map(({ body }) => body) : null,
             }))}

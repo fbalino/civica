@@ -338,10 +338,15 @@ const guardedSurfaces = [
   ["src/lib/compare/load-comparison.ts", "getQualifiedElections"],
   ["src/lib/db/queries-legislature.ts", "getCountryElections"],
   // Audit labels are relative to the audit date; every surface that lists
-  // future rows must re-judge them against the render date.
-  ["src/lib/elections/page-model.ts", "splitByElectionDate"],
-  ["src/components/compare/CompareElections.tsx", "splitByElectionDate"],
-  ["src/lib/db/queries-legislature.ts", "splitByElectionDate"],
+  // future rows must re-judge them against the render date. One rule does it,
+  // and every surface reads the votes ahead from that rule alone.
+  ["src/lib/country/elections.ts", "splitByElectionDate"],
+  ["src/lib/db/queries-election-outlook.ts", "electionOutlook"],
+  ["src/app/elections/page.tsx", "getElectionOutlooks"],
+  ["src/app/(reader)/country/[slug]/page.tsx", "getElectionOutlook"],
+  ["src/lib/compare/load-comparison.ts", "getElectionOutlooks"],
+  ["src/lib/db/queries-legislature.ts", "getElectionOutlook"],
+  ["src/lib/home/load.ts", "getElectionOutlooks"],
   ["src/lib/atlas/surface-data-matrix.ts", "ELECTION_CORPUS_AUDIT"],
 ] as const;
 for (const [path, marker] of guardedSurfaces)

@@ -90,7 +90,7 @@ export function createSourceNotes<Publisher extends string, Calculation extends 
         name: source.name ?? disclosure.label,
         edition: source.edition ?? null,
         url: source.url ?? null,
-        readOn: source.retrievedAt ? formatPublicDate(source.retrievedAt, { year: "numeric", month: "short", day: "numeric" }) : null,
+        readOn: source.retrievedAt ? formatPublicDate(source.retrievedAt, { year: "numeric", month: "long", day: "numeric" }) : null,
         disclosure,
       };
       publishers.push(note);

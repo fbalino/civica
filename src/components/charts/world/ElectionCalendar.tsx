@@ -41,6 +41,8 @@ export interface ElectionCalendarProps extends FigureText {
   outside?: "list" | "table";
 }
 
+const BRANCH_NAMES = { executive: "With a vote for the top of the executive", legislative: "Legislature only" } as const;
+
 const start = ({ date }: Contest) => chartDateInterval(date).start;
 const byDate = (a: Contest, b: Contest) =>
   start(a) - start(b) || comparePublicLabels(a.country, b.country) || comparePublicLabels(a.contest, b.contest);
@@ -176,9 +178,11 @@ export function ElectionCalendar({ contests, from, to, marker, outside = "list",
     ...([[false, false], [false, true], [true, false], [true, true]] as const)
       .filter(([month, open]) => drawn.some((each) => each.month === month && each.open === open))
       .map(([month, open]) => keyOf(month, open)),
-    ...[...new Map(drawn.flatMap(({ contest, past }) => (contest.branch && !past ? [[contest.contest, contest] as const] : []))).values()].map(
-      (contest): LegendItem => ({ label: contest.contest, shape: "box", color: colorOf(contest) }),
-    ),
+    ...(["executive", "legislative"] as const).flatMap((branch): LegendItem[] => {
+      const names = new Set(drawn.flatMap(({ contest, past }) => (contest.branch === branch && !past ? [contest.contest] : [])));
+      // Contests that are named after what is elected share a colour, so the key names the branch.
+      return names.size === 0 ? [] : [{ label: names.size === 1 ? [...names][0] : BRANCH_NAMES[branch], shape: "box", color: BRANCH_COLORS[branch] }];
+    }),
     ...(marker && drawn.some(({ past }) => past) ? [{ label: "Past when read", color: CHART_CONTEXT, shape: drawn.every(({ past, open }) => open || !past) ? ("ring" as const) : ("dot" as const) }] : []),
     ...(drawn.some(({ others }) => others.length > 0) ? [{ label: "Another source’s date", shape: "tick" as const, color: CHART_NEUTRAL }] : []),
   ];

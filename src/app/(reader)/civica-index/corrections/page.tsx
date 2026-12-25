@@ -64,7 +64,7 @@ function LogText({ text, lead }: { text: string; lead?: string | null }) {
 }
 
 function formatDate(d: Date | string | null) {
-  return d ? formatPublicDate(d, "short") : "—";
+  return d ? formatPublicDate(d, "long") : "—";
 }
 
 interface PageProps {

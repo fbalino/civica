@@ -215,7 +215,7 @@ export function CompareGovernment({ countries, wikidataReadAt }: { countries: re
       return (
         <>
           {holder.name} <SourceDot source="wikidata" retrievedAt={wikidataReadAt} />
-          {holder.since ? <span className="compare-aside">since {formatPublicDate(holder.since, "short")}</span> : null}
+          {holder.since ? <span className="compare-aside">since {formatPublicDate(holder.since, "long")}</span> : null}
         </>
       );
     });

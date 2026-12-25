@@ -17,11 +17,12 @@ import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
 import { atlasLayerEdition, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
+import { insideSentence } from "@/lib/country/elections";
 import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { calendarDate } from "@/lib/elections/date-status";
-import type { NextVote, YearVote } from "@/lib/elections/next-votes";
+import { dueInWords, type NextVote } from "@/lib/elections/next-votes";
 import { loadHome, type CountryBrief, type HomeData, type HomeState } from "@/lib/home/load";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
@@ -158,7 +159,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
   };
   const compared = example ? notes.cite(...new Set(example.panel.rows.map(({ sourceId }) => exampleNote(sourceId))), "gap") : [];
   const gap = notes.cite("gap");
-  const briefly = briefs.map((brief) => ({ brief, office: notes.cite("leaders"), seats: brief.chamber?.source ? notes.cite(`seats-${brief.chamber.source.id}`) : brief.chamber?.factbook ? notes.cite("cia_factbook") : [], vote: notes.cite(...(brief.nextVote?.sources ?? [])) }));
+  const briefly = briefs.map((brief) => ({ brief, office: notes.cite("leaders"), seats: brief.chamber?.source ? notes.cite(`seats-${brief.chamber.source.id}`) : brief.chamber?.factbook ? notes.cite("cia_factbook") : [], vote: notes.cite(...(brief.nextVote?.sources ?? []).flatMap((source) => (source === "ipu_parline" ? (["terms", "due"] as const) : [source]))) }));
   const governing = notes.cite("leaders", "cia_factbook", "recent");
   const voting = notes.cite("wikidata", "cia_factbook", ...(votes.yearOnly.some(({ source }) => source === "ipu_parline") ? (["terms", "due"] as const) : []));
   const arrived = notes.cite("leaders");
@@ -268,11 +269,11 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           ) : null}
           {unconfirmed.length > 0 ? (
             <p className="home-now__also">
-              Expected this month, as of {formatChartDate(CIA_FACTBOOK_RETRIEVED_AT.slice(0, 7))}, and not confirmed since: {joinWords(unconfirmed.map(({ country, office }) => `${office} in ${country.name}`))}.
+              Expected this month, as of {formatChartDate(CIA_FACTBOOK_RETRIEVED_AT.slice(0, 7))}, and not confirmed since: {joinWords(unconfirmed.map(({ country, votes: what }) => `${insideSentence(what)} in ${country.name}`))}.
             </p>
           ) : null}
           {votes.yearOnly.length > 0 ? (
-            <p className="home-now__also">Due in {votes.until}, with no month on record: {dueByOffice(votes.yearOnly)}.</p>
+            <p className="home-now__also">Due in {votes.until}, with no month on record: {dueInWords(votes.yearOnly)}.</p>
           ) : null}
           <div className="home-source">
             <SourceLine notes={voting} />
@@ -307,10 +308,6 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
   );
 }
 
-/** "A president in Fiji and Latvia; a legislature in Micronesia". */
-const dueByOffice = (votes: readonly YearVote<HomeState>[]) =>
-  [...Map.groupBy(votes, ({ office }) => office)].map(([office, due]) => `a ${office} in ${joinWords(due.map(({ country }) => country.name))}`).join("; ");
-
 function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVote<HomeState>[] }) {
   return (
     <DataTable
@@ -320,10 +317,9 @@ function VoteTable({ caption, votes }: { caption: string; votes: readonly NextVo
       rows={votes}
       rowKey={({ id }) => id}
       columns={[
-        { id: "when", label: "When", cell: ({ date }) => <span className="nowrap">{formatChartDate(date)}</span> },
+        { id: "when", label: "When", cell: ({ when }) => <span className="nowrap">{when}</span> },
         { id: "country", label: "Country", cell: ({ country }) => <Marked country={country} /> },
-        { id: "office", label: "What is decided", cell: ({ office }) => office },
-        { id: "voters", label: "Who votes", cell: ({ voters }) => voters },
+        { id: "votes", label: "What is voted on", cell: ({ votes: what }) => what },
         {
           id: "certainty",
           label: "How sure is the date",
@@ -376,7 +372,7 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
 
   facts.push(
     nextVote
-      ? { label: "Next national vote", value: formatChartDate(nextVote.date), detail: <>{nextVote.office}. {nextVote.certainty}{marks.vote}</> }
+      ? { label: "Next national vote", value: nextVote.when, detail: <>{nextVote.votes}. {nextVote.certainty}{marks.vote}</> }
       : { label: "Next national vote", value: null, detail: "No date on record" },
   );
   return { slug: country.slug, name: country.name, classed: regimeMark(country.regime), facts };

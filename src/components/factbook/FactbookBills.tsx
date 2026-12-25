@@ -198,8 +198,8 @@ export async function FactbookBills({
           {b.summary && summaryIsOf(b) ? <p>{b.summary}</p> : null}
           <p className="bill__record">
             <span>{house} <SourceDot source={b.sourceId} retrievedAt={sourceMap.get(b.sourceId) ?? null} legendScope={legendScope} /></span>
-            {b.introducedDate ? <span>Introduced {formatPublicDate(b.introducedDate, "short")}</span> : null}
-            {b.lastActionDate ? <span>Last action {formatPublicDate(b.lastActionDate, "short")}</span> : null}
+            {b.introducedDate ? <span>Introduced {formatPublicDate(b.introducedDate, "long")}</span> : null}
+            {b.lastActionDate ? <span>Last action {formatPublicDate(b.lastActionDate, "long")}</span> : null}
             {b.sponsorName ? <span>Sponsor: {b.sponsorName}</span> : null}
           </p>
         </div>

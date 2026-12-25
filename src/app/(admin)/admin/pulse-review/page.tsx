@@ -399,7 +399,7 @@ export default async function PulseReviewQueuePage({
                     </Tag>
                     <span className="admin-row-secondary">
                       {formatAge(event.queuedAt, sla.generatedAt)} old · due{" "}
-                      {formatPublicDate(event.dueAt, "short")}
+                      {formatPublicDate(event.dueAt, "long")}
                       {event.exceptionActive ? " · exception active" : ""}
                     </span>
                   </td>

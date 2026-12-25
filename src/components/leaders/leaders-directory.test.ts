@@ -29,7 +29,7 @@ test("the leader's own name stands under the English one, with its language", ()
 test("both offices stand on one line, and a start that differs or is missing is said", () => {
   const [state] = entry({}).offices;
   const text = words([entry({ offices: [state, { ...state, type: "head_of_government", startDate: "2021-03-04" }] })]);
-  assert.match(text, /President of Aland Head of state and of government Jan 2, 2020 Head of government since Mar 4, 2021/);
+  assert.match(text, /President of Aland Head of state and of government January 2, 2020 Head of government since March 4, 2021/);
   assert.match(words([entry({ offices: [state, { ...state, type: "head_of_government", startDate: undefined }] })]), /Start as head of government not on record/);
 });
 
@@ -43,5 +43,5 @@ test("an unknown start is an absence, and an interim title or a shared office is
 
 test("the day of reading stands in a row only where the rows differ", () => {
   assert.doesNotMatch(words([entry({})]), /read Dec/);
-  assert.match(words([entry({}), entry({ key: "t2", sourceRetrievedAt: "2026-11-01T00:00:00.000Z" })]), /Wikidata .*?read Dec 8, 2026.*read Nov 1, 2026/);
+  assert.match(words([entry({}), entry({ key: "t2", sourceRetrievedAt: "2026-11-01T00:00:00.000Z" })]), /Wikidata .*?read December 8, 2026.*read November 1, 2026/);
 });

@@ -81,7 +81,7 @@ export function VoteRows({
         return (
           <li key={id} data-source-dot-group>
             <span className="vote-rows__date">
-              {date ? <time dateTime={date}>{formatPublicDate(date, withYear ? "short" : { month: "short", day: "numeric" })}</time> : "Day not on record"}{" "}
+              {date ? <time dateTime={date}>{formatPublicDate(date, withYear ? "long" : { month: "long", day: "numeric" })}</time> : "Day not on record"}{" "}
               <ElectionSourceDot source={sourceAt(source)} />
             </span>
             <span className="vote-rows__what">

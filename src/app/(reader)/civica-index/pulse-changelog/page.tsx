@@ -18,6 +18,7 @@ import {
   pulseChangelogPageOffset,
   requireBoundedPulseChangelogPage,
 } from "./query";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { Notice } from "@/components/editorial/Notice";
@@ -34,20 +35,6 @@ export const metadata: Metadata = {
     canonical: "https://civicaatlas.org/civica-index/pulse-changelog",
   },
 };
-
-/** Format an event date string as an editorial "3 May 2026" label.
- *  UTC-pinned so the rendered value is deterministic regardless of
- *  server timezone, and never drifts to today's clock date. */
-function formatAsOfDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 export default async function PulseChangelogPage({
   searchParams,
@@ -95,7 +82,7 @@ export default async function PulseChangelogPage({
     return !latest || e.eventDate > latest ? e.eventDate : latest;
   }, null);
   const freshnessNote = mostRecentEventDate
-    ? `The most recent classified event on this page is dated ${formatAsOfDate(mostRecentEventDate)}.`
+    ? `The most recent classified event on this page is dated ${formatPublicDate(mostRecentEventDate, "long")}.`
     : "No classified-event date is available on this page.";
   const reviewCompletenessNote = !reviewSla
     ? "Review-SLA state is unavailable, so daily completeness is not assessable."

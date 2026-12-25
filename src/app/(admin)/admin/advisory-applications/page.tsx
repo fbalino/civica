@@ -172,7 +172,7 @@ export default async function AdvisoryApplicationsQueuePage({
                       </Tag>
                     </td>
                     <td className="num admin-cell-date">
-                      {formatPublicDate(app.createdAt, "short")}
+                      {formatPublicDate(app.createdAt, "long")}
                     </td>
                   </AdminRow>
                 );

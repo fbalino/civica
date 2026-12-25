@@ -57,16 +57,14 @@ function publicDate(value: Date | string): Date {
   return new Date(parts ? `${parts[1]}T${parts[2] ?? "00:00"}Z` : value);
 }
 
-const DAY = { year: "numeric", month: "short", day: "numeric" } as const;
+const DAY = { year: "numeric", month: "long", day: "numeric" } as const;
 
 const PUBLIC_DATE_STYLES = {
-  /** Jul 8, 2026 */
-  short: DAY,
   /** July 8, 2026 */
-  long: { ...DAY, month: "long" },
-  /** Jul 2026 */
-  month: { year: "numeric", month: "short" },
-  /** Jul 8, 2026, 02:05 PM UTC */
+  long: DAY,
+  /** July 2026 */
+  month: { year: "numeric", month: "long" },
+  /** July 8, 2026 at 02:05 PM UTC */
   dateTime: {
     ...DAY,
     hour: "2-digit",

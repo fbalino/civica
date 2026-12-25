@@ -202,7 +202,7 @@ export default async function AtlasCorrectionsQueue({
                       </Tag>
                     </td>
                     <td>
-                      {formatPublicDate(row.submittedAt, "short")}
+                      {formatPublicDate(row.submittedAt, "long")}
                     </td>
                   </AdminRow>
                 );

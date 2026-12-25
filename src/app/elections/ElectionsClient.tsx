@@ -12,9 +12,8 @@ import { Checkbox, Filters, Select } from "@/components/editorial/Field";
 import { EmptyState, Notice, Note } from "@/components/editorial/Notice";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
-import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
-import type { CountryElectionCoverage, ElectionsPageModel, PastElection, UpcomingElection } from "@/lib/elections/page-model";
-import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import type { CountryElectionCoverage, ElectionsPageModel, PastElection } from "@/lib/elections/page-model";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { plural } from "@/lib/text/plural";
 import { ElectionSourceDot, SOURCE_SCOPE, VoteRows } from "@/components/elections/VoteRows";
 
@@ -116,16 +115,9 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
   const mine = <Row extends { country: number }>(rows: readonly Row[]) => rows.filter((row) => countries[row.country].slug === country.slug);
   const votes = mine(past);
   const next = [
-    ...mine(datePassed).map((row) => ({ row, basis: DATE_PASSED_LABEL })),
-    ...mine(termOver).map((row) => ({ row, basis: "Counted from the length of the term, which has run out. No newer vote is on record" })),
-    ...mine(upcoming).map((row) => ({
-      row,
-      basis: row.projected
-        ? "From the length of the term, no source has confirmed it"
-        : row.status === "tentative"
-          ? "Tentative date in the source"
-          : "Date from the source, not verified elsewhere",
-    })),
+    ...mine(datePassed),
+    ...mine(termOver).map((row) => ({ ...row, remark: "counted from the length of the term, which has run out; no newer vote is on record" })),
+    ...mine(upcoming),
   ];
   const nothing = votes.length === 0 && next.length === 0;
   return (
@@ -148,13 +140,13 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
           </Note>
           {next.length > 0 ? (
             <ul className="next-rows">
-              {next.map(({ row, basis }) => (
-                <li key={row.id} data-source-dot-group>
-                  <b>{row.type === "presidential" ? "President" : "Legislature"}</b>
+              {next.map(({ id, votes: what, when, remark, source }) => (
+                <li key={id} data-source-dot-group>
+                  <b>{sentenceCase(when)}</b>
                   <span>
-                    <NextDate row={row} /> <ElectionSourceDot source={row.source === null ? null : sources[row.source]} />
+                    {what} <ElectionSourceDot source={source === null ? null : sources[source]} />
                   </span>
-                  <span>{basis}</span>
+                  <span>{sentenceCase(remark)}</span>
                 </li>
               ))}
             </ul>
@@ -166,9 +158,7 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
   );
 }
 
-const NextDate = ({ row: { projected, date } }: { row: UpcomingElection }) => (
-  <>{!date ? "Day not on record" : projected ? `Est. ${date.slice(0, 4)}` : formatPublicDate(date, "long")}</>
-);
+const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Every past vote, folded by year. The newest year stands open. */
 function PastVotes({ elections: { countries, sources, past } }: { elections: ElectionsPageModel }) {

@@ -394,8 +394,10 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       { file: "src/app/elections/NextVotes.tsx", mustContain: "`Est. ${" },
       { file: "src/app/elections/NextVotes.tsx", mustContain: 'label="About this estimate"' },
-      { file: "src/app/elections/ElectionsClient.tsx", mustContain: "`Est. ${" },
-      { file: "src/components/compare/CompareElections.tsx", mustContain: "`Est. ${" },
+      // The label comes with the date from the rule every page shares.
+      { file: "src/lib/country/elections.ts", mustContain: "`Est. ${" },
+      { file: "src/lib/elections/page-model.ts", mustContain: "when: whenInWords(first)" },
+      { file: "src/components/compare/CompareElections.tsx", mustContain: "whenInWords(first)" },
     ],
     verification: "static",
   },

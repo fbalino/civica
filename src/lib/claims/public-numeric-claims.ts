@@ -1084,13 +1084,6 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "checked election qualification artifact",
     ),
     runtimeClaim(
-      "elections.term-estimates",
-      "src/app/elections/NextVotes.tsx",
-      "/elections/NextVotes.tsx",
-      "For {projected.length + termOver.length} countries Civica holds no date",
-      "term-length projections, those run out included; the section is left out when there are none",
-    ),
-    runtimeClaim(
       "elections.source-rights-coverage",
       "src/app/elections/AboutElections.tsx",
       "/elections/AboutElections.tsx",

@@ -29,7 +29,7 @@ const LEDE = "Articles on governance, political systems, and the architecture of
 /** Articles that keep their picture here. The older ones are a list; their pictures wait inside. */
 const PICTURED = 4;
 
-const when = (post: BlogPost, style: "long" | "short" = "short") => `${formatPublicDate(post.date, style)}, ${readingMinutes(post.content)} min`;
+const when = (post: BlogPost) => `${formatPublicDate(post.date, "long")}, ${readingMinutes(post.content)} min`;
 
 function Entry({ post, lead = false }: { post: BlogPost; lead?: boolean }) {
   const picture = blogPlate(resolvePostCover(post).image);
@@ -41,7 +41,7 @@ function Entry({ post, lead = false }: { post: BlogPost; lead?: boolean }) {
         </h2>
         <p>{post.description}</p>
         <p className="record-entry__when">
-          {post.author}, {when(post, lead ? "long" : "short")}
+          {post.author}, {when(post)}
         </p>
       </div>
       {picture ? <Plate {...picture} priority={lead} sizes={lead ? "(max-width: 959px) 100vw, 56rem" : "(max-width: 640px) 100vw, (max-width: 1360px) 33vw, 28rem"} /> : null}

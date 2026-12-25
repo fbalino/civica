@@ -7,15 +7,15 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
-import { upcomingElectionEvents } from "@/lib/elections/calendar";
-import { calendarDate, DATE_PASSED_LABEL, splitByElectionDate } from "@/lib/elections/date-status";
+import { remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
 import { compareColumns, type CompareRow } from "./CompareColumnHeader";
 
 export type CompareElectionAvailability =
-  /** Qualified elections in date order. */
-  | { status: "available"; rows: readonly QualifiedElection[] }
+  /** Qualified elections in date order, and what is behind and ahead by the rule every page shares. */
+  | { status: "available"; rows: readonly QualifiedElection[]; outlook: CountryElections }
   | { status: "temporarily_unavailable" };
 
 export interface CompareElectionsProps {
@@ -25,28 +25,23 @@ export interface CompareElectionsProps {
     /** Tell which chamber a vote filled. Null while they cannot be read. */
     chambers: readonly StoredChamber[] | null;
   }[];
-  /** Render date (YYYY-MM-DD) that decides which recorded dates have passed. */
-  today?: string;
 }
 
-const dateOf = ({ election: { electionDate } }: QualifiedElection) => (electionDate ? formatPublicDate(electionDate, "short") : "Date not recorded");
+const dateOf = ({ election: { electionDate } }: QualifiedElection) => (electionDate ? formatPublicDate(electionDate, "long") : "Date not recorded");
 const nameOf = ({ election: { electionName } }: QualifiedElection) => electionName ?? "Election";
 
 function EventSource({ audit }: QualifiedElection) {
   return audit.evidence.sourceId ? <SourceDot source={audit.evidence.sourceId} retrievedAt={audit.evidence.retrievedAt} /> : null;
 }
 
-function Future({ row }: { row: QualifiedElection }) {
-  const { audit, election } = row;
-  const [when, basis] =
-    audit.temporalClass === "projection_due"
-      ? [`Est. ${String(election.electionDate).slice(0, 4)}`, "from the length of a term"]
-      : [dateOf(row), audit.sourceEventStatus === "tentative" ? "tentative in the source" : "in the source; the schedule is not confirmed"];
+/** One day ahead or gone by: when, what is voted on, and who says so. */
+function VotingDay({ day }: { day: readonly ElectionLine[] }) {
+  const [first] = day;
   return (
     <div className="compare-event">
-      <b>{when}</b> <EventSource {...row} />
+      <b>{whenInWords(first)}</b> {first.source ? <SourceDot source={first.source} retrievedAt={first.retrievedAt} /> : null}
       <span className="compare-aside">
-        {nameOf(row)}, {basis}
+        {votesInWords(day)}, {remarkOn(first)}
       </span>
     </div>
   );
@@ -98,25 +93,17 @@ const absenceOf = (kind: ContestKind, { hasUpper }: { hasUpper: boolean }) =>
   kind === "upper" && !hasUpper ? "It has no upper chamber on record." : "No result is compiled.";
 
 /** When each country votes next, and how its last votes ended, contest beside contest. */
-export function CompareElections({
-  countries,
-  today = calendarDate(new Date()),
-}: CompareElectionsProps) {
+export function CompareElections({ countries }: CompareElectionsProps) {
   if (countries.length === 0) return null;
   const votes = countries.map(({ place, electionAvailability, chambers }) => {
     if (electionAvailability.status === "temporarily_unavailable") return { place, unavailable: true as const };
-    const { rows } = electionAvailability;
-    const { ahead, passed } = splitByElectionDate(
-      upcomingElectionEvents(rows),
-      ({ election, audit }) => ({ electionDate: election.electionDate, temporalClass: audit.temporalClass }),
-      today,
-    );
+    const { rows, outlook } = electionAvailability;
     const historical = rows.filter(({ audit }) => audit.temporalClass === "historical");
     return {
       place,
       unavailable: false as const,
-      ahead: ahead.slice(0, 2),
-      passed,
+      ahead: votingDays(outlook.ahead).slice(0, 2),
+      passed: votingDays(outlook.passed),
       historical,
       latest: latestContests(rows, chambers ?? []),
       hasUpper: chambers === null || chambers.some(({ chamberType }) => chamberType?.toLowerCase() === "upper"),
@@ -140,19 +127,14 @@ export function CompareElections({
         rows={[
           row("next", "Next vote", ({ ahead }) =>
             ahead.length > 0
-              ? ahead.map((event) => <Future key={event.election.id} row={event} />)
+              ? ahead.map((day) => <VotingDay key={day[0].id} day={day} />)
               : <span className="compare-absent">No date and no estimate.</span>,
           ),
           ...(known.some(({ passed }) => passed.length > 0)
             ? [
                 row("passed", DATE_PASSED_LABEL, ({ passed }) =>
                   passed.length > 0
-                    ? passed.map((event) => (
-                        <div key={event.election.id} className="compare-event">
-                          <b>{dateOf(event)}</b> <EventSource {...event} />
-                          <span className="compare-aside">{nameOf(event)}</span>
-                        </div>
-                      ))
+                    ? passed.map((day) => <VotingDay key={day[0].id} day={day} />)
                     : <span className="compare-absent">None.</span>,
                 ),
               ]

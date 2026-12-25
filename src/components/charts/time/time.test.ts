@@ -301,7 +301,7 @@ test("the furthest sample keeps its sign, and ties go to the earliest day", () =
 });
 
 const trajectory = (rows: { id: string; label: string; samples: { day: number; value: number | null }[] }[]) =>
-  drawingOf(render(h(EventTrajectories, { ...frame, title: "After the event", event: "Vote, Feb 1, 2021", range: [-10, 10], band: { within: 1, label: "Within 1 of zero" }, rows })));
+  drawingOf(render(h(EventTrajectories, { ...frame, title: "After the event", event: "Vote, February 1, 2021", range: [-10, 10], band: { within: 1, label: "Within 1 of zero" }, rows })));
 
 test("a trajectory passes through its samples, marks each of them and stops at an empty one", () => {
   const html = trajectory([{ id: "a", label: "First", samples: [{ day: 0, value: 0 }, { day: 10, value: 5 }, { day: 20, value: null }, { day: 30, value: -10 }, { day: 40, value: 0 }] }]);
@@ -313,7 +313,7 @@ test("a trajectory passes through its samples, marks each of them and stops at a
 
 test("one sample is a sample, and the event is named on the first panel that has any", () => {
   const html = trajectory([{ id: "a", label: "First", samples: [] }, { id: "b", label: "Second", samples: [{ day: 5, value: 2 }] }]);
-  assert.match(textOf(html), /Second .*Vote, Feb 1, 2021/);
+  assert.match(textOf(html), /Second .*Vote, February 1, 2021/);
   assert.match(textOf(html), /\+2\.0/);
   assert.doesNotMatch(textOf(html), /No samples are kept for this event/);
 });
@@ -323,7 +323,7 @@ test("trajectories name the event, the furthest value of each measure and the me
     h(EventTrajectories, {
       ...frame,
       title: "After the event",
-      event: "Vote, Feb 1, 2021",
+      event: "Vote, February 1, 2021",
       range: [-15, 10],
       band: { within: 1, label: "Within 1 of zero, below the first step" },
       rows: [
@@ -333,7 +333,7 @@ test("trajectories name the event, the furthest value of each measure and the me
     }),
   );
   const text = textOf(drawingOf(html));
-  for (const words of ["Vote, Feb 1, 2021", "day +30", "Within 1 of zero, below the first step", "No samples are kept for Second. That does not mean no effect."]) assert.ok(text.includes(words), words);
+  for (const words of ["Vote, February 1, 2021", "day +30", "Within 1 of zero, below the first step", "No samples are kept for Second. That does not mean no effect."]) assert.ok(text.includes(words), words);
   assert.match(html, /<th scope="row">Day −30<\/th><td data-numeric="">0\.0<\/td><td data-numeric="">No sample<\/td>/);
 });
 
@@ -398,7 +398,7 @@ for (const [name, form] of [["timeline", TenureTimeline], ["overview", TenureOve
     const html = render(h(form, { ...frame, title: "Time in office", people, asOf: AS_OF }));
     const drawing = drawingOf(html);
     assert.match(textOf(drawing), /No start date on record Undated Person, Speaker/);
-    assert.match(textOf(drawing), /Takes office later Future Person, Jan 15, 2027/);
+    assert.match(textOf(drawing), /Takes office later Future Person, January 15, 2027/);
     assert.doesNotMatch(drawing, /data-mark="[uf]"/);
     for (const id of ["o", "y", "n"]) assert.match(drawing, new RegExp(`data-mark="${id}"`));
     assert.match(html, /<th scope="row">Undated Person<\/th>.*?Start date not recorded.*?Not known/);

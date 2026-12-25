@@ -1329,8 +1329,8 @@
           "file": "src/lib/db/queries-legislature.ts"
         },
         {
-          "symbol": "getCountryElections",
-          "file": "src/lib/db/queries-elections.ts"
+          "symbol": "getElectionOutlook",
+          "file": "src/lib/db/queries-election-outlook.ts"
         },
         {
           "symbol": "getIndicatorHistoryForCountry",
@@ -1534,6 +1534,10 @@
         {
           "symbol": "getQualifiedElections",
           "file": "src/lib/db/queries-elections.ts"
+        },
+        {
+          "symbol": "getElectionOutlooks",
+          "file": "src/lib/db/queries-election-outlook.ts"
         },
         {
           "symbol": "getInternationalMemberships",
@@ -1770,6 +1774,10 @@
           "file": "src/lib/db/queries-elections.ts"
         },
         {
+          "symbol": "getElectionOutlooks",
+          "file": "src/lib/db/queries-election-outlook.ts"
+        },
+        {
           "symbol": "ELECTION_CORPUS_AUDIT",
           "file": "src/lib/elections/corpus-audit-runtime.ts"
         },
@@ -1904,6 +1912,10 @@
         {
           "symbol": "getQualifiedElections",
           "file": "src/lib/db/queries-elections.ts"
+        },
+        {
+          "symbol": "getElectionOutlooks",
+          "file": "src/lib/db/queries-election-outlook.ts"
         },
         {
           "symbol": "getFactbookGovernmentTexts",
@@ -2267,5 +2279,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "f2706ca02da4707bd9430a8d50aac7e9c16d3d4f122bcd4c1c4f0f3732535a00"
+  "semanticSha256": "f4903697d9b5066965e7179a2f18ae5b6e7205728a7c79aca8ddc75a10e8c9c7"
 }

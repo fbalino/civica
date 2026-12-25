@@ -92,7 +92,7 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
       </PageHeader>
       <div className="page politics">
         <StatPairs>
-          <StatPair label={Capital} value={memberCount} note={complete ? `on ${formatPublicDate(source.retrievedAt, "short")}` : undefined} />
+          <StatPair label={Capital} value={memberCount} note={complete ? `on ${formatPublicDate(source.retrievedAt, "long")}` : undefined} />
           <StatPair label="Founded" value={foundedYear} />
           {seat ? <StatPair label="Headquarters" value={<Link href={`/country/${seat.slug}`}>{seat.name}</Link>} /> : null}
           <StatPair label="Kind" value={ORG_KIND[type]} />

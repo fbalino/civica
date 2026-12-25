@@ -213,15 +213,15 @@ test("a day is a dot, a month is a bar as long as the month, a year is never dra
 
 test("a contest outside the calendar is listed with its date, not dropped", () => {
   const html = text(calendar([contest("Aland", "2028-05-07"), contest("Borduria", "2032-11-02")]));
-  assert.match(html, /Outside the calendar 2032, 1 contest Borduria legislative, Nov 2(?!, 2032)/);
+  assert.match(html, /Outside the calendar 2032, 1 contest Borduria legislative, November 2(?!, 2032)/);
 });
 
 test("sources that disagree are named with their dates", () => {
   const html = calendar([contest("Aland", "2028-05-07", { elsewhere: [{ date: "2028-06-04", source: "A second publisher" }] })]);
-  assert.match(text(html), /Sources disagree on one date Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: Jun 4, 2028\./);
+  assert.match(text(html), /Sources disagree on one date Aland, legislative: drawn at May 7, 2028 \(Tentative source date\)\. A second publisher: June 4, 2028\./);
   // June 4 is 155 of 366 days along; the middle of that day is drawn.
   assert.match(html, /<line class="world-other-date"[^>]* x1="42\.49%"/);
-  assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: Jun 4, 2028/);
+  assert.match(tableOf(html), /Aland Legislative May 7, 2028 Tentative source date\. A second publisher: June 4, 2028/);
 });
 
 test("sources that agree are named, and nothing says they disagree", () => {
@@ -235,13 +235,13 @@ test("a contest with a branch takes its colour, and a past one stays pale", () =
   const html = calendar([contest("Aland", "2028-05-07", { branch: "legislative" }), contest("Borduria", "2028-06-07", { branch: "executive", contest: "Presidential" })]);
   assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-leg\)/);
   assert.match(html, /<circle[^>]*--chart-mark:var\(--branch-exec\)/);
-  assert.match(text(html), /Day on record Legislative Presidential/);
+  assert.match(text(html), /Day on record Presidential Legislative/);
 });
 
 test("a tentative date is an open mark, a past one is pale, and the key says both", () => {
   const html = render(h(ElectionCalendar, {
     title: "Elections", description: "Next.", source: "S.", from: "2027", to: "2029",
-    marker: { date: "2028-01-01", label: "Read on Jan 1, 2028" },
+    marker: { date: "2028-01-01", label: "Read on January 1, 2028" },
     contests: [contest("Past", "2027-05-07"), contest("Open", "2028-05-07", { tentative: true }), contest("Month", "2028-06", { tentative: true })],
   }));
   assert.match(html, /<circle class="chart-dot" [^>]*--chart-mark:var\(--mark-soft\)/);
@@ -249,5 +249,5 @@ test("a tentative date is an open mark, a past one is pale, and the key says bot
   assert.match(html, /<rect class="chart-bar chart-bar--outline"/);
   assert.match(text(html), /Day on record Day on record, tentative Month on record, tentative Past when read/);
   // The marker stands at the start of its own year.
-  assert.match(html, /style="left:0%"[^>]*>Read on Jan 1, 2028<|data-edge="start"[^>]*>Read on Jan 1, 2028</);
+  assert.match(html, /style="left:0%"[^>]*>Read on January 1, 2028<|data-edge="start"[^>]*>Read on January 1, 2028</);
 });

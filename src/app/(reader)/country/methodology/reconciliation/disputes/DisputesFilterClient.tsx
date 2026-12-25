@@ -58,7 +58,7 @@ function formatDate(iso: string | null): string {
   if (!iso) return "Not recorded";
   return formatPublicDate(iso, {
     year: "numeric",
-    month: "short",
+    month: "long",
     day: "numeric",
   });
 }
@@ -66,7 +66,7 @@ function formatDate(iso: string | null): string {
 function formatDateTime(iso: string): string {
   return formatPublicDate(iso, {
     year: "numeric",
-    month: "short",
+    month: "long",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",

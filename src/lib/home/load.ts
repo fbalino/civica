@@ -1,20 +1,19 @@
 import leaderRelease from "../../../data/leaders-directory-release.v1.json";
-import { chartDateInterval } from "@/lib/charts/dates";
 import type { Chamber } from "@/components/charts/power/chamber";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { loadAtlasLayerData } from "@/lib/atlas/load-atlas-data";
 import type { AtlasLayerData } from "@/lib/atlas/types";
-import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { getChamberCompositions } from "@/lib/db/queries-chamber-composition";
+import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
-import { readFactbookSeats, readFactbookVotes, type FactbookVoteText } from "@/lib/elections/factbook-votes";
 import { nextVotes, type NextVote, type YearVote } from "@/lib/elections/next-votes";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { buildFactSourcePanel } from "@/lib/factbook/reconcile/fact-panel-model";
 import { readerName } from "@/lib/jurisdictions/reader-names";
+import { readFactbookSeats } from "@/lib/leaders/factbook-fields";
 import { getWorldLeadersDirectory } from "@/lib/leaders/query";
 import { governmentStarts, newInOffice, officeRecords, topOffices, type GovernmentStarts, type NewInOffice, type OfficeRecord, type TopOffice } from "./officeholders";
 
@@ -61,14 +60,14 @@ export interface HomeData {
   termsReadAt: string | null;
 }
 
-async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], votes: readonly NextVote<HomeState>[], [single, lower]: FactbookVoteText["chambers"]): Promise<CountryBrief> {
+async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], nextVote: NextVote<HomeState> | null, factbookSeats: string | null): Promise<CountryBrief> {
   const [bodies, compositions] = await Promise.all([getLegislativeBodies(country.id), getChamberCompositions(country.id)]);
   const body = bodies.find(({ chamberType }) => chamberType === "lower") ?? (bodies.length === 1 ? bodies[0] : undefined);
   const composition = body && compositions.get(body.id);
   return {
     country,
     offices: topOffices(leaders, country.id),
-    nextVote: votes.find((vote) => vote.country.id === country.id) ?? null,
+    nextVote,
     chamber:
       body && composition && composition.totalSeats > 0
         ? {
@@ -83,7 +82,7 @@ async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], vot
               composition.status !== "not_recorded" && composition.sourceRow?.sourceId
                 ? { id: composition.sourceRow.sourceId, retrievedAt: composition.sourceRow.sourceRetrievedAt?.toISOString() ?? null }
                 : null,
-            factbook: readFactbookSeats(lower?.seats ?? single?.seats ?? null),
+            factbook: readFactbookSeats(factbookSeats),
           }
         : null,
   };
@@ -107,13 +106,7 @@ export async function loadHome(today: string): Promise<HomeData> {
   const byId = new Map(states.map((state) => [state.id, state]));
   const bySlug = new Map(states.map((state) => [state.slug, state]));
 
-  const votes = nextVotes({
-    countries: states,
-    factbook: new Map([...factbookTexts].map(([id, text]) => [id, readFactbookVotes(text)])),
-    elections,
-    factbookEdition: CIA_FACTBOOK_RETRIEVED_AT,
-    today,
-  });
+  const votes = nextVotes(states, await getElectionOutlooks({ rows: elections, today }), today);
   const leaders = officeRecords(leaderRows.map((row) => ({ ...row, jurisdictionName: readerName(row.jurisdictionSlug, row.jurisdictionName) })), factbookTexts);
   const until = Number(today.slice(0, 4)) + 1;
 
@@ -125,12 +118,12 @@ export async function loadHome(today: string): Promise<HomeData> {
     states,
     layers: layerData.sources,
     example: exampleCountry && panel && panel.rows.length > 1 ? { country: exampleCountry, panel } : null,
-    briefs: await Promise.all(BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []).map((country) => briefOf(country, leaders, votes.dated, factbookTexts.get(country.id)?.chambers ?? []))),
+    briefs: await Promise.all(BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []).map((country) => briefOf(country, leaders, votes.next.get(country.id) ?? null, factbookTexts.get(country.id)?.seats ?? null))),
     governments: governmentStarts(leaders),
     newInOffice: newInOffice(leaders, { today, count: 8 }).map((entry) => ({ ...entry, regime: byId.get(entry.country.id)?.regime ?? null })),
     leadersReadAt: leaderRows.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1)?.slice(0, 10) ?? today,
     votes: {
-      dated: votes.dated.filter(({ date }) => new Date(chartDateInterval(date).start).getUTCFullYear() <= until),
+      dated: votes.dated.filter(({ year }) => year <= until),
       yearOnly: votes.yearOnly.filter(({ year }) => year === until),
       until,
     },

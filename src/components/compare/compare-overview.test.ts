@@ -88,7 +88,7 @@ test("the form of government keeps the CIA as its source, and an unnamed officeh
   const rows = rowsOf(markup);
   assert.deepEqual(rows.get("Form of government"), ["Federal parliamentary republic"]);
   assert.match(markup, /Source: CIA World Factbook/);
-  assert.deepEqual(rows.get("Head of state"), ["Ana Example since Mar 1, 2024"]);
+  assert.deepEqual(rows.get("Head of state"), ["Ana Example since March 1, 2024"]);
   assert.deepEqual(rows.get("Head of government"), ["No value recorded"]);
   // Civica's reconstructed class is not shown.
   assert.doesNotMatch(markup, /Taxonomy|Regime type/);

@@ -1228,10 +1228,7 @@ export default async function ReconciliationMethodologyPage() {
             </code>
           </strong>
           , cut on{" "}
-          {new Date(reconciliation.firstVintageCutDate).toLocaleDateString(
-            "en-GB",
-            { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
-          )}. It preserves canonical values, but predates complete candidate-set
+          {formatPublicDate(reconciliation.firstVintageCutDate, "long")}. It preserves canonical values, but predates complete candidate-set
           retention and is marked <code>canonical_only_legacy</code> in API and
           export metadata. It cannot support a full historical resolver replay.
           The first complete-candidate cut is{" "}

@@ -159,7 +159,7 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
                       </Tag>
                     </td>
                     <td className="num admin-cell-date">
-                      {formatPublicDate(msg.createdAt, "short")}
+                      {formatPublicDate(msg.createdAt, "long")}
                     </td>
                   </AdminRow>
                 );

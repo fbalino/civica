@@ -1,7 +1,8 @@
+import type { ElectionOutlook } from "@/lib/db/queries-election-outlook";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
-import { upcomingElectionEvents } from "./calendar";
-import { hasElectionDatePassed, splitByElectionDate } from "./date-status";
+import { isUnconfirmed, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
+import { hasElectionDatePassed } from "./date-status";
 import {
   ELECTION_CORPUS_AUDIT,
   getElectionProjectionDisplayGroupCount,
@@ -15,9 +16,9 @@ import {
 export interface ElectionsPageModel {
   countries: ElectionCountry[];
   sources: ElectionSource[];
-  /** Dates still ahead of the day the page was rendered. */
+  /** Every voting day still ahead, the earliest first. */
   upcoming: UpcomingElection[];
-  /** Source dates that have gone by without a recorded result. */
+  /** Days a source gave that have gone by without a recorded result. */
   datePassed: UpcomingElection[];
   /** Term-length estimates that have gone by: the term is over and no newer vote is on record. */
   termOver: UpcomingElection[];
@@ -40,16 +41,31 @@ interface ElectionItem {
   id: string;
   /** Index into `countries`. */
   country: number;
-  type: string | null;
-  date: string | null;
   /** Index into `sources`. */
   source: number | null;
 }
 
+/** What a country votes on in one day, by the rule every page shares (`electionOutlook`). */
 export interface UpcomingElection extends ElectionItem {
-  /** A Civica term-length projection rather than a source date. */
-  projected: boolean;
-  status: string;
+  /** "Presidential and Senate elections". */
+  votes: string;
+  /** No more exact than the record: "2027-08-10", "2027-08" or "2027". */
+  date: string;
+  /** The date in words, with "by" or "Est." where it belongs. */
+  when: string;
+  /** Who says so, and how firmly. */
+  remark: string;
+  branch: "executive" | "legislative";
+  /** A Civica estimate from the length of a term rather than a source date. */
+  projected?: true;
+  /** Another source's date for the same vote. */
+  also?: string;
+  /** The word before the date is part of it: "by January 2028" is no date in January. */
+  loose?: true;
+  /** Expected this month by an edition that is months old. */
+  unconfirmed?: true;
+  /** Not a state's own vote. */
+  territory?: true;
 }
 
 /** One party's seats. The stored percentages are shares of these seats, never of votes, so they stay out. */
@@ -72,6 +88,8 @@ export interface ChamberContest {
 
 /** What a vote has no record of is left out, so that hundreds of rows do not each send a list of nulls. */
 export interface PastElection extends ElectionItem {
+  type: string | null;
+  date: string | null;
   turnout?: { percent: number; source: number | null };
   /** The chambers a legislative vote filled, the lower or only one first. None for a president. */
   contests?: ChamberContest[];
@@ -125,17 +143,17 @@ function chamberOf({ election }: ElectionInput): string | undefined {
 
 /** Upper or lower, from the code IPU Parline gives the chamber: "BS-UC01". A single chamber counts as lower there. */
 const chamberCode = ({ audit }: ElectionInput) => /-(LC|UC)\d+/.exec(audit.jurisdictionIdentity?.sourceRecordId ?? "")?.[1];
-/** The chamber's own id, which a past contest and the estimate of the next one share. */
+/** The chamber's own id, which its contests share. */
 const bodyOf = ({ audit }: ElectionInput) => audit.chamberContestKey?.split("|").at(-1);
 
 /**
- * Build the page model from qualified elections in date order. The audit labels
- * dates relative to its own day; readers need them relative to `today`
- * (YYYY-MM-DD), and the nightly rebuild keeps that split current.
+ * Build the page model: the past from qualified elections in date order, and
+ * what is behind and ahead without a result from `getElectionOutlooks`, read
+ * for `today` (YYYY-MM-DD). The nightly rebuild keeps that split current.
  */
 export function buildElectionsPageModel(
   rows: readonly ElectionInput[],
-  today: string,
+  { outlooks, today }: { outlooks: readonly ElectionOutlook[]; today: string },
 ): ElectionsPageModel {
   const countries = indexTable<ElectionCountry>((country) => country.slug);
   const sources = indexTable<ElectionSource>(
@@ -150,7 +168,7 @@ export function buildElectionsPageModel(
           retrievedAt: evidence.retrievedAt,
         })
       : null;
-  const item = (row: ElectionInput): ElectionItem => ({
+  const item = (row: ElectionInput): ElectionItem & Pick<PastElection, "type" | "date"> => ({
     id: row.election.id,
     country: countries.index({
       slug: row.jurisdiction.slug,
@@ -181,28 +199,32 @@ export function buildElectionsPageModel(
   const isOwnDay = (row: ElectionInput) =>
     chamberCode(row) === "UC" && !lowerVotes.has(`${row.jurisdiction.slug} ${row.election.electionDate}`);
 
-  // One estimate stands for a country. It is the lower or only chamber's
-  // wherever there is one: an upper chamber often has a term of its own, and
-  // is not what readers mean by the next election. Two chambers due on one day
-  // are one estimate already, under whichever row the audit made primary.
   const upperBodies = new Set(historical.filter((row) => chamberCode(row) === "UC").map(bodyOf));
-  const isProjection = (row: ElectionInput) => row.audit.temporalClass === "projection_due";
   const isUpper = (row: ElectionInput) => upperBodies.has(bodyOf(row));
-  const lowerEstimates = new Set(rows.filter((row) => isProjection(row) && !isUpper(row) && row.audit.primaryRowId === row.election.id).map((row) => row.jurisdiction.slug));
 
-  const future = splitByElectionDate(
-    upcomingElectionEvents(rows.filter((row) => !(isProjection(row) && isUpper(row) && lowerEstimates.has(row.jurisdiction.slug)))),
-    (row) => ({
-      electionDate: row.election.electionDate,
-      temporalClass: row.audit.temporalClass,
-    }),
-    today,
-  );
-  const dated = (row: ElectionInput): UpcomingElection => ({
-    ...item(row),
-    projected: row.audit.temporalClass === "projection_due",
-    status: row.audit.sourceEventStatus,
-  });
+  const day = ({ slug, name, iso2, continent, isState }: ElectionOutlook["place"], lines: readonly ElectionLine[]): UpcomingElection => {
+    const [first] = lines;
+    return {
+      id: `${slug} ${first.state} ${first.date}`,
+      country: countries.index({ slug, name, iso2, continent }),
+      source: sourceIndex({ sourceId: first.source, retrievedAt: first.retrievedAt }),
+      votes: votesInWords(lines),
+      date: first.date,
+      when: whenInWords(first),
+      remark: remarkOn(first) ?? "",
+      branch: lines.some(({ office }) => office === "executive") ? "executive" : "legislative",
+      ...(first.state === "estimate" ? { projected: true } : null),
+      ...(first.also ? { also: first.also.date } : null),
+      ...(first.about ? { loose: true } : null),
+      ...(isUnconfirmed(first, today) ? { unconfirmed: true } : null),
+      ...(isState ? null : { territory: true }),
+    };
+  };
+  const everywhere = (pick: (outlook: CountryElections) => readonly (readonly ElectionLine[])[]) =>
+    outlooks
+      .flatMap((outlook) => pick(outlook).map((lines) => day(outlook.place, lines)))
+      // A month comes after the days of that month: it may be any of them. So does a year.
+      .sort((a, b) => a.date.padEnd(10, "~").localeCompare(b.date.padEnd(10, "~")) || countries.values[a.country].name.localeCompare(countries.values[b.country].name, "en"));
 
   const contest = (row: ElectionInput): ChamberContest => ({
     id: row.election.id,
@@ -213,14 +235,10 @@ export function buildElectionsPageModel(
         : undefined,
     results: resultRows(row),
   });
-  // Only the year of an estimate is ever printed. Once the counted day is
-  // behind, "due in 2026" would point at a date that has gone by.
-  const isOver = (row: ElectionInput) => isProjection(row) && row.election.electionDate !== null && row.election.electionDate < today;
-
   return {
-    upcoming: future.ahead.filter((row) => !isOver(row)).map(dated),
-    datePassed: future.passed.map(dated),
-    termOver: [...future.lapsedEstimates, ...future.ahead.filter(isOver)].map(dated),
+    upcoming: everywhere(({ ahead }) => votingDays(ahead)),
+    datePassed: everywhere(({ passed }) => votingDays(passed)),
+    termOver: everywhere(({ termOver }) => termOver.map((line) => [line])),
     past: historical
       .filter((row) => row.audit.primaryRowId === row.election.id)
       .map((row) => ({

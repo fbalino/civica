@@ -60,10 +60,10 @@ function Since({ since, offices }: { since: string; offices: readonly LeaderEntr
   const others = offices.filter(({ startDate }) => startDate !== since);
   return (
     <>
-      {formatPublicDate(since, "short")}
+      {formatPublicDate(since, "long")}
       {others.map(({ type, startDate }) => (
         <span key={type} className="data-table__meta">
-          {startDate ? `${ROLE[type]} since ${formatPublicDate(startDate, "short")}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
+          {startDate ? `${ROLE[type]} since ${formatPublicDate(startDate, "long")}` : `Start as ${ROLE[type].toLowerCase()} not on record`}
         </span>
       ))}
     </>
@@ -102,7 +102,7 @@ const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
     cell: ({ sourceId, sourceUrl, sourceRetrievedAt, personId }) => (
       <>
         <a href={sourceUrl}>Wikidata</a> <SourceDot source={sourceId} retrievedAt={sourceRetrievedAt} legendScope={SOURCE_SCOPE} /> <a href={`/api/citations/person/${personId}`}>cite</a>
-        {oneReading ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "short")}</span>}
+        {oneReading ? null : <span className="data-table__meta">read {formatPublicDate(sourceRetrievedAt, "long")}</span>}
       </>
     ),
   },

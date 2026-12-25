@@ -183,7 +183,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             <Tag>Auto-resolve eligible</Tag>
           ) : null}
           <span className="admin-meta-sep">·</span>
-          <span>Created {formatPublicDate(dispute.createdAt, "short")}</span>
+          <span>Created {formatPublicDate(dispute.createdAt, "long")}</span>
           {dispute.proposedAction ? (
             <span>· Proposed: {dispute.proposedAction}</span>
           ) : null}
@@ -216,7 +216,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             {dispute.reviewerId ? (
               <p className="admin-prose admin-prose-muted">
                 — {dispute.reviewerId}
-                {dispute.resolvedAt ? ` · ${formatPublicDate(dispute.resolvedAt, "short")}` : ""}
+                {dispute.resolvedAt ? ` · ${formatPublicDate(dispute.resolvedAt, "long")}` : ""}
               </p>
             ) : null}
           </div>
@@ -246,7 +246,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
               <strong>
                 {STATUS_LABELS[dispute.status] ?? dispute.status}
               </strong>
-              {dispute.resolvedAt ? ` · ${formatPublicDate(dispute.resolvedAt, "short")}` : ""}
+              {dispute.resolvedAt ? ` · ${formatPublicDate(dispute.resolvedAt, "long")}` : ""}
               {dispute.reviewerId ? ` · by ${dispute.reviewerId}` : ""}
             </p>
             {dispute.resolutionAction ? (

@@ -457,7 +457,7 @@ export default async function DataDisputesQueuePage({
                       )}
                     </td>
                     <td className="num admin-cell-date">
-                      {formatPublicDate(lead.createdAt, "short")}
+                      {formatPublicDate(lead.createdAt, "long")}
                     </td>
                   </AdminRow>
                 );

@@ -89,9 +89,9 @@ export default async function AdvisoryApplicationDetailPage({
           </Tag>
           <Tag>{app.expertiseArea}</Tag>
           <span className="admin-meta-sep">·</span>
-          <span>Received {formatPublicDate(app.createdAt, "short")}</span>
+          <span>Received {formatPublicDate(app.createdAt, "long")}</span>
           <span className="admin-meta-sep">·</span>
-          <span>Delete by {formatPublicDate(advisoryApplicationRetentionDeadline(new Date(app.createdAt)), "short")}</span>
+          <span>Delete by {formatPublicDate(advisoryApplicationRetentionDeadline(new Date(app.createdAt)), "long")}</span>
         </p>
       </header>
 
