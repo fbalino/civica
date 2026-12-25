@@ -19,6 +19,7 @@ import {
   indicatorHistoryCatalogEntry,
 } from "@/lib/indicators/history-catalog";
 import { sourceLabel } from "@/lib/data/sources";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 export const revalidate = 0;
 
@@ -95,6 +96,7 @@ export default async function GovernanceChangePage({
     );
   } catch {
     // The page distinguishes source-data unavailability from zero coverage.
+    await reportDegradedRead("governance-change");
   }
   const years = dataset?.years ?? [];
   const latestYear = years.at(-1);

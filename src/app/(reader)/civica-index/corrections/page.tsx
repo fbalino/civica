@@ -9,6 +9,7 @@ import { Banner } from "@/components/editorial/Banner";
 import { Chip, type ChipVariant } from "@/components/editorial/Pill";
 import { disputeSla } from "@/lib/content/site-state";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 export const revalidate = 0;
 
@@ -117,7 +118,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
       countryName: r.countryId ? (countryMap.get(r.countryId) ?? null) : null,
     }));
   } catch {
-    // DB unavailable
+    await reportDegradedRead("civica-index/corrections");
   }
 
   const totalPages = Math.ceil(totalCount / perPage);

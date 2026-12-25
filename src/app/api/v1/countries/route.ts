@@ -52,6 +52,7 @@ import {
 import { type JurisdictionStatusType } from "@/lib/jurisdictions/status-taxonomy";
 import { buildJurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { parseQueryContract } from "@/lib/api/request-contract";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 /**
  * Resolver-canonical display facts the list serves. Mirrors the
@@ -147,7 +148,8 @@ async function resolveListDisplayFacts(
       Object.values(LIST_FACT_FIELDS),
     );
   } catch {
-    /* resolver unavailable — fall back to cache values below */
+    // Resolver unavailable: fall back to the cache values below.
+    await reportDegradedRead("api/v1/countries.resolver");
   }
 
   // One clock boundary for the full page. Cached values are eligible only

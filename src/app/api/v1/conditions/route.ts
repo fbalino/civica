@@ -8,6 +8,7 @@ import {
 import { shapeConditionsReleaseResponse } from "@/lib/api/contract/shapes";
 import { parseQueryContract } from "@/lib/api/request-contract";
 import { getConditionsPublicRelease } from "@/lib/db/queries";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 /**
  * GET /api/v1/conditions
@@ -34,6 +35,7 @@ export async function GET(request: Request) {
     }
     return apiResponse(shapeConditionsReleaseResponse(release));
   } catch {
+    await reportDegradedRead("api/v1/conditions");
     return apiError("Conditions release is temporarily unavailable", 503);
   }
 }

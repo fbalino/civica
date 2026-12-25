@@ -3,6 +3,7 @@ import { ConditionsReleaseExplorer } from "@/components/conditions/ConditionsRel
 import { getConditionsPublicRelease } from "@/lib/db/queries";
 import { withOg } from "@/lib/og";
 import { ResearchArtifactPolicyLinks } from "@/components/policy/ResearchArtifactPolicyLinks";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 export const revalidate = 0;
 
@@ -37,6 +38,7 @@ export default async function CivicaConditionsPage({
         : undefined;
     }
   } catch {
+    await reportDegradedRead("civica-conditions");
     unavailableReason = "The versioned Conditions release is not available yet.";
   }
 
