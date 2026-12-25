@@ -9,7 +9,7 @@ import { Disclosure } from "@/components/editorial/Disclosure";
 import { DataTable } from "@/components/editorial/DataTable";
 import { PageHeader } from "@/components/PageHeader";
 import { disputeSla } from "@/lib/content/site-state";
-import { formatPublicDate } from "@/lib/i18n/presentation";
+import { formatPublicDate, withWrittenDates } from "@/lib/i18n/presentation";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { EmptyState } from "@/components/editorial/Notice";
@@ -45,7 +45,8 @@ const STATUS_META: Record<string, { label: string; variant: TagTone }> = {
 };
 
 /** A log entry in full: its first words stand, and the rest opens in place. */
-function LogText({ text, lead }: { text: string; lead?: string | null }) {
+function LogText({ text: stored, lead }: { text: string; lead?: string | null }) {
+  const text = withWrittenDates(stored);
   const cut = text.length > 220 ? text.lastIndexOf(" ", 200) : -1;
   return (
     <>

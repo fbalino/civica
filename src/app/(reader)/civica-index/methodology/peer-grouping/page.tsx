@@ -54,7 +54,7 @@ export default function PeerGroupingMethodologyPage() {
       }}
       facts={[
         <>Methodology {peerGrouping.version}</>,
-        <>Version date {peerGrouping.adoptedAt}</>,
+        <>Version date {peerGrouping.adoptedOn}</>,
         reviewStatusLabel,
       ]}
       items={SECTIONS}

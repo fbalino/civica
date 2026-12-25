@@ -196,7 +196,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
         >
           <h1 id="home-title" className="page-header__title">How every country is governed</h1>
           <p className="home-atlas__lede">
-            One tile is one sovereign state, whatever its size. The colour is the
+            One tile is one sovereign state, whatever its size. The color is the
             class <span className="nowrap">V-Dem</span> gave its regime for{" "}
             {regimeYearWords(layers.regime)}.
             <SourceMark notes={opening.regime} /> World Bank income groups are one
@@ -230,7 +230,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           <CountryBriefs briefs={briefly.map(({ brief, office, seats, vote }) => briefWords(brief, { office: <SourceMark notes={office} />, seats: <SourceMark notes={seats} />, vote: <SourceMark notes={vote} /> }))} />
           <div className="home-source">
             <SourceLine notes={used} />
-            <p>The coloured part of a bar is the largest party. The line marks a majority.</p>
+            <p>The colored part of a bar is the largest party. The line marks a majority.</p>
           </div>
         </PageSection>
       ) : null}

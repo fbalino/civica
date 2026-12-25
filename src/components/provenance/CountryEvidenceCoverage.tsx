@@ -183,7 +183,7 @@ export function CountryEvidenceCoverage({
           title={`${totals.held} of ${totals.size} kinds of fact are on record for ${inSentence(countryName)}, ${totals.independent === 0 ? "none" : totals.independent} of them from two producers`}
           description={
             <>
-              <p>Each cell says how many of a subject’s kinds of fact Civica holds. The stronger its colour, the more is missing.</p>
+              <p>Each cell says how many of a subject’s kinds of fact Civica holds. The stronger its color, the more is missing.</p>
               <p>Two sources that repeat one producer count as several sources, but not as two producers. This describes Civica&apos;s records. It does not grade the country.</p>
             </>
           }

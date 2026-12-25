@@ -136,7 +136,7 @@ test("an anchor is a full-height stop at its value", () => {
   assert.match(render(h("svg", null, h(PlotAnchor, { x: 25, mark: "2001" }))), /x1="25%" x2="25%" y1="0" y2="100%" data-mark="2001"/);
 });
 
-test("the legend names every colour in words", () => {
+test("the legend names every color in words", () => {
   const html = render(h(Legend, { items: [{ label: "Broad Front", color: "var(--party-1)", value: 48 }, { label: "No data", shape: "hatch" }] }));
   assert.match(html, /Broad Front/);
   assert.match(html, />48</);

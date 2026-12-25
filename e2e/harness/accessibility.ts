@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 /** The conformance tags that block a canonical reader route. The WCAG AA
- * sets include the browser-evaluated colour-contrast rule; no rule is
+ * sets include the browser-evaluated color-contrast rule; no rule is
  * suppressed or waived in this runner. */
 export const CIVICA_A11Y_TAGS = [
   "wcag2a",
@@ -51,7 +51,7 @@ type AxeBrowserResult = {
 };
 
 /** Move every finite transition and animation to its end state. A theme change
- * fades colours, and axe would otherwise measure the contrast of a blend that
+ * fades colors, and axe would otherwise measure the contrast of a blend that
  * no reader rests on. Finishing one transition can start another on a child
  * that inherits the value, so repeat until nothing is running. */
 async function settleStyles(page: Page): Promise<void> {

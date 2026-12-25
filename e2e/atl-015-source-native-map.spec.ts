@@ -27,7 +27,7 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await setTheme(page, theme);
 
       const map = page.locator("#atlas-map");
-      const layerSwitcher = map.getByRole("radiogroup", { name: "Colour the map by" });
+      const layerSwitcher = map.getByRole("radiogroup", { name: "Color the map by" });
       await expect(layerSwitcher).toBeVisible();
       const income = layerSwitcher.getByRole("radio", { name: "Income, World Bank" });
       await waitForReactHydration(income);

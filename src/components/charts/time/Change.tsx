@@ -50,7 +50,7 @@ export interface ChangeFigureProps extends FigureText {
   rangeName?: string;
   /** Heading of the first column of the table. Default "Country". */
   itemName?: string;
-  /** Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one. */
+  /** Colors a rise and a fall apart, for a figure about nobody in particular. Neither is the good one. */
   byDirection?: boolean;
 }
 

@@ -28,7 +28,7 @@ export interface CurveValue {
 export interface IntervalCurveProps extends FigureText {
   /** What the estimate measures. Heads the value axis and names it in readings. */
   measure: string;
-  /** Gives the marks the colour the publisher keeps on every page. */
+  /** Gives the marks the color the publisher keeps on every page. */
   publisher: string;
   scale: NativeScale;
   /** As the publisher calls it. Left out where it publishes none. */

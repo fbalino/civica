@@ -21,6 +21,7 @@ import { CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY } from "@/lib/pulse/v2/public-
 import { pulse } from "@/lib/content/site-state";
 import { Tag } from "@/components/editorial/Tag";
 import { Notice } from "@/components/editorial/Notice";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import "./PulseDimensionalDeltas.css";
 
 const DIMENSION_LABELS: Record<PulseDimension, string> = {
@@ -46,13 +47,7 @@ function formatDelta(d: number): string {
 
 function formatLastComputed(iso: string | null): string {
   if (!iso) return "Not yet computed";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return formatPublicDate(iso, "long");
 }
 
 function ProvenanceDot() {

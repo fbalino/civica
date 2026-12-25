@@ -2,9 +2,9 @@ import type { VDemRowKey } from "@/lib/peer-grouping/lens-metadata";
 import { hueDistance, hueOf } from "./hue";
 
 /**
- * Chart colours by role. The values live in src/app/styles/tokens.css, one
+ * Chart colors by role. The values live in src/app/styles/tokens.css, one
  * light and one dark each, and palette.test.ts checks every set for contrast
- * and colour-blind separation. Text never takes one of these colours.
+ * and color-blind separation. Text never takes one of these colors.
  */
 
 /** Series and named things, in the only order they may be used. */
@@ -37,7 +37,7 @@ const PARTY_HUES = [250, 107, 21, 192, 314, 125, 340, 60] as const;
 const SAME_HUE = 28;
 
 /**
- * Party slots that cannot be mistaken for a colour already on the chart, such
+ * Party slots that cannot be mistaken for a color already on the chart, such
  * as one a source gives a party.
  */
 export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
@@ -54,9 +54,9 @@ export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
 const PALE: ReadonlySet<string> = new Set(["var(--series-2)", "var(--series-4)", "var(--party-2)", "var(--party-4)", "var(--system-list)"]);
 
 /**
- * Whether a mark of this colour needs an edge to stand off the page: a pale
- * slot, or a colour a source gives a party that is too pale for a light page or
- * too dark for a dark one. charts.css works it out from the colour itself: a
+ * Whether a mark of this color needs an edge to stand off the page: a pale
+ * slot, or a color a source gives a party that is too pale for a light page or
+ * too dark for a dark one. charts.css works it out from the color itself: a
  * darker edge on a light page, a lighter tone of the whole mark on a dark one.
  * In the theme where the mark is clear on its own nothing changes.
  */
@@ -105,7 +105,7 @@ export const CHART_INTERVAL = "var(--interval)";
 
 /**
  * V-Dem Regimes of the World, the publisher's four classes. The hues name the
- * classes and rank nothing. Bjørnskov-Rode classes have no colours here: they
+ * classes and rank nothing. Bjørnskov-Rode classes have no colors here: they
  * must not share these hues, and their presidential flag needs a codebook check
  * before any new chart uses it.
  */
@@ -130,9 +130,9 @@ export const PUBLISHER_COLORS = {
   ONS: "var(--publisher-ons)",
 } as const;
 
-/** The colour a publisher keeps on every page. One without its own takes the neutral. */
+/** The color a publisher keeps on every page. One without its own takes the neutral. */
 export function publisherColor(name: string): string {
-  // The UN's statistics division signs as "UN"; its development programme is another publisher, with a colour of its own.
+  // The UN's statistics division signs as "UN"; its development programme is another publisher, with a color of its own.
   const own = name.replace(/^United Nations Development Programme\b/, "UNDP").replace(/^UN\b/, "United Nations");
   const known = Object.entries(PUBLISHER_COLORS).find(([publisher]) => own.startsWith(publisher));
   return known ? known[1] : CHART_CONTEXT;
@@ -148,7 +148,7 @@ export const BRANCH_COLORS = {
 
 /**
  * Families of electoral rules. Their own set, because the diagrams beside the
- * map give the first party colours to parties.
+ * map give the first party colors to parties.
  */
 export const ELECTORAL_SYSTEM_COLORS = {
   pr: "var(--system-list)",
@@ -160,7 +160,7 @@ export const ELECTORAL_SYSTEM_COLORS = {
 } as const;
 
 export interface ColorAssignment {
-  /** The entity's colour, or the overflow colour when it has no slot of its own. */
+  /** The entity's color, or the overflow color when it has no slot of its own. */
   colorOf(key: string): string;
   /** Entities with a slot, in slot order. */
   readonly colored: readonly string[];
@@ -169,8 +169,8 @@ export interface ColorAssignment {
 }
 
 /**
- * Gives each entity a colour it keeps. Pass the FULL set in its canonical
- * order, before any filter or sort, and look colours up from the result; pass
+ * Gives each entity a color it keeps. Pass the FULL set in its canonical
+ * order, before any filter or sort, and look colors up from the result; pass
  * `previous` when the set itself changes, so that adding or removing one entity
  * repaints none of the others. Slots are never reused or invented.
  */

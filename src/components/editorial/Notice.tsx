@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * Something about the state of this page that changes how to read it: a part
- * that did not load, a form that was not sent. A mark in the state's colour,
+ * that did not load, a form that was not sent. A mark in the state's color,
  * then words.
  */
 export function Notice({

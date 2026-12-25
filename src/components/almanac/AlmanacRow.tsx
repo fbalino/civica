@@ -95,7 +95,7 @@ function Pair({ pair, percent }: Pick<PairRow, "pair" | "percent">) {
 /** The year of a pair whose total does not state one. */
 const pairYear = ({ total, pair }: PairRow) => (total && dated(total.text).year ? "" : (pair.map(({ leaf }) => yearText(dated(leaf.text))).find(Boolean) ?? ""));
 
-/** Parts that come back on many pages keep one colour: farmland, forest, water power, wind, fossil fuels. */
+/** Parts that come back on many pages keep one color: farmland, forest, water power, wind, fossil fuels. */
 const PART_SLOTS: readonly (readonly [RegExp, number])[] = [
   [/^agricult/i, 1], [/^forest/i, 5], [/^services/i, 0], [/^industr/i, 2], [/^hydro/i, 0], [/^wind/i, 3], [/^solar/i, 1],
   [/^nuclear/i, 4], [/^fossil|^petroleum/i, 2], [/^biomass/i, 5], [/^natural gas/i, 3], [/^coal/i, 7], [/^municipal/i, 0],

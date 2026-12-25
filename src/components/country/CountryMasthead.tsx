@@ -9,7 +9,7 @@ export interface CountryMastheadProps {
   name: string;
   breadcrumbs: readonly Crumb[];
   /**
-   * The class a publisher gives the country, with the one spot of colour on the
+   * The class a publisher gives the country, with the one spot of color on the
    * page. Leave it out where no publisher classes the place.
    */
   classed?: { label: ReactNode; color: string; round?: boolean; /** "V-Dem, version 14", or its source mark. */ by?: ReactNode };
@@ -28,7 +28,7 @@ export interface CountryMastheadProps {
 /**
  * The top of a country page. The name is set as large as its column allows,
  * whatever its length, without measuring anything in the browser. The page
- * stays neutral: colour is one small mark beside the class.
+ * stays neutral: color is one small mark beside the class.
  */
 export function CountryMasthead({ name, breadcrumbs, classed, summary, children, locator, plate, nameAs: Name = "h1" }: CountryMastheadProps) {
   const { lines, ems } = posterLines(name);

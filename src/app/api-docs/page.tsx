@@ -1,3 +1,4 @@
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataTable } from "@/components/editorial/DataTable";
@@ -102,7 +103,7 @@ function DeprecationNote({ route }: { route: RouteContract }) {
   return (
     <Notice tone="warning">
       <strong>{entry.identifier}</strong> ({entry.kind}) is deprecated,
-      sunsetting {route.deprecation.sunsetIso}. Replaced by{" "}
+      sunsetting {formatPublicDate(route.deprecation.sunsetIso, "long")}. Replaced by{" "}
       {entry.replacedBy.join(", ")} — see{" "}
       <Link href={route.deprecation.successor}>
         {route.deprecation.successor}
@@ -167,7 +168,7 @@ function EndpointSection({
       {deprecatedBanner && route.deprecation && (
         <Notice tone="warning">
           This entire endpoint is deprecated, sunsetting{" "}
-          {route.deprecation.sunsetIso}. Use{" "}
+          {formatPublicDate(route.deprecation.sunsetIso, "long")}. Use{" "}
           <Link href={route.deprecation.successor}>
             {route.deprecation.successor}
           </Link>{" "}

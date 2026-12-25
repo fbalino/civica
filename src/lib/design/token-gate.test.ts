@@ -33,7 +33,7 @@ const BAD_CSS: [sample: string, rule: RuleId][] = [
   // A themed component rule is not a token block.
   ['[data-theme="dark"] .a { color: #fff; }', "raw-color"],
   [".a { color: color-mix(in oklch, var(--ink-1) 10%, transparent); }", "color-space"],
-  // A token block is the only home of a raw colour, even for a custom property.
+  // A token block is the only home of a raw color, even for a custom property.
   [":root { --mine: #fff; } .a { color: var(--mine); }", "raw-color"],
   [".a { color: oklab(from #fff l a b); }", "raw-color"],
   [".a { color: var(--color-ink-navy); }", "undefined-token"],
@@ -105,7 +105,7 @@ test("shared keyframes count as used wherever an animation names them", () => {
   assert.deepEqual(rulesFor({ "src/app/styles/motion.css": motion }), ["unread-keyframes"]);
 });
 
-test("a colour defined for the dark theme alone is a gap", () => {
+test("a color defined for the dark theme alone is a gap", () => {
   const css = `${TOKENS}\n[data-theme="dark"] { --ink-9: oklch(0.9 0 0); }`;
   assert.ok(rulesFor({ [TOKEN_STYLESHEET]: css, "src/components/a.css": ".a { color: var(--ink-9); }" }).includes("theme-gap"));
 });
@@ -184,7 +184,7 @@ test("computed values and token reads pass in every shape", () => {
 test("a token read by name from script must exist", () => {
   const read = (name: string) => `
     const readVar = (root, name) => getComputedStyle(root).getPropertyValue(name);
-    export const colour = (root) => readVar(root, "${name}");
+    export const color = (root) => readVar(root, "${name}");
   `;
   assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--color-bg") }), ["undefined-token"]);
   assert.deepEqual(rulesFor({ "src/lib/map/style.ts": read("--ink-1") }), []);
@@ -196,7 +196,7 @@ test("runtime values and component-scoped variables are not inline styles", () =
   assert.deepEqual(gate({ "src/components/Bar.tsx": tsx, "src/components/bar.css": ".bar { width: var(--bar-width); }" }), []);
 });
 
-test("a token nothing reads is reported, and so is a colour role with no dark value", () => {
+test("a token nothing reads is reported, and so is a color role with no dark value", () => {
   const withExtras = `${TOKENS}\n:root { --status-info: oklch(50% 0.1 260); --text-13: 13px; }`;
   const findings = gate({ [TOKEN_STYLESHEET]: withExtras, "src/app/a.css": ".a { color: var(--status-info); }" });
   assert.deepEqual(

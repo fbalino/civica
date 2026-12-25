@@ -1,6 +1,6 @@
 /*
  * Time forms: year panels, event trajectories, slopes, stages, tenure and
- * sparklines. Colours are the `--chart-*` roles of ../charts.css.
+ * sparklines. Colors are the `--chart-*` roles of ../charts.css.
  */
 @layer features {
   :root {

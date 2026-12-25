@@ -1,4 +1,4 @@
-/** Lightness, hue and chroma of a `#rgb` or `#rrggbb` colour in OKLCH, or null for any other notation. */
+/** Lightness, hue and chroma of a `#rgb` or `#rrggbb` color in OKLCH, or null for any other notation. */
 export function hueOf(color: string): { lightness: number; hue: number; chroma: number } | null {
   const digits = /^#(?:([\da-f]{3})|([\da-f]{6}))$/i.exec(color.trim());
   if (!digits) return null;

@@ -1,9 +1,9 @@
 /*
- * Chart kit: colour roles and the parts every chart is built from.
+ * Chart kit: color roles and the parts every chart is built from.
  *
  * Import components from `@/components/charts`; that entry loads this file, so
  * no chart can mount without it. Chart code reads the `--chart-*` roles below
- * and no other colour. Every set is checked in both themes by
+ * and no other color. Every set is checked in both themes by
  * src/lib/charts/palette.test.ts, which reads this file.
  *
  * Positions arrive from the server as percentages of the plot. The page can
@@ -592,7 +592,7 @@
     transform: translate(calc(-50% + var(--chart-dx)), calc(-50% + var(--chart-dy)));
   }
 
-  /* Over marks and gridlines a name keeps a halo of page colour. */
+  /* Over marks and gridlines a name keeps a halo of page color. */
   .chart-label:not([data-on-fill]) {
     text-shadow: var(--chart-halo);
   }
@@ -609,7 +609,7 @@
     color: var(--ink-2);
   }
 
-  /* Works for any fill, including a party colour from the record. */
+  /* Works for any fill, including a party color from the record. */
   .chart-label[data-on-fill] {
     color: oklab(
       from var(--chart-fill)
@@ -833,7 +833,7 @@
   }
 
   .chart-readout dl {
-    /* On its own dark ground, whatever colour the text around the chart gives a list. */
+    /* On its own dark ground, whatever color the text around the chart gives a list. */
     color: inherit;
     max-width: none;
     display: grid;
@@ -964,7 +964,7 @@
     }
   }
 
-  /* System colours replace backgrounds but not svg paint. */
+  /* System colors replace backgrounds but not svg paint. */
   @media (forced-colors: active) {
     .chart-key,
     .chart-span {

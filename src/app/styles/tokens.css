@@ -1,14 +1,14 @@
 /*
- * Civica design tokens: every colour, size, and timing in the product.
+ * Civica design tokens: every color, size, and timing in the product.
  *
  *   1. Scales   type, space, page grid, lines, motion, stacking.
- *   2. Colour   one value per theme. Neutral page, ink, rules; colour is for data.
- *   3. Fixed    colours that keep one value because of what they sit on.
+ *   2. Color   one value per theme. Neutral page, ink, rules; color is for data.
+ *   3. Fixed    colors that keep one value because of what they sit on.
  *
  * Nothing outside this file writes a raw value. `npm run validate:design-tokens`
  * enforces that, and also fails on a token nothing reads, a `var()` nothing
- * defines, and a colour that forgets its dark value. The palettes are measured
- * for contrast and colour-blind separation by src/lib/charts/palette.test.ts.
+ * defines, and a color that forgets its dark value. The palettes are measured
+ * for contrast and color-blind separation by src/lib/charts/palette.test.ts.
  * DESIGN.md says when to use which role.
  */
 
@@ -116,8 +116,8 @@
   }
 }
 
-/* ── 2. Colour ──────────────────────────────────────────────────────
-   No colour here is a verdict. Classes, parties, publishers, and branches are
+/* ── 2. Color ──────────────────────────────────────────────────────
+   No color here is a verdict. Classes, parties, publishers, and branches are
    names: similar weight, no order, never green for good. */
 :root {
   /* The page and what lies on it */
@@ -191,7 +191,7 @@
   --branch-leg: oklch(0.612 0.124 163);
   --branch-jud: oklch(0.512 0.179 11);
 
-  /* Publishers: each keeps its colour on every page */
+  /* Publishers: each keeps its color on every page */
   --publisher-vdem: oklch(0.49 0.137 289);
   --publisher-wb: oklch(0.634 0.109 224);
   --publisher-fh: oklch(0.495 0.104 163);

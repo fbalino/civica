@@ -1,5 +1,5 @@
 /**
- * Colours that stand for categories must look different from each other in
+ * Colors that stand for categories must look different from each other in
  * both themes, and each must stand off the page without an outline.
  */
 import { needsEdge } from "@/lib/charts/palette";
@@ -23,14 +23,14 @@ const FAMILIES: Record<string, RegExp> = {
 
 function color(name: string, theme: Theme): Oklch {
   const parsed = parseOklch(tokens.resolve(name, theme));
-  assert.ok(parsed, `${name} must resolve to an oklch() colour in ${theme}`);
+  assert.ok(parsed, `${name} must resolve to an oklch() color in ${theme}`);
   return parsed;
 }
 
 for (const [family, pattern] of Object.entries(FAMILIES)) {
   const members = [...tokens.light.keys()].filter((name) => pattern.test(name));
   for (const theme of ["light", "dark"] as const) {
-    test(`${family} colours are distinguishable in ${theme}`, () => {
+    test(`${family} colors are distinguishable in ${theme}`, () => {
       assert.ok(members.length >= 3, `expected a family, found ${members.length}`);
       const tooClose = members.flatMap((a, index) =>
         members.slice(index + 1).flatMap((b) => {
@@ -42,7 +42,7 @@ for (const [family, pattern] of Object.entries(FAMILIES)) {
     });
   }
 
-  test(`${family} colours reach 3:1 on the page and on a raised surface, or have an edge that does`, () => {
+  test(`${family} colors reach 3:1 on the page and on a raised surface, or have an edge that does`, () => {
     // palette.test.ts measures the edges.
     const faint = members.filter((name) => !needsEdge(`var(${name})`)).flatMap((name) =>
       (["light", "dark"] as const).flatMap((theme) =>

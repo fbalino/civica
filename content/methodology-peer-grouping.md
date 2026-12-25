@@ -129,7 +129,7 @@ See the site-wide [known-limitations policy](/policies#known-limitations) for ho
 
 ## Versioning + changelog {#versioning}
 
-- **Current version:** {{state.peerGrouping.version}}, dated {{state.peerGrouping.adoptedAt}}. External review by a comparative-politics scholar is pending. Material changes to the lens definitions, minimum-n rule, fallback chain, or source vintages create a new methodology version.
+- **Current version:** {{state.peerGrouping.version}}, dated {{state.peerGrouping.adoptedOn}}. External review by a comparative-politics scholar is pending. Material changes to the lens definitions, minimum-n rule, fallback chain, or source vintages create a new methodology version.
 
 Version increments, retractions, and corrections to this page follow the site-wide [versioning policy](/policies#versioning).
 

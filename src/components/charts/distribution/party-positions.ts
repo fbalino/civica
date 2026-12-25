@@ -5,7 +5,7 @@ export interface PartyPosition {
   country: { key: string; name: string };
   /** Its share of the seats today, in percent: the size of its dot. Give it for every party or for none. */
   share?: number;
-  /** A sourced party colour. Without one it takes a palette slot, largest party first. */
+  /** A sourced party color. Without one it takes a palette slot, largest party first. */
   color?: string;
   /** The coded position, or null when the dataset has none for this party. */
   position: { x: number; y: number; codedYear: number } | null;

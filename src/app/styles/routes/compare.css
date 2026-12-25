@@ -3,7 +3,7 @@
  * page for what is compared, the rest shared out between the countries.
  */
 @layer routes {
-  /* The colour a country has in every figure of the page, under its name */
+  /* The color a country has in every figure of the page, under its name */
   .compare-key {
     display: block;
     height: var(--s-1);

@@ -120,7 +120,7 @@ export function BarCell({ value, max, open = false, color = CHART_AMOUNT, childr
   max: number;
   /** Outline the rest of the track, for coverage. */
   open?: boolean;
-  /** The colour a compared country or a publisher keeps on the page. */
+  /** The color a compared country or a publisher keeps on the page. */
   color?: string;
   /** The value in words or figures. The bar itself is hidden from assistive technology. */
   children: ReactNode;

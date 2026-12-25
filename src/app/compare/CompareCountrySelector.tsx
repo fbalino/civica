@@ -23,7 +23,7 @@ export interface SelectedCountryCard {
 const ASK = ["Choose a first country", "Choose a second country", "Add a third, if you like"] as const;
 
 /**
- * The countries of the comparison, each under the colour it keeps down the
+ * The countries of the comparison, each under the color it keeps down the
  * page, and a search in every place that is still free. The address holds the
  * choice, so the server sends the comparison itself.
  */

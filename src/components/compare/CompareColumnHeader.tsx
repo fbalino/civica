@@ -14,7 +14,7 @@ export interface CompareRow {
 
 /**
  * The columns every table of the comparison shares: what is compared, then a
- * column for each country under its flag, name, and colour.
+ * column for each country under its flag, name, and color.
  */
 export function compareColumns(countries: readonly ComparedPlace[], what: string): Column<CompareRow>[] {
   return [
@@ -30,14 +30,14 @@ export function compareColumns(countries: readonly ComparedPlace[], what: string
   ];
 }
 
-/** The line under a name, in the colour the country has in every figure of the page. */
+/** The line under a name, in the color the country has in every figure of the page. */
 function CompareKey({ color }: Pick<ComparedPlace, "color">) {
   return <span className="compare-key" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} />;
 }
 
 /**
  * The name over a country's own figure, where a figure stands for each.
- * `plain` leaves out the country's colour, over figures whose colours mean
+ * `plain` leaves out the country's color, over figures whose colors mean
  * something else.
  */
 export function CompareColumnHeader({ place: { slug, name, iso2, color }, plain = false }: { place: ComparedPlace; plain?: boolean }) {

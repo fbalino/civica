@@ -15,7 +15,7 @@
     border-radius: var(--radius-mark);
   }
 
-  /* No class: a third shape, so that it is not read as a square one without its colour. */
+  /* No class: a third shape, so that it is not read as a square one without its color. */
   .class-mark[data-empty] {
     width: 0.55em;
     height: 0.55em;

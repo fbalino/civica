@@ -1,3 +1,4 @@
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
@@ -44,7 +45,7 @@ export default function PoliciesPage() {
       facts={[
         "Institutional posture",
         <>Policy {PUBLICATION_POLICY_META.version}</>,
-        <>Effective {PUBLICATION_POLICY_META.effectiveDate}</>,
+        <>Effective {formatPublicDate(PUBLICATION_POLICY_META.effectiveDate, "long")}</>,
         <>Reconciliation {reconciliation.version}</>,
         <>Pulse taxonomy {pulse.taxonomy.version}</>,
       ]}

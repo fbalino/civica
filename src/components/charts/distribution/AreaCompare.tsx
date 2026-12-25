@@ -19,7 +19,7 @@ export interface AreaRow {
   undrawn?: string;
   /** Replaces the printed figure, where the number alone would mislead: "under 1". */
   areaText?: string;
-  /** Keeps a compared country's colour on the page. Not beside `selected`. */
+  /** Keeps a compared country's color on the page. Not beside `selected`. */
   color?: string;
 }
 

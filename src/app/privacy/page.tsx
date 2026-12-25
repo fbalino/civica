@@ -1,3 +1,4 @@
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AnalyticsPreference } from "@/components/analytics/AnalyticsPreference";
@@ -277,7 +278,7 @@ export default function PrivacyPage() {
           <p><strong>IP and abuse prevention.</strong> {ADVISORY_APPLICATION_POLICY.ipUse}</p>
           <p><strong>Receipt and response.</strong> {ADVISORY_APPLICATION_POLICY.response}</p>
           <p className="editorial-page-meta">
-            Application notice {ADVISORY_APPLICATION_POLICY.schemaVersion}; effective {ADVISORY_APPLICATION_POLICY.effectiveOn}.
+            Application notice {ADVISORY_APPLICATION_POLICY.schemaVersion}; effective {formatPublicDate(ADVISORY_APPLICATION_POLICY.effectiveOn, "long")}.
           </p>
         </section>
 
@@ -372,7 +373,7 @@ export default function PrivacyPage() {
 
           <p className="editorial-page-meta">
             Inventory {PRIVACY_DATA_HANDLING_VERSION}; effective{" "}
-            {PRIVACY_DATA_HANDLING_EFFECTIVE_ON}. Infrastructure and external
+            {formatPublicDate(PRIVACY_DATA_HANDLING_EFFECTIVE_ON, "long")}. Infrastructure and external
             service providers currently named by the registry are Vercel,
             Neon, Anthropic, Google for optional owner sign-in, FlagCDN,
             OpenFreeMap, a configured PMTiles host, and Mapbox.

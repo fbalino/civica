@@ -25,11 +25,7 @@ import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Disclosure } from "@/components/editorial/Disclosure";
 
 function formatEventDate(d: string): string {
-  return formatPublicDate(d, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return formatPublicDate(d, "long");
 }
 
 /** Strip the "- HEADLINE (Click to expand Image" lead, drop standalone

@@ -1,3 +1,4 @@
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
@@ -77,7 +78,7 @@ export default async function AdvisoryBoardPage() {
       facts={[
         status,
         charter.schemaVersion,
-        <>Effective {charter.effectiveOn}</>,
+        <>Effective {formatPublicDate(charter.effectiveOn, "long")}</>,
       ]}
       items={SECTIONS}
     >

@@ -17,7 +17,7 @@ test("the tiles move between a map, classes, and the alphabet, and by arrow keys
   await expect(tiles.locator(".state-tiles__heading").first()).toHaveText("Liberal democracy");
   await views.getByRole("radio", { name: "A to Z" }).check({ force: true });
   await expect(tiles).toHaveAttribute("data-view", "a-z");
-  await page.getByRole("radiogroup", { name: "Colour the tiles by" }).getByRole("radio", { name: "Income, World Bank" }).check({ force: true });
+  await page.getByRole("radiogroup", { name: "Color the tiles by" }).getByRole("radio", { name: "Income, World Bank" }).check({ force: true });
   await expect(tiles.getByRole("button", { name: /High income/ })).toBeVisible();
   expect(errors.hardFailures()).toEqual([]);
 });

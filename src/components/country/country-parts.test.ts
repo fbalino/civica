@@ -30,7 +30,7 @@ test("a name reads as one heading however it is broken", () => {
   const heading = masthead.querySelector("h1")!;
   assert.equal(words(heading.textContent), "Saint Vincent and the Grenadines");
   assert.ok(heading.querySelectorAll("span").length > 1);
-  assert.equal(masthead.querySelector(".class-mark"), null, "no class, no colour");
+  assert.equal(masthead.querySelector(".class-mark"), null, "no class, no color");
 });
 
 test("the class is said in words, and its mark is not read out", () => {

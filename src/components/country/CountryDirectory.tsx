@@ -84,7 +84,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
       {[...groups].map(([each, entries]) => (
         <section
           key={each}
-          id={anchorOf(each)}
+          id={browsing ? anchorOf(each) : undefined}
           className="country-directory__group"
           aria-label={`Countries starting with ${each}`}
           data-picked={each === letter ? "" : undefined}

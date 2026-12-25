@@ -10,9 +10,9 @@ canonical_preview: /design-system
 
 ## Overview
 
-Civica is set in the Swiss tradition: one grotesque, a near-white page, ink, thin lines, and a grid. The page is neutral so that colour can belong to data. Corners are square and nothing casts a shadow. The owner chose this direction on 2026-12-25 (APR-D181 in `plan/DECISIONS.md`).
+Civica is set in the Swiss tradition: one grotesque, a near-white page, ink, thin lines, and a grid. The page is neutral so that color can belong to data. Corners are square and nothing casts a shadow. The owner chose this direction on 2026-12-25 (APR-D181 in `plan/DECISIONS.md`).
 
-Everything exists once, and each layer uses only the one before it: tokens, components, chart kit, pages. A page contains no colour, size, spacing, easing, or chart drawing of its own.
+Everything exists once, and each layer uses only the one before it: tokens, components, chart kit, pages. A page contains no color, size, spacing, easing, or chart drawing of its own.
 
 This file holds the rules that apply everywhere. What each part is for, when to use it, what it takes, and how every state looks is on `/design-system`, which is drawn from the parts themselves.
 
@@ -27,7 +27,7 @@ Both gates run in every build:
 
 | Command | Fails on |
 | --- | --- |
-| `npm run validate:design-tokens` | A token, animation, or class that nothing defines or nothing uses. A raw colour, size, space, line, time, layer, or font. A shadow, a rounded corner, or capitals by CSS. A page stylesheet that sets a size of its own. A breakpoint that is not listed below. |
+| `npm run validate:design-tokens` | A token, animation, or class that nothing defines or nothing uses. A raw color, size, space, line, time, layer, or font. A shadow, a rounded corner, or capitals by CSS. A page stylesheet that sets a size of its own. A breakpoint that is not listed below. |
 | `npm run validate:design-system` | A shared component that `/design-system` does not show. A drawing made from data outside `src/components/charts`. A hand-made control, table, dialog, or tab list, or a bare button. A class or a block of CSS that repeats a shared one. Properties on `/design-system` that no longer match the source. |
 
 What predates a rule is counted per file in `scripts/design-token-baseline.json` and `scripts/design-system-baseline.json`. Those counts only go down: fix some, then run the command with `-- --update-baseline`. `-- --list=<rule>` prints what is left. The few exceptions stand in `src/lib/design/system-gate.ts`, each with its reason.
@@ -49,9 +49,9 @@ What predates a rule is counted per file in `scripts/design-token-baseline.json`
 
 Import a stylesheet where its classes are used, never in the root layout. If a unit test renders the component, import it from the page instead, because the test runner cannot load CSS. `npm run validate:css-usage -- --prune` deletes rules nothing uses.
 
-## Colour
+## Color
 
-Ink on a neutral page. No text sits on a saturated field, and no words are set in a data colour: put a mark beside them. Colour that carries data has a role, never a page's choice:
+Ink on a neutral page. No text sits on a saturated field, and no words are set in a data color: put a mark beside them. Color that carries data has a role, never a page's choice:
 
 | Set | Means |
 | --- | --- |
@@ -61,14 +61,14 @@ Ink on a neutral page. No text sits on a saturated field, and no words are set i
 | `--system-*` | Families of electoral rules on a map |
 | `--publisher-*` | A publisher, the same on every page, from `publisherColor()` in `src/lib/charts/palette.ts` |
 | `--series-*` | Compared countries and other named things, in this order |
-| `--party-*` | Parties without a recorded colour, largest first |
+| `--party-*` | Parties without a recorded color, largest first |
 | `--seq-*` | How much, least to most; the two `--seq-tint-*` only in lined cells that print their number |
 | `--below-*`, `--reference`, `--above-*` | Around a named value; neither side is the good one |
 | `--here` | The one country, party, or point the figure is about |
 | `--mark`, `--mark-soft`, `--interval`, `--land`, `--nodata`, `--nodata-line` | No identity, context, interval, plain land, nothing to show |
 | `--status-*`, `--source-*` | State of a system, a form, or a source, never of a country |
 
-No colour is a verdict. Classes and forms are names of similar weight, in no order, and never run from green to red. `src/lib/charts/palette.test.ts` measures every set in both themes: 3:1 against the page for the colour or for the edge the kit draws around a pale one (`needsEdge`), separation for colour-blind readers, readable labels on fills. On a dark page a mark that is nearly black, such as a party’s own colour, is lifted whole to a lighter tone of its hue; an outline around black would read as an empty seat. Every colour has a dark value unless it lies on a picture or a map. Mix colours `in oklab`.
+No color is a verdict. Classes and forms are names of similar weight, in no order, and never run from green to red. `src/lib/charts/palette.test.ts` measures every set in both themes: 3:1 against the page for the color or for the edge the kit draws around a pale one (`needsEdge`), separation for color-blind readers, readable labels on fills. On a dark page a mark that is nearly black, such as a party’s own color, is lifted whole to a lighter tone of its hue; an outline around black would read as an empty seat. Every color has a dark value unless it lies on a picture or a map. Mix colors `in oklab`.
 
 ## Type
 
@@ -121,7 +121,7 @@ Contracts that a part's entry on `/design-system` does not show:
 - **Absence**: `DataValueState` says which kind of absence it is. Never a dash, a blank, or a zero. An outage is a `Notice`, never an `EmptyState`.
 - **Over the page**: `Popover`, `Sheet`, and `Tooltip` take their place from `src/lib/ui/placement.ts`. An element marked `data-close` closes the card or sheet it is in. `Sheet` is the only modal.
 - **Dates and numbers**: `formatPublicDate` and `formatPublicNumber` in `src/lib/i18n/presentation.ts`. Dates are UTC, and clock times say so.
-- **Colour in charts**: a country chart is never black and grey. Amounts take `CHART_AMOUNT`, publishers `publisherColor()`, branches `BRANCH_COLORS`, parties their slot, and the country being read `CHART_SELECTED`. Ink is for words, rules, and majority lines.
+- **Color in charts**: a country chart is never black and grey. Amounts take `CHART_AMOUNT`, publishers `publisherColor()`, branches `BRANCH_COLORS`, parties their slot, and the country being read `CHART_SELECTED`. Ink is for words, rules, and majority lines.
 - **Parts no page uses yet** are listed under `waiting` in `scripts/dead-code-baseline.json` with the page they are for.
 - **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong.
 - **The header's links** live in `src/components/exploreNavItems.ts`, `src/components/indexNavItems.ts`, `src/components/methodologyNavItems.ts`, and `src/components/editorialNavItems.ts`, read by the wide bar and the phone menu alike.
@@ -134,5 +134,5 @@ Contracts that a part's entry on `/design-system` does not show:
 - Do write one finding as the headline of a chart.
 - Do keep the Atlas primary, and label Index and Pulse as beta research.
 - Don't put a label above a title, number sections that are not a sequence, or set capitals.
-- Don't give a class colour another meaning beside it.
+- Don't give a class color another meaning beside it.
 - Don't hide a source, a license, or the age of a figure.

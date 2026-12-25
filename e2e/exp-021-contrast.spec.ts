@@ -1,4 +1,4 @@
-/** EXP-021 — contrast and non-colour cues on canonical reader surfaces. */
+/** EXP-021 — contrast and non-color cues on canonical reader surfaces. */
 import {
   test,
   expect,
@@ -28,7 +28,7 @@ const SCENARIOS = [
   },
 ] as const;
 
-test.describe("EXP-021 — contrast and non-colour communication", () => {
+test.describe("EXP-021 — contrast and non-color communication", () => {
   for (const scenario of SCENARIOS) {
     for (const theme of THEMES) {
       test(`${scenario.name} has no WCAG A/AA violation in ${theme}`, async ({
@@ -55,7 +55,7 @@ test.describe("EXP-021 — contrast and non-colour communication", () => {
     }
   }
 
-  test("source states and focus cues communicate more than colour", async ({
+  test("source states and focus cues communicate more than color", async ({
     page,
     errors,
   }) => {

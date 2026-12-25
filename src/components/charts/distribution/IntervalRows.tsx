@@ -15,7 +15,7 @@ export interface Estimate {
   /** The interval as published. Leave it out when there is none. */
   interval?: { low: number; high: number };
   absence?: string;
-  /** Keeps a compared country's colour in every figure of a page. Default: the publisher's. */
+  /** Keeps a compared country's color in every figure of a page. Default: the publisher's. */
   color?: string;
 }
 
@@ -36,7 +36,7 @@ function EstimateMarks({ estimate: { value, interval }, scale, color }: { estima
   );
 }
 
-/** Each publisher in its own colour, as on every page. */
+/** Each publisher in its own color, as on every page. */
 const colorOf = (publisher: string) => {
   const own = publisherColor(publisher);
   return own === CHART_CONTEXT ? CHART_AMOUNT : own;

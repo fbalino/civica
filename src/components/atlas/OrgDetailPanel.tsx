@@ -57,7 +57,7 @@ export function OrgDetailPanel({ organization, roster, members }: { organization
       title={complete ? finding(currentMembers, complete, memberCount, noun) : `The ${noun} on record`}
       description={
         complete
-          ? `The list names every member on ${checkedOn}, so a country that is not coloured is not a member. Select a country to read it.`
+          ? `The list names every member on ${checkedOn}, so a country that is not colored is not a member. Select a country to read it.`
           : "Select a country to read it."
       }
       countries={MAP_COUNTRIES}

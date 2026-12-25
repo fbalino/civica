@@ -133,7 +133,7 @@ test("pages are links with addresses, and one page draws nothing", () => {
   assert.equal(renderToStaticMarkup(createElement(Pagination, { page: 1, pageCount: 1, hrefFor: String })), "");
 });
 
-test("a tag names in a frame, and marks a state without colouring its words", () => {
+test("a tag names in a frame, and marks a state without coloring its words", () => {
   assert.equal(renderToStaticMarkup(Tag({ children: "Beta" })), '<span class="tag">Beta</span>');
   assert.equal(renderToStaticMarkup(Tag({ tone: "warning", children: "Waiting" })), '<span class="tag tag--warning">Waiting</span>');
 });

@@ -236,6 +236,8 @@ import { BJORNKSKOV_RODE_CROSS_SECTION_REFERENCE_YEAR, BJORNKSKOV_RODE_DATASET_V
 export const peerGrouping = {
   version: "v1.0" as const,
   adoptedAt: "2026-05-02" as const,
+  /** The same day as a page prints it. */
+  adoptedOn: "May 2, 2026" as const,
   externalReviewStatus: "pending" as const,
   /** The minimum-n rule cited in the methodology's fallback-chain
    *  section. Imported from the pure `constants.ts` module (NOT

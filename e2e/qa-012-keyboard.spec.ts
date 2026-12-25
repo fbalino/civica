@@ -76,7 +76,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     requireControlledFixtureDatabase();
     await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
     await page.goto("/atlas", { waitUntil: "networkidle" });
-    const layers = page.getByRole("radiogroup", { name: "Colour the map by" });
+    const layers = page.getByRole("radiogroup", { name: "Color the map by" });
     await expect(layers).toBeVisible();
 
     const selectedBefore = layers.getByRole("radio", { checked: true });

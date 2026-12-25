@@ -24,7 +24,7 @@ import {
 import { colorBlindDifference, contrast, difference, inGamut, oklab, readColor, readTokens, toHex, withLightness, type Theme } from "./palette-audit";
 import validation from "./palette-validation.json";
 
-// Colours come from the tokens; the kit's own sheet says when a label turns.
+// Colors come from the tokens; the kit's own sheet says when a label turns.
 const stylesheets = ["src/app/styles/tokens.css", "src/components/charts/charts.css"].map((path) => readFileSync(path, "utf8"));
 
 const SETS = {
@@ -52,7 +52,7 @@ const neighboursOf = <T,>(items: readonly T[]) => items.slice(1).map((b, i) => [
 for (const theme of ["light", "dark"] as const) {
   const { tokens, color, surfaces } = themeColors(theme);
 
-  test(`${theme}: every mark colour, or the edge the kit gives a pale one, stands 3:1 off the page and off a card`, () => {
+  test(`${theme}: every mark color, or the edge the kit gives a pale one, stands 3:1 off the page and off a card`, () => {
     // As charts.css works the edge out: the same hue, moved inside these two lightnesses.
     const [low, high] = ["--chart-edge-low", "--chart-edge-high"].map((name) => Number(tokens.get(name)));
     for (const reference of [...SETS.regime, ...SETS.categorical, ...SETS.party, ...SETS.publisher, ...SETS.branch, ...SETS.system, CHART_NEUTRAL, CHART_CONTEXT, CHART_SELECTED]) {
@@ -137,7 +137,7 @@ for (const theme of ["light", "dark"] as const) {
     for (const value of [CHART_NEUTRAL, CHART_SELECTED]) assert.ok(contrast(color(value), color(CHART_INTERVAL)) >= 2.4);
   });
 
-  test(`${theme}: the kept validator reports describe the colours in use`, () => {
+  test(`${theme}: the kept validator reports describe the colors in use`, () => {
     for (const run of validation.runs.filter((candidate) => candidate.theme === theme)) {
       const validated = SETS[run.set as keyof typeof SETS].slice(0, run.colors.length);
       assert.deepEqual(validated.map((name) => toHex(color(name))), run.colors, `${run.set}: run the validator again`);
@@ -146,7 +146,7 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("every party slot steps aside for a sourced colour that looks like it, in either theme", () => {
+test("every party slot steps aside for a sourced color that looks like it, in either theme", () => {
   for (const theme of ["light", "dark"] as const) {
     const { color } = themeColors(theme);
     for (const slot of CHART_PARTY) {
@@ -158,7 +158,7 @@ test("every party slot steps aside for a sourced colour that looks like it, in e
   assert.deepEqual(partySlotsBeside([undefined, CHART_PARTY[2]]), CHART_PARTY.filter((slot) => slot !== CHART_PARTY[2]));
 });
 
-test("a colour from a source stands 3:1 off both pages, by itself, by its edge, or lifted whole", () => {
+test("a color from a source stands 3:1 off both pages, by itself, by its edge, or lifted whole", () => {
   assert.ok(needsEdge("#ffed00") && needsEdge("var(--party-2)"));
   assert.ok(!needsEdge("var(--party-1)") && !needsEdge("#1a73c8") && !needsEdge(undefined));
   const registered = [...new Set(readFileSync("src/lib/data/party-color-registry.json", "utf8").match(/#[\da-f]{6}\b/gi))];
@@ -176,7 +176,7 @@ test("a colour from a source stands 3:1 off both pages, by itself, by its edge, 
   }
 });
 
-test("an entity keeps its colour when others are filtered out or sorted differently", () => {
+test("an entity keeps its color when others are filtered out or sorted differently", () => {
   const all = assignColors(["uruguay", "chile", "peru"]);
   const visible = ["peru", "uruguay"].map((key) => all.colorOf(key));
   assert.deepEqual(visible, [CHART_CATEGORICAL[2], CHART_CATEGORICAL[0]]);
@@ -198,7 +198,7 @@ test("a ninth entity gets no invented hue", () => {
   assert.equal(new Set(assigned.colored.map((key) => assigned.colorOf(key))).size, 8);
 });
 
-test("a publisher has one colour wherever it is named, and an unlisted one has none", () => {
+test("a publisher has one color wherever it is named, and an unlisted one has none", () => {
   assert.equal(publisherColor("World Bank WDI"), PUBLISHER_COLORS["World Bank"]);
   assert.equal(publisherColor("V-Dem"), PUBLISHER_COLORS["V-Dem"]);
   assert.equal(publisherColor("National statistics office"), CHART_CONTEXT);

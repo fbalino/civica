@@ -14,6 +14,7 @@ import {
   type AdvisoryApplicationInput,
 } from "@/lib/research/advisory-application";
 import { Notice } from "@/components/editorial/Notice";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Checkbox, TextArea, TextField } from "@/components/editorial/Field";
 
 type FormState = "idle" | "submitting" | "success" | "error";
@@ -255,7 +256,7 @@ export default function ApplyClient() {
               ]}
             />
               <p>
-                Full details are in the <Link href="/privacy#applications">privacy notice</Link>. Policy version {ADVISORY_APPLICATION_POLICY.schemaVersion}, effective {ADVISORY_APPLICATION_POLICY.effectiveOn}.
+                Full details are in the <Link href="/privacy#applications">privacy notice</Link>. Policy version {ADVISORY_APPLICATION_POLICY.schemaVersion}, effective {formatPublicDate(ADVISORY_APPLICATION_POLICY.effectiveOn, "long")}.
               </p>
               <Checkbox label="I have read these terms and consent to this processing for my application."
                   required

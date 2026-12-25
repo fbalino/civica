@@ -76,7 +76,7 @@ A Wikidata claim is accepted only if its references — via the `P248` "stated i
 - [Eurostat](https://ec.europa.eu/eurostat) — EU-27 + EFTA-4 scope; multi-canonical-with-scope-predicate origin pattern.
 - [WTO Stats](https://stats.wto.org) — merchandise trade canonical (with two-fact-key split against the World Bank's goods-and-services aggregate).
 
-The International Energy Agency was scoped for v1 and **scrapped on 4 May 2026** after legal review: the IEA Terms of Use restrict redistribution to no more than five data points on an "occasional, ad-hoc basis," which is incompatible with Civica's quarterly cron and broad cross-country redistribution model. No commercial budget was allocated to upgrade. The audit trail for the scrap decision is preserved as an internal resolution document; the v1 commitment is the active publisher roster above.
+The International Energy Agency was scoped for v1 and **scrapped on May 4, 2026** after legal review: the IEA Terms of Use restrict redistribution to no more than five data points on an "occasional, ad-hoc basis," which is incompatible with Civica's quarterly cron and broad cross-country redistribution model. No commercial budget was allocated to upgrade. The audit trail for the scrap decision is preserved as an internal resolution document; the v1 commitment is the active publisher roster above.
 
 ### Tier 2 — National statistical offices
 
@@ -242,7 +242,7 @@ The vintage label format is:
 
 `Civica Atlas Reconciled v<methodology_version> — vintage <YYYY-Qn>`
 
-The first frozen v1 vintage is **`Civica Atlas Reconciled v0.2-beta — vintage 2026-Q1`**, cut on 5 May 2026. It preserves canonical values, but predates complete candidate-set retention and is marked `canonical_only_legacy` in API and export metadata. It cannot support a full historical resolver replay. The first complete-candidate cut is `Civica Atlas Reconciled v0.3-beta — vintage 2026-Q2`. The methodology version is embedded in the label so any cited vintage value carries the rules that produced it.
+The first frozen v1 vintage is **`Civica Atlas Reconciled v0.2-beta — vintage 2026-Q1`**, cut on May 5, 2026. It preserves canonical values, but predates complete candidate-set retention and is marked `canonical_only_legacy` in API and export metadata. It cannot support a full historical resolver replay. The first complete-candidate cut is `Civica Atlas Reconciled v0.3-beta — vintage 2026-Q2`. The methodology version is embedded in the label so any cited vintage value carries the rules that produced it.
 
 Pinning a citation to a specific vintage gives the reader a value that does not move. If the upstream World Bank revises a 2024 GDP figure six months later, that revision lands in a new vintage; the prior snapshot is unchanged. Civica stores vintages uniformly, while displays can filter quarters where nothing materially changed so readers do not need to scroll past silent vintages.
 
@@ -366,7 +366,7 @@ Worked example, the Argentina inflation case (Worked Example 1 above):
 
 ### Citing a frozen vintage of the entire reconciled atlas
 
-*Civica Atlas Reconciled v0.2-beta — vintage 2026-Q1. Civica Atlas, 2026. [https://civicaatlas.org/country/methodology/reconciliation](https://civicaatlas.org/country/methodology/reconciliation). Cut date: 5 May 2026. Methodology version v0.2-beta.*
+*Civica Atlas Reconciled v0.2-beta — vintage 2026-Q1. Civica Atlas, 2026. [https://civicaatlas.org/country/methodology/reconciliation](https://civicaatlas.org/country/methodology/reconciliation). Cut date: May 5, 2026. Methodology version v0.2-beta.*
 
 The interactive `<CiteAccordion>` widget on the live page generates APA, BibTeX, and Chicago citations for this page in one click, each stamped with the reconciled vintage's cut date as the data date.
 

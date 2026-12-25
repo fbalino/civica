@@ -314,7 +314,7 @@ function MetricBarRow({ metric: m, govType, showTrend }: MetricBarRowProps) {
     ? "Not reported for this country in any source we have loaded."
     : generateDek(m, govType);
 
-  // Government-type peer accent — drives the row's left border colour
+  // Government-type peer accent — drives the row's left border color
   // when peer comparison is "vs same-government-type peers".
   const govAccent = govType ? classifyGovernment(govType).color : null;
 

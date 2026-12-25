@@ -525,7 +525,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
       followUp: "F2",
       approvedBy: "CLM-020",
       reason:
-        "Another workstream owns the legislature components (seat colours); the marker waits for that work.",
+        "Another workstream owns the legislature components (seat colors); the marker waits for that work.",
     },
   },
   {

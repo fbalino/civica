@@ -1,5 +1,5 @@
 /**
- * The design-token gate: every colour, size, and duration in the interface
+ * The design-token gate: every color, size, and duration in the interface
  * comes from `src/app/styles/tokens.css`.
  *
  * CSS is read with PostCSS and TSX with the TypeScript parser, so a rule sees
@@ -19,9 +19,9 @@ export const BREAKPOINTS = [480, 640, 768, 960, 1200, 1280] as const;
 export const RULES = {
   "undefined-token": "This var() points at a token nothing defines, so the declaration is dropped.",
   "unread-token": "Nothing reads this token. Delete it, or use it.",
-  "theme-gap": "This colour has a value in one theme only, or the same in both. Give it both, or move it to the @theme-independent block and say why.",
-  "color-space": "Mix colours `in oklab`. Other spaces shift the hue of a tint.",
-  "raw-color": "Use a colour from tokens.css: var(--ink-*), var(--surface-*), var(--series-*). Raw colours live only in its token blocks.",
+  "theme-gap": "This color has a value in one theme only, or the same in both. Give it both, or move it to the @theme-independent block and say why.",
+  "color-space": "Mix colors `in oklab`. Other spaces shift the hue of a tint.",
+  "raw-color": "Use a color from tokens.css: var(--ink-*), var(--surface-*), var(--series-*). Raw colors live only in its token blocks.",
   "raw-font-family": "There is one family, inherited from body. Use var(--font-code) for code.",
   "raw-font-size": "Use var(--text-*).",
   "raw-font-weight": "Use var(--weight-*).",
@@ -57,7 +57,7 @@ const CATALOGUE_FILES = [/^src\/lib\/design\//];
 /** Showing a token here is documentation: it must exist, but this does not keep it alive. */
 const REFERENCE = /^src\/app\/(?:design-system\/|styles\/routes\/design-system\.css$)/;
 
-/** Files whose raw colours are data for something CSS cannot reach. */
+/** Files whose raw colors are data for something CSS cannot reach. */
 const RAW_COLOR_EXEMPT = [
   /^src\/lib\/og/, // share images are baked outside the browser
 ];
@@ -80,7 +80,7 @@ function literalPart(value: string): string {
   return value
     .replace(/url\([^)]*\)/gi, " ")
     .replace(/"[^"]*"|'[^']*'/g, " ")
-    // A relative colour computes from a token; it names none of its own.
+    // A relative color computes from a token; it names none of its own.
     .replace(/\bokl(?:ab|ch)\(\s*from\s+var\(/gi, "(var(")
     .replace(/var\(\s*--[\w-]+/g, "(");
 }
@@ -390,7 +390,7 @@ function checkSource(file: string, text: string, names: Names, findings: TokenFi
       const css = kebab(name);
       const written = typeof value === "number" && value !== 0 && !UNITLESS.has(css) ? `${value}px` : String(value);
       for (const rule of checkDeclaration(css, written)) {
-        // Raw colours are reported once, by the string scan below.
+        // Raw colors are reported once, by the string scan below.
         if (rule === "raw-color" && COLOR_LITERAL.test(written)) continue;
         report(rule, property, `${name}: ${written}`);
       }

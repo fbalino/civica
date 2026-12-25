@@ -152,7 +152,7 @@ test.describe("atlas (QA-010)", () => {
       await expect(map.locator(".world-svg")).toBeVisible({ timeout: 20_000 });
       expect(await map.locator("use[data-place]").count()).toBeGreaterThan(100);
 
-      const layers = map.getByRole("radiogroup", { name: "Colour the map by" });
+      const layers = map.getByRole("radiogroup", { name: "Color the map by" });
       const income = layers.getByRole("radio", { name: "Income, World Bank" });
       await waitForReactHydration(income);
       await income.check({ force: true });

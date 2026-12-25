@@ -19,6 +19,7 @@ import {
   PROJECT_DISCLOSURE_ARTIFACT_PATH,
   PROJECT_DISCLOSURE_PUBLIC_SECTIONS,
 } from "@/lib/research/project-disclosure";
+import { formatPublicDate, withWrittenDates } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
 
 const SOURCE_DESCRIPTIONS: Record<string, string> = {
   cia_factbook:
-    "Comprehensive country profiles covering geography, demographics, government, economy, military, and more. The Factbook was sunset on 4 February 2026; Civica preserves the final January 2026 archive as a frozen reference layer.",
+    "Comprehensive country profiles covering geography, demographics, government, economy, military, and more. The Factbook was sunset on February 4, 2026; Civica preserves the final January 2026 archive as a frozen reference layer.",
   wikidata:
     "Structured knowledge base providing the country-identity spine plus heads of state, heads of government, and legislative body data. Updated regularly via SPARQL queries.",
   ipu_parline:
@@ -267,12 +268,12 @@ export default async function AboutPage() {
           rows={PROJECT_DISCLOSURE_PUBLIC_SECTIONS.map((section) => ({
             key: section.id,
             term: <span id={`project-disclosure-${section.id}`}>{section.heading}</span>,
-            value: section.text,
+            value: withWrittenDates(section.text),
           }))}
         />
         <p>
-          Effective {PROJECT_DISCLOSURE.effectiveOn}. The next scheduled review
-          is {PROJECT_DISCLOSURE.nextScheduledReviewOn}; the record is also
+          Effective {formatPublicDate(PROJECT_DISCLOSURE.effectiveOn, "long")}. The next scheduled review
+          is {formatPublicDate(PROJECT_DISCLOSURE.nextScheduledReviewOn, "long")}; the record is also
           reviewed after any material change. The{" "}
           <Link
             href={`https://github.com/fbalino/civica/blob/main/${PROJECT_DISCLOSURE_ARTIFACT_PATH}`}

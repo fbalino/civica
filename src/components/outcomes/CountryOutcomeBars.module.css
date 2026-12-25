@@ -7,7 +7,7 @@
  *   --peer-median          : percent position of peer median tick
  *   --pos                  : percent position of country marker
  *
- * Government accent colour is injected on the row itself; marker color uses
+ * Government accent color is injected on the row itself; marker color uses
  * the neutral sequential-blue indicator ramp:
  *   --gov-accent   : `var(--form-*)` from classifyGovernment()
  *

@@ -104,7 +104,7 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
     equivalent: "The list under each chamber and the chart's own table, with every party's seats and share",
     provenance: "Composition source and captured date supplied by the chamber context",
     missingness:
-      "No composition is a named ingest gap, never an empty chamber; seats without a reported party are drawn and counted as unattributed, never in a party colour",
+      "No composition is a named ingest gap, never an empty chamber; seats without a reported party are drawn and counted as unattributed, never in a party color",
     keyboard: "The chart is one tab stop whose arrow keys read the parties in order",
     dataAccess: "rights-withheld",
     dataAccessPath: "/licensing#rights-manifest",

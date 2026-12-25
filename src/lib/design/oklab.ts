@@ -1,5 +1,5 @@
 /**
- * OKLCH helpers for the design-token gate and colour contracts. Colours are
+ * OKLCH helpers for the design-token gate and color contracts. Colors are
  * `[lightness 0-1, chroma, hue in degrees]`, matching the CSS `oklch()` order.
  */
 export type Oklch = readonly [lightness: number, chroma: number, hue: number];
@@ -40,7 +40,7 @@ function relativeLuminance(color: Oklch): number {
   );
 }
 
-/** WCAG 2 contrast ratio between two opaque colours. */
+/** WCAG 2 contrast ratio between two opaque colors. */
 export function contrastRatio(a: Oklch, b: Oklch): number {
   const [first, second] = [relativeLuminance(a), relativeLuminance(b)];
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);

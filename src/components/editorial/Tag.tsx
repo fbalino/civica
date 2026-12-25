@@ -6,7 +6,7 @@ export type TagTone = "none" | "success" | "warning" | "danger";
 /**
  * One or two words that name what something is: a version, a kind, a state.
  * It is never pressed. A name stands in a thin frame; a state has a small mark
- * before it instead, so no words ever lie on a colour.
+ * before it instead, so no words ever lie on a color.
  */
 export function Tag({ tone = "none", className, ...props }: { tone?: TagTone } & ComponentProps<"span">) {
   const classes = ["tag", tone !== "none" && `tag--${tone}`, className].filter(Boolean).join(" ");

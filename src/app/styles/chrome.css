@@ -111,8 +111,10 @@
     gap: 0;
   }
 
+  /* The word ends where the page does, and the open button's ground reaches past it. */
   .site-header .menu-button {
-    padding-inline: var(--s-2) 0;
+    margin-inline-end: calc(-1 * var(--s-2));
+    padding-inline: var(--s-2);
   }
 }
 

@@ -21,12 +21,12 @@ const pct = (value: number) => `${round2(value)}%`;
 
 interface MarkProps {
   mark?: string;
-  /** A `--chart-*` role, or a sourced party colour. Default: the neutral mark. */
+  /** A `--chart-*` role, or a sourced party color. Default: the neutral mark. */
   color?: string;
   at?: number;
 }
 
-/** Marks a colour one of the pages would lose, so that charts.css can give it an edge or lift it. Only the marks that need it carry the attribute. */
+/** Marks a color one of the pages would lose, so that charts.css can give it an edge or lift it. Only the marks that need it carry the attribute. */
 const edge = (color: string | undefined) => (needsEdge(color) ? { "data-edge": "" } : null);
 const order = (at?: number) => (at === undefined ? undefined : ({ "--at": round2(at) } as CSSProperties));
 
@@ -71,7 +71,7 @@ export interface PlotDotProps extends MarkProps {
   hollow?: boolean;
 }
 
-/** A value. Carries a ring of page colour so that crossing marks stay apart. */
+/** A value. Carries a ring of page color so that crossing marks stay apart. */
 export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUTRAL, mark, at, hollow = false }: PlotDotProps) {
   const style = {
     "--chart-mark": color,
@@ -120,7 +120,7 @@ export interface PlotBarProps extends MarkProps {
   look?: "fill" | "outline";
 }
 
-/** A bar, a segment, an interval or a tile. Touching bars keep a gap of page colour. */
+/** A bar, a segment, an interval or a tile. Touching bars keep a gap of page color. */
 export function PlotBar({ x0, x1, y0 = 0, y1 = 100, thickness, color, mark, at, look = "fill" }: PlotBarProps) {
   const [left, right] = [Math.min(x0, x1), Math.max(x0, x1)];
   const [top, bottom] = [Math.min(y0, y1), Math.max(y0, y1)];
@@ -163,7 +163,7 @@ export interface PlotLabelProps {
   align?: "start" | "center" | "end";
   /** Quieter text, for labels that only support others. */
   soft?: boolean;
-  /** The colour of the mark this text is printed on. Picks a readable ink in both themes. */
+  /** The color of the mark this text is printed on. Picks a readable ink in both themes. */
   onFill?: string;
   /** Hide in the narrow layout. The name must then be in the legend, the notes or the reading. */
   wideOnly?: boolean;

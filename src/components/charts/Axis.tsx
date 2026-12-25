@@ -61,7 +61,7 @@ export function Grid({ scale, axis, layouts }: { scale: TickedScale; axis: "x" |
   );
 }
 
-/** A dashed line at a reference value, with a halo of page colour. A vertical one can start lower, at `from`. */
+/** A dashed line at a reference value, with a halo of page color. A vertical one can start lower, at `from`. */
 export function RuleLine({ axis, at, from = 0 }: { axis: "x" | "y"; at: number; from?: number }) {
   const line = axis === "x" ? { x1: `${at}%`, x2: `${at}%`, y1: `${from}%`, y2: "100%" } : { x1: "0", x2: "100%", y1: `${at}%`, y2: `${at}%` };
   return (

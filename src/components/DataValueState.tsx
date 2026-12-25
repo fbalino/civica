@@ -5,7 +5,7 @@ import { DATA_VALUE_STATUS_META, dataValueStatusLabel, type DataValueStatus } fr
 /**
  * A value, or in its place the words for why there is none. Absence is neither
  * good nor bad, so it takes the pale hatch every chart uses for it, never the
- * colour of a warning. A disputed value is still shown.
+ * color of a warning. A disputed value is still shown.
  */
 export function DataValueState({
   status,

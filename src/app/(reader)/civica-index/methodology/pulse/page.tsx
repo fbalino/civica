@@ -1,3 +1,4 @@
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
@@ -73,7 +74,7 @@ const SOURCE_LABELS: Record<string, string> = {
 
 function utcMinute(value: string | null): string {
   if (!value) return "not observed";
-  return value.replace("T", " ").replace(/:\d\d\.\d\d\dZ$/, " UTC");
+  return formatPublicDate(value, "dateTime");
 }
 
 function feedLabel(feed: PulseFeedCoverage): string {

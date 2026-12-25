@@ -7,11 +7,11 @@ Civica Atlas (`civicaatlas.org`) is a provenance-first comparative reference to 
 ## Design System (Non-Negotiable)
 
 - Read `DESIGN.md` before any UI work. `/design-system` (source: `src/app/design-system/registry/`) shows every token, component, and chart live, with its states, its properties, and the rule for using it.
-- Everything exists once: tokens, then components, then the chart kit, then pages. A page contains no colour, size, spacing, easing, or chart drawing of its own. If something is missing, add it to the system and to the registry first, then use it.
-- Never hard-code design values: use the roles and scales in `src/app/styles/tokens.css` (`--surface-*`, `--ink-*`, `--rule-*`, `--text-*`, `--s-*`, `--hair`, `--stroke`, `--z-*`, and the data colours by role).
+- Everything exists once: tokens, then components, then the chart kit, then pages. A page contains no color, size, spacing, easing, or chart drawing of its own. If something is missing, add it to the system and to the registry first, then use it.
+- Never hard-code design values: use the roles and scales in `src/app/styles/tokens.css` (`--surface-*`, `--ink-*`, `--rule-*`, `--text-*`, `--s-*`, `--hair`, `--stroke`, `--z-*`, and the data colors by role).
 - Before every UI commit run `npm run validate:design-tokens` and `npm run validate:design-system`. Both are build gates, and their baselines only go down. After adding a component or changing its properties, run `npm run generate:design-system`.
 - Stylesheets are layered (DESIGN.md, "Stylesheets"): shared styles in `src/app/styles/`, one route's styles in `src/app/styles/routes/`, one component's styles beside the component. Import them where they are used, never in the root layout.
-- The look is Swiss (owner decision, 2026-12-25, APR-D181): one typeface (Civica Grotesk), a neutral page, square corners, thin lines, no shadows, no capitals by CSS, no label above a page title. Colour belongs to data and is never a verdict. Reserve `--font-code` strictly for literal code/API snippets.
+- The look is Swiss (owner decision, 2026-12-25, APR-D181): one typeface (Civica Grotesk), a neutral page, square corners, thin lines, no shadows, no capitals by CSS, no label above a page title. Color belongs to data and is never a verdict. Reserve `--font-code` strictly for literal code/API snippets.
 - Shared components live in `src/components/editorial/`, `src/components/sources/`, `src/components/country/`, `src/components/almanac/`, and beside them in `src/components/`; every chart comes from the kit in `src/components/charts/`. Compose them rather than writing a `<style>` block, a class, or an element that repeats one.
 - Maintain `html { scrollbar-gutter: stable; }` in `src/app/styles/base.css`.
 - Footer invariants: preserve links to Blog, API Docs, Design System, Status Page (`https://statuspage.incident.io/civica-atlas`), Licensing, Contact, and GitHub.
@@ -40,7 +40,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
   rule in `src/lib/country/elections.ts`). Home, the country page and its data
   tab, `/elections`, and `/compare` read it and nothing else.
 - Who holds the two top posts, and whom the Factbook names instead:
-  `topPosts` (`src/lib/country/top-posts.ts`).
+  `topPosts` (`src/lib/country/top-posts.ts`). `lapsedPosts` names those whose
+  term is over: they are in no list of people in office.
+- Who controls a legislature: `whoControls` (`src/lib/country/chamber-answer.ts`).
+  Seats that no publisher signs are drawn and claim nothing, and nobody is
+  "short of a majority" while unreported seats could make one.
 - Corrected place names: the one list in `src/lib/jurisdictions/reader-names.ts`,
   through `readerName` or `readerNameColumn`.
 - Dates are written "October 28, 2029" through `formatPublicDate` or `writtenDate`.

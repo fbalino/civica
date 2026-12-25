@@ -64,7 +64,7 @@ interface Layout {
 
 /**
  * Every country as one dot, exactly at its value. The selected country is a
- * larger dot on a coloured line; it and both extremes are named above the swarm, each with a line down to its dot.
+ * larger dot on a colored line; it and both extremes are named above the swarm, each with a line down to its dot.
  */
 export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, band, selected, population, table, radius = 4, notes, ...text }: BeeswarmProps) {
   const summary = summarize(values);

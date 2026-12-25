@@ -31,7 +31,7 @@ export interface PartyScatterProps extends FigureText {
 
 /**
  * Coded party positions, read one country at a time. The chosen country's
- * parties have their colours and are named with the year they were coded; every
+ * parties have their colors and are named with the year they were coded; every
  * other party stays pale, for context. Parties that cannot be placed honestly are left out
  * and listed.
  *

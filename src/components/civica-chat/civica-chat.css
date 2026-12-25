@@ -225,7 +225,7 @@
     margin: var(--s-3) 0;
   }
 
-  /* When the user bubble is the ink-fill, recolour markdown so links and
+  /* When the user bubble is the ink-fill, recolor markdown so links and
      strongs don't disappear into the dark background. */
   .civica-chat-msg--drawer.civica-chat-msg--user .civica-chat-msg-md a {
     color: var(--surface-page);

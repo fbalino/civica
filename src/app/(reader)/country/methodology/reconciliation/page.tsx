@@ -209,7 +209,7 @@ export default async function ReconciliationMethodologyPage() {
       facts={[
         <>Methodology {reconciliation.version}, in <a href="#version-policy">perpetual beta</a></>,
         <>First v1 vintage {reconciliation.firstVintage}</>,
-        <>Updated {reconciliation.lastUpdated}</>,
+        <>Updated {formatPublicDate(reconciliation.lastUpdated, "long")}</>,
       ]}
       items={examples.length > 0 ? SECTIONS : SECTIONS.filter(({ id }) => id !== "live-examples")}
     >
@@ -431,7 +431,7 @@ export default async function ReconciliationMethodologyPage() {
         </ul>
         <p>
           The International Energy Agency was scoped for v1 and{" "}
-          <strong>scrapped on 4 May 2026</strong> after legal review:
+          <strong>scrapped on May 4, 2026</strong> after legal review:
           the IEA Terms of Use restrict redistribution to no more than five data
           points on an &ldquo;occasional, ad-hoc basis,&rdquo; which
           is incompatible with Civica&rsquo;s quarterly cron and broad
@@ -1726,7 +1726,7 @@ export default async function ReconciliationMethodologyPage() {
             <Link href="https://civicaatlas.org/country/methodology/reconciliation">
               https://civicaatlas.org/country/methodology/reconciliation
             </Link>
-            . Cut date: 5 May 2026. Methodology version{" "}
+            . Cut date: May 5, 2026. Methodology version{" "}
             {reconciliation.firstVintageVersion}.
           </em>
         </p>
@@ -1735,7 +1735,7 @@ export default async function ReconciliationMethodologyPage() {
           The interactive citation widget below generates APA,
           BibTeX, and Chicago citations for this page in one click,
           each stamped with the reconciled vintage&rsquo;s cut date
-          ({reconciliation.firstVintageCutDate}) as the data date.
+          ({formatPublicDate(reconciliation.firstVintageCutDate, "long")}) as the data date.
         </p>
 
         <CiteAccordion

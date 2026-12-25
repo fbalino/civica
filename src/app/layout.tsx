@@ -21,7 +21,7 @@ import "./globals.css";
 
 // The default social-share image (1200x630) and its alt text now live in
 // `@/lib/og` so the ~17 pages that override `openGraph` can share one source
-// of truth. Resolved against `metadataBase` to an absolute apex URL; colours
+// of truth. Resolved against `metadataBase` to an absolute apex URL; colors
 // are baked into the asset from the live design tokens — no hex lives in code.
 
 export const metadata: Metadata = {

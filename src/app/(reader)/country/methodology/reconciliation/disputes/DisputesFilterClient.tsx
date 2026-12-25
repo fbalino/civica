@@ -431,7 +431,7 @@ function DisputeSubRow({
           <Skeleton label="Loading audit history" />
         ) : auditState.length === 0 ? (
           <EmptyState title="No audit entries on this dispute.">
-            <p>The audit log starts on 5 May 2026. Earlier reviewer decisions are in the outcome above.</p>
+            <p>The audit log starts on May 5, 2026. Earlier reviewer decisions are in the outcome above.</p>
           </EmptyState>
         ) : (
           <DataTable

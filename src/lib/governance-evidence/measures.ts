@@ -18,7 +18,7 @@ export interface EvidenceMeasure {
   slug: string;
   /** What is measured, in two or three words. */
   name: string;
-  /** Begins like the names in PUBLISHER_COLORS, so that the publisher keeps its colour. */
+  /** Begins like the names in PUBLISHER_COLORS, so that the publisher keeps its color. */
   publisher: string;
   /** The publisher's name for the measure. */
   measure: string;

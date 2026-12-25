@@ -41,7 +41,7 @@ import { isObserved, missingYears, placeNames, rowsIn, yearList, yearWindow, typ
 export interface PanelCountry {
   key: string;
   label: string;
-  /** Keeps a country's colour when the set changes. Default: the kit's order. */
+  /** Keeps a country's color when the set changes. Default: the kit's order. */
   color?: string;
 }
 
@@ -53,7 +53,7 @@ export interface IndicatorPanel {
   publisher: string;
   /** The caller's `<SourceDot>` or `<ValueOriginNote>`, set beside the publisher. */
   provenance?: ReactNode;
-  /** For a publisher without a colour of its own. Default: the one `publisherColor` gives. */
+  /** For a publisher without a color of its own. Default: the one `publisherColor` gives. */
   color?: string;
   /** The full range the publisher defines, never the range of the data. */
   range: readonly [low: number, high: number];
@@ -73,7 +73,7 @@ export interface IndicatorPanel {
 }
 
 export interface IndicatorPanelsProps extends FigureText {
-  /** One country: each publisher's own colour, with the latest value in large type. Several: one colour each, named at the line ends. */
+  /** One country: each publisher's own color, with the latest value in large type. Several: one color each, named at the line ends. */
   countries: readonly PanelCountry[];
   panels: readonly IndicatorPanel[];
   /** First and last year drawn. Default: every year any panel holds. The table always has them all. */
@@ -154,13 +154,13 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
     <ChartFigure
       {...frame}
       legend={
-        // Several countries are named in every panel, with their colours; only the interval needs a key.
+        // Several countries are named in every panel, with their colors; only the interval needs a key.
         heldIntervals ? (
           <Legend
             items={
               single
                 ? [{ label: "Publisher’s interval", color: CHART_INTERVAL }]
-                : [{ label: "Publisher’s interval, in the country’s colour", color: CHART_INTERVAL }]
+                : [{ label: "Publisher’s interval, in the country’s color", color: CHART_INTERVAL }]
             }
           />
         ) : undefined

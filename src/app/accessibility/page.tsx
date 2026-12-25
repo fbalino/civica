@@ -32,7 +32,7 @@ export default function AccessibilityPage() {
           <h2 id="a11y">Our commitment and its current limits</h2>
           <p>
             We target <strong>WCAG 2.2 Level AA</strong> across the reader
-            surfaces. Text, structure, colour contrast, focus visibility, and
+            surfaces. Text, structure, color contrast, focus visibility, and
             keyboard operation are checked as part of ongoing work, and both
             light and dark themes are maintained to the same standard.
           </p>

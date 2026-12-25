@@ -2,9 +2,9 @@
  * Reads the chart roles out of the stylesheets and measures them: test support
  * for palette.test.ts, never shipped to a page.
  *
- * The thresholds and the colour-vision model are those of the dataviz
+ * The thresholds and the color-vision model are those of the dataviz
  * validator whose reports are kept in palette-validation.json: distance is
- * OKLab x 100, colour blindness is Machado, Oliveira and Fernandes (2009) at
+ * OKLab x 100, color blindness is Machado, Oliveira and Fernandes (2009) at
  * full severity.
  */
 export type Theme = "light" | "dark";
@@ -29,14 +29,14 @@ export function readTokens(stylesheets: readonly string[], theme: Theme): Map<st
   return tokens;
 }
 
-/** A role's colour in linear sRGB, following var() references. */
+/** A role's color in linear sRGB, following var() references. */
 export function readColor(tokens: ReadonlyMap<string, string>, name: string): Triple {
   const value = tokens.get(name);
   if (!value) throw new Error(`${name} is not defined`);
   const reference = /^var\((--[\w-]+)\)$/.exec(value);
   if (reference) return readColor(tokens, reference[1]);
   const match = OKLCH.exec(value);
-  if (!match) throw new Error(`${name} is not a plain OKLCH colour: ${value}`);
+  if (!match) throw new Error(`${name} is not a plain OKLCH color: ${value}`);
   const hue = (Number(match[4]) * Math.PI) / 180;
   return fromOklab(Number(match[1]) / (match[2] ? 100 : 1), Number(match[3]) * Math.cos(hue), Number(match[3]) * Math.sin(hue));
 }
@@ -52,7 +52,7 @@ function fromOklab(lightness: number, a: number, b: number): Triple {
   ];
 }
 
-/** The same hue and chroma at a lightness inside the two given, as the relative colour in charts.css works it out. */
+/** The same hue and chroma at a lightness inside the two given, as the relative color in charts.css works it out. */
 export function withLightness(color: Triple, low: number, high: number): Triple {
   const [l, a, b] = oklab(color);
   return fromOklab(Math.max(low, Math.min(high, l)), a, b);
