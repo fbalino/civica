@@ -46,6 +46,8 @@ import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import { ideologyLabelForEconLR } from "@/lib/parties/ideology-labels";
 import type { BrowserParty } from "@/lib/db/queries-parties";
+import { TableScroll } from "@/components/editorial/TableScroll";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
 interface PartyExplorerProps {
   parties: BrowserParty[];
@@ -120,7 +122,7 @@ function AttributeSource({
   source: { id: string; retrievedAt: string; license: string; url: string };
   detail?: string;
 }) {
-  const retrieved = new Date(source.retrievedAt).toLocaleDateString("en-US", {
+  const retrieved = formatPublicDate(source.retrievedAt, {
     month: "short",
     year: "numeric",
   });
@@ -329,7 +331,7 @@ export function PartyExplorer({
         label: "Seats",
         numeric: true,
         sortValue: (p) => p.seatCount,
-        render: (p) => p.seatCount.toLocaleString(),
+        render: (p) => formatPublicNumber(p.seatCount),
       },
       {
         id: "share",
@@ -387,10 +389,10 @@ export function PartyExplorer({
       <div className="parties-compass-panel">
         <IdeologyCompass parties={compassParties} scaleBySeatShare />
         <p className="ideology-compass-caption">
-          Plotting {plottedCount.toLocaleString()} of{" "}
-          {filtered.length.toLocaleString()} parties in view with a V-Party
-          position ({coverage.partiesWithPosition.toLocaleString()} of{" "}
-          {coverage.totalParties.toLocaleString()} overall, ≈{seatCoveragePct}%
+          Plotting {formatPublicNumber(plottedCount)} of{" "}
+          {formatPublicNumber(filtered.length)} parties in view with a V-Party
+          position ({formatPublicNumber(coverage.partiesWithPosition)} of{" "}
+          {formatPublicNumber(coverage.totalParties)} overall, ≈{seatCoveragePct}%
           of seats). Parties formed or renamed after 2019, and parties in
           single-party legislatures, are listed but not plotted — a position is
           never fabricated. Dot size reflects each party&rsquo;s share of its
@@ -471,13 +473,13 @@ export function PartyExplorer({
         <span className="parties-result-count">
           {isPaged ? (
             <>
-              Showing the top {PAGE_SIZE.toLocaleString()} by seats of{" "}
-              {filtered.length.toLocaleString()} matching parties
+              Showing the top {formatPublicNumber(PAGE_SIZE)} by seats of{" "}
+              {formatPublicNumber(filtered.length)} matching parties
             </>
           ) : (
             <>
-              Showing {filtered.length.toLocaleString()} of{" "}
-              {parties.length.toLocaleString()} parties
+              Showing {formatPublicNumber(filtered.length)} of{" "}
+              {formatPublicNumber(parties.length)} parties
             </>
           )}
         </span>
@@ -486,14 +488,14 @@ export function PartyExplorer({
       {/* Sortable table */}
       {filtered.length > 0 ? (
         <>
-          <div className="editorial-table-scroll">
+          <TableScroll>
             <SortableDataTable
               columns={columns}
               rows={tableRows}
               getRowKey={(p) => p.id}
               initialSort={{ columnId: "seats", direction: "desc" }}
             />
-          </div>
+          </TableScroll>
           {isPaged ? (
             <div className="parties-pager">
               <Button
@@ -501,7 +503,7 @@ export function PartyExplorer({
                 size="sm"
                 onClick={() => setShowAllFilterKey(filterKey)}
               >
-                Show all {filtered.length.toLocaleString()} parties
+                Show all {formatPublicNumber(filtered.length)} parties
               </Button>
             </div>
           ) : null}

@@ -35,6 +35,7 @@
 
 import { useMemo, useState } from "react";
 import { Tooltip } from "@/components/editorial/Tooltip";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 export interface CompassParty {
   /** Stable key (the legislature_parties row id). */
@@ -131,7 +132,7 @@ function partyTooltip(p: CompassParty) {
         <div className="ideology-compass-tip-row">
           <dt>Seats</dt>
           <dd>
-            {p.seatCount.toLocaleString()}
+            {formatPublicNumber(p.seatCount)}
             {p.seatShare != null ? ` · ${Math.round(p.seatShare * 100)}%` : ""}
           </dd>
         </div>

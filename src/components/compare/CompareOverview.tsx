@@ -7,6 +7,7 @@ import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { FactValueDot } from "@/components/factbook/FactValueDot";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import { CompareColumnHeader } from "./CompareColumnHeader";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 /**
  * Shared population/large-number formatter. Exported so the /compare
@@ -18,7 +19,7 @@ export function formatNumber(n: number): string {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return n.toLocaleString();
+  return formatPublicNumber(n);
 }
 
 interface Jurisdiction {
@@ -129,7 +130,7 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
     {
       label: "Area",
       values: resolved.map((r) =>
-        r.areaN != null ? `${r.areaN.toLocaleString()} km²` : null,
+        r.areaN != null ? `${formatPublicNumber(r.areaN)} km²` : null,
       ),
       factKey: "area_total_km2",
     },

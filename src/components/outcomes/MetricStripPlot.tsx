@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { classifyGovernment } from "@/lib/data/government-category";
 import { formatGovernmentType } from "@/lib/text/clean";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 // ─── Data types ──────────────────────────────────────────────────────────────
 
@@ -98,8 +99,8 @@ function xScale(
 function formatValue(value: number, unit?: string | null): string {
   const formatted =
     Math.abs(value) >= 1000
-      ? value.toLocaleString(undefined, { maximumFractionDigits: 1 })
-      : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      ? formatPublicNumber(value, { maximumFractionDigits: 1 })
+      : formatPublicNumber(value, { maximumFractionDigits: 2 });
   return unit ? `${formatted} ${unit}` : formatted;
 }
 
@@ -561,7 +562,7 @@ export function MetricStripPlot({
                       fontWeight: "var(--font-weight-mono)",
                     }}
                   >
-                    {tick.toLocaleString(undefined, {
+                    {formatPublicNumber(tick, {
                       maximumFractionDigits: 1,
                     })}
                   </text>

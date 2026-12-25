@@ -16,6 +16,7 @@ import {
   disputeSla,
 } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -225,7 +226,7 @@ export default async function ReconciliationMethodologyPage() {
         <p>
           In the current live database, the canonical-fact layer holds{" "}
           {stats
-            ? `${stats.totalFacts.toLocaleString()} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources`
+            ? `${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources`
             : "rows across the declared fact-keys and active sources"}
           .{" "}
           {headlineFactKeyProse

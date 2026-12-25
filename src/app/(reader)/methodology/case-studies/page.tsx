@@ -10,6 +10,7 @@ import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { ATLAS_CASE_STUDY_REPORT as report } from "@/lib/atlas/case-studies-runtime";
 import { withOg } from "@/lib/og";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Reproducible Atlas Case Studies",
@@ -124,9 +125,9 @@ export default function AtlasCaseStudiesPage() {
             <div key={recipe.id}>
               <p>
                 <strong>{recipe.label}.</strong>{" "}
-                {recipe.inputRowCount.toLocaleString()} input rows frozen in
+                {formatPublicNumber(recipe.inputRowCount)} input rows frozen in
                 release {report.release.id} across{" "}
-                {recipe.pagesRead.toLocaleString()} page
+                {formatPublicNumber(recipe.pagesRead)} page
                 {recipe.pagesRead === 1 ? "" : "s"}.
               </p>
               <pre className="api-code-block" tabIndex={0}>

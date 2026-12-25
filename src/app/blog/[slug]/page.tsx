@@ -20,6 +20,7 @@ import { ShareButtons } from "@/components/blog/ShareButtons";
 import { withOg } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildArticle } from "@/lib/seo/jsonld";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 const SITE_URL = "https://civicaatlas.org";
 
@@ -395,7 +396,7 @@ export default async function BlogPostPage({
           <div className="post-hero-cap">
             <span>{cover.caption ?? "Illustration · Civica Desk"}</span>
             <span>
-              {post.content.split(/\s+/).length.toLocaleString()} words &middot;{" "}
+              {formatPublicNumber(post.content.split(/\s+/).length)} words &middot;{" "}
               {post.tags.join(" · ")}
             </span>
           </div>

@@ -18,6 +18,7 @@ import {
 
 import "../parties.css";
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -69,7 +70,7 @@ export default async function PartiesPage() {
         description={
           <>
             The governing and opposition parties of{" "}
-            {countryCount > 0 ? countryCount.toLocaleString() : "the world's"}{" "}
+            {countryCount > 0 ? formatPublicNumber(countryCount) : "the world's"}{" "}
             legislatures, placed on an economic left–right axis against an
             anti-pluralism axis. Ideology positions come from the V-Party dataset
             (V-Dem); seat counts come from IPU Parline and Wikidata. Recorded

@@ -1,5 +1,6 @@
 import { getCountryOutcomes } from "@/lib/db/queries";
 import { SourceDot } from "@/components/SourceDot";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 /**
  * Factbook · Outcomes (dense peer-band graph)
@@ -112,13 +113,13 @@ function formatValue(value: number, unit: string | null): string {
     if (Math.abs(value) >= 1e12) return `$${(value / 1e12).toFixed(1)}T`;
     if (Math.abs(value) >= 1e9)  return `$${(value / 1e9).toFixed(1)}B`;
     if (Math.abs(value) >= 1e6)  return `$${(value / 1e6).toFixed(1)}M`;
-    if (Math.abs(value) >= 1e3)  return `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    if (Math.abs(value) >= 1e3)  return `$${formatPublicNumber(value, { maximumFractionDigits: 0 })}`;
     return `$${value.toFixed(0)}`;
   }
   if (u.includes("%") || u.includes("percent")) {
     return `${value.toFixed(1)}%`;
   }
-  if (Math.abs(value) >= 10000) return value.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  if (Math.abs(value) >= 10000) return formatPublicNumber(value, { maximumFractionDigits: 0 });
   if (Math.abs(value) >= 100)   return value.toFixed(0);
   if (Math.abs(value) >= 10)    return value.toFixed(1);
   if (Math.abs(value) >= 1)     return value.toFixed(2);

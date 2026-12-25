@@ -22,6 +22,7 @@ import {
   type SeverityBucket,
   type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-severity";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Dispute detail — Civica admin",
@@ -105,7 +106,7 @@ function formatFactValue(
 ): string {
   if (!fact) return "—";
   if (fact.factValueNumeric !== null) {
-    const formatted = fact.factValueNumeric.toLocaleString(undefined, {
+    const formatted = formatPublicNumber(fact.factValueNumeric, {
       maximumFractionDigits: 4,
     });
     return fact.factUnit ? `${formatted} ${fact.factUnit}` : formatted;
