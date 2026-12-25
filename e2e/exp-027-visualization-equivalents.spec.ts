@@ -117,7 +117,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     // The frame every chart of the kit stands in: a table, and the source.
     const legislature = page.locator("#legislature figure").first();
     await legislature.scrollIntoViewIfNeeded();
-    await expect(legislature.locator("figcaption")).toContainText("Party seats");
+    await expect(legislature.locator("figcaption")).toContainText(/National Assembly, party seats: .+Senate, party seats: /);
     await expect(legislature.getByRole("link", { name: "terms" })).toHaveAttribute("href", "/licensing#rights-manifest");
     await legislature.locator("summary", { hasText: "Show this chart as a table" }).press("Enter");
     await expect(legislature.getByRole("table")).toBeVisible();
