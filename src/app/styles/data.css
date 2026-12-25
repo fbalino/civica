@@ -142,7 +142,7 @@
 }
 
 .note {
-  max-width: var(--width-text);
+  max-width: var(--width-note);
   margin-block: 0 var(--s-6);
   color: var(--ink-2);
   font-size: var(--text-14);

@@ -42,9 +42,9 @@ test("a chart is one tab stop that says each mark and closes with Escape", async
   await expect(chart.locator('.chart-stage [tabindex="0"]')).toHaveCount(1);
   await reader(chart).focus();
   await page.keyboard.press("Home");
-  await expect(reader(chart)).toHaveAttribute("aria-valuetext", "Uruguay. Estimate: 0.95. 90% interval: 0.70 to 1.20");
+  await expect(reader(chart)).toHaveAttribute("aria-valuetext", "Argentina. 2004: −0.66. 2024: −0.25. Change: +0.41");
   await page.keyboard.press("End");
-  await expect(reader(chart)).toHaveAttribute("aria-valuetext", /^Venezuela\. Estimate: −2\.20/);
+  await expect(reader(chart)).toHaveAttribute("aria-valuetext", /^Venezuela\. 2004: −1\.25\. 2024: −2\.20/);
   await expect(readout(chart)).toContainText("Venezuela");
   expect(await covered(chart)).toEqual([]);
   await page.keyboard.press("Escape");
@@ -58,7 +58,8 @@ test("a chart with one mark offers no slider that would lead nowhere", async ({ 
   await expect(reader(one)).toHaveCount(0);
   await expect(one).not.toContainText("Arrow keys move through");
   // A pointer still reads it.
-  await one.locator(".chart-dot").hover();
+  // The layer of names lies over the dot, and lets the pointer through to the chart.
+  await one.locator(".chart-dot").hover({ force: true });
   await expect(readout(one)).toHaveCount(1);
 });
 
