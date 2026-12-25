@@ -121,7 +121,8 @@ export function createRequestSlots(places: number): RequestSlots {
           return resolve(giveBackOnce());
         }
         const leave = () => {
-          waiting.splice(waiting.indexOf(enter), 1);
+          const place = waiting.indexOf(enter);
+          if (place >= 0) waiting.splice(place, 1);
           clearTimeout(timeout);
           signal?.removeEventListener("abort", abort);
         };
