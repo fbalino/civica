@@ -104,7 +104,7 @@
 
   /* A dark seat has only its edge to be seen by here, so it is wider. */
   [data-theme="dark"] .seat-bloc[data-edge] {
-    stroke-width: 0.6;
+    stroke-width: 0.58;
   }
 
   .seat-bloc__edge {

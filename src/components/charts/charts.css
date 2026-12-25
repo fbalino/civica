@@ -66,6 +66,11 @@
     --chart-edge: oklch(from var(--chart-mark) clamp(var(--chart-edge-low), l, var(--chart-edge-high)) c h);
   }
 
+  /* A mark darker than the lowest edge is drawn as itself inside a bright outline: a dim one stands for no data. */
+  [data-theme="dark"] [data-edge] {
+    --chart-edge: oklch(from var(--chart-mark) calc(l + clamp(0, (var(--chart-edge-low) - l) * 1000, 1) * (0.8 - l)) c h);
+  }
+
   /* ── Figure ────────────────────────────────────────────────────────── */
   .chart-figure,
   .chart-plot,
@@ -233,7 +238,11 @@
     box-shadow: inset 0 0 0 var(--hair) var(--chart-edge);
   }
 
-  .chart-key[data-shape="line"][data-edge] {
+  [data-theme="dark"] .chart-key[data-edge] {
+    box-shadow: inset 0 0 0 1.5px var(--chart-edge);
+  }
+
+  .chart-key.chart-key[data-shape="line"][data-edge] {
     background: var(--chart-edge);
     box-shadow: none;
   }
