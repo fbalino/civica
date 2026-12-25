@@ -1,8 +1,7 @@
 /**
  * Curated international organizations + memberships for the Atlas.
  * Source of truth for the initial International tab release. Country ids
- * match the 3-letter alpha codes used in `src/components/atlas/data.ts` and
- * in the jurisdictions table (`iso3` column, lowercase).
+ * are the lower-case `iso3` codes of the jurisdictions table.
  *
  * A later task can replace this with Wikidata P463 ingestion into the
  * `organizations` / `organization_memberships` tables.

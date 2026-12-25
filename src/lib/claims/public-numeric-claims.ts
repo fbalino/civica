@@ -1081,7 +1081,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "src/components/home/HomeGrid.tsx",
       "component:home/HomeGrid",
       '{catalogCount ?? "—"} Countries &amp; territories',
-      "runtime getAllJurisdictions catalog length with nonnumeric fallback",
+      "runtime countReferenceJurisdictions catalog count with nonnumeric fallback",
     ),
     runtimeClaim(
       "country-history.observation-count",
@@ -1106,8 +1106,8 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
     ),
     runtimeClaim(
       "governance-change.exact-window-coverage",
-      "src/app/(reader)/governance-change/page.tsx",
-      "/governance-change",
+      "src/components/governance-change/GovernanceChangeExplorer.tsx",
+      "component:governance-change/GovernanceChangeExplorer",
       "{result.comparableJurisdictions} of {result.eligibleJurisdictions} sovereign-state records",
       "live source-native indicator-history query with exact selected endpoints and explicit source-unavailable state",
     ),

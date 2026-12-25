@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 
 import sitemap from "@/app/sitemap";
 import { withCronJob } from "@/lib/api/cron-job";
-import { pageWarmTargets, refreshPages } from "@/lib/platform/page-refresh";
+import { pageRefreshTargets, refreshPages } from "@/lib/platform/page-refresh";
+import { readPageRegenerationToken } from "@/lib/platform/page-regeneration-token";
 import {
   parsePageRebuildForce,
   runPageRebuild,
@@ -18,32 +19,32 @@ import { SITE_URL } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// No warm request starts after 560s and no verification request after 640s;
-// a request times out after 45s, which leaves the cron boundary time to
-// finalize.
+// No page request starts after 650s of refreshing and each times out after
+// 45s, which leaves the cron boundary time to finalize.
 export const maxDuration = 800;
 
 /**
  * PLT-033 / APR-D179 — runs nightly at 07:00 UTC (04:00 in Uruguay), after
  * the nightly imports. It fingerprints the database content each country's
- * three tabs render, compares it with the fingerprint stored at that
- * country's last successful rebuild, and rebuilds only the countries that
- * changed. The roughly 70 non-country pages read too many tables to
- * fingerprint safely, so they are rebuilt every night. Pages are never
- * rebuilt per visit, and unchanged country pages are never rewritten into
- * the page cache.
+ * pages render, compares it with the fingerprint stored at that country's
+ * last successful rebuild, and rebuilds only what changed: the country's
+ * profile (its three tabs and Governance Evidence), its Constitution Explorer
+ * page, or both. The roughly 80 non-country pages read too many tables to
+ * fingerprint safely, so they are rebuilt every night.
  *
- * A country's new fingerprint is stored only after all of its pages were
- * re-rendered and verified, so a failed country is retried the next night.
- * `?dryRun=1` lists what would be rebuilt without invalidating, requesting,
- * or storing anything. `?force=all` rebuilds every page;
- * `?force=<slug>[,<slug>]` rebuilds only those countries.
+ * Pages are regenerated in place and never marked stale, so no visit triggers
+ * a rebuild. A new fingerprint is stored only after its pages were
+ * regenerated; a page that failed, or that a full rebuild did not reach in
+ * time, keeps its cached copy and is retried the next night.
+ * `?dryRun=1` lists what would be rebuilt without requesting or storing
+ * anything. `?force=all` rebuilds every page; `?force=<slug>[,<slug>]`
+ * rebuilds only those countries.
  */
 async function handler(request: Request) {
   const params = new URL(request.url).searchParams;
   // The sitemap throws when the configured database fails, so a missing
-  // country list becomes a failed run rather than a partial warm-up.
-  const targets = pageWarmTargets(await sitemap());
+  // country list becomes a failed run rather than a partial run.
+  const targets = pageRefreshTargets(await sitemap());
   const run = await runPageRebuild({
     targets,
     origin: new URL(SITE_URL).origin,
@@ -54,8 +55,11 @@ async function handler(request: Request) {
       readStored: readStoredPageFingerprints,
       store: storePageFingerprints,
       forget: forgetPageFingerprints,
-      revalidate: (path) => revalidatePath(path),
-      refresh: (selected) => refreshPages(selected),
+      invalidate: (path) => revalidatePath(path),
+      refresh: async (selected) =>
+        refreshPages(selected, {
+          regenerationToken: await readPageRegenerationToken(),
+        }),
     },
   });
   return NextResponse.json(run.body, { status: run.status });

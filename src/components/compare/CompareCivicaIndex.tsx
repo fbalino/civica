@@ -5,7 +5,10 @@ import {
   type CIDimensionV2,
 } from "@/lib/ci/dimensions-v2";
 import { CompareTimelineOverlay } from "./CompareTimelineOverlay";
-import type { compareCICountries, getCICountryHistory } from "@/lib/db/queries";
+import type {
+  compareCICountries,
+  getCICountryHistory,
+} from "@/lib/db/queries-index";
 import { displayDimensionScore } from "@/lib/ci/normalize-v2";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
 import "./compare-civica-index.css";

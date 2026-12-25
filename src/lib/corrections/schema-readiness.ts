@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 
 const REQUIRED_ATL_024_COLUMNS = [
   "entity_type",
@@ -32,8 +33,7 @@ export async function isAtlasCorrectionSchemaReady(): Promise<boolean> {
           sql`, `,
         )})
     `);
-    const rows = ((result as unknown as { rows?: unknown[] }).rows ??
-      result) as Array<{ column_name?: unknown }>;
+    const rows = resultRows(result) as Array<{ column_name?: unknown }>;
     const columns = new Set(rows.map((row) => String(row.column_name)));
     return REQUIRED_ATL_024_COLUMNS.every((column) => columns.has(column));
   } catch {

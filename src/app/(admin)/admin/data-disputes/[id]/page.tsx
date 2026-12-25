@@ -21,7 +21,7 @@ import {
   formatSeverity,
   type SeverityBucket,
   type SeverityScore,
-} from "@/lib/factbook/reconcile/dispute-severity";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {

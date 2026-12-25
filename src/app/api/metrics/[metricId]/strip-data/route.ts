@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { eq, sql } from "drizzle-orm";
-import { buildGovTypeStripBands, getMetricStripData } from "@/lib/db/queries";
+import {
+  buildGovTypeStripBands,
+  getMetricStripData,
+} from "@/lib/db/queries-metrics";
 import { db } from "@/lib/db";
 import { jurisdictions, metricDefinitions, sources } from "@/lib/db/schema";
 import { getMaterialMetricPeerCohort } from "@/lib/peer-grouping/material-metric-cohort";
@@ -11,6 +14,7 @@ import {
   parseQueryContract,
 } from "@/lib/api/request-contract";
 import { apiProblem, withSafeJsonErrors } from "@/lib/api/problem-response";
+import { resultRows } from "@/lib/db/rows";
 
 export async function GET(
   req: Request,
@@ -38,9 +42,7 @@ export async function GET(
       regions,
     );
 
-    const rows = Array.isArray(rawRows)
-      ? rawRows
-      : ((rawRows as { rows: unknown[] }).rows ?? []);
+    const rows = resultRows(rawRows);
     const bands = buildGovTypeStripBands(
       rows as Array<{ govType: string; value: number }>,
     );

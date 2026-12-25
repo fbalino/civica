@@ -6,7 +6,7 @@ import {
   governmentBodies,
   sources,
 } from "@/lib/db/schema";
-import { getBillsForJurisdiction } from "@/lib/db/queries";
+import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import { parsePathContract } from "@/lib/api/request-contract";

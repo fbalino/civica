@@ -6,12 +6,13 @@ import {
   type CountrySearchOption,
 } from "@/components/CountrySearchCombobox";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 /**
  * ConstitutionHero — the /constitution landing hero, built on the canonical
  * <PageHero> shell (eyebrow → serif title → dek → canonical typeahead). This
  * stays a thin client wrapper only because the typeahead routes to
- * `/constitution?c=<slug>` via an inline `hrefForCountry` callback; PageHero
+ * the reader page via an inline `hrefForCountry` callback; PageHero
  * itself is the shared shell that every browse/landing page uses.
  */
 export function ConstitutionHero({
@@ -35,7 +36,7 @@ export function ConstitutionHero({
       search={
         <CountrySearchCombobox
           countries={countries}
-          hrefForCountry={(c) => `/constitution?c=${encodeURIComponent(c.slug)}`}
+          hrefForCountry={(c) => constitutionReaderPath([c.slug])}
           placeholder="Search any constitution&hellip;"
           ariaLabel="Search constitutions"
         />

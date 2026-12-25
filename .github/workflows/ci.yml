@@ -135,6 +135,8 @@ jobs:
         env:
           CI_TYPES_CHECKED_SEPARATELY: "1"
         run: npm exec -- next build
+      - name: Check prerendered page sizes
+        run: npm run validate:payload-budgets
       - name: Production browser and API smoke
         env:
           E2E_WEBSERVER_CMD: npm run start

@@ -2,11 +2,9 @@ import { NextResponse } from "next/server";
 
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
-import {
-  getAllSources,
-  getCountryFacts,
-  getJurisdictionBySlug,
-} from "@/lib/db/queries";
+import { getCountryFacts } from "@/lib/db/queries-factbook";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
+import { getAllSources } from "@/lib/db/queries-sources";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import {
   getFrozenFactsForJurisdiction,

@@ -8,7 +8,7 @@ import {
   ORG_TYPE_ORDER,
   ORG_TYPE_LABEL,
 } from "@/lib/data/international-organizations";
-import { loadAtlasData } from "@/lib/atlas/load-atlas-data";
+import { loadAtlasCountries } from "@/lib/atlas/load-atlas-data";
 import { OrgDetailPanel } from "@/components/atlas/OrgDetailPanel";
 import { OrganizationsNav } from "@/components/atlas/OrganizationsNav";
 import {
@@ -29,7 +29,7 @@ import "@/app/styles/routes/organizations.css";
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the
-// daily warm-up) and is then served from the page cache.
+// nightly rebuild) and is then served from the page cache.
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return [];
 }
@@ -70,7 +70,7 @@ export default async function OrgDetailPage({
   const org = getOrganizationBySlug(slug);
   if (!org) notFound();
 
-  const { countries } = await loadAtlasData();
+  const countries = await loadAtlasCountries();
   const membersRaw = getMembersOfOrg(org.id);
   const members = membersRaw
     .map((m) => {
@@ -142,7 +142,10 @@ export default async function OrgDetailPage({
         <OrganizationsNav groups={groups} selectedSlug={slug} />
       </aside>
       <div className="org-standalone__detail">
-        <OrgDetailPanel detail={detail} countries={countries} />
+        <OrgDetailPanel
+          detail={detail}
+          mapCountries={countries.map(({ id }) => ({ id }))}
+        />
       </div>
     </div>
   );

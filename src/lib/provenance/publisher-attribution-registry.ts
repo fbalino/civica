@@ -345,13 +345,13 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     id: "governance-change.native-change",
     summary:
       "Governance change: Civica's publisher-native difference between two years is described as Civica's.",
-    routes: ["/governance-change"],
-    files: ["src/app/(reader)/governance-change/page.tsx"],
+    routes: ["/governance-change", "/governance-change/[series]"],
+    files: ["src/components/governance-change/GovernanceChangePage.tsx", "src/components/governance-change/GovernanceChangeExplorer.tsx"],
     origins: ["civica_calculation"],
     disclosure: "adjacent_statement",
     evidence: [
       {
-        file: "src/app/(reader)/governance-change/page.tsx",
+        file: "src/components/governance-change/GovernanceChangePage.tsx",
         mustContain: "Civica reports the publisher-native difference",
       },
     ],
@@ -453,7 +453,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     summary:
       "GET /api/metrics/:metricId/strip-data: Civica group aggregates and peer cohorts beside the metric's source name.",
     routes: ["/api/metrics/[metricId]/strip-data"],
-    files: ["src/app/api/metrics/[metricId]/strip-data/route.ts", "src/lib/db/queries.ts"],
+    files: ["src/app/api/metrics/[metricId]/strip-data/route.ts", "src/lib/db/queries-metrics.ts"],
     origins: ["civica_calculation", "publisher_published"],
     disclosure: "none",
     evidence: [],
@@ -477,7 +477,7 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     followUp: "F8",
   },
   {
-    file: "src/app/(reader)/governance-change/page.tsx",
+    file: "src/components/governance-change/GovernanceChangeExplorer.tsx",
     class: "surface",
     surfaceIds: ["governance-change.native-change"],
     note: "Publisher-native difference between two years.",
@@ -777,18 +777,30 @@ export const DERIVED_FIELD_READERS: readonly DerivedFieldReader[] = [
     approvedBy: "CLM-020",
   },
   {
-    file: "src/lib/db/queries.ts",
+    file: "src/lib/db/queries-index.ts",
     class: "query_module",
     allowedTokens: [
       "ciCompositeScores",
       "ci_composite_scores",
-      "country_metrics",
       "normalizedScore",
-      "normalized_score",
       "totalRanked",
       "total_ranked",
     ],
-    note: "Multi-purpose query module: retired Index readers, the strip-data exception (F4), and the scoreOrigin-marked Conditions release.",
+    note: "Retired Index readers.",
+    approvedBy: "CLM-020",
+  },
+  {
+    file: "src/lib/db/queries-metrics.ts",
+    class: "query_module",
+    allowedTokens: ["country_metrics", "totalRanked", "total_ranked"],
+    note: "Strip-data exception (F4) and the unmounted outcomes reader.",
+    approvedBy: "CLM-020",
+  },
+  {
+    file: "src/lib/db/queries-conditions.ts",
+    class: "query_module",
+    allowedTokens: ["normalizedScore", "normalized_score"],
+    note: "The scoreOrigin-marked Conditions release.",
     approvedBy: "CLM-020",
   },
   {

@@ -6,7 +6,7 @@ import { PageHero } from "@/components/PageHero";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { PROVENANCE_COVERAGE_SUMMARY } from "@/lib/claims/provenance-coverage";
 import { prettyDisplayValue } from "@/lib/data/humanize-label";
-import { getAllSources } from "@/lib/db/queries";
+import { getAllSources } from "@/lib/db/queries-sources";
 import { civicaIndex, pulse } from "@/lib/content/site-state";
 import { withOg } from "@/lib/og";
 import {

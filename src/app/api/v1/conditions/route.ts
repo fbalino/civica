@@ -7,8 +7,8 @@ import {
 } from "@/lib/api/helpers";
 import { shapeConditionsReleaseResponse } from "@/lib/api/contract/shapes";
 import { parseQueryContract } from "@/lib/api/request-contract";
-import { getConditionsPublicRelease } from "@/lib/db/queries";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
+import { getConditionsPublicRelease } from "@/lib/db/queries-conditions";
 
 /**
  * GET /api/v1/conditions

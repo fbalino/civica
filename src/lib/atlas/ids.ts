@@ -4,8 +4,6 @@
 //   - DB slug ("france", "united-states"): every other API route and the
 //     canonical public URL (/country/<slug>)
 
-// Minimal structural type: works with both `Country` (data.ts) and
-// `AtlasCountry` (load-atlas-data.ts) without importing either.
 interface HasIdAndSlug {
   id: string;
   slug?: string;

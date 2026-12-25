@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Reveal } from "@/components/motion/Reveal";
-import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import "./country-directory.css";
 
@@ -11,13 +11,12 @@ export interface CountryDirectoryEntry {
   name: string;
   iso2: string | null;
   continent?: string | null;
-  status?: JurisdictionStatusPresentation;
+  status?: JurisdictionStatusLabel;
 }
 
 interface CountryDirectoryProps {
   countries: ReadonlyArray<CountryDirectoryEntry>;
   hrefPrefix: string;
-  queryParam?: string;
   animated?: boolean;
 }
 
@@ -35,17 +34,6 @@ function indexLetter(name: string): string {
   return first >= "A" && first <= "Z" ? first : "#";
 }
 
-function destination(
-  hrefPrefix: string,
-  queryParam: string | undefined,
-  slug: string,
-): string {
-  if (queryParam) {
-    return `${hrefPrefix}?${queryParam}=${encodeURIComponent(slug)}`;
-  }
-  return `${hrefPrefix}/${encodeURIComponent(slug)}`;
-}
-
 /**
  * Canonical A–Z country directory used by country and evidence browse pages.
  * Callers own filtering and destination semantics; this component owns the
@@ -56,7 +44,6 @@ function destination(
 export function CountryDirectory({
   countries,
   hrefPrefix,
-  queryParam,
   animated = false,
 }: CountryDirectoryProps) {
   const byLetter = new Map<string, CountryDirectoryEntry[]>();
@@ -94,7 +81,7 @@ export function CountryDirectory({
           return (
             <Link
               key={country.id ?? country.slug}
-              href={destination(hrefPrefix, queryParam, country.slug)}
+              href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`}
               className="country-directory__item"
             >
               <span className="country-directory__flag" aria-hidden="true">

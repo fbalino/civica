@@ -3,8 +3,8 @@ import {
   getCIRankings,
   getCICountryDetail,
   getCICountryHistory,
-  getRelatedCountries,
-} from "@/lib/db/queries";
+} from "@/lib/db/queries-index";
+import { getRelatedCountries } from "@/lib/db/queries-jurisdictions";
 import {
   CIScoreDisplay,
   type CIScoreData,

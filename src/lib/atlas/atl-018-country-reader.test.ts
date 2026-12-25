@@ -59,7 +59,7 @@ test("country-reader route modules preserve an outage separately from empty data
   assert.match(parties, /partyBrowserResult\.status === "unavailable"/);
   assert.match(rankingsPage, /rankingsResult\.status === "unavailable"/);
   assert.match(atlas, /No map-eligible country records are currently compiled/);
-  assert.match(compare, /countryCatalogResult\.status === "unavailable"/);
+  assert.match(compare, /countriesResult\.status === "unavailable"/);
   assert.match(compare, /unavailableSections\.length > 0/);
   assert.match(compare, /This does not mean the selected countries have no records/);
 });

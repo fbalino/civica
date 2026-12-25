@@ -19,7 +19,7 @@ const requiredResearchConsumers = [
   "src/lib/content/site-state.ts",
   "src/lib/content/site-stats.ts",
   "src/lib/db/queries-scores.ts",
-  "src/lib/db/queries.ts",
+  "src/lib/db/queries-index.ts",
   "src/lib/pulse/v2/decouple.ts",
 ];
 

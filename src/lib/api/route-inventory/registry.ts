@@ -781,7 +781,7 @@ export const ROUTE_INVENTORY: RouteInventoryEntry[] = [
     mutation: true,
     sensitive: true,
     controls: ["cron-secret"],
-    note: "Vercel Cron entrypoint; requireCronAuth() protects the daily page-cache invalidation and sitemap warm-up before the sitemap is read.",
+    note: "Vercel Cron entrypoint; requireCronAuth() protects the nightly page rebuild before the sitemap is read.",
   },
   {
     filePath: "api/governance-evidence/[slug]/route.ts",

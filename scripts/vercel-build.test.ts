@@ -61,10 +61,11 @@ test("the token has no effect on production planning", () => {
   assert.deepEqual(plan.steps, FULL_STEPS);
 });
 
-test("a preview runs exactly the gates verify cannot cover, then next build", () => {
+test("a preview runs exactly the gates verify cannot cover, then next build and the page-size check", () => {
   assert.deepEqual(PREVIEW_STEPS, [
     ["npm", "run", "validate:preview-gates"],
     ["npm", "exec", "--", "next", "build"],
+    ["npm", "run", "validate:payload-budgets"],
   ]);
   assert.equal(packageScripts["validate:preview-gates"], "tsx scripts/run-gates.ts preview");
   assert.deepEqual(GATE_SETS.preview.gates, [

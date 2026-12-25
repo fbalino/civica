@@ -47,8 +47,6 @@ import {
 } from "@/lib/organizations/membership-release";
 
 const ORG_DETAIL_PANEL = "src/components/atlas/OrgDetailPanel.tsx";
-const INTERNATIONAL_ROUTE =
-  "src/app/api/countries/[slug]/international/route.ts";
 const COMPARE_INTERNATIONAL = "src/components/compare/CompareInternational.tsx";
 
 // ── 1. Membership type is a real, preserved field ──────────────────────────
@@ -179,16 +177,6 @@ test("the org detail renderer surfaces an explicit Withdrawn status, a start–e
   // The stat band and map fill must key off current members, not the raw list.
   assert.match(src, /currentMembers/);
   assert.match(src, /formerMembers/);
-});
-
-test("the public international-memberships API releases status/endYear with exact provenance", () => {
-  const src = readFileSync(INTERNATIONAL_ROUTE, "utf8");
-  assert.match(src, /getJurisdictionBySlug\(normalized\)/);
-  assert.match(src, /jurisdiction\?\.iso3\?\.toLowerCase\(\)/);
-  assert.match(src, /status:\s*released\.status/);
-  assert.match(src, /endYear:\s*released\.endYear/);
-  assert.match(src, /upstreamVintage:\s*released\.upstreamVintage/);
-  assert.match(src, /coverage:\s*released\.source\.coverage/);
 });
 
 test("the comparison renderer reads year-precision dates in UTC so western timezones cannot subtract a year", () => {

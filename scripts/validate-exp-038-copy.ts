@@ -62,7 +62,7 @@ const expectations: Expectation[] = [
     ],
   },
   {
-    path: "src/app/governance-evidence/page.tsx",
+    path: "src/app/governance-evidence/[country]/page.tsx",
     present: [
       "not retained. This release was assembled later from harmonized publisher series and is not an as-published 2024 snapshot",
     ],

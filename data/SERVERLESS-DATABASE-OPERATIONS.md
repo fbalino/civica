@@ -7,8 +7,9 @@ not to an operator's local migration or export tooling.
 ## Transport and connection model
 
 - Civica uses Drizzle's Neon HTTP dialect and `createServerlessSql()` from
-  `src/lib/db/index.ts`. The shared factory installs a 10-second timeout on
-  every Neon HTTP request, while preserving caller cancellation.
+  `src/lib/db/index.ts`. The shared factory gives every Neon HTTP
+  request 10 seconds to return its headers and a further 30 seconds to finish
+  its response body, while preserving caller cancellation.
 - The application does not create a process-local database pool. A Neon HTTP
   query or non-interactive transaction is a one-shot request, which matches
   request-serving work. Interactive/session transactions require Neon

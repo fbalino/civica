@@ -35,7 +35,7 @@ export const QUERY_BUDGETS: readonly QueryBudget[] = [
     domain: "country",
     reader: "/country/[slug] factbook and country export",
     sourceFiles: [
-      "src/lib/db/queries.ts",
+      "src/lib/db/queries-factbook.ts",
       "src/lib/factbook/reconcile/api.ts",
     ],
     fixture: { label: "largest current fact set", countrySlug: "spain" },
@@ -61,7 +61,7 @@ export const QUERY_BUDGETS: readonly QueryBudget[] = [
     id: "indicator-history-high-cardinality",
     domain: "indicator",
     reader: "/api/countries/[slug]/indicator-history",
-    sourceFiles: ["src/lib/db/queries.ts"],
+    sourceFiles: ["src/lib/db/queries-indicators.ts"],
     fixture: { label: "largest country history", countrySlug: "afghanistan" },
     requiredIndexes: ["idx_indicator_history_jur_dim"],
     maxReturnedRows: 500,

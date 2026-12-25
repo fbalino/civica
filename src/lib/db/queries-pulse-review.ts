@@ -19,6 +19,7 @@ import {
   pulseSources,
 } from "@/lib/db/schema";
 import type { PulseDimension } from "@/lib/pulse/v2/types";
+import { resultRows } from "./rows";
 
 export interface ReviewQueueRow {
   id: string;
@@ -148,8 +149,7 @@ export async function getPulseReviewQueue(
     OFFSET ${offset}
   `);
 
-  const trimmed = ((rowsResult as unknown as { rows?: unknown[] }).rows ??
-    rowsResult) as Array<Record<string, unknown>>;
+  const trimmed = resultRows(rowsResult);
 
   const rows: ReviewQueueRow[] = trimmed.map((r) => ({
     id: String(r.id),
@@ -186,8 +186,7 @@ export async function getPulseReviewQueue(
       AND published = false
       AND projection_status = 'current'
   `);
-  const countRows = ((countResult as unknown as { rows?: unknown[] }).rows ??
-    countResult) as Array<Record<string, unknown>>;
+  const countRows = resultRows(countResult);
   const totalPending = Number(countRows[0]?.total ?? 0);
 
   return { rows, totalPending };
@@ -309,8 +308,7 @@ export async function getPulseReviewEvent(
     WHERE source_event.incident_id = ${event.incidentId}
     ORDER BY ps.source_id, ps.source_url NULLS FIRST
   `);
-  const sourceRows = ((sourceResult as unknown as { rows?: unknown[] }).rows ??
-    sourceResult) as Array<Record<string, unknown>>;
+  const sourceRows = resultRows(sourceResult);
 
   return {
     id: event.id,
@@ -409,9 +407,7 @@ export async function getPulseReviewSlaDetail(
     LIMIT 1
   `);
   const record = (
-    ((result as unknown as { rows?: unknown[] }).rows ?? result) as Array<
-      Record<string, unknown>
-    >
+    resultRows(result)
   )[0];
   if (!record) return null;
   const stamp = (value: unknown) => new Date(String(value)).toISOString();

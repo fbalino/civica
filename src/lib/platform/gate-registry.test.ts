@@ -43,12 +43,13 @@ test("the ci set is prebuild:ci plus the whole build set", () => {
   assert.equal(GATE_SETS.ci.claims, GATE_SETS.build.claims);
 });
 
-test("build:core runs the build set, then next build", () => {
+test("build:core runs the build set, then next build and the page-size check", () => {
   assert.equal(buildCoreRuns(scripts, "validate:release-consistency"), true);
   assert.equal(buildCoreRuns(scripts, "validate:not-a-gate"), false);
   for (const tampered of [
     { "build:core": "next build" },
     { "build:core": "npm run validate:build-gates || next build" },
+    { "build:core": "npm run validate:build-gates && next build" },
     { "validate:build-gates": "tsx scripts/run-gates.ts preview" },
   ]) {
     assert.equal(

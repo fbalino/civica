@@ -1,4 +1,4 @@
-import { getLeaderTimeline } from "@/lib/db/queries";
+import { getLeaderTimeline } from "@/lib/db/queries-government";
 import {
   isCabinetRosterStale,
   publishedTermStartDate,

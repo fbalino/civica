@@ -74,7 +74,14 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/",
     renderer: "src/components/home/HomeGrid.tsx",
     dataAccess: [
-      { symbol: "getAllReferenceJurisdictions", file: "src/lib/db/queries.ts" },
+      {
+        symbol: "countReferenceJurisdictions",
+        file: "src/lib/db/queries-jurisdictions.ts",
+      },
+      {
+        symbol: "getJurisdictionsBySlugs",
+        file: "src/lib/db/queries-jurisdictions.ts",
+      },
       {
         symbol: "getCanonicalFactsForJurisdictions",
         file: "src/lib/factbook/reconcile/api.ts",
@@ -120,7 +127,10 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/atlas",
     renderer: "src/app/(reader)/atlas/page.tsx",
     dataAccess: [
-      { symbol: "loadAtlasData", file: "src/lib/atlas/load-atlas-data.ts" },
+      {
+        symbol: "loadAtlasCountries",
+        file: "src/lib/atlas/load-atlas-data.ts",
+      },
       {
         symbol: "loadAtlasLayerData",
         file: "src/lib/atlas/load-atlas-data.ts",
@@ -129,15 +139,6 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     storage: [
       "jurisdictions",
       "country_facts",
-      "country_factbook_sections",
-      "government_bodies",
-      "offices",
-      "terms",
-      "persons",
-      "legislature_parties",
-      "organizations",
-      "organization_memberships",
-      "elections",
       "sources",
     ],
     fields: [
@@ -180,8 +181,14 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/country",
     renderer: "src/app/(reader)/country/page.tsx",
     dataAccess: [
-      { symbol: "getAllReferenceJurisdictions", file: "src/lib/db/queries.ts" },
-      { symbol: "getAlmanacFilterFacts", file: "src/lib/db/queries.ts" },
+      {
+        symbol: "getReferenceJurisdictionList",
+        file: "src/lib/db/queries-jurisdictions.ts",
+      },
+      {
+        symbol: "getAlmanacFilterFacts",
+        file: "src/lib/db/queries-factbook.ts",
+      },
     ],
     storage: ["jurisdictions", "country_facts"],
     fields: [
@@ -216,14 +223,13 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/parties",
     renderer: "src/app/parties/page.tsx",
     dataAccess: [
-      { symbol: "getPartiesForBrowser", file: "src/lib/db/queries-parties.ts" },
       {
-        symbol: "getPartyBrowserFacets",
+        symbol: "getPartiesForBrowser",
         file: "src/lib/db/queries-parties.ts",
       },
       {
-        symbol: "getPartySourceFreshness",
-        file: "src/lib/db/queries-parties.ts",
+        symbol: "partyCoverage",
+        file: "src/lib/parties/browser-model.ts",
       },
     ],
     storage: [
@@ -268,18 +274,33 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/compare",
     renderer: "src/app/compare/page.tsx",
     dataAccess: [
-      { symbol: "getAllReferenceJurisdictions", file: "src/lib/db/queries.ts" },
-      { symbol: "getJurisdictionsBySlugs", file: "src/lib/db/queries.ts" },
+      {
+        symbol: "loadComparison",
+        file: "src/lib/compare/load-comparison.ts",
+      },
+      {
+        symbol: "getJurisdictionsBySlugs",
+        file: "src/lib/db/queries-jurisdictions.ts",
+      },
       {
         symbol: "getCanonicalFactsForJurisdictions",
         file: "src/lib/factbook/reconcile/api.ts",
       },
-      { symbol: "getGovernmentStructure", file: "src/lib/db/queries.ts" },
-      { symbol: "getLegislatureComposition", file: "src/lib/db/queries.ts" },
-      { symbol: "getElectionsByJurisdiction", file: "src/lib/db/queries.ts" },
       {
-        symbol: "getInternationalMembershipsBySlugs",
-        file: "src/lib/db/queries.ts",
+        symbol: "getGovernmentStructure",
+        file: "src/lib/db/queries-government.ts",
+      },
+      {
+        symbol: "getLegislatureComposition",
+        file: "src/lib/db/queries-government.ts",
+      },
+      {
+        symbol: "getQualifiedElections",
+        file: "src/lib/db/queries-elections.ts",
+      },
+      {
+        symbol: "getInternationalMemberships",
+        file: "src/lib/db/queries-organizations.ts",
       },
       {
         symbol: "getGovernanceEvidence",
@@ -287,7 +308,11 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       },
       {
         symbol: "getIndicatorHistoryForCountry",
-        file: "src/lib/db/queries.ts",
+        file: "src/lib/db/queries-indicators.ts",
+      },
+      {
+        symbol: "getConditionsForJurisdictions",
+        file: "src/lib/db/queries-conditions.ts",
       },
     ],
     storage: [
@@ -349,17 +374,16 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/elections",
     renderer: "src/app/elections/page.tsx",
     dataAccess: [
-      { symbol: "getUpcomingElections", file: "src/lib/db/queries.ts" },
       {
-        symbol: "getRecentElectionsWithResults",
-        file: "src/lib/db/queries.ts",
+        symbol: "getQualifiedElections",
+        file: "src/lib/db/queries-elections.ts",
       },
       {
         symbol: "ELECTION_CORPUS_AUDIT",
         file: "src/lib/elections/corpus-audit-runtime.ts",
       },
       {
-        symbol: "loadLiveElectionContentFingerprints",
+        symbol: "loadLiveElectionRecords",
         file: "src/lib/elections/corpus-audit-live.ts",
       },
     ],
@@ -419,27 +443,37 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     renderer: "src/app/civica-conditions/page.tsx",
     dataAccess: [
       {
-        symbol: "getAllMetricDefinitionsWithCoverage",
-        file: "src/lib/db/queries.ts",
+        symbol: "getConditionsPublicRelease",
+        file: "src/lib/db/queries-conditions.ts",
       },
     ],
-    storage: ["metric_definitions", "country_metrics", "sources"],
-    fields: [
-      "metric identity",
-      "native unit",
-      "coverage",
-      "year",
-      "value",
-      "rank",
-      "source",
+    storage: [
+      "civica_conditions_releases",
+      "civica_conditions_calculations",
+      "civica_conditions_scores",
+      "civica_conditions_components",
+      "jurisdictions",
+      "sources",
     ],
-    provenance: ["Metric definitions retain source and dataset-year metadata."],
-    coverage: ["Coverage is computed per available metric/year."],
+    fields: [
+      "release identifier",
+      "component value and unit",
+      "reference year",
+      "alignment status",
+      "source",
+      "Civica position with calculation marker",
+    ],
+    provenance: [
+      "Every calculation keeps its release, component source, reference year, and value-state reason.",
+    ],
+    coverage: [
+      "Coverage is counted from the selected release's own calculations.",
+    ],
     states: serverStates({
-      empty: "No definitions render an unavailable/empty explorer state.",
+      empty: "A missing release renders a named empty state.",
     }),
-    tests: [],
-    testGap: "No dedicated Conditions route test exists.",
+    tests: ["src/lib/conditions/__tests__/public-release.test.ts"],
+    testGap: null,
     owner: "Conditions experiment",
     releaseRelation: "excluded_experimental",
     releaseReason:
@@ -479,7 +513,7 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     ],
     states: serverStates({
       empty:
-        "The page distinguishes no selected country and a selected country with no released observations.",
+        "The directory page selects no country; each country has its own cached page, and an unknown country returns 404.",
     }),
     tests: [
       "src/lib/ci/governance-evidence.test.ts",
@@ -496,7 +530,7 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/rankings",
     renderer: "src/app/rankings/page.tsx",
     dataAccess: [
-      { symbol: "getRankingsMatrix", file: "src/lib/db/queries.ts" },
+      { symbol: "getRankingsMatrix", file: "src/lib/db/queries-rankings.ts" },
     ],
     storage: ["jurisdictions", "country_facts", "country_metrics", "sources"],
     fields: [
@@ -535,7 +569,7 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     dataAccess: [
       {
         symbol: "getIndexedConstitutionCountries",
-        file: "src/lib/db/queries-constitution.ts",
+        file: "src/lib/db/queries-constitution-index.ts",
       },
       {
         symbol: "getConstitutionWithArticles",
@@ -545,13 +579,11 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
         symbol: "getTopicExcerpts",
         file: "src/lib/db/queries-constitution.ts",
       },
-      { symbol: "getSource", file: "src/lib/db/queries.ts" },
     ],
     storage: [
       "constitutions",
       "constitution_topic_excerpts",
       "jurisdictions",
-      "sources",
     ],
     fields: [
       "structured articles",
@@ -562,16 +594,16 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       "last fetched",
     ],
     provenance: [
-      "Constitute Project attribution and last_sync_at are displayed with the reading surface.",
+      "Constitute Project attribution and the date Civica last fetched that country's text are displayed with the reading surface.",
     ],
     coverage: [
       "Indexed-country catalog explicitly distinguishes catalog outage, unindexed selection, and document-load failure.",
     ],
     states: serverStates({
       empty:
-        "Landing, catalog outage, no constitution, and document unavailable are separate rendered states.",
+        "Landing and a country without an indexed constitution are separate rendered states; an unknown country returns 404.",
       error:
-        "throwOnError preserves catalog outages; document reads soft-fail to the explicit unavailable state.",
+        "A failed catalog or document read aborts the cached render, so the last good page keeps being served.",
     }),
     tests: ["src/lib/db/queries-constitution-outage.test.ts"],
     testGap: null,
@@ -586,7 +618,10 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     route: "/organizations/[slug]",
     renderer: "src/app/(reader)/organizations/[slug]/page.tsx",
     dataAccess: [
-      { symbol: "loadAtlasData", file: "src/lib/atlas/load-atlas-data.ts" },
+      {
+        symbol: "loadAtlasCountries",
+        file: "src/lib/atlas/load-atlas-data.ts",
+      },
       {
         symbol: "getMembersOfOrg",
         file: "src/lib/data/international-organizations.ts",
@@ -765,7 +800,7 @@ const factbookRows: AtlasSurfaceMatrixRow[] = factbookSections.map(
       route: "/country/[slug]",
       renderer: "src/components/FactbookSection.tsx",
       dataAccess: [
-        { symbol: "getFactbookSections", file: "src/lib/db/queries.ts" },
+        { symbol: "getFactbookSections", file: "src/lib/db/queries-factbook.ts" },
         {
           symbol: "getCanonicalFactsForJurisdiction",
           file: "src/lib/factbook/reconcile/api.ts",
@@ -817,7 +852,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
     route: "/country/[slug]/*",
     renderer: "src/components/factbook/FactbookHeaderStrip.tsx",
     dataAccess: [
-      { symbol: "getJurisdictionBySlug", file: "src/lib/db/queries.ts" },
+      { symbol: "getJurisdictionBySlug", file: "src/lib/db/queries-jurisdictions.ts" },
       {
         symbol: "getCanonicalFactsForJurisdiction",
         file: "src/lib/factbook/reconcile/api.ts",
@@ -872,7 +907,7 @@ const countryRows: AtlasSurfaceMatrixRow[] = [
         symbol: "getDistinctActiveSourcesForJurisdiction",
         file: "src/lib/factbook/reconcile/api.ts",
       },
-      { symbol: "getAllSources", file: "src/lib/db/queries.ts" },
+      { symbol: "getAllSources", file: "src/lib/db/queries-sources.ts" },
     ],
     storage: ["country_facts.source_id/status", "sources.name/last_sync_at"],
     fields: ["source id", "source name", "last sync", "citation vintage"],
@@ -957,7 +992,7 @@ const civicaModules: Array<{
     renderer: "src/components/ci/CountryTrendSection.tsx",
     access: {
       symbol: "getIndicatorHistoryForCountry",
-      file: "src/lib/db/queries.ts",
+      file: "src/lib/db/queries-indicators.ts",
     },
     storage: [
       "indicator_history",
@@ -985,8 +1020,8 @@ const civicaModules: Array<{
     id: "conditions",
     renderer: "src/components/conditions/CivicaConditionsPanel.tsx",
     access: {
-      symbol: "getConditionsPublicRelease",
-      file: "src/lib/db/queries.ts",
+      symbol: "getConditionsForJurisdictions",
+      file: "src/lib/db/queries-conditions.ts",
     },
     storage: [
       "civica_conditions_releases",
@@ -1013,7 +1048,7 @@ const civicaModules: Array<{
   {
     id: "government",
     renderer: "src/components/factbook/FactbookGovOrgChart.tsx",
-    access: { symbol: "getGovernmentStructure", file: "src/lib/db/queries.ts" },
+    access: { symbol: "getGovernmentStructure", file: "src/lib/db/queries-government.ts" },
     storage: ["government_bodies", "offices", "terms", "persons", "statements"],
     fields: ["branches", "bodies", "offices", "current terms"],
     source:
@@ -1043,7 +1078,7 @@ const civicaModules: Array<{
   {
     id: "leaders",
     renderer: "src/components/factbook/FactbookLeaders.tsx",
-    access: { symbol: "getLeaderTimeline", file: "src/lib/db/queries.ts" },
+    access: { symbol: "getLeaderTimeline", file: "src/lib/db/queries-government.ts" },
     storage: ["offices", "terms", "persons", "statements"],
     fields: ["office", "person", "term dates", "current status"],
     source:
@@ -1056,7 +1091,7 @@ const civicaModules: Array<{
     renderer: "src/components/factbook/FactbookBills.tsx",
     access: {
       symbol: "getBillsForJurisdiction",
-      file: "src/lib/db/queries.ts",
+      file: "src/lib/db/queries-bills.ts",
     },
     storage: ["bills", "sources"],
     fields: [
@@ -1074,8 +1109,8 @@ const civicaModules: Array<{
     id: "organizations",
     renderer: "src/components/factbook/FactbookOrganizations.tsx",
     access: {
-      symbol: "getInternationalMembershipsBySlugs",
-      file: "src/lib/db/queries.ts",
+      symbol: "getInternationalMemberships",
+      file: "src/lib/db/queries-organizations.ts",
     },
     storage: ["organizations", "organization_memberships"],
     fields: ["organization", "type", "join date", "role"],
@@ -1117,7 +1152,7 @@ countryRows.push(
       renderer: module.renderer,
       dataAccess: [
         module.access,
-        { symbol: "getAllSources", file: "src/lib/db/queries.ts" },
+        { symbol: "getAllSources", file: "src/lib/db/queries-sources.ts" },
       ],
       storage: module.storage,
       fields: module.fields,
@@ -1178,7 +1213,7 @@ countryRows.push(
         symbol: "getConstitutionWithArticles",
         file: "src/lib/db/queries-constitution.ts",
       },
-      { symbol: "getSource", file: "src/lib/db/queries.ts" },
+      { symbol: "getSource", file: "src/lib/db/queries-sources.ts" },
     ],
     storage: ["constitutions.structured_articles", "jurisdictions", "sources"],
     fields: [

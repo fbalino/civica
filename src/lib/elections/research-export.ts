@@ -1,13 +1,12 @@
 import { sourceRights } from "@/lib/rights/manifest";
-import type { getQualifiedElectionResearchRows } from "@/lib/db/queries";
+import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { spreadsheetSafeCsvCell } from "@/lib/exports/csv";
 
 export const ELECTION_RESEARCH_EXPORT_VERSION =
   "election-research-export/v1" as const;
 
-export type QualifiedElectionResearchRow = Awaited<
-  ReturnType<typeof getQualifiedElectionResearchRows>
->[number];
+/** Everything the export reads; the raw statements never reach it. */
+export type QualifiedElectionResearchRow = Omit<QualifiedElection, "statements">;
 
 export interface ElectionResearchFilters {
   jurisdiction?: string;

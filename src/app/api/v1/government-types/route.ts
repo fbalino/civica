@@ -19,7 +19,7 @@ import {
   corsOptions,
   withRateLimit,
 } from "@/lib/api/helpers";
-import { getAllJurisdictions } from "@/lib/db/queries";
+import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { STRUCTURAL_GOVERNMENT_TYPES } from "@/lib/data/structural-government-types";
 import { withStructuralFamilyDeprecation } from "@/lib/api/deprecation";
 import {

@@ -17,11 +17,11 @@
       "dataAccess": [
         {
           "symbol": "getBillsForJurisdiction",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-bills.ts"
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -66,12 +66,12 @@
       "renderer": "src/components/conditions/CivicaConditionsPanel.tsx",
       "dataAccess": [
         {
-          "symbol": "getConditionsPublicRelease",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getConditionsForJurisdictions",
+          "file": "src/lib/db/queries-conditions.ts"
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -127,7 +127,7 @@
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -181,7 +181,7 @@
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -228,11 +228,11 @@
       "dataAccess": [
         {
           "symbol": "getGovernmentStructure",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-government.ts"
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -280,11 +280,11 @@
       "dataAccess": [
         {
           "symbol": "getLeaderTimeline",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-government.ts"
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -335,7 +335,7 @@
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -382,11 +382,11 @@
       "dataAccess": [
         {
           "symbol": "getIndicatorHistoryForCountry",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-indicators.ts"
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -437,12 +437,12 @@
       "renderer": "src/components/factbook/FactbookOrganizations.tsx",
       "dataAccess": [
         {
-          "symbol": "getInternationalMembershipsBySlugs",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getInternationalMemberships",
+          "file": "src/lib/db/queries-organizations.ts"
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -491,7 +491,7 @@
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -545,7 +545,7 @@
         },
         {
           "symbol": "getSource",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -594,7 +594,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -646,7 +646,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -698,7 +698,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -750,7 +750,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -802,7 +802,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -854,7 +854,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -906,7 +906,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -958,7 +958,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1010,7 +1010,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1066,7 +1066,7 @@
         },
         {
           "symbol": "getAllSources",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-sources.ts"
         }
       ],
       "storage": [
@@ -1110,7 +1110,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1162,7 +1162,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1214,7 +1214,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1266,7 +1266,7 @@
       "dataAccess": [
         {
           "symbol": "getFactbookSections",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1318,7 +1318,7 @@
       "dataAccess": [
         {
           "symbol": "getJurisdictionBySlug",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-jurisdictions.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdiction",
@@ -1372,7 +1372,7 @@
       "renderer": "src/app/(reader)/atlas/page.tsx",
       "dataAccess": [
         {
-          "symbol": "loadAtlasData",
+          "symbol": "loadAtlasCountries",
           "file": "src/lib/atlas/load-atlas-data.ts"
         },
         {
@@ -1383,15 +1383,6 @@
       "storage": [
         "jurisdictions",
         "country_facts",
-        "country_factbook_sections",
-        "government_bodies",
-        "offices",
-        "terms",
-        "persons",
-        "legislature_parties",
-        "organizations",
-        "organization_memberships",
-        "elections",
         "sources"
       ],
       "fields": [
@@ -1438,12 +1429,12 @@
       "renderer": "src/app/compare/page.tsx",
       "dataAccess": [
         {
-          "symbol": "getAllReferenceJurisdictions",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "loadComparison",
+          "file": "src/lib/compare/load-comparison.ts"
         },
         {
           "symbol": "getJurisdictionsBySlugs",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-jurisdictions.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdictions",
@@ -1451,19 +1442,19 @@
         },
         {
           "symbol": "getGovernmentStructure",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-government.ts"
         },
         {
           "symbol": "getLegislatureComposition",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-government.ts"
         },
         {
-          "symbol": "getElectionsByJurisdiction",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getQualifiedElections",
+          "file": "src/lib/db/queries-elections.ts"
         },
         {
-          "symbol": "getInternationalMembershipsBySlugs",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getInternationalMemberships",
+          "file": "src/lib/db/queries-organizations.ts"
         },
         {
           "symbol": "getGovernanceEvidence",
@@ -1471,7 +1462,11 @@
         },
         {
           "symbol": "getIndicatorHistoryForCountry",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-indicators.ts"
+        },
+        {
+          "symbol": "getConditionsForJurisdictions",
+          "file": "src/lib/db/queries-conditions.ts"
         }
       ],
       "storage": [
@@ -1534,41 +1529,45 @@
       "renderer": "src/app/civica-conditions/page.tsx",
       "dataAccess": [
         {
-          "symbol": "getAllMetricDefinitionsWithCoverage",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getConditionsPublicRelease",
+          "file": "src/lib/db/queries-conditions.ts"
         }
       ],
       "storage": [
-        "metric_definitions",
-        "country_metrics",
+        "civica_conditions_releases",
+        "civica_conditions_calculations",
+        "civica_conditions_scores",
+        "civica_conditions_components",
+        "jurisdictions",
         "sources"
       ],
       "fields": [
-        "metric identity",
-        "native unit",
-        "coverage",
-        "year",
-        "value",
-        "rank",
-        "source"
+        "release identifier",
+        "component value and unit",
+        "reference year",
+        "alignment status",
+        "source",
+        "Civica position with calculation marker"
       ],
       "provenance": [
-        "Metric definitions retain source and dataset-year metadata."
+        "Every calculation keeps its release, component source, reference year, and value-state reason."
       ],
       "coverage": [
-        "Coverage is computed per available metric/year."
+        "Coverage is counted from the selected release's own calculations."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "No definitions render an unavailable/empty explorer state.",
+        "empty": "A missing release renders a named empty state.",
         "error": "The route catches the query or delegates to the nearest Next.js error boundary as recorded in source.",
         "partial": "Independent modules may render when this row has no usable data.",
         "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
         "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
         "noSource": "The module omits provenance only where the current renderer lacks source metadata."
       },
-      "tests": [],
-      "testGap": "No dedicated Conditions route test exists.",
+      "tests": [
+        "src/lib/conditions/__tests__/public-release.test.ts"
+      ],
+      "testGap": null,
       "owner": "Conditions experiment",
       "releaseRelation": "excluded_experimental",
       "releaseReason": "Conditions inputs are secondary experimental outputs and are excluded from DAT-017."
@@ -1581,7 +1580,7 @@
       "dataAccess": [
         {
           "symbol": "getIndexedConstitutionCountries",
-          "file": "src/lib/db/queries-constitution.ts"
+          "file": "src/lib/db/queries-constitution-index.ts"
         },
         {
           "symbol": "getConstitutionWithArticles",
@@ -1590,17 +1589,12 @@
         {
           "symbol": "getTopicExcerpts",
           "file": "src/lib/db/queries-constitution.ts"
-        },
-        {
-          "symbol": "getSource",
-          "file": "src/lib/db/queries.ts"
         }
       ],
       "storage": [
         "constitutions",
         "constitution_topic_excerpts",
-        "jurisdictions",
-        "sources"
+        "jurisdictions"
       ],
       "fields": [
         "structured articles",
@@ -1611,15 +1605,15 @@
         "last fetched"
       ],
       "provenance": [
-        "Constitute Project attribution and last_sync_at are displayed with the reading surface."
+        "Constitute Project attribution and the date Civica last fetched that country's text are displayed with the reading surface."
       ],
       "coverage": [
         "Indexed-country catalog explicitly distinguishes catalog outage, unindexed selection, and document-load failure."
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "Landing, catalog outage, no constitution, and document unavailable are separate rendered states.",
-        "error": "throwOnError preserves catalog outages; document reads soft-fail to the explicit unavailable state.",
+        "empty": "Landing and a country without an indexed constitution are separate rendered states; an unknown country returns 404.",
+        "error": "A failed catalog or document read aborts the cached render, so the last good page keeps being served.",
         "partial": "Independent modules may render when this row has no usable data.",
         "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
         "disputed": "Resolver-backed values expose dispute state; non-resolver datasets retain their own status only.",
@@ -1640,12 +1634,12 @@
       "renderer": "src/app/(reader)/country/page.tsx",
       "dataAccess": [
         {
-          "symbol": "getAllReferenceJurisdictions",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getReferenceJurisdictionList",
+          "file": "src/lib/db/queries-jurisdictions.ts"
         },
         {
           "symbol": "getAlmanacFilterFacts",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-factbook.ts"
         }
       ],
       "storage": [
@@ -1689,19 +1683,15 @@
       "renderer": "src/app/elections/page.tsx",
       "dataAccess": [
         {
-          "symbol": "getUpcomingElections",
-          "file": "src/lib/db/queries.ts"
-        },
-        {
-          "symbol": "getRecentElectionsWithResults",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "getQualifiedElections",
+          "file": "src/lib/db/queries-elections.ts"
         },
         {
           "symbol": "ELECTION_CORPUS_AUDIT",
           "file": "src/lib/elections/corpus-audit-runtime.ts"
         },
         {
-          "symbol": "loadLiveElectionContentFingerprints",
+          "symbol": "loadLiveElectionRecords",
           "file": "src/lib/elections/corpus-audit-live.ts"
         }
       ],
@@ -1791,7 +1781,7 @@
       ],
       "states": {
         "loading": "No route-level loading state; the server response waits for the query.",
-        "empty": "The page distinguishes no selected country and a selected country with no released observations.",
+        "empty": "The directory page selects no country; each country has its own cached page, and an unknown country returns 404.",
         "error": "The route catches the query or delegates to the nearest Next.js error boundary as recorded in source.",
         "partial": "Independent modules may render when this row has no usable data.",
         "stale": "Source freshness is shown from sources.last_sync_at or a named frozen vintage where implemented.",
@@ -1813,8 +1803,12 @@
       "renderer": "src/components/home/HomeGrid.tsx",
       "dataAccess": [
         {
-          "symbol": "getAllReferenceJurisdictions",
-          "file": "src/lib/db/queries.ts"
+          "symbol": "countReferenceJurisdictions",
+          "file": "src/lib/db/queries-jurisdictions.ts"
+        },
+        {
+          "symbol": "getJurisdictionsBySlugs",
+          "file": "src/lib/db/queries-jurisdictions.ts"
         },
         {
           "symbol": "getCanonicalFactsForJurisdictions",
@@ -1868,7 +1862,7 @@
       "renderer": "src/app/(reader)/organizations/[slug]/page.tsx",
       "dataAccess": [
         {
-          "symbol": "loadAtlasData",
+          "symbol": "loadAtlasCountries",
           "file": "src/lib/atlas/load-atlas-data.ts"
         },
         {
@@ -1921,12 +1915,8 @@
           "file": "src/lib/db/queries-parties.ts"
         },
         {
-          "symbol": "getPartyBrowserFacets",
-          "file": "src/lib/db/queries-parties.ts"
-        },
-        {
-          "symbol": "getPartySourceFreshness",
-          "file": "src/lib/db/queries-parties.ts"
+          "symbol": "partyCoverage",
+          "file": "src/lib/parties/browser-model.ts"
         }
       ],
       "storage": [
@@ -2020,7 +2010,7 @@
       "dataAccess": [
         {
           "symbol": "getRankingsMatrix",
-          "file": "src/lib/db/queries.ts"
+          "file": "src/lib/db/queries-rankings.ts"
         }
       ],
       "storage": [
@@ -2160,5 +2150,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "05f88a4737063c498a2c1cf466050bc48a2fb4dba45cf5b83e86746a21f10d09"
+  "semanticSha256": "786cfe55c63aaa89106eb7b434bfad92ec8ba4054b8610a3ecb70ccb3a5c34cd"
 }

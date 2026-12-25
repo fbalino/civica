@@ -5,7 +5,7 @@
  * escaping. A canonical URL with more than one query parameter (the compare
  * pages' `?c=a&c=b`) therefore produced an invalid document that crawlers
  * rejected. `src/app/sitemap.ts` escapes every URL with `escapeSitemapUrl`;
- * code that reads the sitemap entries as URLs (the daily page warm-up)
+ * code that reads the sitemap entries as URLs (the nightly page rebuild)
  * decodes them with `unescapeSitemapUrl`.
  */
 

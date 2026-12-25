@@ -8,7 +8,7 @@ import {
   ConstitutionSearchQueryError,
   searchConstitutionPassages,
 } from "@/lib/db/queries-constitution-search";
-import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution";
+import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
 import {
   CONSTITUTION_SEARCH_DEFAULT_LIMIT,
   CONSTITUTION_SEARCH_SCHEMA_VERSION,

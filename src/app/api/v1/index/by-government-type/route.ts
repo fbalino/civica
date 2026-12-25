@@ -5,7 +5,7 @@ import {
   withRateLimit,
   CORS_HEADERS,
 } from "@/lib/api/helpers";
-import { getCIByGovernmentTypeDots } from "@/lib/db/queries";
+import { getCIByGovernmentTypeDots } from "@/lib/db/queries-index";
 import {
   getGovernmentTaxonomyGroupingKey,
   getGovernmentTaxonomyGroupingLabel,

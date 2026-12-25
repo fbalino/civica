@@ -6,6 +6,7 @@ import { parsePathContract } from "@/lib/api/request-contract";
 import { evaluateInteractiveDisplay } from "@/lib/rights/manifest";
 import { apiProblem } from "@/lib/api/problem-response";
 import { cacheControlFor } from "@/lib/platform/cache-consistency";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 export async function GET(
   request: Request,
@@ -69,7 +70,9 @@ export async function GET(
         passageId,
         current,
         readerUrl: current
-          ? `/constitution?c=${encodeURIComponent(String(row.slug))}#${encodeURIComponent(String(row.anchor_id))}`
+          ? constitutionReaderPath([String(row.slug)], {
+              anchorId: String(row.anchor_id),
+            })
           : null,
         jurisdiction: { slug: row.slug, name: row.name },
         constitution: {

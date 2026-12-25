@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import { getJurisdictionBySlug, getConstitution } from "@/lib/db/queries";
+import { getConstitution } from "@/lib/db/queries-constitution";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import { parsePathContract } from "@/lib/api/request-contract";
 import { apiProblem, withSafeJsonErrors } from "@/lib/api/problem-response";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 export async function GET(
   req: Request,
@@ -31,7 +33,7 @@ export async function GET(
       hasFullText: !!constitution?.fullTextHtml,
       constituteProjectId: constitution?.constituteProjectId ?? null,
       readerUrl: constitution
-        ? `/constitution?c=${encodeURIComponent(slug)}`
+        ? constitutionReaderPath([slug])
         : null,
       source: constitution
         ? {

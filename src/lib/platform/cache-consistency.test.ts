@@ -186,7 +186,8 @@ test("live page paths cover a layout subtree but only the exact page path", () =
   assert.equal(isLivePagePath("/admin/messages/42"), true);
   assert.equal(isLivePagePath("/compare"), true);
   assert.equal(isLivePagePath("/compare/"), true);
-  assert.equal(isLivePagePath("/constitution"), true);
+  assert.equal(isLivePagePath("/constitution/search"), true);
+  assert.equal(isLivePagePath("/constitution"), false);
   assert.equal(isLivePagePath("/country/france/constitution"), false);
   assert.equal(isLivePagePath("/country/france"), false);
   assert.equal(isLivePagePath("/"), false);

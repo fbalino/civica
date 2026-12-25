@@ -7,6 +7,7 @@ import {
   type AtlasChangeDescriptor,
 } from "@/lib/atlas/change-history-writer";
 import type { CivicaDb } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 
 export type GovernmentEntityHistoryContext = Omit<
   AtlasChangeDescriptor,
@@ -21,13 +22,6 @@ function requireUuid(value: string, label: string) {
     throw new Error(`${label} requires a stable UUID`);
   }
   return value;
-}
-
-function rowsFromExecute(result: unknown): Record<string, unknown>[] {
-  if (Array.isArray(result)) return result as Record<string, unknown>[];
-  return (
-    (result as { rows?: Record<string, unknown>[] } | null)?.rows ?? []
-  );
 }
 
 export interface GovernmentBodyHistoryWrite {
@@ -512,7 +506,7 @@ async function executeEntityStatement(
   statement: ReturnType<typeof sql>,
   label: string,
 ): Promise<string> {
-  const rows = rowsFromExecute(await database.execute(statement));
+  const rows = resultRows(await database.execute(statement));
   const id = rows[0]?.id;
   if (typeof id !== "string") {
     throw new Error(

@@ -10,7 +10,7 @@ import {
 // Organizations (international memberships) — enriched read layer for the
 // Civica Data tab's Organizations section.
 //
-// The shared `getInternationalMembershipsBySlugs` in queries.ts returns the
+// The shared `getInternationalMemberships` below returns the
 // minimum a row needs (org id/name/type, role, joinDate). This section-local
 // query deepens that: it also pulls the org's structural facts that already
 // live in the `organizations` table (founded year, total member count, HQ
@@ -259,21 +259,57 @@ export async function getCountryOrganizationsData(
   }
 
   // 3. Orgs whose HQ this country hosts (e.g. France hosts UNESCO, OECD, …).
-  const country = await db
-    .select({ slug: jurisdictions.slug })
-    .from(jurisdictions)
+  const hostsOrgs = await db
+    .select({ name: organizations.name, slug: organizations.slug })
+    .from(organizations)
+    .innerJoin(jurisdictions, eq(organizations.hqCountry, jurisdictions.slug))
     .where(eq(jurisdictions.id, jurisdictionId))
-    .limit(1);
-
-  let hostsOrgs: { name: string; slug: string }[] = [];
-  if (country[0]) {
-    const hosted = await db
-      .select({ name: organizations.name, slug: organizations.slug })
-      .from(organizations)
-      .where(eq(organizations.hqCountry, country[0].slug))
-      .orderBy(asc(organizations.name));
-    hostsOrgs = hosted;
-  }
+    .orderBy(asc(organizations.name));
 
   return { memberships, coMembership, hostsOrgs };
+}
+
+/**
+ * Organization memberships for a set of jurisdictions, grouped server-side
+ * for the unified /compare page's International section. Returns one row
+ * per (jurisdictionId, orgId) pair, sorted by type then name so the UI can
+ * render a single row per org with a column per jurisdiction.
+ */
+export async function getInternationalMemberships(
+  jurisdictionIds: string[],
+) {
+  if (jurisdictionIds.length === 0) return [];
+  const rows = await db
+    .select({
+      jurisdictionId: organizationMemberships.jurisdictionId,
+      orgId: organizations.id,
+      orgSlug: organizations.slug,
+      orgName: organizations.name,
+      orgFullName: organizations.fullName,
+      orgType: organizations.type,
+      foundedYear: organizations.foundedYear,
+      joinDate: organizationMemberships.joinDate,
+      joinDatePrecision: organizationMemberships.joinDatePrecision,
+      endDate: organizationMemberships.endDate,
+      endDatePrecision: organizationMemberships.endDatePrecision,
+      role: organizationMemberships.role,
+      status: organizationMemberships.status,
+      disputed: organizationMemberships.disputed,
+      sourceId: organizationMemberships.sourceId,
+      sourceUrl: organizationMemberships.sourceUrl,
+      sourceLicense: organizationMemberships.sourceLicense,
+      sourceRetrievedAt: organizationMemberships.sourceRetrievedAt,
+      upstreamVintage: organizationMemberships.upstreamVintage,
+    })
+    .from(organizationMemberships)
+    .innerJoin(
+      organizations,
+      eq(organizationMemberships.orgId, organizations.id),
+    )
+    .where(
+      sql`${organizationMemberships.jurisdictionId} IN ${jurisdictionIds}
+      AND ${organizationMemberships.status} <> 'unverified_legacy'`,
+    )
+    .orderBy(asc(organizations.type), asc(organizations.name));
+  return rows;
 }

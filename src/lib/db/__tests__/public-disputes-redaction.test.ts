@@ -25,10 +25,12 @@ import {
   mapStatusToPublicBucket,
   AUTO_RESOLVE_ACTOR_ID,
   REVIEWER_REDACTION_LABEL,
+} from "@/lib/db/queries-data-disputes";
+import {
   PUBLIC_DISPUTE_STATUS_BUCKETS,
   PUBLIC_DISPUTE_STATUS_LABELS,
   type PublicDisputeStatusBucket,
-} from "@/lib/db/queries-data-disputes";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 
 let pass = 0;
 let fail = 0;

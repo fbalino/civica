@@ -6,7 +6,7 @@ import {
   CI_METHODOLOGY_META,
   CORS_HEADERS,
 } from "@/lib/api/helpers";
-import { compareCICountries } from "@/lib/db/queries";
+import { compareCICountries } from "@/lib/db/queries-index";
 import {
   displayCiReleaseDimensionScore,
   isCiReleaseConsistencyError,

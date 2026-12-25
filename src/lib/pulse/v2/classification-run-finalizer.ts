@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
 import type * as schema from "@/lib/db/schema";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = NeonHttpDatabase<typeof schema>;
 
@@ -20,14 +21,6 @@ export interface ClassificationRunFinalizationInput {
 export interface ClassificationRunFinalizationResult {
   status: "completed" | "partial";
   counts: Record<string, number>;
-}
-
-function rows(result: unknown): Record<string, unknown>[] {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Record<string, unknown>[] }).rows ?? [])
-  ) as Record<string, unknown>[];
 }
 
 function numericCounts(value: unknown): Record<string, number> {
@@ -246,7 +239,7 @@ export async function finalizeClassificationPipelineRun(
     )
     SELECT status, counts FROM closed
   `);
-  const closed = rows(result)[0];
+  const closed = resultRows(result)[0];
   if (closed) {
     return {
       status: closed.status as "completed" | "partial",
@@ -262,7 +255,7 @@ export async function finalizeClassificationPipelineRun(
     WHERE id = ${input.runId}::uuid AND stage = 'classify'
     LIMIT 1
   `);
-  const row = rows(existing)[0];
+  const row = resultRows(existing)[0];
   if (row?.status !== "completed" && row?.status !== "partial") return null;
   return {
     status: row.status,

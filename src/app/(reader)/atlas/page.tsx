@@ -1,10 +1,9 @@
 import {
   emptyAtlasLayerData,
-  loadAtlasData,
+  loadAtlasCountries,
   loadAtlasLayerData,
 } from "@/lib/atlas/load-atlas-data";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
-import type { Country } from "@/components/atlas/data";
 import { AtlasStandaloneClient } from "@/components/atlas/AtlasStandaloneClient";
 import { withOg } from "@/lib/og";
 import "@/app/styles/routes/atlas.css";
@@ -29,30 +28,10 @@ export async function generateMetadata() {
 // Standalone /atlas: page-cached choropleth world map directly inside the root
 // layout; URL ?layer= is synced client-side so requests never bypass the cache.
 export default async function AtlasMapPage() {
-  const [{ countries: dbCountries }, layerData] = await Promise.all([
-    readOrCredentialFreeFallback(
-      () => loadAtlasData({ mode: "map" }),
-      () => ({ countries: [], chambers: {} }),
-    ),
-    readOrCredentialFreeFallback(
-      () => loadAtlasLayerData(),
-      () => emptyAtlasLayerData(),
-    ),
+  const [countries, layerData] = await Promise.all([
+    readOrCredentialFreeFallback(loadAtlasCountries, () => []),
+    readOrCredentialFreeFallback(loadAtlasLayerData, emptyAtlasLayerData),
   ]);
-  const countries: Country[] = dbCountries.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    iso2: c.iso2,
-    name: c.name,
-    leader: c.leader,
-    gov: c.gov,
-    govDetail: c.govDetail,
-    region: c.region,
-    pop: c.pop,
-    gdp: c.gdp,
-    capital: c.capital,
-    jurisdictionStatus: c.jurisdictionStatus,
-  }));
 
   return (
     <AtlasStandaloneClient

@@ -52,7 +52,7 @@ test("ATL-014 history exports select one publisher series explicitly", () => {
 });
 
 test("ATL-014 chamber comparison retains composition-run provenance", () => {
-  const query = source("src/lib/db/queries.ts");
+  const query = source("src/lib/db/queries-government.ts");
   const chambers = source("src/components/compare/CompareChambers.tsx");
 
   assert.match(query, /partyCompositionRuns/);

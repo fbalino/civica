@@ -1,19 +1,10 @@
-import { sql, desc, asc } from "drizzle-orm";
-import { db } from "@/lib/db";
-import {
-  elections,
-  governmentBodies,
-  legislatureParties,
-} from "@/lib/db/schema";
 import { resolvePartyColor } from "@/lib/data/party-colors";
+import { getCountryElections } from "@/lib/db/queries-elections";
+import { getLegislatureRecords } from "@/lib/db/queries-government";
 import {
-  ELECTION_CORPUS_AUDIT,
-  getElectionAuditRow,
-  isAuditedProjection,
-  isAuditedPublicElection,
-  isPrimaryElectionEvent,
-} from "@/lib/elections/corpus-audit-runtime";
-import { loadLiveElectionContentFingerprints } from "@/lib/elections/corpus-audit-live";
+  latestLegislativeElection,
+  nextLegislativeElection,
+} from "@/lib/elections/calendar";
 
 export interface LegislatureParty {
   id: string;
@@ -52,10 +43,7 @@ export interface LegislatureData {
 }
 
 /**
- * Loads chamber composition for ONE jurisdiction. Mirrors the data shape
- * used by the atlas loader (`src/lib/atlas/load-atlas-data.ts`) but scoped
- * to a single country so the factbook page doesn't pay the cost of the
- * full atlas index just to render one section.
+ * Loads chamber composition for ONE jurisdiction.
  *
  * Returns `null` if the country has no legislative bodies (e.g. Vatican,
  * absolute monarchies with no legislature ingested) — the parent should
@@ -64,29 +52,12 @@ export interface LegislatureData {
 export async function getLegislatureForJurisdiction(
   jurisdictionId: string,
 ): Promise<LegislatureData | null> {
-  const bodies = await db
-    .select()
-    .from(governmentBodies)
-    .where(
-      sql`${governmentBodies.jurisdictionId} = ${jurisdictionId}
-        AND ${governmentBodies.branch} = 'legislative'`,
-    )
-    .orderBy(asc(governmentBodies.hierarchyLevel));
-
+  const { bodies, parties: allParties } =
+    await getLegislatureRecords(jurisdictionId);
   if (bodies.length === 0) return null;
 
   const lowerBody = bodies.find((b) => b.chamberType === "lower") ?? bodies[0];
   const upperBody = bodies.find((b) => b.chamberType === "upper") ?? null;
-
-  const bodyIds = [lowerBody.id, ...(upperBody ? [upperBody.id] : [])];
-  const allParties = await db
-    .select()
-    .from(legislatureParties)
-    .where(
-      sql`${legislatureParties.bodyId} IN ${bodyIds}
-        AND ${legislatureParties.isCurrent} = true`,
-    )
-    .orderBy(desc(legislatureParties.seatCount));
 
   function buildChamber(
     body: typeof lowerBody,
@@ -97,7 +68,7 @@ export async function getLegislatureForJurisdiction(
       body.totalSeats || bp.reduce((sum, p) => sum + p.seatCount, 0);
     const sumPartySeats = bp.reduce((sum, p) => sum + p.seatCount, 0);
 
-    // Same data-quality guard as the atlas loader: if the sum of party
+    // Data-quality guard: if the sum of party
     // seats is 20%+ over the chamber total (multi-election aggregation
     // bug in some IPU/Wikidata syncs), normalise into the chamber total.
     const isAggregated = sumPartySeats > 0 && sumPartySeats > totalSeats * 1.2;
@@ -152,61 +123,21 @@ export async function getLegislatureForJurisdiction(
     return null;
   }
 
-  // Pull most-recent past election to extrapolate "next election" hints.
-  // We don't have a future-election table, but the latest past election
-  // year is informative as a "last election" stat for the masthead.
-  const latestPastRows = await db
-    .select({ id: elections.id, electionDate: elections.electionDate })
-    .from(elections)
-    .where(
-      sql`${elections.jurisdictionId} = ${jurisdictionId}
-        AND ${elections.electionType} ILIKE 'legislativ%'
-        AND ${elections.electionDate} <= ${ELECTION_CORPUS_AUDIT.asOf}`,
-    )
-    .orderBy(desc(elections.electionDate));
-
-  const futureElectionRows = await db
-    .select({ id: elections.id, electionDate: elections.electionDate })
-    .from(elections)
-    .where(
-      sql`${elections.jurisdictionId} = ${jurisdictionId}
-        AND ${elections.electionType} ILIKE 'legislativ%'
-        AND ${elections.electionDate} > ${ELECTION_CORPUS_AUDIT.asOf}`,
-    )
-    .orderBy(asc(elections.electionDate));
-
-  const liveFingerprints = await loadLiveElectionContentFingerprints([
-    ...latestPastRows.map((row) => row.id),
-    ...futureElectionRows.map((row) => row.id),
-  ]);
-
-  const latestPast = latestPastRows.find((row) =>
-    isAuditedPublicElection(row.id, liveFingerprints.get(row.id)),
-  );
-  const futureElection = futureElectionRows.find(
-    (row) =>
-      isPrimaryElectionEvent(row.id) &&
-      (isAuditedPublicElection(row.id, liveFingerprints.get(row.id)) ||
-        isAuditedProjection(row.id, liveFingerprints.get(row.id))),
-  );
-  const futureAudit = futureElection
-    ? getElectionAuditRow(futureElection.id)
-    : null;
+  const elections = await getCountryElections(jurisdictionId);
+  const latestPast = latestLegislativeElection(elections, bodies);
+  const futureElection = nextLegislativeElection(elections);
+  const futureAudit = futureElection?.audit ?? null;
 
   let nextElection: string | null = null;
-  if (futureElection?.electionDate) {
-    const year = new Date(
-      futureElection.electionDate as unknown as string,
-    ).getUTCFullYear();
+  if (futureElection?.election.electionDate) {
+    const year = new Date(futureElection.election.electionDate).getUTCFullYear();
     nextElection =
       futureAudit?.temporalClass === "projection_due"
         ? `Est. due ${year}`
         : `Source-dated ${year}`;
-  } else if (latestPast?.electionDate) {
+  } else if (latestPast?.election.electionDate) {
     // No upcoming election scheduled, show the year of the most recent.
-    nextElection = `Last: ${new Date(
-      latestPast.electionDate as unknown as string,
-    ).getUTCFullYear()}`;
+    nextElection = `Last: ${new Date(latestPast.election.electionDate).getUTCFullYear()}`;
   }
 
   return {

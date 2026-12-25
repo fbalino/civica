@@ -23,6 +23,7 @@ import {
   v1ReconciliationGates,
   launchPhase as defaultLaunchPhase,
 } from "@/lib/content/site-state";
+import { resultRows } from "@/lib/db/rows";
 
 // `db` type re-export pattern matches auto-resolve-disputes.ts.
 type Db = typeof import("@/lib/db").db;
@@ -161,7 +162,7 @@ async function queryScalar(
   query: ReturnType<typeof sql>,
 ): Promise<number> {
   const res = await db.execute(query);
-  const rows = (res as unknown as { rows?: unknown[] }).rows ?? res;
+  const rows = resultRows(res);
   const row = (rows as Array<{ n?: number | string }>)[0];
   return Number(row?.n ?? 0);
 }
@@ -171,7 +172,7 @@ async function queryRows<T>(
   query: ReturnType<typeof sql>,
 ): Promise<T[]> {
   const res = await db.execute(query);
-  const rows = (res as unknown as { rows?: unknown[] }).rows ?? res;
+  const rows = resultRows(res);
   return rows as T[];
 }
 

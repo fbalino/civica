@@ -1,12 +1,8 @@
 /**
  * Shared `?c=` slug parsing for multi-country reader surfaces.
  *
- * Mirrors the private `parseSlugs` in `src/app/compare/page.tsx` (lines 36–41)
- * so both the Compare page and the Constitution Explorer read the `c` search
- * param identically — deduped, capped, order-preserving. Extracted here rather
- * than copy-pasted so the two surfaces can never drift on how they interpret
- * the URL. (Compare keeps its own copy for now; this util is the canonical one
- * new surfaces should import.)
+ * The Compare page and the Constitution Explorer read the `c` search param
+ * identically: deduped, capped, order-preserving.
  */
 
 /** Default cap on how many countries a comparison surface accepts. */
@@ -35,4 +31,25 @@ export function parseCountrySlugs(
     if (out.length >= max) break;
   }
   return out;
+}
+
+/**
+ * The Constitution Explorer address for the country being read (first slug)
+ * and the countries it is compared with. The country is the path, so every
+ * reader of one constitution shares one cached page; peers and the topic are
+ * read in the browser.
+ */
+export function constitutionReaderPath(
+  slugs: readonly string[],
+  options: { topic?: string; anchorId?: string } = {},
+): string {
+  const [primary, ...peers] = slugs;
+  if (!primary) return "/constitution";
+  const query = new URLSearchParams(peers.map((slug) => ["c", slug]));
+  if (options.topic) query.set("topic", options.topic);
+  const search = query.size > 0 ? `?${query}` : "";
+  const hash = options.anchorId
+    ? `#${encodeURIComponent(options.anchorId)}`
+    : "";
+  return `/constitution/${encodeURIComponent(primary)}${search}${hash}`;
 }

@@ -452,6 +452,30 @@
   animation: skeleton-pulse 1.8s ease-in-out infinite;
 }
 
+/* ── Country flags ────────────────────────────────────────────────────────
+   <CountryFlag> sizes by WIDTH and lets height follow the flag's own ratio,
+   so wide ensigns (the UK and most 2:1 flags) show whole. max-height caps the
+   rare tall or square flag (Nepal, Switzerland) inside a square. The faint
+   ring keeps a light flag's edge visible on a light card. */
+.country-flag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--flag-size);
+  line-height: 0;
+}
+.country-flag > img {
+  display: block;
+  width: var(--flag-size);
+  height: auto;
+  max-height: var(--flag-size);
+  border-radius: calc(var(--radius-sm) / 2);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--color-text-primary) 8%, transparent);
+  object-fit: contain;
+}
+
 /* ── Field label (`<FieldLabel>`): the name above a form field ──── */
 .contact-label {
   display: block;

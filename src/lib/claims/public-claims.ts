@@ -71,7 +71,7 @@ export const PUBLIC_CLAIMS = [
     tier: "institutional-posture",
     evidenceSources: [
       "src/app/page.tsx",
-      "src/lib/db/queries.ts",
+      "src/lib/db/queries-jurisdictions.ts",
       "src/app/(reader)/country/page.tsx",
     ],
     implementationOwner: "Atlas editorial and data platform",
@@ -526,7 +526,7 @@ export const PUBLIC_CLAIMS = [
       "src/app/licensing/page.tsx",
       "CITATION.cff",
       "src/lib/db/schema.ts",
-      "src/lib/db/queries.ts",
+      "src/lib/db/queries-sources.ts",
     ],
     implementationOwner: "Licensing and data governance",
     methodologyVersion: "mixed-rights-policy-v1",

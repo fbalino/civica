@@ -7,7 +7,7 @@ import {
   CORS_HEADERS,
 } from "@/lib/api/helpers";
 import { db } from "@/lib/db";
-import { getJurisdictionBySlug } from "@/lib/db/queries";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { ciCompositeScores, ciDimensionScores } from "@/lib/db/schema";
 import {
   assertCiReleaseCompositeRow,

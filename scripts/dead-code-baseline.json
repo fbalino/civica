@@ -43,8 +43,6 @@
     "src/lib/research/visualization-contract.ts": "Chart-equivalent inventory checked against the source by its test"
   },
   "exports": [
-    "src/components/atlas/data.ts#PARTY_COLORS",
-    "src/components/atlas/data.ts#getDefaultChamberData",
     "src/lib/api/contract/schemas.ts#zApiErrorEnvelope",
     "src/lib/api/contract/schemas.ts#zDeprecationHeaders",
     "src/lib/api/contract/schemas.ts#zMonarchyStatusKey",
@@ -59,10 +57,7 @@
     "src/lib/ci/normalize-v2.ts#normalizationDescriptors",
     "src/lib/ci/release-selection.ts#ciReleaseForCoordinates",
     "src/lib/ci/subgroup-fairness-inputs.ts#subgroupFairnessInputSha256",
-    "src/lib/db/queries-parties.ts#getPartySourceFreshness",
-    "src/lib/db/queries.ts#getAllMetricDefinitionsWithCoverage",
-    "src/lib/db/queries.ts#getCivicaConditionsComponentLedger",
-    "src/lib/db/queries.ts#getRecentElectionsWithResults",
+    "src/lib/db/queries-conditions.ts#getCivicaConditionsComponentLedger",
     "src/lib/factbook/cabinet-term-repair.ts#planWriteCount",
     "src/lib/factbook/reconcile/resolver.ts#METHODOLOGY_VERSION",
     "src/lib/jurisdictions/directory-asset.ts#JURISDICTION_DIRECTORY_ASSET_FILE_PATTERN",

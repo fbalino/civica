@@ -153,10 +153,8 @@ function CalculationRow({ calculation }: { calculation: ConditionsPublicCalculat
 
 export function ConditionsReleaseExplorer({
   release,
-  unavailableReason,
 }: {
   release: ConditionsPublicRelease | null;
-  unavailableReason?: string;
 }) {
   return (
     <section className="editorial-tool-page" aria-labelledby="conditions-title">
@@ -179,7 +177,7 @@ export function ConditionsReleaseExplorer({
 
       {release === null ? (
         <p className="editorial-empty">
-          {unavailableReason ?? "No versioned Conditions release is currently available."}
+          No versioned Conditions release is currently available.
         </p>
       ) : (
         <>

@@ -3,7 +3,7 @@
 **Status:** implemented coverage registry
 **Machine-readable artifact:** `data/verification-matrix.v1.json`
 **Schema:** `civica-verification-matrix/v1`
-**Semantic hash:** `02021d9b4a2e595c2edbf9f3e97cf3d581e436baa9d9db8f6a78bbe915a443f2`
+**Semantic hash:** `943eaf6f08f825a4b9e905741259a49e6865b6eee379891b97e59538609873ff`
 
 ## Purpose
 

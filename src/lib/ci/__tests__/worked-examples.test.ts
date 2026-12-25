@@ -37,7 +37,7 @@ import { CURRENT_CI_METHODOLOGY_VERSION } from "../current-release";
 import { civicaIndex } from "@/lib/content/site-state";
 import { CI_METHODOLOGY_META } from "@/lib/api/helpers";
 import { DEFAULT_MIN_N } from "@/lib/peer-grouping";
-import { rankingDimensionCell } from "@/lib/db/queries";
+import { rankingDimensionCell } from "@/lib/db/queries-index";
 
 function assertClose(
   actual: number | null,

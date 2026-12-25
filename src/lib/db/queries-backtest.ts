@@ -8,6 +8,7 @@ import {
   backtestCases,
   backtestRuns,
 } from "@/lib/db/schema";
+import { resultRows } from "./rows";
 
 export interface BacktestSnapshotCase {
   id: string;
@@ -121,8 +122,7 @@ export async function getBacktestStats(): Promise<{
       (SELECT COUNT(*)::int FROM latest WHERE verdict = 'fail') AS fail_count,
       (SELECT MAX(ran_at) FROM backtest_runs) AS last_run_at
   `);
-  const row = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as Array<Record<string, unknown>>;
+  const row = resultRows(result);
   const r = row[0] ?? {};
   const totalCases = Number(r.total_cases ?? 0);
   const passCount = Number(r.pass_count ?? 0);

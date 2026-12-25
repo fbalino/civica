@@ -132,29 +132,44 @@ amending APR-D178): `operations.refresh-pages` runs nightly at 04:00 Uruguay
 time (07:00 UTC, schedule `0 7 * * *`), after every nightly import, and
 rebuilds only the pages whose data changed.
 
-- **Fingerprints.** The job computes a content fingerprint (MD5 over the
-  ordered JSON text of the rows) for each country, covering exactly the
-  tables its layout and three tabs render (`src/lib/platform/page-fingerprints.ts`
-  lists them), plus a global fingerprint (country list, source metadata
-  without sync times, Index and Conditions releases including their rows). Bookkeeping
+- **Fingerprints.** The job computes two content fingerprints (MD5 over the
+  ordered JSON text of the rows) for each country
+  (`src/lib/platform/page-fingerprints.ts` lists the tables). The *profile*
+  covers exactly what its layout, its three tabs, and its Governance Evidence
+  page render, combined with inputs every profile shares (country list, source
+  metadata without sync times, Index and Conditions releases including their
+  rows). The *constitution* covers its Constitution Explorer page: that
+  country's constitution rows and the shared list of countries the page offers
+  for comparison. A new bill therefore rebuilds the profile, not the 1-2 MB
+  Explorer page, and an edited constitution does not rebuild every profile.
+  Both are stored in one `page_cache_fingerprints` value, half each. Bookkeeping
   columns that no page shows (`updated_at`, `created_at`,
   `fact_cache_refreshed_at`, and similar) are left out; timestamps a page
   does show stay in. Two read-only statements take about 4 seconds on
   production.
-- **What rebuilds.** A country whose fingerprint differs from the value
-  stored at its last successful rebuild in `page_cache_fingerprints` has its
-  three tabs (`/country/<slug>`, `/civica-data`, `/constitution`) invalidated
-  by literal path and warmed. A global change rebuilds every country.
-  Unchanged country pages are not touched and are never rewritten into the
-  page cache. The non-country pages (home, rankings, leaders,
-  organizations, methodology, the sitemap, and the rest, about 70 URLs) are
+- **What rebuilds.** When a country's profile differs from the value stored at
+  its last successful rebuild, `/country/<slug>`, its `/civica-data` and
+  `/constitution` tabs, and `/governance-evidence/<slug>` are regenerated; when
+  its constitution differs, `/constitution/<slug>` is. A change to a shared
+  input rebuilds that kind of page for every country. Unchanged country pages
+  are not touched and are never rewritten into the page cache. The non-country
+  pages (home, rankings, leaders, organizations, methodology, the sitemap, and
+  the rest, about 80 URLs) are
   rebuilt every night without a fingerprint, because they read many tables
   across the site and a missed dependency would leave a page stale until
   the 30-day backstop.
-- **Storing.** A country's new fingerprint is stored only after every one
-  of its pages was re-rendered and verified, in one upsert statement. A
-  failed or skipped page leaves that country unstored, so it is retried the
-  next night.
+- **How a page is rebuilt.** The job regenerates each page in place: it sends
+  a `HEAD` request carrying the deployment's regeneration token
+  (`x-prerender-revalidate`), the same request `res.revalidate()` sends. The
+  host renders the page and replaces the cached copy only when the render
+  succeeds. No page is ever marked stale, so a page that failed, or that the
+  run did not reach, keeps being served from the cache and no visit triggers
+  its rebuild. Do not go back to `revalidatePath()` for this: a route handler
+  applies it only after the handler returns, so pages requested inside the run
+  are still the old copies and each is then rebuilt by its next visitor.
+- **Storing.** A new fingerprint is stored only after every page it covers was
+  regenerated, in one upsert statement. A failed or unreached page leaves the
+  previous value, so it is retried the next night.
 - **Code changes** need no fingerprint: every deployment starts with an
   empty page cache.
 - **Backstop.** Each page declares `revalidate = 2592000` (30 days). Because
@@ -169,34 +184,33 @@ rebuilds only the pages whose data changed.
   `sources.last_sync_at`, so one country's import does not change every
   country page.
 
-Warm-up behavior is unchanged:
+Pacing and reporting:
 
 - Four workers each spend at least two seconds per URL, so at most two page
-  renders start per second. That keeps the database load bounded even though
-  Vercel re-renders an invalidated page in the background, and it stays far
-  below the 600-requests-per-minute firewall ceiling.
-- Each request times out after 45 seconds. No warm request starts after 560
-  seconds; a URL left over is still invalidated, renders on its next visit,
-  and its group is retried the next night.
+  renders start per second. That bounds the database load and stays far below
+  the 600-requests-per-minute firewall ceiling.
+- Each request times out after 45 seconds and none starts after 650 seconds.
+  Pages are taken in order: non-country pages, then whole profiles, then
+  Explorer pages. A full rebuild is about 1,220 pages and may need more than
+  one night; what is left keeps its cached copy and is rebuilt the next night.
 - A cached page rethrows a failed database read whenever a database is
   configured (`src/lib/platform/cached-render.ts`), so a failed render never
   replaces the cached page with an "unavailable" state; Next.js keeps serving
-  the previous good copy. Every page answered `STALE` is requested again
-  after the first pass (250 ms pacing, nothing new after 640 seconds). A
-  second `STALE` means its re-render failed.
-- Every non-200 response, timeout, network error, and page still `STALE` is
-  a failed page. The response reports `countriesChanged`,
+  the previous good copy.
+- Every non-200 response, timeout, network error, and response the host served
+  from its cache instead of rendering (`cache-hit`, for example a rejected
+  token) is a failed page. The response reports `countriesChanged`,
   `countriesUnchanged`, `sitePagesRebuilt`, `fingerprintMs`, `rowsRead`,
   `rowsWritten` (pages refreshed), `rowsRejected` (failed pages),
-  `fingerprintsStored`, `pagesStaleAfterRefresh`, `pagesSkipped`,
-  `pagesUnverified`, the failure counts by status, and up to 25 failed paths.
+  `fingerprintsStored`, `pagesLeftForNextRun`, the failure counts by status,
+  and up to 25 failed paths.
 - The run fails with `502 pages_not_refreshed` when more than 1% of attempted
-  pages failed, and with `502 warm_unavailable` when none refreshed; a
+  pages failed, and with `502 refresh_unavailable` when none refreshed; a
   sitemap with no country pages, or a configured database that fails while
   building it or the fingerprints, is also a failed run.
 - `?dryRun=1` (with an `Idempotency-Key`) lists the countries that would
   rebuild and why, and the number of pages to refresh, without
-  invalidating, requesting, or storing anything.
+  requesting or storing anything.
 - `?force=all` rebuilds every page; `?force=<slug>[,<slug>]` (up to 20)
   rebuilds only those countries, even when unchanged, and skips the
   non-country pages. An unknown slug fails with
@@ -206,8 +220,8 @@ Warm-up behavior is unchanged:
   for about eleven minutes.
 
 A night with no data changes rebuilds only the non-country pages; a typical
-night adds the handful of countries whose bills or cabinet records changed. A full rebuild (first run, global change, or `force=all`)
-covers about 830 URLs in seven to nine minutes.
+night adds the handful of countries whose bills or cabinet records changed. A
+full rebuild (first run or `force=all`) covers about 1,220 URLs.
 
 ### Atlas history identity
 

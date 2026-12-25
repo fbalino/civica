@@ -42,23 +42,18 @@ import { Chip } from "@/components/editorial/Pill";
 import { Button } from "@/components/editorial/Button";
 import { CountryFlag } from "@/components/CountryFlag";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
-import { SourceDot } from "@/components/SourceDot";
+import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import { ideologyLabelForEconLR } from "@/lib/parties/ideology-labels";
-import type { BrowserParty } from "@/lib/db/queries-parties";
+import {
+  browserPartyRows,
+  partyCoverage,
+  type BrowserPartyRow,
+  type PartyBrowserModel,
+} from "@/lib/parties/browser-model";
 
-interface PartyExplorerProps {
-  parties: BrowserParty[];
-  countries: { name: string; slug: string; region: string | null }[];
-  regions: string[];
-  /** Coverage aggregates for the honest compass caption. */
-  coverage: {
-    totalParties: number;
-    partiesWithPosition: number;
-    totalSeats: number;
-    seatsWithPosition: number;
-  };
-}
+/** Every dot references one shared legend of the page's few sources. */
+const SOURCE_SCOPE = "parties";
 
 const ALL = "__all__";
 
@@ -81,7 +76,7 @@ function CoalitionChip({ ruling }: { ruling: boolean }) {
   );
 }
 
-function IdeologyCell({ party }: { party: BrowserParty }) {
+function IdeologyCell({ party }: { party: BrowserPartyRow }) {
   if (!party.position) {
     // Honest gap treatment — never a fabricated position.
     return (
@@ -133,12 +128,16 @@ function AttributeSource({
       {detail ? <span>· {detail}</span> : null}
       <time dateTime={source.retrievedAt}>· retrieved {retrieved}</time>
       <span>· {source.license}</span>
-      <SourceDot source={source.id} retrievedAt={source.retrievedAt} />
+      <SourceDot
+        source={source.id}
+        retrievedAt={source.retrievedAt}
+        legendScope={SOURCE_SCOPE}
+      />
     </span>
   );
 }
 
-function PartySourcesCell({ party }: { party: BrowserParty }) {
+function PartySourcesCell({ party }: { party: BrowserPartyRow }) {
   if (!party.seatsSource) {
     return (
       <span className="parties-source-stack">
@@ -171,12 +170,15 @@ function PartySourcesCell({ party }: { party: BrowserParty }) {
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
-export function PartyExplorer({
-  parties,
-  countries,
-  regions,
-  coverage,
-}: PartyExplorerProps) {
+export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
+  const { countries } = model;
+  const parties = useMemo(() => browserPartyRows(model), [model]);
+  const coverage = useMemo(() => partyCoverage(parties), [parties]);
+  const regions = useMemo(
+    () =>
+      [...new Set(countries.flatMap((c) => (c.region ? [c.region] : [])))].sort(),
+    [countries],
+  );
   const [region, setRegion] = useState<string>(ALL);
   const [countrySlug, setCountrySlug] = useState<string>(ALL);
   const [coalition, setCoalition] = useState<string>(ALL);
@@ -288,7 +290,7 @@ export function PartyExplorer({
       : 0;
 
   // ── Table columns ──
-  const columns: SortableColumn<BrowserParty>[] = useMemo(
+  const columns: SortableColumn<BrowserPartyRow>[] = useMemo(
     () => [
       {
         id: "party",
@@ -487,6 +489,13 @@ export function PartyExplorer({
       {filtered.length > 0 ? (
         <>
           <div className="editorial-table-scroll">
+            <SourceDotLegend
+              scope={SOURCE_SCOPE}
+              dots={model.sources.map(({ id, retrievedAt }) => ({
+                source: id,
+                retrievedAt,
+              }))}
+            />
             <SortableDataTable
               columns={columns}
               rows={tableRows}

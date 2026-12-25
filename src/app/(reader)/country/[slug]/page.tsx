@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation";
-import {
-  getJurisdictionBySlug,
-  getFactbookSections,
-  getAllSources,
-} from "@/lib/db/queries";
+import { getFactbookSections } from "@/lib/db/queries-factbook";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
+import { getAllSources } from "@/lib/db/queries-sources";
 import { reconciliation } from "@/lib/content/site-state";
 import { jsonbToFields } from "@/lib/data/factbook-fields";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
@@ -40,7 +38,7 @@ import "@/app/styles/routes/factbook.css";
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the
-// daily warm-up) and is then served from the page cache.
+// nightly rebuild) and is then served from the page cache.
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return [];
 }

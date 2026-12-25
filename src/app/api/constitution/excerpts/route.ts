@@ -15,7 +15,7 @@
  * Response: `{ topicKey, topicLabel, countries: TopicExcerptCountry[] }`.
  * Display-only, non-commercial (Constitute CC BY-NC 3.0).
  */
-import { getJurisdictionsBySlugs } from "@/lib/db/queries";
+import { getJurisdictionsBySlugs } from "@/lib/db/queries-jurisdictions";
 import { getTopicExcerpts } from "@/lib/db/queries-constitution";
 import { getTopicLabel, isKnownTopic } from "@/lib/constitute/topics";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";

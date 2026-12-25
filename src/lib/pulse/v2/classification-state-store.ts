@@ -14,16 +14,9 @@ import {
   type ClassificationConfigInput,
   type PulseClassificationStatus,
 } from "./classification-state";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = NeonHttpDatabase<typeof schema>;
-
-function rows(result: unknown): Record<string, unknown>[] {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Record<string, unknown>[] }).rows ?? [])
-  ) as Record<string, unknown>[];
-}
 
 export interface ClaimedClassificationAttempt {
   clusterId: string;
@@ -135,7 +128,7 @@ export async function recoverExpiredFinalClassificationClaim(
          AND a.completed_at IS NOT NULL
       ) THEN 1 ELSE 0 END AS recovery_guard
   `);
-  return Number(rows(result)[0]?.recovered_count ?? 0) === 1;
+  return Number(resultRows(result)[0]?.recovered_count ?? 0) === 1;
 }
 
 /**
@@ -224,7 +217,7 @@ export async function claimClassificationAttempt(
     )
     SELECT attempt_count, incident_id FROM claimed
   `);
-  const row = rows(result)[0];
+  const row = resultRows(result)[0];
   if (!row) return null;
   const ordinal = Number(row.attempt_count);
   return {
@@ -311,7 +304,7 @@ export async function settleClassificationAttempt(
     )
     SELECT attempt_count FROM settled
   `);
-  if (rows(updated).length !== 1) {
+  if (resultRows(updated).length !== 1) {
     // A transaction may commit even if its HTTP response is lost. In that
     // case the caller's catch path must observe the durable terminal result,
     // never overwrite a successful classified/none publication with failure.
@@ -324,7 +317,7 @@ export async function settleClassificationAttempt(
         AND last_run_id = ${claim.runId}::uuid
       LIMIT 1
     `);
-    const currentStatus = rows(current)[0]?.status;
+    const currentStatus = resultRows(current)[0]?.status;
     if (
       currentStatus === "classified" ||
       currentStatus === "none" ||
@@ -388,7 +381,7 @@ export async function loadClassificationQueueMetrics(
       MIN(queued_at) FILTER (WHERE status IS NULL OR (status = 'retryable_failure' AND next_retry_at <= ${now})) AS oldest_eligible_at
     FROM joined
   `);
-  const row = rows(result)[0] ?? {};
+  const row = resultRows(result)[0] ?? {};
   const oldest = row.oldest_eligible_at
     ? new Date(String(row.oldest_eligible_at))
     : null;

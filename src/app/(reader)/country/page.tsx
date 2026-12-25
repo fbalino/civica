@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import {
-  getAllReferenceJurisdictions,
-  getAlmanacFilterFacts,
-} from "@/lib/db/queries";
+import { getAlmanacFilterFacts } from "@/lib/db/queries-factbook";
+import { getReferenceJurisdictionList } from "@/lib/db/queries-jurisdictions";
 import {
   FactbookAlmanac,
   type FactbookAlmanacCountry,
@@ -31,7 +29,7 @@ export default async function CountryIndexPage() {
   let catalogAvailable = false;
   try {
     const [rows, filterFacts] = await Promise.all([
-      getAllReferenceJurisdictions(),
+      getReferenceJurisdictionList(),
       getAlmanacFilterFacts(),
     ]);
     countries = rows.map((row) => {
@@ -49,7 +47,7 @@ export default async function CountryIndexPage() {
         region: facts?.region ?? null,
         incomeGroup: facts?.incomeGroup ?? null,
         regimeType: facts?.regimeType ?? null,
-        status: row.jurisdictionStatus,
+        status: row.status,
       };
     });
     catalogAvailable = true;

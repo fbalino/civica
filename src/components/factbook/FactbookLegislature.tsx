@@ -95,13 +95,18 @@ export async function FactbookLegislature({
     });
   }
 
+  // Two chambers can be elected by different systems, so say which one.
   if (facts?.electoralSystem) {
     keyFactCells.push({
       key: "Electoral system",
       val: facts.electoralSystem,
-      sub: facts.lastElectionYear
-        ? `as of ${facts.lastElectionYear}`
-        : undefined,
+      sub:
+        [
+          facts.electionChamber,
+          facts.lastElectionYear && `as of ${facts.lastElectionYear}`,
+        ]
+          .filter(Boolean)
+          .join(", ") || undefined,
     });
   }
 
@@ -109,7 +114,10 @@ export async function FactbookLegislature({
     keyFactCells.push({
       key: "Last turnout",
       val: `${facts.turnoutPercent.toFixed(1)}%`,
-      sub: facts.lastElectionYear ?? undefined,
+      sub:
+        [facts.electionChamber, facts.lastElectionYear]
+          .filter(Boolean)
+          .join(", ") || undefined,
     });
   }
 

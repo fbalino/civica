@@ -14,7 +14,6 @@ import { createPortal } from "react-dom";
 import { RotateCcw } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import type { Country } from "./data";
 import { type MapPath, MAP_W, MAP_H } from "./map-geom";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CountryHoverCard } from "@/components/v2/CountryHoverCard";
@@ -25,7 +24,11 @@ import { Tooltip } from "@/components/editorial/Tooltip";
 import { SourceDot } from "@/components/SourceDot";
 import { atlasIdToSlug } from "@/lib/atlas/ids";
 import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
-import type { AtlasLayerSource, AtlasLayerValues } from "@/lib/atlas/load-atlas-data";
+import type {
+  AtlasCountry,
+  AtlasLayerSource,
+  AtlasLayerValues,
+} from "@/lib/atlas/types";
 import {
   type AtlasLayerKey,
   ATLAS_LAYER_DESCRIPTION,
@@ -54,8 +57,8 @@ export interface AtlasWorldMapHandle {
 }
 
 export interface AtlasWorldMapProps {
-  countries: Country[];
-  mapPaths: MapPath[];
+  countries: AtlasCountry[];
+  mapPaths: MapPath<AtlasCountry>[];
   mapLoaded: boolean;
   /** IDs matching the current search/region/gov filter. Non-matching countries render at opacity 0.25. */
   filteredCountryIds: string[];
@@ -70,7 +73,7 @@ export interface AtlasWorldMapProps {
   /** Country IDs pinned for compare (up to 2). Shows the compare banner. */
   pinned: string[];
   /** Country selection is owned by the parent and shared with its accessible controls. */
-  onCountrySelect: (country: Country) => void;
+  onCountrySelect: (country: AtlasCountry) => void;
   /** The current selection, shown consistently on the map and in the control panel. */
   selectedCountryId: string | null;
   /** Whether the currently selected country can be added to compare. */
@@ -124,7 +127,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
     const touchRef = useRef({ lastDist: 0, lastX: 0, lastY: 0, touches: 0 });
 
     const [hoverCard, setHoverCard] = useState<{
-      country: Country;
+      country: AtlasCountry;
       x: number;
       y: number;
     } | null>(null);
@@ -892,7 +895,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                     layerData[hoverCard.country.id]?.incomeGroup ?? null
                   }
                   statusLabel={
-                    hoverCard.country.jurisdictionStatus?.label ?? null
+                    hoverCard.country.status.label
                   }
                   heroImageUrl={
                     countryHeroArtUrls(hoverCard.country.id)?.lightSrc ??

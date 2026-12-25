@@ -5,8 +5,9 @@ import { Chip } from "@/components/editorial/Pill";
 import { Banner } from "@/components/editorial/Banner";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import {
+  conditionsReleasePath,
   type ConditionsPublicCalculation,
-  type ConditionsPublicRelease,
+  type ConditionsReleaseSlice,
 } from "@/lib/conditions/public-release";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 
@@ -128,7 +129,7 @@ export function CivicaConditionsPanel({
   showCivicaPosition = true,
 }: {
   jurisdictionId: string;
-  release: ConditionsPublicRelease | null;
+  release: ConditionsReleaseSlice | null;
   releaseStatus?: "available" | "unavailable";
   showHeading?: boolean;
   stacked?: boolean;
@@ -139,7 +140,7 @@ export function CivicaConditionsPanel({
     (calculation) => calculation.jurisdictionId === jurisdictionId,
   ) ?? [];
   const releaseHref = release
-    ? `/civica-conditions?release=${encodeURIComponent(release.release.releaseId)}`
+    ? conditionsReleasePath(release.release.releaseId)
     : "/civica-conditions";
 
   return (

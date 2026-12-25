@@ -100,3 +100,22 @@ export function buildJurisdictionStatusPresentation(
     sources: [...new Set(input.statusSourceIds)].map(sourceLink),
   };
 }
+
+/** What a country list shows: the status class and its label. */
+export type JurisdictionStatusLabel = Pick<
+  JurisdictionStatusPresentation,
+  "type" | "label"
+>;
+
+/**
+ * The label alone, for lists of many countries. The note, review date, and
+ * sources are about 500 bytes per country and belong to the country page and
+ * other single-country disclosures. A stored status that disagrees with the
+ * canonical taxonomy still fails here.
+ */
+export function jurisdictionStatusLabel(
+  input: JurisdictionStatusInput,
+): JurisdictionStatusLabel {
+  const { type, label } = buildJurisdictionStatusPresentation(input);
+  return { type, label };
+}

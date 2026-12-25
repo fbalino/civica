@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  getJurisdictionBySlug,
-} from "@/lib/db/queries";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getConstitutionWithArticles } from "@/lib/db/queries-constitution";
 import {
   ConstitutionReaderBody,
@@ -18,6 +16,7 @@ import {
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import { fallbackWithoutDatabase, isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 import "@/app/styles/routes/civica-data.css";
 import "@/app/styles/routes/constitution.css";
 
@@ -26,7 +25,7 @@ import "@/app/styles/routes/constitution.css";
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the
-// daily warm-up) and is then served from the page cache.
+// nightly rebuild) and is then served from the page cache.
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return [];
 }
@@ -202,7 +201,7 @@ export default async function CountryConstitutionTab({
             <ConstitutionReaderHeader
               constitution={constitution}
               sourceRetrievedAt={sourceRetrievedAt}
-              explorerHref={`/constitution?c=${encodeURIComponent(slug)}`}
+              explorerHref={constitutionReaderPath([slug])}
             />
             <div className="constitution-reader-layout constitution-reader-layout--no-outline">
               <ConstitutionReaderBody sections={sections} />

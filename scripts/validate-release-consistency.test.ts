@@ -283,7 +283,8 @@ test("package validation closes stage, check, publish, validator, and build wiri
     "publish:ci-release": "tsx scripts/publish-ci-release.ts --publish",
     "validate:release-consistency":
       "tsx scripts/validate-release-consistency.ts && npm run validate:deployment-rehearsal",
-    "build:core": "npm run validate:build-gates && next build",
+    "build:core": 
+      "npm run validate:build-gates && next build && npm run validate:payload-budgets",
     "validate:build-gates": "tsx scripts/run-gates.ts build",
   };
   assert.deepEqual(releasePackageScriptErrors(scripts), []);

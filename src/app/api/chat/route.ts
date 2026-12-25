@@ -17,7 +17,7 @@ import {
 } from "@/lib/api/request-body-schemas";
 import { cacheControlFor } from "@/lib/platform/cache-consistency";
 import { withResponseCacheProfile } from "@/lib/api/response-cache";
-import { getJurisdictionBySlug } from "@/lib/db/queries";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import {
   ASK_CIVICA_MAX_OUTPUT_TOKENS,

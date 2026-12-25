@@ -2,22 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  PAGE_REFRESH_TOTAL_BUDGET_MS,
-  PAGE_WARM_BUDGET_MS,
-  PAGE_WARM_CONCURRENCY,
-  PAGE_WARM_MIN_SLOT_MS,
-  PAGE_WARM_REQUEST_TIMEOUT_MS,
+  PAGE_REFRESH_BUDGET_MS,
+  PAGE_REFRESH_CONCURRENCY,
+  PAGE_REFRESH_MIN_SLOT_MS,
+  PAGE_REFRESH_REQUEST_TIMEOUT_MS,
   pageRefreshOutcome,
-  pageWarmTargets,
+  pageRefreshTargets,
   refreshPages,
-  warmPages,
-  type PageWarmTarget,
+  type PageRefreshTarget,
 } from "./page-refresh";
 
 const ORIGIN = "https://civicaatlas.org";
+const TOKEN = "deployment-token";
 
-test("warm targets keep cacheable same-origin pages in priority order", () => {
-  const targets = pageWarmTargets(
+test("refresh targets keep cacheable same-origin pages in priority order", () => {
+  const targets = pageRefreshTargets(
     [
       { url: `${ORIGIN}/country/france/constitution`, priority: 0.7 },
       { url: `${ORIGIN}/`, priority: 1 },
@@ -46,8 +45,8 @@ test("warm targets keep cacheable same-origin pages in priority order", () => {
   assert.equal(targets[2]!.url, `${ORIGIN}/country/france`);
 });
 
-function target(path: string): PageWarmTarget {
-  return { url: `${ORIGIN}${path}`, path, priority: 0.5 };
+function target(path: string): PageRefreshTarget {
+  return { url: `${ORIGIN}${path}`, path };
 }
 
 function fakeClock() {
@@ -63,18 +62,39 @@ function fakeClock() {
   };
 }
 
-test("warm-up bounds concurrency, paces each slot, and counts outcomes", async () => {
+/** The host's answer when the request itself rendered the page. */
+function rendered(status = 200): Response {
+  return new Response(null, {
+    status,
+    headers: { "x-vercel-cache": "REVALIDATED" },
+  });
+}
+
+/**
+ * A page cache that follows the host's rules: a HEAD request with the token
+ * renders the page and replaces its copy only when the render succeeds.
+ */
+function pageCache(paths: readonly string[], broken: readonly string[] = []) {
+  const copies = new Map(paths.map((path) => [path, "yesterday"]));
+  const fetcher = (async (url: string | URL, init?: RequestInit) => {
+    const path = new URL(String(url)).pathname;
+    const headers = new Headers(init?.headers);
+    if (init?.method !== "HEAD" || headers.get("x-prerender-revalidate") !== TOKEN) {
+      return new Response(null, { headers: { "x-vercel-cache": "HIT" } });
+    }
+    if (broken.includes(path)) return new Response(null, { status: 500 });
+    copies.set(path, "today");
+    return rendered();
+  }) as typeof fetch;
+  return { copies, fetcher };
+}
+
+test("refresh bounds concurrency, paces each slot, and counts outcomes", async () => {
   const clock = fakeClock();
   let inFlight = 0;
   let maxInFlight = 0;
   const seen: string[] = [];
-  const statuses: Record<string, number> = {
-    "/a": 200,
-    "/b": 404,
-    "/c": 200,
-    "/d": 308,
-    "/e": 200,
-  };
+  const statuses: Record<string, number> = { "/b": 404, "/d": 308 };
   const fetcher = (async (url: string | URL, init?: RequestInit) => {
     const path = new URL(String(url)).pathname;
     seen.push(path);
@@ -86,12 +106,19 @@ test("warm-up bounds concurrency, paces each slot, and counts outcomes", async (
     clock.advance(100);
     inFlight -= 1;
     if (path === "/f") throw new TypeError("fetch failed");
-    return new Response("ok", { status: statuses[path] ?? 200 });
+    return rendered(statuses[path]);
   }) as typeof fetch;
 
-  const result = await warmPages(
+  const result = await refreshPages(
     ["/a", "/b", "/c", "/d", "/e", "/f"].map(target),
-    { fetcher, now: clock.now, sleep: clock.sleep, concurrency: 2, minSlotMs: 1_000 },
+    {
+      regenerationToken: TOKEN,
+      fetcher,
+      now: clock.now,
+      sleep: clock.sleep,
+      concurrency: 2,
+      minSlotMs: 1_000,
+    },
   );
 
   assert.equal(maxInFlight, 2);
@@ -99,50 +126,82 @@ test("warm-up bounds concurrency, paces each slot, and counts outcomes", async (
   assert.deepEqual(
     {
       ...result,
-      durationMs: undefined,
       failedPaths: [...result.failedPaths].sort(),
       unrefreshedPaths: [...result.unrefreshedPaths].sort(),
     },
     {
       targets: 6,
       attempted: 6,
-      warmed: 3,
+      refreshed: 3,
       failed: 3,
       skipped: 0,
-      durationMs: undefined,
+      // Six one-second slots over two workers.
+      durationMs: 3_000,
       failureStatuses: { "404": 1, "308": 1, network: 1 },
-      staleTargets: [],
       failedPaths: ["/b", "/d", "/f"],
       unrefreshedPaths: ["/b", "/d", "/f"],
     },
   );
-  // Six one-second slots over two workers.
-  assert.equal(result.durationMs, 3_000);
 });
 
-test("warm-up stops starting requests once the budget is spent", async () => {
+test("a full rebuild that outlasts its budget leaves every unreached page cached", async () => {
   const clock = fakeClock();
-  const fetcher = (async () => {
-    clock.advance(400);
-    return new Response("ok", { status: 200 });
-  }) as typeof fetch;
-  const result = await warmPages(
-    ["/a", "/b", "/c", "/d", "/e"].map(target),
-    {
-      fetcher,
-      now: clock.now,
-      sleep: clock.sleep,
-      concurrency: 1,
-      minSlotMs: 1_000,
-      budgetMs: 2_500,
-    },
+  const paths = Array.from({ length: 1_219 }, (_, index) => `/page-${index}`);
+  const { copies, fetcher } = pageCache(paths);
+  const seen: string[] = [];
+  const report = await refreshPages(paths.map(target), {
+    regenerationToken: TOKEN,
+    fetcher: (async (url: string | URL, init?: RequestInit) => {
+      seen.push(new URL(String(url)).pathname);
+      return fetcher(url, init);
+    }) as typeof fetch,
+    now: clock.now,
+    sleep: clock.sleep,
+    concurrency: 1,
+    minSlotMs: 1_000,
+  });
+
+  assert.equal(report.attempted, PAGE_REFRESH_BUDGET_MS / 1_000);
+  assert.equal(report.skipped, paths.length - report.attempted);
+  // Pages are taken in order; the rest were never requested or marked stale.
+  assert.deepEqual(seen, paths.slice(0, report.attempted));
+  assert.deepEqual(report.unrefreshedPaths, paths.slice(report.attempted));
+  assert.deepEqual(
+    [...copies].filter(([, copy]) => copy === "yesterday").map(([path]) => path),
+    report.unrefreshedPaths,
   );
-  assert.equal(result.attempted, 3);
-  assert.equal(result.warmed, 3);
-  assert.equal(result.skipped, 2);
-  // Never-attempted pages were not refreshed (APR-D179 keeps their
-  // fingerprints unstored).
-  assert.deepEqual(result.unrefreshedPaths, ["/d", "/e"]);
+  assert.equal(pageRefreshOutcome(report).ok, true);
+});
+
+test("a failed render keeps the previous copy and is reported", async () => {
+  const { copies, fetcher } = pageCache(["/a", "/down"], ["/down"]);
+  const report = await refreshPages(["/a", "/down"].map(target), {
+    regenerationToken: TOKEN,
+    fetcher,
+    sleep: async () => {},
+  });
+  assert.deepEqual([...copies], [["/a", "today"], ["/down", "yesterday"]]);
+  assert.deepEqual(report.failureStatuses, { "500": 1 });
+  assert.deepEqual(report.failedPaths, ["/down"]);
+  assert.deepEqual(pageRefreshOutcome(report), {
+    ok: false,
+    outcome: "pages_not_refreshed",
+    httpStatus: 502,
+  });
+});
+
+test("an answer served from the cache is a failure, so a rejected token cannot pass", async () => {
+  const { copies, fetcher } = pageCache(["/a", "/b"]);
+  const report = await refreshPages(["/a", "/b"].map(target), {
+    regenerationToken: "another-deployment",
+    fetcher,
+    sleep: async () => {},
+  });
+  assert.deepEqual([...copies.values()], ["yesterday", "yesterday"]);
+  assert.equal(report.refreshed, 0);
+  assert.deepEqual(report.failureStatuses, { "cache-hit": 2 });
+  assert.equal(pageRefreshOutcome(report).outcome, "refresh_unavailable");
+  await assert.rejects(refreshPages([target("/a")], { regenerationToken: "" }));
 });
 
 test("a timed-out request is a failure, not a crash", async () => {
@@ -151,96 +210,36 @@ test("a timed-out request is a failure, not a crash", async () => {
     error.name = "TimeoutError";
     throw error;
   }) as typeof fetch;
-  const result = await warmPages([target("/slow")], {
+  const result = await refreshPages([target("/slow")], {
+    regenerationToken: TOKEN,
     fetcher,
     sleep: async () => {},
   });
   assert.deepEqual(result.failureStatuses, { timeout: 1 });
-  assert.equal(result.warmed, 0);
+  assert.equal(result.refreshed, 0);
 });
 
-test("the production warm-up fits its function limit with room to finalize", () => {
+test("the production run fits its function limit with room to finalize", () => {
   // maxDuration is 800s; the last request may start just before the budget.
-  assert.ok(PAGE_WARM_BUDGET_MS < PAGE_REFRESH_TOTAL_BUDGET_MS);
-  assert.ok(PAGE_REFRESH_TOTAL_BUDGET_MS + PAGE_WARM_REQUEST_TIMEOUT_MS <= 700_000);
+  assert.ok(PAGE_REFRESH_BUDGET_MS + PAGE_REFRESH_REQUEST_TIMEOUT_MS <= 700_000);
   // At most two renders start per second: well under the 600/minute firewall.
-  assert.ok((PAGE_WARM_CONCURRENCY * 1_000) / PAGE_WARM_MIN_SLOT_MS <= 2);
-});
-
-test("a page still stale after the refresh is a reported failure", async () => {
-  const clock = fakeClock();
-  const calls = new Map<string, number>();
-  // "/broken" keeps failing its background re-render, so the cache answers
-  // STALE on both passes; "/slow" re-renders in the background and is a HIT
-  // on the verification pass; "/fresh" rendered in the foreground.
-  const fetcher = (async (url: string | URL) => {
-    const path = new URL(String(url)).pathname;
-    const call = (calls.get(path) ?? 0) + 1;
-    calls.set(path, call);
-    clock.advance(50);
-    const status =
-      path === "/broken" ? "STALE" : path === "/slow" && call === 1 ? "STALE" : "HIT";
-    return new Response("ok", { status: 200, headers: { "x-vercel-cache": status } });
-  }) as typeof fetch;
-
-  const report = await refreshPages(["/fresh", "/slow", "/broken"].map(target), {
-    fetcher,
-    now: clock.now,
-    sleep: clock.sleep,
-    concurrency: 1,
-    minSlotMs: 100,
-  });
-  assert.equal(calls.get("/fresh"), 1);
-  assert.equal(calls.get("/slow"), 2);
-  assert.equal(calls.get("/broken"), 2);
-  assert.equal(report.staleAfterRefresh, 1);
-  assert.equal(report.warmed, 2);
-  assert.deepEqual(report.failedPaths, ["/broken"]);
-  assert.deepEqual(report.unrefreshedPaths, ["/broken"]);
-  assert.equal(report.failureStatuses.stale, 1);
-});
-
-test("a server error during warm-up is counted, reported, and can fail the run", async () => {
-  const fetcher = (async (url: string | URL) =>
-    new Response("error", {
-      status: new URL(String(url)).pathname === "/down" ? 503 : 200,
-    })) as typeof fetch;
-  const report = await refreshPages(["/a", "/down"].map(target), {
-    fetcher,
-    sleep: async () => {},
-  });
-  assert.equal(report.failed, 1);
-  assert.deepEqual(report.failureStatuses, { "503": 1 });
-  assert.deepEqual(report.failedPaths, ["/down"]);
-  assert.deepEqual(pageRefreshOutcome(report), {
-    ok: false,
-    outcome: "pages_not_refreshed",
-    httpStatus: 502,
-    pagesFailed: 1,
-  });
+  assert.ok((PAGE_REFRESH_CONCURRENCY * 1_000) / PAGE_REFRESH_MIN_SLOT_MS <= 2);
 });
 
 test("the run succeeds while failures stay within 1% of attempted pages", () => {
-  const base = {
-    targets: 829,
-    attempted: 829,
-    skipped: 0,
-    unverified: 0,
-    durationMs: 1,
-    failureStatuses: {},
-    failedPaths: [],
-    unrefreshedPaths: [],
-  };
-  assert.equal(
-    pageRefreshOutcome({ ...base, warmed: 821, failed: 6, staleAfterRefresh: 2 }).ok,
-    true,
-  );
-  assert.equal(
-    pageRefreshOutcome({ ...base, warmed: 820, failed: 6, staleAfterRefresh: 3 }).outcome,
-    "pages_not_refreshed",
-  );
-  assert.equal(
-    pageRefreshOutcome({ ...base, warmed: 0, failed: 829, staleAfterRefresh: 0 }).outcome,
-    "warm_unavailable",
-  );
+  const outcome = (failed: number) =>
+    pageRefreshOutcome({
+      targets: 829,
+      attempted: 829,
+      refreshed: 829 - failed,
+      failed,
+      skipped: 0,
+      durationMs: 1,
+      failureStatuses: {},
+      failedPaths: [],
+      unrefreshedPaths: [],
+    }).outcome;
+  assert.equal(outcome(8), "completed");
+  assert.equal(outcome(9), "pages_not_refreshed");
+  assert.equal(outcome(829), "refresh_unavailable");
 });

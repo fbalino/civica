@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bills, governmentBodies } from "@/lib/db/schema";
-import { getBillsForJurisdiction } from "@/lib/db/queries";
+import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { Banner } from "@/components/editorial/Banner";
 import {

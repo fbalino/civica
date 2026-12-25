@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 
 export const RESEARCH_EVIDENCE_RETENTION_VERSION =
   "research-evidence-retention/v1" as const;
@@ -148,16 +149,8 @@ export interface PulseExclusionEvaluationCandidate {
   stableSampleKey: string;
 }
 
-function rows(result: unknown): Record<string, unknown>[] {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Record<string, unknown>[] }).rows ?? [])
-  ) as Record<string, unknown>[];
-}
-
 function mapEvidence(result: unknown): EvaluationEvidenceRow[] {
-  return rows(result).map((row) => ({
+  return resultRows(result).map((row) => ({
     evidenceKind: String(row.evidence_kind),
     evidenceId: String(row.evidence_id),
     outcome: String(row.outcome),
@@ -193,7 +186,7 @@ export async function getPulseExclusionEvaluationCandidates(): Promise<
     SELECT * FROM pulse_exclusion_evaluation_candidates
     ORDER BY stable_sample_key
   `);
-  return rows(result).map((row) => ({
+  return resultRows(result).map((row) => ({
     outcomeKey: String(row.outcome_key),
     evaluationStratum: String(
       row.evaluation_stratum,

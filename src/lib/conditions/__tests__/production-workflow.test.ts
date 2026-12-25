@@ -902,17 +902,10 @@ test("Conditions coverage admission matches the public sovereign-state eligibili
     ["sovereign_state"],
   );
 
-  const querySource = await readFile("src/lib/db/queries.ts", "utf8");
-  const publicReadStart = querySource.indexOf(
-    "export async function getConditionsPublicRelease",
+  const publicReadSource = await readFile(
+    "src/lib/db/queries-conditions.ts",
+    "utf8",
   );
-  const publicReadEnd = querySource.indexOf(
-    "The non-display Conditions ledger",
-    publicReadStart,
-  );
-  assert.ok(publicReadStart >= 0);
-  assert.ok(publicReadEnd > publicReadStart);
-  const publicReadSource = querySource.slice(publicReadStart, publicReadEnd);
   const publicEligibilityClause =
     `AND jurisdiction.type = '${CONDITIONS_COVERAGE_ADMISSION_JURISDICTION_STATUS}'`;
   assert.equal(

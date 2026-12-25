@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -6,85 +6,82 @@ import {
   jurisdictions,
   sources,
 } from "@/lib/db/schema";
-import type { GovernanceChangeObservation } from "./explorer";
+import type { GovernanceChangeArchive } from "./explorer";
 
-export interface GovernanceChangeDataset {
-  observations: GovernanceChangeObservation[];
-  nativeMin: number;
-  nativeMax: number;
-  isInverted: boolean;
-  sourceLastSyncAt: string | null;
-  upstreamReleases: string[];
-  methodVersions: string[];
-  artifactHashes: string[];
-  years: number[];
-}
-
-function iso(value: Date | null): string | null {
-  return value?.toISOString() ?? null;
-}
-
-export async function getGovernanceChangeDataset(
+/**
+ * Every retained observation of one publisher series, plus its release
+ * metadata. The metadata repeats on each stored row, so it is aggregated in
+ * its own small read instead of travelling with every country-year.
+ */
+export async function getGovernanceChangeArchive(
   sourceId: string,
   indicator: string,
-): Promise<GovernanceChangeDataset> {
-  const rows = await db
-    .select({
-      jurisdictionId: jurisdictions.id,
-      jurisdictionName: jurisdictions.name,
-      jurisdictionSlug: jurisdictions.slug,
-      year: indicatorHistory.year,
-      value: indicatorHistory.value,
-      nativeMin: indicatorHistory.nativeMin,
-      nativeMax: indicatorHistory.nativeMax,
-      isInverted: indicatorHistory.isInverted,
-      upstreamRelease: indicatorHistory.upstreamRelease,
-      methodVersion: indicatorHistory.methodVersion,
-      artifactHash: indicatorHistory.artifactHash,
-      sourceLastSyncAt: sources.lastSyncAt,
-    })
-    .from(indicatorHistory)
-    .innerJoin(
-      jurisdictions,
-      eq(indicatorHistory.jurisdictionId, jurisdictions.id),
-    )
-    .innerJoin(sources, eq(indicatorHistory.sourceId, sources.id))
-    .where(
-      and(
-        eq(indicatorHistory.sourceId, sourceId),
-        eq(indicatorHistory.indicator, indicator),
-        eq(jurisdictions.type, "sovereign_state"),
-        inArray(indicatorHistory.valueStatus, ["observed", "disputed"]),
-      ),
-    )
-    .orderBy(asc(jurisdictions.name), asc(indicatorHistory.year));
-  const observed = rows.filter(
-    (row): row is typeof row & { value: number } => row.value !== null,
+): Promise<GovernanceChangeArchive> {
+  const observed = and(
+    eq(indicatorHistory.sourceId, sourceId),
+    eq(indicatorHistory.indicator, indicator),
+    eq(jurisdictions.type, "sovereign_state"),
+    inArray(indicatorHistory.valueStatus, ["observed", "disputed"]),
+    isNotNull(indicatorHistory.value),
   );
-  const first = observed[0];
+  const [[metadata], rows] = await Promise.all([
+    db
+      .select({
+        isInverted: sql<boolean | null>`bool_or(${indicatorHistory.isInverted})`,
+        upstreamReleases: sql<
+          string[] | null
+        >`array_agg(DISTINCT ${indicatorHistory.upstreamRelease})`,
+        methodVersions: sql<
+          string[] | null
+        >`array_agg(DISTINCT ${indicatorHistory.methodVersion})`,
+        artifactHashes: sql<
+          string[] | null
+        >`array_agg(DISTINCT ${indicatorHistory.artifactHash})`,
+        sourceLastSyncAt: sql<Date | null>`max(${sources.lastSyncAt})`.mapWith(
+          sources.lastSyncAt,
+        ),
+      })
+      .from(indicatorHistory)
+      .innerJoin(
+        jurisdictions,
+        eq(indicatorHistory.jurisdictionId, jurisdictions.id),
+      )
+      .innerJoin(sources, eq(indicatorHistory.sourceId, sources.id))
+      .where(observed),
+    db
+      .select({
+        name: jurisdictions.name,
+        slug: jurisdictions.slug,
+        years: sql<
+          number[]
+        >`array_agg(${indicatorHistory.year} ORDER BY ${indicatorHistory.year})`,
+        values: sql<
+          number[]
+        >`array_agg(${indicatorHistory.value} ORDER BY ${indicatorHistory.year})`,
+      })
+      .from(indicatorHistory)
+      .innerJoin(
+        jurisdictions,
+        eq(indicatorHistory.jurisdictionId, jurisdictions.id),
+      )
+      .where(observed)
+      .groupBy(jurisdictions.id, jurisdictions.name, jurisdictions.slug)
+      .orderBy(asc(jurisdictions.name)),
+  ]);
   return {
-    observations: observed.map((row) => ({
-      jurisdictionId: row.jurisdictionId,
-      jurisdictionName: row.jurisdictionName,
-      jurisdictionSlug: row.jurisdictionSlug,
-      year: row.year,
-      value: row.value,
-    })),
-    nativeMin: first?.nativeMin ?? 0,
-    nativeMax: first?.nativeMax ?? 0,
-    isInverted: first?.isInverted ?? false,
-    sourceLastSyncAt: iso(first?.sourceLastSyncAt ?? null),
-    upstreamReleases: [
-      ...new Set(observed.map((row) => row.upstreamRelease)),
-    ].sort(),
-    methodVersions: [
-      ...new Set(observed.map((row) => row.methodVersion)),
-    ].sort(),
-    artifactHashes: [
-      ...new Set(observed.map((row) => row.artifactHash)),
-    ].sort(),
-    years: [...new Set(observed.map((row) => row.year))].sort(
-      (a, b) => a - b,
-    ),
+    countries: rows.map(({ name, slug, years, values }) => {
+      const run = new Array<number | null>(years.at(-1)! - years[0] + 1).fill(
+        null,
+      );
+      years.forEach((year, index) => {
+        run[year - years[0]] = values[index];
+      });
+      return { name, slug, firstYear: years[0], values: run };
+    }),
+    isInverted: metadata?.isInverted ?? false,
+    sourceLastSyncAt: metadata?.sourceLastSyncAt?.toISOString() ?? null,
+    upstreamReleases: metadata?.upstreamReleases ?? [],
+    methodVersions: metadata?.methodVersions ?? [],
+    artifactHashes: metadata?.artifactHashes ?? [],
   };
 }

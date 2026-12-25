@@ -102,14 +102,17 @@ export function isGateSetName(name: string | undefined): name is GateSetName {
 
 /**
  * Whether `npm run build:core` really runs a gate: the script must be the
- * parallel gate run followed by `next build`, and the gate must be in its set.
+ * parallel gate run followed by `next build` and the size check on the pages it
+ * wrote, and the gate must be in its set. The size check is not a gate, because
+ * gates run before there is a build to measure.
  */
 export function buildCoreRuns(
   scripts: Readonly<Record<string, string | undefined>>,
   gate: string,
 ): boolean {
   return (
-    scripts["build:core"] === "npm run validate:build-gates && next build" &&
+    scripts["build:core"] ===
+      "npm run validate:build-gates && next build && npm run validate:payload-budgets" &&
     scripts["validate:build-gates"] === "tsx scripts/run-gates.ts build" &&
     GATE_SETS.build.gates.includes(gate)
   );

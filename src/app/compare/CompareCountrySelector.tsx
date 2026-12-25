@@ -1,18 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useTransition } from "react";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryFlag } from "@/components/CountryFlag";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
-
-interface Country {
-  slug: string;
-  name: string;
-  iso2: string | null;
-  status: JurisdictionStatusPresentation;
-}
 
 export interface SelectedCountryCard {
   slug: string;
@@ -25,34 +18,32 @@ export interface SelectedCountryCard {
 }
 
 function CountryPicker({
-  countries,
-  selected,
+  excludeSlugs,
   selectedCard,
   onSelect,
   onRemove,
   placeholder,
   slotLabel,
   seriesColor,
+  loading,
 }: {
-  countries: Country[];
-  selected: string | null;
-  selectedCard?: SelectedCountryCard | null;
+  /** Countries already chosen in another slot. */
+  excludeSlugs: readonly string[];
+  selectedCard: SelectedCountryCard | null;
   onSelect: (slug: string) => void;
   onRemove: () => void;
   placeholder: string;
   slotLabel: string;
   seriesColor: string;
+  /** The page for the last choice is on its way. */
+  loading: boolean;
 }) {
-  const selectedCountry = selected
-    ? countries.find((c) => c.slug === selected)
-    : null;
-
-  if (selectedCountry) {
+  if (selectedCard) {
     const meta = [
-      selectedCard?.status.label ?? null,
-      selectedCard?.governmentType ?? null,
-      selectedCard?.continent ?? null,
-      selectedCard?.populationLabel ?? null,
+      selectedCard.status.label,
+      selectedCard.governmentType,
+      selectedCard.continent,
+      selectedCard.populationLabel,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -64,19 +55,17 @@ function CountryPicker({
       >
         <div className="ci-compare-picker-slot">{slotLabel}</div>
         <div className="ci-compare-picker-name">
-          <CountryFlag iso2={selectedCountry.iso2} size={20} decorative />
-          <span>{selectedCountry.name}</span>
+          <CountryFlag iso2={selectedCard.iso2} size={20} decorative />
+          <span>{selectedCard.name}</span>
         </div>
         <div className="ci-compare-picker-meta">
           {meta || "Profile data pending"}
         </div>
-        {selectedCard ? (
-          <JurisdictionStatusDisclosure status={selectedCard.status} />
-        ) : null}
+        <JurisdictionStatusDisclosure status={selectedCard.status} />
         <button
           onClick={onRemove}
           className="ci-compare-picker-remove"
-          aria-label={`Remove ${selectedCountry.name}`}
+          aria-label={`Remove ${selectedCard.name}`}
         >
           Remove
         </button>
@@ -91,26 +80,27 @@ function CountryPicker({
     >
       <div className="ci-compare-picker-slot">{slotLabel}</div>
       <CountrySearchCombobox
-        countries={countries}
+        excludeSlugs={excludeSlugs}
         placeholder={placeholder}
         ariaLabel={placeholder}
         compact
         onSelect={(country) => onSelect(country.slug)}
       />
-      <div className="ci-compare-picker-empty">Select a country to compare</div>
+      <div className="ci-compare-picker-empty" role="status">
+        {loading ? "Loading comparison…" : "Select a country to compare"}
+      </div>
     </div>
   );
 }
 
 export function CompareCountrySelector({
-  countries,
   selectedCards,
 }: {
-  countries: Country[];
-  selectedCards: Array<SelectedCountryCard | null>;
+  selectedCards: readonly SelectedCountryCard[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [loading, startTransition] = useTransition();
   const current = searchParams.getAll("c");
 
   const updateUrl = useCallback(
@@ -120,7 +110,7 @@ export function CompareCountrySelector({
       const nextUrl = params.toString()
         ? `/compare?${params.toString()}`
         : "/compare";
-      router.replace(nextUrl, { scroll: false });
+      startTransition(() => router.replace(nextUrl, { scroll: false }));
     },
     [router],
   );
@@ -138,15 +128,12 @@ export function CompareCountrySelector({
   ];
 
   return (
-    <div className="compare-selector-grid">
+    <div className="compare-selector-grid" aria-busy={loading}>
       {slots.map((slug, i) => (
         <CountryPicker
           key={i}
-          countries={countries.filter(
-            (c) => !current.includes(c.slug) || c.slug === slug,
-          )}
-          selected={slug}
-          selectedCard={selectedCards[i]}
+          excludeSlugs={current}
+          selectedCard={selectedCards.find((card) => card.slug === slug) ?? null}
           placeholder={
             i === 0
               ? "Select first country..."
@@ -156,6 +143,7 @@ export function CompareCountrySelector({
           }
           slotLabel={slotLabels[i]}
           seriesColor={seriesColors[i]}
+          loading={loading}
           onSelect={(s) => {
             const next = [...slots];
             next[i] = s;

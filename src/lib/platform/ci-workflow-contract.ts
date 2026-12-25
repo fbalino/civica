@@ -43,6 +43,8 @@ const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string
     runs: "node --import tsx scripts/run-unit-tests.ts",
     command: SHARDED_TESTS,
   },
+  // Needs the pages `next build` wrote; see BUILD_OUTPUT_COMMAND.
+  { script: "validate:payload-budgets", runs: "tsx scripts/validate-payload-budgets.ts" },
   {
     script: "test:e2e:smoke",
     runs: "playwright test e2e/harness.selftest.spec.ts e2e/ci-smoke.spec.ts --workers=1 --retries=0",
@@ -85,6 +87,7 @@ const SUPPORTING_SCRIPTS: readonly { script: string; runs: string }[] = [
 const INSTALL = "npm ci";
 const PRODUCTION_BUILD = "npm exec -- next build";
 const BROWSER_SUITE = /^npm run test:e2e:/;
+const BUILD_OUTPUT_COMMAND = "npm run validate:payload-budgets";
 
 /** Preparation that any job may repeat. */
 const SETUP_COMMANDS: readonly string[] = [
@@ -349,9 +352,13 @@ function checkJobErrors(job: Job): string[] {
     }
   }
 
+  const build = job.steps.findIndex((step) => step.run === PRODUCTION_BUILD);
+  const sizeCheck = job.steps.findIndex((step) => step.run === BUILD_OUTPUT_COMMAND);
+  if (sizeCheck >= 0 && (build < 0 || build > sizeCheck)) {
+    errors.push("the page-size check needs a production build earlier in the same job");
+  }
   const firstSuite = job.steps.findIndex(isBrowserSuite);
   if (firstSuite >= 0) {
-    const build = job.steps.findIndex((step) => step.run === PRODUCTION_BUILD);
     if (build < 0 || build > firstSuite) {
       errors.push("browser suites need a production build earlier in the same job");
     }

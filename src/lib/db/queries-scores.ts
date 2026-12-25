@@ -16,7 +16,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { ciDimensionScores, jurisdictions } from "@/lib/db/schema";
+import { ciDimensionScores } from "@/lib/db/schema";
 import { CURRENT_CI_RELEASE_ID } from "@/lib/ci/current-release";
 import {
   shapeFreedomHouseScoreRow,
@@ -33,32 +33,6 @@ import { loadPublishedCiRelease } from "@/lib/ci/release-store";
 // ---- Frozen Index-release coordinates -------------------------------------
 
 const CI_RELEASE = resolveCiRelease(CURRENT_CI_RELEASE_ID);
-
-/** Resolve a slug or id (tolerates both) into a jurisdictionId. The
- *  page already has the id but the public surfaces accept slugs, so
- *  we accept either. */
-async function resolveJurisdiction(
-  slugOrId: string,
-): Promise<{ id: string; slug: string; iso3: string | null } | null> {
-  // UUID heuristic — if the input parses as 8-4-4-4-12 hex, treat as id.
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-    slugOrId,
-  );
-  const rows = await db
-    .select({
-      id: jurisdictions.id,
-      slug: jurisdictions.slug,
-      iso3: jurisdictions.iso3,
-    })
-    .from(jurisdictions)
-    .where(
-      isUuid
-        ? eq(jurisdictions.id, slugOrId)
-        : eq(jurisdictions.slug, slugOrId),
-    )
-    .limit(1);
-  return rows[0] ?? null;
-}
 
 async function softFailOptionalScore(
   promise: Promise<ScoreRow | null>,
@@ -128,12 +102,10 @@ async function fetchReleaseRawValue(
  * missing measure (PLT-033).
  */
 export async function getScoresForJurisdiction(
-  jurisdictionIdOrSlug: string,
+  jurisdictionId: string,
   options: { throwOnError?: boolean } = {},
 ): Promise<ScoreRow[]> {
   const throwOnError = options.throwOnError ?? false;
-  const jur = await resolveJurisdiction(jurisdictionIdOrSlug);
-  if (!jur) return [];
 
   // Both rows come from one closed Index release. Validate that release
   // header and its public pointer before returning any row. The retired
@@ -142,13 +114,13 @@ export async function getScoresForJurisdiction(
 
   const [vdem, freedomHouse] = await Promise.all([
     softFailOptionalScore(
-      fetchReleaseRawValue(jur.id, "democratic_quality", "vdem").then((raw) =>
+      fetchReleaseRawValue(jurisdictionId, "democratic_quality", "vdem").then((raw) =>
         raw == null ? null : shapeVdemScoreRow(raw),
       ),
       throwOnError,
     ),
     softFailOptionalScore(
-      fetchReleaseRawValue(jur.id, "freedom_rights", "freedom_house").then(
+      fetchReleaseRawValue(jurisdictionId, "freedom_rights", "freedom_house").then(
         (raw) => (raw == null ? null : shapeFreedomHouseScoreRow(raw)),
       ),
       throwOnError,

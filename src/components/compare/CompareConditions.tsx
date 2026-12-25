@@ -2,7 +2,10 @@ import Link from "next/link";
 
 import { Banner } from "@/components/editorial/Banner";
 import { CivicaConditionsPanel } from "@/components/conditions/CivicaConditionsPanel";
-import type { ConditionsPublicRelease } from "@/lib/conditions/public-release";
+import {
+  conditionsReleasePath,
+  type ConditionsReleaseSlice,
+} from "@/lib/conditions/public-release";
 
 import { CompareColumnHeader } from "./CompareColumnHeader";
 
@@ -11,7 +14,7 @@ export interface CompareConditionsProps {
     jurisdiction: { id: string; slug: string; name: string; iso2: string | null };
     seriesColor: string;
   }>;
-  release: ConditionsPublicRelease | null;
+  release: ConditionsReleaseSlice | null;
   releaseUnavailable?: boolean;
 }
 
@@ -31,7 +34,7 @@ export function CompareConditions({
   if (countries.length === 0) return null;
 
   const releaseHref = release
-    ? `/civica-conditions?release=${encodeURIComponent(release.release.releaseId)}`
+    ? conditionsReleasePath(release.release.releaseId)
     : "/civica-conditions";
 
   if (!release) {

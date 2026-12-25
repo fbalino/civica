@@ -48,11 +48,13 @@ const query = requireFragments("src/lib/governance-change/query.ts", [
   "artifactHash",
   "sourceLastSyncAt",
 ]);
+const shell = requireFragments(
+  "src/components/governance-change/GovernanceChangePage.tsx",
+  ["publisher-native difference", "adjacent-year endpoint sensitivity"],
+);
 const page = requireFragments(
-  "src/app/(reader)/governance-change/page.tsx",
+  "src/components/governance-change/GovernanceChangeExplorer.tsx",
   [
-    "publisher-native difference",
-    "adjacent-year endpoint sensitivity",
     "not a statistical confidence interval",
     "Missing endpoint years exclude a country",
     "Civica is withholding the movers ordering",
@@ -65,7 +67,7 @@ const page = requireFragments(
 for (const [label, source] of [
   ["explorer", explorer],
   ["query", query],
-  ["page", page],
+  ["page", shell + page],
 ] as const) {
   if (/\bletter grade\b/i.test(source)) {
     errors.push(`${label} introduces a forbidden country letter-grade claim`);

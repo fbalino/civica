@@ -33,6 +33,7 @@ import { cache } from "react";
 import { CURRENT_CI_METHODOLOGY_VERSION } from "@/lib/ci/current-release";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 
 // ─────────────────────────────────────────────────────────────────────
 // Public shape
@@ -122,7 +123,7 @@ export interface SiteStats {
 
 async function queryScalar(query: ReturnType<typeof sql>): Promise<number> {
   const res = await db.execute(query);
-  const rows = (res as unknown as { rows?: unknown[] }).rows ?? res;
+  const rows = resultRows(res);
   const row = (rows as Array<{ n?: number | string }>)[0];
   return Number(row?.n ?? 0);
 }
@@ -147,7 +148,7 @@ async function querySourcesByVolume(
         ORDER BY row_count DESC
         LIMIT ${limit}`,
   );
-  const rows = (res as unknown as { rows?: unknown[] }).rows ?? res;
+  const rows = resultRows(res);
   return (rows as Array<{ source_id: string; row_count: number }>).map((r) => ({
     sourceId: r.source_id,
     factCount: Number(r.row_count),
@@ -186,7 +187,7 @@ async function queryFiveSourceFactKeyNames(): Promise<string[]> {
         ) sub
         ORDER BY fact_key`,
   );
-  const rows = (res as unknown as { rows?: unknown[] }).rows ?? res;
+  const rows = resultRows(res);
   return (rows as Array<{ fact_key: string }>).map((r) => r.fact_key);
 }
 
@@ -203,7 +204,7 @@ async function queryFactKeyMaxSources(): Promise<Record<string, number>> {
         ) t
         GROUP BY fact_key`,
   );
-  const rows = (res as unknown as { rows?: unknown[] }).rows ?? res;
+  const rows = resultRows(res);
   const out: Record<string, number> = {};
   for (const r of rows as Array<{ fact_key: string; max_sources: number }>) {
     out[r.fact_key] = Number(r.max_sources);

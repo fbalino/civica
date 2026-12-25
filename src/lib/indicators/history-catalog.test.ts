@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import test from "node:test";
 
-import { buildIndicatorHistorySeries } from "@/lib/db/queries";
+import { buildIndicatorHistorySeries } from "@/lib/db/queries-indicators";
 import {
   buildIndicatorHistoryExport,
   indicatorHistoryExportCsv,

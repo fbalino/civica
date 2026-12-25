@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { db } from "./index";
 import {
   constitutions,
@@ -19,7 +19,6 @@ import {
 //
 //   getConstitutionWithArticles(slug)  — one country's structured articles + meta
 //   getTopicExcerpts(topicKey, ids[])  — cross-reference passages for the pane
-//   getIndexedConstitutionCountries()  — which of the 253 jurisdictions have text
 //
 // All data is our own Constitute-derived DB (constitutions.structured_articles
 // + constitution_topic_excerpts, built at ingest time). No live Constitute
@@ -39,18 +38,6 @@ export interface ConstitutionArticle {
   topics: string[];
   /** Server-sanitized section HTML under the constitution-html/v1 contract. */
   html: SanitizedConstitutionHtml;
-}
-
-/** A country whose constitution is fully indexed (has structured articles). */
-export interface IndexedConstitutionCountry {
-  slug: string;
-  name: string;
-  iso2: string | null;
-  iso3: string | null;
-  /** Year the constitution was enacted (null if unknown). */
-  year: number | null;
-  /** Year of the most recent amendment Constitute tracked (null if none). */
-  yearUpdated: number | null;
 }
 
 /** A single country's full constitution + jurisdiction metadata. */
@@ -242,49 +229,6 @@ export async function getTopicExcerpts(
 }
 
 /**
- * The set of jurisdictions with a fully-indexed constitution (structured
- * articles present). ~186 of 253. Ordered by population desc then name here;
- * the constitution page re-sorts alphabetically for display, so this ordering
- * is only the raw fetch order. Returns [] on error unless `throwOnError` is
- * requested by a caller that must distinguish outage from a genuine empty set.
- */
-export async function getIndexedConstitutionCountries(
-  options: {
-    throwOnError?: boolean;
-  } = {},
-): Promise<IndexedConstitutionCountry[]> {
-  try {
-    const rows = await db
-      .select({
-        slug: jurisdictions.slug,
-        name: jurisdictions.name,
-        iso2: jurisdictions.iso2,
-        iso3: jurisdictions.iso3,
-        year: constitutions.year,
-        yearUpdated: constitutions.yearUpdated,
-      })
-      .from(constitutions)
-      .innerJoin(
-        jurisdictions,
-        eq(constitutions.jurisdictionId, jurisdictions.id),
-      )
-      .where(isNotNull(constitutions.structuredArticles))
-      .orderBy(
-        sql`${jurisdictions.population} DESC NULLS LAST`,
-        jurisdictions.name,
-      );
-    return rows;
-  } catch (err) {
-    console.error(
-      "[queries-constitution] getIndexedConstitutionCountries:",
-      err,
-    );
-    if (options.throwOnError) throw err;
-    return [];
-  }
-}
-
-/**
  * A few "notable peers" for a topic when the reader has only one country
  * selected — the countries (other than the reader's) with the largest excerpt
  * for the topic, so the intro comparison shows substantive passages rather than
@@ -350,4 +294,13 @@ export async function getNotableTopicPeers(
     if (options.throwOnError) throw err;
     return [];
   }
+}
+
+export async function getConstitution(jurisdictionId: string) {
+  const results = await db
+    .select()
+    .from(constitutions)
+    .where(eq(constitutions.jurisdictionId, jurisdictionId))
+    .limit(1);
+  return results[0] ?? null;
 }

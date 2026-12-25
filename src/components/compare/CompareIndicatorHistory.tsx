@@ -8,7 +8,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { IndicatorTrendChart } from "@/components/ci/IndicatorTrendChart";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { SourceDot } from "@/components/SourceDot";
-import type { IndicatorHistorySeries } from "@/lib/db/queries";
+import type { IndicatorHistorySeries } from "@/lib/db/queries-indicators";
 import {
   indicatorHistoryCatalogEntry,
   indicatorObservationBreaks,

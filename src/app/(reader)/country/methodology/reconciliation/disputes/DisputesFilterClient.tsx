@@ -5,24 +5,24 @@ import { usePathname, useRouter } from "next/navigation";
 import { Pill } from "@/components/editorial/Pill";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SingleSelectMenu } from "@/components/editorial/SingleSelectMenu";
+import type {
+  PublicDisputeRow,
+  PublicAuditLogRow,
+  DisputeFilterDistributions,
+  DisputeFactGroup,
+} from "@/lib/db/queries-data-disputes";
 import {
   PUBLIC_DISPUTE_STATUS_BUCKETS,
   PUBLIC_DISPUTE_STATUS_LABELS,
   type PublicDisputeStatusBucket,
-  type PublicDisputeRow,
-  type PublicAuditLogRow,
   type AgeBucket,
   type DisputeSortKey,
-  type DisputeFilterDistributions,
-  type DisputeFactGroup,
-} from "@/lib/db/queries-data-disputes";
-import {
   SEVERITY_BUCKETS,
   SEVERITY_BUCKET_LABELS,
   formatSeverity,
   type SeverityBucket,
   type SeverityScore,
-} from "@/lib/factbook/reconcile/dispute-severity";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { loadAuditLog } from "./actions";
 import {
   DISPUTES_PAGE_SIZE,

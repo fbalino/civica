@@ -13,7 +13,7 @@ import {
   type FilterCategory,
   type FilterState,
 } from "@/components/factbook/AlmanacFilters";
-import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
+import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
 
 /** One country row as fed to the almanac. */
@@ -32,7 +32,7 @@ export interface FactbookAlmanacCountry {
   incomeGroup?: string | null;
   /** Phase F V-Dem Regimes of the World — canonical human-readable string. */
   regimeType?: string | null;
-  status: JurisdictionStatusPresentation;
+  status: JurisdictionStatusLabel;
 }
 
 /* ── Region model ──────────────────────────────────────────────────────

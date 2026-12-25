@@ -23,7 +23,7 @@ async function main() {
   const exported = buildGovernanceEvidenceExport(japan);
   assert.deepEqual(exported.rows.map((row) => row.value), [null, 1.1161265, 1.5115753, null, null]);
   assert.equal(exported.rows.filter((row) => row.valueStatus === "withheld").length, 3);
-  const page = readFileSync("src/app/governance-evidence/page.tsx", "utf8");
+  const page = ["src/app/governance-evidence/page.tsx", "src/app/governance-evidence/[country]/page.tsx"].map((path) => readFileSync(path, "utf8")).join("\n");
   assert.doesNotMatch(page, /ScorePosition|letter grade|country-quality score[^<]*[0-9]/i);
   assert.match(page, /does not\s+average them, grade\s+(?:the country|countries)/);
   console.log(`PASS — dashboard preserves all ${coverage.rows} native release cells; Japan fixture is exact and restricted exports fail closed.`);

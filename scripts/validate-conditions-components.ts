@@ -13,11 +13,11 @@ const migration = read("drizzle/authoritative/0040_closed_young_avengers.sql");
 const releaseMigration = read("drizzle/authoritative/0042_grey_sally_floyd.sql");
 const directionMigration = read("drizzle/authoritative/0051_eminent_jocasta.sql");
 const release = read("src/lib/conditions/release.ts");
-const query = read("src/lib/db/queries.ts");
+const query = read("src/lib/db/queries-conditions.ts");
 const publicRelease = read("src/lib/conditions/public-release.ts");
 const conditionsExplorer = read("src/components/conditions/ConditionsReleaseExplorer.tsx");
 const countryConditionsPanel = read("src/components/conditions/CivicaConditionsPanel.tsx");
-const comparePage = read("src/app/compare/page.tsx");
+const comparePage = read("src/app/compare/page.tsx") + read("src/lib/compare/load-comparison.ts");
 const compareConditions = read("src/components/compare/CompareConditions.tsx");
 const economicScript = read("scripts/ingest-conditions-economic.ts");
 const hdiScript = read("scripts/ingest-conditions-hdi.ts");
@@ -162,6 +162,9 @@ for (const token of [
 ]) {
   if (!query.includes(token)) errors.push(`Conditions read contract omits ${token}`);
 }
+if (!publicRelease.includes("unaligned calculation carries a score")) {
+  errors.push("public Conditions contract permits a score on unaligned inputs");
+}
 if (!publicRelease.includes("economic stability must not publish a composite score")) {
   errors.push("public Conditions contract permits an economic-stability composite");
 }
@@ -182,7 +185,7 @@ for (const [surface, source, tokens] of [
   [
     "compare surface",
     comparePage + compareConditions,
-    ["CompareConditions", "getConditionsPublicRelease", "Reference years can differ", "CivicaConditionsPanel"],
+    ["CompareConditions", "getConditionsForJurisdictions", "Reference years can differ", "CivicaConditionsPanel"],
   ],
 ] as const) {
   for (const token of tokens) {

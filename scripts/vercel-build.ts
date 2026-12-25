@@ -5,7 +5,8 @@
  * `npm run build`. A pull-request preview build skips the offline gates, which
  * GitHub Actions `verify` already runs on every pull request, and runs only
  * what needs this environment: the Vercel environment contract, the validators
- * that read the live database, and `next build` itself.
+ * that read the live database, `next build` itself, and the size check on the
+ * pages it wrote.
  *
  * Put `[full-build]` in the head commit message to force the complete chain on
  * a preview. The canonical description is the "Page Caching & Build
@@ -25,6 +26,9 @@ export const FULL_BUILD_TOKEN = "[full-build]";
 export const PREVIEW_STEPS: readonly (readonly string[])[] = [
   ["npm", "run", "validate:preview-gates"],
   ["npm", "exec", "--", "next", "build"],
+  // Reads the pages `next build` just wrote with real data; `verify` builds
+  // without a database, so its pages are smaller than a reader's.
+  ["npm", "run", "validate:payload-budgets"],
 ];
 
 export const FULL_STEPS: readonly (readonly string[])[] = [

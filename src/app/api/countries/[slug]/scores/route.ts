@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getJurisdictionBySlug } from "@/lib/db/queries";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getScoresForJurisdiction } from "@/lib/db/queries-scores";
 import { shapePublicCountryScores } from "@/lib/ci/publisher-scores";
 import { governanceEvidenceRights } from "@/lib/ci/governance-evidence";

@@ -41,13 +41,13 @@ interface CountrySearchComboboxProps {
    * serialized into the page. Pass a list only for a page-specific subset.
    */
   countries?: ReadonlyArray<CountrySearchOption>;
+  /** Countries to leave out of the results (already chosen elsewhere). */
+  excludeSlugs?: readonly string[];
   /** Directory universe when `countries` is omitted. Defaults to "all". */
   directoryScope?: DirectoryScope;
   placeholder?: string;
   ariaLabel?: string;
   countryPathPrefix?: string;
-  /** Navigate to `countryPathPrefix?{countryQueryParam}=slug` instead of a path segment. */
-  countryQueryParam?: string;
   hrefForCountry?: (country: CountrySearchOption) => string;
   onSelect?: (country: CountrySearchOption) => void;
   autoFocus?: boolean;
@@ -61,11 +61,11 @@ interface CountrySearchComboboxProps {
 
 export function CountrySearchCombobox({
   countries: explicitCountries,
+  excludeSlugs,
   directoryScope = "all",
   placeholder = "Search countries...",
   ariaLabel = "Search countries",
   countryPathPrefix = "/country",
-  countryQueryParam,
   hrefForCountry,
   onSelect,
   autoFocus = false,
@@ -91,8 +91,14 @@ export function CountrySearchCombobox({
   const loadDirectory = directory.load;
 
   const filtered = useMemo(
-    () => filterCountryOptions(countries, query),
-    [countries, query],
+    () =>
+      filterCountryOptions(
+        excludeSlugs?.length
+          ? countries.filter((country) => !excludeSlugs.includes(country.slug))
+          : countries,
+        query,
+      ),
+    [countries, excludeSlugs, query],
   );
   // The shared directory can arrive (or the list shrink) after a key press;
   // always read the selection through the clamp so Enter acts on a real row.
@@ -146,12 +152,10 @@ export function CountrySearchCombobox({
       router.push(
         hrefForCountry
           ? hrefForCountry(country)
-          : countryQueryParam
-            ? `${countryPathPrefix}?${new URLSearchParams({ [countryQueryParam]: country.slug })}`
-            : `${countryPathPrefix.replace(/\/$/, "")}/${country.slug}`,
+          : `${countryPathPrefix.replace(/\/$/, "")}/${country.slug}`,
       );
     },
-    [countryPathPrefix, countryQueryParam, hrefForCountry, onSelect, router],
+    [countryPathPrefix, hrefForCountry, onSelect, router],
   );
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {

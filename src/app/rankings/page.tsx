@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getRankingsMatrix } from "@/lib/db/queries";
+import { getRankingsMatrix } from "@/lib/db/queries-rankings";
 import { RankingsMatrix } from "./RankingsMatrix";
 import { withOg } from "@/lib/og";
 import { Reveal } from "@/components/motion/Reveal";

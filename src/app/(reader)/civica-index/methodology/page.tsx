@@ -8,9 +8,7 @@ import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { Reveal } from "@/components/motion/Reveal";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
-import {
-  getCIMethodology,
-} from "@/lib/db/queries";
+import { getCIMethodology } from "@/lib/db/queries-index";
 import { humanizeSectionLabel } from "@/lib/data/humanize-label";
 import { civicaIndex, disputeSla, pulse } from "@/lib/content/site-state";
 import { dimensionColorVar } from "@/lib/ci/dimension-colors";

@@ -1,4 +1,4 @@
-import type { IndicatorHistorySeries } from "@/lib/db/queries";
+import type { IndicatorHistorySeries } from "@/lib/db/queries-indicators";
 import type { SourceRightsRecord } from "@/lib/rights/manifest";
 import {
   INDICATOR_HISTORY_CATALOG_VERSION,

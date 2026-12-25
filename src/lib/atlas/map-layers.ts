@@ -24,8 +24,7 @@ import {
   type VDemRowKey,
   type WorldBankIncomeGroupKey,
 } from "@/lib/peer-grouping/lens-metadata";
-import type { Country } from "@/components/atlas/data";
-import type { AtlasLayerValues } from "@/lib/atlas/load-atlas-data";
+import type { AtlasCountry, AtlasLayerValues } from "@/lib/atlas/types";
 
 export const NO_DATA_FILL = "var(--ramp-no-data)";
 export const NO_DATA_LABEL = "No data";
@@ -118,7 +117,7 @@ export function legendFor(layer: AtlasLayerKey): LegendEntry[] {
 /** Resolve the choropleth fill for one country under the active layer. */
 export function fillForLayer(
   layer: AtlasLayerKey,
-  country: Country | null | undefined,
+  country: AtlasCountry | null | undefined,
   values: AtlasLayerValues | undefined
 ): string {
   if (!country) return NO_DATA_FILL;
@@ -141,7 +140,7 @@ export function fillForLayer(
 /** Human-readable value of the active layer for the hover tooltip. */
 export function tooltipValueForLayer(
   layer: AtlasLayerKey,
-  country: Country | null | undefined,
+  country: AtlasCountry | null | undefined,
   values: AtlasLayerValues | undefined
 ): string {
   if (!country) return NO_DATA_LABEL;

@@ -300,6 +300,19 @@ test("browser suites run against the build of their own job", () => {
   ]);
 });
 
+test("page sizes are checked after the pages exist", () => {
+  const step =
+    "      - name: Check prerendered page sizes\n        run: npm run validate:payload-budgets\n";
+  const installChromium = "      - name: Install Chromium\n";
+  assertRejected([
+    [
+      "before the build",
+      edited(step, "").replace(installChromium, step + installChromium),
+      /job browser: the page-size check needs a production build/,
+    ],
+  ]);
+});
+
 test("a file that is not one YAML document is rejected", () => {
   assertRejected([
     ["broken YAML", `${workflow}\n  : [`, /not a single valid YAML document/],

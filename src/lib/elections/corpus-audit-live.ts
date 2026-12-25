@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -12,8 +12,6 @@ import {
   electionCorpusIntegrityFingerprint,
   electionIntegrityFingerprint,
   type ElectionIntegrityContent,
-  type ElectionIntegrityResult,
-  type ElectionIntegrityStatement,
 } from "./corpus-audit-integrity";
 import { ELECTION_CORPUS_AUDIT } from "./corpus-audit-runtime";
 import jurisdictionIdentityArtifact from "./jurisdiction-identity.generated.json";
@@ -23,113 +21,155 @@ const isoDate = (value: string | Date | null) =>
 const isoInstant = (value: string | Date | null) =>
   value ? new Date(value).toISOString() : null;
 
-export async function loadLiveElectionContentFingerprints(ids: string[]) {
-  const uniqueIds = [...new Set(ids)].sort();
-  if (uniqueIds.length === 0) return new Map<string, string>();
+const jurisdictionIdentityByElection = new Map(
+  jurisdictionIdentityArtifact.rows.map((row) => [row.rowId, row]),
+);
+
+/**
+ * Stored elections with everything their audit fingerprint covers (identity,
+ * result rows, and statements), read once for the whole corpus or for a few
+ * jurisdictions. Rows are in election-date order. This is raw evidence:
+ * readers use `getQualifiedElections`, which keeps only rows whose
+ * fingerprint still matches the checked audit.
+ */
+export async function loadLiveElectionRecords(
+  scope: { jurisdictionIds?: readonly string[] } = {},
+) {
+  const inScope = scope.jurisdictionIds
+    ? inArray(elections.jurisdictionId, [...scope.jurisdictionIds])
+    : undefined;
+  const scopedIds = db
+    .select({ id: elections.id })
+    .from(elections)
+    .where(inScope);
 
   const [electionRows, resultRows, statementRows] = await Promise.all([
     db
       .select({
-        id: elections.id,
-        jurisdictionId: elections.jurisdictionId,
-        jurisdictionStatus: jurisdictions.type,
-        electionDate: elections.electionDate,
-        electionType: elections.electionType,
-        electionName: elections.electionName,
-        electoralSystem: elections.electoralSystem,
-        bodyId: elections.bodyId,
-        turnoutPercent: elections.turnoutPercent,
-        registeredVoters: elections.registeredVoters,
-        totalValidVotes: elections.totalValidVotes,
-        wikidataQid: elections.wikidataQid,
-        dateConfidence: elections.dateConfidence,
+        election: elections,
+        jurisdiction: {
+          id: jurisdictions.id,
+          slug: jurisdictions.slug,
+          name: jurisdictions.name,
+          iso2: jurisdictions.iso2,
+          iso3: jurisdictions.iso3,
+          continent: jurisdictions.continent,
+          type: jurisdictions.type,
+          statusSourceIds: jurisdictions.statusSourceIds,
+          statusReviewedAt: jurisdictions.statusReviewedAt,
+          statusNote: jurisdictions.statusNote,
+          administeringJurisdictionIso3:
+            jurisdictions.administeringJurisdictionIso3,
+          statusDisputed: jurisdictions.statusDisputed,
+        },
       })
       .from(elections)
       .innerJoin(jurisdictions, eq(elections.jurisdictionId, jurisdictions.id))
-      .where(inArray(elections.id, uniqueIds)),
+      .where(inScope)
+      .orderBy(asc(elections.electionDate), asc(elections.id)),
     db
       .select()
       .from(electionResults)
-      .where(inArray(electionResults.electionId, uniqueIds)),
+      .where(
+        inScope ? inArray(electionResults.electionId, scopedIds) : undefined,
+      )
+      .orderBy(asc(electionResults.id)),
     db
-      .select()
+      .select({
+        id: statements.id,
+        electionId: statements.subjectId,
+        predicate: statements.predicate,
+        sourceId: statements.sourceId,
+        sourceLicense: statements.sourceLicense,
+        sourceUrl: statements.sourceUrl,
+        retrievedAt: statements.retrievedAt,
+        objectValue: statements.objectValue,
+        sourceHash: statements.sourceHash,
+      })
       .from(statements)
       .where(
         and(
           eq(statements.subjectTable, "elections"),
-          inArray(statements.subjectId, uniqueIds),
+          inScope ? inArray(statements.subjectId, scopedIds) : undefined,
         ),
-      ),
+      )
+      .orderBy(asc(statements.id)),
   ]);
-  const jurisdictionIdentityByElection = new Map(
-    jurisdictionIdentityArtifact.rows.map((row) => [row.rowId, row]),
+  const resultsByElection = Map.groupBy(resultRows, (row) => row.electionId);
+  const statementsByElection = Map.groupBy(
+    statementRows,
+    (row) => row.electionId,
   );
 
-  const resultsByElection = new Map<string, ElectionIntegrityResult[]>();
-  for (const row of resultRows) {
-    const result: ElectionIntegrityResult = {
-      id: row.id,
-      partyName: row.partyName,
-      partyColor: row.partyColor,
-      partyWikidataQid: row.partyWikidataQid,
-      candidateName: row.candidateName,
-      votesCount: row.votesCount,
-      votesPercent: row.votesPercent,
-      seatsWon: row.seatsWon,
-      isWinner: row.isWinner,
+  return electionRows.map(({ election, jurisdiction }) => {
+    const results = resultsByElection.get(election.id) ?? [];
+    const electionStatements = statementsByElection.get(election.id) ?? [];
+    const content: ElectionIntegrityContent = {
+      id: election.id,
+      jurisdictionId: election.jurisdictionId,
+      jurisdictionStatus: jurisdiction.type,
+      electionDate: isoDate(election.electionDate),
+      electionType: election.electionType,
+      electionName: election.electionName,
+      electoralSystem: election.electoralSystem,
+      bodyId: election.bodyId,
+      turnoutPercent:
+        election.turnoutPercent == null
+          ? null
+          : Number(election.turnoutPercent),
+      registeredVoters: election.registeredVoters,
+      totalValidVotes: election.totalValidVotes,
+      wikidataQid: election.wikidataQid,
+      dateConfidence: election.dateConfidence,
+      jurisdictionIdentity:
+        jurisdictionIdentityByElection.get(election.id) ?? null,
+      results: results.map((row) => ({
+        id: row.id,
+        partyName: row.partyName,
+        partyColor: row.partyColor,
+        partyWikidataQid: row.partyWikidataQid,
+        candidateName: row.candidateName,
+        votesCount: row.votesCount,
+        votesPercent: row.votesPercent,
+        seatsWon: row.seatsWon,
+        isWinner: row.isWinner,
+      })),
+      statements: electionStatements.map((row) => ({
+        id: row.id,
+        predicate: row.predicate,
+        sourceId: row.sourceId,
+        sourceLicense: row.sourceLicense,
+        sourceUrl: row.sourceUrl,
+        retrievedAt: isoInstant(row.retrievedAt)!,
+        objectValue: row.objectValue,
+        sourceHash: row.sourceHash,
+      })),
     };
-    const values = resultsByElection.get(row.electionId) ?? [];
-    values.push(result);
-    resultsByElection.set(row.electionId, values);
-  }
-
-  const statementsByElection = new Map<string, ElectionIntegrityStatement[]>();
-  for (const row of statementRows) {
-    const statement: ElectionIntegrityStatement = {
-      id: row.id,
-      predicate: row.predicate,
-      sourceId: row.sourceId,
-      sourceLicense: row.sourceLicense,
-      sourceUrl: row.sourceUrl,
-      retrievedAt: isoInstant(row.retrievedAt)!,
-      objectValue: row.objectValue,
-      sourceHash: row.sourceHash,
+    return {
+      election,
+      jurisdiction,
+      results,
+      statements: electionStatements,
+      fingerprint: electionIntegrityFingerprint(content),
     };
-    const values = statementsByElection.get(row.subjectId) ?? [];
-    values.push(statement);
-    statementsByElection.set(row.subjectId, values);
-  }
-
-  return new Map(
-    electionRows.map((row) => {
-      const content: ElectionIntegrityContent = {
-        ...row,
-        electionDate: isoDate(row.electionDate),
-        turnoutPercent:
-          row.turnoutPercent == null ? null : Number(row.turnoutPercent),
-        jurisdictionIdentity:
-          jurisdictionIdentityByElection.get(row.id) ?? null,
-        results: resultsByElection.get(row.id) ?? [],
-        statements: statementsByElection.get(row.id) ?? [],
-      };
-      return [row.id, electionIntegrityFingerprint(content)];
-    }),
-  );
+  });
 }
 
+export type LiveElectionRecord = Awaited<
+  ReturnType<typeof loadLiveElectionRecords>
+>[number];
+
 export async function loadLiveElectionCorpusFingerprint() {
-  const liveElectionIds = await db.select({ id: elections.id }).from(elections);
+  const records = await loadLiveElectionRecords();
   const rowFingerprints = Object.fromEntries(
-    await loadLiveElectionContentFingerprints(
-      liveElectionIds.map((row) => row.id),
-    ),
+    records.map((row) => [row.election.id, row.fingerprint]),
   );
-  const liveStatementSources = await db
-    .select({ sourceId: statements.sourceId })
-    .from(statements)
-    .where(eq(statements.subjectTable, "elections"));
   const referencedSourceIds = [
-    ...new Set(liveStatementSources.map((row) => row.sourceId)),
+    ...new Set(
+      records.flatMap((row) =>
+        row.statements.map((statement) => statement.sourceId),
+      ),
+    ),
   ].sort();
   const sourceRows = referencedSourceIds.length
     ? await db

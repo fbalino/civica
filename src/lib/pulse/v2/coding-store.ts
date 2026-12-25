@@ -34,6 +34,7 @@ import {
 } from "./coding-export";
 import { PulseCodingStoreError } from "./coding-errors";
 import type { PulseCodingSession } from "./coding-session";
+import { resultRows } from "@/lib/db/rows";
 
 export interface PulseCodingDraftInput {
   evidenceAssessments: PulseCodingEvidenceAssessment[];
@@ -157,8 +158,7 @@ export async function getPulseCodingDashboard(
       GROUP BY s.id
       ORDER BY s.created_at DESC, s.slug ASC
     `);
-    const rows = ((result as unknown as { rows?: unknown[] }).rows ??
-      result) as Array<Record<string, unknown>>;
+    const rows = resultRows(result);
     return {
       kind: "admin",
       studies: rows.map((row) => ({
@@ -501,8 +501,7 @@ export async function savePulseCodingDraft(input: {
     FROM updated
     RETURNING id
   `);
-  const changed = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as unknown[];
+  const changed = resultRows(result);
   if (changed.length !== 1)
     throw new PulseCodingStoreError(
       "CONFLICT",
@@ -588,8 +587,7 @@ export async function lockPulseCodingSubmission(input: {
     FROM updated
     RETURNING id
   `);
-  const locked = ((lockResult as unknown as { rows?: unknown[] }).rows ??
-    lockResult) as unknown[];
+  const locked = resultRows(lockResult);
   if (locked.length !== 1)
     throw new PulseCodingStoreError(
       "CONFLICT",
@@ -669,9 +667,7 @@ export async function ensurePulseCodingComparison(
     FROM inserted
     RETURNING id
   `);
-  const comparisonInserted = ((
-    comparisonResult as unknown as { rows?: unknown[] }
-  ).rows ?? comparisonResult) as unknown[];
+  const comparisonInserted = resultRows(comparisonResult);
   if (comparisonInserted.length === 0) {
     const existing = await db
       .select({ sha256: pulseCodingComparisons.comparisonSha256 })
@@ -800,8 +796,7 @@ export async function recordPulseCodingAdjudication(input: {
     FROM inserted
     RETURNING id
   `);
-  const inserted = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as unknown[];
+  const inserted = resultRows(result);
   if (inserted.length !== 1) throw new Error("Adjudication was not recorded");
   return { resolutionSha256 };
 }

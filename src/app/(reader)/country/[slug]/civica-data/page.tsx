@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
+import { getBillsForJurisdiction } from "@/lib/db/queries-bills";
+import { getConditionsForJurisdictions } from "@/lib/db/queries-conditions";
 import {
-  getJurisdictionBySlug,
   getGovernmentStructure,
   getLeaderTimeline,
-  getAllSources,
-  getBillsForJurisdiction,
-  getIndicatorHistoryForCountry,
-  getConditionsPublicRelease,
-} from "@/lib/db/queries";
+} from "@/lib/db/queries-government";
+import { getIndicatorHistoryForCountry } from "@/lib/db/queries-indicators";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
+import { getAllSources } from "@/lib/db/queries-sources";
 import { getCountryOrganizationsData } from "@/lib/db/queries-organizations";
 import {
   getCountrySourceDates,
@@ -61,7 +61,7 @@ import "@/components/conditions/conditions-country.css";
 export const revalidate = 2592000;
 
 // No paths render at build time. Each one renders on its first visit (or the
-// daily warm-up) and is then served from the page cache.
+// nightly rebuild) and is then served from the page cache.
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return [];
 }
@@ -265,9 +265,10 @@ export default async function CountryCivicaDataTab({
         () => [] as Awaited<ReturnType<typeof getAllSources>>,
       ),
     ),
-    captureAtlasSurfaceQuery(() => getConditionsPublicRelease(), {
-      rethrow: isCachedRenderFailure,
-    }),
+    captureAtlasSurfaceQuery(
+      () => getConditionsForJurisdictions([jurisdiction.id]),
+      { rethrow: isCachedRenderFailure },
+    ),
     // This country's own latest retrieval per source (APR-D179).
     getCountrySourceDates(jurisdiction.id).catch(
       fallbackWithoutDatabase(() => new Map<string, Date>()),

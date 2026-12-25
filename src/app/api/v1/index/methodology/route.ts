@@ -6,7 +6,7 @@ import {
   CI_METHODOLOGY_META,
   CORS_HEADERS,
 } from "@/lib/api/helpers";
-import { getCIMethodology } from "@/lib/db/queries";
+import { getCIMethodology } from "@/lib/db/queries-index";
 import { shapeIndexMethodologyData } from "@/lib/api/contract/shapes";
 import {
   INDEX_COMPOSITE_DEPRECATION_HEADERS,

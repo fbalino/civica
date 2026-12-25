@@ -4,10 +4,10 @@ import {
   SortableDataTable,
   type SortableColumn,
 } from "@/components/editorial/SortableDataTable";
-import { SourceDot } from "@/components/SourceDot";
+import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { CountryFlag } from "@/components/CountryFlag";
 import { sourceLabel } from "@/lib/data/sources";
-import type { RankingCountryRow } from "@/lib/db/queries";
+import type { RankingCountryRow } from "@/lib/db/queries-rankings";
 
 /**
  * Multi-column sortable rankings table. Every column is one metric Civica
@@ -59,6 +59,9 @@ const MATERIAL_COLUMNS: MetricColumn[] = [
 
 const METRIC_COLUMNS: MetricColumn[] = MATERIAL_COLUMNS;
 
+/** Every dot references one shared legend of the matrix's few disclosures. */
+const SOURCE_SCOPE = "rankings";
+
 export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
   const columns: SortableColumn<RankingCountryRow>[] = [
     // Country identity column (not numeric; A→Z sort).
@@ -86,7 +89,11 @@ export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
         return (
           <span className="sortable-data-table__value">
             <span>{metric.format(cell.value)}</span>
-            <SourceDot source={cell.source} retrievedAt={cell.retrievedAt} />
+            <SourceDot
+              source={cell.source}
+              retrievedAt={cell.retrievedAt}
+              legendScope={SOURCE_SCOPE}
+            />
           </span>
         );
       },
@@ -95,6 +102,10 @@ export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
 
   return (
     <div className="editorial-table-scroll">
+      <SourceDotLegend
+        scope={SOURCE_SCOPE}
+        dots={rows.flatMap((row) => Object.values(row.metrics))}
+      />
       <SortableDataTable
         columns={columns}
         rows={rows}
@@ -174,7 +185,11 @@ function ColumnMeta({
                 cells do not all share it (EXP-042). */}
             {mixed ? `mixed · mostly ${sourceLabel(source)}` : sourceLabel(source)}
           </span>
-          <SourceDot source={source} retrievedAt={winner?.retrievedAt ?? null} />
+          <SourceDot
+            source={source}
+            retrievedAt={winner?.retrievedAt ?? null}
+            legendScope={SOURCE_SCOPE}
+          />
         </>
       )}
     </span>
