@@ -22,6 +22,11 @@ import {
   type PersonMedia,
 } from "@/lib/factbook/leader-branches";
 import { tenureFinding } from "@/lib/country/data-findings";
+import { factbookNames, POST_WORDS, topPosts } from "@/lib/country/top-posts";
+import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
+import { calendarDate } from "@/lib/elections/date-status";
+import { joinWords } from "@/lib/charts/words";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { titleCaseTitle } from "@/lib/text/title-case";
@@ -136,6 +141,14 @@ export async function FactbookLeaders({
     );
   }
 
+  // The Factbook sometimes names another person for a post. Neither is chosen: both names stand, as on the country's first page.
+  let named: ReturnType<typeof factbookNames> = [];
+  try {
+    const texts = await getFactbookGovernmentTexts([jurisdictionId]);
+    named = factbookNames(topPosts(rows, texts.get(jurisdictionId)?.government, calendarDate(new Date())));
+  } catch (error) {
+    rethrowDatabaseFailure(error);
+  }
   const groups = groupByPerson(rows);
   // Soft-fails to null: a lookup outage drops the roster credit, never the
   // section, and never produces a claim about where the offices came from.
@@ -164,7 +177,10 @@ export async function FactbookLeaders({
   const wikidata = <>Wikidata <SourceDot source="wikidata" retrievedAt={retrievedAt} /></>;
 
   const both = principals.length === 1 && principals[0].offices.length > 1;
-  const finding = both ? `${principals[0].personName} is both head of state and head of government` : null;
+  const finding = named.length > 0
+    ? `The sources differ on who is ${joinWords(named.map(({ type }) => POST_WORDS[type]))}`
+    : both ? `${principals[0].personName} is both head of state and head of government` : null;
+  const otherNames = named.length > 0 ? <p>{named.map(({ words }) => words).join(" ")} The people shown are Wikidata&rsquo;s. <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /></p> : null;
   const download = <a href={`/api/countries/${encodeURIComponent(countrySlug)}/leaders`} download>Download officeholder rows, current and former, as JSON</a>;
   const portraitOf = ({ personName, offices, media }: (typeof principals)[number]) => (
     <LeaderPortrait photoFile={media.photoUrl} personName={personName} office={officeOf(offices)} credit={media.photoUrl ? portraitCredit(media) : null} />
@@ -180,7 +196,7 @@ export async function FactbookLeaders({
         <TenureTimeline
           beside
           title={finding ?? tenureFinding(dated) ?? ""}
-          description={<p>Each bar runs from the day the present term began to the day the record was read.</p>}
+          description={<>{otherNames}<p>Each bar runs from the day the present term began to the day the record was read.</p></>}
           people={principals.map((principal, i) => {
             const { party, born } = moreOf(principal);
             return { ...people[i], portrait: portraitOf(principal), more: party || born ? <>{party}{party && born ? <br /> : null}{born}</> : undefined };
@@ -192,6 +208,7 @@ export async function FactbookLeaders({
         // Without every start date the bars would leave somebody out.
         <FigureSection
           title={finding ?? (principals.length > 1 ? "Head of state and head of government" : officeOf(principals[0].offices))}
+          notes={otherNames ?? undefined}
           source={<>{wikidata}. Portraits: Wikimedia Commons, only where one is free to use. {download}</>}
         >
           <ul className="lead-principals">

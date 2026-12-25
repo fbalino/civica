@@ -1,6 +1,7 @@
 import { eq, ne, asc, sql, and } from "drizzle-orm";
 import { countryMemberships } from "@/lib/organizations/roster";
 import { db } from "./index";
+import { readerNameColumn } from "./reader-name";
 import {
   organizations,
   organizationMemberships,
@@ -220,7 +221,7 @@ export async function getCountryOrganizationsData(country: {
     const fellows = await db
       .select({
         orgId: organizationMemberships.orgId,
-        name: jurisdictions.name,
+        name: readerNameColumn,
         slug: jurisdictions.slug,
         role: organizationMemberships.role,
       })

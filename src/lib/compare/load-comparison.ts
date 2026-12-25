@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getConditionsForJurisdictions } from "@/lib/db/queries-conditions";
 import { NO_ELECTIONS } from "@/lib/country/elections";
+import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
 import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import {
@@ -102,7 +103,9 @@ export async function loadComparison(countries: readonly ComparedCountry[]) {
       each((country) => getGovernanceEvidence(country.slug)),
     ),
     section("overview", () =>
-      each((country) => getGovernmentStructure(country.id)),
+      Promise.all([each((country) => getGovernmentStructure(country.id)), getFactbookGovernmentTexts(ids)]).then(([structures, texts]) =>
+        structures.map((structure, i) => ({ ...structure, factbook: texts.get(ids[i])?.government ?? null })),
+      ),
     ),
     section("chambers", () =>
       each((country) => getLegislatureComposition(country.id)),

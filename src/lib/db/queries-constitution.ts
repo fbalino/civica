@@ -1,5 +1,6 @@
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { db } from "./index";
+import { readerNameColumn } from "./reader-name";
 import {
   constitutions,
   constitutionTopicExcerpts,
@@ -77,7 +78,7 @@ export interface ConstitutionQueryOptions {
 
 const MOST_POPULOUS = [
   sql`${jurisdictions.population} DESC NULLS LAST`,
-  jurisdictions.name,
+  readerNameColumn,
 ] as const;
 
 function coerceArticles(raw: unknown): ConstitutionArticle[] {
@@ -121,7 +122,7 @@ export async function getConstitutionWithArticles(
       .select({
         jurisdictionId: jurisdictions.id,
         slug: jurisdictions.slug,
-        name: jurisdictions.name,
+        name: readerNameColumn,
         iso2: jurisdictions.iso2,
         iso3: jurisdictions.iso3,
         constituteProjectId: constitutions.constituteProjectId,
@@ -179,7 +180,7 @@ export async function getTopicExcerpts(
       .select({
         jurisdictionId: constitutionTopicExcerpts.jurisdictionId,
         slug: jurisdictions.slug,
-        name: jurisdictions.name,
+        name: readerNameColumn,
         iso2: jurisdictions.iso2,
         sectionId: constitutionTopicExcerpts.sectionId,
         articleLabel: constitutionTopicExcerpts.articleLabel,
@@ -272,7 +273,7 @@ export async function getNotableTopicPeers(
       .select({
         jurisdictionId: longest.jurisdictionId,
         slug: jurisdictions.slug,
-        name: jurisdictions.name,
+        name: readerNameColumn,
         iso2: jurisdictions.iso2,
         sectionId: longest.sectionId,
         articleLabel: longest.articleLabel,
@@ -319,7 +320,7 @@ export async function getTopicStarts(
     .select({
       topicKey: constitutionTopicExcerpts.topicKey,
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
     })
     .from(constitutionTopicExcerpts)
     .innerJoin(
@@ -330,7 +331,7 @@ export async function getTopicStarts(
     .groupBy(
       constitutionTopicExcerpts.topicKey,
       jurisdictions.slug,
-      jurisdictions.name,
+      readerNameColumn,
       jurisdictions.population,
     )
     .orderBy(...MOST_POPULOUS);

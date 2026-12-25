@@ -6,7 +6,6 @@ import {
   type FactbookAlmanacCountry,
 } from "@/components/factbook/FactbookAlmanac";
 import { regimeYearWords } from "@/lib/atlas/layer-edition";
-import { readerName } from "@/lib/jurisdictions/reader-names";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import "@/app/styles/routes/countries.css";
 
@@ -40,7 +39,7 @@ export default async function CountryIndexPage() {
       return {
         id: row.id,
         slug: row.slug,
-        name: readerName(row.slug, row.name),
+        name: row.name,
         iso2: row.iso2,
         iso3: row.iso3,
         capital: row.capital,

@@ -6,6 +6,8 @@ import {
 } from "@/lib/jurisdictions/status-presentation";
 import { buildGovernmentClassificationMap } from "./government-taxonomy";
 import { db } from "./index";
+import { readerName } from "@/lib/jurisdictions/reader-names";
+import { readerNameColumn } from "./reader-name";
 import { jurisdictions } from "./schema";
 
 type JurisdictionRow = typeof jurisdictions.$inferSelect;
@@ -15,6 +17,7 @@ async function withReaderFields(rows: JurisdictionRow[]) {
   const classificationMap = await buildGovernmentClassificationMap(rows);
   return rows.map((row) => ({
     ...row,
+    name: readerName(row.slug, row.name),
     jurisdictionStatus: buildJurisdictionStatusPresentation(row),
     governmentClassification: classificationMap.get(row.id) ?? null,
   }));
@@ -104,7 +107,7 @@ export async function getReferenceJurisdictionList() {
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
-    name: row.name,
+    name: readerName(row.slug, row.name),
     iso2: row.iso2,
     iso3: row.iso3,
     capital: row.capital,
@@ -129,7 +132,7 @@ export async function getRelatedCountries(
   return db
     .select({
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
       iso2: jurisdictions.iso2,
       capital: jurisdictions.capital,
       population: jurisdictions.population,

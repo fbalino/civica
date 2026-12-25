@@ -3,6 +3,7 @@ import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { sourcedPartyColor } from "@/lib/data/party-colors";
 import { isUnconfirmed, remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { hasElectionDatePassed } from "./date-status";
+import { borrowedTurnouts, chamberCode } from "./turnout";
 import {
   ELECTION_CORPUS_AUDIT,
   getElectionProjectionDisplayGroupCount,
@@ -141,8 +142,6 @@ function chamberOf({ election }: ElectionInput): string | undefined {
   return /^\d{4}\s+(.+) election$/.exec(election.electionName ?? "")?.[1];
 }
 
-/** Upper or lower, from the code IPU Parline gives the chamber: "BS-UC01". A single chamber counts as lower there. */
-const chamberCode = ({ audit }: ElectionInput) => /-(LC|UC)\d+/.exec(audit.jurisdictionIdentity?.sourceRecordId ?? "")?.[1];
 /** The chamber's own id, which its contests share. */
 const bodyOf = ({ audit }: ElectionInput) => audit.chamberContestKey?.split("|").at(-1);
 
@@ -189,15 +188,7 @@ export function buildElectionsPageModel(
     (row) => row.audit.primaryRowId,
   );
 
-  // International IDEA counts the voters of a general election. The importer
-  // gives that figure to every legislative row within 45 days of it, so an
-  // upper chamber that is appointed, or chosen later by other bodies, carries
-  // the turnout of a vote it took no part in.
-  const lowerVotes = new Set(
-    historical.filter((row) => chamberCode(row) === "LC").map((row) => `${row.jurisdiction.slug} ${row.election.electionDate}`),
-  );
-  const isOwnDay = (row: ElectionInput) =>
-    chamberCode(row) === "UC" && !lowerVotes.has(`${row.jurisdiction.slug} ${row.election.electionDate}`);
+  const borrowed = borrowedTurnouts(rows);
 
   const upperBodies = new Set(historical.filter((row) => chamberCode(row) === "UC").map(bodyOf));
   const isUpper = (row: ElectionInput) => upperBodies.has(bodyOf(row));
@@ -244,13 +235,13 @@ export function buildElectionsPageModel(
       .map((row) => ({
         ...item(row),
         turnout:
-          row.election.turnoutPercent == null || isOwnDay(row)
+          row.election.turnoutPercent == null || borrowed.has(row.election.id)
             ? undefined
             : {
                 percent: row.election.turnoutPercent,
                 source: sourceIndex(row.audit.fieldEvidence.turnout),
               },
-        turnoutElsewhere: (row.election.turnoutPercent != null && isOwnDay(row)) || undefined,
+        turnoutElsewhere: borrowed.has(row.election.id) || undefined,
         contests:
           row.election.electionType === "legislative"
             ? [row, ...(relatedByEvent.get(row.election.id) ?? [])]

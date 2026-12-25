@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { readerNameColumn } from "@/lib/db/reader-name";
 import { jurisdictions } from "@/lib/db/schema";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { PageHeader } from "@/components/PageHeader";
@@ -50,9 +51,9 @@ export default async function PulseChangelogPage({
   try {
     const [countryRows, changelog, sla] = await Promise.all([
       db
-        .select({ slug: jurisdictions.slug, name: jurisdictions.name })
+        .select({ slug: jurisdictions.slug, name: readerNameColumn })
         .from(jurisdictions)
-        .orderBy(jurisdictions.name)
+        .orderBy(readerNameColumn)
         .limit(300),
       getPulseV2Changelog({
         country: query.country,

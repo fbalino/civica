@@ -24,7 +24,7 @@ import { noteOfSource, type Cite, type NoteKey } from "./notes";
 const FIGURES = [
   ["population_total", "Population"],
   ["area_total_km2", "Area", "km²"],
-  ["gdp_per_capita_usd", "GDP per person"],
+  ["gdp_per_capita_usd", "GDP per person, market prices"],
   ["life_expectancy_years", "Life expectancy", "years"],
   ["urbanization_rate", "Living in cities"],
   ["unemployment_rate_pct", "Unemployment"],

@@ -1,18 +1,24 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
-import type { FactbookHeadsText } from "@/lib/leaders/factbook-heads";
 import { db } from "./index";
 import { countryFactbookSections } from "./schema";
 
 const field = (group: string, name: string) =>
   sql<string | null>`${countryFactbookSections.sectionData} -> ${group}::text -> ${name}::text ->> 'text'`;
 
+export interface FactbookGovernmentText {
+  /** What it says of the seats of the only or lower chamber. */
+  seats: string | null;
+  /** Its lines on the two top offices, in the shape `postOf` reads. */
+  government: { "Executive branch": Readonly<Record<"chief of state" | "head of government", string | null>> };
+}
+
 /**
- * Who the CIA World Factbook names for each country's two top offices, and
- * what it says of the seats of its only or lower chamber, by jurisdiction id.
- * Only these fields leave the database: the whole section is long.
+ * Who the CIA World Factbook names for a country's two top offices, and what
+ * it says of the seats of its only or lower chamber, by jurisdiction id. Only
+ * these fields leave the database: the whole section is long.
  */
-export async function getFactbookGovernmentTexts(): Promise<Map<string, { seats: string | null; heads: FactbookHeadsText }>> {
+export async function getFactbookGovernmentTexts(ids?: readonly string[]): Promise<Map<string, FactbookGovernmentText>> {
   const rows = await db
     .select({
       jurisdictionId: countryFactbookSections.jurisdictionId,
@@ -22,11 +28,11 @@ export async function getFactbookGovernmentTexts(): Promise<Map<string, { seats:
       lower: field("Legislative branch - lower chamber", "number of seats"),
     })
     .from(countryFactbookSections)
-    .where(eq(countryFactbookSections.sectionName, "government"));
+    .where(and(eq(countryFactbookSections.sectionName, "government"), ids && inArray(countryFactbookSections.jurisdictionId, [...ids])));
   return new Map(
     rows.map(({ jurisdictionId, headOfState, headOfGovernment, single, lower }) => [
       jurisdictionId,
-      { seats: lower ?? single, heads: { state: headOfState, government: headOfGovernment } },
+      { seats: lower ?? single, government: { "Executive branch": { "chief of state": headOfState, "head of government": headOfGovernment } } },
     ]),
   );
 }

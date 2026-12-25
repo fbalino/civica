@@ -10,12 +10,15 @@ import { SourceCard } from "@/components/sources/SourceCard";
 import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import type { ComparedCountry } from "@/lib/compare/load-comparison";
+import { writtenDate } from "@/lib/country/dates";
+import { topPosts } from "@/lib/country/top-posts";
 import { formatGdp } from "@/lib/data/format-gdp";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import type { getGovernmentStructure } from "@/lib/db/queries-government";
+import { calendarDate } from "@/lib/elections/date-status";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
-import { formatArea, formatPopulation, formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
+import { formatArea, formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
 import { governmentInWords } from "@/lib/text/clean";
 import { compareColumns, type CompareRow } from "./CompareColumnHeader";
 
@@ -23,7 +26,8 @@ type Jurisdiction = Pick<
   ComparedCountry,
   "population" | "gdpBillions" | "areaSqKm" | "languages" | "currency" | "capital" | "governmentType" | "governmentTypeDetail" | "continent"
 >;
-export type GovernmentStructure = Awaited<ReturnType<typeof getGovernmentStructure>>;
+/** With the Factbook's lines on the two top offices, to set beside the officeholder record. */
+export type GovernmentStructure = Awaited<ReturnType<typeof getGovernmentStructure>> & { factbook: unknown };
 
 export interface OverviewCountry {
   place: ComparedPlace;
@@ -191,11 +195,22 @@ function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
 
 const isQid = (name: string) => /^Q\d+$/.test(name);
 
-function officeholder({ currentTerms, offices }: GovernmentStructure, officeType: "head_of_state" | "head_of_government") {
-  const term = currentTerms.find(
-    ({ term: { officeId }, person }) => offices.find(({ id }) => id === officeId)?.officeType === officeType && !isQid(person.name),
+/** Who holds the two top offices, by the rule of the country's own page. */
+function holdersOf({ currentTerms, offices, factbook }: GovernmentStructure) {
+  const rows = currentTerms.flatMap(({ term, person }) => {
+    const office = offices.find(({ id }) => id === term.officeId);
+    return office && !isQid(person.name) ? [{ personName: person.name, officeName: office.name, officeType: office.officeType ?? "unknown", partyName: term.partyName, startDate: term.startDate, endDate: null, isCurrent: true }] : [];
+  });
+  return topPosts(rows, factbook, calendarDate(new Date()));
+}
+
+function Holder({ holder, source, wikidataReadAt }: { holder: { person: string; since: string | null }; source: "wikidata" | "cia"; wikidataReadAt: string | null }) {
+  return (
+    <>
+      {holder.person} {source === "cia" ? <SourceDot source="cia_factbook" retrievedAt={CIA_FACTBOOK_RETRIEVED_AT} /> : <SourceDot source="wikidata" retrievedAt={wikidataReadAt} />}
+      {holder.since ? <span className="compare-aside">since {writtenDate(holder.since)}</span> : null}
+    </>
   );
-  return term ? { name: term.person.name, since: term.term.startDate } : null;
 }
 
 export interface GovernedCountry {
@@ -210,12 +225,17 @@ export function CompareGovernment({ countries, wikidataReadAt }: { countries: re
   const holders = (officeType: "head_of_state" | "head_of_government") =>
     countries.map(({ government }) => {
       if (!government) return unavailable;
-      const holder = officeholder(government, officeType);
-      if (!holder) return absent;
+      const post = holdersOf(government)[officeType];
+      if (!post) return absent;
       return (
         <>
-          {holder.name} <SourceDot source="wikidata" retrievedAt={wikidataReadAt} />
-          {holder.since ? <span className="compare-aside">since {formatPublicDate(holder.since, "long")}</span> : null}
+          <Holder holder={post.holder} source={post.source} wikidataReadAt={wikidataReadAt} />
+          {post.other ? (
+            <>
+              <span className="compare-aside">The sources differ. The other name:</span>
+              <Holder holder={post.other.holder} source={post.other.source} wikidataReadAt={wikidataReadAt} />
+            </>
+          ) : null}
         </>
       );
     });

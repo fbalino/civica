@@ -21,6 +21,7 @@
 
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db/index";
+import { readerNameColumn } from "@/lib/db/reader-name";
 import { governmentBodies, jurisdictions } from "@/lib/db/schema";
 
 /** The six section keys the page renders, in display order. */
@@ -148,7 +149,7 @@ export async function getElectoralSystemBuckets(): Promise<BucketMap> {
   const rows = await db
     .select({
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
       iso2: jurisdictions.iso2,
       family: governmentBodies.electoralSystemFamily,
       subsystem: governmentBodies.electoralSubsystem,
@@ -171,7 +172,7 @@ export async function getElectoralSystemBuckets(): Promise<BucketMap> {
           WHEN 'unicameral' THEN 0
           WHEN 'lower' THEN 1
           ELSE 2 END,
-        ${jurisdictions.name}`
+        ${readerNameColumn}`
     );
 
   // DISTINCT ON isn't a first-class Drizzle helper; emulate by keeping the

@@ -1,14 +1,16 @@
 /**
  * Names a reader knows a place by, where the stored name is not enough.
  *
- * `readerName` corrects a stored name on its way to the page. The stored row,
- * the checked directory, and the API keep theirs until the record is repaired.
+ * This is the only list of corrected names. `readerName` applies it to a name
+ * in hand and `readerNameColumn` (src/lib/db/reader-name.ts) to a query. The
+ * stored row, the checked directory, and /api/v1 keep the stored name until
+ * the record is repaired.
  */
-const CORRECTED: Readonly<Record<string, string>> = {
+export const CORRECTED_NAMES: Readonly<Record<string, string>> = {
   "the-dominican": "Dominican Republic",
 };
 
-export const readerName = (slug: string, stored: string): string => CORRECTED[slug] ?? stored;
+export const readerName = (slug: string, stored: string): string => CORRECTED_NAMES[slug] ?? stored;
 
 /** Other names a search answers to, by slug. Never printed. */
 export const OTHER_NAMES: Readonly<Record<string, readonly string[]>> = {

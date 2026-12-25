@@ -4,7 +4,7 @@ import type { DataValueStatus } from "@/lib/data/value-state";
 
 /** The five measures a country page draws: one from each publisher, on that publisher's scale. */
 export const MEASURES = [
-  { key: "vdem", sourceId: "vdem", indicator: "v2x_libdem", measure: "Liberal Democracy Index", publisher: "V-Dem", reading: "Higher means more liberal and democratic institutions", said: "V-Dem’s Liberal Democracy Index", format: { digits: 2 } },
+  { key: "vdem", sourceId: "vdem", indicator: "v2x_libdem", measure: "Liberal Democracy Index", publisher: "V-Dem", reading: "Higher means more liberal and democratic institutions", said: "V-Dem’s Liberal Democracy Index", format: { digits: 3 } },
   { key: "wgi", sourceId: "worldbank_wgi", indicator: "rl.est", measure: "Rule of law", publisher: "World Bank", reading: "Higher means more confidence in rules, courts and contracts", said: "The World Bank’s rule of law estimate", format: { digits: 2 } },
   { key: "fh", sourceId: "freedom_house", indicator: "fh_total_score", measure: "Freedom in the World", publisher: "Freedom House", reading: "Higher means more political rights and civil liberties", said: "Freedom House’s Freedom in the World score", format: { digits: 0 } },
   { key: "ti", sourceId: "transparency_intl", indicator: "score", measure: "Corruption Perceptions Index", publisher: "Transparency International", reading: "Higher means less corruption as experts and business see it", said: "Transparency International’s corruption perceptions score", format: { digits: 0 } },
@@ -115,7 +115,7 @@ export function tenYearFinding(series: readonly MeasureSeries[]): { title: strin
   };
 }
 
-/** "V-Dem 0.79 (2025), World Bank 0.95 (2024)". */
+/** "V-Dem 0.790 (2025), World Bank 0.95 (2024)". */
 export const latestValues = (series: readonly MeasureSeries[]): string =>
   joinWords(series.map((each) => {
     const last = observed(each).at(-1)!;

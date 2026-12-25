@@ -9,6 +9,7 @@ import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { remarkOn, votesInWords, votingDays, whenInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
+import { borrowedTurnouts } from "@/lib/elections/turnout";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
 import { compareColumns, type CompareRow } from "./CompareColumnHeader";
@@ -98,6 +99,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
   const votes = countries.map(({ place, electionAvailability, chambers }) => {
     if (electionAvailability.status === "temporarily_unavailable") return { place, unavailable: true as const };
     const { rows, outlook } = electionAvailability;
+    const borrowed = borrowedTurnouts(rows);
     const historical = rows.filter(({ audit }) => audit.temporalClass === "historical");
     return {
       place,
@@ -105,7 +107,10 @@ export function CompareElections({ countries }: CompareElectionsProps) {
       ahead: votingDays(outlook.ahead).slice(0, 2),
       passed: votingDays(outlook.passed),
       historical,
-      latest: latestContests(rows, chambers ?? []),
+      latest: latestContests(
+        rows.map((row) => (borrowed.has(row.election.id) ? { ...row, election: { ...row.election, turnoutPercent: null } } : row)),
+        chambers ?? [],
+      ),
       hasUpper: chambers === null || chambers.some(({ chamberType }) => chamberType?.toLowerCase() === "upper"),
     };
   });

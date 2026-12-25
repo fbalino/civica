@@ -16,6 +16,9 @@ import {
   recentHalf,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
+import { factbookNames, topPosts } from "@/lib/country/top-posts";
+import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
+import { calendarDate } from "@/lib/elections/date-status";
 import { stripUndefined } from "@/lib/data/strip-undefined";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -36,11 +39,12 @@ export const metadata: Metadata = {
 
 export default async function WorldLeadersDirectoryPage() {
   let rows: LeaderDirectoryRow[] = [];
+  let factbook: Awaited<ReturnType<typeof getFactbookGovernmentTexts>> = new Map();
   let available = false;
   const publicationReady = leaderRelease.publicationStatus === "ready";
   if (publicationReady) {
     try {
-      rows = await getWorldLeadersDirectory();
+      [rows, factbook] = await Promise.all([getWorldLeadersDirectory(), getFactbookGovernmentTexts()]);
       available = true;
     } catch (error) {
       // A failed read aborts the cached render (PLT-033). Without a configured
@@ -50,7 +54,17 @@ export default async function WorldLeadersDirectoryPage() {
   }
   const counts = leaderDirectoryCountSummary(rows);
 
-  const entries = leaderDirectoryEntries(rows);
+  const named = new Map(
+    [...Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)].map(([id, own]) => [
+      own[0].jurisdictionSlug,
+      factbookNames(topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, calendarDate(new Date()))),
+    ]),
+  );
+  const entries = leaderDirectoryEntries(rows).map((entry) => {
+    const otherwise = named.get(entry.jurisdictionSlug)?.filter(({ type }) => entry.offices.some((office) => office.type === type)).map(({ words }) => words) ?? [];
+    return otherwise.length > 0 ? { ...entry, otherwise } : entry;
+  });
+  const contradicted = [...named.values()].filter((posts) => posts.length > 0).length;
   const leaders = leadersOnce(entries);
   const starts = leaders.flatMap(({ since }) => since ?? []);
   const half = recentHalf(starts);
@@ -103,7 +117,7 @@ export default async function WorldLeadersDirectoryPage() {
             <section className="politics-section">
               <SectionHeader
                 title="Leaders on record"
-                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.`}
+                dek={`Civica read these records from Wikidata on ${formatPublicDate(readOn, "long")}. A leader who left office since then, or whose entry there is out of date, can still be listed.${contradicted > 0 ? ` In ${contradicted} countries the CIA World Factbook names somebody else, and the row says whom.` : ""}`}
               />
               <WorldLeadersDirectoryClient entries={stripUndefined(entries.map((entry) => ({ ...entry, iso2: iso2Of.get(entry.jurisdictionSlug) ?? undefined })))} />
               <div className="politics-notes prose-measure">

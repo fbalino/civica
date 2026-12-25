@@ -91,6 +91,8 @@ export interface LeaderEntry
   offices: LeaderEntryOffice[];
   /** The earliest recorded start in either office. */
   since?: string;
+  /** Whom the CIA World Factbook names for an office of this person instead, in a sentence each. */
+  otherwise?: string[];
 }
 
 export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): LeaderEntry[] {

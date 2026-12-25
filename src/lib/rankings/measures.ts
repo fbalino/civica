@@ -4,6 +4,7 @@
  * from `src/lib/db/queries-rankings.ts`, which owns the ids.
  */
 import { formatChartValue, type ValueFormat } from "@/lib/charts/format";
+import { formatPopulation } from "@/lib/i18n/presentation";
 import { joinWords } from "@/lib/charts/words";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
 import { sourceLabel } from "@/lib/data/sources";
@@ -53,7 +54,7 @@ export const measured = (rows: readonly RankingCountryRow[], id: string): Measur
   rows.flatMap(({ slug, name, metrics }) => (metrics[id] ? [{ key: slug, name, value: metrics[id].value }] : []));
 
 /** A figure as the table prints it: "$14.2T". Sources round amounts to whole units, so a stored zero is less than one. */
-export const printed = ({ prefix = "", format, powers }: RankingMeasure, value: number) => (powers && value <= 0 ? `under ${prefix}1` : `${prefix}${formatChartValue(value, format)}`);
+export const printed = ({ id, prefix = "", format, powers }: RankingMeasure, value: number) => (id === "population" && value > 0 ? formatPopulation(value) : powers && value <= 0 ? `under ${prefix}1` : `${prefix}${formatChartValue(value, format)}`);
 
 const WORDS = [
   { from: 1e12, word: "trillion" },

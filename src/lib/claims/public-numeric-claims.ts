@@ -1171,7 +1171,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "home.officeholders-left-out",
       "src/components/home/HomeGrid.tsx",
       "component:home/HomeGrid",
-      "${twoPresidents.length + succeeded.length} countries are left out, because the records disagree",
+      "${twoPresidents.length + contradicted.length} countries are left out, because the records disagree",
       "runtime governmentStarts comparison of the Wikidata record with the CIA World Factbook, each country named",
     ),
     runtimeClaim(

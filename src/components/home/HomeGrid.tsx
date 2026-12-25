@@ -171,7 +171,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
   const started = governments.people.filter(({ start }) => start !== null);
   const recent = started.filter(({ start }) => Number(String(start).slice(0, 4)) >= since).length;
   const publishers = example?.panel.comparison.sources ?? 0;
-  const { twoPresidents, succeeded } = governments.leftOut;
+  const { twoPresidents, contradicted } = governments.leftOut;
   // A date nobody has confirmed for months does not stand among the dated votes.
   const settled = votes.dated.filter(({ unconfirmed }) => !unconfirmed);
   const unconfirmed = votes.dated.filter((vote) => vote.unconfirmed);
@@ -244,9 +244,9 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           description={<>Each dot is one person Wikidata records in office on {formatChartDate(data.leadersReadAt)}, over the year they arrived. The stronger dots are {since} or later.</>}
           source={<SourceLine notes={governing} />}
           notes={
-            twoPresidents.length + succeeded.length > 0 ? (
-              <Disclosure look="line" summary={`${twoPresidents.length + succeeded.length} countries are left out, because the records disagree`}>
-                {succeeded.length > 0 ? <p>The CIA World Factbook names somebody else, who took office on the same day or later, in {joinWords(succeeded)}.</p> : null}
+            twoPresidents.length + contradicted.length > 0 ? (
+              <Disclosure look="line" summary={`${twoPresidents.length + contradicted.length} countries are left out, because the records disagree`}>
+                {contradicted.length > 0 ? <p>The CIA World Factbook names somebody else for the same time in {joinWords(contradicted)}. Each country’s page shows both names.</p> : null}
                 {twoPresidents.length > 0 ? <p>Wikidata names two presidents at once in {joinWords(twoPresidents)}.</p> : null}
               </Disclosure>
             ) : undefined

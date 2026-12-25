@@ -80,7 +80,7 @@ export default async function RankingsPage() {
             <Link href="/country/methodology/reconciliation">
               says which figure is shown and why
             </Link>
-            .
+            , so a figure there can be newer than the one here.
           </p>
           <p>
             Reuse terms belong to each publisher: see{" "}

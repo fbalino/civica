@@ -1,5 +1,6 @@
 import { eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "./index";
+import { readerNameColumn } from "./reader-name";
 import { constitutions, jurisdictions } from "./schema";
 
 /** A country whose constitution is fully indexed (has structured articles). */
@@ -30,7 +31,7 @@ export async function getIndexedConstitutionCountries(
     const rows = await db
       .select({
         slug: jurisdictions.slug,
-        name: jurisdictions.name,
+        name: readerNameColumn,
         iso2: jurisdictions.iso2,
         iso3: jurisdictions.iso3,
         year: constitutions.year,
@@ -44,7 +45,7 @@ export async function getIndexedConstitutionCountries(
       .where(isNotNull(constitutions.structuredArticles))
       .orderBy(
         sql`${jurisdictions.population} DESC NULLS LAST`,
-        jurisdictions.name,
+        readerNameColumn,
       );
     return rows;
   } catch (err) {

@@ -4,6 +4,7 @@ import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import { getElectionOutlook } from "@/lib/db/queries-election-outlook";
 import { nextElections, type ElectionLine } from "@/lib/country/elections";
 import { latestLegislativeElection } from "@/lib/elections/calendar";
+import { borrowedTurnouts } from "@/lib/elections/turnout";
 
 /**
  * Election context for the Civica Data → Legislature section.
@@ -107,7 +108,7 @@ export async function getLegislatureContext(
         ? (past?.election.electoralSystem ?? null)
         : null,
       turnoutPercent:
-        past?.election.turnoutPercent != null
+        past?.election.turnoutPercent != null && !borrowedTurnouts(elections).has(past.election.id)
           ? Number(past.election.turnoutPercent)
           : null,
       electionChamber:

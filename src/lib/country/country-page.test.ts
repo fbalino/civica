@@ -126,10 +126,10 @@ test("the finding names the first measure with a clear change, and noise is not 
   assert.equal(tenYearFinding(measureSeries([vdem(0.83, 0.79), hdi], bounds))?.title, "UNDP’s Human Development Index rose from 0.800 to 0.860 between 2014 and 2024");
   // The interval came with an edition whose figure is too far off to draw it around the line. It still says how sure the figure is.
   assert.match(tenYearFinding(measureSeries([vdem(0.85, 0.77), hdi], bounds))?.title ?? "", /^UNDP/);
-  assert.equal(tenYearFinding(measureSeries([vdem(0.4, 0.79), hdi], bounds))?.title, "V-Dem’s Liberal Democracy Index rose from 0.40 to 0.79 between 2014 and 2024");
+  assert.equal(tenYearFinding(measureSeries([vdem(0.4, 0.79), hdi], bounds))?.title, "V-Dem’s Liberal Democracy Index rose from 0.400 to 0.790 between 2014 and 2024");
   assert.equal(tenYearFinding(measureSeries([vdem(0.5, 0.51), history("undp_hdi", "hdi", steps(0.8, 0.81))], null))?.title, "None of two measures moved clearly in ten years");
   assert.equal(tenYearFinding(measureSeries([history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null)), null);
-  assert.equal(latestValues(measureSeries([vdem(0.4, 0.6), history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null)), "V-Dem 0.60 (2024) and UNDP 0.410 (2023)");
+  assert.equal(latestValues(measureSeries([vdem(0.4, 0.6), history("undp_hdi", "hdi", years(2022, [0.4, 0.41]))], null)), "V-Dem 0.600 (2024) and UNDP 0.410 (2023)");
 });
 
 test("an interval is drawn only around the figure it was published for", () => {
@@ -142,11 +142,11 @@ test("an interval is drawn only around the figure it was published for", () => {
 
 test("the long view names its lowest and highest year only where they are apart", () => {
   const [long] = measureSeries([history("vdem", "v2x_libdem", years(1950, Array.from({ length: 60 }, (_, i) => (i === 10 ? 0.04 : i === 50 ? 0.85 : 0.5))))], null);
-  assert.equal(longView(long)?.finding, "V-Dem’s index was lowest at 0.04 in 1960 and highest at 0.85 in 2000");
+  assert.equal(longView(long)?.finding, "V-Dem’s index was lowest at 0.040 in 1960 and highest at 0.850 in 2000");
   const [short] = measureSeries([history("vdem", "v2x_libdem", years(2000, [0.1, 0.9]))], null);
   assert.equal(longView(short), null);
   const [flat] = measureSeries([history("vdem", "v2x_libdem", years(1900, Array.from({ length: 60 }, (_, i) => 0.03 + (i % 3) * 0.01)))], null);
-  assert.equal(longView(flat)?.finding, "V-Dem’s index stayed between 0.03 and 0.05 from 1900 to 1959");
+  assert.equal(longView(flat)?.finding, "V-Dem’s index stayed between 0.030 and 0.050 from 1900 to 1959");
 });
 
 test("the opening sentence works without the country's name, and calls a territory what it is", () => {

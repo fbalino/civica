@@ -1,5 +1,6 @@
 import { eq, desc, sql } from "drizzle-orm";
 import { db } from "./index";
+import { readerNameColumn } from "./reader-name";
 import { jurisdictions, countryFacts } from "./schema";
 
 export async function getDemocracyScores(jurisdictionId: string) {
@@ -52,7 +53,7 @@ export async function getRegionalDemocracyComparison(
   return db
     .select({
       id: jurisdictions.id,
-      name: jurisdictions.name,
+      name: readerNameColumn,
       slug: jurisdictions.slug,
       iso2: jurisdictions.iso2,
       democracyIndex: jurisdictions.democracyIndex,

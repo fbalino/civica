@@ -1,15 +1,17 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { getJurisdictionRow } from "./queries-jurisdictions";
+import { readerNameColumn } from "./reader-name";
 import { ciResearchPanelRows, jurisdictions, sources } from "./schema";
 import { GOVERNANCE_EVIDENCE_AVAILABLE_SERIES_TYPES, GOVERNANCE_EVIDENCE_INDICATORS, GOVERNANCE_EVIDENCE_RELEASE_ID, GOVERNANCE_EVIDENCE_SERIES, GOVERNANCE_EVIDENCE_YEAR, governanceEvidenceMeta, governanceEvidenceRights, type GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
+import { readerName } from "@/lib/jurisdictions/reader-names";
 import { normalizeCiSeriesType, type CiSeriesType } from "@/lib/ci/series-provenance";
 
 export async function getGovernanceEvidenceCountries() {
-  return db.select({ slug: jurisdictions.slug, name: jurisdictions.name, iso2: jurisdictions.iso2, iso3: jurisdictions.iso3, capital: jurisdictions.capital, continent: jurisdictions.continent })
+  return db.select({ slug: jurisdictions.slug, name: readerNameColumn, iso2: jurisdictions.iso2, iso3: jurisdictions.iso3, capital: jurisdictions.capital, continent: jurisdictions.continent })
     .from(jurisdictions)
     .where(eq(jurisdictions.type, "sovereign_state"))
-    .orderBy(asc(jurisdictions.name));
+    .orderBy(asc(readerNameColumn));
 }
 
 export async function getGovernanceEvidence(
@@ -19,7 +21,7 @@ export async function getGovernanceEvidence(
   if (!GOVERNANCE_EVIDENCE_AVAILABLE_SERIES_TYPES.includes(requestedSeriesType)) return null;
   const row = await getJurisdictionRow(slug);
   if (!row || row.type !== "sovereign_state") return null;
-  const country = { id: row.id, slug: row.slug, name: row.name, iso2: row.iso2, iso3: row.iso3 };
+  const country = { id: row.id, slug: row.slug, name: readerName(row.slug, row.name), iso2: row.iso2, iso3: row.iso3 };
   const raw = await db.select({ sourceId: ciResearchPanelRows.sourceId, sourceOwner: ciResearchPanelRows.sourceOwner, indicatorId: ciResearchPanelRows.indicatorId, value: ciResearchPanelRows.value, valueStatus: ciResearchPanelRows.availabilityStatus, missingReason: ciResearchPanelRows.missingReason, nativeUnit: ciResearchPanelRows.nativeUnit, nativeMin: ciResearchPanelRows.nativeMin, nativeMax: ciResearchPanelRows.nativeMax, uncertaintyLower: ciResearchPanelRows.uncertaintyLower, uncertaintyUpper: ciResearchPanelRows.uncertaintyUpper, uncertaintyStatus: ciResearchPanelRows.uncertaintyStatus, sourceVintage: ciResearchPanelRows.sourceVintage, seriesType: ciResearchPanelRows.seriesType, artifactHash: ciResearchPanelRows.artifactHash, lastSyncAt: sources.lastSyncAt })
     .from(ciResearchPanelRows).leftJoin(sources, eq(ciResearchPanelRows.sourceId, sources.id))
     .where(and(eq(ciResearchPanelRows.releaseId, GOVERNANCE_EVIDENCE_RELEASE_ID), eq(ciResearchPanelRows.jurisdictionId, country.id), eq(ciResearchPanelRows.periodYear, GOVERNANCE_EVIDENCE_YEAR)))

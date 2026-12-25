@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { readerNameColumn } from "@/lib/db/reader-name";
 import {
   indicatorHistory,
   jurisdictions,
@@ -51,7 +52,7 @@ export async function getGovernanceChangeArchive(
       .where(observed),
     db
       .select({
-        name: jurisdictions.name,
+        name: readerNameColumn,
         slug: jurisdictions.slug,
         years: sql<
           number[]
@@ -66,8 +67,8 @@ export async function getGovernanceChangeArchive(
         eq(indicatorHistory.jurisdictionId, jurisdictions.id),
       )
       .where(observed)
-      .groupBy(jurisdictions.id, jurisdictions.name, jurisdictions.slug)
-      .orderBy(asc(jurisdictions.name)),
+      .groupBy(jurisdictions.id, readerNameColumn, jurisdictions.slug)
+      .orderBy(asc(readerNameColumn)),
   ]);
   return {
     countries: rows.map(({ name, slug, years, values }) => {

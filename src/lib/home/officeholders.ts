@@ -1,15 +1,16 @@
 import type { ChartDate } from "@/lib/charts/dates";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import type { LeaderDirectoryRow } from "@/lib/leaders/directory";
-import { isSamePerson, isSucceeded, readFactbookHead, type FactbookHeadsText } from "@/lib/leaders/factbook-heads";
+import { postOf } from "@/lib/country/factbook-government";
+import { namedByFactbook, topPosts, type TopPost } from "@/lib/country/top-posts";
 
 type Row = Pick<LeaderDirectoryRow, "personId" | "personName" | "officeName" | "officeType" | "startDate" | "jurisdictionId" | "jurisdictionName" | "jurisdictionSlug" | "jurisdictionStatus">;
 
 /** One line of the officeholder record, read beside the CIA World Factbook's line on the same office. */
 export interface OfficeRecord extends Omit<Row, "startDate"> {
   start: ChartDate | null;
-  /** The Factbook names somebody else, who started on the same day or later. */
-  succeeded: boolean;
+  /** The Factbook names somebody else for the same time. */
+  contradicted: boolean;
 }
 
 const OFFICE_WORDS = { head_of_state: "Head of state", head_of_government: "Head of government" } as const;
@@ -23,17 +24,21 @@ const NAMES_AN_OFFICE = /presiden|minister|premier|chancellor|head of|leader|tao
  * start as a day, so one known only by its year reads as January 1: it counts
  * as a year unless the Factbook gives that day too.
  */
-export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string, { heads: FactbookHeadsText }>): OfficeRecord[] {
+export function officeRecords(rows: readonly Row[], factbook: ReadonlyMap<string, { government: unknown }>, today: string): OfficeRecord[] {
+  const contradicted = new Set<string>();
+  for (const [id, own] of Map.groupBy(rows, ({ jurisdictionId }) => jurisdictionId)) {
+    const posts = topPosts(own.map((row) => ({ ...row, partyName: null, endDate: null, isCurrent: true })), factbook.get(id)?.government, today);
+    for (const post of Object.keys(posts) as TopPost[]) if (namedByFactbook(posts[post])) contradicted.add(`${id} ${post}`);
+  }
   return rows.map(({ startDate, ...row }) => {
-    const text = factbook.get(row.jurisdictionId)?.heads;
-    const head = readFactbookHead(row.officeType === "head_of_state" ? text?.state : text?.government);
     const day = startDate?.slice(0, 10) ?? null;
-    const confirmed = head !== null && head.since === day && isSamePerson(row.personName, head, day);
+    const differs = contradicted.has(`${row.jurisdictionId} ${row.officeType}`);
+    const printed = postOf(factbook.get(row.jurisdictionId)?.government, row.officeType === "head_of_state" ? "chief of state" : "head of government");
     return {
       ...row,
       officeName: NAMES_AN_OFFICE.test(row.officeName) ? row.officeName : OFFICE_WORDS[row.officeType],
-      start: day?.endsWith("-01-01") && !confirmed ? Number(day.slice(0, 4)) : day,
-      succeeded: isSucceeded(row.personName, day, head),
+      start: day?.endsWith("-01-01") && (differs || printed?.since !== day) ? Number(day.slice(0, 4)) : day,
+      contradicted: differs,
     };
   });
 }
@@ -65,22 +70,22 @@ export interface GovernmentStart {
 export interface GovernmentStarts {
   people: GovernmentStart[];
   /** Countries whose record cannot be repeated as it stands, by the reason. */
-  leftOut: { twoPresidents: string[]; succeeded: string[] };
+  leftOut: { twoPresidents: string[]; contradicted: string[] };
 }
 
 /**
  * Heads of government of sovereign states with the day they took office. A
  * country is named and left out where the record contradicts itself, with one
  * president as head of state and another as head of government, and where the
- * Factbook names somebody who took office on the same day or later.
+ * Factbook names somebody else for the same time.
  */
 export function governmentStarts(rows: readonly OfficeRecord[]): GovernmentStarts {
-  const contradicted = twoPresidents(rows);
+  const doubled = twoPresidents(rows);
   const heads = headsOf(rows, "head_of_government");
   const namesOf = (some: readonly OfficeRecord[]) => [...new Set(some.map(({ jurisdictionName }) => jurisdictionName))].sort((a, b) => comparePublicLabels(a, b));
   return {
     people: heads
-      .filter(({ jurisdictionId, succeeded }) => !contradicted.has(jurisdictionId) && !succeeded)
+      .filter(({ jurisdictionId, contradicted }) => !doubled.has(jurisdictionId) && !contradicted)
       // Printed on every mark, reading, and row, so it is short.
       .map(({ personName, officeName, jurisdictionName, start }, i) => ({
         id: `g${i}`,
@@ -90,8 +95,8 @@ export function governmentStarts(rows: readonly OfficeRecord[]): GovernmentStart
         start,
       })),
     leftOut: {
-      twoPresidents: namesOf(heads.filter(({ jurisdictionId }) => contradicted.has(jurisdictionId))),
-      succeeded: namesOf(heads.filter(({ jurisdictionId, succeeded }) => succeeded && !contradicted.has(jurisdictionId))),
+      twoPresidents: namesOf(heads.filter(({ jurisdictionId }) => doubled.has(jurisdictionId))),
+      contradicted: namesOf(heads.filter(({ jurisdictionId, contradicted }) => contradicted && !doubled.has(jurisdictionId))),
     },
   };
 }
@@ -109,7 +114,7 @@ export function newInOffice(rows: readonly OfficeRecord[], { today, count }: { t
   const seen = new Map<string, NewInOffice>();
   for (const row of [...headsOf(rows, "head_of_state"), ...headsOf(rows, "head_of_government")]) {
     const { start } = row;
-    if (start === null || String(start) > today || row.succeeded) continue;
+    if (start === null || String(start) > today || row.contradicted) continue;
     const key = `${row.jurisdictionId}-${row.personId}`;
     const known = seen.get(key);
     seen.set(key, {
@@ -150,7 +155,7 @@ function titleOf(office: string, country: string): string {
 
 /** Who holds the two top offices of one country: two entries, or one for somebody who holds both. */
 export function topOffices(rows: readonly OfficeRecord[], jurisdictionId: string): TopOffice[] {
-  const own = rows.filter((row) => row.jurisdictionId === jurisdictionId && !row.succeeded);
+  const own = rows.filter((row) => row.jurisdictionId === jurisdictionId && !row.contradicted);
   const people = [...Map.groupBy([...headsOf(own, "head_of_state"), ...headsOf(own, "head_of_government")], ({ personId }) => personId).values()];
   return people.map((held) => ({
     role: held.length > 1 ? BOTH_OFFICES : OFFICE_WORDS[held[0].officeType],

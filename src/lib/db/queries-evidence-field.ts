@@ -1,6 +1,7 @@
 import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { GOVERNANCE_EVIDENCE_RELEASE_ID, GOVERNANCE_EVIDENCE_YEAR } from "@/lib/ci/governance-evidence";
 import { db } from "./index";
+import { readerNameColumn } from "./reader-name";
 import { ciResearchPanelRows, jurisdictions } from "./schema";
 
 export interface EvidenceFieldRow {
@@ -22,7 +23,7 @@ export async function getEvidenceField(): Promise<EvidenceFieldRow[]> {
       sourceId: ciResearchPanelRows.sourceId,
       indicatorId: ciResearchPanelRows.indicatorId,
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
       value: ciResearchPanelRows.value,
     })
     .from(ciResearchPanelRows)
@@ -35,6 +36,6 @@ export async function getEvidenceField(): Promise<EvidenceFieldRow[]> {
         isNotNull(ciResearchPanelRows.value),
       ),
     )
-    .orderBy(asc(ciResearchPanelRows.indicatorId), asc(jurisdictions.name));
+    .orderBy(asc(ciResearchPanelRows.indicatorId), asc(readerNameColumn));
   return rows.flatMap(({ value, ...row }) => (value === null ? [] : [{ ...row, value }]));
 }

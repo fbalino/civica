@@ -1,6 +1,7 @@
 import { joinWords } from "@/lib/charts/words";
 import { insideSentence } from "@/lib/text/votes";
 import { splitByElectionDate } from "@/lib/elections/date-status";
+import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { datedWords } from "./dates";
 import { chambersOf, type FactbookChamber } from "./factbook-government";
@@ -111,6 +112,7 @@ const inTime = (a: ElectionLine, b: ElectionLine) => a.date.slice(0, 4).localeCo
  */
 export function electionLines(rows: readonly Row[], { place, today, chambers = [], factbookChambers = [], factbookHeld = [], factbookExpected = [], edition = today }: ElectionContext): CountryElections {
   const dated = rows.filter(({ election }) => election.electionDate);
+  const borrowed = borrowedTurnouts(rows);
   const line = (row: Row, state: ElectionLine["state"]): ElectionLine => {
     const office = officeOf(row, chambers);
     const at = office === "upper" ? 1 : 0;
@@ -121,7 +123,7 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
       name: electionName(row.election, place),
       date: state === "estimate" ? date.slice(0, 4) : date,
       about: null,
-      turnout: row.election.turnoutPercent == null ? null : Number(row.election.turnoutPercent),
+      turnout: row.election.turnoutPercent == null || borrowed.has(row.election.id) ? null : Number(row.election.turnoutPercent),
       source: row.audit.evidence?.sourceId ?? null,
       state,
       office,

@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { readerNameColumn } from "@/lib/db/reader-name";
 import {
   governmentBodies,
   jurisdictions,
@@ -43,7 +44,7 @@ export async function getWorldLeadersDirectory(): Promise<
       officeType: offices.officeType,
       startDate: terms.startDate,
       jurisdictionId: jurisdictions.id,
-      jurisdictionName: jurisdictions.name,
+      jurisdictionName: readerNameColumn,
       jurisdictionSlug: jurisdictions.slug,
       jurisdictionWikidataQid: jurisdictions.wikidataQid,
       jurisdictionStatus: jurisdictions.type,

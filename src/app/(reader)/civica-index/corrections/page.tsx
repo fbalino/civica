@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { readerNameColumn } from "@/lib/db/reader-name";
 import { correctionLog, jurisdictions } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { CorrectionsForm } from "./CorrectionsForm";
@@ -95,9 +96,9 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
   try {
     // Minimal join: jurisdictions only for name display
     const rawCountries = await db
-      .select({ slug: jurisdictions.slug, name: jurisdictions.name })
+      .select({ slug: jurisdictions.slug, name: readerNameColumn })
       .from(jurisdictions)
-      .orderBy(jurisdictions.name);
+      .orderBy(readerNameColumn);
     countries = rawCountries;
 
     // Public log — exclude private rows
@@ -125,7 +126,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
     if (countryIds.length > 0) {
       for (const id of countryIds) {
         const jRows = await db
-          .select({ id: jurisdictions.id, name: jurisdictions.name })
+          .select({ id: jurisdictions.id, name: readerNameColumn })
           .from(jurisdictions)
           .where(eq(jurisdictions.id, id))
           .limit(1);

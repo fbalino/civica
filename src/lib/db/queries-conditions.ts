@@ -15,6 +15,7 @@ import {
   type ConditionsReleaseSlice,
   type ConditionsStoredCalculation,
 } from "@/lib/conditions/public-release";
+import { readerNameOf } from "./reader-name";
 import { db } from "./index";
 import { parseRows, resultRows, toIso } from "./rows";
 
@@ -99,7 +100,7 @@ async function readReleaseCalculations(
         calculation.calculation_key AS "calculationKey",
         calculation.release_id AS "releaseId",
         calculation.jurisdiction_id AS "jurisdictionId",
-        jurisdiction.name AS "countryName",
+        ${readerNameOf("jurisdiction")} AS "countryName",
         jurisdiction.slug AS "countrySlug",
         jurisdiction.iso3 AS "countryIso3",
         calculation.dimension,

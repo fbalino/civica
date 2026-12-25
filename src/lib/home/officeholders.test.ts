@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { FactbookHeadsText } from "@/lib/leaders/factbook-heads";
 import { governmentStarts, newInOffice, officeRecords, topOffices } from "./officeholders";
 
 type Row = Parameters<typeof officeRecords>[0][number];
@@ -17,8 +16,9 @@ const row = (country: string, officeType: Row["officeType"], personName: string,
   jurisdictionStatus,
 });
 
-const heads = (text: Record<string, Partial<FactbookHeadsText>>) => new Map(Object.entries(text).map(([id, fields]) => [id, { heads: { state: null, government: null, ...fields } }]));
-const read = (rows: Row[], text: Record<string, Partial<FactbookHeadsText>> = {}) => officeRecords(rows, heads(text));
+type Printed = Record<string, { state?: string; government?: string }>;
+const heads = (text: Printed) => new Map(Object.entries(text).map(([id, { state, government }]) => [id, { government: { "Executive branch": { "chief of state": state, "head of government": government } } }]));
+const read = (rows: Row[], text: Printed = {}) => officeRecords(rows, heads(text), "2026-12-25");
 
 const SPLIT = [row("China", "head_of_state", "Ana", "President of the People's Republic of China", "2013-03-14"), row("China", "head_of_government", "Bo", "Premier of the People's Republic of China", "2023-03-11")];
 const DUAL = [row("Mexico", "head_of_state", "Cai", "President of Mexico", "2024-10-01"), row("Mexico", "head_of_government", "Cai", "President of Mexico", "2024-09-30")];
@@ -46,7 +46,7 @@ test("a country with two presidents on record is left out of the count and named
     row("Kosovo", "head_of_government", "Ivy", "Prime Minister of Kosovo", "2021-03-22", "disputed_or_limited_recognition"),
   ];
   const { people, leftOut } = governmentStarts(read(rows));
-  assert.deepEqual(leftOut, { twoPresidents: ["Ghana"], succeeded: [] });
+  assert.deepEqual(leftOut, { twoPresidents: ["Ghana"], contradicted: [] });
   assert.deepEqual(people.map(({ name }) => name), ["Bo", "Hal"]);
 });
 
@@ -58,7 +58,7 @@ test("the newest come first, one entry a person, and nobody who has not started"
   ]);
 });
 
-test("a country is left out and named where the Factbook has somebody who came on the same day or later", () => {
+test("a country is left out and named where the Factbook names somebody else for the same time", () => {
   const pm = (country: string, name: string, start: string | null) => row(country, "head_of_government", name, `Prime Minister of ${country}`, start);
   const { people, leftOut } = governmentStarts(
     read([pm("Guyana", "Hugo Chávez", "2020-08-02"), pm("Nepal", "Pushpa Kamal Dahal", "2022-12-26"), pm("Zambia", "Edgar Lungu", null), pm("Hungary", "Péter Magyar", "2026-05-09"), pm("Qatar", "Mohammed bin Abdulrahman Al Thani", "2023-01-01")], {
@@ -69,7 +69,7 @@ test("a country is left out and named where the Factbook has somebody who came o
       Qatar: { government: "Prime Minister and Foreign Minister MUHAMMAD bin Abd al-Rahman Al Thani (since 7 March 2023)" },
     }),
   );
-  assert.deepEqual(leftOut, { twoPresidents: [], succeeded: ["Guyana", "Nepal", "Zambia"] });
+  assert.deepEqual(leftOut, { twoPresidents: [], contradicted: ["Guyana", "Nepal", "Zambia"] });
   // The record has January 1 for a start in March: only its year stands.
   assert.deepEqual(people.map(({ name, start }) => [name, start]), [["Péter Magyar", "2026-05-09"], ["Mohammed bin Abdulrahman Al Thani", 2023]]);
 });

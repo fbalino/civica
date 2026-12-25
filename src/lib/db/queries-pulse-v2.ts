@@ -8,6 +8,7 @@
 
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { readerNameColumn } from "@/lib/db/reader-name";
 import {
   jurisdictions,
   pulseDimensionalDeltaHistory,
@@ -175,7 +176,7 @@ export async function getPulseV2ForCountry(
     .select({
       id: jurisdictions.id,
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
       iso3: jurisdictions.iso3,
     })
     .from(jurisdictions)
@@ -420,7 +421,7 @@ export async function getPulseV2EventsForCountry(slug: string) {
     .select({
       id: jurisdictions.id,
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
     })
     .from(jurisdictions)
     .where(sql`LOWER(${jurisdictions.slug}) = ${lower}`)

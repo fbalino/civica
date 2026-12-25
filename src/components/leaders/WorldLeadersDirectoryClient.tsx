@@ -76,10 +76,11 @@ const columnsFor = (oneReading: boolean): Column<LeaderListEntry>[] => [
     id: "person",
     label: "Leader",
     sortValue: ({ personName }) => personName,
-    cell: ({ personName, personNameForms, jurisdictionSlug, coLeadership }) => (
+    cell: ({ personName, personNameForms, jurisdictionSlug, coLeadership, otherwise = [] }) => (
       <>
         <a href={`/country/${jurisdictionSlug}/civica-data#leaders`}>{personName}</a> {coLeadership ? <Tag>co-leadership</Tag> : null}
         <NameForms forms={personNameForms} />
+        {otherwise.map((words) => <span key={words} className="data-table__meta">{words}</span>)}
       </>
     ),
   },

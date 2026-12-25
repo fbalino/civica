@@ -73,7 +73,7 @@ test("figures that cannot be read right now are never called absent or without a
 test("the form of government keeps the CIA as its source, and an unnamed officeholder is not shown as a code", () => {
   const government = {
     bodies: [],
-    offices: [{ id: "hos", officeType: "head_of_state" }, { id: "hog", officeType: "head_of_government" }],
+    offices: [{ id: "hos", name: "President of Germany", officeType: "head_of_state" }, { id: "hog", name: "Chancellor", officeType: "head_of_government" }],
     currentTerms: [
       { term: { officeId: "hos", startDate: "2024-03-01" }, person: { name: "Ana Example" } },
       { term: { officeId: "hog", startDate: null }, person: { name: "Q12345" } },

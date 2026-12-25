@@ -1,4 +1,5 @@
 import { createServerlessSql } from "@/lib/db";
+import { readerName } from "@/lib/jurisdictions/reader-names";
 import { isKnownConstitutionTopic } from "@/lib/constitute/topic-keys";
 import { buildJurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import {
@@ -433,7 +434,7 @@ export async function searchConstitutionPassages(
         jurisdiction: {
           id: String(row.jurisdiction_id),
           slug,
-          name: String(row.name),
+          name: readerName(String(row.slug), String(row.name)),
           iso2: row.iso2 == null ? null : String(row.iso2),
           iso3: row.iso3 == null ? null : String(row.iso3),
           status: status.type,

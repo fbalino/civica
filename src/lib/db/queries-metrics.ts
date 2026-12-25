@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { getGovernmentTaxonomyGroupingLabel, type GovernmentTaxonomyLens } from "@/lib/government-taxonomy";
 import { getMaterialMetricPeerCohort, materialPeerBand } from "@/lib/peer-grouping/material-metric-cohort";
 import { buildGovernmentClassificationMap } from "./government-taxonomy";
+import { readerNameOf } from "./reader-name";
 import { db } from "./index";
 import { resultRows } from "./rows";
 
@@ -15,7 +16,7 @@ export async function getMetricStripData(
   const result = await db.execute(sql`
     SELECT DISTINCT ON (cm.jurisdiction_id)
       cm.jurisdiction_id        AS "countryId",
-      j.name                    AS "countryName",
+      ${readerNameOf("j")} AS "countryName",
       j.continent               AS "continent",
       j.government_type         AS "govType",
       j.government_type_detail  AS "governmentTypeDetail",

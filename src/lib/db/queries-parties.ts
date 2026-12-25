@@ -6,6 +6,7 @@ import {
 } from "@/lib/legislatures/composition";
 import { db } from "./index";
 import { getAllChamberCompositions } from "./queries-chamber-composition";
+import { readerNameColumn } from "./reader-name";
 import {
   governmentBodies,
   jurisdictions,
@@ -325,7 +326,7 @@ export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
         id: governmentBodies.id,
         chamber: governmentBodies.name,
         chamberType: governmentBodies.chamberType,
-        countryName: jurisdictions.name,
+        countryName: readerNameColumn,
         iso2: jurisdictions.iso2,
         slug: jurisdictions.slug,
         region: jurisdictions.continent,
@@ -336,7 +337,7 @@ export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
         eq(governmentBodies.jurisdictionId, jurisdictions.id),
       )
       .where(eq(governmentBodies.branch, "legislative"))
-      .orderBy(jurisdictions.name, governmentBodies.hierarchyLevel),
+      .orderBy(readerNameColumn, governmentBodies.hierarchyLevel),
     // Only high-confidence matches are DISPLAYABLE (§4.2); the resolver
     // below re-checks every row.
     db

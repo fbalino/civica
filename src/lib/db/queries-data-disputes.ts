@@ -19,6 +19,7 @@
 
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { readerNameColumn, readerNameOf } from "@/lib/db/reader-name";
 import {
   countryFacts,
   dataDisputes,
@@ -182,7 +183,7 @@ export async function getDataDisputeQueue(
       d.created_at,
       j.id  AS jurisdiction_id,
       j.slug AS country_slug,
-      j.name AS country_name,
+      ${readerNameOf("j")} AS country_name,
       a.source_id          AS a_source_id,
       a.fact_value         AS a_fact_value,
       a.fact_value_numeric AS a_fact_value_numeric,
@@ -354,7 +355,7 @@ export async function getDataDispute(id: string): Promise<DisputeDetail | null> 
     .select({
       id: jurisdictions.id,
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
     })
     .from(jurisdictions)
     .where(eq(jurisdictions.id, d.jurisdictionId))
@@ -772,7 +773,7 @@ function publicDisputeFeedCtes(
         d.reviewer_notes,
         j.id AS jurisdiction_id,
         j.slug AS country_slug,
-        j.name AS country_name,
+        ${readerNameOf("j")} AS country_name,
         a.source_id AS a_source_id,
         a.fact_value AS a_fact_value,
         a.fact_value_numeric AS a_fact_value_numeric,

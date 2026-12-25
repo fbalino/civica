@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { GOVERNANCE_EVIDENCE_RELEASE_ID, GOVERNANCE_EVIDENCE_YEAR } from "@/lib/ci/governance-evidence";
 import { evidenceValue, type EvidenceValue } from "@/lib/governance-evidence/measures";
 import { db } from "./index";
+import { readerNameColumn } from "./reader-name";
 import { ciResearchPanelRows, jurisdictions } from "./schema";
 
 /**
@@ -14,7 +15,7 @@ export async function getGovernanceEvidenceWorld(): Promise<Record<string, Evide
   const rows = await db
     .select({
       slug: jurisdictions.slug,
-      name: jurisdictions.name,
+      name: readerNameColumn,
       sourceId: ciResearchPanelRows.sourceId,
       indicatorId: ciResearchPanelRows.indicatorId,
       value: ciResearchPanelRows.value,
@@ -30,7 +31,7 @@ export async function getGovernanceEvidenceWorld(): Promise<Record<string, Evide
         eq(jurisdictions.type, "sovereign_state"),
       ),
     )
-    .orderBy(asc(jurisdictions.name));
+    .orderBy(asc(readerNameColumn));
   const world: Record<string, EvidenceValue[]> = {};
   for (const row of rows) {
     const value = evidenceValue(row, row);

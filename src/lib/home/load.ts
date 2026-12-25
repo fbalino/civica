@@ -12,7 +12,6 @@ import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { nextVotes, type NextVote, type YearVote } from "@/lib/elections/next-votes";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { buildFactSourcePanel } from "@/lib/factbook/reconcile/fact-panel-model";
-import { readerName } from "@/lib/jurisdictions/reader-names";
 import { readFactbookSeats } from "@/lib/leaders/factbook-fields";
 import { getWorldLeadersDirectory } from "@/lib/leaders/query";
 import { governmentStarts, newInOffice, officeRecords, topOffices, type GovernmentStarts, type NewInOffice, type OfficeRecord, type TopOffice } from "./officeholders";
@@ -101,13 +100,13 @@ export async function loadHome(today: string): Promise<HomeData> {
   const states = jurisdictions.flatMap(({ id, slug, iso3, name }): HomeState[] => {
     if (!iso3) return [];
     const values = layerData.values[iso3.toLowerCase()];
-    return [{ id, slug, iso3, name: readerName(slug, name), regime: values?.regimeType ?? null, income: values?.incomeGroup ?? null }];
+    return [{ id, slug, iso3, name, regime: values?.regimeType ?? null, income: values?.incomeGroup ?? null }];
   });
   const byId = new Map(states.map((state) => [state.id, state]));
   const bySlug = new Map(states.map((state) => [state.slug, state]));
 
   const votes = nextVotes(states, await getElectionOutlooks({ rows: elections, today }), today);
-  const leaders = officeRecords(leaderRows.map((row) => ({ ...row, jurisdictionName: readerName(row.jurisdictionSlug, row.jurisdictionName) })), factbookTexts);
+  const leaders = officeRecords(leaderRows, factbookTexts, today);
   const until = Number(today.slice(0, 4)) + 1;
 
   const exampleCountry = bySlug.get(EXAMPLE.slug);

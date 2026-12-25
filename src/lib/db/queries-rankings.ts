@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { readerNameOf } from "./reader-name";
 import { db } from "./index";
 import { resultRows, toIso } from "./rows";
 
@@ -81,7 +82,7 @@ export async function getRankingsMatrix(): Promise<RankingCountryRow[]> {
     SELECT
       j.id            AS jurisdiction_id,
       j.slug,
-      j.name,
+      ${readerNameOf("j")} AS name,
       j.iso2,
       cf.fact_key,
       cf.fact_value_numeric,
