@@ -18,6 +18,8 @@ export function formatGovernmentType(raw: string | null | undefined): string {
   if (!raw) return "";
   return stripHtml(raw)
     .replace(/_/g, " ")
+    // The stored key drops the hyphen that belongs to the word.
+    .replace(/\bsemi presidential\b/gi, "semi-presidential")
     .replace(/\b\w/g, (c) => c.toUpperCase())
     .trim();
 }
