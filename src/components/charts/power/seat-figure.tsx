@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { Legend, type ChartMark, type ChartTable, type LegendItem } from "@/components/charts";
-import { CHART_CONTEXT, formatChartValue, LAYOUTS, needsEdge, type Layout } from "@/lib/charts";
-import { chamberColors, readChamber, seatShare, type Bloc, type Chamber, type ChamberReading } from "./chamber";
+import { CHART_CONTEXT, CHART_NEUTRAL, formatChartValue, LAYOUTS, needsEdge, type Layout } from "@/lib/charts";
+import { chamberColors, isFilled, readChamber, seatShare, smallParties, type Bloc, type Chamber, type ChamberReading } from "./chamber";
 
 const OPEN = "var(--rule-mid)";
 /** Stands for every seat of a chamber whose parties cannot be shown. */
@@ -25,8 +25,11 @@ export function drawnBlocs({ blocs, problem, total }: ChamberReading): DrawnBloc
 
 export interface SeatFigure {
   readings: ChamberReading[];
-  /** Undefined for a seat no party holds: it is drawn open. */
-  colorOf(bloc: Pick<Bloc, "id" | "kind">): string | undefined;
+  /**
+   * Undefined for a seat nobody holds or no party is reported for: it is drawn
+   * open. In a chamber, the parties its list counts together share the neutral.
+   */
+  colorOf(bloc: Pick<Bloc, "id" | "kind">, reading?: ChamberReading): string | undefined;
   marks: ChartMark[];
   table: ChartTable;
   /** Why a chamber shows no parties, to stand under the drawing. */
@@ -37,12 +40,13 @@ export interface SeatFigure {
 export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
   const readings = chambers.map(readChamber);
   const colors = chamberColors(chambers);
-  const colorOf: SeatFigure["colorOf"] = ({ id, kind }) =>
-    kind === "unattributed" ? undefined : kind === "remainder" ? CHART_CONTEXT : colors(id);
+  const small = new Map(readings.map((reading) => [reading.id, smallParties(reading)]));
+  const colorOf: SeatFigure["colorOf"] = (bloc, reading) =>
+    !isFilled(bloc) ? undefined : bloc.kind === "remainder" ? CHART_CONTEXT : reading && small.get(reading.id)?.has(bloc.id) ? CHART_NEUTRAL : colors(bloc.id);
 
   const all = readings.map((reading) => ({ reading, seats: new Map(drawnBlocs(reading).map((bloc) => [bloc.id, bloc])) }));
   const blocs = [...new Map(all.flatMap(({ seats }) => [...seats]).map(([id, bloc]) => [id, bloc])).values()];
-  const last = (bloc: Bloc) => Number(bloc.kind !== "party") + Number(bloc.kind === "unattributed");
+  const last = (bloc: Bloc) => Number(bloc.kind !== "party") + Number(!isFilled(bloc));
   blocs.sort((a, b) => last(a) - last(b));
 
   const single = readings.length === 1;
@@ -89,14 +93,18 @@ export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
   };
 }
 
-/** Parties that share the context color are counted together; the table names them all. */
-function listed(reading: ChamberReading, colorOf: SeatFigure["colorOf"]): Pick<Bloc, "id" | "name" | "short" | "kind" | "seats">[] {
+/** The smallest parties are counted together; the table names them all. */
+function listed(reading: ChamberReading): Pick<Bloc, "id" | "name" | "short" | "kind" | "seats">[] {
   const blocs = drawnBlocs(reading);
-  const parties = blocs.filter(({ kind }) => kind === "party");
-  const small = parties.filter((bloc) => colorOf(bloc) === CHART_CONTEXT);
-  const together = { ...small[0], short: undefined, id: "smaller-parties", name: `${small.length} smaller parties`, seats: small.reduce((sum, { seats }) => sum + seats, 0) };
-  return [...parties.filter((bloc) => !small.includes(bloc)), ...(small.length > 1 ? [together] : small), ...blocs.filter(({ kind }) => kind !== "party")];
+  const small = smallParties(reading);
+  const apart = blocs.filter(({ id }) => !small.has(id));
+  if (small.size === 0) return apart;
+  const together = { id: SMALLER_ID, name: `${small.size} smaller parties`, short: undefined, kind: "party" as const, seats: blocs.reduce((sum, { id, seats }) => sum + (small.has(id) ? seats : 0), 0) };
+  return [...apart.filter(({ kind }) => kind === "party"), together, ...apart.filter(({ kind }) => kind !== "party")];
 }
+
+const SMALLER_ID = "smaller-parties";
+const markOf = (bloc: Pick<Bloc, "id" | "kind">, reading: ChamberReading, colorOf: SeatFigure["colorOf"]) => (bloc.id === SMALLER_ID ? CHART_NEUTRAL : colorOf(bloc, reading));
 
 /**
  * Every party of a chamber on a line of its own: its mark, its seats, and its share. The key and the figures in one.
@@ -105,12 +113,12 @@ function listed(reading: ChamberReading, colorOf: SeatFigure["colorOf"]): Pick<B
 export function SeatList({ reading, colorOf, top = Infinity }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"]; top?: number }) {
   // A chamber without parties has said so already, under its drawing.
   if (reading.problem) return null;
-  const lines = listed(reading, colorOf);
+  const lines = listed(reading);
   const later = lines.length > top + 1 ? lines.slice(top) : [];
   return (
     <ul className="seat-list">
       {lines.map((bloc) => {
-        const color = colorOf(bloc);
+        const color = markOf(bloc, reading, colorOf);
         return (
           <li key={bloc.id} data-mark={bloc.id} data-later={later.includes(bloc) ? "" : undefined}>
             <span className="chart-key" data-shape={color ? "dot" : "ring"} data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color ?? OPEN } as CSSProperties} aria-hidden="true" />
@@ -138,8 +146,8 @@ export function SeatList({ reading, colorOf, top = Infinity }: { reading: Chambe
  */
 export function SeatLegend({ reading, colorOf, printed }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"]; printed(id: string): readonly Layout[] }) {
   const item = (bloc: Pick<Bloc, "id" | "name" | "kind" | "seats">): LegendItem => {
-    const color = colorOf(bloc);
+    const color = markOf(bloc, reading, colorOf);
     return { label: bloc.name, color: color ?? OPEN, shape: color ? "box" : "ring", value: formatChartValue(bloc.seats), layouts: LAYOUTS.filter((layout) => !printed(bloc.id).includes(layout)) };
   };
-  return <Legend items={listed(reading, colorOf).map(item)} />;
+  return <Legend items={listed(reading).map(item)} />;
 }

@@ -3,7 +3,8 @@ import type { Chamber } from "@/components/charts/power/chamber";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
 import { loadAtlasLayerData } from "@/lib/atlas/load-atlas-data";
 import type { AtlasLayerData } from "@/lib/atlas/types";
-import { getChamberCompositions } from "@/lib/db/queries-chamber-composition";
+import { getAllChamberCompositions, type LoadedChamberComposition } from "@/lib/db/queries-chamber-composition";
+import { chambersOfLegislature } from "@/lib/country/chambers";
 import { getElectionOutlooks } from "@/lib/db/queries-election-outlook";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import { getFactbookGovernmentTexts } from "@/lib/db/queries-factbook-government";
@@ -14,6 +15,7 @@ import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { buildFactSourcePanel } from "@/lib/factbook/reconcile/fact-panel-model";
 import { readFactbookSeats } from "@/lib/leaders/factbook-fields";
 import { getWorldLeadersDirectory } from "@/lib/leaders/query";
+import { seatSourceOf, toLegislatureChamber } from "@/lib/legislatures/chamber-view";
 import { governmentStarts, newInOffice, officeRecords, topOffices, type GovernmentStarts, type NewInOffice, type OfficeRecord, type TopOffice } from "./officeholders";
 
 /** One country from each of V-Dem's four classes, on four continents. */
@@ -35,9 +37,9 @@ export interface CountryBrief {
   country: HomeState;
   offices: TopOffice[];
   /**
-   * The only chamber, or the lower one. `source` is null when the record does
-   * not say where its seats come from: then only the Factbook's own count can
-   * be shown, where it has one.
+   * The only chamber, or the lower one. `source` is null when the record names
+   * nobody for its seats by party: then they are not shown, and the number of
+   * seats is the Factbook's own, where it has one.
    */
   chamber: { reading: Chamber; source: { id: string; retrievedAt: string | null } | null; factbook: ReturnType<typeof readFactbookSeats> } | null;
   nextVote: NextVote<HomeState> | null;
@@ -59,31 +61,18 @@ export interface HomeData {
   termsReadAt: string | null;
 }
 
-async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], nextVote: NextVote<HomeState> | null, factbookSeats: string | null): Promise<CountryBrief> {
-  const [bodies, compositions] = await Promise.all([getLegislativeBodies(country.id), getChamberCompositions(country.id)]);
+async function briefOf(country: HomeState, leaders: readonly OfficeRecord[], nextVote: NextVote<HomeState> | null, factbookSeats: string | null, compositions: ReadonlyMap<string, LoadedChamberComposition>): Promise<CountryBrief> {
+  const bodies = await getLegislativeBodies(country.id);
   const body = bodies.find(({ chamberType }) => chamberType === "lower") ?? (bodies.length === 1 ? bodies[0] : undefined);
-  const composition = body && compositions.get(body.id);
+  const chamber = body && toLegislatureChamber(body, compositions.get(body.id), "lower");
+  const source = chamber && seatSourceOf(chamber);
+  // The country page's own reading of the same rows.
+  const [reading] = chamber ? chambersOfLegislature({ lower: chamber, upper: null }) : [];
   return {
     country,
     offices: topOffices(leaders, country.id),
     nextVote,
-    chamber:
-      body && composition && composition.totalSeats > 0
-        ? {
-            reading: {
-              id: body.id,
-              name: body.name,
-              total: composition.totalSeats,
-              parties: composition.parties.map(({ id, partyName, seatCount }) => ({ id, name: partyName, seats: seatCount, remainder: /^others?\b/i.test(partyName) })),
-              withheld: composition.status === "withheld" ? composition.reason : composition.status === "not_recorded" ? "Civica holds no party count for this chamber." : undefined,
-            },
-            source:
-              composition.status !== "not_recorded" && composition.sourceRow?.sourceId
-                ? { id: composition.sourceRow.sourceId, retrievedAt: composition.sourceRow.sourceRetrievedAt?.toISOString() ?? null }
-                : null,
-            factbook: readFactbookSeats(factbookSeats),
-          }
-        : null,
+    chamber: reading ? { reading, source: source ? { id: source.id, retrievedAt: source.retrievedAt } : null, factbook: readFactbookSeats(factbookSeats) } : null,
   };
 }
 
@@ -105,7 +94,10 @@ export async function loadHome(today: string): Promise<HomeData> {
   const byId = new Map(states.map((state) => [state.id, state]));
   const bySlug = new Map(states.map((state) => [state.slug, state]));
 
-  const votes = nextVotes(states, await getElectionOutlooks({ rows: elections, today }), today);
+  const outlooks = await getElectionOutlooks({ rows: elections, today });
+  const votes = nextVotes(states, outlooks, today);
+  const briefly = BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []);
+  const compositions = await getAllChamberCompositions({ ids: briefly.map(({ id }) => id), elections, outlooks });
   const leaders = officeRecords(leaderRows, factbookTexts, today);
   const until = Number(today.slice(0, 4)) + 1;
 
@@ -117,7 +109,7 @@ export async function loadHome(today: string): Promise<HomeData> {
     states,
     layers: layerData.sources,
     example: exampleCountry && panel && panel.rows.length > 1 ? { country: exampleCountry, panel } : null,
-    briefs: await Promise.all(BRIEF_COUNTRIES.flatMap((slug) => bySlug.get(slug) ?? []).map((country) => briefOf(country, leaders, votes.next.get(country.id) ?? null, factbookTexts.get(country.id)?.seats ?? null))),
+    briefs: await Promise.all(briefly.map((country) => briefOf(country, leaders, votes.next.get(country.id) ?? null, factbookTexts.get(country.id)?.seats ?? null, compositions))),
     governments: governmentStarts(leaders),
     newInOffice: newInOffice(leaders, { today, count: 8 }).map((entry) => ({ ...entry, regime: byId.get(entry.country.id)?.regime ?? null })),
     leadersReadAt: leaderRows.map(({ sourceRetrievedAt }) => sourceRetrievedAt).sort().at(-1)?.slice(0, 10) ?? today,

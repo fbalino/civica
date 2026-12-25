@@ -38,10 +38,11 @@ export default async function ElectionsPage() {
   const today = calendarDate(new Date());
   const elections = await readOrCredentialFreeFallback(
     async () => {
-      const [rows, compositions] = await Promise.all([getQualifiedElections(), getAllChamberCompositions()]);
+      const rows = await getQualifiedElections();
+      const outlooks = await getElectionOutlooks({ rows, today });
+      const compositions = await getAllChamberCompositions({ elections: rows, outlooks });
       const seated = new Set([...compositions].flatMap(([id, { status, sourceRow }]) => (status === "reported" && sourceRow?.sourceId ? [id] : [])));
-      const outlooks = [...(await getElectionOutlooks({ rows, today })).values()];
-      return stripUndefined(buildElectionsPageModel(rows, { outlooks, today, seated }));
+      return stripUndefined(buildElectionsPageModel(rows, { outlooks: [...outlooks.values()], today, seated }));
     },
     () => null,
   );

@@ -19,6 +19,7 @@ import { atlasLayerEdition, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
 import { insideSentence } from "@/lib/text/votes";
+import { whoControls } from "@/lib/country/chamber-answer";
 import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
@@ -346,24 +347,19 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
   }));
   if (offices.length === 0) facts.push({ label: "Head of state and government", value: null, detail: "Not on record", wide: true });
 
-  if (chamber && !chamber.source) {
-    const { factbook, reading } = chamber;
-    facts.push(
-      factbook
-        ? { label: reading.name, value: `${formatChartValue(factbook.total)} seats`, detail: <>{factbook.how ? `${factbook.how}. ` : null}No party count on record{marks.seats}</> }
-        : { label: reading.name, value: null, detail: "No seat count on record" },
-    );
-  } else if (chamber) {
-    const { reading } = chamber;
+  if (chamber) {
+    const { factbook, reading, source } = chamber;
     const { blocs, held, problem, total } = readChamber(reading);
-    const [first] = blocs;
+    const { answer, remarks } = whoControls([reading]);
+    const name = reading.name.replace(/^German /, "");
     facts.push(
       problem || held === null
-        ? { label: reading.name, value: `${formatChartValue(total)} seats`, detail: <>{problem ?? "The record names no party."}{marks.seats}</> }
+        ? // Nobody signs these seats, so their number is the Factbook's.
+          { label: reading.name, value: `${formatChartValue(source ? total : (factbook?.total ?? total))} seats`, detail: <>{!source && factbook?.how ? `${factbook.how}. ` : null}{problem ?? "The record names no party."}{marks.seats}</> }
         : {
-            label: `Largest in the ${reading.name.replace(/^German /, "")}`,
-            value: first.name,
-            detail: <>{formatChartValue(held)} of {formatChartValue(total)} seats{marks.seats}</>,
+            label: reading.won ? `The last vote for the ${name}` : `Largest in the ${name}`,
+            value: blocs[0].name,
+            detail: <>{reading.won ? `${answer!.headline}. ${answer!.detail}` : [`${formatChartValue(held)} of ${formatChartValue(total)} seats`, remarks].filter(Boolean).join(". ")}{marks.seats}</>,
             figure: <SeatStrip chamber={reading} />,
           },
     );

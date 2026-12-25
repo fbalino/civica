@@ -105,10 +105,10 @@ function legislatureAnswer({ chambers, legislature, seatSources, allAppointed, s
     return seatsInWords ? { question, answer: null, absence: partyList ? "Seats by party are in the Almanac" : "Party seats not on record", detail: <>{seatsInWords}{list}<SourceMark notes={cite("cia")} /></> } : { question, answer: null, absence: "No legislature on record" };
   }
   const colorOf = chamberColors(chambers);
-  const { answer, shown, why } = whoControls(chambers);
+  const { answer, shown, why, remarks } = whoControls(chambers);
   if (!answer) return { question, answer: null, absence: "Party seats not shown", detail: <>{why}<SourceMark notes={cite(...seatSources)} />{list}</> };
   const idOf = (party: string) => shown.flatMap(({ parties }) => parties).find(({ name }) => name === party)?.id;
-  const partial = shown.length < chambers.length;
+  const partial = shown.length < chambers.length || answer.past;
   return {
     question,
     answer: answer.headline,
@@ -118,7 +118,7 @@ function legislatureAnswer({ chambers, legislature, seatSources, allAppointed, s
           {answer.seats.map(({ id, name, party, held, total, open }) => <SeatMeter key={id} name={answer.split ? party : name} held={held} total={total} open={open} color={colorOf(idOf(party) ?? party)} />)}
         </>
       ) : undefined,
-    detail: <>{[answer.detail, why].filter(Boolean).join(" ")}<SourceMark notes={cite(...seatSources, "majority")} />{partial ? list : null}</>,
+    detail: <>{answer.detail}{remarks ? <> {remarks}{shown.some(({ vacant }) => vacant) ? <SourceMark notes={cite("cia")} /> : null}</> : null}{why ? ` ${why}` : null}<SourceMark notes={cite(...seatSources, "majority")} />{partial ? list : null}</>,
   };
 }
 

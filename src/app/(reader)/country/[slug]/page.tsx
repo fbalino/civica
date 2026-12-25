@@ -38,6 +38,7 @@ import { calendarDate } from "@/lib/elections/date-status";
 import { isCabinetRosterStale } from "@/lib/factbook/cabinet-roster";
 import { getCabinetRosterProvenance } from "@/lib/factbook/cabinet-roster-provenance";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
+import { seatSourceOf, seatVoteOf } from "@/lib/legislatures/chamber-view";
 import {
   FACTBOOK_RECONCILIATION_META,
   getCanonicalFactsForJurisdiction,
@@ -160,7 +161,10 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   const legislature = atlasSurfaceQueryValue(legislatureResult) ?? null;
   const chambers = chambersOfLegislature(legislature);
   const factbookChambers = chambersOf(government);
-  const publishers = [legislature?.lower, legislature?.upper].map((chamber) => chamber?.source?.id);
+  const recorded = [legislature?.lower, legislature?.upper].filter((chamber) => chamber != null);
+  const publishers = recorded.map((chamber) => seatSourceOf(chamber)?.id);
+  // Two chambers often come from two votes, and a note that dates one of them would misdate the other.
+  const seatVotes = [...new Set(recorded.flatMap((chamber) => seatVoteOf(chamber)?.slice(0, 7) ?? []))].map(writtenDate);
   const seatSources = (["ipu", "wikidata"] as const).filter((key) => publishers.includes(NOTE_SOURCES[key]));
   const allAppointed = factbookChambers.length > 0 && factbookChambers.every(({ filled }) => filled === "by appointment");
   const legislatureName = lineOf(government, "Legislative branch", "legislature name");
@@ -175,14 +179,13 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
 
   const dates = new Map(withCountrySourceDates(allSources, sourceDates).map((source) => [source.id, source.lastSyncAt?.toISOString().slice(0, 10) ?? null]));
   const spans = Object.fromEntries(series.map(({ key, values }) => [key, `Values from ${values[0].year} to ${values.at(-1)!.year}`]));
-  const seatVote = elections.held.find(({ office, source }) => office === "lower" && source === NOTE_SOURCES.ipu);
   const shownRows = RECORD_FACT_KEYS.flatMap((key) => facts[key]?.canonical ?? []);
   const figures = [...new Set(shownRows.map(({ sourceId }) => sourceId))].map((sourceId) => ({
     sourceId,
     // One publisher can stand behind several figures, each from an edition of its own.
     edition: [...new Set(shownRows.filter((row) => row.sourceId === sourceId).flatMap((row) => editionWords(row.upstreamVintageLabel) ?? []))].join("; ") || null,
   }));
-  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, rosterDate, spans, lastVote: seatSources.includes("ipu") && seatVote ? writtenDate(seatVote.date.slice(0, 7)) : null, figures });
+  const notes = countryNotes({ readOn: (source) => dates.get(source) ?? null, rosterDate, spans, seatVotes, figures });
   const { cite } = notes;
 
   const gallery = getCountryGallery({ iso3: jurisdiction.iso3, slug: jurisdiction.slug });

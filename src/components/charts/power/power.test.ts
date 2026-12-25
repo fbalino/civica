@@ -7,6 +7,7 @@ import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ElectionRounds, ElectoralSystemComparison, ElectoralSystemDiagram, GovernmentMap, SeatBar, SeatBarCell, SeatChart, type Chamber } from ".";
+import { SeatStrip } from "../inline";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
 const text = { title: "The finding", description: "How to read it.", source: "Source: the publisher." };
@@ -254,9 +255,41 @@ test("nobody is measured against a majority the record cannot settle", () => {
   assert.doesNotMatch(label(open), /4 held/);
   assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [open] })), /seat-bracket/);
   assert.match(label({ ...open, parties: [...open.parties, { id: "b", name: "Rest", seats: 5 }] }), /6 for a majority/);
-  // The caller knows that the blocs are not parties.
-  const delegations = { id: "d", name: "Council", total: 10, unsigned: true, parties: [{ id: "a", name: "North", seats: 7 }, { id: "b", name: "South", seats: 3 }] };
-  assert.match(label(delegations), /6 for a majority/);
+});
+
+test("the seats of a vote are drawn as won: as many as were voted on, with the date and no majority", () => {
+  // An invented upper house of 248, where 125 seats were up.
+  const councillors: Chamber = { id: "u", name: "House of Councillors", total: 248, won: { votedOn: "2025-07-20", covers: "part", newer: null }, parties: [{ id: "a", name: "Party A", seats: 70 }, { id: "b", name: "Party B", seats: 55 }] };
+  const html = render(h(SeatChart, { ...text, chambers: [councillors] }));
+  assert.equal(seatsOf(html, "a") + seatsOf(html, "b"), 125);
+  assert.match(words(html), /House of Councillors, seats voted on in July 2025 125 seats/);
+  assert.doesNotMatch(html, /seat-majority|seat-bracket|for a majority|No party reported|248/);
+  const strip = render(h(SeatStrip, { chamber: councillors }));
+  assert.doesNotMatch(strip, /make a majority|seat-meter__line/);
+  assert.match(strip, /seats voted on in July 2025, 125 seats/);
+});
+
+test("vacant seats are drawn open under their own name, and leave the majority measured on all the seats", () => {
+  const html = render(h(SeatChart, { ...text, chambers: [{ id: "h", name: "House", total: 80, vacant: { seats: null, words: "24 seats stay empty", majority: null }, parties: [{ id: "a", name: "Party A", seats: 17 }, { id: "b", name: "Party B", seats: 39 }] }] }));
+  assert.match(tableOf(html), /Vacant 24 30\.0%/);
+  assert.equal(seatsOf(html, "vacant"), 24);
+  assert.match(html, /39 held, 41 needed/);
+  assert.doesNotMatch(html, /No party reported/);
+});
+
+test("only seats decide which parties are counted together, whatever color they got", () => {
+  // The lower house spends the eight colors, so the largest groups of the upper one get none.
+  const lower: Chamber = { id: "l", name: "Lower", total: 80, parties: Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `Party ${i}`, seats: 10 })) };
+  const upper: Chamber = { id: "u", name: "Upper", total: 71, parties: [["p0", 30], ["x", 22], ["y", 8], ["p1", 3], ["p2", 1], ["z", 1], ["w", 1], ["v", 1], ["p3", 2], ["p4", 2]].map(([id, seats]) => ({ id: String(id), name: `Party ${id}`, seats: Number(seats) })) };
+  const html = render(h(SeatChart, { ...text, chambers: [lower, upper] }));
+  const list = words(html.match(/<ul class="seat-list">.*?<\/ul>/g)?.[1] ?? "");
+  assert.match(list, /Party x 22/);
+  assert.match(list, /Party y 8/);
+  // Parties with as many seats stand together: all four with one seat, though one of them has a color.
+  assert.match(list, /4 smaller parties 4/);
+  assert.doesNotMatch(list, /Party p2|Party z/);
+  const named = [...list.matchAll(/Party \w+ (\d+)/g)].map(([, seats]) => Number(seats));
+  assert.ok(Math.min(...named) > 1, "nobody in the group has more seats than somebody named");
 });
 
 test("a bar in a list names every party, folds the smaller ones, and claims no majority", () => {
@@ -289,4 +322,14 @@ test("a seat bar names who holds the seats when told, and keeps a count beside a
   // The majority line stands over the middle block. Its count starts where the block does, so a phone prints it too.
   const label = html.match(/<[^>]*class="[^"]*chart-label[^"]*"[^>]*>(?:(?!chart-label)[^])*?159/)?.[0] ?? "";
   assert.match(label, /left:\s*31\.\d+%|--x:\s*31\.\d+/);
+});
+
+test("no two parties named in one chamber share a color while its slots last", () => {
+  const lower: Chamber = { id: "l", name: "Lower", total: 460, parties: [["a", 315], ["b", 49], ["c", 36], ["d", 28], ["e", 15], ["f", 11], ["g", 4], ["h", 1], ["i", 1]].map(([id, seats]) => ({ id: String(id), name: `Party ${id}`, seats: Number(seats) })) };
+  const upper: Chamber = { id: "u", name: "Upper", total: 117, parties: [["a", 39], ["x", 22], ["d", 17], ["e", 14], ["y", 8], ["c", 7], ["g", 3], ["z", 3], ["w", 2], ["f", 1], ["v", 1]].map(([id, seats]) => ({ id: String(id), name: `Party ${id}`, seats: Number(seats) })) };
+  const html = render(h(SeatChart, { ...text, chambers: [lower, upper] }));
+  const keys = (html.match(/<ul class="seat-list">.*?<\/ul>/g) ?? []).map((list) => [...list.matchAll(/--chart-mark:\s*([^;"]+)/g)].map(([, color]) => color));
+  assert.deepEqual(keys.map((colors) => [colors.length, new Set(colors).size]), [[8, 8], [9, 9]]);
+  // A party keeps its color from one chamber to the other.
+  assert.equal(keys[0][0], keys[1][0]);
 });

@@ -5,6 +5,7 @@ import {
   type RecordedCoalitionStatus,
 } from "@/lib/legislatures/composition";
 import { db } from "./index";
+import { wonName } from "@/components/charts/power/chamber";
 import { getAllChamberCompositions } from "./queries-chamber-composition";
 import { readerNameColumn } from "./reader-name";
 import {
@@ -377,7 +378,10 @@ export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
       slug: body.slug,
       region: body.region,
     };
-    if (composition.status === "withheld") {
+    // A whole chamber as its last vote left it stands with its date, never as seats held.
+    // The result of a part of a chamber is no composition: it stays out, with the reason.
+    const last = composition.status === "withheld" && composition.last?.covers !== "part" ? composition.last : null;
+    if (composition.status === "withheld" && !last) {
       withheldChambers.push({
         id: body.id,
         country,
@@ -387,12 +391,9 @@ export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
       });
       continue;
     }
-    if (composition.status !== "reported") continue;
-    const shareBase = seatShareBase(
-      composition.totalSeats,
-      composition.reportedSeats,
-    );
-    for (const row of composition.parties) {
+    if (composition.status !== "reported" && !last) continue;
+    const shareBase = seatShareBase(composition.totalSeats, last?.seats ?? (composition.status === "reported" ? composition.reportedSeats : 0));
+    for (const row of last ? last.parties : composition.parties) {
       parties.push({
         id: row.id,
         partyId: row.partyId,
@@ -403,7 +404,7 @@ export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
         coalitionStatus: recordedCoalitionStatus(row.isRulingCoalition),
         country,
         chamberId: body.id,
-        chamber: body.chamber,
+        chamber: last ? wonName(body.chamber, last) : body.chamber,
         chamberType: body.chamberType,
         position: positions.get(row.id) ?? null,
         // Never fabricate seat provenance: a chamber with no complete source

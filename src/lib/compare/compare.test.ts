@@ -55,7 +55,19 @@ test("a party keeps one color in both chambers of its country, and no recorded c
   const chambers = seatChambers([chamber("house", 10, [["Red", 6], ["Blue", 4]]), chamber("senate", 5, [["Blue", 3], ["Red", 2]])]);
   const colors = (id: string) => Object.fromEntries(chambers.get(id)!.parties.map(({ name, color }) => [name, color]));
   assert.deepEqual(colors("house"), colors("senate"));
-  assert.deepEqual(colors("house"), { Red: "var(--party-1)", Blue: "var(--party-2)" });
+  // Equal shares of their best chamber: the names decide.
+  assert.deepEqual(colors("house"), { Blue: "var(--party-1)", Red: "var(--party-2)" });
+});
+
+test("a large group of a small chamber keeps a color, and no named party shares one with the leftovers", () => {
+  const house = chamber("house", 600, [["A", 200], ["B", 130], ["C", 80], ["D", 60], ["E", 50], ["F", 40], ["G", 20], ["H", 12], ["I", 8]]);
+  const council = chamber("council", 69, [["Green-led states", 13], ["Others", 6]]);
+  const colors = new Map([...seatChambers([house, council]).values()].flatMap(({ parties }) => parties.map(({ name, color, remainder }) => [name, remainder ? "leftovers" : color])));
+  assert.match(colors.get("Green-led states")!, /^var\(--party-\d\)$/);
+  assert.equal(colors.get("Others"), "leftovers");
+  // Within one chart no two parties share a color until its slots run out: H may take the council's, I has none left.
+  assert.equal(colors.get("H"), colors.get("Green-led states"));
+  assert.equal(colors.get("I"), "var(--mark)");
 });
 
 test("a chamber without a size is left out instead of drawn at zero", () => {
@@ -73,9 +85,7 @@ test("who leads a chamber is said only as far as the record goes", () => {
 });
 
 test("delegations, appointees and leftovers are never called a party that leads or wins", () => {
-  // Rows without a source hold more than parties, and nothing stored tells which.
-  assert.equal(finding(chamber("council", 69, [["CDU/CSU-led states", 32], ["SPD-led states", 37]], null, null)), "SPD-led states: 37 of 69 seats");
-  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]], null, null)), "150 of 151 seats are appointed");
+  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]])), "150 of 151 seats are appointed");
   // A source's own leftover is the largest row, and still nobody's.
   assert.equal(finding(chamber("h", 329, [["Others", 99], ["Front", 46], ["Law", 184]])), "Law has a majority");
   assert.equal(finding(chamber("h", 329, [["Others", 200], ["Front", 80], ["Law", 49]])), "Front leads, 85 short of a majority");

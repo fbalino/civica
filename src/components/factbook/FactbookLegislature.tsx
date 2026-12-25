@@ -16,7 +16,7 @@ import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { inSentence } from "@/lib/text/place-in-sentence";
-import { ChamberSource } from "./ChamberSource";
+import { ChamberSource, hasSeatRecord } from "./ChamberSource";
 
 export interface FactbookLegislatureProps {
   jurisdictionId: string;
@@ -53,11 +53,11 @@ export async function FactbookLegislature({
   const drawn = chambersOfLegislature(data);
   // A council whose members are all appointed is won by nobody and elected by nobody.
   const appointed = drawn.length > 0 && drawn.every(({ noMajority }) => noMajority);
-  const recorded = chambers.filter(({ parties, withheldReason }) => parties.length > 0 || withheldReason !== null);
+  const recorded = chambers.filter(hasSeatRecord);
   // The country page's own answer, on the same seats.
-  const { answer, why } = whoControls(drawn);
+  const { answer, why, remarks } = whoControls(drawn);
   const hasParties = drawn.some((chamber) => readChamber(chamber).held !== null);
-  const governing = chambers.filter(({ source }) => source !== null).flatMap((chamber) =>
+  const governing = chambers.flatMap((chamber) =>
     chamber.parties.filter(({ id }) => chamber.governingPartyIds.includes(id)).map(({ name }) => name),
   );
   const facts = context?.keyFacts;
@@ -66,7 +66,7 @@ export async function FactbookLegislature({
   const of = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(", ") || undefined;
 
   const rows: DefinitionRow[] = [];
-  if (appointed) rows.push({ term: "Members", value: "Appointed", note: "as the record of the seats groups them" });
+  if (appointed) rows.push({ term: "Members", value: "Appointed", note: "by the CIA World Factbook" });
   // Two chambers can be elected by different systems, so say which one.
   if (facts?.electoralSystem) {
     rows.push({ term: "Electoral system", value: <>{facts.electoralSystem} {dot(context?.systemEvidence)}</>, note: of(facts.electionChamber, facts.lastElectionYear && `as of ${facts.lastElectionYear}`) });
@@ -76,7 +76,7 @@ export async function FactbookLegislature({
   }
   const dated = ([first]: readonly ElectionLine[]) => <>{whenInWords(first)} {dot(first.source ? { sourceId: first.source, retrievedAt: first.retrievedAt } : null)}</>;
   for (const day of votingDays(facts?.passedElections ?? [])) {
-    rows.push({ term: "Election dated", value: dated(day), note: `${votesInWords(day)}. ${passedElectionNote(chambers.some((c) => c.parties.length > 0))}` });
+    rows.push({ term: "Election dated", value: dated(day), note: `${votesInWords(day)}. ${passedElectionNote(chambers.some((c) => c.parties.length > 0 || c.last))}` });
   }
   if (facts && facts.nextElections.length > 0) {
     rows.push({ term: "Next election of the legislature", value: dated(facts.nextElections), note: [`${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}`, monthOnly(facts.nextElections)].filter(Boolean).join("; ") });
@@ -103,10 +103,10 @@ export async function FactbookLegislature({
       {isDrawable(drawn) ? (
         <SeatChart
           beside
-          title={answer ? answer.headline : `${formatPublicNumber(drawn.reduce((sum, { total }) => sum + total, 0))} seats in ${drawn.length === 1 ? "one chamber" : "two chambers"}`}
+          title={answer ? answer.headline : appointed ? "All members are appointed" : `${formatPublicNumber(drawn.reduce((sum, { total }) => sum + total, 0))} seats in ${drawn.length === 1 ? "one chamber" : "two chambers"}`}
           description={
             <>
-              {answer || why ? <p>{[answer?.detail, why].filter(Boolean).join(" ")}</p> : null}
+              {answer || why ? <p>{[answer?.detail, remarks, why].filter(Boolean).join(" ")}</p> : null}
               <p>One dot is one seat{drawn.length > 1 ? ", at the same size in both chambers" : ""}.{hasParties ? " A party without a recorded color takes one of Civica\u2019s." : null}</p>
               {governing.length > 0 ? <p>Recorded as in government: {joinWords([...new Set(governing)])}.</p> : null}
             </>
@@ -114,16 +114,16 @@ export async function FactbookLegislature({
           chambers={drawn}
           source={
             <>
-              {recorded.length === 0 ? <p>No publisher is on record for its parties.</p> : null}
+              {recorded.length === 0 ? <p>No party seats with a publisher are recorded.</p> : null}
               {recorded.map((chamber) => (
                 <ChamberSource key={chamber.id} chamber={chamber} named={chambers.length > 1} />
               ))}
             </>
           }
           notes={
-            hasParties || appointed ? (
+            hasParties ? (
               <p>
-                {appointed ? "Shares are" : "Shares and the seats a majority needs are"} Civica&rsquo;s arithmetic. Seats the source gives to no party stay open. The rows
+                Shares and the seats a majority needs are Civica&rsquo;s arithmetic. Seats the source gives to no party stay open. The rows
                 are not offered as a download until the publisher&rsquo;s <a href="/licensing#rights-manifest">terms</a> are settled.
               </p>
             ) : undefined

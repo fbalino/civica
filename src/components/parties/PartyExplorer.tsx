@@ -223,8 +223,8 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
       look="line"
       summary={
         <>
-          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out because the source&rsquo;s party counts cannot be its current
-          membership
+          {formatPublicNumber(chambers.length)} {chambers.length === 1 ? "chamber is" : "chambers are"} left out: nobody has signed the seats by party, or they cannot be the chamber&rsquo;s
+          members today
         </>
       }
     >

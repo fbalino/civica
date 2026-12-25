@@ -45,8 +45,6 @@ export interface PartyBrowserModel {
     groupRows: number;
     /** Different parties whose position is drawn, and so shown. */
     placedParties: number;
-    /** Chambers whose record names no source for the seats. */
-    chambersWithoutSource: number;
   };
   /** Chambers left out of the rows and of every count, with the reason. */
   withheldChambers: Array<
@@ -136,7 +134,6 @@ export function buildPartyBrowserModel({
       partyRows: parties.length - groupRows,
       groupRows,
       placedParties: drawn,
-      chambersWithoutSource: chambers.values.filter(({ seatsSource }) => seatsSource === null).length,
     },
     withheldChambers: withheldChambers.map((chamber) => ({
       ...chamber,

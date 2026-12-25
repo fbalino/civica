@@ -1,13 +1,14 @@
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import { CALCULATION_NOTES, createSourceNotes, type PublisherSource } from "@/lib/provenance/source-notes";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
+import { joinWords } from "@/lib/charts/words";
 import { writtenDate } from "@/lib/country/dates";
 import { publisherWords } from "@/lib/factbook/reconcile/reader-language";
 
 /** Civica's own arithmetic on this page, each in a sentence. */
 const CALCULATIONS = {
   gap: CALCULATION_NOTES.gap,
-  majority: "Civica took one more than half of a chamber’s seats as a majority and compared it with the seats of the largest party. Shares are seats divided by the size of the chamber.",
+  majority: "Civica took one more than half of a chamber’s seats as a majority and compared it with the seats of the largest party. Shares are seats divided by the size of the chamber, or by the seats of the vote where a result is drawn.",
   margin: "Civica subtracted one printed share of the vote from the other.",
   decade: "Civica compared the last value with the one ten years earlier, both rounded as printed. A change no wider than the publisher’s interval, or under 2% of the scale, is not counted as one.",
   term: "Civica added the length of a chamber’s term to its last election. Nobody has set this date.",
@@ -47,14 +48,14 @@ export const sourceOfNote = (noteId: string): string => {
 };
 
 /** The numbered notes of one country's page. `readOn` gives the day this country's rows were last read from a source. */
-export function countryNotes({ readOn, rosterDate, spans, lastVote, figures }: {
+export function countryNotes({ readOn, rosterDate, spans, seatVotes, figures }: {
   readOn: (sourceId: string) => string | null;
   /** The day printed on the cabinet roster. */
   rosterDate: string | null;
   /** First and last year held of each series. */
   spans: Readonly<Partial<Record<PublisherKey, string>>>;
-  /** The month of the vote behind the seats, where one source has both. */
-  lastVote: string | null;
+  /** The months of the votes behind the seats, the lower chamber's first. */
+  seatVotes: readonly string[];
   /** The publishers of the figures at the top of the page, and the edition each came from. */
   figures: readonly { sourceId: string; edition: string | null }[];
 }) {
@@ -64,7 +65,7 @@ export function countryNotes({ readOn, rosterDate, spans, lastVote, figures }: {
     cia: { ...of("cia", { name: "CIA World Factbook, January 2026", edition: "Archived edition of January 2026", url: "https://github.com/factbook/factbook.json" }), retrievedAt: CIA_FACTBOOK_RETRIEVED_AT },
     wikidata: of("wikidata", { name: wikidataRead ? `Wikidata, ${writtenDate(wikidataRead)}` : undefined, edition: "The live record", url: "https://www.wikidata.org/" }),
     roster: of("roster", { name: rosterDate ? `CIA World Leaders, ${rosterDate}` : undefined, edition: rosterDate ? `Roster of ${rosterDate}` : undefined, url: "https://www.cia.gov/resources/world-leaders/foreign-governments" }),
-    ipu: of("ipu", { name: lastVote ? `IPU Parline, election of ${lastVote}` : undefined, edition: "Result of each chamber’s last election", url: "https://data.ipu.org/" }),
+    ipu: of("ipu", { name: seatVotes.length > 0 ? `IPU Parline, ${seatVotes.length > 1 ? "elections" : "election"} of ${joinWords(seatVotes)}` : undefined, edition: "Result of each chamber’s last election", url: "https://data.ipu.org/" }),
     idea: of("idea", { name: "International IDEA, Voter Turnout Database", edition: "The live database", url: "https://www.idea.int/data-tools/data/voter-turnout-database" }),
     vdem: of("vdem", { name: "V-Dem, Liberal Democracy Index", url: "https://www.v-dem.net/data/the-v-dem-dataset/" }),
     wgi: of("wgi", { name: "World Bank, Worldwide Governance Indicators", url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators" }),

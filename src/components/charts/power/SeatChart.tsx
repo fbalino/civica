@@ -68,7 +68,7 @@ function ChamberDrawing({ id, reading, plan: { plan, totalInside, narrow, wide }
   const groups = drawnBlocs(reading).map((bloc) => ({
     bloc,
     seats: plan.seats.slice(bloc.from, bloc.from + bloc.seats),
-    color: colorOf(bloc),
+    color: colorOf(bloc, reading),
   }));
   const style = {
     "--seats-wide": plan.width,

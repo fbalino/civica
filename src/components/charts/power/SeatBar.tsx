@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { ChartArrival, ChartFigure, Plot, PlotBar, PlotLabel, type FigureText } from "@/components/charts";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { CHART_CONTEXT, estimateTextWidth, formatChartValue, LAYOUT_WIDTH, LAYOUTS, linearScale, needsEdge } from "@/lib/charts";
-import { chamberColors, majorityLabel, readChamber, type Chamber } from "./chamber";
+import { chamberColors, isFilled, majorityLabel, readChamber, type Chamber } from "./chamber";
 import { drawnBlocs, seatFigure, SeatLegend, type DrawnBloc } from "./seat-figure";
 
 export interface SeatBarProps extends FigureText {
@@ -42,7 +42,7 @@ export function SeatBar({ chamber, majority, ...text }: SeatBarProps) {
       to,
       start,
       count,
-      color: colorOf(bloc),
+      color: colorOf(bloc, reading),
       counted: fits(count, LAYOUT_WIDTH.narrow) ? "always" : fits(count, LAYOUT_WIDTH.wide) ? "wide" : "never",
       named: fits(named, LAYOUT_WIDTH.narrow) ? "always" : fits(named, LAYOUT_WIDTH.wide) ? "wide" : "never",
     };
@@ -56,7 +56,7 @@ export function SeatBar({ chamber, majority, ...text }: SeatBarProps) {
       <Plot
         height={HEIGHT}
         x={{ scale: x }}
-        rules={total > 1 ? [{ axis: "x", at: line, label: majority ?? majorityLabel(reading) }] : []}
+        rules={total > 1 && !reading.noMajority ? [{ axis: "x", at: line, label: majority ?? majorityLabel(reading) }] : []}
         labels={segments.map(({ bloc, start, count, color, counted, named }) =>
           counted === "never" ? null : (
             <PlotLabel key={bloc.id} x={start} y={50} dx={8} align="start" onFill={color} wideOnly={counted === "wide"}>
@@ -87,7 +87,7 @@ export function SeatBar({ chamber, majority, ...text }: SeatBarProps) {
 export function SeatBarCell({ chamber, named = 3 }: { chamber: Chamber; /** Parties named without unfolding. */ named?: number }) {
   const blocs = drawnBlocs(readChamber(chamber));
   const colors = chamberColors([chamber]);
-  const colorOf = ({ id, kind }: DrawnBloc) => (kind === "party" ? colors(id) : kind === "remainder" ? CHART_CONTEXT : undefined);
+  const colorOf = (bloc: DrawnBloc) => (!isFilled(bloc) ? undefined : bloc.kind === "remainder" ? CHART_CONTEXT : colors(bloc.id));
   const share = (seats: number) => (seats / chamber.total) * 100;
   // One party left over is named like the others: folding it would take as much room.
   const open = blocs.length <= named + 1 ? blocs.length : named;

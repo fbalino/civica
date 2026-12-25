@@ -8,11 +8,15 @@ const NO_ONE_PARTY = /^(?:others?|independents?(?: \(.*\))?|non-party|non-partis
 export const isNoOneParty = (name: string) => NO_ONE_PARTY.test(name);
 
 /** What the record says of a chamber beside its seats, for every chart that draws it. */
-export const standingOf = ({ parties, source }: Pick<LegislatureChamber, "parties" | "source">): Pick<Chamber, "unsigned" | "noMajority"> => ({
-  ...(source === null && parties.length > 0 ? { unsigned: true } : null),
-  // A council whose members are all appointed is won by nobody.
-  ...(parties.length > 0 && parties.every(({ name }) => /^appointed\b/i.test(name)) ? { noMajority: true } : null),
+export const standingOf = ({ parties, last, appointed, vacant }: Pick<LegislatureChamber, "parties" | "last" | "appointed" | "vacant">): Pick<Chamber, "noMajority" | "won" | "vacant"> => ({
+  // A council whose members are all appointed is won by nobody. Appointees whose parties are on record are read like any others.
+  ...((parties.length === 0 ? appointed : parties.every(({ name }) => /^appointed\b/i.test(name))) ? { noMajority: true } : null),
+  ...(last ? { won: { votedOn: last.votedOn, covers: last.covers, newer: last.newer } } : null),
+  ...(vacant ? { vacant } : null),
 });
+
+/** The parties to draw: the ones that hold the seats, or the ones that won them in the last vote on record. */
+export const partiesToDraw = ({ parties, last }: Pick<LegislatureChamber, "parties" | "last">) => (last ? last.parties : parties);
 
 /** "Broad Front (FA)" as a name and what to print where there is no room. */
 function nameAndShort(name: string): { name: string; short?: string } {
@@ -32,7 +36,7 @@ const initials = (name: string) => letters(name).replace(/[^\p{L} ]+/gu, " ").sp
 const shortened = (long: Named, name: string) => name.length > 1 && (long.short ?? initials(long.name)) === name;
 const sameParty = (a: Named, b: Named) => stem(a.name) === stem(b.name) || (a.short !== undefined && a.short === b.short) || shortened(a, b.name) || shortened(b, a.name);
 
-/** Said of a chamber whose seats are recorded and whose parties are not. */
+/** Said of a chamber whose seats are recorded, and for which no count by party and no result is. */
 export const NO_PARTY_SEATS = "Civica holds no seats by party for this chamber.";
 
 /**
@@ -45,23 +49,25 @@ export function chambersOfLegislature(data: LegislatureData | null): Chamber[] {
   const lowerHouse: (Named & { id: string })[] = [];
   return [data.lower, ...(data.upper ? [data.upper] : [])]
     .filter(({ total }) => Number.isInteger(total) && total > 0)
-    .map(({ id, name, total, parties, withheldReason, source }, chamber) => {
+    .map((own, chamber) => {
+      const { id, name, total, withheldReason, last } = own;
+      const parties = partiesToDraw(own);
       const taken = new Set<string>();
       return {
         id,
         name,
         total,
-        ...standingOf({ parties, source }),
-        withheld: withheldReason ?? (parties.length === 0 ? NO_PARTY_SEATS : undefined),
+        ...standingOf(own),
+        withheld: last ? undefined : (withheldReason ?? (parties.length === 0 ? NO_PARTY_SEATS : undefined)),
         parties: parties.map((party) => {
           const words = nameAndShort(party.name);
           const known = chamber === 0 ? undefined : lowerHouse.find((other) => !taken.has(other.id) && sameParty(other, words));
-          const own = { ...words, id: known?.id ?? words.name.toLowerCase() };
+          const each = { ...words, id: known?.id ?? words.name.toLowerCase() };
           // Two names of one chamber are two parties, whatever they look like.
-          while (taken.has(own.id)) own.id += ", another";
-          taken.add(own.id);
-          if (chamber === 0) lowerHouse.push(own);
-          return { ...own, seats: party.seats, color: party.color.startsWith("var(") ? undefined : party.color, remainder: isNoOneParty(party.name) || undefined };
+          while (taken.has(each.id)) each.id += ", another";
+          taken.add(each.id);
+          if (chamber === 0) lowerHouse.push(each);
+          return { ...each, seats: party.seats, color: party.color.startsWith("var(") ? undefined : party.color, remainder: isNoOneParty(party.name) || undefined };
         }),
       };
     });
