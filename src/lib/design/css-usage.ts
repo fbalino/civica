@@ -211,17 +211,17 @@ export function analyzeCssUsage(tree: SourceTree): CssUsageReport {
   const namesClass = (files: Iterable<string>, className: string): boolean => {
     if (contentWords.has(className)) return true;
     for (const file of files) {
-      const module = facts.get(file);
-      if (!module) continue;
-      if (module.words.has(className)) return true;
-      for (const prefix of module.prefixes) {
+      const known = facts.get(file);
+      if (!known) continue;
+      if (known.words.has(className)) return true;
+      for (const prefix of known.prefixes) {
         if (NON_CLASS_PREFIXES.has(prefix) || !className.startsWith(prefix)) continue;
         // `rank${n}` continues a word; `panel${open ? " is-open" : ""}` does not
         // keep `.panel-header` alive.
         if (/[-_]$/.test(prefix) || /^\w/.test(className.slice(prefix.length))) return true;
       }
-      for (const suffix of module.suffixes) {
-        if (className.endsWith(suffix) && module.words.has(className.slice(0, -suffix.length))) return true;
+      for (const suffix of known.suffixes) {
+        if (className.endsWith(suffix) && known.words.has(className.slice(0, -suffix.length))) return true;
       }
     }
     return false;
