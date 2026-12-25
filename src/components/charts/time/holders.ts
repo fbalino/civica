@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { chartDateInterval, estimateTextWidth, type ChartDate } from "@/lib/charts";
 
 export interface OfficeHolder {
@@ -9,6 +11,10 @@ export interface OfficeHolder {
   /** As recorded: a day, a month or only a year. null when the record has no start date. */
   start: ChartDate | null;
   selected?: boolean;
+  /** A portrait at the start of the row, for a list of a few people. Give it to every one of them. */
+  portrait?: ReactNode;
+  /** One or two short lines under the office: a party, a birthday. */
+  more?: ReactNode;
 }
 
 export type DatedHolder = OfficeHolder & { start: ChartDate };

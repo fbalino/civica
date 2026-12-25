@@ -101,9 +101,17 @@ const one = (panels: IndicatorPanel[], more = {}) =>
 
 test("each panel names its publisher, full scale and direction, and prints the latest value with its year and interval", () => {
   const text = textOf(drawingOf(one([estimate, rating])));
-  for (const words of ["World Bank", "−2.5 to 2.5. Higher means stronger rule of law.", "1 to 7. Lower means freer.", "0.95 2004 0.70 to 1.20 90% interval", "No interval held"]) {
+  for (const words of ["World Bank", "−2.5 to 2.5. Higher means stronger rule of law.", "1 to 7. Lower means freer.", "0.95 2004 0.70 to 1.20 90% interval"]) {
     assert.ok(text.includes(words), words);
   }
+});
+
+test("a missing interval is said once for the figure, not under every value", () => {
+  assert.match(textOf(one([estimate, rating])), /No interval is drawn for Rights rating\./);
+  const none = textOf(one([rating, { ...rating, id: "other", measure: "Another rating" }]));
+  assert.equal(none.match(/no interval/gi)?.length, 1);
+  assert.match(none, /No interval is drawn around these values\./);
+  assert.doesNotMatch(textOf(one([estimate])), /no interval/i);
 });
 
 test("an inverted scale is said in words and never flipped", () => {
