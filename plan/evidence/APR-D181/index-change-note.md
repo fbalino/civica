@@ -1,0 +1,96 @@
+# APR-D181: Index change-control note for the Swiss design
+
+Change record: `apr-d181-swiss-design-2026-12-25`. Decision: APR-D181 in
+`plan/DECISIONS.md`.
+
+The record compares today's files with the last record
+(`perf-chip-classes-2026-10-15`), so it also takes in changes that reached
+`main` after that record without one of their own. They are listed apart below.
+
+No weight, model, normalization, missingness rule, uncertainty rule, frozen
+release, or stored score changed. No methodology rule changed.
+
+## Changed on `main` before this work, never recorded
+
+- **Input mapping:** `src/lib/ci/history-adapters.ts` reads the code `XKX`,
+  which publishers use for Kosovo, as Civica's `XKS`. A later import of
+  indicator history can therefore hold Kosovo rows that an earlier one dropped.
+  The Index scores do not read this history.
+- **Input register:** `src/lib/data/production-adapter-registry.ts` names the
+  shared import runner beside 17 Factbook adapters.
+- **Query clean-up:** `src/lib/db/queries-peer-grouping.ts` lost a filter
+  nothing called, and `src/lib/db/queries.ts` lost two unused Index readers
+  (`getGovTypeTrajectory`, `getCIMethodologyHistory`).
+- **Presentation:** artwork and styling of the comparison page, the Governance
+  Evidence page, and the country header.
+
+## Inventory
+
+- The Index readers moved from `src/lib/db/queries.ts` to
+  `src/lib/db/queries-index.ts`, which takes its place in the inventory. The
+  moved functions are the same code, except that two of them unwrap the
+  database result through a shared helper. The other readers of the old file
+  read no Index table and are no longer protected.
+- Added: `src/lib/db/queries-governance-evidence-world.ts`, which reads every
+  state's figures in the frozen evidence release, and
+  `src/app/governance-evidence/[country]/page.tsx`.
+
+## Queries
+
+- `queries-scores.ts` takes a jurisdiction id only. Every caller already
+  passed one. The rows it returns are the same.
+- `queries-governance-evidence.ts` and `queries-pulse-v2.ts` give a place its
+  corrected name. One name is corrected: the stored "The Dominican" reads
+  "Dominican Republic", in the Governance Evidence file as well as on pages.
+- The Index, score, and history API routes import from the new modules. Their
+  results are the same.
+
+## API contract
+
+`src/lib/api/contract/schemas.ts` and `examples.ts`: a country's chambers can
+carry `partyComposition`, which says whether parties are shown and why not, and
+`isRulingCoalition` is `true` or `null`, never `false`. Neither is an Index
+field.
+
+## Presentation
+
+- `ScoresAndRankings.tsx`, `freshness-label.ts`, `GovernanceEvidenceTable.tsx`,
+  the Governance Evidence pages, the Index status page, the methodology page,
+  the PCA appendix, the comparison page, the Civica Data tab, and the country
+  header are set with the components and charts of the new design system.
+- The Governance Evidence dashboard shows every state on each publisher's own
+  scale, and each country has its own page. The retired embed links there.
+- The Civica Data tab places a country among all states, measure by measure. It
+  prints no rank and marks the medians as Civica's.
+- `RankingsMatrix.tsx` shows one measure at a time. For a country a reader
+  looks up, it prints a place on that publisher's measure, "by Civica's count".
+  The earlier table printed no place. No Index score appears there.
+- `tiers.ts` and `dimension-colors.ts` name colours of the new palette. No page
+  uses the tiers. `dimensionLabel`, which nothing called, is gone.
+- `map-layers.ts` keeps the two publisher layers and their notes on gaps; their
+  classes and colours come from the chart kit.
+- `governance-evidence.ts` words one more uncertainty status: the publisher's
+  file has no interval for this country.
+
+## Words
+
+`content/data-approach.md` describes the source card as it now works.
+`content/methodology-pca-appendix.md` names the chart that draws its figure. The
+Index status page opens with a plain summary of the recorded result: no version
+was recommended, and the reader test and the outside review have not been done.
+
+## Release and migration
+
+No data migration. The change takes effect at the next deploy and page rebuild.
+Rollback is a code revert.
+
+## Verification
+
+The unit tests cover the score rows (`scores-rankings-closure.test.ts`) and the
+wording of the evidence release (`governance-evidence-copy.test.ts`). Of the
+validations this record declares, all but one pass.
+
+`validate:governance-evidence-review-packet` fails. The latest review packet,
+2026-10-v7, holds the hashes of six code files that this work changed. It passes
+again once a new edition of the packet is published. Until then
+`npm run validate:index-change-control:run` stops at that check.
