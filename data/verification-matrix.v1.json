@@ -1,8 +1,8 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "acdd1055269ba1c6dd78607cf0b19033f6dcc77927d423b5130ec1deecb63b9f",
+  "semanticHash": "2c9086b324c991fcd38809ba39280ea066e88a7721904f597d4e0e126612ac1d",
   "summary": {
-    "route": 192,
+    "route": 194,
     "pipeline": 52,
     "calculation": 8,
     "data_domain": 14,
@@ -11927,10 +11927,100 @@
       }
     },
     {
+      "id": "route:src/app/design-system/[group]/page.tsx",
+      "kind": "route",
+      "title": "/design-system/[group] reader page",
+      "source": "src/app/design-system/[group]/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
       "id": "route:src/app/design-system/page.tsx",
       "kind": "route",
       "title": "/design-system reader page",
       "source": "src/app/design-system/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/design-system/tokens/page.tsx",
+      "kind": "route",
+      "title": "/design-system/tokens reader page",
+      "source": "src/app/design-system/tokens/page.tsx",
       "critical": true,
       "owner": "Reader experience and Atlas product",
       "fixture": "Route-specific browser fixture required",
