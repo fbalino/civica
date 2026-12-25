@@ -158,9 +158,12 @@ test.describe("QA-012 — keyboard journeys", () => {
 
     const map = page.locator(".org-mini-map");
     await expect(map).toBeVisible();
-    // The map is announced as a single image, so nothing inside it takes focus.
-    await expect(map.getByRole("link")).toHaveCount(0);
-    await expect(map.locator("a, [tabindex]")).toHaveCount(0);
+    // The map is announced as a single image. The drawing's links are for the
+    // pointer: real addresses, no tab stops, hidden from assistive technology.
+    await expect(map).toHaveAttribute("aria-hidden", "true");
+    await expect(map.locator("a").first()).toHaveAttribute("href", /^\/country\//);
+    await expect(map.locator('a:not([tabindex="-1"])')).toHaveCount(0);
+    await expect(page.getByRole("img", { name: /membership map/ })).toHaveCount(1);
 
     const countryLink = page.locator(".intl-mem-list--org a").first();
     await expect(countryLink).toHaveAttribute("href", /^\/country\//);

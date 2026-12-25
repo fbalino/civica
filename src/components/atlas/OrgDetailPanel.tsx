@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { IntentLink } from "@/components/IntentLink";
 import { type Country, WORLD_PATHS } from "./data";
 import { buildNeIdMap, proj } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
@@ -47,6 +47,23 @@ const ORG_MAP_MARKER_COORDS: Record<string, [number, number]> = {
   swz: [31.47, -26.52],
 };
 
+/** A country shape, linked to its page when the Atlas has one. */
+function MapCountry({
+  member,
+  children,
+}: {
+  member: OrgMember | undefined;
+  children: ReactElement;
+}) {
+  return member?.inAtlas ? (
+    <IntentLink href={`/country/${member.slug}`} tabIndex={-1}>
+      {children}
+    </IntentLink>
+  ) : (
+    children
+  );
+}
+
 /**
  * Phase A.5 — Organization detail view, recovered from the deleted
  * AtlasApp.tsx (commit df32da9^). Renders a masthead, member stats,
@@ -63,11 +80,6 @@ export function OrgDetailPanel({
 }) {
   const neIdMap = useMemo(() => buildNeIdMap(countries), [countries]);
   const { mapPaths, mapLoaded } = useMapPaths(countries, neIdMap);
-
-  const router = useRouter();
-  const openMember = (member: OrgMember | undefined) => {
-    if (member?.inAtlas) router.push(`/country/${member.slug}`);
-  };
 
   const o = detail.organization;
   const typeVar = ORG_TYPE_COLOR[o.type];
@@ -191,57 +203,62 @@ export function OrgDetailPanel({
           </span>
         </div>
         <Reveal as="div" className="intl-panel intl-panel--map">
+          {/* One picture to assistive technology, announced from here because
+              an image may not contain links. The drawing's links serve the
+              pointer only; the member list below holds them for everyone. */}
+          <div
+            role="img"
+            className="sr-only"
+            aria-labelledby="organization-membership-map-title organization-membership-map-description"
+          >
+            <span id="organization-membership-map-title">{membershipMapTitle}</span>
+            <span id="organization-membership-map-description">{membershipMapDescription}</span>
+          </div>
           <svg
             viewBox="0 100 2000 800"
             preserveAspectRatio="xMidYMid meet"
             className="org-mini-map"
-            role="img"
-            aria-labelledby="organization-membership-map-title organization-membership-map-description"
+            aria-hidden="true"
+            focusable="false"
           >
-            {/* One picture to assistive technology. Clicking a country is a
-                pointer shortcut; the member list below holds the links. */}
-            <title id="organization-membership-map-title">{membershipMapTitle}</title>
-            <desc id="organization-membership-map-description">{membershipMapDescription}</desc>
             {mapLoaded
               ? mapPaths.map((p, i) => {
                   const isMember = !!(p.id && memberIds.has(p.id));
                   const member = p.id ? memberById.get(p.id) : undefined;
                   return (
-                    <path
-                      key={i}
-                      onClick={() => openMember(member)}
-                      d={p.d}
-                      data-id={p.id || undefined}
-                      className={isMember ? "member" : ""}
-                      style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
-                        stroke: "var(--atlas-paper)",
-                        strokeWidth: 0.6,
-                        opacity: isMember ? 0.9 : 0.4,
-                        cursor: member?.inAtlas ? "pointer" : "default",
-                      }}
-                    />
+                    <MapCountry key={i} member={member}>
+                      <path
+                        d={p.d}
+                        data-id={p.id || undefined}
+                        className={isMember ? "member" : ""}
+                        style={{
+                          fill: isMember ? typeVar : "var(--atlas-paper-3)",
+                          stroke: "var(--atlas-paper)",
+                          strokeWidth: 0.6,
+                          opacity: isMember ? 0.9 : 0.4,
+                        }}
+                      />
+                    </MapCountry>
                   );
                 })
               : Object.entries(WORLD_PATHS).map(([id, data]) => {
                   const isMember = memberIds.has(id);
                   const member = memberById.get(id);
                   return (
-                    <path
-                      key={id}
-                      onClick={() => openMember(member)}
-                      d={data.d}
-                      style={{
-                        fill: isMember ? typeVar : "var(--atlas-paper-3)",
-                        stroke: "var(--atlas-paper)",
-                        strokeWidth: 0.6,
-                        opacity: isMember ? 0.9 : 0.4,
-                        cursor: member?.inAtlas ? "pointer" : "default",
-                      }}
-                    />
+                    <MapCountry key={id} member={member}>
+                      <path
+                        d={data.d}
+                        style={{
+                          fill: isMember ? typeVar : "var(--atlas-paper-3)",
+                          stroke: "var(--atlas-paper)",
+                          strokeWidth: 0.6,
+                          opacity: isMember ? 0.9 : 0.4,
+                        }}
+                      />
+                    </MapCountry>
                   );
                 })}
-            <g className="org-map-markers" aria-hidden="true">
+            <g className="org-map-markers">
               {markerMembers.map((m) => (
                 <circle
                   key={m.id}
