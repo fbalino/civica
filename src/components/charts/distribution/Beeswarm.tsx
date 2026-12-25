@@ -31,8 +31,10 @@ export interface BeeswarmProps extends FigureText {
   ticks?: readonly number[];
   /** Steps of ten, for amounts that run from thousands to billions. The figure says so. */
   powers?: boolean;
-  /** Values above this are named in the notes and not drawn, when one or two would flatten all the others. */
+  /** Values above this stand as open dots at the end of the axis, and the notes name them, when a few would flatten all the others. */
   drawTo?: number;
+  /** A stretch of the axis the title speaks of. */
+  band?: { from: number; to: number; label: string };
   /** Key of the country the figure is about, when it is about one. */
   selected?: string;
   /** Everyone who could have a value, such as 194 sovereign states. */
@@ -64,7 +66,7 @@ interface Layout {
  * Every country as one dot, exactly at its value. The selected country is a
  * larger dot on a coloured line; it and both extremes are named above the swarm, each with a line down to its dot.
  */
-export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, selected, population, table, radius = 4, notes, ...text }: BeeswarmProps) {
+export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, band, selected, population, table, radius = 4, notes, ...text }: BeeswarmProps) {
   const summary = summarize(values);
   if (!summary) {
     return <ChartFigure {...text} absence={{ status: "missing", reason: `None of the ${population.count} ${population.name} has a value.` }} />;
@@ -74,11 +76,14 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   const beyond = summary.sorted.filter(({ value }) => value > drawTo).reverse();
   // Nothing has a place at zero where every step is ten times the last.
   const placeless = powers ? summary.sorted.filter(({ value }) => value <= 0) : [];
-  const drawn = beyond.length + placeless.length === 0 ? summary : (summarize(values.filter(({ value }) => value <= drawTo && !(powers && value <= 0))) ?? summary);
+  const drawn = placeless.length === 0 ? summary : (summarize(values.filter(({ value }) => value > 0)) ?? summary);
   const { sorted, lowest, highest } = drawn;
   const print = (value: number) => formatChartValue(value, format);
-  const reach = domain ?? spread(lowest[0].value, highest[0].value);
-  const x = powers ? logScale({ domain: reach, format: format?.unit ? { compact: true, unit: format.unit } : undefined }) : linearScale({ domain: reach, nice: !domain, ticks });
+  const reach = domain ?? spread(lowest[0].value, beyond.length > 0 ? drawTo : highest[0].value);
+  const scale = powers ? logScale({ domain: reach, format: format?.unit ? { compact: true, unit: format.unit } : undefined }) : linearScale({ domain: reach, nice: !domain, ticks });
+  // What lies beyond the axis stands at its end.
+  const isBeyond = (value: number) => value > drawTo;
+  const x = (value: number) => (isBeyond(value) ? 100 : scale(value));
   // A whole world of dots on a phone would be taller than the screen: they are smaller there.
   const sizes = { wide: radius, narrow: sorted.length > CROWD ? Math.min(radius, 3) : radius };
   const swarmOf = (layout: "wide" | "narrow") => beeswarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? sizes[layout] + HERE : sizes[layout] })), { width: LAYOUT_WIDTH[layout], first: selected });
@@ -90,7 +95,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   const ends = (highest[0].value === lowest[0].value ? [lowest] : [lowest, highest]).filter((at) => at[0].key !== selected);
   const named: ValueLabel[] = [
     ...(chosen ? [{ key: chosen.key, at: x(chosen.value), label: `${chosen.name} ${print(chosen.value)}`, strong: true }] : []),
-    ...ends.map((at) => ({ key: at[0].key, at: x(at[0].value), label: extremeText(at, print) })),
+    ...ends.map((at) => ({ key: at[0].key, at: x(at[0].value), label: `${extremeText(at, print)}${isBeyond(at[0].value) ? `${beyond.length > 1 ? `, and ${beyond.length - 1} more` : ""} above ${print(drawTo)}` : ""}` })),
   ];
   // The median is named under the dots, where nothing else is.
   const below = LINE + CLEAR;
@@ -120,16 +125,18 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
         <Legend
           items={[
             ...(chosen ? [{ label: chosen.name, color: CHART_SELECTED, shape: "dot" as const }] : []),
+            ...(band ? [{ label: band.label, color: "var(--chart-period)", shape: "box" as const }] : []),
             { label: chosen ? `Other ${population.name}` : `One of ${population.count} ${population.name}`, color: others, shape: "dot" },
+            ...(beyond.length > 0 ? [{ label: `Above ${print(drawTo)}`, color: others, shape: "ring" as const }] : []),
           ]}
         />
       }
       notes={figureNotes(
         notes,
-        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median${beyond.length + placeless.length > 0 ? " from all of them" : ""}.`,
+        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median${placeless.length > 0 ? " from all of them" : ""}.`,
         powers && "Each step along the axis is ten times the one before.",
-        placeless.length > 0 && `Not drawn, because a scale in steps of ten has no zero: ${joinWords(placeless.map(({ name, value }) => `${name} ${print(value)}`))}.`,
-        beyond.length > 0 && `Not drawn, because ${beyond.length === 1 ? "it lies" : "they lie"} above ${print(drawTo)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${print(value)}`))}.`,
+        placeless.length > 0 && `Not drawn, because ${placeless.length === 1 ? "its figure rounds" : "their figures round"} to zero, which has no place on this scale: ${joinWords(placeless.map(({ name }) => name))}.`,
+        beyond.length > 0 && `Open ${beyond.length === 1 ? "dot" : "dots"} at the end of the axis, above ${print(drawTo)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${print(value)}`))}.`,
       )}
       table={
         table ?? {
@@ -143,7 +150,8 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
       <Plot
         height={wide.height}
         heightNarrow={narrow.height}
-        x={{ scale: x, title: measure, grid: true }}
+        x={{ scale, title: measure, grid: true }}
+        spans={band ? [{ kind: "period", from: scale(band.from), to: scale(band.to) }] : undefined}
         labels={layouts.map(([name, { names }]) => (
           <span key={name} className="chart-layer" data-layouts={name}>
             {names.map(({ key, at, y, dx, align, label, strong }) => (
@@ -163,7 +171,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
         ))}
         {/* In one order whatever the measure, so that each dot can travel to its next place. */}
         {[...sorted.filter((item) => item !== chosen).sort((a, b) => (a.key < b.key ? -1 : 1)), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={sizes.narrow === radius ? undefined : key === selected ? sizes.narrow + HERE : sizes.narrow} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
+          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={sizes.narrow === radius ? undefined : key === selected ? sizes.narrow + HERE : sizes.narrow} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} hollow={isBeyond(value)} />
         ))}
       </Plot>
     </ChartFigure>

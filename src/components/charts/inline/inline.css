@@ -170,6 +170,24 @@
     }
   }
 
+  /* Across a whole phone there is room for one line each. */
+  @media (max-width: 767px) {
+    @container amount-bars (min-width: 18rem) {
+      .amount-bars--stacked ul {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      }
+
+      .amount-bars--stacked li {
+        grid-template-columns: subgrid;
+      }
+
+      .amount-bars--stacked .chart-svg {
+        grid-row: auto;
+        grid-column: auto;
+      }
+    }
+  }
+
   .amount-bars .chart-svg {
     width: 100%;
     height: var(--inline-bar);

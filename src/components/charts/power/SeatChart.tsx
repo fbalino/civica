@@ -49,7 +49,7 @@ export function SeatChart({ chambers, form = "hemicycle", alongside = [], ...tex
       <div className="seat-chart">
         <div className="seat-chart__chambers" data-count={alongside.length > 0 ? "column" : plans.length} data-form={form} style={style}>
           {readings.map((reading, i) => (
-            <ChamberDrawing key={reading.id} id={`${base}${i}`} reading={reading} plan={plans[i]} colorOf={colorOf} countBeside={alongside.length > 0 || plans[i].plan.hollow === null} />
+            <ChamberDrawing key={reading.id} id={`${base}${i}`} reading={reading} plan={plans[i]} colorOf={colorOf} countBeside={alongside.length > 0 || plans[i].plan.hollow === null} top={alongside.length > 0 ? TOP : undefined} />
           ))}
         </div>
       </div>
@@ -57,8 +57,11 @@ export function SeatChart({ chambers, form = "hemicycle", alongside = [], ...tex
   );
 }
 
+/** Of several chambers one under another on a phone, the list keeps so many parties. The table has them all. */
+const TOP = 3;
+
 /** `countBeside`: the number of seats stands with the name, where the arc may be too small to hold it. */
-function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf, countBeside }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"]; countBeside: boolean }) {
+function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf, countBeside, top }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"]; countBeside: boolean; top?: number }) {
   const { name, total } = reading;
   const count = `${formatChartValue(total)} ${total === 1 ? "seat" : "seats"}`;
   const groups = drawnBlocs(reading).map((bloc) => ({
@@ -111,7 +114,7 @@ function ChamberDrawing({ id, reading, plan: { plan, narrow, wide }, colorOf, co
           </div>
         </div>
       </div>
-      <SeatList reading={reading} colorOf={colorOf} />
+      <SeatList reading={reading} colorOf={colorOf} top={top} />
     </div>
   );
 }
@@ -131,8 +134,8 @@ function BlocName({ plan, label, layout }: { plan: Seating; label: BlocLabel; la
 }
 
 /** Over the arc, from the last seat held to the majority line: the seats the largest party is short. */
-function Bracket({ plan: { hollow, width, majority }, reading: { held, needed, total } }: { plan: Seating; reading: ChamberReading }) {
-  if (!hollow || !majority || held === null || held >= needed) return null;
+function Bracket({ plan: { hollow, width, majority }, reading: { held, needed, total, measured } }: { plan: Seating; reading: ChamberReading }) {
+  if (!hollow || !majority || held === null || !measured || held >= needed) return null;
   const [inner, outer] = [width / 2 + 0.1, width / 2 + TICK - 0.1];
   const point = (share: number, reach: number) => {
     const angle = Math.PI * (1 - share);

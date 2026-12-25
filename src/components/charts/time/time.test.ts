@@ -191,7 +191,12 @@ test("several countries are named with their latest value and year, and one with
   const text = textOf(drawingOf(html));
   assert.match(text, /Uruguay 0\.95 2004/);
   assert.match(text, /Chile 1\.30 1998/);
-  assert.match(text, /No value held: Borduria/);
+  // Said once for a country that no panel has.
+  assert.doesNotMatch(text, /No value for these years/);
+  assert.match(textOf(html), /No measure has a value for Borduria in these years\./);
+  const some = { ...estimate, id: "other", values: { ...estimate.values, zz: [{ year: 2004, value: 1 }] } };
+  const two = textOf(drawingOf(render(h(IndicatorPanels, { ...frame, title: "Two", countries: [{ key: "uy", label: "Uruguay" }, { key: "zz", label: "Borduria" }], panels: [estimate, some] }))));
+  assert.equal(two.match(/No value for these years: Borduria\./g)?.length, 1);
   assert.match(html, /<th scope="row">Rule of Law, 1997<\/th><td data-numeric="">No value<\/td><td data-numeric="">1\.20<\/td><td data-numeric="">No value<\/td>/);
 });
 

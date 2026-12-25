@@ -29,7 +29,7 @@ export interface TableMarkupProps {
   narrow: "scroll" | "stack" | "columns";
   headings: readonly TableHeading[];
   lines: readonly TableLine[];
-  /** Rows after this many wait for "Show more". Without scripts they show. */
+  /** Rows after this many wait for "Show more", but never the selected one. Without scripts they show. */
   inSight?: number;
   sort?: Sort | null;
   onSort?: (heading: TableHeading) => void;
@@ -86,7 +86,7 @@ export function TableMarkup({ caption, captionHidden = false, compact = false, n
           </thead>
           <tbody {...role("rowgroup")} ref={bodyRef}>
             {lines.map((line, at) => (
-              <tr key={line.key} data-row={line.key} {...(at < inSight ? null : { "data-later": "" })} {...role("row")} {...(line.selected ? { "aria-current": true } : null)}>
+              <tr key={line.key} data-row={line.key} {...(at < inSight ? null : line.selected ? { "data-apart": "" } : { "data-later": "" })} {...role("row")} {...(line.selected ? { "aria-current": true } : null)}>
                 {headings.map((heading, index) =>
                   index === 0 ? (
                     <th key={heading.id} {...role("rowheader")} scope="row" {...cellProps(heading)}>

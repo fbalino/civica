@@ -228,7 +228,7 @@ export function MeasureRows({ measures, intervalName, notes, ...text }: MeasureR
           })}
         />
       ) : (
-        <div className="chart-panels">
+        <div className="chart-panels" data-columns="">
           {measures.map(({ id, label, publisher, provenance, scale: native, estimates }) => {
             const scale = nativeScale(native, spanOf(estimates));
             return (

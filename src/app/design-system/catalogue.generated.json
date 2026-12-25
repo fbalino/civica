@@ -815,7 +815,12 @@
      "name": "drawTo",
      "type": "number",
      "default": "Infinity",
-     "note": "Values above this are named in the notes and not drawn, when one or two would flatten all the others."
+     "note": "Values above this stand as open dots at the end of the axis, and the notes name them, when a few would flatten all the others."
+    },
+    {
+     "name": "band",
+     "type": "{ from: number; to: number; label: string }",
+     "note": "A stretch of the axis the title speaks of."
     },
     {
      "name": "selected",
@@ -1884,7 +1889,7 @@
      "name": "readable",
      "type": "\"all\" | \"selected\"",
      "default": "\"all\"",
-     "note": "`all`: every country can be pointed at, and the table lists them. `selected`: the others are context, and `table` says where they are listed."
+     "note": "`all`: every country can be pointed at, and the table lists them. `selected`: the others are context, and `table` says where they are listed. Without a `selected` country the two ends are named."
     },
     {
      "name": "table",

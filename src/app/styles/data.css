@@ -257,6 +257,11 @@
   .data-table tr[data-later] {
     display: none;
   }
+
+  /* The chosen row, brought up from below the ones in sight: others stand between them. */
+  .data-table tr[data-apart] > * {
+    border-top: var(--stroke) dotted var(--ink-3);
+  }
 }
 
 @media print {
@@ -452,6 +457,13 @@
 [data-narrow="columns"] .data-table :is(th, td) {
   padding-inline: 0 var(--s-6);
   overflow-wrap: break-word;
+}
+
+/* The last column ends where the rules of the page end, and is as wide inside
+   as the others, so that bars in one row keep one scale. */
+[data-narrow="columns"] .data-table tr > :last-child {
+  width: calc((75cqi - (var(--columns) - 1) * var(--s-6)) / var(--columns));
+  padding-inline-end: 0;
 }
 
 [data-narrow="columns"] .data-table tr > :first-child {

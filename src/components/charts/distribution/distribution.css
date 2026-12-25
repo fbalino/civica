@@ -26,6 +26,11 @@
     gap: var(--s-8) var(--s-12);
   }
 
+  /* Panels of compared countries stand in the columns of the tables beside them. */
+  .chart-panels[data-columns] {
+    column-gap: var(--s-6);
+  }
+
   .chart-two-lines {
     display: grid;
   }
@@ -214,13 +219,19 @@
     display: grid;
     grid-template-columns: repeat(var(--chart-count), minmax(0, 1fr));
     align-items: end;
-    gap: 0;
+    gap: 0 var(--s-6);
   }
 
   .chart-areas[data-columns] {
-    --unit: min((100cqi / var(--chart-count) - var(--s-6)) / var(--chart-widest), var(--area-tall) / var(--chart-tallest));
+    --unit: min((100cqi - (var(--chart-count) - 1) * var(--s-6)) / var(--chart-count) / var(--chart-widest), var(--area-tall) / var(--chart-tallest));
   }
 
+  .chart-areas__undrawn {
+    margin-bottom: var(--s-2);
+    color: var(--ink-3);
+  }
+
+  .chart-areas__undrawn,
   .chart-areas__name,
   .chart-areas__value {
     font-size: var(--text-13);

@@ -185,6 +185,21 @@
     text-align: end;
   }
 
+  .seat-list > .seat-list__rest {
+    display: none;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 767px) {
+    .seat-list > li[data-later] {
+      display: none;
+    }
+
+    .seat-list > .seat-list__rest {
+      display: grid;
+    }
+  }
+
   /* Three chambers side by side on a tablet: the names need the room. The table has the shares. */
   @container chart (max-width: 239.98px) {
     .seat-list > li {

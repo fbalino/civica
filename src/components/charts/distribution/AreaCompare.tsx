@@ -13,8 +13,12 @@ export interface AreaRow {
   href?: string;
   /** Draws the country's own outline instead of a square. */
   iso3?: string;
-  /** More than zero. List a place without a figure in `missing`. */
+  /** More than zero, unless the place is `undrawn`. List a place without a figure in `missing`. */
   area: number;
+  /** Keeps the place and its figure without a shape, and says why: "No outline held". */
+  undrawn?: string;
+  /** Replaces the printed figure, where the number alone would mislead: "under 1". */
+  areaText?: string;
   /** Keeps a compared country's colour on the page. Not beside `selected`. */
   color?: string;
 }
@@ -47,13 +51,18 @@ const outlineOf = ({ iso3 }: AreaRow) => (iso3 && hasPlace(iso3) ? { iso3, ...re
  * them, so every one is shown at any width.
  */
 export function AreaCompare({ rows, selected, format = { unit: "km²" }, missing = [], columns = false, notes, ...text }: AreaCompareProps) {
-  if (rows.some(({ area }) => !(area > 0) || !Number.isFinite(area))) {
+  const shaped = rows.filter(({ undrawn }) => undrawn === undefined);
+  if (shaped.length === 0 || shaped.some(({ area }) => !(area > 0) || !Number.isFinite(area))) {
     throw new RangeError("Areas must be more than zero; list the rest as missing");
   }
-  const largest = Math.max(...rows.map(({ area }) => area));
-  const outlines = rows.map(outlineOf);
-  const drawn = outlines.every((outline) => outline !== null) ? outlines : null;
+  const largest = Math.max(...shaped.map(({ area }) => area));
+  const outlines = new Map(shaped.flatMap((row) => {
+    const outline = outlineOf(row);
+    return outline ? [[row.id, outline] as const] : [];
+  }));
+  const drawn = outlines.size === shaped.length ? [...outlines.values()] : null;
   const [across, tallest, widest] = drawn ? [drawn.reduce((sum, { width }) => sum + width, 0), Math.max(...drawn.map(({ height }) => height)), Math.max(...drawn.map(({ width }) => width))] : [0, 0, 0];
+  const printed = ({ area, areaText }: AreaRow, unit?: string) => (areaText === undefined ? formatChartValue(area, { ...format, unit }) : [areaText, unit].filter(Boolean).join(" "));
   const base = rows.find(({ id }) => id === selected);
   const times = (row: AreaRow) => (base && row !== base ? timesText(row.area / base.area) : undefined);
   return (
@@ -68,14 +77,14 @@ export function AreaCompare({ rows, selected, format = { unit: "km²" }, missing
         ],
         rows: rows.map((row) => ({
           id: row.id,
-          cells: [nameCell(row), formatChartValue(row.area, { ...format, unit: undefined }), ...(base ? [times(row) ?? ""] : [])],
+          cells: [nameCell(row), printed(row), ...(base ? [times(row) ?? ""] : [])],
         })),
       }}
       marks={rows.map((row) => ({
         id: row.id,
         title: row.label,
         rows: [
-          { label: "Area", value: formatChartValue(row.area, format) },
+          { label: "Area", value: printed(row, format.unit) },
           ...(base && row !== base ? [{ label: `Compared with ${base.label}`, value: times(row) as string }] : []),
         ],
       }))}
@@ -84,9 +93,9 @@ export function AreaCompare({ rows, selected, format = { unit: "km²" }, missing
       <ul className="chart-areas" data-outlines={drawn ? "" : undefined} data-columns={columns ? "" : undefined} style={drawn ? ({ "--chart-across": across, "--chart-tallest": tallest, "--chart-widest": widest, "--chart-count": rows.length } as CSSProperties) : undefined}>
         {rows.map((row, i) => (
           <li key={row.id} data-mark={row.id} data-selected={row.id === selected ? "" : undefined} style={{ "--at": round2(i / rows.length) } as CSSProperties}>
-            <Shape outline={drawn?.[i]} side={Math.sqrt(row.area / largest)} color={base === undefined ? (row.color ?? CHART_AMOUNT) : row === base ? CHART_SELECTED : CHART_AMOUNT_SOFT} />
+            {row.undrawn === undefined ? <Shape outline={drawn ? outlines.get(row.id) : undefined} side={Math.sqrt(row.area / largest)} color={base === undefined ? (row.color ?? CHART_AMOUNT) : row === base ? CHART_SELECTED : CHART_AMOUNT_SOFT} /> : <span className="chart-areas__undrawn">{row.undrawn}</span>}
             <span className="chart-areas__name">{row.label}</span>
-            <span className="chart-areas__value">{formatChartValue(row.area, { ...format, unit: undefined })}</span>
+            <span className="chart-areas__value">{printed(row)}</span>
           </li>
         ))}
       </ul>

@@ -469,6 +469,11 @@
   margin-bottom: var(--s-6);
 }
 
+/* As tall as the fields it stands beside. */
+.filters .segmented__item {
+  min-height: 2.75rem;
+}
+
 .filters > .field {
   flex: 0 1 14rem;
 }

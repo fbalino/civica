@@ -40,7 +40,7 @@ export interface IntervalCurveProps extends FigureText {
   population: { count: number; name: string };
   /**
    * `all`: every country can be pointed at, and the table lists them.
-   * `selected`: the others are context, and `table` says where they are listed.
+   * `selected`: the others are context, and `table` says where they are listed. Without a `selected` country the two ends are named.
    */
   readable?: "all" | "selected";
   /** Where the whole table is, when only one country can be read here. */

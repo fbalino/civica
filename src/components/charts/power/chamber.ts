@@ -22,6 +22,8 @@ export interface Chamber {
   parties: readonly ChamberParty[];
   /** Why the parties cannot be shown. The seats are then drawn without them. */
   withheld?: string;
+  /** Nobody is measured against the majority: the blocs may be delegations or appointees, or no source stands behind them. */
+  unmeasured?: boolean;
 }
 
 /** One party's block of seats, or the seats no party is reported for. */
@@ -43,6 +45,8 @@ export interface ChamberReading {
   blocs: Bloc[];
   /** Seats of the largest named party. */
   held: number | null;
+  /** Whether the record can say how far the largest party is from a majority. Seats without a party could make up the difference. */
+  measured: boolean;
   /** Why the seats carry no parties. */
   problem: string | null;
 }
@@ -56,10 +60,10 @@ const RANK = { party: 0, remainder: 1, unattributed: 2 } as const;
  * party rows that add up to more seats than the chamber has are not scaled
  * down, they are left out and the reader is told.
  */
-export function readChamber({ id, name, total, parties, withheld }: Chamber): ChamberReading {
+export function readChamber({ id, name, total, parties, withheld, unmeasured = false }: Chamber): ChamberReading {
   const needed = absoluteMajorityThreshold(total);
   if (needed === null) throw new RangeError(`${name} needs a whole number of seats, got ${total}`);
-  const bare = (problem: string): ChamberReading => ({ id, name, total, needed, blocs: [], held: null, problem });
+  const bare = (problem: string): ChamberReading => ({ id, name, total, needed, blocs: [], held: null, measured: false, problem });
   if (withheld) return bare(withheld);
 
   const blocs: Bloc[] = parties
@@ -76,7 +80,9 @@ export function readChamber({ id, name, total, parties, withheld }: Chamber): Ch
     blocs.push({ id: UNATTRIBUTED_ID, name: UNATTRIBUTED_SEAT_LABEL, seats: unattributedSeats, kind: "unattributed" });
   }
   blocs.sort((a, b) => RANK[a.kind] - RANK[b.kind] || b.seats - a.seats);
-  return { id, name, total, needed, blocs, held: blocs.find(({ kind }) => kind === "party")?.seats ?? null, problem: null };
+  const held = blocs.find(({ kind }) => kind === "party")?.seats ?? null;
+  const measured = !unmeasured && held !== null && (held >= needed || held + unattributedSeats < needed);
+  return { id, name, total, needed, blocs, held, measured, problem: null };
 }
 
 /**
@@ -93,6 +99,6 @@ export function chamberColors(chambers: readonly Chamber[]): (id: string) => str
 
 export const seatShare = (seats: number, total: number) => formatChartValue((seats / total) * 100, { digits: 1, unit: "%" });
 
-/** "48 held, 50 needed", or only the second half when nobody is known to hold seats. */
-export const majorityLabel = ({ held, needed }: Pick<ChamberReading, "held" | "needed">) =>
-  held === null ? `${formatChartValue(needed)} for a majority` : `${formatChartValue(held)} held, ${formatChartValue(needed)} needed`;
+/** "48 held, 50 needed", or only the second half when nobody can be measured against it. */
+export const majorityLabel = ({ held, needed, measured }: Pick<ChamberReading, "held" | "needed" | "measured">) =>
+  held === null || !measured ? `${formatChartValue(needed)} for a majority` : `${formatChartValue(held)} held, ${formatChartValue(needed)} needed`;

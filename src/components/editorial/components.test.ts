@@ -60,6 +60,12 @@ test("a limit that keeps its rows has every one in the page, the rest marked to 
   assert.match(html, /1 of 3 places/);
 });
 
+test("the chosen row is brought up from below the ones in sight, and marked as standing apart", () => {
+  const html = table({ sort: { by: "people", direction: "descending" }, limit: { rows: 1, noun: "places", keep: true }, selected: "Tamm" });
+  assert.equal(html.match(/data-later/g)?.length, 1);
+  assert.match(html, /<tr data-row="Tamm" data-apart=""[^>]*aria-current="true"/);
+});
+
 test("a stacked table keeps its meaning and carries the label of every cell", () => {
   const html = table({ narrow: "stack" });
   for (const role of ["table", "row", "columnheader", "rowheader", "cell"]) assert.match(html, new RegExp(`role="${role}"`));

@@ -439,15 +439,30 @@ test("a scale in powers of ten places equal ratios at equal distances and says s
   assert.match(html, />1,000<.*>1M<.*>10M</);
   // A figure rounded down to nothing is still a figure.
   const withZero = render(h(Beeswarm, { ...text, measure: "Area", powers: true, values: [{ key: "x", name: "Rock", value: 0 }, ...amounts], population: { count: 4, name: "states" } }));
-  assert.match(withZero, /Not drawn, because a scale in steps of ten has no zero: Rock 0\./);
+  assert.match(withZero, /Not drawn, because its figure rounds to zero, which has no place on this scale: Rock\./);
   assert.match(withZero, /4 of 4 states have a value/);
   assert.doesNotMatch(drawing(withZero), /data-mark="x"/);
 });
 
-test("a value left out of a swarm is named, stays in the table and counts for the median", () => {
+test("a value beyond the axis stands open at its end, is named, and counts for the median", () => {
   const html = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 3 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
-  assert.match(html, /Not drawn, because it lies above 50%: Tamm 220%\./);
-  assert.doesNotMatch(drawing(html), /data-mark="t"/);
+  assert.match(html, /Open dot at the end of the axis, above 50%: Tamm 220%\./);
+  assert.match(drawing(html), /chart-dot--hollow"[^>]*cx="100%"[^>]*data-mark="t"/);
+  assert.doesNotMatch(drawing(html), /chart-dot--hollow"[^>]*data-mark="b"/);
+  assert.match(html, /Tamm 220% above 50%/);
   assert.match(html, /Median 3%/);
   assert.deepEqual(tableRows(html).at(-1), ["Tamm", "220%"]);
+});
+
+test("a place without a shape keeps its column, its figure and the reason", () => {
+  const html = render(h(AreaCompare, { ...text, columns: true, rows: [{ id: "a", label: "Arvenia", area: 400, color: "var(--series-1)" }, { id: "v", label: "Vale", area: 0, areaText: "under 1", undrawn: "Too small to draw" }] }));
+  assert.match(drawing(html), /Too small to draw<\/span><span class="chart-areas__name">Vale<\/span><span class="chart-areas__value">under 1</);
+  assert.deepEqual(tableRows(html).at(-1), ["Vale", "under 1"]);
+  assert.throws(() => render(h(AreaCompare, { ...text, rows: [{ id: "v", label: "Vale", area: 0 }] })), RangeError);
+});
+
+test("a swarm can shade the stretch its title speaks of", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "Change", band: { from: -1, to: 1, label: "Within 1 point" }, domain: [-4, 4], values: [{ key: "a", name: "Arvenia", value: -4 }, { key: "b", name: "Brask", value: 0 }], population: { count: 2, name: "states" } }));
+  assert.match(html, /data-kind="period" style="left:37\.5%;width:25%"/);
+  assert.match(html, /Within 1 point/);
 });

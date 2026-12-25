@@ -92,6 +92,8 @@ export interface BlocLabels {
 }
 
 const SIDE = { narrow: 50, wide: 132 } as const;
+/** In one column of several the seats need the width more than whole names do. */
+const COLUMN_SIDE = { narrow: 50, wide: 76 } as const;
 const GAP = 6;
 /** Where along its bloc a name may stand, best first. */
 const ALONG = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
@@ -106,9 +108,10 @@ const ALONG = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
 export function placeBlocLabels(
   plan: Seating,
   blocs: readonly Bloc[],
-  options: { layout: "narrow" | "wide"; unit: number; majorityText: string },
+  options: { layout: "narrow" | "wide"; unit: number; majorityText: string; column?: boolean },
 ): BlocLabels {
-  const { layout, unit, majorityText } = options;
+  const { layout, unit, majorityText, column = false } = options;
+  const side = (column ? COLUMN_SIDE : SIDE)[layout];
   const taken: Box[] = plan.majority ? [boxOf({ ...plan.majority.label, dx: 0, dy: -CHART_TEXT.line / 2 - 2, align: "center" }, majorityText, unit)] : [];
   const placed: BlocLabel[] = [];
   let [left, right] = [0, 0];
@@ -117,7 +120,7 @@ export function placeBlocLabels(
   const tryAt = (id: string, text: string, spot: LabelSpot): boolean => {
     const box = boxOf(spot, text, unit);
     const need = { left: Math.max(0, -box.left), right: Math.max(0, box.right - plan.width * unit) };
-    if (need.left > SIDE[layout] || need.right > SIDE[layout]) return false;
+    if (need.left > side || need.right > side) return false;
     if (taken.some((other) => box.left < other.right + GAP && other.left < box.right + GAP && box.top < other.bottom && other.top < box.bottom)) return false;
     taken.push(box);
     placed.push({ id, text, ...spot });
@@ -127,7 +130,9 @@ export function placeBlocLabels(
   };
   for (const { bloc, seats } of blocks.filter(({ bloc: { kind } }) => kind !== "unattributed").sort((a, b) => b.bloc.seats - a.bloc.seats)) {
     const short = [bloc.short, bloc.seats].filter(Boolean).join(" ");
-    const texts = layout === "narrow" ? [short] : [`${bloc.name} ${bloc.seats}`, ...(bloc.short ? [short] : [])];
+    const whole = `${bloc.name} ${bloc.seats}`;
+    // A column prints one kind of name: the abbreviation, where there is one.
+    const texts = layout === "narrow" ? [short] : column ? [bloc.short ? short : whole] : [whole, ...(bloc.short ? [short] : [])];
     texts.some((text) => ALONG.some((share) => tryAt(bloc.id, text, spotFor(plan, seats, share))));
   }
   return { labels: placed, left, right };
@@ -182,16 +187,17 @@ export function planChambers(chambers: readonly { total: number; blocs: readonly
   const widest = Math.max(...plans.map(({ width }) => width));
   const together = plans.reduce((sum, { width }) => sum + width, 0);
   const cap = (unit: number) => Math.min(SEAT_MAX, Math.max(1, unit));
-  const narrow = cap((LAYOUT_WIDTH.narrow - 2 * SIDE.narrow) / widest);
-  const stacked = (LAYOUT_WIDTH.wide - 2 * SIDE.wide) / widest;
+  const side = columns ? COLUMN_SIDE : SIDE;
+  const narrow = cap((LAYOUT_WIDTH.narrow - 2 * side.narrow) / widest);
+  const stacked = (LAYOUT_WIDTH.wide - 2 * side.wide) / widest;
   const beside = (LAYOUT_WIDTH.roomy - BETWEEN * (plans.length - 1) - 2 * SIDE.wide * plans.length) / together;
   const wide = cap(plans.length > 1 && !columns ? Math.min(stacked, beside) : stacked);
   return plans.map((plan, i) => {
     const { blocs, majorityText } = chambers[i];
     return {
       plan,
-      narrow: placeBlocLabels(plan, blocs, { layout: "narrow", unit: narrow, majorityText }),
-      wide: placeBlocLabels(plan, blocs, { layout: "wide", unit: wide, majorityText }),
+      narrow: placeBlocLabels(plan, blocs, { layout: "narrow", unit: narrow, majorityText, column: columns }),
+      wide: placeBlocLabels(plan, blocs, { layout: "wide", unit: wide, majorityText, column: columns }),
     };
   });
 }

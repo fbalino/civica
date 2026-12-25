@@ -238,3 +238,16 @@ test("seats are one size across the figures of a comparison", () => {
   assert.equal(seatsOf(second, "fa"), 16);
   assert.doesNotMatch(second, /National Party/);
 });
+
+test("nobody is measured against a majority the record cannot settle", () => {
+  const label = (chamber: Parameters<typeof SeatChart>[0]["chambers"][0]) => words(render(h(SeatChart, { ...text, chambers: [chamber] })));
+  const open = { id: "o", name: "Open", total: 10, parties: [{ id: "a", name: "Front", seats: 4 }] };
+  // Six seats without a party could all be its own.
+  assert.match(label(open), /6 for a majority/);
+  assert.doesNotMatch(label(open), /4 held/);
+  assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [open] })), /seat-bracket/);
+  assert.match(label({ ...open, parties: [...open.parties, { id: "b", name: "Rest", seats: 5 }] }), /4 held, 6 needed|5 held, 6 needed|6 for a majority/);
+  // The caller knows that the blocs are not parties.
+  const delegations = { id: "d", name: "Council", total: 10, unmeasured: true, parties: [{ id: "a", name: "North", seats: 7 }, { id: "b", name: "South", seats: 3 }] };
+  assert.match(label(delegations), /6 for a majority/);
+});
