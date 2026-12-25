@@ -76,7 +76,7 @@ test.describe("QA-012 — keyboard journeys", () => {
     requireControlledFixtureDatabase();
     await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
     await page.goto("/atlas", { waitUntil: "networkidle" });
-    const layers = page.getByRole("radiogroup", { name: "Map data layer" });
+    const layers = page.getByRole("radiogroup", { name: "Colour the map by" });
     await expect(layers).toBeVisible();
 
     const selectedBefore = layers.getByRole("radio", { checked: true });
@@ -213,41 +213,26 @@ test.describe("QA-012 — keyboard journeys", () => {
     await expect(page.locator("pre.cite-text")).toContainText("@");
   });
 
-  test("Atlas has a synchronized native country selector and explicit compare flow", async ({
+  test("the world map is one stop, moves by arrow and letter, and keeps what Enter chooses", async ({
     page,
   }) => {
     requireControlledFixtureDatabase();
     await page.goto("/atlas", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: "World Atlas" })).toBeVisible();
-
-    const controls = page.locator(".atlas-country-controls");
-    await controls.locator("summary").press("Enter");
-    const selector = page.getByRole("combobox", { name: "Select a country" });
-    await waitForReactHydration(selector);
-    await selector.focus();
-    await expect(selector).toBeFocused();
-
-    // Pointer selection writes back to the same native selector state. Germany
-    // is a compact mainland geometry, so Playwright can click its visible paint
-    // rather than the empty center of a multi-part country's bounding box.
-    await page.locator('path[data-id="deu"]').first().click();
-    await expect(selector).toHaveValue("deu");
-    await expect(page.getByRole("status")).toHaveText(
-      "Germany selected. Choose an action below.",
-    );
-
-    await selector.selectOption("fra");
-    await expect(page.getByRole("status")).toHaveText(
-      "France selected. Choose an action below.",
-    );
-    await expect(page.locator('path[data-id="fra"]').first()).toHaveAttribute(
-      "data-selected",
-      "1",
-    );
-
-    await page.getByRole("button", { name: "Add to comparison" }).click();
-    await selector.selectOption("deu");
-    await page.getByRole("button", { name: "Add to comparison" }).click();
-    await expect(page.getByRole("button", { name: "Open compare" })).toBeEnabled();
+    const map = page.locator("#atlas-map");
+    const finder = map.getByRole("combobox", { name: "Find a country" });
+    await waitForReactHydration(finder);
+    await map.getByRole("application").focus();
+    await page.keyboard.press("g");
+    await expect(map.locator(".chart-readout__title")).toHaveText(/^G/);
+    const read = await map.locator(".chart-readout__title").textContent();
+    await page.keyboard.press("ArrowRight");
+    await expect(map.locator(".chart-readout__title")).not.toHaveText(read ?? "");
+    const next = await map.locator(".chart-readout__title").textContent();
+    await page.keyboard.press("Enter");
+    await expect(map.locator(".world-reading__name")).toHaveText(next ?? "");
+    await expect(finder).not.toHaveValue("");
+    await page.keyboard.press("Escape");
+    await expect(map.locator(".chart-readout")).toHaveCount(0);
   });
+
 });

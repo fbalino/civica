@@ -69,9 +69,9 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
       (route) => route.abort("failed"),
     );
     await page.goto("/atlas", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".world-map path[data-id]").first()).toBeVisible();
+    await expect(page.locator(".world-svg use[data-place]").first()).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Map layer table alternative" }),
+      page.locator("#atlas-map").getByText("Show this chart as a table"),
     ).toBeVisible();
   });
 

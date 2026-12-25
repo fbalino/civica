@@ -175,6 +175,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
       {/* PROVENANCE_COVERAGE: home.records */}
       <section className="home-atlas" aria-labelledby="home-title">
         <StateTiles
+          arrival="on-load"
           states={states.map(({ iso3, name, slug }) => ({ iso3, name, href: `/country/${slug}` }))}
           layers={[
             regimeLayer({
@@ -323,7 +324,7 @@ function briefWords({ country, offices, chamber, nextVote }: CountryBrief, marks
   const facts: BriefFact[] = offices.map(({ role, name, title, since }) => ({
     label: role,
     value: name,
-    detail: <>{title}{since === null ? ", start date not on record" : `, since ${formatChartDate(since)}`}{marks.office}</>,
+    detail: <>{title}{since === null ? ", start date not on record" : <>, since <span className="nowrap">{formatChartDate(since)}</span></>}{marks.office}</>,
     wide: offices.length === 1,
   }));
   if (offices.length === 0) facts.push({ label: "Head of state and government", value: null, detail: "Not on record", wide: true });

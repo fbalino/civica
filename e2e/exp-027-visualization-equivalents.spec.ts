@@ -13,30 +13,17 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await page.goto("/atlas?layer=income", { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
 
+    const figure = page.getByRole("figure", { name: /^V-Dem counts/ });
+    await expect(figure.getByRole("application")).toBeVisible();
+    await figure.locator(".chart-figure__source").scrollIntoViewIfNeeded();
     await expect(
-      page.getByRole("img", {
-        name: "World map colored by Income group (World Bank)",
-      }),
-    ).toBeVisible();
-    const disclosure = page.getByRole("region", {
-      name: "Income group (World Bank) map data disclosure",
-    });
-    await disclosure.scrollIntoViewIfNeeded();
-    await expect(disclosure.getByText("Source and vintage", { exact: true })).toBeVisible();
-    await expect(
-      disclosure.getByRole("link", {
-        name: "Download the permitted Atlas release (JSON gzip)",
-      }),
+      figure.getByRole("link", { name: /Download the permitted Atlas release/ }),
     ).toHaveAttribute("href", "/downloads/civica-atlas-2026-07-11.json.gz");
 
-    const tableToggle = disclosure.locator("summary", { hasText: "Show every mapped country and its value in this layer" });
+    const tableToggle = figure.locator("summary", { hasText: "Show this chart as a table" });
     await tableToggle.focus();
     await page.keyboard.press("Enter");
-    await expect(
-      disclosure.getByRole("table", {
-        name: "Income group (World Bank) table alternative",
-      }),
-    ).toBeVisible();
+    await expect(figure.getByRole("table")).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

@@ -229,14 +229,27 @@
     }
   }
 
-  @media (max-width: 767px) {
-    .home {
-      gap: var(--s-16);
-      padding-top: var(--s-6);
+  @media (max-width: 960px) {
+    .home .page-section__head {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: var(--s-6);
     }
 
     .home :is(.page-section__head > h2, .home-now h2) {
       font-size: var(--text-28);
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 960px) {
+    .home-atlas h1 {
+      text-wrap: balance;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home {
+      gap: var(--s-16);
+      padding-top: var(--s-6);
     }
 
     .briefs__country {
@@ -262,6 +275,12 @@
       display: inline-flex;
       aspect-ratio: 1;
       padding: 0;
+    }
+
+    /* The answers under it show that it is open. */
+    .briefs__country > .btn:is(:hover, :active, [aria-expanded="true"]) {
+      border-color: transparent;
+      background: none;
     }
 
     .briefs > li:not([data-open]) > dl {

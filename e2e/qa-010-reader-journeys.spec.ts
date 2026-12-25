@@ -10,7 +10,7 @@
  * calls. See `e2e/qa-010-reader-journeys-content.spec.ts` and
  * `e2e/qa-010-reader-journeys-access.spec.ts` for the remaining journeys.
  */
-import { test, expect, setTheme, VIEWPORTS } from "./harness/fixtures";
+import { test, expect, setTheme, VIEWPORTS, waitForReactHydration } from "./harness/fixtures";
 import { SAMPLE_COUNTRY_SLUG } from "./harness/routes";
 
 const COUNTRY_NAME = "Switzerland"; // matches SAMPLE_COUNTRY_SLUG
@@ -147,27 +147,17 @@ test.describe("atlas (QA-010)", () => {
       await page.goto("/atlas", { waitUntil: "domcontentloaded" });
       await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
 
-      // The choropleth SVG (not canvas/WebGL) defaults to the source-native
-      // V-Dem regime layer.
-      const map = page.getByRole("img", {
-        name: /^World map colored by/,
-      });
-      await expect(map).toBeVisible({ timeout: 20_000 });
-      // Country <path> elements populate asynchronously after the empty SVG
-      // shell mounts (world-atlas geometry fetch) — poll rather than a bare
-      // synchronous count.
-      await expect
-        .poll(() => map.locator("path").count(), { timeout: 20_000 })
-        .toBeGreaterThan(0);
+      // Shapes come with the page, so the map is complete before scripts run.
+      const map = page.locator("#atlas-map");
+      await expect(map.locator(".world-svg")).toBeVisible({ timeout: 20_000 });
+      expect(await map.locator("use[data-place]").count()).toBeGreaterThan(100);
 
-      // The layer-switcher SegmentedControl is a country-selection-adjacent
-      // control: switching layers proves the map is interactive.
-      const layerSwitcher = page.getByRole("radiogroup", { name: "Map data layer" });
-      await expect(layerSwitcher).toBeVisible();
-      await layerSwitcher.getByRole("radio", { name: "Regime (V-Dem)" }).click();
-      await expect(
-        page.getByRole("img", { name: "World map colored by Regime type (V-Dem)" }),
-      ).toBeVisible();
+      const layers = map.getByRole("radiogroup", { name: "Colour the map by" });
+      const income = layers.getByRole("radio", { name: "Income, World Bank" });
+      await waitForReactHydration(income);
+      await income.check({ force: true });
+      await expect(map.locator(".world-key__title")).toHaveText("Income, World Bank");
+      await expect(page).toHaveURL(/\?layer=income$/);
 
       expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
     });
@@ -179,11 +169,9 @@ test.describe("atlas (QA-010)", () => {
     await setTheme(page, "dark");
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
 
-    const map = page.getByRole("img", { name: /^World map colored by/ });
-    await expect(map).toBeVisible({ timeout: 20_000 });
-    await expect
-      .poll(() => map.locator("path").count(), { timeout: 20_000 })
-      .toBeGreaterThan(0);
+    const map = page.locator("#atlas-map");
+    await expect(map.locator(".world-svg")).toBeVisible({ timeout: 20_000 });
+    expect(await map.locator("use[data-place]").count()).toBeGreaterThan(100);
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

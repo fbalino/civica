@@ -60,8 +60,12 @@ test.describe("EXP-017: navigation and plate asset budget", () => {
     });
   }
 
+  test("the home page opens without a picture", async ({ page }) => {
+    expect(await artworkDownloads(page, "/", "light")).toEqual([]);
+  });
+
   for (const theme of THEMES) {
-    for (const route of ["/", "/about"]) {
+    for (const route of ["/about"]) {
       test(`${route} in ${theme} mode downloads only ${theme} artwork`, async ({ page }) => {
         const downloads = await artworkDownloads(page, route, theme);
         expect(downloads.length).toBeGreaterThan(0);

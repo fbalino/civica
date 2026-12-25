@@ -38,27 +38,23 @@ test.describe("EXP-022 — reduced motion", () => {
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("atlas selection completes without an in-progress flight", async ({
+  test("a change of map layer and of region is immediate", async ({
     page,
     errors,
   }) => {
     await preferReducedMotion(page);
     await page.goto("/atlas", { waitUntil: "networkidle" });
 
-    const controls = page.locator(".atlas-country-controls");
-    await controls.locator("summary").press("Enter");
-    const selector = page.getByRole("combobox", { name: "Select a country" });
-    await waitForReactHydration(selector);
-
-    const content = page.locator("#mapContent");
-    const initialTransform = await content.getAttribute("transform");
-    await selector.selectOption("fra");
-    await expect.poll(() => content.getAttribute("transform")).not.toBe(initialTransform);
-    const settledTransform = await content.getAttribute("transform");
-
-    await page.waitForTimeout(750);
-    await expect(content).toHaveAttribute("transform", settledTransform ?? "");
-    expect(await transitionDuration(page.locator('path[data-id="fra"]').first())).toBe("0s");
+    const map = page.locator("#atlas-map");
+    const income = map.getByRole("radio", { name: "Income, World Bank" });
+    await waitForReactHydration(income);
+    const brazil = map.locator('use[data-place="BRA"]').first();
+    const before = await brazil.getAttribute("style");
+    await income.check({ force: true });
+    await expect(brazil).not.toHaveAttribute("style", before ?? "");
+    expect(await transitionDuration(brazil)).toBe("0s");
+    await map.getByRole("combobox", { name: "Find a country" }).selectOption("FRA");
+    await expect(map.locator(".world-reading__name")).toHaveText("France");
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
