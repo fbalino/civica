@@ -223,3 +223,13 @@ test("power is drawn from the body that acts: its line first, the arrow last", (
   assert.match(html, /class="govmap-arrival" data-mark="p"[^>]*--chart-mark:var\(--branch-exec\)/);
   assert.match(html, /class="govmap-body" data-kind="judiciary"[^>]*--chart-mark:var\(--branch-jud\)/);
 });
+
+test("a seat bar names who holds the seats when told, and keeps a count beside a line that cuts its block", () => {
+  const chamber = { id: "c", name: "Assembly", total: 577, parties: [{ id: "l", name: "Left", seats: 180 }, { id: "m", name: "Middle bloc", seats: 159 }, { id: "r", name: "Right", seats: 142 }, { id: "o", name: "Others", seats: 96, remainder: true }] };
+  const html = renderToStaticMarkup(h(SeatBar, { title: "T", description: "D", source: "S", chamber, majority: "Left holds 180, 289 needed" }));
+  assert.match(html, /Left holds 180, 289 needed/);
+  assert.doesNotMatch(html, /180 held/);
+  // The majority line stands over the middle block. Its count starts where the block does, so a phone prints it too.
+  const label = html.match(/<[^>]*class="[^"]*chart-label[^"]*"[^>]*>(?:(?!chart-label)[^])*?159/)?.[0] ?? "";
+  assert.match(label, /left:\s*31\.\d+%|--x:\s*31\.\d+/);
+});

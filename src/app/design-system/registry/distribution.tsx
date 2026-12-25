@@ -4,6 +4,7 @@ import {
   AreaCompare,
   BarList,
   Beeswarm,
+  DividedBar,
   IntervalRows,
   MeasureRows,
   PartyScatter,
@@ -13,6 +14,7 @@ import {
   type Measure,
   type PartyPosition,
 } from "@/components/charts/distribution";
+import { CHART_AMOUNT, CHART_AMOUNT_SOFT, CHART_AMOUNT_STRONG } from "@/lib/charts";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import pca from "@/lib/ci/pca-analysis.generated.json";
 import { civicaIndex } from "@/lib/content/site-state";
@@ -340,6 +342,33 @@ export const distribution: RegistryGroup = {
       purpose: "The weights of a method, as parts of one hundred.",
       rule: "On methodology pages, for a method Civica set itself.",
       examples: [{ state: "Four weights", show: <IndexWeights /> }],
+    },
+    {
+      name: "DividedBar",
+      file: "src/components/charts/distribution/DividedBar.tsx",
+      purpose: "One count, divided into all of its parts.",
+      rule: "Where the parts add up to the whole and the reader should see that they do. It stops the build when they do not. For counts that overlap, use BarList.",
+      examples: [
+        {
+          state: "Three parts",
+          wide: true,
+          show: (
+            <DividedBar
+              title="Most invented facts rest on one source"
+              description="Every fact, by what stands behind it."
+              source="Invented numbers, for this page only."
+              measure="Facts"
+              rowName="What stands behind the fact"
+              whole={100}
+              parts={[
+                { id: "one", label: "One source", value: 74, color: CHART_AMOUNT_SOFT },
+                { id: "several", label: "Several sources, one producer", value: 22, color: CHART_AMOUNT },
+                { id: "independent", label: "Two or more independent producers", value: 4, color: CHART_AMOUNT_STRONG },
+              ]}
+            />
+          ),
+        },
+      ],
     },
     {
       name: "AreaCompare",

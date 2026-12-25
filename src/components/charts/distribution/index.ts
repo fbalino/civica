@@ -9,6 +9,7 @@ import "./distribution.css";
 export { AreaCompare } from "./AreaCompare";
 export { BarCell, BarList } from "./BarList";
 export { Beeswarm } from "./Beeswarm";
+export { DividedBar } from "./DividedBar";
 export { IntervalRows, MeasureRows, type Measure } from "./IntervalRows";
 export { partyPositions, type PartyPosition } from "./party-positions";
 export { PartyScatter } from "./PartyScatter";
