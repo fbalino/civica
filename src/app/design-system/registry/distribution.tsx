@@ -32,8 +32,8 @@ const among = (measure: "gdpPerPerson" | "area" | "literacy") =>
   DATA.southAmerica.map((row) => ({ key: row.slug, name: row.name, value: row[measure] }));
 
 /** An invented world, so that the slope is nobody's record. */
-const WORLD = Array.from({ length: 120 }, (_, i) => {
-  const value = Number((0.5 + 0.44 * Math.sin((i / 119 - 0.5) * Math.PI)).toFixed(3));
+const WORLD = Array.from({ length: 60 }, (_, i) => {
+  const value = Number((0.5 + 0.44 * Math.sin((i / 59 - 0.5) * Math.PI)).toFixed(3));
   const reach = 0.03 + 0.035 * Math.abs(Math.sin(i * 1.7));
   return { key: `c${i}`, name: `Country ${i + 1}`, value, interval: { low: Math.max(0, Number((value - reach).toFixed(3))), high: Math.min(1, Number((value + reach).toFixed(3))) } };
 });
@@ -44,11 +44,13 @@ const curve = {
   intervalName: "Publisher’s interval",
   scale: { low: 0, high: 1, ticks: [0, 0.5, 1], format: { digits: 2 } },
   values: WORLD,
-  population: { count: 124, name: "example states" },
+  population: { count: 64, name: "example states" },
 };
+/** For the examples whose other countries are only context. */
+const elsewhere = { readable: "selected", table: { href: "#IntervalCurve", label: "Where the whole table is" } } as const;
 
 function CurveOfOne() {
-  return <IntervalCurve {...curve} title="Example: one country and the others its interval touches" description="Each line is a country, in the order of its estimate. The band carries the chosen country’s interval across." selected="c78" />;
+  return <IntervalCurve {...curve} {...elsewhere} title="Example: one country and the others its interval touches" description="Each line is a country, in the order of its estimate. The band carries the chosen country’s interval across." selected="c38" />;
 }
 
 function CurveOfAll() {
@@ -56,7 +58,7 @@ function CurveOfAll() {
 }
 
 function CurveWithoutIntervals() {
-  return <IntervalCurve {...curve} publisher="Freedom House" intervalName={undefined} title="Example: a publisher that gives no interval" description="Equal ratings make steps." values={WORLD.map(({ key, name, value }) => ({ key, name, value: Math.round(value * 10) / 10 }))} />;
+  return <IntervalCurve {...curve} {...elsewhere} publisher="Freedom House" intervalName={undefined} title="Example: a publisher that gives no interval" description="Equal ratings make steps." values={WORLD.map(({ key, name, value }) => ({ key, name, value: Math.round(value * 10) / 10 }))} />;
 }
 
 function RuleOfLaw() {
@@ -180,8 +182,8 @@ function CutSwarm() {
       measure="Change in a year, %"
       format={{ digits: 1, unit: "%" }}
       drawTo={20}
-      values={[...WORLD.slice(0, 60).map(({ key, name, value }) => ({ key, name, value: Number((1 + value * 12).toFixed(1)) })), { key: "far", name: "Country 120", value: 219.9 }]}
-      population={{ count: 64, name: "example states" }}
+      values={[...WORLD.slice(0, 32).map(({ key, name, value }) => ({ key, name, value: Number((1 + value * 12).toFixed(1)) })), { key: "far", name: "Country 120", value: 219.9 }]}
+      population={{ count: 36, name: "example states" }}
     />
   );
 }

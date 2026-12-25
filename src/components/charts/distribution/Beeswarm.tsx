@@ -37,6 +37,8 @@ export interface BeeswarmProps extends FigureText {
   selected?: string;
   /** Everyone who could have a value, such as 194 sovereign states. */
   population: { count: number; name: string };
+  /** Where the values are already listed on the page, instead of a second table. */
+  table?: { href: string; label: string };
   /** Dot radius in pixels. */
   radius?: number;
 }
@@ -62,7 +64,7 @@ interface Layout {
  * Every country as one dot, exactly at its value. The selected country is a
  * larger dot on a coloured line; it and both extremes are named above the swarm, each with a line down to its dot.
  */
-export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, selected, population, radius = 4, notes, ...text }: BeeswarmProps) {
+export function Beeswarm({ measure, values, format, domain, ticks, powers = false, drawTo = Infinity, selected, population, table, radius = 4, notes, ...text }: BeeswarmProps) {
   const summary = summarize(values);
   if (!summary) {
     return <ChartFigure {...text} absence={{ status: "missing", reason: `None of the ${population.count} ${population.name} has a value.` }} />;
@@ -129,10 +131,12 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
         placeless.length > 0 && `Not drawn, because a scale in steps of ten has no zero: ${joinWords(placeless.map(({ name, value }) => `${name} ${print(value)}`))}.`,
         beyond.length > 0 && `Not drawn, because ${beyond.length === 1 ? "it lies" : "they lie"} above ${print(drawTo)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${print(value)}`))}.`,
       )}
-      table={{
-        columns: [{ label: "Country" }, { label: measure, numeric: true }],
-        rows: summary.sorted.map(({ key, name, value }) => ({ id: key, cells: [name, print(value)] })),
-      }}
+      table={
+        table ?? {
+          columns: [{ label: "Country" }, { label: measure, numeric: true }],
+          rows: summary.sorted.map(({ key, name, value }) => ({ id: key, cells: [name, print(value)] })),
+        }
+      }
       marks={sorted.map(({ key, name, value }) => ({ id: key, title: name, rows: [{ label: measure, value: print(value) }] }))}
       startAt={selected}
     >

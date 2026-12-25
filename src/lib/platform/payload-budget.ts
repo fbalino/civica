@@ -36,7 +36,8 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   // once, each with its table. No reader page links to them but its index.
   { route: "/design-system/world", html: 1_115_000, rsc: 500_000 },
   { route: "/design-system/time", html: 915_000, rsc: 535_000 },
-  { route: "/design-system/distribution", html: 720_000, rsc: 410_000 },
+  // Four forms draw a whole world of countries here.
+  { route: "/design-system/distribution", html: 950_000, rsc: 540_000 },
   { route: "/design-system/power", html: 590_000, rsc: 325_000 },
   { route: "/design-system/sources", html: 325_000, rsc: 180_000 },
   { route: "/elections", html: 2_060_000, rsc: 370_000 },
@@ -49,7 +50,11 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/api-docs", html: 640_000, rsc: 285_000 },
   { route: "/atlas", html: 435_000, rsc: 105_000 },
   { route: "/methodology/provenance-coverage", html: 380_000, rsc: 225_000 },
-  { route: "/governance-change", html: 345_000, rsc: 245_000 },
+  // Every change as a dot, the largest as rows, and all of them in the table.
+  { route: "/governance-change", html: 435_000, rsc: 245_000 },
+  // Every country's estimate and interval on five measures, drawn in the HTML;
+  // the payload behind it is the bare figures.
+  { route: "/governance-evidence", html: 440_000, rsc: 150_000 },
   { route: "/about", html: 305_000, rsc: 155_000 },
   { route: "/country", html: 310_000, rsc: 125_000 },
   { route: "/organizations/[slug]", html: 275_000, rsc: 46_000, sample: "/organizations/un" },

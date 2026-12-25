@@ -829,6 +829,11 @@
      "note": "Everyone who could have a value, such as 194 sovereign states."
     },
     {
+     "name": "table",
+     "type": "{ href: string; label: string }",
+     "note": "Where the values are already listed on the page, instead of a second table."
+    },
+    {
      "name": "radius",
      "type": "number",
      "default": "4",
