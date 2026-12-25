@@ -3,6 +3,7 @@ import { CompareColumnHeader } from "./CompareColumnHeader";
 import type { getLegislatureComposition } from "@/lib/db/queries";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
+import "@/components/factbook/legislature.css";
 
 type Composition = Awaited<ReturnType<typeof getLegislatureComposition>>;
 

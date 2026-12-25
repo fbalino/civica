@@ -15,7 +15,7 @@
  * patterns, and the source of truth the EXP-028 blind visual audit checks live
  * surfaces against.
  */
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 /** How a live pattern is satisfied by the design system. */
 export type CanonicalKind =
@@ -396,7 +396,7 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
           "editorial-filter-bar",
           "editorial-footer-nav",
         ],
-        note: "Reader pages compose editorial.css classes; no per-page <style> block for layout/type/filter/card. Page-local styling cleanup is EXP-004.",
+        note: "Reader pages compose the shared shell and primitive classes; no per-page <style> block for layout/type/filter/card. Page-local styling cleanup is EXP-004.",
         followUpTaskId: "EXP-004",
       },
       {
@@ -413,28 +413,23 @@ export const UI_PATTERN_MAP: UiPatternFamily[] = [
  * Validation
  * ──────────────────────────────────────────────────────────────── */
 
-/** Stylesheets scanned for shared class declarations. */
-const STYLESHEETS = [
-  "src/app/globals.css",
-  "src/app/editorial.css",
-  "src/app/atlas.css",
-  "src/app/factbook.css",
-  "src/app/civica-index.css",
-  "src/app/civica-index-detail.css",
-  "src/app/parties.css",
-];
-
 /** Files that may define design tokens (`--x: …`). */
 const TOKEN_SOURCES = ["src/app/styles/tokens.css"];
 
 export interface UiPatternMapDeps {
   readFile: (path: string) => string;
   fileExists: (path: string) => boolean;
+  /** Every project stylesheet, scanned for shared class declarations. */
+  stylesheets: () => string[];
 }
 
 const realDeps: UiPatternMapDeps = {
   readFile: (path) => readFileSync(path, "utf8"),
   fileExists: (path) => existsSync(path),
+  stylesheets: () =>
+    readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".css"))
+      .map((file) => `src/${file}`),
 };
 
 function bareToken(t: string): string {
@@ -480,13 +475,8 @@ export function validateUiPatternMap(
     for (const m of css.matchAll(/(--[\w-]+)\s*:/g)) definedTokens.add(m[1]);
   }
   let allCss = "";
-  for (const src of STYLESHEETS) {
-    try {
-      allCss += "\n" + deps.readFile(src);
-    } catch {
-      // A missing optional stylesheet is not fatal; class checks below will
-      // surface any genuinely-absent class.
-    }
+  for (const src of deps.stylesheets()) {
+    allCss += "\n" + deps.readFile(src);
   }
 
   // 3. Each pattern's bindings must exist, and unmatched/exception rows must

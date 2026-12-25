@@ -267,7 +267,7 @@ export default async function PulseMethodologyPage() {
         {/* Markdown body — content/methodology-pulse.md is the prose
             source of truth for sections 1–15. Wrapped in
             .editorial-section so descendant h2/p/ul/table inherit
-            editorial.css typography. Per content-templating audit
+            shells.css typography. Per content-templating audit
             v1.0 §3.5. */}
         <Reveal as="section" className="editorial-section" amount={0.15}>
           <MarkdownContent

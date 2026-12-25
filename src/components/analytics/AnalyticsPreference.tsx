@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/editorial/Button";
 import { useAnalyticsConsent } from "@/components/analytics/AnalyticsConsent";
+import "./analytics-preference.css";
 
 /**
  * Reader control for the analytics decision, rendered on `/privacy`.

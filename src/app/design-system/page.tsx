@@ -21,8 +21,10 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { MobileNav } from "@/components/MobileNav";
 import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
+import "@/app/styles/routes/design-system.css";
+import "@/app/styles/routes/factbook.css";
+import "@/components/factbook/legislature.css";
 
-import "./design-system.css";
 
 type DesignTokenGroup = {
   id: string;
@@ -445,7 +447,7 @@ export default function DesignSystemPage() {
         <div className="ds-directive">
           <strong>This page is the canonical reference.</strong> Every swatch
           and component below renders live from the design tokens in{" "}
-          <code>globals.css</code> — change a token and it changes here and
+          <code>tokens.css</code> — change a token and it changes here and
           across the site. If a page doesn&rsquo;t look like an extension of
           this one, it&rsquo;s off-system. See{" "}
           <Link href="https://github.com/fbalino/civica/blob/main/DESIGN.md">

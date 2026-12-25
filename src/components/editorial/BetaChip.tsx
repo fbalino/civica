@@ -5,11 +5,7 @@ import { Chip } from "./Pill";
  * BetaChip — the single canonical "Beta" pill for the whole site.
  *
  * It is the sand Chip (design-system §2: sans, mixed-case, tonal warning wash,
- * fully rounded). This one component replaces the four hand-rolled class
- * families that previously each re-implemented the same look:
- *   .ci-beta-pill (civica-index.css)
- *   .editorial-beta-tag (editorial.css)
- *   .factbook-reconciliation-notice__beta (factbook.css)
+ * fully rounded).
  *
  * Use it for the Index Beta tag, methodology Beta tags, reconciliation version
  * tags, and advisory-board status. Content defaults to "Beta" but can be any

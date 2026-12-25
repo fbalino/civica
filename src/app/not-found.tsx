@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { HeroReveal, HeroRevealItem } from "@/components/motion/Reveal";
 import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
-import "./not-found.css";
+import "@/app/styles/routes/not-found.css";
 
 export const metadata: Metadata = {
   title: "Page Not Found — 404",

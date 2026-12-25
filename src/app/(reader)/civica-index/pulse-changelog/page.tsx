@@ -21,6 +21,7 @@ import {
   pulseChangelogPageOffset,
   requireBoundedPulseChangelogPage,
 } from "./query";
+import "@/app/styles/routes/pulse-changelog.css";
 
 export const revalidate = 0;
 

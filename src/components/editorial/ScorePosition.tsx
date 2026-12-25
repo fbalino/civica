@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import "./score-position.css";
 
 type ScorePositionStyle = CSSProperties & {
   "--score-position"?: string;

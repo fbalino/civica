@@ -13,6 +13,7 @@ import { ConstitutionExplorerShell } from "@/components/constitution/Constitutio
 import { ConstitutionCountryBar } from "@/components/constitution/ConstitutionCountryBar";
 import { ConstitutionLanding } from "@/components/constitution/ConstitutionLanding";
 import { ConstitutionHero } from "@/components/constitution/ConstitutionHero";
+import "@/app/styles/routes/constitution.css";
 
 export const revalidate = 0;
 

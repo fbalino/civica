@@ -6,7 +6,6 @@ import {
 } from "@/lib/db/queries-organizations";
 import { SourceDot } from "@/components/SourceDot";
 import { Banner } from "@/components/editorial/Banner";
-import "@/app/organizations-section.css";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 
 interface FactbookOrganizationsProps {

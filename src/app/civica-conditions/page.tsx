@@ -3,6 +3,7 @@ import { ConditionsReleaseExplorer } from "@/components/conditions/ConditionsRel
 import { getConditionsPublicRelease } from "@/lib/db/queries";
 import { withOg } from "@/lib/og";
 import { ResearchArtifactPolicyLinks } from "@/components/policy/ResearchArtifactPolicyLinks";
+import "@/app/styles/routes/conditions.css";
 
 export const revalidate = 0;
 

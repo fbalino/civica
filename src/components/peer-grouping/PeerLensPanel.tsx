@@ -23,6 +23,7 @@ import type {
   PeerSetFallbackReason,
   PeerSetResult,
 } from "@/lib/peer-grouping";
+import "./peer-lens-panel.css";
 
 interface PeerLensPanelProps {
   /** Which lens this panel displays. */

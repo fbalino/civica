@@ -5,7 +5,7 @@ import { CivicaLogo } from "@/components/CivicaLogo";
 import { Banner } from "@/components/editorial/Banner";
 import { getAdminSession } from "@/lib/admin/session";
 import { isGoogleSignInConfigured } from "@/lib/admin/google-oauth";
-import "@/app/admin.css";
+import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
 

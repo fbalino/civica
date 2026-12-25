@@ -9,10 +9,12 @@ const read = (path: string) => readFileSync(resolve(repo, path), "utf8");
 const fonts = read("src/app/styles/fonts.css");
 const tokens = read("src/app/styles/tokens.css");
 const layout = read("src/app/layout.tsx");
-const home = read("src/app/home.css");
-const factbook = read("src/app/factbook.css");
-const editorial = read("src/app/editorial.css");
-const designSystem = read("src/app/design-system/design-system.css");
+const home = read("src/app/styles/routes/home.css");
+const country = read("src/app/styles/routes/country.css");
+const countries = read("src/app/styles/routes/countries.css");
+const shells = read("src/app/styles/shells.css");
+const constitution = read("src/app/styles/routes/constitution.css");
+const designSystem = read("src/app/styles/routes/design-system.css");
 const designSystemPage = read("src/app/design-system/page.tsx");
 const designGuide = read("DESIGN.md");
 
@@ -103,11 +105,11 @@ test("large hero titles are Light while lower headings are Regular", () => {
     /\.home-hero-title\s*\{[^}]*font-weight:\s*var\(--font-weight-light\)/,
   );
   assert.match(
-    factbook,
+    country,
     /\.factbook-hero-name\s*\{[^}]*font-weight:\s*var\(--font-weight-light\)/,
   );
   assert.match(
-    factbook,
+    shells,
     /\.factbook-hero-title\s*\{[^}]*font-weight:\s*var\(--font-weight-light\)/,
   );
   assert.match(
@@ -115,11 +117,11 @@ test("large hero titles are Light while lower headings are Regular", () => {
     /\.home-feature-title\s*\{[^}]*font-weight:\s*var\(--font-weight-regular\)/,
   );
   assert.match(
-    factbook,
+    countries,
     /\.factbook-almanac-title\s*\{[^}]*font-weight:\s*var\(--font-weight-regular\)/,
   );
   assert.match(
-    editorial,
+    constitution,
     /\.constitution-reader-body > :where\(section\) h1,[^}]*font-weight:\s*var\(--font-weight-regular\)/,
   );
   assert.match(

@@ -1,0 +1,173 @@
+@layer features {
+  /* Cite and embed accordion. */
+  .cite-accordion {
+    margin: 28px 0 12px;
+    border: 1px solid var(--color-border-default);
+    background: var(--color-surface-primary);
+  }
+
+  .cite-accordion-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    user-select: none;
+  }
+
+  .cite-accordion-summary::-webkit-details-marker { display: none; }
+
+  .cite-accordion-summary:hover { background: var(--color-surface-secondary); }
+
+  .cite-accordion-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-15);
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  .cite-accordion-meta {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .cite-accordion-chev {
+    font-size: var(--text-15);
+    color: var(--color-text-muted);
+    transition: transform 160ms;
+  }
+
+  .cite-accordion[open] .cite-accordion-chev { transform: rotate(180deg); }
+
+  .cite-accordion-body {
+    border-top: 1px solid var(--color-border-default);
+    padding: 14px 16px 16px;
+  }
+
+  .cite-format-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-secondary);
+    width: fit-content;
+    margin-bottom: var(--space-4);
+  }
+
+  .cite-format-tab {
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-control);
+    padding: var(--space-2) var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition:
+      background var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out),
+      box-shadow var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cite-format-tab:hover:not(.on) {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .cite-format-tab.on {
+    background: var(--color-text-primary);
+    color: var(--color-surface-primary);
+    box-shadow: var(--elevation-raised-sm);
+  }
+
+  .cite-text {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: 1.5;
+    color: var(--color-text-primary);
+    background: var(--color-surface-secondary);
+    border: 1px solid var(--color-border-default);
+    padding: 12px 14px;
+    margin: 0 0 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+  }
+
+  .cite-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cite-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-primary);
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      background var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out),
+      border-color var(--duration-quick) var(--ease-smooth-out),
+      transform var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cite-action:hover {
+      background: var(--color-surface-secondary);
+      color: var(--color-text-primary);
+      border-color: var(--color-text-primary);
+    }
+  }
+
+  .cite-action:active {
+    transform: scale(var(--scale-press));
+  }
+
+  .cite-sources {
+    margin-top: 12px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  .cite-sources-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* CLM-018 — reuse-rights pointer in the cite accordion, same token recipe
+     as .cite-sources. */
+  .cite-rights-note {
+    margin-top: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    line-height: var(--leading-normal);
+  }
+}

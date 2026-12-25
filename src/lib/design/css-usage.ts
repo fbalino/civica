@@ -72,6 +72,8 @@ export function walkStyleRules(root: Root, visit: (rule: Rule) => void): void {
 interface ModuleFacts {
   imports: string[];
   words: Set<string>;
+  /** Words from literals that read as a class list rather than prose. */
+  classWords: Set<string>;
   /** Text before an interpolation: `rank` in `role--rank${n}`. */
   prefixes: Set<string>;
   /** Text after an interpolation: `--open` in `${base}--open`. */
@@ -87,9 +89,13 @@ export function readModuleFacts(file: string, text: string): ModuleFacts {
     false,
     file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
-  const facts: ModuleFacts = { imports: [], words: new Set(), prefixes: new Set(), suffixes: new Set() };
+  const facts: ModuleFacts = { imports: [], words: new Set(), classWords: new Set(), prefixes: new Set(), suffixes: new Set() };
   const addWords = (value: string) => {
     for (const match of value.matchAll(WORD_RE)) facts.words.add(match[0]);
+    const tokens = value.split(/\s+/).filter(Boolean);
+    if (file.endsWith(".tsx") && tokens.every((token) => /^-?[a-z_][\w-]*$/.test(token))) {
+      for (const token of tokens) facts.classWords.add(token);
+    }
   };
   const visit = (node: ts.Node): void => {
     if (
@@ -265,7 +271,7 @@ export function analyzeCssUsage(tree: SourceTree): CssUsageReport {
     const loaded = sheetsByEntry.get(entry)!;
     const reported = new Set<string>();
     for (const file of entryClosure.get(entry)!) {
-      for (const word of facts.get(file)?.words ?? []) {
+      for (const word of facts.get(file)?.classWords ?? []) {
         // Single plain words ("meta", "active") are too often ordinary strings.
         if (reported.has(word) || !/[-_]/.test(word)) continue;
         const owners = definedIn.get(word);

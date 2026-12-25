@@ -5,7 +5,7 @@ import { useRef, type KeyboardEvent } from "react";
 /*
  * SegmentedControl (component spec v1 §5) — NEW.
  * Controlled toggle: a container "well" with a navy active segment.
- * Token-only; all visual treatment lives in `.segmented*` (globals.css).
+ * Token-only; all visual treatment lives in `.segmented*` (styles/primitives.css).
  */
 
 export interface SegmentedOption<T extends string = string> {

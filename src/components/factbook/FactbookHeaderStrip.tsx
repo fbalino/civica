@@ -29,7 +29,7 @@ function MetaPill({
   dotColor?: string;
   className?: string;
 }) {
-  // The government-type value can ellipsis-truncate (factbook.css), so it carries
+  // The government-type value can ellipsis-truncate (country.css), so it carries
   // the canonical instant <Tooltip> with the full text — the masthead
   // government-type fact readable on hover without the slow native `title`.
   // Short numeric pills (Pop/GDP) never truncate, so no tooltip is added there.

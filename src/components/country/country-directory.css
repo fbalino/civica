@@ -1,0 +1,129 @@
+@layer features {
+  /* Canonical A–Z country directory. Shared by /country,
+     /governance-evidence, and the design-system reference. */
+  .country-directory {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+  }
+
+  .country-directory__group {
+    scroll-margin-top: calc(var(--header-height) + var(--space-5));
+  }
+
+  .country-directory__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  /* Three columns at full width: wide enough that "name · status" rows for
+     territories usually fit without truncating. */
+  .country-directory__entries {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    row-gap: var(--space-1);
+  }
+
+  .country-directory__letter {
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-accent);
+    line-height: var(--leading-none);
+  }
+
+  .country-directory__count {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+  }
+
+  .country-directory__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-1);
+    border-radius: var(--radius-sm);
+    color: inherit;
+    transition: background var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  .country-directory__item:hover,
+  .country-directory__item:focus-visible {
+    background: var(--color-surface-tertiary);
+  }
+
+  /* Fixed-width flag slot so names align even when an entry has no flag. */
+  .country-directory__flag {
+    display: inline-flex;
+    justify-content: center;
+    width: var(--space-6);
+    flex-shrink: 0;
+  }
+
+  /* Single-line rows: the name keeps one baseline and long entries ellipsize
+     rather than wrapping into a ragged two-line grid. */
+  .country-directory__name {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    flex: 1;
+    min-width: 0;
+    column-gap: var(--space-2);
+    overflow: hidden;
+  }
+
+  .country-directory__label {
+    flex: 0 1 auto;
+    color: var(--color-text-primary);
+    font-family: var(--font-heading);
+    font-size: var(--text-15);
+    line-height: var(--leading-normal);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The status suffix yields its space before the name does (the huge shrink
+     factor absorbs any deficit first), and truncates with a real ellipsis. */
+  .country-directory__status {
+    flex: 0 9999 auto;
+    min-width: 0;
+    display: block;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: var(--leading-normal);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .country-directory__status-separator {
+    color: var(--color-border-strong);
+    margin-right: var(--space-1);
+  }
+
+  @media (max-width: 1080px) {
+    .country-directory__entries {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .country-directory__entries {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .country-directory__entries {
+      grid-template-columns: 1fr;
+    }
+  }
+}

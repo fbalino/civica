@@ -1,0 +1,2 @@
+/* Unlayered vendor CSS would beat every Civica layer. */
+@import "mapbox-gl/dist/mapbox-gl.css" layer(vendor);

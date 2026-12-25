@@ -57,6 +57,7 @@ const stubDeps = (existing: Record<string, boolean>): UiPatternMapDeps => ({
     throw new Error(`no read stub for ${path}`);
   },
   fileExists: (path) => existing[path] ?? false,
+  stylesheets: () => ["seeded.css"],
 });
 
 test("a missing required family fails", () => {

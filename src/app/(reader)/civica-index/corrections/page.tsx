@@ -8,6 +8,7 @@ import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Banner } from "@/components/editorial/Banner";
 import { Chip, type ChipVariant } from "@/components/editorial/Pill";
 import { disputeSla } from "@/lib/content/site-state";
+import "@/app/styles/routes/corrections.css";
 
 export const revalidate = 0;
 

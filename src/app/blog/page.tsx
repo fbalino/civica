@@ -4,6 +4,7 @@ import { getAllPosts, resolvePostCover } from "@/lib/blog";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { withOg } from "@/lib/og";
 import { Reveal } from "@/components/motion/Reveal";
+import "@/app/styles/routes/record.css";
 
 const SITE_URL = "https://civicaatlas.org";
 

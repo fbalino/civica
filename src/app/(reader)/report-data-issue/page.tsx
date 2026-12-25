@@ -11,6 +11,7 @@ import {
 } from "@/lib/corrections/data-error-report";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
 import { ReportDataIssueForm } from "./ReportDataIssueForm";
+import "@/app/styles/routes/corrections.css";
 
 export const revalidate = 0;
 

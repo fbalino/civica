@@ -1,0 +1,529 @@
+@layer routes {
+  /* Provenance row under the long-run chart — one SourceDot per source. */
+  .ci-country-long-run-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .ci-country-long-run-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-tertiary);
+  }
+
+  .ci-country-long-run-table td {
+    vertical-align: top;
+  }
+
+  .ci-country-long-run-table td > strong,
+  .ci-country-long-run-table td > small,
+  .ci-country-long-run-table td > span > small {
+    display: block;
+  }
+
+  .ci-country-long-run-table td > small,
+  .ci-country-long-run-table td > span > small {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-12);
+    line-height: 1.45;
+  }
+
+  .ci-country-long-run-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+  }
+
+  /* === Bills section =======================================================
+     Ports the visual contract of the legacy Atlas BillsTab into the factbook
+     reader page. Shape mirrors `.atlas-bill` (index · body · actions) but the
+     tokens are the editorial set rather than the atlas-* palette so the cards
+     sit naturally inside `.factbook-section` content. */
+  .factbook-bills-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .factbook-bill {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 160px;
+    gap: var(--space-5);
+    align-items: start;
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hard);
+    background: var(--color-surface-primary);
+    transition: box-shadow 120ms ease, border-color 120ms ease;
+  }
+
+  .factbook-bill:hover {
+    border-color: color-mix(in oklab, var(--color-text-primary) 22%, var(--color-border-default));
+    box-shadow: var(--shadow-hard-md);
+  }
+
+  .factbook-bill-idx {
+    font-family: var(--font-heading);
+    font-size: var(--text-32);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-tighter);
+    line-height: 1;
+  }
+
+  .factbook-bill-body { min-width: 0; }
+
+  .factbook-bill-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-22);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  .factbook-bill-summary {
+    font-family: var(--font-body);
+    font-size: var(--text-15);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-relaxed);
+    margin: var(--space-3) 0 0;
+    max-width: 640px;
+  }
+
+  .factbook-bill-tags {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+
+  .factbook-bill-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-secondary);
+    background: var(--color-surface-primary);
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-chip);
+    padding: var(--chip-pad-y) var(--chip-pad-x);
+    white-space: nowrap;
+  }
+
+  .factbook-bill-meta {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .factbook-bill-timeline {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: var(--space-4);
+    max-width: 640px;
+  }
+
+  .factbook-bill-timeline-step {
+    display: flex;
+    align-items: center;
+    flex: 1;
+  }
+
+  .factbook-bill-timeline-step:last-child { flex: 0 0 auto; }
+
+  .factbook-bill-dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--color-text-muted);
+    border-radius: 50%;
+    background: var(--color-surface-primary);
+    flex-shrink: 0;
+  }
+
+  .factbook-bill-dot.is-done {
+    background: var(--color-text-primary);
+    border-color: var(--color-text-primary);
+  }
+
+  .factbook-bill-dot.is-now {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    box-shadow:
+      0 0 0 3px var(--color-surface-primary),
+      0 0 0 4px var(--color-accent);
+  }
+
+  .factbook-bill-line {
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-subtle);
+  }
+
+  .factbook-bill-tlabs {
+    display: flex;
+    justify-content: space-between;
+    max-width: 640px;
+    margin-top: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-12, var(--text-12));
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+  }
+
+  .factbook-bill-vote-bar {
+    display: flex;
+    height: 6px;
+    margin-top: var(--space-4);
+    max-width: 640px;
+    overflow: hidden;
+  }
+
+  .factbook-bill-vote-yes { background: var(--color-status-success); }
+
+  .factbook-bill-vote-no { background: var(--color-status-danger); }
+
+  .factbook-bill-vote-abs { background: var(--color-border-subtle); }
+
+  .factbook-bill-vote-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    max-width: 640px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .factbook-bill-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: stretch;
+  }
+
+  .factbook-bill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background var(--duration-quick) var(--ease-smooth-out),
+      border-color var(--duration-quick) var(--ease-smooth-out),
+      box-shadow var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out),
+      transform var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .factbook-bill-btn:hover {
+      background: color-mix(in oklab, var(--color-text-primary) 6%, var(--color-surface-primary));
+      border-color: color-mix(in oklab, var(--color-text-primary) 24%, var(--color-border-default));
+    }
+  }
+
+  .factbook-bill-btn:active {
+    transform: scale(var(--scale-press));
+  }
+
+  .factbook-bill-btn--primary {
+    background: var(--color-text-primary);
+    border-color: transparent;
+    color: var(--color-surface-primary);
+    box-shadow: var(--elevation-raised-sm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .factbook-bill-btn--primary:hover {
+      background: color-mix(in oklab, var(--color-text-primary), white 12%);
+      box-shadow: var(--elevation-raised);
+    }
+  }
+
+  .factbook-bill-btn--primary:active {
+    background: color-mix(in oklab, var(--color-text-primary), black 8%);
+  }
+
+  @media (max-width: 768px) {
+    .factbook-bill {
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--space-4);
+      padding: var(--space-4);
+    }
+    .factbook-bill-idx { font-size: var(--text-22); }
+    .factbook-bill-actions {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    .factbook-bill-btn { flex: 1; min-width: 120px; }
+  }
+
+  /*
+   Civica Data tab, /country/[slug]/civica-data. A stacked scroll beside the same
+     <FactbookSidebar> the Factbook tab renders. This file owns only what is unique
+     to the tab: numbered chapter sections, per-section source strips, and the body
+     grid below.
+   */
+  .civica-data-body {
+    /* Same geometry as `.factbook-body` in country.css, minus the right rail. The
+   country tabs share one surface and must not drift apart. */
+    display: grid;
+    grid-template-columns: var(--width-country-rail) minmax(0, 1fr);
+    gap: var(--space-7);
+    max-width: var(--width-reference-shell);
+    margin: 0 auto;
+    padding: var(--space-7) var(--space-6);
+    padding-bottom: 120px; /* clearance for the docked Civica AI drawer */
+    align-items: start;
+  }
+
+  /* ── Scroll column — every section stacked ─────────────────────── */
+  .civica-data-main {
+    min-width: 0;
+  }
+
+  /* Each section is a chapter in the scroll. Hairline rules between them give
+   * the long column visible chapter boundaries; `scroll-margin-top` keeps an
+   * anchor jump from landing under the fixed header. Mirrors `.factbook-section`. */
+  .civica-data-section {
+    min-width: 0;
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-7);
+    border-bottom: 1px solid var(--color-border-subtle);
+    scroll-margin-top: calc(var(--header-height) + var(--space-5));
+  }
+
+  .civica-data-section:first-child {
+    padding-top: 0;
+  }
+
+  .civica-data-section:last-child {
+    border-bottom: 0;
+  }
+
+  /* Numbered chapter header — eyebrow ("01 · Civica Index") + serif title, in the
+   * same register the Factbook tab uses to announce its numbered sections. */
+  .civica-data-section-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .civica-data-section-eyebrow {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin: 0 0 var(--space-3);
+  }
+
+  .civica-data-section-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .civica-data-section-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-28);
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: var(--tracking-tighter);
+    color: var(--color-text-primary);
+  }
+
+  .country-evidence-coverage {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .country-evidence-coverage-dek,
+  .country-evidence-coverage-links {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+
+  .country-evidence-coverage-links a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .country-evidence-coverage-table td:first-child {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Per-section Sources strip: a quiet, full-width provenance row. */
+  .civica-data-sources {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .civica-data-sources-label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-3);
+  }
+
+  .civica-data-sources-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .civica-data-source {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+  }
+
+  .civica-data-source-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-primary);
+  }
+
+  .civica-data-source-date {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    font-size: var(--text-12);
+  }
+
+  /* ----------------------------------------------------------------
+   * Government — "How power is organised" org-chart block. The numbered
+   * chapter header supplies the section title; this wrapper only spaces the
+   * chart within the section.
+   * ---------------------------------------------------------------- */
+  .civica-data-gov-structure {
+    margin-bottom: var(--space-7);
+  }
+
+  /* One-line muted framing under the numbered chapter header, matching the
+   * register the Factbook tab uses for section deks. */
+  .civica-data-gov-dek {
+    font-family: var(--font-body);
+    font-size: var(--text-15);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-5);
+  }
+
+  /* ----------------------------------------------------------------
+   * Tablet / mobile — single column. The nav collapses to a static, bordered
+   * "On this page" panel above the stacked sections, mirroring how the Factbook
+   * tab's `.factbook-sidebar` behaves on narrow screens (not sticky — a tall
+   * list would otherwise pin half the screen). The numbered vertical list and
+   * its scroll-spy active state are unchanged.
+   * ---------------------------------------------------------------- */
+  @media (max-width: 1100px) {
+    .civica-data-body {
+      grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .civica-data-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .civica-data-body {
+      padding: var(--space-5) var(--space-4);
+      padding-bottom: 120px;
+    }
+  }
+
+  /* ----------------------------------------------------------------
+   * Section headers
+   * ---------------------------------------------------------------- */
+  .ci-country-section-eyebrow {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .ci-country-section-eyebrow small {
+    color: var(--color-text-faint);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+  }
+
+  .ci-country-section-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-32);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 28px;
+  }
+}

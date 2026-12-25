@@ -13,7 +13,7 @@ export interface OrganizationsNavProps {
  * Standalone /organizations picker (Option B, Phase 2). Categorized list of
  * international organizations; each row links to /organizations/<slug>.
  * Replaces the shell's ShellOrgRail left rail — no shell mode toggle, no
- * ShellContext. Layout lives in atlas.css under `.org-standalone`.
+ * ShellContext. Layout lives in organizations.css under `.org-standalone`.
  */
 export function OrganizationsNav({ groups, selectedSlug }: OrganizationsNavProps) {
   return (

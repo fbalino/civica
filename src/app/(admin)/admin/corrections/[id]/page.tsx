@@ -10,6 +10,7 @@ import {
   atlasEntityChangeHistory,
   correctionLog,
 } from "@/lib/db/schema";
+import "@/app/styles/routes/corrections.css";
 
 export const metadata: Metadata = {
   title: "Atlas correction detail — Civica admin",

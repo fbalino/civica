@@ -14,7 +14,7 @@ import { ParallaxImage } from "@/components/motion/ParallaxImage";
  * optional search / chips / stats slots) changes per page.
  *
  * This composes the canonical `.factbook-landing-hero` + `.factbook-hero-*`
- * class family (styled in `src/app/factbook.css` / `globals.css`) — the exact
+ * class family (styled in `src/app/styles/shells.css`) — the exact
  * shell the homepage, /country, and /about already use — so any page moved onto
  * it renders IDENTICAL to those. Given the same content it is pixel-for-pixel
  * the current /about hero.

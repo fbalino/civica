@@ -11,6 +11,7 @@ import {
   getElectionProjectionDisplayGroupCount,
 } from "@/lib/elections/corpus-audit-runtime";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/elections.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

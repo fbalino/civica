@@ -36,6 +36,7 @@ import {
   territoryHeroPhoto,
 } from "@/lib/data/country-hero-photos";
 import { fallbackWithoutDatabase, rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/country.css";
 
 function galleryCaption(p: { caption: string; license?: string }): string {
   const license =

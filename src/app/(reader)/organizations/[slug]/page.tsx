@@ -22,6 +22,7 @@ import {
   ORGANIZATION_MEMBERSHIP_SOURCES,
   releaseOrganizationMembership,
 } from "@/lib/organizations/membership-release";
+import "@/app/styles/routes/organizations.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

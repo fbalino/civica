@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const globals = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const base = readFileSync(new URL("./styles/base.css", import.meta.url), "utf8");
 
 test("the shared sr-only utility keeps content off the visual canvas", () => {
-  const block = globals.match(/\.sr-only\s*\{([^}]+)\}/)?.[1];
+  const block = base.match(/\.sr-only\s*\{([^}]+)\}/)?.[1];
 
-  assert.ok(block, "globals.css must define the shared .sr-only utility");
+  assert.ok(block, "base.css must define the shared .sr-only utility");
   assert.match(block, /position:\s*absolute/);
   assert.match(block, /width:\s*var\(--border-hairline\)/);
   assert.match(block, /height:\s*var\(--border-hairline\)/);

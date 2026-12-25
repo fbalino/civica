@@ -39,10 +39,12 @@ import { CompareConditions } from "@/components/compare/CompareConditions";
 import { SOURCE_RIGHTS } from "@/lib/rights/manifest";
 import { captureAtlasSurfaceQuery } from "@/lib/atlas/surface-query-state";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
+import "@/app/styles/routes/compare.css";
+import "@/components/conditions/conditions-country.css";
 
 export const revalidate = 0;
 
-// Series colors resolve from the global :root block in globals.css.
+// Series colors resolve from the global roles in styles/tokens.css.
 // No fallback literals — the globals are always present.
 const SERIES_VARS = ["var(--series-a)", "var(--series-b)", "var(--series-c)"];
 

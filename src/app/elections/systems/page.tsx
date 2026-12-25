@@ -8,6 +8,7 @@ import ElectoralSystemsClient from "./ElectoralSystemsClient";
 import type { SystemKey, SystemCountry } from "@/lib/elections/electoral-systems";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
+import "@/app/styles/routes/elections.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

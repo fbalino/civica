@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomeGrid } from "@/components/home/HomeGrid";
 import { withOg } from "@/lib/og";
+import "@/app/styles/routes/home.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

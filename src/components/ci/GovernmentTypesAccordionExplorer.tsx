@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Reveal } from "@/components/motion/Reveal";
+import "./government-types-accordion.css";
 
 export type GovernmentTypeLeaf = {
   id: string;

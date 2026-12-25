@@ -1,0 +1,654 @@
+/* ============================================================
+   Page heading (inner pages — responsive)
+   ============================================================ */
+.page-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-44);
+  font-weight: 400;
+  letter-spacing: var(--tracking-tight);
+  margin: 0 0 8px;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 640px) {
+  .page-heading {
+    font-size: var(--text-32);
+  }
+}
+
+/* ── Page container ─────────────────────────────────────────────── */
+.editorial-page {
+  max-width: var(--width-page-reading);
+  margin: 0 auto;
+  padding: 60px var(--space-6) 80px;
+  color: var(--color-text-primary);
+}
+
+.editorial-page--wide  { max-width: var(--width-page-wide); }
+
+.editorial-page--full  { max-width: var(--width-page-standard); }
+
+.editorial-page--reference { max-width: var(--width-reference-shell); }
+
+@media (max-width: 480px) {
+  .editorial-page { padding: 40px 18px 60px; }
+}
+
+/* ── Breadcrumb row ─────────────────────────────────────────────── */
+.editorial-breadcrumbs {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium, 500);
+  font-size: var(--text-13);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-5);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editorial-breadcrumbs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editorial-breadcrumbs-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.editorial-breadcrumbs-item + .editorial-breadcrumbs-item::before {
+  content: "/";
+  color: var(--color-text-muted);
+}
+
+.editorial-breadcrumbs a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  text-underline-offset: var(--space-1);
+  transition:
+    color var(--duration-micro) var(--ease-smooth-out),
+    text-decoration-color var(--duration-micro) var(--ease-smooth-out);
+}
+
+.editorial-breadcrumbs a:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+}
+
+.editorial-breadcrumbs [aria-current="page"] {
+  color: var(--color-text-primary);
+}
+
+/* ── Page header (title + subtitle + meta) ──────────────────────── */
+.editorial-header {
+  margin-bottom: 28px; /* 28px — no exact token; between --space-6(24) and --space-7(32) */
+}
+
+.editorial-page-title,
+.editorial-page h1 {
+  font-family: var(--font-heading);
+  font-size: var(--text-56);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--tracking-tighter);
+  line-height: 1.02;
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 480px) {
+  .editorial-page-title,
+  .editorial-page h1 { font-size: var(--text-32); }
+}
+
+.editorial-page-subtitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-20);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: -0.01em; /* -0.01em — no exact token; between --tracking-snug(-0.02) and --tracking-normal(0) */
+  color: var(--color-text-secondary);
+  margin: 0 0 28px; /* 28px — no exact token */
+  line-height: 1.4;
+  max-width: 640px;
+}
+
+.editorial-meta,
+.editorial-page-meta {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium, 500);
+  font-size: var(--text-13);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
+  margin: 0 0 28px; /* 28px — no exact token */
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ── Compact tool header (analytical explorer views) ────────────────
+ *   For interactive tool pages (e.g. /civica-conditions) that need a
+ *   real editorial header — eyebrow → title → dek — but NOT the tall
+ *   full-bleed engraving hero. Smaller title than .editorial-page-title
+ *   so the controls/chart sit high on the page. Composes the shared
+ *   .editorial-eyebrow + .editorial-breadcrumbs for the eyebrow/crumb. */
+.editorial-tool-page {
+  max-width: var(--width-page-standard, 1200px);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) 80px; /* 80px — no exact token */
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 480px) {
+  .editorial-tool-page { padding: var(--space-7) 18px 60px; }
+}
+
+.editorial-tool-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-44);
+  font-weight: 400;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .editorial-tool-title { font-size: var(--text-32); }
+}
+
+.editorial-tool-dek {
+  font-family: var(--font-body);
+  font-size: var(--text-16);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  max-width: 680px; /* 680px — reading measure, no token */
+  margin: 0 0 var(--space-8);
+}
+
+.editorial-page :is(p, li, td, .editorial-tool-dek) a,
+.editorial-tool-page :is(p, li, td, .editorial-tool-dek) a,
+.editorial-footer-nav a,
+.methodology-content :is(p, li, td) a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--space-1);
+}
+
+/* ── Content sections ───────────────────────────────────────────── */
+.editorial-section {
+  margin-top: 36px; /* 36px — no exact token; between --space-7(32) and --space-8(48) */
+  scroll-margin-top: calc(var(--header-height) + var(--space-5));
+}
+
+.editorial-section :is(h2, h3, h4)[id] {
+  scroll-margin-top: calc(var(--header-height) + var(--space-5));
+}
+
+.editorial-section h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-26);
+  font-weight: 400;
+  letter-spacing: var(--tracking-snug);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-5);
+}
+
+.editorial-section h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-18);
+  font-weight: 400;
+  color: var(--color-text-primary);
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.editorial-section p {
+  font-family: var(--font-body);
+  font-size: var(--text-15);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-4);
+}
+
+.editorial-section ul,
+.editorial-section ol {
+  font-family: var(--font-body);
+  font-size: var(--text-15);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  padding-left: 22px; /* 22px — no exact token */
+  margin: 0 0 var(--space-4);
+}
+
+.editorial-section li {
+  margin-bottom: 6px; /* 6px — no exact token; between --space-2(4) and --space-3(8) */
+}
+
+.editorial-section strong {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+/* Prose links only — .btn anchors keep the button component's own colors.
+   Without the :not(.btn) guard this class+type selector outspecifies
+   .btn--primary and recolors button text to the accent (red-on-navy). */
+.editorial-section a:not(.btn) {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--space-1);
+}
+
+.editorial-section a:not(.btn):hover {
+  color: var(--color-accent);
+}
+
+.editorial-section code {
+  font-family: var(--font-code);
+  font-size: var(--text-14);
+  background: var(--color-surface-secondary);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Footer nav (link row at the bottom of an editorial page) ───── */
+.editorial-footer-nav {
+  margin-top: 56px; /* 56px — no exact token; between --space-8(48) and --space-9(64) */
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-default);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium, 500);
+  font-size: var(--text-13);
+  color: var(--color-text-secondary);
+  display: flex;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.editorial-footer-nav a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--space-1);
+}
+
+.editorial-footer-nav a:hover {
+  text-decoration: underline;
+}
+
+/* ── Shared reader sidebar + country jump search ───────────────── */
+.reader-sidebar {
+  min-width: 0;
+}
+
+.reader-sidebar > .country-search {
+  margin-bottom: var(--space-5);
+}
+
+.reader-sidebar-title {
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-4);
+  font-weight: 400;
+}
+
+.reader-sidebar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.reader-sidebar-link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-15);
+  line-height: var(--leading-normal);
+  text-decoration: none;
+}
+
+.reader-sidebar-link:hover {
+  color: var(--color-text-primary);
+}
+
+.reader-sidebar-link.is-active {
+  border-left-color: var(--color-text-primary);
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--color-text-primary) 4%, transparent);
+  font-weight: 500;
+}
+
+.reader-sidebar-link.is-active .reader-sidebar-num {
+  color: var(--color-text-primary);
+}
+
+.reader-sidebar-num {
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+  color: var(--color-text-secondary);
+  align-self: center;
+  min-width: 20px;
+}
+
+.reader-sidebar-text {
+  min-width: 0;
+}
+
+/* ── Methodology pages: 1200px shell + left section rail ───────────
+ *
+ * Methodology pages are product documentation, not narrow essays. The
+ * 1200px shell gives the left "On this page" rail room while keeping
+ * the article column readable. The rail intentionally omits the country
+ * search input used on factbook pages.
+ */
+.methodology-layout {
+  max-width: var(--width-page-standard);
+  margin: 0 auto;
+  padding: 0 var(--spacing-page-x, 40px);
+  display: grid;
+  grid-template-columns: var(--width-document-rail) minmax(0, 1fr);
+  gap: var(--space-9);
+  color: var(--color-text-primary);
+  overflow-x: clip;
+}
+
+.methodology-sidebar {
+  position: sticky;
+  top: 80px; /* 80px — no exact token; consider calc(var(--header-height) + var(--space-6)) in future */
+  align-self: start;
+  padding: 60px 0 40px; /* 60px/40px — no exact tokens */
+}
+
+.methodology-content {
+  width: 100%;
+  max-width: var(--width-document-body);
+  min-width: 0;
+  padding: 60px 0 80px; /* 60px/80px — no exact tokens */
+}
+
+.methodology-content--wide {
+  max-width: none;
+}
+
+.methodology-content > .editorial-page {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .methodology-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 20px;
+  }
+
+  .methodology-sidebar {
+    position: static;
+    padding: var(--space-7) 0 0;
+  }
+
+  .methodology-content {
+    max-width: none;
+    padding: var(--space-7) 0 70px; /* 70px — no exact token */
+  }
+
+  .methodology-sidebar .reader-sidebar-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .methodology-sidebar .reader-sidebar-link {
+    padding: var(--space-2) 10px; /* 10px — no exact token */
+    border-left: 0;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* ── Section header (companion to <SectionHeader>) ──────────────── */
+.editorial-section-header,
+.editorial-results-header-block {
+  margin-bottom: var(--space-5);
+}
+
+.editorial-section-header h2,
+.editorial-results-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-22);
+  font-weight: 400;
+  letter-spacing: -0.01em; /* -0.01em — no exact token */
+  color: var(--color-text-primary);
+  margin: 0 0 6px; /* 6px — no exact token */
+}
+
+.editorial-section-header p,
+.editorial-results-dek {
+  font-family: var(--font-body);
+  font-size: var(--text-14);
+  color: var(--color-text-secondary);
+  margin: 0 0 20px; /* 20px — no exact token; between --space-5(16) and --space-6(24) */
+}
+
+@media (max-width: 640px) {
+  .editorial-page-title { font-size: var(--text-36); }
+}
+
+/* === /factbook landing — Option C (typeahead + almanac index) ============
+   Full-bleed engraving hero (homepage idiom) with a centered typeahead and
+   region quick-filter chips, over a dense alphabetical almanac index. Token-
+   only; soft hairlines + soft shadows; works light + dark. */
+.factbook-landing {
+  color: var(--color-text-primary);
+}
+
+/* ── Full-bleed hero ──
+   Own class (NOT .factbook-hero — that's the country-page masthead, which sets
+   max-width:1280px + display:grid and would cap this full-bleed band). */
+.factbook-landing-hero {
+  position: relative;
+  overflow: hidden;
+  /* Match the homepage hero: full-bleed band, content vertically centered,
+     shared --hero-height so every hero section reads the same. */
+  display: flex;
+  align-items: center;
+  min-height: var(--hero-height);
+  max-width: none;
+  /* Break out of any centered page container to the viewport edges. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.factbook-hero-art {
+  position: absolute;
+  /* Parallax over-scan (see .home-hero-art-img): 20% taller, pulled up 10% so
+     the translateY never reveals a blank edge under overflow:hidden. */
+  inset: -10% 0;
+  width: 100%;
+  height: 120%;
+  object-fit: cover;
+  object-position: var(--position-page-hero-art);
+  background-size: cover;
+  background-position: var(--position-page-hero-art);
+  opacity: 0.85;
+  z-index: 0;
+  will-change: transform;
+}
+
+[data-theme="dark"] .factbook-hero-art:not(.theme-engraving-light):not(.theme-engraving-dark):not(.civica-themed-image) {
+  opacity: 0.42;
+  filter: invert(1) hue-rotate(180deg) brightness(1.04);
+}
+
+[data-theme="dark"] .factbook-hero-art.theme-engraving-dark {
+  opacity: 0.72;
+}
+
+.factbook-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Multi-stop eased left-protecting wash over editorial artwork. */
+  background: linear-gradient(
+    to right,
+    var(--color-surface-primary) 0%,
+    color-mix(in oklab, var(--color-surface-primary) 90%, transparent) 22%,
+    color-mix(in oklab, var(--color-surface-primary) 68%, transparent) 40%,
+    color-mix(in oklab, var(--color-surface-primary) 28%, transparent) 60%,
+    color-mix(in oklab, var(--color-surface-primary) 6%, transparent) 78%,
+    transparent 92%
+  );
+}
+
+.factbook-hero-inner {
+  position: relative;
+  z-index: 2;
+  /* Left-aligned content (homepage idiom) aligned to the index container below;
+     the engraving's landmark falls on the right, so left content balances it. */
+  max-width: var(--width-page-standard);
+  margin: 0 auto;
+  padding: var(--space-9) var(--space-6) var(--space-8);
+  text-align: left;
+}
+
+.factbook-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-5);
+}
+
+.factbook-hero-eyebrow::before,
+.factbook-hero-eyebrow::after {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--color-accent);
+  opacity: 0.5;
+}
+
+.factbook-hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(var(--text-36), 6vw, var(--text-56));
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-light);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-4);
+}
+
+.factbook-hero-dek {
+  font-family: var(--font-body);
+  font-size: var(--text-18);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  max-width: 38rem;
+  margin: 0 0 var(--space-6);
+}
+
+.page-hero-art-disclosure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+  color: var(--color-text-muted);
+}
+
+.page-hero-art-disclosure a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.page-hero-art-disclosure a:hover,
+.page-hero-art-disclosure a:focus-visible {
+  color: var(--color-accent);
+}
+
+/* Left-aligned canonical combobox inside the hero. */
+.factbook-hero-search {
+  max-width: 34rem;
+  margin: 0;
+  text-align: left;
+}
+
+/* ── Region quick-filter chips ── */
+.factbook-hero-chips {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+/* The /country landing keeps its original centered browse composition while
+   other PageHero consumers retain the canonical left-aligned engraving layout. */
+.factbook-landing-hero--centered .factbook-hero-scrim {
+  background: radial-gradient(
+    115% 85% at 50% 34%,
+    color-mix(in oklab, var(--color-surface-primary) 56%, transparent) 0%,
+    color-mix(in oklab, var(--color-surface-primary) 36%, transparent) 46%,
+    color-mix(in oklab, var(--color-surface-primary) 74%, transparent) 78%,
+    var(--color-surface-primary) 100%
+  );
+}
+
+.factbook-landing-hero--centered .factbook-hero-inner {
+  text-align: center;
+}
+
+.factbook-landing-hero--centered .factbook-hero-dek {
+  margin-inline: auto;
+}
+
+.factbook-landing-hero--centered .factbook-hero-search {
+  margin-inline: auto;
+}
+
+.factbook-landing-hero--centered .factbook-hero-chips {
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  /* Mobile: let the hero size to its content (matches the homepage hero). */
+  .factbook-landing-hero { min-height: auto; }
+  .factbook-hero-inner { padding: var(--space-8) var(--space-5) var(--space-7); }
+  /* Keep the landing H1 inside the viewport on the narrowest phones —
+     wrap long/unbreakable strings and hold the clamp at its small end so the
+     title can never push past the right gutter. */
+  .factbook-hero-title {
+    font-size: clamp(var(--text-32), 7vw, var(--text-44));
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+}

@@ -1,0 +1,591 @@
+@layer features {
+  /* ============================================================
+     Breadcrumb
+     ============================================================ */
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-13);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+    margin-bottom: 32px;
+    transition: color 0.15s ease;
+  }
+
+  .breadcrumb:hover {
+    color: var(--color-text-tertiary);
+  }
+
+  /* The government-types explorer header is the canonical full-bleed <PageHero>
+     (rendered by the server page); the client explorer renders with
+     renderHeader={false} so PageHero's H1 is the page's only H1. */
+  .civica-govtypes {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-8); /* 40px — nearest token is --space-8 (48) / --space-7 (32); source was 40px */
+    color: var(--color-text-primary);
+  }
+
+  /* With the canonical header now above, the explorer's own hero band drops its
+     large top pad (the header owns that space); lens tabs sit right under it. */
+  .civica-govtypes .page-hero { padding: var(--space-6) 0 var(--space-7); }
+
+  .civica-govtypes .breadcrumb {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+    margin-bottom: 18px; /* 18px — no exact token; between --space-5(16) and --space-6(24) */
+  }
+
+  .civica-govtypes .breadcrumb a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .civica-govtypes .page-eyebrow {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 14px; /* 14px — no exact token; between --space-4(12) and --space-5(16) */
+  }
+
+  .civica-govtypes .page-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-56);
+    font-weight: 400;
+    letter-spacing: var(--tracking-tighter);
+    line-height: 1.02;
+    margin-bottom: var(--space-5);
+    max-width: 900px; /* 900px — layout literal, no token */
+  }
+
+  .civica-govtypes .page-lede {
+    font-size: var(--text-18);
+    color: var(--color-text-secondary);
+    max-width: 720px; /* 720px — layout literal, no token */
+    line-height: 1.6;
+  }
+
+  .civica-govtypes .lens-switcher {
+    display: flex;
+    gap: 18px; /* 18px — no exact token */
+    flex-wrap: wrap;
+    margin-top: var(--space-7);
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  .civica-govtypes .lens-switch {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-13);
+    letter-spacing: 0;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: var(--space-3) 0 10px; /* 10px — no exact token; between --space-3(8) and --space-4(12) */
+    margin-bottom: -3px;
+    text-decoration: none;
+  }
+
+  .civica-govtypes .lens-switch.is-active {
+    color: var(--color-text-primary);
+    border-bottom-color: var(--color-accent);
+  }
+
+  .civica-govtypes .accordion-controls {
+    margin-top: var(--space-7);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .civica-govtypes .accordion-controls-copy {
+    max-width: 720px; /* 720px — layout literal, no token */
+  }
+
+  .civica-govtypes .accordion-controls-label {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: 0.12em; /* 0.12em — no exact token; between --tracking-wider(0.08) and --tracking-caps(0.15) */
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  .civica-govtypes .accordion-controls-note {
+    margin: 0;
+    font-size: var(--text-13);
+    line-height: 1.55;
+    color: var(--color-text-tertiary);
+  }
+
+  .civica-govtypes .accordion-action {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .civica-govtypes .accordion-action:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .civica-govtypes .taxonomy-explainer {
+    margin-top: 22px; /* 22px — no exact token; between --space-6(24) */
+    max-width: 820px; /* 820px — layout literal, no token */
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-secondary);
+    padding: var(--space-5) 18px; /* 18px — no exact token */
+  }
+
+  .civica-govtypes .taxonomy-explainer-label {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 10px; /* 10px — no exact token */
+  }
+
+  .civica-govtypes .taxonomy-explainer p {
+    margin: 0 0 10px; /* 10px — no exact token */
+    font-size: var(--text-13);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .civica-govtypes .taxonomy-explainer p:last-child {
+    margin-bottom: 0;
+  }
+
+  .civica-govtypes .callout-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--color-border-default);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin: var(--space-8) 0;
+  }
+
+  .civica-govtypes .callout {
+    background: var(--color-surface-secondary);
+    padding: var(--space-6) 26px; /* 26px — no exact token */
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .civica-govtypes .callout-label {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .civica-govtypes .callout-value {
+    font-family: var(--font-heading);
+    font-size: var(--text-32);
+    font-weight: 400;
+    letter-spacing: var(--tracking-snug);
+    line-height: 1;
+  }
+
+  .civica-govtypes .callout-hint {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    margin-top: var(--space-2);
+  }
+
+  .civica-govtypes .section-eyebrow {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 14px; /* 14px — no exact token */
+  }
+
+  .civica-govtypes .section-eyebrow.no-margin { margin-bottom: 6px; }
+
+  .civica-govtypes .section-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-32);
+    font-weight: 400;
+    letter-spacing: var(--tracking-snug);
+    line-height: 1.1;
+    margin-bottom: var(--space-7);
+  }
+
+  .civica-govtypes .section-actions {
+    display: flex;
+    gap: 14px; /* 14px — no exact token */
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin: -14px 0 18px; /* 14px/18px — no exact token */
+  }
+
+  .civica-govtypes .dist-plot-wrap {
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-secondary);
+    padding: var(--space-7) var(--space-8) 28px; /* 28px — no exact token */
+    margin-bottom: var(--space-8);
+  }
+
+  .civica-govtypes .dist-plot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+    flex-wrap: wrap;
+  }
+
+  .civica-govtypes .dist-plot-axis-label {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    letter-spacing: 0.1em; /* 0.1em — no exact token; between --tracking-wider(0.08) and --tracking-caps(0.15) */
+    text-transform: uppercase;
+  }
+
+  .civica-govtypes .dist-plot-side {
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .civica-govtypes .dist-plot-helper {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+
+  .civica-govtypes .dist-plot {
+    width: 100%;
+    height: auto;
+  }
+
+  .civica-govtypes .gov-list {
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-border-default);
+    overflow: hidden;
+    display: grid;
+    gap: 1px;
+    margin-bottom: var(--space-8);
+  }
+
+  .civica-govtypes .gov-list-header,
+  .civica-govtypes .gov-list-row {
+    background: var(--color-surface-secondary);
+    padding: var(--space-5) 28px; /* 28px — no exact token */
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1.8fr) 120px minmax(0, 1.5fr) 120px 100px;
+    gap: 18px; /* 18px — no exact token */
+    align-items: center;
+  }
+
+  .civica-govtypes .gov-list-header {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    padding: 14px 28px; /* 14px/28px — no exact token */
+  }
+
+  .civica-govtypes .gov-list-header .right,
+  .civica-govtypes .gov-list-row .right { text-align: right; }
+
+  .civica-govtypes .gov-stripe {
+    width: 6px;
+    height: 56px; /* 56px — layout literal, no token */
+    border-radius: 1px; /* 1px — sub-token hairline; scale bottoms out at --radius-sm(4) */
+  }
+
+  .civica-govtypes .gov-name-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .civica-govtypes .gov-name-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .civica-govtypes .gov-row-toggle {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .civica-govtypes .gov-row-toggle-placeholder {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .civica-govtypes .gov-indent {
+    width: 12px;
+    height: 1px;
+    display: inline-block;
+    background: var(--color-border-default);
+    flex-shrink: 0;
+  }
+
+  .civica-govtypes .gov-list-row.is-subtype .gov-name {
+    font-size: var(--text-18);
+  }
+
+  .civica-govtypes .gov-name {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    line-height: 1.1;
+    min-width: 0;
+  }
+
+  .civica-govtypes .gov-examples {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .civica-govtypes .gov-count {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: 500;
+    letter-spacing: -0.01em; /* -0.01em — no exact token; between --tracking-snug(-0.02) and --tracking-normal(0) */
+    line-height: 1;
+  }
+
+  .civica-govtypes .gov-count small {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    color: var(--color-text-tertiary);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .civica-govtypes .gov-spread-bar {
+    position: relative;
+    height: 20px;
+    background: var(--color-border-default);
+    border-radius: 2px; /* 2px — sub-token hairline; scale bottoms out at --radius-sm(4) */
+    overflow: visible;
+  }
+
+  .civica-govtypes .gov-spread-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 1px; /* 1px — sub-token hairline */
+  }
+
+  .civica-govtypes .gov-spread-avg {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: var(--color-text-primary);
+  }
+
+  .civica-govtypes .gov-spread-label {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .civica-govtypes .gov-avg {
+    font-family: var(--font-heading);
+    font-size: var(--text-22);
+    font-weight: 500;
+    letter-spacing: -0.01em; /* -0.01em — no exact token */
+    line-height: 1;
+  }
+
+  .civica-govtypes .gov-trajectory {
+    width: 100%;
+    height: 36px; /* 36px — layout literal, no token */
+  }
+
+  .civica-govtypes .gov-traj-empty {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-tertiary);
+  }
+
+  .civica-govtypes .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+    margin-bottom: 60px; /* 60px — no exact token */
+  }
+
+  .civica-govtypes .panel {
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-secondary);
+    padding: 28px var(--space-7); /* 28px — no exact token */
+  }
+
+  .civica-govtypes .panel h3 {
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: 400;
+    letter-spacing: var(--tracking-snug);
+    line-height: 1.15;
+    margin-bottom: var(--space-3);
+  }
+
+  .civica-govtypes .panel-lede {
+    color: var(--color-text-secondary);
+    margin-bottom: 18px; /* 18px — no exact token */
+    font-size: var(--text-14);
+  }
+
+  .civica-govtypes .panel-note {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    letter-spacing: 0.04em; /* 0.04em — no exact token; between --tracking-wide(0.03) and --tracking-wider(0.08) */
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border-default);
+  }
+
+  .civica-govtypes .panel-note a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .civica-govtypes .gov-footer {
+    margin: var(--space-8) 0 60px; /* 60px — no exact token */
+    padding: var(--space-7) 0 0;
+    border-top: 1px solid var(--color-border-default);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-text-muted);
+  }
+
+  .civica-govtypes .gov-footer a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .civica-govtypes .empty-state {
+    padding: 80px 0; /* 80px — no exact token */
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .civica-govtypes .empty-state p {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-18);
+  }
+
+  .civica-govtypes .empty-state .empty-hint {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-tertiary);
+  }
+
+  .civica-govtypes .empty-state a {
+    color: var(--color-accent);
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    margin-top: var(--space-6);
+    display: inline-block;
+  }
+
+  @media (max-width: 900px) {
+    .civica-govtypes { padding: 0 var(--space-6); }
+    .civica-govtypes .page-title { font-size: var(--text-40); }
+    .civica-govtypes .callout-strip { grid-template-columns: 1fr 1fr; }
+    .civica-govtypes .section-actions { justify-content: flex-start; }
+    .civica-govtypes .gov-list-header,
+    .civica-govtypes .gov-list-row {
+      grid-template-columns: 6px 1fr 80px;
+      gap: 14px; /* 14px — no exact token */
+      padding: var(--space-5) var(--space-6);
+    }
+    .civica-govtypes .gov-list-row > :nth-child(4),
+    .civica-govtypes .gov-list-row > :nth-child(6),
+    .civica-govtypes .gov-list-header > :nth-child(4),
+    .civica-govtypes .gov-list-header > :nth-child(6) { display: none; }
+    .civica-govtypes .detail-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .civica-govtypes .callout-strip { grid-template-columns: 1fr; }
+    .civica-govtypes .dist-plot-wrap { padding: var(--space-6) 18px var(--space-5); } /* 18px — no exact token */
+    .civica-govtypes .accordion-controls { align-items: stretch; }
+  }
+}

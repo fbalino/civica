@@ -1,0 +1,2 @@
+/* Unlayered vendor CSS would beat every Civica layer. */
+@import "maplibre-gl/dist/maplibre-gl.css" layer(vendor);

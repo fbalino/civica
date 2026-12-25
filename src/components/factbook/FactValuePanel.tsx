@@ -18,6 +18,7 @@ import { DataValueState } from "@/components/DataValueState";
 import { AtlasChangeHistoryDisclosure } from "@/components/atlas/AtlasChangeHistoryDisclosure";
 import { Button } from "@/components/editorial/Button";
 import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
+import "@/components/atlas/atlas-change-history.css";
 
 export type FactValuePanelState =
   | { status: "loading" }

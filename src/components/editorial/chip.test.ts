@@ -1,5 +1,5 @@
 /**
- * The Chip carries all of its styling in `.ui-chip*` classes (editorial.css),
+ * The Chip carries all of its styling in `.ui-chip*` classes (primitives.css),
  * never in inline style objects, so repeated chips stay small in cached page
  * HTML and the React payload.
  */
@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BetaChip } from "@/components/editorial/BetaChip";
 import { Chip, Pill } from "@/components/editorial/Pill";
 
-const css = readFileSync(new URL("../../app/editorial.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../../app/styles/primitives.css", import.meta.url), "utf8");
 
 test("every tone and legacy variant renders classes only", () => {
   const cases: Array<[Parameters<typeof Chip>[0]["variant"], string]> = [
@@ -31,7 +31,7 @@ test("every tone and legacy variant renders classes only", () => {
     const html = renderToStaticMarkup(Chip({ variant, children: "x" }));
     assert.equal(html, `<span class="ui-chip ui-chip--${tone}">x</span>`);
     if (tone !== "neutral") {
-      assert.match(css, new RegExp(`\\.ui-chip--${tone}\\b`), `${tone} is styled in editorial.css`);
+      assert.match(css, new RegExp(`\\.ui-chip--${tone}\\b`), `${tone} is styled in primitives.css`);
     }
   }
 });

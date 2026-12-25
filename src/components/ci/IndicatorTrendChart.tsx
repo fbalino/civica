@@ -43,6 +43,7 @@ import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { dimensionColorVar, dimensionLabel } from "@/lib/ci/dimension-colors";
+import "./indicator-trend-chart.css";
 
 export interface TrendSeriesInput {
   /** Stable identity. Required when the same indicator appears more than once. */

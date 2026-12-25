@@ -33,6 +33,7 @@ import {
   getCountrySourceDates,
   withCountrySourceDates,
 } from "@/lib/db/queries-country-source-dates";
+import "@/app/styles/routes/factbook.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

@@ -16,6 +16,7 @@ import {
   type ExampleId,
 } from "@/lib/api/contract/examples";
 import { ATLAS_CASE_STUDY_REPORT } from "@/lib/atlas/case-studies-runtime";
+import "@/app/styles/routes/api-docs.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

@@ -6,7 +6,7 @@ interface EditorialPageProps {
   children: ReactNode;
   /**
    * Layout width. Maps to the global modifier classes defined in
-   * `src/app/editorial.css`:
+   * `src/app/styles/shells.css`:
    *   narrow → --width-page-reading (short-form editorial / blog posts)
    *   wide   → --width-page-wide (changelog/list surfaces)
    *   full   → --width-page-standard (atlas-scale layouts, no sidebar)

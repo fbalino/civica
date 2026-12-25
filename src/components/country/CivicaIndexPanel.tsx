@@ -30,6 +30,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
 import { assessCiCompleteness } from "@/lib/ci/missingness-policy";
+import "./civica-index-panel.css";
 
 /**
  * Reusable Civica Index country body. Extracted from

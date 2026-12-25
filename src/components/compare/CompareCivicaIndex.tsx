@@ -8,6 +8,7 @@ import { CompareTimelineOverlay } from "./CompareTimelineOverlay";
 import type { compareCICountries, getCICountryHistory } from "@/lib/db/queries";
 import { displayDimensionScore } from "@/lib/ci/normalize-v2";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
+import "./compare-civica-index.css";
 
 /**
  * Per-dimension DISPLAY score on the v2 fixed-bound scale so /compare

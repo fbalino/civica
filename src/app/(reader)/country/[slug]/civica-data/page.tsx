@@ -47,12 +47,14 @@ import {
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import type { Metadata } from "next";
-import "@/app/civica-data.css";
 import {
   databaseFailureAbortsRender,
   fallbackWithoutDatabase,
   isCachedRenderFailure,
 } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/civica-data.css";
+import "@/app/styles/routes/organizations.css";
+import "@/components/conditions/conditions-country.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

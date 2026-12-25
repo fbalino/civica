@@ -2,7 +2,6 @@
 
 import { IdeologyCompass, type CompassParty } from "@/components/parties/IdeologyCompass";
 
-import "../parties.css";
 
 /**
  * Design-system demo of <IdeologyCompass> with representative V-Party-shaped

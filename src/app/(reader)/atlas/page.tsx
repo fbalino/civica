@@ -7,6 +7,7 @@ import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 import type { Country } from "@/components/atlas/data";
 import { AtlasStandaloneClient } from "@/components/atlas/AtlasStandaloneClient";
 import { withOg } from "@/lib/og";
+import "@/app/styles/routes/atlas.css";
 
 export const revalidate = 2592000;
 

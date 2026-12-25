@@ -14,7 +14,6 @@ import {
 } from "./organizations";
 import { SourceDot } from "@/components/SourceDot";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
-import "@/app/organizations-section.css";
 
 const ORG_MAP_MARKER_COORDS: Record<string, [number, number]> = {
   and: [1.52, 42.51],

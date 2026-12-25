@@ -1,0 +1,147 @@
+@layer routes {
+  /* ── /parties page shell (composes <PageHero> + <EditorialPage width="full">) ── */
+  .parties-compass-panel {
+    margin: 0 0 var(--space-8);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-secondary);
+  }
+
+  /* ── Filter row (SingleSelectMenu / editorial-chip siblings) ─────────── */
+  .parties-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: flex-end;
+    margin: 0 0 var(--space-6);
+  }
+
+  .parties-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    color: var(--color-text-secondary);
+    padding-bottom: var(--space-2);
+  }
+
+  .parties-filter-toggle input {
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .parties-result-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 var(--space-4);
+  }
+
+  .parties-result-count {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    color: var(--color-text-tertiary);
+  }
+
+  /* Pager row under the table when the list is capped to the first page. */
+  .parties-pager {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-5) 0 0;
+  }
+
+  /* ── List cells ──────────────────────────────────────────────────────── */
+  .parties-cell-party {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .parties-cell-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    flex: none;
+  }
+
+  .parties-cell-name {
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .parties-cell-country {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .parties-cell-country-name {
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .parties-cell-provenance {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+
+  .parties-source-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+
+  .parties-source-entry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-tertiary);
+    white-space: nowrap;
+  }
+
+  .parties-cell-ideology {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+
+  .parties-source-footnote {
+    margin: var(--space-8) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border-default);
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-tertiary);
+  }
+
+  @media (max-width: 768px) {
+    .parties-filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

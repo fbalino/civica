@@ -21,6 +21,7 @@ import {
   publicDisputesSearch,
   requireBoundedPublicDisputePage,
 } from "./query";
+import "@/app/styles/routes/disputes.css";
 
 export const revalidate = 0;
 

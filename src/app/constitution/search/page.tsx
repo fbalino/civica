@@ -21,6 +21,7 @@ import { shapeConstitutionSearchError } from "@/lib/constitution/search-error-re
 import { withOg } from "@/lib/og";
 import { checkRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
+import "@/app/styles/routes/constitution.css";
 
 export const revalidate = 0;
 

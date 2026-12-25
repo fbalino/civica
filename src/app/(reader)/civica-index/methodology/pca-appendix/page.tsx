@@ -9,6 +9,7 @@ import { EigenvalueChart } from "@/components/methodology/EigenvalueChart";
 import { Reveal } from "@/components/motion/Reveal";
 import { civicaIndex } from "@/lib/content/site-state";
 import pcaAnalysis from "@/lib/ci/pca-analysis.generated.json";
+import "@/app/styles/routes/index-methodology.css";
 
 export const metadata: Metadata = {
   title: "Historical PCA Weight Record — Civica Index",

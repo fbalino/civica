@@ -274,9 +274,8 @@
 }
 
 /*
- * Peer band: peer-min → peer-max. Replaced the heavier select-bg fill
- * with a translucent ink wash so the neutral country marker reads
- * cleanly above it on both light and dark surfaces.
+ Peer band: peer min to peer max, as a translucent ink wash so the country
+   marker reads clearly above it in both themes.
  */
 .cob__band {
   position: absolute;

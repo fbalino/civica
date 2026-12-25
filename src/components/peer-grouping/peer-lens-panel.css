@@ -1,0 +1,106 @@
+@layer features {
+  /* ============================================================
+     Peer-grouping lens panel — country detail surface
+     Renders a single peer-lens cohort with rank + provenance.
+     Two of these stack on country pages: material + governance.
+     ============================================================ */
+  .peer-lens-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-secondary);
+  }
+
+  .peer-lens-panel--unavailable {
+    opacity: 0.85;
+  }
+
+  .peer-lens-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .peer-lens-panel__lens-label {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .peer-lens-panel__cohort-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-18);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+    line-height: 1.2;
+  }
+
+  .peer-lens-panel__cohort-label--muted {
+    color: var(--color-text-muted);
+    font-size: var(--text-15);
+  }
+
+  .peer-lens-panel__cohort-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .peer-lens-panel__rank {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .peer-lens-panel__rank-position {
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+  }
+
+  .peer-lens-panel__rank-of {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-13);
+    color: var(--color-text-muted);
+  }
+
+  .peer-lens-panel__rank--no-score {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-13);
+    color: var(--color-text-muted);
+  }
+
+  .peer-lens-panel__contract-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .peer-lens-panel__fallback-note {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--text-12);
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+    line-height: 1.45;
+  }
+}

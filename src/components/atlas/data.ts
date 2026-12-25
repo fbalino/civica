@@ -1,5 +1,5 @@
 // Party-color palette mapped to design tokens where a close match exists.
-// Token sources: globals.css --gov-* and --color-* families.
+// Token sources: styles/tokens.css --gov-* and --color-* families.
 //
 // Mapping:
 //   red    → var(--gov-pres)    presidential rust

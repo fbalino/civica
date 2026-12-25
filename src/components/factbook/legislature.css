@@ -1,536 +1,872 @@
-/* =========================================================================
-   Legislature — deepened Civica Data section.
+@layer features {
+  /* Hemicycle (<FactbookLegislatureChart>). */
+  .factbook-legislature {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
 
-   Co-located CSS for the components that wrap the canonical hemicycle:
-     - <FactbookLegislature>   → .legislature-keyfacts*
-     - <ChamberComposition>    → .chamber-comp*
-     - <PartyBrowser>          → .party-browser*
+  .factbook-legislature-chamber {
+    display: flex;
+    flex-direction: column;
+  }
 
-   Visual language matches the existing `.factbook-legislature-*` blocks in
-   factbook.css: 1px hairline grids on `--color-border-subtle`, Archivo uppercase
-   small-caps keys, Source-Serif values, tabular-nums on numerics. Labels use
-   var(--font-body) (Archivo) per the design system — never monospace.
-   ========================================================================= */
+  .factbook-legislature-head {
+    margin-bottom: 14px;
+  }
 
-/* ---- Key-facts strip ---------------------------------------------------- */
-.legislature-keyfacts {
-  border: 1px solid var(--color-border-subtle);
-  margin-bottom: var(--space-6);
-}
-.legislature-keyfacts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-.legislature-keyfact {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 14px 18px;
-  border-right: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border-subtle);
-  min-width: 0;
-}
-.legislature-keyfact-key {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.legislature-keyfact-val {
-  font-family: var(--font-heading);
-  font-size: var(--text-20);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.15;
-  color: var(--color-text-primary);
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-.legislature-keyfact-sub {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  color: var(--color-text-secondary);
-  line-height: 1.25;
-}
-.legislature-keyfacts-source {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 9px 18px;
-}
-.legislature-keyfacts-source-label {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
+  .factbook-legislature-eyebrow {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
 
-/* ---- Chamber composition (above the hemicycle) -------------------------- */
-.chamber-comp {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: var(--space-2) 0 var(--space-3);
-}
-
-/* Government / opposition balance bar */
-.chamber-comp-balance {
-  border: 1px solid var(--color-border-subtle);
-  padding: 14px 16px 16px;
-  background: var(--color-surface-primary);
-}
-.chamber-comp-balance-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: 12px;
-}
-.chamber-comp-balance-label {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.chamber-comp-majority {
-  font-family: var(--font-body);
-  font-size: var(--text-13);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-sm);
-  padding: 3px 9px;
-  white-space: nowrap;
-}
-.chamber-comp-majority.is-maj {
-  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
-  border: 1px solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
-  color: color-mix(in oklab, var(--color-status-success), black 32%);
-}
-.chamber-comp-majority.is-min {
-  background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-surface-primary));
-  border: 1px solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
-  color: color-mix(in oklab, var(--color-status-warning), black 32%);
-}
-.chamber-comp-bar {
-  position: relative;
-  height: 14px;
-  border: 1px solid var(--color-border-subtle);
-  background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-surface-primary));
-  overflow: hidden;
-}
-.chamber-comp-bar-gov {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-surface-primary));
-}
-.chamber-comp-bar-maj {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 0;
-  border-left: 1.5px dashed var(--color-accent);
-}
-.chamber-comp-balance-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin-top: 11px;
-}
-.chamber-comp-leg {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  font-family: var(--font-body);
-  font-size: var(--text-13);
-  color: var(--color-text-secondary);
-  position: relative;
-  padding-left: 16px;
-}
-.chamber-comp-leg::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 9px;
-  height: 9px;
-  border-radius: var(--radius-sm);
-}
-.chamber-comp-leg--gov::before {
-  background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-surface-primary));
-}
-.chamber-comp-leg--opp::before {
-  background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-surface-primary));
-  border: 1px solid var(--color-border-subtle);
-}
-.chamber-comp-leg strong {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.chamber-comp-leg-sub {
-  color: var(--color-text-muted);
-  font-size: var(--text-12);
-}
-
-/* Concentration cells */
-.chamber-comp-concentration {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  border: 1px solid var(--color-border-subtle);
-}
-.chamber-comp-conc-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 12px 16px;
-  border-right: 1px solid var(--color-border-subtle);
-  min-width: 0;
-}
-.chamber-comp-conc-cell:last-child {
-  border-right: 0;
-}
-.chamber-comp-conc-key {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.chamber-comp-conc-val {
-  font-family: var(--font-heading);
-  font-size: var(--text-18);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.2;
-  color: var(--color-text-primary);
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-.chamber-comp-conc-sub {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- Party browser (below the hemicycle) -------------------------------- */
-.party-browser {
-  margin-top: 18px;
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-surface-primary);
-}
-.party-browser-empty {
-  margin-top: 18px;
-  border: 1px dashed var(--color-border-subtle);
-  padding: 28px 16px;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: var(--text-13);
-  color: var(--color-text-muted);
-}
-.party-browser-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-.party-browser-headings {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.party-browser-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-16);
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-text-primary);
-}
-.party-browser-hint {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  color: var(--color-text-muted);
-  line-height: 1.3;
-}
-.party-browser-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-shrink: 0;
-}
-.party-browser-count {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-.party-browser-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  background: var(--color-surface-tertiary);
-  border: var(--border-hairline) solid var(--color-border-default);
-  border-radius: var(--radius-control);
-}
-.party-browser-sort-btn {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-medium);
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition:
-    background var(--duration-quick) var(--ease-smooth-out),
-    color var(--duration-quick) var(--ease-smooth-out),
-    box-shadow var(--duration-quick) var(--ease-smooth-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .party-browser-sort-btn:hover:not(.is-active) {
+  .factbook-legislature-name {
+    font-family: var(--font-heading);
+    font-size: var(--text-32);
+    font-weight: 400;
+    letter-spacing: var(--tracking-tighter);
+    line-height: 1;
+    margin: 4px 0 0;
     color: var(--color-text-primary);
   }
-}
-.party-browser-sort-btn.is-active {
-  background: var(--color-text-primary);
-  color: var(--color-surface-primary);
-  box-shadow: var(--elevation-raised-sm);
-}
 
-.party-browser-list {
-  list-style: none;
-  margin: 0;
-  padding: 4px 0;
-}
-.party-browser-item + .party-browser-item {
-  border-top: 1px solid var(--color-border-subtle);
-}
-.party-browser-row {
-  display: flex;
-  align-items: stretch;
-  width: 100%;
-}
-/* The dim/show control is wrapped in the canonical <Tooltip>; its trigger
-   wrapper takes over the flex-child role so the button still stretches to fill
-   the row (the button's own `flex:1` is inert inside the grid wrapper). */
-.party-browser-rowmain-tip {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
-.party-browser-rowmain-tip > .party-browser-rowmain {
-  width: 100%;
-}
-.party-browser-row.is-dim .party-browser-rowmain {
-  opacity: 0.42;
-}
-.party-browser-row.is-dim .party-browser-rowmain:hover {
-  opacity: 0.6;
-}
-.party-browser-rowmain {
-  display: grid;
-  grid-template-columns: 14px 1fr minmax(80px, 200px) auto;
-  gap: 12px;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  padding: 9px 6px 9px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-primary);
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  transition: background var(--duration-micro) var(--ease-smooth-out),
-    opacity var(--duration-micro) var(--ease-smooth-out);
-}
-.party-browser-rowmain:hover {
-  background: var(--color-surface-secondary);
-}
-.party-browser-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-full);
-  display: inline-block;
-}
-.party-browser-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  color: var(--color-text-primary);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-.party-browser-tag {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.15;
-  border-radius: var(--radius-chip);
-  padding: var(--chip-pad-y) var(--chip-pad-x);
-  white-space: nowrap;
-}
-.party-browser-tag--gov {
-  background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
-  border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
-  color: var(--color-text-primary);
-}
-.party-browser-bar {
-  height: 4px;
-  background: var(--color-surface-secondary);
-  position: relative;
-  border: 1px solid var(--color-border-subtle);
-}
-.party-browser-bar-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-}
-.party-browser-figs {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  white-space: nowrap;
-  justify-content: flex-end;
-}
-.party-browser-seats {
-  font-family: var(--font-body);
-  font-size: var(--text-14);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.party-browser-pct {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.party-browser-expand {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  flex-shrink: 0;
-  border: 0;
-  border-left: 1px solid var(--color-border-subtle);
-  background: transparent;
-  cursor: pointer;
-  transition: background var(--duration-micro) var(--ease-smooth-out);
-}
-.party-browser-expand:hover {
-  background: var(--color-surface-secondary);
-}
-.party-browser-chevron {
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid var(--color-text-secondary);
-  border-bottom: 1.5px solid var(--color-text-secondary);
-  transform: rotate(45deg);
-  transition: transform var(--duration-fast) var(--ease-smooth-out);
-  margin-top: -3px;
-}
-.party-browser-chevron[data-open="true"] {
-  transform: rotate(-135deg);
-  margin-top: 2px;
-}
-
-/* Expanded detail panel */
-.party-browser-detail {
-  padding: 0 16px 14px 42px;
-  background: color-mix(in oklab, var(--color-surface-secondary) 55%, var(--color-surface-primary));
-  border-top: 1px solid var(--color-border-subtle);
-}
-.party-browser-detail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--space-2) var(--space-5);
-  padding: 12px 0;
-}
-.party-browser-detail-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.party-browser-detail-key {
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.party-browser-detail-val {
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.party-browser-detail-sub {
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-secondary);
-  font-size: var(--text-12);
-}
-.party-browser-detail-foot {
-  padding-top: 4px;
-}
-.party-browser-status {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-body);
-  font-size: var(--text-12);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-sm);
-  padding: 3px 10px;
-}
-.party-browser-status--gov {
-  background: color-mix(in oklab, var(--color-status-success) 14%, var(--color-surface-primary));
-  border: 1px solid color-mix(in oklab, var(--color-status-success) 30%, transparent);
-  color: color-mix(in oklab, var(--color-status-success), black 32%);
-}
-.party-browser-status--opp {
-  background: var(--color-surface-primary);
-  border: 1px solid var(--color-border-default);
-  color: var(--color-text-secondary);
-}
-
-/* ---- Responsive --------------------------------------------------------- */
-@media (max-width: 600px) {
-  .chamber-comp-concentration {
-    grid-template-columns: 1fr;
+  .factbook-legislature-sub {
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    color: var(--color-text-secondary);
+    margin-top: 6px;
   }
+
+  .factbook-legislature-stage {
+    padding: 14px 0 8px;
+    position: relative;
+  }
+
+  .factbook-legislature-empty {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    text-align: center;
+    padding: 60px 16px;
+    border: 1px dashed var(--color-border-subtle);
+  }
+
+  svg.factbook-legislature-hemi {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Seats are drawn as one group per run of seats sharing a party; the group
+     carries the paint and dim state, each <circle> only its position. */
+  svg.factbook-legislature-hemi .factbook-legislature-seat-run > circle {
+    cursor: pointer;
+    transition: transform 100ms ease;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  svg.factbook-legislature-hemi .factbook-legislature-seat-run > circle:hover {
+    transform: scale(1.9);
+  }
+
+  svg.factbook-legislature-hemi .factbook-legislature-seat-run {
+    transition: opacity 120ms ease;
+  }
+
+  svg.factbook-legislature-hemi .factbook-legislature-seat-run.is-dim {
+    opacity: 0.12;
+  }
+
+  /* A seat with no reported party: open neutral seat, never a party colour and
+     never dimmed or selected with the party rows. */
+  svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
+    fill: var(--color-seat-unattributed);
+    stroke: var(--color-seat-unattributed-ring);
+    stroke-width: var(--stroke-seat-unattributed);
+  }
+
+  /* Hemicycle key for seat states the Party browser does not list. */
+  .factbook-legislature-key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    line-height: var(--leading-snug);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .factbook-legislature-key-swatch {
+    flex-shrink: 0;
+    width: var(--space-4);
+    height: var(--space-4);
+    border-radius: var(--radius-full);
+  }
+
+  .factbook-legislature-key-swatch--unattributed {
+    background: var(--color-seat-unattributed);
+    border: var(--border-hairline) solid var(--color-seat-unattributed-ring);
+  }
+
+  .factbook-legislature-partial-note {
+    margin: var(--space-2) auto 0;
+    max-width: 56ch;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  /* Hover tooltip — positioned via clientX/clientY in the component */
+  .factbook-legislature-tip {
+    pointer-events: none;
+    z-index: var(--z-tooltip);
+    background: var(--color-text-primary);
+    color: var(--color-surface-primary);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-text-primary);
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: 1.25;
+    box-shadow: var(--shadow-hard-lg);
+  }
+
+  .factbook-legislature-tip-name { font-weight: 500; }
+
+  .factbook-legislature-tip-seat {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-surface-primary) 75%, transparent);
+    margin-top: 2px;
+  }
+
+  /* Stats grid below hemicycle */
+  .factbook-legislature-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--color-border-subtle);
+    margin-top: 18px;
+  }
+
+  .factbook-legislature-stat {
+    padding: 14px 18px;
+    border-right: 1px solid var(--color-border-subtle);
+    min-width: 0;
+  }
+
+  .factbook-legislature-stat:last-child { border-right: 0; }
+
+  .factbook-legislature-stat-key {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+  }
+
+  .factbook-legislature-stat-val {
+    font-family: var(--font-heading);
+    font-size: var(--text-22);
+    letter-spacing: var(--tracking-tight);
+    margin-top: 3px;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .factbook-legislature-stat-val--text {
+    font-family: var(--font-body);
+    font-size: var(--text-15);
+    line-height: 1.25;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  /* Bicameral divider */
+  .factbook-legislature-divider {
+    position: relative;
+    margin: 36px 0 22px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .factbook-legislature-divider-label {
+    position: absolute;
+    top: -10px;
+    left: 0;
+    padding-right: 14px;
+    background: var(--color-surface-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* Coalition + next-election ribbon at the bottom */
+  .factbook-legislature-ribbon {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border: 1px solid var(--color-border-subtle);
+    margin-top: var(--space-3);
+  }
+
+  .factbook-legislature-ribbon-cell {
+    padding: 14px 18px;
+    border-right: 1px solid var(--color-border-subtle);
+  }
+
+  .factbook-legislature-ribbon-cell:last-child { border-right: 0; }
+
+  .factbook-legislature-ribbon-key {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+  }
+
+  .factbook-legislature-ribbon-val {
+    font-family: var(--font-body);
+    font-size: var(--text-15);
+    margin-top: 3px;
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 900px) {
+    .factbook-legislature-stat { padding: 10px 12px; }
+    .factbook-legislature-stat-val { font-size: var(--text-18); }
+  }
+
+  @media (max-width: 600px) {
+    .factbook-legislature-name { font-size: var(--text-24); }
+    .factbook-legislature-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .factbook-legislature-stat {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .factbook-legislature-stat:nth-child(odd) {
+      border-right: 1px solid var(--color-border-subtle);
+    }
+    .factbook-legislature-stat:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+    .factbook-legislature-ribbon {
+      grid-template-columns: 1fr;
+    }
+    .factbook-legislature-ribbon-cell {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .factbook-legislature-ribbon-cell:last-child { border-bottom: 0; }
+  }
+
+  /* The blocks around the hemicycle: <FactbookLegislature> key facts,
+     <ChamberComposition>, and <PartyBrowser>. */
+
+  /* ---- Key-facts strip ---------------------------------------------------- */
+  .legislature-keyfacts {
+    border: 1px solid var(--color-border-subtle);
+    margin-bottom: var(--space-6);
+  }
+
+  .legislature-keyfacts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .legislature-keyfact {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px 18px;
+    border-right: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+    min-width: 0;
+  }
+
+  .legislature-keyfact-key {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .legislature-keyfact-val {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.15;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legislature-keyfact-sub {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-secondary);
+    line-height: 1.25;
+  }
+
+  .legislature-keyfacts-source {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 9px 18px;
+  }
+
+  .legislature-keyfacts-source-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Chamber composition (above the hemicycle) -------------------------- */
+  .chamber-comp {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: var(--space-2) 0 var(--space-3);
+  }
+
+  /* Government / opposition balance bar */
+  .chamber-comp-balance {
+    border: 1px solid var(--color-border-subtle);
+    padding: 14px 16px 16px;
+    background: var(--color-surface-primary);
+  }
+
+  .chamber-comp-balance-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: 12px;
+  }
+
+  .chamber-comp-balance-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .chamber-comp-majority {
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-sm);
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  .chamber-comp-majority.is-maj {
+    background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
+    border: 1px solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
+    color: color-mix(in oklab, var(--color-status-success), black 32%);
+  }
+
+  .chamber-comp-majority.is-min {
+    background: color-mix(in oklab, var(--color-status-warning) 16%, var(--color-surface-primary));
+    border: 1px solid color-mix(in oklab, var(--color-status-warning) 32%, transparent);
+    color: color-mix(in oklab, var(--color-status-warning), black 32%);
+  }
+
+  .chamber-comp-bar {
+    position: relative;
+    height: 14px;
+    border: 1px solid var(--color-border-subtle);
+    background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-surface-primary));
+    overflow: hidden;
+  }
+
+  .chamber-comp-bar-gov {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-surface-primary));
+  }
+
+  .chamber-comp-bar-maj {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 0;
+    border-left: 1.5px dashed var(--color-accent);
+  }
+
+  .chamber-comp-balance-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-top: 11px;
+  }
+
+  .chamber-comp-leg {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    color: var(--color-text-secondary);
+    position: relative;
+    padding-left: 16px;
+  }
+
+  .chamber-comp-leg::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--radius-sm);
+  }
+
+  .chamber-comp-leg--gov::before {
+    background: color-mix(in oklab, var(--color-status-success) 78%, var(--color-surface-primary));
+  }
+
+  .chamber-comp-leg--opp::before {
+    background: color-mix(in oklab, var(--color-text-primary) 8%, var(--color-surface-primary));
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .chamber-comp-leg strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chamber-comp-leg-sub {
+    color: var(--color-text-muted);
+    font-size: var(--text-12);
+  }
+
+  /* Concentration cells */
+  .chamber-comp-concentration {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    border: 1px solid var(--color-border-subtle);
+  }
+
   .chamber-comp-conc-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 16px;
+    border-right: 1px solid var(--color-border-subtle);
+    min-width: 0;
+  }
+
+  .chamber-comp-conc-cell:last-child {
     border-right: 0;
+  }
+
+  .chamber-comp-conc-key {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .chamber-comp-conc-val {
+    font-family: var(--font-heading);
+    font-size: var(--text-18);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.2;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chamber-comp-conc-sub {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Party browser (below the hemicycle) -------------------------------- */
+  .party-browser {
+    margin-top: 18px;
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-primary);
+  }
+
+  .party-browser-empty {
+    margin-top: 18px;
+    border: 1px dashed var(--color-border-subtle);
+    padding: 28px 16px;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    color: var(--color-text-muted);
+  }
+
+  .party-browser-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 12px 16px;
     border-bottom: 1px solid var(--color-border-subtle);
   }
-  .chamber-comp-conc-cell:last-child {
-    border-bottom: 0;
-  }
-  .party-browser-head {
+
+  .party-browser-headings {
+    display: flex;
     flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .party-browser-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+  }
+
+  .party-browser-hint {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    line-height: 1.3;
+  }
+
+  .party-browser-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-shrink: 0;
+  }
+
+  .party-browser-count {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .party-browser-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--color-surface-tertiary);
+    border: var(--border-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-control);
+  }
+
+  .party-browser-sort-btn {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+      background var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out),
+      box-shadow var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .party-browser-sort-btn:hover:not(.is-active) {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .party-browser-sort-btn.is-active {
+    background: var(--color-text-primary);
+    color: var(--color-surface-primary);
+    box-shadow: var(--elevation-raised-sm);
+  }
+
+  .party-browser-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  .party-browser-item + .party-browser-item {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .party-browser-row {
+    display: flex;
     align-items: stretch;
-    gap: var(--space-2);
+    width: 100%;
   }
+
+  /* The dim/show control is wrapped in the canonical <Tooltip>; its trigger
+     wrapper takes over the flex-child role so the button still stretches to fill
+     the row (the button's own `flex:1` is inert inside the grid wrapper). */
+  .party-browser-rowmain-tip {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .party-browser-rowmain-tip > .party-browser-rowmain {
+    width: 100%;
+  }
+
+  .party-browser-row.is-dim .party-browser-rowmain {
+    opacity: 0.42;
+  }
+
+  .party-browser-row.is-dim .party-browser-rowmain:hover {
+    opacity: 0.6;
+  }
+
   .party-browser-rowmain {
-    grid-template-columns: 12px 1fr auto;
+    display: grid;
+    grid-template-columns: 14px 1fr minmax(80px, 200px) auto;
+    gap: 12px;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    padding: 9px 6px 9px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: background var(--duration-micro) var(--ease-smooth-out),
+      opacity var(--duration-micro) var(--ease-smooth-out);
   }
+
+  .party-browser-rowmain:hover {
+    background: var(--color-surface-secondary);
+  }
+
+  .party-browser-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    display: inline-block;
+  }
+
+  .party-browser-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    color: var(--color-text-primary);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .party-browser-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.15;
+    border-radius: var(--radius-chip);
+    padding: var(--chip-pad-y) var(--chip-pad-x);
+    white-space: nowrap;
+  }
+
+  .party-browser-tag--gov {
+    background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
+    border: var(--border-hairline) solid color-mix(in oklab, var(--color-status-success) 32%, transparent);
+    color: var(--color-text-primary);
+  }
+
   .party-browser-bar {
-    display: none;
+    height: 4px;
+    background: var(--color-surface-secondary);
+    position: relative;
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .party-browser-bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+  }
+
+  .party-browser-figs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+    justify-content: flex-end;
+  }
+
+  .party-browser-seats {
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .party-browser-pct {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .party-browser-expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    flex-shrink: 0;
+    border: 0;
+    border-left: 1px solid var(--color-border-subtle);
+    background: transparent;
+    cursor: pointer;
+    transition: background var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  .party-browser-expand:hover {
+    background: var(--color-surface-secondary);
+  }
+
+  .party-browser-chevron {
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid var(--color-text-secondary);
+    border-bottom: 1.5px solid var(--color-text-secondary);
+    transform: rotate(45deg);
+    transition: transform var(--duration-fast) var(--ease-smooth-out);
+    margin-top: -3px;
+  }
+
+  .party-browser-chevron[data-open="true"] {
+    transform: rotate(-135deg);
+    margin-top: 2px;
+  }
+
+  /* Expanded detail panel */
+  .party-browser-detail {
+    padding: 0 16px 14px 42px;
+    background: color-mix(in oklab, var(--color-surface-secondary) 55%, var(--color-surface-primary));
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .party-browser-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--space-2) var(--space-5);
+    padding: 12px 0;
+  }
+
+  .party-browser-detail-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .party-browser-detail-key {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .party-browser-detail-val {
+    font-family: var(--font-body);
+    font-size: var(--text-15);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .party-browser-detail-sub {
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text-secondary);
+    font-size: var(--text-12);
+  }
+
+  .party-browser-detail-foot {
+    padding-top: 4px;
+  }
+
+  .party-browser-status {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-sm);
+    padding: 3px 10px;
+  }
+
+  .party-browser-status--gov {
+    background: color-mix(in oklab, var(--color-status-success) 14%, var(--color-surface-primary));
+    border: 1px solid color-mix(in oklab, var(--color-status-success) 30%, transparent);
+    color: color-mix(in oklab, var(--color-status-success), black 32%);
+  }
+
+  .party-browser-status--opp {
+    background: var(--color-surface-primary);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+  }
+
+  /* ---- Responsive --------------------------------------------------------- */
+  @media (max-width: 600px) {
+    .chamber-comp-concentration {
+      grid-template-columns: 1fr;
+    }
+    .chamber-comp-conc-cell {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .chamber-comp-conc-cell:last-child {
+      border-bottom: 0;
+    }
+    .party-browser-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
+    }
+    .party-browser-rowmain {
+      grid-template-columns: 12px 1fr auto;
+    }
+    .party-browser-bar {
+      display: none;
+    }
   }
 }

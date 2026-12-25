@@ -35,6 +35,7 @@
 
 import { useMemo, useState } from "react";
 import { Tooltip } from "@/components/editorial/Tooltip";
+import "./ideology-compass.css";
 
 export interface CompassParty {
   /** Stable key (the legislature_parties row id). */

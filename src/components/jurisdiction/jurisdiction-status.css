@@ -1,0 +1,133 @@
+@layer features {
+  /* Shared, sourced entity-status disclosure. Used wherever a route or card
+     could otherwise imply that every Atlas identity is a sovereign country. */
+  .jurisdiction-status-disclosure {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    line-height: 1;
+    font-family: var(--font-body);
+  }
+
+  .jurisdiction-status-disclosure__trigger {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  .jurisdiction-status-disclosure__trigger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .jurisdiction-status-disclosure__trigger:active {
+    transform: scale(var(--scale-press));
+  }
+
+  .jurisdiction-status-disclosure__hint {
+    color: var(--color-text-muted);
+    font-size: var(--text-12);
+    transition: color var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .jurisdiction-status-disclosure__trigger:hover .jurisdiction-status-disclosure__hint {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .jurisdiction-status-disclosure__panel {
+    position: fixed;
+    z-index: var(--z-overlay);
+    width: min(26rem, calc(100vw - var(--space-6)));
+    max-height: calc(100dvh - var(--space-6));
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: var(--border-hairline-retina) solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-secondary);
+    box-shadow: var(--elevation-overlay);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: var(--leading-normal);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .jurisdiction-status-disclosure__panel[data-positioned="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .jurisdiction-status-disclosure__panel[data-positioned="true"] {
+      animation: jurisdiction-disclosure-in var(--duration-quick) var(--ease-smooth-out) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jurisdiction-status-disclosure__trigger {
+      transition: none;
+    }
+    .jurisdiction-status-disclosure__trigger:active {
+      transform: none;
+    }
+  }
+
+  .jurisdiction-status-disclosure__panel p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .jurisdiction-status-disclosure__panel p:last-child {
+    margin-bottom: 0;
+  }
+
+  .jurisdiction-status-disclosure__meta {
+    color: var(--color-text-muted);
+  }
+
+  .jurisdiction-status-disclosure__panel ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jurisdiction-status-disclosure__panel a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent);
+  }
+
+  .jurisdiction-status-disclosure__panel svg {
+    width: var(--space-3);
+    height: var(--space-3);
+  }
+
+  @keyframes jurisdiction-disclosure-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--space-1) * -1)) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}

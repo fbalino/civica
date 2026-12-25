@@ -10,6 +10,7 @@ import {
   type CiteInput,
 } from "@/lib/cite/format";
 import { RIGHTS_REGISTRY_PATH } from "@/lib/claims/reuse-rights";
+import "./cite-accordion.css";
 
 export interface CiteAccordionProps {
   /** Country / subject of the page being cited. */

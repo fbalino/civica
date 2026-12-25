@@ -33,7 +33,7 @@ function buildHref(slugs: string[]): string {
  * marked with a subtle "Reading" affix). "+ Add country" opens a searchable
  * anchored popover — the same interaction pattern as the almanac filter
  * dropdowns (`.almanac-dd__*`), mirrored here with `.constitution-add__*` so
- * the constitution styles stay self-contained in editorial.css.
+ * the constitution styles stay self-contained in constitution.css.
  *
  * Removing a chip drops it from the `?c=` set; removing the reading country
  * promotes the next in line. Clicking a popover row adds a peer (cap `maxSlugs`)

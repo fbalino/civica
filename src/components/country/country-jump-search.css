@@ -1,0 +1,23 @@
+@layer features {
+  /* === Reusable country-jump search (in-content half of the handoff) =========
+   * <CountryJumpSearch> renders this field in NORMAL FLOW at the top of a tab's
+   * content, so it scrolls away; the sentinel that follows it drives the sticky
+   * bar's reveal. It sits above the sticky section nav in the shared left rail,
+   * restoring the original country-page placement without trapping the field in
+   * the sticky region. */
+  .country-jump-search {
+    width: 100%;
+    margin: 0 0 var(--space-5);
+  }
+
+  .country-jump-search .country-search {
+    width: 100%;
+  }
+
+  /* The reveal sentinel is a zero-height marker — never takes layout space. */
+  .country-jump-sentinel {
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}

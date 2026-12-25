@@ -1,0 +1,144 @@
+@layer routes {
+  /* Methodology blocks: `.meth-abstract` (accent-ruled abstract), `.meth-num`
+     (section number), the weights bar, and `.meth-version-strip`.
+   */
+  .meth-abstract {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    letter-spacing: -0.01em;
+    border-left: 3px solid var(--color-accent);
+    padding: 4px 0 4px 24px;
+    margin: 0 0 56px;
+  }
+
+  .meth-num {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-13);
+    letter-spacing: 0.12em;
+    color: var(--color-text-muted);
+    display: block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .meth-weights-bar {
+    display: flex;
+    margin: 8px 0 36px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
+  }
+
+  .meth-weight-slice {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 14px;
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium, 500);
+    font-size: var(--text-12);
+    color: var(--color-text-primary);
+    min-width: 80px;
+    border-right: 1px solid color-mix(in oklab, var(--color-text-primary) 20%, transparent);
+  }
+
+  .meth-weight-slice:last-child {
+    border-right: none;
+  }
+
+  .meth-weight-slice strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-15);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    display: block;
+  }
+
+  .meth-weight-slice small {
+    font-size: var(--text-12);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .meth-version-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--color-surface-secondary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin: 24px 0 48px;
+  }
+
+  .meth-version-cell {
+    background: var(--color-surface-primary);
+    padding: 18px 20px;
+  }
+
+  .meth-version-label {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium, 500);
+    font-size: var(--text-12);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 6px;
+  }
+
+  .meth-version-value {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 900px) {
+    .meth-version-strip {
+      grid-template-columns: 1fr 1fr;
+    }
+    .meth-weights-bar {
+      flex-wrap: wrap;
+      height: auto;
+    }
+    .meth-weight-slice {
+      flex: 1 1 50%;
+      padding: 10px;
+    }
+  }
+
+  /* Wrapper for an inline SVG figure and its caption. */
+  .meth-figure {
+    margin: var(--space-5) 0 var(--space-6);
+    padding: var(--space-4);
+    background: var(--color-surface-primary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+  }
+
+  .meth-figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .meth-figure-caption {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-medium, 500);
+    font-size: var(--text-13);
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin-top: var(--space-3);
+  }
+
+  .meth-figure-caption code {
+    font-family: var(--font-code);
+    background: var(--color-surface-primary);
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+  }
+}

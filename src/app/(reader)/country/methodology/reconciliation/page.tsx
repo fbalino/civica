@@ -17,6 +17,7 @@ import {
   disputeSla,
 } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import "@/app/styles/routes/disputes.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

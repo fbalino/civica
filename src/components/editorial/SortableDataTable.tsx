@@ -7,7 +7,7 @@ import { comparePublicLabels } from "@/lib/i18n/presentation";
 /**
  * Reusable sortable data table. Extends the `DataTable` primitive family by
  * composing the same canonical `editorial-data-table` classes (see
- * `src/app/editorial.css`) and adding client-side, click-a-header sorting.
+ * `src/app/styles/primitives.css`) and adding client-side, click-a-header sorting.
  * The static `<DataTable>` remains the server-safe primitive; this is the
  * interactive sibling for data surfaces (rankings, comparisons).
  *

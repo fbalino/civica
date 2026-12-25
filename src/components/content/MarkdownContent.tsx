@@ -225,7 +225,7 @@ export async function MarkdownContent({
       remarkPlugins={[remarkGfm, remarkCivicaAnchors]}
       // Map markdown elements to plain HTML. The surrounding
       // `.editorial-section` wrapper applies typography automatically
-      // (per editorial.css), so we don't override h2/p/ul/etc.
+      // (per shells.css), so we don't override h2/p/ul/etc.
       // GFM tables get their styling from `.editorial-section table`;
       // `table` is the one override needed, wrapping it in the shared
       // `.editorial-table-scroll` primitive so a wide table scrolls

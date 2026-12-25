@@ -1,0 +1,133 @@
+@layer features {
+  /* <IdeologyCompass>: the two-axis party map. */
+
+  /* ── Ideology compass (design-system component) ──────────────────────── */
+  .ideology-compass {
+    width: 100%;
+  }
+
+  .ideology-compass-chart-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .ideology-compass-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  /* SVG text classes — Archivo throughout; quadrant + tick captions are muted
+     uppercase small-caps, axis labels sentence-case. Sizes come from tokens via
+     the `font-size` CSS property on the <text> class (SVG honours it), so no
+     pixel font sizes appear in the TSX. */
+  .ideology-compass-quadrant {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .ideology-compass-axis-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .ideology-compass-tick {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  /* HTML hover overlay laid over the fluid SVG — mirrors the IndicatorTrendChart
+     pattern. Each dot's hit node IS the canonical Tooltip trigger wrapper
+     (.editorial-tooltip-trigger), carrying its coordinates via the Tooltip
+     `triggerStyle` prop. Percent maps 1:1 to the viewBox (SVG is width:100%,
+     fixed aspect ratio). */
+  .ideology-compass-hover-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .ideology-compass-hover-col {
+    position: absolute;
+    display: block;
+    pointer-events: auto;
+    cursor: pointer;
+    border-radius: var(--radius-full);
+  }
+
+  .ideology-compass-hover-hit {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Tooltip body (rendered inside the canonical .editorial-tooltip surface). */
+  .ideology-compass-tip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 168px;
+  }
+
+  .ideology-compass-tip-name {
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-tight);
+  }
+
+  .ideology-compass-tip-country {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    opacity: 0.75;
+    margin-bottom: var(--space-1);
+  }
+
+  .ideology-compass-tip-rows {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ideology-compass-tip-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+  }
+
+  .ideology-compass-tip-row dt {
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+
+  .ideology-compass-tip-row dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Compass caption (honest coverage line) under the chart. */
+  .ideology-compass-caption {
+    margin: var(--space-4) auto 0;
+    max-width: 720px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-tertiary);
+    text-align: center;
+  }
+}

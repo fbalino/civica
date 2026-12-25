@@ -29,6 +29,7 @@ import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import { factPanelMatchesPage } from "@/lib/factbook/reconcile/fact-panel-currency";
 import { FactValuePanel } from "./FactValuePanel";
 import { useFactSourcePanel } from "./useFactSourcePanel";
+import "./fact-value.css";
 
 const HOVER_OPEN_DELAY_MS = 80;
 const HOVER_CLOSE_DELAY_MS = 200;

@@ -20,6 +20,8 @@ import { ShareButtons } from "@/components/blog/ShareButtons";
 import { withOg } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildArticle } from "@/lib/seo/jsonld";
+import "@/app/styles/routes/record.css";
+import "@/app/styles/routes/record-article.css";
 
 const SITE_URL = "https://civicaatlas.org";
 

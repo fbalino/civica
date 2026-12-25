@@ -114,7 +114,7 @@ export default async function ApproachPage() {
         {/* Markdown body — prose source of truth lives in
             content/data-approach.md. Wrapped in `.editorial-section`
             so descendant <h2>/<p>/<ul>/etc. inherit the editorial
-            typography from src/app/editorial.css automatically. */}
+            typography from src/app/styles/shells.css automatically. */}
         <Reveal as="section" className="editorial-section" amount={0.15}>
           <MarkdownContent
             file="content/data-approach.md"

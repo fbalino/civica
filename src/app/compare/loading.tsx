@@ -1,3 +1,4 @@
+import "@/app/styles/routes/compare.css";
 export default function Loading() {
   return (
     <div

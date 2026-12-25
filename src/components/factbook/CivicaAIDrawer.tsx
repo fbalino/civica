@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageSquareText } from "lucide-react";
 import { CivicaChatMessage } from "@/components/civica-chat/CivicaChatMessage";
 import { onCivicaAsk } from "@/lib/shell/events";
+import "./civica-ai-drawer.css";
 
 interface Message {
   id: string;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { Banner } from "@/components/editorial/Banner";
-import "@/app/admin.css";
+import "@/app/styles/routes/admin.css";
 
 export const revalidate = 0;
 

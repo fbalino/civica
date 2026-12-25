@@ -12,6 +12,7 @@ import {
 } from "@/lib/atlas/surface-query-state";
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
 import { pageHeroArt } from "@/lib/data/page-hero-art";
+import "@/app/styles/routes/rankings.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).

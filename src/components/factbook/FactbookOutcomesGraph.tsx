@@ -1,5 +1,6 @@
 import { getCountryOutcomes } from "@/lib/db/queries";
 import { SourceDot } from "@/components/SourceDot";
+import "./factbook-outcomes.css";
 
 /**
  * Factbook · Outcomes (dense peer-band graph)

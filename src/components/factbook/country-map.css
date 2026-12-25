@@ -1,0 +1,288 @@
+@layer features {
+  @media (max-width: 768px) {
+    .country-map-tile-stack {
+      flex: 1;
+      min-width: 0;
+      align-items: stretch;
+    }
+  }
+
+  /* ============================================================
+     Country interactive map — masthead tile + Map Explorer modal
+     (MapLibre 2D Civica skin + on-demand Mapbox 3D). See
+     src/components/factbook/CountryMap* and plan/civica-country-map-hybrid-v1.md
+     ============================================================ */
+  .country-map-stage {
+    position: relative;
+  }
+
+  .country-map-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .country-map-viewport {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .country-map-unavailable-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-rule);
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    background: var(--color-surface-secondary);
+  }
+
+  .country-map-canvas--unavailable {
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    background: var(--color-surface-secondary);
+  }
+
+  .country-map-unavailable {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    line-height: var(--leading-normal);
+    text-align: center;
+  }
+
+  /* Masthead tile */
+  .country-map-tile-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+
+  .country-map-tile {
+    flex: 0 0 auto;
+    padding: 0;
+  }
+
+  .country-map-activation {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: inherit;
+  }
+
+  .country-map-tile .country-map-preview,
+  .country-map-tile .country-map-preview * {
+    border-radius: inherit;
+    /* Preview maps are deliberately non-interactive. Keep MapLibre's canvas
+       from swallowing the tile activation click; the modal owns pan/zoom. */
+    pointer-events: none !important;
+  }
+
+  .country-map-attribution {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: var(--leading-tight);
+  }
+
+  .country-map-attribution a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--space-6);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .country-map-attribution a:hover,
+  .country-map-attribution a:focus-visible {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .country-map-explore-hint {
+    position: absolute;
+    bottom: calc(var(--space-7) + var(--space-3));
+    right: var(--space-3);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--color-surface-primary) 88%, transparent);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity var(--duration-micro, 0.15s) ease;
+    pointer-events: none;
+  }
+
+  .country-map-activation:hover .country-map-explore-hint,
+  .country-map-activation:focus-visible .country-map-explore-hint {
+    opacity: 1;
+  }
+
+  /* Explorer modal */
+  .map-explorer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+    background: var(--color-scrim);
+    backdrop-filter: blur(2px);
+  }
+
+  .map-explorer-panel {
+    position: relative;
+    width: min(1100px, 96vw);
+    height: min(760px, 92vh);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface-primary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hard-lg);
+    overflow: hidden;
+  }
+
+  .map-explorer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  .map-explorer-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .map-explorer-head-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .map-explorer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-default);
+    background: var(--color-surface-primary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: var(--text-14);
+    line-height: 1;
+  }
+
+  .map-explorer-close:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .map-explorer-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .map-explorer-foot {
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--color-border-default);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+  }
+
+  /* 3D view (inside the modal) */
+  .country-3d-wrap {
+    position: absolute;
+    inset: 0;
+  }
+
+  .country-3d-controls {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 3;
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .country-map-mini-btn {
+    padding: 7px 12px;
+    border-radius: var(--radius-control);
+    border: var(--border-hairline) solid var(--color-border-default);
+    background: var(--color-surface-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: var(--elevation-raised-sm);
+    cursor: pointer;
+    transition:
+      background var(--duration-quick) var(--ease-smooth-out),
+      border-color var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out),
+      transform var(--duration-micro) var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .country-map-mini-btn:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
+  .country-map-mini-btn:active {
+    transform: scale(var(--scale-press));
+  }
+
+  .country-map-mini-btn[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+  }
+
+  .country-3d-missing {
+    display: grid;
+    place-items: center;
+    padding: var(--space-6);
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-14);
+    text-align: center;
+  }
+}

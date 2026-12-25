@@ -3,12 +3,12 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /*
  * Button (component spec v1 §3) — thin, token-only wrapper over the `.btn`
- * class system defined in globals.css. Renders a <button>, a Next <Link>, or an
+ * class system defined in styles/primitives.css. Renders a <button>, a Next <Link>, or an
  * <a> depending on `href`. All visual treatment lives in CSS; this component
  * only composes class names and the optional trailing arrow / loading spinner.
  *
  * PRIMARY auto-inverts by theme via the CSS (navy fill + ivory label in light,
- * cream fill + dark label in dark) — see `.btn--primary` in globals.css.
+ * cream fill + dark label in dark) — see `.btn--primary` in styles/primitives.css.
  */
 
 type ButtonVariant = "primary" | "secondary" | "tertiary" | "text";

@@ -10,6 +10,7 @@ import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { ATLAS_CASE_STUDY_REPORT as report } from "@/lib/atlas/case-studies-runtime";
 import { withOg } from "@/lib/og";
+import "@/app/styles/routes/api-docs.css";
 
 export const metadata: Metadata = {
   title: "Reproducible Atlas Case Studies",
