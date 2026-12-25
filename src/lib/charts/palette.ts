@@ -54,11 +54,16 @@ export function partySlotsBeside(worn: Iterable<string | undefined>): string[] {
 const PALE: ReadonlySet<string> = new Set(["var(--series-2)", "var(--series-4)", "var(--party-2)", "var(--party-4)"]);
 
 /**
- * Whether a mark of this colour needs an edge to stand off a light page: a pale
- * slot, or a pale colour a source gives a party. charts.css darkens the edge
- * from the colour itself; in the dark theme it falls together with the mark.
+ * Whether a mark of this colour needs an edge to stand off the page: a pale
+ * slot, or a colour a source gives a party that is too pale for a light page or
+ * too dark for a dark one. charts.css works the edge out from the colour
+ * itself; in the theme where the mark is clear on its own the two are the same.
  */
-export const needsEdge = (color: string | undefined): boolean => color !== undefined && (PALE.has(color) || (hueOf(color)?.lightness ?? 0) > 0.63);
+export const needsEdge = (color: string | undefined): boolean => {
+  if (color === undefined) return false;
+  const lightness = hueOf(color)?.lightness;
+  return PALE.has(color) || (lightness !== undefined && (lightness > 0.63 || lightness < 0.55));
+};
 
 /** How much of something, least to most. One hue. */
 export const CHART_SEQUENTIAL = [

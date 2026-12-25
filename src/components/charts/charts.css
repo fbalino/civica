@@ -20,7 +20,7 @@
     --chart-ink-low: 0.2;
     --chart-ink-turn: 0.575;
 
-    /* The edge of a pale mark: its own hue, no lighter than this on a light page. */
+    /* The edge of a pale or nearly black mark: its own hue, no lighter than this on a light page and no darker on a dark one. */
     --chart-edge-low: 0;
     --chart-edge-high: 0.58;
 

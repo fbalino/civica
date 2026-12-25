@@ -97,9 +97,14 @@
     stroke-width: 0.84;
   }
 
-  /* A pale seat is drawn a little smaller, over one in the colour of its edge. */
+  /* A pale seat, or a nearly black one on a dark page, is drawn a little smaller, over one in the colour of its edge. */
   .seat-bloc[data-edge] {
     stroke-width: 0.75;
+  }
+
+  /* A dark seat has only its edge to be seen by here, so it is wider. */
+  [data-theme="dark"] .seat-bloc[data-edge] {
+    stroke-width: 0.6;
   }
 
   .seat-bloc__edge {
@@ -141,10 +146,11 @@
     transform: translate(-50%, -100%);
   }
 
+  /* Four fifths of the height the word under it leaves, so it stays clear of the majority tick. */
   .seat-chamber__count > b {
     display: block;
     color: var(--ink-1);
-    font-size: clamp(var(--text-16), calc(var(--seat) * var(--seats-hollow) * 0.55), var(--text-40));
+    font-size: clamp(var(--text-14), calc((var(--seat) * var(--seats-hollow) - var(--s-5)) * 0.8), var(--text-40));
     font-weight: var(--weight-head);
     line-height: 1;
     letter-spacing: var(--track-head);
