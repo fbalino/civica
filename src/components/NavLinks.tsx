@@ -42,6 +42,8 @@ export function NavLinks() {
           </>
         )}
       </NavDropdown>
+      {/* The menus need scripts. Without them this leads to the same pages, in the footer. */}
+      <a href="#site-footer" className="nav-link nav-link--unscripted">More</a>
     </nav>
   );
 }
