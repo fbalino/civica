@@ -40,7 +40,7 @@ export type CivicaCalculationOrigin = Extract<
 export const CIVICA_CALCULATION_LABEL = "Civica calculation";
 
 /** Column header for a table column that holds Civica calculations. */
-export const CIVICA_CALCULATION_COLUMN_LABEL = "Civica calculation / year";
+export const CIVICA_CALCULATION_COLUMN_LABEL = CIVICA_CALCULATION_LABEL;
 
 export interface CivicaCalculationDisclosure {
   /** Conditions component the calculation transforms. */

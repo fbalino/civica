@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { chooseCountry } from "./harness/country-search";
 import { partPath } from "./harness/design-system";
 import { expect, test, waitForReactHydration } from "./harness/fixtures";
 
@@ -244,6 +245,42 @@ test("a table orders its rows, keeps gaps last, and gives back the columns that 
   await area.evaluate((element) => (element.scrollLeft = 200));
   const [name, edge] = [await narrow.locator("tbody th").first().boundingBox(), await area.boundingBox()];
   expect(Math.abs(name!.x - edge!.x)).toBeLessThan(2);
+});
+
+test("a search over a table brings a country to the first row, from out of sight too, and lets it go", async ({ page }) => {
+  await open(page, "DataTable");
+  const field = "Find a country: Invented countries to look through";
+  const search = entry(page, "DataTable").getByRole("combobox", { name: field });
+  const table = page.getByRole("table", { name: "Invented countries to look through" });
+  const first = table.locator("tbody tr").first();
+  await waitForReactHydration(search);
+  await expect(table.getByRole("row", { name: /Brask/ })).toBeVisible();
+  await expect(table.getByRole("row", { name: /Eastern Corran/ })).toBeHidden();
+  await chooseCountry(entry(page, "DataTable"), field, "Eastern Corran");
+  await expect(first).toContainText("Republic of the Eastern Corran Islands");
+  await expect(first).toBeVisible();
+  await expect(first).toHaveAttribute("aria-current", "true");
+  // Another order leaves it where the reader put it.
+  await table.getByRole("button", { name: "Area" }).click();
+  await expect(first).toContainText("Republic of the Eastern Corran Islands");
+  await entry(page, "DataTable").getByRole("button", { name: "Clear Republic of the Eastern Corran Islands" }).click();
+  await expect(first).toContainText("Arvenia");
+  await expect(search).toBeFocused();
+});
+
+test("a search near the end of the window opens its list upwards, whole and in sight", async ({ page }) => {
+  const search = (await open(page, "CountrySearchCombobox")).getByRole("combobox").first();
+  await waitForReactHydration(search);
+  for (const [block, above] of [["start", false], ["end", true]] as const) {
+    await search.fill("");
+    await search.evaluate((field, at) => field.scrollIntoView({ block: at }), block);
+    await search.fill("u");
+    const list = (await page.getByRole("listbox", { name: "Country results" }).boundingBox())!;
+    const field = (await search.boundingBox())!;
+    expect(list.y < field.y, block).toBe(above);
+    expect(list.y, block).toBeGreaterThanOrEqual(0);
+    expect(list.y + list.height, block).toBeLessThanOrEqual(page.viewportSize()!.height);
+  }
 });
 
 test("one choice of a few moves with the arrow keys, and tabs show their panel", async ({ page }) => {

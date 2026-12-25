@@ -1325,7 +1325,7 @@
     {
      "name": "countries",
      "type": "ReadonlyArray<CountrySearchOption>",
-     "note": "Explicit options. Omit to search the shared site-wide jurisdiction directory, which is fetched once (lazily, on first use) and never serialized into the page. Pass a list only for a page-specific subset."
+     "note": "Explicit options. Omit to search the shared site-wide jurisdiction directory, which is fetched once (lazily, on first use) and never serialized into the page. Pass a list only for a page-specific subset: a name and the last part of its address are enough, and the directory adds the flag, the capital, and the kind of place when it is there."
     },
     {
      "name": "excludeSlugs",
@@ -1359,7 +1359,8 @@
     },
     {
      "name": "onSelect",
-     "type": "(country: CountrySearchOption) => void"
+     "type": "(country: CountrySearchOption) => void",
+     "note": "What to do with the choice, where it stays on this page: a map, a chart, or a table. Otherwise it opens the country."
     },
     {
      "name": "autoFocus",
@@ -1525,6 +1526,11 @@
      "name": "limit",
      "type": "{ rows: number; noun: string; keep?: boolean }",
      "note": "How many rows to start with, and what they are called, for \"Show more\". With `keep` the rest is in the page from the start and only out of sight, so it is all there without scripts. For up to a few hundred rows."
+    },
+    {
+     "name": "findCountry",
+     "type": "boolean",
+     "note": "For a long table of countries: a search above it brings one to its first row. `rowKey` is then the last part of the country's address, and the first column sorts by its name."
     }
    ]
   },

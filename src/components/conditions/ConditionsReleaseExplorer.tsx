@@ -100,11 +100,11 @@ function componentColumn(countries: readonly ReleaseCountry[], id: string): Colu
   };
 }
 
-/** Civica's own position from 0 to 100, always under a heading that says whose number it is. */
+/** Civica's own position from 0 to 100, always under a heading that says whose number it is, on which scale, and from which figure. */
 const positionColumn = (dimension: ConditionsDimension, from: string, year: string | null): Column<ReleaseCountry> => ({
   id: `${dimension}-position`,
   label: CIVICA_CALCULATION_COLUMN_LABEL,
-  meta: [from, year].filter(Boolean).join(", "),
+  meta: ["0 to 100", from, year].filter(Boolean).join(", "),
   numeric: true,
   priority: 2,
   sortValue: ({ calculations }) => calculations[dimension]?.normalizedScore ?? null,
@@ -130,7 +130,7 @@ const countryColumn: Column<ReleaseCountry> = {
 
 /**
  * The registered explanation of every Civica calculation in the release, so
- * the "Civica calculation / year" column always sits beside its formulas
+ * the "Civica calculation" column always sits beside its formulas
  * (publisher-attribution/v1, CLM-020).
  */
 function CivicaCalculationFormulas({
@@ -149,8 +149,8 @@ function CivicaCalculationFormulas({
   return (
     <>
       <p>
-        Civica calculates the 0 to 100 figures in the {CIVICA_CALCULATION_COLUMN_LABEL}{" "}
-        column from each publisher&apos;s own value, which stands beside them:
+        Civica works out the 0 to 100 figures under &ldquo;{CIVICA_CALCULATION_COLUMN_LABEL}&rdquo; from
+        each publisher&rsquo;s own value, which stands beside them:
       </p>
       <ul>
         {transformationIds.map((transformationId) => (
@@ -285,6 +285,7 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
               rowKey={({ slug }) => slug}
               sort={{ by: "country", direction: "ascending" }}
               limit={{ rows: 20, noun: "countries", keep: true }}
+              findCountry
               columns={[
                 countryColumn,
                 ...ECONOMY.map((id) => componentColumn(countries, id)),
@@ -308,6 +309,7 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
               rowKey={({ slug }) => slug}
               sort={{ by: "country", direction: "ascending" }}
               limit={{ rows: 20, noun: "countries", keep: true }}
+              findCountry
               columns={[
                 countryColumn,
                 componentColumn(countries, "hdi"),

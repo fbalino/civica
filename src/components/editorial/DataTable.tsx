@@ -58,6 +58,12 @@ export interface DataTableProps<Row> {
    * so it is all there without scripts. For up to a few hundred rows.
    */
   limit?: { rows: number; noun: string; keep?: boolean };
+  /**
+   * For a long table of countries: a search above it brings one to its first
+   * row. `rowKey` is then the last part of the country's address, and the first
+   * column sorts by its name.
+   */
+  findCountry?: boolean;
 }
 
 /**
@@ -65,7 +71,7 @@ export interface DataTableProps<Row> {
  * where the table is written, on the server if it is there; only their
  * order and their number are handed to the browser.
  */
-export function DataTable<Row>({ columns, rows, rowKey, sort, onSort, selected, narrow = "scroll", limit, ...look }: DataTableProps<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, sort, onSort, selected, narrow = "scroll", limit, findCountry, ...look }: DataTableProps<Row>) {
   const headings: TableHeading[] = columns.map(({ id, label, numeric = false, meta, priority = 1, sortValue }) => ({
     id,
     label,
@@ -90,7 +96,7 @@ export function DataTable<Row>({ columns, rows, rowKey, sort, onSort, selected, 
     };
   });
   const table = { ...look, headings, lines, narrow };
-  return headings.some((heading) => heading.sortable) || limit ? <SortableTable {...table} initial={sort ?? null} onOrder={onSort} limit={limit} /> : <TableMarkup {...table} />;
+  return headings.some((heading) => heading.sortable) || limit || findCountry ? <SortableTable {...table} initial={sort ?? null} onOrder={onSort} limit={limit} findCountry={findCountry} /> : <TableMarkup {...table} />;
 }
 
 /**

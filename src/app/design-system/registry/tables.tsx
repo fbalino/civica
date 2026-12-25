@@ -45,7 +45,7 @@ export const tables: RegistryGroup = {
       name: "DataTable",
       file: "src/components/editorial/DataTable.tsx",
       purpose: "Rows of the same kind of thing, one value to a cell.",
-      rule: "The first column names the row. Give a column a priority and it leaves first where there is no room; a reader can bring it back. Figures scroll sideways on a phone under a name that stays. Words use narrow=“stack”. An empty cell says which kind of absence it is.",
+      rule: "The first column names the row. Give a column a priority and it leaves first where there is no room; a reader can bring it back. Figures scroll sideways on a phone under a name that stays. Words use narrow=“stack”. An empty cell says which kind of absence it is. More than about thirty countries need findCountry.",
       examples: [
         {
           state: "Ordered by a heading, with one row the page is about",
@@ -93,6 +93,11 @@ export const tables: RegistryGroup = {
         {
           state: "limit with keep: the rest is in the page, out of sight",
           show: <DataTable {...table} caption="The largest two, with all four in the page" compact columns={COLUMNS.slice(0, 2)} sort={{ by: "people", direction: "descending" }} limit={{ rows: 2, noun: "countries", keep: true }} />,
+        },
+        {
+          state: "findCountry: a search brings one row to the top, also from out of sight",
+          wide: true,
+          show: <DataTable {...table} caption="Invented countries to look through" columns={COLUMNS.slice(0, 4)} sort={{ by: "name", direction: "ascending" }} limit={{ rows: 2, noun: "countries", keep: true }} findCountry />,
         },
       ],
     },

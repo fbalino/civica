@@ -8,8 +8,9 @@ import "@/components/charts/world/ignore-assets";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { createElement, type ReactElement } from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { renderToStaticMarkup as renderAlone } from "react-dom/server";
 
 import { CompareConditions } from "@/components/compare/CompareConditions";
 import {
@@ -22,6 +23,9 @@ import { conditionsFigure } from "@/lib/conditions/unit-labels";
 
 import { CivicaConditionsPanel } from "./CivicaConditionsPanel";
 import { ConditionsReleaseExplorer } from "./ConditionsReleaseExplorer";
+
+/** The country search over a table asks for the router. */
+const renderToStaticMarkup = (element: ReactElement) => renderAlone(createElement(AppRouterContext.Provider, { value: {} as never }, element));
 
 const RELEASE_ID = "conditions-fixture-v1";
 const JAPAN = "japan-id";
@@ -198,11 +202,11 @@ test("the explorer heads the position column as a Civica calculation and lists t
   const cells = [...table.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => cell);
   assert.equal(cells.filter((cell) => cell.includes("/ 100")).length, 2);
   cells.forEach((cell, column) => {
-    assert.equal(cell.includes("/ 100"), headings[column + 1].startsWith("Civica calculation / year"), headings[column + 1]);
+    assert.equal(cell.includes("/ 100"), /^Civica calculation\s+0 to 100, from /.test(headings[column + 1]), headings[column + 1]);
   });
   assert.equal(markup.includes("Published position"), false);
   assert.equal(markup.includes("Score source"), false);
-  assert.match(markup, /Civica calculates the 0 to 100 figures in the Civica calculation \/ year\s+column/);
+  assert.match(markup, /Civica works out the 0 to 100 figures under “Civica calculation” from\s+each publisher’s own value/);
   assert.match(markup, /<li>Civica multiplied UNDP's Human Development Index value/);
   assert.match(markup, /<li>Civica converted the Global Peace Index score/);
 });

@@ -281,6 +281,23 @@
   }
 }
 
+/* A search over a long table. Without scripts every row is there to be read. */
+.table-find {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.table-find > .country-search {
+  flex: 0 1 var(--context);
+}
+
+@media (scripting: none) {
+  .table-find {
+    display: none;
+  }
+}
+
 /* The row the page is about */
 .data-table tr[aria-current] {
   --row-ground: var(--surface-sunken);
