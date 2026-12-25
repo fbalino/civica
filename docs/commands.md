@@ -88,4 +88,4 @@ ended:
 | `ingest:conditions:hdi`, `:gpi`, `:economic` | `npm run ingest:conditions:all`; single dimensions could no longer be published |
 | `backfill:canonical-capitals`, `backfill:upstream-vintage-labels` | Finished one-time repairs. The scripts stay for the migration record. |
 | `validate:remaining-work-report`, `validate:operations-readiness` | Ended. They compared dated reports with today's checklist and route count. |
-| `validate:rendered-module-ledger` | Ended. The attribution gate now reads the site's real imports; `npm run generate:rendered-module-ledger` still rebuilds the ledger. |
+| `validate:rendered-module-ledger` | Ended. The attribution gate now reads the site's real imports; `data/rendered-module-ledger.v1.json` is a dated snapshot. Rebuild it with `npm run generate:rendered-module-ledger` before continuing EXP-001. |
