@@ -341,6 +341,14 @@
      "purpose": "The three pages of a country."
     },
     {
+     "name": "CountrySection",
+     "purpose": "One part of a country's page, under a heavy rule and a large title."
+    },
+    {
+     "name": "NameList",
+     "purpose": "People and the posts they hold."
+    },
+    {
      "name": "CountryFlag",
      "purpose": "A country's flag."
     },
@@ -600,6 +608,11 @@
      "type": "Readonly<Record<string, unknown>>",
      "required": true,
      "note": "The stored Factbook sections of one place, by name."
+    },
+    {
+     "name": "toldAbove",
+     "type": "readonly string[]",
+     "note": "Subjects the page prints whole before the Almanac, by id. They are not repeated."
     },
     {
      "name": "facts",
@@ -1279,6 +1292,39 @@
     {
      "name": "className",
      "type": "string"
+    }
+   ]
+  },
+  "CountrySection": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "dek",
+     "type": "ReactNode",
+     "note": "One or two sentences, where the title and the figures leave something out."
+    },
+    {
+     "name": "more",
+     "type": "ReactNode",
+     "note": "A link to where the rest is."
+    },
+    {
+     "name": "absent",
+     "type": "ReactNode",
+     "note": "What is not on record, when there is nothing else to show. The part then takes one line and keeps its address."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode"
     }
    ]
   },
@@ -2023,6 +2069,15 @@
     {
      "name": "onClear",
      "type": "() => void"
+    }
+   ]
+  },
+  "NameList": {
+   "props": [
+    {
+     "name": "people",
+     "type": "readonly NamedPost[]",
+     "required": true
     }
    ]
   },
