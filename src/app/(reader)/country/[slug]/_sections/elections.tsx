@@ -8,6 +8,7 @@ import { DataValueState } from "@/components/DataValueState";
 import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { Note } from "@/components/editorial/Notice";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
 import { formatChartValue, joinWords } from "@/lib/charts";
@@ -15,7 +16,7 @@ import { partyIdOf } from "@/lib/country/chambers";
 import type { CandidateShare, PresidentialVote } from "@/lib/country/factbook-government";
 import type { Cite } from "./notes";
 import { daysAsHere, datedWords } from "@/lib/country/dates";
-import { APPOINTED, remarkOn, votesInWords, type ElectionLine } from "@/lib/country/elections";
+import { APPOINTED, remarkOn, unsettledInWords, voteAfter, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
 import { electionNotes } from "./opening";
 
 const percent = (share: number) => formatChartValue(share, { digits: 1, unit: "%" });
@@ -52,21 +53,22 @@ const renewed = (lines: readonly ElectionLine[]) => `${joinWords(lines.map(({ na
 /** Why a vote that was held has no turnout here. */
 const noTurnout = (lines: readonly ElectionLine[]) => (lines.every(({ how }) => how !== null) ? <DataValueState status="not_applicable" reason="Voters did not cast this vote themselves." /> : <DataValueState status="missing" label="Not on record" reason="International IDEA’s records, as Civica holds them, give no turnout for this vote." />);
 
-export function electionsSection({ name, appointed, chambers, votes, dates, held, passed, ahead }: {
+export function electionsSection({ name, appointed, chambers, votes, unread, dates, elections: { held, passed, ahead, lapsed, quoted } }: {
   name: string;
   /** The legislature, where the source says that all its members are appointed. */
   appointed: string | null;
   chambers: readonly Chamber[];
   votes: readonly PresidentialVote[];
+  /** A newer vote, in the source's words, whose shares could not be read. */
+  unread: { year: number; text: string } | null;
   /** The days of the newest vote. */
   dates: { first: string; runoff: string | null } | null;
-  held: readonly ElectionLine[];
-  passed: readonly ElectionLine[];
-  ahead: readonly ElectionLine[];
+  elections: CountryElections;
 }, cite: Cite): ReactNode {
   const colorOf = chamberColors(chambers);
   const dayOf = (vote: PresidentialVote, round: "first" | "runoff") => (dates && vote === votes[0] && dates.first.endsWith(String(vote.year)) && dates[round] ? daysAsHere(dates[round]) : undefined);
-  const lines = [...[...ahead].reverse(), ...passed, ...held];
+  const lines = [...[...ahead].reverse(), ...[...passed, ...lapsed, ...held].sort((a, b) => b.date.localeCompare(a.date))];
+  const open = unsettledInWords({ lapsed: [], quoted });
   const days = sameDay(lines);
   const draw = (vote: PresidentialVote) => {
     const { title, margin } = finding(vote);
@@ -103,15 +105,30 @@ export function electionsSection({ name, appointed, chambers, votes, dates, held
       />
     );
   };
-  const [newest, earlier] = votes;
+  const [newest, earlier] = unread ? [null, votes[0]] : votes;
+  const shown = unread?.year ?? newest?.year;
+  const after = shown === undefined ? null : voteAfter(held, shown);
+  // Cabo Verde's result stands under 2020 in the source, which dates that vote 2021 itself.
+  const misfiled = after !== null && (dates?.first.endsWith(after.date.slice(0, 4)) ?? false);
   return (
     <CountrySection
       id="elections"
       title="Elections"
       more={lines.length > 0 ? <Link href="/elections">Every country’s calendar</Link> : undefined}
-      absent={lines.length + votes.length === 0 ? (appointed ? <>The {appointed.replace(/^the /i, "")} is appointed, and no source on record dates a vote for {name}.</> : <>No source on record dates an election for {name}.</>) : undefined}
+      absent={lines.length + votes.length === 0 ? (open ? <>{open}</> : appointed ? <>The {appointed.replace(/^the /i, "")} is appointed, and no source on record dates a vote for {name}.</> : <>No source on record dates an election for {name}.</>) : undefined}
     >
+      {after ? (
+        <Note>
+          {misfiled ? <>The CIA World Factbook gives this result under {shown} and dates the vote {daysAsHere(dates!.first)}.</> : <>The last vote on record is the {votesInWords([after], true)} of {datedWords(after)}. Civica holds no result of it, and shows the one of {shown}.</>}
+          <SourceMark notes={cite(...(misfiled ? (["cia"] as const) : electionNotes([after])))} />
+        </Note>
+      ) : null}
       {newest ? draw(newest) : null}
+      {unread ? (
+        <FigureSection title={`${unread.year}: the result in the Factbook’s words`} notes={<p>The shares in this entry could not be read without a guess, so it stands as printed.</p>} source={<SourceLine notes={cite("cia")} />}>
+          <p>“{unread.text}”</p>
+        </FigureSection>
+      ) : null}
       {earlier ? (
         <Disclosure summary={finding(earlier).title}>
           {draw(earlier)}
@@ -120,8 +137,8 @@ export function electionsSection({ name, appointed, chambers, votes, dates, held
       {lines.length > 0 ? (
         <FigureSection
           title="Dates on record"
-          notes={<p>An estimate gives a year, never a day. No date here is an official timetable.{lines.some(({ how }) => how !== null && how !== APPOINTED) ? " Indirect means that a parliament or a college votes, and not the voters." : null}</p>}
-          source={<SourceLine notes={cite(...electionNotes(lines), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
+          notes={<p>An estimate gives a year, never a day. No date here is an official timetable.{lines.some(({ how }) => how !== null && how !== APPOINTED) ? " Indirect means that a parliament or a college votes, and not the voters." : null}{open ? ` ${open}` : null}</p>}
+          source={<SourceLine notes={cite(...new Set([...electionNotes(lines), ...(open ? (["cia"] as const) : [])]), ...(lines.some(({ turnout }) => turnout !== null) ? (["idea"] as const) : []))} />}
         >
           <DataTable
             caption={`Elections, ${name}`}
@@ -132,7 +149,7 @@ export function electionsSection({ name, appointed, chambers, votes, dates, held
             columns={[
               { id: "date", label: "Date", cell: ([first]) => sentenceCase(datedWords(first)) },
               { id: "name", label: "Election", cell: (day) => (day[0].how === APPOINTED ? renewed(day) : <>{votesInWords(day)}{remarkOn(day[0]) ? <span className="country-record__when">, {remarkOn(day[0])}</span> : null}</>) },
-              { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : "To come") },
+              { id: "turnout", label: "Turnout", numeric: true, cell: (day) => (day[0].turnout !== null ? percent(day[0].turnout) : day[0].state === "held" ? noTurnout(day) : day[0].state === "passed" ? "No result yet" : day[0].state === "lapsed" ? "No result on record" : "To come") },
             ]}
           />
         </FigureSection>

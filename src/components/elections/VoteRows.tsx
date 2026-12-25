@@ -78,7 +78,7 @@ export function VoteRows({
   const sourceAt = (index: number | null) => (index === null ? null : sources[index]);
   return (
     <ul className="vote-rows">
-      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, contests = [] }) => {
+      {rows.map(({ id, country: at, type, date, source, turnout, turnoutElsewhere, appointed, contests = [] }) => {
         const country = countries[at];
         const several = contests.length > 1;
         return (
@@ -95,7 +95,7 @@ export function VoteRows({
               <span className="vote-rows__kind">{type !== "legislative" ? "President" : several ? "Legislature, two chambers" : contests[0] ? <ChamberName {...contests[0]} /> : "Legislature"}</span>
             </span>
             <span className="vote-rows__turnout">
-              <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} source={sourceAt(turnout?.source ?? null)} />
+              {appointed ? <DataValueState status="not_applicable" label="Members appointed" reason="Nobody voted on this date." /> : <Turnout turnout={turnout} turnoutElsewhere={turnoutElsewhere} source={sourceAt(turnout?.source ?? null)} />}
             </span>
             <div className="vote-rows__seats">
               {contests.map((contest) => (
@@ -105,7 +105,7 @@ export function VoteRows({
                       <ChamberName {...contest} />
                     </span>
                   ) : null}
-                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : <DataValueState status="missing" label={NO_RESULT} />}{" "}
+                  {contest.results?.length ? <Seats id={contest.id} results={contest.results} /> : !contest.appointed ? <DataValueState status="missing" label={NO_RESULT} /> : appointed ? null : "Members appointed"}{" "}
                   {contest.seated ? <a href={`/country/${country.slug}#legislature`}>Its seats today</a> : null}
                 </div>
               ))}

@@ -36,6 +36,14 @@ const OPEN_UP_TO = 40;
 /** Votes of one year on show at first. The rest of the year unfolds under them. */
 const FIRST = 12;
 
+/** Members of some chambers are appointed. The day they were is in the list, and is no vote. */
+const isVote = ({ appointed }: PastElection) => !appointed;
+/** "43 votes and 1 appointment of a chamber". */
+function tally(rows: readonly PastElection[], noun: string): string {
+  const votes = rows.filter(isVote).length;
+  const appointments = rows.length - votes;
+  return [...(votes > 0 || appointments === 0 ? [plural(votes, noun)] : []), ...(appointments > 0 ? [`${plural(appointments, "appointment")} of a chamber`] : [])].join(" and ");
+}
 const hasSeats = ({ contests = [] }: PastElection) => contests.some(({ results }) => results?.length);
 
 const NO_COVERAGE: CountryElectionCoverage = { historicalRecords: 0, sourceDatedFuture: 0, datePassed: 0, hasProjection: false, compiledResults: 0 };
@@ -111,7 +119,7 @@ export default function ElectionsClient({
 
 /** Everything on record for the country a reader asked for. */
 function CountryVotes({ country, coverage, elections, onClear }: { country: CountrySearchOption; coverage: CountryElectionCoverage; elections: ElectionsPageModel; onClear: () => void }) {
-  const { countries, sources, upcoming, datePassed, termOver, past } = elections;
+  const { countries, sources, upcoming, datePassed, termOver, unsettled, past } = elections;
   const mine = <Row extends { country: number }>(rows: readonly Row[]) => rows.filter((row) => countries[row.country].slug === country.slug);
   const votes = mine(past);
   const next = [
@@ -119,7 +127,8 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
     ...mine(termOver).map((row) => ({ ...row, remark: "counted from the length of the term, which has run out; no newer vote is on record" })),
     ...mine(upcoming),
   ];
-  const nothing = votes.length === 0 && next.length === 0;
+  const [open] = mine(unsettled);
+  const nothing = votes.length === 0 && next.length === 0 && !open;
   return (
     <section className="politics-section" aria-label={`Elections in ${country.name}`}>
       <div className="politics-section__head">
@@ -135,8 +144,9 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
       ) : (
         <>
           <Note>
-            {votes.length > 0 ? `${plural(votes.length, "past vote")} on record, ${coverage.compiledResults > 0 ? "with" : "without"} seats by party` : "No past vote on record"}
+            {votes.some(isVote) ? `${plural(votes.filter(isVote).length, "past vote")} on record, ${coverage.compiledResults > 0 ? "with" : "without"} seats by party` : "No past vote on record"}
             {next.length === 0 ? ". No date or estimate for the next one." : "."}
+            {open ? ` ${open.text}` : null}
           </Note>
           {next.length > 0 ? (
             <ul className="next-rows">
@@ -183,7 +193,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
     <section id="past" className="politics-section">
       <SectionHeader
         title="Past votes"
-        dek={`${plural(past.length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
+        dek={`${plural(past.filter(isVote).length, "vote")}, newest first. ${formatPublicNumber(seated)} show the seats each party won; for presidents Civica has the day and the turnout, not yet the winner.`}
       />
       <Filters label="Filter past votes">
         <Select label="Region" value={region} options={[{ value: ALL, label: "All regions" }, ...Object.keys(REGIONS).map((name) => ({ value: name, label: name }))]} onValueChange={setRegion} />
@@ -191,7 +201,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
         <Checkbox label="Only with seats by party" checked={withSeats} onChange={(event) => setWithSeats(event.target.checked)} />
       </Filters>
       <p className="politics-count" role="status">
-        {shown.length === 1 ? "1 past vote" : `${formatPublicNumber(shown.length)} past votes`}
+        {tally(shown, "past vote")}
       </p>
       {years.length === 0 ? <EmptyState title={past.length === 0 ? "No past vote is on record." : "No past vote matches these filters."} /> : null}
       <div key={`${region} ${type} ${withSeats}`} className="politics-years">
@@ -202,7 +212,7 @@ function PastVotes({ elections: { countries, sources, past } }: { elections: Ele
               key={year}
               open={i === 0 || (filtered && shown.length <= OPEN_UP_TO)}
               summary={<span className="politics-year">{year}</span>}
-              meta={`${plural(rows.length, "vote")}${seats > 0 ? `, ${formatPublicNumber(seats)} with seats` : ""}`}
+              meta={`${tally(rows, "vote")}${seats > 0 ? `, ${formatPublicNumber(seats)} with seats` : ""}`}
             >
               <VoteRows rows={rows.slice(0, FIRST)} countries={countries} sources={sources} />
               {rows.length > FIRST ? (

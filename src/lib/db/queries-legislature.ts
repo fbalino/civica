@@ -2,7 +2,7 @@ import { isEligibleElectionField } from "@/lib/elections/corpus-audit-runtime";
 import { getCountryElections } from "@/lib/db/queries-elections";
 import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import { getElectionOutlook } from "@/lib/db/queries-election-outlook";
-import { nextElections, type ElectionLine } from "@/lib/country/elections";
+import { nextElections, unsettledInWords, type ElectionLine } from "@/lib/country/elections";
 import { latestLegislativeElection } from "@/lib/elections/calendar";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 
@@ -31,6 +31,8 @@ export interface LegislatureKeyFacts {
   passedElections: readonly ElectionLine[];
   /** The next vote for the legislature, by the rule every page follows. A source date is not an official schedule. */
   nextElections: readonly ElectionLine[];
+  /** What the Factbook leaves open about them, in sentences. Empty where nothing is. */
+  unsettled: string;
   lastElectionResultsStatus: "compiled" | "not_compiled" | null;
 }
 
@@ -119,6 +121,7 @@ export async function getLegislatureContext(
       lastElectionName: past?.election.electionName ?? null,
       passedElections: outlook.passed.filter(ofLegislature),
       nextElections: nextElections(outlook.ahead.filter(ofLegislature)),
+      unsettled: unsettledInWords({ lapsed: outlook.lapsed.filter(ofLegislature), quoted: outlook.quoted.filter(({ office }) => office !== "executive") }),
       lastElectionResultsStatus: past
         ? isEligibleElectionField(past.election.id, "results")
           ? "compiled"

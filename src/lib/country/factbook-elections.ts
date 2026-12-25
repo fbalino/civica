@@ -1,4 +1,4 @@
-import { isoDateOf, lineOf, chambersOf, MONTHS } from "./factbook-government";
+import { chambersOf, englishName, isoDateOf, lineOf, MONTHS } from "./factbook-government";
 
 /**
  * The votes the Factbook dates: the last one of each office and chamber, and
@@ -20,6 +20,15 @@ export interface FactbookVote {
   how: string | null;
   /** The source also prints a result for that year. It sometimes gives an executive the date of its parliament's vote. */
   counted: boolean;
+  /** The date of the whole legislature. Of two chambers the source sometimes swaps the dates, so there another source goes first. */
+  whole: boolean;
+}
+
+/** What the Factbook says of a vote to come in words that hold no date this file can read. */
+export interface QuotedVote {
+  office: Office;
+  name: string;
+  text: string;
 }
 
 const month = (name: string) => String(MONTHS.indexOf(name.toLowerCase()) + 1).padStart(2, "0");
@@ -27,9 +36,14 @@ const NAMED = "(January|February|March|April|May|June|July|August|September|Octo
 /** Words before a date that belong to it. */
 const ABOUT = /^(?:by|no later than|early|late|mid|spring|summer|fall|autumn|winter)[ -]/i;
 
+/** Every month a text names with its year: "2025-12" for "late December 2025". */
+export const monthsIn = (text: string): string[] => [...text.matchAll(new RegExp(`\\b${NAMED} ((?:19|20)\\d\\d)\\b`, "g"))].map(([, name, year]) => `${year}-${month(name)}`);
+
 /** The first date of a line, and the word before it that says more. */
 export function partialDate(text: string): { date: string; about: string | null } | null {
-  const line = text.trim();
+  // "Scheduled for 2015 but has been postponed multiple times, currently to be held in December 2026": the last word on it.
+  const line = text.trim().replace(/^.*\b(?:currently|now) (?:to be held|scheduled|planned|expected)(?: (?:in|on|for))? /i, "");
+  if (/\(postponed\)$/i.test(line)) return null;
   const about = line.match(ABOUT)?.[0] ?? "";
   const own = line.slice(about.length);
   const read = (): string | null => {
@@ -85,15 +99,33 @@ function executiveVote(government: unknown, label: string | null, isOwnState: bo
   return { name: office ? `Vote for ${/^co-|^king/.test(office) ? `the ${office}` : office}` : "Vote for the executive", how };
 }
 
+/** How a state's president is chosen: "indirect" by a parliament or a college, null by the voters or where the source does not say. */
+export const howPresidentIsChosen = (government: unknown): string | null => executiveVote(government, "president", true).how;
+
 const CHAMBERS = [
   ["Legislative branch - lower chamber", "lower", "lower"],
   ["Legislative branch - upper chamber", "upper", "upper"],
   ["Legislative branch", "only", "lower"],
 ] as const;
 
+const EXPECTED = "expected date of next election";
+/** A field filled in to say nothing. */
+const SAYS_NOTHING = /^(?:n\/?a|tbd|unknown|none)\.?$/i;
+
 /** Every vote the Factbook dates in one place, in one of its two fields. */
-export function factbookVotes(government: unknown, field: "most recent election date" | "expected date of next election", isOwnState: boolean): FactbookVote[] {
+export const factbookVotes = (government: unknown, field: "most recent election date" | typeof EXPECTED, isOwnState: boolean): FactbookVote[] => readVotes(government, field, isOwnState).votes;
+
+/** What it says of votes to come without a date that can be read. The words are the source's own. */
+export const factbookQuotes = (government: unknown, isOwnState: boolean): QuotedVote[] => readVotes(government, EXPECTED, isOwnState).quotes;
+
+function readVotes(government: unknown, field: "most recent election date" | typeof EXPECTED, isOwnState: boolean): { votes: FactbookVote[]; quotes: QuotedVote[] } {
   const votes: FactbookVote[] = [];
+  const quotes: QuotedVote[] = [];
+  const add = (text: string, vote: Omit<FactbookVote, "date" | "about">) => {
+    const date = partialDate(text);
+    if (date) votes.push({ ...vote, ...date });
+    else if (!SAYS_NOTHING.test(text.trim())) quotes.push({ office: vote.office, name: vote.name, text: text.trim() });
+  };
   const executive = lineOf(government, "Executive branch", field);
   if (executive) {
     const parts = labelled(executive);
@@ -101,18 +133,19 @@ export function factbookVotes(government: unknown, field: "most recent election 
     for (const { label, rest } of parts) {
       // Hong Kong's page also dates the vote for the president of China.
       if (label === "president" && !isOwnState && parts.length > 1) continue;
-      const date = partialDate(rest);
-      if (date) votes.push({ office: "executive", ...executiveVote(government, label, isOwnState), ...date, counted: results.includes(`${date.date.slice(0, 4)}:`) });
+      const year = partialDate(rest)?.date.slice(0, 4);
+      add(rest, { office: "executive", ...executiveVote(government, label, isOwnState), counted: year !== undefined && results.includes(`${year}:`), whole: false });
     }
   }
   const known = chambersOf(government);
   for (const [heading, slot, office] of CHAMBERS) {
     const chamber = known.find((each) => each.slot === slot);
     const text = lineOf(government, heading, field);
-    // Members who are all appointed are not voted for.
-    if (!text || !chamber || chamber.filled === "by appointment") continue;
-    const date = partialDate(text);
-    if (date) votes.push({ office, name: `${chamber.name} election`, how: chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null, ...date, counted: false });
+    // Members who are all appointed are not voted for. The source still gives most of them a date: the day the next ones are due.
+    if (!text || chamber?.filled === "by appointment") continue;
+    // A parliament that was dissolved keeps its next date, and may have lost its seats or its name with the rest of the entry.
+    const listed = chamber?.name ?? lineOf(government, heading, "chamber name") ?? lineOf(government, heading, "legislature name");
+    add(text, { office, name: `${listed ? englishName(listed) : "Legislative"} election`, how: chamber && chamber.direct === 0 && (chamber.filled === "indirectly" || /indirectly/.test(chamber.mix ?? "")) ? "indirect" : null, counted: false, whole: slot === "only" });
   }
-  return votes;
+  return { votes, quotes };
 }

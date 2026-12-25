@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chambersOfLegislature, partyIdOf, sizeGaps } from "./chambers";
-import { electionLines, monthOnly, nextElections, thenInWords, votesInWords, votingDays } from "./elections";
+import { APPOINTED, electionLines, electionOutlook, monthOnly, nextElections, remarkOn, thenInWords, unsettledInWords, votesInWords, votingDays } from "./elections";
 import { factbookVotes, partialDate, type FactbookVote } from "./factbook-elections";
 import { chambersOf } from "./factbook-government";
 import { firstClause } from "./dates";
@@ -61,7 +61,7 @@ test("a vote known by its year is not put after one of the same year, and a mont
   assert.equal(thenInWords(first[0], [{ ...second[0], date: "2030" }]), "After it: Senate election, 2030.");
 });
 
-const expectation = (office: FactbookVote["office"], name: string, date: string, how: string | null = null): FactbookVote => ({ office, name, date, about: null, how, counted: false });
+const expectation = (office: FactbookVote["office"], name: string, date: string, how: string | null = null): FactbookVote => ({ office, name, date, about: null, how, counted: false, whole: false });
 const EDITION = "2026-01-23";
 const HOUSES = chambersOfLegislature({ lower: chamber("House", 99, []), upper: { ...chamber("Senate", 31, []), slot: "upper" } });
 const inHouse = (body: string, name: string, date: string, temporalClass: string): Row => { const row = election(`${name} ${date}`, name, date, temporalClass); return { ...row, election: { ...row.election, bodyId: body } } as Row; };
@@ -80,9 +80,79 @@ test("an expectation falls once its office has voted again, and is due once its 
   const snap = [inHouse("House", "2026 House election", "2026-02-08", "historical"), inHouse("House", "Next House election", "2030-02-08", "projection_due")];
   assert.deepEqual(read(snap, expectation("lower", "House election", "2028-10")), [["2030"], []]);
   assert.deepEqual(read([], expectation("lower", "House election", "2026-09")), [[], ["2026-09"]]);
-  // A year without a month is behind from the middle of it, and one that was old in January 2026 says nothing.
+  // A year without a month is behind from the middle of it, and one that was old in January 2026 is neither due nor ahead.
   assert.deepEqual(read([], expectation("executive", "Presidential election", "2026")), [[], ["2026"]]);
   assert.deepEqual(read([], expectation("lower", "House election", "2025-10")), [[], []]);
+  // A season has an end of its own.
+  const autumn = (today: string) => electionLines([], { place: "Ardenia", today, edition: EDITION, factbookExpected: [{ ...expectation("executive", "Presidential election", "2026"), about: "fall" }] });
+  assert.deepEqual([autumn("2026-10-01").ahead.length, autumn("2026-12-25").passed.length], [1, 1]);
+});
+
+const chamberEntry = (fields: Record<string, string>) => Object.fromEntries(Object.entries(fields).map(([field, text]) => [field, { text }]));
+const outlookOf = (government: unknown, rows: Row[] = [], today = "2026-12-25", bodies = [{ id: "House", name: "House", chamberType: "lower" }, { id: "Senate", name: "Senate", chamberType: "upper" }]) => electionOutlook({ place: "Ardenia", rows, bodies, government, isOwnState: true, today, edition: EDITION });
+
+test("an expectation nobody has written of since is told as lapsed, until its office votes again", () => {
+  const government = { "Legislative branch": chamberEntry({ "legislature name": "House", "number of seats": "31 (directly elected)", "most recent election date": "4/6/2021", "expected date of next election": "2025" }) };
+  const { ahead, passed, lapsed, held } = outlookOf(government);
+  assert.deepEqual([ahead, passed, lapsed.map(({ name, date, state }) => [name, date, state]), held.map(({ date }) => date)], [[], [], [["House election", "2025", "lapsed"]], ["2021-04-06"]]);
+  assert.equal(unsettledInWords({ lapsed, quoted: [] }), "The CIA World Factbook expected the House election in 2025, and no result is on record.");
+  assert.equal(remarkOn(lapsed[0]), "expected by the CIA World Factbook, no result on record");
+  for (const row of [inHouse("House", "2025 House election", "2025-03-11", "historical"), inHouse("House", "2027 House election", "2027-05-02", "source_dated_upcoming")]) assert.deepEqual(outlookOf(government, [row]).lapsed, []);
+  // Some entries date the parliament's vote as the premier's and leave the parliament's own line as it was.
+  assert.deepEqual(outlookOf({ ...government, "Executive branch": chamberEntry({ "most recent election date": "21 March 2025" }) }).lapsed, []);
+});
+
+test("words about a vote stand until that vote is held", () => {
+  const government = {
+    "Executive branch": chamberEntry({ "expected date of next election": "supposed to be held in 2022 or 2023, but the method has still not been defined" }),
+    "Legislative branch": chamberEntry({ "legislature name": "House", "most recent election date": "28 December 2025", "expected date of next election": "on 31 July 2025, the government announced that it was preparing for elections to be held in late December 2025" }),
+  };
+  const texts = (rows: Row[] = []) => outlookOf(government, rows).quoted.map(({ office }) => office);
+  assert.deepEqual(texts(), ["executive"]);
+  assert.deepEqual(texts([election("p", "2027 Ardenian presidential election", "2026-05-02", "historical")]), []);
+  const silent = { "Executive branch": chamberEntry({ "expected date of next election": "NA" }) };
+  assert.deepEqual(outlookOf(silent).quoted, []);
+});
+
+test("a parliament that lost its seats or its name in the entry keeps the date of its next vote", () => {
+  const next = (fields: Record<string, string>) => outlookOf({ "Legislative branch": chamberEntry({ ...fields, "expected date of next election": "April 2028" }) }).ahead.map(({ name, date }) => [name, date]);
+  assert.deepEqual(next({}), [["Legislative election", "2028-04"]]);
+  assert.deepEqual(next({ "chamber name": "House of Ardenia (Dom)", "number of seats": "200 (all directly elected)" }), [["House of Ardenia election", "2028-04"]]);
+  assert.deepEqual(next({ "legislature name": "Parliament (Sabor)" }), [["Parliament election", "2028-04"]]);
+});
+
+test("a chamber renewed in parts gets no estimate from the length of a term, and the other one keeps its own", () => {
+  const government = {
+    "Legislative branch - lower chamber": chamberEntry({ "chamber name": "House", "number of seats": "257 (all directly elected)", "scope of elections": "partial renewal", "term in office": "4 years" }),
+    "Legislative branch - upper chamber": chamberEntry({ "chamber name": "Senate", "number of seats": "72 (all directly elected)", "scope of elections": "full renewal", "term in office": "6 years" }),
+  };
+  const rows = [inHouse("House", "Next House election", "2029-10-26", "projection_due"), inHouse("Senate", "Next Senate election", "2031-10-26", "projection_due")];
+  assert.deepEqual(outlookOf(government, rows).ahead.map(({ name, date }) => [name, date]), [["Senate election", "2031"]]);
+  // Nor does its term run out.
+  assert.deepEqual(outlookOf(government, rows, "2030-01-01").termOver, []);
+});
+
+test("a vote for the parliament is not one for the president, and a general election is both where voters choose both", () => {
+  const due = (name: string, how: string | null = null) => electionLines([election("x", name, "2026-10-04", "source_dated_upcoming")], { place: "Ardenia", today: "2026-12-25", edition: EDITION, chambers: HOUSES, factbookExpected: [expectation("executive", "Presidential election", "2026-10-04", how), expectation("lower", "House election", "2026-10")] }).passed.map((line) => line.name).sort();
+  assert.deepEqual(due("2026 Ardenian parliamentary election"), ["Parliamentary election", "Presidential election"]);
+  assert.deepEqual(due("2026 Ardenian general election"), ["General election"]);
+  assert.deepEqual(due("2026 Ardenian general election", "indirect"), ["General election", "Presidential election"]);
+});
+
+test("a dated vote for the whole parliament is the one the Factbook lists chamber by chamber", () => {
+  const { ahead } = electionLines([election("x", "2027 Ardenian legislative election", "2027-11-30", "source_dated_upcoming")], { place: "Ardenia", today: "2026-12-25", edition: EDITION, chambers: HOUSES, factbookExpected: [expectation("lower", "House election", "2027-11"), expectation("upper", "Senate election", "2027-11")] });
+  assert.deepEqual(ahead.map(({ name, date, factbook }) => [name, date, factbook?.date]), [["Legislative election", "2027-11-30", "2027-11"]]);
+});
+
+test("a body filled on the day the Factbook gives an appointed one is that body, whatever either calls it", () => {
+  const government = { "Legislative branch": chamberEntry({ "legislature name": "Advisory Council", "number of seats": "194 (all appointed)", "most recent election date": "1 May 2025" }) };
+  const how = (date: string) => outlookOf(government, [inHouse("House", "2025 House election", date, "historical")]).held[0].how;
+  assert.deepEqual([how("2025-05-01"), how("2026-05-31")], [APPOINTED, null]);
+});
+
+test("a president chosen by a parliament is not said to have been voted for, also where the Factbook dates no vote", () => {
+  const government = { "Executive branch": chamberEntry({ "election/appointment process": "president indirectly elected by the National Assembly from among its members for a single 5-year term" }) };
+  assert.equal(outlookOf(government, [election("p", "2026 Ardenian presidential election", "2026-04-07", "historical")]).held[0].how, "indirect");
 });
 
 test("a day and a month of one vote are read together, and two dates of one vote are both told", () => {
@@ -94,6 +164,7 @@ test("the Factbook's dates are read as far as they go, and no further", () => {
   const read = (text: string) => partialDate(text)?.date ?? null;
   assert.deepEqual(["28 October 2029, with a runoff, if needed, on 25 November 2029", "30-31 August 2021", "10/2023", "2028", "held in 4 rounds on 16, 23, and 30 May and 4 June 2022"].map(read), ["2029-10-28", "2021-08", "2023-10", "2028", "2022"]);
   assert.deepEqual(["scheduled for 24 December 2021 but not held", "postponed indefinitely", "44420", "TBD", "unknown"].map(read), [null, null, null, null, null]);
+  assert.deepEqual(["scheduled for 2015 but has been postponed multiple times, currently to be held in December 2026", "March 2021 (postponed)", "were to be held by July 2024, but were delayed"].map(read), ["2026-12", null, null]);
   assert.deepEqual(partialDate("by January 2028"), { date: "2028-01", about: "by" });
   const german = { "Executive branch": { "expected date of next election": { text: "president: February 2027" }, "election/appointment process": { text: "president indirectly elected by a Federal Convention; the chancellor is appointed by the president" } } };
   assert.deepEqual(factbookVotes(german, "expected date of next election", true).map(({ name, date, how }) => [name, date, how]), [["Presidential election", "2027-02", "indirect"]]);

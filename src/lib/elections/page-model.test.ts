@@ -85,6 +85,15 @@ test("country coverage counts only rows the audit made public", () => {
   assert.equal(coverage["no-such-country"], undefined);
 });
 
+test("a date on which every member was appointed is marked by the rule of the country page, and what the Factbook leaves open has its sentence", () => {
+  const read = (slug: string) => buildElectionsPageModel(countryRows(slug), { outlooks: [outlookOf(slug, "2026-12-25")], today: "2026-12-25" });
+  const council = read("saudi-arabia").past;
+  assert.ok(council.length > 0 && council.every(({ appointed, contests }) => appointed && contests?.every((contest) => contest.appointed)));
+  assert.ok(read("uruguay").past.every(({ appointed }) => appointed === undefined));
+  assert.match(read("ukraine").unsettled[0].text, /martial law/);
+  assert.deepEqual(read("uruguay").unsettled, []);
+});
+
 test("a future date moves to the passed list once it is behind the render date", () => {
   const sourceDated = ELECTION_CORPUS_AUDIT.rows.find(
     (candidate) =>

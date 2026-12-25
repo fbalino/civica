@@ -28,6 +28,7 @@ const model = (more: Partial<Model>): Model => ({
   upcoming: [],
   datePassed: [],
   termOver: [],
+  unsettled: [],
   past: [],
   ...more,
 });
@@ -77,6 +78,17 @@ test("what is not on record is said for each vote, and a president's winner is n
   const text = words(page(model({ past: [past("Kenya", "2022-08-09", { type: "presidential" }), past("Zambia", "2021-08-12")] })));
   assert.match(text, /Kenya President No turnout on record.*?Winner not on record/);
   assert.match(text, /Zambia Legislature No turnout on record.*?No result by party in the election record/);
+});
+
+test("a chamber whose members were appointed stands in the list and is counted as no vote", () => {
+  const council = { id: "c", chamber: "Council", appointed: true as const };
+  const text = words(page(model({ past: [past("Kenya", "2024-01-01"), past("Zambia", "2024-09-02", { appointed: true, contests: [council] }), past("Sri Lanka", "2023-06-15", { contests: [{ id: "l", chamber: "Assembly" }, council] })] })));
+  assert.match(text, /Past votes 2 votes, newest first/);
+  assert.match(text, /2 past votes and 1 appointment of a chamber/);
+  assert.match(text, /2024 1 vote and 1 appointment of a chamber January 1 .*?September 2 Zambia Council Members appointed \. Nobody voted on this date\. 2023 1 vote/);
+  // Of two chambers filled on one day, one was voted for.
+  assert.match(text, /Sri Lanka Legislature, two chambers No turnout on record.*?Assembly No result by party in the election record.*?Council Members appointed/);
+  assert.doesNotMatch(words(page(model({ past: [past("Kenya", "2024-01-01")] }))), /appointment/);
 });
 
 test("every past vote is in the page, the newest year open and the others folded", () => {

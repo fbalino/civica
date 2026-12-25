@@ -18,7 +18,7 @@ const election = (id: string, bodyId: string, electionName: string, seats: [stri
 
 test("each chamber's vote has its own row, and a bar runs to all the seats the vote filled", () => {
   // Read by the rule every page shares; here only its words are looked at.
-  const outlook = electionLines([], { place: "Arvenia", today: "2026-12-25", factbookExpected: [{ office: "executive", name: "Presidential election", date: "2027-07", about: null, how: "indirect", counted: false }] });
+  const outlook = electionLines([], { place: "Arvenia", today: "2026-12-25", factbookExpected: [{ office: "executive", name: "Presidential election", date: "2027-07", about: null, how: "indirect", counted: false, whole: false }] });
   const markup = renderToStaticMarkup(
     createElement(CompareElections, {
       countries: [
@@ -43,10 +43,17 @@ test("each chamber's vote has its own row, and a bar runs to all the seats the v
 
 test("a vote without a result keeps its day, and a day known for one office is not lent to another", () => {
   const vote = (id: string, name: string, date: string) => ({ election: { id, electionName: name, electionDate: date, electionType: id === "p" ? "presidential" : "legislative", bodyId: id, turnoutPercent: null }, audit: { temporalClass: "source_dated_upcoming" } }) as unknown as QualifiedElection;
-  const outlook = electionLines([vote("p", "2029 presidential election", "2029-10-28")], { place: "Arvenia", today: "2026-12-25", factbookExpected: [{ office: "lower", name: "House election", date: "2029-10", about: null, how: null, counted: false }] });
+  const outlook = electionLines([vote("p", "2029 presidential election", "2029-10-28")], { place: "Arvenia", today: "2026-12-25", factbookExpected: [{ office: "lower", name: "House election", date: "2029-10", about: null, how: null, counted: false, whole: false }] });
   const markup = renderToStaticMarkup(createElement(CompareElections, { countries: [{ place: place("arvenia", "Arvenia"), chambers: [{ id: "house", chamberType: "lower" }], electionAvailability: { status: "available", rows: [election("h", "house", "House election", [])], outlook } }] }));
   assert.match(markup, /Voted on October 27, 2024\. The election record holds no result by party\./);
   assert.match(markup, /October 28, 2029<\/b>.*?Presidential and House elections, on record, may change; only the month is known for the House election/);
+});
+
+test("what the Factbook leaves open stands beside a missing date", () => {
+  const vote = { office: "lower", name: "House election", about: null, how: null, counted: false, whole: true } as const;
+  const outlook = electionLines([], { place: "Arvenia", today: "2026-12-25", edition: "2026-01-23", factbookExpected: [{ ...vote, date: "2025" }], factbookQuoted: [{ office: "executive", name: "Presidential election", text: "postponed indefinitely" }] });
+  const markup = renderToStaticMarkup(createElement(CompareElections, { countries: [{ place: place("arvenia", "Arvenia"), chambers: [], electionAvailability: { status: "available", rows: [], outlook } }, { place: place("brask", "Brask"), chambers: [], electionAvailability: { status: "available", rows: [], outlook: NO_ELECTIONS } }] }));
+  assert.match(markup.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "), /No date and no estimate\. The CIA World Factbook expected the House election in 2025, and no result is on record\. Of the presidential election the CIA World Factbook says: “postponed indefinitely”\. No date and no estimate\. (?!The)/);
 });
 
 test("a country without a vote of some kind is not said to have held one", () => {

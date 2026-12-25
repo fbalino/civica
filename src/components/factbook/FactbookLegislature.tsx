@@ -82,7 +82,7 @@ export async function FactbookLegislature({
     rows.push({ term: "Next election of the legislature", value: dated(facts.nextElections), note: [`${votesInWords(facts.nextElections)}, ${remarkOn(facts.nextElections[0])}`, monthOnly(facts.nextElections)].filter(Boolean).join("; ") });
   } else if (facts?.lastElectionYear && !appointed) {
     rows.push({ term: "Last election", value: <>{facts.lastElectionYear} {dot(context?.electionEvidence)}</>, note: facts.lastElectionName ?? undefined });
-    rows.push({ term: "Next election of the legislature", value: "Not on record", note: "no source date and no estimate from the length of the term" });
+    rows.push({ term: "Next election of the legislature", value: "Not on record", note: facts.unsettled || (facts.passedElections.length > 0 ? "no later date and no estimate from the length of the term" : "no source date and no estimate from the length of the term") });
   }
   if (facts?.lastElectionResultsStatus && !appointed) {
     rows.push({

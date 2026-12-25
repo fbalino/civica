@@ -147,6 +147,10 @@ export interface FactbookChamber {
   mix: string | null;
   term: string | null;
   women: string | null;
+  /** Its members are not all chosen at once: "partial renewal". A term then says nothing about when the next vote is. */
+  inParts: boolean;
+  /** When it was last filled, as printed: "11/20/2025", or a sentence. */
+  lastVote: string | null;
   slot: "lower" | "upper" | "only";
 }
 
@@ -181,7 +185,8 @@ export function englishName(name: string): string {
 export function chambersOf(government: unknown): FactbookChamber[] {
   return CHAMBERS.flatMap(([heading, slot]): FactbookChamber[] => {
     const seats = lineOf(government, heading, "number of seats");
-    const name = lineOf(government, heading, slot === "only" ? "legislature name" : "chamber name");
+    // Libya's one chamber is named as a chamber, and its legislature not at all.
+    const name = (slot === "only" ? lineOf(government, heading, "legislature name") : null) ?? lineOf(government, heading, "chamber name");
     const count = Number(seats?.match(/^[\d,]+/)?.[0].replaceAll(",", ""));
     if (!seats || !name || !(count > 0)) return [];
     const how = seats.match(/^[\d,]+ \((?:all )?(directly elected|indirectly elected|appointed)\)$/)?.[1];
@@ -197,6 +202,8 @@ export function chambersOf(government: unknown): FactbookChamber[] {
         filled: named === "directly elected" ? "directly" : named === "indirectly elected" ? "indirectly" : named === "appointed" ? "by appointment" : null,
         term: lineOf(government, heading, "term in office"),
         women: lineOf(government, heading, "percentage of women in chamber"),
+        inParts: /^partial\b/i.test(lineOf(government, heading, "scope of elections") ?? ""),
+        lastVote: lineOf(government, heading, "most recent election date"),
         slot,
       },
     ];
