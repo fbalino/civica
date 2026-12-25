@@ -439,8 +439,17 @@
       --chart-height: calc(var(--chart-h) * var(--tenure-grow));
     }
 
+    .tenure-overview .chart-plot {
+      margin-top: calc(-1 * var(--tenure-spare));
+    }
+
     .tenure-overview .chart-dot {
       r: calc(var(--tenure-r) * var(--tenure-grow));
+    }
+
+    /* The one the figure is about, a little larger than the rest. */
+    .tenure-overview .tenure-overview__subject > .chart-dot {
+      r: calc(var(--tenure-r) * var(--tenure-grow) + 1.5px);
     }
   }
 

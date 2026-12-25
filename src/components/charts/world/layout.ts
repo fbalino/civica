@@ -50,7 +50,7 @@ export const WORLD_VIEWS = [
   { id: "asia", label: "Asia", extent: extent(33, -11, 146, 55) },
   { id: "europe", label: "Europe", extent: extent(-12, 35, 42, 71) },
   { id: "north-america", label: "North America", extent: extent(-128, 7, -58, 62) },
-  { id: "caribbean", label: "Caribbean", extent: extent(-86, 9, -58, 27) },
+  { id: "caribbean", label: "Caribbean", extent: extent(-86, 9.6, -58, 25.8) },
   { id: "south-america", label: "South America", extent: extent(-82, -55, -34, 13) },
   { id: "oceania", label: "Oceania", extent: extent(116, -47, 192, 12) },
 ] as const;

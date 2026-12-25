@@ -222,6 +222,8 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
       r,
       across,
       height,
+      /** Over everything, where a larger plot needs fewer lines of names. */
+      spare: Math.floor(height - Math.max(top, ...stacks.map((stack) => stack.top))),
       step: across === 2 ? step / 2 : 0,
       y: ({ row }: YearPile) => units((Math.floor(row / across) + 0.5) * step),
       counts: counts.map(({ year, count }) => ({ year, count, y: units(topOf(count) + LINE / 2) })),
@@ -233,9 +235,27 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
   const roomy = layout(LAYOUT_WIDTH.roomy, wide);
   const layers = [["roomy", roomy], ["wide", wide], ["narrow", narrow]] as const;
   const calledOut = new Set(longest.map(({ id }) => id));
+  const sideOf = ({ year, row }: YearPile) => (heights.get(year)!.length > 1 ? (row % 2 === 0 ? "left" : "right") : undefined);
+  const dotOf = (dot: YearPile) => {
+    const mine = dot.id === chosen?.id;
+    return (
+      <PlotDot
+        key={dot.id}
+        x={middleOf(dot.year)}
+        y={wide.y(dot)}
+        yNarrow={narrow.y(dot)}
+        r={wide.r + (mine ? 1.5 : 0)}
+        rNarrow={narrow.r + (mine ? 1.5 : 0)}
+        color={mine ? CHART_SELECTED : (since === undefined ? calledOut.has(dot.id) : dot.year >= since) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
+        mark={dot.id}
+        at={mine ? 1 : (dot.year - firstYear) / years}
+      />
+    );
+  };
+  const subject = chosen && pileOf.get(chosen.id);
   return (
     <ChartFigure {...figure} startAt={chosen?.id}>
-      <div className="tenure-overview" style={{ "--tenure-r": `${wide.r}px`, "--tenure-step-wide": `${wide.step}px`, "--tenure-step-narrow": `${narrow.step}px` } as CSSProperties}>
+      <div className="tenure-overview" style={{ "--tenure-r": `${wide.r}px`, "--tenure-step-wide": `${wide.step}px`, "--tenure-step-narrow": `${narrow.step}px`, "--tenure-spare": `${Math.max(0, roomy.spare)}px` } as CSSProperties}>
         <Plot
           height={wide.height}
           heightNarrow={narrow.height}
@@ -252,32 +272,21 @@ export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
           {layers.map(([name, { names, y }]) => (
             <g key={name} className="chart-layer" data-layouts={name}>
               {names.map(({ key, at, head }) => (
-                <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${head}%`} y2={`${y(pileOf.get(key) as YearPile)}%`} />
+                <g key={key} className="tenure-overview__column" data-side={sideOf(pileOf.get(key) as YearPile)}>
+                  <line className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${head}%`} y2={`${y(pileOf.get(key) as YearPile)}%`} />
+                </g>
               ))}
             </g>
           ))}
           {[...heights].map(([year, pile]) =>
             (["left", "right"] as const).map((side, half) => (
               <g key={`${year} ${side}`} className="tenure-overview__column" data-side={pile.length > 1 ? side : undefined}>
-                {pile.filter(({ row }) => row % 2 === half).map((dot) => {
-                  const mine = dot.id === chosen?.id;
-                  return (
-                    <PlotDot
-                      key={dot.id}
-                      x={middleOf(year)}
-                      y={wide.y(dot)}
-                      yNarrow={narrow.y(dot)}
-                      r={wide.r}
-                      rNarrow={narrow.r + (mine ? 1.5 : 0)}
-                      color={mine ? CHART_SELECTED : (since === undefined ? calledOut.has(dot.id) : year >= since) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
-                      mark={dot.id}
-                      at={mine ? 1 : (year - firstYear) / years}
-                    />
-                  );
-                })}
+                {pile.filter(({ id, row }) => row % 2 === half && id !== chosen?.id).map(dotOf)}
               </g>
             )),
           )}
+          {/* Over its neighbours. */}
+          {subject ? <g className="tenure-overview__column tenure-overview__subject" data-side={sideOf(subject)}>{dotOf(subject)}</g> : null}
         </Plot>
       </div>
     </ChartFigure>
