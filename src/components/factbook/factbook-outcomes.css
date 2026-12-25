@@ -48,7 +48,7 @@
   .factbook-outcomes-label {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
     min-width: 0;
     overflow: hidden;
   }
@@ -56,10 +56,10 @@
   .factbook-outcomes-name {
     font-family: var(--font-heading);
     font-size: var(--text-15);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--color-text-primary);
     letter-spacing: var(--tracking-tighter);
-    line-height: 1.2;
+    line-height: var(--leading-none);
     /* Truncate long labels (e.g. "GDP per Capita (current US$)"). The
        full text is available in the row's `title` attribute. */
     white-space: nowrap;
@@ -116,7 +116,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 2px;
+    gap: var(--space-1);
   }
 
   .factbook-outcomes-asof {
@@ -141,7 +141,7 @@
     letter-spacing: var(--tracking-wider);
     text-transform: uppercase;
     color: var(--color-text-secondary);
-    padding: 2px 6px;
+    padding: var(--space-1) 6px;
     border: 1px solid var(--ramp-indicator-4);
     background: color-mix(in oklab, var(--ramp-indicator-2) 22%, transparent);
     border-radius: 2px;
@@ -168,7 +168,7 @@
     }
     .factbook-outcomes-position {
       font-size: var(--text-12);
-      padding: 2px 4px;
+      padding: var(--space-1) var(--space-2);
     }
     .factbook-outcomes-name {
       font-size: var(--text-14);

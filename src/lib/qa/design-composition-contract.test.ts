@@ -106,7 +106,7 @@ test("four canonical outer widths and named structural tracks drive layouts", ()
     );
     assert.match(
       css,
-      /@media \(max-width: 1100px\)[\s\S]*grid-template-columns:\s*var\(--width-rail-compact\)\s*minmax\(0,\s*1fr\)/,
+      /@media \(max-width: 1200px\)[\s\S]*grid-template-columns:\s*var\(--width-rail-compact\)\s*minmax\(0,\s*1fr\)/,
       "country tabs must share the compact tablet navigation track",
     );
   }

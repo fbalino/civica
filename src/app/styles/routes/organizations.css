@@ -43,11 +43,11 @@
   }
 
   /* Grouped memberships */
-  .intl-mem-list { display: grid; gap: 22px; margin-top: 12px; }
+  .intl-mem-list { display: grid; gap: 22px; margin-top: var(--space-4); }
 
   .intl-mem-row {
     display: grid; grid-template-columns: 12px 1fr auto auto;
-    gap: 12px; align-items: center;
+    gap: var(--space-4); align-items: center;
     padding: 10px 6px; border-top: 1px solid var(--color-border-subtle);
     cursor: pointer; transition: background 120ms;
   }
@@ -70,7 +70,7 @@
 
   .intl-mem-row .name .full {
     display: block; font-family: var(--font-body); font-size: var(--text-12);
-    color: var(--color-text-muted); margin-top: 2px; letter-spacing: 0;
+    color: var(--color-text-muted); margin-top: var(--space-1); letter-spacing: 0;
   }
 
   .intl-mem-row .role-badge {
@@ -117,14 +117,14 @@
      CENTER PANE — Org detail view
      ============================================ */
   .org-masthead {
-    padding: 24px 40px 18px; border-bottom: 2px solid var(--color-text-primary);
+    padding: var(--space-6) 40px 18px; border-bottom: 2px solid var(--color-text-primary);
     display: grid; grid-template-columns: auto 1fr auto;
     gap: 18px; align-items: end;
   }
 
   .org-masthead .badge {
     width: 72px; height: 72px; display: grid; place-items: center;
-    font-family: var(--font-body); font-size: var(--text-22); font-weight: 600;
+    font-family: var(--font-body); font-size: var(--text-22); font-weight: var(--font-weight-semibold);
     color: var(--color-on-accent); letter-spacing: 0.02em;
     background: var(--org-color, var(--color-accent));
     border: 1px solid var(--color-text-primary);
@@ -133,17 +133,17 @@
   .org-masthead .eyebrow {
     font-family: var(--font-body); font-size: var(--text-12);
     letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--org-color, var(--color-accent)); margin-bottom: 4px;
+    color: var(--org-color, var(--color-accent)); margin-bottom: var(--space-2);
   }
 
   .org-masthead h1 {
-    font-family: var(--font-heading); font-weight: 400; font-size: var(--text-44);
+    font-family: var(--font-heading); font-weight: var(--font-weight-regular); font-size: var(--text-44);
     letter-spacing: -0.025em; line-height: 1; margin: 0;
   }
 
   .org-masthead .full {
     font-family: var(--font-heading); font-size: var(--text-15); font-style: italic;
-    color: var(--color-text-secondary); margin-top: 8px;
+    color: var(--color-text-secondary); margin-top: var(--space-3);
   }
 
   .org-masthead .desc {
@@ -186,22 +186,16 @@
   .org-masthead .founded {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-2);
     font-family: var(--font-body); font-size: var(--text-12);
-    color: var(--color-text-muted); text-align: right; letter-spacing: 0.08em;
+    color: var(--color-text-muted); text-align: right; letter-spacing: var(--tracking-wider);
     text-transform: uppercase;
   }
 
   .org-masthead .founded b {
-    font-family: var(--font-heading); font-weight: 400; font-size: var(--text-28);
-    display: block; color: var(--color-text-primary); letter-spacing: -0.02em;
+    font-family: var(--font-heading); font-weight: var(--font-weight-regular); font-size: var(--text-28);
+    display: block; color: var(--color-text-primary); letter-spacing: var(--tracking-snug);
     text-transform: none;
-  }
-
-  .org-stats {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    border: 1px solid var(--color-border-default);
-    margin: 22px 40px 0;
   }
 
   .org-detail-content {
@@ -213,7 +207,7 @@
   }
 
   .org-stats .cell {
-    padding: 12px 16px; border-right: 1px solid var(--color-border-default);
+    padding: var(--space-4) var(--space-5); border-right: 1px solid var(--color-border-default);
   }
 
   .org-stats .cell:last-child { border-right: 0; }
@@ -226,23 +220,23 @@
 
   .org-stats .v {
     font-family: var(--font-heading); font-size: var(--text-24);
-    letter-spacing: -0.02em; margin-top: 3px; line-height: 1;
+    letter-spacing: var(--tracking-snug); margin-top: 3px; line-height: 1;
   }
 
   .intl-panel--map {
-    padding: 8px;
+    padding: var(--space-3);
   }
 
   .org-region-grid {
     display: grid;
     grid-template-columns: repeat(var(--org-region-cols, 1), minmax(0, 1fr));
-    gap: 8px;
-    margin: 8px 0 4px;
+    gap: var(--space-3);
+    margin: var(--space-3) 0 var(--space-2);
   }
 
   .org-region-card {
     border: 1px solid var(--color-border-subtle);
-    padding: 10px 12px;
+    padding: 10px var(--space-4);
     background: var(--color-surface-secondary);
   }
 
@@ -259,7 +253,7 @@
     font-family: var(--font-heading);
     font-size: var(--text-20);
     letter-spacing: -0.01em;
-    margin-top: 2px;
+    margin-top: var(--space-1);
   }
 
   .org-region-value span {
@@ -308,11 +302,11 @@
     max-height: calc(100vh - var(--header-height));
     overflow-y: auto;
     border-right: 1px solid var(--color-border-default);
-    padding: 18px 0 24px;
+    padding: 18px 0 var(--space-6);
   }
 
   .org-standalone__sidebar-head {
-    padding: 0 16px 6px;
+    padding: 0 var(--space-5) 6px;
   }
 
   .org-standalone__sidebar-head .kicker {
@@ -322,9 +316,9 @@
   }
 
   .org-standalone__sidebar-head .title {
-    font-family: var(--font-heading); font-weight: 400;
-    font-size: var(--text-22); letter-spacing: -0.02em;
-    margin-top: 2px;
+    font-family: var(--font-heading); font-weight: var(--font-weight-regular);
+    font-size: var(--text-22); letter-spacing: var(--tracking-snug);
+    margin-top: var(--space-1);
   }
 
   .org-standalone__detail {
@@ -332,7 +326,7 @@
   }
 
   .org-standalone-nav {
-    padding: 6px 16px 0;
+    padding: 6px var(--space-5) 0;
     font-family: var(--font-body); font-size: var(--text-14);
   }
 
@@ -342,7 +336,7 @@
     display: flex; align-items: center; gap: 6px;
     font-family: var(--font-body); font-size: var(--text-12);
     color: var(--color-text-muted); text-transform: uppercase;
-    letter-spacing: 0.14em; margin-bottom: 6px; font-weight: 600;
+    letter-spacing: 0.14em; margin-bottom: 6px; font-weight: var(--font-weight-semibold);
   }
 
   .org-standalone-nav .org-row {
@@ -360,7 +354,7 @@
 
   .org-standalone-nav .org-row .initials {
     width: 26px; height: 26px; display: grid; place-items: center;
-    font-family: var(--font-body); font-size: var(--text-12); font-weight: 600;
+    font-family: var(--font-body); font-size: var(--text-12); font-weight: var(--font-weight-semibold);
     color: var(--color-on-accent); letter-spacing: 0.04em; border-radius: var(--radius-sm);
   }
 
@@ -375,21 +369,21 @@
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .org-standalone { grid-template-columns: 1fr; }
     .org-standalone__sidebar {
       position: static; max-height: none; overflow: visible;
       border-right: 0; border-bottom: 1px solid var(--color-border-default);
-      padding: 14px 0 16px;
+      padding: 14px 0 var(--space-5);
     }
   }
 
   @media (max-width: 768px) {
-    .org-masthead { grid-template-columns: auto 1fr; padding: 18px 16px; }
+    .org-masthead { grid-template-columns: auto 1fr; padding: 18px var(--space-5); }
     .org-masthead .founded { grid-column: 1 / -1; text-align: left; }
-    .org-detail-content { padding: 0 16px 40px; }
-    .org-stats { grid-template-columns: 1fr 1fr; margin: 16px; }
-    .org-detail-content .org-stats { margin: 16px 0; }
+    .org-detail-content { padding: 0 var(--space-5) 40px; }
+    .org-stats { grid-template-columns: 1fr 1fr; margin: var(--space-5); }
+    .org-detail-content .org-stats { margin: var(--space-5) 0; }
     .org-stats .cell:nth-child(2n) { border-right: 0; }
     .org-stats .cell { border-bottom: 1px solid var(--color-border-default); }
     .org-stats .cell:nth-last-child(-n+2) { border-bottom: 0; }
@@ -417,7 +411,8 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: var(--space-4);
-    margin-bottom: var(--space-7);
+    margin: 22px 40px var(--space-7);
+    border: 1px solid var(--color-border-default);
   }
 
   .org-stat {
@@ -440,7 +435,7 @@
   .org-stat-v {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: 1;
     color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
@@ -637,7 +632,7 @@
     margin: 0;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     /* Drop the role chip + year onto their own line so the org name keeps
        full width on narrow screens. */
     .org-row {

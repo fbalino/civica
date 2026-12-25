@@ -16,7 +16,7 @@
 
   .constitution-page-title-sub {
     font-family: var(--font-heading);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     font-size: var(--text-28);
     color: var(--color-text-muted);
   }
@@ -170,7 +170,7 @@
     color: var(--color-text-tertiary);
     font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     cursor: pointer;
     transition: border-color 120ms ease, color 120ms ease;
   }
@@ -407,7 +407,7 @@
     padding: var(--space-2) var(--space-2);
     font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     cursor: pointer;
     border-radius: var(--radius-sm);
@@ -444,7 +444,7 @@
 
   .constitution-reader-nav-article.is-active {
     color: var(--color-accent);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   .constitution-reader-body {
@@ -528,7 +528,7 @@
   .constitution-xref-title {
     font-family: var(--font-heading);
     font-size: var(--text-18);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     margin: 0 0 var(--space-2);
     color: var(--color-text-primary);
   }
@@ -588,7 +588,7 @@
     background: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface-secondary));
     border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
     color: var(--color-accent);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   .constitution-xref-picker {
@@ -617,7 +617,7 @@
     flex: 1;
     font-family: var(--font-body);
     font-size: var(--text-14);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     min-width: 0;
   }
@@ -703,7 +703,7 @@
     background: transparent;
     font-family: var(--font-body);
     font-size: var(--text-14);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     cursor: pointer;
     text-align: left;
@@ -745,7 +745,7 @@
 
   .constitution-topic-option.is-selected {
     color: var(--color-accent);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   .constitution-topic-option.is-active {
@@ -853,7 +853,7 @@
 
   .constitution-xref-excerpt-text :is(h1, h2, h3, h4) {
     font-size: var(--text-15);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     margin: 0 0 var(--space-2);
   }
 
@@ -1011,7 +1011,7 @@
   .constitution-landing-heading {
     font-family: var(--font-heading);
     font-size: var(--text-24);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     margin: 0 0 var(--space-4);
     color: var(--color-text-primary);
   }
@@ -1326,7 +1326,7 @@
   }
 
   /* ── Responsive: collapse to a single column ────────────────────────── */
-  @media (max-width: 1100px) {
+  @media (max-width: 1200px) {
     /* Stack the compare pane beneath the reading column (which keeps its own
        outline nav). */
     .constitution-explorer {
@@ -1342,7 +1342,7 @@
     }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 768px) {
     /* Collapse the reading column's own outline above the body. */
     .constitution-reader-layout {
       grid-template-columns: 1fr;

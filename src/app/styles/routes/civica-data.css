@@ -87,7 +87,7 @@
   .factbook-bill-title {
     font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-tighter);
     margin: 0;
@@ -139,7 +139,7 @@
   .factbook-bill-timeline {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-1);
     margin-top: var(--space-4);
     max-width: 640px;
   }
@@ -275,13 +275,13 @@
 
   @media (hover: hover) and (pointer: fine) {
     .factbook-bill-btn--primary:hover {
-      background: color-mix(in oklab, var(--color-text-primary), white 12%);
+      background: color-mix(in oklab, var(--color-text-primary), var(--color-tint) 12%);
       box-shadow: var(--elevation-raised);
     }
   }
 
   .factbook-bill-btn--primary:active {
-    background: color-mix(in oklab, var(--color-text-primary), black 8%);
+    background: color-mix(in oklab, var(--color-text-primary), var(--color-shade) 8%);
   }
 
   @media (max-width: 768px) {
@@ -365,7 +365,7 @@
   .civica-data-section-title {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     margin: 0;
     letter-spacing: var(--tracking-tighter);
     color: var(--color-text-primary);
@@ -474,7 +474,7 @@
    * list would otherwise pin half the screen). The numbered vertical list and
    * its scroll-spy active state are unchanged.
    * ---------------------------------------------------------------- */
-  @media (max-width: 1100px) {
+  @media (max-width: 1200px) {
     .civica-data-body {
       grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
       gap: var(--space-6);
@@ -488,7 +488,7 @@
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .civica-data-body {
       padding: var(--space-5) var(--space-4);
       padding-bottom: 120px;
@@ -521,8 +521,8 @@
   .ci-country-section-title {
     font-family: var(--font-heading);
     font-size: var(--text-32);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--tracking-snug);
     line-height: 1.1;
     margin: 0 0 28px;
   }

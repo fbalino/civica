@@ -18,7 +18,7 @@
     font-family: var(--font-body);
     font-weight: var(--font-weight-regular);
     font-size: var(--text-14);
-    padding: 12px 16px;
+    padding: var(--space-4) var(--space-5);
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-control);
     background: var(--color-surface-tertiary);
@@ -32,20 +32,20 @@
   .index-stats-row {
     display: flex;
     align-items: center;
-    gap: 24px;
-    margin-bottom: 8px;
+    gap: var(--space-6);
+    margin-bottom: var(--space-3);
   }
 
   .index-stat {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
   }
 
   .index-stat__value {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-tight);
     color: var(--color-text-primary);
     line-height: 1.1;
@@ -81,9 +81,9 @@
     color: var(--color-text-muted);
     border: 1px solid var(--color-border-default);
     transition:
-      background-color 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease;
+      background-color var(--duration-quick) ease,
+      color var(--duration-quick) ease,
+      border-color var(--duration-quick) ease;
   }
 
   .index-continent-chip:hover {
@@ -95,8 +95,8 @@
   .index-continent-header {
     display: flex;
     align-items: baseline;
-    gap: 16px;
-    padding-bottom: 16px;
+    gap: var(--space-5);
+    padding-bottom: var(--space-5);
     border-bottom: 1px solid var(--color-border-default);
     margin-bottom: 20px;
   }
@@ -104,7 +104,7 @@
   .index-continent-title {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-tight);
     margin: 0;
     color: var(--color-text-primary);
@@ -134,8 +134,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
-    padding: 20px 24px;
+    gap: var(--space-5);
+    padding: 20px var(--space-6);
     background: var(--color-surface-primary);
   }
 
@@ -152,14 +152,14 @@
   .index-card-name-block {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
     min-width: 0;
   }
 
   .index-card-name {
     font-family: var(--font-heading);
     font-size: var(--text-20);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--color-text-primary);
     line-height: var(--leading-snug);
     overflow: hidden;
@@ -181,12 +181,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-3);
   }
 
   .index-card-data {
     display: flex;
-    gap: 12px;
+    gap: var(--space-4);
     align-items: center;
   }
 
@@ -205,7 +205,7 @@
   @media (max-width: 640px) {
 
     .index-stats-row {
-      gap: 16px;
+      gap: var(--space-5);
       flex-wrap: wrap;
     }
 
@@ -219,7 +219,7 @@
 
     .index-continent-header {
       flex-direction: column;
-      gap: 4px;
+      gap: var(--space-2);
     }
 
     .index-continent-title {
@@ -231,7 +231,7 @@
     }
 
     .index-country-card {
-      padding: 16px 20px;
+      padding: var(--space-5) 20px;
     }
   }
 
@@ -246,7 +246,7 @@
     color: var(--color-text-muted);
   }
 
-  .elsys-sources strong { color: var(--color-text-secondary); font-weight: 600; }
+  .elsys-sources strong { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
 
   .elsys-sources a:hover { text-decoration: underline; }
 
@@ -280,7 +280,7 @@
   .elections-explainer-link__eyebrow {
     font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: var(--tracking-caps);
     color: var(--color-accent);
@@ -289,7 +289,7 @@
   .elections-explainer-link__title {
     font-family: var(--font-heading);
     font-size: var(--text-20);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--color-text-primary);
   }
 
@@ -312,7 +312,7 @@
     transform: translateX(4px);
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 768px) {
     .elections-explainer-link__arrow { display: none; }
   }
 
@@ -356,7 +356,7 @@
   .elsys-card-name {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-snug);
     color: var(--color-text-primary);
     margin: 0 0 var(--space-3);
@@ -390,7 +390,7 @@
   .elsys-label {
     font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: var(--tracking-caps);
     color: var(--color-text-muted);
@@ -449,7 +449,7 @@
   .elsys-viz-caption {
     font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: var(--tracking-caps);
     color: var(--color-text-muted);
@@ -484,7 +484,7 @@
   }
 
   .elsys-bar-head b {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .elsys-bar-head span {
@@ -520,7 +520,7 @@
     justify-content: center;
     font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-surface-primary);
   }
 
@@ -547,9 +547,9 @@
   .elsys-panel-big {
     font-family: var(--font-heading);
     font-size: var(--text-26);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--color-accent);
-    margin: var(--space-2) 0 2px;
+    margin: var(--space-2) 0 var(--space-1);
   }
 
   .elsys-panel-sub {
@@ -559,7 +559,7 @@
     color: var(--color-text-secondary);
   }
 
-  .elsys-panel-sub b { font-weight: 600; color: var(--color-text-primary); }
+  .elsys-panel-sub b { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 
   /* Illustrative-note callout inside the visual column */
   .elsys-note {
@@ -587,14 +587,14 @@
   .elsys-count-block {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
     flex-shrink: 0;
   }
 
   .elsys-count {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -606,7 +606,7 @@
     gap: 6px; /* 6px */
     font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: var(--tracking-caps);
     color: var(--color-text-muted);
@@ -629,7 +629,7 @@
     background: var(--color-surface-primary);
     font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     line-height: 1.15;
     color: var(--color-text-secondary);
     text-decoration: none;
@@ -651,7 +651,7 @@
 
   .elsys-chip-more:hover { color: var(--color-accent); }
 
-  @media (max-width: 720px) {
+  @media (max-width: 768px) {
     .elsys-body { grid-template-columns: 1fr; }
     .elsys-explain {
       border-right: none;

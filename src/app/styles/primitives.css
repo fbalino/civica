@@ -110,7 +110,7 @@
    ============================================================ */
 .tab-nav {
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-15);
   /* Two-word labels ("The Record") must never wrap into a two-line nav item
      at laptop widths — the row scrolls/tightens instead. */
@@ -119,7 +119,7 @@
   border: none;
   padding: 10px 14px;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color var(--duration-quick) ease;
   letter-spacing: 0;
   color: var(--color-text-secondary);
   border-bottom: 2px solid transparent;
@@ -132,7 +132,7 @@
 
 .tab-nav--active {
   color: var(--color-text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   border-bottom-color: var(--color-accent);
 }
 
@@ -158,7 +158,7 @@
   padding: 10px 18px;
   font-family: var(--font-body);
   font-size: var(--text-15);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -225,13 +225,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .btn--primary:hover {
-    background: color-mix(in oklab, var(--color-text-primary), white 12%);
+    background: color-mix(in oklab, var(--color-text-primary), var(--color-tint) 12%);
     box-shadow: var(--elevation-raised);
   }
 }
 
 .btn--primary:active {
-  background: color-mix(in oklab, var(--color-text-primary), black 8%);
+  background: color-mix(in oklab, var(--color-text-primary), var(--color-shade) 8%);
   box-shadow: var(--elevation-raised-sm);
   transform: scale(var(--scale-press));
 }
@@ -322,7 +322,7 @@
 
 /* Sizes. */
 .btn--sm {
-  padding: 8px 14px;
+  padding: var(--space-3) 14px;
   font-size: var(--text-14);
 }
 
@@ -332,7 +332,7 @@
 }
 
 .btn--lg {
-  padding: 13px 24px;
+  padding: 13px var(--space-6);
   font-size: var(--text-16);
 }
 
@@ -365,7 +365,7 @@
   background: transparent;
   font-family: var(--font-body);
   font-size: var(--text-14);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   line-height: 1;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -518,7 +518,7 @@
   background: transparent;
   color: var(--color-text-primary);
   font-family: var(--font-body);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: var(--text-15);
   letter-spacing: 0;
   line-height: var(--leading-tight);
@@ -706,7 +706,7 @@
   text-align: left;
   padding: var(--space-3) var(--space-4);
   font-family: var(--font-body);
-  font-weight: var(--font-weight-medium, 500);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-12);
   letter-spacing: 0.06em; /* 0.06em — no exact token; between --tracking-wide(0.03) and --tracking-wider(0.08) */
   text-transform: uppercase;
@@ -720,7 +720,7 @@
   border-bottom: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
   vertical-align: top;
-  line-height: var(--leading-relaxed, 1.7);
+  line-height: var(--leading-relaxed);
   /* Now that data tables render in Archivo (mono retired, §1), keep numeric
      columns aligned with tabular figures. */
   font-variant-numeric: tabular-nums;
@@ -1154,7 +1154,7 @@ legend.editorial-filter-label {
   padding: 5px 11px;
   font-family: var(--font-body);
   font-size: var(--text-14);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
   text-transform: none;
   border-radius: var(--radius-control);
@@ -1203,7 +1203,7 @@ legend.editorial-filter-label {
 .editorial-card-headline {
   font-family: var(--font-heading);
   font-size: var(--text-18);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   line-height: 1.3;
   margin: var(--space-3) 0 var(--space-4);
   color: var(--color-text-primary);
@@ -1414,7 +1414,7 @@ legend.editorial-filter-label {
 .btn.admin-btn-danger {
   border-color: color-mix(in oklab, var(--color-status-danger) 40%, transparent);
   background: color-mix(in oklab, var(--color-status-danger) 14%, var(--color-surface-primary));
-  color: color-mix(in oklab, var(--color-status-danger), black 28%);
+  color: color-mix(in oklab, var(--color-status-danger), var(--color-shade) 28%);
 }
 
 .btn.admin-btn-danger:hover {
@@ -1424,7 +1424,7 @@ legend.editorial-filter-label {
 .btn.admin-btn-success {
   border-color: color-mix(in oklab, var(--color-status-success) 40%, transparent);
   background: color-mix(in oklab, var(--color-status-success) 16%, var(--color-surface-primary));
-  color: color-mix(in oklab, var(--color-status-success), black 30%);
+  color: color-mix(in oklab, var(--color-status-success), var(--color-shade) 30%);
 }
 
 .btn.admin-btn-success:hover {
@@ -1434,7 +1434,7 @@ legend.editorial-filter-label {
 .btn.admin-btn-accent {
   border-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
   background: color-mix(in oklab, var(--color-accent) 14%, var(--color-surface-primary));
-  color: color-mix(in oklab, var(--color-accent), black 30%);
+  color: color-mix(in oklab, var(--color-accent), var(--color-shade) 30%);
 }
 
 .btn.admin-btn-accent:hover {

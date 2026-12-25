@@ -129,17 +129,17 @@
     z-index: 2;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
+    gap: var(--space-2);
+    padding: 3px var(--space-3);
     border-radius: var(--radius-md);
     background: color-mix(in oklab, var(--color-surface-primary) 88%, transparent);
     border: 1px solid var(--color-border-default);
     color: var(--color-text-primary);
     font-family: var(--font-body);
     font-size: var(--text-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     opacity: 0;
-    transition: opacity var(--duration-micro, 0.15s) ease;
+    transition: opacity var(--duration-micro) ease;
     pointer-events: none;
   }
 
@@ -186,7 +186,7 @@
   .map-explorer-title {
     font-family: var(--font-heading);
     font-size: var(--text-20);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
   }
 
@@ -243,7 +243,7 @@
   }
 
   .country-map-mini-btn {
-    padding: 7px 12px;
+    padding: 7px var(--space-4);
     border-radius: var(--radius-control);
     border: var(--border-hairline) solid var(--color-border-default);
     background: var(--color-surface-primary);

@@ -2,24 +2,13 @@
   /* ============================================================
      Compare selector grid (responsive)
      ============================================================ */
-  .compare-selector-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 40px;
-  }
-
-  @media (max-width: 640px) {
-    .compare-selector-grid {
-      grid-template-columns: 1fr;
-    }
-  }
   .picker-row { margin: var(--space-8) 0 var(--space-6); }
 
   .compare-selector-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-5);
+    margin-bottom: 40px;
   }
 
   .ci-compare-picker-card {
@@ -36,7 +25,7 @@
 
   .ci-compare-picker-slot {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -65,7 +54,7 @@
     border: 1px solid var(--color-border-default);
     color: var(--color-text-secondary);
     font-family: var(--font-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     font-size: var(--text-13);
     letter-spacing: 0;
     padding: 6px 10px; /* 6px/10px — no exact token */
@@ -131,7 +120,7 @@
   .compare-section-nav-link.is-active {
     color: var(--color-accent);
     border-bottom-color: var(--color-accent);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   .compare-section {
@@ -153,7 +142,7 @@
   .compare-section-heading {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-snug);
     line-height: 1.15;
     margin: 0 0 var(--space-5) 0;
@@ -196,7 +185,7 @@
     font-size: var(--text-18);
     color: var(--color-text-primary);
     text-decoration: none;
-    line-height: 1.2;
+    line-height: var(--leading-none);
   }
 
   /* Chamber column layout */
@@ -468,7 +457,7 @@
     letter-spacing: 0.04em; /* 0.04em — no exact token */
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .compare-selector-grid {
       grid-template-columns: 1fr;
     }

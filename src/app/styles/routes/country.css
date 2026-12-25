@@ -616,9 +616,9 @@
     }
   }
 
-  @media (max-width: 1100px) and (min-width: 769px) {
+  @media (max-width: 1200px) and (min-width: 769px) {
     .factbook-sticky-country-search__inner {
-      grid-template-columns: 200px minmax(0, 1fr);
+      grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
       gap: var(--space-6);
     }
   }
@@ -645,8 +645,8 @@
     }
   }
 
-  /* === Tablet (<= 1100px): drop right rail ================================== */
-  @media (max-width: 1100px) {
+  /* === Tablet (<= 1200px): drop right rail ================================== */
+  @media (max-width: 1200px) {
     .factbook-body {
       grid-template-columns: var(--width-rail-compact) minmax(0, 1fr);
       gap: var(--space-6);
@@ -767,6 +767,7 @@
     .factbook-body {
       grid-template-columns: 1fr;
       padding: var(--space-5);
+      /* Keeps the last section clear of the floating launcher at rest. */
       padding-bottom: 120px;
       gap: var(--space-5);
     }
@@ -802,11 +803,6 @@
       border: 1px solid var(--color-border-subtle);
       padding: var(--space-4);
       background: color-mix(in oklab, var(--color-text-primary) 2%, transparent);
-    }
-    /* Body content gets extra bottom padding so the last section isn't
-       hidden under the floating launcher/drawer at rest. */
-    .factbook-body {
-      padding-bottom: 120px;
     }
   }
 }

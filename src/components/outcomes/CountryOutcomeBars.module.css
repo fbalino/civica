@@ -34,7 +34,7 @@
 
 .cob__title {
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   font-size: var(--text-22);
   letter-spacing: -0.01em;
   line-height: 1.1;
@@ -51,7 +51,7 @@
 
 .cob__eyebrow b {
   color: var(--color-text-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 /* ---- Group divider -------------------------------------------------------- */
@@ -71,7 +71,7 @@
   padding: var(--space-3) 0 var(--space-2);
   font-family: var(--font-body);
   font-size: var(--text-12);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
@@ -128,9 +128,9 @@
 
 .cob__name {
   font-family: var(--font-heading);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-18);
-  line-height: 1.2;
+  line-height: var(--leading-none);
   letter-spacing: -0.01em;
 }
 
@@ -173,7 +173,7 @@
 
 .cob__number {
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-22);
   letter-spacing: -0.01em;
   color: var(--color-text-primary);
@@ -203,7 +203,7 @@
 }
 
 .cob__verdictLabel {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .cob__verdictSep {
@@ -212,7 +212,7 @@
 
 .cob__verdictRank {
   color: var(--color-text-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0.04em;
 }
 
@@ -221,7 +221,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 2px 8px;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border-default);
   border-radius: 2px;
   font-family: var(--font-body);
@@ -235,7 +235,7 @@
 
 .cob__rank b {
   color: var(--color-text-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0.04em;
 }
 
@@ -391,11 +391,11 @@
 }
 
 .cob__axis span:first-child {
-  padding-left: 2px;
+  padding-left: var(--space-1);
 }
 
 .cob__axis span:last-child {
-  padding-right: 2px;
+  padding-right: var(--space-1);
 }
 
 /* ---- Dek sentence -------------------------------------------------------- */
@@ -487,7 +487,7 @@
 
   .cob__verdict {
     font-size: var(--text-12);
-    padding: 2px 7px;
+    padding: var(--space-1) 7px;
   }
 }
 

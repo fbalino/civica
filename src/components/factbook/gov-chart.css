@@ -140,7 +140,7 @@
     font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-tight);
     color: var(--color-text-primary);
-    line-height: 1.2;
+    line-height: var(--leading-none);
   }
 
   .govstruct-role--rank2 .govstruct-role-holder {
@@ -222,7 +222,7 @@
     font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-tight);
     color: var(--color-text-primary);
-    line-height: 1.2;
+    line-height: var(--leading-none);
   }
 
   .govstruct-chamber-seats {

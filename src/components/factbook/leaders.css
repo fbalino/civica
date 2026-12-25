@@ -36,7 +36,7 @@
   .lead-stat-v {
     font-family: var(--font-heading);
     font-size: var(--text-28);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: 1.05;
     color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
@@ -86,6 +86,9 @@
   }
 
   .lead-card {
+    /* Portrait frame, 4:5. Shared by the column and the frame. */
+    --lead-portrait-w: 96px;
+    --lead-portrait-h: 120px;
     position: relative;
     display: grid;
     /* Photo-left / text-right, roomier. The portrait column is a fixed
@@ -100,13 +103,6 @@
     background: var(--color-surface-secondary);
     /* NOTE: no `overflow: hidden` here — it would clip the credit tooltip at the
        card edge. The accent rail is drawn with an inset radius instead. */
-  }
-
-  /* Portrait frame sizing — rectangular, portrait-oriented (4:5), larger than
-     the old 56px round avatar. Kept as tokens so the column + frame stay in sync. */
-  .lead-card {
-    --lead-portrait-w: 96px;
-    --lead-portrait-h: 120px;
   }
 
   /* Branch accent rail — colored by the office's government-type hue. Rounded on
@@ -143,7 +139,7 @@
     font-family: var(--font-heading);
     font-size: var(--text-28);
     letter-spacing: var(--tracking-tight);
-    color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), black 18%);
+    color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), var(--color-shade) 18%);
   }
 
   /* P2 portrait: the leader's Wikidata P18 photo, hotlinked from the Commons CDN
@@ -231,7 +227,7 @@
   .lead-card-name {
     font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: 1.1;
     margin: 0;
     letter-spacing: var(--tracking-tight);
@@ -282,11 +278,11 @@
     border-radius: var(--radius-sm);
     background: color-mix(in oklab, var(--lead-accent, var(--color-accent)) 12%, var(--color-surface-primary));
     border: 1px solid color-mix(in oklab, var(--lead-accent, var(--color-accent)) 30%, transparent);
-    color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), black 28%);
+    color: color-mix(in oklab, var(--lead-accent, var(--color-accent)), var(--color-shade) 28%);
     font-family: var(--font-body);
     font-size: var(--text-12);
     font-weight: var(--font-weight-medium);
-    line-height: 1.2;
+    line-height: var(--leading-none);
     white-space: nowrap;
   }
 
@@ -562,7 +558,7 @@
   }
 
   /* ---- Responsive --------------------------------------------------------- */
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .lead-stats {
       grid-template-columns: 1fr;
     }

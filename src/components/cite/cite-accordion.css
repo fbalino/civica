@@ -1,7 +1,7 @@
 @layer features {
   /* Cite and embed accordion. */
   .cite-accordion {
-    margin: 28px 0 12px;
+    margin: 28px 0 var(--space-4);
     border: 1px solid var(--color-border-default);
     background: var(--color-surface-primary);
   }
@@ -12,7 +12,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 10px 16px;
+    padding: 10px var(--space-5);
     user-select: none;
   }
 
@@ -46,7 +46,7 @@
 
   .cite-accordion-body {
     border-top: 1px solid var(--color-border-default);
-    padding: 14px 16px 16px;
+    padding: 14px var(--space-5) var(--space-5);
   }
 
   .cite-format-tabs {
@@ -98,7 +98,7 @@
     color: var(--color-text-primary);
     background: var(--color-surface-secondary);
     border: 1px solid var(--color-border-default);
-    padding: 12px 14px;
+    padding: var(--space-4) 14px;
     margin: 0 0 10px;
     white-space: pre-wrap;
     word-break: break-word;
@@ -108,7 +108,7 @@
   .cite-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-3);
   }
 
   .cite-action {
@@ -147,7 +147,7 @@
   }
 
   .cite-sources {
-    margin-top: 12px;
+    margin-top: var(--space-4);
     font-family: var(--font-body);
     font-size: var(--text-12);
     color: var(--color-text-muted);

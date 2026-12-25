@@ -117,7 +117,7 @@
     background: var(--color-accent);
     color: var(--color-on-accent);
     font-size: var(--text-12);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     line-height: 1;
   }
 
@@ -161,7 +161,7 @@
   }
 
   .almanac-dd__option.is-selected {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .almanac-dd__check {
@@ -206,7 +206,7 @@
     justify-content: center;
     width: 16px;
     height: 16px;
-    margin-left: 2px; /* optical gap to the label — no exact token */
+    margin-left: var(--space-1);
     border: 0;
     border-radius: var(--radius-full);
     background: none;
@@ -238,7 +238,7 @@
   .factbook-alpha {
     font-family: var(--font-heading);
     font-size: var(--text-14);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-muted);
     width: 30px;
     height: 30px;

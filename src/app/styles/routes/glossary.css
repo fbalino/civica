@@ -20,7 +20,7 @@
   .glossary-azbar {
     position: sticky;
     /* sits just under the global sticky site header */
-    top: var(--header-height, 0px);
+    top: var(--header-height);
     z-index: var(--z-sticky);
     background: color-mix(in oklab, var(--color-surface-primary) 92%, transparent);
     backdrop-filter: blur(8px);
@@ -42,7 +42,7 @@
   .glossary-azbar a {
     font-family: var(--font-body);
     font-size: var(--text-13);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-muted);
     width: 26px;
     height: 26px;
@@ -80,7 +80,7 @@
   .glossary-lettergroup {
     margin-bottom: var(--space-5);
     /* offset anchor scroll so the sticky bars don't cover the heading */
-    scroll-margin-top: calc(var(--header-height, 0px) + 64px);
+    scroll-margin-top: calc(var(--header-height) + 64px);
   }
 
   .glossary-letterhead {
@@ -94,7 +94,7 @@
 
   .glossary-letterhead-big {
     font-family: var(--font-heading);
-    font-weight: 300;
+    font-weight: var(--font-weight-light);
     font-size: var(--text-44);
     line-height: 1;
     color: var(--color-accent);
@@ -117,7 +117,7 @@
   .glossary-term {
     padding: var(--space-5) 0;
     border-top: 1px solid var(--color-border-default);
-    scroll-margin-top: calc(var(--header-height, 0px) + 80px);
+    scroll-margin-top: calc(var(--header-height) + 80px);
   }
 
   /* The first row (two columns) sits flush under the letterhead rule. */
@@ -128,7 +128,7 @@
 
   .glossary-term h3 {
     font-family: var(--font-heading);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     font-size: var(--text-22);
     letter-spacing: -0.01em;
     margin: 0 0 var(--space-3);
@@ -151,7 +151,7 @@
   }
 
   .glossary-seealso a {
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   /* ── Source attribution line (muted, sits below the definition) ── */
@@ -165,7 +165,7 @@
 
   .glossary-source a {
     color: var(--color-text-muted);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     text-decoration: underline;
     text-underline-offset: 0.15em;
     text-decoration-color: var(--color-border-default);
@@ -219,7 +219,7 @@
   }
 
   /* ── Mobile ──────────────────────────────────────────────────── */
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .glossary-page {
       padding: 0 var(--space-5);
     }

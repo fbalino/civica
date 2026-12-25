@@ -42,7 +42,7 @@
     font-size: var(--text-18);
     letter-spacing: var(--tracking-tight);
     color: var(--color-text-primary);
-    line-height: 1.2;
+    line-height: var(--leading-none);
   }
 
   .peer-lens-panel__cohort-label--muted {

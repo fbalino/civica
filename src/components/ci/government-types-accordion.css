@@ -12,8 +12,8 @@
     font-size: var(--text-13);
     letter-spacing: var(--tracking-wide);
     color: var(--color-text-muted);
-    margin-bottom: 32px;
-    transition: color 0.15s ease;
+    margin-bottom: var(--space-7);
+    transition: color var(--duration-quick) ease;
   }
 
   .breadcrumb:hover {
@@ -36,7 +36,7 @@
 
   .civica-govtypes .breadcrumb {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-wide);
     color: var(--color-text-muted);
@@ -50,7 +50,7 @@
 
   .civica-govtypes .page-eyebrow {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -61,7 +61,7 @@
   .civica-govtypes .page-title {
     font-family: var(--font-heading);
     font-size: var(--text-56);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-tighter);
     line-height: 1.02;
     margin-bottom: var(--space-5);
@@ -80,13 +80,13 @@
     gap: 18px; /* 18px — no exact token */
     flex-wrap: wrap;
     margin-top: var(--space-7);
-    padding-bottom: 2px;
+    padding-bottom: var(--space-1);
     border-bottom: 1px solid var(--color-border-default);
   }
 
   .civica-govtypes .lens-switch {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-13);
     letter-spacing: 0;
     color: var(--color-text-muted);
@@ -118,7 +118,7 @@
 
   .civica-govtypes .accordion-controls-label {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: 0.12em; /* 0.12em — no exact token; between --tracking-wider(0.08) and --tracking-caps(0.15) */
     text-transform: uppercase;
@@ -135,7 +135,7 @@
 
   .civica-govtypes .accordion-action {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -162,7 +162,7 @@
 
   .civica-govtypes .taxonomy-explainer-label {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -202,7 +202,7 @@
 
   .civica-govtypes .callout-label {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -212,14 +212,14 @@
   .civica-govtypes .callout-value {
     font-family: var(--font-heading);
     font-size: var(--text-32);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-snug);
     line-height: 1;
   }
 
   .civica-govtypes .callout-hint {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-muted);
     margin-top: var(--space-2);
@@ -227,7 +227,7 @@
 
   .civica-govtypes .section-eyebrow {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -240,7 +240,7 @@
   .civica-govtypes .section-title {
     font-family: var(--font-heading);
     font-size: var(--text-32);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-snug);
     line-height: 1.1;
     margin-bottom: var(--space-7);
@@ -273,7 +273,7 @@
 
   .civica-govtypes .dist-plot-axis-label {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-muted);
     letter-spacing: 0.1em; /* 0.1em — no exact token; between --tracking-wider(0.08) and --tracking-caps(0.15) */
@@ -289,7 +289,7 @@
 
   .civica-govtypes .dist-plot-helper {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-wider);
     color: var(--color-text-muted);
@@ -323,7 +323,7 @@
 
   .civica-govtypes .gov-list-header {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
@@ -396,7 +396,7 @@
 
   .civica-govtypes .gov-examples {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-muted);
     overflow: hidden;
@@ -407,18 +407,18 @@
   .civica-govtypes .gov-count {
     font-family: var(--font-heading);
     font-size: var(--text-20);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     letter-spacing: -0.01em; /* -0.01em — no exact token; between --tracking-snug(-0.02) and --tracking-normal(0) */
     line-height: 1;
   }
 
   .civica-govtypes .gov-count small {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-tertiary);
     display: block;
-    margin-top: 2px;
+    margin-top: var(--space-1);
   }
 
   .civica-govtypes .gov-spread-bar {
@@ -446,7 +446,7 @@
 
   .civica-govtypes .gov-spread-label {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-muted);
     margin-top: 6px;
@@ -457,7 +457,7 @@
   .civica-govtypes .gov-avg {
     font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     letter-spacing: -0.01em; /* -0.01em — no exact token */
     line-height: 1;
   }
@@ -490,7 +490,7 @@
   .civica-govtypes .panel h3 {
     font-family: var(--font-heading);
     font-size: var(--text-24);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: var(--tracking-snug);
     line-height: 1.15;
     margin-bottom: var(--space-3);
@@ -504,7 +504,7 @@
 
   .civica-govtypes .panel-note {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-muted);
     letter-spacing: 0.04em; /* 0.04em — no exact token; between --tracking-wide(0.03) and --tracking-wider(0.08) */
@@ -527,7 +527,7 @@
     gap: var(--space-6);
     flex-wrap: wrap;
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     letter-spacing: var(--tracking-wider);
     color: var(--color-text-muted);
@@ -565,7 +565,7 @@
     display: inline-block;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .civica-govtypes { padding: 0 var(--space-6); }
     .civica-govtypes .page-title { font-size: var(--text-40); }
     .civica-govtypes .callout-strip { grid-template-columns: 1fr 1fr; }

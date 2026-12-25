@@ -9,7 +9,7 @@
     color: var(--color-text-secondary);
     letter-spacing: -0.01em;
     border-left: 3px solid var(--color-accent);
-    padding: 4px 0 4px 24px;
+    padding: var(--space-2) 0 var(--space-2) var(--space-6);
     margin: 0 0 56px;
   }
 
@@ -20,13 +20,13 @@
     letter-spacing: 0.12em;
     color: var(--color-text-muted);
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-3);
     text-transform: uppercase;
   }
 
   .meth-weights-bar {
     display: flex;
-    margin: 8px 0 36px;
+    margin: var(--space-3) 0 36px;
     height: 44px;
     border-radius: var(--radius-sm);
     overflow: hidden;
@@ -39,7 +39,7 @@
     justify-content: center;
     padding: 0 14px;
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-primary);
     min-width: 80px;
@@ -53,14 +53,14 @@
   .meth-weight-slice strong {
     font-family: var(--font-heading);
     font-size: var(--text-15);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     letter-spacing: -0.01em;
     display: block;
   }
 
   .meth-weight-slice small {
     font-size: var(--text-12);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-wider);
     text-transform: uppercase;
     opacity: 0.8;
   }
@@ -73,7 +73,7 @@
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-sm);
     overflow: hidden;
-    margin: 24px 0 48px;
+    margin: var(--space-6) 0 var(--space-8);
   }
 
   .meth-version-cell {
@@ -83,9 +83,9 @@
 
   .meth-version-label {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
-    letter-spacing: 0.15em;
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--color-text-muted);
     margin-bottom: 6px;
@@ -94,10 +94,10 @@
   .meth-version-value {
     font-family: var(--font-heading);
     font-size: var(--text-20);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-snug);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .meth-version-strip {
       grid-template-columns: 1fr 1fr;
     }
@@ -128,7 +128,7 @@
 
   .meth-figure-caption {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-13);
     color: var(--color-text-muted);
     line-height: 1.5;

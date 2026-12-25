@@ -46,13 +46,13 @@
 
   .api-endpoint-path {
     font-family: var(--font-code);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
   }
 
   .api-endpoint-desc {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
   }
 
   .api-section-label {
@@ -67,7 +67,7 @@
 
   .api-code-block {
     font-family: var(--font-code);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     background: var(--color-surface-secondary);
     border: 1px solid var(--color-border-default);
@@ -96,24 +96,24 @@
 
   .api-info-card__body {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
   }
 
   .api-info-card__body code {
     font-family: var(--font-code);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
   }
 
   .api-info-card__value {
     font-family: var(--font-code);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-14);
     color: var(--color-text-primary);
   }
 
   .api-info-card__link {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     display: inline-flex;
     align-items: center;
@@ -142,14 +142,14 @@
 
   .api-params__name {
     font-family: var(--font-code);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     min-width: 140px; /* 140px — no exact token; column rhythm */
   }
 
   .api-params__type {
     font-family: var(--font-code);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-secondary);
     min-width: 60px; /* 60px — no exact token; column rhythm */
@@ -157,7 +157,7 @@
 
   .api-params__desc {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
     font-size: var(--text-12);
     color: var(--color-text-secondary);
   }
@@ -173,7 +173,7 @@
 
   .api-intro {
     font-family: var(--font-body);
-    font-weight: var(--font-weight-medium, 500);
+    font-weight: var(--font-weight-medium);
   }
 
   .api-accent-rule {

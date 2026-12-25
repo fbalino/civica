@@ -33,8 +33,8 @@ body {
   line-height: var(--leading-normal);
   margin: 0;
   transition:
-    background-color 0.3s ease,
-    color 0.2s ease;
+    background-color var(--duration-medium) ease,
+    color var(--duration-fast) ease;
   overflow-x: clip;
 }
 
@@ -170,7 +170,7 @@ dialog,
 a {
   color: var(--color-accent);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color var(--duration-quick) ease;
 }
 
 :focus-visible {

@@ -39,7 +39,7 @@
   .admin-wordmark-text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
     line-height: 1;
   }
 
@@ -113,7 +113,7 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-1);
   }
 
   .admin-nav-link {
@@ -171,7 +171,7 @@
   .admin-nav-count--attention {
     border-color: color-mix(in oklab, var(--color-accent) 32%, transparent);
     background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface-primary));
-    color: color-mix(in oklab, var(--color-accent), black 32%);
+    color: color-mix(in oklab, var(--color-accent), var(--color-shade) 32%);
   }
 
   .admin-nav-count--zero {
@@ -319,7 +319,7 @@
     margin-bottom: var(--space-6);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .admin-table-scroll {
       overflow-x: auto;
     }
@@ -515,7 +515,7 @@
     letter-spacing: var(--tracking-wide);
     color: var(--color-text-muted);
     align-self: baseline;
-    padding-top: 2px;
+    padding-top: var(--space-1);
   }
 
   .admin-kv dd {
@@ -695,7 +695,7 @@
     font-family: var(--font-body);
     font-size: var(--text-15);
     color: var(--color-text-primary);
-    margin-top: 2px;
+    margin-top: var(--space-1);
   }
 
   .admin-timeline-notes {
@@ -1164,7 +1164,7 @@
   }
 
   /* ── Responsive ───────────────────────────────────────────────────────────── */
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .admin-shell-grid {
       grid-template-columns: 1fr;
       gap: var(--space-5);

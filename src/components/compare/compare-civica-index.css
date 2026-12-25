@@ -27,7 +27,7 @@
   .compare-ci-card-score {
     font-family: var(--font-heading);
     font-size: var(--text-44);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     line-height: 1;
   }
 
@@ -66,7 +66,7 @@
   .compare-ci-heading {
     font-family: var(--font-heading);
     font-size: var(--text-22);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     letter-spacing: -0.01em; /* -0.01em — no exact token */
     margin: 0 0 var(--space-5) 0;
   }
@@ -153,7 +153,7 @@
   .dim-compare-cell .bar span {
     display: block;
     height: 100%;
-    transition: width 0.3s;
+    transition: width var(--duration-medium);
   }
 
   .dim-wt {
@@ -197,7 +197,7 @@
     color: var(--color-text-tertiary);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .h2h {
       grid-template-columns: 1fr;
     }

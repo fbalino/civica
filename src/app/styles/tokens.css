@@ -18,6 +18,7 @@
   --palette-black: oklch(0% 0 0);
 
   /* Paper */
+  --palette-ivory-99: oklch(98.01% 0.0074 80.7);
   --palette-ivory-98: oklch(97.71% 0.0074 80.7);
   --palette-ivory-96: oklch(96.2% 0.0115 84.6);
   --palette-ivory-95: oklch(95.28% 0.0127 86.8);
@@ -284,7 +285,6 @@
   --color-border-strong: var(--color-text-primary);
 
   --color-accent: var(--palette-terracotta-56);
-  --color-on-accent: var(--palette-white);
   --color-selection: color-mix(in oklab, var(--color-accent) 16%, transparent);
   --logo-fg: var(--color-text-primary);
 
@@ -326,10 +326,7 @@
   --cat-trade: var(--palette-green-53);
   --cat-un: var(--palette-violet-49);
   --cat-cultural: var(--palette-ink-33);
-  /* World Bank income groups. Categorical: never read as good to bad. */
-  --peer-income-low: var(--palette-terracotta-60);
-  --peer-income-lower-mid: var(--palette-gold-73);
-  --peer-income-upper-mid: var(--palette-sage-55);
+  /* World Bank high-income group; the other three are theme-independent. */
   --peer-income-high: var(--palette-navy-39);
 
   /* Non-country state. Never map a country score to these. */
@@ -394,9 +391,15 @@
 }
 
 /* @theme-independent
-   These keep one value because of what they sit on: a data fill, a photo or
-   near-black lightbox, or a dot whose colour is its meaning. */
+   These keep one value because of what they sit on: a data fill, an accent
+   button, a photo or near-black lightbox, or a dot whose colour is its
+   meaning. */
 :root {
+  --color-on-accent: var(--palette-white);
+  --color-on-media: var(--palette-ivory-99);
+  /* For lightening or darkening another colour inside color-mix(). */
+  --color-tint: var(--palette-white);
+  --color-shade: var(--palette-black);
   --color-source-live: var(--palette-green-53);
   --color-source-frozen: var(--palette-gold-68);
   --map-label-fg: var(--palette-white);
@@ -405,6 +408,10 @@
   --color-overlay-fg: var(--palette-white);
   --color-overlay-caption-bg: color-mix(in oklab, var(--palette-black) 60%, transparent);
   --color-overlay-border: color-mix(in oklab, var(--palette-white) 20%, transparent);
+  /* World Bank income groups. Categorical: never read as good to bad. */
+  --peer-income-low: var(--palette-terracotta-60);
+  --peer-income-lower-mid: var(--palette-gold-73);
+  --peer-income-upper-mid: var(--palette-sage-55);
   /* World Bank regions: reference swatches, at least 3:1 on every surface. */
   --peer-region-eap: var(--palette-azure-56);
   --peer-region-eca: var(--palette-navy-61);
@@ -433,7 +440,6 @@
   --color-border-hover: var(--palette-umber-61);
 
   --color-accent: var(--palette-terracotta-69);
-  --color-on-accent: var(--palette-white);
   --color-selection: var(--palette-terracotta-34);
 
   --color-status-success: var(--palette-green-68);
