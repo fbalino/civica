@@ -4,7 +4,7 @@ import test from "node:test";
 import { resolveSitemap } from "next/dist/build/webpack/loaders/metadata/resolve-route-data";
 
 import sitemap from "@/app/sitemap";
-import { pageWarmTargets } from "@/lib/platform/page-refresh";
+import { pageRefreshTargets } from "@/lib/platform/page-refresh";
 import {
   escapeSitemapUrl,
   sitemapXmlErrors,
@@ -51,7 +51,7 @@ test("the generated sitemap is well-formed XML with escaped compare URLs", async
 });
 
 test("the page warm-up decodes sitemap URLs before requesting them", () => {
-  const targets = pageWarmTargets(
+  const targets = pageRefreshTargets(
     [
       { url: escapeSitemapUrl("https://civicaatlas.org/country/france"), priority: 0.9 },
       { url: escapeSitemapUrl(COMPARE), priority: 0.6 },

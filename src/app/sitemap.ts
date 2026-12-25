@@ -13,8 +13,8 @@ import { ORGANIZATIONS } from "@/lib/data/international-organizations";
 import { absoluteUrl, METADATA_CONTENT_RELEASE_DATE } from "@/lib/site";
 import { escapeSitemapUrl } from "@/lib/seo/sitemap-xml";
 
-// Cached for a day; the daily operations.refresh-pages job re-renders it
-// after the day's imports (PLT-033).
+// Cached; the nightly operations.refresh-pages job rebuilds it after the
+// day's imports (PLT-033).
 export const revalidate = 2592000;
 
 type ChangeFrequency = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
@@ -113,7 +113,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (process.env.DATABASE_URL) {
     // A configured database that fails throws, so the page cache keeps the
     // last good sitemap instead of caching one without country pages
-    // (PLT-033). The daily page warm-up also reads this list.
+    // (PLT-033). The nightly page rebuild also reads this list.
     const [jurisdictions, constitutions, releases] = await Promise.all([
       getReferenceJurisdictionList(),
       getIndexedConstitutionCountries({ throwOnError: true }),

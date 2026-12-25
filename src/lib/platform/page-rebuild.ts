@@ -1,11 +1,11 @@
 import {
   pageRefreshOutcome,
   type PageRefreshReport,
-  type PageWarmTarget,
+  type PageRefreshTarget,
 } from "@/lib/platform/page-refresh";
 import {
+  allCountryPagePaths,
   countryPageKey,
-  countryPagePaths,
   fingerprintsToStore,
   isCountryPagePath,
   planPageRebuild,
@@ -31,8 +31,10 @@ export interface PageRebuildDeps {
   store: (entries: readonly PageRebuildEntry[]) => Promise<void>;
   /** Drop stored fingerprints for page groups that no longer exist. */
   forget: (pageKeys: readonly string[]) => Promise<void>;
-  revalidate: (path: string) => void;
-  refresh: (targets: readonly PageWarmTarget[]) => Promise<PageRefreshReport>;
+  /** Drop the cached copy of an address that no longer has a page. */
+  invalidate: (path: string) => void;
+  /** Regenerate pages in place, in order, within the run's time budget. */
+  refresh: (targets: readonly PageRefreshTarget[]) => Promise<PageRefreshReport>;
   now?: () => number;
   log?: Pick<Console, "warn" | "error">;
 }
@@ -44,12 +46,13 @@ export interface PageRebuildRun {
 
 /**
  * APR-D179 — one run of `operations.refresh-pages`: fingerprint, compare,
- * invalidate and warm only the changed page groups, then store the
- * fingerprints of the groups whose pages all refreshed.
+ * regenerate only the changed page groups, then store the fingerprints of the
+ * groups whose pages all refreshed. No page is marked stale, so one that
+ * failed or was not reached keeps its cached copy until the next run.
  */
 export async function runPageRebuild(input: {
-  /** Cacheable sitemap targets (`pageWarmTargets(await sitemap())`). */
-  targets: readonly PageWarmTarget[];
+  /** Cacheable sitemap targets (`pageRefreshTargets(await sitemap())`). */
+  targets: readonly PageRefreshTarget[];
   origin: string;
   dryRun: boolean;
   force: PageRebuildForce;
@@ -77,41 +80,35 @@ export async function runPageRebuild(input: {
     deps.readStored(),
   ]);
   const fingerprintMs = now() - fingerprintStartedAt;
-  const plan = planPageRebuild(current, stored, force);
+  const plan = planPageRebuild(
+    current,
+    stored,
+    new Set(targets.map((target) => target.path)),
+    force,
+  );
 
-  // Warm targets per rebuilt group. Country paths come from the sitemap so
-  // only published pages are requested.
-  const knownPaths = new Set(targets.map((target) => target.path));
-  const pathsByGroup = new Map<string, string[]>();
-  for (const country of plan.countries) {
-    pathsByGroup.set(
-      country.pageKey,
-      countryPagePaths(country.slug).filter((path) => knownPaths.has(path)),
-    );
-  }
-  if (plan.site) {
-    pathsByGroup.set(plan.site.pageKey, [
-      ...targets
-        .filter((target) => !isCountryPagePath(target.path))
-        .map((target) => target.path),
-      SITEMAP_PATH,
-    ]);
-  }
-  const selectedPaths = new Set([...pathsByGroup.values()].flat());
-  const selected: PageWarmTarget[] = [
-    ...targets.filter((target) => selectedPaths.has(target.path)),
-    ...(selectedPaths.has(SITEMAP_PATH)
-      ? [{ url: `${input.origin}${SITEMAP_PATH}`, path: SITEMAP_PATH, priority: 0 }]
+  // Site pages first, then one group at a time, so a run that reaches its
+  // time budget leaves whole countries for the next night.
+  const selected: PageRefreshTarget[] = [
+    ...(plan.site
+      ? [
+          ...targets.filter((target) => !isCountryPagePath(target.path)),
+          { url: `${input.origin}${SITEMAP_PATH}`, path: SITEMAP_PATH },
+        ]
       : []),
+    ...plan.groups.flatMap(({ paths }) =>
+      paths.map((path) => ({ url: `${input.origin}${path}`, path })),
+    ),
   ];
+  const slugsToRebuild = new Set(plan.groups.map(({ slug }) => slug));
 
   const summary = {
     step,
     dryRun,
     force: force.kind,
     countryTargets,
-    countriesChanged: plan.countries.length,
-    countriesUnchanged: plan.unchangedCountries,
+    countriesChanged: slugsToRebuild.size,
+    countriesUnchanged: current.countries.length - slugsToRebuild.size,
     sitePagesRebuilt: plan.site !== null,
     fingerprintMs,
   };
@@ -135,7 +132,11 @@ export async function runPageRebuild(input: {
         ok: true,
         ...summary,
         rowsRead: targets.length,
-        rebuildCountries: plan.countries.map(({ slug, reason }) => ({ slug, reason })),
+        rebuildCountries: plan.groups.map(({ slug, group, reason }) => ({
+          slug,
+          group,
+          reason,
+        })),
         retiredCountries: plan.retiredSlugs,
         sitePagesReason: plan.site?.reason ?? null,
         pagesToRefresh: selected.length,
@@ -146,7 +147,7 @@ export async function runPageRebuild(input: {
   // invalidated; the next visit then renders the current 404 or redirect.
   if (plan.retiredSlugs.length > 0) {
     for (const slug of plan.retiredSlugs) {
-      for (const path of countryPagePaths(slug)) deps.revalidate(path);
+      for (const path of allCountryPagePaths(slug)) deps.invalidate(path);
     }
     await deps.forget(plan.retiredSlugs.map(countryPageKey));
   }
@@ -157,7 +158,6 @@ export async function runPageRebuild(input: {
       body: {
         ok: true,
         ...summary,
-        invalidated: "none",
         rowsRead: targets.length,
         rowsWritten: 0,
         rowsRejected: 0,
@@ -166,30 +166,23 @@ export async function runPageRebuild(input: {
     };
   }
 
-  // Literal paths invalidate exactly these pages; unchanged pages keep their
-  // cached copy.
-  for (const path of selectedPaths) deps.revalidate(path);
   const result = await deps.refresh(selected);
   const outcome = pageRefreshOutcome(result);
-  const toStore = fingerprintsToStore(
-    plan,
-    pathsByGroup,
-    new Set(result.unrefreshedPaths),
-  );
+  const toStore = fingerprintsToStore(plan, new Set(result.unrefreshedPaths));
   await deps.store(toStore);
 
   if (result.skipped > 0) {
     log.warn(
-      "[refresh-pages] warm-up budget reached " +
+      "[refresh-pages] time budget reached; the rest keep their cached copies until the next run " +
         JSON.stringify({ skipped: result.skipped, attempted: result.attempted }),
     );
   }
-  if (outcome.pagesFailed > 0) {
+  if (result.failed > 0) {
     // Public URLs only; a failed page keeps serving its previous good copy.
     log.error(
       "[refresh-pages] pages not refreshed " +
         JSON.stringify({
-          pagesFailed: outcome.pagesFailed,
+          pagesFailed: result.failed,
           failureStatuses: result.failureStatuses,
           failedPaths: result.failedPaths,
         }),
@@ -201,14 +194,11 @@ export async function runPageRebuild(input: {
       ok: outcome.ok,
       outcome: outcome.ok ? undefined : outcome.outcome,
       ...summary,
-      invalidated: "changed-pages",
       rowsRead: result.targets,
-      rowsWritten: result.warmed,
-      rowsRejected: outcome.pagesFailed,
+      rowsWritten: result.refreshed,
+      rowsRejected: result.failed,
       fingerprintsStored: toStore.length,
-      pagesStaleAfterRefresh: result.staleAfterRefresh,
-      pagesSkipped: result.skipped,
-      pagesUnverified: result.unverified,
+      pagesLeftForNextRun: result.skipped,
       failureStatuses: result.failureStatuses,
       failedPaths: result.failedPaths,
       durationSec: Math.round(result.durationMs / 1000),

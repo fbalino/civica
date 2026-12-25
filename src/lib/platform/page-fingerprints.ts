@@ -29,7 +29,7 @@ import { resultRows } from "@/lib/db/rows";
  * starts with an empty page cache.
  *
  * Country pages (layout + Factbook, Civica Data, and Constitution tabs, and
- * the country's Governance Evidence and Constitution Explorer pages):
+ * the country's Governance Evidence page):
  * jurisdictions, government_taxonomies, country_facts, data_disputes
  * (open/in review), entity_name_forms (current), country_factbook_sections,
  * ci_research_panel_rows (governance-evidence release and year),
@@ -40,10 +40,14 @@ import { resultRows } from "@/lib/db/rows";
  * ci_dimension_scores, current legislature_parties, party_composition_runs,
  * elections, election_results, and constitutions.
  *
- * Global (every country page): the country list, the `sources` rows without
- * `last_sync_at` (no country page shows it), the Index release header and
- * pointers, the Conditions release headers and their rendered rows, and the
- * list of indexed constitutions each Explorer page offers for comparison.
+ * A country's Constitution Explorer page renders only its `constitutions`
+ * rows and has its own fingerprint.
+ *
+ * Shared by every country's pages: the country list, the `sources` rows
+ * without `last_sync_at` (no country page shows it), the Index release header
+ * and pointers, and the Conditions release headers and their rendered rows.
+ * Shared by every Explorer page: the countries whose constitutions it offers
+ * for comparison.
  *
  * Non-country pages have no fingerprint: they read many tables across the
  * site, so they are rebuilt on every nightly run instead.
@@ -182,14 +186,15 @@ export function countryFingerprintQuery(): SQL {
         FROM constitutions x GROUP BY x.jurisdiction_id
     )
     SELECT j.id AS jurisdiction_id, j.slug,
-      md5(coalesce(string_agg(p.part || '=' || p.d, '|' ORDER BY p.part), '')) AS fingerprint
+      md5(coalesce(string_agg(p.part || '=' || p.d, '|' ORDER BY p.part), '')) AS profile,
+      coalesce(max(p.d) FILTER (WHERE p.part = 'constitution'), '') AS constitution
     FROM j LEFT JOIN parts p ON p.jurisdiction_id = j.id
     GROUP BY j.id, j.slug
     ORDER BY j.slug
   `;
 }
 
-export function globalFingerprintQuery(): SQL {
+export function sharedFingerprintQuery(): SQL {
   return sql`
     SELECT md5(concat_ws('|',
       (SELECT md5(coalesce(string_agg(concat_ws(':', slug, name, iso2, iso3, type,
@@ -212,31 +217,35 @@ export function globalFingerprintQuery(): SQL {
       (SELECT md5(coalesce(string_agg(${rowText("cs", ["created_at"])}, '|' ORDER BY cs::text), ''))
         FROM civica_conditions_scores cs),
       (SELECT md5(coalesce(string_agg(${rowText("cm", ["created_at"])}, '|' ORDER BY cm::text), ''))
-        FROM civica_conditions_components cm),
-      -- Every Constitution Explorer page lists the indexed constitutions.
-      (SELECT md5(coalesce(string_agg(concat_ws(':', ct.jurisdiction_id,
-          ct.year, ct.year_updated), '|' ORDER BY ct.jurisdiction_id), ''))
-        FROM constitutions ct WHERE ct.structured_articles IS NOT NULL)
-    )) AS fingerprint
+        FROM civica_conditions_components cm)
+    )) AS profile,
+    (SELECT md5(coalesce(string_agg(concat_ws(':', j.slug, j.name, j.iso2,
+        j.iso3, ct.year, ct.year_updated), '|' ORDER BY j.slug), ''))
+      FROM constitutions ct JOIN jurisdictions j ON j.id = ct.jurisdiction_id
+      WHERE ct.structured_articles IS NOT NULL) AS constitution
   `;
 }
 
 /** Compute the current fingerprints (two read-only statements). */
 export async function readCurrentPageFingerprints(): Promise<CurrentFingerprints> {
-  const [countries, global] = await Promise.all([
+  const [countries, sharedRows] = await Promise.all([
     db.execute(countryFingerprintQuery()),
-    db.execute(globalFingerprintQuery()),
+    db.execute(sharedFingerprintQuery()),
   ]);
-  const globalValue = String(resultRows(global)[0]?.fingerprint ?? "");
-  if (!globalValue) {
-    throw new Error("page fingerprint query returned no global value");
+  const shared = resultRows(sharedRows)[0];
+  if (!shared?.profile || !shared.constitution) {
+    throw new Error("page fingerprint query returned no shared value");
   }
   return {
-    global: globalValue,
+    shared: {
+      profile: String(shared.profile),
+      constitution: String(shared.constitution),
+    },
     countries: resultRows(countries).map((row) => ({
       jurisdictionId: String(row.jurisdiction_id),
       slug: String(row.slug),
-      fingerprint: String(row.fingerprint),
+      profile: String(row.profile),
+      constitution: String(row.constitution),
     })),
   };
 }

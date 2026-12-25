@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { PageRefreshReport, PageWarmTarget } from "./page-refresh";
+import type { PageRefreshReport, PageRefreshTarget } from "./page-refresh";
 import {
   PAGE_FINGERPRINT_VERSION,
   countryPageKey,
+  fingerprintsToStore,
   planPageRebuild,
   type CurrentFingerprints,
   type PageRebuildEntry,
@@ -16,53 +17,62 @@ const ORIGIN = "https://civicaatlas.org";
 const JAPAN = "00000000-0000-4000-8000-000000000001";
 const FRANCE = "00000000-0000-4000-8000-000000000002";
 
-const TARGETS: PageWarmTarget[] = [
+const TARGETS: PageRefreshTarget[] = [
   "/",
   "/rankings",
   "/country/japan",
   "/country/japan/civica-data",
   "/country/japan/constitution",
+  "/constitution/japan",
   "/country/france",
   "/country/france/civica-data",
   "/country/france/constitution",
-].map((path) => ({ url: `${ORIGIN}${path}`, path, priority: 0.5 }));
+  "/constitution/france",
+].map((path) => ({ url: `${ORIGIN}${path}`, path }));
 
 function fingerprints(france = "f1"): CurrentFingerprints {
   return {
-    global: "g1",
+    shared: { profile: "g1", constitution: "i1" },
     countries: [
-      { jurisdictionId: JAPAN, slug: "japan", fingerprint: "j1" },
-      { jurisdictionId: FRANCE, slug: "france", fingerprint: france },
+      { jurisdictionId: JAPAN, slug: "japan", profile: "j1", constitution: "c1" },
+      { jurisdictionId: FRANCE, slug: "france", profile: france, constitution: "c1" },
     ],
   };
 }
 
 function storedAfter(state: CurrentFingerprints): Map<string, StoredFingerprint> {
-  const plan = planPageRebuild(state, new Map(), { kind: "all" });
+  const plan = planPageRebuild(
+    state,
+    new Map(),
+    new Set(TARGETS.map(({ path }) => path)),
+  );
   return new Map(
-    plan.countries.map((row) => [
-      row.pageKey,
-      { fingerprint: row.fingerprint, fingerprintVersion: PAGE_FINGERPRINT_VERSION },
+    fingerprintsToStore(plan, new Set()).map(({ pageKey, fingerprint }) => [
+      pageKey,
+      { fingerprint, fingerprintVersion: PAGE_FINGERPRINT_VERSION },
     ]),
   );
 }
 
 function report(
-  targets: readonly PageWarmTarget[],
+  targets: readonly PageRefreshTarget[],
   unrefreshed: readonly string[] = [],
+  skipped = 0,
 ): PageRefreshReport {
+  const attempted = targets.length - skipped;
   return {
     targets: targets.length,
-    attempted: targets.length,
-    warmed: targets.length - unrefreshed.length,
+    attempted,
+    refreshed: attempted - unrefreshed.length,
     failed: unrefreshed.length,
-    staleAfterRefresh: 0,
-    skipped: 0,
-    unverified: 0,
+    skipped,
     durationMs: 1_000,
     failureStatuses: unrefreshed.length ? { "500": unrefreshed.length } : {},
     failedPaths: [...unrefreshed],
-    unrefreshedPaths: [...unrefreshed],
+    unrefreshedPaths: [
+      ...unrefreshed,
+      ...targets.slice(attempted).map(({ path }) => path),
+    ],
   };
 }
 
@@ -70,10 +80,12 @@ function harness(options: {
   current: CurrentFingerprints;
   stored: Map<string, StoredFingerprint>;
   unrefreshed?: string[];
+  /** Pages the time budget did not reach, from the end of the run. */
+  skipped?: number;
 }) {
   const calls = {
-    revalidated: [] as string[],
-    warmed: [] as string[],
+    invalidated: [] as string[],
+    refreshed: [] as string[],
     stored: [] as PageRebuildEntry[],
     forgotten: [] as string[],
   };
@@ -86,12 +98,12 @@ function harness(options: {
     forget: async (pageKeys: readonly string[]) => {
       calls.forgotten.push(...pageKeys);
     },
-    revalidate: (path: string) => {
-      calls.revalidated.push(path);
+    invalidate: (path: string) => {
+      calls.invalidated.push(path);
     },
-    refresh: async (targets: readonly PageWarmTarget[]) => {
-      calls.warmed.push(...targets.map((target) => target.path));
-      return report(targets, options.unrefreshed);
+    refresh: async (targets: readonly PageRefreshTarget[]) => {
+      calls.refreshed.push(...targets.map((target) => target.path));
+      return report(targets, options.unrefreshed, options.skipped);
     },
     log: { warn: () => {}, error: () => {} },
   };
@@ -111,11 +123,11 @@ test("unchanged fingerprints still rebuild the non-country pages every night", a
     deps,
   });
   assert.equal(run.status, 200);
-  assert.deepEqual(calls.warmed.sort(), ["/", "/rankings", SITEMAP_PATH].sort());
-  assert.ok(!calls.warmed.some((path) => path.startsWith("/country/")));
+  assert.deepEqual(calls.refreshed.sort(), ["/", "/rankings", SITEMAP_PATH].sort());
+  assert.ok(!calls.refreshed.some((path) => path.startsWith("/country/")));
 });
 
-test("unchanged countries are neither invalidated nor stored again", async () => {
+test("unchanged countries are neither requested nor stored again", async () => {
   const { calls, deps } = harness({
     current: fingerprints(),
     stored: storedAfter(fingerprints()),
@@ -127,7 +139,7 @@ test("unchanged countries are neither invalidated nor stored again", async () =>
     force: { kind: "none" },
     deps,
   });
-  assert.ok(!calls.revalidated.some((path) => path.startsWith("/country/")));
+  assert.ok(!calls.refreshed.some((path) => path.startsWith("/country/")));
   assert.deepEqual(calls.stored, []);
 });
 
@@ -144,7 +156,7 @@ test("one changed country rebuilds only its own pages plus the non-country pages
     deps,
   });
   assert.equal(run.status, 200);
-  assert.deepEqual(calls.revalidated.sort(), [
+  assert.deepEqual(calls.refreshed.sort(), [
     "/",
     "/country/france",
     "/country/france/civica-data",
@@ -152,14 +164,15 @@ test("one changed country rebuilds only its own pages plus the non-country pages
     "/rankings",
     SITEMAP_PATH,
   ].sort());
-  assert.ok(!calls.warmed.some((path) => path.startsWith("/country/japan")));
+  // Nothing is marked stale, so no visit can trigger a rebuild.
+  assert.deepEqual(calls.invalidated, []);
   assert.deepEqual(
     calls.stored.map(({ pageKey }) => pageKey).sort(),
     [countryPageKey("france")],
   );
 });
 
-test("a dry run lists the countries to rebuild without invalidating, warming, or storing", async () => {
+test("a dry run lists the countries to rebuild without requesting or storing", async () => {
   const { calls, deps } = harness({
     current: fingerprints("f2"),
     stored: storedAfter(fingerprints()),
@@ -172,14 +185,16 @@ test("a dry run lists the countries to rebuild without invalidating, warming, or
     deps,
   });
   assert.equal(run.status, 200);
-  assert.deepEqual(run.body.rebuildCountries, [{ slug: "france", reason: "changed" }]);
+  assert.deepEqual(run.body.rebuildCountries, [
+    { slug: "france", group: "profile", reason: "changed" },
+  ]);
   assert.equal(run.body.pagesToRefresh, 6);
-  assert.deepEqual(calls.revalidated, []);
-  assert.deepEqual(calls.warmed, []);
+  assert.deepEqual(calls.invalidated, []);
+  assert.deepEqual(calls.refreshed, []);
   assert.deepEqual(calls.stored, []);
 });
 
-test("a failed warm-up does not store that group's fingerprint", async () => {
+test("a failed page keeps its group's previous fingerprint", async () => {
   const { calls, deps } = harness({
     current: fingerprints("f2"),
     stored: storedAfter(fingerprints()),
@@ -210,11 +225,12 @@ test("forcing one country rebuilds it; an unknown slug is rejected before any wo
     deps: forced.deps,
   });
   assert.equal(run.status, 200);
-  assert.deepEqual(forced.calls.warmed.sort(), [
+  assert.deepEqual(forced.calls.refreshed.sort(), [
     "/country/japan",
     "/country/japan/civica-data",
     "/country/japan/constitution",
-  ]);
+    "/constitution/japan",
+  ].sort());
 
   const unknown = harness({
     current: fingerprints(),
@@ -228,7 +244,7 @@ test("forcing one country rebuilds it; an unknown slug is rejected before any wo
     deps: unknown.deps,
   });
   assert.equal(rejected.status, 400);
-  assert.deepEqual(unknown.calls.warmed, []);
+  assert.deepEqual(unknown.calls.refreshed, []);
 });
 
 test("a sitemap without country pages is a failed run", async () => {
@@ -249,11 +265,10 @@ test("a slug that disappears has its old pages invalidated and its fingerprint f
   const before = fingerprints();
   const stored = storedAfter(before);
   const after: CurrentFingerprints = {
-    global: "g1",
-    countries: [
-      { jurisdictionId: JAPAN, slug: "japan", fingerprint: "j1" },
-      { jurisdictionId: FRANCE, slug: "republic-of-france", fingerprint: "f1" },
-    ],
+    ...before,
+    countries: before.countries.map((row) =>
+      row.slug === "france" ? { ...row, slug: "republic-of-france" } : row,
+    ),
   };
   const { calls, deps } = harness({ current: after, stored });
   await runPageRebuild({
@@ -267,9 +282,66 @@ test("a slug that disappears has its old pages invalidated and its fingerprint f
     "/country/france",
     "/country/france/civica-data",
     "/country/france/constitution",
+    "/constitution/france",
   ]) {
-    assert.ok(calls.revalidated.includes(path), `${path} invalidated`);
+    assert.ok(calls.invalidated.includes(path), `${path} invalidated`);
   }
   assert.deepEqual(calls.forgotten, [countryPageKey("france")]);
-  assert.ok(!calls.revalidated.includes("/country/japan"));
+  assert.ok(!calls.invalidated.includes("/country/japan"));
+});
+
+test("a run that runs out of time finishes whole countries and marks nothing stale", async () => {
+  const { calls, deps } = harness({
+    current: fingerprints(),
+    stored: new Map(),
+    // Reaches the site pages, both profiles, and France's Explorer page.
+    skipped: 1,
+  });
+  const run = await runPageRebuild({
+    targets: TARGETS,
+    origin: ORIGIN,
+    dryRun: false,
+    force: { kind: "none" },
+    deps,
+  });
+  assert.equal(run.status, 200);
+  assert.equal(run.body.pagesLeftForNextRun, 1);
+  assert.deepEqual(calls.invalidated, []);
+  assert.deepEqual(calls.refreshed, [
+    "/",
+    "/rankings",
+    SITEMAP_PATH,
+    "/country/france",
+    "/country/france/civica-data",
+    "/country/france/constitution",
+    "/country/japan",
+    "/country/japan/civica-data",
+    "/country/japan/constitution",
+    "/constitution/france",
+    "/constitution/japan",
+  ]);
+
+  // The next night does only what was left.
+  const next = harness({
+    current: fingerprints(),
+    stored: new Map(
+      calls.stored.map(({ pageKey, fingerprint }) => [
+        pageKey,
+        { fingerprint, fingerprintVersion: PAGE_FINGERPRINT_VERSION },
+      ]),
+    ),
+  });
+  await runPageRebuild({
+    targets: TARGETS,
+    origin: ORIGIN,
+    dryRun: false,
+    force: { kind: "none" },
+    deps: next.deps,
+  });
+  assert.deepEqual(next.calls.refreshed, [
+    "/",
+    "/rankings",
+    SITEMAP_PATH,
+    "/constitution/japan",
+  ]);
 });

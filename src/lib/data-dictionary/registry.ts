@@ -1378,12 +1378,12 @@ export const TABLE_POLICIES: Readonly<Record<string, TablePolicy>> = {
     definition:
       "Content fingerprint of each country's cached pages at their last successful scheduled rebuild (APR-D179).",
     rowGrain:
-      "One country page group: the Factbook, Civica Data, and Constitution tabs of one jurisdiction.",
+      "One jurisdiction. The first half of the value covers its Factbook, Civica Data, Constitution, and Governance Evidence pages; the second half covers its Constitution Explorer page.",
     releaseScope: "internal_operational",
     sourceOrDerivation:
-      "Written only by operations.refresh-pages after the group's pages were re-rendered and verified: a SHA-256 over MD5 digests of the database rows those pages render. No row content is stored.",
+      "Written only by operations.refresh-pages after the covered pages were regenerated: two truncated SHA-256 digests over MD5 digests of the database rows those pages render. No row content is stored.",
     cadence:
-      "Upserted nightly for countries whose content changed and rebuilt successfully; unchanged or failed countries keep their previous row.",
+      "Upserted nightly for countries whose content changed and rebuilt successfully; an unchanged or failed half keeps its previous value.",
     vintageSemantics:
       "rebuilt_at is the time the pages were last rebuilt; fingerprint_version names the dependency map that produced the fingerprint and is not a source-data vintage.",
     rights:

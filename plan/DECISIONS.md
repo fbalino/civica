@@ -1518,6 +1518,21 @@ given night, so rewriting them is pure cost. Accepted consequence: data that
 lands after 07:00 UTC (Pulse) reaches pages the next night unless the job is
 forced by hand.
 
+**Implementation amendment, 2026-12-25 (the owner rule is unchanged):**
+
+- A country now has five cached pages: the three tabs, `/governance-evidence/<slug>`,
+  and `/constitution/<slug>`. The first four share one fingerprint. The
+  Constitution Explorer page has its own, over that country's constitution rows
+  and the list of countries it offers for comparison, so a new bill does not
+  rewrite a 1-2 MB constitution page and an edited constitution does not
+  rebuild every country.
+- Pages are regenerated in place instead of being invalidated and then warmed.
+  Next.js applies `revalidatePath()` only after a route handler returns, so the
+  job's own requests were answered with the old copies and each invalidated
+  page was then rebuilt by its next visitor, which the rule forbids. A page
+  that fails, or that a full rebuild (about 1,220 pages) does not reach inside
+  one run, now keeps its cached copy and is rebuilt the next night.
+
 ### APR-D180 — Fact source panels load their detail when opened
 
 **Decision:** A reconciled value on a country page ships only a compact source

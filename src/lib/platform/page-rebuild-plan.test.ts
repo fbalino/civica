@@ -4,164 +4,210 @@ import test from "node:test";
 import {
   PAGE_FINGERPRINT_VERSION,
   SITE_PAGE_KEY,
+  allCountryPagePaths,
   countryPageKey,
-  countryPagePaths,
   fingerprintsToStore,
   isCountryPagePath,
   planPageRebuild,
   type CurrentFingerprints,
+  type PageRebuildForce,
   type PageRebuildPlan,
   type StoredFingerprint,
 } from "./page-rebuild-plan";
 
 const JAPAN = "00000000-0000-4000-8000-000000000001";
 const FRANCE = "00000000-0000-4000-8000-000000000002";
+const PUBLISHED = new Set(["japan", "france"].flatMap(allCountryPagePaths));
 
 function current(
-  overrides: Partial<CurrentFingerprints> & {
-    japan?: string;
-    france?: string;
+  change: {
+    sharedProfile?: string;
+    sharedConstitution?: string;
+    franceProfile?: string;
+    franceConstitution?: string;
   } = {},
 ): CurrentFingerprints {
   return {
-    global: overrides.global ?? "g1",
-    countries: overrides.countries ?? [
-      { jurisdictionId: JAPAN, slug: "japan", fingerprint: overrides.japan ?? "j1" },
-      { jurisdictionId: FRANCE, slug: "france", fingerprint: overrides.france ?? "f1" },
+    shared: {
+      profile: change.sharedProfile ?? "g1",
+      constitution: change.sharedConstitution ?? "i1",
+    },
+    countries: [
+      { jurisdictionId: JAPAN, slug: "japan", profile: "j1", constitution: "jc1" },
+      {
+        jurisdictionId: FRANCE,
+        slug: "france",
+        profile: change.franceProfile ?? "f1",
+        constitution: change.franceConstitution ?? "fc1",
+      },
     ],
   };
 }
 
-/** The stored state after a fully successful rebuild of `state`. */
-function storedAfter(state: CurrentFingerprints): Map<string, StoredFingerprint> {
-  const plan = planPageRebuild(state, new Map(), { kind: "all" });
-  return new Map(
-    plan.countries.map((row) => [
-      row.pageKey,
-      { fingerprint: row.fingerprint, fingerprintVersion: PAGE_FINGERPRINT_VERSION },
-    ]),
+/** Stored rows after a run in which only `unrefreshed` was not rebuilt. */
+function store(
+  plan: PageRebuildPlan,
+  before: ReadonlyMap<string, StoredFingerprint> = new Map(),
+  unrefreshed: readonly string[] = [],
+): Map<string, StoredFingerprint> {
+  const after = new Map(before);
+  for (const { pageKey, fingerprint } of fingerprintsToStore(
+    plan,
+    new Set(unrefreshed),
+  )) {
+    after.set(pageKey, { fingerprint, fingerprintVersion: PAGE_FINGERPRINT_VERSION });
+  }
+  return after;
+}
+
+const REBUILT = store(planPageRebuild(current(), new Map(), PUBLISHED));
+
+function rebuilds(
+  state: CurrentFingerprints,
+  stored: ReadonlyMap<string, StoredFingerprint> = REBUILT,
+  force?: PageRebuildForce,
+): string[] {
+  return planPageRebuild(state, stored, PUBLISHED, force).groups.map(
+    ({ slug, group, reason }) => `${slug} ${group} ${reason}`,
   );
 }
 
 test("unchanged content rebuilds no country but still rebuilds the non-country pages", () => {
-  const plan = planPageRebuild(current(), storedAfter(current()));
-  assert.deepEqual(plan.countries, []);
-  assert.equal(plan.unchangedCountries, 2);
-  assert.deepEqual(plan.site, { pageKey: SITE_PAGE_KEY, reason: "nightly" });
+  assert.deepEqual(rebuilds(current()), []);
+  assert.deepEqual(planPageRebuild(current(), REBUILT, PUBLISHED).site, {
+    pageKey: SITE_PAGE_KEY,
+    reason: "nightly",
+  });
 });
 
-test("one changed country rebuilds only that country and the non-country pages", () => {
-  const plan = planPageRebuild(current({ france: "f2" }), storedAfter(current()));
+test("a new bill rebuilds that country's profile but not its Explorer page", () => {
+  const plan = planPageRebuild(current({ franceProfile: "f2" }), REBUILT, PUBLISHED);
   assert.deepEqual(
-    plan.countries.map(({ slug, reason }) => [slug, reason]),
-    [["france", "changed"]],
+    plan.groups.map(({ paths }) => paths),
+    [
+      [
+        "/country/france",
+        "/country/france/civica-data",
+        "/country/france/constitution",
+        "/governance-evidence/france",
+      ],
+    ],
   );
-  assert.equal(plan.unchangedCountries, 1);
-  assert.equal(plan.site?.reason, "nightly");
 });
 
-test("a global change rebuilds every country and the non-country pages", () => {
-  const plan = planPageRebuild(current({ global: "g2" }), storedAfter(current()));
-  assert.deepEqual(plan.countries.map(({ slug }) => slug), ["france", "japan"]);
-  assert.equal(plan.site?.reason, "nightly");
+test("a shared change rebuilds only the kind of page that reads it", () => {
+  assert.deepEqual(rebuilds(current({ sharedProfile: "g2" })), [
+    "france profile changed",
+    "japan profile changed",
+  ]);
+  assert.deepEqual(rebuilds(current({ sharedConstitution: "i2" })), [
+    "france constitution changed",
+    "japan constitution changed",
+  ]);
 });
 
 test("the first run and a new dependency map rebuild everything", () => {
-  const first = planPageRebuild(current(), new Map());
-  assert.deepEqual(first.countries.map(({ reason }) => reason), ["new", "new"]);
-  assert.equal(first.site?.reason, "nightly");
-
+  const everything = [
+    "france profile new",
+    "japan profile new",
+    "france constitution new",
+    "japan constitution new",
+  ];
+  assert.deepEqual(rebuilds(current(), new Map()), everything);
   const oldVersion = new Map(
-    [...storedAfter(current())].map(([key, row]) => [
+    [...REBUILT].map(([key, row]) => [
       key,
       { ...row, fingerprintVersion: "page-fingerprint/v0" },
     ]),
   );
-  const upgraded = planPageRebuild(current(), oldVersion);
-  assert.equal(upgraded.countries.length, 2);
-  assert.notEqual(upgraded.site, null);
+  assert.deepEqual(rebuilds(current(), oldVersion), everything);
 });
 
 test("forcing one country rebuilds it even when unchanged; unknown slugs are reported", () => {
-  const plan = planPageRebuild(current(), storedAfter(current()), {
-    kind: "countries",
-    slugs: ["japan", "atlantis"],
-  });
-  assert.deepEqual(
-    plan.countries.map(({ slug, reason }) => [slug, reason]),
-    [["japan", "forced"]],
-  );
+  const force = { kind: "countries", slugs: ["japan", "atlantis"] } as const;
+  assert.deepEqual(rebuilds(current(), REBUILT, force), [
+    "japan profile forced",
+    "japan constitution forced",
+  ]);
+  // Another country's pending change is left for the nightly run.
+  assert.deepEqual(rebuilds(current({ franceProfile: "f2" }), REBUILT, force), [
+    "japan profile forced",
+    "japan constitution forced",
+  ]);
+  const plan = planPageRebuild(current(), REBUILT, PUBLISHED, force);
   assert.equal(plan.site, null);
   assert.deepEqual(plan.unknownSlugs, ["atlantis"]);
 });
 
 test("forcing all rebuilds every group", () => {
-  const plan = planPageRebuild(current(), storedAfter(current()), { kind: "all" });
-  assert.equal(plan.countries.length, 2);
+  const plan = planPageRebuild(current(), REBUILT, PUBLISHED, { kind: "all" });
+  assert.equal(plan.groups.length, 4);
   assert.equal(plan.site?.reason, "forced");
 });
 
-function groups(plan: PageRebuildPlan): Map<string, string[]> {
-  const map = new Map<string, string[]>();
-  for (const row of plan.countries) map.set(row.pageKey, countryPagePaths(row.slug));
-  if (plan.site) map.set(plan.site.pageKey, ["/", "/rankings"]);
-  return map;
-}
+test("only the group that was not rebuilt is retried on the next run", () => {
+  const changed = current({ franceProfile: "f2", franceConstitution: "fc2" });
+  const plan = planPageRebuild(changed, REBUILT, PUBLISHED);
 
-test("a fingerprint is stored only for countries whose pages all refreshed", () => {
-  const plan = planPageRebuild(current({ global: "g2" }), storedAfter(current()));
-  const stored = fingerprintsToStore(
-    plan,
-    groups(plan),
-    new Set(["/country/france/constitution"]),
-  );
-  assert.deepEqual(
-    stored.map(({ pageKey }) => pageKey).sort(),
-    [countryPageKey("japan")],
-  );
+  const explorerFailed = store(plan, REBUILT, ["/constitution/france"]);
+  assert.deepEqual(rebuilds(changed, explorerFailed), ["france constitution changed"]);
 
-  // The failed country is retried on the next run; the others are not.
-  const next = new Map(storedAfter(current()));
-  for (const row of stored) {
-    next.set(row.pageKey, {
-      fingerprint: row.fingerprint,
-      fingerprintVersion: PAGE_FINGERPRINT_VERSION,
-    });
-  }
-  const retry = planPageRebuild(current({ global: "g2" }), next);
-  assert.deepEqual(retry.countries.map(({ slug }) => slug), ["france"]);
-  assert.equal(retry.site?.reason, "nightly");
+  const profileFailed = store(plan, REBUILT, ["/country/france/civica-data"]);
+  assert.deepEqual(rebuilds(changed, profileFailed), ["france profile changed"]);
+
+  assert.deepEqual(rebuilds(changed, store(plan, REBUILT)), []);
 });
 
-test("a failed warm-up stores nothing", () => {
-  const plan = planPageRebuild(current({ japan: "j2" }), storedAfter(current()));
-  const all = new Set([...groups(plan).values()].flat());
-  assert.deepEqual(fingerprintsToStore(plan, groups(plan), all), []);
+test("a run that rebuilt nothing stores nothing", () => {
+  const plan = planPageRebuild(current({ franceProfile: "f2" }), REBUILT, PUBLISHED);
+  const every = new Set(plan.groups.flatMap(({ paths }) => paths));
+  assert.deepEqual(fingerprintsToStore(plan, every), []);
 });
 
-test("a group with no warm targets is never stored", () => {
-  const plan = planPageRebuild(current({ japan: "j2" }), storedAfter(current()));
-  assert.deepEqual(fingerprintsToStore(plan, new Map(), new Set()), []);
-});
-
-test("country tab paths are recognized; country methodology is not", () => {
-  assert.deepEqual(countryPagePaths("japan"), [
-    "/country/japan",
-    "/country/japan/civica-data",
-    "/country/japan/constitution",
-    "/governance-evidence/japan",
-    "/constitution/japan",
+test("stored values satisfy the table's 64-character hexadecimal CHECK", () => {
+  const partial = store(planPageRebuild(current(), new Map(), PUBLISHED), new Map(), [
+    "/constitution/france",
   ]);
-  for (const path of countryPagePaths("japan")) {
+  for (const { fingerprint } of [...REBUILT.values(), ...partial.values()]) {
+    assert.match(fingerprint, /^[a-f0-9]{64}$/);
+  }
+  assert.ok(partial.has(countryPageKey("france")));
+});
+
+test("a page the sitemap does not list is not requested", () => {
+  const published = new Set(PUBLISHED);
+  published.delete("/constitution/france");
+  published.delete("/governance-evidence/france");
+  const plan = planPageRebuild(current(), new Map(), published);
+  const paths = plan.groups.flatMap((group) => group.paths);
+  assert.ok(!paths.includes("/constitution/france"));
+  assert.ok(!paths.includes("/governance-evidence/france"));
+  assert.ok(paths.includes("/constitution/japan"));
+});
+
+test("an Explorer page whose constitution was removed is rebuilt once", () => {
+  const published = new Set(PUBLISHED);
+  published.delete("/constitution/france");
+  const removed = current({ franceConstitution: "" });
+  const plan = planPageRebuild(removed, REBUILT, published);
+  assert.deepEqual(plan.groups.map(({ paths }) => paths), [["/constitution/france"]]);
+  assert.deepEqual(
+    planPageRebuild(removed, store(plan, REBUILT), published).groups,
+    [],
+  );
+});
+
+test("country page paths are recognized; other pages under the same roots are not", () => {
+  for (const path of allCountryPagePaths("japan")) {
     assert.equal(isCountryPagePath(path), true, path);
   }
   for (const path of [
+    "/country",
+    "/country/methodology/reconciliation",
     "/governance-evidence",
     "/constitution",
     "/constitution/search",
   ]) {
     assert.equal(isCountryPagePath(path), false, path);
   }
-  assert.equal(isCountryPagePath("/country"), false);
-  assert.equal(isCountryPagePath("/country/methodology/reconciliation"), false);
 });
