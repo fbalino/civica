@@ -657,6 +657,13 @@
   text-underline-offset: 0.2em;
 }
 
+/* Folded on a phone only: elsewhere what is inside stands open and needs no control. */
+@media (min-width: 768px) {
+  .disclosure--phone > summary {
+    display: none;
+  }
+}
+
 .disclosure--line .disclosure__meta {
   margin-inline-start: var(--s-2);
 }

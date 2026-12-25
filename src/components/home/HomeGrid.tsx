@@ -12,6 +12,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { LinkRows } from "@/components/editorial/LinkRows";
 import { Notice } from "@/components/editorial/Notice";
+import { PhoneFold } from "@/components/editorial/PhoneFold";
 import { PageSection } from "@/components/editorial/PageSection";
 import { SourceComparison } from "@/components/sources/SourceComparison";
 import { SourceMark } from "@/components/sources/SourceMark";
@@ -296,17 +297,21 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
         </section>
         <section aria-labelledby="home-arrivals">
           <h2 id="home-arrivals">New in office</h2>
-          <Arrivals people={data.newInOffice.slice(0, FIRST_ARRIVALS)} />
-          {data.newInOffice.length > FIRST_ARRIVALS ? (
-            <Disclosure look="line" summary={`${data.newInOffice.length - FIRST_ARRIVALS} more since ${formatChartDate(String(data.newInOffice.at(-1)!.start).slice(0, 7))}`}>
-              <Arrivals people={data.newInOffice.slice(FIRST_ARRIVALS)} />
-            </Disclosure>
+          {data.newInOffice.length > 0 ? (
+            <PhoneFold summary={`The ${data.newInOffice.length} latest arrivals`}>
+              <Arrivals people={data.newInOffice.slice(0, FIRST_ARRIVALS)} />
+              {data.newInOffice.length > FIRST_ARRIVALS ? (
+                <Disclosure look="line" summary={`${data.newInOffice.length - FIRST_ARRIVALS} more`}>
+                  <Arrivals people={data.newInOffice.slice(FIRST_ARRIVALS)} />
+                </Disclosure>
+              ) : null}
+              <div className="home-source">
+                <SourceLine notes={arrived} />
+                <p>{classYear}</p>
+              </div>
+            </PhoneFold>
           ) : null}
-          <div className="home-source">
-            <SourceLine notes={arrived} />
-            <p>{classYear}</p>
-            <p><Link href="/leaders">All world leaders</Link></p>
-          </div>
+          <div className="home-source"><p><Link href="/leaders">All world leaders</Link></p></div>
         </section>
       </div>
 

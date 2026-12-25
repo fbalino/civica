@@ -217,6 +217,10 @@
      "purpose": "Something a reader may want, folded until asked for."
     },
     {
+     "name": "PhoneFold",
+     "purpose": "A list that stands open on a wide page and is folded on a phone."
+    },
+    {
      "name": "CiteAccordion",
      "purpose": "The citation of this page in four formats."
     },
@@ -2535,6 +2539,20 @@
     }
    ],
    "figure": true
+  },
+  "PhoneFold": {
+   "props": [
+    {
+     "name": "summary",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
   },
   "PlaceBar": {
    "props": [

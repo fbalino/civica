@@ -1,6 +1,6 @@
 import type { CalculationNote, PublisherNote, SourceNote, SourceNoteList } from "@/lib/provenance/source-notes";
 import type { SourcePresentationState, SourceRightsDisclosure } from "@/lib/data/sources";
-import { SourceNotesFold } from "./SourceNotesFold";
+import { PhoneFold } from "@/components/editorial/PhoneFold";
 import "./sources.css";
 
 /** The notes a figure or a section uses, in one line beneath it. */
@@ -49,7 +49,7 @@ export function SourceNotes({ notes: { publishers, calculations }, headingLevel 
       ) : null}
     </div>
   );
-  return fold ? <SourceNotesFold>{list}</SourceNotesFold> : list;
+  return fold ? <PhoneFold summary="Every source and calculation on this page">{list}</PhoneFold> : list;
 }
 
 /** The terms in a reader's words. The rights record behind them is on /licensing. */
