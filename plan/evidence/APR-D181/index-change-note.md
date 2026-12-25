@@ -63,14 +63,27 @@ field.
   header are set with the components and charts of the new design system.
 - The Governance Evidence dashboard shows every state on each publisher's own
   scale, and each country has its own page. The retired embed links there.
-- The Civica Data tab places a country among all states, measure by measure. It
-  prints no rank and marks the medians as Civica's. Its Government headline and
-  its list of leaders read the two top posts by the rule of the country page.
-  Both also get the day of the cabinet roster, so an older roster does not list
-  someone in a post they left for one of the two highest. The memberships
-  section links to the Factbook's longer list in the Almanac.
+- The Civica Data tab has one subject: how a country compares with all others,
+  and what Civica holds on it. It places the country among all states, measure
+  by measure, with the publisher's own range as a band. It prints no rank and
+  marks the medians as Civica's.
+  - Four of its five governance lines read the frozen evidence release. The
+    fifth is Freedom House's own score from 0 to 100 for the same year, which
+    that release does not hold; it comes from the indicator history. The Human
+    Development Index beside the Conditions figures comes from there too, for
+    the newest year that is as good as complete.
+  - The full evidence table and the two rows of the older frozen Index release
+    stand in a fold. The figures in them are the same.
+  - Government, legislature, leaders, and the series over the years are no
+    longer repeated there. They are on the country's first page, and their old
+    addresses lead to it.
+  - The memberships section links to the Factbook's longer list in the Almanac.
+- `GovernanceEvidenceTable.tsx` and `ScoresAndRankings.tsx` can show a numbered
+  note that leads to the page's list of sources in place of the source dot. The
+  Civica Data tab uses it. Values, editions, and rights are the same.
 - `FactbookHeaderStrip.tsx` prints, beside GDP, the year of the figure and
-  whose dollars it counts.
+  whose dollars it counts. The units of area and life expectancy belong to the
+  figure, so the mark for several sources stands after both.
 - On the comparison page and on a country's evidence page, a link to a country
   loads its target when a reader points at it, not when it comes into view.
 - `methodology/page.tsx` and the Civica Data tab carry a comment that states the
@@ -87,6 +100,18 @@ field.
 
 ## Outside the inventory, but felt by protected files
 
+- **Freedom House's two ratings, added** (`src/lib/governance-evidence/measures.ts`
+  and the chart kit): the Governance Evidence charts and the comparison page
+  draw this sum from 14 to 2, so that further right, or higher, is freer, as on
+  the measures beside it. No number is converted.
+  The sum now carries "Civica calculation" beside the publisher's name. The
+  small evidence table still names it without that mark, which is a registered
+  exception (F1).
+- **Publisher attribution** (`publisher-attribution-registry.ts`): the entries
+  follow the sections that moved or were removed, and the entry for the
+  Governance Evidence figures says what the new mark covers.
+- **Page rebuild** (`src/lib/platform/page-fingerprints.ts`): a change in the two
+  live measures of any state rebuilds the country pages, which draw every state.
 - **Database connection** (`src/lib/db/serverless.ts`, `src/lib/db/index.ts`):
   one server process sends at most four requests at a time and repeats a request
   only when the database refused it before running anything. The Index readers
