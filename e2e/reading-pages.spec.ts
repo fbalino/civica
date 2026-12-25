@@ -109,3 +109,34 @@ test("a dispute says which figure Civica shows, how it stands, and prints no cod
   await expect(page.getByText("Loading audit history")).toHaveCount(0);
   expect(await rows.first().innerText()).not.toMatch(/[a-z]_[a-z]/);
 });
+
+test("every backtest case is titled by a peak its own table prints, on a day that is judged", async ({ page }) => {
+  await page.goto("/civica-index/methodology/pulse/backtest", { waitUntil: "networkidle" });
+  const cases = await page.evaluate(() =>
+    [...document.querySelectorAll("details.disclosure")].flatMap((part) => {
+      const title = part.querySelector(".chart-figure__title")?.textContent;
+      const table = [...part.querySelectorAll("table")].at(-1);
+      return title && table ? [{ title, rows: [...table.tBodies[0].rows].map((row) => [...row.cells].map((cell) => cell.textContent!.trim())) }] : [];
+    }),
+  );
+  const number = (text: string) => Number(text.replace("−", "-"));
+  let compared = 0;
+  for (const { title, rows } of cases) {
+    const [, name, value, day] = /^(.+) moved furthest on the days judged, to ([+−]?[\d.]+) on day ([+−]?\d+)$/.exec(title) ?? [];
+    if (!name) {
+      expect(title).toMatch(/each to [+−][\d.]+$|^No dimension moved on the days judged$/);
+      continue;
+    }
+    expect(number(day), title).toBeGreaterThanOrEqual(-30);
+    expect(number(day), title).toBeLessThanOrEqual(90);
+    // Nothing in the table went further, and where the table has the dimension it has the same peak.
+    for (const [dimension, , peak, peakDay] of rows) {
+      expect(Math.abs(number(peak)), title).toBeLessThanOrEqual(Math.abs(number(value)) + 0.05);
+      if (dimension !== name) continue;
+      compared += 1;
+      expect(Math.abs(number(peak) - number(value)), title).toBeLessThanOrEqual(0.05);
+      expect(number(peakDay), title).toBe(number(day));
+    }
+  }
+  if (cases.length > 0) expect(compared).toBeGreaterThan(0);
+});

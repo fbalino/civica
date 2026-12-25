@@ -323,7 +323,8 @@ function DisputeGroupCard({
   const pair = pairToShow(members);
   const { fact, a, b } = words[pair.id];
   const facts = [
-    limitWords(pair),
+    // The list is ordered by the widest gap of each fact, so that is the one its row states.
+    members.length > 1 && limitWords(factGroup.lead) ? `${limitWords(factGroup.lead)}, at the widest` : limitWords(pair),
     members.length > 1 ? `${members.length} pairs of sources` : null,
     factGroup.hasReviewerNotes ? "Reviewer’s note" : null,
   ].filter(Boolean);
