@@ -49,7 +49,7 @@ test("frontmatter fallback: coverImage becomes an absolute URL with its alt", ()
   });
 });
 
-test("no resolvable cover: returns null (page uses the generated HemicycleCover)", () => {
+test("no resolvable cover: returns null (the page has no picture)", () => {
   const social = resolveBlogSocialImage(
     fixturePost({ coverImage: null, content: "Body with no image placeholder." }),
   );
