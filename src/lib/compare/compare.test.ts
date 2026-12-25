@@ -3,10 +3,11 @@ import test from "node:test";
 
 import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
 import { chamberFinding, seatChambers } from "./chambers";
+import { contestOf, latestContests } from "./contests";
 import { comparePath, formsSentence, partnersFor, SUGGESTED_COMPARISONS, type ComparedPlace } from "./compared";
 import { COMPARE_MAX_COUNTRIES, COMPARE_MIN_COUNTRIES } from "./load-comparison";
-import { comparedMeasures, evidenceFinding, measuresApart, type CountryEvidence } from "./evidence";
-import { historyFinding, historyPanels, historyRecords, historyYears, type CountryHistory } from "./history";
+import { comparedMeasures, evidenceFinding, evidenceGaps, gapSentences, measuresApart, type CountryEvidence } from "./evidence";
+import { comparedSeries, historyFinding, historyPanels, historyRecords, historyYears, type CountryHistory } from "./history";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 
 const place = (slug: string, name: string, color: string): ComparedPlace => ({ id: slug, slug, name, iso2: null, iso3: null, color });
@@ -37,7 +38,8 @@ test("a country is never suggested to itself, and its own pair comes first", () 
   assert.equal(comparePath([]), "/compare");
 });
 
-const chamber = (id: string, total: number, parties: [string, number][], withheldReason: string | null = null): LegislatureChamber => ({
+const IPU = { id: "ipu_parline", url: null, retrievedAt: null };
+const chamber = (id: string, total: number, parties: [string, number][], withheldReason: string | null = null, source: LegislatureChamber["source"] = IPU): LegislatureChamber => ({
   id,
   slot: "lower",
   name: id,
@@ -45,7 +47,7 @@ const chamber = (id: string, total: number, parties: [string, number][], withhel
   parties: parties.map(([name, seats]) => ({ id: `${id}-${name}`, name, seats, color: "#ff0000" })),
   withheldReason,
   governingPartyIds: [],
-  source: null,
+  source,
 });
 const finding = (one: LegislatureChamber) => chamberFinding(seatChambers([one]).get(one.id)!);
 
@@ -66,8 +68,25 @@ test("who leads a chamber is said only as far as the record goes", () => {
   assert.equal(finding(chamber("h", 10, [["Front", 4], ["National", 4], ["Rest", 2]])), "Front and National hold as many seats");
   // Half of the seats carry no party: nobody can be called short of anything.
   assert.equal(finding(chamber("h", 248, [["LDP", 39], ["CDP", 22]])), "Parties are on record for 61 of 248 seats");
-  assert.equal(finding(chamber("h", 80, [])), "Its parties are not on record");
-  assert.equal(finding(chamber("h", 80, [["Front", 40]], "Past and present members are listed together.")), "Its parties are not shown");
+  assert.equal(finding(chamber("h", 80, [])), "80 seats");
+  assert.equal(finding(chamber("h", 80, [["Front", 40]], "Past and present members are listed together.")), "80 seats");
+});
+
+test("delegations, appointees and leftovers are never called a party that leads or wins", () => {
+  // Rows without a source hold more than parties, and nothing stored tells which.
+  assert.equal(finding(chamber("council", 69, [["CDU/CSU-led states", 32], ["SPD-led states", 37]], null, null)), "SPD-led states: 37 of 69 seats");
+  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]], null, null)), "Appointed Members: 150 of 151 seats");
+  // A source's own leftover is the largest row, and still nobody's.
+  assert.equal(finding(chamber("h", 329, [["Others", 99], ["Front", 46], ["Law", 184]])), "Law holds a majority");
+  assert.equal(finding(chamber("h", 329, [["Others", 200], ["Front", 80], ["Law", 49]])), "Front leads, 85 short of a majority");
+  const [others] = seatChambers([chamber("h", 10, [["Independents", 6], ["Front", 4]])]).get("h")!.parties;
+  assert.deepEqual([others.remainder, others.color], [true, undefined]);
+});
+
+test("a party's own abbreviation is kept for the names around an arc", () => {
+  const short = ([name]: [string, number]) => seatChambers([chamber("h", 9, [[name, 5]])]).get("h")!.parties[0].short;
+  assert.equal(short(["Christian Democratic Union (CDU)", 5]), "CDU");
+  assert.equal(short(["Ensemble (presidential majority)", 5]), undefined);
 });
 
 const interval = (low: number, high: number) => ({ id: "x", label: "x", value: (low + high) / 2, interval: { low, high } });
@@ -84,20 +103,27 @@ test("a country a publisher leaves out keeps its row and the reason", () => {
   const row = { sourceId: "vdem", indicatorId: "v2x_libdem", value: 0.8, uncertaintyLower: 0.7, uncertaintyUpper: 0.9, missingReason: null, lastSyncAt: null };
   const evidence = [
     { country: arvenia, year: 2024, rows: [row] },
-    { country: brask, year: 2024, rows: [{ ...row, value: null, uncertaintyLower: null, uncertaintyUpper: null, missingReason: "source_no_observation_for_jurisdiction_period" }] },
+    { country: brask, year: 2024, rows: [{ ...row, value: null, uncertaintyLower: null, uncertaintyUpper: null, missingReason: "source_no_observation_for_jurisdiction_period" }, { ...row, sourceId: "worldbank_wgi", indicatorId: "rl.est" }] },
   ] as unknown as CountryEvidence[];
   const [democracy] = comparedMeasures([arvenia, brask], evidence);
-  assert.deepEqual(democracy.estimates.map(({ label, value, absence, color }) => [label, value, absence, color]), [
-    ["Arvenia", 0.8, undefined, "var(--series-1)"],
-    ["Brask", null, "V-Dem publishes no figure for 2024", "var(--series-2)"],
+  assert.deepEqual(democracy.estimates.map(({ label, value, absence, color, href }) => [label, value, absence, color, href]), [
+    ["Arvenia", 0.8, undefined, "var(--series-1)", "/governance-evidence/arvenia"],
+    ["Brask", null, "V-Dem publishes no figure for 2024", "var(--series-2)", "/governance-evidence/brask"],
   ]);
   assert.equal(evidenceFinding([arvenia, brask], [democracy]), "Five measures, each on its publisher’s own scale");
   assert.deepEqual(comparedMeasures([arvenia, brask], [null, null]), []);
+
+  // Outside the edition is not the same as unpublished: it is said once, and there is no page to link to.
+  const beyond = [arvenia, place("tamm", "Tamm", "var(--series-3)")];
+  assert.deepEqual(comparedMeasures(beyond, [evidence[0], null]).map(({ estimates }) => estimates.map(({ label }) => label)), Array.from({ length: 5 }, () => ["Arvenia"]));
+  assert.deepEqual(gapSentences(evidenceGaps(beyond, [evidence[0], null])), ["This evidence edition covers sovereign states only, so Tamm is not in it."]);
+  const empty = { ...evidence[1], rows: evidence[1]!.rows.slice(0, 1) } as CountryEvidence;
+  assert.deepEqual(gapSentences(evidenceGaps([arvenia, brask], [evidence[0], empty])), ["None of the four publishers has a figure for Brask in this edition."]);
 });
 
 const history = (own: ComparedPlace, points: [number, number][]): CountryHistory => ({
   place: own,
-  series: [{ sourceId: "vdem", indicator: "v2x_libdem", points: points.map(([year, value]) => ({ year, value })), lineage: [{ upstreamRelease: "V-Dem v15" }] }] as unknown as CountryHistory["series"],
+  series: [{ sourceId: "vdem", indicator: "v2x_libdem", points: points.map(([year, value]) => ({ year, value })), releases: ["V-Dem v15"] }],
 });
 
 test("history keeps the publisher's own numbers and scale", () => {
@@ -108,8 +134,15 @@ test("history keeps the publisher's own numbers and scale", () => {
   assert.deepEqual(panels[0].values.arvenia[0], { year: 1975, value: 0.04 });
   assert.deepEqual(historyYears(panels, "25"), [2000, 2025]);
   assert.deepEqual(historyYears(panels, "all"), [1975, 2025]);
-  assert.deepEqual(historyFinding(countries, panels, [1975, 2025]), { change: true, title: "Arvenia moved most on liberal democracy: +0.750 since 1975" });
-  assert.deepEqual(historyFinding(countries, panels, [2000, 2025]), { change: true, title: "Arvenia moved most on liberal democracy: +0.090 since 2000" });
+  // Brask has no value before 2000, so Arvenia's rise from 1975 is not weighed against it.
+  const shared = { change: true, title: "Arvenia moved most on liberal democracy: +0.090 from 2000 to 2025" };
+  assert.deepEqual(historyFinding(countries, panels, [1975, 2025]), shared);
+  assert.deepEqual(historyFinding(countries, panels, [2000, 2025]), shared);
+  // Two that moved as far as each other, and years too few to say.
+  const level = [history(arvenia, [[2000, 0.5], [2025, 0.6]]), history(brask, [[2000, 0.6], [2025, 0.5]])];
+  assert.equal(historyFinding(level, historyPanels(level), [1975, 2025]).change, false);
+  const brief = [history(arvenia, [[2000, 0.5], [2002, 0.6]]), history(brask, [[2000, 0.6], [2002, 0.9]])];
+  assert.equal(historyFinding(brief, historyPanels(brief), [1975, 2025]).change, false);
   // With one country there is nobody to have moved more than.
   assert.deepEqual(historyFinding(countries.slice(0, 1), panels, [1975, 2025]), { change: false, title: "Liberal democracy, year by year" });
 });
@@ -121,4 +154,23 @@ test("a country without a series is listed as having none", () => {
     ["Brask", [], 0, []],
   ]);
   assert.equal(historyYears([], "50"), null);
+});
+
+test("an internal note never travels to the browser with a series", () => {
+  const stored = [{ sourceId: "vdem", indicator: "v2x_libdem", dimension: "d", points: [], availability: [], lineage: [{ upstreamRelease: "vdem historical series retained before DAT-033", artifactHash: "x" }] }];
+  assert.deepEqual(comparedSeries(stored as never), [{ sourceId: "vdem", indicator: "v2x_libdem", points: [], releases: ["Publisher release not recorded"] }]);
+});
+
+const vote = (id: string, electionDate: string, electionType: string, bodyId: string | null, results = 1, temporalClass = "historical") =>
+  ({ election: { id, electionDate, electionType, bodyId }, audit: { temporalClass }, results: Array.from({ length: results }) }) as unknown as Parameters<typeof latestContests>[0][number];
+
+test("votes stand beside each other by what they filled, never by which came last", () => {
+  const chambers = [{ id: "house", chamberType: "lower" }, { id: "senate", chamberType: "upper" }];
+  const latest = latestContests(
+    [vote("old", "2019-10-27", "legislative", "house"), vote("house", "2024-10-27", "legislative", "house"), vote("senate", "2024-10-27", "legislative", "senate"), vote("bare", "2025-01-01", "legislative", "senate", 0), vote("lost", "2023-01-01", "legislative", "gone"), vote("runoff", "2024-11-24", "Presidential", null)],
+    chambers,
+  );
+  assert.deepEqual(Object.fromEntries(Object.entries(latest).map(([kind, row]) => [kind, row!.election.id])), { lower: "house", upper: "senate", other: "lost", presidency: "runoff" });
+  // One chamber, whatever the source calls it, is compared with the lower houses.
+  assert.equal(contestOf(vote("x", "2024-01-01", "legislative", "only"), [{ id: "only", chamberType: "unicameral" }]), "lower");
 });

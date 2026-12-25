@@ -217,7 +217,7 @@ test("publisher figures lead each card and no stored unit code is printed", () =
     assert.doesNotMatch(markup, /index_|percent_|\bpercent\b/);
   }
   // The unit stands in the heading, read from the stored figure.
-  assert.match(explorer, />on a 1 to 5 scale, lower is more peaceful</);
+  assert.match(explorer, />on a 1 to 5 scale, lower is more peaceful(, 2023)?</);
   assert.match(explorer, />1\.34</);
 });
 

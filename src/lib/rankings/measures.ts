@@ -20,7 +20,7 @@ export interface RankingMeasure {
   format: ValueFormat;
   /** Set before the number: "$". */
   prefix?: string;
-  /** Set after it in a sentence: " km²". */
+  /** Set after it in a sentence, on the same line: " km²". */
   suffix?: string;
   /** Where the bars and the axis end. Left out, at the largest value. */
   full?: number;
@@ -32,7 +32,7 @@ export const RANKING_MEASURES: readonly RankingMeasure[] = [
   { id: "population", label: "Population", unit: "people", axis: "People", about: "Everyone who lives in the country.", format: { compact: true, maxDigits: 1 }, powers: true },
   { id: "gdp_ppp", label: "GDP", unit: "US dollars, PPP", axis: "US dollars at purchasing power parity", about: "The value of everything a country produces in a year, in dollars that buy the same amount everywhere.", format: { compact: true, maxDigits: 1 }, prefix: "$", powers: true },
   { id: "gdp_per_capita_ppp", label: "GDP per person", unit: "US dollars, PPP", axis: "US dollars per person at purchasing power parity", about: "The same value shared out over the population. It is an average, not what a person earns.", format: { digits: 0 }, prefix: "$", powers: true },
-  { id: "total_area", label: "Area", unit: "km²", axis: "Square kilometers", about: "Land and inland water together.", format: { maxDigits: 0 }, suffix: " km²", powers: true },
+  { id: "total_area", label: "Area", unit: "km²", axis: "Square kilometers", about: "Land and inland water together.", format: { maxDigits: 0 }, suffix: "\u00a0km²", powers: true },
   { id: "hdi_score", label: "Human development", unit: "index, 0 to 1", axis: "Human Development Index, 0 to 1", about: "The United Nations combines life expectancy, schooling, and income per person into one number.", format: { digits: 3 }, full: 1 },
   { id: "life_expectancy", label: "Life expectancy", unit: "years", axis: "Years at birth", about: "How long someone born now would live if death rates stayed as they are.", format: { digits: 1 } },
   { id: "literacy_rate", label: "Literacy", unit: "% of adults", axis: "Adults who can read and write, %", about: "Adults who can read and write a short statement about their life. Countries set the test and the year differently.", format: { digits: 1, unit: "%" }, full: 100 },
@@ -52,8 +52,8 @@ export interface MeasuredCountry {
 export const measured = (rows: readonly RankingCountryRow[], id: string): MeasuredCountry[] =>
   rows.flatMap(({ slug, name, metrics }) => (metrics[id] ? [{ key: slug, name, value: metrics[id].value }] : []));
 
-/** A figure as the table prints it: "$14.2T". */
-export const printed = ({ prefix = "", format }: RankingMeasure, value: number) => `${prefix}${formatChartValue(value, format)}`;
+/** A figure as the table prints it: "$14.2T". Sources round amounts to whole units, so a stored zero is less than one. */
+export const printed = ({ prefix = "", format, powers }: RankingMeasure, value: number) => (powers && value <= 0 ? `under ${prefix}1` : `${prefix}${formatChartValue(value, format)}`);
 
 const WORDS = [
   { from: 1e12, word: "trillion" },
@@ -66,13 +66,22 @@ export function inWords(measure: RankingMeasure, value: number): string {
   if (!measure.powers) return printed(measure, value);
   const size = WORDS.find(({ from }) => value >= from);
   const { prefix = "", suffix = "" } = measure;
+  if (value <= 0) return `under ${prefix}1${suffix}`;
   return size ? `${prefix}${formatChartValue(value / size.from, { maxDigits: 1 })} ${size.word}${suffix}` : `${prefix}${formatChartValue(value, { maxDigits: 0 })}${suffix}`;
+}
+
+/** Where a country stands: "131st of 194 from the largest". Equal figures share a place. */
+export function placeOf(countries: readonly MeasuredCountry[], key: string): { place: number; of: number; value: number } | null {
+  const own = countries.find((country) => country.key === key);
+  return own ? { place: countries.filter(({ value }) => value > own.value).length + 1, of: countries.length, value: own.value } : null;
 }
 
 /** "Population runs from 1,000 in Vatican City to 1.4 billion in India": the two ends, and nobody called best or worst. */
 export function rankingFinding(measure: RankingMeasure, countries: readonly MeasuredCountry[]): string {
   if (countries.length === 0) return `${measure.label}: no figures`;
-  const values = countries.map(({ value }) => value);
+  // An amount rounded down to nothing is not where the measure begins.
+  const sized = measure.powers ? countries.filter(({ value }) => value > 0) : countries;
+  const values = (sized.length > 0 ? sized : countries).map(({ value }) => value);
   const end = (value: number) => {
     const names = countries.filter((country) => country.value === value).map(({ name }) => name).sort();
     const who = names.length > 2 ? `${names[0]} and ${names.length - 1} others` : joinWords(names);

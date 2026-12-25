@@ -8,7 +8,7 @@ import {
   conditionsReleasePath,
   type ConditionsReleaseSlice,
 } from "@/lib/conditions/public-release";
-import { CONDITIONS_MEASURES } from "@/lib/conditions/reader";
+import { CONDITIONS_MEASURES, EARLIER_HDI_EDITION, isFiled, yearInWords } from "@/lib/conditions/reader";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { formatChartValue } from "@/lib/charts/format";
 import { parseDataValueStatus } from "@/lib/data/value-state";
@@ -78,7 +78,7 @@ export function CompareConditions({
                     <DataValueState status={parseDataValueStatus(component.valueStatus)} reason={component.valueStatusReason}>
                       {component.nativeValue === null ? "Not available" : formatChartValue(component.nativeValue, format)}
                     </DataValueState>
-                    {component.nativeValue === null || component.referenceYear === null ? null : <span className="compare-year">{component.referenceYear}</span>}
+                    {component.nativeValue === null || component.referenceYear === null ? null : <span className="compare-year">{yearInWords(component)}</span>}
                   </>
                 ),
               ),
@@ -90,7 +90,9 @@ export function CompareConditions({
       />
       <Note>
         Reference years can differ across countries or conditions; Civica does
-        not normalize, rank, or combine them here. All figures are from{" "}
+        not normalize, rank, or combine them here.{" "}
+        {components.some((list) => list.some((component) => component.componentId === "hdi" && component.nativeValue !== null && isFiled(component))) ? <>{EARLIER_HDI_EDITION} </> : null}
+        All figures are from{" "}
         <Link href={conditionsReleasePath(release.release.releaseId)}>one release</Link>{" "}
         with its own <Link href="/civica-conditions/methodology">codebook</Link>.
       </Note>

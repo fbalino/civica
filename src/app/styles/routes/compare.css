@@ -20,7 +20,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-6);
-    padding-bottom: var(--s-10);
+    padding-bottom: var(--s-6);
   }
 
   .compare-slot {
@@ -47,8 +47,12 @@
     line-height: var(--lead-head);
   }
 
-  .compare-slot__status {
-    margin: 0;
+  .compare-choice__status {
+    grid-column: 1 / -1;
+    min-height: 1lh;
+    margin: calc(-1 * var(--s-3)) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-14);
   }
 
   /* ── Where to begin ────────────────────────────────────────────────── */
@@ -92,8 +96,11 @@
     text-underline-offset: 0.2em;
   }
 
+  /* Flags differ in height; the names under them do not. */
   .compare-suggestions__flags {
     display: flex;
+    align-items: end;
+    min-height: var(--s-6);
     gap: var(--s-1);
     margin-bottom: var(--s-2);
   }
@@ -146,19 +153,30 @@
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
+    gap: var(--s-6);
     font-size: var(--text-14);
   }
 
-  /* The space stands at the end of a column, as in the cells of a table. */
   .compare-columns > div {
     min-width: 0;
-    padding-inline-end: var(--s-6);
   }
 
   .compare-country {
     margin-bottom: var(--s-4);
     font-size: var(--text-16);
     font-weight: var(--weight-head);
+  }
+
+  .compare-country[data-plain] {
+    padding-bottom: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-mid);
+  }
+
+  /* Findings of one line and of two leave their arcs in one row. */
+  @media (min-width: 768px) {
+    .compare-columns .chart-figure__title {
+      min-height: 2lh;
+    }
   }
 
   .compare-country > a {
@@ -197,6 +215,11 @@
     margin-inline-start: var(--s-2);
     color: var(--ink-3);
     font-size: var(--text-12);
+  }
+
+  /* A phone sets a vote across the page, so it says whose it is. */
+  .compare-event__country {
+    display: none;
   }
 
   .compare-event > b {
@@ -253,14 +276,21 @@
       gap: var(--s-5);
     }
 
+    .compare-page tr[data-row^="contest-"] {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s-4);
+    }
+
+    .compare-event__country {
+      display: block;
+      color: var(--ink-1);
+      font-weight: var(--weight-head);
+    }
+
     /* A chamber needs the width: one country after another. */
     .compare-columns {
       grid-auto-flow: row;
       gap: var(--s-10);
-    }
-
-    .compare-columns > div {
-      padding-inline-end: 0;
     }
   }
 }

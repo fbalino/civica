@@ -27,7 +27,8 @@ function chambersOf({ place, chambers }: CompareChambersProps["countries"][numbe
   return { place, single: lower !== undefined && kindOf(lower) === "unicameral", lowerChamber, upperChamber, seats };
 }
 
-const SCALE = "One dot is one seat, and a seat has the same size in every chamber on this page.";
+/** A chamber without party rows says so once, under its seats. */
+const hasRows = ({ parties, withheldReason }: ReturnType<typeof toLegislatureChamber>) => parties.length > 0 || withheldReason !== null;
 
 /** Every chamber at one seat size: the lower and single houses side by side, then the upper ones. */
 export function CompareChambers({ countries }: CompareChambersProps) {
@@ -52,18 +53,18 @@ export function CompareChambers({ countries }: CompareChambersProps) {
         title="Lower and single chambers"
         notes={
           <>
-            <p>{SCALE} The largest party stands at the left, which says nothing about its politics.</p>
-            <p>Colors are given out by size and begin anew in each country, so one color in two countries is two parties. Shares and majority lines are Civica&rsquo;s arithmetic.</p>
+            <p>One dot is one seat, and a seat has the same size in every chamber on this page. The largest party stands at the left, which says nothing about its politics.</p>
+            <p>Colors tell parties apart inside one country. Shares and majority lines are Civica&rsquo;s arithmetic.</p>
           </>
         }
       >
         <div className="compare-columns">
           {legislatures.map(({ place, single, lowerChamber, seats }) => (
             <div key={place.slug}>
-              <CompareColumnHeader {...place} />
+              <CompareColumnHeader place={place} plain />
               {lowerChamber ? (
                 <>
-                  {chart(seats, lowerChamber.id, <ChamberSource chamber={lowerChamber} />)}
+                  {chart(seats, lowerChamber.id, hasRows(lowerChamber) ? <ChamberSource chamber={lowerChamber} /> : null)}
                   {single ? <p className="compare-aside">The only chamber.</p> : null}
                 </>
               ) : (
@@ -74,13 +75,13 @@ export function CompareChambers({ countries }: CompareChambersProps) {
         </div>
       </FigureSection>
       {legislatures.some(({ upperChamber }) => upperChamber) ? (
-        <FigureSection title="Upper chambers" notes={<p>{SCALE}</p>}>
+        <FigureSection title="Upper chambers" notes={<p>Drawn to the same scale as the chambers above.</p>}>
           <div className="compare-columns">
             {legislatures.map(({ place, single, upperChamber, seats }) => (
               <div key={place.slug}>
-                <CompareColumnHeader {...place} />
+                <CompareColumnHeader place={place} plain />
                 {upperChamber ? (
-                  chart(seats, upperChamber.id, <ChamberSource chamber={upperChamber} />)
+                  chart(seats, upperChamber.id, hasRows(upperChamber) ? <ChamberSource chamber={upperChamber} /> : null)
                 ) : (
                   <p className="compare-absent">{single ? "It has no upper chamber." : "No upper chamber is on record."}</p>
                 )}

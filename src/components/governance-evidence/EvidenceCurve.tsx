@@ -45,7 +45,7 @@ const ends = ({ scale }: EvidenceMeasure) => {
  * One publisher's measure of the whole world, on the publisher's own scale. On
  * a country's page that country stands out and its interval crosses the others.
  */
-export function EvidenceCurve({ measure, world, states, country, row, retrievedAt, year, worldHref, opens = false }: {
+export function EvidenceCurve({ measure, world, states, country, row, retrievedAt, year, worldHref, opens = false, named = !country }: {
   measure: EvidenceMeasure;
   world: readonly EvidenceValue[];
   /** How many sovereign states the release covers. */
@@ -59,6 +59,8 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
   worldHref?: string;
   /** The figure the page opens with. */
   opens?: boolean;
+  /** Whether every country can be pointed at. Without it only the two ends, or the page's own country, are named. */
+  named?: boolean;
 }) {
   const own = country && row ? evidenceValue(country, row) : null;
   const sorted = [...world].sort((a, b) => a.value - b.value);
@@ -106,8 +108,8 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
       values={world}
       selected={country?.slug}
       population={{ count: states, name: "sovereign states" }}
-      readable={country ? "selected" : "all"}
-      table={worldHref ? { href: worldHref, label: country ? "See every country on this measure" : "Open a country for its figures" } : undefined}
+      readable={named ? "all" : "selected"}
+      table={worldHref ? { href: worldHref, label: country ? "See the whole world on this measure" : "Open a country for its figures" } : undefined}
     />
   );
 }

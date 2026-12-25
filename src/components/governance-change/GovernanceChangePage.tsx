@@ -31,10 +31,9 @@ export async function GovernanceChangePage({
         title="What changed between two years"
         description={
           <>
-            Choose one publisher&rsquo;s measure and two years. Civica reports
-            the publisher-native difference and its
-            adjacent-year endpoint sensitivity: how far the change moves when
-            either year shifts by one.
+            Choose one publisher&rsquo;s measure and two years. Civica
+            subtracts one published figure from the other, and shows how far
+            the answer moves when either year shifts by one.
           </>
         }
       />
@@ -49,8 +48,8 @@ export async function GovernanceChangePage({
           </Suspense>
         ) : (
           <Notice tone="warning">
-            The longitudinal source archive is temporarily unavailable. This
-            outage is not a no-change or no-coverage result.
+            The publisher&rsquo;s figures cannot be read right now. That says
+            nothing about whether a country changed.
           </Notice>
         )}
       </div>

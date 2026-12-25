@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { BarCell, Beeswarm } from "@/components/charts/distribution";
+import { DataValueState } from "@/components/DataValueState";
 import { CountryFlag } from "@/components/CountryFlag";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { Button } from "@/components/editorial/Button";
@@ -14,8 +15,10 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
 import {
+  inWords,
   measured,
   measureSources,
+  placeOf,
   printed,
   rankingFinding,
   rankingMeasure,
@@ -79,6 +82,29 @@ function Distribution({ rows, measure, here, onChoose }: {
   const countries = useMemo(() => measured(rows, measure.id), [rows, measure]);
   const sources = useMemo(() => measureSources(rows, measure.id), [rows, measure]);
   const options = useMemo(() => countries.map(({ key, name }) => ({ slug: key, name, iso2: rows.find((row) => row.slug === key)?.iso2 ?? null })), [countries, rows]);
+  const place = here ? placeOf(countries, here.slug) : null;
+  const standing = !here
+    ? null
+    : place
+      ? `${here.name}, ${inWords(measure, place.value)}: number ${place.place} of ${place.of} from the highest figure, by Civica’s count.`
+      : `${here.name} has no figure on this measure.`;
+  const standingId = useId();
+  const find = useRef<HTMLDivElement>(null);
+  const before = useRef(here?.slug);
+  // The control that was pressed goes away, so the focus moves to the one that took its place.
+  useEffect(() => {
+    if (before.current === here?.slug) return;
+    before.current = here?.slug;
+    find.current?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
+  }, [here?.slug]);
+
+  /** The row is in the page whatever its place, and out of "Show more" while it is chosen. */
+  function showRow() {
+    const row = document.querySelector<HTMLElement>(`#every-country tr[data-row="${CSS.escape(here?.slug ?? "")}"]`);
+    row?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    row?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+  }
+
   return (
     <section className="rankings-distribution" aria-label="Where every country falls">
       <Beeswarm
@@ -88,11 +114,19 @@ function Distribution({ rows, measure, here, onChoose }: {
         description={
           <>
             <p>{measure.about}</p>
-            <div className="rankings-find">
+            <div className="rankings-find" ref={find}>
               {here ? (
-                <Button variant="quiet" size="sm" onClick={() => onChoose(null)}>
-                  Stop showing {here.name}
-                </Button>
+                <>
+                  <p id={standingId}>{standing}</p>
+                  <div className="rankings-find__actions">
+                    <Button variant="secondary" size="sm" onClick={showRow} aria-describedby={standingId}>
+                      Go to its row
+                    </Button>
+                    <Button variant="quiet" size="sm" onClick={() => onChoose(null)}>
+                      Stop showing {here.name}
+                    </Button>
+                  </div>
+                </>
               ) : (
                 <CountrySearchCombobox countries={options} placeholder="Find a country in it" ariaLabel="Find a country in the chart" onSelect={onChoose} />
               )}
@@ -169,7 +203,7 @@ function MeasureTable({ rows, measure: chosen, sort, onSort, here }: {
           sortValue: (row) => row.metrics[measure.id]?.value ?? null,
           cell: (row) => {
             const cell = row.metrics[measure.id];
-            if (!cell) return null;
+            if (!cell) return <DataValueState status="missing" label="Not on record" reason="Civica holds no figure for this country on this measure" />;
             const figure = (
               <>
                 {printed(measure, cell.value)}{" "}

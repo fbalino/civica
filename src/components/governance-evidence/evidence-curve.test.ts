@@ -5,8 +5,8 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { alike, evidenceAbsence, EVIDENCE_MEASURES, evidenceValue, type EvidenceValue } from "@/lib/governance-evidence/measures";
-import { packValues, unpackValue } from "@/lib/governance-evidence/packed";
+import { alike, evidenceAbsence, EVIDENCE_MEASURES, evidenceValue, heldInWords, reachInWords, type EvidenceValue } from "@/lib/governance-evidence/measures";
+import { packUnnamed, packValues, unpackValue } from "@/lib/governance-evidence/packed";
 import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
 import { EvidenceCurve } from "./EvidenceCurve";
 
@@ -73,4 +73,23 @@ test("a country without the interval that others have is not called alike or unl
   const text = draw({ country: { slug: "a", name: "Andorra" }, row: row({ value: 0.79, uncertaintyLower: null, uncertaintyUpper: null }), world });
   assert.match(text, /The release has no interval for Andorra/);
   assert.doesNotMatch(text, /gives no interval for a country/);
+});
+
+test("a publisher that allows no list sends the browser its two ends by name and nobody else", () => {
+  const world = [at("Brask", 5), at("Arvenia", 2), at("Tamm", 2), at("Vale", 9, 8, 10)];
+  const packed = packUnnamed(world);
+  assert.doesNotMatch(JSON.stringify(packed), /Brask|Tamm/);
+  const text = draw({ measure: rights, named: false, world: packed.map(unpackValue), worldHref: "#countries" });
+  assert.match(text, /Arvenia and 1 more 2/);
+  assert.match(text, /Vale 9/);
+  assert.match(text, /4 of 194 sovereign states have a value/);
+  assert.doesNotMatch(text, /not named/);
+});
+
+test("titles count the publishers and figures that are there", () => {
+  const rows = [row({ value: null, sourceId: "vdem" }), row({}), row({ indicatorId: "va.est" }), row({ sourceId: "freedom_house" }), row({ value: null, sourceId: "transparency_intl" })];
+  assert.deepEqual(heldInWords("Andorra", 2024, rows), { title: "Andorra, measured by two publishers", figures: "Three of five figures for 2024, each on its publisher’s own scale, with the interval the publisher gives." });
+  assert.match(heldInWords("Vale", 2024, rows.slice(0, 1)).title, /without published figures/);
+  assert.equal(reachInWords({ "vdem:v2x_libdem": [at("a", 1)], "worldbank_wgi:rl.est": [at("a", 1), at("b", 1)] }, 3), "Two publishers measure how countries are governed. A measure covers 1 to 2 of 3 sovereign states.");
+  assert.equal(reachInWords({}, 194), null);
 });

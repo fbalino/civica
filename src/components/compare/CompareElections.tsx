@@ -5,6 +5,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { Note } from "@/components/editorial/Notice";
 import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
+import { CONTESTS, latestContests, type ContestKind, type StoredChamber } from "@/lib/compare/contests";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { upcomingElectionEvents } from "@/lib/elections/calendar";
 import { calendarDate, DATE_PASSED_LABEL, splitByElectionDate } from "@/lib/elections/date-status";
@@ -18,13 +19,15 @@ export type CompareElectionAvailability =
   | { status: "temporarily_unavailable" };
 
 export interface CompareElectionsProps {
-  countries: readonly { place: ComparedPlace; electionAvailability: CompareElectionAvailability }[];
+  countries: readonly {
+    place: ComparedPlace;
+    electionAvailability: CompareElectionAvailability;
+    /** Tell which chamber a vote filled. Null while they cannot be read. */
+    chambers: readonly StoredChamber[] | null;
+  }[];
   /** Render date (YYYY-MM-DD) that decides which recorded dates have passed. */
   today?: string;
 }
-
-/** The latest contests with results that stand side by side, one row for each. */
-const CONTESTS = ["Latest result", "The one before", "Two before"] as const;
 
 const dateOf = ({ election: { electionDate } }: QualifiedElection) => (electionDate ? formatPublicDate(electionDate, "short") : "Date not recorded");
 const nameOf = ({ election: { electionName } }: QualifiedElection) => electionName ?? "Election";
@@ -49,7 +52,8 @@ function Future({ row }: { row: QualifiedElection }) {
   );
 }
 
-function Contest({ row, color }: { row: QualifiedElection; color: string }) {
+/** One vote. Every bar runs to all the seats it filled, or to all the votes. */
+function Contest({ row, place: { name, color } }: { row: QualifiedElection; place: ComparedPlace }) {
   const { election, results, audit } = row;
   const usesSeats = results.some(({ seatsWon }) => seatsWon != null);
   const amountOf = (result: (typeof results)[number]) => Number((usesSeats ? result.seatsWon : result.votesPercent) ?? 0);
@@ -57,15 +61,17 @@ function Contest({ row, color }: { row: QualifiedElection; color: string }) {
     .sort((a, b) => amountOf(b) - amountOf(a))
     .slice(0, 3)
     .filter((result) => amountOf(result) > 0);
+  const filled = usesSeats ? results.reduce((sum, { seatsWon }) => sum + (seatsWon ?? 0), 0) : null;
   const { turnout, results: resultsFrom } = audit.fieldEvidence;
   return (
     <div className="compare-event">
+      <span className="compare-event__country">{name}</span>
       <b>{dateOf(row)}</b> <EventSource {...row} />
       <span className="compare-aside">{nameOf(row)}</span>
       <AmountBars
         stacked
         color={color}
-        max={usesSeats ? undefined : 100}
+        max={filled ?? 100}
         rows={top.map((result) => ({
           name: `${result.partyName ?? result.candidateName ?? "Not named"}${result.isWinner && !usesSeats ? ", elected" : ""}`,
           value: amountOf(result),
@@ -73,6 +79,7 @@ function Contest({ row, color }: { row: QualifiedElection; color: string }) {
         }))}
       />
       <span className="compare-aside">
+        {filled === null ? null : `A full bar is all ${seatCountLabel(filled)} filled. `}
         {results.length > top.length ? `The first ${top.length} of ${results.length}. ` : null}
         {resultsFrom ? <>Results <SourceDot source={resultsFrom.sourceId} retrievedAt={resultsFrom.retrievedAt} /></> : null}
         {election.turnoutPercent != null ? (
@@ -87,13 +94,16 @@ function Contest({ row, color }: { row: QualifiedElection; color: string }) {
   );
 }
 
+const absenceOf = (kind: ContestKind, { hasUpper }: { hasUpper: boolean }) =>
+  kind === "upper" && !hasUpper ? "It has no upper chamber on record." : "No result is compiled.";
+
 /** When each country votes next, and how its last votes ended, contest beside contest. */
 export function CompareElections({
   countries,
   today = calendarDate(new Date()),
 }: CompareElectionsProps) {
   if (countries.length === 0) return null;
-  const votes = countries.map(({ place, electionAvailability }) => {
+  const votes = countries.map(({ place, electionAvailability, chambers }) => {
     if (electionAvailability.status === "temporarily_unavailable") return { place, unavailable: true as const };
     const { rows } = electionAvailability;
     const { ahead, passed } = splitByElectionDate(
@@ -108,8 +118,8 @@ export function CompareElections({
       ahead: ahead.slice(0, 2),
       passed,
       historical,
-      // The latest contests with compiled results, newest first.
-      held: historical.filter(({ results }) => results.length > 0).slice(-CONTESTS.length).reverse(),
+      latest: latestContests(rows, chambers ?? []),
+      hasUpper: chambers === null || chambers.some(({ chamberType }) => chamberType?.toLowerCase() === "upper"),
     };
   });
   type Votes = Extract<(typeof votes)[number], { unavailable: false }>;
@@ -147,25 +157,32 @@ export function CompareElections({
                 ),
               ]
             : []),
-          ...CONTESTS.flatMap((label, index) =>
-            index === 0 || known.some(({ held }) => held.length > index)
+          ...CONTESTS.flatMap(({ kind, label }) =>
+            known.some(({ latest }) => latest[kind])
               ? [
-                  row(`contest-${index}`, label, ({ place, held, historical }) =>
-                    held[index] ? (
-                      <Contest row={held[index]} color={place.color} />
+                  row(`contest-${kind}`, label, (country) => {
+                    const held = country.latest[kind];
+                    return held ? (
+                      <Contest row={held} place={country.place} />
                     ) : (
                       <span className="compare-absent">
-                        {index > 0
-                          ? "No earlier result is compiled."
-                          : historical.length > 0
-                            ? "Past votes are on record, but their results are not compiled."
-                            : "No past vote is on record."}
+                        <span className="compare-event__country">{country.place.name}</span>
+                        {absenceOf(kind, country)}
                       </span>
-                    ),
-                  ),
+                    );
+                  }),
                 ]
               : [],
           ),
+          ...(known.length > 0 && known.every(({ latest }) => Object.keys(latest).length === 0)
+            ? [
+                row("contest-none", "Latest result", ({ historical }) => (
+                  <span className="compare-absent">
+                    {historical.length > 0 ? "Past votes are on record, but their results are not compiled." : "No past vote is on record."}
+                  </span>
+                )),
+              ]
+            : []),
         ]}
         rowKey={({ id }) => id}
         columns={compareColumns(countries.map(({ place }) => place), "Vote")}

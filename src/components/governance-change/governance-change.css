@@ -5,6 +5,12 @@
     gap: var(--s-4);
   }
 
+  .governance-change-unsettled {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
   .governance-change-figures > .chart-figure {
     padding-block: var(--s-6) var(--s-12);
     border-top: var(--hair) solid var(--rule-hair);

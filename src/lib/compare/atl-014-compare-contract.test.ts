@@ -28,7 +28,7 @@ test("ATL-014 Compare has no score row or winner-style numeric treatment", () =>
 
 test("ATL-014 history exports select one publisher series explicitly", () => {
   const route = source("src/app/api/countries/[slug]/indicator-history/route.ts");
-  const series = (sourceId: string, indicator: string) => ({ sourceId, indicator, points: [{ year: 2000, value: 0.1 }, { year: 2001, value: 0.2 }], lineage: [{ upstreamRelease: "Release 5" }] });
+  const series = (sourceId: string, indicator: string) => ({ sourceId, indicator, points: [{ year: 2000, value: 0.1 }, { year: 2001, value: 0.2 }], releases: ["Release 5"] });
   const markup = renderToStaticMarkup(
     createElement(CompareIndicatorHistory, {
       countries: ["france", "japan"].map((slug) => ({

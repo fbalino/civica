@@ -146,8 +146,12 @@ test("Compare shows a joined, a former and an observing country as what they are
 
 test("Compare folds away only the organizations where every country is a full member", () => {
   const markup = renderToStaticMarkup(createElement(CompareInternational, { countries: [country("france", "FRA"), country("algeria", "DZA")], memberships: [] }));
-  const [open, folded] = [markup.slice(0, markup.indexOf("<details")), markup.slice(markup.indexOf("<details"))];
+  const [open, folded, unsettled] = markup.split("<details");
   assert.match(open, /class="compare-org">EU</);
   assert.match(folded, /class="compare-org">UN</);
   assert.match(folded, /Both are current members/);
+  // A list held in part cannot show a difference, so it is not among them.
+  assert.doesNotMatch(open, /Not recorded/);
+  assert.match(unsettled, /Not enough on record to compare/);
+  assert.match(unsettled, /class="compare-org">WHO</);
 });

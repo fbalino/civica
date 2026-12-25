@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CompareChambers } from "@/components/compare/CompareChambers";
 import { CompareConditions } from "@/components/compare/CompareConditions";
@@ -10,7 +11,7 @@ import { CompareInternational } from "@/components/compare/CompareInternational"
 import { CompareGovernment, CompareOverview } from "@/components/compare/CompareOverview";
 import { CountryFlag } from "@/components/CountryFlag";
 import { Disclosure } from "@/components/editorial/Disclosure";
-import { EmptyState, Notice } from "@/components/editorial/Notice";
+import { Notice } from "@/components/editorial/Notice";
 import { PageSection } from "@/components/editorial/PageSection";
 import { GovernanceEvidenceTable } from "@/components/governance-evidence/GovernanceEvidenceTable";
 import { PageHeader } from "@/components/PageHeader";
@@ -28,7 +29,9 @@ import {
   type Comparison,
   type ComparedCountry,
 } from "@/lib/compare/load-comparison";
+import { comparedSeries } from "@/lib/compare/history";
 import { parseCountrySlugs } from "@/lib/constitution/slugs";
+import { joinWords } from "@/lib/charts/words";
 import { withOg } from "@/lib/og";
 import { SOURCE_RIGHTS } from "@/lib/rights/manifest";
 import { governmentInWords } from "@/lib/text/clean";
@@ -50,20 +53,35 @@ const SECTIONS = [
 
 export const revalidate = 0;
 
+/** More than a comparison holds, so that the page can say which it left out. */
+const MOST_ADDRESSES = 8;
+
+/** Which of the requested places are not in the comparison, and why. */
+function leftOut(requested: readonly string[], found: readonly ComparedCountry[]): string[] {
+  const unknown = requested.filter((slug) => found.every((country) => country.slug !== slug)).map((slug) => `“${slug.slice(0, 60)}”`);
+  const extra = found.slice(COMPARE_MAX_COUNTRIES).map(({ name }) => name);
+  return [
+    ...(unknown.length > 0 ? [`Civica has no country at the ${unknown.length === 1 ? "address" : "addresses"} ${joinWords(unknown)}.`] : []),
+    ...(extra.length > 0 ? [`A comparison holds up to three countries, so ${joinWords(extra)} ${extra.length === 1 ? "is" : "are"} left out.`] : []),
+  ];
+}
+
 export async function generateMetadata({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const sp = await searchParams;
-  const slugs = parseCountrySlugs(sp?.c, COMPARE_MAX_COUNTRIES);
+  const requested = parseCountrySlugs(sp?.c, MOST_ADDRESSES);
+  let slugs = requested.slice(0, COMPARE_MAX_COUNTRIES);
 
   // Default (no selection) uses the canonical page-type template. When two or
   // three countries are selected, front-load their names.
   let title = "Compare Countries — Government, Economy & Governance";
   try {
-    if (slugs.length > 0) {
-      const countries = await getComparedCountries(slugs);
+    if (requested.length > 0) {
+      const countries = (await getComparedCountries(requested)).slice(0, COMPARE_MAX_COUNTRIES);
+      slugs = countries.map(({ slug }) => slug);
       if (countries.length > 0) {
         title = `${countries.map((c) => c.name).join(" vs. ")} — Compare Countries`;
       }
@@ -95,8 +113,9 @@ const UNAVAILABLE_LABELS: Array<[keyof Comparison, string]> = [
   ["governanceEvidence", "governance evidence"],
   ["governmentStructures", "government"],
   ["chambers", "chambers"],
+  ["elections", "elections"],
   ["memberships", "international memberships"],
-  ["indicatorHistories", "longitudinal indicators"],
+  ["indicatorHistories", "figures over time"],
   ["conditions", "Conditions"],
   ["sources", "source freshness"],
   ["facts", "reconciled figures"],
@@ -108,11 +127,13 @@ export default async function ComparePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const requested = parseCountrySlugs(sp?.c, COMPARE_MAX_COUNTRIES);
+  const requested = parseCountrySlugs(sp?.c, MOST_ADDRESSES);
   const countriesResult = await captureAtlasSurfaceQuery(() =>
     getComparedCountries(requested),
   );
-  const countries = atlasSurfaceQueryValue(countriesResult) ?? [];
+  const found = atlasSurfaceQueryValue(countriesResult) ?? [];
+  const countries = found.slice(0, COMPARE_MAX_COUNTRIES);
+  const omitted = countriesResult.status === "available" ? leftOut(requested, found) : [];
   // The sections exist only once two countries are chosen.
   const comparison =
     countries.length >= COMPARE_MIN_COUNTRIES
@@ -155,11 +176,8 @@ export default async function ComparePage({
             The country catalog is temporarily unavailable. This does not mean
             that Civica has no country records.
           </Notice>
-        ) : countries.length !== requested.length ? (
-          <Notice tone="warning">
-            One or more requested country records are no longer available for
-            comparison. Choose two listed countries to continue.
-          </Notice>
+        ) : omitted.length > 0 ? (
+          <Notice tone="warning">{omitted.join(" ")}</Notice>
         ) : null}
 
         {comparison || countriesResult.status === "unavailable" ? null : (
@@ -219,6 +237,15 @@ async function Suggestions({ chosen }: { chosen?: ComparedCountry }) {
   );
 }
 
+/** A section whose data did not load. It never reads as a country without records. */
+function Outage({ children }: { children: ReactNode }) {
+  return (
+    <Notice tone="warning" title="Temporarily unavailable">
+      <p>{children}</p>
+    </Notice>
+  );
+}
+
 function ComparisonSections({
   countries,
   comparison,
@@ -230,12 +257,13 @@ function ComparisonSections({
   const unavailableSections = UNAVAILABLE_LABELS.flatMap(([key, label]) =>
     comparison[key].status === "unavailable" ? [label] : [],
   );
-  const facts = atlasSurfaceQueryValue(comparison.facts) ?? {};
+  const facts = atlasSurfaceQueryValue(comparison.facts);
   const governments = atlasSurfaceQueryValue(comparison.governmentStructures);
   const chambers = atlasSurfaceQueryValue(comparison.chambers);
   const elections = atlasSurfaceQueryValue(comparison.elections);
   const histories = atlasSurfaceQueryValue(comparison.indicatorHistories);
-  const evidence = atlasSurfaceQueryValue(comparison.governanceEvidence) ?? [];
+  const evidence = atlasSurfaceQueryValue(comparison.governanceEvidence);
+  const memberships = atlasSurfaceQueryValue(comparison.memberships);
   const sources = atlasSurfaceQueryValue(comparison.sources);
   const readAt = sources
     ? Object.fromEntries(sources.map(({ id, lastSyncAt }) => [id, lastSyncAt?.toISOString() ?? null]))
@@ -259,7 +287,7 @@ function ComparisonSections({
             countries={countries.map((jurisdiction, index) => ({
               place: places[index],
               jurisdiction,
-              facts: facts[jurisdiction.id] ?? {},
+              facts: facts ? (facts[jurisdiction.id] ?? {}) : null,
             }))}
           />
         </PageSection>
@@ -270,15 +298,17 @@ function ComparisonSections({
             countries={countries.map((jurisdiction, index) => ({
               place: places[index],
               jurisdiction,
-              government: governments?.[index] ?? { bodies: [], offices: [], currentTerms: [] },
+              government: governments?.[index] ?? null,
             }))}
           />
         </PageSection>
 
         <PageSection id="chambers" title="Legislature">
-          <CompareChambers
-            countries={places.map((place, index) => ({ place, chambers: chambers?.[index] ?? [] }))}
-          />
+          {chambers ? (
+            <CompareChambers countries={places.map((place, index) => ({ place, chambers: chambers[index] }))} />
+          ) : (
+            <Outage>The chambers of these countries cannot be read right now.</Outage>
+          )}
         </PageSection>
 
         <PageSection id="elections" title="Elections">
@@ -288,12 +318,13 @@ function ComparisonSections({
               electionAvailability: elections
                 ? { status: "available", rows: elections[index] }
                 : { status: "temporarily_unavailable" },
+              chambers: chambers ? chambers[index].map(({ body }) => body) : null,
             }))}
           />
         </PageSection>
 
         <PageSection id="governance-evidence" title="Evidence">
-          {evidence.some((entry) => entry) ? (
+          {evidence ? (
             <CompareEvidence countries={places} evidence={evidence}>
               {evidence.flatMap((entry) =>
                 entry
@@ -306,24 +337,19 @@ function ComparisonSections({
               )}
             </CompareEvidence>
           ) : (
-            <EmptyState title="No published governance figures are held for the selected countries.">
-              <p>This is a coverage gap, not a country-quality finding.</p>
-            </EmptyState>
+            <Outage>The publishers&rsquo; figures cannot be read right now.</Outage>
           )}
         </PageSection>
 
         <PageSection id="longitudinal" title="History">
           {histories ? (
             <CompareIndicatorHistory
-              countries={places.map((place, index) => ({ place, series: histories[index] }))}
+              countries={places.map((place, index) => ({ place, series: comparedSeries(histories[index]) }))}
               downloadableSourceIds={SOURCE_RIGHTS.filter(({ publicExport }) => publicExport === "allowed").map(({ sourceId }) => sourceId)}
               sourceFreshness={readAt}
             />
           ) : (
-            <Notice tone="warning">
-              Longitudinal comparison is temporarily unavailable. A data outage
-              does not mean that the selected countries have no history.
-            </Notice>
+            <Outage>The figures over time cannot be read right now.</Outage>
           )}
         </PageSection>
 
@@ -338,17 +364,14 @@ function ComparisonSections({
         <PageSection
           id="international"
           title="Organizations"
-          lead={
-            <p>
-              Not recorded means that the list Civica holds is not complete, so
-              the country may still be a member.
-            </p>
-          }
         >
-          <CompareInternational
-            countries={places}
-            memberships={atlasSurfaceQueryValue(comparison.memberships) ?? []}
-          />
+          {memberships ? null : (
+            <Outage>
+              Some memberships cannot be read right now. The table shows the
+              lists that Civica checked by hand.
+            </Outage>
+          )}
+          <CompareInternational countries={places} memberships={memberships ?? []} />
         </PageSection>
 
         <nav className="editorial-footer-nav" aria-label="Where to go next">

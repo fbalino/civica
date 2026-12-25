@@ -5,16 +5,30 @@ import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import { seriesScale, type SeriesScale } from "@/lib/indicators/series-scale";
 import type { ComparedPlace } from "./compared";
 
+/** What the page sends to the browser of one stored series: what it draws and names, and nothing kept for the record. */
+export interface ComparedSeries extends Pick<IndicatorHistorySeries, "sourceId" | "indicator" | "points"> {
+  /** Publisher releases, as readers are told them. */
+  releases: string[];
+}
+
+export const comparedSeries = (series: readonly IndicatorHistorySeries[]): ComparedSeries[] =>
+  series.map(({ sourceId, indicator, points, lineage }) => ({
+    sourceId,
+    indicator,
+    points,
+    releases: [...new Set(lineage.map(({ upstreamRelease }) => readerReleaseLabel(upstreamRelease)))],
+  }));
+
 export interface CountryHistory {
   place: ComparedPlace;
-  series: readonly IndicatorHistorySeries[];
+  series: readonly ComparedSeries[];
 }
 
 export interface HistoryPanel {
   entry: IndicatorHistoryCatalogEntry;
   scale: SeriesScale;
   /** Published values in the publisher's units, by country slug. */
-  values: Readonly<Record<string, IndicatorHistorySeries["points"]>>;
+  values: Readonly<Record<string, ComparedSeries["points"]>>;
 }
 
 const seriesOf = ({ series }: CountryHistory, { sourceId, indicator }: Pick<IndicatorHistoryCatalogEntry, "sourceId" | "indicator">) =>
@@ -45,26 +59,29 @@ export function historyYears(panels: readonly HistoryPanel[], span: HistorySpan)
   return [span === "all" ? first : Math.max(first, last - Number(span)), last];
 }
 
+/** Fewer years than this are too few to say who moved most. */
+const LEAST_YEARS = 5;
+
 /**
- * Which country moved most on the first measure over the years drawn. One
- * publisher's scale at a time: a move on one cannot be weighed against a move
- * on another.
+ * Which country moved most on the first measure, between the first and the last
+ * year that every one of them has a value for: a longer series would otherwise
+ * win by its length. One publisher's scale at a time, because a move on one
+ * cannot be weighed against a move on another.
  */
 export function historyFinding(countries: readonly CountryHistory[], panels: readonly HistoryPanel[], [from, to]: readonly [number, number]): { title: string; /** The title states a change Civica worked out. */ change: boolean } {
   const [{ entry, scale, values }] = panels;
-  const moves = countries.flatMap(({ place }) => {
-    const points = values[place.slug].filter(({ year }) => year >= from && year <= to);
-    if (points.length < 2) return [];
-    const [first, last] = [points[0], points[points.length - 1]];
-    return [{ name: place.name, since: first.year, change: last.value - first.value }];
-  });
-  const most = [...moves].sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
-  const what = entry.shortLabel.toLowerCase();
-  if (!most || moves.length < 2 || Math.abs(most.change) < 10 ** -scale.digits) {
-    const others = panels.length - 1;
-    return { title: `${entry.shortLabel}${others > 0 ? ` and ${others} other ${others === 1 ? "measure" : "measures"}` : ""}, year by year`, change: false };
-  }
-  return { title: `${most.name} moved most on ${what}: ${formatChartValue(most.change, { digits: scale.digits, signed: true })} since ${most.since}`, change: true };
+  const own = countries.map(({ place }) => new Map(values[place.slug].filter(({ year }) => year >= from && year <= to).map(({ year, value }) => [year, value])));
+  const shared = [...own[0].keys()].filter((year) => own.every((points) => points.has(year))).sort((a, b) => a - b);
+  const [first, last] = [shared[0], shared[shared.length - 1]];
+  const others = panels.length - 1;
+  const plain = { title: `${entry.shortLabel}${others > 0 ? ` and ${others} other ${others === 1 ? "measure" : "measures"}` : ""}, year by year`, change: false };
+  if (countries.length < 2 || shared.length === 0 || last - first < LEAST_YEARS) return plain;
+  const size = (change: number) => Math.round(Math.abs(change) * 10 ** scale.digits);
+  const moves = countries.map(({ place }, index) => ({ name: place.name, change: (own[index].get(last) as number) - (own[index].get(first) as number) }));
+  const [most, next] = [...moves].sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  // Nobody moved, or two moved as far as each other in the digits shown.
+  if (size(most.change) === 0 || size(most.change) === size(next.change)) return plain;
+  return { title: `${most.name} moved most on ${entry.shortLabel.toLowerCase()}: ${formatChartValue(most.change, { digits: scale.digits, signed: true })} from ${first} to ${last}`, change: true };
 }
 
 export interface HistoryRecord {
@@ -89,7 +106,7 @@ export function historyRecords(countries: readonly CountryHistory[], panels: rea
         entry,
         years,
         breaks: indicatorObservationBreaks(years).length,
-        releases: [...new Set(series?.lineage.map(({ upstreamRelease }) => readerReleaseLabel(upstreamRelease)) ?? [])],
+        releases: series?.releases ?? [],
       };
     }),
   );

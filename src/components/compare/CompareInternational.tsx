@@ -143,7 +143,10 @@ export function CompareInternational({
     (a, b) => placeOf(a.type) - placeOf(b.type) || a.name.localeCompare(b.name),
   );
   const shared = inOrder.filter((org) => isShared(org, countries));
-  const parting = inOrder.filter((org) => !shared.includes(org));
+  // A list Civica holds in part cannot say that a country is not a member, so it shows no difference.
+  const isKnown = (org: OrgRow) => countries.every(({ id, iso3 }) => org.byCountry.has(id) || absenceFromRoster(org.slug, iso3) === "not_a_member");
+  const parting = inOrder.filter((org) => !shared.includes(org) && isKnown(org));
+  const unsettled = inOrder.filter((org) => !shared.includes(org) && !isKnown(org));
   const all = countries.length === 2 ? "Both" : `All ${countries.length === 3 ? "three" : countries.length}`;
   const table = (orgs: readonly OrgRow[], caption: string) => (
     <DataTable
@@ -172,6 +175,15 @@ export function CompareInternational({
         <Disclosure summary={`${all} are current members`} meta={`${shared.length}`} open={parting.length === 0}>
           <p className="compare-shared">{joinWords(shared.map(({ name }) => name))}.</p>
           {table(shared, "Organizations that every compared country belongs to")}
+        </Disclosure>
+      ) : null}
+      {unsettled.length > 0 ? (
+        <Disclosure summary="Not enough on record to compare" meta={`${unsettled.length}`} open={parting.length + shared.length === 0}>
+          <p className="compare-shared">
+            The list of members that Civica holds is not complete for these. Where it says not recorded, the
+            country may well be a member.
+          </p>
+          {table(unsettled, "Organizations whose list of members is not complete here")}
         </Disclosure>
       ) : null}
     </>

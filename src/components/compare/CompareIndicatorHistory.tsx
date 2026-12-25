@@ -37,8 +37,8 @@ export function CompareIndicatorHistory({
   const years = historyYears(panels, span);
   if (!years) {
     return (
-      <EmptyState title="No selected country has two or more observations in a shared longitudinal series.">
-        <p>This is a coverage gap, not evidence of no change.</p>
+      <EmptyState title="No publisher has figures over time for these countries">
+        <p>Civica holds no series for them. That says nothing about whether they changed.</p>
       </EmptyState>
     );
   }
@@ -54,15 +54,14 @@ export function CompareIndicatorHistory({
           <>
             <p>
               Each panel is one publisher on its own full scale. A line stops
-              where a year has no published value; it never becomes zero or
-              &ldquo;no change.&rdquo;
+              where a year has no published value.
             </p>
             <div className="compare-tool">
               <SegmentedControl ariaLabel="Years shown" value={span} options={HISTORY_SPANS} onChange={setSpan} />
             </div>
           </>
         }
-        notes={change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values.</p> : undefined}
+        notes={change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values, over the years that every country has.</p> : undefined}
         source="The publisher of each measure stands under its name."
         years={years}
         countries={countries.map(({ place }) => ({ key: place.slug, label: place.name, color: place.color }))}
@@ -80,11 +79,11 @@ export function CompareIndicatorHistory({
       />
       <Disclosure summary="Definitions, years held, and downloads" meta={`${records.length} series`}>
         <dl className="compare-definitions">
-          {panels.map(({ entry }) => (
+          {panels.map(({ entry, scale }) => (
             <div key={`${entry.sourceId}:${entry.indicator}`}>
               <dt>{entry.label}</dt>
               <dd>
-                {entry.definition} {entry.expectedCadence}. {entry.comparabilityNote}
+                {entry.definition} {entry.expectedCadence}. {scale.note}
               </dd>
             </div>
           ))}

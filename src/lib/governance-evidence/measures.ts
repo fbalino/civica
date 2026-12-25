@@ -113,6 +113,28 @@ export function evidenceAbsence({ publisher }: Pick<EvidenceMeasure, "publisher"
     : `Civica holds no figure for ${year}`;
 }
 
+const COUNTS = ["no", "one", "two", "three", "four", "five", "six"];
+const inWords = (count: number) => COUNTS[count] ?? String(count);
+const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+/** What the release holds for one country, for the title of its page: only publishers that have a figure are counted. */
+export function heldInWords(country: string, year: number, rows: readonly Pick<GovernanceEvidenceRow, "sourceId" | "value">[]): { title: string; figures: string } {
+  const held = rows.filter(({ value }) => value !== null);
+  const publishers = new Set(held.map(({ sourceId }) => sourceId)).size;
+  if (held.length === 0) return { title: `${country}, without published figures`, figures: `None of the publishers gives a figure for ${year}.` };
+  const figures = held.length === rows.length ? `${capital(inWords(held.length))} figures for ${year}` : `${capital(inWords(held.length))} of ${inWords(rows.length)} figures for ${year}`;
+  return { title: `${country}, measured by ${inWords(publishers)} ${publishers === 1 ? "publisher" : "publishers"}`, figures: `${figures}, each on its publisher’s own scale, with the interval the publisher gives.` };
+}
+
+/** How many publishers cover how much of the world, counted from the figures drawn. Null when there are none to count. */
+export function reachInWords(world: Readonly<Record<string, readonly EvidenceValue[]>>, states: number): string | null {
+  const held = EVIDENCE_MEASURES.flatMap(({ id }) => (world[id]?.length ? [{ source: id.split(":")[0], count: world[id].length }] : []));
+  if (held.length === 0 || states === 0) return null;
+  const publishers = new Set(held.map(({ source }) => source)).size;
+  const [least, most] = [Math.min(...held.map(({ count }) => count)), Math.max(...held.map(({ count }) => count))];
+  return `${capital(inWords(publishers))} ${publishers === 1 ? "publisher measures" : "publishers measure"} how countries are governed. A measure covers ${least === most ? least : `${least} to ${most}`} of ${states} sovereign states.`;
+}
+
 /** Prints as everywhere on the evidence pages: the publisher's decimals and a true minus. */
 export const evidenceText = ({ scale }: EvidenceMeasure, value: number) => formatChartValue(value, scale.format);
 

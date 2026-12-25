@@ -34,20 +34,40 @@ test("GDP names its measure and reads compactly, and a stored figure says it has
   assert.equal(rows.has("Population"), false);
 });
 
-test("sizes are drawn only when every country has one, and the ratio is said to be Civica's", () => {
-  const countries = [
-    { place: place("japan", "Japan", "JPN"), jurisdiction: { ...nothing, areaSqKm: 377_915 }, facts: {} },
-    { place: place("uruguay", "Uruguay", "URY"), jurisdiction: { ...nothing, areaSqKm: 176_215 }, facts: {} },
-  ];
-  const markup = renderToStaticMarkup(createElement(CompareOverview, { countries }));
+test("two outlines are compared, a place without one is named, and the ratio is said to be Civica's", () => {
+  const japan = { place: place("japan", "Japan", "JPN"), jurisdiction: { ...nothing, areaSqKm: 377_915 }, facts: {} };
+  const uruguay = { place: place("uruguay", "Uruguay", "URY"), jurisdiction: { ...nothing, areaSqKm: 176_215 }, facts: {} };
+  const draw = (...countries: Parameters<typeof CompareOverview>[0]["countries"]) => renderToStaticMarkup(createElement(CompareOverview, { countries }));
+  const markup = draw(japan, uruguay);
   assert.match(markup, /Japan is 2\.1 times the size of Uruguay/);
   assert.match(markup, /Civica divided one published area by the other/);
-  const without = renderToStaticMarkup(createElement(CompareOverview, { countries: [countries[0], { ...countries[1], jurisdiction: nothing }] }));
+  // Greenland has no code on the map. It keeps its place in the figure, and the other two are still drawn.
+  const greenland = { place: { ...place("greenland", "Greenland", ""), iso3: null }, jurisdiction: { ...nothing, areaSqKm: 2_166_086 }, facts: {} };
+  const three = draw(japan, greenland, uruguay);
+  assert.equal(three.match(/<svg class="chart-areas__outline"/g)?.length, 2);
+  assert.match(three, /The map used here has no outline of it<\/span><span class="chart-areas__name">Greenland</);
+  // One shape alone compares nothing: the page says why there is no figure.
+  const without = draw(japan, { ...uruguay, jurisdiction: nothing });
   assert.doesNotMatch(without, /times the size/);
-  // The map knows Andorra by four corners, which is not its shape.
-  const tiny = renderToStaticMarkup(createElement(CompareOverview, { countries: [countries[0], { ...countries[1], jurisdiction: { ...nothing, areaSqKm: 468 } }] }));
-  assert.doesNotMatch(tiny, /times the size/);
-  assert.match(tiny, />468 km²/);
+  assert.match(without, /Outlines are not drawn for these countries\. Uruguay: no area to draw\./);
+});
+
+test("an area rounded to nothing is under one square kilometer, never zero", () => {
+  const vatican = { place: place("holy-see", "Holy See", "VAT"), jurisdiction: { ...nothing, areaSqKm: 0 }, facts: {} };
+  const italy = { place: place("italy", "Italy", "ITA"), jurisdiction: { ...nothing, areaSqKm: 301_340 }, facts: {} };
+  const markup = renderToStaticMarkup(createElement(CompareOverview, { countries: [vatican, italy] }));
+  assert.match(rowsOf(markup).get("Area")![0], /^under 1 km²/);
+  assert.doesNotMatch(markup, />0 km²/);
+});
+
+test("figures that cannot be read right now are never called absent or without a source", () => {
+  const stored = { place: place("germany", "Germany", "DEU"), jurisdiction: { ...nothing, population: 83_000_000 }, facts: null };
+  const bare = { place: place("tamm", "Tamm", "TAM"), jurisdiction: nothing, facts: null };
+  const rows = rowsOf(renderToStaticMarkup(createElement(CompareOverview, { countries: [stored, bare] })));
+  assert.deepEqual(rows.get("Population"), ["83.0M Source temporarily unavailable", "Temporarily unavailable"]);
+  assert.deepEqual(rows.get("Life expectancy"), ["Temporarily unavailable", "Temporarily unavailable"]);
+  const government = rowsOf(renderToStaticMarkup(createElement(CompareGovernment, { wikidataReadAt: null, countries: [{ ...stored, government: null }] })));
+  assert.deepEqual(government.get("Head of state"), ["Temporarily unavailable"]);
 });
 
 test("the form of government keeps the CIA as its source, and an unnamed officeholder is not shown as a code", () => {

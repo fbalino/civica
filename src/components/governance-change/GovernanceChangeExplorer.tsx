@@ -31,7 +31,7 @@ import {
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
 import { changeStory, middleMove } from "@/lib/governance-change/story";
-import { readerReleaseLabel } from "@/lib/indicators/release-label";
+import { RELEASE_NOT_RECORDED } from "@/lib/indicators/release-label";
 import { seriesScale } from "@/lib/indicators/series-scale";
 import { EndpointRange } from "./EndpointRange";
 import "./governance-change.css";
@@ -66,7 +66,7 @@ function GovernanceChangeWindow({
   if (!selection) {
     return (
       <Note>
-        This series has no valid two-endpoint window in the retained archive.
+        This measure does not have figures for two different years.
       </Note>
     );
   }
@@ -164,10 +164,7 @@ function WindowResult({
   const scale = seriesScale(series.sourceId, series.indicator);
   if (!scale) throw new Error(`No scale is registered for ${series.slug}`);
   const visibleRows = governanceChangeViewRows(result, view);
-  const releases = [
-    ...new Set(archive.upstreamReleases.map(readerReleaseLabel)),
-  ];
-  const upstreamVintage = releases.join(", ") || null;
+  const upstreamVintage = archive.upstreamReleases.join(", ") || null;
   const story = changeStory(result, view, archive.isInverted);
   const typical = middleMove(result.rows);
   const format = { digits: scale.digits };
@@ -234,6 +231,7 @@ function WindowResult({
             </p>
           }
           measure={`Change in ${series.shortLabel.toLowerCase()}, points of the publisher’s scale`}
+          band={{ from: -typical, to: typical, label: `Changes of ${formatChartValue(typical, format)} or less, either way` }}
           values={result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta }))}
           format={{ ...format, signed: true }}
           table={{ href: "#every-change", label: "Every change is in the table below" }}
@@ -258,24 +256,28 @@ function WindowResult({
           <>
             <p>{coverage}</p>
             <p>
-              Missing endpoint years exclude a country from this window; they
-              never become zero or &ldquo;no change.&rdquo;
+              A country
+              without a figure for both years is left out. It is never counted as zero or
+              as no change.
             </p>
-            <p>{series.comparabilityNote}</p>
+            <p>{scale.note}</p>
           </>
         }
         source={
           <>
-            {source}. {series.definition} Release: {upstreamVintage ?? "not recorded"}.
+            {source}. {series.definition}{" "}
+            {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release it came from is not recorded."}
           </>
         }
       >
         {result.status === "no_ranking" ? (
           <Notice tone="warning">
-            Civica is withholding the movers ordering because {result.reason}.
-            An order needs at least {GOVERNANCE_CHANGE_MIN_COMPARABLE} countries
-            and {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of those
-            with any figure in this series.
+            Civica does not put the countries in the order of their change here:{" "}
+            {result.comparableJurisdictions} of {result.eligibleJurisdictions} have
+            a figure for both years. An order needs at least{" "}
+            {GOVERNANCE_CHANGE_MIN_COMPARABLE} countries, and at least{" "}
+            {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of those that
+            have any figure on this measure.
           </Notice>
         ) : null}
         <DataTable
@@ -294,8 +296,18 @@ function WindowResult({
             { id: "start", label: String(result.startYear), numeric: true, priority: 2, sortValue: (row) => row.startValue, cell: (row) => formatChartValue(row.startValue, format) },
             { id: "end", label: String(result.endYear), numeric: true, priority: 2, sortValue: (row) => row.endValue, cell: (row) => formatChartValue(row.endValue, format) },
             { id: "change", label: "Change", meta: "by Civica", numeric: true, sortValue: (row) => row.rawDelta, cell: (row) => formatChartValue(row.rawDelta, { ...format, signed: true }) },
-            { id: "range", label: "With neighboring years", numeric: true, priority: 2, cell: (row) => <EndpointRange row={row} format={format} isInverted={archive.isInverted} /> },
-            { id: "direction", label: "Direction", priority: 2, cell: (row) => (row.directionStable ? "Holds" : "Depends on the years") },
+            {
+              id: "range",
+              label: "With neighboring years",
+              numeric: true,
+              priority: 2,
+              cell: (row) => (
+                <>
+                  <EndpointRange row={row} format={format} isInverted={archive.isInverted} />
+                  {row.directionStable ? null : <span className="governance-change-unsettled">Rise or fall depends on the years</span>}
+                </>
+              ),
+            },
           ]}
         />
       </FigureSection>

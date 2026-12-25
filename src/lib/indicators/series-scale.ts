@@ -10,6 +10,8 @@ export interface SeriesScale {
   /** Completes a panel: "Higher means stronger rule of law". */
   reading: string;
   digits: number;
+  /** What a reader must know before comparing two years. The catalogue has the same for the record. */
+  note: string;
   /** Longest step in years between two values of a publisher that prints every second year. */
   cadence?: number;
 }
@@ -21,6 +23,7 @@ const SERIES_SCALES: Readonly<Record<string, SeriesScale>> = {
     ends: ["less liberal-democratic", "more liberal-democratic"],
     reading: "Higher means more liberal-democratic institutions",
     digits: 3,
+    note: "All years come from one current release. V-Dem may revise earlier years in a later one.",
   },
   "worldbank_wgi:rl.est": {
     range: [-2.5, 2.5],
@@ -28,6 +31,7 @@ const SERIES_SCALES: Readonly<Record<string, SeriesScale>> = {
     ends: ["weaker", "stronger"],
     reading: "Higher means stronger rule of law",
     digits: 2,
+    note: "Until 2002 the World Bank published every second year. Civica does not hold its margins for these years, so do not read the estimates as exact.",
     cadence: 2,
   },
   "undp_hdi:hdi": {
@@ -36,6 +40,7 @@ const SERIES_SCALES: Readonly<Record<string, SeriesScale>> = {
     ends: ["lower human development", "higher human development"],
     reading: "Higher means longer lives, more schooling, and higher income",
     digits: 3,
+    note: "All years come from one current release. UNDP works them out anew each time, so a later one can change them.",
   },
   "freedom_house:fh_total_score": {
     range: [0, 100],
@@ -43,6 +48,7 @@ const SERIES_SCALES: Readonly<Record<string, SeriesScale>> = {
     ends: ["fewer rights", "more rights"],
     reading: "Higher means more political rights and civil liberties",
     digits: 0,
+    note: "This is the total score from 0 to 100, not the older rating from 1 to 7.",
   },
   "transparency_intl:score": {
     range: [0, 100],
@@ -50,6 +56,7 @@ const SERIES_SCALES: Readonly<Record<string, SeriesScale>> = {
     ends: ["more corruption seen", "less corruption seen"],
     reading: "Higher means less corruption seen in the public sector",
     digits: 0,
+    note: "The series begins in 2012, when the method changed. Earlier scores cannot be compared with it.",
   },
 };
 

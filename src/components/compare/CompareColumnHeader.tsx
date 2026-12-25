@@ -35,14 +35,18 @@ function CompareKey({ color }: Pick<ComparedPlace, "color">) {
   return <span className="compare-key" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} />;
 }
 
-/** The name over a country's own figure, where a figure stands for each. */
-export function CompareColumnHeader({ slug, name, iso2, color }: ComparedPlace) {
+/**
+ * The name over a country's own figure, where a figure stands for each.
+ * `plain` leaves out the country's colour, over figures whose colours mean
+ * something else.
+ */
+export function CompareColumnHeader({ place: { slug, name, iso2, color }, plain = false }: { place: ComparedPlace; plain?: boolean }) {
   return (
-    <div className="compare-country">
+    <div className="compare-country" data-plain={plain ? "" : undefined}>
       <a href={`/country/${slug}`}>
         <CountryFlag iso2={iso2} size={20} decorative /> {name}
       </a>
-      <CompareKey color={color} />
+      {plain ? null : <CompareKey color={color} />}
     </div>
   );
 }

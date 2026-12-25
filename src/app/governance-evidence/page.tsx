@@ -10,8 +10,8 @@ import { WorldCurves } from "@/components/governance-evidence/WorldCurves";
 import { GOVERNANCE_EVIDENCE_YEAR, governanceEvidenceRights } from "@/lib/ci/governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
 import { getAllSources } from "@/lib/db/queries-sources";
-import { packValues } from "@/lib/governance-evidence/packed";
-import { EVIDENCE_MEASURES, type EvidenceValue } from "@/lib/governance-evidence/measures";
+import { packUnnamed, packValues } from "@/lib/governance-evidence/packed";
+import { EVIDENCE_MEASURES, reachInWords, type EvidenceValue } from "@/lib/governance-evidence/measures";
 import "@/app/styles/routes/governance-evidence.css";
 
 /* The evidence dashboard: the world on each measure, then every country. */
@@ -36,6 +36,7 @@ export default async function GovernanceEvidencePage() {
     readOrCredentialFreeFallback(getAllSources, () => []),
   ]);
   const readAt = new Map(sources.map(({ id, lastSyncAt }) => [id, lastSyncAt?.toISOString() ?? null]));
+  const listed = SOURCES.filter((id) => governanceEvidenceRights(id).exportPermission === "allowed");
   return (
     <>
       <PageHeader
@@ -43,8 +44,8 @@ export default async function GovernanceEvidencePage() {
         title="What the established sources report"
         description={
           <>
-            Four publishers measure how every country is governed. Each keeps
-            its own scale here, with the interval it publishes. Civica does not
+            {reachInWords(world, countries.length) ?? "Several publishers measure how countries are governed."}{" "}
+            Each keeps its own scale here, with the interval it publishes. Civica does not
             average them, grade countries, or resolve their disagreement.
           </>
         }
@@ -59,12 +60,12 @@ export default async function GovernanceEvidencePage() {
 
       <div className="page evidence-figures">
         <WorldCurves
-          world={Object.fromEntries(Object.entries(world).map(([id, values]) => [id, packValues(values)]))}
+          // A named list of all of a publisher's figures is a bulk copy, in the page's data as much as in a table.
+          world={Object.fromEntries(Object.entries(world).map(([id, values]) => [id, listed.includes(id.split(":")[0]) ? packValues(values) : packUnnamed(values)]))}
           states={countries.length}
           year={GOVERNANCE_EVIDENCE_YEAR}
           readAt={Object.fromEntries(SOURCES.map((id) => [id, readAt.get(id) ?? null]))}
-          // A list of all of a publisher's figures is a bulk copy: only where its terms allow one.
-          listed={SOURCES.filter((id) => governanceEvidenceRights(id).exportPermission === "allowed")}
+          listed={listed}
         />
 
         <PageSection
@@ -72,7 +73,7 @@ export default async function GovernanceEvidencePage() {
           title="Countries"
           lead={
             <p>
-              Open a country for its five figures. The sources share constructs
+              Open a country for its own figures. The sources share constructs
               and some of the same raw evidence, so agreement between them is
               not independent confirmation.
             </p>

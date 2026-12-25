@@ -5,8 +5,8 @@ import { unpackValue, type PackedValue } from "@/lib/governance-evidence/packed"
 import { EvidenceCurve } from "./EvidenceCurve";
 
 /**
- * Every measure with every country, each of which can be pointed at. The
- * drawings are worked out here from the bare figures, because five worlds of
+ * Every measure with every country, each of which can be pointed at where the
+ * publisher's terms allow a list of its figures. The drawings are worked out here from the bare figures, because five worlds of
  * marks weigh many times what their numbers do.
  */
 export function WorldCurves({ world, states, year, readAt, listed }: {
@@ -15,7 +15,7 @@ export function WorldCurves({ world, states, year, readAt, listed }: {
   year: number;
   /** When each source was last read, by source id. */
   readAt: Readonly<Record<string, string | null>>;
-  /** Sources whose terms allow a list of all their figures. The others lead to the countries instead. */
+  /** Sources whose terms allow a list of all their figures. The others come without names and lead to the countries instead. */
   listed: readonly string[];
 }) {
   return EVIDENCE_MEASURES.map((measure, index) => {
@@ -29,6 +29,7 @@ export function WorldCurves({ world, states, year, readAt, listed }: {
         states={states}
         year={year}
         retrievedAt={readAt[sourceId] ?? null}
+        named={listed.includes(sourceId)}
         worldHref={listed.includes(sourceId) ? undefined : "#countries"}
       />
     );

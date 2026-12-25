@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
-import { inWords, measured, measureSources, printed, rankingFinding, rankingMeasure, RANKING_MEASURES } from "./measures";
+import { inWords, measured, measureSources, placeOf, printed, rankingFinding, rankingMeasure, RANKING_MEASURES } from "./measures";
 
 const row = (name: string, metrics: Record<string, [value: number, source: string, retrievedAt?: string]>): RankingCountryRow => ({
   slug: name.toLowerCase(),
@@ -44,4 +44,17 @@ test("a column that mixes publishers says so, with the main one first and its ne
 test("an unknown measure in the address falls back to the first", () => {
   assert.equal(rankingMeasure("civica_index").id, RANKING_MEASURES[0].id);
   assert.equal(rankingMeasure(null).id, "population");
+});
+
+test("an amount rounded down to nothing is under one, and is not where the measure begins", () => {
+  const area = rankingMeasure("total_area");
+  const places = [{ key: "v", name: "Vale", value: 0 }, { key: "m", name: "Mona", value: 2 }, { key: "r", name: "Rus", value: 17_098_242 }];
+  assert.equal(printed(area, 0), "under 1");
+  assert.equal(inWords(area, 0), "under 1\u00a0km²");
+  assert.equal(rankingFinding(area, places), "Area runs from 2\u00a0km² in Mona to 17.1 million\u00a0km² in Rus");
+});
+
+test("a country's place is counted from the highest figure, and equal figures share one", () => {
+  const places = [{ key: "a", name: "A", value: 5 }, { key: "b", name: "B", value: 5 }, { key: "c", name: "C", value: 3 }];
+  assert.deepEqual(["a", "b", "c", "d"].map((key) => placeOf(places, key)?.place), [1, 1, 3, undefined]);
 });

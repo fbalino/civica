@@ -356,7 +356,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       {
         file: "src/components/governance-change/GovernanceChangePage.tsx",
-        mustContain: "Civica reports the publisher-native difference",
+        mustContain: "Civica subtracts one published figure from the other",
       },
     ],
     verification: "static",

@@ -96,35 +96,66 @@ export interface MeasuredReleaseCountry {
   name: string;
   value: number;
   year: number | null;
+  /** The year is the one the release filed the figure under. */
+  filed: boolean;
 }
 
 /** The countries the publisher has a figure for. */
 export const heldFigures = (countries: readonly ReleaseCountry[], id: string): MeasuredReleaseCountry[] =>
   countries.flatMap(({ slug, name, components }) => {
     const component = components[id];
-    return component && component.nativeValue !== null ? [{ key: slug, name, value: component.nativeValue, year: component.referenceYear }] : [];
+    return component && component.nativeValue !== null ? [{ key: slug, name, value: component.nativeValue, year: component.referenceYear, filed: isFiled(component) }] : [];
   });
+
+/**
+ * Rows copied from an earlier store carry no edition of their own, only the
+ * quarter they were filed under ("undp_hdi release represented by 2023-Q4").
+ * Their stored year is that quarter's, which may not be the year the publisher
+ * measured, so the pages call it what it is.
+ */
+const FILED_UNDER = /^\w+ release represented by (\d{4})-Q\d$/;
+export const isFiled = ({ upstreamRelease }: Pick<ConditionsPublicComponent, "upstreamRelease">): boolean => FILED_UNDER.test(upstreamRelease ?? "");
+
+/** Beside a figure: "2024", or "filed under 2023". Null where there is no year. */
+export const yearInWords = (component: Pick<ConditionsPublicComponent, "upstreamRelease" | "referenceYear">): string | null =>
+  component.referenceYear === null ? null : isFiled(component) ? `filed under ${component.referenceYear}` : String(component.referenceYear);
+
+/** The year in words that every figure of a measure shares, to be said once over a column. */
+export function sharedYear(countries: readonly ReleaseCountry[], id: string): string | null {
+  const years = new Set(countries.flatMap(({ components }) => (components[id] && components[id].nativeValue !== null ? [yearInWords(components[id])] : [])));
+  return years.size === 1 ? [...years][0] : null;
+}
+
+/** Said wherever this release's human development figures can be seen beside newer ones. */
+export const EARLIER_HDI_EDITION =
+  "The human development figures come from an earlier UNDP edition than the ones on Civica’s rankings and history charts. UNDP works out every year anew in each edition, so the two do not match.";
 
 /** "2024 for 171 countries, 2023 for 4": the years are part of the figures. */
 export function yearsHeld(figures: readonly MeasuredReleaseCountry[]): string {
+  if (figures.length > 0 && figures.every(({ filed }) => filed)) return `The release files all of them under ${figures[0].year} and does not name their edition.`;
   const years = [...Map.groupBy(figures, ({ year }) => year)].sort((a, b) => b[1].length - a[1].length || (b[0] ?? 0) - (a[0] ?? 0));
   if (years.length === 1) return `All figures are for ${years[0][0] ?? "a year that is not recorded"}.`;
   return `The figures are for ${joinWords(years.map(([year, held], i) => `${year ?? "a year that is not recorded"} in ${held.length}${i === 0 ? " countries" : ""}`))}.`;
 }
 
-export function measureFinding(measure: ConditionsMeasure, figures: readonly MeasuredReleaseCountry[]): string {
+/** Under this share of the states a finding says how few it speaks for. */
+const SPEAKS_FOR_ALL = 0.75;
+
+export function measureFinding(measure: ConditionsMeasure, figures: readonly MeasuredReleaseCountry[], states: number): string {
   if (figures.length === 0) return `${measure.label}: no figures in this release`;
   const sorted = [...figures].sort((a, b) => a.value - b.value);
   const print = (value: number) => formatChartValue(value, measure.format);
   const middle = sorted[Math.ceil(sorted.length / 2) - 1].value;
   const end = (at: MeasuredReleaseCountry) => `${print(at.value)} in ${at.name}`;
-  return measure.finding(print(middle), end(sorted[0]), end(sorted[sorted.length - 1]));
+  const finding = measure.finding(print(middle), end(sorted[0]), end(sorted[sorted.length - 1]));
+  if (figures.length >= states * SPEAKS_FOR_ALL) return finding;
+  return `Among the ${figures.length} of ${states} states with a figure, ${finding.charAt(0).toLowerCase()}${finding.slice(1)}`;
 }
 
 /** The stored note of an edition, without the pipeline's shorthand. The checksum keeps enough to find the file. */
 export function editionInWords(stored: string): string {
-  const quarter = /^\w+ release represented by (\d{4})-Q(\d)$/.exec(stored);
-  if (quarter) return `The edition current in quarter ${quarter[2]} of ${quarter[1]}`;
+  const filed = FILED_UNDER.exec(stored);
+  if (filed) return `Not recorded; filed under ${filed[1]}`;
   return stored.replace(/(\d{4}):(\d{4})/, "$1 to $2").replace(/; capture ([0-9a-f]{12})[0-9a-f]*/, ", file checksum $1");
 }
 

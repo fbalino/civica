@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 import { MeasureRows } from "@/components/charts/distribution";
+import { EmptyState } from "@/components/editorial/Notice";
 import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
-import { comparedMeasures, evidenceFinding, type CountryEvidence } from "@/lib/compare/evidence";
+import { comparedMeasures, evidenceFinding, evidenceGaps, gapSentences, type CountryEvidence } from "@/lib/compare/evidence";
 
 /** Five measures, each country's estimate and interval on one publisher's scale at a time. */
 export function CompareEvidence({ countries, evidence, children }: {
@@ -13,6 +14,14 @@ export function CompareEvidence({ countries, evidence, children }: {
   children?: ReactNode;
 }) {
   const measures = comparedMeasures(countries, evidence);
+  const gaps = gapSentences(evidenceGaps(countries, evidence));
+  if (measures.length === 0) {
+    return (
+      <EmptyState title="No published governance figures for these countries">
+        {gaps.map((sentence) => <p key={sentence}>{sentence}</p>)}
+      </EmptyState>
+    );
+  }
   return (
     <>
       <MeasureRows
@@ -20,6 +29,7 @@ export function CompareEvidence({ countries, evidence, children }: {
         title={evidenceFinding(countries, measures)}
         description={
           <>
+            {gaps.map((sentence) => <p key={sentence}>{sentence}</p>)}
             <p>
               Each publisher keeps its own scale, and the scales are not lined
               up with each other. Where two intervals overlap, the order of the

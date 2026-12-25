@@ -12,7 +12,7 @@ import { getCountrySourceDates } from "@/lib/db/queries-country-source-dates";
 import { getGovernanceEvidence, getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { getGovernanceEvidenceWorld } from "@/lib/db/queries-governance-evidence-world";
 import { getJurisdictionRow } from "@/lib/db/queries-jurisdictions";
-import { EVIDENCE_MEASURES } from "@/lib/governance-evidence/measures";
+import { EVIDENCE_MEASURES, heldInWords } from "@/lib/governance-evidence/measures";
 import { withOg } from "@/lib/og";
 import { absoluteUrl } from "@/lib/site";
 import { Note } from "@/components/editorial/Notice";
@@ -64,6 +64,7 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
 
   const editionOf = new Map(rows.map((row) => [`${row.sourceId}:${row.indicatorId}`, row]));
   const { country, year, releaseId, series } = evidence;
+  const held = heldInWords(country.name, year, rows);
 
   return (
     <>
@@ -72,11 +73,10 @@ export default async function CountryGovernanceEvidencePage({ params }: Props) {
           { label: "Governance evidence", href: "/governance-evidence" },
           { label: country.name },
         ]}
-        title={`${country.name}, measured by four publishers`}
+        title={held.title}
         description={
           <>
-            Five figures for {year}, each on its publisher&rsquo;s own scale,
-            with the interval the publisher gives. Civica does not average
+            {held.figures} Civica does not average
             them, grade the country, or resolve their disagreement.
           </>
         }

@@ -13,6 +13,16 @@
     color: var(--ink-1);
   }
 
+  .rankings-find > p {
+    margin: 0 0 var(--s-3);
+  }
+
+  .rankings-find__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
   .rankings-order {
     padding-block: var(--s-6) var(--s-8);
     border-top: var(--hair) solid var(--rule-hair);

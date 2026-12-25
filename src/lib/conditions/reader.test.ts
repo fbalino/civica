@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { ConditionsPublicCalculation, ConditionsPublicComponent } from "./public-release";
-import { CONDITIONS_MEASURES, editionInWords, heldFigures, measureFinding, releaseCountries, releaseGaps, seriesCode, yearsHeld } from "./reader";
+import { CONDITIONS_MEASURES, editionInWords, heldFigures, measureFinding, releaseCountries, releaseGaps, seriesCode, yearInWords, yearsHeld } from "./reader";
 
 const component = (componentId: string, nativeValue: number | null, referenceYear: number | null = 2024) => ({ componentId, nativeValue, referenceYear }) as ConditionsPublicComponent;
 const calculation = (countryName: string, dimension: ConditionsPublicCalculation["dimension"], components: ConditionsPublicComponent[]) =>
@@ -33,8 +33,8 @@ test("the years of the figures are stated, the commonest first", () => {
 });
 
 test("a finding holds for at least half of the countries, ends included", () => {
-  assert.equal(measureFinding(measure("unemployment"), heldFigures(countries, "unemployment")), "In half of the countries 7.0% of the labor force or less is out of work");
-  assert.equal(measureFinding(measure("global_peace_index"), []), "Global Peace Index: no figures in this release");
+  assert.equal(measureFinding(measure("unemployment"), heldFigures(countries, "unemployment"), 3), "In half of the countries 7.0% of the labor force or less is out of work");
+  assert.equal(measureFinding(measure("global_peace_index"), [], 3), "Global Peace Index: no figures in this release");
 });
 
 test("gaps are counted against the release's own countries, and an unplaced country is not dropped", () => {
@@ -46,8 +46,23 @@ test("gaps are counted against the release's own countries, and an unplaced coun
 });
 
 test("an edition is named without the pipeline's shorthand", () => {
-  assert.equal(editionInWords("undp_hdi release represented by 2023-Q4"), "The edition current in quarter 4 of 2023");
+  assert.equal(editionInWords("undp_hdi release represented by 2023-Q4"), "Not recorded; filed under 2023");
   assert.equal(editionInWords(`World Bank API indicators 2020:2024; capture 67e55f3f5f94${"0".repeat(52)}`), "World Bank API indicators 2020 to 2024, file checksum 67e55f3f5f94");
   assert.equal(seriesCode("FP.CPI.TOTL.ZG"), "FP.CPI.TOTL.ZG");
   assert.equal(seriesCode("GPI_SCORE"), null);
+});
+
+test("a finding from a part of the world says how large the part is", () => {
+  const figures = heldFigures(countries, "inflation");
+  assert.equal(measureFinding(measure("inflation"), figures, 3), "Among the 2 of 3 states with a figure, in half of the countries prices rose by 0.0% or less");
+  assert.doesNotMatch(measureFinding(measure("inflation"), figures, 2), /Among/);
+});
+
+test("a year that only says where a figure was filed is not printed as the year it was measured", () => {
+  const filed = { ...component("hdi", 0.95, 2023), upstreamRelease: "undp_hdi release represented by 2023-Q4" };
+  assert.equal(yearInWords(filed), "filed under 2023");
+  assert.equal(yearInWords({ ...filed, upstreamRelease: "World Bank API indicators" }), "2023");
+  assert.equal(yearInWords({ ...filed, referenceYear: null }), null);
+  const own = releaseCountries({ calculations: [calculation("Arvenia", "human_development", [filed])] });
+  assert.equal(yearsHeld(heldFigures(own, "hdi")), "The release files all of them under 2023 and does not name their edition.");
 });

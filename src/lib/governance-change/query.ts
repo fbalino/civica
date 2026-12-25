@@ -6,6 +6,7 @@ import {
   jurisdictions,
   sources,
 } from "@/lib/db/schema";
+import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import type { GovernanceChangeArchive } from "./explorer";
 
 /**
@@ -80,7 +81,8 @@ export async function getGovernanceChangeArchive(
     }),
     isInverted: metadata?.isInverted ?? false,
     sourceLastSyncAt: metadata?.sourceLastSyncAt?.toISOString() ?? null,
-    upstreamReleases: metadata?.upstreamReleases ?? [],
+    // As readers are told them: the archive travels to the browser.
+    upstreamReleases: [...new Set((metadata?.upstreamReleases ?? []).map(readerReleaseLabel))],
     methodVersions: metadata?.methodVersions ?? [],
     artifactHashes: metadata?.artifactHashes ?? [],
   };

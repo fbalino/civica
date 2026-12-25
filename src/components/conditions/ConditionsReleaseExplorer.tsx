@@ -20,12 +20,15 @@ import type {
 } from "@/lib/conditions/public-release";
 import {
   CONDITIONS_MEASURES,
+  EARLIER_HDI_EDITION,
   editionInWords,
   heldFigures,
   measureFinding,
   releaseCountries,
   releaseGaps,
   seriesCode,
+  sharedYear,
+  yearInWords,
   yearsHeld,
   type ReleaseCountry,
 } from "@/lib/conditions/reader";
@@ -46,10 +49,11 @@ const SECTIONS = [
   { id: "release", label: "This release" },
 ];
 
-/** The year three figures share, or why they share none. */
-function sharedYear({ alignmentStatus, referenceYear }: ConditionsPublicCalculation): string {
+/** The year the figures of a row share, or that they do not. Null where there is no figure. */
+function rowYear({ alignmentStatus, referenceYear, components }: ConditionsPublicCalculation): string | null {
   if (alignmentStatus === "aligned") return String(referenceYear);
-  return alignmentStatus === "mixed_year_refused" ? "Different years" : "A figure is missing";
+  const years = new Set(components.flatMap((component) => (component.nativeValue === null || component.referenceYear === null ? [] : [component.referenceYear])));
+  return years.size === 0 ? null : years.size === 1 ? String([...years][0]) : "Different years";
 }
 
 /** Every series behind a measure: one entry for each publisher file the release read. */
@@ -62,7 +66,7 @@ function PublisherLink({ component }: { component: ConditionsPublicComponent }) 
 }
 
 /** The publisher's figure in its own unit, with its year unless the row says it once, or which kind of gap it is. */
-function ComponentCell({ component, calculation }: { component: ConditionsPublicComponent | undefined; calculation?: ConditionsPublicCalculation }) {
+function ComponentCell({ component, yearSaid }: { component: ConditionsPublicComponent | undefined; /** The heading or the row gives the year. */ yearSaid: boolean }) {
   if (!component) return <DataValueState status="missing" label="Not in this release" />;
   const measure = CONDITIONS_MEASURES.find(({ id }) => id === component.componentId);
   return (
@@ -73,31 +77,34 @@ function ComponentCell({ component, calculation }: { component: ConditionsPublic
       >
         {component.nativeValue === null ? "Not available" : formatChartValue(component.nativeValue, measure?.format)}
       </DataValueState>
-      {component.nativeValue === null || component.referenceYear === null || calculation?.alignmentStatus === "aligned" ? null : (
-        <span className="conditions-year">{component.referenceYear}</span>
+      {component.nativeValue === null || component.referenceYear === null || yearSaid ? null : (
+        <span className="conditions-year">{yearInWords(component)}</span>
       )}
     </>
   );
 }
 
+const isEconomic = (id: string) => ECONOMY.some((measure) => measure === id);
+
 /** One measure as a column. Its unit is read from the stored figures, so the heading cannot name another. */
 function componentColumn(countries: readonly ReleaseCountry[], id: string): Column<ReleaseCountry> {
   const component = publisherOf(countries, id);
+  const year = isEconomic(id) ? null : sharedYear(countries, id);
   return {
     id,
     label: CONDITIONS_MEASURES.find((measure) => measure.id === id)?.label ?? id,
-    meta: component ? conditionsFigure(0, component.nativeUnit).qualifier : null,
+    meta: component ? [conditionsFigure(0, component.nativeUnit).qualifier, year].filter(Boolean).join(", ") : null,
     numeric: true,
     sortValue: ({ components }) => components[id]?.nativeValue ?? null,
-    cell: ({ components, calculations }) => <ComponentCell component={components[id]} calculation={calculations.economic_stability?.components.some(({ componentId }) => componentId === id) ? calculations.economic_stability : undefined} />,
+    cell: ({ components, calculations }) => <ComponentCell component={components[id]} yearSaid={isEconomic(id) ? calculations.economic_stability?.alignmentStatus === "aligned" : year !== null} />,
   };
 }
 
 /** Civica's own position from 0 to 100, always under a heading that says whose number it is. */
-const positionColumn = (dimension: ConditionsDimension, meta: string): Column<ReleaseCountry> => ({
+const positionColumn = (dimension: ConditionsDimension, from: string, year: string | null): Column<ReleaseCountry> => ({
   id: `${dimension}-position`,
   label: CIVICA_CALCULATION_COLUMN_LABEL,
-  meta,
+  meta: [from, year].filter(Boolean).join(", "),
   numeric: true,
   priority: 2,
   sortValue: ({ calculations }) => calculations[dimension]?.normalizedScore ?? null,
@@ -108,7 +115,7 @@ const positionColumn = (dimension: ConditionsDimension, meta: string): Column<Re
     return (
       <>
         {new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(calculation.normalizedScore)} / 100
-        {calculation.referenceYear === null ? null : <span className="conditions-year">{calculation.referenceYear}</span>}
+        {year ? null : calculation.components.map((component) => <span key={component.componentId} className="conditions-year">{yearInWords(component)}</span>)}
       </>
     );
   },
@@ -213,11 +220,12 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
                 key={measure.id}
                 id={measure.id.replaceAll("_", "-")}
                 beside
-                title={measureFinding(measure, figures)}
+                title={measureFinding(measure, figures, countries.length)}
                 description={
                   <>
                     <p>{measure.about}</p>
                     {figures.length > 0 ? <p>{yearsHeld(figures)}</p> : null}
+                    {measure.id === "hdi" && figures.some(({ filed }) => filed) ? <p>{EARLIER_HDI_EDITION}</p> : null}
                   </>
                 }
                 source={
@@ -247,7 +255,7 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
             description={
               <p>
                 Each number is how many countries of a continent have no figure
-                in this release. A blank row is complete. Continents are
+                in this release. Zero means that none is missing. Continents are
                 Civica&rsquo;s grouping.
               </p>
             }
@@ -284,8 +292,8 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
                   id: "year",
                   label: "Year",
                   numeric: true,
-                  sortValue: ({ calculations }) => calculations.economic_stability && sharedYear(calculations.economic_stability),
-                  cell: ({ calculations }) => calculations.economic_stability && sharedYear(calculations.economic_stability),
+                  sortValue: ({ calculations }) => calculations.economic_stability && rowYear(calculations.economic_stability),
+                  cell: ({ calculations }) => calculations.economic_stability && rowYear(calculations.economic_stability),
                 },
               ]}
             />
@@ -303,9 +311,9 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
               columns={[
                 countryColumn,
                 componentColumn(countries, "hdi"),
-                positionColumn("human_development", "from the HDI"),
+                positionColumn("human_development", "from the HDI", sharedYear(countries, "hdi")),
                 componentColumn(countries, "global_peace_index"),
-                positionColumn("peace_security", "from the peace index"),
+                positionColumn("peace_security", "from the peace index", sharedYear(countries, "global_peace_index")),
               ]}
             />
           </FigureSection>
