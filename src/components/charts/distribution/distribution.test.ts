@@ -433,10 +433,15 @@ test("a scale in powers of ten places equal ratios at equal distances and says s
   const html = render(h(Beeswarm, { ...text, measure: "People", powers: true, values: amounts, population: { count: 3, name: "states" } }));
   assert.match(html, /Each step along the axis is ten times the one before\./);
   const at = (key: string) => Number(html.match(new RegExp(`cx="([\\d.]+)%"[^>]*data-mark="${key}"`))?.[1]);
-  // 100 to 10 million: 5 steps of 20 units.
-  assert.equal(at("m"), 60);
-  assert.ok(Math.abs(at("s") - 19.08) < 0.1);
-  assert.throws(() => render(h(Beeswarm, { ...text, measure: "Change", powers: true, values: [{ key: "x", name: "X", value: -1 }, ...amounts], population: { count: 4, name: "states" } })), /above zero/);
+  // From 500 to 10 million, the nearest round ends.
+  const place = (value: number) => (Math.log10(value / 500) / Math.log10(10_000_000 / 500)) * 100;
+  for (const { key, value } of amounts) assert.ok(Math.abs(at(key) - place(value)) < 0.02, key);
+  assert.match(html, />1,000<.*>1M<.*>10M</);
+  // A figure rounded down to nothing is still a figure.
+  const withZero = render(h(Beeswarm, { ...text, measure: "Area", powers: true, values: [{ key: "x", name: "Rock", value: 0 }, ...amounts], population: { count: 4, name: "states" } }));
+  assert.match(withZero, /Not drawn, because a scale in steps of ten has no zero: Rock 0\./);
+  assert.match(withZero, /4 of 4 states have a value/);
+  assert.doesNotMatch(drawing(withZero), /data-mark="x"/);
 });
 
 test("a value left out of a swarm is named, stays in the table and counts for the median", () => {

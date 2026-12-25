@@ -37,6 +37,8 @@ export interface DataTableProps<Row> {
   rows: readonly Row[];
   rowKey: (row: Row) => string;
   sort?: Sort;
+  /** The page keeps the order, because something else on it follows: pass the new one back as `sort`. */
+  onSort?: (next: Sort) => void;
   /**
    * On a phone: `scroll` keeps the columns, for figures read down a column.
    * `stack` turns each row into a short list, for words read row by row.
@@ -58,7 +60,7 @@ export interface DataTableProps<Row> {
  * where the table is written, on the server if it is there; only their
  * order and their number are handed to the browser.
  */
-export function DataTable<Row>({ columns, rows, rowKey, sort, selected, narrow = "scroll", limit, ...look }: DataTableProps<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, sort, onSort, selected, narrow = "scroll", limit, ...look }: DataTableProps<Row>) {
   const headings: TableHeading[] = columns.map(({ id, label, numeric = false, meta, priority = 1, sortValue }) => ({
     id,
     label,
@@ -83,7 +85,7 @@ export function DataTable<Row>({ columns, rows, rowKey, sort, selected, narrow =
     };
   });
   const table = { ...look, headings, lines, narrow };
-  return headings.some((heading) => heading.sortable) || limit ? <SortableTable {...table} initial={sort ?? null} limit={limit} /> : <TableMarkup {...table} />;
+  return headings.some((heading) => heading.sortable) || limit ? <SortableTable {...table} initial={sort ?? null} onOrder={onSort} limit={limit} /> : <TableMarkup {...table} />;
 }
 
 /**

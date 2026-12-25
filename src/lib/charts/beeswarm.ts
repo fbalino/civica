@@ -67,11 +67,3 @@ export function beeswarm(
     y: new Map([...rowOf].map(([key, row]) => [key, round2(((row + furthest + 0.5) * reach * 100) / height)])),
   };
 }
-
-/** The same swarm for both layouts: spread `Plot` heights and `PlotDot` positions from it. */
-export function responsiveSwarm(items: readonly SwarmItem[], { gap = 1, first }: { gap?: number; first?: string } = {}): { wide: Swarm; narrow: Swarm } {
-  return {
-    wide: beeswarm(items, { width: LAYOUT_WIDTH.wide, gap, first }),
-    narrow: beeswarm(items, { width: LAYOUT_WIDTH.narrow, gap, first }),
-  };
-}

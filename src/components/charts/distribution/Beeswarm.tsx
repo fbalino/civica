@@ -1,6 +1,7 @@
 import { ChartFigure, Legend, Plot, PlotDot, PlotLabel, type FigureText } from "@/components/charts";
 import { RuleLine } from "../Axis";
 import {
+  beeswarm,
   CHART_AMOUNT,
   CHART_CONTEXT,
   CHART_SELECTED,
@@ -10,7 +11,6 @@ import {
   joinWords,
   linearScale,
   logScale,
-  responsiveSwarm,
   round2,
   stackLabels,
   type StackedLabel,
@@ -44,6 +44,8 @@ export interface BeeswarmProps extends FigureText {
 const LINE = CHART_TEXT.line;
 /** How much larger the country the figure is about is, in pixels. */
 const HERE = 3;
+/** More dots than this shrink in the narrow layout. */
+const CROWD = 100;
 /** Between the names and the topmost dot. */
 const CLEAR = 6;
 
@@ -68,12 +70,17 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
   if (values.length > population.count) throw new RangeError(`${values.length} values for ${population.count} ${population.name}`);
   const { median } = summary;
   const beyond = summary.sorted.filter(({ value }) => value > drawTo).reverse();
-  const drawn = beyond.length === 0 ? summary : (summarize(values.filter(({ value }) => value <= drawTo)) ?? summary);
+  // Nothing has a place at zero where every step is ten times the last.
+  const placeless = powers ? summary.sorted.filter(({ value }) => value <= 0) : [];
+  const drawn = beyond.length + placeless.length === 0 ? summary : (summarize(values.filter(({ value }) => value <= drawTo && !(powers && value <= 0))) ?? summary);
   const { sorted, lowest, highest } = drawn;
   const print = (value: number) => formatChartValue(value, format);
   const reach = domain ?? spread(lowest[0].value, highest[0].value);
   const x = powers ? logScale({ domain: reach, format: format?.unit ? { compact: true, unit: format.unit } : undefined }) : linearScale({ domain: reach, nice: !domain, ticks });
-  const swarm = responsiveSwarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? radius + HERE : radius })), { first: selected });
+  // A whole world of dots on a phone would be taller than the screen: they are smaller there.
+  const sizes = { wide: radius, narrow: sorted.length > CROWD ? Math.min(radius, 3) : radius };
+  const swarmOf = (layout: "wide" | "narrow") => beeswarm(sorted.map(({ key, value }) => ({ key, at: x(value), r: key === selected ? sizes[layout] + HERE : sizes[layout] })), { width: LAYOUT_WIDTH[layout], first: selected });
+  const swarm = { wide: swarmOf("wide"), narrow: swarmOf("narrow") };
   const middle = x(median);
   const chosen = sorted.find(({ key }) => key === selected);
   const others = chosen ? CHART_CONTEXT : CHART_AMOUNT;
@@ -117,8 +124,9 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
       }
       notes={figureNotes(
         notes,
-        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median${beyond.length > 0 ? " from all of them" : ""}.`,
+        `${values.length} of ${population.count} ${population.name} have a value${missing > 0 ? `, ${missing} ${missing === 1 ? "has" : "have"} none` : ""}. Height only keeps the dots apart. Civica calculated the median${beyond.length + placeless.length > 0 ? " from all of them" : ""}.`,
         powers && "Each step along the axis is ten times the one before.",
+        placeless.length > 0 && `Not drawn, because a scale in steps of ten has no zero: ${joinWords(placeless.map(({ name, value }) => `${name} ${print(value)}`))}.`,
         beyond.length > 0 && `Not drawn, because ${beyond.length === 1 ? "it lies" : "they lie"} above ${print(drawTo)}: ${joinWords(beyond.map(({ name, value }) => `${name} ${print(value)}`))}.`,
       )}
       table={{
@@ -150,7 +158,7 @@ export function Beeswarm({ measure, values, format, domain, ticks, powers = fals
           </g>
         ))}
         {[...sorted.filter((item) => item !== chosen), ...(chosen ? [chosen] : [])].map(({ key, value }) => (
-          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
+          <PlotDot key={key} x={x(value)} y={wide.dot(key)} yNarrow={narrow.dot(key)} r={key === selected ? radius + HERE : radius} rNarrow={sizes.narrow === radius ? undefined : key === selected ? sizes.narrow + HERE : sizes.narrow} color={key === selected ? CHART_SELECTED : others} mark={key} at={key === selected ? 1 : Math.abs(x(value) - middle) / 100} />
         ))}
       </Plot>
     </ChartFigure>

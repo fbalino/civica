@@ -61,7 +61,7 @@ export function PlotArea({ d, color = CHART_NEUTRAL, mark, at = 1, wash = false 
 export interface PlotDotProps extends MarkProps {
   x: number;
   y?: number;
-  /** Position in the narrow layout, when it differs (see `responsiveSwarm`). */
+  /** Position in the narrow layout, when it differs, as in a swarm worked out for each width. */
   yNarrow?: number;
   /** Radius in pixels. Default 5. */
   r?: number;

@@ -1404,6 +1404,11 @@
      "type": "Sort"
     },
     {
+     "name": "onSort",
+     "type": "(next: Sort) => void",
+     "note": "The page keeps the order, because something else on it follows: pass the new one back as `sort`."
+    },
+    {
      "name": "narrow",
      "type": "\"scroll\" | \"stack\"",
      "default": "\"scroll\"",
@@ -2554,7 +2559,7 @@
     {
      "name": "yNarrow",
      "type": "number",
-     "note": "Position in the narrow layout, when it differs (see `responsiveSwarm`)."
+     "note": "Position in the narrow layout, when it differs, as in a swarm worked out for each width."
     },
     {
      "name": "r",
