@@ -72,6 +72,9 @@ const FACT_KEYS = [...new Set([...ALMANAC_FACT_KEYS, ...RECORD_FACT_KEYS])];
 const galleryCaption = ({ caption, license }: { caption: string; license?: string }) =>
   `${caption}${license && license !== "Wikimedia Commons" ? ` · ${license}` : ""} · Wikimedia Commons`;
 
+/** The roster lists some heads of government among their ministers. Their other portfolios stay. */
+const HIGHEST = /^(?:President|Prime Minister|Premier|Chancellor|Federal Chancellor|Head of Government)\b/;
+
 /** A photograph with its credit. The caption stands beside it, so it is not repeated as alternative text. */
 const picture = (photo: { file: string; caption: string; license?: string }): LightboxImage => ({ src: wikimediaUrl(photo.file, 1200), alt: "", caption: galleryCaption(photo) });
 
@@ -214,7 +217,7 @@ export default async function CountryFactbookTab({ params }: { params: Promise<{
   );
   const parts = [
     governmentSection(
-      { name, slug, government, reading, isOwnState: status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area", posts: [...(state ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders).filter(({ person }) => person !== head?.holder.person && person !== state?.holder.person), rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
+      { name, slug, government, reading, isOwnState: status.type !== "dependency_or_territory" && status.type !== "aggregate_or_special_area", posts: [...(state ? [{ role: "Head of state", holder: state.holder }] : []), ...(head && head.holder.person !== state?.holder.person ? [{ role: "Head of government", holder: head.holder }] : [])], cabinet: cabinetOf(leaders).filter(({ person, role }) => !(HIGHEST.test(role) && [head, state].some((post) => post?.holder.person === person))), rosterDate, isRosterOld: isCabinetRosterStale(roster?.rosterUpdated) },
       cite,
     ),
     legislatureSection({ name, slug, chambers, seatSources, partyList: partyListAnchor(government), factbook: factbookChambers, facts: atlasSurfaceQueryValue(contextResult)?.keyFacts ?? null }, cite),

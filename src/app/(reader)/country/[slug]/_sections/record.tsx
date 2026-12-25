@@ -76,12 +76,9 @@ export function recordSection({ name, iso2, officialNames, status, government, s
             value: (
               <span className="country-record__name">
                 <CountryFlag iso2={iso2} size={20} decorative />{" "}
-                <span>
-                  {officialNames.map(({ value, languageTag }, i) => (
-                    <span key={`${languageTag}-${value}`}>
-                      {i > 0 ? ", " : null}
-                      <SourceText languageTag={languageTag}>{value}</SourceText>
-                    </span>
+                <span className="country-record__names">
+                  {officialNames.map(({ value, languageTag }) => (
+                    <SourceText key={`${languageTag}-${value}`} languageTag={languageTag}>{value}</SourceText>
                   ))}
                 </span>
               </span>
