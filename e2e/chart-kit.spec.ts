@@ -86,7 +86,8 @@ test("choosing another country names its parties and says which are left out", a
   await waitForReactHydration(country);
   await country.selectOption("cedar");
   await expect(chart.locator(".chart-label:visible", { hasText: "Liberal Forum, 2017" })).toHaveCount(1);
-  await expect(chart.getByRole("status")).toContainText("Independents: no coded position");
+  await expect(chart.getByRole("status")).toContainText("Cedar: 4 parties");
+  await expect(chart).toContainText("Independents: no coded position");
 });
 
 test.describe("on a phone", () => {

@@ -108,7 +108,7 @@ export function PartyPlane({ label, parties, countries, initialCountry, x, y, on
         )}
       </ChartReadout>
       {chosen.length === 0 || leftOut ? (
-        <div className="chart-figure__notes" role="status">
+        <div className="chart-figure__notes" role={finding ? undefined : "status"}>
           {chosen.length === 0 ? <p>No party of {countryName} has a position that can be drawn.</p> : null}
           {leftOut ? <p>Not drawn for {countryName}. {leftOut}.</p> : null}
         </div>
