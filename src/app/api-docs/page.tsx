@@ -17,6 +17,7 @@ import {
 } from "@/lib/api/contract/examples";
 import { ATLAS_CASE_STUDY_REPORT } from "@/lib/atlas/case-studies-runtime";
 import "@/app/styles/routes/api-docs.css";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -226,11 +227,7 @@ export default function ApiDocsPage() {
       items={SECTIONS}
       contentClassName="methodology-content--wide"
     >
-      <nav className="editorial-breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Civica</Link>
-        <span>/</span>
-        <span aria-current="page">API Docs</span>
-      </nav>
+      <Breadcrumbs items={[{ label: "API docs" }]} />
       <section id="overview" className="editorial-section">
         <h1 className="editorial-page-title">Public API</h1>
         <div className="api-accent-rule" aria-hidden="true" />

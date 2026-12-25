@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import leaderRelease from "../../../../data/leaders-directory-release.v1.json";
 import { Banner } from "@/components/editorial/Banner";
@@ -45,12 +44,7 @@ export default async function WorldLeadersDirectoryPage() {
   return (
     <EditorialPage
       width="full"
-      breadcrumbs={
-        <ol className="editorial-breadcrumbs-list">
-          <li><Link href="/">Home</Link></li>
-          <li aria-current="page">World leaders</li>
-        </ol>
-      }
+      breadcrumbs={[{ label: "World leaders" }]}
       title="World leaders"
       meta={
         publicationReady && available

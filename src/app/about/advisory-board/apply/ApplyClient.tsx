@@ -139,15 +139,11 @@ export default function ApplyClient() {
 
   return (
     <EditorialPage
-      breadcrumbs={
-        <>
-          <Link href="/about">About</Link>
-          <span>/</span>
-          <Link href="/about/advisory-board">Advisory board</Link>
-          <span>/</span>
-          Apply
-        </>
-      }
+      breadcrumbs={[
+        { label: "About", href: "/about" },
+        { label: "Advisory board", href: "/about/advisory-board" },
+        { label: "Apply" },
+      ]}
       title="Apply to the advisory board"
     >
       <section className="editorial-section">

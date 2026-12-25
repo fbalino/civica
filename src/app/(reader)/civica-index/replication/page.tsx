@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { civicaIndex, replicationPackage } from "@/lib/content/site-state";
 import type { ReplicationComponentStatus } from "@/lib/content/site-state";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Civica Index Replication Status",
@@ -59,11 +60,7 @@ export default function ReplicationPage() {
   return (
     <MethodologyLayout items={SECTIONS}>
       <EditorialPage>
-        <nav className="editorial-breadcrumbs">
-          <Link href="/civica-index">← Civica Index</Link>
-          <span>/</span>
-          Replication status
-        </nav>
+        <Breadcrumbs items={[{ label: "Civica Index", href: "/civica-index" }, { label: "Replication status" }]} />
 
         <h1 className="editorial-page-title">Replication status</h1>
         <p className="editorial-page-subtitle">

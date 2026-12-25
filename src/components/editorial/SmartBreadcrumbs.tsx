@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+import { Breadcrumbs } from "./Breadcrumbs";
 
 const ROUTE_LABELS: Record<string, string> = {
   "api-docs": "API docs",
@@ -28,36 +29,19 @@ function labelForSegment(segment: string): string {
     .join(" ");
 }
 
+/** Breadcrumbs derived from the URL, for pages whose path is their trail. */
 export function SmartBreadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
 
   if (segments.length === 0) return null;
 
-  const crumbs = segments.map((segment, index) => {
-    const href = `/${segments.slice(0, index + 1).join("/")}`;
-    const isCurrent = index === segments.length - 1;
-
-    return {
-      href,
-      isCurrent,
-      label: labelForSegment(segment),
-    };
-  });
-
   return (
-    <nav className="editorial-breadcrumbs" aria-label="Breadcrumb">
-      <ol className="editorial-breadcrumbs-list">
-        {crumbs.map((crumb) => (
-          <li className="editorial-breadcrumbs-item" key={crumb.href}>
-            {crumb.isCurrent ? (
-              <span aria-current="page">{crumb.label}</span>
-            ) : (
-              <Link href={crumb.href}>{crumb.label}</Link>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <Breadcrumbs
+      items={segments.map((segment, index) => ({
+        label: labelForSegment(segment),
+        href: index < segments.length - 1 ? `/${segments.slice(0, index + 1).join("/")}` : undefined,
+      }))}
+    />
   );
 }

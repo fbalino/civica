@@ -140,17 +140,10 @@ export default async function GovernanceChangePage({
   return (
     <EditorialPage
       width="full"
-      breadcrumbs={
-        <ol className="editorial-breadcrumbs-list">
-          <li>
-            <Link href="/">Home</Link>
-          </li>
-          <li>
-            <Link href="/governance-evidence">Governance Evidence</Link>
-          </li>
-          <li aria-current="page">Governance change</li>
-        </ol>
-      }
+      breadcrumbs={[
+        { label: "Governance Evidence", href: "/governance-evidence" },
+        { label: "Governance change" },
+      ]}
       title="Governance change"
       meta="Source-native longitudinal evidence · no Civica score"
     >

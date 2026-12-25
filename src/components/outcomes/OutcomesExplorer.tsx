@@ -22,6 +22,7 @@ import type {
   GovTypeBand,
   MetricDef,
 } from "@/components/outcomes/MetricStripPlot";
+import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 
 // ─── Prop types ───────────────────────────────────────────────────────────────
 
@@ -979,22 +980,12 @@ export function OutcomesExplorer({
       `}</style>
 
       <section className="editorial-tool-page">
-        {/* Breadcrumb — canonical .editorial-breadcrumbs */}
-        <nav className="editorial-breadcrumbs" aria-label="breadcrumb">
-          <ol className="editorial-breadcrumbs-list">
-            <li className="editorial-breadcrumbs-item">
-              <Link href="/">Civica</Link>
-            </li>
-            <li className="editorial-breadcrumbs-item">
-              <Link href="/compare">Compare</Link>
-            </li>
-            <li className="editorial-breadcrumbs-item">
-              <span aria-current="page">
-                {isConditionsPage ? "Civica Conditions" : "Outcomes"}
-              </span>
-            </li>
-          </ol>
-        </nav>
+        <Breadcrumbs
+          items={[
+            { label: "Compare", href: "/compare" },
+            { label: isConditionsPage ? "Civica Conditions" : "Outcomes" },
+          ]}
+        />
 
         {/* Page heading — compact tool header (not the tall hero) */}
         <h1 className="editorial-tool-title">
