@@ -595,7 +595,6 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Five facts as Civica holds them now, each in the shared comparison, which prints the publishers' own figures and marks the gap.",
   },
   { file: "src/app/about/page.tsx", class: "records_only", note: "Source list with names and retrieval dots." },
-  { file: "src/app/design-system/AtAGlance.tsx", class: "design_system_demo", note: "Two invented figures among the parts the front page shows." },
   { file: "src/app/design-system/registry/notes.tsx", class: "design_system_demo", note: "A fixed source, as one of the reader states." },
   {
     file: "src/app/design-system/registry/sources.tsx",

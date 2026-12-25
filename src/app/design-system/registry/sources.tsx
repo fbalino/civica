@@ -29,6 +29,14 @@ const cited = {
 };
 const listed = notes.list();
 
+/** Two figures in a sentence, also on the front page. */
+export const SampleFigures = () => (
+  <p>
+    Sample Country has <SourceCard {...differ} label="Population" value="4,184,688" /> people, who live{" "}
+    <SourceCard {...family} label="Life expectancy at birth" value="78.3" unit="years" />.
+  </p>
+);
+
 export const sources: RegistryGroup = {
   id: "sources",
   title: "Sources",

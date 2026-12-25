@@ -9,11 +9,10 @@ import { ChartArrival } from "@/components/charts";
 import { PartsBar, SeatStrip, YearRun } from "@/components/charts/inline";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
-import { SourceCard } from "@/components/sources/SourceCard";
 import { readTokenModel } from "@/lib/design/token-model";
 
 import { SegmentedDemo } from "./registry/control-demos";
-import { SAMPLES } from "./registry/sample-sources";
+import { SampleFigures } from "./registry/sources";
 import { COLOR_FAMILIES, VALUE_FAMILIES } from "./tokens/families";
 
 /** The page itself, then four sets that carry data. The rest is on the page of tokens. */
@@ -90,10 +89,7 @@ export function AtAGlance() {
           <div className="ds-row">
             <ClassMark color="var(--class-lib)" round /> Liberal democracy
           </div>
-          <p>
-            Sample Country has <SourceCard {...SAMPLES.differ} label="Population" value="4,184,688" /> people, who live{" "}
-            <SourceCard {...SAMPLES.family} label="Life expectancy at birth" value="78.3" unit="years" />.
-          </p>
+          <SampleFigures />
         </div>
       </Panel>
       <Panel title="Chart kit" href="/design-system/figures" about="One frame, one set of marks, and finished forms. No chart is drawn outside it.">
