@@ -18,6 +18,7 @@ import {
   billsCoverageMessage,
   isBillsSupportedSlug,
 } from "@/lib/bills/coverage";
+import { summaryIsOf } from "@/lib/bills/summary-key";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 const SOURCE_TAG = BILLS_SOURCE_LABELS;
@@ -123,7 +124,8 @@ async function handleBills(
     const chamber = b.bodyId ? bodyMap.get(b.bodyId) : undefined;
     return {
       title: b.longTitle ? `${b.title} - ${b.longTitle}` : b.title,
-      summary: b.summary ?? "",
+      // A summary that may belong to another bill is not passed on.
+      summary: b.summary && summaryIsOf(b) ? b.summary : "",
       tags: [SOURCE_TAG[b.sourceId] ?? b.sourceId],
       chamber: chamber
         ? { name: chamber.name, chamberType: chamber.chamberType }
