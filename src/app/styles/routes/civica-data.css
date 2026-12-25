@@ -122,7 +122,7 @@
     font-size: var(--text-18);
   }
 
-  .civica-data p + .conditions-country-panel {
+  .civica-data .disclosure__body > p + * {
     margin-top: var(--s-4);
   }
 
