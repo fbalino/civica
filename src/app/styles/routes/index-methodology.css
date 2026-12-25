@@ -26,21 +26,21 @@
   .meth-weights-bar {
     display: flex;
     margin: var(--s-2) 0 var(--s-8);
-    height: 44px;
-    overflow: hidden;
     border: 1px solid var(--rule-hair);
+    border-top: 0;
   }
 
   .meth-weight-slice {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 0 var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    border-top: var(--s-1) solid;
     font-weight: var(--weight-label);
     font-size: var(--text-12);
     color: var(--ink-1);
     min-width: 80px;
-    border-right: 1px solid color-mix(in oklab, var(--ink-1) 20%, transparent);
+    border-right: 1px solid var(--rule-hair);
   }
 
   .meth-weight-slice:last-child {
@@ -54,8 +54,7 @@
   }
 
   .meth-weight-slice small {
-    font-size: var(--text-12);
-    opacity: 0.8;
+    color: var(--ink-2);
   }
 
   .meth-version-strip {
@@ -92,7 +91,6 @@
     }
     .meth-weights-bar {
       flex-wrap: wrap;
-      height: auto;
     }
     .meth-weight-slice {
       flex: 1 1 50%;

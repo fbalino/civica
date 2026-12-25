@@ -67,7 +67,7 @@ test.describe("country page (/country/switzerland)", () => {
     // meaningful accessible name via aria-label — proving the policy trades
     // a redundant image announcement for one clean control name, not silence.
     const photosButton = page.getByRole("button", {
-      name: /^\d+ photos?$/,
+      name: /Open \d+ photos?/i,
     });
     await expect(photosButton).toBeVisible();
     const coverImg = photosButton.locator("img").first();

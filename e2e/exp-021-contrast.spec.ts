@@ -14,6 +14,9 @@ import {
 const SCENARIOS = [
   { name: "design-system-states", path: "/design-system" },
   { name: "atlas-map", path: "/atlas" },
+  { name: "index-weights", path: "/civica-index/methodology" },
+  { name: "electoral-systems", path: "/elections/systems" },
+  { name: "conditions-codebook", path: "/civica-conditions/methodology" },
   {
     name: "indicator-chart",
     path: "/country/switzerland/civica-data?section=longitudinal",

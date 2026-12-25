@@ -179,7 +179,7 @@ function BarRow({
   return (
     <div className="elsys-bar-row">
       <div className="elsys-bar-head">
-        <b style={{ color }}>{label}</b>
+        <b>{label}</b>
         <span>{detail}</span>
       </div>
       <div className="elsys-bar-track">

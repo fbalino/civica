@@ -109,15 +109,16 @@ function GalleryTile({ count, noun, image, onOpen }: {
   image: LightboxImage | undefined;
   onOpen: () => void;
 }) {
+  const plural = `${count} ${noun}${count === 1 ? "" : "s"}`;
   return (
-    <button type="button" className="factbook-hero-box" disabled={count === 0} onClick={onOpen}>
+    <button type="button" className="factbook-hero-box" disabled={count === 0} onClick={onOpen} aria-label={count > 0 ? `Open ${plural}` : undefined}>
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image.src} alt="" loading="lazy" />
       ) : (
         <span className="factbook-hero-box-empty">No {noun}s yet</span>
       )}
-      {count > 0 ? <span className="label-strip">{`${count} ${noun}${count === 1 ? "" : "s"}`}</span> : null}
+      {count > 0 ? <span className="label-strip">{plural}</span> : null}
     </button>
   );
 }

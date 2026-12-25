@@ -107,7 +107,7 @@ test.describe("EXP-024 — layer contract", () => {
     await page.getByRole("button", { name: "Close map" }).click();
     await expect(page.getByRole("dialog", { name: "Map of Switzerland" })).toHaveCount(0);
 
-    const photoTrigger = page.getByRole("button", { name: /^\d+ photos?$/ });
+    const photoTrigger = page.getByRole("button", { name: /Open \d+ photos?/ });
     await waitForReactHydration(photoTrigger);
     await photoTrigger.click();
     await expectDialogCoversHeader(page, "Photo gallery");

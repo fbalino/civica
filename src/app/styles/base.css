@@ -48,7 +48,7 @@ body {
 }
 
 pre {
-  overflow-x: auto;
+  white-space: pre-wrap;
 }
 
 #main-content {

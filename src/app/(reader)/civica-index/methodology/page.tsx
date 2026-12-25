@@ -206,7 +206,7 @@ export default async function MethodologyPage() {
             <div
               key={d.label}
               className="meth-weight-slice"
-              style={{ background: d.colorVar, flex: d.weight }}
+              style={{ borderTopColor: d.colorVar, flex: d.weight }}
             >
               <strong>{d.weight}%</strong>
               <small>{d.label}</small>
