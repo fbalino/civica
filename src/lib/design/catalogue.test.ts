@@ -51,3 +51,14 @@ test("properties come from a component's own types", () => {
   assert.equal(BarList.figure, true);
   assert.equal(prop(BarList, "title"), undefined);
 });
+
+test("the order files are read in changes nothing", () => {
+  const files = [
+    ["Sheet", "src/components/editorial/Sheet.tsx"],
+    ["Plate", "src/components/Plate.tsx"],
+    ["ChartFigure", "src/components/charts/ChartFigure.tsx"],
+    ["DefinitionRows", "src/components/editorial/DefinitionRows.tsx"],
+    ["SourceDot", "src/components/SourceDot.tsx"],
+  ].map(([name, file]) => ({ name, file, covers: [], purpose: "", group: "", shown: true, at: { file, line: 1 } }));
+  assert.deepEqual(readProps(process.cwd(), files), readProps(process.cwd(), [...files].reverse()));
+});

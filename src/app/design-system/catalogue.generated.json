@@ -821,7 +821,7 @@
     },
     {
      "name": "variant",
-     "type": "\"text\" | \"primary\" | \"secondary\" | \"quiet\" | \"danger\"",
+     "type": "\"primary\" | \"secondary\" | \"quiet\" | \"danger\" | \"text\"",
      "default": "\"primary\"",
      "note": "`primary`: the one thing to do here. `secondary`: any other action. `quiet`: an action in a dense tool. `danger`: removes or rejects. `text`: looks like a link, for the way on from a section."
     },
@@ -1378,7 +1378,7 @@
    "props": [
     {
      "name": "status",
-     "type": "\"observed\" | \"missing\" | \"unknown\" | \"not_applicable\" | \"not_observed\" | \"disputed\" | \"withheld\"",
+     "type": "\"disputed\" | \"missing\" | \"not_applicable\" | \"not_observed\" | \"observed\" | \"unknown\" | \"withheld\"",
      "required": true
     },
     {
@@ -1406,7 +1406,7 @@
     },
     {
      "name": "columns",
-     "type": "2 | 1",
+     "type": "1 | 2",
      "default": "1"
     }
    ]
@@ -1425,7 +1425,7 @@
     },
     {
      "name": "look",
-     "type": "\"line\" | \"row\"",
+     "type": "\"row\" | \"line\"",
      "default": "\"row\"",
      "note": "`row` spans the column, for a list of them. `line` is a few words under a figure."
     },
@@ -1523,7 +1523,7 @@
    "props": [
     {
      "name": "rule",
-     "type": "\"list\" | \"plurality\" | \"two-round\" | \"ranked\" | \"mixed-compensatory\" | \"mixed-parallel\" | \"block\"",
+     "type": "\"plurality\" | \"two-round\" | \"ranked\" | \"list\" | \"mixed-compensatory\" | \"mixed-parallel\" | \"block\"",
      "required": true
     }
    ],
@@ -1961,7 +1961,7 @@
     },
     {
      "name": "defaultView",
-     "type": "\"world\" | \"africa\" | \"asia\" | \"europe\" | \"north-america\" | \"caribbean\" | \"south-america\" | \"oceania\""
+     "type": "\"africa\" | \"asia\" | \"caribbean\" | \"europe\" | \"north-america\" | \"oceania\" | \"south-america\" | \"world\""
     }
    ],
    "figure": true
@@ -2029,7 +2029,7 @@
    "props": [
     {
      "name": "tone",
-     "type": "\"danger\" | \"success\" | \"warning\"",
+     "type": "\"success\" | \"warning\" | \"danger\"",
      "required": true
     },
     {
@@ -2493,7 +2493,7 @@
     },
     {
      "name": "align",
-     "type": "\"center\" | \"start\" | \"end\"",
+     "type": "\"start\" | \"center\" | \"end\"",
      "default": "\"center\""
     },
     {
@@ -2994,7 +2994,7 @@
     },
     {
      "name": "side",
-     "type": "\"full\" | \"end\" | \"bottom\"",
+     "type": "\"bottom\" | \"end\" | \"full\"",
      "default": "\"bottom\"",
      "note": "`bottom`: choices or details, on a phone. `end`: a tool that stays beside the page. `full`: a map or a picture that needs the whole window."
     },
@@ -3111,7 +3111,7 @@
     },
     {
      "name": "size",
-     "type": "\"figure\" | \"row\" | \"inline\"",
+     "type": "\"inline\" | \"row\" | \"figure\"",
      "required": true,
      "note": "`inline`: a few words beside a value. `row`: a line in a list that opens to the figure. `figure`: the records on one scale, with the reason."
     },
@@ -3169,7 +3169,7 @@
     },
     {
      "name": "state",
-     "type": "\"unknown\" | \"live\" | \"frozen\" | \"experimental\"",
+     "type": "\"live\" | \"frozen\" | \"experimental\" | \"unknown\"",
      "note": "Defaults to the source's registered live/frozen state."
     },
     {
@@ -3421,7 +3421,7 @@
    "props": [
     {
      "name": "tone",
-     "type": "\"danger\" | \"none\" | \"success\" | \"warning\"",
+     "type": "\"none\" | \"success\" | \"warning\" | \"danger\"",
      "default": "\"none\""
     },
     {
@@ -3725,7 +3725,7 @@
     },
     {
      "name": "defaultView",
-     "type": "\"world\" | \"africa\" | \"asia\" | \"europe\" | \"north-america\" | \"caribbean\" | \"south-america\" | \"oceania\""
+     "type": "\"africa\" | \"asia\" | \"caribbean\" | \"europe\" | \"north-america\" | \"oceania\" | \"south-america\" | \"world\""
     },
     {
      "name": "focus",

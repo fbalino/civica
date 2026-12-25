@@ -53,7 +53,16 @@ export function readProps(root: string, parts: readonly RegisteredPart[]): Props
     const written = declaration && ts.isPropertySignature(declaration) && declaration.type ? oneLine(declaration.type.getText()) : null;
     const members = type.isUnion() ? type.types.filter((member) => !(member.flags & ts.TypeFlags.Undefined)) : [];
     const words = members.length > 0 && members.every((member) => member.isStringLiteral() || member.isNumberLiteral());
-    if (words) return members.map((member) => JSON.stringify((member as ts.LiteralType).value)).join(" | ");
+    if (words) {
+      // The compiler numbers types as it meets them, so its own order changes
+      // from run to run. Keep the order of the source, then the alphabet.
+      const node = declaration && ts.isPropertySignature(declaration) ? declaration.type : undefined;
+      const alias = node && checker.getTypeFromTypeNode(node).aliasSymbol?.declarations?.[0];
+      const source = (alias ?? node)?.getText() ?? "";
+      const place = (word: string) => (source.includes(word) ? source.indexOf(word) : Infinity);
+      const listed = members.map((member) => JSON.stringify((member as ts.LiteralType).value));
+      return listed.sort((a, b) => (place(a) === place(b) ? (a < b ? -1 : 1) : place(a) - place(b))).join(" | ");
+    }
     return written ?? checker.typeToString(checker.getNonNullableType(type), undefined, ts.TypeFormatFlags.NoTruncation);
   };
 
