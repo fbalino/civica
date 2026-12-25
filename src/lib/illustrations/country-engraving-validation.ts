@@ -63,10 +63,3 @@ export function validateCountryEngravingInventory(input: CountryEngravingValidat
   }
   return errors;
 }
-
-export const COUNTRY_ENGRAVING_BOUNDS = Object.freeze({
-  minBytes: MIN_BYTES,
-  maxBytes: MAX_BYTES,
-  dimensions: [...ALLOWED_DIMENSIONS],
-  aspectRatio: "3:2",
-});

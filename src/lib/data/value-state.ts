@@ -51,11 +51,6 @@ export const DATA_VALUE_STATUS_META: Record<
   },
 };
 
-export type StoredDataValue = {
-  valueStatus?: string | null;
-  valueStatusReason?: string | null;
-};
-
 export function parseDataValueStatus(value: string | null | undefined): DataValueStatus {
   return DATA_VALUE_STATUSES.includes(value as DataValueStatus)
     ? (value as DataValueStatus)

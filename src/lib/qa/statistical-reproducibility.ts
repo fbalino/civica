@@ -1,8 +1,5 @@
 import { createHash } from "node:crypto";
 
-export const STATISTICAL_REPRODUCIBILITY_CONTRACT =
-  "civica-statistical-reproducibility/v1" as const;
-
 export interface StatisticalAnalysisReproducibilityRecord {
   id: string;
   resultPath: string;

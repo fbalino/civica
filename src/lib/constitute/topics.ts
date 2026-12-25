@@ -80,16 +80,6 @@ export function getTopicLabel(key: string): string {
     .trim();
 }
 
-/** The leaf topic for a key, or null if the key isn't a known leaf. */
-export function getTopicLeaf(key: string): TopicLeaf | null {
-  return LEAF_BY_KEY.get(key) ?? null;
-}
-
-/** The category for a key, or null if the key isn't a known category. */
-export function getTopicCategory(key: string): TopicCategory | null {
-  return CATEGORY_BY_KEY.get(key) ?? null;
-}
-
 /** True when the key is a known leaf topic OR category in the taxonomy. */
 export function isKnownTopic(key: string): boolean {
   return LEAF_BY_KEY.has(key) || CATEGORY_BY_KEY.has(key);

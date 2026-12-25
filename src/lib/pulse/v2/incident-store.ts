@@ -1,14 +1,11 @@
 import { createHash } from "node:crypto";
 
-import { and, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
 import {
-  pulseIncidentAssignments,
-  pulseIncidentResolutions,
   pulseIncidents,
   pulseEventsV2,
-  pulseSources,
   rawEvents,
 } from "@/lib/db/schema";
 import type * as schema from "@/lib/db/schema";
@@ -16,7 +13,6 @@ import {
   PULSE_INCIDENT_RESOLUTION_VERSION,
   type IncidentCandidate,
 } from "./incident-resolution";
-import { normalizeEventIdentity } from "./event-identity";
 
 type Db = NeonHttpDatabase<typeof schema>;
 
@@ -440,95 +436,6 @@ export function validateNewIncidentPlan(plan: NewIncidentPlan): void {
   }
 }
 
-export async function insertNewIncident(
-  db: Db,
-  plan: NewIncidentPlan,
-): Promise<string> {
-  validateNewIncidentPlan(plan);
-  const identity = normalizeEventIdentity(plan.representativeTitle, plan.body);
-  const inserted = await db
-    .insert(pulseIncidents)
-    .values({
-      status: "active",
-      mergedIntoIncidentId: null,
-      representativeTitle: plan.representativeTitle.trim(),
-      eventDateStart: plan.eventDateStart,
-      eventDateEnd: plan.eventDateEnd,
-      identityVersion: identity.version,
-      identityKey: `pulse-incident-identity/sha256:${identity.key}`,
-      identityTokens: identity.tokens,
-      identityAnchors: identity.anchors,
-      representativeEmbedding: plan.embedding ?? null,
-      createdRunId: plan.createdRunId,
-    })
-    .returning({ id: pulseIncidents.id });
-  if (!inserted[0]?.id) throw new Error("incident insert returned no id");
-  return inserted[0].id;
-}
-
-export async function assignRawReportToIncident(
-  db: Db,
-  plan: IncidentAssignmentPlan,
-): Promise<void> {
-  validateIncidentAssignmentPlan(plan);
-  await db
-    .insert(pulseIncidentAssignments)
-    .values({
-      ...plan,
-      assignedAt: new Date(plan.assignedAt),
-    })
-    .onConflictDoNothing({ target: pulseIncidentAssignments.assignmentKey });
-  const persisted = await db
-    .select({
-      assignmentKey: pulseIncidentAssignments.assignmentKey,
-      incidentId: pulseIncidentAssignments.incidentId,
-    })
-    .from(pulseIncidentAssignments)
-    .where(eq(pulseIncidentAssignments.rawEventId, plan.rawEventId))
-    .limit(1);
-  if (
-    persisted[0]?.assignmentKey !== plan.assignmentKey ||
-    persisted[0]?.incidentId !== plan.incidentId
-  ) {
-    throw new Error(
-      `raw report ${plan.rawEventId} already has a different assignment`,
-    );
-  }
-  await db
-    .update(rawEvents)
-    .set({
-      incidentId: plan.incidentId,
-      clusterId: plan.rawClusterId,
-      clusteredAt: new Date(plan.assignedAt),
-      clusterRunId: plan.stageRunId,
-    })
-    .where(
-      and(
-        eq(rawEvents.id, plan.rawEventId),
-        or(
-          eq(rawEvents.incidentId, plan.incidentId),
-          sql`${rawEvents.incidentId} is null`,
-        ),
-      ),
-    );
-  const raw = await db
-    .select({
-      incidentId: rawEvents.incidentId,
-      clusterId: rawEvents.clusterId,
-    })
-    .from(rawEvents)
-    .where(eq(rawEvents.id, plan.rawEventId))
-    .limit(1);
-  if (
-    raw[0]?.incidentId !== plan.incidentId ||
-    raw[0]?.clusterId !== plan.rawClusterId
-  ) {
-    throw new Error(
-      `raw report ${plan.rawEventId} did not accept its incident assignment`,
-    );
-  }
-}
-
 export interface AttachIncidentEvidencePlan {
   eventId: string;
   rawEventId: string;
@@ -555,70 +462,6 @@ export function validateAttachIncidentEvidencePlan(
   ] as const)
     nonBlank(value, name);
   validInstant(plan.attachedAt, "attachedAt");
-}
-
-export async function attachAssignedEvidenceToCurrentEvent(
-  db: Db,
-  plan: AttachIncidentEvidencePlan,
-): Promise<void> {
-  validateAttachIncidentEvidencePlan(plan);
-  const [eventRows, rawRows] = await Promise.all([
-    db
-      .select({
-        incidentId: pulseEventsV2.incidentId,
-        classificationRunId: pulseEventsV2.classificationRunId,
-      })
-      .from(pulseEventsV2)
-      .where(
-        and(
-          eq(pulseEventsV2.id, plan.eventId),
-          eq(pulseEventsV2.projectionStatus, "current"),
-        ),
-      )
-      .limit(1),
-    db
-      .select({ incidentId: rawEvents.incidentId })
-      .from(rawEvents)
-      .where(eq(rawEvents.id, plan.rawEventId))
-      .limit(1),
-  ]);
-  if (!eventRows[0])
-    throw new Error("evidence target is not a current event projection");
-  if (!rawRows[0]?.incidentId)
-    throw new Error("raw evidence has no incident assignment");
-  if (eventRows[0].incidentId !== rawRows[0].incidentId) {
-    throw new Error(
-      "raw evidence and current event belong to different incidents",
-    );
-  }
-  await db
-    .insert(pulseSources)
-    .values({
-      eventId: plan.eventId,
-      sourceId: plan.sourceId,
-      sourceType: plan.sourceType,
-      sourceName: plan.sourceName,
-      sourceUrl: plan.sourceUrl,
-      rawEventId: plan.rawEventId,
-    })
-    .onConflictDoNothing({ target: pulseSources.rawEventId });
-  await db
-    .update(rawEvents)
-    .set({
-      classificationDisposition: "event",
-      classificationReason: plan.rationale,
-      classificationDecision: {
-        schemaVersion: PULSE_INCIDENT_ASSIGNMENT_SCHEMA_VERSION,
-        eventId: plan.eventId,
-        rawEventId: plan.rawEventId,
-        attachedWithoutReclassification: true,
-      },
-      // This report inherits the event's classification lineage. The incident
-      // assignment itself remains attributed to the later clustering run.
-      classificationRunId: eventRows[0].classificationRunId,
-      classifiedAt: new Date(plan.attachedAt),
-    })
-    .where(eq(rawEvents.id, plan.rawEventId));
 }
 
 export interface RepairAssignedEvidenceOptions {
@@ -729,21 +572,4 @@ export async function repairAssignedEvidenceForCurrentEvents(
     ? result
     : ((result as { rows?: Array<{ attached_count?: unknown }> }).rows ?? []);
   return Number(rows[0]?.attached_count ?? 0);
-}
-
-export async function appendIncidentResolution(
-  db: Db,
-  plan: IncidentResolutionRecordPlan,
-): Promise<void> {
-  validateIncidentResolutionRecordPlan(plan);
-  await db
-    .insert(pulseIncidentResolutions)
-    .values({
-      ...plan,
-      leftIncidentId: [plan.leftIncidentId, plan.rightIncidentId].sort()[0],
-      rightIncidentId: [plan.leftIncidentId, plan.rightIncidentId].sort()[1],
-      evidenceRefs: [...new Set(plan.evidenceRefs)].sort(),
-      decidedAt: new Date(plan.decidedAt),
-    })
-    .onConflictDoNothing({ target: pulseIncidentResolutions.resolutionKey });
 }

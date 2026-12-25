@@ -13,8 +13,6 @@
  * static scan live in sibling modules so the reader bundle never carries them.
  */
 
-export const PUBLISHER_ATTRIBUTION_VERSION = "publisher-attribution/v1" as const;
-
 export type DisplayedValueOrigin =
   | { kind: "publisher_published" }
   | {

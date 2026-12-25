@@ -84,14 +84,6 @@ export const ORG_TYPE_LABEL: Record<OrgType, string> = {
   cultural: "Cultural & Language",
 };
 
-export const ORG_TYPE_COLOR: Record<OrgType, string> = {
-  security: "var(--cat-security)",
-  regional: "var(--cat-regional)",
-  trade: "var(--cat-trade)",
-  un: "var(--cat-un)",
-  cultural: "var(--cat-cultural)",
-};
-
 export const ORG_TYPE_ORDER: OrgType[] = [
   "security",
   "regional",

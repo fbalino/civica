@@ -2,10 +2,6 @@ import { NextResponse } from "next/server";
 import { civicaIndex } from "@/lib/content/site-state";
 import { CURRENT_PULSE_RUNTIME_METHOD } from "@/lib/pulse/v2/runtime-contract";
 import { CURRENT_PULSE_NUMERIC_PUBLICATION_POLICY } from "@/lib/pulse/v2/public-numeric-policy";
-import {
-  V1_RATE_LIMIT_MAX,
-  V1_RATE_LIMIT_WINDOW_MS,
-} from "@/lib/api/contract/rate-limits";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import { CURRENT_CI_UNCERTAINTY_POLICY } from "@/lib/ci/uncertainty-policy";
@@ -112,11 +108,6 @@ export const PULSE_METHODOLOGY_META = Object.freeze({
       CURRENT_PULSE_RUNTIME_METHOD.evaluation.externalValidation,
   }),
 });
-
-// CLM-012: exported so contract/registry.ts can document the real
-// numbers instead of a vague "best-effort" description with no figures.
-export const RATE_LIMIT_WINDOW_MS = V1_RATE_LIMIT_WINDOW_MS;
-export const RATE_LIMIT_MAX = V1_RATE_LIMIT_MAX;
 
 const API_V1_RATE_LIMIT_POLICY = getRequestRateLimitPolicy("public-api-v1");
 

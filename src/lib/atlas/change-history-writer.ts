@@ -1,4 +1,3 @@
-import type { CivicaDb } from "@/lib/db";
 import { atlasEntityChangeHistory } from "@/lib/db/schema";
 import { isValidEntityId } from "@/lib/citations/stable-identity";
 import {
@@ -136,26 +135,4 @@ export function prepareAtlasEntityChange(input: AtlasEntityChangeInput) {
     correctionLogId: descriptor.correctionLogId,
     correctionStatus: descriptor.correctionStatus,
   } satisfies typeof atlasEntityChangeHistory.$inferInsert;
-}
-
-export function buildAtlasEntityChangeInsert(
-  database: Pick<CivicaDb, "insert">,
-  input: AtlasEntityChangeInput,
-) {
-  const values = prepareAtlasEntityChange(input);
-  if (!values) return null;
-  return database
-    .insert(atlasEntityChangeHistory)
-    .values(values)
-    .returning({ id: atlasEntityChangeHistory.id });
-}
-
-export async function appendAtlasEntityChange(
-  database: Pick<CivicaDb, "insert">,
-  input: AtlasEntityChangeInput,
-) {
-  const query = buildAtlasEntityChangeInsert(database, input);
-  if (!query) return null;
-  const [event] = await query;
-  return event.id;
 }

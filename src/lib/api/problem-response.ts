@@ -9,11 +9,7 @@ import {
   recordErrorMonitoringEvent,
 } from "@/lib/platform/error-monitoring";
 
-export {
-  API_PROBLEMS,
-  apiProblem,
-  type ApiProblemCode,
-} from "@/lib/api/problem";
+export { apiProblem };
 
 /**
  * Fixed unknown-error boundary for ordinary JSON routes. The exception is

@@ -71,5 +71,4 @@ export const zFactSourcePanel = z
   })
   .strict();
 
-export type FactSourcePanelRow = z.infer<typeof zFactSourcePanelRow>;
 export type FactSourcePanel = z.infer<typeof zFactSourcePanel>;

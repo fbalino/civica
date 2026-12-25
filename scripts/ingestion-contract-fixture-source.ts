@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -24,10 +23,6 @@ export function ingestionContractFixtureArtifact() {
 
 export function stableJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
-}
-
-export function artifactSha256(value: unknown): string {
-  return createHash("sha256").update(stableJson(value)).digest("hex");
 }
 
 export function readCheckedIngestionContractFixtureArtifact() {

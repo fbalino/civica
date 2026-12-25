@@ -5,8 +5,6 @@
 // themed in light and dark mode. The mask is derived from the master artwork
 // `public/civica-logo.svg`; see DESIGN.md "Civica logo".
 
-export const CIVICA_LOGO_MASK_URL = "/brand/civica-logo-mask.svg";
-
 type Props = {
   size?: number;
   title?: string;
