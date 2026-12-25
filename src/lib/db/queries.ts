@@ -44,6 +44,10 @@ import {
 } from "@/lib/elections/corpus-audit-runtime";
 import { loadLiveElectionContentFingerprints } from "@/lib/elections/corpus-audit-live";
 import {
+  getChamberCompositions,
+  type LoadedChamberComposition,
+} from "./queries-chamber-composition";
+import {
   jurisdictions,
   countryFactbookSections,
   countryFacts,
@@ -52,8 +56,6 @@ import {
   terms,
   persons,
   sources,
-  legislatureParties,
-  partyCompositionRuns,
   constitutions,
   elections,
   electionResults,
@@ -380,7 +382,12 @@ export async function getGovernmentHierarchy(jurisdictionId: string) {
 
   const bodyIds = bodies.map((b) => b.id);
   if (bodyIds.length === 0)
-    return { bodies: [], offices: [], currentTerms: [], parties: [] };
+    return {
+      bodies: [],
+      offices: [],
+      currentTerms: [],
+      compositions: new Map<string, LoadedChamberComposition>(),
+    };
 
   const allOffices = await db
     .select()
@@ -403,43 +410,9 @@ export async function getGovernmentHierarchy(jurisdictionId: string) {
           )
       : [];
 
-  const rawParties = await db
-    .select()
-    .from(legislatureParties)
-    .where(
-      sql`${legislatureParties.bodyId} IN ${bodyIds}
-        AND ${legislatureParties.isCurrent} = true`,
-    )
-    .orderBy(desc(legislatureParties.seatCount));
+  const compositions = await getChamberCompositions(jurisdictionId);
 
-  // Mirror the load-atlas-data normalisation: when the IPU/Wikidata
-  // sync aggregated multiple elections (Brazil's lower house reads as
-  // 3,084 party seats vs a 513-seat chamber) rescale each party's
-  // seatCount to the chamber's actual total, preserving the ordering.
-  const partiesByBody = new Map<string, typeof rawParties>();
-  for (const p of rawParties) {
-    const arr = partiesByBody.get(p.bodyId) ?? [];
-    arr.push(p);
-    partiesByBody.set(p.bodyId, arr);
-  }
-  const parties: typeof rawParties = [];
-  for (const body of bodies) {
-    const bp = partiesByBody.get(body.id) ?? [];
-    if (!bp.length) continue;
-    const totalSeats =
-      body.totalSeats ?? bp.reduce((s, p) => s + p.seatCount, 0);
-    const sumSeats = bp.reduce((s, p) => s + p.seatCount, 0);
-    const isAggregated = sumSeats > 0 && sumSeats > totalSeats * 1.2;
-    for (const p of bp) {
-      const seatCount = isAggregated
-        ? Math.round((p.seatCount / sumSeats) * totalSeats)
-        : p.seatCount;
-      if (seatCount === 0 && isAggregated) continue;
-      parties.push({ ...p, seatCount });
-    }
-  }
-
-  return { bodies, offices: allOffices, currentTerms, parties };
+  return { bodies, offices: allOffices, currentTerms, compositions };
 }
 
 export async function getJurisdictionsBySlugs(slugs: string[]) {
@@ -479,51 +452,19 @@ export async function getRelatedCountries(
 }
 
 export async function getLegislatureComposition(jurisdictionId: string) {
-  const bodies = await db
-    .select()
-    .from(governmentBodies)
-    .where(
-      sql`${governmentBodies.jurisdictionId} = ${jurisdictionId} AND ${governmentBodies.branch} = 'legislative'`,
-    )
-    .orderBy(asc(governmentBodies.hierarchyLevel));
-
-  if (bodies.length === 0) return [];
-
-  const bodyIds = bodies.map((b) => b.id);
-  const parties = await db
-    .select()
-    .from(legislatureParties)
-    .where(
-      sql`${legislatureParties.bodyId} IN ${bodyIds}
-        AND ${legislatureParties.isCurrent} = true`,
-    )
-    .orderBy(desc(legislatureParties.seatCount));
-
-  const compositionRunIds = [
-    ...new Set(parties.map((party) => party.compositionRunId)),
-  ];
-  const compositionRuns =
-    compositionRunIds.length > 0
-      ? await db
-          .select()
-          .from(partyCompositionRuns)
-          .where(inArray(partyCompositionRuns.id, compositionRunIds))
-      : [];
-
+  const [bodies, compositions] = await Promise.all([
+    db
+      .select()
+      .from(governmentBodies)
+      .where(
+        sql`${governmentBodies.jurisdictionId} = ${jurisdictionId} AND ${governmentBodies.branch} = 'legislative'`,
+      )
+      .orderBy(asc(governmentBodies.hierarchyLevel)),
+    getChamberCompositions(jurisdictionId),
+  ]);
   return bodies.map((body) => ({
     body,
-    parties: parties.filter((p) => p.bodyId === body.id),
-    compositionSources: compositionRuns
-      .filter((run) => run.bodyId === body.id)
-      .map((run) => ({
-        runKey: run.runKey,
-        sourceId: run.sourceId,
-        sourceUrl: run.sourceUrl,
-        sourceLicense: run.sourceLicense,
-        sourceRetrievedAt: run.sourceRetrievedAt,
-        recordedAt: run.recordedAt,
-        writerVersion: run.writerVersion,
-      })),
+    composition: compositions.get(body.id),
   }));
 }
 

@@ -25,6 +25,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#0057a8",
     economicLR: 0.79,
     antiPlural: 0.05,
+    codedYear: 2019,
   },
   {
     id: "spd",
@@ -35,6 +36,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#dd3366",
     economicLR: -0.81,
     antiPlural: 0.04,
+    codedYear: 2019,
   },
   {
     id: "linke",
@@ -45,6 +47,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#8e2d5a",
     economicLR: -3.43,
     antiPlural: 0.06,
+    codedYear: 2019,
   },
   {
     id: "afd",
@@ -55,6 +58,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#009ee0",
     economicLR: 0.47,
     antiPlural: 0.66,
+    codedYear: 2019,
   },
   {
     id: "greens",
@@ -65,6 +69,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#46962b",
     economicLR: -1.31,
     antiPlural: 0.03,
+    codedYear: 2019,
   },
   {
     id: "fidesz",
@@ -75,6 +80,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#f36f21",
     economicLR: 0.9,
     antiPlural: 0.78,
+    codedYear: 2019,
   },
   {
     id: "pt",
@@ -85,6 +91,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#c4122e",
     economicLR: -1.6,
     antiPlural: 0.14,
+    codedYear: 2019,
   },
   {
     id: "anc",
@@ -95,6 +102,7 @@ const DEMO_PARTIES: CompassParty[] = [
     color: "#000000",
     economicLR: -0.7,
     antiPlural: 0.22,
+    codedYear: 2019,
   },
 ];
 

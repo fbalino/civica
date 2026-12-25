@@ -1,12 +1,13 @@
+import { Fragment } from "react";
 import { getLegislatureForJurisdiction } from "@/lib/factbook/legislature";
-import {
-  getLegislatureContext,
-  type ChamberCoalition,
-} from "@/lib/db/queries-legislature";
+import { getLegislatureContext } from "@/lib/db/queries-legislature";
 import { SourceDot } from "@/components/SourceDot";
+import { sourceLabel } from "@/lib/data/sources";
 import { Banner } from "@/components/editorial/Banner";
 import { DataTable } from "@/components/editorial/DataTable";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
+import { seatShareBase } from "@/lib/legislatures/composition";
+import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import {
   attributeSeats,
   UNATTRIBUTED_SEAT_LABEL,
@@ -20,6 +21,13 @@ export interface FactbookLegislatureProps {
   countryName: string;
 }
 
+function calendarDateLabel(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+}
+
 /**
  * Factbook Legislature section (deepened Civica Data tab).
  *
@@ -27,7 +35,7 @@ export interface FactbookLegislatureProps {
  * `governmentBodies` + `legislatureParties` tables that power the atlas
  * Chamber tab, PLUS a supplementary context query
  * (`getLegislatureContext`) for source-backed extras: electoral system,
- * turnout, scheduled elections, and governing-coalition flags.
+ * turnout, and election dates.
  *
  * Layout around the canonical hemicycle:
  *   1. Key-facts strip — composition shape + how the legislature is elected.
@@ -63,18 +71,19 @@ export async function FactbookLegislature({
   const isBicameral = Boolean(data?.upper);
   const lowerLabel = isBicameral ? "Lower house" : "Legislature";
 
-  // Match coalition flags to chambers by body id (chamber.id === body id).
-  const coalitionByBody = new Map<string, ChamberCoalition>();
-  for (const c of context?.coalitions ?? []) {
-    coalitionByBody.set(c.bodyId, c);
-  }
-
   const facts = context?.keyFacts;
   const structureLabel = isBicameral ? "Bicameral" : "Unicameral";
   const chamberCount = isBicameral ? "Two chambers" : "One chamber";
-  const totalSeatsAcross = data
-    ? data.lower.total + (data.upper ? data.upper.total : 0)
-    : 0;
+  const chambers = data
+    ? [data.lower, ...(data.upper ? [data.upper] : [])]
+    : [];
+  const totalSeatsAcross = chambers.reduce((sum, c) => sum + c.total, 0);
+  // Chambers of one country can come from different publishers.
+  const compositionSources = [
+    ...new Map(
+      chambers.flatMap((c) => (c.source ? [[c.source.id, c.source]] : [])),
+    ).values(),
+  ];
 
   // Build the key-facts strip from whatever is genuinely available.
   const keyFactCells: Array<{
@@ -113,6 +122,14 @@ export async function FactbookLegislature({
     });
   }
 
+  if (facts?.passedElectionDate) {
+    keyFactCells.push({
+      key: "Election dated",
+      val: calendarDateLabel(facts.passedElectionDate),
+      sub: `${DATE_PASSED_LABEL}; seats shown may predate it`,
+    });
+  }
+
   if (facts?.nextElectionYear) {
     keyFactCells.push({
       key:
@@ -131,7 +148,9 @@ export async function FactbookLegislature({
     keyFactCells.push({
       key: "Last election",
       val: facts.lastElectionYear,
-      sub: "most recent legislative",
+      sub: facts.passedElectionDate
+        ? "most recent legislative on record"
+        : "most recent legislative",
     });
     keyFactCells.push({
       key: "Future election timing",
@@ -191,17 +210,17 @@ export async function FactbookLegislature({
             ))}
           </div>
           <div className="legislature-keyfacts-source">
-            {data && (
-              <>
+            {compositionSources.map((source) => (
+              <Fragment key={source.id}>
                 <SourceDot
-                  source="ipu_parline"
-                  retrievedAt={context?.partySyncAt ?? null}
+                  source={source.id}
+                  retrievedAt={source.retrievedAt}
                 />
                 <span className="legislature-keyfacts-source-label">
-                  Composition · IPU Parline
+                  Composition · {sourceLabel(source.id)}
                 </span>
-              </>
-            )}
+              </Fragment>
+            ))}
             {facts?.electoralSystem && context?.systemEvidence && (
               <>
                 <SourceDot
@@ -244,7 +263,6 @@ export async function FactbookLegislature({
           chamber={data.lower}
           houseLabel={lowerLabel}
           countryName={countryName}
-          coalition={coalitionByBody.get(data.lower.id) ?? null}
         />
       )}
 
@@ -263,7 +281,6 @@ export async function FactbookLegislature({
             chamber={data.upper}
             houseLabel="Upper house"
             countryName={countryName}
-            coalition={coalitionByBody.get(data.upper.id) ?? null}
           />
         </>
       )}
@@ -272,14 +289,12 @@ export async function FactbookLegislature({
         <ResearchVisualizationDisclosure
           title="Legislature composition"
           description="The hemicycle is a visual reading of the exact chamber-party rows in the table below. Seats the source does not assign to a party are drawn as open neutral seats and listed as “No party reported”; they never take a party colour. Party browser controls provide a second native-document route to the same composition."
-          sources={[
-            {
-              id: "ipu_parline",
-              label: "IPU Parline composition release",
-              retrievedAt: context?.partySyncAt ?? null,
-            },
-          ]}
-          missingData="A chamber with no compiled composition is called out as an ingest gap; no empty hemicycle is used to imply zero seats."
+          sources={compositionSources.map((source) => ({
+            id: source.id,
+            label: `${sourceLabel(source.id)} party seats`,
+            retrievedAt: source.retrievedAt,
+          }))}
+          missingData="A chamber whose stored party rows cannot be its current membership is drawn in neutral seats with the reason. A chamber with no recorded parties says so; neither implies zero seats."
           dataAccess={{
             kind: "withheld",
             reason:
@@ -294,91 +309,60 @@ export async function FactbookLegislature({
                 <th scope="col">Party</th>
                 <th scope="col">Seats</th>
                 <th scope="col">Seat share</th>
-                <th scope="col">Coalition state</th>
+                <th scope="col">Government status</th>
               </tr>
             </thead>
             <tbody>
-              {[data.lower, ...(data.upper ? [data.upper] : [])].flatMap(
-                (chamber) => {
-                  const coalition = coalitionByBody.get(chamber.id);
-                  const coalitionNames = new Set(
-                    coalition?.coalitionPartyNames ?? [],
-                  );
-                  const { unattributedSeats } = attributeSeats(
-                    chamber.total,
-                    chamber.parties,
-                  );
-                  const partyRows = chamber.parties.map((party) => (
-                    <tr key={`${chamber.id}-${party.id}`}>
-                      <th scope="row">{chamber.name}</th>
-                      <td>{party.name}</td>
-                      <td>{party.seats}</td>
-                      <td>
-                        {chamber.total > 0
-                          ? `${((party.seats / chamber.total) * 100).toFixed(1)}%`
-                          : "Not recorded"}
-                      </td>
-                      <td>
-                        {coalition
-                          ? coalitionNames.has(party.name.toLowerCase().trim())
-                            ? "Governing coalition"
-                            : "Opposition / cross-bench"
-                          : "Not recorded"}
-                      </td>
-                    </tr>
-                  ));
-                  if (unattributedSeats === 0) return partyRows;
+              {chambers.flatMap((chamber) => {
+                if (chamber.withheldReason) {
                   return [
-                    ...partyRows,
-                    <tr key={`${chamber.id}-unattributed`}>
+                    <tr key={`${chamber.id}-withheld`}>
                       <th scope="row">{chamber.name}</th>
-                      <td>{UNATTRIBUTED_SEAT_LABEL}</td>
-                      <td>{unattributedSeats}</td>
-                      <td>
-                        {`${((unattributedSeats / chamber.total) * 100).toFixed(1)}%`}
-                      </td>
-                      <td>Not recorded</td>
+                      <td>Not shown</td>
+                      <td>{chamber.total}</td>
+                      <td colSpan={2}>{chamber.withheldReason}</td>
                     </tr>,
                   ];
-                },
-              )}
+                }
+                const { unattributedSeats, reportedPartySeats } =
+                  attributeSeats(chamber.total, chamber.parties);
+                const shareBase = seatShareBase(
+                  chamber.total,
+                  reportedPartySeats,
+                );
+                const share = (seats: number) =>
+                  shareBase > 0
+                    ? `${((seats / shareBase) * 100).toFixed(1)}%`
+                    : "Not recorded";
+                const partyRows = chamber.parties.map((party) => (
+                  <tr key={`${chamber.id}-${party.id}`}>
+                    <th scope="row">{chamber.name}</th>
+                    <td>{party.name}</td>
+                    <td>{party.seats}</td>
+                    <td>{share(party.seats)}</td>
+                    <td>
+                      {chamber.governingPartyIds.includes(party.id)
+                        ? "In government"
+                        : "Not recorded"}
+                    </td>
+                  </tr>
+                ));
+                if (unattributedSeats === 0) return partyRows;
+                return [
+                  ...partyRows,
+                  <tr key={`${chamber.id}-unattributed`}>
+                    <th scope="row">{chamber.name}</th>
+                    <td>{UNATTRIBUTED_SEAT_LABEL}</td>
+                    <td>{unattributedSeats}</td>
+                    <td>{share(unattributedSeats)}</td>
+                    <td>Not recorded</td>
+                  </tr>,
+                ];
+              })}
             </tbody>
           </DataTable>
         </ResearchVisualizationDisclosure>
       ) : null}
-
-      {/* Coalition + next-election ribbon, only when at least one signal
-          exists. Sits below both chambers so it applies to the whole
-          legislature, not a single house. */}
-      {data && (data.coalition || data.nextElection) && (
-        <div className="factbook-legislature-ribbon">
-          {data.coalition && (
-            <div className="factbook-legislature-ribbon-cell">
-              <div className="factbook-legislature-ribbon-key">
-                Ruling coalition
-              </div>
-              <div className="factbook-legislature-ribbon-val">
-                {data.coalition}
-              </div>
-            </div>
-          )}
-          {data.nextElection && (
-            <div className="factbook-legislature-ribbon-cell">
-              <div className="factbook-legislature-ribbon-key">
-                Election timing
-              </div>
-              <div className="factbook-legislature-ribbon-val">
-                {data.nextElectionStatus === "tentative"
-                  ? data.nextElection.replace(
-                      "Source-dated",
-                      "Tentative source date",
-                    )
-                  : data.nextElection}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

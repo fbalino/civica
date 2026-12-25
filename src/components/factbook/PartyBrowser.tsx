@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { LegislatureParty } from "@/lib/factbook/legislature";
+import type { LegislatureParty } from "@/lib/legislatures/chamber-view";
 import { Tooltip } from "@/components/editorial/Tooltip";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 
@@ -14,24 +14,23 @@ import { comparePublicLabels } from "@/lib/i18n/presentation";
  * -------------------
  * Party rows carry only the fields that actually exist in `legislature_parties`
  * today: name, seat count, computed seat share, a resolved colour, and — for
- * the handful of bodies where IPU/Wikidata flagged it — governing-coalition
- * membership. There is NO leader, founding year, or ideology in the DB
+ * the handful of chambers where one is recorded — membership of the
+ * government. There is NO leader, founding year, or ideology in the DB
  * (`legislature_parties.wikidata_qid` is universally null), so this component
  * never renders those. The expanded panel shows derived, source-backed facts
  * only: seat share, within-chamber rank, distance to the largest party, and the
  * coalition tag when known.
  *
- * `coalitionPartyNames` is the lowercased set of governing-coalition party
- * names for THIS chamber (empty when the body has no coalition flags). When it
- * is empty the Government/Opposition column is omitted entirely rather than
- * guessed.
+ * `governingPartyIds` lists the parties recorded as governing in THIS chamber
+ * (empty when none is recorded). Any other party's status is unknown, and the
+ * browser never calls it opposition.
  */
 
 interface PartyBrowserProps {
   parties: LegislatureParty[];
   chamberTotal: number;
-  /** Lowercased governing-coalition party names for this chamber; may be empty. */
-  coalitionPartyNames: string[];
+  /** Ids of the parties recorded as governing in this chamber; may be empty. */
+  governingPartyIds: string[];
   /** Stable id for keying when multiple browsers render on one page. */
   scopeId: string;
   /**
@@ -52,7 +51,7 @@ function pct(seats: number, total: number): number {
 export function PartyBrowser({
   parties,
   chamberTotal,
-  coalitionPartyNames,
+  governingPartyIds,
   scopeId,
   dimmed,
   onToggleDim,
@@ -60,11 +59,7 @@ export function PartyBrowser({
   const [sort, setSort] = useState<SortKey>("seats");
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const hasCoalitionData = coalitionPartyNames.length > 0;
-  const coalitionSet = useMemo(
-    () => new Set(coalitionPartyNames),
-    [coalitionPartyNames]
-  );
+  const hasCoalitionData = governingPartyIds.length > 0;
 
   const ranked = useMemo(() => {
     // Rank is always by seats (descending) regardless of display sort so the
@@ -84,9 +79,9 @@ export function PartyBrowser({
       rank: rankOf.get(p.id) ?? 0,
       share: pct(p.seats, chamberTotal),
       gapToLargest: topSeats - p.seats,
-      inCoalition: coalitionSet.has(p.name.toLowerCase().trim()),
+      inCoalition: governingPartyIds.includes(p.id),
     }));
-  }, [parties, sort, chamberTotal, coalitionSet]);
+  }, [parties, sort, chamberTotal, governingPartyIds]);
 
   if (parties.length === 0) {
     return (
@@ -272,8 +267,8 @@ export function PartyBrowser({
                         }`}
                       >
                         {p.inCoalition
-                          ? "Governing coalition"
-                          : "Opposition / cross-bench"}
+                          ? "In government"
+                          : "Government status not recorded"}
                       </span>
                     </div>
                   )}

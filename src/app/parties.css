@@ -208,6 +208,24 @@
 }
 
 /* Pager row under the table when the list is capped to the first page. */
+.parties-coverage-note,
+.parties-withheld {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-13);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-50);
+}
+
+.parties-withheld summary {
+  cursor: pointer;
+}
+
+.parties-withheld ul {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+}
+
 .parties-pager {
   display: flex;
   justify-content: center;

@@ -24,6 +24,9 @@ import {
  * Timestamps that a page does render, such as `country_facts.retrieved_at`
  * and `statements.retrieved_at`, stay in the fingerprint.
  *
+ * One component is a clock, not content: how many of a country's elections
+ * are dated before today, because a page says so once the date passes.
+ *
  * A code or checked-in file change needs no fingerprint: every deployment
  * starts with an empty page cache.
  *
@@ -178,6 +181,14 @@ export function countryFingerprintQuery(): SQL {
           FROM election_results r2 WHERE r2.election_id = x.id
         ) r ON true
         GROUP BY x.jurisdiction_id
+      -- A country page labels an election "date passed" against its render
+      -- date (estimates against its year), so a date passing must rebuild that
+      -- country without a row change.
+      UNION ALL SELECT x.jurisdiction_id, 'elections-passed',
+        concat_ws(':',
+          count(*) FILTER (WHERE x.election_date < (now() AT TIME ZONE 'UTC')::date),
+          count(*) FILTER (WHERE x.election_date < date_trunc('year', now() AT TIME ZONE 'UTC')::date))
+        FROM election_rows x GROUP BY x.jurisdiction_id
       UNION ALL SELECT x.jurisdiction_id, 'constitution',
         md5(coalesce(string_agg(concat_ws(':', x.id, x.constitute_project_id,
           x.year, x.year_updated, x.last_fetched, md5(x.structured_articles::text)),

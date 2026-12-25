@@ -3,12 +3,7 @@ import Link from "next/link";
 import { withOg } from "@/lib/og";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { PageHero } from "@/components/PageHero";
-import {
-  getPartiesForBrowser,
-  getPartyBrowserFacets,
-  type BrowserParty,
-  type PartyBrowserFacets,
-} from "@/lib/db/queries-parties";
+import { getPartiesForBrowser } from "@/lib/db/queries-parties";
 import { PartyExplorer } from "@/components/parties/PartyExplorer";
 import { Banner } from "@/components/editorial/Banner";
 import {
@@ -26,38 +21,25 @@ export const revalidate = 2592000;
 export const metadata: Metadata = {
   title: "Political Parties — Ideology & Seats Worldwide",
   description:
-    "Browse every governing and opposition party across the world's legislatures on one ideology compass — economic left–right against anti-pluralism, with seat shares and V-Party positions.",
+    "Browse the parties recorded in the world's legislatures: seats, seat shares, and, where V-Party has coded them, positions on economic left–right and anti-pluralism.",
   alternates: { canonical: "https://civicaatlas.org/parties" },
   openGraph: withOg({
     title: "Political Parties — Ideology & Seats Worldwide · Civica Atlas",
     description:
-      "Every governing and opposition party across the world's legislatures on one ideology compass — economic left–right against anti-pluralism, with seat shares and V-Party positions.",
+      "The parties recorded in the world's legislatures: seats, seat shares, and, where V-Party has coded them, positions on economic left–right and anti-pluralism.",
     url: "https://civicaatlas.org/parties",
   }),
 };
 
 export default async function PartiesPage() {
-  const emptyFacets: PartyBrowserFacets = {
-    countries: [],
-    regions: [],
-    totalParties: 0,
-    partiesWithPosition: 0,
-    totalSeats: 0,
-    seatsWithPosition: 0,
-  };
-  const partyBrowserResult = await captureAtlasSurfaceQuery(() =>
-    Promise.all([
-      getPartiesForBrowser({ throwOnError: true }),
-      getPartyBrowserFacets({ throwOnError: true }),
-    ]),
+  const partyBrowserResult = await captureAtlasSurfaceQuery(
+    () => getPartiesForBrowser(),
     // A failed read aborts the cached render instead of caching an
     // unavailable browser (PLT-033).
     { rethrow: isCachedRenderFailure },
   );
   const partyBrowser = atlasSurfaceQueryValue(partyBrowserResult);
-  const [parties, facets] = partyBrowser ?? [[], emptyFacets];
-
-  const countryCount = facets.countries.length;
+  const facets = partyBrowser?.facets;
 
   return (
     <>
@@ -65,17 +47,21 @@ export default async function PartiesPage() {
       <PageHero
         eyebrow="Political parties"
         titleId="parties-hero-title"
-        title="Every party, on one ideology compass"
+        title={
+          facets?.distinctPartiesWithPosition
+            ? `Where ${facets.distinctPartiesWithPosition.toLocaleString("en")} parties sit on two V-Party measures`
+            : "Where parties sit on two V-Party measures"
+        }
         description={
           <>
-            The governing and opposition parties of{" "}
-            {countryCount > 0 ? countryCount.toLocaleString() : "the world's"}{" "}
-            legislatures, placed on an economic left–right axis against an
-            anti-pluralism axis. Ideology positions come from the V-Party dataset
-            (V-Dem); seat counts come from IPU Parline and Wikidata. Recorded
-            ideology positions and seat counts retain their named source; where
-            no position is recorded, the party is listed honestly rather than
-            guessed.
+            Parties seated in{" "}
+            {facets?.chambers
+              ? `${facets.chambers} chambers of ${facets.countries.length} countries`
+              : "the world's legislatures"}
+            , with those V-Party (V-Dem) has coded placed on an economic
+            left–right axis against an anti-pluralism axis. Seat counts come
+            from IPU Parline and Wikidata. A party without a recorded position
+            is listed without one.
           </>
         }
       />
@@ -86,21 +72,11 @@ export default async function PartiesPage() {
           Party data is temporarily unavailable. Civica is not treating this
           as evidence that no parties, seats, or ideology records exist.
         </Banner>
-      ) : parties.length > 0 ? (
+      ) : partyBrowser && partyBrowser.parties.length > 0 ? (
         <PartyExplorer
-          parties={parties}
-          countries={facets.countries.map((c) => ({
-            name: c.name,
-            slug: c.slug,
-            region: c.region,
-          }))}
-          regions={facets.regions}
-          coverage={{
-            totalParties: facets.totalParties,
-            partiesWithPosition: facets.partiesWithPosition,
-            totalSeats: facets.totalSeats,
-            seatsWithPosition: facets.seatsWithPosition,
-          }}
+          parties={partyBrowser.parties}
+          facets={partyBrowser.facets}
+          withheldChambers={partyBrowser.withheldChambers}
         />
       ) : (
         <p className="editorial-empty">

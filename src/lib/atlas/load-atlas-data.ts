@@ -7,7 +7,6 @@ import {
   offices,
   terms,
   persons,
-  legislatureParties,
   countryFacts,
   countryFactbookSections,
   sources,
@@ -16,7 +15,6 @@ import {
   elections,
 } from "@/lib/db/schema";
 import { formatGovernmentDisplay } from "@/lib/text/clean";
-import { resolvePartyColor } from "@/lib/data/party-colors";
 import { readCachedFieldFromRow } from "@/lib/factbook/reconcile/api";
 import type {
   CountryFactSource,
@@ -52,26 +50,6 @@ export interface AtlasCountry {
   jurisdictionStatus: JurisdictionStatusPresentation;
   featured?: boolean;
   masthead?: CountryMastheadFacts;
-}
-
-export interface AtlasParty {
-  id: string;
-  name: string;
-  seats: number;
-  color: string;
-}
-
-export interface AtlasChamber {
-  name: string;
-  total: number;
-  sub: string;
-  parties: AtlasParty[];
-}
-
-export interface AtlasChamberData {
-  lower: AtlasChamber;
-  upper: AtlasChamber | null;
-  branches?: { exec: string; legis: string; jud: string };
 }
 
 const CONTINENT_TO_REGION: Record<string, string> = {
@@ -350,7 +328,7 @@ function sortMemberships(
 }
 
 export interface LoadAtlasDataOptions {
-  /** `"full"` loads masthead/chamber detail for multi-pane consumers; `"map"`
+  /** `"full"` loads masthead detail for multi-pane consumers; `"map"`
    *  loads only the jurisdiction identity + summary fields needed by `/atlas`. */
   mode?: "full" | "map";
 }
@@ -362,7 +340,6 @@ export const loadAtlasData = cache(_loadAtlasData);
 
 async function _loadAtlasData(options: LoadAtlasDataOptions = {}): Promise<{
   countries: AtlasCountry[];
-  chambers: Record<string, AtlasChamberData>;
 }> {
   const mode = options.mode ?? "full";
   const allJurisdictions = await db
@@ -410,7 +387,7 @@ async function _loadAtlasData(options: LoadAtlasDataOptions = {}): Promise<{
         }),
       };
     });
-    return { countries, chambers: {} };
+    return { countries };
   }
 
   const jurisdictionIds = allJurisdictions.map((j) => j.id);
@@ -578,32 +555,6 @@ async function _loadAtlasData(options: LoadAtlasDataOptions = {}): Promise<{
     }
   }
 
-  // Batch: all legislative bodies
-  const allBodies =
-    jurisdictionIds.length > 0
-      ? await db
-          .select()
-          .from(governmentBodies)
-          .where(
-            sql`${governmentBodies.jurisdictionId} IN ${jurisdictionIds} AND ${governmentBodies.branch} = 'legislative'`,
-          )
-          .orderBy(asc(governmentBodies.hierarchyLevel))
-      : [];
-
-  // Batch: all legislature parties
-  const bodyIds = allBodies.map((b) => b.id);
-  const allParties =
-    bodyIds.length > 0
-      ? await db
-          .select()
-          .from(legislatureParties)
-          .where(
-            sql`${legislatureParties.bodyId} IN ${bodyIds}
-              AND ${legislatureParties.isCurrent} = true`,
-          )
-          .orderBy(desc(legislatureParties.seatCount))
-      : [];
-
   // Batch: all government bodies (for branch labels and executive leader lookup)
   const allGovBodies =
     jurisdictionIds.length > 0
@@ -641,7 +592,7 @@ async function _loadAtlasData(options: LoadAtlasDataOptions = {}): Promise<{
   // Build leader lookup: jurisdictionId -> leader name (head_of_state takes priority)
   const officeToBody = new Map(headOffices.map((o) => [o.id, o.bodyId]));
   const bodyToJurisdiction = new Map(
-    [...allBodies, ...execBodies].map((b) => [b.id, b.jurisdictionId]),
+    execBodies.map((b) => [b.id, b.jurisdictionId]),
   );
   const officeTypeMap = new Map(headOffices.map((o) => [o.id, o.officeType]));
 
@@ -840,92 +791,7 @@ async function _loadAtlasData(options: LoadAtlasDataOptions = {}): Promise<{
     };
   });
 
-  // Build chambers: keyed by iso3 lowercase
-  const chambers: Record<string, AtlasChamberData> = {};
-  const bodiesByJurisdiction = new Map<string, typeof allBodies>();
-  for (const b of allBodies) {
-    const existing = bodiesByJurisdiction.get(b.jurisdictionId) || [];
-    existing.push(b);
-    bodiesByJurisdiction.set(b.jurisdictionId, existing);
-  }
-
-  for (const j of allJurisdictions) {
-    const jBodies = bodiesByJurisdiction.get(j.id);
-    if (!jBodies || jBodies.length === 0) continue;
-
-    const iso3 = j.iso3!.toLowerCase();
-    const lowerBody =
-      jBodies.find((b) => b.chamberType === "lower") || jBodies[0];
-    const upperBody = jBodies.find((b) => b.chamberType === "upper");
-
-    function buildChamber(body: typeof lowerBody): AtlasChamber {
-      const bp = allParties.filter((p) => p.bodyId === body.id);
-      const seen = new Set<string>();
-      const totalSeats =
-        body.totalSeats || bp.reduce((sum, p) => sum + p.seatCount, 0);
-      const sumPartySeats = bp.reduce((sum, p) => sum + p.seatCount, 0);
-
-      // Data-quality guard. Some IPU/Wikidata syncs end up summing seat
-      // counts across multiple elections, so a country like Brazil
-      // (513-seat lower house) reports its largest party with 443 seats
-      // and other parties on top — total > 2,500. The hemicycle and
-      // percentage labels are nonsensical in that state.
-      //
-      // Heuristic: if the sum of party seats exceeds the chamber total
-      // by more than 20%, normalise each party's seat count to be the
-      // proportion of the SUM, scaled into the chamber total. The
-      // ranking order is preserved, the visualisation gets accurate
-      // proportions, and percentages add up to 100%.
-      const isAggregated =
-        sumPartySeats > 0 && sumPartySeats > totalSeats * 1.2;
-
-      let parties = bp.map((p, i) => {
-        let slug = p.partyName
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/(^-|-$)/g, "");
-        if (!slug || seen.has(slug)) slug = `${slug || "party"}-${i}`;
-        seen.add(slug);
-        const normalisedSeats = isAggregated
-          ? Math.round((p.seatCount / sumPartySeats) * totalSeats)
-          : p.seatCount;
-        return {
-          id: slug,
-          name: p.partyName,
-          seats: normalisedSeats,
-          color: resolvePartyColor(p.partyColor, p.partyName, i),
-        };
-      });
-
-      // After normalising, drop parties that rounded to zero so the
-      // legend doesn't show a pile of "0 · 0.0%" rows.
-      if (isAggregated) parties = parties.filter((p) => p.seats > 0);
-
-      return {
-        name: body.name,
-        total: totalSeats,
-        sub: `${totalSeats} seats`,
-        parties,
-      };
-    }
-
-    const jGovBodies = allGovBodies.filter((b) => b.jurisdictionId === j.id);
-    const execBody = jGovBodies.find((b) => b.branch === "executive");
-    const legisBody = jGovBodies.find((b) => b.branch === "legislative");
-    const judBody = jGovBodies.find((b) => b.branch === "judicial");
-
-    chambers[iso3] = {
-      lower: buildChamber(lowerBody),
-      upper: upperBody ? buildChamber(upperBody) : null,
-      branches: {
-        exec: execBody?.name ?? "—",
-        legis: legisBody?.name ?? "—",
-        jud: judBody?.name ?? "—",
-      },
-    };
-  }
-
-  return { countries, chambers };
+  return { countries };
 }
 
 /**

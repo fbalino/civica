@@ -1,34 +1,35 @@
-import { eq, sql } from "drizzle-orm";
-import { db } from "./index";
+import { eq } from "drizzle-orm";
 import {
-  legislatureParties,
+  recordedCoalitionStatus,
+  seatShareBase,
+  type RecordedCoalitionStatus,
+} from "@/lib/legislatures/composition";
+import { db } from "./index";
+import { getAllChamberCompositions } from "./queries-chamber-composition";
+import {
   governmentBodies,
   jurisdictions,
-  partyCompositionRuns,
   partyPositions,
   sources,
 } from "./schema";
 
 // ---------------------------------------------------------------------------
-// Party browser — read layer for the cross-country political-party browser +
+// Party browser: read layer for the cross-country political-party browser +
 // ideology compass (/parties). Contract:
 // plan/party-ideology-sourcing-resolution-v1.md.
 //
-// Joins every `legislature_parties` row to its jurisdiction + chamber and, when
-// a V-Party v2 ideology match exists, to its `party_positions` row. The join to
-// positions is a LEFT join on purpose: provenance is load-bearing (§5) — a
-// party with no recorded position keeps its seats and country but returns
-// `position: null`, which the UI renders as an honest "ideology not recorded"
-// state (never a fabricated dot/bucket).
+// Lists every party row of every chamber whose composition may be shown
+// (`chamber-composition/v1`), with its country, chamber and, when a V-Party v2
+// match exists, its position. Provenance is load-bearing (§5): a party with no
+// recorded position keeps its seats and country but returns `position: null`,
+// which the UI renders as "ideology not recorded", never a fabricated dot.
+// Chambers whose composition is withheld are returned separately with the
+// reason, so the page can say what is left out.
 //
-// Every field below is a real column; nothing is generated. Aggregate/procedural
-// buckets ("Others", "Independents", …) are NOT filtered here — they are real
-// seat-holding rows and the page decides how to present them; they simply never
-// carry a `position` (the ingest never matches them).
+// Aggregate/procedural buckets ("Others", "Independents", …) are NOT filtered
+// here: they are real seat-holding rows and simply never carry a `position`.
 //
-// Default callers can retain the historical soft-fail behavior. The public
-// Party Explorer requests `throwOnError` so it can render an outage separately
-// from a successful query with no party rows.
+// A failed read throws, so the page can tell an outage from an empty catalog.
 // ---------------------------------------------------------------------------
 
 /** A V-Party v2 compass position attached to a party (source id `vparty`). */
@@ -72,10 +73,6 @@ export interface PartyPosition {
  * a future curation pass.
  */
 const DISPLAYABLE_CONFIDENCE = "high";
-
-export interface PartyBrowserQueryOptions {
-  throwOnError?: boolean;
-}
 
 /**
  * Raw fields needed to resolve a party's DISPLAYABLE V-Party position — the
@@ -218,13 +215,14 @@ export interface BrowserParty {
   color: string | null;
   seatCount: number;
   /**
-   * This party's share of its own chamber's seats, 0–1. Computed from the
-   * summed seats of every party in the same body. Null when the chamber total
-   * is 0 (should not happen for seat-holding rows).
+   * This party's share of its own chamber's seats, 0–1, measured against the
+   * chamber's recorded size (see `seatShareBase`), as on the country page.
    */
   seatShare: number | null;
-  isRulingCoalition: boolean;
+  /** Unknown unless a governing role is recorded; never "opposition". */
+  coalitionStatus: RecordedCoalitionStatus;
   country: PartyCountry;
+  chamberId: string;
   /** Chamber name, e.g. "German Bundestag". */
   chamber: string;
   /** "upper" | "lower" (the chamber's `chamber_type`), if recorded. */
@@ -239,46 +237,109 @@ export interface BrowserParty {
   seatsSource: SeatsSource | null;
 }
 
-/**
- * Every legislature party, joined to country + chamber + (optional) V-Party
- * position. Ordered by country then descending seats so the browser can group
- * by country and lead with the largest parties.
- *
- * Soft-fails to `[]` by default; `throwOnError` lets the reader distinguish an
- * outage from a fulfilled empty result.
- */
-export async function getPartiesForBrowser(
-  options: PartyBrowserQueryOptions = {},
-): Promise<BrowserParty[]> {
-  try {
-    // Per-body seat totals, so each party's chamber seat-share is exact.
-    const bodyTotals = db
-      .select({
-        bodyId: legislatureParties.bodyId,
-        totalSeats: sql<number>`sum(${legislatureParties.seatCount})`.as(
-          "body_total_seats",
-        ),
-      })
-      .from(legislatureParties)
-      .where(eq(legislatureParties.isCurrent, true))
-      .groupBy(legislatureParties.bodyId)
-      .as("body_totals");
+/** A chamber whose stored party rows are not shown, with the reason. */
+export interface WithheldChamber {
+  id: string;
+  country: PartyCountry;
+  chamber: string;
+  reason: string;
+}
 
-    const rows = await db
+/** Coverage + filter-facet aggregates for the browser header, caption, and filters. */
+export interface PartyBrowserFacets {
+  /** Distinct countries that have at least one listed party. */
+  countries: PartyCountry[];
+  /** Distinct regions (jurisdiction continents) present, sorted. */
+  regions: string[];
+  /** Chambers with at least one listed party. */
+  chambers: number;
+  /** Listed rows: one per party and chamber. */
+  totalParties: number;
+  /** Listed rows carrying a V-Party position (plotted on the compass). */
+  partiesWithPosition: number;
+  /**
+   * Different parties among the plotted rows. A party seated in both chambers
+   * has two rows but counts once here.
+   */
+  distinctPartiesWithPosition: number;
+  /** Total seats across all listed rows. */
+  totalSeats: number;
+  /** Seats held by parties that carry a V-Party position. */
+  seatsWithPosition: number;
+  /** Chambers with at least one party recorded as governing. */
+  chambersWithGovernment: number;
+}
+
+export interface PartyBrowserData {
+  parties: BrowserParty[];
+  withheldChambers: WithheldChamber[];
+  facets: PartyBrowserFacets;
+}
+
+/**
+ * Every aggregate the page prints, computed from the rows it lists, so a
+ * withheld chamber can never leak into a total.
+ */
+export function partyBrowserFacets(
+  parties: readonly BrowserParty[],
+): PartyBrowserFacets {
+  const countries = new Map(parties.map((p) => [p.country.slug, p.country]));
+  const chamberKey = (p: BrowserParty) => `${p.country.slug}|${p.chamberId}`;
+  const positioned = parties.filter((p) => p.position);
+  const seats = (rows: readonly BrowserParty[]) =>
+    rows.reduce((sum, p) => sum + p.seatCount, 0);
+  return {
+    countries: [...countries.values()].sort((a, b) =>
+      a.name.localeCompare(b.name, "en"),
+    ),
+    regions: [
+      ...new Set([...countries.values()].flatMap((c) => c.region ?? [])),
+    ].sort(),
+    chambers: new Set(parties.map(chamberKey)).size,
+    totalParties: parties.length,
+    partiesWithPosition: positioned.length,
+    distinctPartiesWithPosition: new Set(
+      positioned.map((p) => `${p.country.slug}|${p.partyName.toLowerCase()}`),
+    ).size,
+    totalSeats: seats(parties),
+    seatsWithPosition: seats(positioned),
+    chambersWithGovernment: new Set(
+      parties
+        .filter((p) => p.coalitionStatus === "in_government")
+        .map(chamberKey),
+    ).size,
+  };
+}
+
+/**
+ * Every listed party with country, chamber and optional V-Party position,
+ * ordered by country then descending seats, plus the withheld chambers.
+ */
+export async function getPartiesForBrowser(): Promise<PartyBrowserData> {
+  const [compositions, bodies, positionRows] = await Promise.all([
+    getAllChamberCompositions(),
+    db
       .select({
-        id: legislatureParties.id,
-        partyId: legislatureParties.partyId,
-        partyName: legislatureParties.partyName,
-        color: legislatureParties.partyColor,
-        seatCount: legislatureParties.seatCount,
-        isRulingCoalition: legislatureParties.isRulingCoalition,
-        bodyTotalSeats: bodyTotals.totalSeats,
+        id: governmentBodies.id,
+        chamber: governmentBodies.name,
+        chamberType: governmentBodies.chamberType,
         countryName: jurisdictions.name,
         iso2: jurisdictions.iso2,
         slug: jurisdictions.slug,
         region: jurisdictions.continent,
-        chamber: governmentBodies.name,
-        chamberType: governmentBodies.chamberType,
+      })
+      .from(governmentBodies)
+      .innerJoin(
+        jurisdictions,
+        eq(governmentBodies.jurisdictionId, jurisdictions.id),
+      )
+      .where(eq(governmentBodies.branch, "legislative"))
+      .orderBy(jurisdictions.name, governmentBodies.hierarchyLevel),
+    // Only high-confidence matches are DISPLAYABLE (§4.2); the resolver
+    // below re-checks every row.
+    db
+      .select({
+        legislaturePartyId: partyPositions.legislaturePartyId,
         economicLR: partyPositions.economicLeftRight,
         economicLROrd: partyPositions.economicLrOrd,
         antiPlural: partyPositions.antiPluralism,
@@ -290,210 +351,67 @@ export async function getPartiesForBrowser(
         positionSourceRetrievedAt: sources.lastSyncAt,
         positionSourceLicense: sources.license,
         positionSourceUrl: sources.baseUrl,
-        seatsSourceId: partyCompositionRuns.sourceId,
-        seatsSourceRetrievedAt: partyCompositionRuns.sourceRetrievedAt,
-        seatsSourceLicense: partyCompositionRuns.sourceLicense,
-        seatsSourceUrl: partyCompositionRuns.sourceUrl,
       })
-      .from(legislatureParties)
-      .innerJoin(
-        governmentBodies,
-        eq(legislatureParties.bodyId, governmentBodies.id),
-      )
-      .innerJoin(
-        jurisdictions,
-        eq(governmentBodies.jurisdictionId, jurisdictions.id),
-      )
-      .leftJoin(bodyTotals, eq(bodyTotals.bodyId, legislatureParties.bodyId))
-      .leftJoin(
-        partyPositions,
-        eq(partyPositions.legislaturePartyId, legislatureParties.id),
-      )
-      .leftJoin(
-        partyCompositionRuns,
-        eq(partyCompositionRuns.id, legislatureParties.compositionRunId),
-      )
+      .from(partyPositions)
       .leftJoin(sources, eq(sources.id, partyPositions.sourceId))
-      .where(eq(legislatureParties.isCurrent, true))
-      .orderBy(jurisdictions.name, sql`${legislatureParties.seatCount} DESC`);
+      .where(eq(partyPositions.matchConfidence, DISPLAYABLE_CONFIDENCE)),
+  ]);
+  const positions = new Map(
+    positionRows.map((row) => [
+      row.legislaturePartyId,
+      resolvePartyPosition(row),
+    ]),
+  );
 
-    return rows.map((r) => {
-      const total = r.bodyTotalSeats != null ? Number(r.bodyTotalSeats) : 0;
-      const seatCount = r.seatCount ?? 0;
-      const seatShare = total > 0 ? seatCount / total : null;
-
-      // Only high-confidence matches are DISPLAYABLE (§4.2). 'review' rows —
-      // fuzzy token matches and every one-party / non-competitive legislature —
-      // resolve to position:null so the UI shows "ideology not recorded", never
-      // a fabricated competitive dot. The raw rows remain in the table.
-      const position = resolvePartyPosition(r);
-
-      // Never fabricate seat provenance: a chamber with no complete source run
-      // resolves to seatsSource:null, rendered as an honest "source not
-      // recorded" chip instead of a SourceDot (see SeatsSource doc comment).
-      const seatsSource = resolveSeatsSource(r);
-
-      return {
-        id: r.id,
-        partyId: r.partyId,
-        partyName: r.partyName,
-        color: r.color,
-        seatCount,
-        seatShare,
-        isRulingCoalition: r.isRulingCoalition ?? false,
-        country: {
-          name: r.countryName,
-          iso2: r.iso2,
-          slug: r.slug,
-          region: r.region,
-        },
-        chamber: r.chamber,
-        chamberType: r.chamberType,
-        position,
-        seatsSource,
-      };
-    });
-  } catch (error) {
-    if (options.throwOnError) throw error;
-    return [];
-  }
-}
-
-/** Coverage + filter-facet aggregates for the browser header, caption, and filters. */
-export interface PartyBrowserFacets {
-  /** Distinct countries that have at least one party row. */
-  countries: { name: string; slug: string; iso2: string | null; region: string | null }[];
-  /** Distinct regions (jurisdiction continents) present, sorted. */
-  regions: string[];
-  /** Total party rows across all chambers. */
-  totalParties: number;
-  /** Party rows carrying a V-Party position (plotted on the compass). */
-  partiesWithPosition: number;
-  /** Total seats across all party rows. */
-  totalSeats: number;
-  /** Seats held by parties that carry a V-Party position. */
-  seatsWithPosition: number;
-}
-
-/**
- * Aggregates the browser needs for its filters and honest coverage caption
- * (e.g. "Plotting N of M parties with a V-Party position (≈X% of seats)").
- *
- * Soft-fails to a zeroed, empty-list shape by default; `throwOnError` lets the
- * reader distinguish an outage from an empty party catalog.
- */
-export async function getPartyBrowserFacets(
-  options: PartyBrowserQueryOptions = {},
-): Promise<PartyBrowserFacets> {
-  const empty: PartyBrowserFacets = {
-    countries: [],
-    regions: [],
-    totalParties: 0,
-    partiesWithPosition: 0,
-    totalSeats: 0,
-    seatsWithPosition: 0,
-  };
-
-  try {
-    // Distinct countries that hold at least one party row.
-    const countries = await db
-      .selectDistinct({
-        name: jurisdictions.name,
-        slug: jurisdictions.slug,
-        iso2: jurisdictions.iso2,
-        region: jurisdictions.continent,
-      })
-      .from(legislatureParties)
-      .innerJoin(
-        governmentBodies,
-        eq(legislatureParties.bodyId, governmentBodies.id),
-      )
-      .innerJoin(
-        jurisdictions,
-        eq(governmentBodies.jurisdictionId, jurisdictions.id),
-      )
-      .where(eq(legislatureParties.isCurrent, true))
-      .orderBy(jurisdictions.name);
-
-    const regions = Array.from(
-      new Set(
-        countries
-          .map((c) => c.region)
-          .filter((r): r is string => Boolean(r)),
-      ),
-    ).sort();
-
-    // Row + seat totals, and the DISPLAYABLE position-covered subset, in one
-    // pass. Only high-confidence matches count toward the coverage caption
-    // (§4.2) — a 'review' row is never plotted, so counting it would overstate
-    // coverage. The join is gated on match_confidence='high'.
-    const totalsRows = await db
-      .select({
-        totalParties: sql<number>`count(*)`,
-        totalSeats: sql<number>`coalesce(sum(${legislatureParties.seatCount}), 0)`,
-        partiesWithPosition: sql<number>`count(${partyPositions.id})`,
-        seatsWithPosition: sql<number>`coalesce(sum(case when ${partyPositions.id} is not null then ${legislatureParties.seatCount} else 0 end), 0)`,
-      })
-      .from(legislatureParties)
-      .leftJoin(
-        partyPositions,
-        sql`${partyPositions.legislaturePartyId} = ${legislatureParties.id} and ${partyPositions.matchConfidence} = ${DISPLAYABLE_CONFIDENCE}`,
-      )
-      .where(eq(legislatureParties.isCurrent, true));
-
-    const t = totalsRows[0];
-
-    return {
-      countries: countries.map((c) => ({
-        name: c.name,
-        slug: c.slug,
-        iso2: c.iso2,
-        region: c.region,
-      })),
-      regions,
-      totalParties: t ? Number(t.totalParties) : 0,
-      partiesWithPosition: t ? Number(t.partiesWithPosition) : 0,
-      totalSeats: t ? Number(t.totalSeats) : 0,
-      seatsWithPosition: t ? Number(t.seatsWithPosition) : 0,
+  const parties: BrowserParty[] = [];
+  const withheldChambers: WithheldChamber[] = [];
+  for (const body of bodies) {
+    const composition = compositions.get(body.id);
+    if (!composition) continue;
+    const country: PartyCountry = {
+      name: body.countryName,
+      iso2: body.iso2,
+      slug: body.slug,
+      region: body.region,
     };
-  } catch (error) {
-    if (options.throwOnError) throw error;
-    return empty;
+    if (composition.status === "withheld") {
+      withheldChambers.push({
+        id: body.id,
+        country,
+        chamber: body.chamber,
+        reason: composition.reason,
+      });
+      continue;
+    }
+    if (composition.status !== "reported") continue;
+    const shareBase = seatShareBase(
+      composition.totalSeats,
+      composition.reportedSeats,
+    );
+    for (const row of composition.parties) {
+      parties.push({
+        id: row.id,
+        partyId: row.partyId,
+        partyName: row.partyName,
+        color: row.partyColor,
+        seatCount: row.seatCount,
+        seatShare: shareBase > 0 ? row.seatCount / shareBase : null,
+        coalitionStatus: recordedCoalitionStatus(row.isRulingCoalition),
+        country,
+        chamberId: body.id,
+        chamber: body.chamber,
+        chamberType: body.chamberType,
+        position: positions.get(row.id) ?? null,
+        // Never fabricate seat provenance: a chamber with no complete source
+        // run resolves to null, rendered as "source not recorded".
+        seatsSource: resolveSeatsSource({
+          seatsSourceId: row.sourceId,
+          seatsSourceRetrievedAt: row.sourceRetrievedAt,
+          seatsSourceLicense: row.sourceLicense,
+          seatsSourceUrl: row.sourceUrl,
+        }),
+      });
+    }
   }
-}
-
-/**
- * last_sync_at (ISO) for the ideology-position source (V-Party v2) — the
- * single source `party_positions` is matched from, so one global timestamp is
- * accurate for every row. Seats have NO equivalent single-source timestamp:
- * each row carries its own real `seatsSource.retrievedAt` (see
- * `BrowserParty` / `getPartiesForBrowser`), because IPU Parline and the
- * Wikidata fallback sync populate different chambers at different times —
- * collapsing that into one global `sources.last_sync_at` value would
- * misrepresent rows synced by whichever source didn't run most recently.
- */
-export interface PartySourceFreshness {
-  /** Position provenance — V-Party v2. */
-  positionsSyncedAt: string | null;
-}
-
-/**
- * Reads the last sync timestamp for the ideology-position source (V-Party).
- * Soft-fails to null so the SourceDot still renders an honest "Not yet
- * synced" when the DB is unreachable.
- */
-export async function getPartySourceFreshness(): Promise<PartySourceFreshness> {
-  try {
-    const rows = await db
-      .select({ id: sources.id, lastSyncAt: sources.lastSyncAt })
-      .from(sources)
-      .where(eq(sources.id, "vparty"));
-
-    const iso = (v: unknown) =>
-      v ? new Date(v as unknown as string).toISOString() : null;
-
-    return { positionsSyncedAt: iso(rows[0]?.lastSyncAt) };
-  } catch {
-    return { positionsSyncedAt: null };
-  }
+  return { parties, withheldChambers, facets: partyBrowserFacets(parties) };
 }

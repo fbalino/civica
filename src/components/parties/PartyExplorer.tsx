@@ -26,7 +26,7 @@
  * the shared canonical `SingleSelectMenu`, the canonical SortableDataTable,
  * Chip, CountryFlag, and SourceDot. No new control styling is invented here.
  *
- * The full ~1,548-row list is paginated (PAGE_SIZE below) so the initial DOM
+ * The full list is paginated (PAGE_SIZE below) so the initial DOM
  * stays small; the compass always reflects the ENTIRE filtered set, not just the
  * current page, and every row stays reachable via the pager.
  */
@@ -45,39 +45,61 @@ import { ResearchVisualizationDisclosure } from "@/components/research/ResearchV
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import { ideologyLabelForEconLR } from "@/lib/parties/ideology-labels";
-import type { BrowserParty } from "@/lib/db/queries-parties";
+import type {
+  BrowserParty,
+  PartyBrowserFacets,
+  WithheldChamber,
+} from "@/lib/db/queries-parties";
+import type { RecordedCoalitionStatus } from "@/lib/legislatures/composition";
 
 interface PartyExplorerProps {
   parties: BrowserParty[];
-  countries: { name: string; slug: string; region: string | null }[];
-  regions: string[];
-  /** Coverage aggregates for the honest compass caption. */
-  coverage: {
-    totalParties: number;
-    partiesWithPosition: number;
-    totalSeats: number;
-    seatsWithPosition: number;
-  };
+  facets: PartyBrowserFacets;
+  withheldChambers: WithheldChamber[];
 }
 
 const ALL = "__all__";
 
 // Default rows rendered before "Show all" — bounds the initial DOM (the full
-// list is ~1,548 rows / ~72,000px tall unvirtualized). The compass always uses
+// list is over a thousand rows). The compass always uses
 // the FULL filtered set; only the table body is capped.
 const PAGE_SIZE = 100;
 
 // ─── Coalition + ideology cell renderers ─────────────────────────────────────
 
-function CoalitionChip({ ruling }: { ruling: boolean }) {
-  return ruling ? (
+function CoalitionChip({ status }: { status: RecordedCoalitionStatus }) {
+  return status === "in_government" ? (
     <Chip variant="sage" size="sm">
       In government
     </Chip>
   ) : (
     <Chip variant="neutral" size="sm">
-      Opposition
+      Not recorded
     </Chip>
+  );
+}
+
+/** Chambers left out of every count, dot, and share above, with the reason. */
+function WithheldChambers({ chambers }: { chambers: WithheldChamber[] }) {
+  if (chambers.length === 0) return null;
+  return (
+    <details className="parties-withheld">
+      <summary>
+        {chambers.length.toLocaleString("en")}{" "}
+        {chambers.length === 1 ? "chamber is" : "chambers are"} left out because
+        the source&rsquo;s party counts cannot be its current membership
+      </summary>
+      <ul>
+        {chambers.map((entry) => (
+          <li key={entry.id}>
+            <strong>
+              {entry.country.name}, {entry.chamber}.
+            </strong>{" "}
+            {entry.reason}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -123,6 +145,7 @@ function AttributeSource({
   const retrieved = new Date(source.retrievedAt).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
   return (
     <span className="parties-source-entry">
@@ -173,10 +196,10 @@ function PartySourcesCell({ party }: { party: BrowserParty }) {
 
 export function PartyExplorer({
   parties,
-  countries,
-  regions,
-  coverage,
+  facets,
+  withheldChambers,
 }: PartyExplorerProps) {
+  const { countries, regions } = facets;
   const [region, setRegion] = useState<string>(ALL);
   const [countrySlug, setCountrySlug] = useState<string>(ALL);
   const [coalition, setCoalition] = useState<string>(ALL);
@@ -227,8 +250,8 @@ export function PartyExplorer({
   const coalitionItems: SingleSelectItem[] = useMemo(
     () => [
       { value: ALL, label: "All parties" },
-      { value: "ruling", label: "In government" },
-      { value: "opposition", label: "Opposition" },
+      { value: "in_government", label: "In government" },
+      { value: "not_recorded", label: "Not recorded" },
     ],
     [],
   );
@@ -238,8 +261,7 @@ export function PartyExplorer({
     return parties.filter((p) => {
       if (region !== ALL && p.country.region !== region) return false;
       if (countrySlug !== ALL && p.country.slug !== countrySlug) return false;
-      if (coalition === "ruling" && !p.isRulingCoalition) return false;
-      if (coalition === "opposition" && p.isRulingCoalition) return false;
+      if (coalition !== ALL && p.coalitionStatus !== coalition) return false;
       if (onlyWithIdeology && !p.position) return false;
       return true;
     });
@@ -275,6 +297,7 @@ export function PartyExplorer({
           color: p.color,
           economicLR: p.position!.economicLR,
           antiPlural: p.position!.antiPlural,
+          codedYear: p.position!.codedYear,
         })),
     [filtered],
   );
@@ -283,8 +306,8 @@ export function PartyExplorer({
   const ideologySource = filtered.find((party) => party.position)?.position
     ?.source;
   const seatCoveragePct =
-    coverage.totalSeats > 0
-      ? Math.round((coverage.seatsWithPosition / coverage.totalSeats) * 100)
+    facets.totalSeats > 0
+      ? Math.round((facets.seatsWithPosition / facets.totalSeats) * 100)
       : 0;
 
   // ── Table columns ──
@@ -329,7 +352,7 @@ export function PartyExplorer({
         label: "Seats",
         numeric: true,
         sortValue: (p) => p.seatCount,
-        render: (p) => p.seatCount.toLocaleString(),
+        render: (p) => p.seatCount.toLocaleString("en"),
       },
       {
         id: "share",
@@ -341,9 +364,9 @@ export function PartyExplorer({
       },
       {
         id: "coalition",
-        label: "Status",
-        sortValue: (p) => (p.isRulingCoalition ? 1 : 0),
-        render: (p) => <CoalitionChip ruling={p.isRulingCoalition} />,
+        label: "Government role",
+        sortValue: (p) => (p.coalitionStatus === "in_government" ? 1 : 0),
+        render: (p) => <CoalitionChip status={p.coalitionStatus} />,
       },
       {
         id: "ideology",
@@ -387,14 +410,16 @@ export function PartyExplorer({
       <div className="parties-compass-panel">
         <IdeologyCompass parties={compassParties} scaleBySeatShare />
         <p className="ideology-compass-caption">
-          Plotting {plottedCount.toLocaleString()} of{" "}
-          {filtered.length.toLocaleString()} parties in view with a V-Party
-          position ({coverage.partiesWithPosition.toLocaleString()} of{" "}
-          {coverage.totalParties.toLocaleString()} overall, ≈{seatCoveragePct}%
-          of seats). Parties formed or renamed after 2019, and parties in
-          single-party legislatures, are listed but not plotted — a position is
-          never fabricated. Dot size reflects each party&rsquo;s share of its
-          chamber.
+          Plotting {plottedCount.toLocaleString("en")} of{" "}
+          {filtered.length.toLocaleString("en")} parties in view with a V-Party
+          position ({facets.partiesWithPosition.toLocaleString("en")} of{" "}
+          {facets.totalParties.toLocaleString("en")} overall, ≈{seatCoveragePct}%
+          of listed seats). A party seated in two chambers is listed once for
+          each. V-Party&rsquo;s last coded year is 2019, and many positions are
+          older; each party&rsquo;s year is in its tooltip and in the table.
+          Parties formed or renamed later, and parties in single-party
+          legislatures, are listed but not plotted. Dot size reflects each
+          party&rsquo;s share of its chamber.
         </p>
         <ResearchVisualizationDisclosure
           title="Party ideology compass"
@@ -447,8 +472,8 @@ export function PartyExplorer({
           minWidth={210}
         />
         <SingleSelectMenu
-          label="Coalition status"
-          ariaLabel="Filter by coalition status"
+          label="Government role"
+          ariaLabel="Filter by recorded government role"
           value={coalition}
           items={coalitionItems}
           open={openMenu === "coalition"}
@@ -471,17 +496,26 @@ export function PartyExplorer({
         <span className="parties-result-count">
           {isPaged ? (
             <>
-              Showing the top {PAGE_SIZE.toLocaleString()} by seats of{" "}
-              {filtered.length.toLocaleString()} matching parties
+              Showing the top {PAGE_SIZE.toLocaleString("en")} by seats of{" "}
+              {filtered.length.toLocaleString("en")} matching parties
             </>
           ) : (
             <>
-              Showing {filtered.length.toLocaleString()} of{" "}
-              {parties.length.toLocaleString()} parties
+              Showing {filtered.length.toLocaleString("en")} of{" "}
+              {parties.length.toLocaleString("en")} parties
             </>
           )}
         </span>
       </div>
+
+      <p className="parties-coverage-note">
+        A governing party is recorded in{" "}
+        {facets.chambersWithGovernment.toLocaleString("en")} of{" "}
+        {facets.chambers.toLocaleString("en")} chambers. Everywhere else the
+        government role reads &ldquo;Not recorded&rdquo;, which does not mean
+        opposition.
+      </p>
+      <WithheldChambers chambers={withheldChambers} />
 
       {/* Sortable table */}
       {filtered.length > 0 ? (
@@ -501,7 +535,7 @@ export function PartyExplorer({
                 size="sm"
                 onClick={() => setShowAllFilterKey(filterKey)}
               >
-                Show all {filtered.length.toLocaleString()} parties
+                Show all {filtered.length.toLocaleString("en")} parties
               </Button>
             </div>
           ) : null}

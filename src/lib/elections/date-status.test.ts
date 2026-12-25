@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  calendarDate,
+  hasElectionDatePassed,
+  splitByElectionDate,
+  type FutureElectionDate,
+} from "./date-status";
+
+const sourceDated = (electionDate: string | null): FutureElectionDate => ({
+  electionDate,
+  temporalClass: "source_dated_upcoming",
+});
+
+test("a source date is ahead until the day after it", () => {
+  assert.equal(hasElectionDatePassed(sourceDated("2026-11-03"), "2026-11-02"), false);
+  assert.equal(hasElectionDatePassed(sourceDated("2026-11-03"), "2026-11-03"), false);
+  assert.equal(hasElectionDatePassed(sourceDated("2026-11-03"), "2026-11-04"), true);
+  assert.equal(hasElectionDatePassed(sourceDated(null), "2026-11-04"), false);
+});
+
+test("a term-length estimate passes only when its year has ended", () => {
+  const estimate: FutureElectionDate = {
+    electionDate: "2026-02-10",
+    temporalClass: "projection_due",
+  };
+  assert.equal(hasElectionDatePassed(estimate, "2026-12-31"), false);
+  assert.equal(hasElectionDatePassed(estimate, "2027-01-01"), true);
+});
+
+test("the split follows the render date, not the audit's frozen label", () => {
+  const rows = ["2026-08-13", "2026-12-05", "2027-05-01"].map(sourceDated);
+  const at = (today: string) => {
+    const { ahead, passed } = splitByElectionDate(rows, (row) => row, today);
+    return [passed.length, ahead.length];
+  };
+  assert.deepEqual(at("2026-07-12"), [0, 3]);
+  assert.deepEqual(at("2026-12-25"), [2, 1]);
+  assert.deepEqual(at("2027-05-02"), [3, 0]);
+});
+
+test("calendar dates are read in UTC", () => {
+  assert.equal(calendarDate(new Date("2026-12-24T23:30:00-03:00")), "2026-12-25");
+});

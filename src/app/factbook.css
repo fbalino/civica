@@ -2564,32 +2564,6 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
   color: var(--color-text-40);
 }
 
-/* Coalition + next-election ribbon at the bottom */
-.factbook-legislature-ribbon {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border: 1px solid var(--color-stat-border);
-  margin-top: var(--space-3);
-}
-.factbook-legislature-ribbon-cell {
-  padding: 14px 18px;
-  border-right: 1px solid var(--color-stat-border);
-}
-.factbook-legislature-ribbon-cell:last-child { border-right: 0; }
-.factbook-legislature-ribbon-key {
-  font-family: var(--font-mono);
-  font-size: var(--text-12);
-  color: var(--color-text-40);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wider);
-}
-.factbook-legislature-ribbon-val {
-  font-family: var(--font-body);
-  font-size: var(--text-15);
-  margin-top: 3px;
-  color: var(--color-text-primary);
-}
-
 @media (max-width: 900px) {
   .factbook-legislature-stat { padding: 10px 12px; }
   .factbook-legislature-stat-val { font-size: var(--text-18); }
@@ -2615,14 +2589,6 @@ svg.factbook-legislature-hemi .factbook-legislature-seat-run--unattributed {
     gap: 8px;
   }
   .factbook-legislature-bar { display: none; }
-  .factbook-legislature-ribbon {
-    grid-template-columns: 1fr;
-  }
-  .factbook-legislature-ribbon-cell {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-stat-border);
-  }
-  .factbook-legislature-ribbon-cell:last-child { border-bottom: 0; }
 }
 
 /* === Outcomes peer-band graph ============================================

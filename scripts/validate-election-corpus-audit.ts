@@ -334,7 +334,11 @@ const guardedSurfaces = [
   ["src/lib/db/queries.ts", "isAuditedPublicElection"],
   ["src/components/compare/CompareElections.tsx", "temporalClass"],
   ["src/lib/db/queries-legislature.ts", "isAuditedPublicElection"],
-  ["src/lib/factbook/legislature.ts", "isAuditedPublicElection"],
+  // Audit labels are relative to the audit date; every surface that lists
+  // future rows must re-judge them against the render date.
+  ["src/app/elections/page.tsx", "splitByElectionDate"],
+  ["src/components/compare/CompareElections.tsx", "splitByElectionDate"],
+  ["src/lib/db/queries-legislature.ts", "splitByElectionDate"],
   ["src/lib/atlas/load-atlas-data.ts", "isAuditedPublicElection"],
   ["src/lib/atlas/surface-data-matrix.ts", "ELECTION_CORPUS_AUDIT"],
 ] as const;

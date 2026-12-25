@@ -10,6 +10,11 @@ import {
   ELECTION_CORPUS_AUDIT,
   getElectionProjectionDisplayGroupCount,
 } from "@/lib/elections/corpus-audit-runtime";
+import {
+  calendarDate,
+  hasElectionDatePassed,
+  splitByElectionDate,
+} from "@/lib/elections/date-status";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -30,7 +35,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ElectionsPage() {
+  // The audit labels dates relative to its own day. Readers need them relative
+  // to today, and the nightly rebuild keeps this split current.
+  const today = calendarDate(new Date());
   let upcoming: Awaited<ReturnType<typeof getUpcomingElections>> = [];
+  let datePassed: typeof upcoming = [];
   type ResearchRow = Awaited<
     ReturnType<typeof getQualifiedElectionResearchRows>
   >[number];
@@ -39,15 +48,14 @@ export default async function ElectionsPage() {
   const stats: {
     qualifiedEvents: number;
     sovereignJurisdictions: number;
-    sourceDatedUpcoming: number;
-    projectionGroups: number;
+    sourceDatedUpcoming: number | null;
+    projectionGroups: number | null;
   } = {
     qualifiedEvents: ELECTION_CORPUS_AUDIT.qualified.conceptualEvents,
     sovereignJurisdictions:
       ELECTION_CORPUS_AUDIT.qualified.sovereignJurisdictions,
-    sourceDatedUpcoming:
-      ELECTION_CORPUS_AUDIT.qualified.sourceDatedUpcomingEvents,
-    projectionGroups: getElectionProjectionDisplayGroupCount(),
+    sourceDatedUpcoming: null,
+    projectionGroups: null,
   };
   let upcomingDataAvailable = false;
   let historicalDataAvailable = false;
@@ -87,7 +95,20 @@ export default async function ElectionsPage() {
     ]);
 
   if (upcomingResult.status === "fulfilled") {
-    upcoming = upcomingResult.value;
+    const split = splitByElectionDate(
+      upcomingResult.value,
+      (row) => ({
+        electionDate: row.election.electionDate,
+        temporalClass: row.audit?.temporalClass ?? "unknown",
+      }),
+      today,
+    );
+    upcoming = split.ahead;
+    datePassed = split.passed;
+    stats.projectionGroups = upcoming.filter(
+      (row) => row.audit?.temporalClass === "projection_due",
+    ).length;
+    stats.sourceDatedUpcoming = upcoming.length - stats.projectionGroups;
     upcomingDataAvailable = true;
   } else {
     // A failed read aborts the cached render (PLT-033).
@@ -138,17 +159,25 @@ export default async function ElectionsPage() {
           row.disposition === "qualified_event" ||
           row.disposition === "qualified_contest",
       );
+      const sourceDated = publicRows.filter(
+        (row) => row.temporalClass === "source_dated_upcoming",
+      );
       return [
         country.slug,
         {
           historicalRecords: publicRows.filter(
             (row) => row.temporalClass === "historical",
           ).length,
-          sourceDatedFuture: publicRows.filter(
-            (row) => row.temporalClass === "source_dated_upcoming",
+          sourceDatedFuture: sourceDated.filter(
+            (row) => !hasElectionDatePassed(row, today),
+          ).length,
+          datePassed: sourceDated.filter((row) =>
+            hasElectionDatePassed(row, today),
           ).length,
           hasProjection: rows.some(
-            (row) => row.disposition === "projection_only",
+            (row) =>
+              row.disposition === "projection_only" &&
+              !hasElectionDatePassed(row, today),
           ),
           compiledResults: publicRows.filter(
             (row) => row.fieldEligibility.results,
@@ -166,6 +195,7 @@ export default async function ElectionsPage() {
   return (
     <ElectionsClient
       upcoming={upcoming}
+      datePassed={datePassed}
       recent={recent}
       stats={stats}
       coverage={coverage}

@@ -116,6 +116,11 @@ const DESIGN_TOKEN_GROUPS: DesignTokenGroup[] = [
   tokenGroup("legislature", "Legislature seats", [
     "--color-seat-unattributed",
     "--color-seat-unattributed-ring",
+    "--party-unassigned-1",
+    "--party-unassigned-2",
+    "--party-unassigned-3",
+    "--party-unassigned-4",
+    "--party-unassigned-5",
   ]),
   tokenGroup("source", "Source provenance", [
     "--color-source-live",
@@ -389,7 +394,9 @@ const SAMPLE_CHAMBER = {
   slot: "lower" as const,
   name: "Sample Country · National Assembly",
   total: 150,
-  sub: "150 seats",
+  withheldReason: null,
+  governingPartyIds: [],
+  source: null,
   parties: [
     {
       id: "civic-alliance",
@@ -1252,8 +1259,12 @@ export default function DesignSystemPage() {
                 Seats the composition source does not assign to a party are
                 drawn as open neutral seats and counted in a &ldquo;No party
                 reported&rdquo; key under the chamber. They never take a party
-                colour and are not dimmed with the party rows. This sample
-                reports 146 party seats in a 150-seat chamber.
+                colour and are not dimmed with the party rows. A party with no
+                recorded colour gets a neutral ink tint
+                (<code>--party-unassigned-*</code>). When the stored rows cannot
+                be the current members, every seat stays neutral and the reason
+                is printed instead of a party list. This sample reports 146
+                party seats in a 150-seat chamber.
               </p>
               <FactbookLegislatureChart
                 chamber={SAMPLE_CHAMBER}

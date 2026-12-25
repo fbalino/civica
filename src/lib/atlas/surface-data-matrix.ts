@@ -134,7 +134,6 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       "offices",
       "terms",
       "persons",
-      "legislature_parties",
       "organizations",
       "organization_memberships",
       "elections",
@@ -218,12 +217,8 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
     dataAccess: [
       { symbol: "getPartiesForBrowser", file: "src/lib/db/queries-parties.ts" },
       {
-        symbol: "getPartyBrowserFacets",
-        file: "src/lib/db/queries-parties.ts",
-      },
-      {
-        symbol: "getPartySourceFreshness",
-        file: "src/lib/db/queries-parties.ts",
+        symbol: "getAllChamberCompositions",
+        file: "src/lib/db/queries-chamber-composition.ts",
       },
     ],
     storage: [
@@ -1036,7 +1031,8 @@ const civicaModules: Array<{
       "coalition",
       "next election",
     ],
-    source: "IPU Parline section source strip and last_sync_at.",
+    source:
+      "Each chamber's recorded composition run (IPU Parline or Wikidata) with its own retrieval date.",
     relation: "excluded_restricted_source",
     reason: "IPU-derived rows are excluded from public bulk export.",
   },

@@ -552,6 +552,7 @@ const countryDetailExampleResponse = zCountryDetailResponse.strict().parse({
           chamberType: "lower",
           totalSeats: 577,
           offices: [],
+          partyComposition: { status: "reported", reason: null },
           parties: [
             {
               name: "Renaissance",

@@ -419,6 +419,14 @@
   --series-b: oklch(53.27% 0.1708 258.8); /* Azure */
   --series-c: oklch(57.76% 0.0913 158.3); /* Green */
 
+  /* --- Parties with no recorded colour. Ink tints, so they follow the theme
+     and never read as a party brand. Neighbours alternate dark and light. --- */
+  --party-unassigned-1: color-mix(in oklab, var(--color-text-primary) 78%, var(--color-bg));
+  --party-unassigned-2: color-mix(in oklab, var(--color-text-primary) 44%, var(--color-bg));
+  --party-unassigned-3: color-mix(in oklab, var(--color-text-primary) 66%, var(--color-bg));
+  --party-unassigned-4: color-mix(in oklab, var(--color-text-primary) 34%, var(--color-bg));
+  --party-unassigned-5: color-mix(in oklab, var(--color-text-primary) 55%, var(--color-bg));
+
   /* --- Indicator ramp (choropleth — light blue → deep navy, DS-3 §07) --- */
   --ramp-indicator-1: #d3e0f0;
   --ramp-indicator-2: #b0cae3;
@@ -2557,6 +2565,7 @@ a {
 
 .index-card-bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -2621,7 +2630,7 @@ a {
   }
 
   .index-card-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .index-country-card {

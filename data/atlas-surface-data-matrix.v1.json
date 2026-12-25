@@ -351,7 +351,7 @@
         "next election"
       ],
       "provenance": [
-        "IPU Parline section source strip and last_sync_at."
+        "Each chamber's recorded composition run (IPU Parline or Wikidata) with its own retrieval date."
       ],
       "coverage": [
         "The documented section is always present. A fulfilled empty result and an unavailable query render distinct named states instead of removing the module."
@@ -1388,7 +1388,6 @@
         "offices",
         "terms",
         "persons",
-        "legislature_parties",
         "organizations",
         "organization_memberships",
         "elections",
@@ -1921,12 +1920,8 @@
           "file": "src/lib/db/queries-parties.ts"
         },
         {
-          "symbol": "getPartyBrowserFacets",
-          "file": "src/lib/db/queries-parties.ts"
-        },
-        {
-          "symbol": "getPartySourceFreshness",
-          "file": "src/lib/db/queries-parties.ts"
+          "symbol": "getAllChamberCompositions",
+          "file": "src/lib/db/queries-chamber-composition.ts"
         }
       ],
       "storage": [
@@ -2160,5 +2155,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "05f88a4737063c498a2c1cf466050bc48a2fb4dba45cf5b83e86746a21f10d09"
+  "semanticSha256": "9e8eb9bff8c77a81ceb536415601257f384c8896ae73d629981f807cff0486b1"
 }

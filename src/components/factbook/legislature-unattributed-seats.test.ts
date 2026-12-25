@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { LegislatureChamber } from "@/lib/factbook/legislature";
+import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
 import {
   attributeSeats,
   UNATTRIBUTED_SEAT_LABEL,
@@ -19,7 +19,9 @@ function chamber(
     slot: "upper",
     name: `Test chamber ${total}`,
     total,
-    sub: `${total} seats`,
+    withheldReason: null,
+    governingPartyIds: [],
+    source: null,
     parties: parties.map(([partyId, name, seats]) => ({
       id: partyId,
       name,
@@ -131,6 +133,12 @@ test("party rows above the chamber total draw no extra seats and say so", () => 
     description(markup),
     /The party rows add up to 54 seats, more than the chamber&#x27;s 50; the drawing shows 50 seats\./,
   );
+  // The excess is visible text, and shares are measured against the 54.
+  assert.match(
+    markup,
+    /The source reports 54 party seats, more than the 50 recorded for this chamber\. Shares use 54\./,
+  );
+  assert.match(markup, /30 seats · 55\.6%/);
 });
 
 test("a chamber with no party rows is drawn fully unattributed", () => {
@@ -186,7 +194,7 @@ test("CD-05: partial-composition note renders when attributed seats are below 80
   );
   assert.match(
     partialMarkup,
-    /33 of 100 seats are currently attributed to parties/,
+    /The source gives a party for 33 of 100 seats\. It does not say who holds the rest\./,
   );
 
   const uruguayMarkup = renderChart(uruguaySenate);
@@ -194,4 +202,20 @@ test("CD-05: partial-composition note renders when attributed seats are below 80
 
   const emptyMarkup = renderChart(chamber("no-parties", 46, []));
   assert.doesNotMatch(emptyMarkup, /factbook-legislature-partial-note/);
+});
+
+test("a withheld composition draws neutral seats, names no party, and gives the reason", () => {
+  const reason =
+    "The source lists past and present members together, so Civica does not show seats by party.";
+  const markup = renderChart({
+    ...chamber("at-federal-council", 60, []),
+    withheldReason: reason,
+  });
+  assert.equal(allSeats(markup), 60);
+  assert.equal(unattributedSeats(markup), 60);
+  assert.ok(markup.includes(`<p class="factbook-legislature-partial-note">${reason}</p>`));
+  assert.ok(description(markup).includes(reason));
+  assert.match(markup, /Seats by party not shown · 60 seats/);
+  assert.doesNotMatch(markup, /No party reported/);
+  assert.doesNotMatch(markup, /party-browser-list/);
 });

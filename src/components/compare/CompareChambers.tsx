@@ -3,6 +3,7 @@ import { CompareColumnHeader } from "./CompareColumnHeader";
 import type { getLegislatureComposition } from "@/lib/db/queries";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
+import { toLegislatureChamber } from "@/lib/legislatures/chamber-view";
 
 type Composition = Awaited<ReturnType<typeof getLegislatureComposition>>;
 
@@ -22,32 +23,10 @@ function classifyChamber(
   return "other";
 }
 
-function toCanonicalChamber(
-  entry: Composition[number],
-  fallbackSlot: "lower" | "upper"
-) {
-  const total =
-    entry.body.totalSeats ??
-    entry.parties.reduce((sum, party) => sum + (party.seatCount ?? 0), 0);
-
-  return {
-    id: entry.body.id,
-    slot: fallbackSlot,
-    name: entry.body.name,
-    total,
-    sub: `${total} seats`,
-    parties: entry.parties.map((party) => ({
-      id: party.id,
-      name: party.partyName,
-      seats: party.seatCount ?? 0,
-      color: party.partyColor ?? "var(--color-text-40)",
-    })),
-  };
-}
-
-function compositionProvenance(entry: Composition[number]) {
-  const sources = entry.compositionSources;
-  if (sources.length === 0) {
+function ChamberProvenance({ entry }: { entry: Composition[number] }) {
+  if (entry.composition?.status === "withheld") return null;
+  const source = entry.composition?.parties.find((row) => row.sourceId);
+  if (!source?.sourceId) {
     return (
       <p className="compare-chamber-provenance">
         No source-bound composition release is recorded for this chamber. This
@@ -55,34 +34,21 @@ function compositionProvenance(entry: Composition[number]) {
       </p>
     );
   }
-
+  const label = `${sourceLabel(source.sourceId)} composition release`;
   return (
-    <ul className="compare-chamber-provenance" aria-label="Chamber composition provenance">
-      {sources.map((source) => {
-        const retrievedAt = source.sourceRetrievedAt
-          ? source.sourceRetrievedAt.toISOString()
-          : null;
-        return (
-          <li key={source.runKey}>
-            {source.sourceId ? (
-              <>
-                <SourceDot source={source.sourceId} retrievedAt={retrievedAt} />
-                {" "}
-                {source.sourceUrl ? (
-                  <a href={source.sourceUrl} target="_blank" rel="noreferrer">
-                    {sourceLabel(source.sourceId)} composition release
-                  </a>
-                ) : (
-                  `${sourceLabel(source.sourceId)} composition release`
-                )}
-              </>
-            ) : (
-              "Composition release has no registered source identity"
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <p className="compare-chamber-provenance">
+      <SourceDot
+        source={source.sourceId}
+        retrievedAt={source.sourceRetrievedAt?.toISOString() ?? null}
+      />{" "}
+      {source.sourceUrl ? (
+        <a href={source.sourceUrl} target="_blank" rel="noreferrer">
+          {label}
+        </a>
+      ) : (
+        label
+      )}
+    </p>
   );
 }
 
@@ -128,7 +94,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
                     : "LOWER CHAMBER"}
                 </div>
                 <FactbookLegislatureChart
-                  chamber={toCanonicalChamber(lower, "lower")}
+                  chamber={toLegislatureChamber(lower.body, lower.composition, "lower")}
                   houseLabel={
                     classifyChamber(lower.body) === "unicameral"
                       ? "Legislature"
@@ -136,7 +102,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
                   }
                   countryName={c.jurisdiction.name}
                 />
-                {compositionProvenance(lower)}
+                <ChamberProvenance entry={lower} />
               </div>
             ) : (
               <div className="compare-chamber-placeholder">
@@ -148,11 +114,11 @@ export function CompareChambers({ countries }: CompareChambersProps) {
               <div className="compare-chamber-block">
                 <div className="compare-chamber-eyebrow">UPPER CHAMBER</div>
                 <FactbookLegislatureChart
-                  chamber={toCanonicalChamber(upper, "upper")}
+                  chamber={toLegislatureChamber(upper.body, upper.composition, "upper")}
                   houseLabel="Upper house"
                   countryName={c.jurisdiction.name}
                 />
-                {compositionProvenance(upper)}
+                <ChamberProvenance entry={upper} />
               </div>
             )}
           </div>

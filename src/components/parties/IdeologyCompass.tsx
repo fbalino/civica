@@ -50,6 +50,8 @@ export interface CompassParty {
   economicLR: number;
   /** Y — anti-pluralism index, 0 (pluralist) … 1 (anti-pluralist). */
   antiPlural: number;
+  /** Year of the election V-Party coded this position for. */
+  codedYear: number;
 }
 
 interface IdeologyCompassProps {
@@ -142,6 +144,10 @@ function partyTooltip(p: CompassParty) {
         <div className="ideology-compass-tip-row">
           <dt>Anti-pluralism</dt>
           <dd>{p.antiPlural.toFixed(2)}</dd>
+        </div>
+        <div className="ideology-compass-tip-row">
+          <dt>Coded for</dt>
+          <dd>{p.codedYear}</dd>
         </div>
       </dl>
     </div>

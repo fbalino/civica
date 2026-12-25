@@ -31,7 +31,7 @@ export default async function AtlasMapPage() {
   const [{ countries: dbCountries }, layerData] = await Promise.all([
     readOrCredentialFreeFallback(
       () => loadAtlasData({ mode: "map" }),
-      () => ({ countries: [], chambers: {} }),
+      () => ({ countries: [] }),
     ),
     readOrCredentialFreeFallback(
       () => loadAtlasLayerData(),
