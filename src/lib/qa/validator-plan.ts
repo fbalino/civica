@@ -2,7 +2,7 @@
  * Sorts every `validate:*` command into the build and pull-request gates, the
  * weekly offline run, and the ones that need something outside the repository.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 export interface ValidatorPlan {
@@ -11,11 +11,16 @@ export interface ValidatorPlan {
   needsAccess: { name: string; needs: string }[];
 }
 
-/** Files outside package.json that name the commands a gate runs. */
+/**
+ * Files outside package.json that may name the commands a gate runs. A gate
+ * named somewhere else would also run weekly, which wastes a minute and hides
+ * nothing.
+ */
 const GATE_SOURCES = [
   ".github/workflows/ci.yml",
   "scripts/vercel-build.ts",
   "src/lib/ci/claims-docs-gate.ts",
+  "src/lib/platform/gate-registry.ts",
 ];
 
 const DATABASE = "a database URL";
@@ -89,5 +94,6 @@ export function sortValidators(
 export function planValidators(root: string): ValidatorPlan {
   const read = (file: string) => readFileSync(path.join(root, file), "utf8");
   const { scripts } = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-  return sortValidators(scripts, GATE_SOURCES.map(read).join("\n"));
+  const sources = GATE_SOURCES.filter((file) => existsSync(path.join(root, file)));
+  return sortValidators(scripts, sources.map(read).join("\n"));
 }
