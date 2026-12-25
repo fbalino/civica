@@ -1,0 +1,319 @@
+import Link from "next/link";
+
+import {
+  ChangeDumbbell,
+  ChangeSlope,
+  EventSteps,
+  EventTrajectories,
+  IndicatorPanels,
+  Sparkline,
+  TenureOverview,
+  TenureTimeline,
+  type IndicatorPanel,
+  type YearValue,
+} from "@/components/charts/time";
+import { DataTable } from "@/components/editorial/DataTable";
+import { BILLS_STAGE_LABELS } from "@/lib/bills/coverage";
+import { formatChartValue } from "@/lib/charts";
+import { ruleOfLaw, WGI_RANGE, WgiSource } from "../specimens/data";
+import leaders from "./time-fixtures.json";
+
+/*
+ * Real figures use World Bank and Wikidata values, whose terms allow it. The
+ * other publishers' terms are still under review, so the figures that need
+ * them use invented numbers and say so in their title or source line.
+ */
+
+const WGI_FORMAT = { digits: 2 } as const;
+const INVENTED = "Invented numbers, for this page only. No publisher or country is described.";
+
+/** Straight lines between [year, value] corners, one value a year. */
+function invented(corners: readonly (readonly [number, number])[], digits: number, halfInterval?: number): YearValue[] {
+  return corners.slice(1).flatMap(([to, end], i) => {
+    const [from, start] = corners[i];
+    return Array.from({ length: to - from + (i === corners.length - 2 ? 1 : 0) }, (_, k) => {
+      const year = from + k;
+      const value = Number((start + ((end - start) * k) / (to - from) + Math.sin(year * 1.7) * 10 ** -digits * 0.9).toFixed(digits));
+      return halfInterval === undefined ? { year, value } : { year, value, low: Number((value - halfInterval).toFixed(digits)), high: Number((value + halfInterval).toFixed(digits)) };
+    });
+  });
+}
+
+const PANELS: IndicatorPanel[] = [
+  {
+    id: "institutions",
+    measure: "Institutions index",
+    publisher: "Publisher A",
+    range: [0, 1],
+    reading: "Higher means more open institutions",
+    format: { digits: 2 },
+    intervalName: "68% interval",
+    values: { example: invented([[1960, 0.66], [1967, 0.62], [1972, 0.34], [1973, 0.08], [1984, 0.09], [1986, 0.68], [2004, 0.8], [2025, 0.79]], 2, 0.05) },
+  },
+  {
+    id: "courts",
+    measure: "Courts estimate",
+    publisher: "Publisher B",
+    range: [-2.5, 2.5],
+    reading: "Higher means stronger courts",
+    format: { digits: 2 },
+    intervalName: "90% interval",
+    values: {
+      example: [
+        { year: 1996, value: 0.54 },
+        { year: 1998, value: 0.52 },
+        { year: 2000, value: 0.51 },
+        ...invented([[2002, 0.71], [2010, 0.87], [2013, 0.7], [2023, 0.96]], 2),
+        { year: 2024, value: 0.95, low: 0.7, high: 1.2 },
+      ],
+    },
+  },
+  {
+    id: "rating",
+    measure: "Rights rating",
+    publisher: "Publisher C",
+    range: [1, 7],
+    reading: "Lower means freer",
+    format: { digits: 1 },
+    values: { example: [...invented([[1972, 5], [1984, 4.6], [1990, 2]], 1), ...invented([[1994, 1.6], [2024, 1.2]], 1)] },
+  },
+  {
+    id: "press",
+    measure: "Press score",
+    publisher: "Publisher D",
+    range: [0, 100],
+    reading: "Higher means a freer press",
+    values: {},
+    absence: { status: "withheld", reason: "The publisher does not allow republication." },
+  },
+  {
+    id: "integrity",
+    measure: "Integrity score",
+    publisher: "Publisher E",
+    range: [0, 100],
+    reading: "Higher means less perceived corruption",
+    format: { digits: 0 },
+    values: { example: invented([[2012, 72], [2017, 70], [2023, 74]], 0) },
+  },
+];
+
+function OneCountry() {
+  return (
+    <div className="chart-gallery__wide">
+      <IndicatorPanels
+        title="An invented country on five publishers’ own scales"
+        description="Each panel keeps the full scale its publisher defines. The line stops where a year has no value, and a late series shows where it begins."
+        source={INVENTED}
+        countries={[{ key: "example", label: "Example" }]}
+        panels={PANELS}
+        periods={[{ from: 1973, to: 1985, label: "Military rule, 1973 to 1985" }]}
+      />
+    </div>
+  );
+}
+
+const compared = ["uruguay", "chile", "venezuela"].flatMap((slug) => ruleOfLaw.find((country) => country.slug === slug) ?? []);
+
+function SeveralCountries() {
+  const y2024 = (country: (typeof ruleOfLaw)[number]) =>
+    country.years.map((row) => (row.year === 2024 ? { ...row, low: country.y2024.low, high: country.y2024.high } : row));
+  return (
+    <div className="chart-gallery__wide">
+      <IndicatorPanels
+        title="Venezuela has moved away from Uruguay and Chile"
+        description="Three countries on the World Bank’s own scale. Names stand beside the ends of their lines."
+        source={WgiSource}
+        countries={compared.map(({ slug, name }) => ({ key: slug, label: name }))}
+        panels={[
+          {
+            id: "rl",
+            measure: "Rule of Law",
+            publisher: "World Bank, Worldwide Governance Indicators",
+            range: WGI_RANGE,
+            reading: "Higher means stronger rule of law",
+            format: WGI_FORMAT,
+            intervalName: "90% interval",
+            values: Object.fromEntries(compared.map((country) => [country.slug, y2024(country)])),
+          },
+        ]}
+        notes={<p>Civica holds the publisher’s interval for 2024 only.</p>}
+      />
+    </div>
+  );
+}
+
+const at = (country: (typeof ruleOfLaw)[number], year: number) => country.years.find((row) => row.year === year)?.value ?? null;
+const change = ruleOfLaw.map((country) => ({ id: country.slug, label: country.name, from: at(country, 2004), to: at(country, 2024), selected: country.slug === "uruguay" }));
+const WGI_SCALE = { range: WGI_RANGE, ticks: [-2.5, -1.25, 0, 1.25, 2.5], title: "Rule of Law estimate, −2.5 to 2.5", ends: ["weaker", "stronger"] } as const;
+
+function Dumbbell() {
+  return (
+    <ChangeDumbbell
+      title="Argentina rose most and Venezuela fell furthest in twenty years"
+      description="Rule of law in 2004 and 2024, sorted from the largest rise to the largest fall."
+      source={WgiSource}
+      dates={["2004", "2024"]}
+      items={change}
+      scale={WGI_SCALE}
+      format={WGI_FORMAT}
+    />
+  );
+}
+
+function Slope() {
+  return (
+    <ChangeSlope
+      title="Uruguay passed Chile between 2004 and 2024"
+      description="The same estimates for seven countries. Crossing lines are countries that changed places."
+      source={WgiSource}
+      dates={["2004", "2024"]}
+      items={change.filter(({ id }) => ["uruguay", "chile", "guyana", "brazil", "peru", "bolivia", "venezuela"].includes(id))}
+      scale={WGI_SCALE}
+      format={WGI_FORMAT}
+    />
+  );
+}
+
+const people = leaders.headsOfState.map(([slug, country, name, start]) => ({
+  id: slug as string,
+  place: country as string,
+  name: name as string,
+  start,
+  selected: slug === "uruguay",
+}));
+// Three countries have two heads of state, so a slug alone is not an identity.
+const heads = people.map((person, i) => (people.findIndex(({ id }) => id === person.id) === i ? person : { ...person, id: `${person.id}-${i}` }));
+const southAmerica = new Set(ruleOfLaw.map(({ slug }) => slug));
+const LeaderSource = (
+  <>Source: <a href="https://www.wikidata.org/">Wikidata</a>, as shown on <Link href="/leaders">the leaders page</Link>. CC0. Retrieved December 8, 2026.</>
+);
+
+function Overview() {
+  const dated = heads.filter(({ start }) => start !== null).length;
+  return (
+    <div className="chart-gallery__wide">
+      <TenureOverview
+        title={`Time in office among the ${dated} heads of state with a recorded start date`}
+        description="One line for each person, from the day of the record back to the day they took office."
+        source={LeaderSource}
+        people={heads}
+        asOf={leaders.asOf}
+      />
+    </div>
+  );
+}
+
+function OneList() {
+  return (
+    <TenureTimeline
+      title="Eleven of South America’s twelve heads of state took office after 2022"
+      description="One row for each head of state, longest in office first."
+      source={LeaderSource}
+      people={heads.filter(({ id }) => southAmerica.has(id))}
+      asOf={leaders.asOf}
+    />
+  );
+}
+
+function Precision() {
+  return (
+    <TenureTimeline
+      title="A start date is never drawn more exactly than it was recorded"
+      description="Invented people, with starts recorded to the day, the month and the year."
+      source={INVENTED}
+      people={[
+        { id: "a", name: "Ana Example", office: "President", start: "2020-03-01" },
+        { id: "b", name: "Bruno Example", office: "Chief justice", start: 2012 },
+        { id: "c", name: "Carla Example", office: "Prime minister", start: "2023-06" },
+        { id: "d", name: "Diego Example", office: "Speaker", start: "2026-12-01" },
+        { id: "e", name: "Elena Example", office: "Attorney general", start: null },
+        { id: "f", name: "Franco Example", office: "Central bank governor", start: "2027-01-15" },
+      ]}
+      asOf="2026-12-08"
+    />
+  );
+}
+
+const days = [-90, -60, -30, -14, 0, 7, 14, 30, 60, 90, 120, 150, 180];
+const samples = (values: readonly number[]) => values.map((value, i) => ({ day: days[i], value }));
+
+function Trajectories() {
+  return (
+    <div className="chart-gallery__wide">
+      <EventTrajectories
+        title="An invented event moves one measure and leaves another alone"
+        description="Points added or taken away, from −15 to 10, before and after one event. The pale band is too close to zero to count as a change."
+        source={INVENTED}
+        event="Day 0, the event"
+        range={[-15, 10]}
+        threshold={1}
+        window={{ from: -30, to: 90, label: "Days −30 to +90: the stretch that is judged" }}
+        rows={[
+          { id: "a", label: "First measure", samples: samples([0, 0.2, -0.4, -0.8, -6.2, -9.8, -11.4, -10.6, -8.1, -6, -4.4, -3.1, -2.2]) },
+          { id: "b", label: "Second measure", samples: samples([0.1, 0.3, 0.2, 0.1, -0.4, -0.6, -0.7, -0.5, -0.3, -0.2, 0, 0.1, 0.1]) },
+          { id: "c", label: "Third measure", samples: [] },
+        ]}
+      />
+    </div>
+  );
+}
+
+const BILLS = [
+  { name: "Example water bill", current: 2 },
+  { name: "Example schools bill", current: 4 },
+  { name: "Example archives bill", current: null },
+];
+
+function Stages() {
+  return (
+    <div className="chart-gallery__wide chart-gallery">
+      {BILLS.map(({ name, current }) => (
+        <div key={name}>
+          <h4>{name}</h4>
+          <EventSteps steps={BILLS_STAGE_LABELS} current={current} label={`Progress of the ${name.toLowerCase()}`} />
+        </div>
+      ))}
+      <p className="chart-gallery__wide">{INVENTED}</p>
+    </div>
+  );
+}
+
+function Sparklines() {
+  const rows = [...ruleOfLaw].sort((a, b) => b.y2024.value - a.y2024.value);
+  return (
+    <div>
+      <DataTable aria-label="Rule of Law, 1996 to 2024">
+        <thead>
+          <tr><th scope="col">Country</th><th scope="col">Rule of Law, 1996 to 2024</th><th scope="col">2024</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(({ slug, name, years, y2024 }) => (
+            <tr key={slug}>
+              <th scope="row">{name}</th>
+              <td><Sparkline label="Rule of Law" points={years} years={[1996, 2024]} range={WGI_RANGE} format={WGI_FORMAT} /></td>
+              <td>{formatChartValue(y2024.value, WGI_FORMAT)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </DataTable>
+      <p>{WgiSource} Every line uses the publisher’s full scale, −2.5 to 2.5. The hairline is zero.</p>
+    </div>
+  );
+}
+
+export function TimeSection() {
+  return (
+    <>
+      <OneCountry />
+      <SeveralCountries />
+      <Dumbbell />
+      <Slope />
+      <Overview />
+      <OneList />
+      <Precision />
+      <Trajectories />
+      <Sparklines />
+      <Stages />
+    </>
+  );
+}

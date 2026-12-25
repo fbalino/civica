@@ -1,0 +1,531 @@
+/*
+ * Time forms: year panels, event trajectories, slopes, stages, tenure and
+ * sparklines. Colours are the `--chart-*` roles of src/app/styles/charts.css.
+ */
+:root {
+  --time-head: 184px;
+  --time-aside: 128px;
+  /* NAME_ROOM in IndicatorPanels.tsx is this width less the key, the year and the gaps. */
+  --time-aside-names: 212px;
+  --time-spark-height: 28px;
+  --time-spark-min: 96px;
+  --time-interval: 12px;
+  --time-stem: 2px;
+}
+
+/* ── Stacked panels ────────────────────────────────────────────────── */
+.time-panels {
+  container: time-panels / inline-size;
+}
+
+.time-panels__grid {
+  display: grid;
+}
+
+.time-panels__scale {
+  min-width: 0;
+}
+
+.time-panels__axis {
+  container: chart / inline-size;
+}
+
+.time-panels__axis > div {
+  padding-left: var(--time-gutter);
+}
+
+.time-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-5);
+  padding-block: var(--space-5);
+  border-top: var(--border-hairline) solid var(--chart-grid);
+}
+
+.time-panels__scale + .time-panel {
+  border-top-color: var(--chart-axis);
+}
+
+.time-panels__scale[data-side="bottom"] {
+  border-top: var(--border-hairline) solid var(--chart-axis);
+}
+
+.time-panel__plot {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.time-panel[data-headroom] .time-panel__plot {
+  padding-top: var(--space-5);
+}
+
+/* One left gutter for every panel, so that a year has one position in all of them. */
+.time-panel .chart-plot > *,
+.time-slope .chart-plot > * {
+  --chart-start: var(--time-gutter);
+}
+
+.time-panel__title {
+  font-size: var(--text-14);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  color: var(--color-text-primary);
+}
+
+.time-panel__detail {
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+
+.time-panel__aside {
+  text-align: right;
+}
+
+.time-latest {
+  font-family: var(--font-heading);
+  font-size: var(--text-28);
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+
+.time-latest + .time-panel__detail {
+  margin-top: var(--space-2);
+}
+
+.time-latest__interval {
+  display: block;
+}
+
+.time-panel__absent {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: var(--space-9);
+  font-size: var(--text-13);
+}
+
+.time-before > line {
+  stroke: var(--chart-axis);
+}
+
+.time-before > line:first-child {
+  stroke-dasharray: 1 4;
+}
+
+.time-interval {
+  width: var(--time-interval);
+  transform: translateX(calc(var(--time-interval) / -2));
+}
+
+.time-event {
+  stroke: var(--color-text-secondary);
+}
+
+/* Several countries: a wrapping list, or names beside the line ends. */
+.time-panel[data-aside="names"] .time-panel__head,
+.time-panel[data-aside="names"] .time-panel__aside {
+  grid-column: 1 / -1;
+}
+
+.time-panel[data-aside="names"] .time-panel__plot {
+  grid-row: 3;
+}
+
+.time-panel[data-aside="names"] .time-panel__aside {
+  grid-row: 2;
+  text-align: left;
+}
+
+.chart-figure .time-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-figure .time-names > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: var(--chart-text-line);
+}
+
+.time-names__name,
+.time-names__value {
+  color: var(--color-text-primary);
+}
+
+.time-names__value {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-names__year {
+  font-size: var(--chart-text);
+}
+
+@container time-panels (min-width: 760px) {
+  .time-panels__grid {
+    grid-template-columns: var(--time-head) minmax(0, 1fr) auto;
+    column-gap: var(--space-6);
+  }
+
+  .time-panels__scale {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .time-panels__axis {
+    grid-column: 2;
+  }
+
+  .time-panel {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .time-panel .time-panel__plot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .time-panel .time-panel__aside {
+    grid-column: 3;
+    grid-row: 1;
+    width: var(--time-aside);
+  }
+
+  .time-panel[data-headroom] .time-panel__aside,
+  .time-panel[data-headroom] .time-panel__head {
+    padding-top: var(--space-5);
+  }
+
+  .time-panel[data-aside="names"] .time-panel__head {
+    grid-column: 1;
+  }
+
+  .time-panel[data-aside="names"] .time-panel__plot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .time-panel[data-aside="names"] .time-panel__aside {
+    position: relative;
+    grid-column: 3;
+    grid-row: 1;
+    width: var(--time-aside-names);
+  }
+
+  .chart-figure .time-names {
+    display: block;
+  }
+
+  .chart-figure .time-names > li {
+    position: absolute;
+    top: var(--time-y);
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .time-names__name {
+    flex: 1;
+  }
+
+  .time-names__absent {
+    position: absolute;
+    top: 100%;
+  }
+}
+
+/* ── Change between two dates ──────────────────────────────────────── */
+.time-whisker {
+  stroke-width: 1.5;
+}
+
+.time-slope {
+  margin-top: var(--space-4);
+}
+
+.time-hit {
+  fill: none;
+}
+
+.time-slope__line:has(> [data-active]) .chart-line {
+  stroke: var(--color-text-primary);
+  stroke-width: calc(var(--chart-line) * 2);
+}
+
+.time-lead > :is(line, rect) {
+  stroke: none;
+  fill: var(--chart-axis);
+}
+
+.time-lead > line {
+  stroke: var(--chart-axis);
+}
+
+.time-lead[data-layout="narrow"],
+.time-only[data-layout="narrow"] {
+  display: none;
+}
+
+/* ── Stages ────────────────────────────────────────────────────────── */
+.event-steps {
+  container: event-steps / inline-size;
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.event-steps .event-steps__summary {
+  margin: 0 0 var(--space-3);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.event-steps__summary strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.event-steps ol {
+  display: grid;
+  grid-template-columns: repeat(var(--event-steps), minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-steps ol > li {
+  position: relative;
+  margin: 0;
+}
+
+.event-steps__name {
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+
+.event-steps__mark {
+  display: block;
+  height: var(--space-3);
+  background: var(--chart-neutral);
+}
+
+.event-steps li:is([data-state="later"], [data-state="unknown"]) > .event-steps__mark {
+  background: none;
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--chart-axis);
+}
+
+.event-steps__name {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container event-steps (min-width: 520px) {
+  .event-steps .event-steps__summary:not([data-unknown]) {
+    display: none;
+  }
+
+  .event-steps ol {
+    gap: 0;
+  }
+
+  .event-steps__mark,
+  .event-steps li:is([data-state="later"], [data-state="unknown"]) > .event-steps__mark {
+    position: relative;
+    z-index: 1;
+    width: var(--chart-key);
+    height: var(--chart-key);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 0 var(--chart-gap) var(--chart-surface);
+  }
+
+  .event-steps li:is([data-state="later"], [data-state="unknown"]) > .event-steps__mark {
+    background: var(--chart-surface);
+    box-shadow:
+      inset 0 0 0 var(--border-hairline) var(--chart-axis),
+      0 0 0 var(--chart-gap) var(--chart-surface);
+  }
+
+  /* The line to the next stage. */
+  .event-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc((var(--chart-key) - var(--border-hairline)) / 2);
+    left: 0;
+    width: 100%;
+    height: var(--border-hairline);
+    background: var(--chart-axis);
+  }
+
+  .event-steps li[data-state="earlier"]::after {
+    top: calc((var(--chart-key) - var(--chart-line)) / 2);
+    height: var(--chart-line);
+    background: var(--chart-neutral);
+  }
+
+  .event-steps__name {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin-top: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .event-steps li[data-state="current"] > .event-steps__name {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+}
+
+@media (forced-colors: active) {
+  .event-steps__mark {
+    forced-color-adjust: none;
+  }
+}
+
+/* ── Time in office ────────────────────────────────────────────────── */
+.tenure-office {
+  display: block;
+  font-size: var(--text-13);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+.chart-figure .tenure-off {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) dashed var(--chart-axis);
+  font-size: var(--text-13);
+}
+
+.tenure-off > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
+.chart-figure .tenure-off :is(dt, dd) {
+  margin: 0;
+}
+
+.tenure-off dt {
+  flex-basis: 100%;
+}
+
+.tenure-off dd {
+  color: var(--color-text-primary);
+}
+
+.tenure-overview {
+  padding-bottom: var(--tenure-spare);
+}
+
+.tenure-overview__now {
+  margin-bottom: var(--space-3);
+}
+
+.tenure-stem {
+  stroke-width: var(--time-stem);
+}
+
+.tenure-stem[data-selected] {
+  stroke-width: calc(var(--time-stem) * 1.5);
+}
+
+.tenure-stem[data-active] {
+  stroke: var(--color-text-primary);
+}
+
+/* The stem carries the reading; the stop under it only shows where the pointer is. */
+.tenure-overview .chart-anchor[data-active] {
+  stroke: var(--chart-axis);
+}
+
+.tenure-now {
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.tenure-name,
+.tenure-chosen {
+  position: absolute;
+  font-size: var(--chart-text);
+  line-height: var(--chart-text-line);
+  color: var(--color-text-primary);
+}
+
+.tenure-name {
+  top: calc(var(--chart-y) - var(--chart-text-line) / 2);
+  right: 0;
+}
+
+.tenure-name[data-selected],
+.tenure-chosen {
+  font-weight: var(--font-weight-semibold);
+}
+
+.tenure-chosen {
+  width: max-content;
+  max-width: 100%;
+  transform: translateY(-50%);
+}
+
+/* ── Sparkline ─────────────────────────────────────────────────────── */
+.time-spark {
+  position: relative;
+  display: block;
+  min-width: var(--time-spark-min);
+  height: var(--time-spark-height);
+}
+
+.time-spark[data-empty] {
+  height: auto;
+  font-size: var(--text-13);
+  color: var(--color-text-secondary);
+}
+
+@container chart (max-width: 479.98px) {
+  .time-lead[data-layout="wide"],
+  .time-only[data-layout="wide"] {
+    display: none;
+  }
+
+  .time-lead[data-layout="narrow"],
+  .time-only[data-layout="narrow"] {
+    display: revert;
+  }
+
+  .tenure-overview {
+    padding-bottom: var(--tenure-spare-narrow);
+  }
+
+  .tenure-stem {
+    stroke-width: var(--border-hairline);
+  }
+
+  .tenure-name {
+    top: calc(var(--chart-y-narrow) - var(--chart-text-line) / 2);
+  }
+}
