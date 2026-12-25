@@ -210,6 +210,11 @@
   padding: 0;
 }
 
+/* The page is marked in ink. A place on that page is a step below it. */
+.section-nav--country a[aria-current="location"] {
+  box-shadow: inset 0 calc(-1 * var(--stroke)) var(--rule-mid);
+}
+
 /* Where the pages of a country end and the sections of this one begin. */
 .section-nav__within {
   padding-inline-start: var(--s-6);

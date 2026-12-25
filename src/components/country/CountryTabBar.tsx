@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageSquareText } from "lucide-react";
 import { useLandedSection } from "@/hooks/useLandedSection";
 import { useHiddenEdges } from "@/hooks/useHiddenEdges";
@@ -42,6 +42,17 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
   const landed = useLandedSection(PLACES);
   const section = pathname === base && landed !== TOP ? landed : null;
 
+  // The strip has reached the top edge: the reader is past the masthead.
+  const navRef = useRef<HTMLElement>(null);
+  const [docked, setDocked] = useState(false);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const watch = new IntersectionObserver(([entry]) => setDocked(entry.intersectionRatio < 1 && entry.boundingClientRect.top <= 0), { rootMargin: "-1px 0px 0px 0px", threshold: [1] });
+    watch.observe(nav);
+    return () => watch.disconnect();
+  }, []);
+
   // After a long name the page being read can stand outside a phone's strip.
   useEffect(() => {
     const track = trackRef.current;
@@ -51,12 +62,18 @@ export function CountryTabBar({ slug, name, mark, ask = false }: {
       track.scrollTo({ left: reading.offsetLeft - (track.clientWidth - reading.offsetWidth) / 2 });
       return;
     }
+    // Between the masthead and the first section, a narrow strip starts on the sections of the page.
+    const sections = track.querySelector<HTMLElement>(".section-nav__within");
+    if (docked && sections && track.scrollWidth > track.clientWidth) {
+      track.scrollTo({ left: sections.offsetLeft - track.offsetLeft });
+      return;
+    }
     const link = track.querySelector<HTMLElement>("[aria-current]");
     track.scrollTo({ left: link && link.offsetLeft + link.offsetWidth > track.clientWidth ? link.offsetLeft - track.clientWidth / 2 : 0 });
-  }, [pathname, section]);
+  }, [pathname, section, docked]);
 
   return (
-    <nav aria-label="Country sections" className="section-nav section-nav--country" {...attributes}>
+    <nav ref={navRef} aria-label="Country sections" className="section-nav section-nav--country" {...attributes}>
       <ul ref={trackRef} className="section-nav__track" onScroll={onScroll}>
         <li>
           <a href="#main-content" className="section-nav__lead">
