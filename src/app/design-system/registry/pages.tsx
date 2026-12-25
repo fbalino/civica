@@ -121,6 +121,11 @@ export const pages: RegistryGroup = {
           wide: true,
           show: <BarList beside title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
         },
+        {
+          state: "One kit figure that opens a page, with lead",
+          wide: true,
+          show: <BarList lead title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
+        },
         { state: "Above, for a figure that needs the width", wide: true, show: <FigureSection wide title="The words stand over the figure" notes={<p>For maps and wide tables.</p>}><div className="ds-frame">The figure</div></FigureSection> },
       ],
     },

@@ -1,7 +1,10 @@
-import { ChartFigure, Plot, PlotBar, PlotLabel, type FigureText } from "@/components/charts";
-import { estimateTextWidth, formatChartValue, LAYOUT_WIDTH, LAYOUTS, linearScale } from "@/lib/charts";
-import { majorityLabel, type Chamber } from "./chamber";
-import { drawnBlocs, seatFigure, SeatLegend } from "./seat-figure";
+import type { CSSProperties } from "react";
+
+import { ChartArrival, ChartFigure, Plot, PlotBar, PlotLabel, type FigureText } from "@/components/charts";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { CHART_CONTEXT, estimateTextWidth, formatChartValue, LAYOUT_WIDTH, LAYOUTS, linearScale, needsEdge } from "@/lib/charts";
+import { chamberColors, majorityLabel, readChamber, type Chamber } from "./chamber";
+import { drawnBlocs, seatFigure, SeatLegend, type DrawnBloc } from "./seat-figure";
 
 export interface SeatBarProps extends FigureText {
   chamber: Chamber;
@@ -63,5 +66,46 @@ export function SeatBar({ chamber, ...text }: SeatBarProps) {
         )}
       </Plot>
     </ChartFigure>
+  );
+}
+
+/**
+ * The same bar for one row of a long list of elections, under no title of its
+ * own. Every party and its seats stand beneath it in words, the largest first
+ * and the rest folded, so the drawing is only for the eye. It draws no
+ * majority line: a list of results rarely says how large the chamber is.
+ */
+export function SeatBarCell({ chamber, named = 3 }: { chamber: Chamber; /** Parties named without unfolding. */ named?: number }) {
+  const blocs = drawnBlocs(readChamber(chamber));
+  const colors = chamberColors([chamber]);
+  const colorOf = ({ id, kind }: DrawnBloc) => (kind === "party" ? colors(id) : kind === "remainder" ? CHART_CONTEXT : undefined);
+  const share = (seats: number) => (seats / chamber.total) * 100;
+  // One party left over is named like the others: folding it would take as much room.
+  const open = blocs.length <= named + 1 ? blocs.length : named;
+  const list = (part: readonly DrawnBloc[]) => (
+    <ul>
+      {part.map((bloc) => {
+        const color = colorOf(bloc);
+        return (
+          <li key={bloc.id}>
+            <span className="chart-key" data-shape={color ? "dot" : "ring"} data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color ?? "var(--rule-mid)" } as CSSProperties} aria-hidden="true" />
+            <span>
+              {bloc.name} <b>{formatChartValue(bloc.seats)}</b>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return (
+    <ChartArrival className="seat-cell">
+      <svg className="chart-svg" aria-hidden="true" focusable="false">
+        {blocs.map((bloc) => (
+          <PlotBar key={bloc.id} x0={share(bloc.from)} x1={share(bloc.from + bloc.seats)} color={colorOf(bloc)} look={colorOf(bloc) ? "fill" : "outline"} at={bloc.from / chamber.total} />
+        ))}
+      </svg>
+      {list(blocs.slice(0, open))}
+      {open < blocs.length ? <Disclosure look="line" summary={`${blocs.length - open} more`}>{list(blocs.slice(open))}</Disclosure> : null}
+    </ChartArrival>
   );
 }

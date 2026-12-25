@@ -75,6 +75,7 @@ const contests: Contest[] = DATA.elections
     id: `${country} ${type} ${date}`,
     country,
     contest: type === "presidential" ? "Presidential" : "Legislative",
+    branch: type === "presidential" ? "executive" : "legislative",
     date,
     basis: date.length > 4 ? "Tentative source date" : "Projected from the length of the term",
     tentative: true,
@@ -212,7 +213,7 @@ export const world: RegistryGroup = {
       name: "ElectionCalendar",
       file: "src/components/charts/world/ElectionCalendar.tsx",
       purpose: "Elections over months, each drawn only as exactly as its date is known.",
-      rule: "A dot is a day, a bar is a month, and a year alone stays off the calendar and is listed. An open mark is a date nobody has settled. Two sources that disagree are both named.",
+      rule: "A dot is a day, a bar is a month, and a year alone stays off the calendar and is listed. An open mark is a date nobody has settled. Give every contest its branch to colour it. Two sources that disagree are both named.",
       examples: [
         {
           state: "Two years of contests, all tentative",

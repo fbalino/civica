@@ -122,6 +122,28 @@
     }
   }
 
+  /* The words across the top, title and explanation side by side; the drawing takes the whole width. */
+  .chart-figure[data-lead] > .chart-figure__title {
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+  }
+
+  @media (min-width: 961px) {
+    .chart-figure[data-lead] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--s-10);
+    }
+
+    .chart-figure[data-lead] > :not(.chart-figure__title, .chart-figure__description) {
+      grid-column: 1 / -1;
+    }
+
+    .chart-figure[data-lead] > .chart-figure__description {
+      margin-bottom: var(--s-4);
+    }
+  }
+
   .chart-figure__notes,
   .chart-figure__source {
     margin-top: var(--s-3);

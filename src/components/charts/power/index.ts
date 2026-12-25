@@ -6,10 +6,10 @@ import "@/components/charts";
 import "./power.css";
 
 export { SeatChart } from "./SeatChart";
-export { SeatBar } from "./SeatBar";
+export { SeatBar, SeatBarCell } from "./SeatBar";
 export { ElectionRounds } from "./ElectionRounds";
 export { GovernmentMap } from "./GovernmentMap";
-export { ElectoralSystemDiagram } from "./ElectoralSystemDiagram";
+export { ElectoralSystemComparison, ElectoralSystemDiagram } from "./ElectoralSystemDiagram";
 export type { Chamber, ChamberParty } from "./chamber";
 export type { ElectoralRule } from "./electoral";
 export type { GovernmentBody, GovernmentPower } from "./government";

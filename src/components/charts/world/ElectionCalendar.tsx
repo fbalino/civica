@@ -2,7 +2,7 @@ import { chartDateInterval, type ChartDate } from "@/lib/charts/dates";
 import { formatChartDate } from "@/lib/charts/format";
 import { flagLabels } from "@/lib/charts/labels";
 import { CHART_TEXT, LAYOUT_WIDTH, round2 } from "@/lib/charts/measure";
-import { CHART_CONTEXT, CHART_NEUTRAL } from "@/lib/charts/palette";
+import { BRANCH_COLORS, CHART_CONTEXT, CHART_NEUTRAL } from "@/lib/charts/palette";
 import { timeScale, type TimeScale } from "@/lib/charts/scales";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { ChartFigure, type FigureText } from "../ChartFigure";
@@ -15,6 +15,8 @@ export interface Contest {
   country: string;
   /** "Presidential", "Legislative". */
   contest: string;
+  /** The branch the vote fills, for its colour. Give it for every contest or for none. */
+  branch?: "executive" | "legislative";
   /** No more precise than the record: 2028, "2028-05" or "2028-05-08". */
   date: ChartDate;
   /** Where the date comes from: "Wikidata, tentative", "Projected from the length of the term". */
@@ -42,6 +44,8 @@ const byDate = (a: Contest, b: Contest) =>
   start(a) - start(b) || comparePublicLabels(a.country, b.country) || comparePublicLabels(a.contest, b.contest);
 
 const yearOf = ({ date }: { date: ChartDate }) => new Date(chartDateInterval(date).start).getUTCFullYear();
+
+const colorOf = ({ branch }: Contest) => (branch ? BRANCH_COLORS[branch] : CHART_NEUTRAL);
 
 interface DrawnContest {
   contest: Contest;
@@ -115,7 +119,7 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
         {contests.map(({ contest, open, past, others }) => (
           <g key={contest.id} data-mark={contest.id}>
             {others.filter((other) => yearOf(other) === year).map(({ date, source: by }) => <line key={by} className="world-other-date" data-enter="fade" x1={`${round2(middle(date))}%`} x2={`${round2(middle(date))}%`} y1={`calc(100% - ${2 * FOOT}px)`} y2="100%" />)}
-            <DateMark x={x} date={contest.date} open={open} color={past ? CHART_CONTEXT : CHART_NEUTRAL} mark={contest.id} base={[wide, narrow]} />
+            <DateMark x={x} date={contest.date} open={open} color={past ? CHART_CONTEXT : colorOf(contest)} mark={contest.id} base={[wide, narrow]} />
           </g>
         ))}
       </Plot>
@@ -157,6 +161,9 @@ export function ElectionCalendar({ contests, from, to, marker, ...text }: Electi
     ...([[false, false], [false, true], [true, false], [true, true]] as const)
       .filter(([month, open]) => drawn.some((each) => each.month === month && each.open === open))
       .map(([month, open]) => keyOf(month, open)),
+    ...[...new Map(drawn.flatMap(({ contest, past }) => (contest.branch && !past ? [[contest.contest, contest] as const] : []))).values()].map(
+      (contest): LegendItem => ({ label: contest.contest, shape: "box", color: colorOf(contest) }),
+    ),
     ...(marker && drawn.some(({ past }) => past) ? [{ label: "Past when read", color: CHART_CONTEXT, shape: drawn.every(({ past, open }) => open || !past) ? ("ring" as const) : ("dot" as const) }] : []),
     ...(drawn.some(({ others }) => others.length > 0) ? [{ label: "Another source’s date", shape: "tick" as const, color: CHART_NEUTRAL }] : []),
   ];
@@ -199,11 +206,12 @@ const otherDates = ({ date, elsewhere = [] }: Contest) => elsewhere.filter((othe
 function OffCalendar({ listed, doubted, said }: { listed: readonly Contest[]; doubted: readonly Contest[]; said(contest: Contest): string }) {
   const years = [...new Set(listed.map(({ date }) => String(date).slice(0, 4)))];
   const yearOnly = listed.every(({ date }) => chartDateInterval(date).precision === "year");
+  const known = listed.every(({ date }) => chartDateInterval(date).precision !== "year");
   return (
     <>
       {years.length > 0 ? (
         <div className="world-years">
-          <div className="world-years__title">{yearOnly ? "Only the year is known" : "Outside the calendar, or known only by the year"}</div>
+          <div className="world-years__title">{yearOnly ? "Only the year is known" : known ? "Outside the calendar" : "Outside the calendar, or known only by the year"}</div>
           {years.map((year) => {
             const inYear = listed.filter(({ date }) => String(date).slice(0, 4) === year);
             return (
@@ -215,7 +223,7 @@ function OffCalendar({ listed, doubted, said }: { listed: readonly Contest[]; do
                       {contest.country}{" "}
                       <span className="world-soft">
                         {contest.contest.toLowerCase()}
-                        {chartDateInterval(contest.date).precision === "year" ? null : `, ${formatChartDate(contest.date)}`}
+                        {chartDateInterval(contest.date).precision === "year" ? null : `, ${formatChartDate(contest.date).replace(`, ${year}`, "")}`}
                       </span>
                     </li>
                   ))}

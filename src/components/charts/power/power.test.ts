@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { ElectionRounds, ElectoralSystemDiagram, GovernmentMap, SeatBar, SeatChart, type Chamber } from ".";
+import { ElectionRounds, ElectoralSystemComparison, ElectoralSystemDiagram, GovernmentMap, SeatBar, SeatBarCell, SeatChart, type Chamber } from ".";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
 const text = { title: "The finding", description: "How to read it.", source: "Source: the publisher." };
@@ -222,4 +222,26 @@ test("power is drawn from the body that acts: its line first, the arrow last", (
   // A line has the colour of the body that acts, a box that of its own branch.
   assert.match(html, /class="govmap-arrival" data-mark="p"[^>]*--chart-mark:var\(--branch-exec\)/);
   assert.match(html, /class="govmap-body" data-kind="judiciary"[^>]*--chart-mark:var\(--branch-jud\)/);
+});
+
+test("a bar in a list names every party, folds the smaller ones, and claims no majority", () => {
+  const parties = [["a", 40], ["b", 30], ["c", 20], ["d", 6], ["e", 4]].map(([id, seats]) => ({ id: String(id), name: `Party ${id}`, seats: Number(seats) }));
+  const html = render(h(SeatBarCell, { chamber: { id: "x", name: "House", total: 100, parties } }));
+  const folded = html.slice(html.indexOf("<details"));
+  assert.match(words(html), /Party a 40 .*Party c 20 .*2 more .*Party d 6 .*Party e 4/);
+  assert.doesNotMatch(words(folded), /Party c/);
+  assert.doesNotMatch(html, /needed/);
+  assert.equal((html.match(/<rect/g) ?? []).length, 5);
+  // Folding one party would take as much room as naming it.
+  assert.doesNotMatch(render(h(SeatBarCell, { chamber: { id: "x", name: "House", total: 96, parties: parties.slice(0, 4) } })), /<details/);
+});
+
+test("the comparison of rules gives the seats the diagrams give", () => {
+  const html = render(h(ElectoralSystemComparison, { hrefFor: (rule) => `#${rule}` }));
+  assert.match(words(html), /party A anything from 4 to 10 of 10 seats/);
+  const table = tableOf(html);
+  assert.match(table, /Share of the votes 42% 35% 23%/);
+  assert.match(table, /First past the post 6 seats 3 seats 1 seat/);
+  assert.match(table, /List proportional representation 4 seats 4 seats 2 seats/);
+  assert.match(html, /href="#plurality"/);
 });

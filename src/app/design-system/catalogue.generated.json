@@ -193,6 +193,10 @@
    "intro": "For one thing with its properties, and for what a reader may want but did not come for.",
    "parts": [
     {
+     "name": "NameGroups",
+     "purpose": "A long list of names under a few headings, each folded into its count."
+    },
+    {
      "name": "DefinitionRows",
      "purpose": "Names on the left, their values on the right."
     },
@@ -995,6 +999,12 @@
      "note": "The words stand beside the drawing on a wide page, as in `FigureSection`."
     },
     {
+     "name": "lead",
+     "type": "boolean",
+     "default": "false",
+     "note": "The figure a page or a long section opens with: a larger title, and the explanation beside it across the page."
+    },
+    {
      "name": "legend",
      "type": "ReactNode"
     },
@@ -1535,6 +1545,16 @@
    ],
    "figure": true
   },
+  "ElectoralSystemComparison": {
+   "props": [
+    {
+     "name": "hrefFor",
+     "type": "(rule: ElectoralRule) => string",
+     "note": "Where a page explains each rule."
+    }
+   ],
+   "figure": true
+  },
   "ElectoralSystemDiagram": {
    "props": [
     {
@@ -1971,6 +1991,12 @@
      "required": true
     },
     {
+     "name": "noun",
+     "type": "\"members\" | \"members and observers\"",
+     "default": "\"members\"",
+     "note": "What the roster lists, where that is more than members: \"members and observers\"."
+    },
+    {
      "name": "defaultView",
      "type": "\"africa\" | \"asia\" | \"caribbean\" | \"europe\" | \"north-america\" | \"oceania\" | \"south-america\" | \"world\""
     }
@@ -2024,6 +2050,34 @@
     {
      "name": "onClear",
      "type": "() => void"
+    }
+   ]
+  },
+  "NameColumns": {
+   "props": [
+    {
+     "name": "names",
+     "type": "readonly ListedName[]",
+     "required": true
+    }
+   ]
+  },
+  "NameGroups": {
+   "props": [
+    {
+     "name": "groups",
+     "type": "readonly NameGroup[]",
+     "required": true
+    },
+    {
+     "name": "bars",
+     "type": "boolean",
+     "default": "true"
+    },
+    {
+     "name": "open",
+     "type": "boolean",
+     "default": "false"
     }
    ]
   },
@@ -2821,6 +2875,20 @@
     }
    ],
    "figure": true
+  },
+  "SeatBarCell": {
+   "props": [
+    {
+     "name": "chamber",
+     "type": "Chamber",
+     "required": true
+    },
+    {
+     "name": "named",
+     "type": "number",
+     "default": "3"
+    }
+   ]
   },
   "SeatChart": {
    "props": [
