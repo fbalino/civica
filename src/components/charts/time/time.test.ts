@@ -21,7 +21,7 @@ import {
 import { changesOf, printsApart } from "./differences";
 import { peakOf } from "./EventTrajectories";
 import { CALLOUT_GAP, pileByYear, placeCallouts, sortHolders } from "./holders";
-import { estimateTextWidth } from "@/lib/charts";
+import { estimateTextWidth, formatChartValue } from "@/lib/charts";
 import { missingYears, placeNames, yearList, yearWindow } from "./years";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
@@ -221,6 +221,10 @@ test("when rounding makes the printed change and values disagree, the figure say
   const html = (from: number, to: number) => textOf(render(h(ChangeDumbbell, { ...changeProps, items: [{ id: "x", label: "Xanadu", from, to }] })));
   assert.match(html(-1.246, -2.203), /−0\.96 .*worked out before rounding/);
   assert.doesNotMatch(html(0.1, 0.3), /before rounding/);
+  // 1,000.04% to 1,045.06% is 45.02, printed 45.0; the printed ends are 45.1 apart.
+  const percent = (value: number) => formatChartValue(value, { digits: 1, unit: "%" });
+  assert.equal(printsApart(of(1000.04, 1045.06), percent), true);
+  assert.equal(printsApart(of(-1000, 45), percent), false);
 });
 
 test("a dumbbell runs from the earlier value to the later one, on the publisher's full scale", () => {

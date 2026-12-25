@@ -38,9 +38,6 @@ export interface WorldMapProps extends Omit<FigureText, "source"> {
    */
   focus?: string;
   defaultSelected?: string;
-  /** For client pages that keep the layer or the selection in their address. */
-  onLayerChange?(id: string): void;
-  onSelect?(iso3: string | null): void;
 }
 
 const MISSING = "missing";
@@ -53,7 +50,7 @@ const labelOf = (layer: MapLayer, iso3: string) => classOf(layer, iso3)?.label ?
  * table of every layer. The table and the readings hold all layers, so the
  * source line names the publisher of each.
  */
-export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, focus, defaultSelected, notes, source, onLayerChange, onSelect, ...text }: WorldMapProps) {
+export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, focus, defaultSelected, notes, source, ...text }: WorldMapProps) {
   const sorted = [...countries].sort(byName);
   const explorerLayers = layers.map((layer): ExplorerLayer => {
     const count = (key: string | undefined) => sorted.filter(({ iso3, uncounted }) => !uncounted && classOf(layer, iso3)?.key === key).length;
@@ -100,8 +97,6 @@ export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultV
         defaultView={defaultView}
         focus={focus}
         defaultSelected={defaultSelected}
-        onLayerChange={onLayerChange}
-        onSelect={onSelect}
       />
     </ChartFigure>
   );

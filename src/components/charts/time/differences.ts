@@ -32,8 +32,12 @@ export function changesOf(items: readonly ChangeItem[], order: "change" | "given
 
 const tidy = (difference: number) => Number(difference.toFixed(10)) || 0;
 
-/** "−0.45" as −0.45. */
-const read = (printed: string) => Number(printed.replace(/,/g, "").replace("−", "-"));
+/** "−1,045.5%" as −1045.5: the number a reader takes from a printed value, whatever its unit. */
+function read(printed: string): number {
+  const number = /[−+]?[\d,]*\.?\d+/.exec(printed)?.[0];
+  if (number === undefined) throw new RangeError(`No number in ${printed}`);
+  return Number(number.replace(/,/g, "").replace("−", "-"));
+}
 
 /** Whether a reader who subtracts the two printed values gets another number than the printed change. */
 export function printsApart({ from, to, change }: Changed, print: (value: number) => string): boolean {

@@ -13,7 +13,8 @@ import { useInteractive } from "./interactive";
  *
  * A figure that is already on screen when scripts start stays as it is: it has
  * been seen. One that opens a page can animate from its first frame instead,
- * with `arrival="on-load"` on `ChartFigure`.
+ * with `arrival="on-load"` on `ChartFigure`. With reduced motion a drawing is
+ * never held back: only one that arrives with its page fades in.
  */
 export function useArrival(ref: RefObject<HTMLElement | null>) {
   // Read at the first render: true when the page was already running, as after a link inside the site.
@@ -38,6 +39,7 @@ export function useArrival(ref: RefObject<HTMLElement | null>) {
       if (enteredLive.current) play();
       return settle;
     }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     root.dataset.motion = "wait";
     const observer = new IntersectionObserver(
       ([entry]) => {

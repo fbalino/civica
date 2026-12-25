@@ -69,6 +69,13 @@ test("a drawing waits until it is seen, builds once and leaves nothing hidden", 
   await expect(stage).not.toHaveAttribute("data-motion", /./);
 });
 
+test("with reduced motion no drawing is held back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(reader(figure(page, RULE_OF_LAW))).toHaveCount(1);
+  await expect(page.locator('[data-motion="wait"]')).toHaveCount(0);
+});
+
 test("choosing another country names its parties and says which are left out", async ({ page }) => {
   const chart = figure(page, "Example: one country’s parties among all the others");
   await chart.getByLabel("Country", { exact: true }).selectOption("cedar");

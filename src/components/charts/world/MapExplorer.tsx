@@ -37,8 +37,6 @@ export interface MapExplorerProps {
   /** Entry the map opens on where it is wider than the screen. */
   focus?: string;
   defaultSelected?: string;
-  onLayerChange?(id: string): void;
-  onSelect?(iso3: string | null): void;
 }
 
 const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
@@ -53,7 +51,7 @@ function Strip({ children }: { children: ReactNode }) {
 }
 
 /** A world map with its views, its key and a place to read one country. */
-export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", focus, defaultSelected, onLayerChange, onSelect }: MapExplorerProps) {
+export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", focus, defaultSelected }: MapExplorerProps) {
   const interactive = useInteractive();
   const finderId = useId();
   const [layerId, setLayerId] = useState(defaultLayer ?? layers[0].id);
@@ -70,11 +68,6 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
   const most = Math.max(1, ...entries.map(({ count }) => count));
   const total = entries.reduce((sum, { count }) => sum + count, 0);
 
-  function select(iso3: string | null) {
-    setSelected(iso3);
-    onSelect?.(iso3);
-  }
-
   return (
     <div className="world" data-interactive={interactive ? "" : undefined}>
       <div className="world__bar">
@@ -86,10 +79,7 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
             <SegmentedControl
               value={layerId}
               options={layers.map((each) => ({ value: each.id, label: each.label ?? each.id }))}
-              onChange={(next) => {
-                setLayerId(next);
-                onLayerChange?.(next);
-              }}
+              onChange={setLayerId}
               ariaLabel="Colour the map by"
             />
           </Strip>
@@ -105,7 +95,7 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
           isolated={isolated}
           centredOn={kept ?? (isEntry(focus) ? focus : null)}
           selected={selected}
-          onSelect={select}
+          onSelect={setSelected}
           interactive={interactive}
         />
       </div>
@@ -117,7 +107,7 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
             className="editorial-inline-select"
             value={selected ?? ""}
             onChange={(event) => {
-              select(event.target.value || null);
+              setSelected(event.target.value || null);
               setView("world");
             }}
           >
