@@ -3,9 +3,12 @@ import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  NO_PUBLISHER,
   recordedCoalitionStatus,
   resolveChamberCompositions,
   seatShareBase,
+  voteDayOf,
+  type ChamberContext,
   type CompositionPartyRow,
 } from "./composition";
 
@@ -15,14 +18,27 @@ function rows(
   bodyId: string,
   sourceId: string | null,
   seats: Seats,
+  sourceUrl: string | null = null,
 ): CompositionPartyRow[] {
   return seats.map(([partyName, seatCount, wikidataQid]) => ({
     bodyId,
     partyName,
     seatCount,
     sourceId,
+    sourceUrl,
     wikidataQid: wikidataQid ?? null,
   }));
+}
+
+const CONTEXT: ChamberContext<CompositionPartyRow> = { renewal: "whole", appointed: false, vacant: null, held: [], due: [], result: null };
+
+/** One chamber, with rows from an election on the given day and what the other records say of it. */
+function voted(totalSeats: number, day: string | null, seats: Seats, context: Partial<ChamberContext<CompositionPartyRow>>) {
+  return resolveChamberCompositions(
+    [{ id: "body", jurisdictionId: "country", totalSeats }],
+    rows("body", "ipu_parline", seats, day && `https://example.test/elections/XX-UC01-E${day}`),
+    new Map([["body", { ...CONTEXT, ...context }]]),
+  ).get("body")!;
 }
 
 function one(totalSeats: number | null, sourceId: string | null, seats: Seats) {
@@ -69,7 +85,7 @@ test("accumulated historical members are withheld, never rescaled to fit", () =>
 test("small overhang excesses stay reported; the tolerance is 5%", () => {
   // New Zealand 2023 (123 of 120) and Colombia's Senate (108 of 103).
   assert.equal(withheldCode(one(120, "ipu_parline", [["A", 73], ["B", 50]])), "reported");
-  assert.equal(withheldCode(one(103, null, [["A", 58], ["B", 50]])), "reported");
+  assert.equal(withheldCode(one(103, "ipu_parline", [["A", 58], ["B", 50]])), "reported");
   assert.equal(withheldCode(one(100, "ipu_parline", [["A", 105]])), "reported");
   assert.equal(
     withheldCode(one(100, "ipu_parline", [["A", 106]])),
@@ -136,16 +152,66 @@ test("identical rows in both chambers are a parliament-wide count", () => {
   assert.equal(resolved.get("elsewhere")!.status, "reported");
 });
 
-test("a sparse member list is withheld; a partial election result is not", () => {
+test("a sparse member list is withheld", () => {
   const sparse = one(176, "wikidata", [["People's Progressive Alliance", 1]]);
   assert.equal(
     sparse.status === "withheld" && sparse.reason,
     "The source names a party for only 1 of 176 members, so Civica does not show seats by party.",
   );
+});
+
+test("seats by party that nobody has signed are withheld, whatever they add up to, and never give the size of the chamber", () => {
+  const unsigned = one(3000, null, [["Party A", 2090], ["Party B", 887]]);
+  assert.deepEqual([unsigned.status, unsigned.parties, unsigned.totalSeats, unsigned.sourceRow], ["withheld", [], 3000, null]);
+  assert.equal(unsigned.status === "withheld" && unsigned.reason, NO_PUBLISHER);
+  assert.equal(one(null, null, [["Party A", 5]]).totalSeats, 0);
+});
+
+test("the seats of one partial vote are what parties won in it, with its date, and no composition", () => {
+  // An invented chamber of 248, half of it renewed at a time.
+  const half = voted(248, "20250720", [["A", 39], ["B", 22], ["Others", 64]], { renewal: "part" });
+  assert.equal(withheldCode(half), "partial_renewal");
+  assert.deepEqual(half.parties, []);
+  assert.deepEqual([half.last?.covers, half.last?.votedOn, half.last?.seats, half.last?.parties.length], ["part", "2025-07-20", 125, 3]);
   assert.equal(
-    withheldCode(one(100, "ipu_parline", [["A", 18], ["B", 15]])),
-    "reported",
+    half.status === "withheld" && half.reason,
+    "This chamber is elected in parts. The source gives the 125 of its 248 seats that were voted on in July 2025, and who holds the others is not on record, so Civica does not show seats by party.",
   );
+  // The same rows of a chamber elected whole leave the rest of the seats without a party.
+  assert.equal(voted(80, "20240715", [["A", 37], ["B", 16]], {}).status, "reported");
+  // Where the source gives the whole chamber after a partial vote, that is its composition.
+  assert.equal(voted(24, "20250512", [["A", 14], ["B", 10]], { renewal: "part" }).status, "reported");
+});
+
+test("a small result without a date, or without a word on what was voted on, is withheld", () => {
+  for (const small of [one(100, "ipu_parline", [["A", 18], ["B", 15]]), voted(100, null, [["A", 33]], { renewal: "part" })]) {
+    assert.equal(withheldCode(small), "partial_result_undated");
+    assert.equal(small.last, null);
+  }
+});
+
+test("a result that a later vote has overtaken is past, and a runoff is no later vote", () => {
+  const since = (context: Partial<ChamberContext<CompositionPartyRow>>) => voted(100, "20210621", [["A", 60], ["B", 40]], context);
+  assert.equal(since({ held: ["2021-06-21", "2021-07-05"], due: ["2020-06"] }).status, "reported");
+  const again = since({ held: ["2021-06-21", "2026-06-01"] });
+  assert.deepEqual([withheldCode(again), again.last?.covers, again.last?.newer], ["newer_vote", "whole", { date: "2026-06-01", held: true }]);
+  const due = since({ due: ["2026-08"] });
+  assert.deepEqual([withheldCode(due), due.last?.newer], ["newer_vote", { date: "2026-08", held: false }]);
+  assert.match(due.status === "withheld" ? due.reason : "", /A newer vote was due in August 2026, and that result is not on record/);
+  // A chamber renewed in parts, given whole after such a vote.
+  assert.equal(voted(30, "20161120", [["A", 9], ["B", 19]], { renewal: "part", due: ["2026-08"] }).last?.covers, "after");
+});
+
+test("a chamber without a composition keeps the last stored result, unless it cannot be its own", () => {
+  const stored = (seats: number) => resolveChamberCompositions([{ id: "body", jurisdictionId: "country", totalSeats: 513 }], [], new Map([["body", { ...CONTEXT, result: { votedOn: "2022-10-02", parties: rows("body", "ipu_parline", [["A", 99], ["B", seats - 99]]) } }]])).get("body")!;
+  assert.deepEqual([stored(513).status, stored(513).last?.votedOn, stored(513).last?.newer], ["not_recorded", "2022-10-02", null]);
+  assert.equal(stored(600).last, null);
+});
+
+test("the day of a vote is read from an IPU Parline address and from nothing else", () => {
+  assert.equal(voteDayOf({ sourceId: "ipu_parline", sourceUrl: "https://example.test/elections/XX-LC01-E20260208" }), "2026-02-08");
+  assert.equal(voteDayOf({ sourceId: "ipu_parline", sourceUrl: null }), null);
+  assert.equal(voteDayOf({ sourceId: "wikidata", sourceUrl: "https://example.test/x-E20260208" }), null);
 });
 
 test("a chamber with no rows is not recorded, and an unknown size uses the sum", () => {

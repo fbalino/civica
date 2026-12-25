@@ -27,7 +27,8 @@ const SYSTEMS: Readonly<Record<string, string>> = {
 const FILLED = { directly: "all directly elected", indirectly: "all indirectly elected", "by appointment": "all appointed" } as const;
 
 /** The answer of the page's opening in one line, without saying "a majority" twice. */
-function titleOf({ headline, detail, seats, split }: ChamberAnswer): string {
+function titleOf({ headline, detail, seats, split, past }: ChamberAnswer): string {
+  if (past) return headline;
   if (split && seats.length > 0 && seats.every(({ open }) => !open)) return joinWords(seats.map(({ party, name }) => `${party} ${leads(party)} the ${name.replace(/^the /i, "")}`));
   if (split || seats.length === 0) return headline;
   const rest = detail.slice(0, -1);
@@ -99,10 +100,10 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
     );
   }
   const [lower, upper] = chambers;
-  const { answer, shown } = whoControls(chambers);
-  const unsigned = chambers.filter((chamber) => chamber.unsigned && readChamber(chamber).problem === null);
-  const namesOf = (some: readonly Chamber[]) => joinWords(some.map(({ name: own }) => own.replace(/^the /i, "")));
-  const title = answer ? titleOf(answer) : `Seats in the ${namesOf(chambers)}`;
+  const { answer, shown, remarks, won } = whoControls(chambers);
+  const title = answer ? titleOf(answer) : `Seats in the ${joinWords(chambers.map(({ name: own }) => own.replace(/^the /i, "")))}`;
+  // The chart gives the reason under a chamber it draws without parties. What was won in a vote, and what is vacant, stands here.
+  const told = [answer?.past ? answer.detail : null, remarks, ...won].filter((line) => line !== null);
   return (
     <CountrySection id="legislature" title="Legislature" more={more}>
       <SeatChart
@@ -112,11 +113,11 @@ export function legislatureSection({ name, slug, chambers, seatSources, sizes, s
         chambers={upper ? [lower, upper] : [lower]}
         source={<SourceLine notes={cite(...seatSources, ...(facts?.turnoutPercent != null ? (["idea"] as const) : []), "cia", "majority")} />}
         notes={
-          unsigned.length > 0 || differ || (listed && shown.length < chambers.length) ? (
+          told.length > 0 || differ || (listed && (shown.length < chambers.length || answer?.past)) ? (
             <>
-              {unsigned.length > 0 ? <p>The record names no publisher for the seats by party{chambers.length > 1 ? ` in the ${namesOf(unsigned)}` : ""}, so no finding rests on them.</p> : null}
+              {told.map((line) => <p key={line}>{line}</p>)}
               {differ}
-              {shown.length < chambers.length ? listed : null}
+              {shown.length < chambers.length || answer?.past ? listed : null}
             </>
           ) : undefined
         }

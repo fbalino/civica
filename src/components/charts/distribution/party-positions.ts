@@ -3,7 +3,7 @@ export interface PartyPosition {
   id: string;
   name: string;
   country: { key: string; name: string };
-  /** Its share of the seats today, in percent: the size of its dot. Give it for every party or for none. */
+  /** Its share of the seats on record, in percent: the size of its dot. Give it for every party or for none. */
   share?: number;
   /** A sourced party color. Without one it takes a palette slot, largest party first. */
   color?: string;

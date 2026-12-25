@@ -77,7 +77,7 @@ export function PartyScatter({ parties, x: xAxis, y: yAxis, initialCountry, earl
       ownStage
       notes={figureNotes(
         notes,
-        sized && "The area of a dot is the party’s share of the seats today; its position is from the year beside its name.",
+        sized && "The area of a dot is the party’s share of the seats on record; its position is from the year beside its name.",
         excluded.length > 0 &&
           `${excluded.length} of ${drawn.length + excluded.length} parties ${excluded.length === 1 ? "is" : "are"} left out: positions coded before ${earliestYear}, records shared by several parties, positions outside the published scale, and parties with no coded position. The table gives the reason for each.`,
       )}

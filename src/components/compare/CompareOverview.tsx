@@ -11,7 +11,7 @@ import { SourceDot } from "@/components/SourceDot";
 import type { ComparedPlace } from "@/lib/compare/compared";
 import type { ComparedCountry } from "@/lib/compare/load-comparison";
 import { writtenDate } from "@/lib/country/dates";
-import { topPosts } from "@/lib/country/top-posts";
+import { bodyInWords, insteadInWords, outdatedInWords, topPosts } from "@/lib/country/top-posts";
 import { formatGdp } from "@/lib/data/format-gdp";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import type { getGovernmentStructure } from "@/lib/db/queries-government";
@@ -253,7 +253,9 @@ export function CompareGovernment({ countries, wikidataReadAt }: { countries: re
       if (!post) return absent;
       return (
         <>
-          <Holder holder={post.holder} source={post.source} wikidataReadAt={wikidataReadAt} />
+          {(post.each ?? [post.holder]).map((holder) => <Holder key={holder.person} holder={holder} source={post.source} wikidataReadAt={wikidataReadAt} />)}
+          {/* What the names alone would leave out: a co-holder the sources differ on, a council on record, or an older president. */}
+          {[post.instead && insteadInWords(post.instead), post.body && bodyInWords(post.body), post.outdated && outdatedInWords(post.outdated)].map((line) => (line ? <span key={line} className="compare-aside">{line}</span> : null))}
           {post.other ? (
             <>
               <span className="compare-aside">The sources differ. The other name:</span>

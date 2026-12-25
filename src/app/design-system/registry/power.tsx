@@ -118,7 +118,7 @@ export const power: RegistryGroup = {
       name: "SeatChart",
       file: "src/components/charts/power/SeatChart.tsx",
       purpose: "Who holds the seats of a chamber, and whether anyone has a majority.",
-      rule: "One dot is one seat, and two chambers share one size of dot. The largest party stands at the left, which says nothing about its politics. Seats the source gives to nobody stay open and are counted. Pass withheld when the parties may not be shown: the seats stay and the reason is printed. In a list, use SeatBar.",
+      rule: "One dot is one seat, and two chambers share one size of dot. The largest party stands at the left, which says nothing about its politics. Seats the source gives to nobody stay open and are counted. Past eight parties the smallest are counted together, by their seats and never by their color. Pass withheld when the parties may not be shown: the seats stay and the reason is printed. Pass won for the result of a vote that says nothing of today. In a list, use SeatBar.",
       examples: [
         {
           state: "Two chambers, with a seat the source leaves open",
@@ -185,6 +185,21 @@ export const power: RegistryGroup = {
               description="Every member is appointed, so no majority is marked."
               source="An invented council, to show the state."
               chambers={[{ id: "council", name: "Council", total: 60, noMajority: true, parties: [{ id: "appointed", name: "Appointed members", seats: 60, remainder: true }] }]}
+            />
+          ),
+        },
+        {
+          state: "won and vacant: the seats of one vote, and seats nobody holds",
+          show: (
+            <SeatChart
+              form="grid"
+              title="Example: a vote for part of a chamber, and one with empty seats"
+              description="A vote draws the seats it filled, with its date and no majority. Vacant seats count toward the majority."
+              source="Invented chambers."
+              chambers={[
+                { id: "won", name: "Senate", total: 24, won: { votedOn: "2025-07-20", covers: "part", newer: null }, parties: [{ id: "a", name: "Party A", seats: 7 }, { id: "b", name: "Party B", seats: 5 }] },
+                { id: "vacant", name: "House", total: 20, vacant: { seats: 4, words: "", majority: null }, parties: [{ id: "a", name: "Party A", seats: 9 }, { id: "b", name: "Party B", seats: 7 }] },
+              ]}
             />
           ),
         },

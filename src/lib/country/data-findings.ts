@@ -5,8 +5,8 @@
  */
 import { formatChartValue, joinWords } from "@/lib/charts";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
-import { formatPublicDate } from "@/lib/i18n/presentation";
 import { capital } from "@/lib/text/case";
+import { writtenDate } from "./dates";
 import { inSentence } from "@/lib/text/place-in-sentence";
 
 const NUMBERS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -114,8 +114,10 @@ export function membershipFinding(countryName: string, current: number, founding
 export function tenureFinding(people: readonly { name: string; start: string }[]): string | null {
   const [first, ...rest] = [...people].sort((a, b) => a.start.localeCompare(b.start));
   if (!first) return null;
-  const day = formatPublicDate(first.start, "long");
-  const month = formatPublicDate(first.start, { year: "numeric", month: "long" });
+  // A start known only to its year cannot be put before another of that year.
+  if (rest.some(({ start }) => start !== first.start && start.startsWith(first.start))) return "Who holds office, and since when";
+  const day = writtenDate(first.start);
+  const month = writtenDate(first.start.slice(0, 7));
   if (rest.length === 0) return `${first.name} has been in office since ${month}`;
   const together = [first, ...rest.filter(({ start }) => start === first.start)];
   if (together.length === people.length) return `${people.length === 2 ? "Both" : `All ${inWords(people.length)}`} took office on ${day}`;

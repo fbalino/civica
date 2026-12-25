@@ -85,9 +85,7 @@ test("who leads a chamber is said only as far as the record goes", () => {
 });
 
 test("delegations, appointees and leftovers are never called a party that leads or wins", () => {
-  // Rows without a source hold more than parties, and nothing stored tells which.
-  assert.equal(finding(chamber("council", 69, [["CDU/CSU-led states", 32], ["SPD-led states", 37]], null, null)), "SPD-led states: 37 of 69 seats");
-  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]], null, null)), "150 of 151 seats are appointed");
+  assert.equal(finding(chamber("shura", 151, [["Appointed Members", 150]])), "150 of 151 seats are appointed");
   // A source's own leftover is the largest row, and still nobody's.
   assert.equal(finding(chamber("h", 329, [["Others", 99], ["Front", 46], ["Law", 184]])), "Law has a majority");
   assert.equal(finding(chamber("h", 329, [["Others", 200], ["Front", 80], ["Law", 49]])), "Front leads, 85 short of a majority");

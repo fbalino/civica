@@ -1,4 +1,4 @@
-import { officeTitle } from "@/lib/country/leaders";
+import { officeTitle, sharedTitle, startAsKnown } from "@/lib/country/leaders";
 
 export const PRINCIPAL_LEADER_OFFICE_TYPES = [
   "head_of_state",
@@ -97,16 +97,17 @@ export interface LeaderEntry
   otherwise?: string[];
 }
 
-export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[]): LeaderEntry[] {
+/** `printed` gives the day the CIA World Factbook has for the same person in the same office: without it a first of January is only a year. */
+export function leaderDirectoryEntries(rows: readonly LeaderDirectoryRow[], printed: (row: LeaderDirectoryRow) => string | null = () => null): LeaderEntry[] {
   const people = Map.groupBy(rows, ({ jurisdictionId, personId }) => `${jurisdictionId} ${personId}`);
   return [...people.values()].map((terms) => {
     const [row] = terms;
     const offices = terms
       .map((term) => ({
         type: term.officeType,
-        name: officeTitle(term.officeName, term.officeType),
+        name: term.coLeadership ? sharedTitle(officeTitle(term.officeName, term.officeType)) : officeTitle(term.officeName, term.officeType),
         nameForms: otherForms(term.officeName, term.officeNameForms),
-        startDate: term.startDate ?? undefined,
+        startDate: startAsKnown(term.startDate?.slice(0, 10) ?? null, printed(term)) ?? undefined,
         capacity: term.leadershipCapacity === "source_not_specified" ? undefined : term.leadershipCapacity,
       }))
       .sort((a, b) => PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(a.type) - PRINCIPAL_LEADER_OFFICE_TYPES.indexOf(b.type));

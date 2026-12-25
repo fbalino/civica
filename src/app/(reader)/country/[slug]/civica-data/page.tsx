@@ -30,6 +30,7 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
 import { FactbookGovOrgChart } from "@/components/factbook/FactbookGovOrgChart";
+import { getCabinetRosterProvenance } from "@/lib/factbook/cabinet-roster-provenance";
 import { buildOrgChartFromGovernmentStructure } from "@/lib/factbook/gov-org-chart";
 import { FactbookLegislature } from "@/components/factbook/FactbookLegislature";
 import { FactbookLeaders } from "@/components/factbook/FactbookLeaders";
@@ -182,6 +183,7 @@ export default async function CountryCivicaDataTab({
     evidenceWorldResult,
     conditionsExtremesResult,
     factbookTextsResult,
+    roster,
   ] = await Promise.all([
     // With a configured database any failed read aborts the cached render,
     // so the page cache keeps the last good page (PLT-033). The unavailable
@@ -248,6 +250,9 @@ export default async function CountryCivicaDataTab({
     captureAtlasSurfaceQuery(() => getFactbookGovernmentTexts([jurisdiction.id]), {
       rethrow: isCachedRenderFailure,
     }),
+    // The roster of the other posts and its day. A failed read drops the
+    // credit, never the section.
+    getCabinetRosterProvenance({ jurisdictionId: jurisdiction.id }),
   ]);
   // APR-D179: every date on this tab is the country's own latest record from
   // that source, not the source-wide sync time, so the cached page changes
@@ -285,6 +290,7 @@ export default async function CountryCivicaDataTab({
         govStructure.offices,
         govStructure.currentTerms,
         posts,
+        roster?.rosterUpdated,
       )
     : null;
 
@@ -424,6 +430,7 @@ export default async function CountryCivicaDataTab({
         countrySlug={slug}
         retrievedAt={wikidataRetrievedAt}
         factbook={factbookPosts}
+        roster={roster}
         initialRows={leadersRows}
       />
     ),

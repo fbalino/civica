@@ -1,6 +1,17 @@
 import { SourceDot } from "@/components/SourceDot";
+import { writtenDate } from "@/lib/country/dates";
 import { sourceLabel } from "@/lib/data/sources";
-import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
+import { NO_PUBLISHER } from "@/lib/legislatures/composition";
+import { seatSourceOf, type LegislatureChamber } from "@/lib/legislatures/chamber-view";
+
+/** What the publisher named under a chamber gave: seats held, seats won in a vote, or rows left out. */
+function rowsOf({ last, withheldReason }: LegislatureChamber): string {
+  if (last) return last.covers === "after" ? `party seats after the vote of ${writtenDate(last.votedOn.slice(0, 7))}` : `seats won in ${writtenDate(last.votedOn.slice(0, 7))}`;
+  return withheldReason ? "party rows left out" : "party seats";
+}
+
+/** Whether there is anybody to name: seats without a publisher are not shown, and their reason stands with the chamber. */
+export const hasSeatRecord = (chamber: LegislatureChamber) => chamber.last != null || chamber.parties.length > 0 || (chamber.withheldReason !== null && chamber.withheldReason !== NO_PUBLISHER);
 
 /**
  * Who reported one chamber's party seats, printed under that chamber's chart.
@@ -10,23 +21,16 @@ import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
  * chamber, for a list of several.
  */
 export function ChamberSource({ chamber, named = false }: { chamber: LegislatureChamber; named?: boolean }) {
-  const { source, withheldReason } = chamber;
-  if (!withheldReason && chamber.parties.length === 0) {
+  const source = seatSourceOf(chamber);
+  if (!source || !hasSeatRecord(chamber)) {
     return (
       <p className="factbook-legislature-source">
-        {named ? `${chamber.name}: no party seats are recorded.` : "No party seats are recorded for this chamber."}
+        {named ? `${chamber.name}: no party seats with a publisher are recorded.` : "No party seats with a publisher are recorded for this chamber."}
       </p>
     );
   }
-  const rows = withheldReason ? "party rows left out" : "party seats";
+  const rows = rowsOf(chamber);
   const subject = named ? `${chamber.name}, ${rows}` : `${rows[0].toUpperCase()}${rows.slice(1)}`;
-  if (!source) {
-    return (
-      <p className="factbook-legislature-source">
-        {subject}: source not recorded
-      </p>
-    );
-  }
   const label = sourceLabel(source.id);
   return (
     <p className="factbook-legislature-source">
@@ -43,15 +47,4 @@ export function ChamberSource({ chamber, named = false }: { chamber: Legislature
       </span>
     </p>
   );
-}
-
-/** The same statement as one line, for the chart's data disclosure. */
-export function chamberSourceLabel(chamber: LegislatureChamber): string {
-  if (!chamber.withheldReason && chamber.parties.length === 0) {
-    return `${chamber.name}: no party seats recorded`;
-  }
-  const source = chamber.source
-    ? sourceLabel(chamber.source.id)
-    : "source not recorded";
-  return `${chamber.name} party seats: ${source}${chamber.withheldReason ? " (not shown)" : ""}`;
 }

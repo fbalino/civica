@@ -1049,13 +1049,6 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "partyBrowserFacets over the listed rows; generic copy when the query is unavailable",
     ),
     runtimeClaim(
-      "parties.chambers-by-source",
-      "src/app/parties/page.tsx",
-      "/parties",
-      "Seats come from IPU Parline or Wikidata for ${model.facets.chambers - model.facets.chambersWithoutSource} chambers",
-      "chambers of the listed rows, split by whether their composition run names a source",
-    ),
-    runtimeClaim(
       "parties.rows-shown",
       "src/components/parties/PartyExplorer.tsx",
       "component:parties/PartyExplorer",

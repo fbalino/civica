@@ -110,9 +110,9 @@ const ALONG = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
 export function placeBlocLabels(
   plan: Seating,
   blocs: readonly Bloc[],
-  options: { layout: "narrow" | "wide"; unit: number; majorityText: string; column?: boolean },
+  options: { layout: "narrow" | "wide"; unit: number; majorityText: string; column?: boolean; /** The shares of the arc the bracket spans: from the last seat held to the majority. */ bracket?: Span },
 ): BlocLabels {
-  const { layout, unit, majorityText, column = false } = options;
+  const { layout, unit, majorityText, column = false, bracket } = options;
   const side = (column ? COLUMN_SIDE : SIDE)[layout];
   const taken: Box[] = plan.majority ? [boxOf({ ...plan.majority.label, dx: 0, dy: -CHART_TEXT.line / 2 - 2, align: "center" }, majorityText, unit)] : [];
   const placed: BlocLabel[] = [];
@@ -135,7 +135,7 @@ export function placeBlocLabels(
     const whole = `${bloc.name} ${bloc.seats}`;
     // A number alone names nobody: the list under the chamber has every name. A column prints one kind of name, the abbreviation where there is one.
     const texts = layout === "narrow" ? (bloc.short ? [short] : bloc.name.length <= SHORT_NAME ? [whole] : []) : column ? [bloc.short ? short : whole] : [whole, ...(bloc.short ? [short] : [])];
-    texts.some((text) => ALONG.some((share) => tryAt(bloc.id, text, spotFor(plan, seats, share))));
+    texts.some((text) => ALONG.some((share) => tryAt(bloc.id, text, spotFor(plan, seats, share, bracket))));
   }
   return { labels: placed, left, right };
 }
@@ -154,12 +154,16 @@ function boxOf({ x, y, dx, dy, align }: LabelSpot, text: string, unit: number): 
   return { left, right: left + size, top: middle - CHART_TEXT.line / 2, bottom: middle + CHART_TEXT.line / 2 };
 }
 
-function spotFor({ hollow, width, height }: Seating, seats: Seating["seats"], share: number): LabelSpot {
+type Span = readonly [from: number, to: number];
+
+function spotFor({ hollow, width, height }: Seating, seats: Seating["seats"], share: number, bracket?: Span): LabelSpot {
   const [first, last] = [seats[0], seats[seats.length - 1]];
   if (!hollow) return { x: round2(first.x + (last.x - first.x) * share), y: height, dx: 0, dy: CHART_TEXT.line / 2 + 4, align: "center" };
   const turn = (first.angle + (last.angle - first.angle) * share) * (Math.PI / 180);
   const [out, up] = [Math.sin(turn), Math.cos(turn)];
-  const reach = width / 2;
+  // A name under the bracket would be struck through, so it stands outside it.
+  const at = turn / Math.PI + 0.5;
+  const reach = width / 2 + (bracket && at >= bracket[0] && at <= bracket[1] ? TICK : 0);
   return {
     x: round2(hollow.cx + out * reach),
     y: round2(hollow.cy - up * reach),
@@ -189,7 +193,7 @@ export interface ChamberPlan {
  * or side by side, so a larger chamber looks larger. With `columns` each stands
  * in a figure of its own, and none shares its width with another.
  */
-export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string; noMajority?: boolean }[], form: SeatForm, columns = false): ChamberPlan[] {
+export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string; noMajority?: boolean; bracket?: Span }[], form: SeatForm, columns = false): ChamberPlan[] {
   const plans = chambers.map(({ total, noMajority }): Seating => ({ ...seating(total, form), ...(noMajority ? { majority: null } : null) }));
   const widest = Math.max(...plans.map(({ width }) => width));
   const together = plans.reduce((sum, { width }) => sum + width, 0);
@@ -200,10 +204,10 @@ export function planChambers(chambers: readonly { total: number; blocs: readonly
   const beside = (LAYOUT_WIDTH.roomy - BETWEEN * (plans.length - 1) - 2 * SIDE.wide * plans.length) / together;
   const wide = cap(plans.length > 1 && !columns ? Math.min(stacked, beside) : stacked);
   const named = plans.map((plan, i) => {
-    const { blocs, majorityText } = chambers[i];
+    const { blocs, majorityText, bracket } = chambers[i];
     return {
-      narrow: placeBlocLabels(plan, blocs, { layout: "narrow", unit: narrow, majorityText, column: columns }),
-      wide: placeBlocLabels(plan, blocs, { layout: "wide", unit: wide, majorityText, column: columns }),
+      narrow: placeBlocLabels(plan, blocs, { layout: "narrow", unit: narrow, majorityText, column: columns, bracket }),
+      wide: placeBlocLabels(plan, blocs, { layout: "wide", unit: wide, majorityText, column: columns, bracket }),
     };
   });
   // The names rarely need all the room set aside for them, and the drawing takes the rest.

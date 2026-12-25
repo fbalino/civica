@@ -6,10 +6,12 @@ import { chamberColors } from "@/components/charts/power/chamber";
 import { AnswerStrip, type Answer } from "@/components/country/AnswerStrip";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine } from "@/components/sources/SourceNotes";
+import { joinWords } from "@/lib/charts/words";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { datedWords, writtenDate } from "@/lib/country/dates";
 import { APPOINTED, nextElections, thenInWords, unsettledInWords, votesInWords, type CountryElections, type ElectionLine } from "@/lib/country/elections";
-import { lastChange, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
+import { bodyInWords, insteadInWords, outdatedInWords } from "@/lib/country/top-posts";
+import { lastChange, sameDays, type Holder, type LeaderSource, type PostToday } from "@/lib/country/leaders";
 import type { SourceNote } from "@/lib/provenance/source-notes";
 import { NOTE_SOURCES, type Cite, type NoteKey, type PublisherKey } from "./notes";
 
@@ -48,11 +50,16 @@ function whoGoverns({ head, state, lapsed, authority }: OpeningInput, cite: Cite
   // says that authority rests with the head of state is that person read first.
   const stateFirst = authority !== null && state !== null && state.holder.person.split(" ").every((word) => authority.includes(word));
   const [first, second] = both ? [head, null] : (stateFirst ? [state, head] : [head, state]).filter((post) => post !== null);
+  const twoDates = both && !sameDays(head.holder.since, state.holder.since) && head.holder.since !== null && state.holder.since !== null;
   const roleOf = (post: PostToday) => (both ? roles.both : post === state ? roles.state : roles.head);
-  const top = told(first!, roleOf(first!), cite);
+  // One person can hold the two posts from different days.
+  const top = twoDates
+    ? { answer: head.holder.person, detail: <>{inOffice({ ...head, holder: { ...head.holder, since: null } }, `Head of state since ${writtenDate(state.holder.since!)}, and head of government since ${writtenDate(head.holder.since!)}`)}<SourceMark notes={cite(...new Set([...sourcesOf(head), ...sourcesOf(state)]))} /></> }
+    : told(first!, roleOf(first!), cite);
   const gone = lapsed ? <> The last {lapsed.title.toLowerCase()} on record, {lapsed.person}, served until {writtenDate(lapsed.until)}.<SourceMark notes={cite("cia")} /></> : null;
   const says = authority ? <> The CIA World Factbook adds: {authority}<SourceMark notes={cite("cia")} /></> : null;
-  if (!second) return { question, ...top, detail: <>{top.detail}{gone}{says}</> };
+  const outdated = state?.outdated ? <> {outdatedInWords(state.outdated)}<SourceMark notes={cite(state.outdated.source)} /></> : null;
+  if (!second) return { question, ...top, detail: <>{top.detail}{outdated}{gone}{says}</> };
   const also = told(second, roleOf(second), cite);
   return { question, ...top, also: { ...also, detail: <>{also.detail}{says}</> } };
 }
@@ -60,17 +67,24 @@ function whoGoverns({ head, state, lapsed, authority }: OpeningInput, cite: Cite
 /** One post: its holder, or both people the sources name for it, at one size. */
 function told(post: PostToday, role: string, cite: Cite): { answer: string; detail: ReactNode } {
   const marks = <SourceMark notes={cite(...sourcesOf(post))} />;
+  if (post.each) return { answer: post.holder.person, detail: <>{heldTogether(post, role)}{marks}</> };
   if (post.other) return { answer: `${post.holder.person} or ${post.other.holder.person}`, detail: <>{role}: the sources differ. {named(post)} {named(post.other)}{marks}</> };
   return { answer: post.holder.person, detail: <>{inOffice(post, role)}{marks}</> };
 }
 
-/** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
-function inOffice({ holder: { post, party, since } }: PostToday, role: string): string {
-  const title = [post, party].filter((part) => part && !role.toLowerCase().includes(part.toLowerCase())).join(", ");
-  return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.`;
+/** "Co-princes, together head of state: Ana Sample since May 14, 2017 and Tom Example since 2025." */
+function heldTogether({ holder, each = [], instead }: PostToday, role: string): string {
+  const own = joinWords(each.map(({ person, since }) => `${person}${since ? ` since ${writtenDate(since)}` : ""}`));
+  return `${holder.post}, together ${role.toLowerCase()}: ${own}.${instead ? ` ${insteadInWords(instead)}` : ""}`;
 }
 
-const sourcesOf = ({ source, datedBy, other }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : [])])];
+/** "Prime Minister, Labour Party. Head of government since July 20, 2026." */
+function inOffice({ holder: { post, party, since }, body }: PostToday, role: string): string {
+  const title = [post, party].filter((part) => part && !role.toLowerCase().includes(part.toLowerCase())).join(", ");
+  return `${title ? `${title}. ` : ""}${role}${since ? ` since ${writtenDate(since)}` : ""}.${body ? ` ${bodyInWords(body)}` : ""}`;
+}
+
+const sourcesOf = ({ source, datedBy, other, instead, body }: PostToday): LeaderSource[] => [...new Set([source, datedBy, ...(other ? [other.source] : []), ...(instead ? (["cia"] as const) : []), ...(body ? (["wikidata"] as const) : [])])];
 
 /** Which of the two highest posts changed hands last. That is all the record says: a ceremonial president counts as much as a premier. */
 function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer {
@@ -78,7 +92,7 @@ function lastAtTheTop({ head, state, lapsed }: OpeningInput, cite: Cite): Answer
   // One of the two posts has changed hands since, and nobody on record says when.
   if (lapsed) return { question, answer: null, absence: "No date on record", detail: <>The term of the last {lapsed.title.toLowerCase()} on record ended on {writtenDate(lapsed.until)}.<SourceMark notes={cite("cia")} /></> };
   const post = lastChange([head, state]);
-  if (!post) return { question, answer: null, absence: head?.other || state?.other ? "The sources date it differently" : "No date on record" };
+  if (!post) return { question, answer: null, absence: [head, state].some((each) => each?.other || each?.instead) ? "The sources date it differently" : "No date on record" };
   const { holder, before, other } = post;
   const role = holder.post || (post === state ? "Head of state" : "Head of government");
   return {
@@ -103,10 +117,10 @@ function legislatureAnswer({ chambers, legislature, seatSources, allAppointed, s
     return seatsInWords ? { question, answer: null, absence: partyList ? "Seats by party are in the Almanac" : "Party seats not on record", detail: <>{seatsInWords}{list}<SourceMark notes={cite("cia")} /></> } : { question, answer: null, absence: "No legislature on record" };
   }
   const colorOf = chamberColors(chambers);
-  const { answer, shown, why } = whoControls(chambers);
+  const { answer, shown, why, remarks } = whoControls(chambers);
   if (!answer) return { question, answer: null, absence: "Party seats not shown", detail: <>{why}<SourceMark notes={cite(...seatSources)} />{list}</> };
   const idOf = (party: string) => shown.flatMap(({ parties }) => parties).find(({ name }) => name === party)?.id;
-  const partial = shown.length < chambers.length;
+  const partial = shown.length < chambers.length || answer.past;
   return {
     question,
     answer: answer.headline,
@@ -116,7 +130,7 @@ function legislatureAnswer({ chambers, legislature, seatSources, allAppointed, s
           {answer.seats.map(({ id, name, party, held, total, open }) => <SeatMeter key={id} name={answer.split ? party : name} held={held} total={total} open={open} color={colorOf(idOf(party) ?? party)} />)}
         </>
       ) : undefined,
-    detail: <>{[answer.detail, why].filter(Boolean).join(" ")}<SourceMark notes={cite(...seatSources, "majority")} />{partial ? list : null}</>,
+    detail: <>{answer.detail}{remarks ? <> {remarks}{shown.some(({ vacant }) => vacant) ? <SourceMark notes={cite("cia")} /> : null}</> : null}{why ? ` ${why}` : null}<SourceMark notes={cite(...seatSources, "majority")} />{partial ? list : null}</>,
   };
 }
 

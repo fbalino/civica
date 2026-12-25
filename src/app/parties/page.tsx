@@ -57,7 +57,7 @@ export default async function PartiesPage() {
             {facets?.chambers
               ? `${facets.chambers} chambers of ${model?.countries.length} countries`
               : "the world's legislatures"}
-            , with the seats they hold. <span className="nowrap">V-Party&rsquo;s</span> experts placed{" "}
+            , with their seats on record. <span className="nowrap">V-Party&rsquo;s</span> experts placed{" "}
             {facets?.placedParties ? `${formatPublicNumber(facets.placedParties)} of them` : "some of them"} on two scales between 2010 and 2019. A
             party may have moved since.
           </>
@@ -76,7 +76,7 @@ export default async function PartiesPage() {
             <section id="seats" className="politics-section">
               <SectionHeader
                 title="Parties on record, by seats"
-                dek={`Seats come from IPU Parline or Wikidata for ${model.facets.chambers - model.facets.chambersWithoutSource} chambers. For the other ${model.facets.chambersWithoutSource} the record names no source, and the row says so.`}
+                dek="Seats come from IPU Parline or Wikidata, as each row says. Where a later vote has no result on record, the chamber is named with the vote its seats date from."
               />
               <PartyExplorer model={model} />
             </section>

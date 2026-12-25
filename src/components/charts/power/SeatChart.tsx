@@ -28,7 +28,7 @@ export function SeatChart({ chambers, form = "hemicycle", alongside = [], ...tex
   const base = useId().replace(/\W/g, "");
   const { readings, colorOf, marks, table, problems } = seatFigure(chambers);
   const compared = planChambers(
-    [...readings, ...alongside.map(readChamber)].map((reading) => ({ total: reading.total, blocs: reading.blocs, majorityText: majorityLabel(reading), noMajority: reading.noMajority })),
+    [...readings, ...alongside.map(readChamber)].map((reading) => ({ total: reading.total, blocs: reading.blocs, majorityText: majorityLabel(reading), noMajority: reading.noMajority, bracket: isShort(reading) ? ([reading.held! / reading.total, reading.needed / reading.total] as const) : undefined })),
     form,
     alongside.length > 0,
   );
@@ -68,7 +68,7 @@ function ChamberDrawing({ id, reading, plan: { plan, totalInside, narrow, wide }
   const groups = drawnBlocs(reading).map((bloc) => ({
     bloc,
     seats: plan.seats.slice(bloc.from, bloc.from + bloc.seats),
-    color: colorOf(bloc),
+    color: colorOf(bloc, reading),
   }));
   const style = {
     "--seats-wide": plan.width,
@@ -138,9 +138,13 @@ function BlocName({ plan, label, layout }: { plan: Seating; label: BlocLabel; la
   );
 }
 
+/** Whether the record can say how many seats the largest party is short of a majority. */
+const isShort = ({ held, measured, needed }: ChamberReading) => held !== null && measured && held < needed;
+
 /** Over the arc, from the last seat held to the majority line: the seats the largest party is short. */
-function Bracket({ plan: { hollow, width, majority }, reading: { held, needed, total, measured } }: { plan: Seating; reading: ChamberReading }) {
-  if (!hollow || !majority || held === null || !measured || held >= needed) return null;
+function Bracket({ plan: { hollow, width, majority }, reading }: { plan: Seating; reading: ChamberReading }) {
+  const { held, total } = reading;
+  if (!hollow || !majority || held === null || !isShort(reading)) return null;
   const [inner, outer] = [width / 2 + 0.1, width / 2 + TICK - 0.1];
   const point = (share: number, reach: number) => {
     const angle = Math.PI * (1 - share);

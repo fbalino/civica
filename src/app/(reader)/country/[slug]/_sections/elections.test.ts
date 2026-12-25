@@ -23,7 +23,7 @@ const words = (node: React.ReactNode) =>
     .replace(/&quot;/g, '"')
     .replace(/\s+/g, " ")
     .replace(/ ([.,;])/g, "$1");
-const notes = () => countryNotes({ readOn: () => "2026-01-23", regimeEdition: null, rosterDate: null, spans: {}, lastVote: null, figures: [] });
+const notes = () => countryNotes({ readOn: () => "2026-01-23", regimeEdition: null, rosterDate: null, spans: {}, seatVotes: [], figures: [] });
 const outlook = (government: unknown, { today = "2026-12-25", rows = [] }: { today?: string; rows?: OutlookInput["rows"] } = {}) =>
   electionOutlook({ place: "Ardenia", rows, bodies: [], government, isOwnState: true, today, edition: "2026-01-23" });
 const opening = (elections: CountryElections, more: Partial<OpeningInput> = {}) =>

@@ -108,7 +108,6 @@ test("a withheld chamber is named with its reason and counted nowhere", () => {
     partyRows: 2,
     groupRows: 0,
     placedParties: 1,
-    chambersWithoutSource: 0,
   });
 });
 

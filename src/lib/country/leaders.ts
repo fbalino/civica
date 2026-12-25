@@ -1,4 +1,4 @@
-import { publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
+import { isCiaRosterOfficeType as isRosterOffice, publishedTermStartDate } from "@/lib/factbook/cabinet-roster";
 import type { getLeaderTimeline } from "@/lib/db/queries-government";
 import { titleCaseTitle } from "@/lib/text/title-case";
 import type { FactbookPost } from "./factbook-government";
@@ -33,12 +33,49 @@ const POST_TITLES: Readonly<Record<string, string>> = { head_of_state: "Head of 
  */
 export const officeTitle = (office: string, type: string): string => (POST_TITLES[type] && !NAMES_AN_OFFICE.test(office) ? POST_TITLES[type] : office);
 
+/** "Members of the Presidency", "Co-prince of Andorra": what co-holders are called alike. The record gives both co-princes the title of one of them. */
+const CO_TITLE = /^(?:\p{L}+ )?(co-\p{L}+\b.*)$/iu;
+export const sharedTitle = (office: string): string => {
+  const own = office.match(CO_TITLE)?.[1];
+  return own ? own.charAt(0).toUpperCase() + own.slice(1) : office;
+};
+
+/**
+ * A stored start as exactly as it is known. The record stores every start as a
+ * day, so one known only by its year reads as January 1, and one known by its
+ * month as the first: only a source that prints the same day can confirm it.
+ */
+export function startAsKnown(day: string | null, printed: string | null = null): string | null {
+  if (day === null || day.length !== 10 || day === printed || !day.endsWith("-01")) return day;
+  if (day.endsWith("-01-01")) return day.slice(0, 4);
+  return printed?.startsWith(day.slice(0, 7)) ? day.slice(0, 7) : day;
+}
+
+/**
+ * Parties that ended years before a leader they are recorded for took office.
+ * The record keeps a membership without its end, and nobody holds a post today
+ * for a party that is gone. The years are those of the linked Wikidata items,
+ * read on 2026-12-25.
+ */
+const ENDED_PARTIES: Readonly<Record<string, number>> = {
+  "Communist Party of the Soviet Union": 1991, // Q79854
+  "Zimbabwe African People's Union": 1987, // Q203423
+  "Hungarian Democratic Forum": 2011, // Q766275
+  "Rally of the Togolese People": 2012, // Q1514253
+  "Action Congress of Nigeria": 2013, // Q343617
+  "Ak Jol": 2010, // Q413561
+};
+
+/** The party recorded for a term, unless it had ended before the term began. */
+export const partyInOffice = (party: string | null, since: string | null): string | null =>
+  party !== null && since !== null && ENDED_PARTIES[party] < Number(since.slice(0, 4)) ? null : party;
+
 const holderOf = (row: LeaderRow): Holder => ({
   // "Philippe of Belgium", on Belgium's own page.
   person: row.officeType === "head_of_state" || row.officeType === "head_of_government" ? row.personName.replace(/ of (?:the )?\p{Lu}[\p{L}' -]+$/u, "") : row.personName,
   post: postWithoutPlace(officeTitle(row.officeName, row.officeType)),
   // Wikidata files having no party as a party of its own.
-  party: row.partyName && /^(?:independent politician|independent|non-?partisan(?:ism)?)$/i.test(row.partyName) ? "independent" : row.partyName,
+  party: row.partyName && /^(?:independent politician|independent|non-?partisan(?:ism)?)$/i.test(row.partyName) ? "independent" : partyInOffice(row.partyName, row.startDate?.toString() ?? null),
   since: publishedTermStartDate(row.officeType, row.startDate)?.toString().slice(0, 10) ?? null,
 });
 
@@ -46,10 +83,12 @@ const newestFirst = (a: Holder, b: Holder) => (b.since ?? "").localeCompare(a.si
 
 type Post = "head_of_government" | "head_of_state";
 
+/** "Swiss Federal Council" is a body and not a person in office. */
+export const isBody = (name: string) => /\b(?:Council|Cabinet|Government|Committee)\b/.test(name);
+
 const inPost = (rows: readonly LeaderRow[], post: Post, isCurrent: boolean): Holder[] =>
   rows
-    // "Swiss Federal Council" is a body and not a person in office.
-    .filter((row) => row.officeType === post && row.isCurrent === isCurrent && !/\b(?:Council|Cabinet|Government|Committee)\b/.test(row.personName))
+    .filter((row) => row.officeType === post && row.isCurrent === isCurrent && !isBody(row.personName))
     .map(holderOf).sort(newestFirst);
 
 const GENERIC = new Set(["the", "and", "bin", "ibn", "van", "von", "der", "den", "del", "dos", "iii", "president", "prime", "minister", "premier", "chancellor", "king", "queen", "prince", "crown", "monarch", "pope", "emir", "amir", "sultan", "sir", "general", "acting", "interim"]);
@@ -114,6 +153,14 @@ export interface PostToday {
   other: { holder: Holder; source: LeaderSource } | null;
   /** The last person recorded in the post before, only where the record has one. */
   before: Holder | null;
+  /** Everybody who holds the post together, where they took it on different days. `holder` then names them all. */
+  each?: readonly Holder[];
+  /** Whom the Factbook names among the holders of such a post, and whom the record names in their place. */
+  instead?: { named: readonly Holder[]; recorded: readonly Holder[] };
+  /** On a president: another one a source still has as head of government, from before this one took office. A country has one president, so that record is out of date. */
+  outdated?: { holder: Holder; source: LeaderSource };
+  /** The body Wikidata records in the post, where the Factbook names a person: "Swiss Federal Council". */
+  body?: string;
 }
 
 const inOrder = (names: readonly string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
@@ -125,6 +172,38 @@ function together(records: readonly Holder[]): Holder | undefined {
   return with_.length > 1 ? { ...first, person: inOrder(with_.map(({ person }) => person)), post: first.post.replace(/^Chair(?:man|person) of the /, "Members of the "), party: null } : first;
 }
 
+const CO_POST = /\bco-/i;
+/** "French Co-Prince of Andorra" on Andorra's own page: "Co-prince". */
+const inWord = (post: string) => {
+  const own = sharedTitle(post).replace(/ of .+$/, "");
+  return own.charAt(0).toUpperCase() + own.slice(1).toLowerCase();
+};
+
+/** A post several people hold from different days, as Andorra's two co-princes do: all of them, and whom the Factbook names in place of one. */
+function coHeld(records: readonly Holder[], factbook: FactbookPost | null): PostToday | null {
+  if (records.length < 2 || !records.every(({ post }) => CO_POST.test(post))) return null;
+  const printed = factbook && CO_POST.test(factbook.title) ? [factbook, ...(factbook.together ?? [])].map(({ person, since }): Holder => ({ person, since, post: factbook.title, party: null })) : [];
+  const each = records
+    .map((stored): Holder => {
+      const same = printed.find((other) => samePerson(stored, other));
+      const record = { ...stored, since: startAsKnown(stored.since, same?.since) };
+      return { ...record, post: inWord(record.post), since: same?.since && record.since && same.since.startsWith(record.since) ? same.since : record.since };
+    })
+    .toSorted((a, b) => (a.since ?? "9").localeCompare(b.since ?? "9"));
+  const named = printed.filter((other) => !each.some((record) => samePerson(record, other)));
+  const recorded = each.filter((record) => !printed.some((other) => samePerson(record, other)));
+  const dated = each.some(({ since }) => since !== null && printed.some((other) => other.since === since));
+  return {
+    holder: { person: inOrder(each.map(({ person }) => person)), post: `${each[0].post}s`, party: null, since: null },
+    source: "wikidata",
+    datedBy: dated ? "cia" : "wikidata",
+    other: null,
+    before: null,
+    each,
+    ...(named.length > 0 ? { instead: { named, recorded } } : null),
+  };
+}
+
 /**
  * Wikidata's current holder beside the one in the Factbook's archived edition.
  * No rule says which of the two is right about a person in office, so where
@@ -134,12 +213,18 @@ function together(records: readonly Holder[]): Holder | undefined {
  * edition's. That is an order for reading, not a choice.
  */
 export function postToday(rows: readonly LeaderRow[], post: Post, factbook: FactbookPost | null, edition: string, today: string = edition): PostToday | null {
-  const record = together(inPost(rows, post, true));
+  const current = inPost(rows, post, true);
+  const shared = coHeld(current, factbook);
+  if (shared) return shared;
+  const own = together(current);
+  const body = rows.find((row) => row.officeType === post && row.isCurrent && isBody(row.personName))?.personName;
   const printed: Holder | null = factbook && { person: factbook.person, post: factbook.title, party: null, since: factbook.since };
   // The source gives the post a term, and it is over. An older record is of an earlier term still.
+  const isSame = own && printed && samePerson(own, printed);
+  const record = own && { ...own, since: isSame ? startAsKnown(own.since, printed.since) : startAsKnown(own.since) };
   const over = factbook?.until != null && factbook.until < today;
   if (over && (!record?.since || record.since < factbook.until!)) return null;
-  if (!record) return printed && { holder: printed, source: "cia", datedBy: "cia", other: null, before: null };
+  if (!record) return printed && { holder: printed, source: "cia", datedBy: "cia", other: null, before: null, ...(body ? { body } : null) };
   const before = inPost(rows, post, false).find(({ person, since, post: title }) => person !== record.person && title === record.post && since !== null && record.since !== null && since < record.since && Number(record.since.slice(0, 4)) - Number(since.slice(0, 4)) <= LONGEST_STAY) ?? null;
   if (printed && !over && !SHARED_POST.test(printed.post) && !samePerson(record, printed) && !(record.since !== null && record.since >= edition)) {
     const [own, edited] = [{ holder: record, source: "wikidata" as const }, { holder: printed, source: "cia" as const }];
@@ -147,12 +232,13 @@ export function postToday(rows: readonly LeaderRow[], post: Post, factbook: Fact
     const [first, second] = ownFirst ? [own, edited] : [edited, own];
     return { ...first, datedBy: first.source, other: second, before: null };
   }
-  const dated = record.since === null && printed?.since && !SHARED_POST.test(printed.post) ? printed.since : null;
-  return { holder: dated ? { ...record, since: dated } : record, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before };
+  // The Factbook's day stands where the record has none, or gives no more than its year or month.
+  const dated = printed?.since && !SHARED_POST.test(printed.post) && (record.since === null || (isSame && record.since.length < printed.since.length && printed.since.startsWith(record.since))) ? printed.since : null;
+  return { holder: dated ? { ...record, since: dated } : record, source: "wikidata", datedBy: dated ? "cia" : "wikidata", other: null, before: before && { ...before, since: startAsKnown(before.since) } };
 }
 
 /** Two sources that date one change of hands by the day it happened and the day it was sworn in. */
-const sameDays = (a: string | null, b: string | null) => a !== null && b !== null && (a === b || (a.length === 10 && b.length === 10 && Math.abs(Date.parse(a) - Date.parse(b)) <= 7 * DAY));
+export const sameDays = (a: string | null, b: string | null) => a !== null && b !== null && (a === b || (a.length === 10 && b.length === 10 && Math.abs(Date.parse(a) - Date.parse(b)) <= 7 * DAY));
 
 /**
  * The later of the two highest posts to change hands. Null when it cannot be
@@ -161,12 +247,16 @@ const sameDays = (a: string | null, b: string | null) => a !== null && b !== nul
  * day still stands.
  */
 export function lastChange(posts: readonly (PostToday | null)[]): PostToday | null {
-  const known = posts.filter((post) => post !== null);
+  // Of a post several people hold, the last to take it is the one it changed to.
+  const known = posts.filter((post) => post !== null).map((post) => (post.each ? { ...post, holder: post.each.toSorted(newestFirst)[0] } : post));
   if (known.length === 0) return null;
-  const agreed = known.filter(({ holder, other }) => holder.since !== null && (other === null || sameDays(holder.since, other.holder.since)));
+  const agreed = known.filter(({ holder, other, instead }) => holder.since !== null && !instead && (other === null || sameDays(holder.since, other.holder.since)));
   const latest = agreed.toSorted((a, b) => b.holder.since!.localeCompare(a.holder.since!) || Number(a.other !== null) - Number(b.other !== null))[0];
   if (!latest) return null;
-  const mayBeLater = ({ holder, other }: PostToday) => [holder.since, ...(other ? [other.holder.since] : [])].some((since) => since === null || (since > latest.holder.since! && !sameDays(since, latest.holder.since)));
+  const last = latest.holder.since!;
+  // A post known to have changed hands only in the same year may have done so after.
+  const isVague = (since: string) => since.length < last.length && last.startsWith(since);
+  const mayBeLater = ({ holder, other }: PostToday) => [holder.since, ...(other ? [other.holder.since] : [])].some((since) => since === null || isVague(since) || (since > last && !sameDays(since, last)));
   return known.some((post) => post !== latest && mayBeLater(post)) ? null : latest;
 }
 
@@ -233,17 +323,65 @@ const POSTS_SHOWN = 2;
 /** The roster lists some heads of government among their ministers. Their other portfolios stay. */
 const HIGHEST = /^(?:President|Prime Minister|Premier|Chancellor|Federal Chancellor|Head of Government)\b/;
 
+/** Two spellings of one whole name. A single word in common is not enough. */
+function sameName(a: string, b: string): boolean {
+  const [own, other] = [tokens(a), tokens(b)];
+  const [short, long] = own.length <= other.length ? [own, other] : [other, own];
+  return a === b || (short.length > 1 && short.every((word) => long.some((each) => alike(word, each))));
+}
+
+const PRESIDENT = /^(?:(?:interim|acting|transitional) )?president$/i;
+
+/**
+ * The two highest posts read against each other. One person under two
+ * spellings is one person. And where a president took office after another who
+ * is still on record as head of government, the older record is told as such
+ * and names nobody in office.
+ */
+export function settlePosts(head: PostToday | null, state: PostToday | null): { head: PostToday | null; state: PostToday | null } {
+  if (!head || !state || head.other || state.other || head.each || state.each) return { head, state };
+  if (sameName(head.holder.person, state.holder.person)) {
+    // The spelling stays the officeholder record's own.
+    const person = state.source === "wikidata" ? state.holder.person : head.holder.person;
+    return { head: { ...head, holder: { ...head.holder, person } }, state: { ...state, holder: { ...state.holder, person } } };
+  }
+  const isOlder = head.holder.since !== null && state.holder.since !== null && head.holder.since < state.holder.since;
+  return isOlder && PRESIDENT.test(head.holder.post) && PRESIDENT.test(state.holder.post) ? { head: null, state: { ...state, outdated: { holder: head.holder, source: head.source } } } : { head, state };
+}
+
+/** The holders of the two highest posts, one by one. */
+export const highestOf = (posts: readonly (PostToday | null)[]): Holder[] => posts.flatMap((post) => (post ? [...(post.each ?? [post.holder]), ...(post.other ? [post.other.holder] : [])] : []));
+
+/** One of the two highest posts as a roster prints it: "Head of Govt.", "Pres., Swiss Confederation". A president of a senate or a court is another matter. */
+const TOP_TITLE = /^(?:Head of (?:State|Govt|Government)\b|(?:Federal )?President(?:, Swiss Confederation| of the Republic)?$)/;
+
+/**
+ * Whether a row of the roster was overtaken by a higher post: a president is
+ * no longer the vice president an older roster lists, and whoever took one of
+ * the two highest posts after its day has left the ones before. Those two are
+ * told from the sources that date them, so a roster never adds a second
+ * president.
+ */
+export function isOvertaken({ personName, officeName, officeType }: Pick<LeaderRow, "personName" | "officeName" | "officeType">, highest: readonly Holder[], rosterDay: string | null): boolean {
+  if (officeType === "head_of_state" || officeType === "head_of_government") return false;
+  const role = roleInWords(officeName);
+  if (highest.length > 0 && isRosterOffice(officeType) && TOP_TITLE.test(role)) return true;
+  const now = highest.filter(({ person }) => sameName(person, personName));
+  return now.length > 0 && (SENIOR[0].test(role) || (rosterDay !== null && now.some(({ since }) => since !== null && since > rosterDay)));
+}
+
 /**
  * Everyone listed in the government now, the senior posts first, without the
- * two highest, whose holders are `highest`. Someone with two posts is one
- * person with both.
+ * two highest, whose holders are `highest`, and without posts they have left.
+ * Someone with two posts is one person with both.
  */
-export function cabinetOf(rows: readonly LeaderRow[], highest: readonly string[] = []): CabinetPost[] {
+export function cabinetOf(rows: readonly LeaderRow[], highest: readonly Holder[] = [], rosterDay: string | null = null): CabinetPost[] {
   const people = new Map<string, { person: string; roles: string[] }>();
-  for (const { isCurrent, officeType, personName, officeName } of rows) {
-    if (!isCurrent || (officeType !== "deputy_head" && officeType !== "cabinet")) continue;
+  for (const row of rows) {
+    const { isCurrent, officeType, personName, officeName } = row;
+    if (!isCurrent || (officeType !== "deputy_head" && officeType !== "cabinet") || isOvertaken(row, highest, rosterDay)) continue;
     const role = roleInWords(officeName);
-    if (HIGHEST.test(role) && highest.includes(personName)) continue;
+    if (HIGHEST.test(role) && highest.some(({ person }) => sameName(person, personName))) continue;
     const known = people.get(personName);
     if (!known) people.set(personName, { person: personName, roles: [role] });
     else if (!known.roles.includes(role)) known.roles.push(role);

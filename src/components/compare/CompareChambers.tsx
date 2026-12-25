@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 import { SeatChart } from "@/components/charts/power";
 import { FigureSection } from "@/components/editorial/FigureSection";
-import { ChamberSource } from "@/components/factbook/ChamberSource";
+import { ChamberSource, hasSeatRecord } from "@/components/factbook/ChamberSource";
 import type { ComparedPlace } from "@/lib/compare/compared";
-import { chamberFinding, seatChambers } from "@/lib/compare/chambers";
+import { chamberFinding, chamberRemark, seatChambers } from "@/lib/compare/chambers";
 import type { getLegislatureComposition } from "@/lib/db/queries-government";
 import { toLegislatureChamber } from "@/lib/legislatures/chamber-view";
 import { CompareColumnHeader } from "./CompareColumnHeader";
@@ -27,9 +27,6 @@ function chambersOf({ place, chambers }: CompareChambersProps["countries"][numbe
   return { place, single: lower !== undefined && kindOf(lower) === "unicameral", lowerChamber, upperChamber, seats };
 }
 
-/** A chamber without party rows says so once, under its seats. */
-const hasRows = ({ parties, withheldReason }: ReturnType<typeof toLegislatureChamber>) => parties.length > 0 || withheldReason !== null;
-
 /** Every chamber at one seat size: the lower and single houses side by side, then the upper ones. */
 export function CompareChambers({ countries }: CompareChambersProps) {
   if (countries.length === 0) return null;
@@ -45,7 +42,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
         </>
       );
     }
-    return <SeatChart headingLevel={4} title={chamberFinding(chamber)} description={null} source={source} chambers={[chamber]} alongside={drawn.filter((other) => other !== chamber)} />;
+    return <SeatChart headingLevel={4} title={chamberFinding(chamber)} description={chamberRemark(chamber)} source={source} chambers={[chamber]} alongside={drawn.filter((other) => other !== chamber)} />;
   };
   return (
     <>
@@ -64,7 +61,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
               <CompareColumnHeader place={place} plain />
               {lowerChamber ? (
                 <>
-                  {chart(seats, lowerChamber.id, hasRows(lowerChamber) ? <ChamberSource chamber={lowerChamber} /> : null)}
+                  {chart(seats, lowerChamber.id, hasSeatRecord(lowerChamber) ? <ChamberSource chamber={lowerChamber} /> : null)}
                   {single ? <p className="compare-aside">The only chamber.</p> : null}
                 </>
               ) : (
@@ -81,7 +78,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
               <div key={place.slug}>
                 <CompareColumnHeader place={place} plain />
                 {upperChamber ? (
-                  chart(seats, upperChamber.id, hasRows(upperChamber) ? <ChamberSource chamber={upperChamber} /> : null)
+                  chart(seats, upperChamber.id, hasSeatRecord(upperChamber) ? <ChamberSource chamber={upperChamber} /> : null)
                 ) : (
                   <p className="compare-absent">{single ? "It has no upper chamber." : "No upper chamber is on record."}</p>
                 )}

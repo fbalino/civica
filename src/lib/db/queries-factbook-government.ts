@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 
+import { CHAMBER_FIELDS } from "@/lib/legislatures/factbook-chambers";
 import { db } from "./index";
 import { countryFactbookSections } from "./schema";
 
@@ -35,4 +36,21 @@ export async function getFactbookGovernmentTexts(ids?: readonly string[]): Promi
       { seats: lower ?? single, government: { "Executive branch": { "chief of state": headOfState, "head of government": headOfGovernment } } },
     ]),
   );
+}
+
+/** The lines that `factbookChamberLines` reads, by jurisdiction id, in the shape of the section they come from. */
+const chamberLines = sql<Record<string, Record<string, unknown>>>`jsonb_build_object(${sql.join(
+  [...Map.groupBy(CHAMBER_FIELDS, ([heading]) => heading)].flatMap(([heading, fields]) => [
+    sql`${heading}::text`,
+    sql`jsonb_build_object(${sql.join(fields.flatMap(([, name]) => [sql`${name}::text`, sql`${countryFactbookSections.sectionData} -> ${heading}::text -> ${name}::text`]), sql`, `)})`,
+  ]),
+  sql`, `,
+)})`;
+
+export async function getFactbookChamberTexts(ids?: readonly string[]): Promise<Map<string, unknown>> {
+  const rows = await db
+    .select({ jurisdictionId: countryFactbookSections.jurisdictionId, government: chamberLines })
+    .from(countryFactbookSections)
+    .where(and(eq(countryFactbookSections.sectionName, "government"), ids && inArray(countryFactbookSections.jurisdictionId, [...ids])));
+  return new Map(rows.map(({ jurisdictionId, government }) => [jurisdictionId, government]));
 }

@@ -1,4 +1,5 @@
-import { assignColors, CHART_NEUTRAL, formatChartValue, partySlotsBeside } from "@/lib/charts";
+import { CHART_NEUTRAL, formatChartDate, formatChartValue, partySlotsBeside } from "@/lib/charts";
+import type { VacantSeats } from "@/lib/legislatures/composition";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
 import { attributeSeats, UNATTRIBUTED_SEAT_LABEL } from "@/lib/legislatures/seat-attribution";
 
@@ -14,6 +15,16 @@ export interface ChamberParty {
   remainder?: boolean;
 }
 
+/** The vote behind seats that were won, where who holds the chamber now is not on record. */
+export interface ChamberVote {
+  /** The day of the vote. */
+  votedOn: string;
+  /** `whole`: it filled the whole chamber. `part`: only these seats. `after`: a part, and the source gives the whole chamber as it then stood. */
+  covers: "whole" | "part" | "after";
+  /** A later vote whose result is not on record. */
+  newer: { date: string; held: boolean } | null;
+}
+
 export interface Chamber {
   id: string;
   name: string;
@@ -24,24 +35,27 @@ export interface Chamber {
   withheld?: string;
   /** Nobody can win it, as with a council whose members are all appointed: no majority is marked. */
   noMajority?: boolean;
-  /** No source stands behind the seats by party, and some may be delegations or appointees: they are drawn, and nobody is measured against the majority. */
-  unsigned?: boolean;
+  /** The parties won their seats in this vote. The seats won are drawn, no majority is marked, and nobody is said to hold them today. */
+  won?: ChamberVote;
+  /** Seats the source says are vacant: the ones without a party, or as many of them as it counts. */
+  vacant?: VacantSeats;
 }
 
-/** One party's block of seats, or the seats no party is reported for. */
+/** One party's block of seats, the seats no party is reported for, or the ones nobody holds. */
 export interface Bloc {
   id: string;
   name: string;
   short?: string;
   seats: number;
-  kind: "party" | "remainder" | "unattributed";
+  kind: "party" | "remainder" | "unattributed" | "vacant";
 }
 
 export interface ChamberReading {
   id: string;
   name: string;
+  /** The seats drawn: of the chamber, or of the vote. */
   total: number;
-  /** Seats needed for an absolute majority. */
+  /** Seats needed for an absolute majority of all of them, vacant ones included. */
   needed: number;
   /** Largest party first, then the remainder, then unattributed seats. Empty when `problem` is set. */
   blocs: Bloc[];
@@ -55,19 +69,31 @@ export interface ChamberReading {
 }
 
 export const UNATTRIBUTED_ID = "no-party-reported";
+export const VACANT_ID = "vacant";
 
-const RANK = { party: 0, remainder: 1, unattributed: 2 } as const;
+const RANK = { party: 0, remainder: 1, unattributed: 2, vacant: 3 } as const;
+/** Whether somebody sits there: any other seat is drawn open. */
+export const isFilled = ({ kind }: Pick<Bloc, "kind">) => kind === "party" || kind === "remainder";
+
+/** "Senate, seats voted on in July 2025": the name of a chamber whose seats are the result of a vote. */
+export const wonName = (name: string, { votedOn, covers }: ChamberVote) =>
+  `${name}, ${covers === "after" ? "after the vote of" : covers === "part" ? "seats voted on in" : "seats won in"} ${formatChartDate(votedOn.slice(0, 7))}`;
 
 /**
  * Puts a chamber in drawing order and refuses to draw what cannot be true:
  * party rows that add up to more seats than the chamber has are not scaled
  * down, they are left out and the reader is told.
  */
-export function readChamber({ id, name, total, parties, withheld, noMajority, unsigned = false }: Chamber): ChamberReading {
+export function readChamber(chamber: Chamber): ChamberReading {
+  const { id, parties, withheld, won, vacant } = chamber;
+  // The figure of a vote is as large as the seats it filled.
+  const total = won ? parties.reduce((sum, { seats }) => sum + seats, 0) : chamber.total;
+  const name = won ? wonName(chamber.name, won) : chamber.name;
+  const noMajority = chamber.noMajority || won !== undefined || undefined;
   const needed = absoluteMajorityThreshold(total);
   if (needed === null) throw new RangeError(`${name} needs a whole number of seats, got ${total}`);
   const bare = (problem: string): ChamberReading => ({ id, name, total, needed, blocs: [], held: null, measured: false, problem, noMajority });
-  if (withheld) return bare(withheld);
+  if (withheld && !won) return bare(withheld);
 
   const blocs: Bloc[] = parties
     .filter(({ seats }) => seats > 0)
@@ -79,33 +105,58 @@ export function readChamber({ id, name, total, parties, withheld, noMajority, un
       `The source lists ${formatChartValue(reportedPartySeats)} party seats for a chamber of ${formatChartValue(total)}, so no party is drawn.`,
     );
   }
-  if (unattributedSeats > 0) {
-    blocs.push({ id: UNATTRIBUTED_ID, name: UNATTRIBUTED_SEAT_LABEL, seats: unattributedSeats, kind: "unattributed" });
-  }
+  const vacantSeats = vacant ? Math.min(unattributedSeats, vacant.seats ?? unattributedSeats) : 0;
+  const unreported = unattributedSeats - vacantSeats;
+  if (unreported > 0) blocs.push({ id: UNATTRIBUTED_ID, name: UNATTRIBUTED_SEAT_LABEL, seats: unreported, kind: "unattributed" });
+  if (vacantSeats > 0) blocs.push({ id: VACANT_ID, name: "Vacant", seats: vacantSeats, kind: "vacant" });
   blocs.sort((a, b) => RANK[a.kind] - RANK[b.kind] || b.seats - a.seats);
   const held = blocs.find(({ kind }) => kind === "party")?.seats ?? null;
-  const measured = !unsigned && !noMajority && held !== null && (held >= needed || held + unattributedSeats < needed);
+  const measured = !noMajority && held !== null && (held >= needed || held + unreported < needed);
   return { id, name, total, needed, blocs, held, measured, problem: null, noMajority };
 }
 
 /**
  * One color per party across every chamber in the figure. The slots go first to
  * the parties with the largest share of any chamber: a second chamber is small,
- * and by seats alone its largest party could be left without one. A named party
- * past the last slot takes the dark neutral, which it never shares with the
- * source's own remainder.
+ * and by seats alone its largest party could be left without one. Parties a
+ * chamber counts together need none there. Past the last slot a party takes one
+ * that nobody named beside it has, since each chamber has a key of its own, and
+ * the dark neutral where none is left. The source's own remainder never shares it.
  */
 export function chamberColors(chambers: readonly Chamber[]): (id: string) => string {
   const sourced = new Map(chambers.flatMap(({ parties }) => parties.flatMap(({ id, color }) => (color ? [[id, color] as const] : []))));
+  const slots = partySlotsBeside(sourced.values());
   const shares = new Map<string, number>();
-  for (const { blocs, total } of chambers.map(readChamber)) {
-    for (const { kind, id, seats } of blocs) {
-      if (kind === "party" && !sourced.has(id)) shares.set(id, Math.max(shares.get(id) ?? 0, seats / total));
-    }
+  const named = chambers.map((chamber) => {
+    const reading = readChamber(chamber);
+    const small = smallParties(reading);
+    const own = reading.blocs.filter(({ kind, id }) => kind === "party" && !small.has(id));
+    for (const { id, seats } of own) if (!sourced.has(id)) shares.set(id, Math.max(shares.get(id) ?? 0, seats / reading.total));
+    return new Set(own.map(({ id }) => id));
+  });
+  const worn = new Map<string, string>();
+  for (const [id] of [...shares].sort((a, b) => b[1] - a[1])) {
+    const beside = new Set(named.filter((own) => own.has(id)).flatMap((own) => [...own].map((other) => worn.get(other))));
+    const unused = slots.find((slot) => ![...worn.values()].includes(slot));
+    worn.set(id, unused ?? slots.find((slot) => !beside.has(slot)) ?? CHART_NEUTRAL);
   }
-  const named = [...shares].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-  const slots = assignColors(named, { slots: partySlotsBeside(sourced.values()), overflowColor: CHART_NEUTRAL });
-  return (id) => sourced.get(id) ?? slots.colorOf(id);
+  return (id) => sourced.get(id) ?? worn.get(id) ?? CHART_NEUTRAL;
+}
+
+/** Parties a chamber's list names, each on a line of its own. */
+const NAMED = 8;
+
+/**
+ * The parties a chamber's list counts together: the smallest, once there are
+ * more than it can name. Only their seats decide, never the color they got,
+ * and parties with as many seats stay on one side of the line.
+ */
+export function smallParties({ blocs }: Pick<ChamberReading, "blocs">): ReadonlySet<string> {
+  const parties = blocs.filter(({ kind }) => kind === "party");
+  if (parties.length <= NAMED) return new Set();
+  const small = parties.filter(({ seats }) => seats <= parties[NAMED].seats);
+  // A line for one party takes as much room as its name, and where all are level none is smaller than another.
+  return new Set(small.length > 1 && small.length < parties.length ? small.map(({ id }) => id) : []);
 }
 
 export const seatShare = (seats: number, total: number) => formatChartValue((seats / total) * 100, { digits: 1, unit: "%" });

@@ -40,7 +40,7 @@ export async function FactbookGovOrgChart({ chart, posts, countryName, retrieved
       title={postsFinding(posts) ?? `The institutions of ${inSentence(countryName)} on record`}
       notes={
         <>
-          <p>{chart.officeholderCount} {chart.officeholderCount === 1 ? "person is" : "people are"} on record in an office today. The line over each column has the color of its branch.</p>
+          <p>{chart.officeholderCount} {chart.officeholderCount === 1 ? "person is" : "people are"} on record in an office. The line over each column has the color of its branch.</p>
           {chart.hasUnsourcedOffices ? <p>Some offices are older Civica records without a cited source.</p> : null}
         </>
       }
