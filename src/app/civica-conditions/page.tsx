@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ConditionsReleaseExplorer } from "@/components/conditions/ConditionsReleaseExplorer";
 import { getConditionsPublicRelease } from "@/lib/db/queries-conditions";
+import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { withOg } from "@/lib/og";
 import { ResearchArtifactPolicyLinks } from "@/components/policy/ResearchArtifactPolicyLinks";
 import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
@@ -24,14 +25,18 @@ export const metadata: Metadata = {
 };
 
 export default async function CivicaConditionsPage() {
-  const release = await readOrCredentialFreeFallback(
-    () => getConditionsPublicRelease(),
-    () => null,
-  );
+  const [release, states] = await Promise.all([
+    readOrCredentialFreeFallback(
+      () => getConditionsPublicRelease(),
+      () => null,
+    ),
+    readOrCredentialFreeFallback(getGovernanceEvidenceCountries, () => []),
+  ]);
+  const continents = Object.fromEntries(states.map(({ slug, continent }) => [slug, continent]));
   return (
     <>
-      <ConditionsReleaseExplorer release={release} />
-      <div className="editorial-page">
+      <ConditionsReleaseExplorer release={release} continents={continents} />
+      <div className="page">
         <ResearchArtifactPolicyLinks anchors={["known-limitations", "corrections"]} />
       </div>
     </>

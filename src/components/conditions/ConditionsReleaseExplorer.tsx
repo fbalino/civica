@@ -1,85 +1,123 @@
 import Link from "next/link";
 
+import { Beeswarm } from "@/components/charts/distribution";
+import { CoverageMatrix } from "@/components/charts/world";
 import { DataValueState } from "@/components/DataValueState";
-import { Table, DataTable } from "@/components/editorial/DataTable";
-import {
-  type ConditionsPublicCalculation,
-  type ConditionsPublicComponent,
-  type ConditionsPublicRelease,
+import { DataTable, type Column } from "@/components/editorial/DataTable";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { EmptyState } from "@/components/editorial/Notice";
+import { PageSection } from "@/components/editorial/PageSection";
+import { PageHeader } from "@/components/PageHeader";
+import { SectionNav } from "@/components/SectionNav";
+import { formatChartValue } from "@/lib/charts/format";
+import type { ConditionsDimension } from "@/lib/conditions/contract";
+import type {
+  ConditionsPublicCalculation,
+  ConditionsPublicComponent,
+  ConditionsPublicRelease,
 } from "@/lib/conditions/public-release";
+import {
+  CONDITIONS_MEASURES,
+  heldFigures,
+  measureFinding,
+  releaseCountries,
+  releaseGaps,
+  yearsHeld,
+  type ReleaseCountry,
+} from "@/lib/conditions/reader";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { parseDataValueStatus } from "@/lib/data/value-state";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import {
   CIVICA_CALCULATION_COLUMN_LABEL,
   describeDisplayedValueOrigin,
 } from "@/lib/provenance/publisher-attribution";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
-import { Tag } from "@/components/editorial/Tag";
-import { Note, EmptyState } from "@/components/editorial/Notice";
-import { StatPair, StatPairs } from "@/components/country/StatPair";
 
-const DIMENSION_LABEL: Record<string, string> = {
-  human_development: "Human development",
-  peace_security: "Peace & security",
-  economic_stability: "Economic stability",
-};
+const ECONOMY = ["gdp_growth", "inflation", "unemployment"] as const;
 
-const ALIGNMENT_LABEL: Record<string, string> = {
-  aligned: "Aligned inputs",
-  mixed_year_refused: "Mixed years refused",
-  missing_component: "Component unavailable",
-};
+const SECTIONS = [
+  { id: "measures", label: "Measures" },
+  { id: "coverage", label: "What is missing" },
+  { id: "countries", label: "Countries" },
+  { id: "release", label: "This release" },
+];
 
-const COMPONENT_LABEL: Record<string, string> = {
-  hdi: "Human Development Index",
-  global_peace_index: "Global Peace Index",
-  inflation: "Inflation",
-  unemployment: "Unemployment",
-  gdp_growth: "GDP growth",
-};
-
-function formatNumber(value: number | null, maximumFractionDigits = 2) {
-  return value === null
-    ? null
-    : new Intl.NumberFormat("en", { maximumFractionDigits }).format(value);
+/** The year three figures share, or why they share none. */
+function sharedYear({ alignmentStatus, referenceYear }: ConditionsPublicCalculation): string {
+  if (alignmentStatus === "aligned") return String(referenceYear);
+  return alignmentStatus === "mixed_year_refused" ? "Different years" : "A figure is missing";
 }
 
-function scoreLabel(calculation: ConditionsPublicCalculation) {
-  if (calculation.dimension === "economic_stability") {
-    return "No composite published";
-  }
-  if (calculation.normalizedScore !== null) {
-    return `${formatNumber(calculation.normalizedScore, 1)} / 100`;
-  }
-  return "Not scored";
+/** Every series behind a measure: one entry for each publisher file the release read. */
+function publisherOf(countries: readonly ReleaseCountry[], id: string): ConditionsPublicComponent | undefined {
+  return countries.find(({ components }) => components[id])?.components[id];
 }
 
-function ComponentDetail({ component }: { component: ConditionsPublicComponent }) {
-  const value =
-    component.nativeValue === null
-      ? null
-      : conditionsFigure(component.nativeValue, component.nativeUnit);
-  const source = component.sourceName ?? component.sourceId;
+function PublisherLink({ component }: { component: ConditionsPublicComponent }) {
+  return <a href={component.licenseUrl}>{component.sourceName ?? component.sourceId}</a>;
+}
+
+/** The publisher's figure in its own unit, with its year unless the row says it once, or which kind of gap it is. */
+function ComponentCell({ component, calculation }: { component: ConditionsPublicComponent | undefined; calculation?: ConditionsPublicCalculation }) {
+  if (!component) return <DataValueState status="missing" label="Not in this release" />;
+  const measure = CONDITIONS_MEASURES.find(({ id }) => id === component.componentId);
   return (
-    <li className="conditions-release-component">
-      <strong>{COMPONENT_LABEL[component.componentId] ?? component.componentId}</strong>
-      <span>
-        <DataValueState
-          status={parseDataValueStatus(component.valueStatus)}
-          reason={component.valueStatusReason}
-        >
-          {value === null
-            ? "Not available"
-            : [value.figure, value.qualifier].filter(Boolean).join(" ")}
-        </DataValueState>
-        {component.referenceYear === null ? "" : ` · ${component.referenceYear}`}
-      </span>
-      <span>
-        <a href={component.licenseUrl}>{source}</a> · {component.indicatorId}
-      </span>
-    </li>
+    <>
+      <DataValueState
+        status={parseDataValueStatus(component.valueStatus)}
+        reason={component.valueStatusReason}
+      >
+        {component.nativeValue === null ? "Not available" : formatChartValue(component.nativeValue, measure?.format)}
+      </DataValueState>
+      {component.nativeValue === null || component.referenceYear === null || calculation?.alignmentStatus === "aligned" ? null : (
+        <span className="conditions-year">{component.referenceYear}</span>
+      )}
+    </>
   );
 }
+
+/** One measure as a column. Its unit is read from the stored figures, so the heading cannot name another. */
+function componentColumn(countries: readonly ReleaseCountry[], id: string): Column<ReleaseCountry> {
+  const component = publisherOf(countries, id);
+  return {
+    id,
+    label: CONDITIONS_MEASURES.find((measure) => measure.id === id)?.label ?? id,
+    meta: component ? conditionsFigure(0, component.nativeUnit).qualifier : null,
+    numeric: true,
+    sortValue: ({ components }) => components[id]?.nativeValue ?? null,
+    cell: ({ components, calculations }) => <ComponentCell component={components[id]} calculation={calculations.economic_stability?.components.some(({ componentId }) => componentId === id) ? calculations.economic_stability : undefined} />,
+  };
+}
+
+/** Civica's own position from 0 to 100, always under a heading that says whose number it is. */
+const positionColumn = (dimension: ConditionsDimension, meta: string): Column<ReleaseCountry> => ({
+  id: `${dimension}-position`,
+  label: CIVICA_CALCULATION_COLUMN_LABEL,
+  meta,
+  numeric: true,
+  priority: 2,
+  sortValue: ({ calculations }) => calculations[dimension]?.normalizedScore ?? null,
+  cell: ({ calculations }) => {
+    const calculation = calculations[dimension];
+    if (!calculation) return <DataValueState status="missing" label="Not in this release" />;
+    if (calculation.normalizedScore === null) return "Not calculated";
+    return (
+      <>
+        {new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(calculation.normalizedScore)} / 100
+        {calculation.referenceYear === null ? null : <span className="conditions-year">{calculation.referenceYear}</span>}
+      </>
+    );
+  },
+});
+
+const countryColumn: Column<ReleaseCountry> = {
+  id: "country",
+  label: "Country",
+  sortValue: ({ name }) => name,
+  cell: ({ slug, name }) => <Link href={`/country/${slug}`}>{name}</Link>,
+};
 
 /**
  * The registered explanation of every Civica calculation in the release, so
@@ -103,8 +141,7 @@ function CivicaCalculationFormulas({
     <>
       <p>
         Civica calculates the 0 to 100 figures in the {CIVICA_CALCULATION_COLUMN_LABEL}{" "}
-        column from each publisher&apos;s own value, which stays listed with the
-        components:
+        column from each publisher&apos;s own value, which stands beside them:
       </p>
       <ul>
         {transformationIds.map((transformationId) => (
@@ -122,127 +159,222 @@ function CivicaCalculationFormulas({
   );
 }
 
-function CalculationRow({ calculation }: { calculation: ConditionsPublicCalculation }) {
-  const source = calculation.scoreSourceName ?? calculation.scoreSourceId;
+export function ConditionsReleaseExplorer({
+  release,
+  continents = {},
+}: {
+  release: ConditionsPublicRelease | null;
+  /** Continent by country slug, for the table of what is missing. */
+  continents?: Readonly<Record<string, string | null>>;
+}) {
   return (
-    <tr>
-      <td>
-        <Link href={`/country/${calculation.countrySlug}`}>
-          {calculation.countryName}
-        </Link>
-        {calculation.countryIso3 ? <span> · {calculation.countryIso3}</span> : null}
-      </td>
-      <td>
-        <strong>{DIMENSION_LABEL[calculation.dimension]}</strong>
-        <br />
-        <Tag tone={calculation.alignmentStatus === "aligned" ? "success" : "warning"}>
-          {ALIGNMENT_LABEL[calculation.alignmentStatus]}
-        </Tag>
-      </td>
-      <td className="num">
-        {scoreLabel(calculation)}
-        {calculation.referenceYear === null ? null : <><br />{calculation.referenceYear}</>}
-      </td>
-      <td>
-        {source ? <span>{source}</span> : <span>Component ledger only</span>}
-        {calculation.scoreIndicatorId ? <><br />{calculation.scoreIndicatorId}</> : null}
-      </td>
-      <td>
-        <ul className="conditions-release-components">
-          {calculation.components.map((component) => (
-            <ComponentDetail key={component.componentId} component={component} />
-          ))}
-        </ul>
-      </td>
-    </tr>
+    <>
+      <PageHeader
+        breadcrumbs={[{ label: "Civica Conditions" }]}
+        titleId="conditions-title"
+        title="Living conditions, measured apart"
+        description={
+          <>
+            Growth, prices, work, human development, and peace, each in its
+            publisher&rsquo;s own units. They say nothing about how a country is
+            governed, and Civica never adds them up into one ranking.
+          </>
+        }
+      />
+      {release === null ? (
+        <div className="page">
+          <EmptyState title="No versioned Conditions release is currently available." />
+        </div>
+      ) : (
+        <Release release={release} continents={continents} />
+      )}
+    </>
   );
 }
 
-export function ConditionsReleaseExplorer({
-  release,
-}: {
-  release: ConditionsPublicRelease | null;
-}) {
+function Release({ release, continents }: { release: ConditionsPublicRelease; continents: Readonly<Record<string, string | null>> }) {
+  const countries = releaseCountries(release);
+  const scored = countries.filter(({ calculations }) => calculations.human_development || calculations.peace_security);
+  const economies = countries.filter(({ calculations }) => calculations.economic_stability);
+  const population = { count: countries.length, name: "states in this release" };
+
   return (
-    <section className="editorial-tool-page" aria-labelledby="conditions-title">
-      <Breadcrumbs items={[{ label: "Civica Conditions" }]} />
-      <h1 id="conditions-title" className="editorial-tool-title">Civica Conditions</h1>
-      <p className="editorial-tool-dek">
-        Separate, source-native material indicators. They are not a governance
-        score and are never combined into a single country ranking.
-      </p>
-      <Note>
-        Economic Stability currently shows its underlying source inputs only.
-        Civica will not publish a stability composite until its frozen
-        longitudinal validation is complete.
-      </Note>
-      <p className="editorial-tool-dek">
-        <Link href="/civica-conditions/methodology">
-          Read the Conditions codebook and replication boundary.
-        </Link>
-      </p>
+    <>
+      <SectionNav items={SECTIONS} />
+      <div className="page conditions-page">
+        <PageSection id="measures" title="Measures">
+          {CONDITIONS_MEASURES.map((measure) => {
+            const figures = heldFigures(countries, measure.id);
+            const publisher = publisherOf(countries, measure.id);
+            return (
+              <Beeswarm
+                key={measure.id}
+                id={measure.id.replaceAll("_", "-")}
+                beside
+                title={measureFinding(measure, figures)}
+                description={
+                  <>
+                    <p>{measure.about}</p>
+                    {figures.length > 0 ? <p>{yearsHeld(figures)}</p> : null}
+                  </>
+                }
+                source={
+                  publisher ? (
+                    <>
+                      Source: <PublisherLink component={publisher} />.
+                    </>
+                  ) : (
+                    "Not in this release."
+                  )
+                }
+                measure={measure.axis}
+                format={measure.format}
+                domain={measure.scale}
+                drawTo={measure.drawTo}
+                values={figures}
+                population={population}
+              />
+            );
+          })}
+        </PageSection>
 
-      {release === null ? (
-        <EmptyState title="No versioned Conditions release is currently available." />
-      ) : (
-        <>
-          <section className="editorial-section" aria-label="Selected Conditions release">
-            <StatPairs>
-              <StatPair label="Release" value={release.release.releaseId} />
-              <StatPair label="Method" value={release.release.methodologyVersion} />
-              <StatPair label="Manifest" value={release.release.manifestSha256.slice(0, 12)} />
-            </StatPairs>
-          </section>
+        <PageSection id="coverage" title="What is missing">
+          <CoverageMatrix
+            beside
+            title={gapFinding(countries)}
+            description={
+              <p>
+                Each number is how many countries of a continent have no figure
+                in this release. A blank row is complete. Continents are
+                Civica&rsquo;s grouping.
+              </p>
+            }
+            source="Counted by Civica from the figures in this release."
+            unit="countries"
+            groupLabel="Continent"
+            {...releaseGaps(countries, continents)}
+          />
+        </PageSection>
 
-          <section className="editorial-section" aria-labelledby="conditions-coverage-title">
-            <h2 id="conditions-coverage-title">Coverage in this release</h2>
-            <p>
-              Counts are calculated from the stored Conditions calculations in
-              this release. They are not a general country-universe claim.
-            </p>
+        <PageSection id="countries" title="Countries">
+          <FigureSection
+            title="Growth, prices, and work"
+            notes={
+              <>
+                <p>
+                  No composite published. Civica will not add these three into
+                  one figure for economic stability until that figure has been
+                  tested against many years.
+                </p>
+              </>
+            }
+          >
             <DataTable
-              caption="Calculations by condition"
+              caption={`The economy, ${economies.length} countries`}
+              rows={economies}
+              rowKey={({ slug }) => slug}
+              sort={{ by: "country", direction: "ascending" }}
+              limit={{ rows: 20, noun: "countries", keep: true }}
+              columns={[
+                countryColumn,
+                ...ECONOMY.map((id) => componentColumn(countries, id)),
+                {
+                  id: "year",
+                  label: "Year",
+                  numeric: true,
+                  sortValue: ({ calculations }) => calculations.economic_stability && sharedYear(calculations.economic_stability),
+                  cell: ({ calculations }) => calculations.economic_stability && sharedYear(calculations.economic_stability),
+                },
+              ]}
+            />
+          </FigureSection>
+          <FigureSection
+            title="Human development and peace"
+            notes={<CivicaCalculationFormulas calculations={release.calculations} />}
+          >
+            <DataTable
+              caption={`Human development and peace, ${scored.length} countries`}
+              rows={scored}
+              rowKey={({ slug }) => slug}
+              sort={{ by: "country", direction: "ascending" }}
+              limit={{ rows: 20, noun: "countries", keep: true }}
+              columns={[
+                countryColumn,
+                componentColumn(countries, "hdi"),
+                positionColumn("human_development", "from the HDI"),
+                componentColumn(countries, "global_peace_index"),
+                positionColumn("peace_security", "from the peace index"),
+              ]}
+            />
+          </FigureSection>
+        </PageSection>
+
+        <PageSection id="release" title="This release">
+          <DefinitionRows
+            columns={2}
+            rows={[
+              { term: "Release", value: release.release.releaseId },
+              { term: "Put together", value: formatPublicDate(release.release.createdAt, "long") },
+              { term: "Method", value: <Link href="/civica-conditions/methodology">{release.release.methodologyVersion}</Link> },
+              { term: "Manifest", value: release.release.manifestSha256.slice(0, 12), note: "The first twelve characters of its checksum" },
+            ]}
+          />
+          <Disclosure summary="The publisher’s series behind each measure" meta={`${CONDITIONS_MEASURES.length}`}>
+            <DataTable
+              caption="Series, editions, and terms"
               captionHidden
-              compact
+              narrow="stack"
+              rows={CONDITIONS_MEASURES.flatMap(({ id, label }) => {
+                const component = publisherOf(countries, id);
+                return component ? [{ id, label, component }] : [];
+              })}
+              rowKey={({ id }) => id}
+              columns={[
+                { id: "measure", label: "Measure", cell: ({ label }) => label },
+                { id: "publisher", label: "Publisher and terms", cell: ({ component }) => <PublisherLink component={component} /> },
+                { id: "series", label: "Series", cell: ({ component }) => component.indicatorId },
+                { id: "edition", label: "Edition read", cell: ({ component }) => component.upstreamRelease },
+              ]}
+            />
+          </Disclosure>
+          <Disclosure summary="How many calculations the release holds" meta={`${release.calculations.length}`}>
+            <DataTable
+              caption="Calculations by condition, counted from the stored release"
               rows={release.coverage}
               rowKey={(coverage) => coverage.dimension}
               columns={[
-                { id: "condition", label: "Condition", cell: (coverage) => (DIMENSION_LABEL[coverage.dimension]) },
+                { id: "condition", label: "Condition", cell: (coverage) => DIMENSION_LABEL[coverage.dimension] },
                 { id: "calculations", label: "Calculations", numeric: true, cell: (coverage) => coverage.calculations },
-                { id: "aligned", label: "Aligned", numeric: true, cell: (coverage) => coverage.aligned },
-                { id: "scored", label: "Scored", numeric: true, cell: (coverage) => coverage.scored },
-                { id: "mixed-year-refused", label: "Mixed-year refused", numeric: true, cell: (coverage) => coverage.mixedYearRefused },
-                { id: "missing-component", label: "Missing component", numeric: true, cell: (coverage) => coverage.missingComponent },
+                { id: "aligned", label: "One year", numeric: true, cell: (coverage) => coverage.aligned },
+                { id: "scored", label: "With a 0 to 100 figure", numeric: true, cell: (coverage) => coverage.scored },
+                { id: "mixed", label: "Different years, refused", numeric: true, priority: 2, cell: (coverage) => coverage.mixedYearRefused },
+                { id: "missing", label: "A figure missing", numeric: true, priority: 2, cell: (coverage) => coverage.missingComponent },
               ]}
             />
-          </section>
-
-          <section className="editorial-section" aria-labelledby="conditions-rows-title">
-            <h2 id="conditions-rows-title">Country components</h2>
-            <p>
-              Each row preserves the selected release, reference year, native
-              source input, and the reason when a score is withheld.
-            </p>
-            <CivicaCalculationFormulas calculations={release.calculations} />
-            <Table>
-              <thead>
-                <tr>
-                  <th>Country</th>
-                  <th>Condition</th>
-                  <th className="num">{CIVICA_CALCULATION_COLUMN_LABEL}</th>
-                  <th>Publisher input</th>
-                  <th>Source-native components</th>
-                </tr>
-              </thead>
-              <tbody>
-                {release.calculations.map((calculation) => (
-                  <CalculationRow key={calculation.calculationKey} calculation={calculation} />
-                ))}
-              </tbody>
-            </Table>
-          </section>
-        </>
-      )}
-    </section>
+          </Disclosure>
+          <p className="conditions-codebook">
+            <Link href="/civica-conditions/methodology">
+              Read the codebook and what can be reproduced
+            </Link>
+          </p>
+        </PageSection>
+      </div>
+    </>
   );
+}
+
+const DIMENSION_LABEL: Record<ConditionsDimension, string> = {
+  human_development: "Human development",
+  peace_security: "Peace & security",
+  economic_stability: "Economic stability",
+};
+
+/** Which measures cover most countries, and which leave most out. */
+function gapFinding(countries: readonly ReleaseCountry[]): string {
+  const held = (id: string) => heldFigures(countries, id).length;
+  const economy = Math.min(...ECONOMY.map(held));
+  const other = Math.max(...["hdi", "global_peace_index"].map(held));
+  return other < economy
+    ? `Growth, prices, and work cover at least ${economy} countries; human development and peace no more than ${other}`
+    : "Where this release has no figure";
 }

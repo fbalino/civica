@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ConditionsReleaseExplorer } from "@/components/conditions/ConditionsReleaseExplorer";
 import { conditionsReleasePath } from "@/lib/conditions/public-release";
 import { getConditionsPublicRelease } from "@/lib/db/queries-conditions";
+import { getGovernanceEvidenceCountries } from "@/lib/db/queries-governance-evidence";
 import { withOg } from "@/lib/og";
 import { ResearchArtifactPolicyLinks } from "@/components/policy/ResearchArtifactPolicyLinks";
 import { absoluteUrl } from "@/lib/site";
@@ -36,12 +37,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CivicaConditionsReleasePage({ params }: Props) {
   const releaseId = decodeURIComponent((await params).releaseId);
-  const release = await getConditionsPublicRelease(releaseId);
+  const [release, states] = await Promise.all([
+    getConditionsPublicRelease(releaseId),
+    getGovernanceEvidenceCountries(),
+  ]);
   if (!release) notFound();
+  const continents = Object.fromEntries(states.map(({ slug, continent }) => [slug, continent]));
   return (
     <>
-      <ConditionsReleaseExplorer release={release} />
-      <div className="editorial-page">
+      <ConditionsReleaseExplorer release={release} continents={continents} />
+      <div className="page">
         <ResearchArtifactPolicyLinks anchors={["known-limitations", "corrections"]} />
       </div>
     </>

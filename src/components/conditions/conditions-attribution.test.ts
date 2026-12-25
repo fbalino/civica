@@ -4,7 +4,7 @@
  * and its formula, the comparison view shows publisher components only, and
  * the explorer heads the position column as a Civica calculation.
  */
-import "@/components/charts/ignore-css";
+import "@/components/charts/world/ignore-assets";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -192,8 +192,14 @@ test("the explorer heads the position column as a Civica calculation and lists t
   const markup = unescape(
     renderToStaticMarkup(createElement(ConditionsReleaseExplorer, { release })),
   );
-  assert.match(markup, /<th class="num">Civica calculation \/ year<\/th>/);
-  assert.match(markup, /<th>Publisher input<\/th>/);
+  // Every 0 to 100 figure stands in a column that is headed as Civica's own.
+  const table = markup.slice(markup.lastIndexOf("<table", markup.indexOf("92 / 100")), markup.indexOf("</table>", markup.indexOf("92 / 100")));
+  const headings = [...table.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, cell]) => cell.replace(/<[^>]+>/g, " ").trim());
+  const cells = [...table.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => cell);
+  assert.equal(cells.filter((cell) => cell.includes("/ 100")).length, 2);
+  cells.forEach((cell, column) => {
+    assert.equal(cell.includes("/ 100"), headings[column + 1].startsWith("Civica calculation / year"), headings[column + 1]);
+  });
   assert.equal(markup.includes("Published position"), false);
   assert.equal(markup.includes("Score source"), false);
   assert.match(markup, /Civica calculates the 0 to 100 figures in the Civica calculation \/ year\s+column/);
@@ -210,7 +216,19 @@ test("publisher figures lead each card and no stored unit code is printed", () =
   for (const markup of [panel, explorer]) {
     assert.doesNotMatch(markup, /index_|percent_|\bpercent\b/);
   }
-  assert.match(explorer, /1\.34 on a 1 to 5 scale, lower is more peaceful/);
+  // The unit stands in the heading, read from the stored figure.
+  assert.match(explorer, />on a 1 to 5 scale, lower is more peaceful</);
+  assert.match(explorer, />1\.34</);
+});
+
+test("the explorer names a measure's gaps once and never repeats a missing composite", () => {
+  const markup = unescape(
+    renderToStaticMarkup(createElement(ConditionsReleaseExplorer, { release, continents: { japan: "Asia" } })),
+  );
+  assert.equal(markup.match(/No composite published/g)?.length, 1);
+  assert.doesNotMatch(markup, /Component ledger only/);
+  // Three figures of one year say it once, in the year's own column.
+  assert.match(markup, /3\.3%[\s\S]*2\.6%[\s\S]*>2023</);
 });
 
 test("every unit the Conditions pipeline stores has a reader label", () => {
