@@ -94,9 +94,7 @@ type OpenMenu =
 
 function formatDate(iso: string | null): string {
   if (!iso) return "—";
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return formatPublicDate(dt, {
+  return formatPublicDate(iso, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -104,9 +102,7 @@ function formatDate(iso: string | null): string {
 }
 
 function formatDateTime(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return formatPublicDate(dt, {
+  return formatPublicDate(iso, {
     year: "numeric",
     month: "short",
     day: "numeric",

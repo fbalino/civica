@@ -22,9 +22,7 @@ import type { PulseV2ChangelogRow } from "@/lib/db/queries-pulse-v2";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 
 function formatEventDate(d: string): string {
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return d;
-  return formatPublicDate(dt, {
+  return formatPublicDate(d, {
     year: "numeric",
     month: "short",
     day: "numeric",
