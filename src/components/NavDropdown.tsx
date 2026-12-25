@@ -13,7 +13,9 @@ const HOVER_CLOSE_DELAY_MS = 120;
  * - The pointer opens it on hover; the button toggles it for keyboard, touch,
  *   and mouse. A click on a menu that hover already opened keeps it open.
  * - Escape closes it from anywhere and returns focus to the button when focus
- *   was inside. Leaving with Tab or the pointer closes it too.
+ *   was inside. Leaving with Tab closes it too.
+ * - The pointer leaving closes it, unless a keyboard reader is inside: a mouse
+ *   nudge must not take the link they are on away.
  * - A closed panel is not rendered, so its links are never invisible tab stops.
  *
  * Give `href` when the section has its own landing page: the label is then a
@@ -79,7 +81,9 @@ export function NavDropdown({
         setOpenedBy((current) => current ?? "hover");
       }}
       onMouseLeave={() => {
-        closeTimer.current = setTimeout(close, HOVER_CLOSE_DELAY_MS);
+        closeTimer.current = setTimeout(() => {
+          if (!rootRef.current?.querySelector(":focus-visible")) close();
+        }, HOVER_CLOSE_DELAY_MS);
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) close();
