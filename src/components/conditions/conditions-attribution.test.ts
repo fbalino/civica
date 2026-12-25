@@ -5,6 +5,7 @@
  * the explorer heads the position column as a Civica calculation.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,6 +16,8 @@ import {
   type ConditionsPublicComponent,
   type ConditionsStoredCalculation,
 } from "@/lib/conditions/public-release";
+
+import { conditionsFigure } from "@/lib/conditions/unit-labels";
 
 import { CivicaConditionsPanel } from "./CivicaConditionsPanel";
 import { ConditionsReleaseExplorer } from "./ConditionsReleaseExplorer";
@@ -151,17 +154,17 @@ test("country Conditions positions carry the Civica-calculation marker and formu
   assert.match(markup, /Civica multiplied UNDP's Human Development Index value \(0 to 1\) by 100\./);
   assert.match(markup, /\(5 − score\) ÷ 4 × 100/);
   assert.match(markup, /aria-label="How Civica calculated this number"/);
-  assert.match(markup, /No composite published/);
-  assert.match(markup, /0\.92 index_0_1/);
+  assert.match(markup, /Civica does not combine them/);
+  assert.match(markup, />0\.92<\/span> on a 0 to 1 scale/);
 });
 
 test("the comparison panel shows publisher components and no Civica position", () => {
   const markup = renderPanel(false);
   assert.equal(markup.includes("/ 100"), false);
   assert.equal(markup.includes("Civica calculation"), false);
-  assert.match(markup, /0\.92 index_0_1/);
-  assert.match(markup, /1\.34 index_1_5_inverted/);
-  assert.match(markup, /No composite published/);
+  assert.match(markup, />0\.92<\/span> on a 0 to 1 scale/);
+  assert.match(markup, />1\.34<\/span> on a 1 to 5 scale, lower is more peaceful/);
+  assert.match(markup, /Civica does not combine them/);
 });
 
 test("the compare view keeps its banner true: components only, never normalized", () => {
@@ -181,7 +184,7 @@ test("the compare view keeps its banner true: components only, never normalized"
   assert.match(markup, /Reference years can differ across countries or conditions; Civica does\s+not normalize, rank, or combine them here\./);
   assert.equal(markup.includes("/ 100"), false);
   assert.equal(markup.includes("Civica calculation"), false);
-  assert.match(markup, /0\.92 index_0_1/);
+  assert.match(markup, />0\.92<\/span> on a 0 to 1 scale/);
 });
 
 test("the explorer heads the position column as a Civica calculation and lists the formulas", () => {
@@ -195,4 +198,34 @@ test("the explorer heads the position column as a Civica calculation and lists t
   assert.match(markup, /Civica calculates the 0 to 100 figures in the Civica calculation \/ year\s+column/);
   assert.match(markup, /<li>Civica multiplied UNDP's Human Development Index value/);
   assert.match(markup, /<li>Civica converted the Global Peace Index score/);
+});
+
+test("publisher figures lead each card and no stored unit code is printed", () => {
+  const panel = renderPanel();
+  const explorer = unescape(
+    renderToStaticMarkup(createElement(ConditionsReleaseExplorer, { release })),
+  );
+  assert.ok(panel.indexOf(">0.92</span>") < panel.indexOf("92 / 100"));
+  for (const markup of [panel, explorer]) {
+    assert.doesNotMatch(markup, /index_|percent_|\bpercent\b/);
+  }
+  assert.match(explorer, /1\.34 on a 1 to 5 scale, lower is more peaceful/);
+});
+
+test("every unit the Conditions pipeline stores has a reader label", () => {
+  const stored = ["src/lib/conditions/production-workflow.ts", "src/lib/conditions/economic.ts"]
+    .flatMap((path) => [
+      ...readFileSync(path, "utf8").matchAll(/"((?:index|percent)_[a-z0-9_]+)"/g),
+    ])
+    .map((match) => match[1]);
+  assert.ok(stored.length >= 4);
+  for (const unit of stored) {
+    const { figure, qualifier } = conditionsFigure(1.5, unit);
+    assert.notEqual(qualifier, unit.replaceAll("_", " "), `${unit} has no label`);
+    assert.match(figure, /^1\.5%?$/);
+  }
+  assert.deepEqual(conditionsFigure(-0.5, "percent_annual_change"), {
+    figure: "-0.5%",
+    qualifier: "a year",
+  });
 });

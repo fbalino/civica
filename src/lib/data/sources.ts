@@ -62,6 +62,9 @@ export const SOURCE_NAMES: Record<string, string> = {
   google_news: "Google News",
 };
 
+/** The day Civica captured the frozen CIA World Factbook archive. */
+export const CIA_FACTBOOK_RETRIEVED_AT = "2026-01-23";
+
 /**
  * Sources whose data is a frozen annual/quarterly vintage (not a live feed).
  * Canonical set — the fuller 17-source list (the union of every frozen

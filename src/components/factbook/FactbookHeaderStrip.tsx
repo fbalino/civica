@@ -12,6 +12,7 @@ import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { BetaChip } from "@/components/editorial/BetaChip";
 import type { FactSourceRef } from "@/lib/factbook/reconcile/fact-panel-model";
 import type { CountryBounds } from "@/lib/data/country-bounds";
+import { formatGdp } from "@/lib/data/format-gdp";
 import { SourceText } from "@/components/editorial/SourceText";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
@@ -154,14 +155,6 @@ function formatPop(n: number | null): string | null {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
   return n.toLocaleString("en-US");
-}
-
-function formatGdp(n: number | null | undefined): string | null {
-  if (n == null) return null;
-  if (n >= 1_000_000_000_000) return `$${(n / 1_000_000_000_000).toFixed(1)}T`;
-  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`;
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  return `$${n.toLocaleString("en-US")}`;
 }
 
 function splitGovernmentTypeLabel(label: string): {

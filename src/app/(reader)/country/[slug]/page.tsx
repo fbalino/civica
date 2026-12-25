@@ -6,6 +6,7 @@ import {
 } from "@/lib/db/queries";
 import { reconciliation } from "@/lib/content/site-state";
 import { factbookSectionFields } from "@/lib/data/factbook-fields";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
 import { FactbookSection } from "@/components/FactbookSection";
 import { Banner } from "@/components/editorial/Banner";
@@ -73,7 +74,7 @@ const SECTION_PLAN: SectionPlan[] = [
   { id: "transnational", label: "Transnational Issues", sourceKey: "transnational_issues" },
 ];
 
-const FACTBOOK_RETRIEVED_AT = "2026-01-23";
+const FACTBOOK_RETRIEVED_AT = CIA_FACTBOOK_RETRIEVED_AT;
 
 export default async function CountryFactbookTab({
   params,
