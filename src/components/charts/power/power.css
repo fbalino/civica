@@ -660,6 +660,11 @@
     transform: translateY(-50%);
   }
 
+  .ballots-flow i[data-edge],
+  .ballots-flow [data-edge] > i {
+    box-shadow: inset 0 0 0 var(--hair) var(--chart-edge);
+  }
+
   .ballots-districts {
     position: relative;
     display: flex;

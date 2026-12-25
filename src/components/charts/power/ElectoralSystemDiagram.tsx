@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { ChartFigure, type ChartTable, type FigureText } from "@/components/charts";
-import { CHART_PARTY, formatChartValue, round2 } from "@/lib/charts";
+import { CHART_PARTY, formatChartValue, needsEdge, round2 } from "@/lib/charts";
 import {
   DISTRICTS,
   highestAverages,
@@ -25,6 +25,8 @@ export interface ElectoralSystemDiagramProps extends Pick<FigureText, "id" | "he
 }
 
 const color = (party: Party) => CHART_PARTY[PARTIES.indexOf(party)];
+/** A pale party gets the edge of power.css. */
+const edged = (party: Party) => (needsEdge(color(party)) ? "" : undefined);
 const paint = (party: Party) => ({ "--chart-mark": color(party) }) as CSSProperties;
 /** The letter never starts a line of its own. */
 const named = (party: Party) => `Party\u00a0${party}`;
@@ -99,7 +101,7 @@ function ShareBar({ tally, words, at = 0, divided = false }: { tally: Tally; wor
   return (
     <div className="ballots-bar" style={{ "--at": at } as CSSProperties}>
       {PARTIES.filter((party) => tally[party] > 0).map((party) => (
-        <div key={party} className="ballots-bar__part" data-mark={party} style={{ ...paint(party), flexGrow: tally[party] }}>
+        <div key={party} className="ballots-bar__part" data-mark={party} data-edge={edged(party)} style={{ ...paint(party), flexGrow: tally[party] }}>
           {divided ? Array.from({ length: tally[party] }, (_, i) => <i key={i} data-enter="grow" />) : <i data-enter="grow" />}
           <Ink party={party}>{words(party)}</Ink>
         </div>
@@ -124,7 +126,7 @@ function Column({ tally, winner }: { tally: Tally; winner?: Party }) {
   return (
     <div className="ballots-column">
       {STACK.filter((party) => tally[party] > 0).map((party) => (
-        <i key={party} data-mark={party} data-enter="fade" data-lost={party === winner ? undefined : ""} style={{ ...paint(party), flexGrow: tally[party] }} />
+        <i key={party} data-mark={party} data-edge={edged(party)} data-enter="fade" data-lost={party === winner ? undefined : ""} style={{ ...paint(party), flexGrow: tally[party] }} />
       ))}
     </div>
   );
@@ -181,7 +183,7 @@ function mixedStage(compensate: boolean): Stage {
         <div className="ballots-list">
           <div className="ballots-list__seats">
             {PARTIES.flatMap((party) => Array.from({ length: list[party] }, (_, i) => (
-              <i key={`${party}${i}`} data-mark={party} style={paint(party)}><Ink party={party}>{party}</Ink></i>
+              <i key={`${party}${i}`} data-mark={party} data-edge={edged(party)} style={paint(party)}><Ink party={party}>{party}</Ink></i>
             )))}
           </div>
           <span>{compensate ? "List seats, making up the difference" : "List seats, counted apart"}</span>
@@ -215,7 +217,7 @@ function listStage(): Stage {
             {divisors.map((divisor, i) => {
               const value = formatChartValue(VOTES[party] / divisor, { digits: 0 });
               return won(party, i + 1)
-                ? <i key={divisor} data-mark={party} style={paint(party)}><Ink party={party}>{value}</Ink></i>
+                ? <i key={divisor} data-mark={party} data-edge={edged(party)} style={paint(party)}><Ink party={party}>{value}</Ink></i>
                 : <i key={divisor} data-lost="">{value}</i>;
             })}
           </div>

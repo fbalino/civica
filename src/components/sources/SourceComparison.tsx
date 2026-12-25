@@ -58,9 +58,16 @@ export function SourceComparison({ panel, size, href, open, gapMark, source }: S
 /** The anchor of a fact's row, for figures that link to it. */
 export const comparisonId = (factKey: string) => `sources-${factKey.replaceAll("_", "-")}`;
 
+/** Every figure compared for that year is one producer's, so none of them confirms or contradicts another. */
+function fromOneProducer({ rows, comparison: { spread } }: FactSourcePanel): boolean {
+  const compared = rows.filter(({ role, year }) => (role === "shown" || role === "measurement") && year === spread.year);
+  return compared.every(({ independentEligible, producingFamily }) => independentEligible && producingFamily === compared[0]?.producingFamily);
+}
+const origin = (panel: FactSourcePanel) => (fromOneProducer(panel) ? ", one producer" : "");
+
 const SPREADS: Record<FactSourcePanel["comparison"]["spread"]["kind"], (panel: FactSourcePanel) => string> = {
-  apart: ({ comparison: { spread } }) => `${spread.amount} apart`,
-  same: ({ comparison: { spread } }) => `The same in ${spread.year}`,
+  apart: (panel) => `${panel.comparison.spread.amount} apart${origin(panel)}`,
+  same: (panel) => `The same in ${panel.comparison.spread.year}${origin(panel)}`,
   years: () => "Different years",
   basis: () => "Different measures",
   words: () => "In words",

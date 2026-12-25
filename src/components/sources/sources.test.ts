@@ -93,6 +93,11 @@ test("the three sizes say the same gap, each marked as Civica's", () => {
   assert.doesNotMatch(marked, /Civica calculation/);
 });
 
+test("a row says when both figures are one producer's", () => {
+  assert.match(words(h(SourceComparison, { panel: SAMPLES.same.panel, size: "row" })), /The same in 2024, one producer/);
+  assert.doesNotMatch(words(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "row" })), /apart, one producer/);
+});
+
 test("a figure carries every record as a table", () => {
   const rows = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" })).querySelectorAll("table tbody tr");
   assert.equal(rows.length, SAMPLES.differ.panel.rows.length);

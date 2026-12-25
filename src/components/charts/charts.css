@@ -220,6 +220,11 @@
     box-shadow: inset 0 0 0 var(--hair) var(--chart-edge);
   }
 
+  .chart-key[data-shape="line"][data-edge] {
+    background: var(--chart-edge);
+    box-shadow: none;
+  }
+
   .chart-key[data-shape="line"] {
     width: var(--chart-key-long);
     height: var(--chart-key-thin);

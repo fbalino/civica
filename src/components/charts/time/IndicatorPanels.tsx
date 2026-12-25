@@ -25,6 +25,7 @@ import {
   LAYOUT_WIDTH,
   linearScale,
   joinWords,
+  needsEdge,
   layoutsAttribute,
   linePath,
   publisherColor,
@@ -363,7 +364,7 @@ function Names({ panel, series, centres }: { panel: IndicatorPanel; series: read
           const last = observed[observed.length - 1];
           return (
             <li key={country.key} style={{ "--time-y": `${centres.get(country.key)}px` } as CSSProperties}>
-              <span className="chart-key" data-shape="line" style={{ "--chart-mark": color } as CSSProperties} aria-hidden="true" />
+              <span className="chart-key" data-shape="line" data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color } as CSSProperties} aria-hidden="true" />
               <span className="time-names__name">{country.label}</span>
               <span className="time-names__value">{printed(last, panel.format)}</span>
               <span className="time-names__year">{last.year}</span>

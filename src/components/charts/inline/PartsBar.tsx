@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { ChartArrival, PlotBar } from "@/components/charts";
-import { CHART_CATEGORICAL, CHART_CONTEXT } from "@/lib/charts";
+import { CHART_CATEGORICAL, CHART_CONTEXT, needsEdge } from "@/lib/charts";
 import type { ItemAttributes } from "./item";
 
 export interface InlinePart {
@@ -49,7 +49,7 @@ export function PartsBar({ parts, whole, rest = null, item: listItem }: PartsBar
       <ul {...listItem}>
         {parts.map(({ name, text, item }, i) => (
           <li key={name} {...item}>
-            <span className="chart-key" style={{ "--chart-mark": colors[i] } as CSSProperties} aria-hidden="true" />
+            <span className="chart-key" data-edge={needsEdge(colors[i]) ? "" : undefined} style={{ "--chart-mark": colors[i] } as CSSProperties} aria-hidden="true" />
             <span>{name}</span>
             <b>{text}</b>
           </li>
