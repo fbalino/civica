@@ -48,6 +48,7 @@
 
   .conditions-country-card {
     display: grid;
+    align-content: start;
     gap: var(--space-3);
     padding: var(--space-4);
     background: var(--color-surface-primary);
@@ -70,8 +71,7 @@
     color: var(--color-text-primary);
   }
 
-  .conditions-country-score {
-    margin: 0;
+  .conditions-country-figure {
     font-family: var(--font-heading);
     font-size: var(--text-28);
     font-weight: var(--font-weight-regular);

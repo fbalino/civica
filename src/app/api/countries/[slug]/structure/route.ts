@@ -5,6 +5,7 @@ import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import { parsePathContract } from "@/lib/api/request-contract";
 import { apiProblem, withSafeJsonErrors } from "@/lib/api/problem-response";
+import { publicChamberComposition } from "@/lib/legislatures/chamber-view";
 import {
   isUnlistedRosterOffice,
   publishedTermStartDate,
@@ -31,7 +32,7 @@ export async function GET(
       bodies,
       offices: allOffices,
       currentTerms,
-      parties,
+      compositions,
     } = await getGovernmentHierarchy(jurisdiction.id);
     // DAT-037: a roster title the latest CIA page no longer lists, with no
     // current holder, is historical rather than a vacant current office.
@@ -52,6 +53,10 @@ export async function GET(
         totalSeats: b.totalSeats,
         hierarchyLevel: b.hierarchyLevel,
         parentBodyId: b.parentBodyId ?? null,
+        partyComposition:
+          b.branch === "legislative"
+            ? publicChamberComposition(compositions.get(b.id)).partyComposition
+            : null,
       })),
       offices: offices.map((o) => ({
         id: o.id,
@@ -80,13 +85,15 @@ export async function GET(
           wikidataQid: t.person.wikidataQid,
         },
       })),
-      parties: parties.map((p) => ({
-        bodyId: p.bodyId,
-        partyName: p.partyName,
-        partyColor: p.partyColor,
-        seatCount: p.seatCount,
-        isRulingCoalition: p.isRulingCoalition,
-      })),
+      parties: bodies.flatMap((b) =>
+        publicChamberComposition(compositions.get(b.id)).parties.map((p) => ({
+          bodyId: b.id,
+          partyName: p.name,
+          partyColor: p.color,
+          seatCount: p.seats,
+          isRulingCoalition: p.isRulingCoalition,
+        })),
+      ),
     });
   });
 }

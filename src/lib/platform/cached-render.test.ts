@@ -87,7 +87,6 @@ const CACHED_PAGE_DEPENDENCIES = [
   "src/components/factbook/FactbookBills.tsx",
   "src/components/factbook/FactbookLeaders.tsx",
   "src/components/factbook/FactbookLegislature.tsx",
-  "src/components/factbook/FactbookOrganizations.tsx",
   "src/components/home/HomeGrid.tsx",
   "src/components/scores/ScoresAndRankings.tsx",
   "src/lib/factbook/cabinet-roster-provenance.ts",

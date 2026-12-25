@@ -44,6 +44,7 @@ tokens:
     seat_unattributed: var(--color-seat-unattributed)
     seat_unattributed_ring: var(--color-seat-unattributed-ring)
     seat_unattributed_stroke: var(--stroke-seat-unattributed)
+    party_unassigned: var(--party-unassigned-1) through var(--party-unassigned-5)
 ---
 
 # Civica Design System

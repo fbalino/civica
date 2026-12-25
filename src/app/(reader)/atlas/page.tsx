@@ -14,12 +14,12 @@ export async function generateMetadata() {
   return {
     title: "World Atlas — Interactive Government Map",
     description:
-      "An interactive map of map-eligible sovereign-state entries. Pan, zoom, and open a profile with source-linked governance data.",
+      "An interactive map of the world's sovereign states. Pan, zoom, and open a profile with source-linked governance data.",
     alternates: { canonical: "https://civicaatlas.org/atlas" },
     openGraph: withOg({
       title: "World Atlas — Interactive Government Map · Civica Atlas",
       description:
-        "An interactive map of map-eligible sovereign-state entries. Open any mapped profile for governance data and sources.",
+        "An interactive map of the world's sovereign states. Open any profile for governance data and sources.",
       url: "https://civicaatlas.org/atlas",
     }),
   };

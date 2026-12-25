@@ -214,7 +214,7 @@ export default async function MethodologyPage() {
           ))}
         </div>
 
-        <div className="editorial-table-scroll">
+        <div className="editorial-table-scroll" id="dimension-weights-table">
           <table>
           <thead>
             <tr>
@@ -250,9 +250,9 @@ export default async function MethodologyPage() {
           ]}
           missingData="Only adopted historical Beta components appear. A candidate or unavailable component is not silently assigned a zero weight."
           dataAccess={{
-            kind: "download",
-            href: "/api/v1/index/methodology",
-            label: "Download the methodology weights as JSON",
+            kind: "on_page",
+            href: "#dimension-weights-table",
+            label: "Read every weight in the dimension table above",
           }}
         />
 

@@ -1,5 +1,5 @@
-import type { LegislatureChamber } from "@/lib/factbook/legislature";
-import type { ChamberCoalition } from "@/lib/db/queries-legislature";
+import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
+import { seatShareBase } from "@/lib/legislatures/composition";
 import {
   absoluteMajorityThreshold,
   holdsAbsoluteMajority,
@@ -10,10 +10,10 @@ import {
  *
  * Two source-backed blocks, each rendered only when its data exists:
  *
- *  1. A government / opposition balance bar — ONLY when the chamber has
- *     `is_ruling_coalition` flags (≈9 bodies today). It splits the chamber
- *     into governing-coalition seats vs the remainder and states whether the
- *     coalition holds a working majority. Skipped (not faked) otherwise.
+ *  1. A governing-parties bar, ONLY when the chamber has recorded governing
+ *     parties (9 chambers today). It sets their seats against the rest and
+ *     states whether they hold a majority. The rest is never called
+ *     opposition, because no source records that. Skipped otherwise.
  *
  *  2. A "concentration" read — the largest party's share and the combined
  *     share of the top two parties. These are pure arithmetic over the seat
@@ -25,18 +25,20 @@ import {
 
 interface ChamberCompositionProps {
   chamber: LegislatureChamber;
-  coalition: ChamberCoalition | null;
 }
 
 function fmtPct(n: number): string {
   return `${n.toFixed(1)}%`;
 }
 
-export function ChamberComposition({
-  chamber,
-  coalition,
-}: ChamberCompositionProps) {
-  const total = chamber.total;
+export function ChamberComposition({ chamber }: ChamberCompositionProps) {
+  // The chamber's recorded size sets the majority line; shares are measured
+  // against the seats actually reported when overhang seats exceed it.
+  const majorityBase = chamber.total;
+  const total = seatShareBase(
+    chamber.total,
+    chamber.parties.reduce((sum, p) => sum + p.seats, 0),
+  );
   if (total <= 0 || chamber.parties.length === 0) return null;
 
   const sorted = [...chamber.parties].sort((a, b) => b.seats - a.seats);
@@ -47,18 +49,21 @@ export function ChamberComposition({
     ((largest.seats + (second?.seats ?? 0)) / total) * 100;
   // Shared absolute-majority helper (src/lib/legislatures/majority.ts), also
   // used by the canonical hemicycle, so one chamber shows one majority number.
-  const majorityLine = absoluteMajorityThreshold(total);
+  const majorityLine = absoluteMajorityThreshold(majorityBase);
 
-  // Coalition block is only meaningful when seats are flagged AND don't exceed
-  // the chamber total (guards against an aggregation artefact).
+  const governing = chamber.parties.filter((p) =>
+    chamber.governingPartyIds.includes(p.id),
+  );
   const coalitionSeats =
-    coalition && coalition.coalitionSeats > 0 && coalition.coalitionSeats <= total
-      ? coalition.coalitionSeats
+    governing.length > 0
+      ? governing.reduce((sum, p) => sum + p.seats, 0)
       : null;
   const coalitionShare =
     coalitionSeats != null ? (coalitionSeats / total) * 100 : null;
   const hasMajority =
-    coalitionSeats != null ? holdsAbsoluteMajority(coalitionSeats, total) : null;
+    coalitionSeats != null
+      ? holdsAbsoluteMajority(coalitionSeats, majorityBase)
+      : null;
 
   return (
     <div className="chamber-comp">
@@ -66,7 +71,7 @@ export function ChamberComposition({
         <div className="chamber-comp-balance">
           <div className="chamber-comp-balance-head">
             <span className="chamber-comp-balance-label">
-              Government / opposition
+              Recorded governing parties
             </span>
             <span
               className={`chamber-comp-majority${
@@ -79,7 +84,7 @@ export function ChamberComposition({
           <div
             className="chamber-comp-bar"
             role="img"
-            aria-label={`Governing coalition holds ${coalitionSeats} of ${total} seats (${fmtPct(
+            aria-label={`Recorded governing parties hold ${coalitionSeats} of ${total} seats (${fmtPct(
               coalitionShare
             )}).${majorityLine != null ? ` Majority line at ${majorityLine}.` : ""}`}
           >
@@ -97,18 +102,18 @@ export function ChamberComposition({
           </div>
           <div className="chamber-comp-balance-legend">
             <span className="chamber-comp-leg chamber-comp-leg--gov">
-              Governing coalition
+              In government
               <strong>
                 {coalitionSeats} · {fmtPct(coalitionShare)}
               </strong>
-              {coalition && coalition.coalitionPartyCount > 1 && (
+              {governing.length > 1 && (
                 <span className="chamber-comp-leg-sub">
-                  {coalition.coalitionPartyCount} parties
+                  {governing.length} parties
                 </span>
               )}
             </span>
             <span className="chamber-comp-leg chamber-comp-leg--opp">
-              Opposition / cross-bench
+              Government status not recorded
               <strong>
                 {total - coalitionSeats} · {fmtPct(100 - coalitionShare)}
               </strong>
@@ -137,7 +142,7 @@ export function ChamberComposition({
         <div className="chamber-comp-conc-cell">
           <span className="chamber-comp-conc-key">Majority line</span>
           <span className="chamber-comp-conc-val">{majorityLine ?? "—"}</span>
-          <span className="chamber-comp-conc-sub">of {total} seats</span>
+          <span className="chamber-comp-conc-sub">of {majorityBase} seats</span>
         </div>
       </div>
     </div>

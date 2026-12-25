@@ -8,6 +8,7 @@
  * `/api/facts/:jurisdictionId/:factKey/panel`. This module owns all panel
  * formatting so the page bundle carries none of it.
  */
+import { statedPublisherVintage } from "./publisher-vintage";
 import { reconciliation } from "@/lib/content/site-state";
 import { growthMethodologyLabel } from "@/lib/data/growth-methodology";
 import { parseDataValueStatus } from "@/lib/data/value-state";
@@ -201,7 +202,7 @@ export function buildFactSourcePanel(
         valueStatus: parseDataValueStatus(row.valueStatus),
         valueStatusReason: row.valueStatusReason ?? null,
         asOfText: formatAsOf(row),
-        vintageLabel: row.upstreamVintageLabel,
+        vintageLabel: statedPublisherVintage(row.upstreamVintageLabel),
         growthBasisLabel: row.growthMethodology
           ? growthMethodologyLabel(row.growthMethodology)
           : null,

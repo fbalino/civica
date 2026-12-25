@@ -1,20 +1,15 @@
 import Link from "next/link";
-import {
-  getCountryOrganizationsData,
-  type CountryOrganizationsData,
-  type OrgMembershipDetail,
+import type {
+  CountryOrganizationsData,
+  OrgMembershipDetail,
 } from "@/lib/db/queries-organizations";
 import { SourceDot } from "@/components/SourceDot";
 import { Banner } from "@/components/editorial/Banner";
-import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 
 interface FactbookOrganizationsProps {
-  jurisdictionId: string;
   countryName: string;
-  /** Wikidata source last_sync_at (ISO) for the section's SourceDot. */
-  retrievedAt?: string | null;
-  /** A route-level prefetch preserves an outage separately from no memberships. */
-  initialData?: CountryOrganizationsData | null;
+  /** Null when the read failed, which is not the same as no memberships. */
+  data: CountryOrganizationsData | null;
 }
 
 const ORG_TYPE_LABELS: Record<string, string> = {
@@ -98,13 +93,11 @@ function membershipYear(joinDate: string | null): number | null {
   return d.getUTCFullYear();
 }
 
-export async function FactbookOrganizations({
-  jurisdictionId,
+export function FactbookOrganizations({
   countryName,
-  initialData,
+  data,
 }: FactbookOrganizationsProps) {
-  let data: CountryOrganizationsData;
-  if (initialData === null) {
+  if (data === null) {
     return (
       <Banner variant="warn">
         International-organization memberships are temporarily unavailable.
@@ -112,23 +105,6 @@ export async function FactbookOrganizations({
         no organizations.
       </Banner>
     );
-  }
-  if (initialData !== undefined) {
-    data = initialData;
-  } else {
-    try {
-      data = await getCountryOrganizationsData(jurisdictionId);
-    } catch (error) {
-      // A failed read aborts the cached render (PLT-033).
-      rethrowDatabaseFailure(error);
-      return (
-        <Banner variant="warn">
-          International-organization memberships are temporarily unavailable.
-          Civica is not treating this as evidence that {countryName} belongs
-          to no organizations.
-        </Banner>
-      );
-    }
   }
   const { memberships, hostsOrgs } = data;
 
@@ -312,10 +288,15 @@ export async function FactbookOrganizations({
       <div className="org-section-source">
         <SourceDot
           source="civica_organization_roster_v1"
-          retrievedAt={memberships[0]?.sourceRetrievedAt ?? null}
+          retrievedAt={
+            memberships.find((m) => m.sourceId)?.sourceRetrievedAt ?? null
+          }
         />
         <span>
-          Only source-backed relationships are shown. Some organization rosters
+          Only source-backed relationships are shown.{" "}
+          {memberships.some((m) => m.sourceId === null) &&
+            "UN membership is read from the United Nations list of member states. "}
+          Some organization rosters
           are intentionally partial; absence is not evidence of non-membership.
         </span>
       </div>

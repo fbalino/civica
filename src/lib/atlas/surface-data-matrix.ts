@@ -228,8 +228,8 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
         file: "src/lib/db/queries-parties.ts",
       },
       {
-        symbol: "partyCoverage",
-        file: "src/lib/parties/browser-model.ts",
+        symbol: "getAllChamberCompositions",
+        file: "src/lib/db/queries-chamber-composition.ts",
       },
     ],
     storage: [
@@ -821,7 +821,7 @@ const factbookRows: AtlasSurfaceMatrixRow[] = factbookSections.map(
         "CIA Factbook frozen retrieval 2026-01-23 plus resolver source panels for mapped canonical values.",
       ],
       coverage: [
-        "Every documented Factbook module remains visible. jsonbToFields selects rendered rows, while missing or structurally empty source content renders a named coverage state.",
+        "Every documented Factbook module remains visible. factbookSectionFields selects and orders rendered rows, while missing or structurally empty source content renders a named coverage state.",
       ],
       states: serverStates({
         empty:
@@ -1071,7 +1071,8 @@ const civicaModules: Array<{
       "coalition",
       "next election",
     ],
-    source: "IPU Parline section source strip and last_sync_at.",
+    source:
+      "Each chamber's recorded composition run (IPU Parline or Wikidata) with its own retrieval date.",
     relation: "excluded_restricted_source",
     reason: "IPU-derived rows are excluded from public bulk export.",
   },
@@ -1114,7 +1115,7 @@ const civicaModules: Array<{
     },
     storage: ["organizations", "organization_memberships"],
     fields: ["organization", "type", "join date", "role"],
-    source: "Wikidata section source strip and last_sync_at.",
+    source: "Per-membership publisher link and check date from the checked organization rosters.",
     relation: "excluded_surface_only",
     reason: "The current export excludes organizations and memberships.",
   },

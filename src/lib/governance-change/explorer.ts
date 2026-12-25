@@ -43,6 +43,7 @@ export interface GovernanceChangeRow {
   publisherAlignedDelta: number;
   sensitivityMin: number;
   sensitivityMax: number;
+  /** Start/end year pairs with both observations, including this one. */
   sensitivityWindowCount: number;
   directionStable: boolean;
 }
@@ -85,7 +86,7 @@ export function buildGovernanceChangeResult(input: {
     if (startValue === undefined || endValue === undefined) continue;
     const rawDelta = endValue - startValue;
     const publisherAlignedDelta = orient(rawDelta);
-    const sensitivity = new Set<number>();
+    const sensitivityValues: number[] = [];
     for (const startYear of [
       input.startYear - 1,
       input.startYear,
@@ -105,10 +106,9 @@ export function buildGovernanceChangeResult(input: {
         ) {
           continue;
         }
-        sensitivity.add(orient(alternativeEnd - alternativeStart));
+        sensitivityValues.push(orient(alternativeEnd - alternativeStart));
       }
     }
-    const sensitivityValues = [...sensitivity];
     const directions = sensitivityValues.map(direction);
     rows.push({
       jurisdictionName: country.name,

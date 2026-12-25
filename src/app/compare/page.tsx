@@ -280,6 +280,7 @@ function ComparisonSections({
       slug: jurisdiction.slug,
       name: jurisdiction.name,
       iso2: jurisdiction.iso2,
+      iso3: jurisdiction.iso3,
     },
     seriesColor: SERIES_VARS[index] ?? SERIES_VARS[0],
     index,

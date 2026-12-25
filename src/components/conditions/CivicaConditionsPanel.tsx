@@ -9,6 +9,7 @@ import {
   type ConditionsPublicCalculation,
   type ConditionsReleaseSlice,
 } from "@/lib/conditions/public-release";
+import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 
 const DIMENSION_LABEL: Record<string, string> = {
@@ -32,7 +33,7 @@ function formatNumber(value: number | null, maximumFractionDigits = 2) {
 }
 
 /**
- * The card's headline line. A 0 to 100 position is a Civica calculation from
+ * The line under the publisher figures. A 0 to 100 position is a Civica calculation from
  * the publisher's figure, so it always carries the ValueOriginNote marker and
  * its formula (publisher-attribution/v1, CLM-020). The comparison view passes
  * `showCivicaPosition={false}` and shows only the publisher components.
@@ -45,14 +46,18 @@ function CalculationPosition({
   showCivicaPosition: boolean;
 }) {
   if (calculation.dimension === "economic_stability") {
-    return <p className="conditions-country-score">No composite published</p>;
+    return (
+      <p className="conditions-country-meta">
+        Shown separately; Civica does not combine them.
+      </p>
+    );
   }
   if (calculation.normalizedScore === null) {
-    return <p className="conditions-country-score">Not scored</p>;
+    return <p className="conditions-country-meta">No 0 to 100 position</p>;
   }
   if (!showCivicaPosition) return null;
   return (
-    <p className="conditions-country-score">
+    <p className="conditions-country-meta">
       {formatNumber(calculation.normalizedScore, 1)} / 100
       <ValueOriginNote
         origin={
@@ -86,6 +91,40 @@ function CountryConditionCard({
               : "Component unavailable"}
         </Chip>
       </div>
+      <ul className="conditions-country-components">
+        {calculation.components.map((component) => {
+          const value =
+            component.nativeValue === null
+              ? null
+              : conditionsFigure(component.nativeValue, component.nativeUnit);
+          return (
+            <li key={component.componentId}>
+              <strong>{COMPONENT_LABEL[component.componentId] ?? component.componentId}</strong>
+              <DataValueState
+                status={parseDataValueStatus(component.valueStatus)}
+                reason={component.valueStatusReason}
+              >
+                {value === null ? (
+                  "Not available"
+                ) : (
+                  <span>
+                    <span className="conditions-country-figure">
+                      {value.figure}
+                    </span>
+                    {value.qualifier ? ` ${value.qualifier}` : ""}
+                  </span>
+                )}
+              </DataValueState>
+              <span>
+                {component.referenceYear === null
+                  ? ""
+                  : `${component.referenceYear} · `}
+                {component.sourceName ?? component.sourceId}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
       <CalculationPosition
         calculation={calculation}
         showCivicaPosition={showCivicaPosition}
@@ -96,26 +135,6 @@ function CountryConditionCard({
           : `Reference year ${calculation.referenceYear}`}
         {source ? ` · ${source}` : ""}
       </p>
-      <ul className="conditions-country-components">
-        {calculation.components.map((component) => {
-          const value = formatNumber(component.nativeValue);
-          return (
-            <li key={component.componentId}>
-              <strong>{COMPONENT_LABEL[component.componentId] ?? component.componentId}</strong>
-              <DataValueState
-                status={parseDataValueStatus(component.valueStatus)}
-                reason={component.valueStatusReason}
-              >
-                {value === null ? "Not available" : `${value} ${component.nativeUnit}`}
-              </DataValueState>
-              <span>
-                {component.referenceYear === null ? "" : ` · ${component.referenceYear}`}
-                {` · ${component.sourceName ?? component.sourceId}`}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
     </article>
   );
 }

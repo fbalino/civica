@@ -5,6 +5,7 @@ import {
 import { getAllSources } from "@/lib/db/queries-sources";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
+import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import { DataValueState } from "@/components/DataValueState";
 import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
@@ -255,7 +256,7 @@ export async function CountryTrendSection({
                   {catalog ? <small>{catalog.expectedCadence}</small> : null}
                 </td>
                 <td>
-                  {lineage?.upstreamRelease ?? "Release not recorded"}
+                  {readerReleaseLabel(lineage?.upstreamRelease)}
                   {lineage ? (
                     <small>
                       {lineage.methodVersion} · {lineage.temporalCoverage}

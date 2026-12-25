@@ -1,5 +1,7 @@
 import { SourceDot } from "@/components/SourceDot";
 import { GovernmentTaxonomyBlock } from "@/components/GovernmentTaxonomyBlock";
+import { formatGdp } from "@/lib/data/format-gdp";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { formatGovernmentType } from "@/lib/text/clean";
 import type { getGovernmentStructure } from "@/lib/db/queries-government";
 import type { GovernmentClassification } from "@/lib/government-taxonomy";
@@ -71,6 +73,10 @@ interface Row {
   label: string;
   values: (string | null)[];
   source?: string;
+  /** Civica's retrieval date for `source`, when one is recorded. */
+  sourceRetrievedAt?: string;
+  /** Replaces "No source record" when the value is Civica's own label. */
+  sourceNote?: string;
   /**
    * Phase F.4 — when set, we look up `facts[factKey]` per country and
    * render a `<FactValueDot>` for any column where the resolver
@@ -115,6 +121,8 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
     {
       label: "Continent",
       values: countries.map((c) => c.jurisdiction.continent),
+      // Civica folds the CIA's eleven regions into continents.
+      sourceNote: "Civica grouping",
     },
     {
       label: "Population",
@@ -122,8 +130,10 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
       factKey: "population_total",
     },
     {
-      label: "GDP",
-      values: resolved.map((r) => (r.gdpN != null ? `$${r.gdpN.toFixed(1)}B` : null)),
+      label: "GDP (PPP)",
+      values: resolved.map((r) =>
+        formatGdp(r.gdpN != null ? r.gdpN * 1_000_000_000 : null),
+      ),
       factKey: "gdp_ppp_usd_billions",
     },
     {
@@ -150,6 +160,8 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
           c.jurisdiction.governmentTypeDetail ?? c.jurisdiction.governmentType
         )
       ),
+      source: "cia_factbook",
+      sourceRetrievedAt: CIA_FACTBOOK_RETRIEVED_AT,
     },
     {
       label: "Head of State",
@@ -258,11 +270,14 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
                     />
                   ) : null}
                   {val && row.source && !hasCanonical && (
-                    <SourceDot source={row.source} retrievedAt={null} />
+                    <SourceDot
+                      source={row.source}
+                      retrievedAt={row.sourceRetrievedAt ?? null}
+                    />
                   )}
                   {hasSourceGap ? (
                     <span className="compare-overview-provenance-gap">
-                      No source record
+                      {row.sourceNote ?? "No source record"}
                     </span>
                   ) : null}
                 </div>

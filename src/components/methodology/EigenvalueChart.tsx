@@ -391,7 +391,7 @@ export function EigenvalueChart({
         sources={[
           {
             label: "Archived PCA output",
-            href: "/civica-index/methodology/pca-appendix#kaiser",
+            href: "/civica-index/methodology/pca-appendix#eigenvalues",
             retrievedAt: null,
             upstreamVintage: "analysis/phase-5-3/eigenvalues.csv",
           },

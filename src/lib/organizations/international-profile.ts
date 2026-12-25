@@ -1,13 +1,6 @@
-import {
-  getCoMembers,
-  getMembershipsForCountry,
-  ORGANIZATIONS,
-} from "@/lib/data/international-organizations";
 import jurisdictionDirectory from "@/lib/jurisdictions/directory.generated.json";
-import {
-  ORGANIZATION_MEMBERSHIP_RELEASE_VERSION,
-  releaseOrganizationMembership,
-} from "./membership-release";
+import { ORGANIZATION_MEMBERSHIP_RELEASE_VERSION } from "./membership-release";
+import { coMembers, countryMemberships } from "./roster";
 
 // The checked reference catalog names every country, by slug and by the
 // lower-case ISO alpha-3 code the membership release uses.
@@ -20,15 +13,13 @@ const directoryById = new Map(
   ),
 );
 
-const orgById = new Map(ORGANIZATIONS.map((org) => [org.id, org]));
-
 /** Countries listed as sharing the most organizations with this one. */
 const CO_MEMBER_LIMIT = 12;
 
 /**
- * One country's released organization memberships and the countries it shares
- * most organizations with, by jurisdiction slug or 3-letter code. Null for an
- * unknown country.
+ * One country's organization memberships, from the checked rosters, and the
+ * countries it shares most organizations with, by jurisdiction slug or
+ * 3-letter code. Null for an unknown country.
  */
 export function getInternationalProfile(slugOrCode: string) {
   const jurisdiction =
@@ -37,39 +28,32 @@ export function getInternationalProfile(slugOrCode: string) {
   if (!jurisdiction) return null;
   const countryId = jurisdiction.iso3?.toLowerCase() ?? slugOrCode;
 
-  const memberships = getMembershipsForCountry(countryId)
-    .flatMap((membership) => {
-      const org = orgById.get(membership.orgId);
-      if (!org) return [];
-      const released = releaseOrganizationMembership(membership);
-      return [
-        {
-          orgId: org.id,
-          orgSlug: org.slug,
-          orgName: org.name,
-          orgFullName: org.fullName,
-          type: org.type,
-          joinYear: released.joinYear,
-          role: membership.role ?? null,
-          // ATL-012 — status/endYear distinguish current from historical
-          // (withdrawn) memberships; omitted status means current.
-          status: released.status,
-          endYear: released.endYear,
-          provenance: {
-            sourceId: released.sourceId,
-            sourceLabel: released.source.label,
-            sourceUrl: released.source.url,
-            retrievedAt: released.retrievedAt,
-            upstreamVintage: released.upstreamVintage,
-            license: released.source.license,
-            coverage: released.source.coverage,
-          },
-        },
-      ];
-    })
+  const memberships = countryMemberships(countryId)
+    .map(({ organization: org, member, coverage, source }) => ({
+      orgId: org.id,
+      orgSlug: org.slug,
+      orgName: org.name,
+      orgFullName: org.fullName,
+      type: org.type,
+      joinYear: member.joinYear,
+      role: member.role,
+      // ATL-012: status/endYear distinguish current from historical
+      // (withdrawn) memberships.
+      status: member.status,
+      endYear: member.endYear,
+      provenance: {
+        sourceId: source.release?.sourceId ?? null,
+        sourceLabel: source.label,
+        sourceUrl: source.url,
+        retrievedAt: source.retrievedAt,
+        upstreamVintage: source.vintage,
+        license: source.license,
+        coverage,
+      },
+    }))
     .sort((a, b) => (a.joinYear ?? 0) - (b.joinYear ?? 0));
 
-  const coMembers = getCoMembers(countryId)
+  const sharing = coMembers(countryId)
     .slice(0, CO_MEMBER_LIMIT)
     .flatMap(({ countryId: id, sharedCount }) => {
       const member = directoryById.get(id);
@@ -83,6 +67,6 @@ export function getInternationalProfile(slugOrCode: string) {
     countryId,
     release: ORGANIZATION_MEMBERSHIP_RELEASE_VERSION,
     memberships,
-    coMembers,
+    coMembers: sharing,
   };
 }

@@ -1,4 +1,10 @@
-import type { BrowserParty } from "@/lib/db/queries-parties";
+import type {
+  BrowserParty,
+  PartyBrowserData,
+  PartyBrowserFacets,
+  WithheldChamber,
+} from "@/lib/db/queries-parties";
+import type { RecordedCoalitionStatus } from "@/lib/legislatures/composition";
 
 /**
  * The /parties page model. Every party row repeats its country, its chamber,
@@ -14,9 +20,9 @@ export interface PartyBrowserModel {
     name: string;
     color: string | null;
     seats: number;
-    /** Share of the chamber's party seats, 0–1, to six decimals. */
+    /** Share of the chamber's recorded size, 0–1, to six decimals. */
     share: number | null;
-    ruling: boolean;
+    coalition: RecordedCoalitionStatus;
     chamber: number;
     position: {
       economicLR: number;
@@ -25,6 +31,12 @@ export interface PartyBrowserModel {
       source: number;
     } | null;
   }>;
+  /** Counts over exactly the listed rows. */
+  facets: Omit<PartyBrowserFacets, "countries" | "regions">;
+  /** Chambers left out of the rows and of every count, with the reason. */
+  withheldChambers: Array<
+    Omit<WithheldChamber, "country"> & { country: string }
+  >;
 }
 
 /** One party as the browser table and compass show it. */
@@ -35,7 +47,7 @@ export type BrowserPartyRow = Pick<
   | "color"
   | "seatCount"
   | "seatShare"
-  | "isRulingCoalition"
+  | "coalitionStatus"
   | "country"
   | "chamber"
   | "seatsSource"
@@ -61,9 +73,11 @@ function indexTable<T>() {
   };
 }
 
-export function buildPartyBrowserModel(
-  parties: readonly BrowserParty[],
-): PartyBrowserModel {
+export function buildPartyBrowserModel({
+  parties,
+  withheldChambers,
+  facets,
+}: PartyBrowserData): PartyBrowserModel {
   const countries = indexTable<PartyBrowserModel["countries"][number]>();
   const chambers = indexTable<PartyBrowserModel["chambers"][number]>();
   const sources = indexTable<PartyBrowserModel["sources"][number]>();
@@ -75,7 +89,7 @@ export function buildPartyBrowserModel(
       seats: party.seatCount,
       share:
         party.seatShare === null ? null : Number(party.seatShare.toFixed(6)),
-      ruling: party.isRulingCoalition,
+      coalition: party.coalitionStatus,
       chamber: chambers.index({
         name: party.chamber,
         country: countries.index(party.country),
@@ -95,6 +109,19 @@ export function buildPartyBrowserModel(
     countries: countries.values,
     chambers: chambers.values,
     sources: sources.values,
+    facets: {
+      chambers: facets.chambers,
+      totalParties: facets.totalParties,
+      partiesWithPosition: facets.partiesWithPosition,
+      distinctPartiesWithPosition: facets.distinctPartiesWithPosition,
+      totalSeats: facets.totalSeats,
+      seatsWithPosition: facets.seatsWithPosition,
+      chambersWithGovernment: facets.chambersWithGovernment,
+    },
+    withheldChambers: withheldChambers.map((chamber) => ({
+      ...chamber,
+      country: chamber.country.name,
+    })),
   };
 }
 
@@ -108,7 +135,7 @@ export function browserPartyRows(model: PartyBrowserModel): BrowserPartyRow[] {
       color: party.color,
       seatCount: party.seats,
       seatShare: party.share,
-      isRulingCoalition: party.ruling,
+      coalitionStatus: party.coalition,
       country: model.countries[chamber.country],
       chamber: chamber.name,
       seatsSource:
@@ -121,26 +148,4 @@ export function browserPartyRows(model: PartyBrowserModel): BrowserPartyRow[] {
       },
     };
   });
-}
-
-export interface PartyCoverage {
-  totalParties: number;
-  partiesWithPosition: number;
-  totalSeats: number;
-  seatsWithPosition: number;
-}
-
-/** Coverage of the listed rows, so the caption and the table always agree. */
-export function partyCoverage(
-  rows: readonly Pick<BrowserPartyRow, "seatCount" | "position">[],
-): PartyCoverage {
-  const seats = (counted: typeof rows) =>
-    counted.reduce((total, row) => total + row.seatCount, 0);
-  const positioned = rows.filter((row) => row.position !== null);
-  return {
-    totalParties: rows.length,
-    partiesWithPosition: positioned.length,
-    totalSeats: seats(rows),
-    seatsWithPosition: seats(positioned),
-  };
 }

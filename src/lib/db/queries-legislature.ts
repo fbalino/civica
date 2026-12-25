@@ -1,46 +1,23 @@
-import { sql } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { partyCompositionRuns } from "@/lib/db/schema";
 import { isEligibleElectionField } from "@/lib/elections/corpus-audit-runtime";
 import { getCountryElections } from "@/lib/db/queries-elections";
-import { getLegislatureRecords } from "@/lib/db/queries-government";
+import { getLegislativeBodies } from "@/lib/db/queries-government-bodies";
 import {
   latestLegislativeElection,
-  nextLegislativeElection,
+  legislativeElectionsAfterAudit,
 } from "@/lib/elections/calendar";
-import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
+import {
+  calendarDate,
+  splitByElectionDate,
+} from "@/lib/elections/date-status";
 
 /**
- * Section-scoped queries for the deepened Civica Data → Legislature section.
+ * Election context for the Civica Data → Legislature section.
  *
- * These read ONLY columns that actually carry data today:
- *
- *   - `legislature_parties.is_ruling_coalition` — set for a small set of
- *     bodies (≈9). Drives the optional government/opposition balance bar.
- *     Absent for most countries → the bar is skipped, never faked.
- *   - `elections.electoral_system` / `turnout_percent` / `election_date` —
- *     present for ~13 countries with an ingested legislative election. Drive
- *     the key-facts strip. Absent → those cells are simply omitted.
- *
- * No fabricated values: every field is nullable and the UI degrades to a
- * clean empty state when the underlying row is missing.
+ * Reads only columns that carry data today: `elections.electoral_system`,
+ * `turnout_percent`, and `election_date`, present for the countries with an
+ * ingested legislative election. Absent → the UI omits those cells. Party
+ * seats and governing parties come from `getLegislatureForJurisdiction`.
  */
-
-/** Per-body coalition signal, keyed by the government_bodies UUID. */
-export interface ChamberCoalition {
-  bodyId: string;
-  /** Sum of seats held by parties flagged `is_ruling_coalition = true`. */
-  coalitionSeats: number;
-  /** Number of distinct parties in the governing coalition. */
-  coalitionPartyCount: number;
-  /**
-   * Lowercased set of party names flagged as governing-coalition members,
-   * used by the party browser to tag rows Government / Opposition. We key by
-   * normalised name because the chamber data the chart already builds doesn't
-   * carry the `is_ruling_coalition` flag through.
-   */
-  coalitionPartyNames: string[];
-}
 
 /** Country-level "how the legislature is elected" facts. */
 export interface LegislatureKeyFacts {
@@ -54,7 +31,12 @@ export interface LegislatureKeyFacts {
   lastElectionYear: string | null;
   /** Display name of that election, e.g. "2025 German federal election". */
   lastElectionName: string | null;
-  /** Four-digit year of the next scheduled legislative election, if any. */
+  /**
+   * A source-dated election whose date is already behind the render date while
+   * its outcome is not in Civica's records (YYYY-MM-DD).
+   */
+  passedElectionDate: string | null;
+  /** Four-digit year of the next legislative election still ahead, if any. */
   nextElectionYear: string | null;
   /** A source date is not necessarily an official schedule; projections are separate. */
   nextElectionBasis: "source_dated" | "term_projection" | null;
@@ -64,10 +46,6 @@ export interface LegislatureKeyFacts {
 
 export interface LegislatureContext {
   keyFacts: LegislatureKeyFacts;
-  /** One entry per legislative body that has coalition flags. May be empty. */
-  coalitions: ChamberCoalition[];
-  /** ISO timestamp of the last IPU Parline sync (drives the SourceDot). */
-  partySyncAt: string | null;
   electionEvidence: {
     sourceId: string;
     retrievedAt: string | null;
@@ -80,30 +58,6 @@ export interface LegislatureContext {
     sourceId: string;
     retrievedAt: string | null;
   } | null;
-}
-
-/**
- * When Civica last retrieved THIS legislature's party seats from IPU Parline:
- * the latest IPU composition run recorded for the given bodies (APR-D179),
- * not the source-wide sync time.
- */
-export async function getPartySourceSyncAt(
-  bodyIds: readonly string[],
-): Promise<string | null> {
-  if (bodyIds.length === 0) return null;
-  const rows = await db
-    .select({
-      retrievedAt: sql<Date | null>`max(${partyCompositionRuns.sourceRetrievedAt})`.mapWith(
-        partyCompositionRuns.sourceRetrievedAt,
-      ),
-    })
-    .from(partyCompositionRuns)
-    .where(
-      sql`${partyCompositionRuns.bodyId} IN ${bodyIds}
-        AND ${partyCompositionRuns.sourceId} = 'ipu_parline'`,
-    );
-  const v = rows[0]?.retrievedAt;
-  return v ? v.toISOString() : null;
 }
 
 function yearOf(value: unknown): string | null {
@@ -122,35 +76,31 @@ function yearOf(value: unknown): string | null {
  */
 export async function getLegislatureContext(
   jurisdictionId: string,
+  today: string = calendarDate(new Date()),
 ): Promise<LegislatureContext> {
-  // 1. Coalition flags, scoped to this jurisdiction's legislative bodies.
-  const { bodies, parties } = await getLegislatureRecords(jurisdictionId);
-  const bodyIds = bodies.map((b) => b.id);
+  const [bodies, elections] = await Promise.all([
+    getLegislativeBodies(jurisdictionId),
+    getCountryElections(jurisdictionId),
+  ]);
 
-  const byBody = new Map<string, ChamberCoalition>();
-  for (const row of parties) {
-    if (!row.isRulingCoalition) continue;
-    const entry = byBody.get(row.bodyId) ?? {
-      bodyId: row.bodyId,
-      coalitionSeats: 0,
-      coalitionPartyCount: 0,
-      coalitionPartyNames: [],
-    };
-    entry.coalitionSeats += row.seatCount ?? 0;
-    entry.coalitionPartyCount += 1;
-    entry.coalitionPartyNames.push(row.partyName.toLowerCase().trim());
-    byBody.set(row.bodyId, entry);
-  }
-
-  // 2. Electoral system + turnout from the most recent PAST legislative
+  // Electoral system + turnout from the most recent PAST legislative
   //    election. `election_type` casing varies ("legislative" / "Legislative")
   //    so we match case-insensitively. A row belongs to one chamber, named
   //    beside its facts when the country has more than one.
-  const elections = await getCountryElections(jurisdictionId);
   const past = latestLegislativeElection(elections, bodies);
-  const next = nextLegislativeElection(elections);
+  const { ahead, passed } = splitByElectionDate(
+    legislativeElectionsAfterAudit(elections),
+    (row) => ({
+      electionDate: row.election.electionDate,
+      temporalClass: row.audit.temporalClass,
+    }),
+    today,
+  );
+  const next = ahead[0];
+  const passedSourceDated = passed.at(-1);
   const nextAudit = next?.audit ?? null;
   const pastAudit = past?.audit ?? null;
+  const timingAudit = passedSourceDated?.audit ?? nextAudit ?? pastAudit;
 
   const systemStatement = past?.statements.find((statement) => {
     if (
@@ -172,12 +122,6 @@ export async function getLegislatureContext(
     }
   });
 
-  // A failed read throws when a database is configured, so a cached country
-  // page never stores a legislature without its sync date (PLT-033).
-  const partySyncAt = await getPartySourceSyncAt(bodyIds).catch(
-    fallbackWithoutDatabase(() => null),
-  );
-
   return {
     keyFacts: {
       electoralSystem: systemStatement
@@ -193,6 +137,7 @@ export async function getLegislatureContext(
           : null,
       lastElectionYear: yearOf(past?.election.electionDate),
       lastElectionName: past?.election.electionName ?? null,
+      passedElectionDate: passedSourceDated?.election.electionDate ?? null,
       nextElectionYear: yearOf(next?.election.electionDate),
       nextElectionBasis:
         nextAudit?.temporalClass === "source_dated_upcoming"
@@ -218,12 +163,10 @@ export async function getLegislatureContext(
           : "not_compiled"
         : null,
     },
-    coalitions: [...byBody.values()],
-    partySyncAt,
-    electionEvidence: (nextAudit ?? pastAudit)?.evidence.sourceId
+    electionEvidence: timingAudit?.evidence.sourceId
       ? {
-          sourceId: (nextAudit ?? pastAudit)!.evidence.sourceId!,
-          retrievedAt: (nextAudit ?? pastAudit)!.evidence.retrievedAt,
+          sourceId: timingAudit.evidence.sourceId,
+          retrievedAt: timingAudit.evidence.retrievedAt,
         }
       : null,
     turnoutEvidence: pastAudit?.fieldEvidence.turnout

@@ -52,11 +52,12 @@ test("ATL-014 history exports select one publisher series explicitly", () => {
 });
 
 test("ATL-014 chamber comparison retains composition-run provenance", () => {
-  const query = source("src/lib/db/queries-government.ts");
+  const query = source("src/lib/db/queries-chamber-composition.ts");
   const chambers = source("src/components/compare/CompareChambers.tsx");
 
   assert.match(query, /partyCompositionRuns/);
-  assert.match(query, /compositionSources/);
-  assert.match(chambers, /source-bound composition release/);
-  assert.match(chambers, /SourceDot/);
+  assert.match(query, /sourceRetrievedAt/);
+  // The rendered statement is covered in factbook/chamber-source.test.ts.
+  assert.match(chambers, /<ChamberSource chamber=\{lowerChamber\}/);
+  assert.match(chambers, /<ChamberSource chamber=\{upperChamber\}/);
 });

@@ -1,6 +1,7 @@
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { resolvePartyColor } from "@/lib/data/party-colors";
 import { upcomingElectionEvents } from "./calendar";
+import { hasElectionDatePassed, splitByElectionDate } from "./date-status";
 import {
   ELECTION_CORPUS_AUDIT,
   getElectionProjectionDisplayGroupCount,
@@ -14,7 +15,12 @@ import {
 export interface ElectionsPageModel {
   countries: ElectionCountry[];
   sources: ElectionSource[];
+  /** Dates still ahead of the day the page was rendered. */
   upcoming: UpcomingElection[];
+  /** Source dates that have gone by without a recorded result. */
+  datePassed: UpcomingElection[];
+  /** Term-length estimates left out because their year has ended. */
+  lapsedEstimates: number;
   past: PastElection[];
 }
 
@@ -87,19 +93,25 @@ function indexTable<T>(keyOf: (value: T) => string) {
 function resultRows(row: ElectionInput): ElectionResult[] {
   return row.results.map((result, index) => ({
     label: result.candidateName || result.partyName || "Unknown",
-    color: resolvePartyColor(
-      result.partyColor,
-      result.partyName ?? result.candidateName,
+    color: resolvePartyColor({
+      recordedColor: result.partyColor,
+      partyName: result.partyName ?? result.candidateName,
+      countryIso2: row.jurisdiction.iso2,
       index,
-    ),
+    }),
     votesPercent: result.votesPercent,
     seats: result.seatsWon,
   }));
 }
 
-/** Build the page model from qualified elections in date order. */
+/**
+ * Build the page model from qualified elections in date order. The audit labels
+ * dates relative to its own day; readers need them relative to `today`
+ * (YYYY-MM-DD), and the nightly rebuild keeps that split current.
+ */
 export function buildElectionsPageModel(
   rows: readonly ElectionInput[],
+  today: string,
 ): ElectionsPageModel {
   const countries = indexTable<ElectionCountry>((country) => country.slug);
   const sources = indexTable<ElectionSource>(
@@ -135,12 +147,24 @@ export function buildElectionsPageModel(
     (row) => row.audit.primaryRowId,
   );
 
+  const future = splitByElectionDate(
+    upcomingElectionEvents(rows),
+    (row) => ({
+      electionDate: row.election.electionDate,
+      temporalClass: row.audit.temporalClass,
+    }),
+    today,
+  );
+  const dated = (row: ElectionInput): UpcomingElection => ({
+    ...item(row),
+    projected: row.audit.temporalClass === "projection_due",
+    status: row.audit.sourceEventStatus,
+  });
+
   return {
-    upcoming: upcomingElectionEvents(rows).map((row) => ({
-      ...item(row),
-      projected: row.audit.temporalClass === "projection_due",
-      status: row.audit.sourceEventStatus,
-    })),
+    upcoming: future.ahead.map(dated),
+    datePassed: future.passed.map(dated),
+    lapsedEstimates: future.lapsedEstimates.length,
     past: historical
       .filter((row) => row.audit.primaryRowId === row.election.id)
       .map((row) => ({
@@ -180,7 +204,6 @@ export interface ElectionCoverage {
   sovereignJurisdictions: number;
   legislativeJurisdictions: number;
   presidentialJurisdictions: number;
-  sourceDatedUpcoming: number;
   turnoutRows: number;
   projectionGroups: number;
   limitedRecognitionJurisdictions: number;
@@ -202,7 +225,6 @@ export function electionCoverage(): ElectionCoverage {
     sovereignJurisdictions: qualified.sovereignJurisdictions,
     legislativeJurisdictions: qualified.legislativeJurisdictions,
     presidentialJurisdictions: qualified.presidentialJurisdictions,
-    sourceDatedUpcoming: qualified.sourceDatedUpcomingEvents,
     turnoutRows: qualified.turnoutEligibleRows,
     projectionGroups: getElectionProjectionDisplayGroupCount(),
     limitedRecognitionJurisdictions: qualified.limitedRecognitionJurisdictions,
@@ -214,6 +236,8 @@ export function electionCoverage(): ElectionCoverage {
 export interface CountryElectionCoverage {
   historicalRecords: number;
   sourceDatedFuture: number;
+  /** Source dates behind `today` with no recorded result. */
+  datePassed: number;
   hasProjection: boolean;
   compiledResults: number;
 }
@@ -222,10 +246,9 @@ export interface CountryElectionCoverage {
  * Per-country coverage from the checked audit, keyed by slug. A country with
  * no entry has no election row qualified for display.
  */
-export function electionCoverageByCountry(): Record<
-  string,
-  CountryElectionCoverage
-> {
+export function electionCoverageByCountry(
+  today: string,
+): Record<string, CountryElectionCoverage> {
   const coverage: Record<string, CountryElectionCoverage> = {};
   for (const row of ELECTION_CORPUS_AUDIT.rows) {
     const isPublic =
@@ -236,14 +259,17 @@ export function electionCoverageByCountry(): Record<
     const entry = (coverage[row.jurisdiction.slug] ??= {
       historicalRecords: 0,
       sourceDatedFuture: 0,
+      datePassed: 0,
       hasProjection: false,
       compiledResults: 0,
     });
-    if (isProjection) entry.hasProjection = true;
+    const hasPassed = hasElectionDatePassed(row, today);
+    if (isProjection && !hasPassed) entry.hasProjection = true;
     if (!isPublic) continue;
     if (row.temporalClass === "historical") entry.historicalRecords += 1;
     if (row.temporalClass === "source_dated_upcoming") {
-      entry.sourceDatedFuture += 1;
+      if (hasPassed) entry.datePassed += 1;
+      else entry.sourceDatedFuture += 1;
     }
     if (row.fieldEligibility.results) entry.compiledResults += 1;
   }

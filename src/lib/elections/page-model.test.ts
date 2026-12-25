@@ -35,6 +35,9 @@ function row(rowId: string, extra: Record<string, unknown> = {}) {
   };
 }
 
+/** The day of the audit, so every audited future date is still ahead. */
+const TODAY = ELECTION_CORPUS_AUDIT.asOf;
+
 const primary = ELECTION_CORPUS_AUDIT.rows.find(
   (candidate) =>
     candidate.disposition === "qualified_event" &&
@@ -58,7 +61,7 @@ test("a chamber contest is listed under its event, never as a second event", () 
     row(related.rowId),
     row(primary.rowId),
     row(projection.rowId),
-  ] as unknown as Rows);
+  ] as unknown as Rows, TODAY);
   assert.deepEqual(
     model.past.map((event) => event.id),
     [primary.rowId],
@@ -77,7 +80,7 @@ test("repeated countries and sources are stored once and unrendered fields are d
   const model = buildElectionsPageModel([
     row(primary.rowId),
     row(related.rowId),
-  ] as unknown as Rows);
+  ] as unknown as Rows, TODAY);
   assert.equal(model.countries.length, 1);
   const [event] = model.past;
   assert.equal(
@@ -92,7 +95,7 @@ test("repeated countries and sources are stored once and unrendered fields are d
 });
 
 test("country coverage counts only rows the audit made public", () => {
-  const coverage = electionCoverageByCountry();
+  const coverage = electionCoverageByCountry(TODAY);
   const japan = ELECTION_CORPUS_AUDIT.rows.filter(
     (candidate) => candidate.jurisdiction.slug === "japan",
   );
@@ -106,4 +109,39 @@ test("country coverage counts only rows the audit made public", () => {
     ).length,
   );
   assert.equal(coverage["no-such-country"], undefined);
+});
+
+test("a future date moves to the passed list once it is behind the render date", () => {
+  const sourceDated = ELECTION_CORPUS_AUDIT.rows.find(
+    (candidate) =>
+      candidate.temporalClass === "source_dated_upcoming" &&
+      candidate.disposition === "qualified_event",
+  )!;
+  const rows = [row(sourceDated.rowId), row(projection.rowId)] as unknown as Rows;
+  const ids = (today: string) => {
+    const { upcoming, datePassed, lapsedEstimates } = buildElectionsPageModel(rows, today);
+    return {
+      upcoming: upcoming.map(({ id }) => id),
+      datePassed: datePassed.map(({ id }) => id),
+      lapsedEstimates,
+    };
+  };
+  assert.deepEqual(ids(TODAY), {
+    upcoming: [sourceDated.rowId, projection.rowId],
+    datePassed: [],
+    lapsedEstimates: 0,
+  });
+  // An estimate is never listed as an election that took place.
+  assert.deepEqual(ids("2100-01-01"), {
+    upcoming: [],
+    datePassed: [sourceDated.rowId],
+    lapsedEstimates: 1,
+  });
+
+  const { slug } = sourceDated.jurisdiction;
+  assert.ok(electionCoverageByCountry(TODAY)[slug].sourceDatedFuture > 0);
+  const later = electionCoverageByCountry("2100-01-01")[slug];
+  assert.equal(later.sourceDatedFuture, 0);
+  assert.ok(later.datePassed > 0);
+  assert.equal(later.hasProjection, false);
 });

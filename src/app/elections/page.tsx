@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getQualifiedElections } from "@/lib/db/queries-elections";
 import ElectionsClient from "./ElectionsClient";
 import { withOg } from "@/lib/og";
+import { calendarDate } from "@/lib/elections/date-status";
 import {
   buildElectionsPageModel,
   electionCoverage,
@@ -28,8 +29,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ElectionsPage() {
+  const today = calendarDate(new Date());
   const elections = await readOrCredentialFreeFallback(
-    async () => buildElectionsPageModel(await getQualifiedElections()),
+    async () => buildElectionsPageModel(await getQualifiedElections(), today),
     () => null,
   );
 
@@ -39,7 +41,7 @@ export default async function ElectionsPage() {
     <ElectionsClient
       elections={elections}
       coverage={electionCoverage()}
-      countryCoverage={electionCoverageByCountry()}
+      countryCoverage={electionCoverageByCountry(today)}
     />
   );
 }

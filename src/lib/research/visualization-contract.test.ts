@@ -93,3 +93,46 @@ test("in-scope component witnesses retain the primitives their contracts rely on
     }
   }
 });
+
+test("data-access links reach a table or an endpoint that still answers", () => {
+  for (const entry of RESEARCH_VISUALIZATION_CONTRACT) {
+    // The Index history panel is not mounted on any route.
+    if (entry.id === "index-history") continue;
+    // Every /api/v1/index endpoint answers 410 Gone since the Index retired.
+    assert.doesNotMatch(entry.dataAccessPath, /^\/api\/v1\/index/, entry.id);
+    const body = entry.components
+      .map((component) => readFileSync(resolve(projectRoot, component), "utf8"))
+      .join("\n");
+    assert.doesNotMatch(body, /href: "\/api\/v1\/index/, entry.id);
+    if (entry.dataAccess === "on-page-table") {
+      assert.ok(
+        body.includes(`id="${entry.dataAccessPath.slice(1)}"`),
+        `${entry.id}: ${entry.dataAccessPath} is not on the page`,
+      );
+    }
+  }
+});
+
+test("the PCA figure's source link points at a section that exists", () => {
+  const chart = readFileSync(
+    resolve(projectRoot, "src/components/methodology/EigenvalueChart.tsx"),
+    "utf8",
+  );
+  const anchor = /pca-appendix#([a-z-]+)/.exec(chart)?.[1];
+  assert.ok(anchor);
+  const appendix = readFileSync(
+    resolve(
+      projectRoot,
+      "src/app/(reader)/civica-index/methodology/pca-appendix/page.tsx",
+    ),
+    "utf8",
+  );
+  const prose = readFileSync(
+    resolve(projectRoot, "content/methodology-pca-appendix.md"),
+    "utf8",
+  );
+  assert.ok(
+    appendix.includes(`id="${anchor}"`) || prose.includes(`{#${anchor}}`),
+    `#${anchor} does not exist`,
+  );
+});

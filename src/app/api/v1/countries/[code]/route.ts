@@ -6,6 +6,8 @@ import {
   CORS_HEADERS,
 } from "@/lib/api/helpers";
 import { db } from "@/lib/db";
+import { getChamberCompositions } from "@/lib/db/queries-chamber-composition";
+import { publicChamberComposition } from "@/lib/legislatures/chamber-view";
 import { buildGovernmentClassificationMap } from "@/lib/db/government-taxonomy";
 import {
   jurisdictions,
@@ -13,10 +15,9 @@ import {
   offices,
   terms,
   persons,
-  legislatureParties,
   constitutions,
 } from "@/lib/db/schema";
-import { eq, sql, asc, desc } from "drizzle-orm";
+import { eq, sql, asc } from "drizzle-orm";
 import {
   getCanonicalFactsForJurisdiction,
   buildApiProvenanceEntry,
@@ -141,23 +142,12 @@ export async function GET(
       term: typeof terms.$inferSelect;
       person: typeof persons.$inferSelect;
     }[] = [];
-    let parties: (typeof legislatureParties.$inferSelect)[] = [];
 
     if (bodyIds.length > 0) {
-      [allOffices, parties] = await Promise.all([
-        db
-          .select()
-          .from(offices)
-          .where(sql`${offices.bodyId} IN ${bodyIds}`),
-        db
-          .select()
-          .from(legislatureParties)
-          .where(
-            sql`${legislatureParties.bodyId} IN ${bodyIds}
-              AND ${legislatureParties.isCurrent} = true`,
-          )
-          .orderBy(desc(legislatureParties.seatCount)),
-      ]);
+      allOffices = await db
+        .select()
+        .from(offices)
+        .where(sql`${offices.bodyId} IN ${bodyIds}`);
 
       const officeIds = allOffices.map((o) => o.id);
       if (officeIds.length > 0) {
@@ -170,6 +160,8 @@ export async function GET(
           );
       }
     }
+
+    const compositions = await getChamberCompositions(country.id);
 
     const constitutionResults = await db
       .select({
@@ -280,7 +272,12 @@ export async function GET(
         flatValues[flatField],
       );
       if (!out) continue;
-      const entry = buildApiProvenanceEntry(factKey, out);
+      const entry = buildApiProvenanceEntry(
+        factKey,
+        out,
+        // A published vintage keeps the label it was cut with.
+        selection.mode === "vintage" ? (stored) => stored : undefined,
+      );
       if (entry) provenance[flatField] = entry;
     }
 
@@ -329,14 +326,9 @@ export async function GET(
           };
         });
 
-      const bodyParties = parties
-        .filter((p) => p.bodyId === body.id)
-        .map((p) => ({
-          name: p.partyName,
-          seats: p.seatCount,
-          color: p.partyColor,
-          isRulingCoalition: p.isRulingCoalition,
-        }));
+      const { partyComposition, parties } = publicChamberComposition(
+        compositions.get(body.id),
+      );
 
       const entry: CountryDetailBody = {
         id: body.id,
@@ -345,7 +337,9 @@ export async function GET(
         chamberType: body.chamberType,
         totalSeats: body.totalSeats,
         offices: bodyOffices,
-        parties: bodyParties.length > 0 ? bodyParties : undefined,
+        partyComposition:
+          body.branch === "legislative" ? partyComposition : undefined,
+        parties: parties.length > 0 ? parties : undefined,
       };
       acc[branch].push(entry);
 

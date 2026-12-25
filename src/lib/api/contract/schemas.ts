@@ -782,7 +782,17 @@ const zParty = z
     name: z.string(),
     seats: z.number().nullable(),
     color: z.string().nullable(),
-    isRulingCoalition: z.boolean().nullable(),
+    /** `true` when recorded as governing; `null` when unknown. Never `false`. */
+    isRulingCoalition: z.literal(true).nullable(),
+  })
+  .strict();
+
+/** Whether `parties` is shown, and the plain reason when it is not. */
+const zPartyComposition = z
+  .object({
+    status: z.enum(["reported", "withheld", "not_recorded"]),
+    reason: z.string().nullable(),
+    sourceId: z.string().nullable(),
   })
   .strict();
 
@@ -794,6 +804,7 @@ const zGovernmentBody = z
     chamberType: z.string().nullable(),
     totalSeats: z.number().nullable(),
     offices: z.array(zOffice),
+    partyComposition: zPartyComposition.optional(),
     parties: z.array(zParty).optional(),
   })
   .strict();

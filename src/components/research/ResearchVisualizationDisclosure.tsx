@@ -19,6 +19,12 @@ export type ResearchVisualizationDataAccess =
       label: string;
     }
   | {
+      /** The complete values are a table on the same page. */
+      kind: "on_page";
+      href: `#${string}`;
+      label: string;
+    }
+  | {
       kind: "withheld";
       reason: string;
       href?: string;
@@ -88,6 +94,8 @@ export function ResearchVisualizationDisclosure({
               <a href={dataAccess.href} download>
                 {dataAccess.label}
               </a>
+            ) : dataAccess.kind === "on_page" ? (
+              <a href={dataAccess.href}>{dataAccess.label}</a>
             ) : (
               <>
                 {dataAccess.reason}{" "}

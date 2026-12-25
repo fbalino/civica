@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getCoMembers } from "@/lib/data/international-organizations";
 import directory from "@/lib/jurisdictions/directory.generated.json";
 import { getInternationalProfile } from "./international-profile";
+import { coMembers } from "./roster";
 
 test("co-members name every leading country with its real page slug", () => {
   const profile = getInternationalProfile("austria")!;
@@ -13,7 +13,7 @@ test("co-members name every leading country with its real page slug", () => {
       countryId: id,
       sharedCount,
     })),
-    getCoMembers("aut").slice(0, 12),
+    coMembers("aut").slice(0, 12),
   );
   const slugs = new Set(directory.rows.map((row) => row.slug));
   for (const member of profile.coMembers) {
@@ -27,6 +27,17 @@ test("a country is found by slug or 3-letter code, and an unknown one is null", 
     getInternationalProfile("austria"),
   );
   assert.equal(getInternationalProfile("atlantis"), null);
+});
+
+test("the checked rosters win: UN members and later corrections are included", () => {
+  const orgSlugs = (slug: string) =>
+    getInternationalProfile(slug)!.memberships.map((row) => row.orgSlug);
+  assert.ok(orgSlugs("timor-leste").includes("asean"));
+  const [un] = getInternationalProfile("malta")!.memberships.filter(
+    (row) => row.orgId === "un",
+  );
+  assert.equal(un.status, "current");
+  assert.equal(un.provenance.sourceId, null);
 });
 
 test("every membership keeps its status and exact provenance", () => {

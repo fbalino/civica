@@ -65,18 +65,17 @@ export function latestLegislativeElection<
 }
 
 /**
- * A country's next future legislative election (a source date or a
- * term-length projection), from date-ordered rows.
+ * A country's legislative elections dated after the audit (source dates and
+ * term-length projections), from date-ordered rows. Whether a date is still
+ * ahead depends on the day it is read: see `splitByElectionDate`.
  */
-export function nextLegislativeElection<
+export function legislativeElectionsAfterAudit<
   Row extends Pick<QualifiedElection, "election">,
->(rows: readonly Row[]): Row | null {
-  return (
-    rows.find(
-      (row) =>
-        isLegislative(row) &&
-        row.election.electionDate! > ELECTION_CORPUS_AUDIT.asOf &&
-        isPrimaryElectionEvent(row.election.id),
-    ) ?? null
+>(rows: readonly Row[]): Row[] {
+  return rows.filter(
+    (row) =>
+      isLegislative(row) &&
+      row.election.electionDate! > ELECTION_CORPUS_AUDIT.asOf &&
+      isPrimaryElectionEvent(row.election.id),
   );
 }

@@ -1,4 +1,10 @@
+import { absenceFromRoster, countryMemberships } from "@/lib/organizations/roster";
 import { CompareColumnHeader } from "./CompareColumnHeader";
+
+const ABSENCE_LABEL: Record<ReturnType<typeof absenceFromRoster>, string> = {
+  not_a_member: "Not a member",
+  not_recorded: "Not recorded",
+};
 
 interface Membership {
   jurisdictionId: string;
@@ -24,6 +30,7 @@ export interface CompareInternationalProps {
       slug: string;
       name: string;
       iso2: string | null;
+      iso3: string | null;
     };
     seriesColor: string;
   }>;
@@ -48,6 +55,31 @@ const ORG_TYPE_ORDER = [
   "other",
 ];
 
+/** What one cell states about one country in one organization. */
+interface CellMembership {
+  status: string;
+  role: string | null;
+  joinYear: number | null;
+  endYear: number | null;
+  disputed: boolean;
+  sourceUrl: string | null;
+  vintage: string | null;
+}
+
+interface OrgRow {
+  slug: string;
+  name: string;
+  type: string;
+  byCountry: Map<string, CellMembership>;
+}
+
+function statusLabel(m: CellMembership): string {
+  if (m.status === "current") {
+    return m.role === "observer" ? "Observer" : "Member";
+  }
+  return m.status.charAt(0).toUpperCase() + m.status.slice(1);
+}
+
 function joinYear(m: Membership): number | null {
   if (!m.joinDate) return null;
   const d = typeof m.joinDate === "string" ? new Date(m.joinDate) : m.joinDate;
@@ -66,49 +98,59 @@ export function CompareInternational({
   memberships,
 }: CompareInternationalProps) {
   if (countries.length === 0) return null;
-  const countryIds = countries.map((c) => c.jurisdiction.id);
 
-  // Group memberships by org, then within each group we know which countries belong.
-  const orgIndex = new Map<
-    string,
-    {
-      orgId: string;
-      orgSlug: string;
-      orgName: string;
-      orgType: string;
-      byCountry: Map<string, Membership>;
-    }
-  >();
+  const orgIndex = new Map<string, OrgRow>();
+  const orgRow = (slug: string, name: string, type: string): OrgRow => {
+    const row = orgIndex.get(slug) ?? { slug, name, type, byCountry: new Map() };
+    orgIndex.set(slug, row);
+    return row;
+  };
   for (const m of memberships) {
-    if (!orgIndex.has(m.orgId)) {
-      orgIndex.set(m.orgId, {
-        orgId: m.orgId,
-        orgSlug: m.orgSlug,
-        orgName: m.orgName,
-        orgType: m.orgType,
-        byCountry: new Map(),
+    orgRow(m.orgSlug, m.orgName, m.orgType).byCountry.set(m.jurisdictionId, {
+      status: m.status,
+      role: m.role,
+      joinYear: joinYear(m),
+      endYear: endYear(m),
+      disputed: m.disputed,
+      sourceUrl: m.sourceUrl,
+      vintage: m.upstreamVintage,
+    });
+  }
+  // The checked rosters are newer and fuller than the stored rows: they carry
+  // corrections and the whole UN list, so they win where both speak.
+  for (const { jurisdiction } of countries) {
+    for (const entry of countryMemberships(jurisdiction.iso3)) {
+      const { organization, organizationSlug, member, source } = entry;
+      orgRow(
+        organizationSlug,
+        organization.name,
+        organization.type,
+      ).byCountry.set(jurisdiction.id, {
+        status: member.status,
+        role: member.role,
+        joinYear: member.joinYear,
+        endYear: member.endYear,
+        disputed: false,
+        sourceUrl: source.url,
+        vintage: source.vintage,
       });
     }
-    orgIndex.get(m.orgId)!.byCountry.set(m.jurisdictionId, m);
   }
 
   // Group orgs by type in canonical order
-  const byType = new Map<
-    string,
-    typeof orgIndex extends Map<string, infer V> ? V[] : never
-  >();
-  for (const type of ORG_TYPE_ORDER) byType.set(type, []);
+  const byType = new Map<string, OrgRow[]>(
+    ORG_TYPE_ORDER.map((type) => [type, []]),
+  );
   for (const org of orgIndex.values()) {
-    const bucket = byType.get(org.orgType) ?? byType.get("other")!;
-    bucket.push(org);
+    (byType.get(org.type) ?? byType.get("other")!).push(org);
   }
   for (const bucket of byType.values()) {
-    bucket.sort((a, b) => a.orgName.localeCompare(b.orgName));
+    bucket.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   const colCount = countries.length;
 
-  if (memberships.length === 0) {
+  if (orgIndex.size === 0) {
     return (
       <div className="compare-international-empty">
         International membership data not available for the selected countries.
@@ -119,17 +161,10 @@ export function CompareInternational({
   return (
     <div className="compare-international">
       <div
-        className="compare-international-header"
-        style={{
-          display: "grid",
-          gridTemplateColumns: `minmax(200px, 1.6fr) repeat(${colCount}, minmax(0, 1fr))`,
-          gap: 1,
-          background: "var(--color-surface-secondary)",
-          borderRadius: "var(--radius-sm)",
-          overflow: "hidden",
-        }}
+        className="compare-intl-grid"
+        style={{ "--compare-countries": colCount } as React.CSSProperties}
       >
-        <div className="compare-intl-cell compare-intl-headcell" />
+        <div className="compare-intl-cell compare-intl-headcell compare-intl-corner" />
         {countries.map((c) => (
           <div
             key={c.jurisdiction.slug}
@@ -151,17 +186,17 @@ export function CompareInternational({
             <div
               key={`label-${type}`}
               className="compare-intl-cell compare-intl-section-label"
-              style={{ gridColumn: `span ${colCount + 1}` }}
             >
               {ORG_TYPE_LABELS[type] ?? type}
             </div>,
             ...orgs.flatMap((org) => {
-              const shared = countryIds.every(
-                (id) => org.byCountry.get(id)?.status === "current",
+              const shared = countries.every(
+                (c) =>
+                  org.byCountry.get(c.jurisdiction.id)?.status === "current",
               );
               const rowCells: React.ReactNode[] = [
                 <div
-                  key={`${org.orgId}-name`}
+                  key={`${org.slug}-name`}
                   className="compare-intl-cell compare-intl-orgname"
                   style={{
                     background: shared
@@ -169,7 +204,7 @@ export function CompareInternational({
                       : "var(--color-surface-primary)",
                   }}
                 >
-                  <div className="compare-intl-org-primary">{org.orgName}</div>
+                  <div className="compare-intl-org-primary">{org.name}</div>
                   {shared && (
                     <div className="compare-intl-shared-tag">Shared</div>
                   )}
@@ -177,11 +212,9 @@ export function CompareInternational({
               ];
               for (const c of countries) {
                 const m = org.byCountry.get(c.jurisdiction.id);
-                const year = m ? joinYear(m) : null;
-                const ended = m ? endYear(m) : null;
                 rowCells.push(
                   <div
-                    key={`${org.orgId}-${c.jurisdiction.slug}`}
+                    key={`${org.slug}-${c.jurisdiction.slug}`}
                     className="compare-intl-cell"
                     style={{
                       background: shared
@@ -191,11 +224,10 @@ export function CompareInternational({
                   >
                     {m ? (
                       <span className="compare-intl-member">
-                        {m.status === "current"
-                          ? "Member"
-                          : m.status.charAt(0).toUpperCase() +
-                            m.status.slice(1)}
-                        {year ? ` · ${year}${ended ? `–${ended}` : ""}` : ""}
+                        {statusLabel(m)}
+                        {m.joinYear
+                          ? ` · ${m.joinYear}${m.endYear ? `–${m.endYear}` : ""}`
+                          : ""}
                         {m.disputed ? " · disputed" : ""}
                         {m.sourceUrl && (
                           <>
@@ -204,7 +236,7 @@ export function CompareInternational({
                               href={m.sourceUrl}
                               target="_blank"
                               rel="noreferrer"
-                              title={m.upstreamVintage ?? undefined}
+                              title={m.vintage ?? undefined}
                             >
                               Source
                             </a>
@@ -212,7 +244,13 @@ export function CompareInternational({
                         )}
                       </span>
                     ) : (
-                      <span className="compare-intl-nonmember">—</span>
+                      <span className="compare-intl-nonmember">
+                        {
+                          ABSENCE_LABEL[
+                            absenceFromRoster(org.slug, c.jurisdiction.iso3)
+                          ]
+                        }
+                      </span>
                     )}
                   </div>,
                 );

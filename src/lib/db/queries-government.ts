@@ -1,14 +1,17 @@
 import { cache } from "react";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db } from "./index";
 import {
   governmentBodies,
-  legislatureParties,
   offices,
-  partyCompositionRuns,
   persons,
   terms,
 } from "./schema";
+import { getChamberCompositions } from "./queries-chamber-composition";
+import {
+  getGovernmentBodies,
+  getLegislativeBodies,
+} from "./queries-government-bodies";
 
 /**
  * Every institution, office, and officeholder term recorded for one country,
@@ -18,7 +21,7 @@ import {
 const readGovernmentRecords = cache(async (jurisdictionId: string) => {
   const inCountry = eq(governmentBodies.jurisdictionId, jurisdictionId);
   const [bodies, officeRows, termRows] = await Promise.all([
-    readBodies(jurisdictionId),
+    getGovernmentBodies(jurisdictionId),
     db
       .select({ office: offices })
       .from(offices)
@@ -46,47 +49,6 @@ const readGovernmentRecords = cache(async (jurisdictionId: string) => {
   };
 });
 
-const readBodies = cache((jurisdictionId: string) =>
-  db
-    .select()
-    .from(governmentBodies)
-    .where(eq(governmentBodies.jurisdictionId, jurisdictionId))
-    .orderBy(
-      asc(governmentBodies.hierarchyLevel),
-      asc(governmentBodies.name),
-      asc(governmentBodies.id),
-    ),
-);
-
-/** A country's legislative bodies and their current parties, largest first. */
-export const getLegislatureRecords = cache(async (jurisdictionId: string) => {
-  const [bodies, partyRows] = await Promise.all([
-    readBodies(jurisdictionId),
-    db
-      .select({ party: legislatureParties })
-      .from(legislatureParties)
-      .innerJoin(
-        governmentBodies,
-        eq(legislatureParties.bodyId, governmentBodies.id),
-      )
-      .where(
-        and(
-          eq(governmentBodies.jurisdictionId, jurisdictionId),
-          eq(legislatureParties.isCurrent, true),
-        ),
-      )
-      .orderBy(
-        desc(legislatureParties.seatCount),
-        asc(legislatureParties.partyName),
-        asc(legislatureParties.id),
-      ),
-  ]);
-  return {
-    bodies: bodies.filter((body) => body.branch === "legislative"),
-    parties: partyRows.map((row) => row.party),
-  };
-});
-
 export async function getGovernmentStructure(jurisdictionId: string) {
   const records = await readGovernmentRecords(jurisdictionId);
   return {
@@ -96,73 +58,24 @@ export async function getGovernmentStructure(jurisdictionId: string) {
   };
 }
 
+/**
+ * Institutions, offices and officeholders, with each chamber's party seats
+ * under the shared `chamber-composition/v1` rule, keyed by body id.
+ */
 export async function getGovernmentHierarchy(jurisdictionId: string) {
-  const [structure, { parties: rawParties }] = await Promise.all([
+  const [structure, compositions] = await Promise.all([
     getGovernmentStructure(jurisdictionId),
-    getLegislatureRecords(jurisdictionId),
+    getChamberCompositions(jurisdictionId),
   ]);
-  const { bodies } = structure;
-
-  // When the IPU/Wikidata
-  // sync aggregated multiple elections (Brazil's lower house reads as
-  // 3,084 party seats vs a 513-seat chamber) rescale each party's
-  // seatCount to the chamber's actual total, preserving the ordering.
-  const partiesByBody = new Map<string, typeof rawParties>();
-  for (const p of rawParties) {
-    const arr = partiesByBody.get(p.bodyId) ?? [];
-    arr.push(p);
-    partiesByBody.set(p.bodyId, arr);
-  }
-  const parties: typeof rawParties = [];
-  for (const body of bodies) {
-    const bp = partiesByBody.get(body.id) ?? [];
-    if (!bp.length) continue;
-    const totalSeats =
-      body.totalSeats ?? bp.reduce((s, p) => s + p.seatCount, 0);
-    const sumSeats = bp.reduce((s, p) => s + p.seatCount, 0);
-    const isAggregated = sumSeats > 0 && sumSeats > totalSeats * 1.2;
-    for (const p of bp) {
-      const seatCount = isAggregated
-        ? Math.round((p.seatCount / sumSeats) * totalSeats)
-        : p.seatCount;
-      if (seatCount === 0 && isAggregated) continue;
-      parties.push({ ...p, seatCount });
-    }
-  }
-
-  return { ...structure, parties };
+  return { ...structure, compositions };
 }
 
 export async function getLegislatureComposition(jurisdictionId: string) {
-  const { bodies, parties } = await getLegislatureRecords(jurisdictionId);
-  if (bodies.length === 0) return [];
-
-  const compositionRunIds = [
-    ...new Set(parties.map((party) => party.compositionRunId)),
-  ];
-  const compositionRuns =
-    compositionRunIds.length > 0
-      ? await db
-          .select()
-          .from(partyCompositionRuns)
-          .where(inArray(partyCompositionRuns.id, compositionRunIds))
-      : [];
-
-  return bodies.map((body) => ({
-    body,
-    parties: parties.filter((p) => p.bodyId === body.id),
-    compositionSources: compositionRuns
-      .filter((run) => run.bodyId === body.id)
-      .map((run) => ({
-        runKey: run.runKey,
-        sourceId: run.sourceId,
-        sourceUrl: run.sourceUrl,
-        sourceLicense: run.sourceLicense,
-        sourceRetrievedAt: run.sourceRetrievedAt,
-        recordedAt: run.recordedAt,
-        writerVersion: run.writerVersion,
-      })),
-  }));
+  const [bodies, compositions] = await Promise.all([
+    getLegislativeBodies(jurisdictionId),
+    getChamberCompositions(jurisdictionId),
+  ]);
+  return bodies.map((body) => ({ body, composition: compositions.get(body.id) }));
 }
 
 export async function getLeaderTimeline(jurisdictionId: string) {

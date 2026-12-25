@@ -9,6 +9,7 @@ import {
   type ConditionsPublicComponent,
   type ConditionsPublicRelease,
 } from "@/lib/conditions/public-release";
+import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { parseDataValueStatus } from "@/lib/data/value-state";
 import {
   CIVICA_CALCULATION_COLUMN_LABEL,
@@ -53,7 +54,10 @@ function scoreLabel(calculation: ConditionsPublicCalculation) {
 }
 
 function ComponentDetail({ component }: { component: ConditionsPublicComponent }) {
-  const value = formatNumber(component.nativeValue);
+  const value =
+    component.nativeValue === null
+      ? null
+      : conditionsFigure(component.nativeValue, component.nativeUnit);
   const source = component.sourceName ?? component.sourceId;
   return (
     <li className="conditions-release-component">
@@ -63,7 +67,9 @@ function ComponentDetail({ component }: { component: ConditionsPublicComponent }
           status={parseDataValueStatus(component.valueStatus)}
           reason={component.valueStatusReason}
         >
-          {value === null ? "Not available" : `${value} ${component.nativeUnit}`}
+          {value === null
+            ? "Not available"
+            : [value.figure, value.qualifier].filter(Boolean).join(" ")}
         </DataValueState>
         {component.referenceYear === null ? "" : ` · ${component.referenceYear}`}
       </span>

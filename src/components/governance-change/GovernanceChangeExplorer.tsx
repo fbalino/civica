@@ -25,17 +25,12 @@ import {
   governanceChangePath,
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
-
-function formatValue(value: number): string {
-  return new Intl.NumberFormat("en", {
-    maximumFractionDigits: 3,
-  }).format(value);
-}
-
-function formatDelta(value: number): string {
-  const rendered = formatValue(Math.abs(value));
-  return value > 0 ? `+${rendered}` : value < 0 ? `−${rendered}` : "0";
-}
+import { readerReleaseLabel } from "@/lib/indicators/release-label";
+import {
+  EndpointRange,
+  formatNativeDelta,
+  formatNativeValue,
+} from "./EndpointRange";
 
 const seriesKey = (series: GovernanceChangeSeries) =>
   `${series.sourceId}:${series.indicator}`;
@@ -193,7 +188,10 @@ function WindowResult({
     [archive, startYear, endYear],
   );
   const visibleRows = governanceChangeViewRows(result, view);
-  const upstreamVintage = archive.upstreamReleases.join(", ") || null;
+  const releases = [
+    ...new Set(archive.upstreamReleases.map(readerReleaseLabel)),
+  ];
+  const upstreamVintage = releases.join(", ") || null;
 
   return (
     <>
@@ -230,7 +228,7 @@ function WindowResult({
         </p>
         <p className="editorial-card-desc">
           Native scale: {series.nativeScale}. Captured release
-          {archive.upstreamReleases.length === 1 ? "" : "s"}:{" "}
+          {releases.length === 1 ? "" : "s"}:{" "}
           {upstreamVintage ?? "not recorded"}. Method:{" "}
           {archive.methodVersions.join(", ") || "not recorded"}.
         </p>
@@ -271,16 +269,11 @@ function WindowResult({
                   {row.jurisdictionName}
                 </Link>
               </th>
-              <td>{formatValue(row.startValue)}</td>
-              <td>{formatValue(row.endValue)}</td>
-              <td>{formatDelta(row.rawDelta)}</td>
+              <td>{formatNativeValue(row.startValue)}</td>
+              <td>{formatNativeValue(row.endValue)}</td>
+              <td>{formatNativeDelta(row.rawDelta)}</td>
               <td>
-                {formatDelta(row.sensitivityMin)} to{" "}
-                {formatDelta(row.sensitivityMax)}
-                <small>
-                  {row.sensitivityWindowCount} observed endpoint
-                  combinations
-                </small>
+                <EndpointRange row={row} />
               </td>
               <td>
                 {row.directionStable

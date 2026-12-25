@@ -33,12 +33,12 @@ import {
   MEMBERSHIPS,
   ORGANIZATIONS,
   getMembersOfOrg,
-  getMembershipsForCountry,
   getMemberCount,
   getOrganizationBySlug,
 } from "@/lib/data/international-organizations";
 import { organizations, organizationMemberships } from "@/lib/db/schema";
 import { ATLAS_SURFACE_DATA_MATRIX } from "@/lib/atlas/surface-data-matrix";
+import { countryMemberships } from "@/lib/organizations/roster";
 import { sourceRights } from "@/lib/rights/manifest";
 import {
   ORGANIZATION_MEMBERSHIP_RELEASE_VERSION,
@@ -130,13 +130,15 @@ test("ECOWAS current membership count reflects the post-withdrawal total (12), n
 
 test("the withdrawn relationship is visible from the country's own membership list, not just the org's", () => {
   for (const id of ["bfa", "mli", "ner"]) {
-    const memberships = getMembershipsForCountry(id);
-    const ecowasRow = memberships.find((m) => m.orgId === "ecowas");
+    const ecowasRow = countryMemberships(id).find(
+      (m) => m.organization.id === "ecowas",
+    );
     assert.ok(
       ecowasRow,
       `expected ${id} to still show an ECOWAS row (historical, not deleted)`,
     );
-    assert.equal(ecowasRow!.status, "withdrawn");
+    assert.equal(ecowasRow.member.status, "withdrawn");
+    assert.equal(ecowasRow.member.endYear, 2025);
   }
 });
 
@@ -172,7 +174,8 @@ test("the org detail renderer surfaces an explicit Withdrawn status, a start–e
   assert.match(src, /\$\{m\.joinYear[^}]*\}–\$\{m\.endYear\}/);
   assert.match(src, /intl-mem-row--historical/);
   assert.match(src, /SourceDot/);
-  assert.match(src, /source="civica_organization_roster_v1"/);
+  // The dot names the release the roster came from (see roster.test.ts).
+  assert.match(src, /source=\{detail\.membershipSource\.release\.sourceId\}/);
   assert.match(src, /detail\.membershipSource\.url/);
   // The stat band and map fill must key off current members, not the raw list.
   assert.match(src, /currentMembers/);

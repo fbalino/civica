@@ -3,7 +3,8 @@ import { getFactbookSections } from "@/lib/db/queries-factbook";
 import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getAllSources } from "@/lib/db/queries-sources";
 import { reconciliation } from "@/lib/content/site-state";
-import { jsonbToFields } from "@/lib/data/factbook-fields";
+import { factbookSectionFields } from "@/lib/data/factbook-fields";
+import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { sectionDataHasNormalizableGeographicName } from "@/lib/data/geographic-name-normalization";
 import { FactbookSection } from "@/components/FactbookSection";
 import { Banner } from "@/components/editorial/Banner";
@@ -72,7 +73,7 @@ const SECTION_PLAN: SectionPlan[] = [
   { id: "transnational", label: "Transnational Issues", sourceKey: "transnational_issues" },
 ];
 
-const FACTBOOK_RETRIEVED_AT = "2026-01-23";
+const FACTBOOK_RETRIEVED_AT = CIA_FACTBOOK_RETRIEVED_AT;
 
 export default async function CountryFactbookTab({
   params,
@@ -167,7 +168,7 @@ export default async function CountryFactbookTab({
     const subs: SubsectionEntry[] = [];
     const data = sectionDataMap.get(section.sourceKey);
     if (data) {
-      const fields = jsonbToFields(data);
+      const fields = factbookSectionFields(section.sourceKey, data);
       for (const f of fields) {
         if (f.kind === "group") {
           const label = humanizeSectionLabel(f.label);
@@ -229,7 +230,9 @@ export default async function CountryFactbookTab({
         ) : (
           visibleSections.map((section) => {
           const data = sectionDataMap.get(section.sourceKey);
-          const fields = data ? jsonbToFields(data) : [];
+          const fields = data
+            ? factbookSectionFields(section.sourceKey, data)
+            : [];
 
           return (
             <section

@@ -419,6 +419,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     files: [
       "src/components/factbook/FactbookLegislature.tsx",
       "src/components/factbook/FactbookLegislatureChart.tsx",
+      "src/components/factbook/ChamberSource.tsx",
       "src/components/compare/CompareChambers.tsx",
     ],
     origins: ["civica_calculation", "publisher_published"],
@@ -519,12 +520,6 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     note: "Indicator history chart and native-value table.",
   },
   {
-    file: "src/components/compare/CompareChambers.tsx",
-    class: "surface",
-    surfaceIds: ["legislature.seat-shares"],
-    note: "Chamber composition provenance for the compared hemicycles.",
-  },
-  {
     file: "src/components/compare/CompareElections.tsx",
     class: "surface",
     surfaceIds: ["elections.projected-dates"],
@@ -572,6 +567,12 @@ export const PROVENANCE_RENDERERS: readonly ProvenanceRenderer[] = [
     file: "src/components/factbook/FactbookHeaderStrip.tsx",
     class: "publisher_values",
     note: "Masthead facts from their named publishers.",
+  },
+  {
+    file: "src/components/factbook/ChamberSource.tsx",
+    class: "surface",
+    surfaceIds: ["legislature.seat-shares"],
+    note: "Names the publisher of one chamber's party seats, on country pages and Compare.",
   },
   {
     file: "src/components/factbook/FactbookLeaders.tsx",

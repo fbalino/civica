@@ -36,3 +36,13 @@ test("Conditions rows the country panel renders are part of the shared fingerpri
     assert.match(sql, new RegExp(`FROM ${table} `), `${table} fingerprinted`);
   }
 });
+
+test("an election date passing changes the country fingerprint without a row change", () => {
+  const { sql } = new PgDialect().sqlToQuery(countryFingerprintQuery());
+  const part = sql.slice(
+    sql.indexOf("'elections-passed'"),
+    sql.indexOf("'constitution'"),
+  );
+  assert.match(part, /x\.election_date < \(now\(\) AT TIME ZONE 'UTC'\)::date/);
+  assert.match(part, /x\.election_date < date_trunc\('year', now\(\)/);
+});

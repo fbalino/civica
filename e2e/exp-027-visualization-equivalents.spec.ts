@@ -30,7 +30,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     ).toHaveAttribute("href", "/downloads/civica-atlas-2026-07-11.json.gz");
 
     const tableToggle = disclosure.getByText(
-      "Show every map-eligible country and its active layer value",
+      "Show every mapped country and its value in this layer",
       { exact: true },
     );
     await tableToggle.focus();
@@ -44,7 +44,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
 
-  test("methodology weights pair the bar with a versioned machine-readable record", async ({
+  test("methodology weights pair the bar with the complete table on the page", async ({
     page,
     errors,
   }) => {
@@ -57,9 +57,10 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     await expect(disclosure).toContainText("A candidate or unavailable component is not silently assigned a zero weight.");
     await expect(
       disclosure.getByRole("link", {
-        name: "Download the methodology weights as JSON",
+        name: "Read every weight in the dimension table above",
       }),
-    ).toHaveAttribute("href", "/api/v1/index/methodology");
+    ).toHaveAttribute("href", "#dimension-weights-table");
+    await expect(page.locator("#dimension-weights-table table")).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });
@@ -77,7 +78,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
       name: "UN membership map data disclosure",
     });
     await disclosure.scrollIntoViewIfNeeded();
-    await expect(disclosure).toContainText("The full member list above is the complete nonvisual equivalent.");
+    await expect(disclosure).toContainText("The member list above is its text equivalent.");
     await expect(disclosure).toContainText("not public redistribution of the compiled membership rows");
     await expect(
       disclosure.getByRole("link", { name: "See source-rights policy." }),
@@ -120,7 +121,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
       name: "Legislature composition data disclosure",
     });
     await legislature.scrollIntoViewIfNeeded();
-    await expect(legislature).toContainText("no empty hemicycle is used to imply zero seats");
+    await expect(legislature).toContainText("neither implies zero seats");
     await legislature.getByText("Show legislature composition table", { exact: true }).press("Enter");
     await expect(
       legislature.getByRole("table", {

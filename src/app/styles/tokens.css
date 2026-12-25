@@ -340,6 +340,14 @@
   --series-a: var(--palette-terracotta-58);
   --series-b: var(--palette-azure-53);
   --series-c: var(--palette-leaf-58);
+  /* Parties with no recorded colour. Ink tints, so they follow the theme and
+     never read as a party brand. Neighbours alternate dark and light. */
+  --party-unassigned-1: color-mix(in oklab, var(--color-text-primary) 78%, var(--color-surface-primary));
+  --party-unassigned-2: color-mix(in oklab, var(--color-text-primary) 44%, var(--color-surface-primary));
+  --party-unassigned-3: color-mix(in oklab, var(--color-text-primary) 66%, var(--color-surface-primary));
+  --party-unassigned-4: color-mix(in oklab, var(--color-text-primary) 34%, var(--color-surface-primary));
+  --party-unassigned-5: color-mix(in oklab, var(--color-text-primary) 55%, var(--color-surface-primary));
+
   --ramp-indicator-1: var(--palette-navy-90);
   --ramp-indicator-2: var(--palette-navy-83);
   --ramp-indicator-3: var(--palette-navy-60);

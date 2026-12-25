@@ -137,3 +137,15 @@ test("a query string selects a window, and invalid parts fall back to the defaul
     null,
   );
 });
+
+test("the window count counts windows, not distinct differences", () => {
+  const [row] = buildGovernanceChangeResult({
+    countries: [country("a", { 2010: 5, 2011: 5, 2019: 5, 2020: 5 })],
+    startYear: 2010,
+    endYear: 2020,
+    isInverted: false,
+    minComparable: 1,
+    minCoverage: 1,
+  }).rows;
+  assert.equal(row.sensitivityWindowCount, 4);
+});

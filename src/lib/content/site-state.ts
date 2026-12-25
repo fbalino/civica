@@ -529,7 +529,7 @@ export const replicationPackage: ReplicationPackageState = {
       status: "deferred",
       owner: "GOV-021",
       whatRemains:
-        "Deferred until the frozen G2/G5 bundle is ready to register with an archival repository and receive a DOI.",
+        "Deferred until the final release bundle is ready to register with an archival repository and receive a DOI.",
     },
     {
       id: "clean-room-evidence",

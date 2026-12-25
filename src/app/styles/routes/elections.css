@@ -179,6 +179,7 @@
 
   .index-card-bottom {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
@@ -227,7 +228,7 @@
     }
 
     .index-card-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .index-country-card {
@@ -867,31 +868,22 @@
     font-family: var(--font-body);
     font-size: var(--text-12);
   }
+  /* Names wrap: a party name is never cut off. */
   .elections-result__name {
-    display: block;
-    flex-shrink: 0;
-    width: 140px;
-    overflow: hidden;
+    flex: 0 1 45%;
+    overflow-wrap: anywhere;
     color: var(--color-text-body);
-    cursor: default;
     font-size: var(--text-14);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .elections-result__track {
     position: relative;
     flex: 1;
     height: 16px;
   }
-  .elections-result__percent,
-  .elections-result__seats {
+  .elections-result__value {
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
     text-align: right;
+    white-space: nowrap;
   }
-  .elections-result__percent {
-    width: 44px;
-    color: var(--color-text-muted);
-  }
-  .elections-result__seats { width: 50px; }
 }

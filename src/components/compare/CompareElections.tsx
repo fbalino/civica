@@ -3,6 +3,12 @@ import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { SourceDot } from "@/components/SourceDot";
 import { resolvePartyColor } from "@/lib/data/party-colors";
 import { upcomingElectionEvents } from "@/lib/elections/calendar";
+import {
+  calendarDate,
+  DATE_PASSED_LABEL,
+  splitByElectionDate,
+} from "@/lib/elections/date-status";
+import { seatCountLabel } from "@/lib/legislatures/seat-attribution";
 import { Banner } from "@/components/editorial/Banner";
 
 export type CompareElectionAvailability =
@@ -16,6 +22,8 @@ export interface CompareElectionsProps {
     electionAvailability: CompareElectionAvailability;
     seriesColor: string;
   }>;
+  /** Render date (YYYY-MM-DD) that decides which recorded dates have passed. */
+  today?: string;
 }
 
 function formatDate(iso: string | Date | null): string {
@@ -30,7 +38,10 @@ function formatDate(iso: string | Date | null): string {
   });
 }
 
-export function CompareElections({ countries }: CompareElectionsProps) {
+export function CompareElections({
+  countries,
+  today = calendarDate(new Date()),
+}: CompareElectionsProps) {
   if (countries.length === 0) return null;
   const colCount = countries.length;
 
@@ -65,7 +76,14 @@ export function CompareElections({ countries }: CompareElectionsProps) {
             );
           }
           const elections = c.electionAvailability.rows;
-          const upcoming = upcomingElectionEvents(elections);
+          const { ahead: upcoming, passed: datePassed } = splitByElectionDate(
+            upcomingElectionEvents(elections),
+            (row) => ({
+              electionDate: row.election.electionDate,
+              temporalClass: row.audit.temporalClass,
+            }),
+            today,
+          );
           const historical = elections.filter(
             (e) => e.audit.temporalClass === "historical",
           );
@@ -84,6 +102,32 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                 seriesColor={c.seriesColor}
               />
 
+              {datePassed.length > 0 && (
+                <div className="compare-elections-block">
+                  <div className="compare-elections-eyebrow">
+                    {DATE_PASSED_LABEL}
+                  </div>
+                  {datePassed.map((e) => (
+                    <div key={e.election.id} className="compare-election-card">
+                      <div className="compare-election-title">
+                        {e.election.electionName ?? "Election"}
+                      </div>
+                      <div className="compare-election-sub">
+                        {formatDate(e.election.electionDate)}
+                        {e.election.electionType
+                          ? ` · ${e.election.electionType}`
+                          : ""}
+                        {e.audit?.evidence.sourceId && (
+                          <SourceDot
+                            source={e.audit.evidence.sourceId}
+                            retrievedAt={e.audit.evidence.retrievedAt}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               {upcoming.length > 0 && (
                 <div className="compare-elections-block">
                   <div className="compare-elections-eyebrow">
@@ -119,7 +163,7 @@ export function CompareElections({ countries }: CompareElectionsProps) {
               )}
               {upcoming.length === 0 && (
                 <div className="compare-elections-placeholder">
-                  No qualified future source date or term-length projection.
+                  No future source date or term-length projection.
                 </div>
               )}
 
@@ -219,17 +263,19 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                                     <span
                                       style={{
                                         width: `${widthPct}%`,
-                                        background: resolvePartyColor(
-                                          r.partyColor,
-                                          r.partyName ?? r.candidateName,
-                                          resultIndex,
-                                        ),
+                                        background: resolvePartyColor({
+                                          recordedColor: r.partyColor,
+                                          partyName:
+                                            r.partyName ?? r.candidateName,
+                                          countryIso2: c.jurisdiction.iso2,
+                                          index: resultIndex,
+                                        }),
                                       }}
                                     />
                                   </div>
                                   <div className="compare-election-result-pct">
                                     {usesSeats && r.seatsWon != null
-                                      ? `${r.seatsWon} seats`
+                                      ? seatCountLabel(r.seatsWon)
                                       : value > 0
                                         ? `${value.toFixed(1)}%`
                                         : "—"}

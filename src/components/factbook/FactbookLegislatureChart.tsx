@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState, type MouseEvent } from "react";
-import type { LegislatureChamber } from "@/lib/factbook/legislature";
-import type { ChamberCoalition } from "@/lib/db/queries-legislature";
+import type { LegislatureChamber } from "@/lib/legislatures/chamber-view";
+import { seatShareBase } from "@/lib/legislatures/composition";
 import { absoluteMajorityThreshold } from "@/lib/legislatures/majority";
 import {
   attributeSeats,
@@ -31,12 +31,6 @@ interface FactbookLegislatureChartProps {
   /** "Lower house" | "Upper house" | "Legislature" — passed in by parent. */
   houseLabel: string;
   countryName: string;
-  /**
-   * Governing-coalition signal for this chamber, when the underlying body has
-   * `is_ruling_coalition` flags. Null for the vast majority of bodies — the
-   * composition balance bar + browser tags are simply omitted in that case.
-   */
-  coalition?: ChamberCoalition | null;
 }
 
 interface SeatPos {
@@ -97,7 +91,6 @@ export function FactbookLegislatureChart({
   chamber,
   houseLabel,
   countryName,
-  coalition = null,
 }: FactbookLegislatureChartProps) {
   const [dimmed, setDimmed] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<{
@@ -126,14 +119,17 @@ export function FactbookLegislatureChart({
   );
   const seatParty = attribution.seats;
   const unattributedSeats = attribution.unattributedSeats;
-  const accountedSeats =
-    chamber.accountedSeats ??
-    chamber.parties.reduce((sum, party) => sum + party.seats, 0);
+  const accountedSeats = attribution.reportedPartySeats;
   const isPartial =
-    chamber.isPartialComposition ??
-    (chamber.total > 0 &&
-      accountedSeats > 0 &&
-      accountedSeats < chamber.total * 0.8);
+    chamber.total > 0 &&
+    accountedSeats > 0 &&
+    accountedSeats < chamber.total * 0.8;
+  // A withheld composition is not "no party reported": the source reports
+  // parties, but they cannot be this chamber's current members.
+  const { withheldReason } = chamber;
+  const unattributedLabel = withheldReason
+    ? "Seats by party not shown"
+    : UNATTRIBUTED_SEAT_LABEL;
 
   // Party rows fill seats in order, so each party (and the unattributed
   // state) occupies consecutive seats; one run per group of seats.
@@ -152,12 +148,12 @@ export function FactbookLegislatureChart({
         start: index,
         partyId,
         color: p.kind === "party" ? p.color : null,
-        label: p.kind === "party" ? p.name : UNATTRIBUTED_SEAT_LABEL,
+        label: p.kind === "party" ? p.name : unattributedLabel,
         seats: [seat],
       });
     });
     return runs;
-  }, [seats, seatParty]);
+  }, [seats, seatParty, unattributedLabel]);
 
   // One delegated handler serves every seat: the seat's group names the
   // party and its first seat number; the seat's position in the group gives
@@ -181,7 +177,7 @@ export function FactbookLegislatureChart({
   const seatGroups = [
     ...chamber.parties.map((party) => `${party.name}, ${party.seats} seats`),
     ...(unattributedSeats > 0
-      ? [`${UNATTRIBUTED_SEAT_LABEL}, ${seatCountLabel(unattributedSeats)}`]
+      ? [`${unattributedLabel}, ${seatCountLabel(unattributedSeats)}`]
       : []),
   ];
   const svgDescription = [
@@ -189,7 +185,8 @@ export function FactbookLegislatureChart({
     attribution.excessPartySeats > 0
       ? `The party rows add up to ${attribution.reportedPartySeats} seats, more than the chamber's ${seats.length}; the drawing shows ${seats.length} seats.`
       : null,
-    "The Party browser below provides the same party, seat, share, and coalition data as native document content.",
+    withheldReason ??
+      "The Party browser below provides the same party, seat, and share data as native document content.",
   ]
     .filter(Boolean)
     .join(" ");
@@ -219,11 +216,11 @@ export function FactbookLegislatureChart({
         <h3 className="factbook-legislature-name">{chamber.name}</h3>
         <div className="factbook-legislature-sub">
           {chamber.total}
-          {" seats · hover a seat for the party"}
+          {withheldReason ? " seats" : " seats · hover a seat for the party"}
         </div>
       </div>
 
-      <ChamberComposition chamber={chamber} coalition={coalition} />
+      <ChamberComposition chamber={chamber} />
 
       <div className="factbook-legislature-stage">
         {seats.length > 0 ? (
@@ -323,15 +320,24 @@ export function FactbookLegislatureChart({
               className="factbook-legislature-key-swatch factbook-legislature-key-swatch--unattributed"
               aria-hidden="true"
             />
-            {UNATTRIBUTED_SEAT_LABEL} &middot; {seatCountLabel(unattributedSeats)}
+            {unattributedLabel} &middot; {seatCountLabel(unattributedSeats)}
           </p>
         )}
         {isPartial && (
           <p className="factbook-legislature-partial-note">
-            {accountedSeats} of {chamber.total} seats are currently attributed to
-            parties (remaining seats reflect partial renewals, vacancies, or
-            non-partisan or appointed members).
+            The source gives a party for {accountedSeats} of {chamber.total}{" "}
+            seats. It does not say who holds the rest.
           </p>
+        )}
+        {attribution.excessPartySeats > 0 && (
+          <p className="factbook-legislature-partial-note">
+            The source reports {attribution.reportedPartySeats} party seats,
+            more than the {chamber.total} recorded for this chamber. Shares use{" "}
+            {attribution.reportedPartySeats}.
+          </p>
+        )}
+        {withheldReason && (
+          <p className="factbook-legislature-partial-note">{withheldReason}</p>
         )}
         {hover && (
           <div
@@ -363,7 +369,7 @@ export function FactbookLegislatureChart({
         <div className="factbook-legislature-stat">
           <div className="factbook-legislature-stat-key">Largest party</div>
           <div className="factbook-legislature-stat-val factbook-legislature-stat-val--text">
-            {sortedParties[0]?.name ?? "—"}
+            {sortedParties[0]?.name ?? (withheldReason ? "Not shown" : "—")}
           </div>
         </div>
         <div className="factbook-legislature-stat">
@@ -379,8 +385,8 @@ export function FactbookLegislatureChart({
       {sortedParties.length > 0 && (
         <PartyBrowser
           parties={sortedParties}
-          chamberTotal={chamber.total}
-          coalitionPartyNames={coalition?.coalitionPartyNames ?? []}
+          chamberTotal={seatShareBase(chamber.total, accountedSeats)}
+          governingPartyIds={chamber.governingPartyIds}
           scopeId={chamber.id}
           dimmed={dimmed}
           onToggleDim={toggleDim}

@@ -197,7 +197,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
     const legendEntries = useMemo(() => legendFor(layer), [layer]);
     const activeLayerSource = layerSources[layer];
     const mapTitle = `World map colored by ${ATLAS_LAYER_TITLE[layer]}`;
-    const mapDescription = `${ATLAS_LAYER_DESCRIPTION[layer]} ${ATLAS_LAYER_MISSINGNESS[layer]} The synchronized map-layer table after the map provides every map-eligible country, its active value, and its availability.`;
+    const mapDescription = `${ATLAS_LAYER_DESCRIPTION[layer]} ${ATLAS_LAYER_MISSINGNESS[layer]} The synchronized map-layer table after the map provides every mapped country, its active value, and its availability.`;
     const hasNoDataCountry = useMemo(
       () =>
         countries.some(
@@ -858,8 +858,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
               </p>
               <p className="atlas-indicator-scope">
                 {ATLAS_LAYER_DESCRIPTION[layer]} {ATLAS_LAYER_MISSINGNESS[layer]}{" "}
-                Map scope: map-eligible sovereign-state entries under
-                jurisdiction-status/v1.{" "}
+                The map shows sovereign states only.{" "}
                 <Link href="/country">Browse the full reference catalog</Link>.
               </p>
             </div>

@@ -59,17 +59,6 @@ export default async function WorldLeadersDirectoryPage() {
           title="Current principal officeholders"
           dek="Search and sort source-backed heads of state and heads of government. Missing portraits, dates, or records remain missing; they never imply that a country lacks a leader."
         />
-        <Banner variant="info">
-          This is a live directory, not a rank. Acting, interim, and caretaker
-          labels appear only when the retained source office title says so.
-          Multiple people in the same principal role are marked as
-          co-leadership; one person holding both principal roles is marked
-          separately as dual office. When the source retains conflicting
-          un-ended claims for a role, that role is excluded as explicit
-          noncoverage rather than shown from a stale roster.
-          {" "}Wikidata does not publish a named dataset vintage for this
-          pipeline, so each record exposes its retained retrieval date instead.
-        </Banner>
         {!publicationReady ? (
           <Banner variant="warn">
             Publication is paused while Civica refreshes the retained
@@ -89,6 +78,14 @@ export default async function WorldLeadersDirectoryPage() {
         ) : (
           <WorldLeadersDirectoryClient rows={rows.map(leaderListRow)} />
         )}
+        <Banner variant="info">
+          <strong>About this directory.</strong> Acting, interim, and caretaker
+          labels appear only when the source&apos;s office title says so. Two
+          people in the same role are marked as co-leadership; one person in
+          both roles is marked as dual office. When the source names several
+          current holders that contradict each other, the role is left out.
+          Each record shows the date Civica retrieved it from Wikidata.
+        </Banner>
       </section>
     </EditorialPage>
   );

@@ -40,7 +40,6 @@ function CountryPicker({
 }) {
   if (selectedCard) {
     const meta = [
-      selectedCard.status.label,
       selectedCard.governmentType,
       selectedCard.continent,
       selectedCard.populationLabel,

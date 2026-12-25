@@ -13,7 +13,6 @@ import {
   tier1Publishers,
   nsoWave1,
   nsoTarget,
-  currentVintage,
   disputeSla,
 } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -594,23 +593,10 @@ export default async function ReconciliationMethodologyPage() {
           </strong>{" "}
           The eight examples that follow record the rows and resolver
           outcomes from that frozen release; they are not live database
-          readouts. Each illustrates a distinct reconciliation pattern,
-          and every value was probed against the resolver before this
-          page shipped.
-        </p>
-        <p
-          style={{
-            fontFamily: "var(--font-body)",
-            fontSize: "var(--text-13)",
-            color: "var(--color-text-muted)",
-            fontStyle: "italic",
-            margin: "var(--space-2) 0 var(--space-5)",
-          }}
-        >
-          Vintage note. Specific numerical values cited below reflect{" "}
-          {currentVintage}. The exact figures are release-bound; the
-          methodologically relevant claim in each example is the pattern
-          of canonical/alternate attribution.
+          readouts, and their figures do not change. Each illustrates a
+          distinct reconciliation pattern: which source is chosen and which
+          stay as alternates. Every value was probed against the resolver
+          before this page shipped.
         </p>
 
         <h3 id="example-argentina-inflation">

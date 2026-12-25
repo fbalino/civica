@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { BrowserParty } from "@/lib/db/queries-parties";
 import {
-  browserPartyRows,
-  buildPartyBrowserModel,
-  partyCoverage,
-} from "./browser-model";
+  partyBrowserFacets,
+  type BrowserParty,
+  type WithheldChamber,
+} from "@/lib/db/queries-parties";
+import { browserPartyRows, buildPartyBrowserModel } from "./browser-model";
 
 const country = { name: "Chile", slug: "chile", iso2: "CL", region: "South America" };
 const seatsSource = {
@@ -24,8 +24,9 @@ function party(overrides: Partial<BrowserParty>): BrowserParty {
     color: "var(--series-a)",
     seatCount: 1,
     seatShare: 1 / 3,
-    isRulingCoalition: false,
+    coalitionStatus: "not_recorded",
     country,
+    chamberId: "senate",
     chamber: "Senate",
     chamberType: "upper",
     position: null,
@@ -39,7 +40,7 @@ const positioned = party({
   partyName: "Party B",
   seatCount: 2,
   seatShare: 2 / 3,
-  isRulingCoalition: true,
+  coalitionStatus: "in_government",
   position: {
     economicLR: -1.25,
     economicLROrd: 2,
@@ -51,9 +52,16 @@ const positioned = party({
   },
 });
 
+const modelOf = (parties: BrowserParty[], withheldChambers: WithheldChamber[] = []) =>
+  buildPartyBrowserModel({
+    parties,
+    withheldChambers,
+    facets: partyBrowserFacets(parties),
+  });
+
 test("the normalized model restores every value the browser shows", () => {
   const unsourced = party({ id: "c", chamber: "Old chamber", seatsSource: null });
-  const model = buildPartyBrowserModel([party({}), positioned, unsourced]);
+  const model = modelOf([party({}), positioned, unsourced]);
   assert.equal(model.countries.length, 1);
   assert.equal(model.chambers.length, 2);
   assert.equal(model.sources.length, 2);
@@ -65,7 +73,7 @@ test("the normalized model restores every value the browser shows", () => {
     color: "var(--series-a)",
     seatCount: 2,
     seatShare: 0.666667,
-    isRulingCoalition: true,
+    coalitionStatus: "in_government",
     country,
     chamber: "Senate",
     seatsSource,
@@ -81,14 +89,24 @@ test("the normalized model restores every value the browser shows", () => {
   assert.equal(rows[2].position, null);
 });
 
-test("coverage counts the same rows the table lists", () => {
-  const rows = browserPartyRows(
-    buildPartyBrowserModel([party({}), positioned]),
-  );
-  assert.deepEqual(partyCoverage(rows), {
+test("a withheld chamber is named with its reason and counted nowhere", () => {
+  const withheld = {
+    id: "w",
+    country: { ...country, name: "Austria", slug: "austria" },
+    chamber: "Federal Council",
+    reason: "The source lists past and present members together.",
+    sourceId: "wikidata",
+  };
+  const model = modelOf([party({}), positioned], [withheld]);
+  assert.deepEqual(model.withheldChambers, [{ ...withheld, country: "Austria" }]);
+  assert.deepEqual(model.countries.map(({ name }) => name), ["Chile"]);
+  assert.deepEqual(model.facets, {
+    chambers: 1,
     totalParties: 2,
     partiesWithPosition: 1,
+    distinctPartiesWithPosition: 1,
     totalSeats: 3,
     seatsWithPosition: 2,
+    chambersWithGovernment: 1,
   });
 });

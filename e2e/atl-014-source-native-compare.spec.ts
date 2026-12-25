@@ -45,7 +45,8 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await expect(longitudinal).toContainText("Publisher vintage");
       await expect(
         longitudinal.locator('a[href*="indicator=rl.est"][href*="source=worldbank_wgi"]'),
-      ).toHaveCount(4);
+        // JSON and CSV for each country, and the data disclosure's own CSV.
+      ).toHaveCount(5);
 
       if (process.env.ATL014_CAPTURE_DIR) {
         await page.screenshot({
@@ -61,4 +62,40 @@ for (const viewport of [DESKTOP, MOBILE]) {
       );
     });
   }
+}
+
+for (const slugs of [
+  ["algeria", "malta"],
+  ["algeria", "malta", "nicaragua"],
+]) {
+  test(`Compare membership labels fit their cells on a phone, ${slugs.length} countries`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/compare?${slugs.map((slug) => `c=${slug}`).join("&")}`, {
+      waitUntil: "domcontentloaded",
+    });
+    const cells = page.locator(
+      "#international .compare-intl-member, #international .compare-intl-nonmember",
+    );
+    await expect(cells.first()).toBeVisible();
+    const clipped = await cells.evaluateAll((labels) =>
+      labels.flatMap((label) => {
+        const cell = label.parentElement!.getBoundingClientRect();
+        // Each line of a wrapped label is its own rectangle.
+        const overflow = Math.max(
+          ...[...label.getClientRects()].map((line) =>
+            Math.max(line.right - cell.right, cell.left - line.left),
+          ),
+        );
+        // A label the reader cannot scroll to is as lost as a clipped one.
+        const reachable =
+          document.documentElement.scrollWidth <= window.innerWidth;
+        return overflow > 0 || !reachable
+          ? [`${label.textContent}: ${overflow.toFixed(1)}px`]
+          : [];
+      }),
+    );
+    expect(clipped).toEqual([]);
+  });
 }

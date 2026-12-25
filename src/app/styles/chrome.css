@@ -940,22 +940,10 @@
 }
 
 .mobile-menu__status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
   color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-12);
   text-decoration: none;
-}
-
-.mobile-menu__status > span {
-  width: var(--space-3);
-  height: var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-source-live);
-  box-shadow: 0 0 0 var(--space-2)
-    color-mix(in oklab, var(--color-source-live) 16%, transparent);
 }
 
 .mobile-menu__utility {

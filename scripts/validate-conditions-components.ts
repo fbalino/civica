@@ -180,7 +180,7 @@ for (const [surface, source, tokens] of [
   [
     "country panel",
     countryConditionsPanel,
-    ["No composite published", "component.referenceYear", "component.nativeUnit", "stacked"],
+    ["Civica does not combine them", "component.referenceYear", "component.nativeUnit", "stacked"],
   ],
   [
     "compare surface",

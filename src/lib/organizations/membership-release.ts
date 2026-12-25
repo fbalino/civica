@@ -220,6 +220,51 @@ export const ORGANIZATION_MEMBERSHIP_SOURCES: Readonly<
   },
 } as const;
 
+export interface OrganizationRosterCorrection {
+  /** Day the publisher's list was read again, name by name. */
+  checkedAt: string;
+  label: string;
+  url: string;
+  changes: ReadonlyArray<{
+    countryId: string;
+    joinYear: number;
+    status: "current" | "withdrawn";
+    endYear: number | null;
+  }>;
+}
+
+/**
+ * Membership changes the frozen release missed. The release rows and their
+ * stored copies stay as they were cut; every reader applies these on top
+ * through `organizationRoster`, so a correction shows before the next release
+ * is written to the database.
+ *
+ * - Timor-Leste became the 11th ASEAN member on 26 October 2025
+ *   (Declaration on the Admission of Timor-Leste into ASEAN).
+ * - Nicaragua ceased to be an OAS member on 19 November 2023
+ *   (CP/RES. 1234 (2466/23)).
+ */
+export const ORGANIZATION_ROSTER_CORRECTIONS: Readonly<
+  Record<string, OrganizationRosterCorrection>
+> = {
+  asean: {
+    checkedAt: "2026-12-25T00:00:00.000Z",
+    label: "ASEAN Member States",
+    url: "https://asean.org/member-states/",
+    changes: [
+      { countryId: "tls", joinYear: 2025, status: "current", endYear: null },
+    ],
+  },
+  oas: {
+    checkedAt: "2026-12-25T00:00:00.000Z",
+    label: "Organization of American States member states",
+    url: "https://www.oas.org/ext/en/main/oas/member-states",
+    changes: [
+      { countryId: "nic", joinYear: 1948, status: "withdrawn", endYear: 2023 },
+    ],
+  },
+};
+
 export interface ReleasedOrganizationMembership {
   status: "current" | "withdrawn";
   joinYear: number | null;

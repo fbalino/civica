@@ -128,6 +128,20 @@
     color: var(--color-text-muted);
   }
 
+  .factbook-legislature-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-body);
+    font-size: var(--text-13);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .factbook-legislature-source a { color: var(--color-text-primary); }
+
   /* Hover tooltip — positioned via clientX/clientY in the component */
   .factbook-legislature-tip {
     pointer-events: none;
@@ -216,36 +230,6 @@
     color: var(--color-text-muted);
   }
 
-  /* Coalition + next-election ribbon at the bottom */
-  .factbook-legislature-ribbon {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    border: 1px solid var(--color-border-subtle);
-    margin-top: var(--space-3);
-  }
-
-  .factbook-legislature-ribbon-cell {
-    padding: 14px 18px;
-    border-right: 1px solid var(--color-border-subtle);
-  }
-
-  .factbook-legislature-ribbon-cell:last-child { border-right: 0; }
-
-  .factbook-legislature-ribbon-key {
-    font-family: var(--font-body);
-    font-size: var(--text-12);
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wider);
-  }
-
-  .factbook-legislature-ribbon-val {
-    font-family: var(--font-body);
-    font-size: var(--text-15);
-    margin-top: 3px;
-    color: var(--color-text-primary);
-  }
-
   @media (max-width: 960px) {
     .factbook-legislature-stat { padding: 10px var(--space-4); }
     .factbook-legislature-stat-val { font-size: var(--text-18); }
@@ -266,14 +250,6 @@
     .factbook-legislature-stat:nth-last-child(-n + 2) {
       border-bottom: 0;
     }
-    .factbook-legislature-ribbon {
-      grid-template-columns: 1fr;
-    }
-    .factbook-legislature-ribbon-cell {
-      border-right: 0;
-      border-bottom: 1px solid var(--color-border-subtle);
-    }
-    .factbook-legislature-ribbon-cell:last-child { border-bottom: 0; }
   }
 
   /* The blocks around the hemicycle: <FactbookLegislature> key facts,
@@ -332,6 +308,8 @@
     gap: var(--space-2);
     padding: 9px 18px;
   }
+
+  .legislature-keyfacts-source:empty { display: none; }
 
   .legislature-keyfacts-source-label {
     font-family: var(--font-body);
