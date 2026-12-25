@@ -18,6 +18,7 @@ import {
   type PulseSourceCoverageReport,
 } from "@/lib/pulse/v2/source-coverage";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { publisherLink } from "@/lib/rights/publisher-links";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -90,7 +91,9 @@ function rightsProse(feed: PulseFeedCoverage): string {
         ? "publisher terms review pending"
         : right.licenseId;
       const label = `${license}; export ${right.publicExport}`;
-      return right.termsUrl ? `[${label}](${right.termsUrl})` : label;
+      const { sourceId, termsUrl, reviewStatus } = right;
+      if (termsUrl === null || reviewStatus === "missing") return label;
+      return `[${label}](${publisherLink({ sourceId, termsUrl, reviewStatus }).href})`;
     })
     .join("; ");
 }
@@ -268,7 +271,7 @@ export default async function PulseMethodologyPage() {
             .editorial-section so descendant h2/p/ul/table inherit
             editorial.css typography. Per content-templating audit
             v1.0 §3.5. */}
-        <Reveal as="section" className="editorial-section" amount={0.15}>
+        <Reveal as="section" className="editorial-section">
           <MarkdownContent
             file="content/methodology-pulse.md"
             stats={null}
@@ -281,7 +284,6 @@ export default async function PulseMethodologyPage() {
           as="section"
           className="editorial-section"
           id="cite"
-          amount={0.15}
         >
           <h2>Cite this page</h2>
           <CiteAccordion
