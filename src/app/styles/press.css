@@ -1,0 +1,58 @@
+/*
+ * What answers a press. The pointer may be a mouse, whose hover has already
+ * changed the control, or a finger, which has shown nothing yet: either way
+ * the control says at once that it was reached. In a layer of its own, after
+ * every component, so that one rule holds for all of them.
+ */
+
+/* A box, or a row across the page: its ground goes a step further than on hover. */
+:is(
+    .btn--secondary,
+    .btn--quiet,
+    .icon-button,
+    .menu-button,
+    .toggle,
+    .segmented__item,
+    .letter-picker__letter,
+    .nav-dropdown-item,
+    .country-search__result,
+    .country-directory__item,
+    .disclosure--row > summary,
+    .source-row > summary,
+    .site-menu :is(a, summary),
+    .state-tiles__key button
+  ):active:not(:disabled, [aria-disabled="true"], [data-empty], [aria-pressed="true"], [aria-current], :has(:checked)) {
+  background-color: var(--surface-pressed);
+  color: var(--ink-1);
+}
+
+/* One that is filled already. The choice in force does not answer: pressing it changes nothing. */
+:is(.btn--primary, .btn--danger, .toggle[aria-pressed="true"], .toggle[aria-current], .state-tiles__key [aria-pressed="true"]):active:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--ink-3);
+  background-color: var(--ink-3);
+  color: var(--on-accent);
+}
+
+/* Words: a full line under them, twice as heavy as on hover. */
+:is(
+    a:not(.btn, .source-figure, .toggle, .segmented__item, .letter-picker__letter, .nav-dropdown-item, .country-directory__item, .site-menu a),
+    .btn--text,
+    .tabs__tab,
+    .nav-dropdown-trigger,
+    .section-nav__tool,
+    .data-table__sort,
+    .disclosure--line > summary,
+    .long-text__more,
+    .jurisdiction-status-disclosure__trigger,
+    .source-figure > .source-figure__value
+  ):active:not(:disabled) {
+  text-decoration: underline solid currentColor;
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.2em;
+}
+
+/* An arrow alone has no words to underline. */
+.nav-dropdown-toggle:active {
+  background-color: var(--surface-pressed);
+  color: var(--ink-1);
+}

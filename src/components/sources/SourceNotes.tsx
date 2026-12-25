@@ -69,7 +69,7 @@ function Publisher({ note: { id, mark, name, edition, url, readOn, disclosure } 
     <li id={id}>
       <Mark>{mark}</Mark>
       <b>{name}</b>
-      <span>
+      <span className="source-notes__edition">
         {edition ?? "Edition not stated"}. {readOn ? `Read ${readOn}.` : "The day it was read is not on record."}
       </span>
       <span>

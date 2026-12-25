@@ -46,6 +46,7 @@ What predates a rule is counted per file in `scripts/design-token-baseline.json`
 | `primitives` | Controls, tables, facts, notes, what floats | `src/app/styles/controls.css`, `src/app/styles/data.css`, `src/app/styles/floating.css`, `src/app/styles/primitives.css` |
 | `features` | One component | Beside the component, imported by it |
 | `routes` | One route or route family | `src/app/styles/routes/`, imported by the page |
+| `press` | What every control does while it is pressed. A new control joins its lists | `src/app/styles/press.css` |
 
 Import a stylesheet where its classes are used, never in the root layout. If a unit test renders the component, import it from the page instead, because the test runner cannot load CSS. `npm run validate:css-usage -- --prune` deletes rules nothing uses.
 
