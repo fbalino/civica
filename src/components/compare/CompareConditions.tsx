@@ -46,6 +46,9 @@ export function CompareConditions({
   const components = countries.map(({ id }) =>
     release.calculations.filter(({ jurisdictionId }) => jurisdictionId === id).flatMap((calculation) => calculation.components),
   );
+  if (components.every((list) => list.length === 0)) {
+    return <EmptyState title="The Conditions release has no figure for the selected countries." />;
+  }
   return (
     <>
       <DataTable

@@ -103,17 +103,28 @@ export function evidenceValue(
   return { key: country.slug, name: country.name, value, ...(low === null || high === null ? null : { interval: { low, high } }) };
 }
 
+/**
+ * Why a country has no figure, for use after its name. The release stores a code for
+ * it; a code that is not known here claims only what the release holds.
+ */
+export function evidenceAbsence({ publisher }: Pick<EvidenceMeasure, "publisher">, year: number, code: string | null | undefined): string {
+  return code === "source_no_observation_for_jurisdiction_period"
+    ? `${publisher} publishes no figure for ${year}`
+    : `Civica holds no figure for ${year}`;
+}
+
 /** Prints as everywhere on the evidence pages: the publisher's decimals and a true minus. */
 export const evidenceText = ({ scale }: EvidenceMeasure, value: number) => formatChartValue(value, scale.format);
 
 /**
  * Other countries that this one cannot be told apart from: those whose
- * interval meets its own, or, where the publisher gives no interval, those
- * with the same figure.
+ * interval meets its own, or, where the publisher gives no interval to anyone,
+ * those with the same figure. Null when that cannot be said: the country has no
+ * figure, or lacks the interval others have.
  */
 export function alike(values: readonly EvidenceValue[], key: string): number | null {
   const own = values.find((item) => item.key === key);
-  if (!own) return null;
+  if (!own || (!own.interval && values.some(({ interval }) => interval))) return null;
   const others = values.filter((item) => item !== own);
   const range = own.interval;
   if (!range) return others.filter(({ value }) => value === own.value).length;

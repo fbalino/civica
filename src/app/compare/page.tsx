@@ -132,7 +132,9 @@ export default async function ComparePage({
         title={
           countries.length === 0
             ? "Compare countries, side by side"
-            : countries.map(({ name }) => name).join(" vs. ")
+            : countries.length === 1
+              ? `Compare ${countries[0].name}`
+              : countries.map(({ name }) => name).join(" vs. ")
         }
         description={
           comparison && forms
@@ -191,7 +193,7 @@ async function Suggestions({ chosen }: { chosen?: ComparedCountry }) {
   return (
     <section className="compare-suggestions" aria-labelledby="compare-suggestions-title">
       <h2 id="compare-suggestions-title">
-        {chosen ? `Compare ${chosen.name} with` : "Or begin with one of these"}
+        {chosen ? "Choose a second country, or one of these" : "Or begin with one of these"}
       </h2>
       <ul>
         {ready.map(({ slugs, why, own }) => {

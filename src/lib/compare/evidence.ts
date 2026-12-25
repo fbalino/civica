@@ -1,6 +1,6 @@
 import type { Measure } from "@/components/charts/distribution/IntervalRows";
 import type { getGovernanceEvidence } from "@/lib/db/queries-governance-evidence";
-import { EVIDENCE_MEASURES, evidenceValue, type EvidenceMeasure } from "@/lib/governance-evidence/measures";
+import { EVIDENCE_MEASURES, evidenceAbsence, evidenceValue, type EvidenceMeasure } from "@/lib/governance-evidence/measures";
 import type { ComparedPlace } from "./compared";
 
 export type CountryEvidence = Awaited<ReturnType<typeof getGovernanceEvidence>>;
@@ -32,7 +32,7 @@ export function comparedMeasures(countries: readonly ComparedPlace[], evidence: 
           color: country.color,
           value: own?.value ?? null,
           ...(own?.interval ? { interval: own.interval } : null),
-          ...(own ? null : { absence: row?.missingReason?.replace(/\.$/, "") ?? `${measure.publisher} gives no figure` }),
+          ...(own ? null : { absence: evidenceAbsence(measure, year, row?.missingReason) }),
         };
       }),
     };

@@ -135,12 +135,15 @@ export function CompareOverview({ countries }: { countries: readonly OverviewCou
   );
 }
 
+/** Under this, in km², the map holds a country in a few corners: an outline would show a shape it does not have. */
+const DRAWN_FROM = 10_000;
+
 function Outlines({ countries }: { countries: readonly OverviewCountry[] }) {
   const areaRow = AMOUNTS[1];
   const rows = countries.flatMap((country) => {
     const area = amountOf(country, areaRow);
     const { slug, name, iso3, color } = country.place;
-    return area && area > 0 && iso3 ? [{ id: slug, label: name, area, iso3, color }] : [];
+    return area && area >= DRAWN_FROM && iso3 ? [{ id: slug, label: name, area, iso3, color }] : [];
   });
   if (rows.length !== countries.length) return null;
   const [largest, ...others] = [...rows].sort((a, b) => b.area - a.area);

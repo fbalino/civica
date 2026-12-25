@@ -43,11 +43,13 @@ export function CompareIndicatorHistory({
     );
   }
 
+  const { title, change } = historyFinding(countries, panels, years);
+
   return (
     <>
       <IndicatorPanels
         beside
-        title={historyFinding(countries, panels, years)}
+        title={title}
         description={
           <>
             <p>
@@ -60,7 +62,7 @@ export function CompareIndicatorHistory({
             </div>
           </>
         }
-        notes={<p>The change in the title is Civica&rsquo;s subtraction of two published values.</p>}
+        notes={change ? <p>The change in the title is Civica&rsquo;s subtraction of two published values.</p> : undefined}
         source="The publisher of each measure stands under its name."
         years={years}
         countries={countries.map(({ place }) => ({ key: place.slug, label: place.name, color: place.color }))}

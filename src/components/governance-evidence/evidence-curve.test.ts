@@ -5,7 +5,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { alike, EVIDENCE_MEASURES, evidenceValue, type EvidenceValue } from "@/lib/governance-evidence/measures";
+import { alike, evidenceAbsence, EVIDENCE_MEASURES, evidenceValue, type EvidenceValue } from "@/lib/governance-evidence/measures";
 import { packValues, unpackValue } from "@/lib/governance-evidence/packed";
 import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
 import { EvidenceCurve } from "./EvidenceCurve";
@@ -59,7 +59,18 @@ test("a sum of two ratings is never passed off as the publisher's figure", () =>
 });
 
 test("a country the publisher leaves out keeps its panel and the reason", () => {
-  const text = draw({ measure: democracy, country: { slug: "andorra", name: "Andorra" }, row: row({ sourceId: "vdem", indicatorId: "v2x_libdem", value: null, valueStatus: "missing", missingReason: "V-Dem does not cover Andorra." }), world: [at("a", 0.2, 0.1, 0.3)] });
+  const text = draw({ measure: democracy, country: { slug: "andorra", name: "Andorra" }, row: row({ sourceId: "vdem", indicatorId: "v2x_libdem", value: null, valueStatus: "missing", missingReason: "source_no_observation_for_jurisdiction_period" }), world: [at("a", 0.2, 0.1, 0.3)] });
   assert.match(text, /Liberal democracy: no figure for Andorra/);
-  assert.match(text, /V-Dem does not cover Andorra\./);
+  assert.match(text, /V-Dem publishes no figure for 2024\./);
+  // A stored code never reaches a reader, and an unknown one claims no more than Civica knows.
+  assert.doesNotMatch(text, /[a-z]+_[a-z]+/);
+  assert.equal(evidenceAbsence(democracy, 2024, "outside_comparable_series"), "Civica holds no figure for 2024");
+});
+
+test("a country without the interval that others have is not called alike or unlike anyone", () => {
+  const world = [at("a", 0.79), at("b", 0.8, 0.6, 1)];
+  assert.equal(alike(world, "a"), null);
+  const text = draw({ country: { slug: "a", name: "Andorra" }, row: row({ value: 0.79, uncertaintyLower: null, uncertaintyUpper: null }), world });
+  assert.match(text, /The release has no interval for Andorra/);
+  assert.doesNotMatch(text, /gives no interval for a country/);
 });

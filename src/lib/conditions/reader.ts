@@ -121,6 +121,16 @@ export function measureFinding(measure: ConditionsMeasure, figures: readonly Mea
   return measure.finding(print(middle), end(sorted[0]), end(sorted[sorted.length - 1]));
 }
 
+/** The stored note of an edition, without the pipeline's shorthand. The checksum keeps enough to find the file. */
+export function editionInWords(stored: string): string {
+  const quarter = /^\w+ release represented by (\d{4})-Q(\d)$/.exec(stored);
+  if (quarter) return `The edition current in quarter ${quarter[2]} of ${quarter[1]}`;
+  return stored.replace(/(\d{4}):(\d{4})/, "$1 to $2").replace(/; capture ([0-9a-f]{12})[0-9a-f]*/, ", file checksum $1");
+}
+
+/** A publisher's own series code, such as FP.CPI.TOTL.ZG. An index that is one series has none. */
+export const seriesCode = (indicatorId: string): string | null => (/^[A-Z]+(\.[A-Z0-9]+)+$/.test(indicatorId) ? indicatorId : null);
+
 const UNPLACED = "Not placed";
 /** For the heads of narrow columns. */
 const SHORT: Readonly<Record<string, string>> = { "North America": "N. Am.", "South America": "S. Am.", Oceania: "Oc." };

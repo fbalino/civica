@@ -214,7 +214,7 @@ function WindowResult({
           dates={[String(result.startYear), String(result.endYear)]}
           scale={{ range: scale.range, ticks: scale.ticks, title: `${formatChartValue(low)} to ${formatChartValue(high)}`, ends: scale.ends }}
           format={format}
-          rangeName="Range with neighbouring years"
+          rangeName="Range with neighboring years"
           order="given"
           byDirection
           notes={story.left > 0 ? <p>{story.left} more are in the <a href="#every-change">table below</a>.</p> : undefined}
@@ -294,7 +294,7 @@ function WindowResult({
             { id: "start", label: String(result.startYear), numeric: true, priority: 2, sortValue: (row) => row.startValue, cell: (row) => formatChartValue(row.startValue, format) },
             { id: "end", label: String(result.endYear), numeric: true, priority: 2, sortValue: (row) => row.endValue, cell: (row) => formatChartValue(row.endValue, format) },
             { id: "change", label: "Change", meta: "by Civica", numeric: true, sortValue: (row) => row.rawDelta, cell: (row) => formatChartValue(row.rawDelta, { ...format, signed: true }) },
-            { id: "range", label: "With neighbouring years", numeric: true, priority: 2, cell: (row) => <EndpointRange row={row} format={format} isInverted={archive.isInverted} /> },
+            { id: "range", label: "With neighboring years", numeric: true, priority: 2, cell: (row) => <EndpointRange row={row} format={format} isInverted={archive.isInverted} /> },
             { id: "direction", label: "Direction", priority: 2, cell: (row) => (row.directionStable ? "Holds" : "Depends on the years") },
           ]}
         />

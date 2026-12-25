@@ -44,6 +44,10 @@ test("sizes are drawn only when every country has one, and the ratio is said to 
   assert.match(markup, /Civica divided one published area by the other/);
   const without = renderToStaticMarkup(createElement(CompareOverview, { countries: [countries[0], { ...countries[1], jurisdiction: nothing }] }));
   assert.doesNotMatch(without, /times the size/);
+  // The map knows Andorra by four corners, which is not its shape.
+  const tiny = renderToStaticMarkup(createElement(CompareOverview, { countries: [countries[0], { ...countries[1], jurisdiction: { ...nothing, areaSqKm: 468 } }] }));
+  assert.doesNotMatch(tiny, /times the size/);
+  assert.match(tiny, />468 km²/);
 });
 
 test("the form of government keeps the CIA as its source, and an unnamed officeholder is not shown as a code", () => {

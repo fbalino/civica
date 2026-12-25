@@ -20,10 +20,12 @@ import type {
 } from "@/lib/conditions/public-release";
 import {
   CONDITIONS_MEASURES,
+  editionInWords,
   heldFigures,
   measureFinding,
   releaseCountries,
   releaseGaps,
+  seriesCode,
   yearsHeld,
   type ReleaseCountry,
 } from "@/lib/conditions/reader";
@@ -332,8 +334,8 @@ function Release({ release, continents }: { release: ConditionsPublicRelease; co
               columns={[
                 { id: "measure", label: "Measure", cell: ({ label }) => label },
                 { id: "publisher", label: "Publisher and terms", cell: ({ component }) => <PublisherLink component={component} /> },
-                { id: "series", label: "Series", cell: ({ component }) => component.indicatorId },
-                { id: "edition", label: "Edition read", cell: ({ component }) => component.upstreamRelease },
+                { id: "series", label: "Series", cell: ({ component }) => seriesCode(component.indicatorId) ?? "The index itself" },
+                { id: "edition", label: "Edition read", cell: ({ component }) => editionInWords(component.upstreamRelease) },
               ]}
             />
           </Disclosure>

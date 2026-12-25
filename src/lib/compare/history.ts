@@ -50,7 +50,7 @@ export function historyYears(panels: readonly HistoryPanel[], span: HistorySpan)
  * publisher's scale at a time: a move on one cannot be weighed against a move
  * on another.
  */
-export function historyFinding(countries: readonly CountryHistory[], panels: readonly HistoryPanel[], [from, to]: readonly [number, number]): string {
+export function historyFinding(countries: readonly CountryHistory[], panels: readonly HistoryPanel[], [from, to]: readonly [number, number]): { title: string; /** The title states a change Civica worked out. */ change: boolean } {
   const [{ entry, scale, values }] = panels;
   const moves = countries.flatMap(({ place }) => {
     const points = values[place.slug].filter(({ year }) => year >= from && year <= to);
@@ -60,8 +60,11 @@ export function historyFinding(countries: readonly CountryHistory[], panels: rea
   });
   const most = [...moves].sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
   const what = entry.shortLabel.toLowerCase();
-  if (!most || moves.length < 2 || Math.abs(most.change) < 10 ** -scale.digits) return `${entry.shortLabel} and four other measures, year by year`;
-  return `${most.name} moved most on ${what}: ${formatChartValue(most.change, { digits: scale.digits, signed: true })} since ${most.since}`;
+  if (!most || moves.length < 2 || Math.abs(most.change) < 10 ** -scale.digits) {
+    const others = panels.length - 1;
+    return { title: `${entry.shortLabel}${others > 0 ? ` and ${others} other ${others === 1 ? "measure" : "measures"}` : ""}, year by year`, change: false };
+  }
+  return { title: `${most.name} moved most on ${what}: ${formatChartValue(most.change, { digits: scale.digits, signed: true })} since ${most.since}`, change: true };
 }
 
 export interface HistoryRecord {

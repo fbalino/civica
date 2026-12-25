@@ -138,6 +138,8 @@ const UNCERTAINTY_STATUS_LABELS: Record<string, string> = {
   publisher_credible_region: "Publisher credible region",
   publisher_90pct_interval: "Publisher 90% interval",
   publisher_confidence_interval: "Publisher confidence interval",
+  publisher_interval_missing_for_row:
+    "No interval for this country in the publisher's file",
   no_per_country_probability_distribution_published:
     "No per-country probability distribution published",
 };

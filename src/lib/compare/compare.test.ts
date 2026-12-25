@@ -84,12 +84,12 @@ test("a country a publisher leaves out keeps its row and the reason", () => {
   const row = { sourceId: "vdem", indicatorId: "v2x_libdem", value: 0.8, uncertaintyLower: 0.7, uncertaintyUpper: 0.9, missingReason: null, lastSyncAt: null };
   const evidence = [
     { country: arvenia, year: 2024, rows: [row] },
-    { country: brask, year: 2024, rows: [{ ...row, value: null, uncertaintyLower: null, uncertaintyUpper: null, missingReason: "V-Dem does not cover Brask." }] },
+    { country: brask, year: 2024, rows: [{ ...row, value: null, uncertaintyLower: null, uncertaintyUpper: null, missingReason: "source_no_observation_for_jurisdiction_period" }] },
   ] as unknown as CountryEvidence[];
   const [democracy] = comparedMeasures([arvenia, brask], evidence);
   assert.deepEqual(democracy.estimates.map(({ label, value, absence, color }) => [label, value, absence, color]), [
     ["Arvenia", 0.8, undefined, "var(--series-1)"],
-    ["Brask", null, "V-Dem does not cover Brask", "var(--series-2)"],
+    ["Brask", null, "V-Dem publishes no figure for 2024", "var(--series-2)"],
   ]);
   assert.equal(evidenceFinding([arvenia, brask], [democracy]), "Five measures, each on its publisher’s own scale");
   assert.deepEqual(comparedMeasures([arvenia, brask], [null, null]), []);
@@ -108,8 +108,10 @@ test("history keeps the publisher's own numbers and scale", () => {
   assert.deepEqual(panels[0].values.arvenia[0], { year: 1975, value: 0.04 });
   assert.deepEqual(historyYears(panels, "25"), [2000, 2025]);
   assert.deepEqual(historyYears(panels, "all"), [1975, 2025]);
-  assert.equal(historyFinding(countries, panels, [1975, 2025]), "Arvenia moved most on liberal democracy: +0.750 since 1975");
-  assert.equal(historyFinding(countries, panels, [2000, 2025]), "Arvenia moved most on liberal democracy: +0.090 since 2000");
+  assert.deepEqual(historyFinding(countries, panels, [1975, 2025]), { change: true, title: "Arvenia moved most on liberal democracy: +0.750 since 1975" });
+  assert.deepEqual(historyFinding(countries, panels, [2000, 2025]), { change: true, title: "Arvenia moved most on liberal democracy: +0.090 since 2000" });
+  // With one country there is nobody to have moved more than.
+  assert.deepEqual(historyFinding(countries.slice(0, 1), panels, [1975, 2025]), { change: false, title: "Liberal democracy, year by year" });
 });
 
 test("a country without a series is listed as having none", () => {

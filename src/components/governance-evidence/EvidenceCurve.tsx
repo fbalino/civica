@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import { IntervalCurve } from "@/components/charts/distribution";
 import { SourceDot } from "@/components/SourceDot";
 import type { GovernanceEvidenceRow } from "@/lib/ci/governance-evidence";
+import { readerReleaseLabel } from "@/lib/indicators/release-label";
 import {
   alike,
+  evidenceAbsence,
   evidenceText,
   evidenceValue,
   type EvidenceMeasure,
@@ -13,7 +15,8 @@ import {
 
 /** What one measure says about one country, in a sentence or two. */
 function reading(measure: EvidenceMeasure, name: string, own: EvidenceValue, world: readonly EvidenceValue[]): ReactNode {
-  const others = alike(world, own.key) ?? 0;
+  const others = alike(world, own.key);
+  if (others === null) return <>The release has no interval for {name}, so it cannot be told how close it is to its neighbors.</>;
   const states = others === 1 ? "1 other state" : `${others} other states`;
   if (own.interval && measure.interval) {
     return (
@@ -79,13 +82,13 @@ export function EvidenceCurve({ measure, world, states, country, row, retrievedA
           <p>
             {measure.publisher}, {year}. {ends(measure)}
           </p>
-          {country ? own ? <p>{reading(measure, country.name, own, world)}</p> : <p>{row?.missingReason ?? `${measure.publisher} gives no figure for ${country.name}.`}</p> : <p>{measure.covers}</p>}
+          {country ? own ? <p>{reading(measure, country.name, own, world)}</p> : <p>{evidenceAbsence(measure, year, row?.missingReason)}.</p> : <p>{measure.covers}</p>}
           {measure.caution ? <p>{measure.caution}</p> : null}
         </>
       }
       source={
         <>
-          Source: {measure.publisher}, {measure.measure} <SourceDot source={measure.id.split(":")[0]} retrievedAt={retrievedAt} upstreamVintage={row?.sourceVintage} />
+          Source: {measure.publisher}, {measure.measure} <SourceDot source={measure.id.split(":")[0]} retrievedAt={retrievedAt} upstreamVintage={row && readerReleaseLabel(row.sourceVintage)} />
           {row ? (
             <>
               {" · "}

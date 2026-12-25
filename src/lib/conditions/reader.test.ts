@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { ConditionsPublicCalculation, ConditionsPublicComponent } from "./public-release";
-import { CONDITIONS_MEASURES, heldFigures, measureFinding, releaseCountries, releaseGaps, yearsHeld } from "./reader";
+import { CONDITIONS_MEASURES, editionInWords, heldFigures, measureFinding, releaseCountries, releaseGaps, seriesCode, yearsHeld } from "./reader";
 
 const component = (componentId: string, nativeValue: number | null, referenceYear: number | null = 2024) => ({ componentId, nativeValue, referenceYear }) as ConditionsPublicComponent;
 const calculation = (countryName: string, dimension: ConditionsPublicCalculation["dimension"], components: ConditionsPublicComponent[]) =>
@@ -43,4 +43,11 @@ test("gaps are counted against the release's own countries, and an unplaced coun
     ["Europe", 2, 1, 1],
     ["Not placed", 1, 1, 0],
   ]);
+});
+
+test("an edition is named without the pipeline's shorthand", () => {
+  assert.equal(editionInWords("undp_hdi release represented by 2023-Q4"), "The edition current in quarter 4 of 2023");
+  assert.equal(editionInWords(`World Bank API indicators 2020:2024; capture 67e55f3f5f94${"0".repeat(52)}`), "World Bank API indicators 2020 to 2024, file checksum 67e55f3f5f94");
+  assert.equal(seriesCode("FP.CPI.TOTL.ZG"), "FP.CPI.TOTL.ZG");
+  assert.equal(seriesCode("GPI_SCORE"), null);
 });
