@@ -135,9 +135,15 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
     <ChartFigure
       {...frame}
       legend={
-        // Several countries need none: every panel names each line, with its colour.
-        single && heldIntervals ? (
-          <Legend items={[{ label: "Published value", color: CHART_NEUTRAL, shape: "line" }, { label: "Publisher’s interval", color: CHART_INTERVAL }]} />
+        // Several countries are named in every panel, with their colours; only the interval needs a key.
+        heldIntervals ? (
+          <Legend
+            items={
+              single
+                ? [{ label: "Published value", color: CHART_NEUTRAL, shape: "line" }, { label: "Publisher’s interval", color: CHART_INTERVAL }]
+                : [{ label: "Publisher’s interval, tinted in the country’s colour", color: CHART_INTERVAL }]
+            }
+          />
         ) : undefined
       }
       notes={<PanelNotes drawn={drawn} window={window} single={single}>{notes}</PanelNotes>}
@@ -153,7 +159,7 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
             { height: single ? HEIGHT.one : HEIGHT.several, width: NAME_ROOM - widestValue },
           );
           const [low, high] = panel.range;
-          const shaded = held.length === 0 ? [] : periods.filter(({ to }) => to > firstYear(held));
+          const shaded = held.length === 0 ? [] : periods.filter(({ from, to }) => to > firstYear(held) && from < window[1]);
           const named = shaded.filter((period) => !labelled.has(period));
           for (const period of named) labelled.add(period);
           return (

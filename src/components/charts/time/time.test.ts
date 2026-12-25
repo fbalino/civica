@@ -132,6 +132,12 @@ test("with nothing to draw anywhere the figure says so and has no axis", () => {
   assert.doesNotMatch(html, /<svg/);
 });
 
+test("a period is shaded once the series has begun, and never beyond the last year", () => {
+  const period = (from: number, to: number) => drawingOf(one([estimate], { periods: [{ from, to, label: "Period" }] }));
+  assert.match(period(2002, 2003), /data-kind="period" style="left:[\d.]+%;width:12\.\d+%"/);
+  for (const outside of [period(1980, 1990), period(2010, 2015)]) assert.doesNotMatch(outside, /data-kind="period"|>Period</);
+});
+
 test("the table holds every year, also those outside the drawn window", () => {
   const html = one([estimate], { years: [2002, 2004] });
   assert.match(textOf(html), /goes back to 1996; the table has the years before 2002/);

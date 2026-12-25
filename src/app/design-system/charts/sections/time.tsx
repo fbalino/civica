@@ -48,7 +48,7 @@ const PANELS: IndicatorPanel[] = [
     reading: "Higher means more open institutions",
     format: { digits: 2 },
     intervalName: "68% interval",
-    values: { example: invented([[1960, 0.66], [1967, 0.62], [1972, 0.34], [1973, 0.08], [1984, 0.09], [1986, 0.68], [2004, 0.8], [2025, 0.79]], 2, 0.05) },
+    values: { example: invented([[1950, 0.22], [1961, 0.25], [1964, 0.46], [1978, 0.52], [1990, 0.31], [1999, 0.28], [2003, 0.6], [2020, 0.57]], 2, 0.06) },
   },
   {
     id: "courts",
@@ -60,11 +60,11 @@ const PANELS: IndicatorPanel[] = [
     intervalName: "90% interval",
     values: {
       example: [
-        { year: 1996, value: 0.54 },
-        { year: 1998, value: 0.52 },
-        { year: 2000, value: 0.51 },
-        ...invented([[2002, 0.71], [2010, 0.87], [2013, 0.7], [2023, 0.96]], 2),
-        { year: 2024, value: 0.95, low: 0.7, high: 1.2 },
+        { year: 1985, value: -1.1 },
+        { year: 1987, value: -1.3 },
+        { year: 1989, value: -0.9 },
+        ...invented([[1992, -0.8], [2000, -1.4], [2009, -0.2], [2017, -0.4]], 2),
+        { year: 2018, value: -0.35, low: -0.85, high: 0.15 },
       ],
     },
   },
@@ -75,7 +75,7 @@ const PANELS: IndicatorPanel[] = [
     range: [1, 7],
     reading: "Lower means freer",
     format: { digits: 1 },
-    values: { example: [...invented([[1972, 5], [1984, 4.6], [1990, 2]], 1), ...invented([[1994, 1.6], [2024, 1.2]], 1)] },
+    values: { example: [...invented([[1968, 3.1], [1977, 2.4], [1986, 4.8]], 1), ...invented([[1991, 5.2], [2002, 3.4], [2019, 3.7]], 1)] },
   },
   {
     id: "press",
@@ -93,7 +93,9 @@ const PANELS: IndicatorPanel[] = [
     range: [0, 100],
     reading: "Higher means less perceived corruption",
     format: { digits: 0 },
-    values: { example: invented([[2012, 72], [2017, 70], [2023, 74]], 0) },
+    intervalFormat: { digits: 1 },
+    intervalName: "90% interval",
+    values: { example: [...invented([[2006, 31], [2011, 44], [2018, 39]], 0), { year: 2019, value: 41, low: 33.4, high: 48.6 }] },
   },
 ];
 
@@ -106,7 +108,7 @@ function OneCountry() {
         source={INVENTED}
         countries={[{ key: "example", label: "Example" }]}
         panels={PANELS}
-        periods={[{ from: 1973, to: 1985, label: "Military rule, 1973 to 1985" }]}
+        periods={[{ from: 1978, to: 1999, label: "Emergency law, 1978 to 1999" }]}
       />
     </div>
   );
@@ -160,6 +162,27 @@ function Dumbbell() {
   );
 }
 
+/** A release that states how far each change moves with other end years, and one country without an earlier value. */
+function RangedDumbbell() {
+  return (
+    <ChangeDumbbell
+      title="Only the first of these invented changes keeps its direction"
+      description="The thin line under each later dot is the range the change takes when the end years move by one."
+      source={INVENTED}
+      dates={["2010", "2020"]}
+      rangeName="Range with neighbouring years"
+      items={[
+        { id: "north", label: "Northland", from: 22, to: 61, range: { low: 28, high: 46 } },
+        { id: "south", label: "Southland", from: 48, to: 55, range: { low: -6, high: 15 } },
+        { id: "east", label: "Eastland", from: 70, to: 64, range: { low: -17, high: 4 } },
+        { id: "west", label: "Westland", from: null, to: 35 },
+      ]}
+      scale={{ range: [0, 100], title: "Invented score, 0 to 100", ends: ["lower", "higher"] }}
+      format={{ digits: 0 }}
+    />
+  );
+}
+
 function Slope() {
   return (
     <ChangeSlope
@@ -193,8 +216,8 @@ function Overview() {
   return (
     <div className="chart-gallery__wide">
       <TenureOverview
-        title={`Time in office among the ${dated} heads of state with a recorded start date`}
-        description="One line for each person, from the day of the record back to the day they took office."
+        title={`Time in office for heads of state: ${dated} entries with a start date`}
+        description="One line for each country’s head of state, from the day of the record back to the day they took office. A monarch of several countries has a line in each."
         source={LeaderSource}
         people={heads}
         asOf={leaders.asOf}
@@ -308,9 +331,10 @@ export function TimeSection() {
       <SeveralCountries />
       <Dumbbell />
       <Slope />
+      <RangedDumbbell />
+      <Precision />
       <Overview />
       <OneList />
-      <Precision />
       <Trajectories />
       <Sparklines />
       <Stages />
