@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useTransition } from "react";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { CountryFlag } from "@/components/CountryFlag";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
@@ -25,6 +25,7 @@ function CountryPicker({
   placeholder,
   slotLabel,
   seriesColor,
+  loading,
 }: {
   /** Countries already chosen in another slot. */
   excludeSlugs: readonly string[];
@@ -34,6 +35,8 @@ function CountryPicker({
   placeholder: string;
   slotLabel: string;
   seriesColor: string;
+  /** The page for the last choice is on its way. */
+  loading: boolean;
 }) {
   if (selectedCard) {
     const meta = [
@@ -83,7 +86,9 @@ function CountryPicker({
         compact
         onSelect={(country) => onSelect(country.slug)}
       />
-      <div className="ci-compare-picker-empty">Select a country to compare</div>
+      <div className="ci-compare-picker-empty" role="status">
+        {loading ? "Loading comparison…" : "Select a country to compare"}
+      </div>
     </div>
   );
 }
@@ -95,6 +100,7 @@ export function CompareCountrySelector({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [loading, startTransition] = useTransition();
   const current = searchParams.getAll("c");
 
   const updateUrl = useCallback(
@@ -104,7 +110,7 @@ export function CompareCountrySelector({
       const nextUrl = params.toString()
         ? `/compare?${params.toString()}`
         : "/compare";
-      router.replace(nextUrl, { scroll: false });
+      startTransition(() => router.replace(nextUrl, { scroll: false }));
     },
     [router],
   );
@@ -122,7 +128,7 @@ export function CompareCountrySelector({
   ];
 
   return (
-    <div className="compare-selector-grid">
+    <div className="compare-selector-grid" aria-busy={loading}>
       {slots.map((slug, i) => (
         <CountryPicker
           key={i}
@@ -137,6 +143,7 @@ export function CompareCountrySelector({
           }
           slotLabel={slotLabels[i]}
           seriesColor={seriesColors[i]}
+          loading={loading}
           onSelect={(s) => {
             const next = [...slots];
             next[i] = s;
