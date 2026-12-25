@@ -70,6 +70,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.wikidata", handler);
+const cronHandler = withCronJob("factbook.wikidata", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

@@ -6,6 +6,7 @@ import { fetchDEBillsForSync } from "@/lib/bills/sources/bundestag-dip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 async function handler(request: Request) {
   return billsCronResponse("bills.de", () =>
@@ -19,6 +20,8 @@ async function handler(request: Request) {
   );
 }
 
-const cronHandler = withCronJob("bills.de", handler);
+const cronHandler = withCronJob("bills.de", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

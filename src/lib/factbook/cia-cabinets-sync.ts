@@ -83,6 +83,7 @@ import {
 } from "@/lib/factbook/government-entity-history-writer";
 import {
   fetchPublisher,
+  publisherPause,
   type PublisherRequestInit,
 } from "@/lib/net/publisher-fetch";
 
@@ -586,10 +587,7 @@ async function fetchCountryResilient(
 ): Promise<CabinetCountryFetchResult> {
   const maxAttempts = options.maxAttempts ?? 3;
   const fetcher = options.fetcher ?? fetchCountry;
-  const waitForRetry =
-    options.wait ??
-    ((delayMs: number) =>
-      new Promise<void>((resolve) => setTimeout(resolve, delayMs)));
+  const waitForRetry = options.wait ?? publisherPause;
   // Exponential-ish backoff between retries (ms): 3s, 8s, 20s.
   const BACKOFFS_MS = [3_000, 8_000, 20_000];
   let lastErr: unknown;
@@ -1075,7 +1073,7 @@ export async function computeCabinetPlan(
 
   for (let i = 0; i < slugs.length; i++) {
     const slug = slugs[i];
-    if (i > 0) await new Promise((r) => setTimeout(r, crawlDelay));
+    if (i > 0) await publisherPause(crawlDelay);
 
     log(`Fetching ${slug} …`);
 

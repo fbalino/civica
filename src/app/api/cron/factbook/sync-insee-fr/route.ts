@@ -69,6 +69,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.insee-fr", handler);
+const cronHandler = withCronJob("factbook.insee-fr", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

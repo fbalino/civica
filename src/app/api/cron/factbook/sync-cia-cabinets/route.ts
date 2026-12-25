@@ -272,6 +272,8 @@ export function createCiaCabinetHandler(
 }
 
 const handler = createCiaCabinetHandler();
-const cronHandler = withCronJob("factbook.cia-cabinets", handler);
+const cronHandler = withCronJob("factbook.cia-cabinets", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

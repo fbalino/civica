@@ -3,7 +3,16 @@ import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import test from "node:test";
 
-import { fetchPublisher } from "./publisher-fetch";
+import {
+  fetchPublisher,
+  publisherPause,
+  runWithinPlatformLimit,
+} from "./publisher-fetch";
+
+/** A run whose publisher requests must stop `ms` from now. */
+function withRequestTime<T>(ms: number, job: () => T): T {
+  return runWithinPlatformLimit(Date.now() + 60_000 + ms, job);
+}
 
 async function withServer(
   respond: Parameters<typeof createServer>[1],
@@ -65,6 +74,38 @@ test("a caller can still cancel before the deadline", async () => {
       const pending = fetchPublisher(url, { signal: controller.signal });
       controller.abort();
       await assert.rejects(pending, { name: "AbortError" });
+    },
+  );
+});
+
+test("a limited run cuts the open request, then asks nobody else", async () => {
+  let requests = 0;
+  await withServer(
+    () => {
+      requests += 1;
+    },
+    async (url) => {
+      const startedAt = Date.now();
+      await withRequestTime(150, async () => {
+        for (let i = 0; i < 20; i += 1) {
+          await assert.rejects(fetchPublisher(url), { name: "TimeoutError" });
+          await publisherPause(5_000);
+        }
+      });
+      assert.ok(Date.now() - startedAt < 2_000);
+    },
+  );
+  assert.equal(requests, 1);
+});
+
+test("a limited run leaves a request that answers in time alone", async () => {
+  await withServer(
+    (_request, response) => response.end("ok"),
+    async (url) => {
+      const text = await withRequestTime(5_000, async () =>
+        (await fetchPublisher(url)).text(),
+      );
+      assert.equal(text, "ok");
     },
   );
 });

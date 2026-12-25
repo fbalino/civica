@@ -47,6 +47,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.who-gho", handler);
+const cronHandler = withCronJob("factbook.who-gho", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

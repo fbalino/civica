@@ -43,7 +43,7 @@ import { isNull, and, isNotNull, or } from "drizzle-orm";
 import { db as sharedDb } from "@/lib/db";
 import { persons } from "@/lib/db/schema";
 import { sparqlQuery, extractQid } from "@/lib/factbook/reconcile/wikidata-client";
-import { fetchPublisher } from "@/lib/net/publisher-fetch";
+import { fetchPublisher, publisherPause } from "@/lib/net/publisher-fetch";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
 import {
@@ -184,7 +184,7 @@ export async function fetchCommonsFileMeta(
       // Network hiccup on a batch → those files simply have no meta and are
       // conservatively skipped (unknown license). Never fabricate a license.
     }
-    await new Promise((r) => setTimeout(r, 400));
+    await publisherPause(400);
   }
   return out;
 }
@@ -351,7 +351,7 @@ export async function computePersonPortraitPlan(
     log(
       `  SPARQL batch ${batchNo}/${totalBatches}: ${imageFileByQid.size} portraits, ${dobByQid.size} birthdates so far`,
     );
-    await new Promise((r) => setTimeout(r, SPARQL_SLEEP_MS));
+    await publisherPause(SPARQL_SLEEP_MS);
   }
 
   // 2. Commons per-file license + author for the distinct image files.

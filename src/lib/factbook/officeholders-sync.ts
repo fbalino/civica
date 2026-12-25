@@ -34,7 +34,7 @@ import {
   extractQid,
   type SparqlBinding,
 } from "@/lib/factbook/reconcile/wikidata-client";
-import { fetchPublisher } from "@/lib/net/publisher-fetch";
+import { fetchPublisher, publisherPause } from "@/lib/net/publisher-fetch";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
 import {
@@ -897,7 +897,7 @@ export async function computeEnrichmentPlan(
       arr.push(position);
       personPositions.set(person, arr);
     }
-    await new Promise((r) => setTimeout(r, 800));
+    await publisherPause(800);
   }
   const allPositions = [...new Set([...personPositions.values()].flat())];
   log(`  fetched ${allPositions.length} distinct candidate positions`);
@@ -924,7 +924,7 @@ export async function computeEnrichmentPlan(
       meta.isHoG = meta.isHoG || b.isHoG?.value === "true";
       posMeta.set(position, meta);
     }
-    await new Promise((r) => setTimeout(r, 800));
+    await publisherPause(800);
   }
 
   // 3. Party + color per person.
@@ -942,7 +942,7 @@ export async function computeEnrichmentPlan(
         partyByPerson.set(person, { name, color });
       }
     }
-    await new Promise((r) => setTimeout(r, 800));
+    await publisherPause(800);
   }
 
   // 4. legislature_parties color dictionary, keyed (jurisdictionId, lower(name)).
@@ -990,7 +990,7 @@ export async function computeEnrichmentPlan(
         if (dob) dobByPerson.set(person, dob);
       }
     }
-    await new Promise((r) => setTimeout(r, 700));
+    await publisherPause(700);
   }
   const distinctFiles = [...new Set(imageFileByPerson.values())];
   log(

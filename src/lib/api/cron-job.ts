@@ -17,6 +17,7 @@ import {
   type CronRecoveryStore,
   postgresCronRecoveryStore,
 } from "./cron-recovery";
+import { runWithinPlatformLimit } from "@/lib/net/publisher-fetch";
 import { CRON_JOB_LEASE_MS, getCronJobDefinition } from "./cron-job-registry";
 import { latestCronScheduleSlot } from "./cron-schedule";
 import {
@@ -45,7 +46,12 @@ export type CronRouteHandler = (
   request: Request,
 ) => Response | Promise<Response>;
 
-interface CronJobDependencies {
+interface CronJobOptions {
+  /**
+   * The route's own `maxDuration`. Publisher requests then stop in time for
+   * the job to record its errors before the platform kills it.
+   */
+  maxDurationSeconds?: number;
   now?: () => Date;
   store?: CronExecutionStore;
   recoveryStore?: CronRecoveryStore;
@@ -365,7 +371,7 @@ function boundedCronResultCode(payload: unknown, fallback: string): string {
 export function withCronJob(
   jobId: string,
   handler: CronRouteHandler,
-  dependencies: CronJobDependencies = {},
+  dependencies: CronJobOptions = {},
 ): CronRouteHandler {
   const definition = getCronJobDefinition(jobId);
 
@@ -373,6 +379,9 @@ export function withCronJob(
     request: Request,
   ): Promise<Response> {
     const startedAt = performance.now();
+    const platformLimitAtMs =
+      Date.now() +
+      (dependencies.maxDurationSeconds ?? Number.POSITIVE_INFINITY) * 1_000;
     let response: Response | null = null;
     try {
       response = await (async () => {
@@ -641,12 +650,14 @@ export function withCronJob(
         }
 
         const normalized = await normalizeHandlerResponse(
-          await invokeHandler(
-            jobId,
-            definition.route,
-            activeHandler,
-            withInternalCronContext(request, executionKey, scheduleSlot),
-            dependencies.errorMonitoringStore,
+          await runWithinPlatformLimit(platformLimitAtMs, () =>
+            invokeHandler(
+              jobId,
+              definition.route,
+              activeHandler,
+              withInternalCronContext(request, executionKey, scheduleSlot),
+              dependencies.errorMonitoringStore,
+            ),
           ),
         );
         const operationalPayload = await operationalResponsePayload(

@@ -76,6 +76,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.wto-stats", handler);
+const cronHandler = withCronJob("factbook.wto-stats", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

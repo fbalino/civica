@@ -11,13 +11,12 @@
  * Implementation plan: F.2.
  *
  * Lazy-init: do NOT do any work at import time. Per the project's
- * static-import + dotenv hoist convention (see the multi-line note
- * in `scripts/sync-factbook-cia.ts` history and the bills syncs),
- * any module-level state that depends on env vars is initialised
- * inside an exported function.
+ * static-import + dotenv hoist convention (see the bills syncs), any
+ * module-level state that depends on env vars is initialised inside an
+ * exported function.
  */
 
-import { CIVICA_USER_AGENT } from "@/lib/net/publisher-fetch";
+import { CIVICA_USER_AGENT, publisherCutoffAtMs } from "@/lib/net/publisher-fetch";
 
 const SPARQL_ENDPOINT = "https://query.wikidata.org/sparql";
 
@@ -51,7 +50,7 @@ export interface RunSparqlOptions {
   attempts?: number;
   attemptTimeoutMs?: number;
   retryDelayMs?: number;
-  /** Absolute wall-clock cutoff supplied by a bounded caller. */
+  /** Absolute wall-clock cutoff, when the caller's is earlier than the run's. */
   deadlineAtMs?: number;
 }
 
@@ -89,22 +88,22 @@ export async function runSparql(
   };
 
   const attempts = options.attempts ?? 2;
+  const deadlineAtMs = Math.min(
+    options.deadlineAtMs ?? Number.POSITIVE_INFINITY,
+    publisherCutoffAtMs(),
+  );
   const pauseBeforeRetry = async (attempt: number, factor: number) => {
     if (attempt >= attempts - 1) return;
     const delayMs = Math.min(
       (options.retryDelayMs ?? 1000) * factor * 2 ** attempt,
-      options.deadlineAtMs === undefined
-        ? Number.POSITIVE_INFINITY
-        : Math.max(0, options.deadlineAtMs - Date.now()),
+      Math.max(0, deadlineAtMs - Date.now()),
     );
     if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
   };
 
   let lastErr: unknown = null;
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const remainingMs = options.deadlineAtMs === undefined
-      ? Number.POSITIVE_INFINITY
-      : options.deadlineAtMs - Date.now();
+    const remainingMs = deadlineAtMs - Date.now();
     if (remainingMs <= 0) {
       lastErr = new Error("SPARQL acquisition deadline exceeded");
       break;

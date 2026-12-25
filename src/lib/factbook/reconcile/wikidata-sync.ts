@@ -3,7 +3,7 @@
  *
  * This module wraps the per-jurisdiction × per-fact-key SPARQL +
  * filter + upsert loop so it can be invoked from both the
- * imperative script (`scripts/sync-factbook-wikidata.ts`) and the
+ * command line (`npm run sync:factbook -- wikidata`) and the
  * Vercel cron route (`/api/cron/factbook/sync-wikidata`).
  *
  * Design: keep the function pure-ish — it takes a `db` instance

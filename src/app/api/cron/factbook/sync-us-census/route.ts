@@ -60,6 +60,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.us-census", handler);
+const cronHandler = withCronJob("factbook.us-census", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

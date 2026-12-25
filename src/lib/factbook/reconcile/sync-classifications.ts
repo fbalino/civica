@@ -423,7 +423,7 @@ export interface VdemRowCsvRow {
 }
 
 async function fetchVdemRowFromQog(): Promise<Map<string, VdemRowCsvRow>> {
-  // The whole route may run 180 s, so this large file gets less than that.
+  // The route runs 180 s, so a run started by cron cuts this off sooner.
   const response = await fetchPublisher(QOG_CS_CSV_URL, { timeoutMs: 120_000 });
   if (!response.ok || !response.body) {
     throw new Error(`Failed to download QoG CS CSV (${response.status})`);

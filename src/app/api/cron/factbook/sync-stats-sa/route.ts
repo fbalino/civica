@@ -82,6 +82,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.stats-sa", handler);
+const cronHandler = withCronJob("factbook.stats-sa", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };
