@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { measureBuildDirectory } from "./payload-files";
+import { SCRIPT_BUDGETS, scriptBudgetErrors } from "./payload-budget";
+import { measureBuildDirectory, measurePageScripts } from "./payload-files";
 
 /** A build folder with the given files, each as many bytes as it says. */
 function build(routes: readonly string[], files: Readonly<Record<string, number>>): string {
@@ -48,4 +49,17 @@ test("a page in neither place has no size, which is not a size of zero", () => {
 
 test("a folder without a manifest is no build", () => {
   assert.throws(() => measureBuildDirectory(mkdtempSync(path.join(tmpdir(), "civica-build-"))), /run `next build` first/);
+});
+
+test("the scripts of a page nobody has rendered are measured from the list beside it, each file once", () => {
+  const { page, limit } = SCRIPT_BUDGETS[0];
+  const folder = build([], { "static/chunks/a.js": 300, "static/chunks/b.js": 50, [`server/app/${page}/page.js`]: 1 });
+  assert.equal(measurePageScripts(folder, page), null, "without the list there is no size");
+  writeFileSync(
+    path.join(folder, `server/app/${page}/page_client-reference-manifest.js`),
+    `(globalThis.__RSC_MANIFEST ??= {})["/${page}/page"] = { entryJSFiles: { layout: ["static/chunks/a.js"], page: ["static/chunks/a.js", "static/chunks/b.js"] } };`,
+  );
+  assert.equal(measurePageScripts(folder, page), 350);
+  assert.deepEqual(scriptBudgetErrors([{ page, bytes: 350 }]), []);
+  assert.match(scriptBudgetErrors([{ page, bytes: limit + 1 }])[0], /over the .*-byte limit/);
 });
