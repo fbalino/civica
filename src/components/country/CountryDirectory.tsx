@@ -99,9 +99,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
                 <li key={country.id ?? country.slug}>
                   <Link href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`} className="country-directory__item" prefetch={false}>
                     {country.classed === undefined ? (
-                      <span className="country-directory__flag" aria-hidden="true">
-                        <CountryFlag iso2={country.iso2} size={20} decorative />
-                      </span>
+                      <CountryFlag className="country-directory__flag" iso2={country.iso2} size={20} decorative />
                     ) : (
                       <ClassMark color={country.classed?.color ?? null} round={country.classed?.round} />
                     )}

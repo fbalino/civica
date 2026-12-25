@@ -79,6 +79,13 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
     ...(yNarrow === undefined ? null : { "--chart-cy-narrow": pct(yNarrow) }),
     ...(rNarrow === undefined ? null : { "--chart-r-narrow": `${rNarrow}px` }),
   } as CSSProperties;
+  // Only what applies: a page of two hundred dots carries every empty attribute two hundred times.
+  const edged = edge(color);
+  const flags = {
+    ...(edged === undefined ? null : { "data-edge": edged }),
+    ...(yNarrow === undefined ? null : { "data-shifts": "" }),
+    ...(rNarrow === undefined ? null : { "data-shrinks": "" }),
+  };
   return (
     <circle
       className={hollow ? "chart-dot chart-dot--hollow" : "chart-dot"}
@@ -87,9 +94,7 @@ export function PlotDot({ x, y = 50, yNarrow, r = 5, rNarrow, color = CHART_NEUT
       r={r}
       style={style}
       data-mark={mark}
-      data-edge={edge(color)}
-      data-shifts={yNarrow === undefined ? undefined : ""}
-      data-shrinks={rNarrow === undefined ? undefined : ""}
+      {...flags}
     />
   );
 }
