@@ -67,12 +67,8 @@ export function SourceComparison({ panel, size, place, href, open, id, gapMark, 
 /** The anchor of a fact's row, for figures that link to it. */
 export const comparisonId = (factKey: string) => `sources-${factKey.replaceAll("_", "-")}`;
 
-/** Every figure compared for that year is one producer's, so none of them confirms or contradicts another. */
-function fromOneProducer({ rows, comparison: { spread } }: ComparedPanel): boolean {
-  const compared = rows.filter(({ role, year }) => (role === "shown" || role === "measurement") && year === spread.year);
-  return compared.every(({ independentEligible, producingFamily }) => independentEligible && producingFamily === compared[0]?.producingFamily);
-}
-const origin = (panel: ComparedPanel) => (fromOneProducer(panel) ? ", one producer" : "");
+/** Every figure compared for that year is one producer's, so none of them confirms or contradicts another. The summary knows. */
+const origin = ({ comparison }: ComparedPanel) => (/ from one producer$/.test(comparison.summary) ? ", one producer" : "");
 
 const SPREADS: Record<ComparedPanel["comparison"]["spread"]["kind"], (panel: ComparedPanel) => string> = {
   apart: (panel) => `${panel.comparison.spread.amount} apart${origin(panel)}`,
@@ -156,6 +152,7 @@ function Figure({ panel, place, gapMark, source, headingLevel }: Pick<SourceComp
   const shown = rows.find((row) => row.role === "shown");
   const Heading = `h${headingLevel}` as const;
   const caption = `${comparison.title}${place ? `, ${place}` : ""}: every record`;
+  const projected = rows.filter((row) => row.projection !== null && row.role !== "not_used");
   const calculated = comparison.spread.kind === "apart" ? (gapMark ?? " The gap is a Civica calculation.") : null;
   const named = (used: boolean) => joinWords([...new Set(rows.filter((row) => (row.role !== "not_used") === used).map((row) => row.publisher))]);
   const publishers = source ?? [named(true) ? `Sources: ${named(true)}.` : "", named(false) ? `Held and not used: ${named(false)}.` : ""].filter(Boolean).join(" ");
@@ -168,7 +165,7 @@ function Figure({ panel, place, gapMark, source, headingLevel }: Pick<SourceComp
           description={
             <>
               {comparison.title}
-              {comparison.unit ? `, ${comparison.unit}` : null}. Filled is the figure shown, a diamond is a forecast.
+              {comparison.unit ? `, ${comparison.unit}` : null}. Filled is the figure shown, a diamond is a forecast.{projected.length > 0 ? ` ${projected.length === 1 ? "One round mark is a projection" : `${projected.length} round marks are projections`} by ${projected.length === 1 ? "its" : "their"} producer’s own account.` : null}
               {calculated}
             </>
           }

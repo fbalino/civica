@@ -49,6 +49,8 @@ export const zFactSourcePanelRow = z
     when: z.string(),
     /** Prices or growth basis, when publishers of this fact differ in it. */
     basis: z.string().nullable(),
+    /** "UN projection made in 2024": kept among measurements, and called a projection by its producer. */
+    projection: z.string().nullable(),
     remark: z.string().nullable(),
     pageUrl: z.string().nullable(),
     fileUrl: z.string().nullable(),

@@ -127,7 +127,7 @@ test("a figure that failed its range check is not repeated as the publisher's", 
 
 test("the UN's own service is never said to repeat another producer", () => {
   const row = render(h(SourceComparison, { panel: SAMPLES.differ.panel, size: "figure" })).querySelectorAll("table tbody tr").find((tr) => /United Nations/.test(tr.textContent))!;
-  assert.match(row.textContent, /The UN’s population estimates/);
+  assert.match(row.textContent, /UN projection made in 2024/);
   assert.doesNotMatch(row.textContent, /another producer/);
 });
 

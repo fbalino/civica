@@ -16,6 +16,7 @@ import { joinWords } from "@/lib/charts/words";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { axisLabels, factFormat, factNumber, factTitle } from "./fact-format";
 import { isNsoForJurisdiction } from "./nso-overrides";
+import { projectionWords, publisherProjection, repeatsProspects, type PublisherProjection } from "./publisher-projections";
 import { storedPublisherDate } from "./publisher-date";
 import { statedPublisherVintage } from "./publisher-vintage";
 import {
@@ -47,12 +48,16 @@ interface SourceRecord {
   /** What the figure counts: growth over which span, whose dollars, which ages. */
   basis: string | null;
   number: number | null;
+  /** Stored as a measurement, and a projection by its producer's own account. */
+  projection: PublisherProjection | null;
+  /** For the World Bank: whether this figure is the UN's. Null where nothing held says so, and for other publishers. */
+  repeats: boolean | null;
 }
 
 /** What a panel row gains for readers. The stored fields beside it are untouched. */
 export type ReaderRow = Pick<
   FactSourcePanelRow,
-  "sourceId" | "publisher" | "role" | "display" | "number" | "year" | "when" | "basis" | "remark" | "pageUrl" | "fileUrl" | "edition"
+  "sourceId" | "publisher" | "role" | "display" | "number" | "year" | "when" | "basis" | "projection" | "remark" | "pageUrl" | "fileUrl" | "edition"
 >;
 
 const DATA_FILE = /\.(csv|gz|zip|xlsx?|json)(\.\w+)?$|[?&]format=json|\/sdmx\/|^https:\/\/api\./i;
@@ -105,6 +110,8 @@ function readRecords(output: ResolverOutput, factKey: string, iso3: string | nul
       ...printedDate(row),
       basis: (row.growthMethodology ? growthMethodologyLabel(row.growthMethodology) : null) ?? seriesBasis(factKey, row.sourceId, row.sourceUrl),
       number: factNumber({ ...row, factKey }),
+      projection: publisherProjection({ ...row, factKey }, output.all, iso3),
+      repeats: repeatsProspects({ ...row, factKey }, output.all, iso3),
     }))
     .sort((a, b) => place(a) - place(b) || (b.year ?? 0) - (a.year ?? 0) || a.row.sourceId.localeCompare(b.row.sourceId));
 }
@@ -149,7 +156,7 @@ function commonOrigin(records: readonly SourceRecord[], { kind, year }: FactSour
   if (kind !== "apart" && kind !== "same") return null;
   const compared = records.filter((record) => (record.role === "shown" || record.role === "measurement") && record.year === year && record.number !== null);
   const families = new Set(compared.map(({ lineage }) => lineage.familyId));
-  return families.size === 1 && !compared.some(isCompilation) ? familyWords(compared[0].lineage.familyId) : null;
+  return families.size === 1 && !compared.some((record) => isCompilation(record) || record.repeats === false) ? familyWords(compared[0].lineage.familyId) : null;
 }
 
 /** Whether every figure compared is the same number, before any rounding. */
@@ -166,6 +173,8 @@ function describeSpread(
   origin: string | null,
   /** Not only equal once rounded: the very same number. */
   identical: boolean,
+  /** What the figure shown is, in a word: a measurement, or what its producer calls it. */
+  kindOfShown: string,
 ): { finding: string; summary: string } {
   const held = counted(sources, "source");
   if (origin) {
@@ -190,7 +199,7 @@ function describeSpread(
       if (sources === 0) return { finding: "No record is used", summary: "No source" };
       if (forecasts === 0) return { finding: "One source holds this", summary: held };
       if (forecasts === sources) return { finding: "Only forecasts are held", summary: counted(forecasts, "forecast") };
-      return { finding: `One measurement and ${counted(forecasts, "forecast").replace(/^1 /, "one ")}`, summary: `1 measurement, ${counted(forecasts, "forecast")}` };
+      return { finding: `One ${kindOfShown} and ${counted(forecasts, "forecast").replace(/^1 /, "one ")}`, summary: `1 ${kindOfShown}, ${counted(forecasts, "forecast")}` };
   }
 }
 
@@ -298,50 +307,60 @@ function choiceSentence(code: ChoiceCode, records: readonly SourceRecord[], iso3
   const tied = others.filter((record) => dataDate(record.row) === dataDate(shown.row) && !redated.includes(record));
   const both = tied.length > 0 ? `${capital(all([shown, ...tied]))} ${tied.length === 1 ? "both" : "all"} have ${shown.when}. ` : "";
   const me = capital(said(shown));
+  const { projection } = shown;
+  const repeated = projection !== null && shown.repeats ? ` that ${said(shown)} repeats` : "";
+  /** "The newest measurement", unless its producer never measured it. */
+  const best = (word: string, where = "") =>
+    projection ? `${word} figure${where}, ${projection.by === "IMF" ? "an" : "a"} ${projectionWords(projection)}${repeated}` : `${word} measurement${where}`;
+  const nature = projection ? ` It is ${projection.by === "IMF" ? "an" : "a"} ${projectionWords(projection)}.` : "";
 
   switch (code) {
     case "only": {
-      const noun = shown.number === null || shown.year === null ? "record" : "measurement";
       // Without a Factbook record the Factbook may still print a figure that Civica has not compared.
       const where = records.some((record) => record.row.sourceId === CIA) ? "Civica holds" : "in this comparison";
-      return `The only ${noun} ${where}.${forecastSentence(records)}`;
+      const only = shown.number === null || shown.year === null ? `The only record ${where}` : best("The only", ` ${where}`);
+      return `${only}.${forecastSentence(records)}`;
     }
     case "forecast":
       return `Civica holds no measurement. This is ${possessive(said(shown))} forecast for ${shown.when}.`;
     case "newest": {
-      if (redatedSentence) return `The newest measurement.${redatedSentence}`;
+      if (redatedSentence) return `${best("The newest")}.${redatedSentence}`;
       // Another publisher of the same year that names no month is not older: its day is not known.
       const sameYear = others.filter((record) => record.year !== null && record.year === shown.year);
       if (sameYear.length > 0 && shown.when !== String(shown.year) && sameYear.every((record) => record.when === String(record.year))) {
         const [has, gives] = sameYear.length === 1 ? ["has", "gives"] : ["have", "give"];
-        return `The newest measurement. ${capital(all(sameYear))} also ${has} ${shown.year} but ${gives} only the year, which counts as January 1.`;
+        return `${best("The newest")}. ${capital(all(sameYear))} also ${has} ${shown.year} but ${gives} only the year, which counts as January 1.`;
       }
       const [first, ...more] = others;
-      if (more.length === 0) return `The newest measurement. ${capital(possessive(said(first)))} is ${first.year === null ? "undated" : `for ${first.when}`}.`;
+      if (more.length === 0) return `${best("The newest")}. ${capital(possessive(said(first)))} is ${first.year === null ? "undated" : `for ${first.when}`}.`;
       const years = [...new Set(others.map((record) => record.year ?? 0))].sort((a, b) => b - a);
-      if (years[0] === shown.year) return "The newest measurement. The others are dated earlier.";
-      return `The newest measurement. The others are for ${years[0]}${years.length > 1 ? " or earlier" : ""}.`;
+      if (years[0] === shown.year) return `${best("The newest")}. The others are dated earlier.`;
+      return `${best("The newest")}. The others are for ${years[0]}${years.length > 1 ? " or earlier" : ""}.`;
     }
     case "publisher_order": {
-      const start = both || "The newest measurement. ";
-      if (isNsoForJurisdiction(shown.row.sourceId, iso3)) return `${start}${me} is the national statistics office, so it goes first.${redatedSentence}`;
+      const start = both || `${best("The newest")}. `;
+      const more = `${both ? nature : ""}${redatedSentence}`;
+      if (isNsoForJurisdiction(shown.row.sourceId, iso3)) return `${start}${me} is the national statistics office, so it goes first.${more}`;
       const repeats = tied.filter((record) => record.lineage.relationship === "republisher");
       if (repeats.length > 0) {
+        if (repeats.some((record) => record.repeats === false)) {
+          return `${start}${me} goes first because ${all(repeats)} ${repeats.length === 1 ? "publishes" : "publish"} other producers’ figures.${more}`;
+        }
         const own = repeats.every((record) => record.lineage.familyId === shown.lineage.familyId);
         const { round } = factFormat(shown.row.factKey);
         const equal = repeats.every((record) => record.number !== null && shown.number !== null && round(record.number) === round(shown.number));
         const does = own && !equal ? "draws on it" : `repeats ${own ? "its figure" : "another producer’s figure"}`;
-        return `${start}${me} goes first because ${all(repeats)} ${repeats.length === 1 ? does : does.replace(/^(\w+)s /, "$1 ")}.${redatedSentence}`;
+        return `${start}${me} goes first because ${all(repeats)} ${repeats.length === 1 ? does : does.replace(/^(\w+)s /, "$1 ")}.${more}`;
       }
       const compiled = tied.filter(isCompilation);
       if (compiled.length > 0) {
         const one = compiled.length === 1;
-        return `${start}${me} goes first because ${all(compiled)} ${one ? "is a compilation and does" : "are compilations and do"} not say where the figure comes from.${redatedSentence}`;
+        return `${start}${me} goes first because ${all(compiled)} ${one ? "is a compilation and does" : "are compilations and do"} not say where the figure comes from.${more}`;
       }
-      return `${start}${me} goes first in Civica’s order of publishers.${redatedSentence}`;
+      return `${start}${me} goes first in Civica’s order of publishers.${more}`;
     }
     case "alphabetical":
-      return `${both}${capital(all([shown, ...tied.filter((record) => publisherRank(record.row.sourceId, record.row.factKey, iso3) === publisherRank(shown.row.sourceId, shown.row.factKey, iso3))]))} rank equally, so alphabetical order decides.${redatedSentence}`;
+      return `${both}${capital(all([shown, ...tied.filter((record) => publisherRank(record.row.sourceId, record.row.factKey, iso3) === publisherRank(shown.row.sourceId, shown.row.factKey, iso3))]))} rank equally, so alphabetical order decides.${nature}${redatedSentence}`;
     case "comparable_growth":
       return "The newest figure that compares a year with the year before. Newer ones measure growth another way.";
     case "held_back": {
@@ -380,7 +399,10 @@ function stepSentence(
     case "measurement_partition": {
       if (shown?.row.valueType === "projected") return `No measurement, so ${counted(count("forecast") + 1, "forecast")} stood in.`;
       const forecasts = count("forecast");
-      return `${counted(count("measurement") + (shown ? 1 : 0), "measurement")}${forecasts > 0 ? `, ${counted(forecasts, "forecast")} kept apart` : ""}.`;
+      const projections = records.filter((record) => record.projection && (record.role === "shown" || record.role === "measurement"));
+      const held = counted(count("measurement") + (shown ? 1 : 0), projections.length > 0 ? "figure" : "measurement");
+      const called = projections.length === 0 ? "" : `, ${projections.length} of them ${projections.length === 1 ? "a projection" : "projections"} by ${joinWords([...new Set(projections.map(({ projection }) => (projection!.by === "UN" ? "the UN’s" : "the IMF’s")))])} own account`;
+      return `${held}${called}${forecasts > 0 ? `, ${counted(forecasts, "forecast")} kept apart` : ""}.`;
     }
     case "source_lineage": {
       if (!shown) return "No record is shown.";
@@ -389,6 +411,7 @@ function stepSentence(
         return `${me} is a compilation. It does not say where the figure comes from, so it never counts as independent support.`;
       }
       if (shown.lineage.relationship === "unverified") return `Nobody has checked where ${possessive(said(shown))} figure comes from, so it never counts as independent support.`;
+      if (shown.repeats === false) return `${me} takes it from another producer, not from the UN.`;
       const family = familyWords(shown.lineage.familyId);
       return shown.lineage.relationship === "republisher" && family
         ? `${me} ${shown.row.sourceId === "un_data" ? "publishes" : "repeats"} ${family}.`
@@ -409,6 +432,7 @@ function stepSentence(
 function producerRemark(record: SourceRecord, records: readonly SourceRecord[], factKey: string): string | null {
   if (isCompilation(record)) return record.role === "shown" ? RELATIONSHIPS[record.lineage.relationship] : null;
   if (record.role === "forecast" || record.row.sourceId === "un_data") return null;
+  if (record.repeats === false) return "From another producer, not the UN’s figure";
   const kin = records.filter(
     (other) => other !== record && !isCompilation(other) && (other.role === "shown" || other.role === "measurement") && other.lineage.familyId === record.lineage.familyId,
   );
@@ -444,7 +468,7 @@ function readerRow(record: SourceRecord, records: readonly SourceRecord[], factK
   const remark =
     role === "not_used"
       ? unusedRecordWords(row.status, row.statusReason, factFormat(factKey).value)
-      : [basisRemark(record, records), producerRemark(record, records, factKey)].filter(Boolean).join(". ") || null;
+      : [basisRemark(record, records), record.projection ? projectionWords(record.projection) : null, producerRemark(record, records, factKey)].filter(Boolean).join(". ") || null;
   return {
     sourceId: row.sourceId,
     publisher: words.name,
@@ -454,6 +478,7 @@ function readerRow(record: SourceRecord, records: readonly SourceRecord[], factK
     year: record.year,
     when: (role === "forecast" || row.valueType === "projected") && record.year !== null ? `forecast for ${record.when}` : record.when,
     basis: record.basis,
+    projection: record.projection ? projectionWords(record.projection) : null,
     remark,
     pageUrl: readable ?? words.page ?? null,
     fileUrl: isFile ? storedUrl : null,
@@ -487,7 +512,7 @@ export function describeSources(
       steps: output.decisionTrace.map((step) => ({ code: step.code, title: STEP_TITLES[step.code], sentence: stepSentence(step, code, records) })),
       spread,
       differs: spread.kind === "apart",
-      ...describeSpread(spread, sources, forecasts, commonOrigin(records, spread), areIdentical(records, spread.year)),
+      ...describeSpread(spread, sources, forecasts, commonOrigin(records, spread), areIdentical(records, spread.year), records[0]?.projection ? `${records[0].projection.by} projection` : "measurement"),
       ticks: sharedTicks(records, factKey),
       sources,
       forecasts,
@@ -503,6 +528,12 @@ export function sourcesDiffer(output: ResolverOutput, factKey: string = output.f
 /** What the value shown counts, where its publishers count differently: "in current international dollars". */
 export function shownBasis(output: ResolverOutput, factKey: string = output.factKey): string | null {
   return output.canonical ? seriesBasis(factKey, output.canonical.sourceId, output.canonical.sourceUrl) : null;
+}
+
+/** "UN projection made in 2024", when the value shown is one that the store keeps among measurements. */
+export function shownProjection(output: ResolverOutput, factKey: string = output.factKey): string | null {
+  const found = output.canonical ? publisherProjection({ ...output.canonical, factKey }, output.all, output.jurisdictionIso3 ?? null) : null;
+  return found ? projectionWords(found) : null;
 }
 
 /** The year or month the value shown is for, as its publisher prints it. */

@@ -60,9 +60,9 @@ export function publisherWords(sourceId: string, otherwise = "Another publisher"
  * is a publisher's own takes that publisher's name instead.
  */
 const FAMILIES: Record<string, string> = {
-  un_wpp: "the UN’s population estimates",
-  un_health_demography: "the UN’s life expectancy estimates",
-  un_child_mortality_interagency: "the UN’s child mortality estimates",
+  un_wpp: "the UN’s population figures",
+  un_health_demography: "the UN’s life expectancy figures",
+  un_child_mortality_interagency: "the UN’s child mortality figures",
   un_statistics_division: "the UN’s own statistics",
   itu: "the ITU’s figures",
   sipri: "SIPRI’s figures",
@@ -147,7 +147,7 @@ export const STEP_TITLES: Record<DecisionTraceCode, string> = {
 export const STEPS_IN_BRIEF: readonly { code: DecisionTraceCode; title: string; sentence: string }[] = (
   [
     ["row_eligibility", "Records without a value, and records that failed a check or that a reviewer set aside, are kept but not used."],
-    ["measurement_partition", "Measurements go before forecasts. A forecast is shown only where no measurement is held, and it says so."],
+    ["measurement_partition", "Measurements go before forecasts, and a forecast is shown only where no measurement is held. A figure for this year or an earlier one counts as measured, even where its producer calls it a projection. The card then says that it does."],
     ["source_lineage", "A publisher that repeats another is joined to it, so it never counts as a second opinion."],
     ["precedence_rule", `${CHOICE_RULES.newest} ${CHOICE_RULES.publisher_order} ${CHOICE_RULES.factbook_fixed}`],
     ["guard_result", "A newer figure that is impossibly far from the earlier one, or that names no source Civica accepts, waits for a reviewer."],

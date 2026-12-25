@@ -170,8 +170,8 @@ test("an estimate published ahead of its data is explained, not called older", (
 test("a publisher repeats another only when the numbers are the same", () => {
   const un = record("un_data", { factValueNumeric: 83.5 });
   assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83.5 })]).sentence, /because the World Bank repeats its figure\.$/);
-  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83 })]).sentence, /because the World Bank draws on it\.$/);
-  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83 }), record("undp_hdi", { factValueNumeric: 83.1 })]).sentence, /because UNDP and the World Bank draw on it\.$/);
+  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83 })]).sentence, /because the World Bank publishes other producers’ figures\.$/);
+  assert.match(choice("life_expectancy_years", [un, record("world_bank", { factValueNumeric: 83 }), record("undp_hdi", { factValueNumeric: 83.1 })]).sentence, /because UNDP and the World Bank publish other producers’ figures\.$/);
 });
 
 test("a single measurement is called the only one held just when the Factbook is among the records", () => {
@@ -224,10 +224,11 @@ test("a publisher that names only the year is not said to be earlier", () => {
 test("figures of one producer are never offered as agreement or as two sides", () => {
   const comparison = (rows: FactRow[]) => open("population_total", rows).panel.comparison;
   const same = comparison([record("un_data"), record("world_bank")]);
-  assert.equal(same.finding, `Both figures for ${same.spread.year} are the UN’s population estimates, so they are one source, not several`);
+  assert.equal(same.finding, `Both figures for ${same.spread.year} are the UN’s population figures, so they are one source, not several`);
   assert.match(same.summary, /^2 sources, both \d{4} figures from one producer$/);
   const apart = comparison([record("un_data"), record("world_bank", { factValueNumeric: 90_000_000 })]);
-  assert.match(apart.finding, /^Both figures for \d{4} are the UN’s population estimates, printed .+ apart$/);
+  // The World Bank repeats the UN for most countries and takes national figures for the rest: another number is not the UN's.
+  assert.match(apart.finding, /^The two figures printed for \d{4} are .+ apart$/);
   // A compilation does not say where its figure is from, so nothing is claimed about it.
   assert.doesNotMatch(comparison([record("un_data"), record("cia_factbook")]).finding, /one source|estimates/);
 });
@@ -306,4 +307,48 @@ test("a publisher's name opens a page, and a data file is offered as a file", ()
   const [un, cia] = panel.rows;
   assert.deepEqual([un.pageUrl, un.fileUrl], ["https://population.un.org/wpp/", file]);
   assert.match(cia.pageUrl!, /github\.com\/factbook/);
+});
+
+/* ── What a producer calls a projection ─────────────────────────────── */
+
+const WPP = { upstreamVintageLabel: "UN WPP 2024 Revision", asOf: "2024-01-01", factYear: 2024 };
+const URUGUAY = [
+  record("world_bank", { factValueNumeric: 3_384_688, asOf: "2025-01-01", factYear: 2025 }),
+  record("un_data", { factValueNumeric: 3_386_588, ...WPP }),
+  record("cia_factbook", { factValueNumeric: 3_449_444, asOf: "2025-01-01", factYear: 2025, dataVintageYear: 2024 }),
+  record("imf_weo", { factValueNumeric: 3_465_000, asOf: "2031-01-01", factYear: 2031, valueType: "projected" }),
+];
+
+test("a UN figure for a year the UN has not estimated is called a projection, also when the World Bank repeats it", () => {
+  const { panel } = open("population_total", URUGUAY, "URY");
+  const [shown] = panel.rows;
+  // Which figure is chosen, and what it counts as, is the resolver's business and stays.
+  assert.deepEqual([shown.sourceId, shown.role, shown.isProjected], ["world_bank", "shown", false]);
+  assert.equal(shown.projection, "UN projection made in 2024");
+  assert.match(panel.comparison.choice.sentence, /^The newest figure, a UN projection made in 2024 that the World Bank repeats\./);
+  assert.equal(panel.comparison.steps.find(({ code }) => code === "measurement_partition")?.sentence, "3 figures, 2 of them projections by the UN’s own account, 1 forecast kept apart.");
+  assert.doesNotMatch(panel.comparison.choice.sentence, /measurement/);
+});
+
+test("where the World Bank takes a national count, nothing calls it the UN's or a projection", () => {
+  const { panel } = open("population_total", [record("world_bank", { factValueNumeric: 68_720_337, asOf: "2025-01-01", factYear: 2025 }), record("un_data", { factValueNumeric: 66_548_530, ...WPP })], "FRA");
+  assert.equal(panel.rows[0].projection, null);
+  assert.equal(panel.rows[0].remark, "From another producer, not the UN’s figure");
+  assert.match(panel.comparison.choice.sentence, /^The newest measurement\./);
+  // Birth rates have no list: the same year from both publishers settles it.
+  const births = (worldBank: number) => open("birth_rate", [record("world_bank", { factValueNumeric: worldBank }), record("un_data", { factValueNumeric: 9.8, ...WPP })], "FRA").panel.rows.find(({ sourceId }) => sourceId === "world_bank")!.projection;
+  assert.deepEqual([births(9.8), births(10.4)], ["UN projection made in 2024", null]);
+});
+
+test("the UN's estimates stay estimates, and every revision the adapter can write has its last estimated year", () => {
+  const { panel } = open("population_total", [record("un_data", { ...WPP, asOf: "2023-01-01", factYear: 2023 })], "URY");
+  assert.equal(panel.rows[0].projection, null);
+  const written = readFileSync(new URL("./sync-un-data.ts", import.meta.url), "utf8").match(/const UN_WPP_VINTAGE = "(.+)"/)![1];
+  const { panel: later } = open("population_total", [record("un_data", { asOf: "2090-01-01", factYear: 2090, upstreamVintageLabel: written })], "URY");
+  assert.ok(later.rows[0].projection, `publisher-projections.ts does not know where the estimates of "${written}" end`);
+});
+
+test("an outlook cannot have measured the year it was made in", () => {
+  const { panel } = open("gdp_real_growth_rate", [record("imf_weo", { factValueNumeric: 1.1, asOf: "2026-01-01", factYear: 2026, upstreamVintageLabel: "IMF WEO 2026 April" })], "BOL");
+  assert.equal(panel.rows[0].projection, "IMF projection made in 2026");
 });

@@ -41,8 +41,8 @@ const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice
  * 2031". A forecast never passes for a figure of today, and a figure that
  * publishers count differently says how this one is counted.
  */
-const saidBy = ({ publisher, year, when, isProjected, basis }: FactSourcePanel["rows"][number]) =>
-  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year, basis].filter(Boolean).join(", ");
+const saidBy = ({ publisher, year, when, isProjected, projection, basis }: FactSourcePanel["rows"][number]) =>
+  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year, projection, basis].filter(Boolean).join(", ");
 
 export interface OfficialNames {
   names: readonly { value: string; languageTag: string | null }[];
