@@ -108,15 +108,18 @@
         "#998e07",
         "#873688",
         "#0b7450",
-        "#b76f17"
+        "#b76f17",
+        "#024dd6",
+        "#c565f8",
+        "#589f5e"
       ],
       "passed": true,
       "report": [
-        "[PASS] Lightness band all 7 inside L 0.43–0.78",
-        "[PASS] Chroma floor all 7 >= 0.1",
-        "[PASS] CVD separation worst adjacent #b76f17↔#0b7450 ΔE 8.3 (protan) · tritan 18.0",
+        "[PASS] Lightness band all 10 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 10 >= 0.1",
+        "[PASS] CVD separation worst adjacent #b76f17↔#0b7450 ΔE 8.3 (protan) · tritan 17.4",
         "[PASS] Normal-vision floor worst adjacent #998e07↔#984417 ΔE 19.4 (normal)",
-        "[PASS] Contrast vs surface all 7 >= 3:1"
+        "[PASS] Contrast vs surface all 10 >= 3:1"
       ]
     },
     {
@@ -302,15 +305,18 @@
         "#998e07",
         "#873688",
         "#0b7450",
-        "#b76f17"
+        "#b76f17",
+        "#024dd6",
+        "#c565f8",
+        "#589f5e"
       ],
       "passed": true,
       "report": [
-        "[PASS] Lightness band all 7 inside L 0.43–0.78",
-        "[PASS] Chroma floor all 7 >= 0.1",
-        "[PASS] CVD separation worst adjacent #b76f17↔#0b7450 ΔE 8.3 (protan) · tritan 18.0",
+        "[PASS] Lightness band all 10 inside L 0.43–0.78",
+        "[PASS] Chroma floor all 10 >= 0.1",
+        "[PASS] CVD separation worst adjacent #b76f17↔#0b7450 ΔE 8.3 (protan) · tritan 17.4",
         "[PASS] Normal-vision floor worst adjacent #998e07↔#984417 ΔE 19.4 (normal)",
-        "[PASS] Contrast vs surface all 7 >= 3:1"
+        "[PASS] Contrast vs surface all 10 >= 3:1"
       ]
     },
     {
@@ -496,15 +502,18 @@
         "#aba22d",
         "#9a4a9b",
         "#29906f",
-        "#c47f27"
+        "#c47f27",
+        "#2564e0",
+        "#c872ec",
+        "#33ba4c"
       ],
       "passed": true,
       "report": [
-        "[PASS] Lightness band all 7 inside L 0.48–0.7",
-        "[PASS] Chroma floor all 7 >= 0.1",
+        "[PASS] Lightness band all 10 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 10 >= 0.1",
         "[PASS] CVD separation worst adjacent #c47f27↔#29906f ΔE 8.4 (protan) · tritan 15.5",
         "[PASS] Normal-vision floor worst adjacent #23ace1↔#8472cc ΔE 16.2 (normal)",
-        "[PASS] Contrast vs surface all 7 >= 3:1"
+        "[PASS] Contrast vs surface all 10 >= 3:1"
       ]
     },
     {
@@ -690,15 +699,18 @@
         "#aba22d",
         "#9a4a9b",
         "#29906f",
-        "#c47f27"
+        "#c47f27",
+        "#2564e0",
+        "#c872ec",
+        "#33ba4c"
       ],
       "passed": true,
       "report": [
-        "[PASS] Lightness band all 7 inside L 0.48–0.7",
-        "[PASS] Chroma floor all 7 >= 0.1",
+        "[PASS] Lightness band all 10 inside L 0.48–0.7",
+        "[PASS] Chroma floor all 10 >= 0.1",
         "[PASS] CVD separation worst adjacent #c47f27↔#29906f ΔE 8.4 (protan) · tritan 15.5",
         "[PASS] Normal-vision floor worst adjacent #23ace1↔#8472cc ΔE 16.2 (normal)",
-        "[PASS] Contrast vs surface all 7 >= 3:1"
+        "[PASS] Contrast vs surface all 10 >= 3:1"
       ]
     },
     {

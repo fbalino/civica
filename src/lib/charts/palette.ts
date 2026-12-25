@@ -125,11 +125,16 @@ export const PUBLISHER_COLORS = {
   Wikidata: "var(--publisher-wd)",
   "Freedom House": "var(--publisher-fh)",
   CIA: "var(--publisher-cia)",
+  "United Nations": "var(--publisher-un)",
+  IMF: "var(--publisher-imf)",
+  ONS: "var(--publisher-ons)",
 } as const;
 
 /** The colour a publisher keeps on every page. One without its own takes the neutral. */
 export function publisherColor(name: string): string {
-  const known = Object.entries(PUBLISHER_COLORS).find(([publisher]) => name.startsWith(publisher));
+  // The UN's statistics division signs as "UN"; its development programme is another publisher, with a colour of its own.
+  const own = name.replace(/^United Nations Development Programme\b/, "UNDP").replace(/^UN\b/, "United Nations");
+  const known = Object.entries(PUBLISHER_COLORS).find(([publisher]) => own.startsWith(publisher));
   return known ? known[1] : CHART_CONTEXT;
 }
 

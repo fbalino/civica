@@ -294,14 +294,6 @@
   overflow-wrap: break-word;
 }
 
-.editorial-page-subtitle {
-  max-width: 52ch;
-  margin: 0 0 var(--s-6);
-  color: var(--ink-2);
-  font-size: var(--text-18);
-  line-height: var(--lead-small);
-}
-
 .editorial-meta,
 .editorial-page-meta {
   display: flex;
@@ -584,7 +576,7 @@
     display: contents;
   }
 
-  :is(.methodology-content, .methodology-content > .editorial-page) > :is(.editorial-breadcrumbs, .editorial-page-title, .editorial-page-subtitle) {
+  :is(.methodology-content, .methodology-content > .editorial-page) > :is(.editorial-breadcrumbs, .editorial-page-title) {
     order: -1;
   }
 

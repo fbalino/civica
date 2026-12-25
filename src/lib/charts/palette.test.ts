@@ -203,3 +203,11 @@ test("a publisher has one colour wherever it is named, and an unlisted one has n
   assert.equal(publisherColor("V-Dem"), PUBLISHER_COLORS["V-Dem"]);
   assert.equal(publisherColor("National statistics office"), CHART_CONTEXT);
 });
+
+test("the UN and its development programme are two publishers, however they sign", () => {
+  assert.equal(publisherColor("UN"), publisherColor("United Nations"));
+  assert.equal(publisherColor("UN Statistics Division"), PUBLISHER_COLORS["United Nations"]);
+  assert.equal(publisherColor("United Nations Development Programme"), publisherColor("UNDP"));
+  assert.notEqual(publisherColor("UNDP"), publisherColor("United Nations"));
+  assert.equal(publisherColor("UNESCO UIS"), CHART_CONTEXT);
+});

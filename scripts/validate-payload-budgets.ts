@@ -2,7 +2,8 @@
  * Fails when a page sends more than its payload budget.
  *
  *   npm run validate:payload-budgets
- *     Checks every page `next build` prerendered. Needs no database, but a
+ *     Checks every page `next build` prerendered, in the folders of a plain
+ *     build and of one for Vercel. Needs no database, but a
  *     page built without one is smaller, so the check is only strict on a
  *     pull request's Vercel preview. A production build reports without
  *     failing. Pages rendered on demand (country tabs, constitutions) are not
@@ -12,8 +13,7 @@
  *     Requests every budgeted page, including the on-demand ones, from a
  *     running production server (`next start`).
  */
-import { existsSync, globSync, readFileSync, statSync } from "node:fs";
-import path from "node:path";
+import { globSync } from "node:fs";
 
 import {
   PAYLOAD_BUDGETS,
@@ -23,34 +23,9 @@ import {
   unmeasuredPayloadsBlockBuild,
   type PayloadMeasurement,
 } from "@/lib/platform/payload-budget";
+import { measureBuildDirectory } from "@/lib/platform/payload-files";
 
 const BUILD_DIRECTORY = ".next";
-
-function measureBuild(): PayloadMeasurement[] {
-  const manifestPath = path.join(BUILD_DIRECTORY, "prerender-manifest.json");
-  if (!existsSync(manifestPath)) {
-    throw new Error(`${manifestPath} is missing; run \`next build\` first`);
-  }
-  const { routes } = JSON.parse(readFileSync(manifestPath, "utf8")) as {
-    routes: Record<string, { dataRoute: string | null }>;
-  };
-  return Object.keys(routes).flatMap((route) => {
-    const file = path.join(
-      BUILD_DIRECTORY,
-      "server/app",
-      route === "/" ? "index" : route,
-    );
-    // Files such as /sitemap.xml are prerendered without a page document.
-    if (!existsSync(`${file}.html`)) return [];
-    return [
-      {
-        path: route,
-        html: statSync(`${file}.html`).size,
-        rsc: statSync(`${file}.rsc`).size,
-      },
-    ];
-  });
-}
 
 async function responseBytes(url: URL, headers: HeadersInit = {}): Promise<number> {
   const response = await fetch(url, { headers });
@@ -77,7 +52,9 @@ async function main() {
   const baseUrl = process.argv
     .find((argument) => argument.startsWith("--base-url="))
     ?.slice("--base-url=".length);
-  const measurements = baseUrl ? await measureServer(baseUrl) : measureBuild();
+  const { measured: measurements, unmeasured } = baseUrl
+    ? { measured: await measureServer(baseUrl), unmeasured: [] }
+    : measureBuildDirectory(BUILD_DIRECTORY);
   if (measurements.length === 0) {
     if (baseUrl || unmeasuredPayloadsBlockBuild(process.env)) {
       throw new Error("no page payloads were measured");
@@ -85,9 +62,15 @@ async function main() {
     // Say where the pages went, so the check can be pointed at them.
     const pages = globSync(["{.next,.vercel}/**/{terms,terms.*}"]).slice(0, 8);
     console.warn(
-      `NOT MEASURED: this host's build keeps no page documents in ${BUILD_DIRECTORY}/server/app. Page sizes were not checked here. Found instead: ${pages.join(", ") || "nothing"}`,
+      `NOT MEASURED: this host's build keeps no page documents in ${BUILD_DIRECTORY}/server/app or ${BUILD_DIRECTORY}/server/route-cache. Page sizes were not checked here. Found instead: ${pages.join(", ") || "nothing"}`,
     );
     return;
+  }
+
+  if (unmeasured.length > 0) {
+    const message = `NOT MEASURED: ${unmeasured.length} prerendered pages have no files where a build keeps them: ${unmeasured.slice(0, 8).join(", ")}${unmeasured.length > 8 ? ", and more" : ""}`;
+    if (unmeasuredPayloadsBlockBuild(process.env)) throw new Error(message);
+    console.warn(message);
   }
 
   if (process.argv.includes("--print")) {

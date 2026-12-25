@@ -54,10 +54,6 @@
      "purpose": "The way back up, starting at Home."
     },
     {
-     "name": "SmartBreadcrumbs",
-     "purpose": "The same trail, read from the address."
-    },
-    {
      "name": "Plate",
      "purpose": "Art, framed and captioned."
     },
@@ -3543,9 +3539,6 @@
      "default": "\"Loading\""
     }
    ]
-  },
-  "SmartBreadcrumbs": {
-   "props": []
   },
   "SourceCard": {
    "props": [

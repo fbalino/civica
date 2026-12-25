@@ -199,6 +199,9 @@
   --publisher-undp: oklch(0.637 0.133 104);
   --publisher-cia: oklch(0.608 0.13 64);
   --publisher-wd: oklch(0.477 0.151 327);
+  --publisher-un: oklch(0.48 0.22 262);
+  --publisher-imf: oklch(0.68 0.22 312);
+  --publisher-ons: oklch(0.64 0.12 146);
 
   /* Compared countries and other named things, in the only order they may be
      used. Parties take the same hues through their own role. 2 and 4 are pale on
@@ -311,6 +314,9 @@
   --publisher-undp: oklch(0.699 0.133 105);
   --publisher-cia: oklch(0.654 0.13 67);
   --publisher-wd: oklch(0.54 0.15 327);
+  --publisher-un: oklch(0.54 0.2 262);
+  --publisher-imf: oklch(0.695 0.19 315);
+  --publisher-ons: oklch(0.695 0.19 146);
 
   --series-1: oklch(0.559 0.179 254);
   --series-2: oklch(0.698 0.148 108);

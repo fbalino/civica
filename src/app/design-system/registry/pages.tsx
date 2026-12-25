@@ -211,14 +211,6 @@ export const pages: RegistryGroup = {
       examples: [{ state: "The last item is this page", show: <Breadcrumbs items={[{ label: "Methodology", href: "/methodology" }, { label: "Source coverage" }]} /> }],
     },
     {
-      name: "SmartBreadcrumbs",
-      file: "src/components/editorial/SmartBreadcrumbs.tsx",
-      purpose: "The same trail, read from the address.",
-      rule: "Only where each part of the address is a page.",
-      seenAt: "On the pages under /methodology.",
-      examples: [],
-    },
-    {
       name: "Plate",
       file: "src/components/Plate.tsx",
       purpose: "Art, framed and captioned.",

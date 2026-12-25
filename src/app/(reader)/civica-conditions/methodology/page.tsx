@@ -3,9 +3,8 @@ import Link from "next/link";
 
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { CURRENT_CONDITIONS_METHODOLOGY_VERSION } from "@/lib/conditions/contract";
 
 export const metadata: Metadata = {
   title: "Civica Conditions Codebook and Replication",
@@ -28,34 +27,33 @@ const SECTIONS = [
 
 export default function ConditionsMethodologyPage() {
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <SmartBreadcrumbs />
-        <h1 className="editorial-page-title">Civica Conditions codebook</h1>
-        <p className="editorial-page-subtitle">
-          Definitions, release rules, nonclaims, and replication boundaries for
-          Civica&apos;s source-native material indicators.
-        </p>
+    <MethodologyLayout
+      header={{
+        title: "Civica Conditions codebook",
+        breadcrumbs: [{ label: "Civica Conditions", href: "/civica-conditions" }, { label: "Codebook" }],
+        description: "Definitions, release rules, nonclaims, and replication boundaries for Civica’s source-native material indicators.",
+      }}
+      facts={[<>Methodology <code>{CURRENT_CONDITIONS_METHODOLOGY_VERSION}</code></>, "Five measures from three publishers", <Link key="release" href="/civica-conditions">The current release</Link>]}
+      items={SECTIONS}
+    >
+      <section className="editorial-section">
+        <MarkdownContent file="content/methodology-conditions.md" />
+      </section>
 
-        <section className="editorial-section">
-          <MarkdownContent file="content/methodology-conditions.md" />
-        </section>
+      <section id="cite" className="editorial-section">
+        <CiteAccordion
+          heading
+          subject="Civica Atlas — Civica Conditions codebook"
+          pageTitle="Civica Conditions codebook"
+          url="https://civicaatlas.org/civica-conditions/methodology"
+          dataVintage="Versioned Conditions release"
+        />
+      </section>
 
-        <section id="cite" className="editorial-section">
-          <h2>Cite this page</h2>
-          <CiteAccordion
-            subject="Civica Atlas — Civica Conditions codebook"
-            pageTitle="Civica Conditions codebook"
-            url="https://civicaatlas.org/civica-conditions/methodology"
-            dataVintage="Versioned Conditions release"
-          />
-        </section>
-
-        <footer className="editorial-footer-nav">
-          <Link href="/civica-conditions">← Civica Conditions</Link>
-          <Link href="/civica-index/methodology">Civica Index methodology</Link>
-        </footer>
-      </EditorialPage>
+      <footer className="editorial-footer-nav">
+        <Link href="/civica-conditions">← Civica Conditions</Link>
+        <Link href="/civica-index/methodology">Civica Index methodology</Link>
+      </footer>
     </MethodologyLayout>
   );
 }
