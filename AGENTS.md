@@ -7,10 +7,10 @@ Civica Atlas (`civicaatlas.org`) is a provenance-first comparative reference to 
 ## Design System (Non-Negotiable)
 
 - Read `DESIGN.md` before any UI work and inspect `/design-system` as the visual reference.
-- Never hard-code design values in components or page CSS — use the roles and scales in `src/app/styles/tokens.css` (`var(--color-*)`, `--font-*`, `--text-*`, `--space-*`). Run `npm run validate:design-tokens` before every UI commit; its baseline only goes down.
+- Never hard-code design values in components or page CSS — use the roles and scales in `src/app/styles/tokens.css` (`--surface-*`, `--ink-*`, `--rule-*`, `--text-*`, `--s-*`, and the data colours by role). Run `npm run validate:design-tokens` before every UI commit; its baseline only goes down.
 - Stylesheets are layered (DESIGN.md, "Stylesheets"): shared styles in `src/app/styles/`, one route's styles in `src/app/styles/routes/`, one component's styles beside the component. Import them where they are used, never in the root layout.
-- Typography: Newsreader (`--font-heading`, light/regular display) and Archivo (`--font-body`, UI/labels/tabular numeric). Reserve `--font-code` strictly for literal code/API snippets.
-- Build on shared primitives: `<EditorialPage>`, `<SectionHeader>`, `<Banner>`, `<Chip>`, `<Button>`, `<SegmentedControl>`, `<DataTable>`, and `<SourceDot>` (`src/components/SourceDot.tsx`). Compose the shared shell and primitive classes rather than page-local `<style>` blocks.
+- The look is Swiss (owner decision, 2026-12-25, APR-D181): one typeface (Civica Grotesk), a neutral page, square corners, thin lines, no shadows, no capitals by CSS, no label above a page title. Colour belongs to data and is never a verdict. Reserve `--font-code` strictly for literal code/API snippets.
+- Build on shared primitives: `<PageHeader>`, `<Plate>`, `<SectionNav>`, `<EditorialPage>`, `<SectionHeader>`, `<Banner>`, `<Chip>`, `<Button>`, `<SegmentedControl>`, `<DataTable>`, and `<SourceDot>` (`src/components/SourceDot.tsx`). Every chart comes from the kit in `src/components/charts`. Compose the shared shell and primitive classes rather than page-local `<style>` blocks.
 - Maintain `html { scrollbar-gutter: stable; }` in `src/app/styles/base.css`.
 - Footer invariants: preserve links to Blog, API Docs, Design System, Status Page (`https://statuspage.incident.io/civica-atlas`), Licensing, Contact, and GitHub.
 

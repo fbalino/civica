@@ -1557,3 +1557,35 @@ different value to the one beside the dot.
 Factbook page, written to the page cache on every rebuild (billed per 8 KB)
 for a panel most readers never open. Hover fetches wait 250 ms and abort on
 close so sweeping the pointer does not spend the reader request budget.
+
+### APR-D181 — The Swiss design direction replaces the almanac look
+
+**Decision (owner, 2026-12-25):** Civica is set in the Swiss tradition: one
+grotesque (Civica Grotesk, derived from Overused Grotesk under the SIL Open
+Font License), a neutral near-white or near-black page, ink, hairlines, a
+1440px grid, square corners, and no shadows. `DESIGN.md` is rewritten to match.
+
+It replaces these rules, which no longer hold: Newsreader and Archivo with
+their 120% and 106% calibration and the 120% leading scale; the ivory, navy,
+and terracotta palette; fully rounded controls and chips; tinted chips and
+banners; the full-bleed page hero with artwork behind the words and its
+centred variant on `/country`; labels above titles, uppercase labels, and
+numbered section marks; engraved country mastheads as backdrops; the four page
+widths of 760, 960, 1200, and 1280px; and entrance motion on text.
+
+**Kept without change:** provenance on every value (`SourceDot`,
+`ValueOriginNote`, the publisher-attribution registry), the resolver and its
+trace, the disclosure of AI-assisted art and its link to `/licensing#imagery`,
+accessibility and reduced-motion contracts, page caching, and the claim and
+rights registries. Colours for classes, forms, publishers, branches, and
+parties are names, never grades.
+
+**Art:** pictures appear only as framed, captioned plates. The page-hero and
+footer artwork is no longer referenced by any page; the files and their
+manifest rows stay, because the manifest pins them.
+
+**Consequences:** `npm run validate:design-tokens` now also fails on shadows,
+rounded corners, capitals set by CSS, and keyframes outside
+`src/app/styles/motion.css`, and it allows raw colours only in token blocks.
+The Index presentation files touched by the token change need one
+change-control record before release.
