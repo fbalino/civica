@@ -612,7 +612,12 @@
     {
      "name": "toldAbove",
      "type": "readonly string[]",
-     "note": "Subjects the page prints whole before the Almanac, by id. They are not repeated."
+     "note": "Subjects and headings the page prints whole before the Almanac, by id. They are not repeated."
+    },
+    {
+     "name": "aboveIn",
+     "type": "{ href: string; label: string }",
+     "note": "Where those headings are: `{ href: \"#courts\", label: \"Courts\" }`."
     },
     {
      "name": "facts",
@@ -3171,7 +3176,7 @@
    "props": [
     {
      "name": "panel",
-     "type": "FactSourcePanel",
+     "type": "ComparedPanel",
      "required": true,
      "note": "From `buildFactSourcePanel(factKey, output)`."
     },
@@ -3207,7 +3212,7 @@
    "props": [
     {
      "name": "panels",
-     "type": "readonly FactSourcePanel[]",
+     "type": "readonly ComparedPanel[]",
      "required": true
     },
     {
@@ -3706,7 +3711,7 @@
    "props": [
     {
      "name": "when",
-     "type": "\"always\" | \"phone\"",
+     "type": "\"always\" | \"narrow\"",
      "default": "\"always\""
     },
     {

@@ -41,6 +41,8 @@ export interface FactSourceRef {
   when: string | null;
   /** Two measurements for the year shown differ after rounding. */
   differs: boolean;
+  /** No publisher on record has measured it: the figure shown is a forecast. */
+  isForecast?: boolean;
 }
 
 export function factSourceRefOf(
@@ -57,6 +59,7 @@ export function factSourceRefOf(
     isDisputed: output.isDisputed,
     when: shownWhen(output),
     differs: sourcesDiffer(output, factKey),
+    ...(output.canonical?.valueType === "projected" ? { isForecast: true } : {}),
   };
 }
 

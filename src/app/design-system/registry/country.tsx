@@ -125,7 +125,7 @@ export const country: RegistryGroup = {
             <AnswerStrip
               answers={[
                 { question: "Who governs", answer: "Ana Sample", detail: "President, Green List. Head of state and head of government since March 1, 2025." },
-                { question: "Last transfer of power", answer: "March 1, 2025", detail: "From Luis Example of the National Union, after the 2024 election." },
+                { question: "Last change at the top", answer: "March 1, 2025", detail: "From Luis Example of the National Union, after the 2024 election." },
                 {
                   question: "Who controls the General Assembly",
                   answer: CHAMBERS.headline,
@@ -145,7 +145,7 @@ export const country: RegistryGroup = {
             <AnswerStrip
               answers={[
                 { question: "Who governs", answer: "Ana Sample", detail: "Prime Minister, Green List. Head of government since March 1, 2025.", also: { answer: "Leo Example", detail: "King. Head of state since June 4, 2001." } },
-                { question: "Last transfer of power", answer: "March 1, 2025", detail: "Ana Sample became Prime Minister." },
+                { question: "Last change at the top", answer: "March 1, 2025", detail: "Ana Sample became Prime Minister." },
                 {
                   question: "Who controls the Parliament",
                   answer: SPLIT.headline,
@@ -164,7 +164,7 @@ export const country: RegistryGroup = {
             <AnswerStrip
               answers={[
                 { question: "Who governs", answer: "Sam Example", detail: "Administrator, appointed." },
-                { question: "Last transfer of power", answer: null },
+                { question: "Last change at the top", answer: null },
                 { question: "Who controls the legislature", answer: null, absence: "No legislature" },
                 { question: "Next national election", answer: null, absence: "No national elections" },
               ]}
