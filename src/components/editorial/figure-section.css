@@ -1,7 +1,7 @@
 @layer features {
   .figure-section {
     display: grid;
-    /* The same line as a kit figure that stands `beside` its words. */
+    /* The figure starts where a chart with `beside` starts, so that both line up on one page. */
     grid-template-columns: calc(25% - var(--s-8)) minmax(0, 1fr);
     gap: var(--s-6) var(--s-8);
     padding-block: var(--s-6) var(--s-10);

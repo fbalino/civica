@@ -199,7 +199,12 @@ test("several countries are named with their latest value and year, and one with
   const text = textOf(drawingOf(html));
   assert.match(text, /Uruguay 0\.95 2004/);
   assert.match(text, /Chile 1\.30 1998/);
-  assert.match(text, /No value held: Borduria/);
+  // Said once for a country that no panel has.
+  assert.doesNotMatch(text, /No value for these years/);
+  assert.match(textOf(html), /No measure has a value for Borduria in these years\./);
+  const some = { ...estimate, id: "other", values: { ...estimate.values, zz: [{ year: 2004, value: 1 }] } };
+  const two = textOf(drawingOf(render(h(IndicatorPanels, { ...frame, title: "Two", countries: [{ key: "uy", label: "Uruguay" }, { key: "zz", label: "Borduria" }], panels: [estimate, some] }))));
+  assert.equal(two.match(/No value for these years: Borduria\./g)?.length, 1);
   assert.match(html, /<th scope="row">Rule of Law, 1997<\/th><td data-numeric="">No value<\/td><td data-numeric="">1\.20<\/td><td data-numeric="">No value<\/td>/);
 });
 
@@ -442,4 +447,16 @@ test("a sparkline is not joined across an empty year", () => {
 
 test("a sparkline without values says so", () => {
   assert.match(textOf(render(h(Sparkline, { label: "Score", points: [{ year: 2010, value: null }], years: [2000, 2020], range: [0, 100] }))), /No values/);
+});
+
+test("byDirection tells a rise from a fall and says which is which, unless one country is the subject", () => {
+  const figure = { title: "A finding", description: "What is drawn.", source: "Source.", dates: ["2010", "2020"] as const, scale: { range: [0, 10] as const, title: "Score" }, format: { digits: 0 }, byDirection: true };
+  const items = [{ id: "up", label: "Up", from: 1, to: 5 }, { id: "down", label: "Down", from: 5, to: 1 }];
+  const html = renderToStaticMarkup(h(ChangeDumbbell, { ...figure, items }));
+  assert.match(html, />Rose</);
+  assert.match(html, />Fell</);
+  const colors = [...html.matchAll(/<circle[^>]*--chart-mark:(var\([^)]+\))/g)].map(([, color]) => color);
+  assert.equal(new Set(colors).size, 2);
+  const chosen = renderToStaticMarkup(h(ChangeDumbbell, { ...figure, items: [{ ...items[0], selected: true }, items[1]] }));
+  assert.match(chosen, /--chart-mark:var\(--here\)/);
 });

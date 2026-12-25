@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
-import { Button } from "@/components/editorial/Button";
+import { Beeswarm } from "@/components/charts/distribution";
+import { ChangeDumbbell } from "@/components/charts/time";
 import { DataTable } from "@/components/editorial/DataTable";
+import { Select, Filters } from "@/components/editorial/Field";
+import { FigureSection } from "@/components/editorial/FigureSection";
+import { Note, Notice } from "@/components/editorial/Notice";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { SourceDot } from "@/components/SourceDot";
+import { formatChartValue } from "@/lib/charts/format";
 import { sourceLabel } from "@/lib/data/sources";
 import {
   buildGovernanceChangeResult,
@@ -17,24 +23,18 @@ import {
   governanceChangeYears,
   type GovernanceChangeArchive,
   type GovernanceChangeSelection,
+  type GovernanceChangeView,
 } from "@/lib/governance-change/explorer";
 import {
   GOVERNANCE_CHANGE_SERIES,
   governanceChangePath,
   type GovernanceChangeSeries,
 } from "@/lib/governance-change/series";
-import { readerReleaseLabel } from "@/lib/indicators/release-label";
-import { Tag } from "@/components/editorial/Tag";
-import { Note, Notice } from "@/components/editorial/Notice";
-import { Select, Filters } from "@/components/editorial/Field";
-import {
-  EndpointRange,
-  formatNativeDelta,
-  formatNativeValue,
-} from "./EndpointRange";
-
-const seriesKey = (series: GovernanceChangeSeries) =>
-  `${series.sourceId}:${series.indicator}`;
+import { changeStory, middleMove } from "@/lib/governance-change/story";
+import { RELEASE_NOT_RECORDED } from "@/lib/indicators/release-label";
+import { seriesScale } from "@/lib/indicators/series-scale";
+import { EndpointRange } from "./EndpointRange";
+import "./governance-change.css";
 
 interface ExplorerProps {
   series: GovernanceChangeSeries;
@@ -66,7 +66,7 @@ function GovernanceChangeWindow({
   if (!selection) {
     return (
       <Note>
-        This series has no valid two-endpoint window in the retained archive.
+        This measure does not have figures for two different years.
       </Note>
     );
   }
@@ -78,86 +78,72 @@ function GovernanceChangeWindow({
   );
 }
 
+const VIEWS: readonly { value: GovernanceChangeView; label: string }[] = [
+  { value: "all", label: "Both ways" },
+  { value: "increases", label: "Rises" },
+  { value: "decreases", label: "Falls" },
+];
+
 function WindowForm({
   series,
   years,
-  selection: { startYear, endYear, view },
+  selection,
 }: {
   series: GovernanceChangeSeries;
   years: readonly number[];
   selection: GovernanceChangeSelection;
 }) {
-  const router = useRouter();
+  const { startYear, endYear, view } = selection;
 
-  function openWindow(form: FormData) {
-    const next =
-      GOVERNANCE_CHANGE_SERIES.find(
-        (entry) => seriesKey(entry) === form.get("series"),
-      ) ?? series;
-    const query = new URLSearchParams();
-    for (const name of ["start", "end", "view"]) {
-      query.set(name, String(form.get(name)));
-    }
-    const path = `${governanceChangePath(next)}?${query}`;
-    // The page already holds every year of its own series.
-    if (next.slug === series.slug) window.history.pushState(null, "", path);
-    else router.push(path);
+  /** The page already holds every year of its series, so a new window needs no request. */
+  function open(next: Partial<GovernanceChangeSelection>) {
+    window.history.replaceState(null, "", windowPath(series, { ...selection, ...next }));
   }
 
   return (
-    <form
-      // A new address resets every control to the window it names.
-      key={`${series.slug}|${startYear}|${endYear}|${view}`}
-      method="get"
-      action="/governance-change"
-      onSubmit={(event) => {
-        event.preventDefault();
-        openWindow(new FormData(event.currentTarget));
-      }}
-    >
-      <Filters label="Window">
-        <Select label="Series" name="series" defaultValue={seriesKey(series)}>
-            {GOVERNANCE_CHANGE_SERIES.map((entry) => (
-              <option key={entry.slug} value={seriesKey(entry)}>
-                {entry.shortLabel} · {sourceLabel(entry.sourceId)}
+    <>
+      <Filters label="What to compare">
+      <SegmentedControl
+        ariaLabel="Measure"
+        labelShown
+        value={series.slug}
+        options={GOVERNANCE_CHANGE_SERIES.map((entry) => ({ value: entry.slug, label: entry.shortLabel }))}
+        hrefFor={(slug) => windowPath({ slug }, selection)}
+      />
+        <div className="governance-change-years">
+        <Select inline label="From" value={startYear} onChange={(event) => open({ startYear: Number(event.target.value) })}>
+          {years
+            .filter((year) => year < endYear)
+            .map((year) => (
+              <option key={year} value={year}>
+                {year}
               </option>
             ))}
-          </Select>
-        <Select label="Start year" name="start" defaultValue={startYear}>
-            {years
-              .filter((year) => year < endYear)
-              .map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-          </Select>
-        <Select label="End year" name="end" defaultValue={endYear}>
-            {years
-              .filter((year) => year > startYear)
-              .map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-          </Select>
-        <Select label="View" name="view" defaultValue={view}>
-            <option value="all">All comparable countries</option>
-            <option value="increases">Largest increases</option>
-            <option value="decreases">Largest decreases</option>
-          </Select>
-        <Button type="submit" variant="secondary">
-          Apply window
-        </Button>
+        </Select>
+        <Select inline label="To" value={endYear} onChange={(event) => open({ endYear: Number(event.target.value) })}>
+          {years
+            .filter((year) => year > startYear)
+            .map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+        </Select>
+        </div>
+        <SegmentedControl ariaLabel="Direction" labelShown value={view} options={VIEWS} onChange={(next) => open({ view: next })} />
       </Filters>
       <noscript>
         <p className="editorial-meta">
-          Choosing other years or a view needs JavaScript. This page shows the
-          default window; choosing a series works without it.
+          Choosing other years or a direction needs JavaScript. This page shows
+          the default window; choosing a measure works without it.
         </p>
       </noscript>
-    </form>
+    </>
   );
+}
+
+function windowPath(series: { slug: string }, { startYear, endYear, view }: GovernanceChangeSelection): string {
+  return `${governanceChangePath(series)}?${new URLSearchParams({ start: String(startYear), end: String(endYear), view })}`;
 }
 
 function WindowResult({
@@ -175,95 +161,156 @@ function WindowResult({
       }),
     [archive, startYear, endYear],
   );
+  const scale = seriesScale(series.sourceId, series.indicator);
+  if (!scale) throw new Error(`No scale is registered for ${series.slug}`);
   const visibleRows = governanceChangeViewRows(result, view);
-  const releases = [
-    ...new Set(archive.upstreamReleases.map(readerReleaseLabel)),
-  ];
-  const upstreamVintage = releases.join(", ") || null;
+  const upstreamVintage = archive.upstreamReleases.join(", ") || null;
+  const story = changeStory(result, view, archive.isInverted);
+  const typical = middleMove(result.rows);
+  const format = { digits: scale.digits };
+  const [low, high] = scale.range;
+  const publisher = sourceLabel(series.sourceId);
+  const source = (
+    <>
+      Source: {publisher}, {series.label.replace(`${publisher} `, "")}{" "}
+      <SourceDot
+        source={series.sourceId}
+        retrievedAt={archive.sourceLastSyncAt}
+        upstreamVintage={upstreamVintage}
+      />
+    </>
+  );
+  const coverage = (
+    <span>
+      {result.comparableJurisdictions} of {result.eligibleJurisdictions}{" "}
+      sovereign-state records have a figure for both years.
+    </span>
+  );
 
   return (
-    <>
-      <div className="editorial-card">
-        <div className="editorial-card-head">
-          <div className="editorial-card-head-left">
-            <strong>{series.label}</strong>
-            <Tag
-              tone={
-                result.status === "ranked" ? "success" : "warning"
-              }
-            >
-              {result.status === "ranked"
-                ? "Comparable ranking available"
-                : "No ranking"}
-            </Tag>
-          </div>
-          <span>
-            <SourceDot
-              source={series.sourceId}
-              retrievedAt={archive.sourceLastSyncAt}
-              upstreamVintage={upstreamVintage}
-            />{" "}
-            {sourceLabel(series.sourceId)}
-          </span>
-        </div>
-        <p className="editorial-card-desc">
-          {series.definition} Window: {result.startYear}–
-          {result.endYear}. Exact endpoints exist for{" "}
-          {result.comparableJurisdictions} of{" "}
-          {result.eligibleJurisdictions} sovereign-state records with
-          any retained observation (
-          {Math.round(result.coverageRatio * 100)}%).
-        </p>
-        <p className="editorial-card-desc">
-          Native scale: {series.nativeScale}. Captured release
-          {releases.length === 1 ? "" : "s"}:{" "}
-          {upstreamVintage ?? "not recorded"}. Method:{" "}
-          {archive.methodVersions.join(", ") || "not recorded"}.
-        </p>
-      </div>
-
-      {result.status === "no_ranking" ? (
-        <Notice tone="warning">
-          Civica is withholding the movers ordering because{" "}
-          {result.reason}. The table remains alphabetical and shows
-          only countries with both exact endpoint observations. Ranking
-          requires at least {GOVERNANCE_CHANGE_MIN_COMPARABLE} countries
-          and{" "}
-          {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% coverage
-          of countries with any observation in this source series.
-        </Notice>
+    <div className="governance-change-figures">
+      {story ? (
+        <ChangeDumbbell
+          beside
+          headingLevel={2}
+          title={story.title}
+          description={
+            <>
+              <p>
+                {series.shortLabel}, {publisher}, {result.startYear} and{" "}
+                {result.endYear}. A rise or a fall is a move along the
+                publisher&rsquo;s scale and nothing more.
+              </p>
+              <p>
+                The thin line shows the change measured from the years next
+                to these two. It is not a statistical confidence interval.
+              </p>
+            </>
+          }
+          items={story.items}
+          dates={[String(result.startYear), String(result.endYear)]}
+          scale={{ range: scale.range, ticks: scale.ticks, title: `${formatChartValue(low)} to ${formatChartValue(high)}`, ends: scale.ends }}
+          format={format}
+          rangeName="Range with neighboring years"
+          order="given"
+          byDirection
+          notes={story.left > 0 ? <p>{story.left} more are in the <a href="#every-change">table below</a>.</p> : undefined}
+          source={source}
+        />
       ) : null}
 
-      <DataTable
-        caption={`${series.label} source-native changes`}
-        captionHidden
-        rows={visibleRows.map((row, index) => ({ row, position: index + 1 }))}
-        rowKey={({ row }) => row.jurisdictionSlug}
-        columns={[
-          {
-            id: "country",
-            label: "Country",
-            sortValue: ({ row }) => row.jurisdictionName,
-            cell: ({ row }) => <Link href={`/country/${row.jurisdictionSlug}/civica-data#ci-long-run`}>{row.jurisdictionName}</Link>,
-          },
-          ...(result.status === "ranked"
-            ? [{ id: "position", label: "Position", numeric: true, priority: 2, cell: ({ position }: { position: number }) => position } as const]
-            : []),
-          { id: "start", label: String(result.startYear), numeric: true, sortValue: ({ row }) => row.startValue, cell: ({ row }) => formatNativeValue(row.startValue) },
-          { id: "end", label: String(result.endYear), numeric: true, sortValue: ({ row }) => row.endValue, cell: ({ row }) => formatNativeValue(row.endValue) },
-          { id: "change", label: "Native change", numeric: true, sortValue: ({ row }) => row.rawDelta, cell: ({ row }) => formatNativeDelta(row.rawDelta) },
-          { id: "range", label: "Adjacent-endpoint range", priority: 3, cell: ({ row }) => <EndpointRange row={row} /> },
-          { id: "direction", label: "Direction sensitivity", priority: 2, cell: ({ row }) => (row.directionStable ? "Same direction" : "Direction changes") },
-        ]}
-      />
+      {story && view === "all" && typical !== null ? (
+        <Beeswarm
+          beside
+          headingLevel={2}
+          title={`Half of the countries moved by ${formatChartValue(typical, format)} or less`}
+          description={
+            <p>
+              Every change between {result.startYear} and {result.endYear}, one
+              dot for each country. {coverage}
+            </p>
+          }
+          measure={`Change in ${series.shortLabel.toLowerCase()}, points of the publisher’s scale`}
+          band={{ from: -typical, to: typical, label: `Changes of ${formatChartValue(typical, format)} or less, either way` }}
+          values={result.rows.map((row) => ({ key: row.jurisdictionSlug, name: row.jurisdictionName, value: row.rawDelta }))}
+          format={{ ...format, signed: true }}
+          table={{ href: "#every-change", label: "Every change is in the table below" }}
+          population={{ count: result.eligibleJurisdictions, name: "states in the series" }}
+          source={source}
+        />
+      ) : null}
 
-      <Note>
-        Missing endpoint years exclude a country from this window; they
-        never become zero or “no change.” The adjacent-endpoint range is
-        a sensitivity check, not a statistical confidence interval.
-        {" "}
-        {series.comparabilityNote}
-      </Note>
-    </>
+      <FigureSection
+        headingLevel={2}
+        id="every-change"
+        title={
+          story
+            ? view === "increases"
+              ? "Every rise"
+              : view === "decreases"
+                ? "Every fall"
+                : "Every country with both years"
+            : "Countries with both years, in alphabetical order"
+        }
+        notes={
+          <>
+            <p>{coverage}</p>
+            <p>
+              A country
+              without a figure for both years is left out. It is never counted as zero or
+              as no change.
+            </p>
+            <p>{scale.note}</p>
+          </>
+        }
+        source={
+          <>
+            {source}. {series.definition}{" "}
+            {upstreamVintage && upstreamVintage !== RELEASE_NOT_RECORDED ? `Release: ${upstreamVintage}.` : "The release it came from is not recorded."}
+          </>
+        }
+      >
+        {result.status === "no_ranking" ? (
+          <Notice tone="warning">
+            Civica does not put the countries in the order of their change here:{" "}
+            {result.comparableJurisdictions} of {result.eligibleJurisdictions} have
+            a figure for both years. An order needs at least{" "}
+            {GOVERNANCE_CHANGE_MIN_COMPARABLE} countries, and at least{" "}
+            {Math.round(GOVERNANCE_CHANGE_MIN_COVERAGE * 100)}% of those that
+            have any figure on this measure.
+          </Notice>
+        ) : null}
+        <DataTable
+          key={`${startYear} ${endYear} ${view}`}
+          caption={`${series.label}, ${result.startYear} and ${result.endYear}`}
+          rows={visibleRows}
+          rowKey={(row) => row.jurisdictionSlug}
+          limit={{ rows: 20, noun: "countries", keep: true }}
+          columns={[
+            {
+              id: "country",
+              label: "Country",
+              sortValue: (row) => row.jurisdictionName,
+              cell: (row) => <Link href={`/country/${row.jurisdictionSlug}/civica-data#ci-long-run`}>{row.jurisdictionName}</Link>,
+            },
+            { id: "start", label: String(result.startYear), numeric: true, priority: 2, sortValue: (row) => row.startValue, cell: (row) => formatChartValue(row.startValue, format) },
+            { id: "end", label: String(result.endYear), numeric: true, priority: 2, sortValue: (row) => row.endValue, cell: (row) => formatChartValue(row.endValue, format) },
+            { id: "change", label: "Change", meta: "by Civica", numeric: true, sortValue: (row) => row.rawDelta, cell: (row) => formatChartValue(row.rawDelta, { ...format, signed: true }) },
+            {
+              id: "range",
+              label: "With neighboring years",
+              numeric: true,
+              priority: 2,
+              cell: (row) => (
+                <>
+                  <EndpointRange row={row} format={format} isInverted={archive.isInverted} />
+                  {row.directionStable ? null : <span className="governance-change-unsettled">Rise or fall depends on the years</span>}
+                </>
+              ),
+            },
+          ]}
+        />
+      </FigureSection>
+    </div>
   );
 }

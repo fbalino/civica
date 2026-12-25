@@ -169,7 +169,8 @@ function RangedDumbbell() {
       description="The thin line under each later dot is the range the change takes when the end years move by one."
       source={INVENTED}
       dates={["2010", "2020"]}
-      rangeName="Range with neighbouring years"
+      rangeName="Range with neighboring years"
+      byDirection
       items={[
         { id: "north", label: "Northland", from: 22, to: 61, range: { low: 28, high: 46 } },
         { id: "south", label: "Southland", from: 48, to: 55, range: { low: -6, high: 15 } },
@@ -314,7 +315,7 @@ export const time: RegistryGroup = {
       rule: "For ten or more. Changes are worked out before rounding. The colour marks a direction and never says that it is good.",
       examples: [
         { state: "Two dates, with one country picked out", show: <Dumbbell /> },
-        { state: "With the range of each change, and an earlier value missing", show: <RangedDumbbell /> },
+        { state: "byDirection, with the range of each change and an earlier value missing", show: <RangedDumbbell /> },
       ],
     },
     {

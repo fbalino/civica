@@ -185,7 +185,7 @@ for (const [surface, source, tokens] of [
   [
     "compare surface",
     comparePage + compareConditions,
-    ["CompareConditions", "getConditionsForJurisdictions", "Reference years can differ", "CivicaConditionsPanel"],
+    ["CompareConditions", "getConditionsForJurisdictions", "Reference years can differ", "component.nativeValue", "known.nativeUnit", "component.referenceYear", "component.valueStatusReason"],
   ],
 ] as const) {
   for (const token of tokens) {

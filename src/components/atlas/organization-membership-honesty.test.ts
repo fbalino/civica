@@ -80,10 +80,7 @@ test("observers are not counted or mapped as members", async () => {
   assert.doesNotMatch(markup, /2 of 88 members recorded/);
 });
 
-const country = (id: string, iso3: string) => ({
-  jurisdiction: { id, slug: id, name: id, iso2: null, iso3 },
-  seriesColor: "var(--series-1)",
-});
+const country = (id: string, iso3: string) => ({ id, slug: id, name: id, iso2: null, iso3, color: "var(--series-1)" });
 const stored = (orgSlug: string, jurisdictionId: string) => ({
   jurisdictionId,
   orgId: orgSlug,
@@ -109,15 +106,11 @@ function compareCells(
   const markup = renderToStaticMarkup(
     createElement(CompareInternational, { countries, memberships }),
   );
-  const rows = markup.split('<div class="compare-intl-org-primary">').slice(1);
+  const rows = [...markup.matchAll(/<tr data-row[^>]*>(.*?)<\/tr>/g)];
   return new Map(
-    rows.map((row) => [
-      row.slice(0, row.indexOf("<")),
-      [
-        ...row.matchAll(
-          /<span class="compare-intl-(?:member|nonmember)">(.*?)<\/span>/g,
-        ),
-      ].map((cell) => cell[1].replace(/<[^>]+>/g, "")),
+    rows.map(([, row]) => [
+      row.match(/class="compare-org">([^<]*)/)![1],
+      [...row.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((cell) => cell[1].replace(/<[^>]+>/g, "")),
     ]),
   );
 }
@@ -149,4 +142,16 @@ test("Compare shows a joined, a former and an observing country as what they are
     "Member · 1948 · Source",
   ]);
   assert.match(oas.get("OIF")![1], /^Observer · 2014/);
+});
+
+test("Compare folds away only the organizations where every country is a full member", () => {
+  const markup = renderToStaticMarkup(createElement(CompareInternational, { countries: [country("france", "FRA"), country("algeria", "DZA")], memberships: [] }));
+  const [open, folded, unsettled] = markup.split("<details");
+  assert.match(open, /class="compare-org">EU</);
+  assert.match(folded, /class="compare-org">UN</);
+  assert.match(folded, /Both are current members/);
+  // A list held in part cannot show a difference, so it is not among them.
+  assert.doesNotMatch(open, /Not recorded/);
+  assert.match(unsettled, /Not enough on record to compare/);
+  assert.match(unsettled, /class="compare-org">WHO</);
 });

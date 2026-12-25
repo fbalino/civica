@@ -98,21 +98,36 @@ function listed(reading: ChamberReading, colorOf: SeatFigure["colorOf"]): Pick<B
   return [...parties.filter((bloc) => !small.includes(bloc)), ...(small.length > 1 ? [together] : small), ...blocs.filter(({ kind }) => kind !== "party")];
 }
 
-/** Every party of a chamber on a line of its own: its mark, its seats, and its share. The key and the figures in one. */
-export function SeatList({ reading, colorOf }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"] }) {
+/**
+ * Every party of a chamber on a line of its own: its mark, its seats, and its share. The key and the figures in one.
+ * With `top` a phone counts the ones after it on one line.
+ */
+export function SeatList({ reading, colorOf, top = Infinity }: { reading: ChamberReading; colorOf: SeatFigure["colorOf"]; top?: number }) {
+  // A chamber without parties has said so already, under its drawing.
+  if (reading.problem) return null;
+  const lines = listed(reading, colorOf);
+  const later = lines.length > top + 1 ? lines.slice(top) : [];
   return (
     <ul className="seat-list">
-      {listed(reading, colorOf).map((bloc) => {
+      {lines.map((bloc) => {
         const color = colorOf(bloc);
         return (
-          <li key={bloc.id} data-mark={bloc.id}>
+          <li key={bloc.id} data-mark={bloc.id} data-later={later.includes(bloc) ? "" : undefined}>
             <span className="chart-key" data-shape={color ? "dot" : "ring"} data-edge={needsEdge(color) ? "" : undefined} style={{ "--chart-mark": color ?? OPEN } as CSSProperties} aria-hidden="true" />
             <span>{bloc.name}{bloc.short && !bloc.name.includes(bloc.short) ? <span className="seat-list__short"> {bloc.short}</span> : null}</span>
             <b>{formatChartValue(bloc.seats)}</b>
-            <span>{bloc.id === NOT_SHOWN.id ? null : seatShare(bloc.seats, reading.total)}</span>
+            <span>{seatShare(bloc.seats, reading.total)}</span>
           </li>
         );
       })}
+      {later.length > 0 ? (
+        <li className="seat-list__rest">
+          <span className="chart-key" data-shape="ring" style={{ "--chart-mark": OPEN } as CSSProperties} />
+          <span>{later.length} more, in the table</span>
+          <b>{formatChartValue(later.reduce((sum, { seats }) => sum + seats, 0))}</b>
+          <span />
+        </li>
+      ) : null}
     </ul>
   );
 }

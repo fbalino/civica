@@ -46,12 +46,10 @@ test("emphasis is slanted by the browser, and a weight is never faked", () => {
 
 test("no page, component, or stylesheet names a retired typeface", () => {
   // "Inter-Parliamentary Union" and similar are names, so a hyphen after the
-  // word is allowed. RankingsMatrix.tsx is an Index-protected file whose stale
-  // comment waits for the next Index change-control record.
+  // word is allowed.
   const retired = /Source Serif|Fraunces|\bInter\b(?!-)|Newsreader|Archivo\b/;
   const offenders = readdirSync("src", { recursive: true, encoding: "utf8" })
     .filter((file) => /\.(?:tsx?|css)$/.test(file) && !/\.test\.tsx?$/.test(file) && existsSync(`src/${file}`))
-    .filter((file) => file !== "app/rankings/RankingsMatrix.tsx")
     .filter((file) => retired.test(read(`src/${file}`)));
   assert.deepEqual(offenders, []);
 });

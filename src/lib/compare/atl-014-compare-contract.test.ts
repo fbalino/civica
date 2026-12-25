@@ -1,7 +1,11 @@
+import "@/components/charts/ignore-css";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
+import { CompareIndicatorHistory } from "@/components/compare/CompareIndicatorHistory";
 import { parseQueryContract } from "@/lib/api/request-contract";
 
 const root = process.cwd();
@@ -23,13 +27,24 @@ test("ATL-014 Compare has no score row or winner-style numeric treatment", () =>
 });
 
 test("ATL-014 history exports select one publisher series explicitly", () => {
-  const history = source("src/components/compare/CompareIndicatorHistory.tsx");
   const route = source("src/app/api/countries/[slug]/indicator-history/route.ts");
-
-  assert.match(history, /Publisher vintage/);
-  assert.match(history, /source: selected\.sourceId/);
-  assert.match(history, /Download JSON/);
-  assert.match(history, /Download CSV/);
+  const series = (sourceId: string, indicator: string) => ({ sourceId, indicator, points: [{ year: 2000, value: 0.1 }, { year: 2001, value: 0.2 }], releases: ["Release 5"] });
+  const markup = renderToStaticMarkup(
+    createElement(CompareIndicatorHistory, {
+      countries: ["france", "japan"].map((slug) => ({
+        place: { id: slug, slug, name: slug, iso2: null, iso3: null, color: "var(--series-1)" },
+        series: [series("worldbank_wgi", "rl.est"), series("vdem", "v2x_libdem")] as never,
+      })),
+      downloadableSourceIds: ["worldbank_wgi"],
+      sourceFreshness: {},
+    }),
+  ).replaceAll("&amp;", "&");
+  const files = [...markup.matchAll(/href="(\/api\/countries\/[^"]+)"/g)].map(([, href]) => href);
+  // JSON and CSV for each country, only from the source that allows a copy.
+  assert.deepEqual(files, ["france", "japan"].flatMap((slug) => ["json", "csv"].map((format) => `/api/countries/${slug}/indicator-history?format=${format}&indicator=rl.est&source=worldbank_wgi`)));
+  assert.match(markup, /Publisher vintage/);
+  assert.match(markup, /Release 5/);
+  assert.match(markup, /terms do not yet allow a copy here/);
   assert.match(route, /series\.sourceId === source/);
   assert.match(route, /\(!source \|\| series\.sourceId === source\)/);
 

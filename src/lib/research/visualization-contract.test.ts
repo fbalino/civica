@@ -13,7 +13,7 @@ const projectRoot = process.cwd();
 
 test("research visualization inventory is complete and internally coherent", () => {
   assert.deepEqual(visualizationContractErrors(), []);
-  assert.equal(RESEARCH_VISUALIZATION_CONTRACT.length, 10);
+  assert.equal(RESEARCH_VISUALIZATION_CONTRACT.length, 11);
 
   for (const entry of RESEARCH_VISUALIZATION_CONTRACT) {
     for (const component of entry.components) {
@@ -59,12 +59,17 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "meth-weights-bar",
       "ResearchVisualizationDisclosure",
     ],
-    "indicator-history": [
-      "IndicatorTrendChart",
-      "ResearchVisualizationDisclosure",
+    "indicator-history": ["IndicatorPanels", "SourceDot"],
+    // The kit's figure carries the source, the gaps, and the table itself.
+    "compare-indicator-history": [
+      "IndicatorPanels",
+      "SourceDot",
+      "Publisher vintage",
+      "Download CSV",
+      "Not offered: the publisher",
     ],
     "legislature-composition": [
-      "FactbookLegislatureChart",
+      "ChamberSource",
       "<SeatChart",
       "/licensing#rights-manifest",
     ],

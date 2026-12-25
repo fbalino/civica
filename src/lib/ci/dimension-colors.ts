@@ -57,10 +57,3 @@ export function dimensionColorVar(dimension: string): string {
     "var(--ink-1)"
   );
 }
-
-export function dimensionLabel(dimension: string): string {
-  return (
-    DIMENSION_COLORS[dimension as CIDimension]?.label ??
-    dimension.replaceAll("_", " ")
-  );
-}

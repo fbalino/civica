@@ -66,7 +66,9 @@ export function conditionsFinding(components: readonly Component[]): string | nu
   const read = (id: string) => components.find(({ componentId, nativeValue }) => componentId === id && nativeValue !== null);
   const say = (component: Component, up: string, down: string, still: string) => {
     const value = component.nativeValue as number;
-    return value === 0 ? still : `${value > 0 ? up : down} ${conditionsFigure(Math.abs(value), component.nativeUnit).figure}`;
+    const { figure } = conditionsFigure(Math.abs(value), component.nativeUnit);
+    // Judged as printed: nobody reads that an economy shrank 0.0%.
+    return Number.parseFloat(figure) === 0 ? still : `${value > 0 ? up : down} ${figure}`;
   };
   const [growth, inflation] = [read("gdp_growth"), read("inflation")];
   const economy = growth && `the economy ${say(growth, "grew", "shrank", "did not grow")}`;

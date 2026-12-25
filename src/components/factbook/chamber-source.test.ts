@@ -90,8 +90,7 @@ test("Compare credits both chambers of a two-source legislature", () => {
       createElement(CompareChambers, {
         countries: [
           {
-            jurisdiction: { slug: "austria", name: "Austria", iso2: "AT" },
-            seriesColor: "var(--series-1)",
+            place: { id: "at", slug: "austria", name: "Austria", iso2: "AT", iso3: "AUT", color: "var(--series-1)" },
             chambers: ["nr", "br"].map((id) => ({
               body: bodies.find((b) => b.id === id)!,
               composition: compositions.get(id),

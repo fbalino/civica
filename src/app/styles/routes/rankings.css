@@ -1,54 +1,37 @@
 @layer routes {
-  .rankings-col-meta .source-dot {
-    flex-shrink: 0;
+  .rankings-distribution {
+    padding-block: var(--s-6) var(--s-12);
+    border-top: var(--stroke) solid var(--ink-1);
   }
 
-  .rankings-col-meta {
+  .rankings-distribution .chart-figure__description > p {
+    margin: 0;
+  }
+
+  .rankings-find {
+    margin-top: var(--s-4);
+    color: var(--ink-1);
+  }
+
+  .rankings-find > p {
+    margin: 0 0 var(--s-3);
+  }
+
+  .rankings-find__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-half);
-    justify-content: flex-end;
-    margin-top: var(--s-half);
-    /* Meta reads lighter/smaller than the header label; reset the
-       inherited uppercase header casing for the unit text. */
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: var(--weight-text);
+    gap: var(--s-2);
   }
 
-  .rankings-col-unit {
-    font-size: var(--text-12);
-    color: var(--ink-3);
+  .rankings-order {
+    padding-block: var(--s-6) var(--s-8);
+    border-top: var(--hair) solid var(--rule-hair);
   }
 
-  /* The named source backing the column, beside its provenance dot (EXP-042):
-     every ranking column declares which publisher it orders by. */
-  .rankings-col-source {
-    font-size: var(--text-12);
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-
-  /* Visible flag when a column's cells do not all share one source. */
-  .rankings-col-source--mixed {
-    color: var(--status-warning);
-  }
-
-  /* ── Rankings page: country identity cell ──────────────────────────── */
-  .rankings-country-cell {
+  .rankings-country {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
     color: var(--ink-1);
-    white-space: nowrap;
-  }
-
-  .rankings-country-cell:hover .rankings-country-name {
-    color: var(--ink-1);
-  }
-
-  .rankings-country-name {
-    font-weight: var(--weight-label);
   }
 }

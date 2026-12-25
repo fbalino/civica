@@ -29,6 +29,11 @@ const COLUMNS: Column<Place>[] = [
   { id: "legislature", label: "Legislature", priority: 3, cell: (row) => row.legislature },
 ];
 
+const SIDE_BY_SIDE = [
+  { name: "Capital", a: "Port Sel", b: "Osten" },
+  { name: "Legislature", a: PLACES[0].legislature, b: PLACES[3].legislature },
+];
+
 const table = { rows: PLACES, rowKey: (row: Place) => row.name };
 
 export const tables: RegistryGroup = {
@@ -69,8 +74,25 @@ export const tables: RegistryGroup = {
           ),
         },
         {
+          state: "columns, for two or three things side by side",
+          wide: true,
+          show: <DataTable caption="Two invented countries" narrow="columns" rows={SIDE_BY_SIDE} rowKey={(row) => row.name} columns={[{ id: "name", label: "What is compared", cell: (row) => row.name }, { id: "a", label: "Arvenia", cell: (row) => row.a }, { id: "b", label: "Dellmark", cell: (row) => row.b }]} />,
+        },
+        {
+          state: "The same on a phone",
+          show: (
+            <div className="ds-narrow">
+              <DataTable caption="Two invented countries, narrow" narrow="columns" rows={SIDE_BY_SIDE} rowKey={(row) => row.name} columns={[{ id: "name", label: "What is compared", cell: (row) => row.name }, { id: "a", label: "Arvenia", cell: (row) => row.a }, { id: "b", label: "Dellmark", cell: (row) => row.b }]} />
+            </div>
+          ),
+        },
+        {
           state: "limit: the first rows, and a way to the rest",
           show: <DataTable {...table} caption="The largest two" compact columns={COLUMNS.slice(0, 2)} sort={{ by: "people", direction: "descending" }} limit={{ rows: 2, noun: "countries" }} />,
+        },
+        {
+          state: "limit with keep: the rest is in the page, out of sight",
+          show: <DataTable {...table} caption="The largest two, with all four in the page" compact columns={COLUMNS.slice(0, 2)} sort={{ by: "people", direction: "descending" }} limit={{ rows: 2, noun: "countries", keep: true }} />,
         },
       ],
     },

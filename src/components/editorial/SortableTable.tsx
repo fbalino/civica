@@ -10,8 +10,9 @@ import { ShowMore } from "./Pagination";
 import { TableMarkup, type TableMarkupProps } from "./TableMarkup";
 
 /** The part of DataTable that runs in the browser: the order of its rows and how many are drawn. */
-export function SortableTable({ initial, headings, lines, limit, ...table }: Omit<TableMarkupProps, "sort" | "onSort" | "bodyRef" | "sortControl"> & { initial: Sort | null; limit?: DataTableProps<unknown>["limit"] }) {
-  const [sort, setSort] = useState(initial);
+export function SortableTable({ initial, onOrder, headings, lines, limit, ...table }: Omit<TableMarkupProps, "sort" | "inSight" | "onSort" | "bodyRef" | "sortControl"> & { initial: Sort | null; onOrder?: DataTableProps<unknown>["onSort"]; limit?: DataTableProps<unknown>["limit"] }) {
+  const [own, setOwn] = useState(initial);
+  const sort = onOrder ? initial : own;
   const [count, setCount] = useState(limit?.rows ?? Infinity);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   /** Where each row in the window stood when a heading was pressed. */
@@ -25,7 +26,7 @@ export function SortableTable({ initial, headings, lines, limit, ...table }: Omi
 
   const change = (next: Sort) => {
     before.current = new Map([...(bodyRef.current?.rows ?? [])].map((row) => [row.dataset.row ?? "", row.getBoundingClientRect().top]));
-    setSort(next);
+    (onOrder ?? setOwn)(next);
   };
 
   // Rows travel to their new place, so a reader can follow the one they watch.
@@ -51,7 +52,8 @@ export function SortableTable({ initial, headings, lines, limit, ...table }: Omi
     <TableMarkup
       {...table}
       headings={headings}
-      lines={shown}
+      lines={limit?.keep ? ordered : shown}
+      inSight={limit?.keep ? count : undefined}
       sort={sort}
       onSort={(heading) => change(nextSort(sort, heading.id, heading.numeric))}
       bodyRef={bodyRef}

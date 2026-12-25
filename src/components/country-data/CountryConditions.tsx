@@ -10,6 +10,7 @@ import { DefinitionRows, type DefinitionRow } from "@/components/editorial/Defin
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { formatChartValue, joinWords, type ValueFormat } from "@/lib/charts";
 import { conditionsReleasePath, type ConditionsPublicComponent, type ConditionsReleaseSlice } from "@/lib/conditions/public-release";
+import { CONDITIONS_MEASURES } from "@/lib/conditions/reader";
 import { conditionsFigure } from "@/lib/conditions/unit-labels";
 import { absenceInWords, conditionsFinding, editionUnrecorded } from "@/lib/country/data-findings";
 import { sourceLabel } from "@/lib/data/sources";
@@ -18,20 +19,20 @@ import { inSentence } from "@/lib/text/place-in-sentence";
 
 interface Drawn {
   label: string;
-  format: ValueFormat;
   /** The publisher's own whole scale. A rate has none, and runs from the lowest state to the highest. */
   scale?: { low: number; high: number; lowMeans: string; highMeans: string };
 }
 
-/** In the order a reader meets them. */
+/** In the order a reader meets them. Decimals come from CONDITIONS_MEASURES, so that a figure reads the same on every page. */
 const DRAWN: Readonly<Record<string, Drawn>> = {
-  gdp_growth: { label: "Growth of the economy in a year", format: { maxDigits: 2, unit: "%" } },
-  inflation: { label: "Rise in prices in a year", format: { maxDigits: 2, unit: "%" } },
-  unemployment: { label: "Share of the labor force looking for work", format: { maxDigits: 2, unit: "%" } },
-  hdi: { label: "Human Development Index", format: { digits: 3 }, scale: { low: 0, high: 1, lowMeans: "lowest", highMeans: "highest" } },
-  global_peace_index: { label: "Global Peace Index", format: { digits: 3 }, scale: { low: 1, high: 5, lowMeans: "most peaceful", highMeans: "least" } },
+  gdp_growth: { label: "Growth of the economy in a year" },
+  inflation: { label: "Rise in prices in a year" },
+  unemployment: { label: "Share of the labor force looking for work" },
+  hdi: { label: "Human Development Index", scale: { low: 0, high: 1, lowMeans: "lowest", highMeans: "highest" } },
+  global_peace_index: { label: "Global Peace Index", scale: { low: 1, high: 5, lowMeans: "most peaceful", highMeans: "least" } },
 };
 const ORDER = Object.keys(DRAWN);
+const FORMATS = new Map<string, ValueFormat>(CONDITIONS_MEASURES.map(({ id, format }) => [id, format]));
 
 /** "World Bank — Economic Stability Indicators" is one publisher and one of its lists. */
 const publisherOf = ({ sourceName, sourceId }: ConditionsPublicComponent) => (sourceName ?? sourceLabel(sourceId)).split(/ — |, /)[0];
@@ -81,7 +82,8 @@ export function CountryConditions({ slug, jurisdictionId, countryName, release, 
   for (const component of components) {
     if (component === older) continue;
     const { componentId, nativeValue: value, referenceYear, sourceId } = component;
-    const { label, format, scale: own } = DRAWN[componentId];
+    const { label, scale: own } = DRAWN[componentId];
+    const format = FORMATS.get(componentId);
     const field = own ? undefined : fieldOf(componentId);
     const publisher = [publisherOf(component), referenceYear].filter(Boolean).join(", ");
     const provenance = <SourceDot source={sourceId} retrievedAt={retrieved(sourceId)} />;

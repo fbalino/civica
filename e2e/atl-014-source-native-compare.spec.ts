@@ -36,17 +36,18 @@ for (const viewport of [DESKTOP, MOBILE]) {
 
       const longitudinal = page.locator("#longitudinal");
       await longitudinal.scrollIntoViewIfNeeded();
-      const ruleOfLaw = longitudinal.getByRole("button", {
-        name: "Rule of law",
-      });
-      await waitForReactHydration(ruleOfLaw);
-      await ruleOfLaw.click();
-      await expect(longitudinal).toContainText("Source: World Bank WGI");
+      // Every publisher has its own panel; the years are the only choice.
+      const years = longitudinal.getByRole("radio", { name: "25 years" });
+      await waitForReactHydration(years);
+      await years.check({ force: true });
+      await expect(longitudinal).toContainText("Rule of law");
+      await expect(longitudinal).toContainText("World Bank WGI");
+      await longitudinal.locator("summary", { hasText: "Definitions, years held, and downloads" }).click();
       await expect(longitudinal).toContainText("Publisher vintage");
       await expect(
         longitudinal.locator('a[href*="indicator=rl.est"][href*="source=worldbank_wgi"]'),
-        // JSON and CSV for each country, and the data disclosure's own CSV.
-      ).toHaveCount(5);
+        // JSON and CSV for each country.
+      ).toHaveCount(4);
 
       if (process.env.ATL014_CAPTURE_DIR) {
         await page.screenshot({
@@ -75,16 +76,16 @@ for (const slugs of [
     await page.goto(`/compare?${slugs.map((slug) => `c=${slug}`).join("&")}`, {
       waitUntil: "domcontentloaded",
     });
-    const cells = page.locator(
-      "#international .compare-intl-member, #international .compare-intl-nonmember",
-    );
+    const cells = page.locator("#international > .table-frame tbody td");
     await expect(cells.first()).toBeVisible();
     const clipped = await cells.evaluateAll((labels) =>
       labels.flatMap((label) => {
-        const cell = label.parentElement!.getBoundingClientRect();
+        const cell = label.getBoundingClientRect();
         // Each line of a wrapped label is its own rectangle.
+        const words = document.createRange();
+        words.selectNodeContents(label);
         const overflow = Math.max(
-          ...[...label.getClientRects()].map((line) =>
+          ...[...words.getClientRects()].map((line) =>
             Math.max(line.right - cell.right, cell.left - line.left),
           ),
         );

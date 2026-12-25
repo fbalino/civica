@@ -241,11 +241,6 @@
     .time-names__name {
       flex: 1;
     }
-
-    .time-names__absent {
-      position: absolute;
-      top: 100%;
-    }
   }
 
   /* ── Change between two dates ──────────────────────────────────────── */

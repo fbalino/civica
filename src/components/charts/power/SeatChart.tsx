@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from "react";
 
 import { ChartFigure, type FigureText } from "@/components/charts";
 import { formatChartValue, needsEdge, round2 } from "@/lib/charts";
-import { majorityLabel, type Chamber, type ChamberReading } from "./chamber";
+import { majorityLabel, readChamber, type Chamber, type ChamberReading } from "./chamber";
 import { drawnBlocs, seatFigure, SeatList, type SeatFigure } from "./seat-figure";
 import { planChambers, SEAT_MAX, TICK, type BlocLabel, type ChamberPlan, type SeatForm, type Seating } from "./seating";
 
@@ -11,6 +11,12 @@ export interface SeatChartProps extends FigureText {
   chambers: readonly [Chamber] | readonly [Chamber, Chamber];
   /** `grid` suits small chambers and tight spaces. Default `hemicycle`. */
   form?: SeatForm;
+  /**
+   * Chambers in the neighbouring figures of one comparison. A seat then has the
+   * same size in all of them, so a larger chamber looks larger. The figures
+   * must stand in columns of one width.
+   */
+  alongside?: readonly Chamber[];
 }
 
 /**
@@ -18,11 +24,16 @@ export interface SeatChartProps extends FigureText {
  * the parties listed under it. Two ticks follow the last seat a majority
  * needs; the bracket over the arc spans the seats the largest party is short.
  */
-export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartProps) {
+export function SeatChart({ chambers, form = "hemicycle", alongside = [], ...text }: SeatChartProps) {
   const base = useId().replace(/\W/g, "");
   const { readings, colorOf, marks, table, problems } = seatFigure(chambers);
-  const plans = planChambers(readings.map((reading) => ({ total: reading.total, blocs: reading.blocs, majorityText: majorityLabel(reading), noMajority: reading.noMajority })), form);
-  const most = (pick: (plan: ChamberPlan) => number) => Math.max(...plans.map(pick));
+  const compared = planChambers(
+    [...readings, ...alongside.map(readChamber)].map((reading) => ({ total: reading.total, blocs: reading.blocs, majorityText: majorityLabel(reading), noMajority: reading.noMajority })),
+    form,
+    alongside.length > 0,
+  );
+  const plans = compared.slice(0, readings.length);
+  const most = (pick: (plan: ChamberPlan) => number) => Math.max(...compared.map(pick));
   const style = {
     "--seats-widest": most(({ plan }) => plan.width),
     "--seats-together": round2(plans.reduce((sum, { plan }) => sum + plan.width, 0)),
@@ -36,9 +47,9 @@ export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartPr
   return (
     <ChartFigure {...text} table={table} marks={marks} offChart={problems} dimOthers>
       <div className="seat-chart">
-        <div className="seat-chart__chambers" data-count={plans.length} data-form={form} style={style}>
+        <div className="seat-chart__chambers" data-count={alongside.length > 0 ? "column" : plans.length} data-form={form} style={style}>
           {readings.map((reading, i) => (
-            <ChamberDrawing key={reading.id} id={`${base}${i}`} reading={reading} plan={plans[i]} colorOf={colorOf} />
+            <ChamberDrawing key={reading.id} id={`${base}${i}`} reading={reading} plan={plans[i]} colorOf={colorOf} top={alongside.length > 0 ? TOP : undefined} />
           ))}
         </div>
       </div>
@@ -46,7 +57,10 @@ export function SeatChart({ chambers, form = "hemicycle", ...text }: SeatChartPr
   );
 }
 
-function ChamberDrawing({ id, reading, plan: { plan, totalInside, narrow, wide }, colorOf }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"] }) {
+/** Of several chambers one under another on a phone, the list keeps so many parties. The table has them all. */
+const TOP = 3;
+
+function ChamberDrawing({ id, reading, plan: { plan, totalInside, narrow, wide }, colorOf, top }: { id: string; reading: ChamberReading; plan: ChamberPlan; colorOf: SeatFigure["colorOf"]; top?: number }) {
   const { name, total } = reading;
   const count = `${formatChartValue(total)} ${total === 1 ? "seat" : "seats"}`;
   // In a small chamber the total would stand on the seats, and the inner tick would cut it.
@@ -102,7 +116,7 @@ function ChamberDrawing({ id, reading, plan: { plan, totalInside, narrow, wide }
           </div>
         </div>
       </div>
-      <SeatList reading={reading} colorOf={colorOf} />
+      <SeatList reading={reading} colorOf={colorOf} top={top} />
     </div>
   );
 }
@@ -125,8 +139,8 @@ function BlocName({ plan, label, layout }: { plan: Seating; label: BlocLabel; la
 }
 
 /** Over the arc, from the last seat held to the majority line: the seats the largest party is short. */
-function Bracket({ plan: { hollow, width, majority }, reading: { held, needed, total } }: { plan: Seating; reading: ChamberReading }) {
-  if (!hollow || !majority || held === null || held >= needed) return null;
+function Bracket({ plan: { hollow, width, majority }, reading: { held, needed, total, measured } }: { plan: Seating; reading: ChamberReading }) {
+  if (!hollow || !majority || held === null || !measured || held >= needed) return null;
   const [inner, outer] = [width / 2 + 0.1, width / 2 + TICK - 0.1];
   const point = (share: number, reach: number) => {
     const angle = Math.PI * (1 - share);

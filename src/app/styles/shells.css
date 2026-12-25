@@ -4,7 +4,6 @@
    that grid; tables and figures may use all of it. */
 .page,
 .editorial-page,
-.editorial-tool-page,
 .methodology-layout {
   width: 100%;
   max-width: var(--page);
@@ -267,7 +266,6 @@
 
 .page-heading,
 .editorial-page-title,
-.editorial-tool-title,
 .editorial-page h1 {
   margin: var(--s-6) 0 var(--s-4);
   font-size: var(--text-56);
@@ -276,8 +274,7 @@
   overflow-wrap: break-word;
 }
 
-.editorial-page-subtitle,
-.editorial-tool-dek {
+.editorial-page-subtitle {
   max-width: 52ch;
   margin: 0 0 var(--s-6);
   color: var(--ink-2);

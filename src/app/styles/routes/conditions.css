@@ -1,20 +1,42 @@
 @layer routes {
-  /* ── Versioned Conditions release reader ─────────────────────────── */
+  .conditions-page > .page-section:first-child {
+    margin-top: var(--s-6);
+  }
 
-  .conditions-release-components {
+  .conditions-page .page-section > .chart-figure {
+    padding-block: var(--s-6) var(--s-12);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .conditions-page .page-section__head + .chart-figure {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .conditions-page .chart-figure__description > p {
+    margin: 0;
+  }
+
+  .conditions-page .chart-figure__description > p + p {
+    margin-top: var(--s-2);
+  }
+
+  .conditions-page .figure-section__notes ul {
     display: grid;
     gap: var(--s-2);
-    list-style: none;
+    margin-top: var(--s-2);
+    padding-inline-start: var(--s-4);
+    list-style: disc;
   }
 
-  .conditions-release-component {
-    display: grid;
-    gap: var(--s-half);
-    font-size: var(--text-13);
-    color: var(--ink-2);
+  /* A figure's year stands after it, quieter, and lines up down the column. */
+  .conditions-year {
+    margin-inline-start: var(--s-2);
+    color: var(--ink-3);
+    font-size: var(--text-12);
   }
 
-  .conditions-release-component strong {
-    color: var(--ink-1);
+  .conditions-codebook {
+    margin-top: var(--s-6);
   }
 }

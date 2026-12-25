@@ -50,14 +50,14 @@ const query = requireFragments("src/lib/governance-change/query.ts", [
 ]);
 const shell = requireFragments(
   "src/components/governance-change/GovernanceChangePage.tsx",
-  ["publisher-native difference", "adjacent-year endpoint sensitivity"],
+  ["subtracts one published figure from the other", "when either year shifts by one"],
 );
 const page = requireFragments(
   "src/components/governance-change/GovernanceChangeExplorer.tsx",
   [
     "not a statistical confidence interval",
-    "Missing endpoint years exclude a country",
-    "Civica is withholding the movers ordering",
+    "without a figure for both years is left out",
+    "Civica does not put the countries in the order of their change",
     "GOVERNANCE_CHANGE_MIN_COMPARABLE",
     "GOVERNANCE_CHANGE_MIN_COVERAGE",
     "SourceDot",

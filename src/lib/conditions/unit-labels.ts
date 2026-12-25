@@ -3,12 +3,12 @@
  * (`index_1_5_inverted`); readers get the figure and what it is measured on.
  */
 const UNIT_LABELS: Readonly<
-  Record<string, { suffix: string; qualifier: string | null; digits?: number }>
+  Record<string, { suffix: string; qualifier: string | null; digits: number }>
 > = {
-  percent: { suffix: "%", qualifier: null },
-  percent_annual_change: { suffix: "%", qualifier: "a year" },
-  percent_labor_force: { suffix: "%", qualifier: "of the labor force" },
-  // Both indices are published to three decimals.
+  percent: { suffix: "%", qualifier: null, digits: 1 },
+  percent_annual_change: { suffix: "%", qualifier: "a year", digits: 1 },
+  percent_labor_force: { suffix: "%", qualifier: "of the labor force", digits: 1 },
+  // Decimals as in CONDITIONS_MEASURES: both indices are published to three.
   index_0_1: { suffix: "", qualifier: "on a 0 to 1 scale", digits: 3 },
   index_1_5_inverted: {
     suffix: "",
@@ -30,6 +30,7 @@ export function conditionsFigure(
 ): ConditionsFigure {
   const label = UNIT_LABELS[nativeUnit];
   const number = new Intl.NumberFormat("en", {
+    minimumFractionDigits: label?.digits,
     maximumFractionDigits: label?.digits ?? 2,
   }).format(value);
   return label

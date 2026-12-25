@@ -1070,6 +1070,20 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "metric result coverage, rendered only when a coverage object exists",
     ),
     runtimeClaim(
+      "conditions.economy-rows",
+      "src/components/conditions/ConditionsReleaseExplorer.tsx",
+      "component:conditions/ConditionsReleaseExplorer",
+      "The economy, ${economies.length} countries",
+      "countries with an economic-stability calculation in the release the page shows",
+    ),
+    runtimeClaim(
+      "conditions.development-and-peace-rows",
+      "src/components/conditions/ConditionsReleaseExplorer.tsx",
+      "component:conditions/ConditionsReleaseExplorer",
+      "Human development and peace, ${scored.length} countries",
+      "countries with a human-development or peace calculation in the release the page shows",
+    ),
+    runtimeClaim(
       "country-index.dimension-count",
       "src/components/ci/CIPulseScoreDisplay.tsx",
       "component:ci/CIPulseScoreDisplay",

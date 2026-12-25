@@ -172,6 +172,12 @@
   }
 
   /* As wide as a phone */
+  .ds-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--context)), 1fr));
+    gap: var(--s-8);
+  }
+
   .ds-narrow {
     max-width: var(--context);
   }

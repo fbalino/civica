@@ -230,3 +230,31 @@ test("power is drawn from the body that acts: its line first, the arrow last", (
   assert.match(html, /class="govmap-arrival" data-mark="p"[^>]*--chart-mark:var\(--branch-exec\)/);
   assert.match(html, /class="govmap-body" data-kind="judiciary"[^>]*--chart-mark:var\(--branch-jud\)/);
 });
+
+test("seats are one size across the figures of a comparison", () => {
+  const vars = (html: string) => ["--seats-widest", "--wide-left", "--wide-right"].map((name) => html.match(new RegExp(`${name}:([\\d.]+)`))?.[1]);
+  const [first, second] = [
+    render(h(SeatChart, { ...text, chambers: [house], alongside: [senate] })),
+    render(h(SeatChart, { ...text, chambers: [senate], alongside: [house] })),
+  ];
+  assert.deepEqual(vars(first), vars(second));
+  // A small arc may not hold the number of seats, so it stands with the name.
+  assert.match(words(second), /Senate 31 seats/);
+  assert.doesNotMatch(second, /seat-chamber__count/);
+  // Only its own chamber is drawn.
+  assert.equal(seatsOf(second, "fa"), 16);
+  assert.doesNotMatch(second, /National Party/);
+});
+
+test("nobody is measured against a majority the record cannot settle", () => {
+  const label = (chamber: Parameters<typeof SeatChart>[0]["chambers"][0]) => words(render(h(SeatChart, { ...text, chambers: [chamber] })));
+  const open = { id: "o", name: "Open", total: 10, parties: [{ id: "a", name: "Front", seats: 4 }] };
+  // Six seats without a party could all be its own.
+  assert.match(label(open), /6 for a majority/);
+  assert.doesNotMatch(label(open), /4 held/);
+  assert.doesNotMatch(render(h(SeatChart, { ...text, chambers: [open] })), /seat-bracket/);
+  assert.match(label({ ...open, parties: [...open.parties, { id: "b", name: "Rest", seats: 5 }] }), /6 for a majority/);
+  // The caller knows that the blocs are not parties.
+  const delegations = { id: "d", name: "Council", total: 10, unmeasured: true, parties: [{ id: "a", name: "North", seats: 7 }, { id: "b", name: "South", seats: 3 }] };
+  assert.match(label(delegations), /6 for a majority/);
+});

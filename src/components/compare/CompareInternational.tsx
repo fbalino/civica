@@ -1,6 +1,10 @@
 import { absenceFromRoster, countryMemberships } from "@/lib/organizations/roster";
 import { EmptyState } from "@/components/editorial/Notice";
-import { CompareColumnHeader } from "./CompareColumnHeader";
+import { DataTable } from "@/components/editorial/DataTable";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { joinWords } from "@/lib/charts/words";
+import type { ComparedPlace } from "@/lib/compare/compared";
+import { compareColumns } from "./CompareColumnHeader";
 
 const ABSENCE_LABEL: Record<ReturnType<typeof absenceFromRoster>, string> = {
   not_a_member: "Not a member",
@@ -25,16 +29,7 @@ interface Membership {
 }
 
 export interface CompareInternationalProps {
-  countries: Array<{
-    jurisdiction: {
-      id: string;
-      slug: string;
-      name: string;
-      iso2: string | null;
-      iso3: string | null;
-    };
-    seriesColor: string;
-  }>;
+  countries: readonly ComparedPlace[];
   memberships: Membership[];
 }
 
@@ -119,14 +114,14 @@ export function CompareInternational({
   }
   // The checked rosters are newer and fuller than the stored rows: they carry
   // corrections and the whole UN list, so they win where both speak.
-  for (const { jurisdiction } of countries) {
-    for (const entry of countryMemberships(jurisdiction.iso3)) {
+  for (const country of countries) {
+    for (const entry of countryMemberships(country.iso3)) {
       const { organization, organizationSlug, member, source } = entry;
       orgRow(
         organizationSlug,
         organization.name,
         organization.type,
-      ).byCountry.set(jurisdiction.id, {
+      ).byCountry.set(country.id, {
         status: member.status,
         role: member.role,
         joinYear: member.joinYear,
@@ -138,127 +133,90 @@ export function CompareInternational({
     }
   }
 
-  // Group orgs by type in canonical order
-  const byType = new Map<string, OrgRow[]>(
-    ORG_TYPE_ORDER.map((type) => [type, []]),
-  );
-  for (const org of orgIndex.values()) {
-    (byType.get(org.type) ?? byType.get("other")!).push(org);
-  }
-  for (const bucket of byType.values()) {
-    bucket.sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  const colCount = countries.length;
-
   if (orgIndex.size === 0) {
     return (
       <EmptyState title="International membership data not available for the selected countries." />
     );
   }
 
-  return (
-    <div className="compare-international">
-      <div
-        className="compare-intl-grid"
-        style={{ "--compare-countries": colCount } as React.CSSProperties}
-      >
-        <div className="compare-intl-cell compare-intl-headcell compare-intl-corner" />
-        {countries.map((c) => (
-          <div
-            key={c.jurisdiction.slug}
-            className="compare-intl-cell compare-intl-headcell"
-          >
-            <CompareColumnHeader
-              slug={c.jurisdiction.slug}
-              name={c.jurisdiction.name}
-              iso2={c.jurisdiction.iso2}
-              seriesColor={c.seriesColor}
-            />
-          </div>
-        ))}
+  const inOrder = [...orgIndex.values()].sort(
+    (a, b) => placeOf(a.type) - placeOf(b.type) || a.name.localeCompare(b.name),
+  );
+  const shared = inOrder.filter((org) => isShared(org, countries));
+  // A list Civica holds in part cannot say that a country is not a member, so it shows no difference.
+  const isKnown = (org: OrgRow) => countries.every(({ id, iso3 }) => org.byCountry.has(id) || absenceFromRoster(org.slug, iso3) === "not_a_member");
+  const parting = inOrder.filter((org) => !shared.includes(org) && isKnown(org));
+  const unsettled = inOrder.filter((org) => !shared.includes(org) && !isKnown(org));
+  const all = countries.length === 2 ? "Both" : `All ${countries.length === 3 ? "three" : countries.length}`;
+  const table = (orgs: readonly OrgRow[], caption: string) => (
+    <DataTable
+      caption={caption}
+      captionHidden
+      narrow="columns"
+      rows={orgs.map((org) => ({
+        id: org.slug,
+        label: (
+          <>
+            <span className="compare-org">{org.name}</span>
+            <span className="compare-aside">{ORG_TYPE_LABELS[org.type] ?? ORG_TYPE_LABELS.other}</span>
+          </>
+        ),
+        cells: countries.map(({ id, iso3 }) => <Cell key={id} m={org.byCountry.get(id)} absence={ABSENCE_LABEL[absenceFromRoster(org.slug, iso3)]} />),
+      }))}
+      rowKey={(row) => row.id}
+      columns={compareColumns(countries, "Organization")}
+    />
+  );
 
-        {ORG_TYPE_ORDER.map((type) => {
-          const orgs = byType.get(type) ?? [];
-          if (orgs.length === 0) return null;
-          return [
-            <div
-              key={`label-${type}`}
-              className="compare-intl-cell compare-intl-section-label"
-            >
-              {ORG_TYPE_LABELS[type] ?? type}
-            </div>,
-            ...orgs.flatMap((org) => {
-              const shared = countries.every(
-                (c) =>
-                  org.byCountry.get(c.jurisdiction.id)?.status === "current",
-              );
-              const rowCells: React.ReactNode[] = [
-                <div
-                  key={`${org.slug}-name`}
-                  className="compare-intl-cell compare-intl-orgname"
-                  style={{
-                    background: shared
-                      ? "color-mix(in oklab, var(--ink-1) 8%, var(--surface-page))"
-                      : "var(--surface-page)",
-                  }}
-                >
-                  <div className="compare-intl-org-primary">{org.name}</div>
-                  {shared && (
-                    <div className="compare-intl-shared-tag">Shared</div>
-                  )}
-                </div>,
-              ];
-              for (const c of countries) {
-                const m = org.byCountry.get(c.jurisdiction.id);
-                rowCells.push(
-                  <div
-                    key={`${org.slug}-${c.jurisdiction.slug}`}
-                    className="compare-intl-cell"
-                    style={{
-                      background: shared
-                        ? "color-mix(in oklab, var(--ink-1) 8%, var(--surface-page))"
-                        : "var(--surface-page)",
-                    }}
-                  >
-                    {m ? (
-                      <span className="compare-intl-member">
-                        {statusLabel(m)}
-                        {m.joinYear
-                          ? ` · ${m.joinYear}${m.endYear ? `–${m.endYear}` : ""}`
-                          : ""}
-                        {m.disputed ? " · disputed" : ""}
-                        {m.sourceUrl && (
-                          <>
-                            {" · "}
-                            <a
-                              href={m.sourceUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              title={m.vintage ?? undefined}
-                            >
-                              Source
-                            </a>
-                          </>
-                        )}
-                      </span>
-                    ) : (
-                      <span className="compare-intl-nonmember">
-                        {
-                          ABSENCE_LABEL[
-                            absenceFromRoster(org.slug, c.jurisdiction.iso3)
-                          ]
-                        }
-                      </span>
-                    )}
-                  </div>,
-                );
-              }
-              return rowCells;
-            }),
-          ];
-        })}
-      </div>
-    </div>
+  return (
+    <>
+      {parting.length > 0 ? table(parting, "Organizations where the countries differ") : null}
+      {shared.length > 0 ? (
+        <Disclosure summary={`${all} are current members`} meta={`${shared.length}`} open={parting.length === 0}>
+          <p className="compare-shared">{joinWords(shared.map(({ name }) => name))}.</p>
+          {table(shared, "Organizations that every compared country belongs to")}
+        </Disclosure>
+      ) : null}
+      {unsettled.length > 0 ? (
+        <Disclosure summary="Not enough on record to compare" meta={`${unsettled.length}`} open={parting.length + shared.length === 0}>
+          <p className="compare-shared">
+            The list of members that Civica holds is not complete for these. Where it says not recorded, the
+            country may well be a member.
+          </p>
+          {table(unsettled, "Organizations whose list of members is not complete here")}
+        </Disclosure>
+      ) : null}
+    </>
+  );
+}
+
+const placeOf = (type: string) => {
+  const at = ORG_TYPE_ORDER.indexOf(type);
+  return at < 0 ? ORG_TYPE_ORDER.length : at;
+};
+
+/** Every country is a full member now: an observer beside a member is a difference. */
+const isShared = (org: OrgRow, countries: readonly ComparedPlace[]) =>
+  countries.every(({ id }) => {
+    const m = org.byCountry.get(id);
+    return m !== undefined && statusLabel(m) === "Member" && !m.disputed;
+  });
+
+function Cell({ m, absence }: { m: CellMembership | undefined; absence: string }) {
+  if (!m) return <span className="compare-absent">{absence}</span>;
+  return (
+    <>
+      {statusLabel(m)}
+      {m.joinYear ? ` · ${m.joinYear}${m.endYear ? `–${m.endYear}` : ""}` : ""}
+      {m.disputed ? " · disputed" : ""}
+      {m.sourceUrl ? (
+        <>
+          {" · "}
+          <a href={m.sourceUrl} target="_blank" rel="noreferrer" title={m.vintage ?? undefined}>
+            Source
+          </a>
+        </>
+      ) : null}
+    </>
   );
 }

@@ -92,6 +92,35 @@ export function linearScale(options: LinearScaleOptions): LinearScale {
   });
 }
 
+/**
+ * Each step along the axis is ten times the one before. For amounts that run
+ * from thousands to billions, where a straight scale would press every country
+ * but two against its start. Say so beside the chart.
+ */
+export function logScale({ domain: [low, high], format }: { domain: readonly [number, number]; format?: ValueFormat }): LinearScale {
+  if (!(low > 0) || !(high > low) || !Number.isFinite(high)) {
+    throw new RangeError(`A scale in powers of ten needs two different ends above zero, got ${low} and ${high}`);
+  }
+  // It ends at 1, 2, or 5 times a power of ten, so that no empty step is drawn, and is marked at the powers.
+  const steps = [1, 2, 5, 10].map(Math.log10);
+  const near = (value: number, choose: (ends: number[]) => number) => {
+    const power = Math.floor(Math.log10(value) + 1e-9);
+    return choose(steps.map((step) => power + step));
+  };
+  const from = near(low, (ends) => Math.max(...ends.filter((end) => end <= Math.log10(low) + 1e-9)));
+  const to = near(high, (ends) => Math.min(...ends.filter((end) => end >= Math.log10(high) - 1e-9)));
+  const at = (value: number) => {
+    if (!(value > 0) || !Number.isFinite(value)) throw new RangeError("Only an amount above zero has a place on a scale in powers of ten");
+    return place((Math.log10(value) - from) / (to - from), "x");
+  };
+  const first = Math.ceil(from - 1e-9);
+  const values = Array.from({ length: Math.floor(to + 1e-9) - first + 1 }, (_, step) => Number((10 ** (first + step)).toPrecision(12)));
+  return Object.assign(at, {
+    domain: [Number((10 ** from).toPrecision(12)), Number((10 ** to).toPrecision(12))] as const,
+    ticks: values.map((value) => ({ at: at(value), label: formatChartValue(value, { compact: value >= 10_000, ...format }) })),
+  });
+}
+
 export interface TimeScale extends TickedScale {
   /** Position of the start of a recorded date. */
   (value: ChartDate): number;

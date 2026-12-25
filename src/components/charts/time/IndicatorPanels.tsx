@@ -134,6 +134,8 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
     return <ChartFigure {...frame} notes={notes} absence={sharedAbsence(panels)} />;
   }
 
+  // Said once under the figure, not panel by panel.
+  const nowhere = countries.filter(({ key }) => drawn.every(({ series }) => series.every(({ country, observed }) => country.key !== key || observed.length === 0)));
   const x = timeScale({ domain: window });
   const scales = panels.map(({ range: [low, high], format }) =>
     linearScale({ domain: [low, high], axis: "y", ticks: low < 0 && high > 0 ? [low, 0, high] : [low, high], format: { digits: undefined, unit: format?.unit } }),
@@ -163,13 +165,14 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
           />
         ) : undefined
       }
-      notes={<PanelNotes drawn={drawn} window={window} single={single}>{notes}</PanelNotes>}
+      notes={<PanelNotes drawn={drawn} window={window} single={single}>{notes}{nowhere.length > 0 ? <p>No measure has a value for {joinWords(nowhere.map(({ label }) => label))} in these years.</p> : null}</PanelNotes>}
       marks={single ? yearMarks(drawn, allYears) : drawn.flatMap((one) => panelMarks(one, observedYears([one]), markOf))}
       table={single ? yearTable(drawn) : countryTable(drawn, countries)}
     >
       <PanelStack scale={x} gutter={gutter}>
         {drawn.map(({ panel, series }, i) => {
           const held = series.filter(({ observed }) => observed.length > 0);
+          const missing = series.filter(({ country, observed }) => observed.length === 0 && !nowhere.includes(country));
           const widestValue = Math.max(0, ...held.map(({ observed }) => estimateTextWidth(printed(observed[observed.length - 1], panel.format), 13)));
           const names = placeNames(
             held.map(({ country, observed }) => ({ key: country.key, label: country.label, y: scales[i](observed[observed.length - 1].value) })),
@@ -189,6 +192,7 @@ export function IndicatorPanels({ countries, panels, years, periods = [], notes,
                   <div className="time-panel__detail">
                     {formatChartValue(low, { unit: panel.format?.unit })} to {formatChartValue(high, { unit: panel.format?.unit })}. {panel.reading}.
                   </div>
+                  {held.length > 0 && missing.length > 0 ? <div className="time-panel__detail">No value for these years: {joinWords(missing.map(({ country }) => country.label))}.</div> : null}
                 </>
               }
               asideKind={single ? "value" : "names"}
@@ -358,9 +362,7 @@ function Latest({ panel, observed }: { panel: IndicatorPanel; observed: readonly
 /** Several countries: names and latest values, beside the ends of their lines when there is room. */
 function Names({ panel, series, centres }: { panel: IndicatorPanel; series: readonly DrawnSeries[]; centres: ReadonlyMap<string, number> }) {
   const held = series.filter(({ observed }) => observed.length > 0).sort((a, b) => (centres.get(a.country.key) ?? 0) - (centres.get(b.country.key) ?? 0));
-  const absent = series.filter(({ observed }) => observed.length === 0);
   return (
-    <>
       <ul className="time-names">
         {held.map(({ country, color, observed }) => {
           const last = observed[observed.length - 1];
@@ -374,8 +376,6 @@ function Names({ panel, series, centres }: { panel: IndicatorPanel; series: read
           );
         })}
       </ul>
-      {absent.length > 0 ? <div className="time-panel__detail time-names__absent">No value held: {joinWords(absent.map(({ country }) => country.label))}</div> : null}
-    </>
   );
 }
 

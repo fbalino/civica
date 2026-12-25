@@ -348,12 +348,13 @@ test("source dots are the next Tab from the row or card the reader is on", async
   }
 
   await openHydrated(page, "/rankings");
-  const rows = page.locator("tbody tr:has(.source-dot)");
+  // The rows behind "Show more" are in the page, out of sight.
+  const rows = page.locator("tbody tr:not([data-later]):has(.source-dot)");
   const hasRows = (await rows.count()) > 0;
   if (hasRows) {
     await rows.last().getByRole("link").first().focus();
     await page.keyboard.press("Tab");
-    expect(await nextStopIsIn("tbody tr:has(.source-dot)")).toBe(true);
+    expect(await nextStopIsIn("tbody tr:not([data-later]):has(.source-dot)")).toBe(true);
     await expect(page.locator('table .source-dot[tabindex="0"]')).toHaveCount(1);
   }
   test.skip(!hasCards && !hasRows, "needs election or ranking records");
@@ -397,7 +398,7 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
     "/compare?c=saint-vincent-and-the-grenadines&c=bosnia-and-herzegovina&c=sao-tome-and-principe";
   for (const { route, targets, link } of [
     { route: "/glossary", targets: ".glossary-term[id]", link: "E" },
-    { route: longNames, targets: ".compare-section[id]", link: "Conditions" },
+    { route: longNames, targets: ".page-section[id]", link: "Conditions" },
   ]) {
     await openHydrated(page, route);
     const strip = page.locator(".section-nav");
@@ -423,9 +424,9 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
 });
 
 test("party names stay readable in a column of any width", async ({ page }) => {
-  // Compare puts two or three party browsers side by side.
+  // Compare puts the parties of two or three chambers side by side.
   await openHydrated(page, "/compare?c=uruguay&c=france");
-  const browser = page.locator(".party-browser").first();
+  const browser = page.locator(".seat-chart").first();
   test.skip((await browser.count()) === 0, "needs party records");
   for (const width of [168, 224, 373, 568, 1100]) {
     const result = await browser.evaluate((element, columnWidth) => {
@@ -433,9 +434,10 @@ test("party names stay readable in a column of any width", async ({ page }) => {
       const right = element.getBoundingClientRect().right;
       return {
         narrowestName: Math.min(
-          ...[...element.querySelectorAll(".party-browser-name")].map(
-            (name) => name.getBoundingClientRect().width,
-          ),
+          // The line that counts the later parties shows only on a phone.
+          ...[...element.querySelectorAll(".seat-list > li > span:nth-child(2)")]
+            .filter((name) => name.checkVisibility())
+            .map((name) => name.getBoundingClientRect().width),
         ),
         overflow: Math.max(
           ...[...element.querySelectorAll("*")].map(

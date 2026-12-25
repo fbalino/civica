@@ -12,6 +12,7 @@ import {
   BarCell,
   BarList,
   Beeswarm,
+  IntervalCurve,
   IntervalRows,
   MeasureRows,
   partyPositions,
@@ -386,4 +387,92 @@ test("every number in the key is also in the plot, even in a pile", () => {
     assert.deepEqual(inPlot.map(Number).sort((a, b) => a - b), layer.key.map((_, i) => i + 1));
     assert.equal(layer.labels.length, 12);
   }
+});
+
+/* ── Every country in order, with its interval ──────────────────────── */
+
+const curveValues = [
+  { key: "b", name: "Brask", value: 0.8, interval: { low: 0.7, high: 0.9 } },
+  { key: "a", name: "Arvenia", value: 0.2, interval: { low: 0.1, high: 0.35 } },
+  { key: "t", name: "Tamm", value: 0.5 },
+];
+const curve = {
+  ...text,
+  measure: "Index",
+  publisher: "V-Dem",
+  intervalName: "68% interval",
+  scale: { low: 0, high: 1, ticks: [0, 1], format: { digits: 2 } },
+  values: curveValues,
+  population: { count: 5, name: "states" },
+};
+
+test("an interval curve puts countries in the order of their estimates and says who has none", () => {
+  const html = render(h(IntervalCurve, curve));
+  assert.deepEqual(tableRows(html), [
+    ["Brask", "0.80", "0.70 to 0.90"],
+    ["Tamm", "0.50", "None held"],
+    ["Arvenia", "0.20", "0.10 to 0.35"],
+  ]);
+  const [estimates] = numbers(html, /chart-curve__estimates" d="M([\d.]+) ([\d.]+)h\.01M([\d.]+) ([\d.]+)h\.01M([\d.]+) ([\d.]+)h/g);
+  assert.deepEqual([estimates[0], estimates[2], estimates[4]], [16.67, 50, 83.33]);
+  assert.ok(estimates[1] > estimates[3] && estimates[3] > estimates[5], "a higher estimate stands higher");
+  assert.match(html, /3 of 5 states have a value; 2 have none\./);
+  // Two have an interval; the third gets no bar.
+  assert.equal(html.match(/chart-curve__intervals" d="([^"]*)"/)?.[1].match(/M/g)?.length, 2);
+});
+
+test("a chosen country leaves the crowd, and its interval runs across the others", () => {
+  const html = render(h(IntervalCurve, { ...curve, selected: "b", readable: "selected", table: { href: "/all", label: "All of them" } }));
+  assert.equal(html.match(/chart-curve__estimates" d="([^"]*)"/)?.[1].match(/M/g)?.length, 2);
+  assert.match(html, /chart-curve__band/);
+  assert.match(html, /<strong>Brask 0\.80<\/strong>/);
+  assert.match(html, /href="\/all">All of them/);
+  // Only the chosen one can be read here, so no dead stops are left for the pointer.
+  assert.doesNotMatch(html, /chart-anchor/);
+});
+
+/* ── Swarms of amounts ──────────────────────────────────────────────── */
+
+const amounts = [
+  { key: "s", name: "Small", value: 900 },
+  { key: "m", name: "Middle", value: 100_000 },
+  { key: "l", name: "Large", value: 9_000_000 },
+];
+
+test("a scale in powers of ten places equal ratios at equal distances and says so", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "People", powers: true, values: amounts, population: { count: 3, name: "states" } }));
+  assert.match(html, /Each step along the axis is ten times the one before\./);
+  const at = (key: string) => Number(html.match(new RegExp(`cx="([\\d.]+)%"[^>]*data-mark="${key}"`))?.[1]);
+  // From 500 to 10 million, the nearest round ends.
+  const place = (value: number) => (Math.log10(value / 500) / Math.log10(10_000_000 / 500)) * 100;
+  for (const { key, value } of amounts) assert.ok(Math.abs(at(key) - place(value)) < 0.02, key);
+  assert.match(html, />1,000<.*>1M<.*>10M</);
+  // A figure rounded down to nothing is still a figure.
+  const withZero = render(h(Beeswarm, { ...text, measure: "Area", powers: true, values: [{ key: "x", name: "Rock", value: 0 }, ...amounts], population: { count: 4, name: "states" } }));
+  assert.match(withZero, /Not drawn, because its figure rounds to zero, which has no place on this scale: Rock\./);
+  assert.match(withZero, /4 of 4 states have a value/);
+  assert.doesNotMatch(drawing(withZero), /data-mark="x"/);
+});
+
+test("a value beyond the axis stands open at its end, is named, and counts for the median", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 3 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
+  assert.match(html, /Open dot at the end of the axis, above 50%: Tamm 220%\./);
+  assert.match(drawing(html), /chart-dot--hollow"[^>]*cx="100%"[^>]*data-mark="t"/);
+  assert.doesNotMatch(drawing(html), /chart-dot--hollow"[^>]*data-mark="b"/);
+  assert.match(html, /Tamm 220% above 50%/);
+  assert.match(html, /Median 3%/);
+  assert.deepEqual(tableRows(html).at(-1), ["Tamm", "220%"]);
+});
+
+test("a place without a shape keeps its column, its figure and the reason", () => {
+  const html = render(h(AreaCompare, { ...text, columns: true, rows: [{ id: "a", label: "Arvenia", area: 400, color: "var(--series-1)" }, { id: "v", label: "Vale", area: 0, areaText: "under 1", undrawn: "Too small to draw" }] }));
+  assert.match(drawing(html), /Too small to draw<\/span><span class="chart-areas__name">Vale<\/span><span class="chart-areas__value">under 1</);
+  assert.deepEqual(tableRows(html).at(-1), ["Vale", "under 1"]);
+  assert.throws(() => render(h(AreaCompare, { ...text, rows: [{ id: "v", label: "Vale", area: 0 }] })), RangeError);
+});
+
+test("a swarm can shade the stretch its title speaks of", () => {
+  const html = render(h(Beeswarm, { ...text, measure: "Change", band: { from: -1, to: 1, label: "Within 1 point" }, domain: [-4, 4], values: [{ key: "a", name: "Arvenia", value: -4 }, { key: "b", name: "Brask", value: 0 }], population: { count: 2, name: "states" } }));
+  assert.match(html, /data-kind="period" style="left:37\.5%;width:25%"/);
+  assert.match(html, /Within 1 point/);
 });

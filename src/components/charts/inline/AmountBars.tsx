@@ -19,17 +19,19 @@ interface AmountBarsProps {
   /** The end of every track. Give 100 for percentages; without it the largest amount fills the track. */
   max?: number;
   color?: string;
+  /** The bar under its words, for long names in a narrow column. */
+  stacked?: boolean;
 }
 
 /** Amounts under one another from a shared zero. Amounts below zero run the other way, as an outline. */
-export function AmountBars({ rows, max, color = CHART_AMOUNT }: AmountBarsProps) {
+export function AmountBars({ rows, max, color = CHART_AMOUNT, stacked = false }: AmountBarsProps) {
   const values = rows.map(({ value }) => value);
   const high = Math.max(max ?? 0, ...values, 0);
   const low = Math.min(...values, 0);
   const reach = high - low || 1;
   const x = (value: number) => ((value - low) / reach) * 100;
   return (
-    <ChartArrival className="amount-bars">
+    <ChartArrival className={stacked ? "amount-bars amount-bars--stacked" : "amount-bars"}>
       <ul>
         {rows.map(({ name, text, value, aside, item }) => (
           <li key={name} {...item}>

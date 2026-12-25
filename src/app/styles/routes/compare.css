@@ -1,425 +1,296 @@
+/*
+ * /compare. Every table and figure keeps the same columns: a quarter of the
+ * page for what is compared, the rest shared out between the countries.
+ */
 @layer routes {
-  /* ============================================================
-     Compare selector grid (responsive)
-     ============================================================ */
-  .picker-row { margin: var(--s-12) 0 var(--s-6); }
-
-  .compare-selector-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-4);
-    margin-bottom: var(--s-10);
-  }
-
-  .ci-compare-picker-card {
-    background: var(--surface-page);
-    border: var(--hair) solid var(--rule-hair);
-    border-top: 3px solid var(--series-1);
-    padding: var(--s-4) var(--s-5);
-    min-height: 196px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-
-  .ci-compare-picker-slot {
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .ci-compare-picker-name {
-    font-size: var(--text-22);
-    font-weight: var(--weight-head);
-    line-height: var(--lead-head);
-    color: var(--ink-1);
-    display: flex; align-items: center; gap: var(--s-2);
-  }
-
-  .ci-compare-picker-meta {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .ci-compare-picker-remove {
-    margin-top: auto;
-    align-self: flex-start;
-    background: transparent;
-    border: var(--hair) solid var(--rule-hair);
-    color: var(--ink-2);
-    font-weight: var(--weight-head);
-    font-size: var(--text-13);
-    letter-spacing: 0;
-    padding: var(--s-1) var(--s-2);
-    cursor: pointer;
-  }
-
-  .ci-compare-picker-remove:hover { color: var(--ink-1); }
-
-  .ci-compare-picker-empty {
-    font-size: var(--text-12);
-    color: var(--ink-2);
-  }
-
-  /* The strip sits inside the page margin here. */
-  .section-nav__track {
-    padding-inline: 0;
-  }
-
-  .compare-section {
-    padding: var(--s-8) 0;
-  }
-
-  .compare-section-heading {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    line-height: var(--lead-head);
-    margin: 0 0 var(--s-4) 0;
-  }
-
-  /* Column-header shared across sections */
-  .compare-col-header {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    padding-bottom: var(--s-2);
-    border-bottom: 3px solid var(--series-1);
-    margin-bottom: var(--s-3);
-  }
-
-  .compare-col-header-name {
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-    text-decoration: none;
-    line-height: var(--lead-head);
-  }
-
-  /* One column per country; one country after another on phones, where a
-     chamber or a result bar needs the full width to be read. */
-  .compare-chambers-grid,
-  .compare-elections-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--compare-countries), minmax(0, 1fr));
-    gap: var(--s-4);
-  }
-
-  @media (max-width: 640px) {
-    .compare-chambers-grid,
-    .compare-elections-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-8);
-    }
-  }
-
-  /* Chamber column layout */
-  .compare-chamber-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-6);
-  }
-
-  .compare-chamber-block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-
-  .compare-chamber-eyebrow {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin-bottom: var(--s-1);
-  }
-
-  .compare-overview-provenance-gap {
-    color: var(--ink-3);
-    font-size: var(--text-12);
-  }
-
-  .compare-chamber-placeholder {
-    padding: var(--s-12) var(--s-4);
-    background: var(--surface-page);
-    border: var(--hair) dashed var(--rule-hair);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    text-align: center;
-  }
-
-  /* Elections column layout */
-  .compare-elections-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-  }
-
-  .compare-elections-col > .compare-elections-placeholder {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .compare-elections-block { display: flex; flex-direction: column; gap: var(--s-2); }
-
-  .compare-elections-eyebrow {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    margin-bottom: var(--s-1);
-  }
-
-  .compare-election-card {
-    background: var(--surface-page);
-    border: var(--hair) solid var(--rule-hair);
-    padding: var(--s-3) var(--s-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-
-  .compare-election-title {
-    font-size: var(--text-16);
-    font-weight: var(--weight-head);
-    color: var(--ink-1);
-  }
-
-  .compare-election-sub {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .compare-election-results {
-    container-type: inline-size;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
-  }
-
-  .compare-election-result-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 100px) 10ch;
-    gap: var(--s-2);
-    align-items: center;
-    font-size: var(--text-12);
-  }
-
-  .compare-election-result-name {
-    color: var(--ink-1);
-    overflow-wrap: anywhere;
-  }
-
-  .compare-election-winner {
-    color: var(--ink-1);
-    margin-left: var(--s-1);
-  }
-
-  .compare-election-result-bar {
-    height: 4px;
-    background: var(--rule-hair);
-    overflow: hidden;
-  }
-
-  .compare-election-result-bar span {
+  /* The colour a country has in every figure of the page, under its name */
+  .compare-key {
     display: block;
-    height: 100%;
+    height: var(--s-1);
+    margin-top: var(--s-2);
+    background: var(--chart-mark);
   }
 
-  .compare-election-result-pct {
-    text-align: right;
-    color: var(--ink-3);
+  .compare-key[data-edge] {
+    border: var(--hair) solid var(--chart-edge);
   }
 
-  /* Too narrow for three columns: the bar takes its own line below. */
-  @container (max-width: 280px) {
-    .compare-election-result-row {
-      grid-template-columns: minmax(0, 1fr) 10ch;
-      row-gap: var(--s-1);
-    }
-    .compare-election-result-bar {
-      order: 1;
-      grid-column: 1 / -1;
-    }
-  }
-
-  .compare-election-noresults {
-    font-size: var(--text-12);
-    color: var(--ink-2);
-    font-style: italic;
-  }
-
-  .compare-elections-placeholder {
-    padding: var(--s-12) var(--s-4);
-    background: var(--surface-page);
-    border: var(--hair) dashed var(--rule-hair);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    text-align: center;
-  }
-
-  .compare-intl-grid {
-    display: grid;
-    grid-template-columns: minmax(200px, 1.6fr) repeat(var(--compare-countries), minmax(0, 1fr));
-    gap: 1px;
-    background: var(--surface-raised);
-    overflow: hidden;
-  }
-
-  .compare-intl-cell {
-    padding: var(--s-3) var(--s-4);
-    background: var(--surface-page);
-  }
-
-  .compare-intl-headcell { background: var(--surface-raised); }
-
-  .compare-intl-section-label {
-    grid-column: 1 / -1;
-    font-size: var(--text-12);
-    color: var(--ink-1);
-    background: var(--surface-raised);
-    padding: var(--s-4);
-    border-top: var(--hair) solid var(--rule-hair);
-  }
-
-  .compare-intl-orgname {
-    font-size: var(--text-16);
-    color: var(--ink-1);
-  }
-
-  .compare-intl-org-primary { display: inline; }
-
-  .compare-intl-shared-tag {
-    display: inline-flex;
-    align-items: center;
-    margin-left: var(--s-2);
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
-    letter-spacing: 0;
-    text-transform: none;
-    line-height: var(--lead-head);
-    color: var(--ink-1);
-    padding: var(--s-half) var(--s-2);
-    background: color-mix(in oklab, var(--ink-1) 16%, var(--surface-page));
-    border: var(--hair) solid color-mix(in oklab, var(--ink-1) 32%, transparent);
-    vertical-align: middle;
-  }
-
-  .compare-intl-member {
-    font-size: var(--text-12);
-    color: var(--ink-1);
-  }
-
-  .compare-intl-member a {
-    color: var(--ink-1);
-    text-decoration: underline;
-    text-decoration-color: var(--rule-mid);
-    text-underline-offset: var(--s-half);
-  }
-
-  .compare-intl-nonmember {
-    font-size: var(--text-12);
-    color: var(--ink-2);
-  }
-
-  /* Beside a 200px name column, three countries leave no room for "Not a
-     member" on a phone, so each name takes its own line above its cells. */
-  @media (max-width: 640px) {
-    .compare-intl-grid {
-      grid-template-columns: repeat(var(--compare-countries), minmax(0, 1fr));
-    }
-    .compare-intl-orgname { grid-column: 1 / -1; }
-    .compare-intl-corner { display: none; }
-  }
-
-  /* Page footer */
-  .compare-page-footer {
-    display: flex;
-    gap: var(--s-6);
-    flex-wrap: wrap;
-    padding-top: var(--s-12);
-    margin-top: var(--s-12);
-    border-top: var(--hair) solid var(--rule-hair);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-    align-items: center;
-  }
-
-  .compare-page-footer a {
-    color: var(--ink-1);
-    text-decoration: underline;
-    text-decoration-color: var(--rule-mid);
-    text-underline-offset: var(--s-half);
-  }
-
-  .compare-page-footer a:hover { text-decoration: underline; }
-
-  .compare-footer-meta {
-    color: var(--ink-2);
-    margin-left: auto;
-  }
-
-  @media (max-width: 960px) {
-    .compare-selector-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .compare-indicator-history {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-    margin-top: var(--s-4);
-  }
-
-  .compare-indicator-history-options {
-    gap: var(--s-1);
-  }
-
-  .compare-indicator-history-definition {
-    display: grid;
-    gap: var(--s-half);
-    padding-left: var(--s-3);
-    border-left: var(--hair) solid var(--ink-1);
-    color: var(--ink-3);
-    font-size: var(--text-13);
-  }
-
-  .compare-indicator-history-definition strong {
-    color: var(--ink-1);
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-  }
-
-  .compare-indicator-history-coverage {
+  /* ── Choosing ──────────────────────────────────────────────────────── */
+  .compare-choice {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+    padding-bottom: var(--s-6);
+  }
+
+  .compare-slot {
+    display: grid;
     gap: var(--s-2);
-  }
-
-  .compare-indicator-history-country {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s-1);
-    padding: var(--s-3);
-    border: var(--hair) solid var(--rule-hair);
-    color: var(--ink-3);
-    font-size: var(--text-12);
-  }
-
-  .compare-indicator-history-country strong {
-    color: var(--ink-1);
+    align-content: start;
+    color: var(--ink-2);
     font-size: var(--text-14);
   }
 
-  .compare-indicator-history-downloads {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-1);
+  .compare-slot > .compare-key {
+    margin: 0 0 var(--s-1);
   }
 
-  @media (max-width: 768px) {
-    .compare-indicator-history-coverage {
+  .compare-slot__name {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s-3);
+    align-items: center;
+    color: var(--ink-1);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    line-height: var(--lead-head);
+  }
+
+  .compare-choice__status {
+    grid-column: 1 / -1;
+    min-height: 1lh;
+    margin: calc(-1 * var(--s-3)) 0 0;
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  /* ── Where to begin ────────────────────────────────────────────────── */
+  .compare-suggestions {
+    margin-top: var(--s-6);
+    padding-top: var(--s-3);
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .compare-suggestions > h2 {
+    margin: 0 0 var(--s-6);
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+  }
+
+  .compare-suggestions > ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--s-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .compare-suggestions a {
+    display: grid;
+    gap: var(--s-1);
+    height: 100%;
+    align-content: start;
+    padding-block: var(--s-5);
+    border-top: var(--hair) solid var(--rule-mid);
+    text-decoration: none;
+  }
+
+  .compare-suggestions a:hover {
+    border-top-color: var(--ink-1);
+  }
+
+  .compare-suggestions a:hover > .compare-suggestions__names {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Flags differ in height; the names under them do not. */
+  .compare-suggestions__flags {
+    display: flex;
+    align-items: end;
+    min-height: var(--s-6);
+    gap: var(--s-1);
+    margin-bottom: var(--s-2);
+  }
+
+  .compare-suggestions__names {
+    color: var(--ink-1);
+    font-size: var(--text-22);
+    font-weight: var(--weight-head);
+    letter-spacing: var(--track-sub);
+    line-height: var(--lead-head);
+  }
+
+  .compare-suggestions__why {
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  /* ── The comparison ────────────────────────────────────────────────── */
+  .compare-page .page-section:first-child {
+    margin-top: var(--s-10);
+  }
+
+  .compare-page .page-section > .chart-figure + .table-frame {
+    margin-top: var(--s-10);
+  }
+
+  .compare-page .chart-figure__description > p {
+    margin: 0;
+  }
+
+  .compare-page .chart-figure__description > p + p {
+    margin-top: var(--s-2);
+  }
+
+  .compare-tool {
+    margin-top: var(--s-4);
+  }
+
+  .compare-page .disclosure--row {
+    margin-inline-start: 25%;
+  }
+
+  .compare-page .table-frame + .note,
+  .compare-page .page-section > .table-frame + .disclosure--row {
+    margin-top: var(--s-6);
+  }
+
+  /* One figure for each country, in the columns the tables have */
+  .compare-columns {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--s-6);
+    font-size: var(--text-14);
+  }
+
+  .compare-columns > div {
+    min-width: 0;
+  }
+
+  .compare-country {
+    margin-bottom: var(--s-4);
+    font-size: var(--text-16);
+    font-weight: var(--weight-head);
+  }
+
+  .compare-country[data-plain] {
+    padding-bottom: var(--s-2);
+    border-bottom: var(--hair) solid var(--rule-mid);
+  }
+
+  /* Findings of one line and of two leave their arcs in one row. */
+  @media (min-width: 768px) {
+    .compare-columns .chart-figure__title {
+      min-height: 2lh;
+    }
+  }
+
+  .compare-country > a {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .compare-country > a:hover {
+    text-decoration: underline;
+  }
+
+  .compare-columns .factbook-legislature-source {
+    margin: 0;
+  }
+
+  /* Said after a figure, or in its place */
+  .compare-aside {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .compare-absent {
+    color: var(--ink-3);
+  }
+
+  .compare-org {
+    color: var(--ink-1);
+    font-weight: var(--weight-label);
+  }
+
+  .compare-year {
+    margin-inline-start: var(--s-2);
+    color: var(--ink-3);
+    font-size: var(--text-12);
+  }
+
+  /* A phone sets a vote across the page, so it says whose it is. */
+  .compare-event__country {
+    display: none;
+  }
+
+  .compare-event > b {
+    font-weight: var(--weight-head);
+  }
+
+  .compare-event + .compare-event {
+    margin-top: var(--s-3);
+  }
+
+  .compare-shared {
+    max-width: var(--width-text);
+    margin: 0 0 var(--s-4);
+  }
+
+  .compare-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+  }
+
+  .compare-definitions {
+    max-width: var(--width-text);
+    margin: 0 0 var(--s-6);
+    font-size: var(--text-14);
+  }
+
+  .compare-definitions > div + div {
+    margin-top: var(--s-3);
+  }
+
+  .compare-definitions dt {
+    font-weight: var(--weight-head);
+  }
+
+  .compare-definitions dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 1200px) {
+    .compare-page .disclosure--row {
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .compare-choice,
+    .compare-suggestions > ul {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .compare-choice {
+      gap: var(--s-5);
+    }
+
+    .compare-page tr[data-row^="contest-"] {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s-4);
+    }
+
+    .compare-event__country {
+      display: block;
+      color: var(--ink-1);
+      font-weight: var(--weight-head);
+    }
+
+    /* A chamber needs the width: one country after another. */
+    .compare-columns {
+      grid-auto-flow: row;
+      gap: var(--s-10);
     }
   }
 }

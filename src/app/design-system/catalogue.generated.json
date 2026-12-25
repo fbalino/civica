@@ -34,6 +34,10 @@
      "purpose": "The heading of a section, and a sentence when the title cannot carry it."
     },
     {
+     "name": "PageSection",
+     "purpose": "One part of a long page: a line of ink, a large name, and its figures."
+    },
+    {
      "name": "FigureSection",
      "purpose": "A finding and its notes beside the figure that shows it."
     },
@@ -500,6 +504,10 @@
      "purpose": "Several publishers' measures, each on its own scale."
     },
     {
+     "name": "IntervalCurve",
+     "purpose": "Every country in the order of one publisher's estimate, each with the publisher's interval."
+    },
+    {
      "name": "Beeswarm",
      "purpose": "Every country as a dot on one measure, with one of them named."
     },
@@ -658,6 +666,12 @@
      "name": "color",
      "type": "string",
      "default": "CHART_AMOUNT"
+    },
+    {
+     "name": "stacked",
+     "type": "boolean",
+     "default": "false",
+     "note": "The bar under its words, for long names in a narrow column."
     }
    ]
   },
@@ -686,6 +700,12 @@
      "name": "selected",
      "type": "string",
      "note": "The place the others are measured against."
+    },
+    {
+     "name": "columns",
+     "type": "boolean",
+     "default": "false",
+     "note": "In columns of one width, for two or three places whose tables stand in the same columns."
     },
     {
      "name": "format",
@@ -719,6 +739,12 @@
      "type": "boolean",
      "default": "false",
      "note": "Outline the rest of the track, for coverage."
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "default": "CHART_AMOUNT",
+     "note": "The colour a compared country or a publisher keeps on the page."
     },
     {
      "name": "children",
@@ -802,6 +828,23 @@
      "type": "readonly number[]"
     },
     {
+     "name": "powers",
+     "type": "boolean",
+     "default": "false",
+     "note": "Steps of ten, for amounts that run from thousands to billions. The figure says so."
+    },
+    {
+     "name": "drawTo",
+     "type": "number",
+     "default": "Infinity",
+     "note": "Values above this stand as open dots at the end of the axis, and the notes name them, when a few would flatten all the others."
+    },
+    {
+     "name": "band",
+     "type": "{ from: number; to: number; label: string }",
+     "note": "A stretch of the axis the title speaks of."
+    },
+    {
      "name": "selected",
      "type": "string",
      "note": "Key of the country the figure is about. Leave it out for a figure about them all."
@@ -811,6 +854,11 @@
      "type": "{ count: number; name: string }",
      "required": true,
      "note": "Everyone who could have a value, such as 194 sovereign states."
+    },
+    {
+     "name": "table",
+     "type": "{ href: string; label: string }",
+     "note": "Where the values are already listed on the page, instead of a second table."
     },
     {
      "name": "radius",
@@ -906,6 +954,11 @@
      "name": "itemName",
      "type": "string",
      "note": "Heading of the first column of the table. Default \"Country\"."
+    },
+    {
+     "name": "byDirection",
+     "type": "boolean",
+     "note": "Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
     }
    ],
    "figure": true
@@ -948,6 +1001,11 @@
      "name": "itemName",
      "type": "string",
      "note": "Heading of the first column of the table. Default \"Country\"."
+    },
+    {
+     "name": "byDirection",
+     "type": "boolean",
+     "note": "Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
     }
    ],
    "figure": true
@@ -1429,10 +1487,15 @@
      "type": "Sort"
     },
     {
+     "name": "onSort",
+     "type": "(next: Sort) => void",
+     "note": "The page keeps the order, because something else on it follows: pass the new one back as `sort`."
+    },
+    {
      "name": "narrow",
-     "type": "\"scroll\" | \"stack\"",
+     "type": "\"scroll\" | \"stack\" | \"columns\"",
      "default": "\"scroll\"",
-     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row."
+     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row. `columns` keeps two or three things side by side, with the name of the row above them. On a wide page its columns are equal and start where a figure does, so tables and figures of one comparison line up."
     },
     {
      "name": "compact",
@@ -1445,8 +1508,8 @@
     },
     {
      "name": "limit",
-     "type": "{ rows: number; noun: string }",
-     "note": "How many rows to start with, and what they are called, for \"Show more\"."
+     "type": "{ rows: number; noun: string; keep?: boolean }",
+     "note": "How many rows to start with, and what they are called, for \"Show more\". With `keep` the rest is in the page from the start and only out of sight, so it is all there without scripts. For up to a few hundred rows."
     }
    ]
   },
@@ -1843,6 +1906,60 @@
    ],
    "attributes": true
   },
+  "IntervalCurve": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "What the estimate measures. Heads the value axis and names it in readings."
+    },
+    {
+     "name": "publisher",
+     "type": "string",
+     "required": true,
+     "note": "Gives the marks the colour the publisher keeps on every page."
+    },
+    {
+     "name": "scale",
+     "type": "NativeScale",
+     "required": true
+    },
+    {
+     "name": "intervalName",
+     "type": "string",
+     "note": "As the publisher calls it. Left out where it publishes none."
+    },
+    {
+     "name": "values",
+     "type": "readonly CurveValue[]",
+     "required": true
+    },
+    {
+     "name": "selected",
+     "type": "string",
+     "note": "The country the figure is about. Its interval runs on as a band, so the reader sees which others it touches."
+    },
+    {
+     "name": "population",
+     "type": "{ count: number; name: string }",
+     "required": true,
+     "note": "Everyone who could have a value, such as 194 sovereign states."
+    },
+    {
+     "name": "readable",
+     "type": "\"all\" | \"selected\"",
+     "default": "\"all\"",
+     "note": "`all`: every country can be pointed at, and the table lists them. `selected`: the others are context, and `table` says where they are listed. Without a `selected` country the two ends are named."
+    },
+    {
+     "name": "table",
+     "type": "{ href: string; label: string }",
+     "note": "Where the whole table is, when only one country can be read here."
+    }
+   ],
+   "figure": true
+  },
   "IntervalRows": {
    "props": [
     {
@@ -2171,6 +2288,31 @@
      "type": "\"h1\" | \"p\"",
      "default": "\"h1\"",
      "note": "Only /design-system passes another tag, to show a header that is not one."
+    }
+   ]
+  },
+  "PageSection": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string",
+     "note": "The anchor a SectionNav links to."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true,
+     "note": "A word or two: what the figures under it are about. The findings stand with the figures."
+    },
+    {
+     "name": "lead",
+     "type": "ReactNode",
+     "note": "One or two sentences that hold for every figure of the section."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
     }
    ]
   },
@@ -2536,7 +2678,7 @@
     {
      "name": "yNarrow",
      "type": "number",
-     "note": "Position in the narrow layout, when it differs (see `responsiveSwarm`)."
+     "note": "Position in the narrow layout, when it differs, as in a swarm worked out for each width."
     },
     {
      "name": "r",
@@ -2931,6 +3073,12 @@
      "type": "\"hemicycle\" | \"grid\"",
      "default": "\"hemicycle\"",
      "note": "`grid` suits small chambers and tight spaces. Default `hemicycle`."
+    },
+    {
+     "name": "alongside",
+     "type": "readonly Chamber[]",
+     "default": "[]",
+     "note": "Chambers in the neighbouring figures of one comparison. A seat then has the same size in all of them, so a larger chamber looks larger. The figures must stand in columns of one width."
     }
    ],
    "figure": true

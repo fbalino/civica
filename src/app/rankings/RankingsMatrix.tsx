@@ -1,190 +1,235 @@
 "use client";
 
-import { DataTable, type Column } from "@/components/editorial/DataTable";
-import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+
+import { BarCell, Beeswarm } from "@/components/charts/distribution";
+import { DataValueState } from "@/components/DataValueState";
 import { CountryFlag } from "@/components/CountryFlag";
-import { sourceLabel } from "@/lib/data/sources";
+import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
+import { Button } from "@/components/editorial/Button";
+import { DataTable, type Column } from "@/components/editorial/DataTable";
+import { Filters } from "@/components/editorial/Field";
+import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
-import { formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
+import {
+  inWords,
+  measured,
+  measureSources,
+  placeOf,
+  printed,
+  rankingFinding,
+  rankingMeasure,
+  RANKING_MEASURES,
+  type MeasureSource,
+  type RankingMeasure,
+} from "@/lib/rankings/measures";
+import type { Sort } from "@/lib/ui/table-order";
 
-/**
- * Multi-column sortable rankings table. Every column is one metric Civica
- * tracks with broad country coverage; click a header to re-sort. Each metric
- * column ties to its source via a `<SourceDot>` in the header. A country that
- * lacks a metric says so in the cell (`<DataTable>` never leaves it blank).
- */
-
-type MetricFormat = (value: number) => string;
-
-type MetricColumn = {
-  id: string;
-  label: string;
-  /** Short unit / provenance note under the header. */
-  unit?: string;
-  /** Which columns go first where there is no room. */
-  priority?: 2 | 3;
-  format: MetricFormat;
-};
-
-// ── Formatters (design-system: Inter tabular figures) ──
-const formatGdp = (n: number) => {
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(1)}T`;
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(0)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
-  return `$${formatPublicNumber(Math.round(n))}`;
-};
-const formatUsd = (n: number) => `$${formatPublicNumber(Math.round(n))}`;
-const formatArea = (n: number) => formatPublicNumber(Math.round(n));
-const formatYears = (n: number) => n.toFixed(1);
-const formatDecimal2 = (n: number) => n.toFixed(2);
-const formatPercent = (n: number) => `${n.toFixed(1)}%`;
-const MATERIAL_COLUMNS: MetricColumn[] = [
-  { id: "population", label: "Population", unit: "people", format: formatPopulation },
-  { id: "gdp_ppp", label: "GDP (PPP)", unit: "USD", format: formatGdp, priority: 2 },
-  { id: "gdp_per_capita_ppp", label: "GDP / capita", unit: "USD PPP", format: formatUsd },
-  { id: "total_area", label: "Area", unit: "km²", format: formatArea, priority: 3 },
-  { id: "hdi_score", label: "HDI", unit: "0–1", format: formatDecimal2, priority: 2 },
-  { id: "life_expectancy", label: "Life Expectancy", unit: "years", format: formatYears, priority: 2 },
-  { id: "literacy_rate", label: "Literacy", unit: "%", format: formatPercent, priority: 3 },
-  { id: "median_age", label: "Median Age", unit: "years", format: formatYears, priority: 3 },
-];
-
-const METRIC_COLUMNS: MetricColumn[] = MATERIAL_COLUMNS;
-
-/** Every dot references one shared legend of the matrix's few disclosures. */
+/** Every dot references one shared legend of the table's few disclosures. */
 const SOURCE_SCOPE = "rankings";
 
+/** The page as the cache holds it, and as it stays without scripts. */
+export function DefaultRankings({ rows }: { rows: RankingCountryRow[] }) {
+  return <Rankings rows={rows} initial={null} />;
+}
+
+/** The measure named by the address. Render it under `<Suspense>`. */
 export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
-  const columns: Column<RankingCountryRow>[] = [
-    // Country identity column (not numeric; A→Z sort).
-    {
-      id: "country",
-      label: "Country",
-      sortValue: (row) => row.name,
-      cell: (row) => (
-        <a href={`/country/${row.slug}`} className="rankings-country-cell">
-          <CountryFlag iso2={row.iso2} size={20} />
-          <span className="rankings-country-name">{row.name}</span>
-        </a>
-      ),
-    },
-    // Metric columns.
-    ...METRIC_COLUMNS.map((metric): Column<RankingCountryRow> => ({
-      id: metric.id,
-      label: metric.label,
-      numeric: true,
-      priority: metric.priority,
-      meta: <ColumnMeta rows={rows} metricId={metric.id} unit={metric.unit} />,
-      sortValue: (row) => row.metrics[metric.id]?.value ?? null,
-      cell: (row) => {
-        const cell = row.metrics[metric.id];
-        if (!cell) return null;
-        return (
-          <>
-            {metric.format(cell.value)}
-            <SourceDot
-              source={cell.source}
-              retrievedAt={cell.retrievedAt}
-              legendScope={SOURCE_SCOPE}
-            />
-          </>
-        );
-      },
-    })),
-  ];
+  return <Rankings rows={rows} initial={useSearchParams().get("by")} />;
+}
+
+/**
+ * One measure at a time: where every country falls on it, then the table in
+ * its order. The choice, a heading, and the bars always speak of one measure.
+ */
+function Rankings({ rows, initial }: { rows: RankingCountryRow[]; initial: string | null }) {
+  const [measure, setMeasure] = useState(() => rankingMeasure(initial));
+  const [sort, setSort] = useState<Sort>({ by: measure.id, direction: "descending" });
+  const [here, setHere] = useState<{ slug: string; name: string } | null>(null);
+
+  function order(next: Sort) {
+    setSort(next);
+    if (next.by === "country" || next.by === measure.id) return;
+    setMeasure(rankingMeasure(next.by));
+    window.history.replaceState(null, "", `/rankings?by=${next.by}`);
+  }
 
   return (
     <>
-      <SourceDotLegend
-        scope={SOURCE_SCOPE}
-        dots={rows.flatMap((row) => Object.values(row.metrics))}
+      <Filters label="What to order by">
+        <SegmentedControl
+          ariaLabel="Order by"
+          value={measure.id}
+          options={RANKING_MEASURES.map(({ id, label }) => ({ value: id, label }))}
+          onChange={(by) => order({ by, direction: "descending" })}
+        />
+      </Filters>
+      <Distribution rows={rows} measure={measure} here={here} onChoose={setHere} />
+      <MeasureTable rows={rows} measure={measure} sort={sort} onSort={order} here={here?.slug} />
+    </>
+  );
+}
+
+function Distribution({ rows, measure, here, onChoose }: {
+  rows: RankingCountryRow[];
+  measure: RankingMeasure;
+  here: { slug: string; name: string } | null;
+  onChoose: (country: { slug: string; name: string } | null) => void;
+}) {
+  const countries = useMemo(() => measured(rows, measure.id), [rows, measure]);
+  const sources = useMemo(() => measureSources(rows, measure.id), [rows, measure]);
+  const options = useMemo(() => countries.map(({ key, name }) => ({ slug: key, name, iso2: rows.find((row) => row.slug === key)?.iso2 ?? null })), [countries, rows]);
+  const place = here ? placeOf(countries, here.slug) : null;
+  const standing = !here
+    ? null
+    : place
+      ? `${here.name}, ${inWords(measure, place.value)}: number ${place.place} of ${place.of} from the highest figure, by Civica’s count.`
+      : `${here.name} has no figure on this measure.`;
+  const standingId = useId();
+  const find = useRef<HTMLDivElement>(null);
+  const before = useRef(here?.slug);
+  // The control that was pressed goes away, so the focus moves to the one that took its place.
+  useEffect(() => {
+    if (before.current === here?.slug) return;
+    before.current = here?.slug;
+    find.current?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
+  }, [here?.slug]);
+
+  /** The row is in the page whatever its place, and out of "Show more" while it is chosen. */
+  function showRow() {
+    const row = document.querySelector<HTMLElement>(`#every-country tr[data-row="${CSS.escape(here?.slug ?? "")}"]`);
+    row?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    row?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+  }
+
+  return (
+    <section className="rankings-distribution" aria-label="Where every country falls">
+      <Beeswarm
+        beside
+        headingLevel={2}
+        title={rankingFinding(measure, countries)}
+        description={
+          <>
+            <p>{measure.about}</p>
+            <div className="rankings-find" ref={find}>
+              {here ? (
+                <>
+                  <p id={standingId}>{standing}</p>
+                  <div className="rankings-find__actions">
+                    <Button variant="secondary" size="sm" onClick={showRow} aria-describedby={standingId}>
+                      Go to its row
+                    </Button>
+                    <Button variant="quiet" size="sm" onClick={() => onChoose(null)}>
+                      Stop showing {here.name}
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <CountrySearchCombobox countries={options} placeholder="Find a country in it" ariaLabel="Find a country in the chart" onSelect={onChoose} />
+              )}
+            </div>
+          </>
+        }
+        source={<Sources sources={sources} />}
+        measure={measure.axis}
+        values={countries}
+        format={measure.format}
+        powers={measure.powers}
+        domain={measure.full === 100 ? [0, 100] : undefined}
+        selected={here?.slug}
+        table={{ href: "#every-country", label: "Every figure is in the table below" }}
+        population={{ count: rows.length, name: "sovereign states" }}
       />
+    </section>
+  );
+}
+
+function Sources({ sources }: { sources: readonly MeasureSource[] }) {
+  return (
+    <>
+      {sources.length > 1 ? "Sources: " : "Source: "}
+      {sources.map(({ source, label, retrievedAt, countries }, index) => (
+        <span key={source}>
+          {index > 0 ? "; " : ""}
+          {label} <SourceDot source={source} retrievedAt={retrievedAt} legendScope={SOURCE_SCOPE} />
+          {sources.length > 1 ? ` for ${countries}` : ""}
+        </span>
+      ))}
+      .
+    </>
+  );
+}
+
+function MeasureTable({ rows, measure: chosen, sort, onSort, here }: {
+  rows: RankingCountryRow[];
+  measure: RankingMeasure;
+  sort: Sort;
+  onSort: (next: Sort) => void;
+  here?: string;
+}) {
+  const columns = useMemo((): Column<RankingCountryRow>[] => {
+    const largest = Math.max(...measured(rows, chosen.id).map(({ value }) => value));
+    return [
+      {
+        id: "country",
+        label: "Country",
+        sortValue: (row) => row.name,
+        cell: (row) => (
+          <Link href={`/country/${row.slug}`} className="rankings-country" prefetch={false}>
+            <CountryFlag iso2={row.iso2} size={20} />
+            <span>{row.name}</span>
+          </Link>
+        ),
+      },
+      ...RANKING_MEASURES.map((measure): Column<RankingCountryRow> => {
+        const isChosen = measure.id === chosen.id;
+        const sources = measureSources(rows, measure.id);
+        return {
+          id: measure.id,
+          label: measure.label,
+          numeric: true,
+          priority: isChosen ? 1 : 3,
+          meta: (
+            <>
+              {measure.unit}
+              <br />
+              {sources[0]?.label}
+              {sources.length > 1 ? ` and ${sources.length - 1} more` : ""}
+            </>
+          ),
+          sortValue: (row) => row.metrics[measure.id]?.value ?? null,
+          cell: (row) => {
+            const cell = row.metrics[measure.id];
+            if (!cell) return <DataValueState status="missing" label="Not on record" reason="Civica holds no figure for this country on this measure" />;
+            const figure = (
+              <>
+                {printed(measure, cell.value)}{" "}
+                <SourceDot source={cell.source} retrievedAt={cell.retrievedAt} legendScope={SOURCE_SCOPE} />
+              </>
+            );
+            return isChosen ? <BarCell value={cell.value} max={measure.full ?? largest}>{figure}</BarCell> : figure;
+          },
+        };
+      }),
+    ];
+  }, [rows, chosen]);
+
+  return (
+    <section className="rankings-order" id="every-country">
+      <SourceDotLegend scope={SOURCE_SCOPE} dots={rows.flatMap((row) => Object.values(row.metrics))} />
       <DataTable
         caption={`${rows.length} jurisdictions. Press a heading to order by it.`}
         columns={columns}
         rows={rows}
         rowKey={(row) => row.slug}
-        sort={{ by: "population", direction: "descending" }}
+        sort={sort}
+        onSort={onSort}
+        selected={here}
+        limit={{ rows: 40, noun: "countries", keep: true }}
       />
-    </>
-  );
-}
-
-/**
- * Per-column provenance shown under the header label: the unit plus a single
- * `<SourceDot>` for the source that backs the column.
- *
- * A metric is single-source per country in this matrix, so a column is normally
- * backed by one source — but rather than sampling "the first present cell" (whose
- * order depends on a non-deterministic query row order), we pick the MODAL source
- * across all cells and, within it, the most recent `retrievedAt`. That makes the
- * displayed provenance deterministic and, if a column ever does mix sources,
- * representative of the dominant one.
- */
-function ColumnMeta({
-  rows,
-  metricId,
-  unit,
-}: {
-  rows: RankingCountryRow[];
-  metricId: string;
-  unit?: string;
-}) {
-  // Tally sources, remembering the newest retrievedAt seen per source.
-  const bySource = new Map<string, { count: number; retrievedAt?: string }>();
-  for (const row of rows) {
-    const cell = row.metrics[metricId];
-    if (!cell) continue;
-    const entry = bySource.get(cell.source) ?? { count: 0 };
-    entry.count += 1;
-    if (
-      cell.retrievedAt &&
-      (!entry.retrievedAt || cell.retrievedAt > entry.retrievedAt)
-    ) {
-      entry.retrievedAt = cell.retrievedAt;
-    }
-    bySource.set(cell.source, entry);
-  }
-
-  // Deterministic winner: highest count, ties broken by source id (stable).
-  let source: string | undefined;
-  let winner: { count: number; retrievedAt?: string } | undefined;
-  for (const [src, entry] of bySource) {
-    if (
-      !winner ||
-      entry.count > winner.count ||
-      (entry.count === winner.count && src < source!)
-    ) {
-      source = src;
-      winner = entry;
-    }
-  }
-
-  const mixed = bySource.size > 1;
-
-  return (
-    <span className="rankings-col-meta">
-      {unit && <span className="rankings-col-unit">{unit}</span>}
-      {source && (
-        <>
-          <span
-            className={
-              mixed
-                ? "rankings-col-source rankings-col-source--mixed"
-                : "rankings-col-source"
-            }
-          >
-            {/* Name the publisher the column orders by; flag columns whose
-                cells do not all share it (EXP-042). */}
-            {mixed ? `mixed · mostly ${sourceLabel(source)}` : sourceLabel(source)}
-          </span>
-          <SourceDot
-            source={source}
-            retrievedAt={winner?.retrievedAt ?? null}
-            legendScope={SOURCE_SCOPE}
-          />
-        </>
-      )}
-    </span>
+    </section>
   );
 }

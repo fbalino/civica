@@ -23,6 +23,14 @@ export function formatPublicNumber(
   );
 }
 
+/**
+ * "176,215 km²". Sources round an area to whole square kilometers, so a stored
+ * zero is a place smaller than one, never a place without land.
+ */
+export function formatArea(squareKilometers: number): string {
+  return squareKilometers > 0 ? `${formatPublicNumber(squareKilometers)} km²` : "under 1 km²";
+}
+
 const COMPACT = [
   { from: 999_500_000, unit: 1e9, digits: 2, suffix: "B" },
   { from: 999_950, unit: 1e6, digits: 1, suffix: "M" },

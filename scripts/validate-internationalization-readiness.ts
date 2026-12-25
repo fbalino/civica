@@ -94,7 +94,6 @@ const adoptedCollationPaths = [
   "src/lib/ui/table-order.ts",
   "src/components/leaders/WorldLeadersDirectoryClient.tsx",
   "src/components/atlas/AtlasStandaloneClient.tsx",
-  "src/components/factbook/PartyBrowser.tsx",
   "src/lib/governance-change/explorer.ts",
 ];
 for (const path of adoptedCollationPaths) {

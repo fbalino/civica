@@ -47,10 +47,10 @@ test("nobody is called longer in office than somebody who started the same day",
 test("the conditions headline says up, down or neither, and gives each year it needs", () => {
   const growth = (nativeValue: number | null, referenceYear = 2024) => ({ componentId: "gdp_growth", nativeValue, nativeUnit: "percent_annual_change", referenceYear });
   const inflation = (nativeValue: number | null, referenceYear = 2024) => ({ componentId: "inflation", nativeValue, nativeUnit: "percent_annual_change", referenceYear });
-  assert.equal(conditionsFinding([growth(-0.5), inflation(2.26)]), "The economy shrank 0.5% in 2024, and prices rose 2.26%");
+  assert.equal(conditionsFinding([growth(-0.5), inflation(2.26)]), "The economy shrank 0.5% in 2024, and prices rose 2.3%");
   assert.equal(conditionsFinding([growth(3.1, 2023), inflation(-0.2)]), "The economy grew 3.1% in 2023, and prices fell 0.2% in 2024");
   assert.equal(conditionsFinding([growth(0)]), "The economy did not grow in 2024");
-  assert.equal(conditionsFinding([growth(null), inflation(4)]), "Prices rose 4% in 2024");
+  assert.equal(conditionsFinding([growth(null), inflation(4)]), "Prices rose 4.0% in 2024");
   assert.equal(conditionsFinding([growth(null)]), null);
 });
 

@@ -512,7 +512,7 @@ export function OutcomesExplorer({
       <style>{`
       `}</style>
 
-      <section className="editorial-tool-page">
+      <section className="page">
         <Breadcrumbs
           items={[
             { label: "Compare", href: "/compare" },
@@ -521,14 +521,14 @@ export function OutcomesExplorer({
         />
 
         {/* Page heading — compact tool header (not the tall hero) */}
-        <h1 className="editorial-tool-title">
+        <h1 className="editorial-page-title">
           {isConditionsPage
             ? "Civica Conditions: how do material conditions vary across countries?"
             : "How government type relates to country outcomes"}
         </h1>
 
         {/* Dek */}
-        <p className="editorial-tool-dek">
+        <p className="editorial-page-subtitle">
           {isConditionsPage
             ? "Material conditions — human development, peace & security, and economic stability — are separate from governance. These charts show how conditions vary across countries and government types. Government type is one filter among many: history, geography, and external factors all matter."
             : "These charts show how country outcomes vary across government types. Differences here reflect history, geography, wealth, and dozens of other factors — not just institutional design. Read these as patterns to investigate, not conclusions."}

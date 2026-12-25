@@ -35,8 +35,10 @@ for (const theme of ["light", "dark"] as const satisfies Theme[]) {
     await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
     await setTheme(page, theme);
 
-    await expect(page.locator(".table-scroll")).toHaveCount(1);
-    const row = page.locator(".data-table tbody tr").first();
+    // The charts above keep their own tables folded; this is the page's table.
+    const table = page.locator("#every-change");
+    await expect(table.locator(".table-scroll")).toHaveCount(1);
+    const row = table.locator(".data-table tbody tr").first();
     const cells = row.locator(":scope > th, :scope > td");
     await expect(row).toBeVisible();
 
