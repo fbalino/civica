@@ -382,7 +382,6 @@
     .org-masthead { grid-template-columns: auto 1fr; padding: 18px var(--space-5); }
     .org-masthead .founded { grid-column: 1 / -1; text-align: left; }
     .org-detail-content { padding: 0 var(--space-5) 40px; }
-    .org-stats { grid-template-columns: 1fr 1fr; margin: var(--space-5); }
     .org-detail-content .org-stats { margin: var(--space-5) 0; }
     .org-stats .cell:nth-child(2n) { border-right: 0; }
     .org-stats .cell { border-bottom: 1px solid var(--color-border-default); }
@@ -413,6 +412,10 @@
     gap: var(--space-4);
     margin: 22px 40px var(--space-7);
     border: 1px solid var(--color-border-default);
+  }
+
+  @media (max-width: 768px) {
+    .org-stats { margin: var(--space-5) var(--space-5) var(--space-7); }
   }
 
   .org-stat {

@@ -7,7 +7,7 @@
  * one route (`@layer routes`) sit in ./styles/routes. Both are imported by
  * the code that needs them, never here.
  */
-@layer reset, vendor, base, shells, primitives, features, routes;
+@layer reset, base, vendor, shells, primitives, features, routes;
 
 /* Tailwind supplies the reset only: no theme and no utilities. */
 @import "tailwindcss/preflight.css" layer(reset);

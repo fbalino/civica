@@ -1,12 +1,4 @@
 @layer features {
-  @media (max-width: 768px) {
-    .country-map-tile-stack {
-      flex: 1;
-      min-width: 0;
-      align-items: stretch;
-    }
-  }
-
   /* ============================================================
      Country interactive map — masthead tile + Map Explorer modal
      (MapLibre 2D Civica skin + on-demand Mapbox 3D). See
@@ -63,6 +55,13 @@
     align-items: flex-end;
     gap: var(--space-1);
     flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .country-map-tile-stack {
+      flex: 1 0 0%;
+      min-width: 0;
+    }
   }
 
   .country-map-tile {

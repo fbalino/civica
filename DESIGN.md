@@ -60,9 +60,10 @@ Any page that does not feel like an extension of `/design-system` is off-system.
 
 | Layer | Holds | Where |
 | --- | --- | --- |
-| `reset`, `vendor` | Tailwind's preflight; map library CSS | `globals.css`, `src/components/factbook/maplibre.css`, `src/components/factbook/mapbox.css` |
+| `reset` | Tailwind's preflight | `src/app/globals.css` |
 | (none) | Fonts and tokens | `src/app/styles/fonts.css`, `src/app/styles/tokens.css` |
 | `base` | Element defaults, `.sr-only`, theme images | `src/app/styles/base.css` |
+| `vendor` | Map library CSS: beats element defaults, loses to every Civica class | `src/components/factbook/maplibre.css`, `src/components/factbook/mapbox.css` |
 | `shells` | Page containers, prose, hero, sidebars, site chrome | `src/app/styles/shells.css`, `src/app/styles/chrome.css` |
 | `primitives` | Buttons, chips, banners, tables, tooltips, search | `src/app/styles/primitives.css` |
 | `features` | One component | Beside the component, imported by it |
