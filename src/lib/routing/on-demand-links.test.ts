@@ -42,7 +42,7 @@ const isPrivate = (file: string) => /\/\((admin|coding|coding-auth)\)\//.test(fi
 const plainLinks = (source: string) =>
   [...source.matchAll(/<Link\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/g)].map(([tag]) => tag).filter((tag) => !/\bprefetch=/.test(tag));
 const leadsOnDemand = (tag: string) =>
-  ON_DEMAND.some((prefix) => tag.includes(`\`${prefix}\${`)) || PATH_WRITERS.some((name) => tag.includes(`${name}(`));
+  ON_DEMAND.some((prefix) => tag.includes(`\`${prefix}\${`) || new RegExp(`href="${prefix}(?!methodology/)[a-z]`).test(tag)) || PATH_WRITERS.some((name) => tag.includes(`${name}(`));
 
 test("the routes rendered on their first visit are found", () => {
   for (const prefix of ["/country/", "/constitution/", "/organizations/", "/governance-evidence/", "/civica-conditions/releases/"]) {

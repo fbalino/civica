@@ -107,7 +107,7 @@ export const actions: RegistryGroup = {
         {
           state: "link-plain",
           show: (
-            <Link className="link-plain" href="/country/uruguay">
+            <Link className="link-plain" href="/country/uruguay" prefetch={false}>
               Uruguay
             </Link>
           ),
