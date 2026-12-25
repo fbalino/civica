@@ -8,6 +8,8 @@ import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { CountryFlag } from "@/components/CountryFlag";
 import { sourceLabel } from "@/lib/data/sources";
 import type { RankingCountryRow } from "@/lib/db/queries-rankings";
+import { TableScroll } from "@/components/editorial/TableScroll";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 /**
  * Multi-column sortable rankings table. Every column is one metric Civica
@@ -31,7 +33,7 @@ const compactNumber = (n: number): string => {
   if (n >= 1e9) return `${(n / 1e9).toFixed(n >= 1e10 ? 0 : 2)}B`;
   if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
   if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
-  return Math.round(n).toLocaleString();
+  return formatPublicNumber(Math.round(n));
 };
 
 const formatPopulation = (n: number) => compactNumber(n);
@@ -39,10 +41,10 @@ const formatGdp = (n: number) => {
   if (n >= 1e12) return `$${(n / 1e12).toFixed(1)}T`;
   if (n >= 1e9) return `$${(n / 1e9).toFixed(0)}B`;
   if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
-  return `$${Math.round(n).toLocaleString()}`;
+  return `$${formatPublicNumber(Math.round(n))}`;
 };
-const formatUsd = (n: number) => `$${Math.round(n).toLocaleString()}`;
-const formatArea = (n: number) => `${Math.round(n).toLocaleString()}`;
+const formatUsd = (n: number) => `$${formatPublicNumber(Math.round(n))}`;
+const formatArea = (n: number) => formatPublicNumber(Math.round(n));
 const formatYears = (n: number) => n.toFixed(1);
 const formatDecimal2 = (n: number) => n.toFixed(2);
 const formatPercent = (n: number) => `${n.toFixed(1)}%`;
@@ -101,19 +103,21 @@ export function RankingsMatrix({ rows }: { rows: RankingCountryRow[] }) {
   ];
 
   return (
-    <div className="editorial-table-scroll">
+    <>
       <SourceDotLegend
         scope={SOURCE_SCOPE}
         dots={rows.flatMap((row) => Object.values(row.metrics))}
       />
-      <SortableDataTable
-        columns={columns}
-        rows={rows}
-        getRowKey={(row) => row.slug}
-        initialSort={{ columnId: "population", direction: "desc" }}
-        caption={`${rows.length} jurisdictions · click a column header to re-sort`}
-      />
-    </div>
+      <TableScroll>
+        <SortableDataTable
+          columns={columns}
+          rows={rows}
+          getRowKey={(row) => row.slug}
+          initialSort={{ columnId: "population", direction: "desc" }}
+          caption={`${rows.length} jurisdictions · click a column header to re-sort`}
+        />
+      </TableScroll>
+    </>
   );
 }
 

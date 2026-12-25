@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { TableScroll } from "@/components/editorial/TableScroll";
 
 export function DataTable({
   children,
@@ -10,7 +11,7 @@ export function DataTable({
   // className is additive, never a replacement — otherwise a page-level
   // class silently strips the whole table system (bit the admin tables).
   return (
-    <div className="editorial-table-scroll editorial-table-scroll--wrap">
+    <TableScroll wrap>
       <table
         className={
           className
@@ -21,6 +22,6 @@ export function DataTable({
       >
         {children}
       </table>
-    </div>
+    </TableScroll>
   );
 }

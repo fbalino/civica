@@ -506,11 +506,6 @@ export function FactbookHeaderStrip({
               setLbMode("photos");
               setLbOpen(true);
             }}
-            aria-label={
-              photos.length === 0
-                ? "No photos available"
-                : `Open ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`
-            }
             disabled={photos.length === 0}
             className="factbook-hero-box"
             style={{ cursor: photos.length === 0 ? "default" : "pointer" }}
@@ -527,6 +522,7 @@ export function FactbookHeaderStrip({
             )}
             {photos.length > 0 && (
               <span className="factbook-hero-box-badge">
+                <span className="sr-only">Open </span>
                 {photos.length} photo{photos.length === 1 ? "" : "s"}
               </span>
             )}

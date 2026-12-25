@@ -13,6 +13,7 @@ import {
 } from "@/lib/atlas/surface-query-state";
 
 import { isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import "@/app/styles/routes/parties.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -50,7 +51,7 @@ export default async function PartiesPage() {
         titleId="parties-hero-title"
         title={
           facets?.distinctPartiesWithPosition
-            ? `Where ${facets.distinctPartiesWithPosition.toLocaleString("en")} parties sit on two V-Party measures`
+            ? `Where ${formatPublicNumber(facets.distinctPartiesWithPosition)} parties sit on two V-Party measures`
             : "Where parties sit on two V-Party measures"
         }
         description={

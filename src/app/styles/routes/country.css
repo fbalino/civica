@@ -627,9 +627,10 @@
     min-width: 0;
   }
 
+  /* Stretches to the full height of the content row: the sticky section list
+     inside can only travel as far as this box reaches. */
   .factbook-left-rail {
     min-width: 0;
-    align-self: start;
   }
 
   .factbook-main {

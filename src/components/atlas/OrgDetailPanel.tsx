@@ -1,14 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import Link from "next/link";
 import { WORLD_PATHS } from "./world-paths";
+import { IntentLink } from "@/components/IntentLink";
 import { buildNeIdMap, proj } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
 import { Reveal } from "@/components/motion/Reveal";
 import {
   type OrgDetail,
+  type OrgMember,
   ORG_TYPE_COLOR,
   ORG_TYPE_LABEL,
 } from "./organizations";
@@ -43,6 +45,23 @@ const ORG_MAP_MARKER_COORDS: Record<string, [number, number]> = {
   syc: [55.45, -4.68],
   swz: [31.47, -26.52],
 };
+
+/** A country shape, linked to its page when the Atlas has one. */
+function MapCountry({
+  member,
+  children,
+}: {
+  member: OrgMember | undefined;
+  children: ReactElement;
+}) {
+  return member?.inAtlas ? (
+    <IntentLink href={`/country/${member.slug}`} tabIndex={-1}>
+      {children}
+    </IntentLink>
+  ) : (
+    children
+  );
+}
 
 /**
  * Phase A.5 — Organization detail view, recovered from the deleted
@@ -169,7 +188,7 @@ export function OrgDetailPanel({
         className="org-detail-content"
         style={{ "--org-color": typeVar } as CSSProperties}
       >
-        <Reveal as="div" className="org-stats" amount={0.4}>
+        <Reveal as="div" className="org-stats">
           <div className="cell">
             <div className="k">
               {observers > 0 ? "Members and observers" : "Members"}
@@ -209,16 +228,25 @@ export function OrgDetailPanel({
             member.
           </p>
         ) : null}
-        <Reveal as="div" className="intl-panel intl-panel--map" amount={0.2}>
+        <Reveal as="div" className="intl-panel intl-panel--map">
+          {/* One picture to assistive technology, announced from here because
+              an image may not contain links. The drawing's links serve the
+              pointer only; the member list below holds them for everyone. */}
+          <div
+            role="img"
+            className="sr-only"
+            aria-labelledby="organization-membership-map-title organization-membership-map-description"
+          >
+            <span id="organization-membership-map-title">{membershipMapTitle}</span>
+            <span id="organization-membership-map-description">{membershipMapDescription}</span>
+          </div>
           <svg
             viewBox="0 100 2000 800"
             preserveAspectRatio="xMidYMid meet"
             className="org-mini-map"
-            role="img"
-            aria-labelledby="organization-membership-map-title organization-membership-map-description"
+            aria-hidden="true"
+            focusable="false"
           >
-            <title id="organization-membership-map-title">{membershipMapTitle}</title>
-            <desc id="organization-membership-map-description">{membershipMapDescription}</desc>
             <defs>
               <pattern
                 id="organization-not-recorded"
@@ -240,60 +268,40 @@ export function OrgDetailPanel({
               ? mapPaths.map((p, i) => {
                   const isMember = !!(p.id && memberIds.has(p.id));
                   const member = p.id ? memberById.get(p.id) : undefined;
-                  const path = (
-                    <path
-                      d={p.d}
-                      data-id={p.id || undefined}
-                      className={isMember ? "member" : ""}
-                      style={{
-                        fill: isMember ? typeVar : absentFill,
-                        stroke: "var(--color-surface-primary)",
-                        strokeWidth: 0.6,
-                        opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
-                        cursor: isMember && p.id ? "pointer" : "default",
-                      }}
-                    />
-                  );
-                  return member?.inAtlas ? (
-                    <a
-                      key={i}
-                      href={`/country/${member.slug}`}
-                      aria-label={`Open ${member.name}`}
-                    >
-                      {path}
-                    </a>
-                  ) : (
-                    <g key={i}>{path}</g>
+                  return (
+                    <MapCountry key={i} member={member}>
+                      <path
+                        d={p.d}
+                        data-id={p.id || undefined}
+                        className={isMember ? "member" : ""}
+                        style={{
+                          fill: isMember ? typeVar : absentFill,
+                          stroke: "var(--color-surface-primary)",
+                          strokeWidth: 0.6,
+                          opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
+                        }}
+                      />
+                    </MapCountry>
                   );
                 })
               : Object.entries(WORLD_PATHS).map(([id, data]) => {
                   const isMember = memberIds.has(id);
                   const member = memberById.get(id);
-                  const path = (
-                    <path
-                      d={data.d}
-                      style={{
-                        fill: isMember ? typeVar : absentFill,
-                        stroke: "var(--color-surface-primary)",
-                        strokeWidth: 0.6,
-                        opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
-                        cursor: isMember ? "pointer" : "default",
-                      }}
-                    />
-                  );
-                  return member?.inAtlas ? (
-                    <a
-                      key={id}
-                      href={`/country/${member.slug}`}
-                      aria-label={`Open ${member.name}`}
-                    >
-                      {path}
-                    </a>
-                  ) : (
-                    <g key={id}>{path}</g>
+                  return (
+                    <MapCountry key={id} member={member}>
+                      <path
+                        d={data.d}
+                        style={{
+                          fill: isMember ? typeVar : absentFill,
+                          stroke: "var(--color-surface-primary)",
+                          strokeWidth: 0.6,
+                          opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
+                        }}
+                      />
+                    </MapCountry>
                   );
                 })}
-            <g className="org-map-markers" aria-hidden="true">
+            <g className="org-map-markers">
               {markerMembers.map((m) => (
                 <circle
                   key={m.id}
@@ -339,7 +347,6 @@ export function OrgDetailPanel({
         <Reveal
           as="div"
           className="org-region-grid"
-          amount={0.3}
           style={
             {
               "--org-region-cols":
@@ -384,7 +391,6 @@ export function OrgDetailPanel({
         <Reveal
           as="div"
           className="intl-mem-list intl-mem-list--org"
-          amount={0.1}
         >
           <div className="intl-mem-group">
             {sortedMembers.map((m) => {
@@ -444,7 +450,7 @@ export function OrgDetailPanel({
           </div>
         </Reveal>
 
-        <div className="org-section-source">
+        <div className="org-section-source source-note">
           {detail.membershipSource.release ? (
             <SourceDot
               source={detail.membershipSource.release.sourceId}

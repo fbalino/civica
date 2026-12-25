@@ -20,6 +20,7 @@ import {
   comparePublicLabels,
   formatPublicDate,
 } from "@/lib/i18n/presentation";
+import { TableScroll } from "@/components/editorial/TableScroll";
 
 /** Every dot references one shared legend of the page's few retrievals. */
 const SOURCE_SCOPE = "leaders";
@@ -232,7 +233,7 @@ export function WorldLeadersDirectoryClient({
         {rows.length.toLocaleString("en")} verified current office records.
       </p>
       {filtered.length ? (
-        <div className="editorial-table-scroll">
+        <>
           <SourceDotLegend
             scope={SOURCE_SCOPE}
             dots={rows.map((row) => ({
@@ -240,14 +241,16 @@ export function WorldLeadersDirectoryClient({
               retrievedAt: row.sourceRetrievedAt,
             }))}
           />
-          <SortableDataTable
-            rows={filtered}
-            columns={columns}
-            getRowKey={(row) => row.termId}
-            initialSort={{ columnId: "country", direction: "asc" }}
-            caption="Verified current heads of state and heads of government"
-          />
-        </div>
+          <TableScroll>
+            <SortableDataTable
+              rows={filtered}
+              columns={columns}
+              getRowKey={(row) => row.termId}
+              initialSort={{ columnId: "country", direction: "asc" }}
+              caption="Verified current heads of state and heads of government"
+            />
+          </TableScroll>
+        </>
       ) : (
         <Banner variant="info">
           No verified current office record matches these filters.

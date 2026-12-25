@@ -7,12 +7,17 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-
-type Theme = "light" | "dark" | "system";
+import {
+  readResolvedTheme,
+  readStoredTheme,
+  THEME_STORAGE_KEY,
+  type ResolvedTheme,
+  type Theme,
+} from "@/lib/theme";
 
 const ThemeContext = createContext<{
   theme: Theme;
-  resolved: "light" | "dark";
+  resolved: ResolvedTheme;
   setTheme: (t: Theme) => void;
 }>({
   theme: "system",
@@ -24,18 +29,8 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
-function normalizeTheme(value: string | null): Theme {
-  return value === "light" || value === "dark" || value === "system"
-    ? value
-    : "system";
-}
-
-function getThemeState(): `${Theme}:light` | `${Theme}:dark` {
-  const theme = normalizeTheme(window.localStorage.getItem("theme"));
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const resolved =
-    theme === "dark" || (theme === "system" && systemDark) ? "dark" : "light";
-  return `${theme}:${resolved}`;
+function getThemeState(): `${Theme}:${ResolvedTheme}` {
+  return `${readStoredTheme()}:${readResolvedTheme()}`;
 }
 
 function getServerThemeState(): `${Theme}:light` {
@@ -61,14 +56,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     getThemeState,
     getServerThemeState,
   );
-  const [theme, resolved] = themeState.split(":") as [Theme, "light" | "dark"];
+  const [theme, resolved] = themeState.split(":") as [Theme, ResolvedTheme];
 
+  // The <head> script has already stamped the right theme. Read the live value
+  // here, not `resolved`: the hydration render still carries the server's
+  // "light", and writing that would flash a dark reader's page.
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", resolved);
+    document.documentElement.setAttribute("data-theme", readResolvedTheme());
   }, [resolved]);
 
   const setTheme = (t: Theme) => {
-    window.localStorage.setItem("theme", t);
+    window.localStorage.setItem(THEME_STORAGE_KEY, t);
     window.dispatchEvent(new Event("civica-theme-change"));
   };
 

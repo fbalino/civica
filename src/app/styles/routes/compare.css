@@ -124,9 +124,6 @@
   }
 
   .compare-section {
-    /* Clears both sticky bars above the content (site header, then this section
-   nav at about the same height) plus breathing room. */
-    scroll-margin-top: calc(var(--header-height) * 2 + var(--space-5));
     padding: var(--space-7) 0;
   }
 

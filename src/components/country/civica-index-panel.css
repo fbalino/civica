@@ -545,16 +545,6 @@
     padding: 0;
   }
 
-  /* Anchor scroll offsets so an in-panel jump (e.g. #ci-score) doesn't land
-   * under the fixed header. */
-  .ci-country-detail-page--embedded #ci-score,
-  .ci-country-detail-page--embedded #ci-dimensions,
-  .ci-country-detail-page--embedded #ci-history,
-  .ci-country-detail-page--embedded #ci-rank,
-  .ci-country-detail-page--embedded #ci-pulse {
-    scroll-margin-top: calc(56px + var(--space-5));
-  }
-
   /* The panel now owns the full pane width, so the dimension table and the
    * history/rank block get their roomy multi-column layouts back (the cramped
    * single-column restacks were a workaround for the old ~584px column). Only

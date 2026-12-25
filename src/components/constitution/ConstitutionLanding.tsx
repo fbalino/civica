@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
 import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";

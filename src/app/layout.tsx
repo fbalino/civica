@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeScript } from "@/components/ThemeScript";
 import { AnalyticsConsentProvider } from "@/components/analytics/AnalyticsConsent";
 import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
 import { GlobalSearchWrapper } from "@/components/GlobalSearchWrapper";
 import { CivicaLogo } from "@/components/CivicaLogo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SourceDotNavigation } from "@/components/SourceDotNavigation";
 import { OG_IMAGES } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildOrganization, buildWebSite } from "@/lib/seo/jsonld";
@@ -83,6 +85,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <ThemeScript />
         <link
           rel="preload"
           href="/fonts/newsreader/newsreader-normal-latin.woff2"
@@ -99,6 +102,9 @@ export default function RootLayout({
         />
       </head>
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         {/* Site-wide structured data: publisher Organization + WebSite. One
             <script type="application/ld+json"> per node. Next injects the
             metadata tags into <head> itself. */}
@@ -114,9 +120,14 @@ export default function RootLayout({
               logoSlotSmall={<CivicaLogo size={26} />}
             />
 
-            <main style={{ flex: 1 }}>{children}</main>
+            {/* No tabIndex: a focusable <main> would take focus on every click
+                in the page, and the next Tab would jump back to its start. */}
+            <main id="main-content" style={{ flex: 1 }}>
+              {children}
+            </main>
 
             <SiteFooter />
+            <SourceDotNavigation />
             <CookieConsentBanner />
           </AnalyticsConsentProvider>
         </ThemeProvider>

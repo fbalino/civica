@@ -344,7 +344,10 @@ async function readDefinedDesignNames(): Promise<DesignNames> {
   const collect = (into: Set<string>, text: string, pattern: RegExp) => {
     for (const match of text.matchAll(pattern)) into.add(match[1]);
   };
-  collect(defined.tokens, await readFile("src/app/styles/tokens.css"), /^\s*(--[\w-]+):/gm);
+  // base.css sets the few properties that depend on the page, such as --docked-bar-height.
+  for (const sheet of ["tokens", "base"]) {
+    collect(defined.tokens, await readFile(`src/app/styles/${sheet}.css`), /^\s*(--[\w-]+):/gm);
+  }
   for (const file of await fs.readdir(path.join(ROOT, "src"), { recursive: true })) {
     if (file.endsWith(".css")) collect(defined.classes, await readFile(`src/${file}`), /\.([a-z][\w-]*)/g);
     if (file.startsWith("components/") && file.endsWith(".tsx")) {

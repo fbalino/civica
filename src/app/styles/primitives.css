@@ -59,6 +59,18 @@
   display: block;
 }
 
+/* The tab stop of a group with more dots says how to reach them. */
+.source-dot[aria-describedby="source-dot-keys"]:focus-visible::after {
+  content: attr(data-source) "\A" attr(data-state) "\A" attr(data-date) "\A" attr(data-vintage) "\A" attr(data-rights) "\A" "Arrow keys: next source";
+}
+
+/* The dot is drawn small; this invisible square is what the pointer meets. */
+.source-dot::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--space-6)) / 2);
+}
+
 /* A legend-scoped dot gets its tooltip attributes once the page's script
    runs; until then, show no empty tooltip. */
 .source-dot:not([data-source]):hover::after,
@@ -447,7 +459,7 @@
 }
 
 .skeleton {
-  background: var(--color-surface-secondary);
+  background: var(--color-border-default);
   border-radius: var(--radius-sm);
   animation: skeleton-pulse 1.8s ease-in-out infinite;
 }
@@ -597,6 +609,14 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface-secondary);
   box-shadow: var(--shadow-hard-md);
+}
+
+.country-search__empty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-14);
 }
 
 .country-search__result {
@@ -754,8 +774,10 @@
 }
 
 /* Inline links preserve an editorial accent as an underline while the text
-   itself uses the readable foreground role on every banner surface. */
-.editorial-banner a:not(.btn) {
+   itself uses the readable foreground role on every banner surface. Small
+   source credits outside prose elements opt in with `.source-note`. */
+.editorial-banner a:not(.btn),
+.source-note a {
   color: var(--color-text-primary);
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
@@ -1480,6 +1502,20 @@ legend.editorial-filter-label {
     background var(--duration-micro) var(--ease-expo-out);
 }
 
+/* Drawn smaller than a fingertip, as is the fact trigger in fact-value.css. An
+   invisible area around the control takes the tap: 32px tall, and 24px wide so
+   it stays clear of the value and the source dot beside it. */
+.editorial-infotip {
+  position: relative;
+}
+
+.editorial-infotip::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(50% - var(--space-5));
+  inset-inline: calc(50% - var(--space-4));
+}
+
 .editorial-infotip:hover,
 .editorial-infotip:focus-visible {
   color: var(--color-text-primary);
@@ -1551,10 +1587,10 @@ legend.editorial-filter-label {
 @keyframes skeleton-pulse {
   0%,
   100% {
-    opacity: 0.4;
+    opacity: 0.9;
   }
   50% {
-    opacity: 0.15;
+    opacity: 0.5;
   }
 }
 

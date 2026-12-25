@@ -70,6 +70,7 @@ export const PRIVACY_DATA_FLOWS: readonly PrivacyDataFlow[] = [
     providers: [],
     sourcePaths: [
       "src/components/ThemeProvider.tsx",
+      "src/lib/theme.ts",
       "src/components/factbook/CivicaAIDrawer.tsx",
     ],
     publicSummary: true,

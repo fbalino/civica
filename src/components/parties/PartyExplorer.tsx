@@ -51,6 +51,8 @@ import {
   type PartyBrowserModel,
 } from "@/lib/parties/browser-model";
 import type { RecordedCoalitionStatus } from "@/lib/legislatures/composition";
+import { TableScroll } from "@/components/editorial/TableScroll";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
 /** Every dot references one shared legend of the page's few sources. */
 const SOURCE_SCOPE = "parties";
@@ -82,7 +84,7 @@ function WithheldChambers({ chambers }: { chambers: PartyBrowserModel["withheldC
   return (
     <details className="parties-withheld">
       <summary>
-        {chambers.length.toLocaleString("en")}{" "}
+        {formatPublicNumber(chambers.length)}{" "}
         {chambers.length === 1 ? "chamber is" : "chambers are"} left out because
         the source&rsquo;s party counts cannot be its current membership
       </summary>
@@ -140,7 +142,7 @@ function AttributeSource({
   source: { id: string; retrievedAt: string; license: string; url: string };
   detail?: string;
 }) {
-  const retrieved = new Date(source.retrievedAt).toLocaleDateString("en-US", {
+  const retrieved = formatPublicDate(source.retrievedAt, {
     month: "short",
     year: "numeric",
     timeZone: "UTC",
@@ -356,7 +358,7 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
         label: "Seats",
         numeric: true,
         sortValue: (p) => p.seatCount,
-        render: (p) => p.seatCount.toLocaleString("en"),
+        render: (p) => formatPublicNumber(p.seatCount),
       },
       {
         id: "share",
@@ -414,10 +416,10 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       <div className="parties-compass-panel">
         <IdeologyCompass parties={compassParties} scaleBySeatShare />
         <p className="ideology-compass-caption">
-          Plotting {plottedCount.toLocaleString("en")} of{" "}
-          {filtered.length.toLocaleString("en")} parties in view with a V-Party
-          position ({facets.partiesWithPosition.toLocaleString("en")} of{" "}
-          {facets.totalParties.toLocaleString("en")} overall, ≈{seatCoveragePct}%
+          Plotting {formatPublicNumber(plottedCount)} of{" "}
+          {formatPublicNumber(filtered.length)} parties in view with a V-Party
+          position ({formatPublicNumber(facets.partiesWithPosition)} of{" "}
+          {formatPublicNumber(facets.totalParties)} overall, ≈{seatCoveragePct}%
           of listed seats). A party seated in two chambers is listed once for
           each. V-Party&rsquo;s last coded year is 2019, and many positions are
           older; each party&rsquo;s year is in its tooltip and in the table.
@@ -500,13 +502,13 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
         <span className="parties-result-count">
           {isPaged ? (
             <>
-              Showing the top {PAGE_SIZE.toLocaleString("en")} by seats of{" "}
-              {filtered.length.toLocaleString("en")} matching parties
+              Showing the top {formatPublicNumber(PAGE_SIZE)} by seats of{" "}
+              {formatPublicNumber(filtered.length)} matching parties
             </>
           ) : (
             <>
-              Showing {filtered.length.toLocaleString("en")} of{" "}
-              {parties.length.toLocaleString("en")} parties
+              Showing {formatPublicNumber(filtered.length)} of{" "}
+              {formatPublicNumber(parties.length)} parties
             </>
           )}
         </span>
@@ -514,8 +516,8 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
 
       <p className="parties-coverage-note">
         A governing party is recorded in{" "}
-        {facets.chambersWithGovernment.toLocaleString("en")} of{" "}
-        {facets.chambers.toLocaleString("en")} chambers. Everywhere else the
+        {formatPublicNumber(facets.chambersWithGovernment)} of{" "}
+        {formatPublicNumber(facets.chambers)} chambers. Everywhere else the
         government role reads &ldquo;Not recorded&rdquo;, which does not mean
         opposition.
       </p>
@@ -524,21 +526,21 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
       {/* Sortable table */}
       {filtered.length > 0 ? (
         <>
-          <div className="editorial-table-scroll">
-            <SourceDotLegend
-              scope={SOURCE_SCOPE}
-              dots={model.sources.map(({ id, retrievedAt }) => ({
-                source: id,
-                retrievedAt,
-              }))}
-            />
+          <SourceDotLegend
+            scope={SOURCE_SCOPE}
+            dots={model.sources.map(({ id, retrievedAt }) => ({
+              source: id,
+              retrievedAt,
+            }))}
+          />
+          <TableScroll>
             <SortableDataTable
               columns={columns}
               rows={tableRows}
               getRowKey={(p) => p.id}
               initialSort={{ columnId: "seats", direction: "desc" }}
             />
-          </div>
+          </TableScroll>
           {isPaged ? (
             <div className="parties-pager">
               <Button
@@ -546,7 +548,7 @@ export function PartyExplorer({ model }: { model: PartyBrowserModel }) {
                 size="sm"
                 onClick={() => setShowAllFilterKey(filterKey)}
               >
-                Show all {filtered.length.toLocaleString("en")} parties
+                Show all {formatPublicNumber(filtered.length)} parties
               </Button>
             </div>
           ) : null}

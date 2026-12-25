@@ -18,6 +18,7 @@ import {
   RIGHTS_MANIFEST_VERSION,
   SOURCE_RIGHTS,
 } from "@/lib/rights/manifest";
+import { publisherLink } from "@/lib/rights/publisher-links";
 
 export const metadata: Metadata = {
   title: "Licensing — Data & Code Reuse Terms",
@@ -77,28 +78,31 @@ export default function LicensingPage() {
               <th>Source</th>
               <th>License or status</th>
               <th>Public export</th>
-              <th>Terms</th>
+              <th>Publisher</th>
             </tr>
           </thead>
           <tbody>
-            {SOURCE_RIGHTS.map((source) => (
-              <tr key={source.sourceId}>
-                <td>{source.sourceId}</td>
-                <td>
-                  {source.licenseId} · {source.reviewStatus}
-                </td>
-                <td>{source.publicExport}</td>
-                <td>
-                  <a
-                    href={source.termsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Publisher terms
-                  </a>
-                </td>
-              </tr>
-            ))}
+            {SOURCE_RIGHTS.map((source) => {
+              const publisher = publisherLink(source);
+              return (
+                <tr key={source.sourceId}>
+                  <td>{source.sourceId}</td>
+                  <td>
+                    {source.licenseId} · {source.reviewStatus}
+                  </td>
+                  <td>{source.publicExport}</td>
+                  <td>
+                    <a
+                      href={publisher.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {publisher.label}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </DataTable>
 

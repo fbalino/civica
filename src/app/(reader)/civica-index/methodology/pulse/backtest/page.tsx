@@ -185,7 +185,7 @@ function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
   }
 
   return (
-    <Reveal as="section" className="editorial-section" id={caseRow.id} amount={0.1}>
+    <Reveal as="section" className="editorial-section" id={caseRow.id}>
       <header
         style={{
           display: "flex",
@@ -444,7 +444,7 @@ export default async function BacktestReportPage() {
         accuracy, expert consensus, or readiness to graduate from Beta.
       </Banner>
 
-      <Reveal as="section" className="editorial-section" id="summary" amount={0.3}>
+      <Reveal as="section" className="editorial-section" id="summary">
         <h2>Archived diagnostic summary</h2>
         <table>
           <thead>
@@ -486,7 +486,7 @@ export default async function BacktestReportPage() {
         </table>
       </Reveal>
 
-      <Reveal as="section" className="editorial-section" id="verdict-thresholds" amount={0.3}>
+      <Reveal as="section" className="editorial-section" id="verdict-thresholds">
         <h2>Verdict thresholds</h2>
         <p>
           For each expected (dimension, direction) row, the case passes
@@ -511,7 +511,7 @@ export default async function BacktestReportPage() {
         <CaseSection key={c.id} caseRow={c} />
       ))}
 
-      <Reveal as="section" className="editorial-section" id="cite" amount={0.15}>
+      <Reveal as="section" className="editorial-section" id="cite">
         <h2>Cite this page</h2>
         <CiteAccordion
           subject="Civica Atlas Methodology — Pulse backtest report (Beta)"

@@ -23,11 +23,17 @@ export function formatPublicNumber(
   );
 }
 
+const DATE_WITHOUT_ZONE =
+  /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?$/;
+
+/**
+ * The database returns `timestamp` columns as UTC text with no zone. JavaScript
+ * would read that as the reader's local time, so a missing zone means UTC here.
+ */
 function publicDate(value: Date | string): Date {
   if (value instanceof Date) return value;
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? new Date(`${value}T00:00:00.000Z`)
-    : new Date(value);
+  const parts = DATE_WITHOUT_ZONE.exec(value);
+  return new Date(parts ? `${parts[1]}T${parts[2] ?? "00:00"}Z` : value);
 }
 
 const DAY = { year: "numeric", month: "short", day: "numeric" } as const;

@@ -904,7 +904,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "reconciliation.live-layer-totals",
       "src/app/(reader)/country/methodology/reconciliation/page.tsx",
       "/country/methodology/reconciliation",
-      "${stats.totalFacts.toLocaleString()} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources",
+      "${formatPublicNumber(stats.totalFacts)} rows across ${stats.distinctFactKeys} fact-keys and ${stats.activeSources} active sources",
       "getSiteStats live database counters with count-free outage fallback",
     ),
     runtimeClaim(
@@ -974,7 +974,7 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "atlas-case-studies.recipe-input-rows",
       "src/app/(reader)/methodology/case-studies/page.tsx",
       "/methodology/case-studies",
-      "{recipe.inputRowCount.toLocaleString()} input rows frozen in release {report.release.id}",
+      "{formatPublicNumber(recipe.inputRowCount)} input rows frozen in release {report.release.id}",
       "checked case-studies.v1.json generated from the frozen Atlas release",
       "atlas-2026-07-11",
     ),
@@ -991,6 +991,13 @@ export const PUBLIC_NUMERIC_CLAIMS: readonly PublicNumericClaimRegistration[] =
       "/rankings/RankingsMatrix.tsx",
       "${rows.length} jurisdictions · click a column header to re-sort",
       "RankingsMatrix receives the current getRankingsMatrix result rows",
+    ),
+    runtimeClaim(
+      "parties.recorded-government-coverage",
+      "src/components/parties/PartyExplorer.tsx",
+      "component:parties/PartyExplorer",
+      "A governing party is recorded in {formatPublicNumber(facets.chambersWithGovernment)} of {formatPublicNumber(facets.chambers)} chambers",
+      "partyBrowserFacets over the listed rows; rendered only with the party browser",
     ),
     runtimeClaim(
       "parties.chamber-and-country-coverage",

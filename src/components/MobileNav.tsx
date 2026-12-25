@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -45,6 +46,17 @@ function useIsActive(pathname: string) {
   };
 }
 
+/** Move focus to a page section without scrolling or leaving it focusable. */
+function focusSection(section: HTMLElement) {
+  if (!section.hasAttribute("tabindex")) {
+    section.setAttribute("tabindex", "-1");
+    section.addEventListener("blur", () => section.removeAttribute("tabindex"), {
+      once: true,
+    });
+  }
+  section.focus({ preventScroll: true });
+}
+
 export function MobileNav({
   searchSlot,
   logoSlot,
@@ -57,6 +69,31 @@ export function MobileNav({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  /** Where focus goes when the menu closes; the trigger unless a link says
+   * otherwise. */
+  const focusAfterClose = useRef<HTMLElement | null>(null);
+
+  // A link to another page closes the menu when that page arrives; a link
+  // within the current page changes no pathname, so close on the click.
+  const closeForSamePageLink = (event: MouseEvent<HTMLElement>) => {
+    const link = (event.target as Element).closest("a");
+    if (
+      !link ||
+      link.target ||
+      link.origin !== window.location.origin ||
+      link.pathname !== window.location.pathname ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    focusAfterClose.current = link.hash
+      ? document.getElementById(decodeURIComponent(link.hash.slice(1)))
+      : null;
+    setOpen(false);
+  };
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setOpen(false));
@@ -98,7 +135,10 @@ export function MobileNav({
       window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
-      triggerRef.current?.focus();
+      const target = focusAfterClose.current;
+      focusAfterClose.current = null;
+      if (target) focusSection(target);
+      else triggerRef.current?.focus();
     };
   }, [open]);
 
@@ -126,6 +166,7 @@ export function MobileNav({
             dialogRef={dialogRef}
             closeRef={closeRef}
             onClose={() => setOpen(false)}
+            onLinkClick={closeForSamePageLink}
             pathname={pathname}
             searchSlot={searchSlot}
             logoSlot={logoSlot}
@@ -140,6 +181,7 @@ function MenuOverlay({
   dialogRef,
   closeRef,
   onClose,
+  onLinkClick,
   pathname,
   searchSlot,
   logoSlot,
@@ -147,6 +189,7 @@ function MenuOverlay({
   dialogRef: RefObject<HTMLDivElement | null>;
   closeRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
+  onLinkClick: (event: MouseEvent<HTMLElement>) => void;
   pathname: string;
   searchSlot?: ReactNode;
   logoSlot?: ReactNode;
@@ -162,6 +205,7 @@ function MenuOverlay({
       role="dialog"
       aria-modal="true"
       aria-label="Main menu"
+      onClick={onLinkClick}
     >
       <div className="mobile-menu__art" aria-hidden="true">
         <ThemedDecorativeImage
@@ -172,7 +216,7 @@ function MenuOverlay({
       </div>
       <div className="mobile-menu__wash" aria-hidden="true" />
 
-      <header className="mobile-menu__header">
+      <div className="mobile-menu__header">
         <IntentLink className="mobile-menu__brand" href="/">
           {logoSlot}
           <span>Civica Atlas</span>
@@ -199,7 +243,7 @@ function MenuOverlay({
             </svg>
           </button>
         </div>
-      </header>
+      </div>
 
       <div className="mobile-menu__canvas">
         <section className="mobile-menu__explore" aria-labelledby="menu-explore-title">
@@ -259,7 +303,7 @@ function MenuOverlay({
         </aside>
       </div>
 
-      <footer className="mobile-menu__footer">
+      <div className="mobile-menu__footer">
         <a
           className="mobile-menu__status"
           href="https://statuspage.incident.io/civica-atlas"
@@ -274,7 +318,7 @@ function MenuOverlay({
           ))}
         </nav>
         <span className="mobile-menu__edition">Civica Atlas · 2026 edition</span>
-      </footer>
+      </div>
     </div>
   );
 }

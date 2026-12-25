@@ -284,6 +284,7 @@
   --color-border-hover: var(--palette-ivory-85);
   --color-border-strong: var(--color-text-primary);
 
+  --color-on-accent: var(--palette-white);
   --color-accent: var(--palette-terracotta-56);
   --color-selection: color-mix(in oklab, var(--color-accent) 16%, transparent);
   --logo-fg: var(--color-text-primary);
@@ -318,8 +319,6 @@
   --color-branch-executive: var(--palette-terracotta-56);
   --color-branch-legislative: var(--palette-azure-50);
   --color-branch-judicial: var(--palette-sage-53);
-  --color-branch-executive-bg: color-mix(in oklab, var(--color-branch-executive) 12%, transparent);
-  --color-branch-legislative-bg: color-mix(in oklab, var(--color-branch-legislative) 12%, transparent);
   /* Organization types */
   --cat-security: var(--palette-terracotta-56);
   --cat-regional: var(--palette-azure-50);
@@ -399,11 +398,9 @@
 }
 
 /* @theme-independent
-   These keep one value because of what they sit on: a data fill, an accent
-   button, a photo or near-black lightbox, or a dot whose colour is its
-   meaning. */
+   These keep one value because of what they sit on (a photo or near-black
+   lightbox) or because the colour is the meaning (a source dot). */
 :root {
-  --color-on-accent: var(--palette-white);
   --color-on-media: var(--palette-ivory-99);
   /* For lightening or darkening another colour inside color-mix(). */
   --color-tint: var(--palette-white);
@@ -447,6 +444,8 @@
   --color-border-subtle: var(--palette-umber-34);
   --color-border-hover: var(--palette-umber-61);
 
+  /* Dark-mode accents and category fills are light, so text on them is dark. */
+  --color-on-accent: var(--color-surface-primary);
   --color-accent: var(--palette-terracotta-69);
   --color-selection: var(--palette-terracotta-34);
 
@@ -474,8 +473,6 @@
   --color-branch-executive: var(--palette-terracotta-69);
   --color-branch-legislative: var(--palette-azure-70);
   --color-branch-judicial: var(--palette-green-68);
-  --color-branch-executive-bg: color-mix(in oklab, var(--color-branch-executive) 15%, transparent);
-  --color-branch-legislative-bg: color-mix(in oklab, var(--color-branch-legislative) 15%, transparent);
   --cat-security: var(--palette-terracotta-69);
   --cat-regional: var(--palette-azure-70);
   --cat-trade: var(--palette-green-68);

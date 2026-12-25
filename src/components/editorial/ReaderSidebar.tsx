@@ -45,7 +45,8 @@ export function ReaderSidebar({
           ariaLabel={searchAriaLabel}
         />
       ) : null}
-      <h3 className="reader-sidebar-title">On this page</h3>
+      {/* Not a heading: the sidebar comes before the page's own <h1>. */}
+      <p className="reader-sidebar-title">On this page</p>
       <ol className="reader-sidebar-list">
         {items.map((item, idx) => {
           const isActive = item.id === active;

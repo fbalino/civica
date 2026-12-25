@@ -15,6 +15,7 @@ import { dimensionColorVar } from "@/lib/ci/dimension-colors";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { TableScroll } from "@/components/editorial/TableScroll";
 import "@/app/styles/routes/index-methodology.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
@@ -214,8 +215,8 @@ export default async function MethodologyPage() {
           ))}
         </div>
 
-        <div className="editorial-table-scroll" id="dimension-weights-table">
-          <table>
+        <TableScroll>
+          <table id="dimension-weights-table">
           <thead>
             <tr>
               <th>Dimension</th>
@@ -235,7 +236,7 @@ export default async function MethodologyPage() {
             ))}
           </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         <ResearchVisualizationDisclosure
           title="Historical Civica Index dimension weights"

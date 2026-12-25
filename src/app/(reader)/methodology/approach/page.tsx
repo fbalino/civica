@@ -115,7 +115,7 @@ export default async function ApproachPage() {
             content/data-approach.md. Wrapped in `.editorial-section`
             so descendant <h2>/<p>/<ul>/etc. inherit the editorial
             typography from src/app/styles/shells.css automatically. */}
-        <Reveal as="section" className="editorial-section" amount={0.15}>
+        <Reveal as="section" className="editorial-section">
           <MarkdownContent
             file="content/data-approach.md"
             stats={stats as unknown as Record<string, unknown> | null}
@@ -129,7 +129,6 @@ export default async function ApproachPage() {
           id="cite"
           className="editorial-section"
           aria-labelledby="cite-heading"
-          amount={0.15}
         >
           <h2 id="cite-heading">Cite this page</h2>
           <CiteAccordion

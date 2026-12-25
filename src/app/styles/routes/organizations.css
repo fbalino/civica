@@ -81,11 +81,6 @@
 
   .org-mini-map path.member:hover { opacity: 1 !important; }
 
-  .org-mini-map a:focus-visible path {
-    stroke: var(--color-accent);
-    stroke-width: 2;
-  }
-
   /* Grouped memberships */
   .intl-mem-list { display: grid; gap: 22px; margin-top: var(--space-4); }
 
@@ -433,19 +428,10 @@
     .org-region-grid { grid-template-columns: 1fr 1fr; }
   }
 
-  #organizations--summary {
-    scroll-margin-top: calc(56px + var(--space-5));
-  }
-
   /*
    Organization groups and rows, also used by the Organizations block on
      /country/[slug]/civica-data.
    */
-
-  /* Clears the sticky header when the section navigation jumps here. */
-  #organizations--list {
-    scroll-margin-top: calc(56px + var(--space-5));
-  }
 
   /* ---------------------------------------------------------------------------
    * Summary stat band

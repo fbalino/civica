@@ -204,7 +204,6 @@ export default function MethodologyHubPage() {
             id={section.id}
             className="editorial-section"
             aria-labelledby={`${section.id}-heading`}
-            amount={0.15}
           >
             <h2 id={`${section.id}-heading`}>{section.heading}</h2>
             <p>{section.intro}</p>
@@ -282,7 +281,7 @@ export default function MethodologyHubPage() {
             content-templating audit v1.0 §3.2. The markdown's per-
             section anchors ({#beta-meaning}, {#not-yet-published}) are
             mirrored in SIDEBAR_ITEMS so the left rail keeps working. */}
-        <Reveal as="section" className="editorial-section" amount={0.15}>
+        <Reveal as="section" className="editorial-section">
           <MarkdownContent
             file="content/methodology-overview.md"
             stats={null}
@@ -293,7 +292,7 @@ export default function MethodologyHubPage() {
         {/* Get in touch prose — markdown source of truth. The TSX
             shell keeps the per-section <section> wrapper for layout
             consistency with the rest of the methodology hub. */}
-        <Reveal as="section" className="editorial-section" amount={0.15}>
+        <Reveal as="section" className="editorial-section">
           <MarkdownContent
             file="content/methodology-overview.md"
             stats={null}
@@ -306,7 +305,6 @@ export default function MethodologyHubPage() {
           id="cite"
           className="editorial-section"
           aria-labelledby="cite-heading"
-          amount={0.15}
         >
           <h2 id="cite-heading">Cite this page</h2>
           <CiteAccordion

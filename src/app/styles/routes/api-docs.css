@@ -9,7 +9,6 @@
    * ─────────────────────────────────────────────────────────────── */
   .api-endpoint {
     margin-bottom: var(--space-8);
-    scroll-margin-top: calc(var(--header-height) + var(--space-5));
   }
 
   .api-endpoint-head {

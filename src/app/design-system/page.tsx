@@ -8,6 +8,7 @@ import { StatusDot } from "@/components/editorial/StatusDot";
 import { Tooltip, InfoTip } from "@/components/editorial/Tooltip";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
+import { TableScroll } from "@/components/editorial/TableScroll";
 import { ValueOriginNote } from "@/components/provenance/ValueOriginNote";
 import { shapeFreedomHouseScoreRow } from "@/lib/ci/publisher-scores";
 import { DataValueState } from "@/components/DataValueState";
@@ -897,6 +898,10 @@ export default function DesignSystemPage() {
                   />
                 </span>
               </div>
+              <p className="ds-component-note">
+                Each table, section, or aside is one tab stop. Arrow keys, Home,
+                and End move between its dots.
+              </p>
             </div>
 
             <div className="ds-comp">
@@ -925,6 +930,34 @@ export default function DesignSystemPage() {
                   </div>
                 ))}
               </dl>
+            </div>
+
+            <div className="ds-comp">
+              <h4>Wide table — TableScroll (real)</h4>
+              <p className="ds-component-note">
+                A table wider than its column takes focus and scrolls with the
+                arrow keys. A table that fits adds no tab stop.
+              </p>
+              <TableScroll>
+                <table className="editorial-data-table">
+                  <thead>
+                    <tr>
+                      <th>Token</th>
+                      <th>Role</th>
+                      <th>Where it applies</th>
+                      <th>Defined in</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>--header-height</td>
+                      <td>Sticky header clearance</td>
+                      <td>Anchors and keyboard focus on every page</td>
+                      <td>globals.css</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </TableScroll>
             </div>
 
             <div className="ds-comp ds-comp--wide" id="value-origin-note">

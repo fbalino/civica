@@ -4,7 +4,7 @@ import Link from "next/link";
 export function ConstitutionFooter() {
   return (
     <footer className="constitution-page-footer">
-      <span>
+      <span className="source-note">
         Constitutional text from the{" "}
         <a
           href="https://www.constituteproject.org/"

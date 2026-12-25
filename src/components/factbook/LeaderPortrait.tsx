@@ -91,6 +91,7 @@ export function LeaderPortrait({
   return (
     <Tooltip
       content={tip}
+      triggerRole="img"
       ariaLabel={`Portrait of ${personName}${office ? `, ${office}` : ""}`}
     >
       {frame}

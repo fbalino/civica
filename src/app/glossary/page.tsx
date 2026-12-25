@@ -80,7 +80,7 @@ export default function GlossaryPage() {
       <GlossaryNav activeLetters={activeLetters} />
 
       <div className="glossary-page">
-        <Stagger className="glossary-body" amount={0.05}>
+        <Stagger className="glossary-body">
           {groups.map((group) => (
             <StaggerItem
               as="section"
@@ -89,7 +89,7 @@ export default function GlossaryPage() {
               className="glossary-lettergroup"
             >
               <div className="glossary-letterhead">
-                <span className="glossary-letterhead-big">{group.letter}</span>
+                <h2 className="glossary-letterhead-big">{group.letter}</h2>
                 <span className="glossary-letterhead-count">
                   {group.terms.length}{" "}
                   {group.terms.length === 1 ? "term" : "terms"}

@@ -55,7 +55,7 @@ const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string
   },
   {
     script: "test:e2e:a11y",
-    runs: "playwright test e2e/qa-012-accessibility.spec.ts e2e/qa-012-keyboard.spec.ts e2e/exp-033-atlas-accessibility.spec.ts e2e/exp-034-forms-keyboard.spec.ts",
+    runs: "playwright test e2e/shell-accessibility.spec.ts e2e/qa-012-accessibility.spec.ts e2e/qa-012-keyboard.spec.ts e2e/exp-033-atlas-accessibility.spec.ts e2e/exp-034-forms-keyboard.spec.ts",
   },
   {
     script: "test:e2e:performance",

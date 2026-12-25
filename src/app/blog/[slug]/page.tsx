@@ -21,6 +21,7 @@ import { withOg } from "@/lib/og";
 import { JsonLd } from "@/lib/seo/json-ld";
 import { buildArticle } from "@/lib/seo/jsonld";
 import { formatPublicDate } from "@/lib/i18n/presentation";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 import "@/app/styles/routes/record.css";
 import "@/app/styles/routes/record-article.css";
 
@@ -390,7 +391,7 @@ export default async function BlogPostPage({
           <div className="post-hero-cap">
             <span>{cover.caption ?? "Illustration · Civica Desk"}</span>
             <span>
-              {post.content.split(/\s+/).length.toLocaleString()} words &middot;{" "}
+              {formatPublicNumber(post.content.split(/\s+/).length)} words &middot;{" "}
               {post.tags.join(" · ")}
             </span>
           </div>

@@ -77,7 +77,6 @@ export function CountrySearchCombobox({
 }: CountrySearchComboboxProps) {
   const router = useRouter();
   const resultsId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -103,23 +102,17 @@ export function CountrySearchCombobox({
   // The shared directory can arrive (or the list shrink) after a key press;
   // always read the selection through the clamp so Enter acts on a real row.
   const activeIdx = clampSelectedIndex(selectedIdx, filtered.length);
+  const listOpen = open && filtered.length > 0;
+  // An empty `countries` means the directory is still loading, not "no match".
+  const noMatches =
+    open && query.trim() !== "" && countries.length > 0 && filtered.length === 0;
+  const optionId = (index: number) => `${resultsId}-${index}`;
 
   useEffect(() => {
     if (!autoFocus) return;
     inputRef.current?.focus();
     loadDirectory();
   }, [autoFocus, loadDirectory]);
-
-  useEffect(() => {
-    function handleClick(event: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
 
   useEffect(() => {
     if (!enableShortcut) return;
@@ -161,22 +154,26 @@ export function CountrySearchCombobox({
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      setOpen(true);
       setSelectedIdx((idx) => nextSelectedIndex(idx, 1, filtered.length));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      setOpen(true);
       setSelectedIdx((idx) => nextSelectedIndex(idx, -1, filtered.length));
-    } else if (event.key === "Enter" && filtered[activeIdx]) {
+    } else if (event.key === "Enter" && listOpen) {
       event.preventDefault();
       selectCountry(filtered[activeIdx]);
-    } else if (event.key === "Escape") {
+    } else if (event.key === "Escape" && (listOpen || noMatches)) {
+      // The first Escape closes only this list: it keeps the typed text and
+      // does not reach a surrounding dialog such as the full-screen menu.
+      event.preventDefault();
+      event.stopPropagation();
       setOpen(false);
-      inputRef.current?.blur();
     }
   }
 
   return (
     <div
-      ref={rootRef}
       className={[
         "country-search",
         compact ? "country-search--compact" : "",
@@ -184,6 +181,9 @@ export function CountrySearchCombobox({
       ]
         .filter(Boolean)
         .join(" ")}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
     >
       <div
         className="country-search__field"
@@ -210,8 +210,9 @@ export function CountrySearchCombobox({
           }}
           onKeyDown={handleKeyDown}
           role="combobox"
-          aria-expanded={open && filtered.length > 0}
-          aria-controls={resultsId}
+          aria-expanded={listOpen}
+          aria-controls={listOpen ? resultsId : undefined}
+          aria-activedescendant={listOpen ? optionId(activeIdx) : undefined}
           aria-autocomplete="list"
           aria-label={ariaLabel}
           autoComplete="off"
@@ -227,7 +228,19 @@ export function CountrySearchCombobox({
         ) : null}
       </div>
 
-      {open && filtered.length > 0 ? (
+      {/* Mounted with the open field so the message is a change inside an
+          existing live region, which screen readers announce. */}
+      {open ? (
+        <div role="status">
+          {noMatches ? (
+            <p className="country-search__results country-search__empty">
+              No country matches
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {listOpen ? (
         <div
           id={resultsId}
           className="country-search__results"
@@ -237,13 +250,20 @@ export function CountrySearchCombobox({
           {filtered.map((country, index) => (
             <button
               key={country.slug}
+              id={optionId(index)}
               type="button"
               role="option"
+              // Focus stays in the input; the active option is announced
+              // through aria-activedescendant.
+              tabIndex={-1}
               aria-selected={index === activeIdx}
               className={`country-search__result${
                 index === activeIdx ? " is-selected" : ""
               }`}
               onMouseEnter={() => setSelectedIdx(index)}
+              // Keep focus in the input, or the blur would close the list
+              // before the click lands.
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => selectCountry(country)}
             >
               <span className="country-search__flag" aria-hidden="true">

@@ -85,7 +85,7 @@ export default async function ElectoralSystemsPage() {
       <div className="editorial-page editorial-page--full">
         <Breadcrumbs items={[{ label: "Elections", href: "/elections" }, { label: "Electoral systems" }]} />
 
-        <Reveal as="p" amount={0.4} className="elsys-intro">
+        <Reveal as="p" className="elsys-intro">
           An electoral system is the set of rules that converts the votes people
           cast into the seats parties and candidates hold. The choice of rule is
           studied alongside party systems, district design, thresholds,
@@ -102,7 +102,7 @@ export default async function ElectoralSystemsPage() {
           dataError={dataError}
         />
 
-        <Reveal as="section" amount={0.2} className="elsys-sources">
+        <Reveal as="section" className="elsys-sources source-note">
           <p>
             <strong>Classifications:</strong> Inter-Parliamentary Union,{" "}
             <a

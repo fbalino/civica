@@ -29,6 +29,7 @@ import {
   publicDisputesSearch,
   type PublicDisputesPageQuery,
 } from "./query";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 
 const KIND_LABELS: Record<string, string> = {
   material_error: "Material error",
@@ -93,9 +94,7 @@ type OpenMenu =
 
 function formatDate(iso: string | null): string {
   if (!iso) return "—";
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleDateString("en-US", {
+  return formatPublicDate(iso, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -103,14 +102,13 @@ function formatDate(iso: string | null): string {
 }
 
 function formatDateTime(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString("en-US", {
+  return formatPublicDate(iso, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZoneName: "short",
   });
 }
 
@@ -123,7 +121,7 @@ function formatFactValue(
 ): string {
   if (!fact) return "—";
   if (fact.factValueNumeric !== null) {
-    const formatted = fact.factValueNumeric.toLocaleString(undefined, {
+    const formatted = formatPublicNumber(fact.factValueNumeric, {
       maximumFractionDigits: 4,
     });
     return fact.factUnit ? `${formatted} ${fact.factUnit}` : formatted;
@@ -485,7 +483,6 @@ function DisputeGroupCard({
     <article
       className="editorial-card disputes-group"
       id={`dispute-${lead.id}`}
-      style={{ scrollMarginTop: "var(--space-7)" }}
     >
       <header className="editorial-card-head">
         <div className="editorial-card-head-left">

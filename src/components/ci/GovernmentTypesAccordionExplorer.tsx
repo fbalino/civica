@@ -560,7 +560,7 @@ export function GovernmentTypesAccordionExplorer({
 
       {families.length > 0 ? (
         <>
-          <Reveal as="section" className="callout-strip" amount={0.3}>
+          <Reveal as="section" className="callout-strip">
             <Callout
               label="Highest avg. CI"
               value={highestAvg ? highestAvg.avgScore.toFixed(1) : "—"}
@@ -595,7 +595,7 @@ export function GovernmentTypesAccordionExplorer({
             />
           </Reveal>
 
-          <Reveal as="section" amount={0.15}>
+          <Reveal as="section">
             <div className="section-eyebrow">
               The full distribution · every country placed by CI
             </div>
@@ -637,7 +637,7 @@ export function GovernmentTypesAccordionExplorer({
             </div>
           </Reveal>
 
-          <Reveal as="section" amount={0.1}>
+          <Reveal as="section">
             <div className="section-eyebrow">
               By the numbers · families first, subtypes on demand
             </div>
@@ -736,7 +736,7 @@ export function GovernmentTypesAccordionExplorer({
             </div>
           </Reveal>
 
-          <Reveal as="section" className="detail-grid" amount={0.2}>
+          <Reveal as="section" className="detail-grid">
             <div className="panel">
               <div className="section-eyebrow no-margin">What the data says</div>
               <h3>

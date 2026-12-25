@@ -51,6 +51,39 @@ test("dates read the same in every timezone", () => {
   assert.equal(formatPublicDate("not a date", "short"), "Date unavailable");
 });
 
+test("a database timestamp without a zone is UTC in every reader's time zone", () => {
+  const readerZone = process.env.TZ;
+  const options = {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZoneName: "short",
+  } as const;
+  try {
+    for (const zone of ["UTC", "America/Montevideo", "Asia/Tokyo"]) {
+      process.env.TZ = zone;
+      for (const value of [
+        "2026-05-03 23:44:47.173706",
+        "2026-05-03T23:44:47",
+        "2026-05-03T23:44:47.173Z",
+        "2026-05-03T20:44:47-03:00",
+      ]) {
+        assert.equal(
+          formatPublicDate(value, options),
+          "May 3, 23:44 UTC",
+          `${value} read in ${zone}`,
+        );
+      }
+    }
+  } finally {
+    if (readerZone === undefined) delete process.env.TZ;
+    else process.env.TZ = readerZone;
+  }
+  assert.equal(formatPublicDate("not a date", options), "Date unavailable");
+});
+
 test("English collation is deterministic across accents, punctuation, and numbers", () => {
   const values = ["Åland", "Albania", "Country 10", "Country 2", "Écuador"];
   assert.deepEqual(values.toSorted(comparePublicLabels), [

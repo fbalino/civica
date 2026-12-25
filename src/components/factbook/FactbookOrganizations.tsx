@@ -285,7 +285,7 @@ export function FactbookOrganizations({
         })}
       </div>
 
-      <div className="org-section-source">
+      <div className="org-section-source source-note">
         <SourceDot
           source="civica_organization_roster_v1"
           retrievedAt={

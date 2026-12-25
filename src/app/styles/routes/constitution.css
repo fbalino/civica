@@ -36,12 +36,12 @@
     line-height: var(--leading-normal);
   }
 
-  .constitution-page-footer a {
+  .constitution-page-footer > a {
     color: var(--color-accent);
     text-decoration: none;
   }
 
-  .constitution-page-footer a:hover {
+  .constitution-page-footer > a:hover {
     text-decoration: underline;
   }
 
@@ -459,7 +459,7 @@
      <section id="sec-…"> elements (only parts carry a class), so they are
      matched structurally; :where() keeps the single-class specificity. */
   .constitution-reader-body > :where(section) {
-    scroll-margin-top: 88px;
+    scroll-margin-top: var(--space-5);
   }
 
   .constitution-reader-body > :where(section):focus {

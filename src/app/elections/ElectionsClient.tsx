@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { Button } from "@/components/editorial/Button";
+import { Chip } from "@/components/editorial/Pill";
 import {
   CountrySearchCombobox,
   type CountrySearchOption,
@@ -199,7 +200,6 @@ export default function ElectionsClient({
         {/* Stats — matching Index page pattern. */}
         <Reveal
           as="div"
-          amount={0.4}
           className="index-stats-row elections-stats"
         >
           {[
@@ -233,7 +233,6 @@ export default function ElectionsClient({
         {/* Explainer link — how electoral systems turn votes into seats */}
         <Reveal
           as="a"
-          amount={0.4}
           href="/elections/systems"
           className="elections-explainer-link"
         >
@@ -252,7 +251,7 @@ export default function ElectionsClient({
           </span>
         </Reveal>
 
-        <Reveal as="aside" amount={0.3} className="editorial-banner editorial-banner--info">
+        <Reveal as="aside" className="editorial-banner editorial-banner--info">
           <strong>Date semantics:</strong> election dates are Gregorian calendar
           dates without a time of day or source time zone. UTC is used only to
           prevent browser date shifts; it does not mean the event occurs at
@@ -264,7 +263,6 @@ export default function ElectionsClient({
 
         <Reveal
           as="div"
-          amount={0.3}
           className="elections-exports"
         >
           <Button
@@ -290,7 +288,6 @@ export default function ElectionsClient({
         {/* Filters */}
         <Reveal
           as="div"
-          amount={0.4}
           role="group"
           aria-labelledby="election-filter-label"
           className="elections-filters"
@@ -346,7 +343,7 @@ export default function ElectionsClient({
         </p>
 
         {countryFilter && selectedCoverage && (
-          <Reveal as="aside" amount={0.2} className="editorial-banner">
+          <Reveal as="aside" className="editorial-banner">
             <strong>{countryFilter.name} coverage:</strong>{" "}
             {selectedCoverage.historicalRecords > 0
               ? `${selectedCoverage.historicalRecords} past ${selectedCoverage.historicalRecords === 1 ? "election" : "elections"} on record`
@@ -373,7 +370,7 @@ export default function ElectionsClient({
         )}
 
         {filteredDatePassed.length > 0 && (
-          <Reveal as="section" amount={0.15} className="elections-section">
+          <Reveal as="section" className="elections-section">
             <div className="index-continent-header">
               <h2 className="index-continent-title">{DATE_PASSED_LABEL}</h2>
               <div className="index-continent-meta">
@@ -405,7 +402,6 @@ export default function ElectionsClient({
         {filteredUpcoming.length > 0 && (
           <Reveal
             as="section"
-            amount={0.15}
             className="elections-section"
           >
             <div className="index-continent-header">
@@ -443,7 +439,6 @@ export default function ElectionsClient({
         {filteredUpcoming.length === 0 && (
           <Reveal
             as="section"
-            amount={0.15}
             className="elections-section"
           >
             <div className="index-continent-header">
@@ -463,7 +458,7 @@ export default function ElectionsClient({
 
         {/* Audited historical timeline. Result rows are an optional enhancement;
             absence is rendered as a research-coverage state, not a blank card. */}
-        <Reveal as="section" amount={0.1}>
+        <Reveal as="section">
           <div className="index-continent-header">
             <h2 className="index-continent-title">Historical Timeline</h2>
             <div className="index-continent-meta">
@@ -512,7 +507,7 @@ export default function ElectionsClient({
         </Reveal>
 
         {/* Audited corpus scope and source-rights posture. */}
-        <Reveal as="section" amount={0.2} className="elsys-sources">
+        <Reveal as="section" className="elsys-sources source-note">
           <p>
             <strong>Qualification:</strong> the {coverage.baselineRows}-row
             baseline was audited as of {formatDate(coverage.asOf)}. It
@@ -578,7 +573,7 @@ function DatedElectionCard({
   hasPassed?: boolean;
 }) {
   return (
-    <article className="index-country-card">
+    <article className="index-country-card" data-source-dot-group>
       <div className="index-card-top">
         <CountryFlag iso2={country.iso2} size={28} decorative />
         <div className="index-card-name-block">
@@ -650,15 +645,15 @@ function TimelineCard({
 
   return (
     <div className={`elections-event elections-event--${branch}`}>
-      <div className="cv-card">
+      <div className="cv-card" data-source-dot-group>
         <div className="elections-event__header">
           <div className="elections-event__country">
             <CountryFlag iso2={country.iso2} size={24} decorative />
             <span className="elections-event__name">{country.name}</span>
           </div>
-          <span className="gov-badge elections-event__type">
+          <Chip variant={branch === "legislative" ? "blue" : "accent"}>
             {election.type}
-          </span>
+          </Chip>
         </div>
 
         <button

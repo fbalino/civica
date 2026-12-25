@@ -132,7 +132,7 @@ export function FactbookRightRail({
       className="factbook-rail"
     >
       <div>
-        <h4
+        <h3
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
@@ -144,7 +144,7 @@ export function FactbookRightRail({
           }}
         >
           In this section
-        </h4>
+        </h3>
         {subs.length > 0 ? (
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {subs.map((s) => {
@@ -192,7 +192,7 @@ export function FactbookRightRail({
       </div>
 
       <div>
-        <h4
+        <h3
           style={{
             fontFamily: "var(--font-body)",
             fontSize: "var(--text-12)",
@@ -204,7 +204,7 @@ export function FactbookRightRail({
           }}
         >
           Sources on this page
-        </h4>
+        </h3>
         <div
           style={{
             background: "var(--color-surface-secondary)",

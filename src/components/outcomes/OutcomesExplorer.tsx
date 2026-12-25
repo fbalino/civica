@@ -23,6 +23,7 @@ import type {
   MetricDef,
 } from "@/components/outcomes/MetricStripPlot";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
+import { formatPublicNumber } from "@/lib/i18n/presentation";
 
 // ─── Prop types ───────────────────────────────────────────────────────────────
 
@@ -334,8 +335,8 @@ interface DetailPanelProps {
 function DetailPanel({ detail, onClose, isDesktop }: DetailPanelProps) {
   const formattedValue =
     Math.abs(detail.value) >= 1000
-      ? detail.value.toLocaleString(undefined, { maximumFractionDigits: 1 })
-      : detail.value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      ? formatPublicNumber(detail.value, { maximumFractionDigits: 1 })
+      : formatPublicNumber(detail.value, { maximumFractionDigits: 2 });
 
   // Dialog a11y — mirrors MapExplorerModal / FactbookLightbox: Escape to close,
   // move focus into the panel on open, restore focus to the previously-focused

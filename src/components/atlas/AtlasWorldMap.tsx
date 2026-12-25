@@ -548,6 +548,7 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
               return (
                 <path
                   key={i}
+                  className="world-map__country"
                   d={p.d}
                   fill={baseFill}
                   stroke="var(--color-text-primary)"
@@ -573,9 +574,6 @@ export const AtlasWorldMap = forwardRef<AtlasWorldMapHandle, AtlasWorldMapProps>
                         ? 1
                         : 0.25
                       : 0.55,
-                    transition: reduceMotion
-                      ? "none"
-                      : "stroke-width 120ms, filter 120ms, opacity 200ms",
                   }}
                   onMouseEnter={(e) => {
                     if (p.country && canHover) {

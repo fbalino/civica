@@ -20,6 +20,18 @@
     vertical-align: middle;
   }
 
+  /* The same tap area as `.editorial-infotip`. */
+  .fact-value-trigger {
+    position: relative;
+  }
+
+  .fact-value-trigger::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(50% - var(--space-5));
+    inset-inline: calc(50% - var(--space-4));
+  }
+
   .fact-value-trigger:hover,
   .fact-value-trigger[aria-expanded="true"] {
     background: color-mix(in oklab, var(--color-accent) 7%, transparent);
@@ -37,6 +49,7 @@
     cursor: pointer;
   }
 
+  .fact-value-trigger .source-dot::before,
   .fact-value-trigger .source-dot::after {
     content: none;
   }

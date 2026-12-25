@@ -38,12 +38,32 @@
 
 .nav-dropdown {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .nav-dropdown-trigger {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+/* A section with its own landing page: the label is a link and the chevron
+   beside it is the menu button. */
+.nav-dropdown-link {
+  padding-inline-end: var(--space-1);
+}
+
+.nav-dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .nav-dropdown-chevron {
@@ -54,11 +74,14 @@
   stroke-width: 1.75;
 }
 
+/* Mounted only while open (NavDropdown), so entry motion comes from
+   @starting-style: a short fade in. Exit is an instant unmount, which suits a
+   hover-dismissed menu. */
 .nav-dropdown-menu {
   position: absolute;
   top: 100%;
   left: 50%;
-  transform: translateX(-50%) translateY(var(--space-2));
+  transform: translateX(-50%);
   min-width: 17.5rem;
   padding: var(--space-3);
   border: 1px solid var(--color-border-default);
@@ -66,18 +89,13 @@
   box-shadow: var(--shadow-hard);
   display: grid;
   gap: var(--space-1);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--duration-quick) var(--ease-smooth-out),
-    transform var(--duration-quick) var(--ease-smooth-out);
+  transition: opacity var(--duration-micro) var(--ease-expo-out);
   z-index: var(--z-popover);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@starting-style {
   .nav-dropdown-menu {
-    transform: translateX(-50%);
-    transition: opacity var(--duration-quick) var(--ease-smooth-out);
+    opacity: 0;
   }
 }
 
@@ -86,16 +104,6 @@
    above. */
 .nav-dropdown-menu:has(.nav-dropdown-group) {
   gap: var(--space-3);
-}
-
-.nav-dropdown:hover .nav-dropdown-menu,
-.nav-dropdown:focus-within .nav-dropdown-menu,
-/* JS-driven open state for the Explore dropdown (keeps aria-expanded truthful);
-   the :hover/:focus-within rules above remain the no-JS fallback. */
-.nav-dropdown-menu.explore-menu--open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
 }
 
 .nav-dropdown-group {
@@ -146,19 +154,6 @@
    no imagery. Token-only.
    ============================================================ */
 
-/* The panel mounts already open (conditional render), so entry motion comes
-   from @starting-style: a short fade in. Exit is an instant unmount, which
-   is correct for a hover-dismissed menu. */
-.nav-dropdown-menu.explore-menu--open {
-  transition: opacity var(--duration-micro) var(--ease-expo-out);
-}
-
-@starting-style {
-  .nav-dropdown-menu.explore-menu--open {
-    opacity: 0;
-  }
-}
-
 .explore-item--active {
   color: var(--color-text-primary);
   background: var(--color-surface-secondary);
@@ -168,10 +163,6 @@
 /* Static, always-open rendering for the /design-system showcase. */
 .explore-menu--static {
   position: static;
-  max-height: none;
-  overflow: visible;
-  opacity: 1;
-  pointer-events: auto;
   transform: none;
   width: max-content;
 }
