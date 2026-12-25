@@ -134,6 +134,10 @@
   outline-offset: calc(-1 * var(--hair));
   object-fit: contain;
 }
+/* The one flag that is not a rectangle, and it has an edge of its own. */
+.country-flag > img[src$="/np.svg"] {
+  outline: none;
+}
 
 /* ── Shared country search combobox ────────────────────────────── */
 .country-search {
