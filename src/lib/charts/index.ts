@@ -8,4 +8,3 @@ export * from "./palette";
 export * from "./paths";
 export * from "./scales";
 export * from "./words";
-export { attributeSeats } from "@/lib/legislatures/seat-attribution";
