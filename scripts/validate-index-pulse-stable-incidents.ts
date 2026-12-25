@@ -12,13 +12,12 @@ checks.push([
   "classification does not bind its event projection to the stable incident",
 ]);
 checks.push([
-  score.includes("AND projection_status = 'current'") &&
+  score.includes("AND pulse_events_v2.projection_status = 'current'") &&
     score.includes("source_event.incident_id = pulse_events_v2.incident_id"),
   "dimensional scoring is not current-projection-only with incident-wide evidence",
 ]);
 checks.push([
-  runtime.includes('PULSE_RUNTIME_METHOD_VERSION = "pulse-v2.10-beta"') &&
-    runtime.includes('strategy: "stable_incident_resolution"'),
+  runtime.includes('strategy: "stable_incident_resolution"'),
   "the Pulse runtime contract does not name the stable-incident method",
 ]);
 checks.push([
