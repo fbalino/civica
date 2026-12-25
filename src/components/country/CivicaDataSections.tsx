@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { ThumbIndex } from "@/components/almanac/ThumbIndex";
 import { SectionFromAddress } from "@/components/country-data/SectionFromAddress";
+import { SectionSheet } from "@/components/country-data/SectionSheet";
 import { CountrySection } from "./CountrySection";
 
 export interface CivicaDataSectionItem {
@@ -20,8 +21,8 @@ export interface CivicaDataSectionItem {
 /**
  * The Civica Data tab: a list of what it holds, each entry with its answer,
  * then the sections under one another. The tabs at the edge of the page lead
- * through them. Everything is in the server's HTML; the only thing the browser
- * adds is an older `?section=` address.
+ * through them, and on a phone a bar that opens the same list. Everything is
+ * in the server's HTML; the browser only adds an older `?section=` address.
  */
 export function CivicaDataSections({ items }: { items: readonly CivicaDataSectionItem[] }) {
   return (
@@ -38,14 +39,17 @@ export function CivicaDataSections({ items }: { items: readonly CivicaDataSectio
           ))}
         </ol>
       </nav>
-      <div className="thumb-indexed">
-        <ThumbIndex label="Sections of this page" subjects={items.map(({ id, label, short, absent }) => ({ id, label, short, count: absent ? 0 : 1, themes: [] }))} />
-        <div className="data-sections">
-          {items.map(({ id, label, absent, content }) => (
-            <CountrySection key={id} id={id} title={label} absent={absent}>
-              {content}
-            </CountrySection>
-          ))}
+      <div>
+        <SectionSheet sections={items.map(({ id, label, says }) => ({ id, label, says }))} />
+        <div className="thumb-indexed">
+          <ThumbIndex label="Sections of this page" subjects={items.map(({ id, label, short, absent }) => ({ id, label, short, count: absent ? 0 : 1, themes: [] }))} />
+          <div className="data-sections">
+            {items.map(({ id, label, absent, content }) => (
+              <CountrySection key={id} id={id} title={label} absent={absent}>
+                {content}
+              </CountrySection>
+            ))}
+          </div>
         </div>
       </div>
       <SectionFromAddress ids={items.map(({ id }) => id)} />
