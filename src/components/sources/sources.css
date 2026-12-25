@@ -472,6 +472,11 @@
     border-top: var(--hair) solid var(--rule-hair);
   }
 
+  /* A link lands on the line that names the fact, not under it. */
+  .source-row__body {
+    scroll-margin-top: var(--s-12);
+  }
+
   .source-row:last-child {
     border-bottom: var(--hair) solid var(--rule-hair);
   }

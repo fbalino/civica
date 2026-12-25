@@ -40,7 +40,7 @@ export function SourceComparison({ panel, size, href, open, gapMark, source }: S
   const { comparison, factKey } = panel;
   const shown = panel.rows.find((row) => row.role === "shown");
   return (
-    <details className="source-row" id={comparisonId(factKey)} open={open}>
+    <details className="source-row" open={open}>
       <summary>
         <b>{comparison.title}</b>
         <span className="source-row__value">{shown?.display ?? "No value"}</span>
@@ -50,7 +50,10 @@ export function SourceComparison({ panel, size, href, open, gapMark, source }: S
         </span>
         <span>{SPREADS[comparison.spread.kind](panel)}</span>
       </summary>
-      <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={4} />
+      {/* The anchor is inside the fold, so a link to it opens the row, without scripts too. */}
+      <div id={comparisonId(factKey)} className="source-row__body">
+        <Figure panel={panel} gapMark={gapMark} source={source} headingLevel={4} />
+      </div>
     </details>
   );
 }
