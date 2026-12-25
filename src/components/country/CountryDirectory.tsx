@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CountryFlag } from "@/components/CountryFlag";
+import { useLandedSection } from "@/hooks/useLandedSection";
 import type { JurisdictionStatusLabel } from "@/lib/jurisdictions/status-presentation";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { REGIME_CLASSES } from "@/lib/charts/palette";
@@ -52,23 +53,20 @@ const publisherOrder = (label: string) => REGIME_CLASSES.findIndex((each) => eac
  * list; on a phone they show one letter at a time, so the list stays short.
  */
 export function CountryDirectory({ countries, hrefPrefix, filtered = false, classedBy }: CountryDirectoryProps) {
-  const groups = new Map<string, CountryDirectoryEntry[]>();
-  for (const country of [...countries].sort((a, b) => comparePublicLabels(filingName(a.name), filingName(b.name)))) {
-    const letter = filedUnder(country.name);
-    groups.set(letter, [...(groups.get(letter) ?? []), country]);
-  }
-  const letters = new Set(groups.keys());
+  const groups = useMemo(() => Map.groupBy([...countries].sort((a, b) => comparePublicLabels(filingName(a.name), filingName(b.name))), ({ name }) => filedUnder(name)), [countries]);
+  const letters = useMemo(() => new Set(groups.keys()), [groups]);
   const [picked, setPicked] = useState("A");
   const letter = letters.has(picked) ? picked : ([...letters][0] ?? "A");
   const classes = new Map(countries.flatMap(({ classed }) => (classed ? [[classed.label, classed] as const] : [])));
   const browsing = !filtered && letters.size > 1;
+  const landed = useLandedSection(useMemo(() => [...letters].map(anchorOf), [letters]));
 
   return (
     <div className="country-directory" data-one-letter={browsing ? "" : undefined}>
       {browsing ? (
         <>
           <div className="country-directory__letters" data-for="wide">
-            <LetterPicker label="Countries by first letter" available={letters} hrefFor={(each) => `#${anchorOf(each)}`} />
+            <LetterPicker label="Countries by first letter" available={letters} hrefFor={(each) => `#${anchorOf(each)}`} current={[...letters].find((each) => anchorOf(each) === landed)} />
           </div>
           <div className="country-directory__letters" data-for="phone">
             <LetterPicker label="Countries by first letter" available={letters} value={letter} onChange={setPicked} />
@@ -97,7 +95,7 @@ export function CountryDirectory({ countries, hrefPrefix, filtered = false, clas
               const statusLabel = country.status && country.status.label !== DEFAULT_STATUS_LABEL ? country.status.label : null;
               return (
                 <li key={country.id ?? country.slug}>
-                  <Link href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`} className="country-directory__item" prefetch={false}>
+                  <Link href={`${hrefPrefix}/${encodeURIComponent(country.slug)}`} className="country-directory__item" data-apart={statusLabel ? "" : undefined} prefetch={false}>
                     {country.classed === undefined ? (
                       <span className="country-directory__flag" aria-hidden="true">
                         <CountryFlag iso2={country.iso2} size={20} decorative />

@@ -164,7 +164,7 @@ test("the full note states edition, terms, and whether the source is still updat
   const notes = registry();
   const line = notes.cite("cia", "wb");
   const text = words(h(SourceNotes, { notes: notes.list() }));
-  assert.match(text, /The Factbook ?Archived edition\. Read January 23, 2026/);
+  assert.match(text, /The Factbook ?Archived edition\. Read Jan 23, 2026\./);
   assert.match(text, /US-PUBLIC-DOMAIN/);
   assert.match(text, /Frozen source vintage/);
   assert.match(text, /Live or regularly updated source/);

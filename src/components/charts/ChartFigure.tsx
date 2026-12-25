@@ -44,6 +44,8 @@ export interface FigureText {
   arrival?: "in-view" | "on-load";
   /** The words stand beside the drawing on a wide page, as in `FigureSection`. */
   beside?: boolean;
+  /** The figure a page or a long section opens with: a larger title, and the explanation beside it across the page. */
+  lead?: boolean;
 }
 
 interface DrawnFigure {
@@ -80,13 +82,13 @@ export type ChartFigureProps = FigureText & (DrawnFigure | AbsentFigure);
  * draws marks and lists them.
  */
 export function ChartFigure(props: ChartFigureProps) {
-  const { id, title, headingLevel = 3, description, source, notes, arrival, beside = false } = props;
+  const { id, title, headingLevel = 3, description, source, notes, arrival, beside = false, lead = false } = props;
   const base = useId();
   const titleId = `${base}title`;
   const Heading = `h${headingLevel}` as const;
   const onLoad = arrival === "on-load";
   return (
-    <figure className="chart-figure" id={id} aria-labelledby={titleId} data-beside={beside ? "" : undefined}>
+    <figure className="chart-figure" id={id} aria-labelledby={titleId} data-beside={beside ? "" : undefined} data-lead={lead ? "" : undefined}>
       <Heading className="chart-figure__title" id={titleId}>{title}</Heading>
       <div className="chart-figure__description">{description}</div>
       {props.absence ? (

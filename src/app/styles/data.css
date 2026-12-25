@@ -361,15 +361,15 @@
 
 /* A phone, for tables of words: each row is a short list under its name. */
 @container table (max-width: 40rem) {
-  [data-narrow="stack"] > .table-frame__sort {
+  :is([data-narrow="stack"], [data-narrow="lines"]) > .table-frame__sort {
     display: flex;
   }
 
-  [data-narrow="stack"] > .table-frame__all {
+  :is([data-narrow="stack"], [data-narrow="lines"]) > .table-frame__all {
     display: none;
   }
 
-  [data-narrow="stack"] thead {
+  :is([data-narrow="stack"], [data-narrow="lines"]) thead {
     position: absolute;
     width: var(--hair);
     height: var(--hair);
@@ -377,31 +377,31 @@
     clip-path: inset(50%);
   }
 
-  [data-narrow="stack"] :is(table, caption, tbody, tr, th, td) {
+  :is([data-narrow="stack"], [data-narrow="lines"]) :is(table, caption, tbody, tr, th, td) {
     display: block;
   }
 
-  [data-narrow="stack"] tbody tr {
+  :is([data-narrow="stack"], [data-narrow="lines"]) tbody tr {
     padding-block: var(--s-3);
     border-bottom: var(--hair) solid var(--rule-hair);
   }
 
-  [data-narrow="stack"] tbody tr:first-child {
+  :is([data-narrow="stack"], [data-narrow="lines"]) tbody tr:first-child {
     border-top: var(--hair) solid var(--ink-1);
   }
 
-  [data-narrow="stack"] tbody tr > :is(th, td) {
+  :is([data-narrow="stack"], [data-narrow="lines"]) tbody tr > :is(th, td) {
     max-width: none;
     padding: 0;
     border: 0;
     white-space: normal;
   }
 
-  [data-narrow="stack"] .data-table .num {
+  :is([data-narrow="stack"], [data-narrow="lines"]) .data-table .num {
     text-align: start;
   }
 
-  [data-narrow="stack"] > .table-frame__sort {
+  :is([data-narrow="stack"], [data-narrow="lines"]) > .table-frame__sort {
     margin-bottom: var(--s-3);
   }
 
@@ -425,6 +425,26 @@
     width: calc(var(--name) - var(--s-2));
     margin-inline-start: calc(-1 * var(--name));
     color: var(--ink-3);
+  }
+
+  /* Lines: what names the row and the next cell share the first line, and the
+     rest follow as sentences. Their headings are still read out. */
+  [data-narrow="lines"] tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-4);
+  }
+
+  [data-narrow="lines"] tbody tr > :nth-child(2) {
+    text-align: end;
+  }
+
+  [data-narrow="lines"] tbody tr > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  [data-narrow="lines"] tbody tr > :nth-child(n + 4) {
+    color: var(--ink-2);
   }
 }
 

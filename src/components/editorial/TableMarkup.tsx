@@ -26,7 +26,7 @@ export interface TableMarkupProps {
   caption: string;
   captionHidden?: boolean;
   compact?: boolean;
-  narrow: "scroll" | "stack";
+  narrow: "scroll" | "stack" | "lines";
   headings: readonly TableHeading[];
   lines: readonly TableLine[];
   sort?: Sort | null;
@@ -45,14 +45,14 @@ const SORT_ICON = { ascending: ArrowUp, descending: ArrowDown };
  * table drawn on the server sends every one of them twice.
  */
 export function TableMarkup({ caption, captionHidden = false, compact = false, narrow, headings, lines, sort, onSort, bodyRef, sortControl }: TableMarkupProps) {
-  const role = (name: string) => (narrow === "stack" ? { role: name } : null);
+  const role = (name: string) => (narrow === "scroll" ? null : { role: name });
   const cellProps = ({ numeric, priority }: TableHeading) => ({
     ...(numeric ? { className: "num" } : null),
     ...(priority === 1 ? null : { "data-priority": priority }),
   });
   return (
     <div className="table-frame" data-narrow={narrow}>
-      {narrow === "stack" ? sortControl : null}
+      {narrow === "scroll" ? null : sortControl}
       {headings.some((heading) => heading.priority > 1) ? (
         <label className="table-frame__all">
           <input type="checkbox" /> Show every column

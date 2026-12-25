@@ -32,7 +32,7 @@ html[data-theme="dark"] {
 }
 
 /* Pages with a strip docked at the top edge: one line, always this high. */
-html:has(.section-nav) {
+html:has(.section-nav, .country-directory__letters) {
   --docked-bar-height: var(--bar);
 }
 

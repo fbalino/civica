@@ -22,8 +22,8 @@ export const placeOf = (iso3: string): { x: number; y: number; area: number } =>
   return { x, y, area };
 };
 
-/** The narrowest world a finger or an eye can use. A smaller pane scrolls sideways. */
-export const WORLD_MIN_WIDTH = 720;
+/** A closer view is framed as if the pane were at least this wide, so that a phone gets a tall one. */
+export const CLOSE_MIN_WIDTH = 720;
 export const MAP_ASPECT = Math.round((PLANE_WIDTH / PLANE_HEIGHT) * 1e4) / 1e4;
 
 interface Extent { x: number; y: number; width: number; height: number }
@@ -72,11 +72,11 @@ export function viewFrame(view: WorldView) {
   };
 }
 
-const paneHeight = (pane: number) => Math.max(WORLD_MIN_WIDTH, pane) / MAP_ASPECT;
+const paneHeight = (pane: number) => Math.max(CLOSE_MIN_WIDTH, pane) / MAP_ASPECT;
 
 /** Width of the whole map, in pixels, when `view` is seen through a pane this wide. */
 export function canvasWidth(view: WorldView, pane: number): number {
-  if (view === "world") return Math.max(WORLD_MIN_WIDTH, pane);
+  if (view === "world") return pane;
   const { fitWidth, fitHeight } = viewFrame(view);
   return Math.min(fitWidth * pane, fitHeight * paneHeight(pane));
 }
@@ -123,15 +123,13 @@ export function fittingNames(view: WorldView, named: readonly { iso3: string; na
   });
 }
 
-/** Markers are this many pixels across, ring included. */
-export const MARKER_SIZE = 8;
+const WORLD_MARKERS: Record<MapTier, number> = { narrow: 5, wide: 6, roomy: 8 };
+/** Markers are this many pixels across, ring included: smaller where the whole world shares a narrow pane. As in world.css. */
+export const markerSize = (view: WorldView, tier: MapTier) => (view === "world" ? WORLD_MARKERS[tier] : 8);
 /** A country drawn on fewer square pixels than this gets a marker. */
-const TOO_SMALL = 12;
+const tooSmall = (marker: number) => marker * 1.5;
 
 export interface Marker { iso3: string; dx: number; dy: number }
-
-/** Clear space a marker leaves around the middle of a country that is drawn. */
-const CLEARANCE = MARKER_SIZE / 2 + 3;
 
 const DIRECTIONS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)] as const);
 
@@ -145,14 +143,19 @@ const DIRECTIONS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) 
 export function smallStates(view: WorldView, tier: MapTier, codes: readonly string[]): Marker[] {
   const pane = LAYOUT_WIDTH[tier];
   const pixel = canvasWidth(view, pane) / PLANE_WIDTH;
+  const marker = markerSize(view, tier);
+  // Clear space around the middle of a country that is drawn.
+  const clearance = marker / 2 + 3;
   const points = codes
     .filter((iso3) => isInView(iso3, view, pane))
-    .map((iso3) => ({ iso3, x: PLACES[iso3][0] * pixel, y: PLACES[iso3][1] * pixel, small: PLACES[iso3][2] * pixel ** 2 < TOO_SMALL }));
+    .map((iso3) => ({ iso3, x: PLACES[iso3][0] * pixel, y: PLACES[iso3][1] * pixel, small: PLACES[iso3][2] * pixel ** 2 < tooSmall(marker) }));
   const middles = points.filter(({ small }) => !small);
   const taken: { x: number; y: number }[] = [];
+  const [right, bottom] = [canvasWidth(view, pane), canvasWidth(view, pane) / MAP_ASPECT];
   const isFree = (x: number, y: number) =>
-    taken.every((other) => Math.hypot(other.x - x, other.y - y) >= MARKER_SIZE) &&
-    middles.every((other) => Math.hypot(other.x - x, other.y - y) >= CLEARANCE);
+    x > marker / 2 && x < right - marker / 2 && y > marker / 2 && y < bottom - marker / 2 &&
+    taken.every((other) => Math.hypot(other.x - x, other.y - y) >= marker) &&
+    middles.every((other) => Math.hypot(other.x - x, other.y - y) >= clearance);
   return points
     .filter(({ small }) => small)
     .map(({ iso3, x, y }) => {
@@ -168,20 +171,6 @@ export function smallStates(view: WorldView, tier: MapTier, codes: readonly stri
 }
 
 export interface MapPoint { iso3: string; x: number; y: number }
-
-/**
- * How far to scroll a map wider than its pane so that it shows as many of these
- * places as it can, with the ones it shows in the middle.
- */
-export function bestScroll(xs: readonly number[], pane: number, canvas: number): number {
-  const sorted = [...xs].sort((a, b) => a - b);
-  let best = { count: 0, middle: canvas / 2 };
-  sorted.forEach((from, i) => {
-    const inside = sorted.slice(i).filter((x) => x <= from + pane);
-    if (inside.length > best.count) best = { count: inside.length, middle: (from + inside[inside.length - 1]) / 2 };
-  });
-  return Math.round(Math.max(0, Math.min(canvas - pane, best.middle - pane / 2)));
-}
 
 /** Every country in view as a point on the canvas, in pixels, markers where they are drawn. */
 export function pointsInView(view: WorldView, pane: number, codes: readonly string[]): MapPoint[] {

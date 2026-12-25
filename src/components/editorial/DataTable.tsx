@@ -40,8 +40,10 @@ export interface DataTableProps<Row> {
   /**
    * On a phone: `scroll` keeps the columns, for figures read down a column.
    * `stack` turns each row into a short list, for words read row by row.
+   * `lines` does the same without the headings, for cells that say by
+   * themselves what they are: the first two share a line.
    */
-  narrow?: "scroll" | "stack";
+  narrow?: "scroll" | "stack" | "lines";
   compact?: boolean;
   /** The row the page is about. */
   selected?: string;

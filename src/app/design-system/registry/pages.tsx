@@ -2,6 +2,8 @@ import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { BarList } from "@/components/charts/distribution";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { LinkRows } from "@/components/editorial/LinkRows";
+import { PageSection } from "@/components/editorial/PageSection";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { Plate } from "@/components/Plate";
@@ -98,6 +100,23 @@ export const pages: RegistryGroup = {
       examples: [{ state: "With a sentence", wide: true, show: <SectionHeader title="How a source is chosen" dek="The same six steps for every figure, in the same order." /> }],
     },
     {
+      name: "PageSection",
+      file: "src/components/editorial/PageSection.tsx",
+      purpose: "One part of a long page: a line of ink, a large name, and its figures.",
+      rule: "For pages made of figures. The name is a word or two; the findings are the titles of the figures. Give it an id and link to it from a SectionNav. In running text, use SectionHeader.",
+      examples: [
+        {
+          state: "With a sentence that holds for every figure",
+          wide: true,
+          show: (
+            <PageSection title="Legislature" lead={<p>What a reader needs for all of the figures below.</p>}>
+              <FigureSection title="The first finding" notes={<p>Its notes.</p>}><div className="ds-frame">The figure</div></FigureSection>
+            </PageSection>
+          ),
+        },
+      ],
+    },
+    {
       name: "FigureSection",
       file: "src/components/editorial/FigureSection.tsx",
       purpose: "A finding and its notes beside the figure that shows it.",
@@ -121,7 +140,25 @@ export const pages: RegistryGroup = {
           wide: true,
           show: <BarList beside title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
         },
+        {
+          state: "One kit figure that opens a page, with lead",
+          wide: true,
+          show: <BarList lead title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
+        },
         { state: "Above, for a figure that needs the width", wide: true, show: <FigureSection wide title="The words stand over the figure" notes={<p>For maps and wide tables.</p>}><div className="ds-frame">The figure</div></FigureSection> },
+      ],
+    },
+    {
+      name: "LinkRows",
+      file: "src/components/editorial/LinkRows.tsx",
+      purpose: "Places to go next, one to a line, with what each one holds.",
+      rule: "For the way on from a page: at the end of the home page, on the page for a wrong address. The whole row is the link. For a list of countries, use CountryDirectory.",
+      examples: [
+        {
+          state: "With a sentence, and a state at the end of the row",
+          wide: true,
+          show: <LinkRows label="Demonstration" rows={[{ href: "/methodology", title: "Methodology", text: "How a figure is chosen when publishers differ." }, { href: "/elections", title: "Elections", text: "Results, turnout, and the votes ahead.", meta: "Read in July" }]} />,
+        },
       ],
     },
     {

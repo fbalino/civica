@@ -179,7 +179,8 @@ export function StateTiles({ states, layers, defaultView = "map", children }: St
       <div className="state-tiles__about">
         {children}
         <div className="state-tiles__find">
-          <CountrySearchCombobox directoryScope="sovereign" placeholder="Find a country" ariaLabel="Find a country" />
+          {/* Territories have no tile, but a reader may look for one. */}
+          <CountrySearchCombobox placeholder="Find a country" ariaLabel="Search countries and areas" />
         </div>
       </div>
       <div className="state-tiles__key">

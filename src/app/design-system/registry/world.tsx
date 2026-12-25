@@ -103,7 +103,7 @@ export const world: RegistryGroup = {
       rule: "Only a publisher's own classes, or bands the figure says Civica set. Name every layer's source. Where there is no value, the hatch, never a colour. When small states matter as much as large ones, use StateTiles.",
       examples: [
         {
-          state: "Two layers, opened on the class in the title",
+          state: "Two layers",
           wide: true,
           show: (
             <WorldMap
@@ -112,7 +112,6 @@ export const world: RegistryGroup = {
               countries={COUNTRIES}
               scopeLabel="Sovereign states"
               layers={[income, lifeExpectancy]}
-              focus="Low income"
             />
           ),
         },

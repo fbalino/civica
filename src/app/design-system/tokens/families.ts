@@ -21,7 +21,7 @@ export const COLOR_FAMILIES: readonly TokenFamily[] = [
   { title: "Amounts", use: "Least to most, in one hue.", match: /^--seq/ },
   { title: "Around a reference", use: "Below and above a named value. Neither side is the good one.", match: /^--(?:below|reference|above)/ },
   { title: "State", use: "Of a system, a form, or a source. Never of a country.", match: /^--(?:status|source)/ },
-  { title: "On pictures and maps", use: "One value in both themes, because what they lie on does not change.", match: /^--(?:overlay|map-label)/ },
+  { title: "On pictures", use: "One value in both themes, because what they lie on does not change.", match: /^--overlay/ },
 ];
 
 export const VALUE_FAMILIES = {

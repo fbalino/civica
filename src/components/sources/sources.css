@@ -384,6 +384,13 @@
     line-height: var(--lead-small);
   }
 
+  /* Folded on a phone only: elsewhere the list stands open and needs no control. */
+  @media (min-width: 768px) {
+    .source-notes-fold > summary {
+      display: none;
+    }
+  }
+
   .source-notes > ol {
     margin: 0;
     padding: 0;
@@ -423,12 +430,26 @@
   }
 
   @container notes (max-width: 799.98px) {
-    .source-notes li {
-      grid-template-columns: var(--s-6) minmax(0, 1fr);
+    /* The name on a line of its own, then the rest as running words. */
+    .source-notes > ol:not(.source-notes__calculations) > li {
+      position: relative;
+      display: block;
+      padding-inline-start: var(--s-8);
+      font-size: var(--text-13);
     }
 
-    .source-notes li > :not(.source-notes__mark) {
-      grid-column: 2;
+    .source-notes > ol:not(.source-notes__calculations) > li > .source-notes__mark {
+      position: absolute;
+      inset-inline-start: 0;
+    }
+
+    .source-notes li > b {
+      display: block;
+      font-size: var(--text-14);
+    }
+
+    .source-notes > ol:not(.source-notes__calculations) > li > :is(span, a) + :is(span, a) {
+      margin-inline-start: var(--s-2);
     }
   }
 

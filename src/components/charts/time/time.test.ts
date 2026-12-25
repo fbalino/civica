@@ -388,6 +388,16 @@ test("the overview piles people up over the year they took office, whatever the 
   assert.doesNotMatch(textOf(html), /Year Person/);
 });
 
+test("the overview counts the years its title counts from, and folds a long list of undated people", () => {
+  const many = Array.from({ length: 5 }, (_, i) => ({ id: `r${i}`, name: `Recent ${i}`, start: i < 3 ? "2025-01-01" : "2024-01-01" }));
+  const missing = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, name: `Missing ${i}`, start: null }));
+  const html = render(h(TenureOverview, { ...frame, title: "5 of 6", people: [{ id: "o", name: "Old Person", start: "2015-05-01" }, ...many, ...missing], asOf: AS_OF, named: 1, since: 2024 }));
+  const strong = [...html.matchAll(/<circle[^>]*--chart-mark:var\(--seq-4\)[^>]*data-mark="(\w+)"/g)].map(([, id]) => id);
+  assert.deepEqual(strong.sort(), ["r0", "r1", "r2", "r3", "r4"]);
+  assert.deepEqual([...html.matchAll(/<strong>(\d+)<\/strong>/g)].map(([, count]) => count).slice(0, 2), ["2", "3"]);
+  assert.match(textOf(html), /9 more have no start date on record Missing 0; Missing 1;/);
+});
+
 test("no pointer runs through a name, and no name leaves the plot, at the solved width or a wider one", () => {
   const callouts = Array.from({ length: 9 }, (_, i) => ({ key: `${i}`, label: `Somebody ${i}, Some Country, 19${70 + i * 3}`, at: 1 + i * 5 }));
   for (const solved of [270, 480]) {

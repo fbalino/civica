@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
+import { Button } from "@/components/editorial/Button";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
+import { useQueryChoice } from "@/hooks/useQueryChoice";
 import { useInteractive } from "../interactive";
 import { ReadoutRows } from "../ReadoutBubble";
 import { ControlStrip } from "./ControlStrip";
@@ -35,9 +37,9 @@ export interface MapExplorerProps {
   /** What the counts add up to, such as "Sovereign states". */
   totalLabel: string;
   defaultView?: WorldView;
-  /** Entry the map opens on where it is wider than the screen. */
-  focus?: string;
   defaultSelected?: string;
+  /** Query parameter that keeps the layer in the address. */
+  layerParam?: string;
 }
 
 const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
@@ -45,9 +47,9 @@ const VIEW_OPTIONS = WORLD_VIEWS.map(({ id, label }) => ({ value: id, label }));
 const colour = (fill: MapFill) => (fill === "land" ? "var(--world-land)" : fill);
 
 /** A world map with its views, its key and a place to read one country. */
-export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", focus, defaultSelected }: MapExplorerProps) {
+export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, defaultView = "world", defaultSelected, layerParam }: MapExplorerProps) {
   const interactive = useInteractive();
-  const [layerId, setLayerId] = useState(defaultLayer ?? layers[0].id);
+  const [layerId, setLayerId] = useQueryChoice(layerParam, layers.map(({ id }) => id), defaultLayer ?? layers[0].id);
   const [selected, setSelected] = useState<string | null>(defaultSelected ?? null);
   const [view, setView] = useState<WorldView>(defaultView);
   const [pinned, setPinned] = useState<string | null>(null);
@@ -60,9 +62,11 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
   const place = places.find(({ iso3 }) => iso3 === selected);
   const most = Math.max(1, ...entries.map(({ count }) => count));
   const total = entries.reduce((sum, { count }) => sum + count, 0);
+  const band = places.some(({ facts }) => facts);
+  const swatch = place && entries.find((entry) => entry.id === groups[place.iso3]);
 
   return (
-    <div className="world" data-interactive={interactive ? "" : undefined}>
+    <div className="world" data-interactive={interactive ? "" : undefined} data-band={band ? "" : undefined}>
       <div className="world__bar">
         <ControlStrip>
           <SegmentedControl value={view} options={VIEW_OPTIONS} onChange={setView} ariaLabel="Part of the world" />
@@ -86,7 +90,6 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
           groupOf={groups}
           view={view}
           isolated={isolated}
-          centredOn={kept ?? (isEntry(focus) ? focus : null)}
           selected={selected}
           onSelect={setSelected}
           interactive={interactive}
@@ -105,12 +108,22 @@ export function MapExplorer({ label, places, layers, defaultLayer, totalLabel, d
             }}
           />
         </div>
-        <div className="world-reading" role="status" style={{ "--world-rows": places[0]?.rows.length ?? 0 } as CSSProperties}>
+        <div className="world-reading" role="status" style={{ "--world-rows": (places[0]?.rows.length ?? 0) + (places[0]?.facts?.length ?? 0) } as CSSProperties}>
           {place ? (
             <>
-              <div className="world-reading__name">{place.href ? <Link href={place.href}>{place.name}</Link> : place.name}</div>
-              <ReadoutRows rows={place.rows} />
+              <div className="world-reading__name">
+                {band && swatch ? <KeySwatch fill={swatch.fill} /> : null}
+                {place.href ? <Link href={place.href}>{place.name}</Link> : place.name}
+              </div>
+              <ReadoutRows rows={[...place.rows, ...(place.facts ?? [])]} />
               {place.note ? <p>{place.note}</p> : null}
+              {place.actions ? (
+                <div className="world-reading__actions">
+                  {place.actions.map(({ href, label: words }, i) => (
+                    <Button key={href} href={href} size="sm" variant={i === 0 ? "primary" : "secondary"}>{words}</Button>
+                  ))}
+                </div>
+              ) : null}
             </>
           ) : interactive ? (
             <p>Select a country on the map to read it here.</p>

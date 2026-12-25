@@ -23,6 +23,7 @@ import {
   round2,
   timeScale,
 } from "@/lib/charts";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { CALLOUT_GAP, pileByYear, placeCallouts, sortHolders, timeInOffice, type DatedHolder, type OfficeHolder, type YearPile } from "./holders";
 
 export interface TenureProps extends FigureText {
@@ -34,7 +35,10 @@ export interface TenureProps extends FigureText {
 const NOBODY = { status: "missing", reason: "The record has no start date for anyone in this list." } as const;
 /** The country after the name, unless the name says it: "Felipe VI of Spain". */
 const withPlace = (name: string, place?: string) => (place === undefined || name.includes(place) ? name : `${name}, ${place}`);
-const describe = ({ name, office, place }: OfficeHolder) => [name, office, name.includes(place ?? name) ? undefined : place].filter(Boolean).join(", ");
+/** The place is left out where the name or the office already says it. */
+const describe = ({ name, office, place }: OfficeHolder) => [name, office, place && `${name} ${office}`.includes(place) ? undefined : place].filter(Boolean).join(", ");
+/** More people than this without a date are folded under their number. */
+const MOST_LISTED = 8;
 
 function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
   const { dated, undated, upcoming } = sortHolders(people, asOf);
@@ -70,9 +74,10 @@ function tenureFigure({ people, asOf, notes, ...frame }: TenureProps) {
 
 /** People the axis cannot hold, in words. An unknown start gets no mark that could look like a length. */
 function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upcoming: readonly DatedHolder[] }) {
-  return (
+  const folded = undated.length > MOST_LISTED;
+  const list = (
     <dl className="tenure-off">
-      {undated.length > 0 ? (
+      {undated.length > 0 && !folded ? (
         <div>
           <dt>No start date on record</dt>
           {undated.map((person) => <dd key={person.id}>{describe(person)}</dd>)}
@@ -85,6 +90,15 @@ function OffAxis({ undated, upcoming }: { undated: readonly OfficeHolder[]; upco
         </div>
       ) : null}
     </dl>
+  );
+  if (!folded) return list;
+  return (
+    <>
+      <Disclosure look="line" summary={`${undated.length} more have no start date on record`}>
+        <p>{undated.map(describe).join("; ")}.</p>
+      </Disclosure>
+      {upcoming.length > 0 ? list : null}
+    </>
   );
 }
 
@@ -157,6 +171,8 @@ const radiusFor = (width: number, years: number) => Math.max(1.5, Math.min(4, Ma
 /** Between the names and the tallest pile. */
 const CLEAR = 10;
 const LINE = CHART_TEXT.line;
+/** Pixels a count of two digits needs. */
+const COUNT_ROOM = 13;
 
 /**
  * Hundreds of officeholders at once: one dot each, piled up over the year they
@@ -164,7 +180,12 @@ const LINE = CHART_TEXT.line;
  * year stands as exactly as any other. The longest in office are named;
  * everyone else is one hover, tap or table row away.
  */
-export function TenureOverview({ named = 8, ...props }: TenureProps & { /** How many of the longest to name. */ named?: number }) {
+export function TenureOverview({ named = 8, since, ...props }: TenureProps & {
+  /** How many of the longest to name. */
+  named?: number;
+  /** The year the title counts from: those who arrived then or later are drawn stronger, with a count over each year. */
+  since?: number;
+}) {
   const { dated, firstYear, figure } = tenureFigure(props);
   if (dated.length === 0) return <ChartFigure {...figure} absence={NOBODY} />;
   const lastYear = new Date(chartDateInterval(props.asOf).start).getUTCFullYear();
@@ -175,19 +196,23 @@ export function TenureOverview({ named = 8, ...props }: TenureProps & { /** How 
   const chosen = dated.find(({ selected }) => selected);
   const longest = dated.slice(0, named);
   const pileOf = new Map(piles.map((pile) => [pile.id, pile]));
+  const counted = since === undefined ? [] : [...Map.groupBy(piles.filter(({ year }) => year >= since), ({ year }) => year)].map(([year, { length }]) => ({ year, count: length }));
 
+  const highest = Math.max(0, ...counted.map(({ count }) => count));
   const layout = (width: number) => {
     const r = radiusFor(width, years);
     const step = r * 2 + 1;
     const callout = (person: DatedHolder) => ({ key: person.id, at: middleOf((pileOf.get(person.id) as YearPile).year), label: shortName(person) });
     const { lines, labels } = placeCallouts(longest.map(callout), width, chosen && !longest.includes(chosen) ? callout(chosen) : undefined);
-    const band = lines * LINE + CLEAR;
+    const band = lines * LINE + CLEAR + (counted.length > 0 ? LINE : 0);
     const height = band + tallest * step;
     const units = (pixels: number) => round2((pixels / height) * 100);
     return {
       r,
       height,
       y: ({ row }: YearPile) => units(height - (row + 0.5) * step),
+      // Where the piles stand closer than their counts are wide, only the tallest keeps its own.
+      counts: counted.filter(({ count }) => width / years >= COUNT_ROOM || count === highest).map(({ year, count }) => ({ year, count, y: units(height - count * step - LINE / 2) })),
       names: labels.map((label) => ({ ...label, y: units(label.line * LINE + LINE / 2), head: units(label.line * LINE + 2) })),
     };
   };
@@ -200,8 +225,9 @@ export function TenureOverview({ named = 8, ...props }: TenureProps & { /** How 
         height={wide.height}
         heightNarrow={narrow.height}
         x={{ scale: { ticks: decades.map((year) => ({ at: middleOf(year), label: String(year) })) }, title: "Year they took office" }}
-        labels={layers.map(([name, { names }]) => (
+        labels={layers.map(([name, { names, counts }]) => (
           <span key={name} className="chart-layer" data-layouts={name}>
+            {counts.map(({ year, count, y }) => <PlotLabel key={year} x={middleOf(year)} y={y} align="center"><strong>{count}</strong></PlotLabel>)}
             {names.map(({ key, at, y, align, label }) => (
               <PlotLabel key={key} x={at} y={y} dx={align === "start" ? CALLOUT_GAP : -CALLOUT_GAP} align={align}>{key === chosen?.id ? <strong>{label}</strong> : label}</PlotLabel>
             ))}
@@ -225,7 +251,7 @@ export function TenureOverview({ named = 8, ...props }: TenureProps & { /** How 
               yNarrow={narrow.y(pile)}
               r={wide.r + (mine ? 1.5 : 0)}
               rNarrow={narrow.r + (mine ? 1.5 : 0)}
-              color={mine ? CHART_SELECTED : calledOut.has(pile.id) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
+              color={mine ? CHART_SELECTED : (since === undefined ? calledOut.has(pile.id) : pile.year >= since) ? CHART_AMOUNT_STRONG : CHART_AMOUNT_SOFT}
               mark={pile.id}
               at={mine ? 1 : (pile.year - firstYear) / years}
             />

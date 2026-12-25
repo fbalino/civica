@@ -269,6 +269,15 @@
     margin-top: var(--s-1);
   }
 
+  .seat-strip {
+    margin-top: var(--s-2);
+  }
+
+  .seat-strip > .chart-svg {
+    width: 100%;
+    height: var(--s-3);
+  }
+
   .seat-meter__line {
     stroke: var(--ink-1);
     stroke-width: var(--stroke);

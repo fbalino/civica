@@ -26,6 +26,14 @@ export const site: RegistryGroup = {
       examples: [],
     },
     {
+      name: "ErrorPage",
+      file: "src/components/ErrorPage.tsx",
+      purpose: "What a reader sees when a page fails on our side.",
+      rule: "Only from an error boundary. It says that the page exists, offers another try, and prints the reference that finds the failure in the logs. A missing page is the not-found page instead.",
+      seenAt: "When a page or a country page fails to load.",
+      examples: [],
+    },
+    {
       name: "skip-link",
       file: "src/app/styles/base.css",
       purpose: "Takes a keyboard past the header.",

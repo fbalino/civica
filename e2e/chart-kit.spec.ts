@@ -92,7 +92,7 @@ test("choosing another country names its parties and says which are left out", a
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test("a tap docks the reading under the chart, and the map opens on the class in its title", async ({ page }) => {
+  test("a tap docks the reading under the chart, and the map shows the whole world", async ({ page }) => {
     const chart = (await open(page, "IndicatorPanels", "Venezuela has moved away from Uruguay and Chile"));
     const plot = chart.locator(".chart-plot__area");
     await plot.evaluate((element) => element.scrollIntoView({ block: "center" }));
@@ -104,10 +104,12 @@ test.describe("on a phone", () => {
     const map = (await open(page, "WorldMap", WORLD));
     await map.scrollIntoViewIfNeeded();
     const visible = () =>
-      map.locator(".world-scroller").evaluate((scroller) => {
+      map.locator(".world-frame").evaluate((scroller) => {
         const pane = scroller.getBoundingClientRect();
-        const box = scroller.querySelector('[data-place="MLI"]')?.getBoundingClientRect();
-        return box !== undefined && box.left >= pane.left && box.right <= pane.right;
+        return ["CAN", "MLI", "NZL"].every((code) => {
+          const box = scroller.querySelector(`[data-place="${code}"]`)?.getBoundingClientRect();
+          return box !== undefined && box.left >= pane.left && box.right <= pane.right;
+        });
       });
     await expect.poll(visible).toBe(true);
   });

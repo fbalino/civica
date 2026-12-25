@@ -1,5 +1,5 @@
 import { BarCell } from "@/components/charts/distribution";
-import { AgeBars, AmountBars, PartsBar, SeatMeter, YearRun } from "@/components/charts/inline";
+import { AgeBars, AmountBars, PartsBar, SeatMeter, SeatStrip, YearRun } from "@/components/charts/inline";
 import { EventSteps, Sparkline } from "@/components/charts/time";
 import { ChartArrival } from "@/components/charts";
 import { DataTable } from "@/components/editorial/DataTable";
@@ -95,6 +95,23 @@ export const rows: RegistryGroup = {
       examples: [
         { state: "Short of a majority", show: <SeatMeter name="Representatives" held={48} total={99} /> },
         { state: "A majority", show: <SeatMeter name="Senate" held={16} total={31} color="var(--party-2)" /> },
+      ],
+    },
+    {
+      name: "SeatStrip",
+      file: "src/components/charts/inline/SeatStrip.tsx",
+      purpose: "A whole chamber as one thin bar, largest party first, with the line where a majority starts.",
+      rule: "Under words that name the largest party and its seats, in a list of countries. It names nobody else, so give the reader a way to the chamber itself. For a figure with names and counts, use SeatBar.",
+      examples: [
+        {
+          state: "Under the largest party",
+          show: (
+            <>
+              Green List, 62 of 150 seats
+              <SeatStrip chamber={{ id: "sample", name: "Assembly", total: 150, parties: [{ id: "a", name: "Green List", seats: 62 }, { id: "b", name: "National Union", seats: 48 }, { id: "c", name: "Liberal Forum", seats: 25 }, { id: "d", name: "Others", seats: 10, remainder: true }] }} />
+            </>
+          ),
+        },
       ],
     },
     {

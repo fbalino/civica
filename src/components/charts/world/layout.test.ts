@@ -7,17 +7,15 @@ import directory from "@/lib/jurisdictions/directory.generated.json";
 import { buildWorld, placesFile } from "./geometry/build";
 import { PLANE_HEIGHT, PLANE_WIDTH, fromCentre, toPlane } from "./geometry/projection";
 import {
-  bestScroll,
   canvasWidth,
   fittingNames,
   hasPlace,
   isInView,
   MAP_ASPECT,
   MAP_TIERS,
-  MARKER_SIZE,
+  markerSize,
   pointsInView,
   smallStates,
-  WORLD_MIN_WIDTH,
   WORLD_VIEWS,
 } from "./layout";
 import { nearestPoint, nextByLetter, stepFrom } from "./navigate";
@@ -84,7 +82,7 @@ test("markers of small states never overlap, and stay near their place", () => {
         assert.ok(Math.hypot(dx, dy) < 26, `${iso3} moved ${Math.hypot(dx, dy)}px in ${view}, ${tier}`);
         for (const other of markers.slice(i + 1)) {
           const [a, b] = [points.get(iso3), points.get(other.iso3)];
-          assert.ok(a && b && Math.hypot(a.x - b.x, a.y - b.y) >= MARKER_SIZE - 0.1, `${iso3} and ${other.iso3} overlap in ${view}, ${tier}`);
+          assert.ok(a && b && Math.hypot(a.x - b.x, a.y - b.y) >= markerSize(view, tier) - 0.1, `${iso3} and ${other.iso3} overlap in ${view}, ${tier}`);
         }
       });
     }
@@ -100,7 +98,7 @@ test("no marker hides the middle of a country that is drawn", () => {
       for (const marker of points.filter(({ iso3 }) => marked.has(iso3))) {
         for (const country of points.filter(({ iso3 }) => !marked.has(iso3))) {
           const distance = Math.hypot(marker.x - country.x, marker.y - country.y);
-          assert.ok(distance > MARKER_SIZE / 2 + 2, `${marker.iso3} covers ${country.iso3} in ${view}, ${tier}`);
+          assert.ok(distance > markerSize(view, tier) / 2 + 2, `${marker.iso3} covers ${country.iso3} in ${view}, ${tier}`);
         }
       }
     }
@@ -122,23 +120,8 @@ test("a closer view shows its own countries, larger", () => {
   }
 });
 
-test("a pane too small for the world scrolls it instead of shrinking it", () => {
-  assert.equal(canvasWidth("world", 350), WORLD_MIN_WIDTH);
-  assert.equal(canvasWidth("world", 900), 900);
-});
-
-test("a map wider than the screen opens on the part that holds most of the places in question", () => {
-  assert.equal(bestScroll([10, 300, 310, 320, 700], 100, 720), 260, "the three around 310, centred");
-  assert.equal(bestScroll([0, 5], 100, 720), 0);
-  assert.equal(bestScroll([718], 100, 720), 620);
-  assert.equal(bestScroll([], 100, 720), 310, "nothing to show leaves the middle");
-  // Low-income states are mostly African, so a phone must open on Africa.
-  const points = pointsInView("world", 350, ["ETH", "MLI", "NER", "TCD", "COD", "UGA", "RWA", "MOZ", "MDG", "SDN", "AFG", "PRK"]);
-  const scroll = bestScroll(points.map(({ x }) => x), 350, WORLD_MIN_WIDTH);
-  for (const iso3 of ["MLI", "ETH", "MDG"]) {
-    const { x } = points.find((point) => point.iso3 === iso3) as { x: number };
-    assert.ok(x > scroll && x < scroll + 350, iso3);
-  }
+test("the whole world fits any pane", () => {
+  for (const pane of [270, 350, 720, 1200]) assert.equal(canvasWidth("world", pane), pane);
 });
 
 test("names appear only where they fit, and more of them fit up close", () => {

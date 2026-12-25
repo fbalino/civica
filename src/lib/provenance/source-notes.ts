@@ -4,6 +4,7 @@ import {
   type SourcePresentationState,
   type SourceRightsDisclosure,
 } from "@/lib/data/sources";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 /**
  * The numbered notes of one page. A number is a publisher's record, a letter
@@ -44,6 +45,8 @@ export interface PublisherNote extends Note {
   kind: "publisher";
   edition: string | null;
   url: string | null;
+  /** The day the record was read, in words. Null when it is not on record. */
+  readOn: string | null;
   disclosure: SourceDotDisclosure;
 }
 export interface CalculationNote extends Note {
@@ -87,6 +90,7 @@ export function createSourceNotes<Publisher extends string, Calculation extends 
         name: source.name ?? disclosure.label,
         edition: source.edition ?? null,
         url: source.url ?? null,
+        readOn: source.retrievedAt ? formatPublicDate(source.retrievedAt, { year: "numeric", month: "short", day: "numeric" }) : null,
         disclosure,
       };
       publishers.push(note);

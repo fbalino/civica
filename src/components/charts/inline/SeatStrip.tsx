@@ -1,0 +1,40 @@
+import { ChartArrival, PlotBar } from "@/components/charts";
+import { CHART_CONTEXT, formatChartValue, needsEdge } from "@/lib/charts";
+import { round2 } from "@/lib/charts/measure";
+import { chamberColors, readChamber, type Chamber } from "../power/chamber";
+
+/** The page shows between plain bars but not around edged ones: a pixel of this height evens them out. */
+const EDGE = 9;
+
+interface SeatStripProps {
+  chamber: Chamber;
+}
+
+/**
+ * Who holds a chamber, as one thin bar: the largest party first, then the
+ * others in order, with the line where a majority starts. The words beside it
+ * name the largest; everyone else is named to assistive technology here and to
+ * every reader where the chamber has its own figure.
+ */
+export function SeatStrip({ chamber }: SeatStripProps) {
+  const { blocs, needed, problem, total } = readChamber(chamber);
+  if (problem) return null;
+  const colorOf = chamberColors([chamber]);
+  const starts = blocs.map((_, i) => blocs.slice(0, i).reduce((sum, { seats }) => sum + seats, 0));
+  const line = round2((needed / total) * 100);
+  const spoken = blocs.map(({ name, seats }) => `${name} ${formatChartValue(seats)}`).join(", ");
+  return (
+    <ChartArrival className="seat-strip">
+      <svg className="chart-svg" role="img" aria-label={`${chamber.name}, ${formatChartValue(total)} seats: ${spoken}. ${formatChartValue(needed)} make a majority.`}>
+        {blocs.map(({ id, kind, seats }, i) => {
+          const [x0, x1] = [(starts[i] / total) * 100, ((starts[i] + seats) / total) * 100];
+          if (kind === "unattributed") return <PlotBar key={id} x0={x0} x1={x1} y0={EDGE} y1={100 - EDGE} look="outline" />;
+          const color = kind === "remainder" ? CHART_CONTEXT : colorOf(id);
+          const inset = needsEdge(color) ? EDGE : 0;
+          return <PlotBar key={id} x0={x0} x1={x1} y0={inset} y1={100 - inset} color={color} at={x0 / 100} />;
+        })}
+        <line className="seat-meter__line" x1={`${line}%`} x2={`${line}%`} y1="-3" y2="150%" data-enter="fade" />
+      </svg>
+    </ChartArrival>
+  );
+}

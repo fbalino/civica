@@ -30,8 +30,16 @@
      "purpose": "The heading of a section, and a sentence when the title cannot carry it."
     },
     {
+     "name": "PageSection",
+     "purpose": "One part of a long page: a line of ink, a large name, and its figures."
+    },
+    {
      "name": "FigureSection",
      "purpose": "A finding and its notes beside the figure that shows it."
+    },
+    {
+     "name": "LinkRows",
+     "purpose": "Places to go next, one to a line, with what each one holds."
     },
     {
      "name": "Breadcrumbs",
@@ -63,6 +71,10 @@
     {
      "name": "SiteFooter",
      "purpose": "What the header does not offer, and the sources Civica uses."
+    },
+    {
+     "name": "ErrorPage",
+     "purpose": "What a reader sees when a page fails on our side."
     },
     {
      "name": "skip-link",
@@ -432,6 +444,10 @@
     {
      "name": "SeatMeter",
      "purpose": "One party's seats in one chamber, against the line where a majority starts."
+    },
+    {
+     "name": "SeatStrip",
+     "purpose": "A whole chamber as one thin bar, largest party first, with the line where a majority starts."
     },
     {
      "name": "BarCell",
@@ -995,6 +1011,12 @@
      "note": "The words stand beside the drawing on a wide page, as in `FigureSection`."
     },
     {
+     "name": "lead",
+     "type": "boolean",
+     "default": "false",
+     "note": "The figure a page or a long section opens with: a larger title, and the explanation beside it across the page."
+    },
+    {
      "name": "legend",
      "type": "ReactNode"
     },
@@ -1370,9 +1392,9 @@
     },
     {
      "name": "narrow",
-     "type": "\"scroll\" | \"stack\"",
+     "type": "\"scroll\" | \"stack\" | \"lines\"",
      "default": "\"scroll\"",
-     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row."
+     "note": "On a phone: `scroll` keeps the columns, for figures read down a column. `stack` turns each row into a short list, for words read row by row. `lines` does the same without the headings, for cells that say by themselves what they are: the first two share a line."
     },
     {
      "name": "compact",
@@ -1559,6 +1581,29 @@
     {
      "name": "children",
      "type": "ReactNode"
+    }
+   ]
+  },
+  "ErrorPage": {
+   "props": [
+    {
+     "name": "title",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "digest",
+     "type": "string"
+    },
+    {
+     "name": "onRetry",
+     "type": "() => void",
+     "required": true
     }
    ]
   },
@@ -1863,6 +1908,23 @@
     {
      "name": "hrefFor",
      "type": "(letter: string) => string"
+    },
+    {
+     "name": "current",
+     "type": "string"
+    }
+   ]
+  },
+  "LinkRows": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly LinkRow[]",
+     "required": true
+    },
+    {
+     "name": "label",
+     "type": "string"
     }
    ]
   },
@@ -2024,6 +2086,12 @@
     {
      "name": "onClear",
      "type": "() => void"
+    },
+    {
+     "name": "size",
+     "type": "\"md\" | \"sm\"",
+     "default": "\"md\"",
+     "note": "`sm` stands in a row of toggles."
     }
    ]
   },
@@ -2102,6 +2170,31 @@
      "type": "\"h1\" | \"p\"",
      "default": "\"h1\"",
      "note": "Only /design-system passes another tag, to show a header that is not one."
+    }
+   ]
+  },
+  "PageSection": {
+   "props": [
+    {
+     "name": "id",
+     "type": "string",
+     "note": "The anchor a SectionNav links to."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true,
+     "note": "A word or two: what the figures under it are about. The findings stand with the figures."
+    },
+    {
+     "name": "lead",
+     "type": "ReactNode",
+     "note": "One or two sentences that hold for every figure of the section."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
     }
    ]
   },
@@ -2865,6 +2958,15 @@
     }
    ]
   },
+  "SeatStrip": {
+   "props": [
+    {
+     "name": "chamber",
+     "type": "Chamber",
+     "required": true
+    }
+   ]
+  },
   "SectionHeader": {
    "props": [
     {
@@ -3243,6 +3345,12 @@
      "name": "headingLevel",
      "type": "2 | 3 | 4",
      "default": "3"
+    },
+    {
+     "name": "fold",
+     "type": "boolean",
+     "default": "false",
+     "note": "On a phone the list waits behind a line of words, and a mark that leads into it opens it. For a page with many sources."
     }
    ]
   },
@@ -3458,7 +3566,13 @@
     {
      "name": "named",
      "type": "number",
-     "default": "8"
+     "default": "8",
+     "note": "How many of the longest to name."
+    },
+    {
+     "name": "since",
+     "type": "number",
+     "note": "The year the title counts from: those who arrived then or later are drawn stronger, with a count over each year."
     }
    ],
    "figure": true
@@ -3740,12 +3854,16 @@
     },
     {
      "name": "focus",
-     "type": "string",
-     "note": "The class the title is about, by key. Where the world is wider than the screen, the map opens on the part that holds most of it."
+     "type": "string"
     },
     {
      "name": "defaultSelected",
      "type": "string"
+    },
+    {
+     "name": "layerParam",
+     "type": "string",
+     "note": "Query parameter that keeps the layer in the address, so that a link opens on it."
     }
    ],
    "figure": true

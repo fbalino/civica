@@ -15,6 +15,10 @@ export interface MapCountry {
   href?: string;
   /** Coloured and listed, but left out of every count, as with Taiwan among sovereign states. */
   uncounted?: boolean;
+  /** For a page about the map: more about the country, in a reading that is then a band under the map. */
+  facts?: MapPlace["facts"];
+  /** Where to go from that reading. The first is the main one. */
+  actions?: MapPlace["actions"];
 }
 
 export const byName = (a: { name: string }, b: { name: string }) => comparePublicLabels(a.name, b.name);
@@ -32,12 +36,11 @@ export interface WorldMapProps extends Omit<FigureText, "source"> {
   layers: readonly [MapLayer, ...MapLayer[]];
   defaultLayer?: string;
   defaultView?: WorldView;
-  /**
-   * The class the title is about, by key. Where the world is wider than the
-   * screen, the map opens on the part that holds most of it.
-   */
+  /** @deprecated Nothing reads it: every view fits its pane. */
   focus?: string;
   defaultSelected?: string;
+  /** Query parameter that keeps the layer in the address, so that a link opens on it. */
+  layerParam?: string;
 }
 
 const MISSING = "missing";
@@ -50,7 +53,7 @@ const labelOf = (layer: MapLayer, iso3: string) => classOf(layer, iso3)?.label ?
  * table of every layer. The table and the readings hold all layers, so the
  * source line names the publisher of each.
  */
-export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, focus, defaultSelected, notes, source, ...text }: WorldMapProps) {
+export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultView, defaultSelected, layerParam, notes, source, ...text }: WorldMapProps) {
   const sorted = [...countries].sort(byName);
   const explorerLayers = layers.map((layer): ExplorerLayer => {
     const count = (key: string | undefined) => sorted.filter(({ iso3, uncounted }) => !uncounted && classOf(layer, iso3)?.key === key).length;
@@ -64,10 +67,12 @@ export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultV
       groups: Object.fromEntries(sorted.map(({ iso3 }) => [iso3, classOf(layer, iso3)?.key ?? MISSING])),
     };
   });
-  const places: MapPlace[] = sorted.map(({ iso3, name, href, uncounted }) => ({
+  const places: MapPlace[] = sorted.map(({ iso3, name, href, uncounted, facts, actions }) => ({
     iso3,
     name,
     href,
+    facts,
+    actions,
     rows: layers.map((layer) => ({ label: layer.subject, value: labelOf(layer, iso3) })),
     note: uncounted ? "Not in the counts." : undefined,
   }));
@@ -95,7 +100,7 @@ export function WorldMap({ countries, scopeLabel, layers, defaultLayer, defaultV
         defaultLayer={defaultLayer}
         totalLabel={scopeLabel}
         defaultView={defaultView}
-        focus={focus}
+        layerParam={layerParam}
         defaultSelected={defaultSelected}
       />
     </ChartFigure>

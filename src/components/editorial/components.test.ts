@@ -58,6 +58,13 @@ test("a stacked table keeps its meaning and carries the label of every cell", ()
   assert.match(html, /<td[^>]*data-label="People"/);
 });
 
+test("a table of lines drops the labels on a phone and keeps its headings for screen readers", () => {
+  const html = table({ narrow: "lines" });
+  assert.match(html, /data-narrow="lines"/);
+  assert.doesNotMatch(html, /data-label=/);
+  for (const role of ["table", "columnheader", "rowheader", "cell"]) assert.match(html, new RegExp(`role="${role}"`));
+});
+
 test("a field ties its label, hint, and error to the control", () => {
   const html = renderToStaticMarkup(createElement(TextField, { id: "email", label: "Email", hint: "One address", error: "Write the whole address", required: true }));
   assert.match(html, /<label[^>]*for="email">Email<span[^>]*> \(required\)<\/span><\/label>/);
