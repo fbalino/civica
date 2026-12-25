@@ -791,9 +791,6 @@ body {
   font-family: var(--font-body);
   line-height: var(--leading-normal);
   margin: 0;
-  transition:
-    background-color 0.3s ease,
-    color 0.2s ease;
   overflow-x: clip;
 }
 
@@ -829,6 +826,16 @@ body {
   display: block !important;
 }
 
+/* ThemeToggle shows the theme it switches to: moon on light, sun on dark. */
+.theme-toggle__sun,
+[data-theme="dark"] .theme-toggle__moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle__sun {
+  display: block;
+}
+
 /* Decorative light/dark siblings are both eligible for transfer even when one
    is display:none. This renderer resolves exactly one background image from
    the active color scheme; navigation mounts it only while open. */
@@ -842,12 +849,6 @@ body {
 
 [data-theme="dark"] .civica-themed-image {
   background-image: var(--civica-themed-image-dark);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .civica-themed-image {
-    background-image: var(--civica-themed-image-dark);
-  }
 }
 
 *,

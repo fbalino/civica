@@ -35,7 +35,8 @@ const protectedSourceMapsEnabled =
 // Shipped as Content-Security-Policy-Report-Only: enforcing script/style-src
 // under Next's App Router requires per-request nonces (streaming injects inline
 // scripts), so we observe violations first and flip to enforcing once a nonce
-// pass lands. See plan/evidence/PLT-013/. (PLT-013)
+// pass lands. The pre-paint theme script (src/lib/theme.ts) is constant, so it
+// can be allowed by hash at that point. See plan/evidence/PLT-013/. (PLT-013)
 const CONTENT_SECURITY_POLICY_REPORT_ONLY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com",
