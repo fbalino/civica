@@ -328,7 +328,7 @@ export const time: RegistryGroup = {
       name: "TenureTimeline",
       file: "src/components/charts/time/Tenure.tsx",
       purpose: "How long each person has been in office.",
-      rule: "One row for each person, longest first. A start is drawn only as exactly as it was recorded, and a person without one gets no bar. Always say which day it was read.",
+      rule: "One row for each person, longest first. A start is drawn only as exactly as it was recorded, and a person without one gets no bar. Always say which day it was read. For the two or three who lead one country, give every one a portrait.",
       examples: [
         { state: "Starts known to the day, the month, the year, and not at all", show: <Precision /> },
         { state: "One continent", show: <OneList /> },

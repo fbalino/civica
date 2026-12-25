@@ -67,7 +67,7 @@ Ink on a neutral page. No text sits on a saturated field, and no words are set i
 | `--mark`, `--mark-soft`, `--interval`, `--land`, `--nodata`, `--nodata-line` | No identity, context, interval, plain land, nothing to show |
 | `--status-*`, `--source-*` | State of a system, a form, or a source, never of a country |
 
-No colour is a verdict. Classes and forms are names of similar weight, in no order, and never run from green to red. `src/lib/charts/palette.test.ts` measures every set in both themes: 3:1 against the page for the colour or for the edge the kit draws around a pale one (`needsEdge`), separation for colour-blind readers, readable labels on fills. Every colour has a dark value unless it lies on a picture or a map. Mix colours `in oklab`.
+No colour is a verdict. Classes and forms are names of similar weight, in no order, and never run from green to red. `src/lib/charts/palette.test.ts` measures every set in both themes: 3:1 against the page for the colour or for the edge the kit draws around a pale one (`needsEdge`), separation for colour-blind readers, readable labels on fills. On a dark page a mark that is nearly black, such as a party’s own colour, is lifted whole to a lighter tone of its hue; an outline around black would read as an empty seat. Every colour has a dark value unless it lies on a picture or a map. Mix colours `in oklab`.
 
 ## Type
 
@@ -89,6 +89,7 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
 - The header scrolls away, and one strip at most is docked. A page that docks another bar sets `--docked-bar-height` in `src/app/styles/base.css`; `scroll-padding-top` then clears it for anchors and for Tab.
+- Contents that stand beside a long text or its sections come back on a phone as a `<PlaceBar>`: the name of the place, and a sheet of the others.
 - Breakpoints are 480, 640, 768, 960, 1200, and 1280px, or the 1px complement. Use a container query when the switch depends on the component.
 - Large type steps down on a phone by itself. Controls a finger uses are at least 44px.
 

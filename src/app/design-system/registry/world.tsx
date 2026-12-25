@@ -189,7 +189,7 @@ export const world: RegistryGroup = {
       name: "CoverageMatrix",
       file: "src/components/charts/world/CoverageMatrix.tsx",
       purpose: "Where Civica's own record has gaps.",
-      rule: "It counts what is missing and grades the record, never the countries. Civica counted it, so its date is printed.",
+      rule: "It counts what is missing and grades the record, never the countries. Civica counted it, so its date is printed. Set counts=\"held\" where the columns are named by what they hold: a cell then prints that, out of how many, and the shade is still what is missing.",
       examples: [
         {
           state: "By continent",

@@ -135,7 +135,7 @@ test("more values than there are countries stops the page being built", () => {
 
 const strip = (more: object) =>
   drawing(render(h(StripDistribution, { ...text, selected: { key: "Aland", name: "Aland" }, population, strips: [{ id: "a", label: "Score", values: [item("Aland", 60), item("Borduria", 80), item("Syldavia", 90)], ...more }] })));
-const ticksOf = (html: string) => Object.fromEntries([...html.matchAll(/<line class="chart-strips__tick[^>]* x1="([\d.]+)%"[^>]*data-mark="(\w+)"/g)].map(([, x, key]) => [key, Number(x)]));
+const ticksOf = (html: string) => Object.fromEntries([...html.matchAll(/<rect x="([\d.]+)%" data-mark="(\w+)"/g)].map(([, x, key]) => [key, Number(x)]));
 
 test("ticks stand at their values: between the extremes, or on the whole of a percentage", () => {
   assert.deepEqual(ticksOf(strip({})), { Aland: 0, Borduria: 66.67, Syldavia: 100 });
@@ -177,7 +177,7 @@ test("strips keep separate scales, count their states and mark the median as Civ
   assert.match(html, /Aland has no value for: Income\./);
   assert.equal([...drawing(html).matchAll(/Aland 2/g)].length, 1, "a selected country at one end is named once");
   // Borduria tops both strips, so its ticks end both, on two unrelated scales.
-  assert.equal([...html.matchAll(/x1="100%"[^>]*data-mark="Borduria"/g)].length, 2);
+  assert.equal([...html.matchAll(/x="100%" data-mark="Borduria"/g)].length, 2);
   assert.deepEqual(tableRows(html)[0], ["Aland", "2", "No value"]);
 });
 
