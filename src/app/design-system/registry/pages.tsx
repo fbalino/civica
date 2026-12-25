@@ -58,6 +58,20 @@ export const pages: RegistryGroup = {
             />
           ),
         },
+        {
+          state: "An article, with its picture larger than its title",
+          wide: true,
+          show: (
+            <PageHeader
+              titleAs="p"
+              titleId="ds-header-article"
+              title="Who actually runs a country"
+              description="A guide to head of state, head of government, and where executive power sits."
+              plate={{ src: "/blog/who-actually-runs-a-country/cover.webp", caption: "Two chairs, one desk", size: { width: 1600, height: 901 } }}
+              largePlate
+            />
+          ),
+        },
       ],
     },
     {
@@ -110,8 +124,11 @@ export const pages: RegistryGroup = {
       name: "ReadOn",
       file: "src/components/content/ReadOn.tsx",
       purpose: "The rest of a section of a long document, folded under its first paragraphs.",
-      rule: "Only where the opening says what the section holds and the rest is detail. Everything stays in the page, so find-in-page and links reach it. MarkdownContent adds it by itself when given fold.",
-      examples: [{ state: "Folded, with its length", wide: true, show: <ReadOn subject="How a source is chosen" words={240}><p>The detail of the section.</p></ReadOn> }],
+      rule: "Only where the opening says what the section holds and the rest is detail. The control names the parts inside, or how the text goes on, and counts the words. Everything stays in the page, so find-in-page and links reach it. MarkdownContent adds it by itself when given fold.",
+      examples: [
+        { state: "Named by how the text goes on", wide: true, show: <ReadOn subject="How a source is chosen"><p>When two publishers have the same year, the national statistics office goes first. A publisher that repeats another goes after it.</p></ReadOn> },
+        { state: "Named by its parts", wide: true, show: <ReadOn subject="How a source is chosen, part by part"><h3>Equal dates</h3><p>The order of publishers decides.</p><h3>Forecasts</h3><p>They never stand in for a measurement.</p></ReadOn> },
+      ],
     },
     {
       name: "SectionNav",

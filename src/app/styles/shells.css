@@ -41,10 +41,19 @@
   align-items: end;
 }
 
+.page-header--plate-large > .page-header__grid {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+}
+
 .page-header--plate .page-header__text {
   display: grid;
   gap: var(--s-6);
   align-self: end;
+}
+
+.page-header--plate-large .page-header__text {
+  align-self: start;
 }
 
 .page-header__title {
@@ -134,7 +143,7 @@
     align-items: start;
   }
 
-  .page-header .plate {
+  .page-header:not(.page-header--plate-large) .plate {
     max-width: var(--plate);
   }
 }
@@ -408,9 +417,32 @@
   position: sticky;
   top: 0;
   align-self: start;
+  display: flex;
+  flex-direction: column;
   max-height: 100dvh;
   padding-block: var(--s-4) var(--s-8);
-  overflow-y: auto;
+}
+
+/* The list scrolls inside its rail, keeps the current part in sight, and fades
+   where there is more. */
+@media (min-width: 769px) {
+  .methodology-sidebar > .reader-sidebar-list {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .methodology-sidebar[data-hidden-after] > .reader-sidebar-list {
+    mask-image: linear-gradient(to top, transparent, black var(--s-16));
+  }
+
+  .methodology-sidebar[data-hidden-before] > .reader-sidebar-list {
+    mask-image: linear-gradient(to bottom, transparent, black var(--s-16));
+  }
+
+  .methodology-sidebar[data-hidden-before][data-hidden-after] > .reader-sidebar-list {
+    mask-image: linear-gradient(to bottom, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
+  }
 }
 
 /* The version, the date, the state: what a citation needs, on one line. */
@@ -589,9 +621,13 @@
     mask-image: linear-gradient(to right, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
   }
 
+  /* A long heading is cut, so the start of the next one always shows. */
   :is(.methodology-sidebar, .factbook-sidebar) .reader-sidebar-link {
+    max-width: 68vw;
     padding-block: var(--s-3);
     border-bottom: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -616,9 +652,8 @@
   }
 
   .page-header + .methodology-layout .reader-sidebar-link {
-    display: flex;
-    align-items: center;
     height: var(--bar);
     padding: 0;
+    line-height: var(--bar);
   }
 }

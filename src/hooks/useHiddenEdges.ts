@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useState, type RefObject } from "react";
 
-/** Which ends of a sideways scroller have more behind them, for fading those edges. */
+/** Which ends of a scroller have more behind them, sideways or down, for fading those edges. */
 export function useHiddenEdges(ref: RefObject<HTMLElement | null>) {
   const [hidden, setHidden] = useState({ before: false, after: false });
   const watch = useCallback(() => {
     const scroller = ref.current;
     if (!scroller) return;
-    const before = scroller.scrollLeft > 4;
-    const after = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4;
+    const before = scroller.scrollLeft > 4 || scroller.scrollTop > 4;
+    const after =
+      scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4 || scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 4;
     setHidden((current) => (current.before === before && current.after === after ? current : { before, after }));
   }, [ref]);
   useEffect(() => {

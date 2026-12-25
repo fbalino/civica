@@ -516,6 +516,10 @@
      "purpose": "The weights of a method, as parts of one hundred."
     },
     {
+     "name": "DividedBar",
+     "purpose": "One count, divided into all of its parts."
+    },
+    {
      "name": "AreaCompare",
      "purpose": "Sizes of countries as their own outlines on one scale, or of anything else as squares."
     },
@@ -1448,6 +1452,34 @@
    ],
    "attributes": true
   },
+  "DividedBar": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "What is counted: \"Facts\". Heads the value column."
+    },
+    {
+     "name": "rowName",
+     "type": "string",
+     "required": true,
+     "note": "What the parts are, for the table: \"Sources behind the fact\"."
+    },
+    {
+     "name": "parts",
+     "type": "readonly { id: string; label: string; value: number; color?: string }[]",
+     "required": true,
+     "note": "Every part, in an order that means something. They must add up to `whole`."
+    },
+    {
+     "name": "whole",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "figure": true
+  },
   "EditorialPage": {
    "props": [
     {
@@ -1601,15 +1633,15 @@
      "note": "The full range the method allows."
     },
     {
-     "name": "threshold",
-     "type": "number",
+     "name": "band",
+     "type": "{ within: number; label: string }",
      "required": true,
-     "note": "Values within this distance of zero count as no change. Drawn as a band."
+     "note": "A band around zero, and what the method says about a value inside it."
     },
     {
      "name": "window",
-     "type": "{ from: number; to: number; label: string }",
-     "note": "Days the reading is judged on, shaded and named."
+     "type": "DayWindow & { label: string }",
+     "note": "Days the reading is judged on, shaded and named. The furthest value of a measure is then the furthest inside it, so the drawing never points at a day the method does not judge."
     },
     {
      "name": "format",
@@ -2098,6 +2130,12 @@
      "note": "Art, only where it shows something the page is about. It needs a caption."
     },
     {
+     "name": "largePlate",
+     "type": "boolean",
+     "default": "false",
+     "note": "For an article: its picture takes more of the page than its title, and both start on one line."
+    },
+    {
      "name": "display",
      "type": "boolean",
      "default": "false",
@@ -2243,6 +2281,12 @@
      "name": "size",
      "type": "{ width: number; height: number }",
      "note": "The picture's own size in pixels, for one that belongs to a text: it is shown whole, in its own shape, and fetched when it comes near. Without it the frame is three by two and the picture fills it."
+    },
+    {
+     "name": "sizes",
+     "type": "string",
+     "default": "\"(max-width: 767px) 100vw, 44rem\"",
+     "note": "With `size`: how wide it is drawn, as in the `sizes` of an image. A small picture without it fetches a file four times too heavy."
     },
     {
      "name": "priority",
@@ -2665,10 +2709,6 @@
      "required": true
     },
     {
-     "name": "words",
-     "type": "number"
-    },
-    {
      "name": "children",
      "type": "ReactNode",
      "required": true
@@ -2863,6 +2903,11 @@
      "name": "chamber",
      "type": "Chamber",
      "required": true
+    },
+    {
+     "name": "majority",
+     "type": "string",
+     "note": "Words over the majority line, where \"180 held, 289 needed\" would not say who holds them: the line often stands over another party's seats."
     }
    ],
    "figure": true
@@ -3170,6 +3215,11 @@
      "type": "\"inline\" | \"row\" | \"figure\"",
      "required": true,
      "note": "`inline`: a few words beside a value. `row`: a line in a list that opens to the figure. `figure`: the records on one scale, with the reason."
+    },
+    {
+     "name": "place",
+     "type": "string",
+     "note": "The country, where one page compares several."
     },
     {
      "name": "href",

@@ -11,6 +11,8 @@ export interface PageHeaderProps {
   breadcrumbs?: readonly Crumb[];
   /** Art, only where it shows something the page is about. It needs a caption. */
   plate?: { src: string; darkSrc?: string | null; caption?: string; size?: { width: number; height: number } };
+  /** For an article: its picture takes more of the page than its title, and both start on one line. */
+  largePlate?: boolean;
   /** For a title of one or two words. */
   display?: boolean;
   /** Search and filters, under the text. */
@@ -30,6 +32,7 @@ export function PageHeader({
   description,
   breadcrumbs,
   plate,
+  largePlate = false,
   display = false,
   children,
   titleId = "page-header-title",
@@ -44,7 +47,7 @@ export function PageHeader({
   const tools = children ? <div className="page-header__tools">{children}</div> : null;
 
   return (
-    <section className={`page-header${plate ? " page-header--plate" : ""}`} aria-labelledby={titleId}>
+    <section className={`page-header${plate ? " page-header--plate" : ""}${plate && largePlate ? " page-header--plate-large" : ""}`} aria-labelledby={titleId}>
       {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
       <div className="page-header__grid">
         {plate ? (
@@ -54,7 +57,7 @@ export function PageHeader({
               {lede}
               {tools}
             </div>
-            <Plate {...plate} priority />
+            <Plate {...plate} sizes={largePlate ? "(max-width: 959px) 100vw, 50rem" : "(max-width: 479px) 100vw, 30rem"} priority />
           </>
         ) : (
           <>

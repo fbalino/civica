@@ -19,7 +19,6 @@ test("a long section keeps its start and folds the rest, with every word still t
   const after = fold(structuredClone(before), { keep: 1 });
   assert.deepEqual(after.map(({ tagName }) => tagName), ["p", "h2", "p", FOLD_TAG]);
   assert.equal(after[3].properties.subject, "Sources");
-  assert.equal(after[3].properties.words, 152);
   assert.equal(text(after), text(before));
 });
 

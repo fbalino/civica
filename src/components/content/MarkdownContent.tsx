@@ -53,7 +53,7 @@ import { remarkCivicaAnchors } from "@/lib/content/markdown/remark-civica-anchor
 import { stripHtmlComments } from "@/lib/content/markdown/strip-html-comments";
 import { FOLD_TAG, rehypeFolds, type FoldOptions } from "@/lib/content/markdown/rehype-folds";
 import { Table } from "@/components/editorial/DataTable";
-import { ReadOn } from "./ReadOn";
+import { ReadOn, textOf } from "./ReadOn";
 
 export interface MarkdownContentProps {
   /** Path to the markdown file, relative to the project root.
@@ -197,8 +197,10 @@ const readContentFile = cache(async (file: string): Promise<string> => {
 
 const COMPONENTS = {
   table: ({ children }: { children?: ReactNode }) => <Table>{children}</Table>,
-  [FOLD_TAG]: ({ subject = "", words, children }: { subject?: string; words?: number; children?: ReactNode }) => (
-    <ReadOn subject={subject} words={words}>{children}</ReadOn>
+  // A cell that holds a sentence keeps the width of one when the table scrolls.
+  td: ({ children }: { children?: ReactNode }) => <td data-prose={textOf(children).length > 60 ? "" : undefined}>{children}</td>,
+  [FOLD_TAG]: ({ subject = "", children }: { subject?: string; children?: ReactNode }) => (
+    <ReadOn subject={subject}>{children}</ReadOn>
   ),
 };
 

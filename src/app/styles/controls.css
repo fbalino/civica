@@ -549,6 +549,27 @@
   font-weight: var(--weight-text);
 }
 
+/* The rest of a section says how it goes on, on one line, until it is open. */
+.read-on > summary > .disclosure__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-on > summary > .disclosure__meta {
+  flex: none;
+}
+
+.read-on__hint {
+  margin-inline-start: var(--s-2);
+  color: var(--ink-2);
+  font-weight: var(--weight-text);
+}
+
+.read-on[open] .read-on__hint {
+  visibility: hidden;
+}
+
 /* A plus that turns into a minus */
 .disclosure--row > summary::after {
   content: "";

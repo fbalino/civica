@@ -41,12 +41,11 @@ export const rehypeFolds: Plugin<[FoldOptions], Root> = ({ keep, open = [], word
     if (/:\s*$/.test(textOf(blocks[last])) && last < blocks.length - 1) last += 1;
     const cut = section.indexOf(blocks[last]) + 1;
     const rest = section.slice(cut);
-    const count = countWords(rest.map(textOf).join(" "));
-    if (count < words) return section;
+    if (countWords(rest.map(textOf).join(" ")) < words) return section;
     const fold: Element = {
       type: "element",
       tagName: FOLD_TAG,
-      properties: { subject: textOf(heading).replace(/\s+/g, " ").trim(), words: count },
+      properties: { subject: textOf(heading).replace(/\s+/g, " ").trim() },
       children: rest as ElementContent[],
     };
     return [...section.slice(0, cut), fold];

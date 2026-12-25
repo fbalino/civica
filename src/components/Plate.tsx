@@ -16,6 +16,8 @@ interface PlateProps {
    * the frame is three by two and the picture fills it.
    */
   size?: { width: number; height: number };
+  /** With `size`: how wide it is drawn, as in the `sizes` of an image. A small picture without it fetches a file four times too heavy. */
+  sizes?: string;
   /** With `size`: fetch it at once, for the picture a page opens with. */
   priority?: boolean;
   /** "image" for art made to look photographic. */
@@ -30,12 +32,12 @@ const sentence = (text: string) => `${text.trim().replace(/\.$/, "")}. `;
  * plate says what the picture is and links to the imagery policy, whether or
  * not it has a caption.
  */
-export function Plate({ src, darkSrc = null, caption, darkCaption, size, priority = false, kind = "illustration" }: PlateProps) {
+export function Plate({ src, darkSrc = null, caption, darkCaption, size, sizes = "(max-width: 767px) 100vw, 44rem", priority = false, kind = "illustration" }: PlateProps) {
   return (
     <figure className="plate" data-tall={size && size.height > size.width ? "" : undefined}>
       <span className="plate__frame">
         {size ? (
-          <Image src={src} alt="" aria-hidden="true" {...size} priority={priority} sizes="(max-width: 767px) 100vw, 56rem" />
+          <Image src={src} alt="" aria-hidden="true" {...size} priority={priority} sizes={sizes} />
         ) : (
           <ThemedDecorativeImage className="plate__picture" src={src} darkSrc={darkSrc} />
         )}

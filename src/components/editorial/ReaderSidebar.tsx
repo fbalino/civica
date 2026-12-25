@@ -33,14 +33,19 @@ export function ReaderSidebar({
   const ids = useMemo(() => items.map((i) => i.id), [items]);
   const active = useLandedSection(ids);
   useRevealTarget();
-  // On a phone the list is one sliding row: it fades where there is more, and keeps the current entry in sight.
+  // A list longer than its rail, or a sliding row on a phone: it fades where there is more, and keeps the current entry in sight.
   const listRef = useRef<HTMLOListElement>(null);
   const { onScroll, attributes } = useHiddenEdges(listRef);
   useEffect(() => {
     const list = listRef.current;
     const link = list?.querySelector<HTMLElement>(".is-active");
-    if (!list || !link || list.scrollWidth <= list.clientWidth) return;
-    list.scrollTo({ left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2 });
+    if (!list || !link) return;
+    // Only the list moves. Bringing the link into view itself could scroll the page under the reader.
+    const [frame, entry] = [list.getBoundingClientRect(), link.getBoundingClientRect()];
+    list.scrollBy({
+      left: entry.left - frame.left - (frame.width - entry.width) / 2,
+      top: entry.top - frame.top - (frame.height - entry.height) / 2,
+    });
   }, [active]);
 
   return (
