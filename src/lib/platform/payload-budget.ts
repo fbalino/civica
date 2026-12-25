@@ -44,7 +44,9 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   // Every sovereign state as a tile and a link, every head of government as a
   // dot with its table, and a year of votes, all of it in the page.
   { route: "/", html: 490_000, rsc: 180_000 },
-  { route: "/elections", html: 1_685_000, rsc: 370_000 },
+  // Every past vote, and since the calendar follows the country pages also the
+  // 169 days and months the Factbook expects, drawn, in a table, and by country.
+  { route: "/elections", html: 1_960_000, rsc: 625_000 },
   // A world map and eight diagrams, each with the table that says what it draws.
   { route: "/elections/systems", html: 575_000, rsc: 290_000 },
   { route: "/civica-conditions", html: 1_110_000, rsc: 640_000 },
