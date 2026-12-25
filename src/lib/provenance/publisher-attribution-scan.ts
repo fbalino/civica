@@ -87,7 +87,7 @@ export function checkedPublisherAttributionRegistry(): PublisherAttributionRegis
 export interface PublisherAttributionScanInput {
   /** Every scanned source file (see `isPublisherAttributionScanPath`). */
   sources: ReadonlyMap<string, string>;
-  /** `moduleSource` values in data/rendered-module-ledger.v1.json. */
+  /** Every module a page, layout or route can load (`siteModules`). */
   renderedModuleSources: ReadonlySet<string>;
   masterChecklist: string;
   followUps: string;
@@ -358,7 +358,7 @@ export function scanPublisherAttribution(
       report(
         "allowlist-condition-failed",
         renderer.file,
-        "is classified not_rendered but the rendered-module ledger mounts it",
+        "is classified not_rendered but the site imports it",
       );
     }
     if (renderer.class === "admin_only" && !renderer.file.startsWith("src/app/(admin)/")) {
@@ -437,7 +437,7 @@ export function scanPublisherAttribution(
       report(
         "allowlist-condition-failed",
         reader.file,
-        "is classified not_rendered but the rendered-module ledger mounts it",
+        "is classified not_rendered but the site imports it",
       );
     }
     if (reader.class === "imported_only_by_not_rendered") {
@@ -538,7 +538,7 @@ export function scanPublisherAttribution(
           report(
             "allowlist-condition-failed",
             file,
-            `may print a scale suffix as ${allowance.class}, but the rendered-module ledger mounts it`,
+            `may print a scale suffix as ${allowance.class}, but the site imports it`,
           );
         }
         const permitted = allowance.class === "not_rendered" ? notRenderedAnywhere : toolingFiles;

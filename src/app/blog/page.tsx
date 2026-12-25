@@ -4,6 +4,7 @@ import { getAllPosts, resolvePostCover } from "@/lib/blog";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { withOg } from "@/lib/og";
 import { Reveal } from "@/components/motion/Reveal";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import "@/app/styles/routes/record.css";
 
 const SITE_URL = "https://civicaatlas.org";
@@ -21,19 +22,8 @@ export const metadata: Metadata = {
   }),
 };
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 function formatShortDate(dateStr: string) {
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-  });
+  return formatPublicDate(dateStr, { day: "numeric", month: "short" });
 }
 
 function estimateReadTime(content: string): number {
@@ -98,7 +88,7 @@ export default function BlogIndex() {
       <header className="record-masthead">
         <div className="record-masthead-grid">
           <div className="record-masthead-date">
-            {new Date().toLocaleDateString("en-US", {
+            {formatPublicDate(new Date(), {
               weekday: "long",
               day: "numeric",
               month: "long",
@@ -169,7 +159,7 @@ export default function BlogIndex() {
               <span className="record-byline-dot" />
               <span>{estimateReadTime(featured.content)} min read</span>
               <span className="record-byline-dot" />
-              <span>{formatDate(featured.date)}</span>
+              <span>{formatPublicDate(featured.date, "long")}</span>
             </div>
           </div>
         </Reveal>

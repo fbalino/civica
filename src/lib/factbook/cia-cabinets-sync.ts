@@ -81,18 +81,16 @@ import {
   type GovernmentEntityHistoryContext,
   type GovernmentEntityHistoryWriters,
 } from "@/lib/factbook/government-entity-history-writer";
+import {
+  fetchPublisher,
+  publisherPause,
+  type PublisherRequestInit,
+} from "@/lib/net/publisher-fetch";
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
 const CIA_BASE =
   "https://www.cia.gov/resources/world-leaders/foreign-governments";
-
-/**
- * cia.gov returns HTTP 403 to naive user-agents. A descriptive, browser-plausible
- * UA is required — mirror the Commons UA the officeholders sync already uses.
- */
-const CIA_USER_AGENT =
-  "CivicaAtlas/1.0 (https://civicaatlas.org; admin@civicaatlas.org)";
 
 /**
  * robots.txt sets `Crawl-delay: 10` for `User-agent: *`. Honor it. The delay is
@@ -551,17 +549,18 @@ async function fetchCountry(
 ): Promise<CabinetCountryFetchResult> {
   const url = `${CIA_BASE}/${slug}/`;
   const dispatcher = await getCiaDispatcher();
-  const res = await fetch(url, {
+  // cia.gov answers 403 to a default client name; `fetchPublisher` sends the
+  // site's descriptive one.
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": CIA_USER_AGENT,
       Accept: "text/html,application/xhtml+xml",
     },
     // 30s cap on the whole request; with IPv4-first there's no 10s IPv6 stall.
-    signal: AbortSignal.timeout(CIA_CONNECT_TIMEOUT_MS),
+    timeoutMs: CIA_CONNECT_TIMEOUT_MS,
     // `dispatcher` is an undici-specific fetch option (typed as `unknown` here
     // because undici is an optional/soft dependency). Omitted when unavailable.
     ...(dispatcher ? { dispatcher } : {}),
-  } as RequestInit);
+  } as PublisherRequestInit);
   const html = res.ok ? await res.text() : "";
   return { ok: res.ok, status: res.status, html };
 }
@@ -588,10 +587,7 @@ async function fetchCountryResilient(
 ): Promise<CabinetCountryFetchResult> {
   const maxAttempts = options.maxAttempts ?? 3;
   const fetcher = options.fetcher ?? fetchCountry;
-  const waitForRetry =
-    options.wait ??
-    ((delayMs: number) =>
-      new Promise<void>((resolve) => setTimeout(resolve, delayMs)));
+  const waitForRetry = options.wait ?? publisherPause;
   // Exponential-ish backoff between retries (ms): 3s, 8s, 20s.
   const BACKOFFS_MS = [3_000, 8_000, 20_000];
   let lastErr: unknown;
@@ -751,8 +747,8 @@ async function searchWikidataPersonQid(
     url.searchParams.set("type", "item");
     url.searchParams.set("limit", "5");
     url.searchParams.set("format", "json");
-    const res = await fetch(url, {
-      headers: { "User-Agent": CIA_USER_AGENT, Accept: "application/json" },
+    const res = await fetchPublisher(url, {
+      headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
     const data = (await res.json()) as {
@@ -1077,7 +1073,7 @@ export async function computeCabinetPlan(
 
   for (let i = 0; i < slugs.length; i++) {
     const slug = slugs[i];
-    if (i > 0) await new Promise((r) => setTimeout(r, crawlDelay));
+    if (i > 0) await publisherPause(crawlDelay);
 
     log(`Fetching ${slug} …`);
 

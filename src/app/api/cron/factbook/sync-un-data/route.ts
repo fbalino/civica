@@ -52,6 +52,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.un-data", handler);
+const cronHandler = withCronJob("factbook.un-data", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

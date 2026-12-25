@@ -41,6 +41,9 @@ const SCHEDULE_VALIDATION_REFERENCE = new Date("2027-01-01T00:00:00.000Z");
  */
 const VERCEL_UNDECLARED_MAX_DURATION_FALLBACK_SECONDS = 800;
 
+/** Jobs that ask outside publishers for data through `fetchPublisher`. */
+const PUBLISHER_JOB_ROUTE = /^\/api\/cron\/(?:bills\/|factbook\/sync-)/;
+
 const HTTP_METHODS = [
   "GET",
   "POST",
@@ -71,6 +74,8 @@ export interface RouteSourceFacts {
   aliases: Map<HttpMethod, string[]>;
   directMethods: HttpMethod[];
   maxDuration: number | null | "invalid";
+  /** The wrapper receives the route's own limit: `{ maxDurationSeconds: maxDuration }`. */
+  passesMaxDuration: boolean;
   runtime: string | null | "invalid";
   dynamic: string | null | "invalid";
 }
@@ -137,6 +142,7 @@ export function inspectRouteSource(
   const aliases = new Map<HttpMethod, string[]>();
   const directMethods = new Set<HttpMethod>();
   let sawMaxDuration = false;
+  let passesMaxDuration = false;
   const literalMaxDurations: number[] = [];
   let sawRuntime = false;
   const literalRuntimes: string[] = [];
@@ -234,6 +240,16 @@ export function inspectRouteSource(
       node.expression.text === "withCronJob"
     ) {
       wrapperCallCount++;
+      const options = node.arguments[2];
+      passesMaxDuration =
+        options !== undefined &&
+        ts.isObjectLiteralExpression(options) &&
+        options.properties.some(
+          (property) =>
+            ts.isPropertyAssignment(property) &&
+            property.name.getText(sourceFile) === "maxDurationSeconds" &&
+            property.initializer.getText(sourceFile) === "maxDuration",
+        );
       const declaration = node.parent;
       const declarationList = ts.isVariableDeclaration(declaration)
         ? declaration.parent
@@ -282,6 +298,7 @@ export function inspectRouteSource(
     aliases,
     directMethods: [...directMethods].sort(),
     maxDuration,
+    passesMaxDuration,
     runtime,
     dynamic,
   };
@@ -575,6 +592,15 @@ async function main(): Promise<void> {
         detail: `${relativePath}: maxDuration must be one positive integer literal`,
       });
       continue;
+    }
+    if (
+      PUBLISHER_JOB_ROUTE.test(route) &&
+      (declared === null || !facts.passesMaxDuration)
+    ) {
+      problems.push({
+        id: "publisher-job-without-run-limit",
+        detail: `${relativePath}: declare maxDuration and pass { maxDurationSeconds: maxDuration } to withCronJob, so a stalled publisher cannot use up the run`,
+      });
     }
     if (declared === null) implicitDurationCount++;
     const seconds = declared ?? VERCEL_UNDECLARED_MAX_DURATION_FALLBACK_SECONDS;

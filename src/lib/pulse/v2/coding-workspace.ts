@@ -32,22 +32,6 @@ export const PULSE_CODING_STUDY_STATUSES = [
 export type PulseCodingStudyStatus =
   (typeof PULSE_CODING_STUDY_STATUSES)[number];
 
-export const PULSE_CODING_ASSIGNMENT_STATUSES = [
-  "assigned",
-  "draft",
-  "locked",
-] as const;
-export type PulseCodingAssignmentStatus =
-  (typeof PULSE_CODING_ASSIGNMENT_STATUSES)[number];
-
-export const PULSE_CODING_ADJUDICATION_STATUSES = [
-  "pending",
-  "resolved",
-  "unresolved",
-] as const;
-export type PulseCodingAdjudicationStatus =
-  (typeof PULSE_CODING_ADJUDICATION_STATUSES)[number];
-
 export const PULSE_CODING_AUDIT_ACTIONS = [
   "study_created",
   "packet_imported",
@@ -180,29 +164,6 @@ export function pulseCodingHashesEqual(left: string, right: string): boolean {
   const a = Buffer.from(left, "utf8");
   const b = Buffer.from(right, "utf8");
   return a.length === b.length && timingSafeEqual(a, b);
-}
-
-export function pulseCodingStudyErrors(
-  study: PulseCodingStudyContract,
-): string[] {
-  const errors: string[] = [];
-  if (study.schemaVersion !== PULSE_CODING_WORKSPACE_VERSION)
-    errors.push("wrong workspace version");
-  if (study.protocolVersion !== PULSE_INDEPENDENT_CODING_VERSION)
-    errors.push("wrong protocol version");
-  if (study.codebookVersion !== PULSE_INDEPENDENT_CODING_VERSION)
-    errors.push("wrong codebook version");
-  if (study.ontologyVersion !== PULSE_EVENT_ONTOLOGY_VERSION)
-    errors.push("wrong ontology version");
-  if (!study.id.trim() || !study.title.trim() || !study.datasetVersion.trim())
-    errors.push("study identity is incomplete");
-  if (!isSha256(study.packetSetSha256))
-    errors.push("packet-set hash is invalid");
-  if (study.traceSetSha256 && !isSha256(study.traceSetSha256))
-    errors.push("trace-set hash is invalid");
-  if (!PULSE_CODING_STUDY_STATUSES.includes(study.status))
-    errors.push("study status is invalid");
-  return errors;
 }
 
 export function pulseCodingPacketErrors(
@@ -392,16 +353,6 @@ export function comparePulseCodingSubmissions(
     rawSubmissionsRemainImmutable: true,
   };
   return { comparison, sha256: pulseCodingHash(comparison) };
-}
-
-export function pulseCodingCanReadOwnAssignment(
-  context: PulseCodingAccessContext,
-): boolean {
-  return (
-    context.role === "study_admin" ||
-    context.assignedCoderIds.includes(context.participantId) ||
-    context.assignedAdjudicatorId === context.participantId
-  );
 }
 
 export function pulseCodingCanReadPeerSubmission(

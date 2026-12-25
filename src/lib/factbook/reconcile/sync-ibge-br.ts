@@ -103,12 +103,11 @@ import {
   type NumericSyncExtra,
 } from "./etl-runner";
 import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 type Db = typeof import("@/lib/db").db;
 
 const IBGE_BASE_URL = "https://apisidra.ibge.gov.br";
-const IBGE_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side vintage label for IBGE rows. Per-indicator vintage
@@ -591,9 +590,8 @@ async function fetchIndicator(
   periodHeaderLabel: string | null;
 }> {
   const url = buildDataUrl(config);
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": IBGE_USER_AGENT,
       Accept: "application/json",
     },
   });

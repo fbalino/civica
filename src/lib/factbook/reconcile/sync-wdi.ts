@@ -38,6 +38,7 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -60,7 +61,6 @@ export type { CivicaSourceRole };
 type Db = typeof import("@/lib/db").db;
 
 const WB_BASE_URL = "https://api.worldbank.org/v2";
-const WB_USER_AGENT = "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 const WB_PER_PAGE = 1000;
 // 10-year window. WB indicators publish 1–2 years after reference
 // year, so reaching back this far guarantees most countries have at
@@ -450,8 +450,8 @@ async function fetchIndicator(
 
   while (page <= totalPages) {
     const url = `${WB_BASE_URL}/country/all/indicator/${wbCode}?format=json&per_page=${WB_PER_PAGE}&date=${dateRange}&page=${page}`;
-    const res = await fetch(url, {
-      headers: { "User-Agent": WB_USER_AGENT, Accept: "application/json" },
+    const res = await fetchPublisher(url, {
+      headers: { Accept: "application/json" },
     });
     if (!res.ok) {
       throw new Error(

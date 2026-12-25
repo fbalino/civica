@@ -13,9 +13,6 @@ import {
 } from "@/lib/ci/release-selection";
 import { CURRENT_PULSE_RUNTIME_METHOD } from "@/lib/pulse/v2/runtime-contract";
 
-export const RELEASE_CONSISTENCY_SCHEMA_VERSION =
-  "civica-release-consistency/v1" as const;
-
 export type PublicationMode =
   | "frozen-atlas-release"
   | "closed-research-release"
@@ -97,44 +94,6 @@ export const RELEASE_FAMILY_POLICIES: readonly ReleaseFamilyPolicy[] =
       note: "Pulse publishes immutable event/run identities under the runtime method; it does not claim a frozen Atlas release.",
     },
   ]);
-
-export interface ReleaseBundleCoordinate {
-  family: ReleaseFamilyPolicy["family"];
-  releaseId: string | null;
-  methodologyVersion: string;
-  sourceVersion: string;
-}
-
-/** Pure negative-fixture seam used by PLT-014 integration tests. */
-export function releaseBundleErrors(
-  policy: ReleaseFamilyPolicy,
-  coordinates: readonly ReleaseBundleCoordinate[],
-): string[] {
-  const errors: string[] = [];
-  if (coordinates.length === 0) return ["release bundle is empty"];
-  for (const [index, coordinate] of coordinates.entries()) {
-    const label = `${policy.family}[${index}]`;
-    if (coordinate.family !== policy.family) {
-      errors.push(`${label}: family mismatch`);
-    }
-    if (coordinate.releaseId !== policy.releaseId) {
-      errors.push(`${label}: release id mismatch`);
-    }
-    if (!policy.methodologyVersions.includes(coordinate.methodologyVersion)) {
-      errors.push(`${label}: methodology version mismatch`);
-    }
-    if (!coordinate.sourceVersion.trim()) {
-      errors.push(`${label}: source version is required`);
-    }
-  }
-  const methods = new Set(
-    coordinates.map((coordinate) => coordinate.methodologyVersion),
-  );
-  if (!policy.allowsMixedMethodologyVersions && methods.size !== 1) {
-    errors.push(`${policy.family}: mixed methodology versions`);
-  }
-  return errors;
-}
 
 export function releaseFamilyPolicyErrors(
   policies: readonly ReleaseFamilyPolicy[] = RELEASE_FAMILY_POLICIES,

@@ -1,8 +1,5 @@
 import { createHash } from "node:crypto";
 
-export const STATISTICAL_REPRODUCIBILITY_CONTRACT =
-  "civica-statistical-reproducibility/v1" as const;
-
 export interface StatisticalAnalysisReproducibilityRecord {
   id: string;
   resultPath: string;
@@ -73,6 +70,12 @@ const oosStaticInputs = [
  * deterministic replay command, any RNG seed, and table/figure bytes. A new
  * input or method version must therefore create a new record rather than
  * silently retaining a prior result file.
+ *
+ * Commit e9caeaa8 (2026-07-23) replaced `any` with real types in the validity,
+ * incremental-information, out-of-sample and sensitivity generators. Compiled
+ * without types, three of them are identical before and after; the fourth
+ * (incremental-information) only lost a variable nothing read. The method did
+ * not change, so those records keep their results and pin the current bytes.
  */
 export const STATISTICAL_ANALYSIS_REPRODUCIBILITY: readonly StatisticalAnalysisReproducibilityRecord[] = [
   {
@@ -99,7 +102,7 @@ export const STATISTICAL_ANALYSIS_REPRODUCIBILITY: readonly StatisticalAnalysisR
     resultIdentityKey: "releaseId",
     replayCommand: "validate:index-validity",
     inputArtifacts: [panelInput, indexAnalysisReplayInput],
-    methodArtifacts: [{ path: "scripts/generate-index-validity-analysis.ts", sha256: "6734f7c723ddda6b971165b379f3a467705825c4c8a70dcade99c611fbc0555c" }],
+    methodArtifacts: [{ path: "scripts/generate-index-validity-analysis.ts", sha256: "cd25d1df0ef50b97fc79bec16ecd9386e8602957ef250c73294268a7fea588a1" }],
     seeds: [{ value: "civica-index-validity-bootstrap-v1", sourcePath: "src/lib/ci/validity-preregistration.ts" }],
     tolerance: "byte_exact",
   },
@@ -111,7 +114,7 @@ export const STATISTICAL_ANALYSIS_REPRODUCIBILITY: readonly StatisticalAnalysisR
     resultIdentityKey: "releaseId",
     replayCommand: "validate:index-incremental-information",
     inputArtifacts: [panelInput, indexAnalysisReplayInput],
-    methodArtifacts: [{ path: "scripts/generate-index-incremental-information.ts", sha256: "407b9fd3da3cbbe9db8829db67b5b349dd424ab203282f11843a028565c938a4" }],
+    methodArtifacts: [{ path: "scripts/generate-index-incremental-information.ts", sha256: "2d43c393125c03d27093bd6ccc823d3965f924e90b0c96aaaf29c0ad89a6feea" }],
     seeds: [{ value: "civica-index-incremental-bootstrap-v1", sourcePath: "src/lib/ci/incremental-information-analysis.ts" }],
     tolerance: "byte_exact",
   },
@@ -135,7 +138,7 @@ export const STATISTICAL_ANALYSIS_REPRODUCIBILITY: readonly StatisticalAnalysisR
     resultIdentityKey: "releaseId",
     replayCommand: "validate:index-oos-validation",
     inputArtifacts: [...oosStaticInputs, indexAnalysisReplayInput],
-    methodArtifacts: [{ path: "scripts/generate-index-oos-validation.ts", sha256: "c239f8fa5ebd82ae02cc91542945617284eb8e1f2d3d0526d105d50e6811d532" }],
+    methodArtifacts: [{ path: "scripts/generate-index-oos-validation.ts", sha256: "10f2a79f62478ea6839e9a5d26d237520040259a7fadc2af8385d5fa932a8d67" }],
     seeds: [],
     tolerance: "byte_exact",
   },
@@ -147,7 +150,7 @@ export const STATISTICAL_ANALYSIS_REPRODUCIBILITY: readonly StatisticalAnalysisR
     resultIdentityKey: "releaseId",
     replayCommand: "validate:index-sensitivity",
     inputArtifacts: [panelInput, uncertaintyInput, dimensionalityResult, longitudinalResult, indexAnalysisReplayInput],
-    methodArtifacts: [{ path: "scripts/generate-index-sensitivity-analysis.ts", sha256: "16e8cebf1c7504b2fe1b853e04bf662eef454d42f9c8c8aaf3e40aeaaafdbb90" }],
+    methodArtifacts: [{ path: "scripts/generate-index-sensitivity-analysis.ts", sha256: "32c97c604377595f525b0fb4dbc3f4e6267188234e46d59835a424e885cc00db" }],
     seeds: [],
     tolerance: "byte_exact",
   },

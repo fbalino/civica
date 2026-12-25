@@ -7,6 +7,7 @@ import {
   REPORTABLE_ATLAS_ENTITY_TYPES,
   type ReportableAtlasEntityType,
 } from "@/lib/corrections/data-error-report";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 interface CountryOption {
   slug: string;
@@ -129,10 +130,7 @@ export function ReportDataIssueForm({
       <div className="corr-success-banner" role="status">
         <strong>Report acknowledged: {receipt.receipt}.</strong> Keep this
         receipt for follow-up. It confirms intake at{" "}
-        {new Date(receipt.acknowledgedAt).toLocaleString("en", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })}
+        {formatPublicDate(receipt.acknowledgedAt, "dateTime")}
         ; it is not a finding that the reported value is wrong and does not
         promise an email response.
       </div>

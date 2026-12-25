@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import {
   QA_018_DATABASE_HEAD,
   QA_018_DATABASE_TARGET_SCRIPT_PATHS,
+  QA_018_REHEARSAL_HEAD,
   QA_018_REQUIRED_MIGRATIONS,
   qa018CompletedDatabaseProofErrors,
   recoveryRehearsalErrors,
@@ -932,20 +933,25 @@ if (/postgres(?:ql)?:\/\/|-----BEGIN [A-Z ]+PRIVATE KEY-----/.test(cliIsolationR
 const databaseHeadIndex = AUTHORITATIVE_MIGRATIONS.findIndex(
   ({ id }) => id === QA_018_DATABASE_HEAD,
 );
-const authoritativeTail =
-  databaseHeadIndex < 0
-    ? []
-    : AUTHORITATIVE_MIGRATIONS.slice(databaseHeadIndex + 1).map(({ id }) => id);
+// The rehearsal finished at a recorded head, so later migrations are not part
+// of what it had to apply.
+const rehearsalHeadIndex = AUTHORITATIVE_MIGRATIONS.findIndex(
+  ({ id }) => id === QA_018_REHEARSAL_HEAD,
+);
+const authoritativeTail = AUTHORITATIVE_MIGRATIONS.slice(
+  databaseHeadIndex + 1,
+  rehearsalHeadIndex + 1,
+).map(({ id }) => id);
 const requiredMigrationIds = QA_018_REQUIRED_MIGRATIONS.map(({ id }) => id);
-if (databaseHeadIndex < 0) {
+if (databaseHeadIndex < 0 || rehearsalHeadIndex < 0) {
   errors.push(
-    `QA-018: configured database head ${QA_018_DATABASE_HEAD} is absent`,
+    `QA-018: database head ${QA_018_DATABASE_HEAD} or ${QA_018_REHEARSAL_HEAD} is absent`,
   );
 } else if (
   JSON.stringify(authoritativeTail) !== JSON.stringify(requiredMigrationIds)
 ) {
   errors.push(
-    "QA-018: required migration plan is not the complete authoritative ledger tail",
+    "QA-018: required migration plan is not every migration between the two recorded heads",
   );
 }
 

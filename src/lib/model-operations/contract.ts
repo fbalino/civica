@@ -226,12 +226,3 @@ export function assertModelOperationRequest(
     throw new Error(`${operation} output exceeds its approved ceiling`);
   }
 }
-
-/** A model credential is scoped only when it is nonblank for its operation. */
-export function modelOperationCredentialConfigured(
-  operation: ModelOperationId,
-  env: Readonly<Record<string, string | undefined>> = process.env,
-): boolean {
-  const credential = modelOperationControl(operation).credentialEnv;
-  return credential !== "PULSE_PROVIDER_KEY" && Boolean(env[credential]?.trim());
-}

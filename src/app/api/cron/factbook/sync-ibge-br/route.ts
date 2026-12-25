@@ -73,6 +73,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.ibge-br", handler);
+const cronHandler = withCronJob("factbook.ibge-br", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

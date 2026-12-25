@@ -107,15 +107,6 @@ if (
       "src/lib/ci/ingest.ts must replace source_id when a primary source supersedes a fallback",
   });
 }
-for (const legacy of ["ingest-ci-hdi.ts", "ingest-ci-gpi.ts"]) {
-  if (orchestrator.includes(legacy)) {
-    problems.push({
-      id: "legacy-index-orchestration",
-      detail: `${legacy} belongs to Conditions, not the four-dimension Index`,
-    });
-  }
-}
-
 for (const script of [
   "scripts/ingest-ci-vdem.ts",
   "scripts/ingest-ci-wgi.ts",

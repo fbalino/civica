@@ -7,6 +7,7 @@ import { config } from "dotenv";
 
 import { stableStringify } from "../src/lib/data/frozen-vintage";
 import { assessWikidataJurisdictionIdentity } from "../src/lib/elections/jurisdiction-scope";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 config({ path: ".env.local", quiet: true });
 
@@ -72,12 +73,7 @@ async function wikidataJurisdictionClaims(eventQids: string[]) {
     url.searchParams.set("props", "claims");
     url.searchParams.set("format", "json");
     url.searchParams.set("origin", "*");
-    const response = await fetch(url, {
-      headers: {
-        "user-agent":
-          "CivicaAtlas/1.0 (academic election jurisdiction audit; civicaatlas.org)",
-      },
-    });
+    const response = await fetchPublisher(url);
     if (!response.ok) {
       throw new Error(`Wikidata identity request failed (${response.status})`);
     }

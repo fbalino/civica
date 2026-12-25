@@ -21,6 +21,7 @@ import {
   type CronRecoveryStore,
 } from "./cron-recovery";
 import { cacheControlFor } from "@/lib/platform/cache-consistency";
+import { publisherCutoffAtMs } from "@/lib/net/publisher-fetch";
 import type { PipelineRunStore } from "@/lib/platform/pipeline-observability";
 
 interface StoredExecution {
@@ -554,6 +555,30 @@ test("changed inputs on the same running delivery key conflict before the handle
   assert.equal(handlerCalls, 1);
   release();
   assert.equal((await first).status, 200);
+});
+
+test("a job stops asking publishers a minute before the platform limit", async () => {
+  const secondsLeft: number[] = [];
+  const run = async (options: { maxDurationSeconds?: number }) => {
+    const guarded = withCronJob(
+      "pulse.v2.ingest",
+      async () => {
+        await Promise.resolve();
+        secondsLeft.push((publisherCutoffAtMs() - Date.now()) / 1_000);
+        return Response.json({ ok: true });
+      },
+      {
+        ...options,
+        store: new MemoryCronExecutionStore(() => FIXED_NOW),
+        now: () => FIXED_NOW,
+      },
+    );
+    await guarded(request(undefined, { secret: "correct-cron-secret" }));
+  };
+  await run({ maxDurationSeconds: 300 });
+  await run({});
+  assert.ok(secondsLeft[0] > 230 && secondsLeft[0] <= 240, `${secondsLeft[0]} s`);
+  assert.equal(secondsLeft[1], Number.POSITIVE_INFINITY);
 });
 
 test("a failed delivery retries with the same key up to success", async () => {

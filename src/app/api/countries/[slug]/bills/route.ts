@@ -18,6 +18,7 @@ import {
   billsCoverageMessage,
   isBillsSupportedSlug,
 } from "@/lib/bills/coverage";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 
 const SOURCE_TAG = BILLS_SOURCE_LABELS;
 
@@ -53,6 +54,7 @@ async function handleBills(
   try {
     result = await getBillsForJurisdiction(slug, 10);
   } catch {
+    await reportDegradedRead("api/countries/[slug]/bills");
     return apiProblem("DATA_UNAVAILABLE");
   }
   if (!result) return apiProblem("NOT_FOUND");
@@ -71,7 +73,7 @@ async function handleBills(
         sourceMap.set(r.id, r.lastSyncAt ? r.lastSyncAt.toISOString() : null);
       }
     } catch {
-      /* sources table read is best-effort */
+      await reportDegradedRead("api/countries/[slug]/bills.sources");
     }
   }
 
@@ -100,7 +102,7 @@ async function handleBills(
         bodyMap.set(r.id, { name: r.name, chamberType: r.chamberType });
       }
     } catch {
-      /* best-effort */
+      await reportDegradedRead("api/countries/[slug]/bills.chambers");
     }
   }
 
@@ -114,7 +116,7 @@ async function handleBills(
       .where(eq(billsTable.jurisdictionId, result.jurisdiction.id));
     totalCount = countRows[0] ? Number(countRows[0].count) : null;
   } catch {
-    /* best-effort */
+    await reportDegradedRead("api/countries/[slug]/bills.count");
   }
 
   const bills = result.rows.map((b) => {

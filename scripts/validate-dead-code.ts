@@ -1,0 +1,50 @@
+/**
+ * Dead-code gate (offline). Fails when a change adds a module nothing can
+ * reach or an export nothing uses, compared with
+ * scripts/dead-code-baseline.json.
+ *
+ *   npm run validate:dead-code
+ *   npm run validate:dead-code -- --update-baseline
+ *
+ * `--update-baseline` only removes entries that are no longer dead. To keep
+ * something unreachable on purpose, add it by hand with the reason.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+import { compareDeadCode, findDeadCode, type DeadCodeBaseline } from "../src/lib/qa/dead-code";
+import { readModuleGraph } from "../src/lib/qa/module-graph";
+
+const root = process.cwd();
+const baselinePath = path.join(root, "scripts/dead-code-baseline.json");
+const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
+
+const baseline = readJson(baselinePath) as DeadCodeBaseline;
+const { scripts } = readJson(path.join(root, "package.json")) as { scripts: Record<string, string> };
+const { added, resolved } = compareDeadCode(findDeadCode(readModuleGraph(root), scripts), baseline);
+
+if (process.argv.includes("--update-baseline")) {
+  for (const file of resolved.modules) delete baseline.modules[file];
+  baseline.exports = baseline.exports.filter((entry) => !resolved.exports.includes(entry));
+  writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
+  console.log(`Removed ${resolved.modules.length + resolved.exports.length} baseline entries.`);
+} else {
+  for (const entry of [...resolved.modules, ...resolved.exports]) {
+    console.log(`RATCHET: ${entry} is no longer dead; run with --update-baseline.`);
+  }
+}
+
+if (added.modules.length > 0 || added.exports.length > 0) {
+  for (const file of added.modules) {
+    console.error(`✗ ${file}: no page, route, npm command or script reaches it`);
+  }
+  for (const entry of added.exports) {
+    const [file, name] = entry.split("#");
+    console.error(`✗ ${file}: nothing uses the export "${name}"`);
+  }
+  console.error("\nDelete it, or use it. See scripts/validate-dead-code.ts to keep it on purpose.");
+  process.exit(1);
+}
+console.log(
+  `PASS: no new dead code (${Object.keys(baseline.modules).length} modules and ${baseline.exports.length} exports in the baseline).`,
+);

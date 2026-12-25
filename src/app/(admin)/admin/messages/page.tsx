@@ -18,6 +18,9 @@ import { contactSubmissions } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { Chip } from "@/components/editorial/Pill";
 import { DataTable } from "@/components/editorial/DataTable";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import { FilterChip } from "@/components/editorial/FilterChip";
+import { queryHref } from "@/lib/admin/query-href";
 
 export const metadata: Metadata = {
   title: "Messages — Civica admin",
@@ -43,43 +46,11 @@ interface PageProps {
   searchParams: Promise<{ status?: string; page?: string }>;
 }
 
-function buildHref(status: Status | undefined, page: number): string {
-  const params = new URLSearchParams();
-  if (status) params.set("status", status);
-  if (page > 1) params.set("page", String(page));
-  const qs = params.toString();
-  return qs ? `?${qs}` : "/admin/messages";
-}
-
-function formatDate(value: Date | string): string {
-  const dt = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
+function pageHref(status: Status | undefined, page: number): string {
+  return queryHref("/admin/messages", {
+    status,
+    page: page > 1 ? String(page) : undefined,
   });
-}
-
-function FilterChip({
-  active,
-  href,
-  children,
-}: {
-  active: boolean;
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={
-        active ? "editorial-chip editorial-chip--active" : "editorial-chip"
-      }
-    >
-      {children}
-    </Link>
-  );
 }
 
 export default async function MessagesQueuePage({ searchParams }: PageProps) {
@@ -132,11 +103,11 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
       <div className="admin-filters">
         <div className="admin-filter-row">
           <span className="admin-filter-label">Status</span>
-          <FilterChip href={buildHref(undefined, 1)} active={!status}>
+          <FilterChip href={pageHref(undefined, 1)} active={!status}>
             All
           </FilterChip>
           {STATUSES.map((s) => (
-            <FilterChip key={s} href={buildHref(s, 1)} active={status === s}>
+            <FilterChip key={s} href={pageHref(s, 1)} active={status === s}>
               {STATUS_LABELS[s]}
             </FilterChip>
           ))}
@@ -186,7 +157,7 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
                       </Chip>
                     </td>
                     <td className="num admin-cell-date">
-                      {formatDate(msg.createdAt)}
+                      {formatPublicDate(msg.createdAt, "short")}
                     </td>
                   </AdminRow>
                 );
@@ -199,13 +170,13 @@ export default async function MessagesQueuePage({ searchParams }: PageProps) {
       {totalMatching > limit ? (
         <nav className="admin-pagination" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={buildHref(status, page - 1)}>← Page {page - 1}</Link>
+            <Link href={pageHref(status, page - 1)}>← Page {page - 1}</Link>
           ) : (
             <span aria-hidden>—</span>
           )}
           <span>Page {page}</span>
           {offset + rows.length < totalMatching ? (
-            <Link href={buildHref(status, page + 1)}>Page {page + 1} →</Link>
+            <Link href={pageHref(status, page + 1)}>Page {page + 1} →</Link>
           ) : (
             <span aria-hidden>—</span>
           )}

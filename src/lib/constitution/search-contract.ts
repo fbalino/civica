@@ -33,11 +33,6 @@ export type ConstitutionSearchProblemCode =
   | "DATA_UNAVAILABLE"
   | "QUERY_TIMEOUT";
 
-export type ConstitutionSearchProtectionCode = Extract<
-  ConstitutionSearchProblemCode,
-  "RATE_LIMITED" | "RATE_LIMIT_UNAVAILABLE"
->;
-
 export interface ConstitutionSearchInput {
   query: string;
   jurisdictions: string[];

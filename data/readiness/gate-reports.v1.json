@@ -1,7 +1,7 @@
 {
   "schemaVersion": "civica-gate-readiness-report/v1",
   "sourceHashes": {
-    "plan/MASTER-CHECKLIST.md": "6ccd75ab4535d5e0c4a914727dc87d99038091ea8460a4d31c5b82f49c7bc6fb",
+    "plan/MASTER-CHECKLIST.md": "58ebebdd9277cb7394d09a7b6bcd8931f856ee7f7090fd62c834c27647d5c3a7",
     "plan/PROGRESS.md": "10ff6e524fb93620d4322d734ab716d2e6fad69fc84842b79695f7c985fc10be",
     "plan/MANUAL-CHECKS.md": "95e1a45cdba89cdcd561728bbe59bd013d5f8a8fe1f908b25fde1c5d4790f292",
     "data/readiness/waivers.v1.json": "f6bd21123009530f055ab2be053b4abd87e53120a80971d5349a82ed1fc13a47",
@@ -11,7 +11,7 @@
     "plan/05-pulse-event-ledger-and-validation.md": "7c27d1af083fad276f91545a0e6bda72e45321c9baef73461c674e62932e6dc1",
     "plan/06-atlas-content-and-research-features.md": "d166432c150d9f12a1168971fc3716aa7354f24f996a88007660b546b4d785f6",
     "plan/07-design-system-assets-and-reader-experience.md": "10dd3f0d32840eec2423362440d2a95e26c11c26b001d30c1b67380b79a768bf",
-    "plan/08-platform-security-performance-and-operations.md": "6f7e8f7a6bd3a22183f6b137a9aed9a8488a75c24e80a717714e8ed502413904",
+    "plan/08-platform-security-performance-and-operations.md": "1acd939f3d51092555617bfec12ba29d83256d5ec9f14ad7b776255d67406d6a",
     "plan/09-testing-qa-and-release.md": "2a2a7d2d6bd8fae6efab1d02b17cbc00ddb67e6374f81fe7d5dfb3d26f872014",
     "plan/10-academic-governance-review-and-outreach.md": "d92e4b4bc3392dccd81ad135c257304ed60edaece5d2cd7f28a6123a5e02baa6",
     "plan/11-brand-legal-and-licensing.md": "7c3989aa13da0480d17780fef6701811dd717f37dd5f216dca45f8f5a286d52b"
@@ -22,16 +22,16 @@
       "status": "blocked",
       "checkedAt": null,
       "taskSummary": {
-        "total": 320,
+        "total": 321,
         "completed": 273,
-        "remaining": 47,
+        "remaining": 48,
         "byPriority": {
           "P0": {
             "total": 199,
             "completed": 177
           },
           "P1": {
-            "total": 116,
+            "total": 117,
             "completed": 94
           },
           "P2": {
@@ -69,7 +69,7 @@
             "completed": 39
           },
           "08-platform-security-performance-and-operations.md": {
-            "total": 32,
+            "total": 33,
             "completed": 30
           },
           "05-pulse-event-ledger-and-validation.md": {
@@ -136,6 +136,7 @@
         "IDX-022",
         "PLT-025",
         "PLT-029",
+        "PLT-033",
         "PUL-018",
         "PUL-019",
         "PUL-020",
@@ -249,16 +250,16 @@
       "status": "blocked",
       "checkedAt": null,
       "taskSummary": {
-        "total": 320,
+        "total": 321,
         "completed": 273,
-        "remaining": 47,
+        "remaining": 48,
         "byPriority": {
           "P0": {
             "total": 199,
             "completed": 177
           },
           "P1": {
-            "total": 116,
+            "total": 117,
             "completed": 94
           },
           "P2": {
@@ -296,7 +297,7 @@
             "completed": 39
           },
           "08-platform-security-performance-and-operations.md": {
-            "total": 32,
+            "total": 33,
             "completed": 30
           },
           "05-pulse-event-ledger-and-validation.md": {
@@ -363,6 +364,7 @@
         "IDX-022",
         "PLT-025",
         "PLT-029",
+        "PLT-033",
         "PUL-018",
         "PUL-019",
         "PUL-020",
@@ -476,7 +478,7 @@
       ],
       "blockers": [
         "22 unchecked P0 tasks prevent a green report",
-        "44 unchecked P0/P1 tasks prevent G4"
+        "45 unchecked P0/P1 tasks prevent G4"
       ]
     },
     {
@@ -484,16 +486,16 @@
       "status": "blocked",
       "checkedAt": null,
       "taskSummary": {
-        "total": 320,
+        "total": 321,
         "completed": 273,
-        "remaining": 47,
+        "remaining": 48,
         "byPriority": {
           "P0": {
             "total": 199,
             "completed": 177
           },
           "P1": {
-            "total": 116,
+            "total": 117,
             "completed": 94
           },
           "P2": {
@@ -531,7 +533,7 @@
             "completed": 39
           },
           "08-platform-security-performance-and-operations.md": {
-            "total": 32,
+            "total": 33,
             "completed": 30
           },
           "05-pulse-event-ledger-and-validation.md": {
@@ -598,6 +600,7 @@
         "IDX-022",
         "PLT-025",
         "PLT-029",
+        "PLT-033",
         "PUL-018",
         "PUL-019",
         "PUL-020",
@@ -705,16 +708,16 @@
       "status": "blocked",
       "checkedAt": null,
       "taskSummary": {
-        "total": 320,
+        "total": 321,
         "completed": 273,
-        "remaining": 47,
+        "remaining": 48,
         "byPriority": {
           "P0": {
             "total": 199,
             "completed": 177
           },
           "P1": {
-            "total": 116,
+            "total": 117,
             "completed": 94
           },
           "P2": {
@@ -752,7 +755,7 @@
             "completed": 39
           },
           "08-platform-security-performance-and-operations.md": {
-            "total": 32,
+            "total": 33,
             "completed": 30
           },
           "05-pulse-event-ledger-and-validation.md": {
@@ -819,6 +822,7 @@
         "IDX-022",
         "PLT-025",
         "PLT-029",
+        "PLT-033",
         "PUL-018",
         "PUL-019",
         "PUL-020",

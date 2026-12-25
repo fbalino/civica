@@ -22,6 +22,7 @@ import {
   type SeverityBucket,
   type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-severity";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Dispute detail — Civica admin",
@@ -70,30 +71,6 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "—";
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function formatDateTime(iso: string | null): string {
-  if (!iso) return "—";
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 function formatFactValue(
@@ -204,7 +181,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             <Chip variant="accent">Auto-resolve eligible</Chip>
           ) : null}
           <span className="admin-meta-sep">·</span>
-          <span>Created {formatDate(dispute.createdAt)}</span>
+          <span>Created {formatPublicDate(dispute.createdAt, "short")}</span>
           {dispute.proposedAction ? (
             <span>· Proposed: {dispute.proposedAction}</span>
           ) : null}
@@ -237,7 +214,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             {dispute.reviewerId ? (
               <p className="admin-prose admin-prose-muted">
                 — {dispute.reviewerId}
-                {dispute.resolvedAt ? ` · ${formatDate(dispute.resolvedAt)}` : ""}
+                {dispute.resolvedAt ? ` · ${formatPublicDate(dispute.resolvedAt, "short")}` : ""}
               </p>
             ) : null}
           </div>
@@ -267,7 +244,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
               <strong>
                 {STATUS_LABELS[dispute.status] ?? dispute.status}
               </strong>
-              {dispute.resolvedAt ? ` · ${formatDate(dispute.resolvedAt)}` : ""}
+              {dispute.resolvedAt ? ` · ${formatPublicDate(dispute.resolvedAt, "short")}` : ""}
               {dispute.reviewerId ? ` · by ${dispute.reviewerId}` : ""}
             </p>
             {dispute.resolutionAction ? (
@@ -388,7 +365,7 @@ export default async function DataDisputeDetailPage({ params }: PageProps) {
             {auditTrail.map((row) => (
               <li key={row.id} className="admin-timeline-item">
                 <div className="admin-timeline-meta">
-                  <span>{formatDateTime(row.createdAt)}</span>
+                  <span>{formatPublicDate(row.createdAt, "dateTime")}</span>
                   <span className="admin-timeline-actor">{row.actorId}</span>
                 </div>
                 <div className="admin-timeline-headline">

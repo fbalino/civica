@@ -62,8 +62,6 @@ export const REQUIRED_ARTIFACT_IDS = [
   "civica-conditions",
 ] as const;
 
-export type RequiredArtifactId = (typeof REQUIRED_ARTIFACT_IDS)[number];
-
 export const RESEARCH_ARTIFACTS: readonly ResearchArtifact[] = [
   {
     id: "civica-index",

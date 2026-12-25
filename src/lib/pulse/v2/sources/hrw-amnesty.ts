@@ -20,14 +20,6 @@ const HRW_URL = process.env.HRW_RSS_URL ?? "https://www.hrw.org/rss/news";
 const AMNESTY_URL =
   process.env.AMNESTY_RSS_URL ?? "https://www.amnesty.org/en/feed/";
 
-export interface HrwAmnestyFetchResult {
-  rows: RawEventInput[];
-  unmatchedCountry: number;
-  fetched: number;
-  hrwFetched: number;
-  amnestyFetched: number;
-}
-
 async function fetchOne(
   url: string,
   sourceId: string,
@@ -101,23 +93,5 @@ export async function fetchAmnesty(map: JurisdictionMap) {
     unmatchedCountry: result.unmatched,
     fetched: result.fetched,
     ran: true,
-  };
-}
-
-export async function fetchHrwAmnesty(
-  map: JurisdictionMap,
-): Promise<HrwAmnestyFetchResult> {
-  // Fan out both separately identified feeds in parallel.
-  const [hrw, amnesty] = await Promise.all([
-    fetchOne(HRW_URL, "hrw", map),
-    fetchOne(AMNESTY_URL, "amnesty", map),
-  ]);
-
-  return {
-    rows: [...hrw.rows, ...amnesty.rows],
-    unmatchedCountry: hrw.unmatched + amnesty.unmatched,
-    fetched: hrw.fetched + amnesty.fetched,
-    hrwFetched: hrw.fetched,
-    amnestyFetched: amnesty.fetched,
   };
 }

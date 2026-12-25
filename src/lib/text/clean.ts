@@ -123,10 +123,3 @@ export function formatGovernmentDisplay(
     full,
   };
 }
-
-export function firstSentences(input: string | null | undefined, count = 3): string {
-  const clean = stripHtml(input).replace(/\n+/g, " ");
-  if (!clean) return "";
-  const parts = clean.split(/(?<=[.!?])\s+/);
-  return parts.slice(0, count).join(" ").trim();
-}

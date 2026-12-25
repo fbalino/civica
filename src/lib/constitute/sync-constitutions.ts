@@ -40,6 +40,7 @@ import {
   routineConstitutionPassageHistory,
   type ConstitutionPassageHistoryContext,
 } from "./constitution-passage-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
@@ -47,10 +48,6 @@ const CONSTITUTE_BASE = "https://www.constituteproject.org/service";
 
 /** The seeded `sources` row id (seed-sources.ts). Freshness + provenance anchor. */
 export const CONSTITUTE_SOURCE_ID = "constitute_project";
-
-/** A descriptive, contactable UA — good-citizen crawling. */
-const CONSTITUTE_USER_AGENT =
-  "CivicaAtlas/1.0 (https://civicaatlas.org; admin@civicaatlas.org)";
 
 /**
  * Politeness delay between per-country HTML fetches. Constitute publishes no
@@ -478,12 +475,11 @@ async function withRetry<T>(
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": CONSTITUTE_USER_AGENT,
       Accept: "application/json",
     },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    timeoutMs: REQUEST_TIMEOUT_MS,
   });
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status} for ${url}`) as Error & {

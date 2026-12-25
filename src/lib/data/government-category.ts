@@ -157,11 +157,3 @@ export function classifyGovernment(raw: string | null | undefined): GovernmentCa
   }
   return OTHER;
 }
-
-export function govLabel(raw: string | null | undefined): string {
-  return classifyGovernment(raw).label;
-}
-
-export function govColor(raw: string | null | undefined): string {
-  return classifyGovernment(raw).color;
-}

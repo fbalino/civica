@@ -21,6 +21,7 @@ import {
   pulseChangelogPageOffset,
   requireBoundedPulseChangelogPage,
 } from "./query";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import "@/app/styles/routes/pulse-changelog.css";
 
 export const revalidate = 0;
@@ -84,6 +85,7 @@ export default async function PulseChangelogPage({
     reviewSla = sla;
   } catch {
     // Keep the public changelog shell renderable during DB outages.
+    await reportDegradedRead("civica-index/pulse-changelog");
   }
 
   // Honest freshness label: surface the date of the most recent classified

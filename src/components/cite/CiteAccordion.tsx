@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useCallback, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { Copy, Check, Download } from "lucide-react";
 import {
   formatAPA,
@@ -79,24 +79,20 @@ export function CiteAccordion({
   const [copied, setCopied] = useState(false);
   const tabIdPrefix = useId();
 
-  // Resolved at render time on the client, so SSR doesn't ship a stale
-  // "today". Fall back to a fixed string if window is undefined (e.g.
-  // during the brief pre-hydration paint).
-  const accessedAt = useMemo(() => new Date(), []);
+  // Pages are served from a cache that can be days old, so the date in the
+  // HTML is only a stand-in. Opening the accordion sets the real access date,
+  // and the text below is keyed by it so the browser replaces the cached one.
+  // It also runs when the element attaches: a reader can open the accordion
+  // before the page's JavaScript is there to hear the toggle.
+  const [accessedAt, setAccessedAt] = useState(() => new Date());
+  const dateWhenOpen = useCallback((details: HTMLDetailsElement | null) => {
+    if (details?.open) setAccessedAt(new Date());
+  }, []);
 
-  // The DATA's vintage — the publication date of the citation. Parse a
-  // bare "YYYY-MM-DD" as a local calendar date so the year never shifts
-  // across the UTC boundary; fall back to Date parsing for anything
-  // else. Unparseable/absent → null → formatters emit "n.d.".
+  // The DATA's vintage — the publication date of the citation, read as a UTC
+  // date. Unparseable/absent → null → formatters emit "n.d.".
   const dataDate = useMemo<Date | null>(() => {
     if (!dataVintage) return null;
-    if (dataVintage instanceof Date) {
-      return Number.isNaN(dataVintage.getTime()) ? null : dataVintage;
-    }
-    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataVintage.trim());
-    if (ymd) {
-      return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
-    }
     const parsed = new Date(dataVintage);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }, [dataVintage]);
@@ -169,7 +165,13 @@ export function CiteAccordion({
   };
 
   return (
-    <details className="cite-accordion">
+    <details
+      className="cite-accordion"
+      ref={dateWhenOpen}
+      // The same early opening leaves an `open` attribute the server never sent.
+      suppressHydrationWarning
+      onToggle={(event) => dateWhenOpen(event.currentTarget)}
+    >
       <summary className="cite-accordion-summary">
         <span className="cite-accordion-title">Cite this page</span>
         <span className="cite-accordion-meta">
@@ -204,6 +206,7 @@ export function CiteAccordion({
         </div>
 
         <pre
+          key={accessedAt.getTime()}
           id={`${tabIdPrefix}-panel`}
           className="cite-text"
           role="tabpanel"

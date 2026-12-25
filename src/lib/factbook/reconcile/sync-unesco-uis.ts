@@ -87,6 +87,7 @@ import { eq } from "drizzle-orm";
 import { sources } from "@/lib/db/schema";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -104,8 +105,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const UIS_BASE_URL = "https://api.uis.unesco.org/api/public";
-const UIS_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 // 35-year lookback — UIS publishes adult literacy back to 1970, but
 // most countries' coverage is sparse before 1990 and Civica only
 // cares about the most-recent observation per country. 35 years is
@@ -404,8 +403,8 @@ async function fetchDefaultVersion(): Promise<{
 }> {
   const url = `${UIS_BASE_URL}/versions/default`;
   try {
-    const res = await fetch(url, {
-      headers: { "User-Agent": UIS_USER_AGENT, Accept: "application/json" },
+    const res = await fetchPublisher(url, {
+      headers: { Accept: "application/json" },
     });
     if (!res.ok) {
       return { handle: null, label: UIS_VINTAGE_FALLBACK };
@@ -443,8 +442,8 @@ async function fetchIndicator(
   if (versionHandle) params.append("version", versionHandle);
 
   const url = `${UIS_BASE_URL}/data/indicators?${params.toString()}`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": UIS_USER_AGENT, Accept: "application/json" },
+  const res = await fetchPublisher(url, {
+    headers: { Accept: "application/json" },
   });
   if (!res.ok) {
     throw new Error(`UIS ${config.uisCode}: ${res.status} ${res.statusText}`);

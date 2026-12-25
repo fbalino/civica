@@ -15,6 +15,11 @@ import {
 } from "../src/lib/government-taxonomy";
 import { governmentTaxonomyVersionEnvelope } from "../src/lib/government-taxonomy/versioning";
 import { assertReferenceYear } from "../src/lib/data/temporal-metadata";
+import {
+  fetchPublisher,
+  PUBLISHER_BULK_TIMEOUT_MS,
+} from "../src/lib/net/publisher-fetch";
+import { parseCsvLine } from "../src/lib/text/csv";
 
 const QOG_CS_CSV_URL = "https://www.qogdata.pol.gu.se/data/qog_std_cs_jan26.csv";
 const DRY_RUN = process.argv.includes("--dry-run");
@@ -27,35 +32,6 @@ type BjornskovRodeCsvRow = {
   brCom: number | null;
 };
 
-function parseCsvLine(line: string): string[] {
-  const values: string[] = [];
-  let current = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"') {
-      const next = line[i + 1];
-      if (inQuotes && next === '"') {
-        current += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-    if (char === "," && !inQuotes) {
-      values.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-
-  values.push(current);
-  return values.map((value) => value.replace(/\r$/, ""));
-}
-
 function toNumber(value: string | undefined): number | null {
   if (!value) return null;
   const trimmed = value.trim();
@@ -65,8 +41,8 @@ function toNumber(value: string | undefined): number | null {
 }
 
 async function fetchLatestBjornskovRodeRows() {
-  const response = await fetch(QOG_CS_CSV_URL, {
-    headers: { "User-Agent": "Civica taxonomy ingest" },
+  const response = await fetchPublisher(QOG_CS_CSV_URL, {
+    timeoutMs: PUBLISHER_BULK_TIMEOUT_MS,
   });
   if (!response.ok || !response.body) {
     throw new Error(`Failed to download QoG CS CSV (${response.status})`);

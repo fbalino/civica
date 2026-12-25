@@ -619,16 +619,3 @@ export function getGovernmentTaxonomyGroupingKey(
   }
   return slugifyDisplayLabel(classification.rawLabel ?? "unclassified");
 }
-
-export function getGovernmentTaxonomyColor(
-  classification: GovernmentClassification,
-  lens: GovernmentTaxonomyLens,
-): { colorVar: string; fallback: string } {
-  if (lens === "regime" && classification.regimeType) {
-    return REGIME_TYPE_META[classification.regimeType];
-  }
-  if (classification.structuralFamily) {
-    return STRUCTURAL_FAMILY_META[classification.structuralFamily];
-  }
-  return STRUCTURAL_FAMILY_META.other;
-}

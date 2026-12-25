@@ -7,7 +7,7 @@
  * source of truth referenced by:
  *
  *   - `src/lib/db/schema.ts` :: `countryFacts.factGroup` / `factKey`
- *   - sync scripts (`scripts/sync-factbook-{cia,wikidata,worldbank,imf,un}.ts`)
+ *   - the source syncs (`npm run sync:factbook -- <source>` and the crons)
  *   - the resolver in `src/lib/factbook/reconcile/resolver.ts`
  *   - the alternate-values panel
  *   - the public API provenance block

@@ -20,6 +20,7 @@ import {
   type CountryFactHistoryWriter,
 } from "@/lib/factbook/country-fact-history-writer";
 import { buildJurisdictionIso3Lookup } from "@/lib/jurisdictions/aliases";
+import { followUpCutoffAtMs } from "@/lib/net/publisher-fetch";
 import {
   persistProposedDisputes,
   type PersistDisputeSummary,
@@ -377,6 +378,7 @@ export async function runFactbookSync<TExtra extends object>(
         touched,
         {
           dryRun: options.dryRun,
+          deadlineAtMs: followUpCutoffAtMs(),
           onProgress: (line) => {
             if (line.startsWith("[DRY]")) return;
             log(`  ${line}`);

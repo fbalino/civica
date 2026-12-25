@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-import { sparqlQuery } from "@/lib/data/wikidata";
+import { sparqlQuery } from "@/lib/factbook/reconcile/wikidata-client";
 import {
   OFFICEHOLDER_QUERY,
   resolveOfficeholderBindings,

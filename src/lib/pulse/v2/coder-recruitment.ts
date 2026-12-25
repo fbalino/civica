@@ -1,8 +1,5 @@
 import { PULSE_EVALUATION_SAMPLING_PROTOCOL } from "./evaluation-sampling";
 
-export const PULSE_CODER_RECRUITMENT_VERSION =
-  "pulse-independent-coder-recruitment/v1" as const;
-
 export const PULSE_CODER_STAFFING = Object.freeze({
   coders: 4,
   adjudicators: 2,

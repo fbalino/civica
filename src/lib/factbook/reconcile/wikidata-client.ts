@@ -4,30 +4,27 @@
  * Thin rate-limited HTTP wrapper around https://query.wikidata.org/sparql.
  * Wikidata's etiquette guidelines ask for ≤ 5 requests/second per
  * client and a meaningful User-Agent that identifies the operator
- * and provides a contact path. We honour both, plus retry-once on
- * 429 / 5xx with exponential backoff.
+ * and provides a contact path. We honour both, plus retries with
+ * exponential backoff.
  *
  * Methodology: ~/civica/plan/phase-f-methodology-v0.1.md §2 (sources)
  * Implementation plan: F.2.
  *
  * Lazy-init: do NOT do any work at import time. Per the project's
- * static-import + dotenv hoist convention (see the multi-line note
- * in `scripts/sync-factbook-cia.ts` history and the bills syncs),
- * any module-level state that depends on env vars is initialised
- * inside an exported function.
+ * static-import + dotenv hoist convention (see the bills syncs), any
+ * module-level state that depends on env vars is initialised inside an
+ * exported function.
  */
 
-const SPARQL_ENDPOINT = "https://query.wikidata.org/sparql";
+import { CIVICA_USER_AGENT, publisherCutoffAtMs } from "@/lib/net/publisher-fetch";
 
-const USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com) " +
-  "fact-reconciliation Phase F.2";
+const SPARQL_ENDPOINT = "https://query.wikidata.org/sparql";
 
 /** Wikidata politeness floor: 5 req/s. We clamp to 4 to leave headroom. */
 const MIN_INTERVAL_MS = 250;
 
-/** WDQS allows 60s per query; add 5s transport margin for Factbook calls only. */
-const FACTBOOK_ATTEMPT_TIMEOUT_MS = 65_000;
+/** WDQS allows 60s per query; add 5s transport margin. */
+const ATTEMPT_TIMEOUT_MS = 65_000;
 
 /** Last-request timestamp; module-level state, fine for a single-
  *  process sync run. */
@@ -49,9 +46,11 @@ export interface SparqlResult {
 }
 
 export interface RunSparqlOptions {
+  /** Total tries, including the first. Default 2. */
+  attempts?: number;
   attemptTimeoutMs?: number;
   retryDelayMs?: number;
-  /** Absolute wall-clock cutoff supplied by a bounded caller. */
+  /** Absolute wall-clock cutoff, when the caller's is earlier than the run's. */
   deadlineAtMs?: number;
 }
 
@@ -70,8 +69,9 @@ async function throttle(): Promise<void> {
  * Run a SPARQL SELECT query against Wikidata. Returns JSON result
  * with bindings.
  *
- * On HTTP 429 / 503 / 504, retries once after a short backoff.
- * On any other error, throws.
+ * A failed try is repeated after a backoff that doubles each time, and waits
+ * twice as long when Wikidata answers 429 / 503 / 504. Every try has a
+ * deadline, so a stalled connection fails instead of holding the job.
  */
 export async function runSparql(
   query: string,
@@ -84,57 +84,52 @@ export async function runSparql(
 
   const headers: Record<string, string> = {
     Accept: "application/sparql-results+json",
-    "User-Agent": USER_AGENT,
+    "User-Agent": CIVICA_USER_AGENT,
+  };
+
+  const attempts = options.attempts ?? 2;
+  const deadlineAtMs = Math.min(
+    options.deadlineAtMs ?? Number.POSITIVE_INFINITY,
+    publisherCutoffAtMs(),
+  );
+  const pauseBeforeRetry = async (attempt: number, factor: number) => {
+    if (attempt >= attempts - 1) return;
+    const delayMs = Math.min(
+      (options.retryDelayMs ?? 1000) * factor * 2 ** attempt,
+      Math.max(0, deadlineAtMs - Date.now()),
+    );
+    if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
   };
 
   let lastErr: unknown = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const remainingMs = options.deadlineAtMs === undefined
-      ? Number.POSITIVE_INFINITY
-      : options.deadlineAtMs - Date.now();
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const remainingMs = deadlineAtMs - Date.now();
     if (remainingMs <= 0) {
       lastErr = new Error("SPARQL acquisition deadline exceeded");
       break;
     }
 
-    const configuredTimeoutMs = options.attemptTimeoutMs;
-    const attemptTimeoutMs = configuredTimeoutMs === undefined &&
-      !Number.isFinite(remainingMs)
-      ? undefined
-      : Math.max(
-        1,
-        Math.min(configuredTimeoutMs ?? remainingMs, remainingMs),
+    const attemptTimeoutMs = Math.max(
+      1,
+      Math.min(options.attemptTimeoutMs ?? ATTEMPT_TIMEOUT_MS, remainingMs),
+    );
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      controller.abort(
+        new Error(`SPARQL request timed out after ${attemptTimeoutMs}ms`),
       );
-    const controller = attemptTimeoutMs === undefined
-      ? undefined
-      : new AbortController();
-    const timeout = controller && attemptTimeoutMs !== undefined
-      ? setTimeout(() => {
-        controller.abort(
-          new Error(`SPARQL request timed out after ${attemptTimeoutMs}ms`),
-        );
-      }, attemptTimeoutMs)
-      : undefined;
+    }, attemptTimeoutMs);
 
     try {
+      // eslint-disable-next-line no-restricted-globals -- own per-try deadline above
       const res = await fetch(url.toString(), {
         headers,
-        ...(controller ? { signal: controller.signal } : {}),
+        signal: controller.signal,
       });
 
       if (res.status === 429 || res.status === 503 || res.status === 504) {
         lastErr = new Error(`SPARQL ${res.status} ${res.statusText}`);
-        if (attempt === 0) {
-          const retryDelayMs = Math.min(
-            (options.retryDelayMs ?? 1000) * 2,
-            options.deadlineAtMs === undefined
-              ? Number.POSITIVE_INFINITY
-              : Math.max(0, options.deadlineAtMs - Date.now()),
-          );
-          if (retryDelayMs > 0) {
-            await new Promise((r) => setTimeout(r, retryDelayMs));
-          }
-        }
+        await pauseBeforeRetry(attempt, 2);
         continue;
       }
 
@@ -149,21 +144,9 @@ export async function runSparql(
       return json;
     } catch (err) {
       lastErr = err;
-      // network error — retry once
-      if (attempt === 0) {
-        const retryDelayMs = Math.min(
-          options.retryDelayMs ?? 1000,
-          options.deadlineAtMs === undefined
-            ? Number.POSITIVE_INFINITY
-            : Math.max(0, options.deadlineAtMs - Date.now()),
-        );
-        if (retryDelayMs > 0) {
-          await new Promise((r) => setTimeout(r, retryDelayMs));
-        }
-        continue;
-      }
+      await pauseBeforeRetry(attempt, 1);
     } finally {
-      if (timeout !== undefined) clearTimeout(timeout);
+      clearTimeout(timeout);
     }
   }
 
@@ -172,6 +155,20 @@ export async function runSparql(
       lastErr instanceof Error ? lastErr.message : String(lastErr)
     }`
   );
+}
+
+/**
+ * Rows of one large leadership, party or portrait query. These run once per
+ * job with nothing to fall back on, so they get a third try.
+ */
+export async function sparqlQuery(query: string): Promise<SparqlBinding[]> {
+  const result = await runSparql(query, { attempts: 3, retryDelayMs: 2000 });
+  return result.results.bindings;
+}
+
+/** "http://www.wikidata.org/entity/Q30" -> "Q30". */
+export function extractQid(uri: string): string {
+  return uri.match(/Q\d+$/)?.[0] ?? uri;
 }
 
 /**
@@ -338,10 +335,7 @@ export async function getClaimsForEntityBatch(
     ORDER BY ?property DESC(?pit) DESC(?startTime)
   `;
 
-  const json = await runSparql(query, {
-    ...options,
-    attemptTimeoutMs: options.attemptTimeoutMs ?? FACTBOOK_ATTEMPT_TIMEOUT_MS,
-  });
+  const json = await runSparql(query, options);
   for (const binding of json.results.bindings) {
     const propertyPid = binding.property?.value.split("/").pop();
     if (!propertyPid || !Object.hasOwn(byProperty, propertyPid)) continue;

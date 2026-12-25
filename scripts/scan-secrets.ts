@@ -130,6 +130,15 @@ const mode = process.argv.includes("--history")
 
 let failures = 0;
 if (mode === "history") {
+  const shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+    encoding: "utf8",
+  }).trim();
+  if (shallow === "true") {
+    console.error(
+      "FAIL — this clone holds only part of the git history, so it cannot be scanned. Run `git fetch --unshallow` first.",
+    );
+    process.exit(1);
+  }
   for (const entry of allowlist.knownHistoryExposed ?? []) {
     console.log(
       `NOTICE: known historical exposure (${entry.hostHint ?? entry.sha256.slice(0, 8)}) — ${entry.status}`,

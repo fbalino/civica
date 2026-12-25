@@ -27,6 +27,8 @@ import {
   upsertCountryFactWithHistory,
   type CountryFactHistoryWriter,
 } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
+import { parseCsvLine } from "@/lib/text/csv";
 import { getFactKey } from "./fact-keys";
 import { payloadHash } from "./_sync-common";
 
@@ -72,7 +74,6 @@ export interface WbCountry {
 
 const WB_API_URL =
   "https://api.worldbank.org/v2/country?format=json&per_page=400";
-const WB_USER_AGENT = "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 // Vintage handle — updates ~July annually. Hand-edit on each refresh
 // or compute from year of the upstream release date. Keeping a code
 // constant for now; F.6's WB WDI sync will share this.
@@ -85,8 +86,8 @@ const WB_VINTAGE = "WB Country Classifications FY2026";
  * `region.value !== 'Aggregates'`.
  */
 async function fetchWbCountries(): Promise<WbCountry[]> {
-  const res = await fetch(WB_API_URL, {
-    headers: { "User-Agent": WB_USER_AGENT, Accept: "application/json" },
+  const res = await fetchPublisher(WB_API_URL, {
+    headers: { Accept: "application/json" },
   });
   if (!res.ok) {
     throw new Error(`WB Country API ${res.status} ${res.statusText}`);
@@ -408,33 +409,6 @@ function mapV2xRegime(value: number | null): string | null {
   return null;
 }
 
-function parseCsvLine(line: string): string[] {
-  const values: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"') {
-      const next = line[i + 1];
-      if (inQuotes && next === '"') {
-        current += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-    if (char === "," && !inQuotes) {
-      values.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-  values.push(current);
-  return values.map((v) => v.replace(/\r$/, ""));
-}
-
 function toNumber(value: string | undefined): number | null {
   if (!value) return null;
   const trimmed = value.trim();
@@ -449,9 +423,8 @@ export interface VdemRowCsvRow {
 }
 
 async function fetchVdemRowFromQog(): Promise<Map<string, VdemRowCsvRow>> {
-  const response = await fetch(QOG_CS_CSV_URL, {
-    headers: { "User-Agent": "Civica taxonomy ingest" },
-  });
+  // The route runs 180 s, so a run started by cron cuts this off sooner.
+  const response = await fetchPublisher(QOG_CS_CSV_URL, { timeoutMs: 120_000 });
   if (!response.ok || !response.body) {
     throw new Error(`Failed to download QoG CS CSV (${response.status})`);
   }

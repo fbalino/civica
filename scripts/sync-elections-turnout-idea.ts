@@ -59,6 +59,7 @@ import { jurisdictions, elections, sources } from "../src/lib/db/schema";
 import { markSourcesSynced } from "../src/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "../src/lib/factbook/country-fact-history-writer";
 import { updateElectionTurnoutWithHistory } from "../src/lib/elections/writer";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 const neonSql = neon(process.env.DATABASE_URL!);
 const db = drizzle({ client: neonSql });
@@ -198,11 +199,11 @@ async function loadWorkbook(): Promise<Buffer> {
     return readFileSync(LOCAL_FILE);
   }
   console.log(`Fetching IDEA bulk export…\n  ${EXPORT_URL}`);
-  const resp = await fetch(EXPORT_URL, {
+  // IDEA's edge answers 403 to a default client name. If it refuses this one
+  // too, download the export in a browser and pass it with --file; never
+  // present the job as a browser.
+  const resp = await fetchPublisher(EXPORT_URL, {
     headers: {
-      // IDEA's CloudFront edge 403s a bare fetch UA; a browser UA is served.
-      "User-Agent":
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
       Accept:
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*",
     },

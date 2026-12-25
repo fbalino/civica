@@ -21,10 +21,11 @@ import { CountryDirectory } from "@/components/country/CountryDirectory";
 import { MobileNav } from "@/components/MobileNav";
 import { SearchField } from "@/components/editorial/SearchField";
 import { SourceText } from "@/components/editorial/SourceText";
+import { FieldLabel } from "@/components/editorial/FieldLabel";
+import { FilterChip } from "@/components/editorial/FilterChip";
 import "@/app/styles/routes/design-system.css";
 import "@/app/styles/routes/factbook.css";
 import "@/components/factbook/legislature.css";
-
 
 type DesignTokenGroup = {
   id: string;
@@ -772,12 +773,10 @@ export default function DesignSystemPage() {
             <div className="ds-comp">
               <h4>Filter chips</h4>
               <div className="ds-row">
-                <button type="button" className="editorial-chip editorial-chip--active">
-                  All
-                </button>
-                <button type="button" className="editorial-chip">Europe</button>
-                <button type="button" className="editorial-chip">Parliamentary</button>
-                <button type="button" className="editorial-chip">Monarchy</button>
+                <FilterChip active href="/design-system">All</FilterChip>
+                <FilterChip active={false} href="/design-system">Europe</FilterChip>
+                <FilterChip active={false} href="/design-system">Parliamentary</FilterChip>
+                <FilterChip active={false} href="/design-system">Monarchy</FilterChip>
               </div>
             </div>
 
@@ -793,6 +792,16 @@ export default function DesignSystemPage() {
               <SearchField
                 label="Directory search demonstration"
                 placeholder="Search a research directory…"
+              />
+            </div>
+
+            <div className="ds-comp">
+              <h4>Field label (real)</h4>
+              <FieldLabel htmlFor="ds-field-label" required>Name</FieldLabel>
+              <SearchField
+                id="ds-field-label"
+                label="Name"
+                placeholder="The label above names this field"
               />
             </div>
 

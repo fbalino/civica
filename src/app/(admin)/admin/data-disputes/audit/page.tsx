@@ -15,6 +15,9 @@ import {
   getAuditTimeline,
   AUDIT_ACTION_FILTER_LABELS,
 } from "@/lib/factbook/reconcile/dispute-audit-log";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import { FilterChip } from "@/components/editorial/FilterChip";
+import { queryHref } from "@/lib/admin/query-href";
 
 export const metadata: Metadata = {
   title: "Disputes audit log — Civica admin",
@@ -32,52 +35,6 @@ interface PageProps {
 }
 
 const PAGE_SIZE = 100;
-
-function buildHref(
-  base: Record<string, string | undefined>,
-  override: Record<string, string | undefined>
-): string {
-  const params = new URLSearchParams();
-  const merged = { ...base, ...override };
-  for (const [k, v] of Object.entries(merged)) {
-    if (v) params.set(k, v);
-  }
-  const qs = params.toString();
-  return qs ? `?${qs}` : "/admin/data-disputes/audit";
-}
-
-function FilterChip({
-  active,
-  href,
-  children,
-}: {
-  active: boolean;
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={
-        active ? "editorial-chip editorial-chip--active" : "editorial-chip"
-      }
-    >
-      {children}
-    </Link>
-  );
-}
-
-function formatDateTime(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 function actionVariant(
   action: string
@@ -143,7 +100,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
         <div className="admin-filter-row">
           <span className="admin-filter-label">Action</span>
           <FilterChip
-            href={buildHref(baseParams, { action: undefined, page: undefined })}
+            href={queryHref("/admin/data-disputes/audit", { ...baseParams, action: undefined, page: undefined })}
             active={!action}
           >
             All
@@ -151,7 +108,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
           {Object.entries(AUDIT_ACTION_FILTER_LABELS).map(([key, label]) => (
             <FilterChip
               key={key}
-              href={buildHref(baseParams, { action: key, page: undefined })}
+              href={queryHref("/admin/data-disputes/audit", { ...baseParams, action: key, page: undefined })}
               active={action === key}
             >
               {label}
@@ -195,7 +152,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
             </button>
             {country || since || until ? (
               <Link
-                href={buildHref({ action }, {})}
+                href={queryHref("/admin/data-disputes/audit", { action })}
                 className="admin-cell-arrow"
               >
                 Clear
@@ -217,7 +174,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
           {rows.map((row) => (
             <li key={row.id} className="admin-timeline-item">
               <div className="admin-timeline-meta">
-                <span>{formatDateTime(row.createdAt)}</span>
+                <span>{formatPublicDate(row.createdAt, "dateTime")}</span>
                 <span className="admin-timeline-actor">{row.actorId}</span>
                 <Chip variant={actionVariant(row.action)}>
                   {AUDIT_ACTION_FILTER_LABELS[row.action] ?? row.action}
@@ -251,7 +208,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
       {totalCount > PAGE_SIZE ? (
         <nav className="admin-pagination" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={buildHref(baseParams, { page: String(page - 1) })}>
+            <Link href={queryHref("/admin/data-disputes/audit", { ...baseParams, page: String(page - 1) })}>
               ← Page {page - 1}
             </Link>
           ) : (
@@ -259,7 +216,7 @@ export default async function DisputesAuditPage({ searchParams }: PageProps) {
           )}
           <span>Page {page}</span>
           {offset + rows.length < totalCount ? (
-            <Link href={buildHref(baseParams, { page: String(page + 1) })}>
+            <Link href={queryHref("/admin/data-disputes/audit", { ...baseParams, page: String(page + 1) })}>
               Page {page + 1} →
             </Link>
           ) : (

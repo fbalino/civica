@@ -9,6 +9,7 @@ Read `AGENTS.md` before working in this repository.
 | Need | Authoritative source | Notes |
 |---|---|---|
 | Project invariants, commands, caching, provenance rules | `AGENTS.md` | Canonical always-loaded rules (`CLAUDE.md` imports it) |
+| Which command to run | `docs/commands.md` | Daily work, checks, database, data refreshes, operations |
 | Active modernization roadmap | `plan/MODERNIZATION-PLAN.md` | Multi-wave architecture, waterfall, Atlas, UI, and hero-art tracks |
 | Current working state and blockers | `plan/current-handoff.md` | Rewritten at milestones; under 150 lines |
 | Durable architectural decisions | `docs/decisions/` | Dated ADRs (starting with `ADR-2026-001-modernization-and-rigor-boundary.md`) |

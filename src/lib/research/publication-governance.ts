@@ -16,8 +16,6 @@ export const GOVERNANCE_DOMAINS = [
   "emergency_action",
 ] as const;
 
-export type GovernanceDomain = (typeof GOVERNANCE_DOMAINS)[number];
-
 const accountable = "Fernando Baliño" as const;
 
 export const PUBLICATION_GOVERNANCE_CHARTER = Object.freeze({

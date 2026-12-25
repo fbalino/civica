@@ -21,6 +21,7 @@ import {
   publicDisputesSearch,
   requireBoundedPublicDisputePage,
 } from "./query";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import "@/app/styles/routes/disputes.css";
 
 export const revalidate = 0;
@@ -75,6 +76,7 @@ export default async function PublicDisputesPage({
     feedLoaded = true;
   } catch {
     // Keep the public methodology page renderable during DB outages.
+    await reportDegradedRead("country/methodology/reconciliation/disputes");
   }
 
   const lastPage = Math.max(1, Math.ceil(totalGroups / DISPUTES_PAGE_SIZE));

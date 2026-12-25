@@ -19,6 +19,7 @@ import {
   signedSeverity,
 } from "@/lib/pulse/v2/labels";
 import { ensurePulseSummary } from "@/lib/pulse/v2/summarize";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 export const metadata: Metadata = {
   title: "Review event — Civica admin",
@@ -43,18 +44,6 @@ const ACTION_LABELS: Record<string, string> = {
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-function formatDate(d: string): string {
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 /** Splits the raw RSS-derived description into clean paragraphs. Drops leading
@@ -268,8 +257,8 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
         {sla ? (
           <>
             <p className="admin-section-intro">
-              Priority {sla.priority} · queued {formatDate(sla.queuedAt)} · due{" "}
-              {formatDate(sla.dueAt)} · state {sla.state.replaceAll("_", " ")}.
+              Priority {sla.priority} · queued {formatPublicDate(sla.queuedAt, "dateTime")} · due{" "}
+              {formatPublicDate(sla.dueAt, "dateTime")} · state {sla.state.replaceAll("_", " ")}.
             </p>
             {sla.events.length ? (
               <div className="admin-table-scroll">
@@ -292,10 +281,10 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                             {entry.note}
                           </span>
                         </td>
-                        <td>{formatDate(entry.effectiveAt)}</td>
+                        <td>{formatPublicDate(entry.effectiveAt, "dateTime")}</td>
                         <td>
                           {entry.expiresAt
-                            ? formatDate(entry.expiresAt)
+                            ? formatPublicDate(entry.expiresAt, "dateTime")
                             : "Not applicable"}
                         </td>
                       </tr>
@@ -539,7 +528,7 @@ export default async function PulseReviewDetailPage({ params }: PageProps) {
                     {entry.reviewerId}
                   </span>
                   <span>{ACTION_LABELS[entry.action] ?? entry.action}</span>
-                  <span>{formatDate(entry.createdAt)}</span>
+                  <span>{formatPublicDate(entry.createdAt, "dateTime")}</span>
                 </div>
                 {entry.notes ? (
                   <div className="admin-timeline-notes">{entry.notes}</div>

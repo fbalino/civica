@@ -32,6 +32,9 @@ import {
   type SeverityBucket,
   type SeverityScore,
 } from "@/lib/factbook/reconcile/dispute-severity";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import { FilterChip } from "@/components/editorial/FilterChip";
+import { queryHref } from "@/lib/admin/query-href";
 
 export const metadata: Metadata = {
   title: "Data disputes queue — Civica admin",
@@ -93,50 +96,6 @@ interface PageProps {
     page?: string;
     showResolved?: string;
   }>;
-}
-
-function buildHref(
-  base: Record<string, string | undefined>,
-  override: Record<string, string | undefined>
-): string {
-  const params = new URLSearchParams();
-  const merged = { ...base, ...override };
-  for (const [k, v] of Object.entries(merged)) {
-    if (v) params.set(k, v);
-  }
-  const qs = params.toString();
-  return qs ? `?${qs}` : "/admin/data-disputes";
-}
-
-function FilterChip({
-  active,
-  href,
-  children,
-}: {
-  active: boolean;
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={
-        active ? "editorial-chip editorial-chip--active" : "editorial-chip"
-      }
-    >
-      {children}
-    </Link>
-  );
-}
-
-function formatDate(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function severityBadgeVariant(score: SeverityScore) {
@@ -243,7 +202,8 @@ export default async function DataDisputesQueuePage({
           </span>
           <span className="admin-meta-sep">·</span>
           <Link
-            href={buildHref(baseParams, {
+            href={queryHref("/admin/data-disputes", {
+              ...baseParams,
               showResolved: showResolved ? undefined : "1",
               page: undefined,
             })}
@@ -261,7 +221,8 @@ export default async function DataDisputesQueuePage({
           {(["severity", "age", "oldest"] as DisputeSortKey[]).map((s) => (
             <FilterChip
               key={s}
-              href={buildHref(baseParams, {
+              href={queryHref("/admin/data-disputes", {
+                ...baseParams,
                 sort: s === "severity" ? undefined : s,
                 page: undefined,
               })}
@@ -275,7 +236,8 @@ export default async function DataDisputesQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Severity</span>
           <FilterChip
-            href={buildHref(baseParams, {
+            href={queryHref("/admin/data-disputes", {
+              ...baseParams,
               severityBucket: undefined,
               page: undefined,
             })}
@@ -286,7 +248,8 @@ export default async function DataDisputesQueuePage({
           {SEVERITY_BUCKETS.map((b) => (
             <FilterChip
               key={b}
-              href={buildHref(baseParams, {
+              href={queryHref("/admin/data-disputes", {
+                ...baseParams,
                 severityBucket: b,
                 page: undefined,
               })}
@@ -300,7 +263,7 @@ export default async function DataDisputesQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Kind</span>
           <FilterChip
-            href={buildHref(baseParams, { kind: undefined, page: undefined })}
+            href={queryHref("/admin/data-disputes", { ...baseParams, kind: undefined, page: undefined })}
             active={!kind}
           >
             All
@@ -308,7 +271,7 @@ export default async function DataDisputesQueuePage({
           {Object.entries(KIND_LABELS).map(([key, label]) => (
             <FilterChip
               key={key}
-              href={buildHref(baseParams, { kind: key, page: undefined })}
+              href={queryHref("/admin/data-disputes", { ...baseParams, kind: key, page: undefined })}
               active={kind === key}
             >
               {label}
@@ -319,7 +282,7 @@ export default async function DataDisputesQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Group</span>
           <FilterChip
-            href={buildHref(baseParams, { group: undefined, page: undefined })}
+            href={queryHref("/admin/data-disputes", { ...baseParams, group: undefined, page: undefined })}
             active={!group}
           >
             Any
@@ -327,7 +290,7 @@ export default async function DataDisputesQueuePage({
           {FACT_GROUPS.map((g) => (
             <FilterChip
               key={g}
-              href={buildHref(baseParams, { group: g, page: undefined })}
+              href={queryHref("/admin/data-disputes", { ...baseParams, group: g, page: undefined })}
               active={group === g}
             >
               {g}
@@ -339,7 +302,8 @@ export default async function DataDisputesQueuePage({
           <div className="admin-filter-row">
             <span className="admin-filter-label">Fact-key</span>
             <FilterChip
-              href={buildHref(baseParams, {
+              href={queryHref("/admin/data-disputes", {
+                ...baseParams,
                 factKey: undefined,
                 page: undefined,
               })}
@@ -350,7 +314,8 @@ export default async function DataDisputesQueuePage({
             {distributions.factKeys.map((fk) => (
               <FilterChip
                 key={fk.value}
-                href={buildHref(baseParams, {
+                href={queryHref("/admin/data-disputes", {
+                  ...baseParams,
                   factKey: fk.value,
                   page: undefined,
                 })}
@@ -366,7 +331,8 @@ export default async function DataDisputesQueuePage({
           <div className="admin-filter-row">
             <span className="admin-filter-label">Source pair</span>
             <FilterChip
-              href={buildHref(baseParams, {
+              href={queryHref("/admin/data-disputes", {
+                ...baseParams,
                 sourcePair: undefined,
                 page: undefined,
               })}
@@ -377,7 +343,8 @@ export default async function DataDisputesQueuePage({
             {distributions.sourcePairs.map((sp) => (
               <FilterChip
                 key={sp.value}
-                href={buildHref(baseParams, {
+                href={queryHref("/admin/data-disputes", {
+                  ...baseParams,
                   sourcePair: sp.value,
                   page: undefined,
                 })}
@@ -392,7 +359,8 @@ export default async function DataDisputesQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Age</span>
           <FilterChip
-            href={buildHref(baseParams, {
+            href={queryHref("/admin/data-disputes", {
+              ...baseParams,
               ageBucket: undefined,
               page: undefined,
             })}
@@ -403,7 +371,7 @@ export default async function DataDisputesQueuePage({
           {AGE_BUCKETS.map((b) => (
             <FilterChip
               key={b}
-              href={buildHref(baseParams, { ageBucket: b, page: undefined })}
+              href={queryHref("/admin/data-disputes", { ...baseParams, ageBucket: b, page: undefined })}
               active={ageBucket === b}
             >
               {b}
@@ -487,7 +455,7 @@ export default async function DataDisputesQueuePage({
                       )}
                     </td>
                     <td className="num admin-cell-date">
-                      {formatDate(lead.createdAt)}
+                      {formatPublicDate(lead.createdAt, "short")}
                     </td>
                   </AdminRow>
                 );
@@ -500,7 +468,7 @@ export default async function DataDisputesQueuePage({
       {totalGroups > limit ? (
         <nav className="admin-pagination" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={buildHref(baseParams, { page: String(page - 1) })}>
+            <Link href={queryHref("/admin/data-disputes", { ...baseParams, page: String(page - 1) })}>
               ← Page {page - 1}
             </Link>
           ) : (
@@ -508,7 +476,7 @@ export default async function DataDisputesQueuePage({
           )}
           <span>Page {page}</span>
           {groupOffset + groups.length < totalGroups ? (
-            <Link href={buildHref(baseParams, { page: String(page + 1) })}>
+            <Link href={queryHref("/admin/data-disputes", { ...baseParams, page: String(page + 1) })}>
               Page {page + 1} →
             </Link>
           ) : (

@@ -8,6 +8,9 @@ import { getPulseReviewQueue } from "@/lib/db/queries-pulse-review";
 import { PULSE_DIMENSIONS, type PulseDimension } from "@/lib/pulse/v2/types";
 import { loadPulseSourceCoverageReport } from "@/lib/pulse/v2/source-coverage";
 import { loadPulseReviewSlaReport } from "@/lib/pulse/v2/review-sla-store";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import { FilterChip } from "@/components/editorial/FilterChip";
+import { queryHref } from "@/lib/admin/query-href";
 
 export const metadata: Metadata = {
   title: "Pulse review queue — Civica admin",
@@ -53,59 +56,8 @@ interface PageProps {
   }>;
 }
 
-function buildHref(
-  base: Record<string, string | undefined>,
-  override: Record<string, string | undefined>,
-): string {
-  const params = new URLSearchParams();
-  const merged = { ...base, ...override };
-  for (const [k, v] of Object.entries(merged)) {
-    if (v) params.set(k, v);
-  }
-  const qs = params.toString();
-  return qs ? `?${qs}` : "/admin/pulse-review";
-}
-
-function FilterChip({
-  active,
-  href,
-  children,
-}: {
-  active: boolean;
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={
-        active ? "editorial-chip editorial-chip--active" : "editorial-chip"
-      }
-    >
-      {children}
-    </Link>
-  );
-}
-
-function formatDate(d: string): string {
-  const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 function formatTimestamp(value: string | null): string {
-  if (!value) return "Not observed";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
+  return value ? formatPublicDate(value, "dateTime") : "Not observed";
 }
 
 function formatAge(from: string, to: string): string {
@@ -324,7 +276,8 @@ export default async function PulseReviewQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Dimension</span>
           <FilterChip
-            href={buildHref(baseParams, {
+            href={queryHref("/admin/pulse-review", {
+              ...baseParams,
               dimension: undefined,
               page: undefined,
             })}
@@ -335,7 +288,7 @@ export default async function PulseReviewQueuePage({
           {PULSE_DIMENSIONS.map((d) => (
             <FilterChip
               key={d}
-              href={buildHref(baseParams, { dimension: d, page: undefined })}
+              href={queryHref("/admin/pulse-review", { ...baseParams, dimension: d, page: undefined })}
               active={dimension === d}
             >
               {DIMENSION_LABELS[d]}
@@ -346,7 +299,8 @@ export default async function PulseReviewQueuePage({
         <div className="admin-filter-row">
           <span className="admin-filter-label">Severity</span>
           <FilterChip
-            href={buildHref(baseParams, {
+            href={queryHref("/admin/pulse-review", {
+              ...baseParams,
               severity: undefined,
               page: undefined,
             })}
@@ -357,7 +311,7 @@ export default async function PulseReviewQueuePage({
           {Object.entries(SEVERITY_LABELS).map(([key, label]) => (
             <FilterChip
               key={key}
-              href={buildHref(baseParams, { severity: key, page: undefined })}
+              href={queryHref("/admin/pulse-review", { ...baseParams, severity: key, page: undefined })}
               active={severity === key}
             >
               {label}
@@ -459,7 +413,7 @@ export default async function PulseReviewQueuePage({
                     </Chip>
                     <span className="admin-row-secondary">
                       {formatAge(event.queuedAt, sla.generatedAt)} old · due{" "}
-                      {formatDate(event.dueAt)}
+                      {formatPublicDate(event.dueAt, "short")}
                       {event.exceptionActive ? " · exception active" : ""}
                     </span>
                   </td>
@@ -473,7 +427,7 @@ export default async function PulseReviewQueuePage({
       {totalPending > limit ? (
         <nav className="admin-pagination" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={buildHref(baseParams, { page: String(page - 1) })}>
+            <Link href={queryHref("/admin/pulse-review", { ...baseParams, page: String(page - 1) })}>
               ← Page {page - 1}
             </Link>
           ) : (
@@ -481,7 +435,7 @@ export default async function PulseReviewQueuePage({
           )}
           <span>Page {page}</span>
           {offset + rows.length < totalPending ? (
-            <Link href={buildHref(baseParams, { page: String(page + 1) })}>
+            <Link href={queryHref("/admin/pulse-review", { ...baseParams, page: String(page + 1) })}>
               Page {page + 1} →
             </Link>
           ) : (

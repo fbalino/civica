@@ -12,6 +12,7 @@ import {
 } from "@/lib/provenance/country-evidence-coverage";
 import rawCoverage from "@/lib/provenance/fact-coverage.generated.json";
 import type { FactCoverageReport } from "@/lib/provenance/fact-coverage";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 
 const coverageReport = rawCoverage as FactCoverageReport;
 const reconciliationAudit = rawAudit as ReconciliationAuditReport;
@@ -165,10 +166,7 @@ export function CountryEvidenceCoverage({
     registeredFactKeys: reconciliationAudit.factPolicies.length,
     resolverFacts,
   });
-  const snapshotDate = new Date(model.coverageSnapshotAt).toLocaleDateString(
-    "en-US",
-    { dateStyle: "long", timeZone: "UTC" },
-  );
+  const snapshotDate = formatPublicDate(model.coverageSnapshotAt, "long");
 
   return (
     <div className="country-evidence-coverage">

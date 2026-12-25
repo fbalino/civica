@@ -85,6 +85,7 @@
  */
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -102,8 +103,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const STATCAN_BASE_URL = "https://www150.statcan.gc.ca/t1/wds/rest";
-const STATCAN_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * License string stamped into per-row references payload.
@@ -428,10 +427,9 @@ async function fetchVectorObservations(
   latestN: number,
 ): Promise<StatCanObservation[]> {
   const url = `${STATCAN_BASE_URL}/getDataFromVectorsAndLatestNPeriods`;
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     method: "POST",
     headers: {
-      "User-Agent": STATCAN_USER_AGENT,
       Accept: "application/json",
       "Content-Type": "application/json",
     },

@@ -61,6 +61,14 @@ they remain `not_observed` with finding
 mark any module clean. CI regenerates and compares the source graph on every
 push or pull request.
 
+## Implementation update — 2026-12-25
+
+The checked ledger is a historical snapshot. CI does not compare it with the
+source any more, so its route and module list can be out of date. Before
+resuming this review, rebuild it with
+`npm run generate:rendered-module-ledger`; the review records in
+`data/rendered-module-evidence.v1.json` are kept separately and carry over.
+
 ## Boundaries
 
 - Do not modify the user-owned type-lab/typography work currently present in

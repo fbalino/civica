@@ -37,6 +37,7 @@ import {
   finalizeBillSourceMapping,
 } from "../source-outcome";
 import { statusToStage } from "../stage";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 const CAMARA_SOURCE_ID = "camara_br";
 const SENADO_SOURCE_ID = "senado_br";
@@ -94,14 +95,13 @@ async function fetchCamara(
   // ordering; "ordem=DESC, ordenarPor=id" returns the freshest IDs.
   const url = `https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL,PEC,PLP,PDL&itens=${limit}&ordem=DESC&ordenarPor=id`;
   try {
-    const res = await fetch(url, {
+    const res = await fetchPublisher(url, {
       cache: "no-store",
       headers: {
         Accept: "application/json",
-        "User-Agent": "civica-bills-sync/1.0 (https://civicaatlas.org)",
       },
       // 60s — Câmara is occasionally slow.
-      signal: AbortSignal.timeout(60_000),
+      timeoutMs: 60_000,
     });
     if (!res.ok) {
       return {
@@ -176,13 +176,12 @@ async function fetchSenado(): Promise<ChamberFetchResult<SenadoMateria>> {
   // mixed material types; we filter to bill subtypes below.
   const url = `https://legis.senado.leg.br/dadosabertos/materia/atualizadas?ano=${ano}&mes=${mes}&numdias=30`;
   try {
-    const res = await fetch(url, {
+    const res = await fetchPublisher(url, {
       cache: "no-store",
       headers: {
         Accept: "application/json",
-        "User-Agent": "civica-bills-sync/1.0 (https://civicaatlas.org)",
       },
-      signal: AbortSignal.timeout(60_000),
+      timeoutMs: 60_000,
     });
     if (!res.ok) {
       return {

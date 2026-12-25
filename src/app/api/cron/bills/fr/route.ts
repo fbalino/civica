@@ -6,6 +6,7 @@ import { fetchFRBillsForSync } from "@/lib/bills/sources/an-senat-fr";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 async function handler(request: Request) {
   return billsCronResponse("bills.fr", () =>
@@ -19,6 +20,8 @@ async function handler(request: Request) {
   );
 }
 
-const cronHandler = withCronJob("bills.fr", handler);
+const cronHandler = withCronJob("bills.fr", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

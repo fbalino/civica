@@ -156,13 +156,17 @@ for (const token of [
 for (const token of [
   "civica_conditions_calculations",
   "civica_conditions_components",
-  "ccc.alignment_status = 'aligned'",
   "getCivicaConditionsComponentLedger",
+  // The only public read. It hands the stored rows to the contract below.
+  "return buildConditionsPublicRelease({",
 ]) {
   if (!query.includes(token)) errors.push(`Conditions read contract omits ${token}`);
 }
 if (!publicRelease.includes("economic stability must not publish a composite score")) {
   errors.push("public Conditions contract permits an economic-stability composite");
+}
+if (!publicRelease.includes("unaligned calculation carries a score")) {
+  errors.push("public Conditions contract permits a score from inputs of different years");
 }
 for (const [surface, source, tokens] of [
   [

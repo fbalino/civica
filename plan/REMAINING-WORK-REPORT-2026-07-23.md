@@ -1,6 +1,6 @@
 # Civica master checklist — remaining-work report
 
-**Reviewed:** 2026-09-18
+**Reviewed:** 2026-09-18 (dated report; no longer compared with the checklist)
 
 **Checklist state:** 273 of 320 complete; 47 remain; 85.3%.
 

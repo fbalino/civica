@@ -46,6 +46,7 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -63,8 +64,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const IMF_BASE_URL = "https://www.imf.org/external/datamapper/api/v1";
-const IMF_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Fallback vintage label when the live `/indicators` metadata fetch
@@ -343,8 +342,8 @@ function freshCounters(factKey: string, weoCode: string): PerImfWeoCounters {
  */
 async function fetchIndicatorCatalog(): Promise<Map<string, ImfIndicatorMeta>> {
   const url = `${IMF_BASE_URL}/indicators`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": IMF_USER_AGENT, Accept: "application/json" },
+  const res = await fetchPublisher(url, {
+    headers: { Accept: "application/json" },
   });
   if (!res.ok) {
     throw new Error(`IMF /indicators: ${res.status} ${res.statusText}`);
@@ -392,8 +391,8 @@ async function fetchIndicator(
   weoCode: string,
 ): Promise<Record<string, Record<string, number>>> {
   const url = `${IMF_BASE_URL}/${weoCode}`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": IMF_USER_AGENT, Accept: "application/json" },
+  const res = await fetchPublisher(url, {
+    headers: { Accept: "application/json" },
   });
   if (!res.ok) {
     throw new Error(`IMF ${weoCode}: ${res.status} ${res.statusText}`);

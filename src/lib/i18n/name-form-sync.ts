@@ -41,8 +41,6 @@ export const NAME_FORM_PROPERTIES = [
   { entityType: "office", pid: "P1705", nameRole: "native" },
 ] as const;
 
-export type NameFormPropertyConfig = (typeof NAME_FORM_PROPERTIES)[number];
-
 export interface NameFormEntity {
   entityType: "jurisdiction" | "person" | "office";
   entityId: string;

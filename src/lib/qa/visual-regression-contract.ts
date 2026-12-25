@@ -1,7 +1,5 @@
 /** QA-013 / EXP-025 — canonical visual-regression coverage contract. */
 
-export const VISUAL_REGRESSION_SCHEMA = "civica-visual-regression/v1" as const;
-
 export const VISUAL_REGRESSION_THEMES = ["light", "dark"] as const;
 export type VisualRegressionTheme = (typeof VISUAL_REGRESSION_THEMES)[number];
 

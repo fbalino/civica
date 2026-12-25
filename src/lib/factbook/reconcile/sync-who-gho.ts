@@ -54,6 +54,7 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -71,8 +72,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const WHO_BASE_URL = "https://ghoapi.azureedge.net/api";
-const WHO_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 // WHO returns ~190 country rows × 30+ years of history per
 // indicator; with disaggregation filters reducing to a single row
 // per (country, year), 5,000–8,000 rows per indicator is typical.
@@ -387,8 +386,8 @@ async function fetchIndicator(
       `?$filter=${encodeURIComponent(filter)}` +
       `&$top=${WHO_PAGE_SIZE}` +
       `&$skip=${skip}`;
-    const res = await fetch(url, {
-      headers: { "User-Agent": WHO_USER_AGENT, Accept: "application/json" },
+    const res = await fetchPublisher(url, {
+      headers: { Accept: "application/json" },
     });
     if (!res.ok) {
       throw new Error(

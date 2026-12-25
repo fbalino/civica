@@ -77,3 +77,14 @@ test("direct auth remnants and nonliteral route configuration fail closed", () =
   assert.equal(facts.dynamic, "invalid");
   assert.equal(facts.maxDuration, "invalid");
 });
+
+test("a route's run limit counts only when the wrapper receives its own maxDuration", () => {
+  const withOptions = (options: string) =>
+    inspectRouteSource(
+      "publisher.ts",
+      validRoute.replace("handler);", `handler, ${options});`),
+    ).passesMaxDuration;
+  assert.equal(inspectRouteSource("valid.ts", validRoute).passesMaxDuration, false);
+  assert.equal(withOptions("{ maxDurationSeconds: maxDuration }"), true);
+  assert.equal(withOptions("{ maxDurationSeconds: 900 }"), false);
+});

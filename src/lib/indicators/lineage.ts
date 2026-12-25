@@ -3,8 +3,6 @@ import { createHash } from "node:crypto";
 import { stableStringify } from "@/lib/data/frozen-vintage";
 import { sourceRights } from "@/lib/rights/manifest";
 
-export const INDICATOR_LINEAGE_VERSION = "indicator-source-lineage/v1";
-
 export interface IndicatorLineage {
   indicatorId: string;
   upstreamRelease: string;

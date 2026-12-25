@@ -1034,7 +1034,3 @@ export function scanRouteSourceSafety(
   visit(source);
   return findings;
 }
-
-export function methodFromKey(key: string): HttpMethod {
-  return key.slice(key.lastIndexOf("#") + 1) as HttpMethod;
-}

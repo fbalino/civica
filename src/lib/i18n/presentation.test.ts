@@ -30,6 +30,27 @@ test("the public presentation contract is explicit English, not browser-default 
   );
 });
 
+test("dates read the same in every timezone", () => {
+  const originalZone = process.env.TZ;
+  try {
+    for (const zone of ["America/Los_Angeles", "UTC", "Pacific/Kiritimati"]) {
+      process.env.TZ = zone;
+      assert.equal(formatPublicDate("2026-07-08", "short"), "Jul 8, 2026", zone);
+      assert.equal(formatPublicDate("2026-01-01T00:30:00Z", "long"), "January 1, 2026", zone);
+      assert.equal(formatPublicDate(new Date("2026-01-01T00:00:00Z"), "month"), "Jan 2026", zone);
+      assert.equal(
+        formatPublicDate("2026-07-08T23:05:00Z", "dateTime"),
+        "Jul 8, 2026, 11:05 PM UTC",
+        zone,
+      );
+    }
+  } finally {
+    if (originalZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalZone;
+  }
+  assert.equal(formatPublicDate("not a date", "short"), "Date unavailable");
+});
+
 test("English collation is deterministic across accents, punctuation, and numbers", () => {
   const values = ["Åland", "Albania", "Country 10", "Country 2", "Écuador"];
   assert.deepEqual(values.toSorted(comparePublicLabels), [

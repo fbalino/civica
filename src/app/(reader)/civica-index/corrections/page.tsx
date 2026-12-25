@@ -8,6 +8,8 @@ import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Banner } from "@/components/editorial/Banner";
 import { Chip, type ChipVariant } from "@/components/editorial/Pill";
 import { disputeSla } from "@/lib/content/site-state";
+import { formatPublicDate } from "@/lib/i18n/presentation";
+import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import "@/app/styles/routes/corrections.css";
 
 export const revalidate = 0;
@@ -43,12 +45,7 @@ function truncate(str: string, n: number) {
 }
 
 function formatDate(d: Date | string | null) {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return d ? formatPublicDate(d, "short") : "—";
 }
 
 interface PageProps {
@@ -122,7 +119,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
       countryName: r.countryId ? (countryMap.get(r.countryId) ?? null) : null,
     }));
   } catch {
-    // DB unavailable
+    await reportDegradedRead("civica-index/corrections");
   }
 
   const totalPages = Math.ceil(totalCount / perPage);

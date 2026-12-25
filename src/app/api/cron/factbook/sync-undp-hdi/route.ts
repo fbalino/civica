@@ -58,6 +58,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.undp-hdi", handler);
+const cronHandler = withCronJob("factbook.undp-hdi", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

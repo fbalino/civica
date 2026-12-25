@@ -6,6 +6,7 @@ import { Banner } from "@/components/editorial/Banner";
 import { Button } from "@/components/editorial/Button";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { StatusDot } from "@/components/editorial/StatusDot";
+import { FieldLabel } from "@/components/editorial/FieldLabel";
 
 const SUBJECTS = [
   { value: "Data correction", label: "Data correction" },
@@ -46,23 +47,6 @@ function validate(values: FormValues): FieldErrors {
     errors.message = "At least 10 characters";
   }
   return errors;
-}
-
-function FieldLabel({
-  htmlFor,
-  children,
-  required,
-}: {
-  htmlFor: string;
-  children: React.ReactNode;
-  required?: boolean;
-}) {
-  return (
-    <label htmlFor={htmlFor} className="contact-label">
-      {children}
-      {required ? <span className="contact-label__required">*</span> : null}
-    </label>
-  );
 }
 
 function SuccessPanel({ onReset }: { onReset: () => void }) {

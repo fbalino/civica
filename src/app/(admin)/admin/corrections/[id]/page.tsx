@@ -10,6 +10,7 @@ import {
   atlasEntityChangeHistory,
   correctionLog,
 } from "@/lib/db/schema";
+import { formatPublicDate } from "@/lib/i18n/presentation";
 import "@/app/styles/routes/corrections.css";
 
 export const metadata: Metadata = {
@@ -69,10 +70,7 @@ export default async function AtlasCorrectionDetail({
           <span className="admin-meta-sep">·</span>
           <span>
             Received{" "}
-            {report.submittedAt.toLocaleString("en", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
+            {formatPublicDate(report.submittedAt, "dateTime")}
           </span>
         </p>
       </header>
@@ -145,9 +143,7 @@ export default async function AtlasCorrectionDetail({
                 <li key={change.id}>
                   {change.changeKind} · {change.entityType} ·{" "}
                   {change.releaseId} ·{" "}
-                  {change.recordedAt.toLocaleDateString("en", {
-                    dateStyle: "medium",
-                  })}
+                  {formatPublicDate(change.recordedAt, "short")}
                 </li>
               ))}
             </ul>

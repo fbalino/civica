@@ -294,7 +294,7 @@ test("each scale-suffix allowance class fails when its condition fails", () => {
         ]),
       },
     ),
-    /CIPulseScoreDisplay\.tsx: may print a scale suffix as not_rendered, but the rendered-module ledger mounts it/,
+    /CIPulseScoreDisplay\.tsx: may print a scale suffix as not_rendered, but the site imports it/,
   );
   const imported = new Map(input.sources);
   imported.set(

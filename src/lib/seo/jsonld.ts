@@ -128,24 +128,6 @@ export interface CountryNodeInput {
   wikidataQid?: string | null;
 }
 
-/**
- * Country node (schema.org/Country) with a Wikidata `sameAs` when a QID is
- * available on already-fetched data. Returns null when there's nothing
- * source-backed to say beyond the name (no QID) — the BreadcrumbList already
- * carries the name, so a bare Country node would add no value.
- */
-export function buildCountry(input: CountryNodeInput): JsonLdNode | null {
-  if (!input.wikidataQid) return null;
-  return stripUndefined({
-    "@context": "https://schema.org",
-    "@type": "Country",
-    "@id": absoluteUrl(`${input.path}#country`),
-    name: input.name,
-    url: absoluteUrl(input.path),
-    sameAs: [`https://www.wikidata.org/wiki/${input.wikidataQid}`],
-  });
-}
-
 export interface JurisdictionNodeInput extends CountryNodeInput {
   sovereignState: boolean;
   statusLabel: string;

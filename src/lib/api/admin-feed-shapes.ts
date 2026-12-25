@@ -49,8 +49,3 @@ export function shapeAdminAdvisoryFeed(
 ): z.output<typeof zAdminAdvisoryFeed> {
   return zAdminAdvisoryFeed.parse(input);
 }
-
-export const ADMIN_FEED_RESPONSE_SCHEMAS = Object.freeze({
-  contact: zAdminContactFeed,
-  advisory: zAdminAdvisoryFeed,
-});

@@ -49,6 +49,8 @@ async function handler(request: Request) {
   });
 }
 
-const cronHandler = withCronJob("factbook.imf-weo", handler);
+const cronHandler = withCronJob("factbook.imf-weo", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };

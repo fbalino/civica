@@ -119,11 +119,6 @@ export interface SystemCountry {
   subtypeLabel: string;
 }
 
-export interface SystemBucket {
-  key: SystemKey;
-  countries: SystemCountry[];
-}
-
 /** All buckets keyed by SystemKey, each with its country list (name-sorted). */
 export type BucketMap = Record<SystemKey, SystemCountry[]>;
 

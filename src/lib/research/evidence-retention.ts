@@ -71,9 +71,6 @@ export const APPEND_ONLY_EVIDENCE_RELATIONS = [
   "pulse_information_environment_values",
 ] as const;
 
-export type RetainedEvidenceRelation =
-  (typeof RETAINED_EVIDENCE_RELATIONS)[number];
-
 /** Closed inventory of checked-in code that can delete database evidence.
  * Any exemption must be explicitly documented as short-lived operational
  * state, never source, interpretation, review, or evaluation evidence. */

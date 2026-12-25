@@ -115,12 +115,15 @@ import {
   type NumericSyncExtra,
 } from "./etl-runner";
 import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
+import {
+  fetchPublisher,
+  PUBLISHER_TIMEOUT_MS,
+  publisherSignal,
+} from "@/lib/net/publisher-fetch";
 
 type Db = typeof import("@/lib/db").db;
 
 const STATS_SA_BASE_URL = "https://www.statssa.gov.za";
-const STATS_SA_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side source ID for Stats SA. Pre-registered in
@@ -679,10 +682,9 @@ async function fetchLatestPdf(
   for (const url of candidates) {
     let res: Response;
     try {
-      res = await fetch(url, {
+      res = await fetchPublisher(url, {
         method: "GET",
         headers: {
-          "User-Agent": STATS_SA_USER_AGENT,
           Accept: "application/pdf",
         },
       });
@@ -698,7 +700,13 @@ async function fetchLatestPdf(
       log(`  ${res.status} ${url} (treating as no-data; trying next candidate…)`);
       continue;
     }
-    const buf = await res.arrayBuffer();
+    let buf: ArrayBuffer;
+    try {
+      buf = await res.arrayBuffer();
+    } catch (err) {
+      log(`  download failed on ${url}: ${err instanceof Error ? err.message : err}`);
+      continue;
+    }
     const bytes = buf.byteLength;
     // PDF magic-number sanity: must start with %PDF.
     const head = new Uint8Array(buf.slice(0, 4));
@@ -863,32 +871,35 @@ async function extractFromPdf(
       pdf.base64.length + prompt.length,
       1024,
     );
-    response = await client.messages.create({
-      model: STATS_SA_EXTRACTION_MODEL,
-      max_tokens: 1024,
-      temperature: 0,
-      tools: [EXTRACTION_TOOL_SCHEMA],
-      tool_choice: { type: "tool", name: EXTRACTION_TOOL_SCHEMA.name },
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "document",
-              source: {
-                type: "base64",
-                media_type: "application/pdf",
-                data: pdf.base64,
+    response = await client.messages.create(
+      {
+        model: STATS_SA_EXTRACTION_MODEL,
+        max_tokens: 1024,
+        temperature: 0,
+        tools: [EXTRACTION_TOOL_SCHEMA],
+        tool_choice: { type: "tool", name: EXTRACTION_TOOL_SCHEMA.name },
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "document",
+                source: {
+                  type: "base64",
+                  media_type: "application/pdf",
+                  data: pdf.base64,
+                },
               },
-            },
-            {
-              type: "text",
-              text: prompt,
-            },
-          ],
-        },
-      ],
-    });
+              {
+                type: "text",
+                text: prompt,
+              },
+            ],
+          },
+        ],
+      },
+      { signal: publisherSignal(PUBLISHER_TIMEOUT_MS) },
+    );
   } catch {
     log("  EXTRACTION FAILURE: model request unavailable or over budget.");
     return null;

@@ -67,6 +67,7 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
 import { writePartyPositions, type PartyPositionInput } from "../src/lib/research/manual-writers";
+import { parseCsvLine } from "../src/lib/text/csv";
 
 const SOURCE_ID = "vparty";
 const CSV_PATH = join(process.cwd(), "scripts", "data", "vparty-positions-v2.csv");
@@ -76,34 +77,6 @@ const db = drizzle({ client: neonSql });
 
 const APPLY = process.argv.includes("--apply");
 const DRY_RUN = !APPLY; // dry-run is the default; --dry-run is also accepted.
-
-// ── CSV parsing (quote-aware, single-line fields) ────────────────────────────
-function parseCsvLine(line: string): string[] {
-  const values: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"') {
-      const next = line[i + 1];
-      if (inQuotes && next === '"') {
-        current += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-    if (char === "," && !inQuotes) {
-      values.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-  values.push(current);
-  return values.map((v) => v.replace(/\r$/, ""));
-}
 
 interface VPartyRow {
   vpartyId: number;

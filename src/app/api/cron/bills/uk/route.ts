@@ -6,6 +6,7 @@ import { fetchUKBillsForSync } from "@/lib/bills/sources/uk-parliament";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 async function handler(request: Request) {
   return billsCronResponse("bills.uk", () =>
@@ -19,6 +20,8 @@ async function handler(request: Request) {
   );
 }
 
-const cronHandler = withCronJob("bills.uk", handler);
+const cronHandler = withCronJob("bills.uk", handler, {
+  maxDurationSeconds: maxDuration,
+});
 
 export { cronHandler as GET, cronHandler as POST };
