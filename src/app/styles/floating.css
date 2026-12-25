@@ -28,17 +28,19 @@
   animation: enter-fade var(--duration-quick) var(--ease-out);
 }
 
-/* InfoTip: a small round "i". The invisible square around it takes the tap:
-   32px high, and 24px wide so it stays off the value and the dot beside it. */
+/* InfoTip: a small round "i" in a target of 24px, which takes no more room in
+   the line than the ring. An invisible square makes it 32px high for a tap and
+   keeps it off the value and the dot beside it. */
 .info-tip {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: var(--s-4);
-  height: var(--s-4);
-  margin-inline-start: var(--s-1);
+  width: var(--s-6);
+  height: var(--s-6);
+  margin-block: calc(var(--s-1) * -1);
+  margin-inline-end: calc(var(--s-1) * -1);
   padding: 0;
-  border: var(--hair) solid var(--ink-3);
+  border: 0;
   border-radius: var(--radius-mark);
   background: none;
   color: var(--ink-3);
@@ -48,6 +50,12 @@
 
 .info-tip::before {
   content: "i";
+  display: grid;
+  place-items: center;
+  width: var(--s-4);
+  height: var(--s-4);
+  border: var(--hair) solid currentColor;
+  border-radius: var(--radius-mark);
   font-size: var(--text-12);
   font-weight: var(--weight-label);
   line-height: 1;
@@ -56,12 +64,11 @@
 .info-tip::after {
   content: "";
   position: absolute;
-  inset-block: calc(50% - var(--s-4));
-  inset-inline: calc(50% - var(--s-3));
+  inset-block: calc(var(--s-1) * -1);
+  inset-inline: 0;
 }
 
 .info-tip:is(:hover, :focus-visible) {
-  border-color: var(--ink-1);
   color: var(--ink-1);
 }
 
