@@ -44,7 +44,7 @@ function Entry({ post, lead = false }: { post: BlogPost; lead?: boolean }) {
           {post.author}, {when(post, lead ? "long" : "short")}
         </p>
       </div>
-      {picture ? <Plate {...picture} priority={lead} /> : null}
+      {picture ? <Plate {...picture} priority={lead} sizes={lead ? "(max-width: 959px) 100vw, 56rem" : "(max-width: 640px) 100vw, (max-width: 1360px) 33vw, 28rem"} /> : null}
     </article>
   );
 }

@@ -5,6 +5,7 @@
  */
 import { BarList } from "@/components/charts/distribution";
 import { SeatBar } from "@/components/charts/power";
+import { CHART_PARTY } from "@/lib/charts";
 
 const STATED = "Figures as stated in this article.";
 
@@ -33,7 +34,7 @@ export function ConstitutionsAdopted() {
 export function VotesAndSeats() {
   return (
     <BarList
-      title="More than twice the votes, and 55 fewer seats"
+      title="UKIP won more than twice the SNP’s votes and 55 fewer seats"
       description="Seats in the 650-member House of Commons after the 2015 general election."
       source={STATED}
       measure="Seats"
@@ -46,6 +47,9 @@ export function VotesAndSeats() {
   );
 }
 
+/** The left red, the centre yellow and the far right blue, as French results are drawn. */
+const [BLUE, YELLOW, RED] = CHART_PARTY;
+
 /** who-actually-runs-a-country */
 export function AssemblyOfThree() {
   return (
@@ -53,15 +57,16 @@ export function AssemblyOfThree() {
       title="No bloc in the 2024 National Assembly came near a majority"
       description="Seats after the snap election of 2024, by bloc."
       source={STATED}
+      majority="New Popular Front holds 180, 289 needed"
       notes="“Others” is what the three blocs leave of the 577 seats."
       chamber={{
         id: "assembly-2024",
         name: "National Assembly",
         total: 577,
         parties: [
-          { id: "nfp", name: "New Popular Front", seats: 180 },
-          { id: "centre", name: "Macron’s bloc", seats: 159 },
-          { id: "rn", name: "National Rally", seats: 142 },
+          { id: "nfp", name: "New Popular Front", seats: 180, color: RED },
+          { id: "centre", name: "Macron’s bloc", seats: 159, color: YELLOW },
+          { id: "rn", name: "National Rally", seats: 142, color: BLUE },
           { id: "others", name: "Others", seats: 96, remainder: true },
         ],
       }}

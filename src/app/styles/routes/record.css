@@ -70,11 +70,17 @@
     }
 
     .record-row {
-      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8) var(--s-6);
     }
 
-    .record-row > .record-entry > .plate {
-      max-width: 32rem;
+    .record-row > .record-entry h2 {
+      font-size: var(--text-18);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .record-row {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -125,10 +131,13 @@
     letter-spacing: var(--track-sub);
   }
 
-  /* Pictures and figures reach past the text on a wide page. */
+  /* Figures reach past the text on a wide page. Pictures keep to it, so the cover is the largest. */
   .record-prose > :is(.plate, .chart-figure, .table-scroll) {
-    max-width: 56rem;
     margin-block: var(--s-10);
+  }
+
+  .record-prose > :is(.chart-figure, .table-scroll) {
+    max-width: 56rem;
   }
 
   .record-prose > .plate[data-tall] {

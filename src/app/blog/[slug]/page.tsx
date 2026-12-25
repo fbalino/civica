@@ -217,6 +217,7 @@ export default async function BlogPostPage({
         description: post.description,
         breadcrumbs: [{ label: "The Record", href: "/blog" }, { label: post.title }],
         plate: picture ? { ...picture, caption: coverSubject(cover.caption) } : undefined,
+        largePlate: true,
       }}
       facts={[<>By {post.author}</>, formatPublicDate(post.date, "long"), `${readingMinutes(post.content)} min read`]}
       items={articleSections(post.content)}
