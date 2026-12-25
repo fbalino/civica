@@ -12,7 +12,7 @@ export interface CountryMastheadProps {
    * The class a publisher gives the country, with the one spot of colour on the
    * page. Leave it out where no publisher classes the place.
    */
-  classed?: { label: ReactNode; color: string; round?: boolean; /** "V-Dem, 2024", or its source mark. */ by?: ReactNode };
+  classed?: { label: ReactNode; color: string; round?: boolean; /** "V-Dem, version 14", or its source mark. */ by?: ReactNode };
   /** How the country is governed, in a line or two. */
   summary?: ReactNode;
   /** `StatPairs`, status, official names. */

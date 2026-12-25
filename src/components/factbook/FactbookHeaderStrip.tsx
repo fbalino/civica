@@ -29,8 +29,9 @@ interface FactbookHeaderStripProps {
   officialNameForms?: { value: string; languageTag: string }[];
   iso2: string | null;
   iso3: string | null;
-  /** V-Dem's class, as stored, and the record it comes from. */
-  regime?: { value: string; source: FactSourceRef } | null;
+  /** V-Dem's class, as stored, the record it comes from, and V-Dem's edition:
+   *  the record's own date is the month of that release, not the year observed. */
+  regime?: { value: string; source: FactSourceRef; edition: string | null } | null;
   governmentTypeLabel: string;
   jurisdictionStatus: JurisdictionStatusPresentation;
   population: number | null;
@@ -136,7 +137,7 @@ export function FactbookHeaderStrip({
   const opens = [
     bounds ? (
       <Button key="map" ref={exploreRef} variant="text" size="sm" aria-label={`Explore the interactive map of ${countryName}`} onClick={() => setExploring(true)}>
-        Explore the map
+        Interactive map
       </Button>
     ) : mapImages.length > 0 ? (
       <Button key="maps" variant="text" size="sm" aria-label={`Open ${mapImages.length} ${mapImages.length === 1 ? "map" : "maps"}`} onClick={() => setGallery("map")}>
@@ -161,7 +162,7 @@ export function FactbookHeaderStrip({
                 label: <SourceCard source={regime.source} label="Regime" value={mark.label} />,
                 color: mark.color,
                 round: mark.round,
-                by: ["V-Dem", regime.source.when].filter(Boolean).join(", "),
+                by: ["V-Dem", regime.edition].filter(Boolean).join(", "),
               }
             : undefined
         }

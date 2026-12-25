@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { editionWords } from "@/lib/factbook/reconcile/reader-language";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -234,7 +235,7 @@ export default async function CountryLayout({
         officialNameForms={officialNameForms}
         iso2={jurisdiction.iso2}
         iso3={jurisdiction.iso3}
-        regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row") } : null}
+        regime={regime?.canonical?.factValue ? { value: regime.canonical.factValue, source: factSourceRefOf(regime, "vdem_row"), edition: editionWords(regime.canonical.upstreamVintageLabel)?.split(",")[0] ?? null } : null}
         governmentTypeLabel={govLabel}
         jurisdictionStatus={jurisdiction.jurisdictionStatus}
         population={jurisdiction.population}
