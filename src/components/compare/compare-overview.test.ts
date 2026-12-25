@@ -35,9 +35,10 @@ test("GDP names its measure, reads compactly, and government type keeps its sour
   assert.match(markup, />\$5\.2T</);
   assert.doesNotMatch(markup, /5247/);
   assert.match(markup, />Civica grouping</);
+  // The overview ends with this row; Civica's reconstructed class is not shown.
+  assert.doesNotMatch(markup, /Taxonomy|Regime type/);
   const government = markup.slice(
     markup.indexOf("Federal Parliamentary Republic"),
-    markup.indexOf("Taxonomy"),
   );
   assert.match(government, /CIA World Factbook/);
   assert.doesNotMatch(government, /No source record/);

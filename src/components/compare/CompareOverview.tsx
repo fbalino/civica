@@ -1,10 +1,8 @@
 import { SourceDot } from "@/components/SourceDot";
-import { GovernmentTaxonomyBlock } from "@/components/GovernmentTaxonomyBlock";
 import { formatGdp } from "@/lib/data/format-gdp";
 import { CIA_FACTBOOK_RETRIEVED_AT } from "@/lib/data/sources";
 import { formatGovernmentType } from "@/lib/text/clean";
 import type { getGovernmentStructure } from "@/lib/db/queries-government";
-import type { GovernmentClassification } from "@/lib/government-taxonomy";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { FactValueDot } from "@/components/factbook/FactValueDot";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
@@ -37,7 +35,6 @@ interface Jurisdiction {
   governmentType: string | null;
   governmentTypeDetail: string | null;
   continent: string | null;
-  governmentClassification?: GovernmentClassification | null;
 }
 
 interface CompareOverviewProps {
@@ -286,47 +283,6 @@ export function CompareOverview({ countries }: CompareOverviewProps) {
             }),
           ];
         })}
-
-        {/* Government taxonomy block row — full-width per column */}
-        <div
-          style={{
-            background: "var(--color-surface-primary)",
-            padding: 16,
-            display: "flex",
-            alignItems: "flex-start",
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "var(--font-body)",
-              fontWeight: "var(--font-weight-medium)",
-              fontSize: "var(--text-12)",
-              color: "var(--color-text-muted)",
-              textTransform: "uppercase",
-              letterSpacing: "var(--tracking-wide)",
-            }}
-          >
-            Taxonomy
-          </span>
-        </div>
-        {countries.map((c) => (
-          <div
-            key={`taxonomy-${c.jurisdiction.slug}`}
-            style={{
-              background: "var(--color-surface-primary)",
-              padding: 16,
-              display: "flex",
-              alignItems: "flex-start",
-            }}
-          >
-            <GovernmentTaxonomyBlock
-              classification={c.jurisdiction.governmentClassification}
-              compact
-              showTitle={false}
-              showNote={false}
-            />
-          </div>
-        ))}
       </div>
     </div>
   );

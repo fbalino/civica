@@ -51,6 +51,14 @@ function TaxonomyRow({
   );
 }
 
+/**
+ * Not rendered on any page. `regimeTypeLabel` is Civica's reconstruction of the
+ * Bjornskov-Rode class from two of its columns, not the class the authors
+ * publish, and it differs from theirs for 39 countries in the same year. It
+ * stays in storage and in the public API until the owner decides about the
+ * authors' own six-way class: decision 3 in plan/2026-12-25-overhaul-plan.md.
+ * The ATL-032 test keeps it off every page.
+ */
 export function GovernmentTaxonomyBlock({
   classification,
   compact = false,

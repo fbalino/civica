@@ -14,6 +14,7 @@
     "scripts/sync-country-galleries.ts": "Generates the country photo data the masthead uses",
     "scripts/sync-transparency-cpi.ts": "Manual sync named in the production adapter registry",
     "scripts/verify-reconciliation-v1.ts": "Manual run of the scheduled reconciliation check",
+    "src/components/GovernmentTaxonomyBlock.tsx": "Regime class block, hidden until the owner decides on the Bjornskov-Rode class (plan/2026-12-25-overhaul-plan.md, decision 3)",
     "src/components/ci/CIPulseScoreDisplay.tsx": "Retired Index panel; kept until the owner decides (publisher-attribution registry: not_rendered)",
     "src/components/ci/GovernmentTypesAccordionExplorer.tsx": "Retained for research history (visualization contract, atl-032 test)",
     "src/components/civica-index/CivicaIndexFilterBar.tsx": "Retired Index panel; kept until the owner decides (publisher-attribution registry: not_rendered)",

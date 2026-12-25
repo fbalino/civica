@@ -1,3 +1,4 @@
+import { formatGovernmentType } from "@/lib/text/clean";
 import Link from "next/link";
 import {
   countReferenceJurisdictions,
@@ -46,9 +47,9 @@ function formatPopulation(pop: number | string | null): string | null {
   return String(Math.round(n));
 }
 
-/** Government-type label: prefer the human regime label, else raw type. */
+/** The CIA World Factbook's type, never the reconstructed regime class: see GovernmentTaxonomyBlock. */
 function govLabel(row: FeaturedCountryRow): string | null {
-  return row.governmentClassification?.regimeTypeLabel ?? row.governmentType ?? null;
+  return formatGovernmentType(row.governmentType) || null;
 }
 
 /** Build the (real-data-only) stat columns for a featured CountryCard. */

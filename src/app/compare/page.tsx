@@ -144,18 +144,14 @@ export default async function ComparePage({
 
   const selectedCards = selectedJurisdictions.map(
     (jurisdiction): SelectedCountryCard => {
-      // Prefer the pretty-printed BR/CGV regime type label from the taxonomy
-      // layer (e.g. "Parliamentary democracy") over the raw DB
-      // `government_type` factbook string.
       const popN = resolvedPopulation(jurisdiction);
       return {
         slug: jurisdiction.slug,
         name: jurisdiction.name,
         iso2: jurisdiction.iso2 ?? null,
         status: jurisdiction.jurisdictionStatus,
-        governmentType:
-          jurisdiction.governmentClassification?.regimeTypeLabel ??
-          govShort(jurisdiction.governmentType),
+        // The CIA type, never the reconstructed regime class: see GovernmentTaxonomyBlock.
+        governmentType: govShort(jurisdiction.governmentType),
         continent: jurisdiction.continent ?? null,
         populationLabel: popN != null && popN > 0 ? formatNumber(popN) : null,
       };

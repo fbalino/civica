@@ -10,9 +10,9 @@
  *      government-type family (`GovernmentTypesAccordionExplorer`) is NOT
  *      public — its page redirects — so no public surface asserts a regime
  *      trajectory from one cross-section.
- *   2. The live government-taxonomy block presents the regime as a point-in-time
- *      cross-section stamped with its reference YEAR, with no trajectory /
- *      over-time language.
+ *   2. No page shows Civica's reconstructed regime class. The retired
+ *      government-taxonomy block that would still presents it as a
+ *      point-in-time cross-section with its reference YEAR.
  *   3. BR/CGV is a single cross-section reference year (2022), never a range,
  *      and the derivation stamps that year (or null) — it never invents a
  *      current year to imply currency.
@@ -28,6 +28,7 @@ import {
   deriveRegimeTypeCgv,
   BJORNKSKOV_RODE_CROSS_SECTION_REFERENCE_YEAR,
 } from "@/lib/government-taxonomy";
+import { readModuleGraph, siteModules } from "@/lib/qa/module-graph";
 
 const GOV_TYPES_PAGE =
   "src/app/(reader)/civica-index/government-types/page.tsx";
@@ -62,7 +63,16 @@ test("no live .tsx renders the trajectory explorer (it is orphaned research code
   );
 });
 
-test("the live government-taxonomy block is a point-in-time cross-section with its year, not a trajectory", () => {
+test("no page shows the reconstructed Bjornskov-Rode class", () => {
+  const graph = readModuleGraph(process.cwd());
+  const shown = [...siteModules(graph)].filter(
+    (file) =>
+      file.endsWith(".tsx") && /\bregimeTypeLabel\b/.test(readFileSync(file, "utf8")),
+  );
+  assert.deepEqual(shown, []);
+});
+
+test("the retired government-taxonomy block is a point-in-time cross-section with its year, not a trajectory", () => {
   const block = readFileSync(TAXONOMY_BLOCK, "utf8");
   // It stamps the regime classification with its reference year …
   assert.match(block, /regimeYear/);
@@ -71,7 +81,7 @@ test("the live government-taxonomy block is a point-in-time cross-section with i
   assert.doesNotMatch(
     block,
     TRAJECTORY_LANGUAGE,
-    "the live regime surface must not use trajectory / long-run / over-time language",
+    "the regime block must not use trajectory / long-run / over-time language",
   );
 });
 

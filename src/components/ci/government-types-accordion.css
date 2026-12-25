@@ -151,36 +151,6 @@
     cursor: default;
   }
 
-  .civica-govtypes .taxonomy-explainer {
-    margin-top: 22px; /* 22px — no exact token; between --space-6(24) */
-    max-width: 820px; /* 820px — layout literal, no token */
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-secondary);
-    padding: var(--space-5) 18px; /* 18px — no exact token */
-  }
-
-  .civica-govtypes .taxonomy-explainer-label {
-    font-family: var(--font-body);
-    font-weight: var(--font-weight-medium);
-    font-size: var(--text-12);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 10px; /* 10px — no exact token */
-  }
-
-  .civica-govtypes .taxonomy-explainer p {
-    margin: 0 0 10px; /* 10px — no exact token */
-    font-size: var(--text-13);
-    line-height: 1.55;
-    color: var(--color-text-secondary);
-  }
-
-  .civica-govtypes .taxonomy-explainer p:last-child {
-    margin-bottom: 0;
-  }
-
   .civica-govtypes .callout-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
