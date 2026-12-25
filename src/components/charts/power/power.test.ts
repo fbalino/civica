@@ -53,6 +53,13 @@ test("an impossible composition shows open seats and the reason, and names no pa
   }
 });
 
+test("a chamber whose parties are withheld keeps its seats and gives the reason", () => {
+  const html = render(h(SeatChart, { ...text, form: "grid", chambers: [{ ...house, withheld: "The terms do not allow it." }] }));
+  assert.equal(seatsOf(html, "no-party-shown"), 99);
+  assert.match(html, /The terms do not allow it\./);
+  assert.doesNotMatch(html, /Broad Front/);
+});
+
 test("past eight parties the legend counts the rest together and the table names them all", () => {
   const many: Chamber = { id: "m", name: "House", total: 66, parties: Array.from({ length: 11 }, (_, i) => ({ id: `p${i}`, name: `Party ${i}`, seats: 11 - i })) };
   const html = render(h(SeatChart, { ...text, chambers: [many] }));

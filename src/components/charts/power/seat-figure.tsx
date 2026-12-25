@@ -64,6 +64,7 @@ export function seatFigure(chambers: readonly Chamber[]): SeatFigure {
           ? [{ label: "Seats", value: count }, { label: "Share", value: share }]
           : [{ label: reading.name, value: `${count}, ${share}` }];
       }),
+      note: "Shares are a Civica calculation.",
     })),
     table: {
       columns: [
