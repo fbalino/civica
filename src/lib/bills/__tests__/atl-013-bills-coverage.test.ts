@@ -259,10 +259,6 @@ test("the Civica Data tab renders a Bills coverage state for valid zero-row juri
     protectedPaths.has(CIVICA_DATA_PAGE),
     "the shared Civica Data page remains protected",
   );
-  assert.ok(
-    protectedPaths.has("src/lib/db/queries.ts"),
-    "queries.ts (getBillsForJurisdiction) remains protected",
-  );
   const pageSource = read(CIVICA_DATA_PAGE);
   assert.match(
     pageSource,

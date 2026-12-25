@@ -271,7 +271,7 @@ test("constitution-passage citation: shape, schemaVersion, and strict Zod parse"
   assert.equal(citation.id, digest);
   assert.equal(
     citation.readerUrl,
-    "https://civicaatlas.org/constitution?c=chile#sec-section-1",
+    "https://civicaatlas.org/constitution/chile#sec-section-1",
   );
   assert.deepEqual(parseEntityCitation(citation), citation);
 

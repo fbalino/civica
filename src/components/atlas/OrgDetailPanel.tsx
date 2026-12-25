@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { type Country, WORLD_PATHS } from "./data";
+import { WORLD_PATHS } from "./world-paths";
 import { buildNeIdMap, proj } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
 import { Reveal } from "@/components/motion/Reveal";
@@ -54,13 +54,14 @@ const ORG_MAP_MARKER_COORDS: Record<string, [number, number]> = {
  */
 export function OrgDetailPanel({
   detail,
-  countries,
+  mapCountries,
 }: {
   detail: OrgDetail;
-  countries: Country[];
+  /** Map-eligible countries: the outlines a member can be linked to. */
+  mapCountries: ReadonlyArray<{ id: string }>;
 }) {
-  const neIdMap = useMemo(() => buildNeIdMap(countries), [countries]);
-  const { mapPaths, mapLoaded } = useMapPaths(countries, neIdMap);
+  const neIdMap = useMemo(() => buildNeIdMap(mapCountries), [mapCountries]);
+  const { mapPaths, mapLoaded } = useMapPaths(mapCountries, neIdMap);
 
   const o = detail.organization;
   const typeVar = ORG_TYPE_COLOR[o.type];

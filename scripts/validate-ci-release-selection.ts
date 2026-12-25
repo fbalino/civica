@@ -23,7 +23,7 @@ for (const release of CI_RELEASE_CONTRACTS) {
 
 const requiredTokens: Record<string, string[]> = {
   "src/lib/ci/calculate-v2.ts": ["resolveCiRelease", "selectCiReleaseDimensionRows"],
-  "src/lib/db/queries.ts": ["loadPublishedCiRelease", "selectCiReleaseDimensionRows", "release.releaseId"],
+  "src/lib/db/queries-index.ts": ["loadPublishedCiRelease", "selectCiReleaseDimensionRows", "release.releaseId"],
   "src/lib/db/queries-peer-grouping.ts": ["loadPublishedCiRelease", "cs.release_id = ${release.releaseId}"],
   "src/lib/db/queries-scores.ts": ["await loadPublishedCiRelease(CURRENT_CI_RELEASE_ID)", "CI_RELEASE.releaseId"],
   "src/app/api/v1/index/[country_slug]/route.ts": ["await loadPublishedCiRelease(query.data.release)", "selectCiReleaseDimensionRows", "displayCiReleaseDimensionScore"],
@@ -38,7 +38,7 @@ for (const [path, tokens] of Object.entries(requiredTokens)) {
 }
 
 const directPublicReaders = [
-  "src/lib/db/queries.ts",
+  "src/lib/db/queries-index.ts",
   "src/lib/db/queries-peer-grouping.ts",
   "src/app/api/v1/index/[country_slug]/route.ts",
   "src/app/api/v1/index/compare/route.ts",
@@ -87,7 +87,7 @@ for (const id of scoreRouteIds) {
 const countryRoute = readFileSync("src/app/api/v1/index/[country_slug]/route.ts", "utf8");
 assert.match(countryRoute, /ciDimensionScores\.methodologyVersion/);
 assert.doesNotMatch(countryRoute, /searchParams\.get\("methodology"\)/);
-const queries = readFileSync("src/lib/db/queries.ts", "utf8");
+const queries = readFileSync("src/lib/db/queries-index.ts", "utf8");
 assert.doesNotMatch(queries, /function getLatestAvailableQuarter/);
 
 console.log(`PASS — ${CI_RELEASE_CONTRACTS.length} closed Index releases pin source, indicator, artifact, method, quarter, calculation, peer, API, and display selection behind the exact published database header and current pointer.`);

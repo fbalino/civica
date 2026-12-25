@@ -149,8 +149,19 @@ test("country tab paths are recognized; country methodology is not", () => {
     "/country/japan",
     "/country/japan/civica-data",
     "/country/japan/constitution",
+    "/governance-evidence/japan",
+    "/constitution/japan",
   ]);
-  assert.equal(isCountryPagePath("/country/japan/civica-data"), true);
+  for (const path of countryPagePaths("japan")) {
+    assert.equal(isCountryPagePath(path), true, path);
+  }
+  for (const path of [
+    "/governance-evidence",
+    "/constitution",
+    "/constitution/search",
+  ]) {
+    assert.equal(isCountryPagePath(path), false, path);
+  }
   assert.equal(isCountryPagePath("/country"), false);
   assert.equal(isCountryPagePath("/country/methodology/reconciliation"), false);
 });

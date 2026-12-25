@@ -4,7 +4,7 @@
  * implementation in `src/app/api/countries/[slug]/bills/route.ts:11`
  * so all source adapters can share it.
  *
- * Stage scale (matches `src/components/atlas/data.ts` Bill.stage):
+ * Stage scale :
  *   0 = draft / introduced / unknown
  *   1 = in committee / first reading
  *   2 = floor / on the order paper / engrossed / 3rd reading

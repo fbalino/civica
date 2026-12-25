@@ -8,6 +8,7 @@ import {
   CURRENT_PULSE_RUNTIME_METHOD,
   type PulseConnectorFact,
 } from "./runtime-contract";
+import { resultRows } from "@/lib/db/rows";
 
 export const PULSE_SOURCE_COVERAGE_SCHEMA_VERSION =
   "pulse-source-coverage/v1" as const;
@@ -259,14 +260,6 @@ export function buildPulseSourceCoverageReport(input: {
   };
 }
 
-function rows(result: unknown): Array<Record<string, unknown>> {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Array<Record<string, unknown>> }).rows ?? [])
-  ) as Array<Record<string, unknown>>;
-}
-
 function databaseTimestamp(value: unknown): string | null {
   if (!value) return null;
   const raw = String(value);
@@ -303,14 +296,14 @@ export async function loadPulseSourceCoverageReport(): Promise<PulseSourceCovera
   ]);
   return buildPulseSourceCoverageReport({
     generatedAt: new Date().toISOString(),
-    runs: rows(runResult).map((row) => ({
+    runs: resultRows(runResult).map((row) => ({
       id: String(row.id),
       status: String(row.status),
       startedAt: databaseTimestamp(row.started_at) ?? String(row.started_at),
       completedAt: databaseTimestamp(row.completed_at),
       counts: (row.counts ?? {}) as Record<string, number>,
     })),
-    evidence: rows(evidenceResult).map((row) => ({
+    evidence: resultRows(evidenceResult).map((row) => ({
       sourceId: String(row.source_id),
       retainedRows: Number(row.retained_rows),
       lastDataAt: databaseTimestamp(row.last_data_at),

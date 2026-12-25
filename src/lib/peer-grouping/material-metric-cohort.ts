@@ -11,6 +11,7 @@ import { sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { getPeerSetForMeasure, type PeerSetResult } from "@/lib/peer-grouping";
+import { resultRows } from "@/lib/db/rows";
 
 export interface MaterialMetricPeerCohort {
   metricId: string;
@@ -26,9 +27,7 @@ interface ObservedMetricRow {
 }
 
 function rowsFrom(result: unknown): ObservedMetricRow[] {
-  const rows = Array.isArray(result)
-    ? result
-    : ((result as { rows?: unknown[] }).rows ?? []);
+  const rows = resultRows(result);
   return (rows as Array<Record<string, unknown>>)
     .filter(
       (row): row is Record<string, unknown> & ObservedMetricRow =>

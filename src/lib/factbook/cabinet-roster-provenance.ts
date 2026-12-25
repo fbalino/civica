@@ -13,6 +13,7 @@ import {
   timestampEpoch,
 } from "@/lib/factbook/cabinet-roster";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { resultRows } from "@/lib/db/rows";
 
 export interface CabinetRosterProvenance {
   /** True when at least one executive term cites the CIA roster. */
@@ -22,11 +23,6 @@ export interface CabinetRosterProvenance {
   /** First retrieval that observed this roster content. */
   retrievedAt: string | null;
   sourceUrl: string | null;
-}
-
-function rows(result: unknown): Record<string, unknown>[] {
-  if (Array.isArray(result)) return result as Record<string, unknown>[];
-  return ((result as { rows?: Record<string, unknown>[] } | null)?.rows ?? []);
 }
 
 /**
@@ -41,7 +37,7 @@ export async function getCabinetRosterProvenance(
       ? sql`b.id = ${scope.executiveBodyId}::uuid`
       : sql`b.jurisdiction_id = ${scope.jurisdictionId}::uuid`;
   try {
-    const [row] = rows(
+    const [row] = resultRows(
       await db.execute(sql`
         SELECT roster.object_value AS roster_updated,
                roster.retrieved_at::text AS retrieved_at,

@@ -18,6 +18,7 @@ import type * as schema from "@/lib/db/schema";
 import { buildPulseEvidenceIdentity } from "./evidence-identity";
 import { PULSE_RUNTIME_METHOD_VERSION } from "./runtime-contract";
 import type { RawEventInput } from "./types";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = NeonHttpDatabase<typeof schema>;
 type AtomicExecutor = Pick<Db, "execute">;
@@ -574,9 +575,8 @@ export async function upsertRawEvents(
       (SELECT ok FROM atomic_guard) AS guard_ok
   `);
 
-  const resultRows = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as Array<Record<string, unknown>>;
-  const summary = resultRows[0] ?? {};
+  const insertedRows = resultRows(result);
+  const summary = insertedRows[0] ?? {};
   const rowOutcomes = parseJsonArray(summary.row_outcomes).filter(
     (value): value is RawEventWriteOutcome =>
       value === "inserted" || value === "duplicate",

@@ -10,6 +10,14 @@ test("the country list uses the sitemap's publication rule, so hidden slugs reti
   assert.match(countryList, /FROM jurisdictions WHERE lower\(name\) <> 'none'/);
 });
 
+test("the constitutions every Explorer page offers are part of the shared fingerprint", () => {
+  const { sql } = new PgDialect().sqlToQuery(globalFingerprintQuery());
+  assert.match(
+    sql,
+    /ct\.year_updated[\s\S]*FROM constitutions ct WHERE ct\.structured_articles IS NOT NULL/,
+  );
+});
+
 test("Conditions rows the country panel renders are part of the shared fingerprint", () => {
   const { sql } = new PgDialect().sqlToQuery(globalFingerprintQuery());
   for (const table of [

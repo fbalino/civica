@@ -1,6 +1,6 @@
 import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislatureChart";
 import { CompareColumnHeader } from "./CompareColumnHeader";
-import type { getLegislatureComposition } from "@/lib/db/queries";
+import type { getLegislatureComposition } from "@/lib/db/queries-government";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 

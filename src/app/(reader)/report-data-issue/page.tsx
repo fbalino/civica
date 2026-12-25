@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Banner } from "@/components/editorial/Banner";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
-import { getAllJurisdictions } from "@/lib/db/queries";
+import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
 import {
   REPORTABLE_ATLAS_ENTITY_TYPES,
   type ReportableAtlasEntityType,

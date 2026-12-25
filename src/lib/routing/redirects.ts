@@ -17,9 +17,52 @@ export interface CivicaRedirect {
   source: string;
   destination: string;
   permanent: boolean;
+  /** Match only requests carrying these query parameters. */
+  has?: Array<{ type: "query"; key: string; value?: string }>;
 }
 
+/** Query value of an earlier `/governance-change?series=` address → page. */
+const GOVERNANCE_CHANGE_SERIES_PATHS: Array<[series: string, path: string]> = [
+  ["worldbank_wgi:rl\\.est", "/governance-change/rule-of-law"],
+  ["freedom_house:fh_total_score", "/governance-change/freedom-and-rights"],
+  ["transparency_intl:score", "/governance-change/corruption-perceptions"],
+];
+
 export const REDIRECTS: CivicaRedirect[] = [
+  // Selections that used to be query strings on one uncached page now have
+  // their own cached pages.
+  {
+    source: "/governance-evidence",
+    has: [{ type: "query", key: "country", value: "(?<country>[a-z0-9-]+)" }],
+    destination: "/governance-evidence/:country",
+    permanent: true,
+  },
+  {
+    source: "/civica-conditions",
+    has: [{ type: "query", key: "release", value: "(?<release>[a-z0-9-]+)" }],
+    destination: "/civica-conditions/releases/:release",
+    permanent: true,
+  },
+  ...GOVERNANCE_CHANGE_SERIES_PATHS.map(
+    ([value, destination]): CivicaRedirect => ({
+      source: "/governance-change",
+      has: [{ type: "query", key: "series", value }],
+      destination,
+      permanent: true,
+    }),
+  ),
+  {
+    source: "/governance-change/liberal-democracy",
+    destination: "/governance-change",
+    permanent: true,
+  },
+  // A repeated `?c=` cannot be read here, so a small page resolves it.
+  {
+    source: "/constitution",
+    has: [{ type: "query", key: "c" }],
+    destination: "/constitution/open",
+    permanent: true,
+  },
   {
     source: "/preview",
     destination: "/",
@@ -40,7 +83,7 @@ export const REDIRECTS: CivicaRedirect[] = [
   {
     source:
       "/index/:slug((?!methodology|government-types|widget|pulse-changelog|corrections|replication|changelog).+)",
-    destination: "/governance-evidence?country=:slug",
+    destination: "/governance-evidence/:slug",
     permanent: true,
   },
   {

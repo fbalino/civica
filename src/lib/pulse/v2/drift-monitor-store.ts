@@ -31,6 +31,7 @@ import {
   type PulseDriftSnapshot,
 } from "./drift-monitor";
 import { PULSE_RUNTIME_METHOD_VERSION } from "./runtime-contract";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = NeonHttpDatabase<typeof schema>;
 
@@ -46,14 +47,6 @@ export interface PulseDriftMonitoringResult {
   alertCount: number;
   alerts: PulseDriftAlertCandidate[];
   reused: boolean;
-}
-
-function resultRows(result: unknown): Array<Record<string, unknown>> {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: unknown[] }).rows ?? [])
-  ) as Array<Record<string, unknown>>;
 }
 
 function asCount(value: unknown): number {

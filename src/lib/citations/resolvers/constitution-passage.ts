@@ -28,6 +28,7 @@ import {
   type EntityCitationSource,
 } from "@/lib/citations/stable-identity";
 import { fetchSourceCitation, nowIso, toIsoOrNull } from "./shared";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 export interface ConstitutionPassageCitationRow {
   /** Bare `sha256:<hex>` digest — see module doc. */
@@ -55,7 +56,9 @@ export function buildConstitutionPassageCitation(
     citationUrl: buildCitationUrl("constitution-passage", row.digestId),
     readerUrl: row.isCurrent
       ? absoluteUrl(
-          `/constitution?c=${encodeURIComponent(row.jurisdictionSlug)}#${encodeURIComponent(row.anchorId)}`,
+          constitutionReaderPath([row.jurisdictionSlug], {
+            anchorId: row.anchorId,
+          }),
         )
       : null,
     source,

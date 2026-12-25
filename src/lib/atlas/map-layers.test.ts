@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Country } from "@/components/atlas/data";
+import type { AtlasCountry } from "@/lib/atlas/types";
 import {
   ATLAS_LAYER_KEYS,
   DEFAULT_LAYER,
@@ -12,7 +12,7 @@ import {
   tooltipValueForLayer,
 } from "./map-layers";
 
-const country = { id: "test", name: "Test country" } as Country;
+const country = { id: "test", name: "Test country" } as AtlasCountry;
 
 test("ATL-015 map exposes only source-native variables", () => {
   assert.deepEqual(ATLAS_LAYER_KEYS, ["regime", "income"]);

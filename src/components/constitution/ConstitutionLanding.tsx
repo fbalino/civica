@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { CountryFlag } from "@/components/CountryFlag";
-import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution";
+import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";
 import { ConstitutionSearchForm } from "./ConstitutionSearchForm";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 interface FeaturedTopic {
   key: string;
@@ -81,7 +82,7 @@ export function ConstitutionLanding({
           {suggestions.map((c) => (
             <Link
               key={c.slug}
-              href={`/constitution?c=${encodeURIComponent(c.slug)}`}
+              href={constitutionReaderPath([c.slug])}
               className="constitution-landing-card"
             >
               <span className="constitution-landing-card-flag" aria-hidden>
@@ -110,7 +111,7 @@ export function ConstitutionLanding({
               // preselect the cross-reference topic — not a dead `#topic-` hash
               // (no code ever read the anchor). Kept out of the reading
               // column's scroll-spy state so it only seeds the compare pane.
-              href={`/constitution?c=${encodeURIComponent(defaultSlug)}&topic=${encodeURIComponent(t.key)}`}
+              href={constitutionReaderPath([defaultSlug], { topic: t.key })}
               className="constitution-topic-chip"
             >
               {t.label}

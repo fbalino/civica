@@ -119,7 +119,7 @@ for (const viewport of [
       ),
     ).toBeVisible();
 
-    await page.goto("/governance-evidence?country=andorra", {
+    await page.goto("/governance-evidence/andorra", {
       waitUntil: "domcontentloaded",
     });
     await expect(

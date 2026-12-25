@@ -26,8 +26,9 @@ export const maxDuration = 800;
 /**
  * PLT-033 / APR-D179 — runs nightly at 07:00 UTC (04:00 in Uruguay), after
  * the nightly imports. It fingerprints the database content each country's
- * three tabs render, compares it with the fingerprint stored at that
- * country's last successful rebuild, and rebuilds only the countries that
+ * pages render (its three tabs, Governance Evidence, and the Constitution
+ * Explorer), compares it with the fingerprint stored at that country's last
+ * successful rebuild, and rebuilds only the countries that
  * changed. The roughly 70 non-country pages read too many tables to
  * fingerprint safely, so they are rebuilt every night. Pages are never
  * rebuilt per visit, and unchanged country pages are never rewritten into

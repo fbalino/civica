@@ -1,8 +1,8 @@
 import {
-  getAllSources,
   getIndicatorHistoryForCountry,
   type IndicatorHistorySeries,
-} from "@/lib/db/queries";
+} from "@/lib/db/queries-indicators";
+import { getAllSources } from "@/lib/db/queries-sources";
 import { SourceDot } from "@/components/SourceDot";
 import { sourceLabel } from "@/lib/data/sources";
 import { DataValueState } from "@/components/DataValueState";

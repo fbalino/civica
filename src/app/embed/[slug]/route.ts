@@ -40,7 +40,7 @@ async function handleEmbed(
   const path = await parsePathContract(params, "embed-slug-params/v1");
   if (!path.ok) return path.response;
   const { slug } = path.data;
-  const countryHref = `/governance-evidence?country=${encodeURIComponent(slug)}`;
+  const countryHref = `/governance-evidence/${encodeURIComponent(slug)}`;
   // PUBLIC_CLAIM: embeds.retired-index
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Retirement notice for the former Civica Index embed."><meta name="civica:rights" content="${RIGHTS_REGISTRY_URL}"><title>Civica Index embed retired</title></head>

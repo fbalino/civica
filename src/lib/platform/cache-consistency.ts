@@ -91,22 +91,10 @@ export const LIVE_PAGE_ROUTES: readonly LivePageRoute[] = Object.freeze([
     note: "Server-side filters and pagination come from the query string.",
   },
   {
-    file: "src/app/(reader)/governance-change/page.tsx",
-    routePath: "/governance-change",
-    reason: "request-input",
-    note: "The comparison window and its coverage claim come from the query string.",
-  },
-  {
     file: "src/app/(reader)/report-data-issue/page.tsx",
     routePath: "/report-data-issue",
     reason: "request-input",
     note: "The report form is prefilled from the query string.",
-  },
-  {
-    file: "src/app/civica-conditions/page.tsx",
-    routePath: "/civica-conditions",
-    reason: "request-input",
-    note: "The selected Conditions release comes from the query string.",
   },
   {
     file: "src/app/compare/page.tsx",
@@ -115,22 +103,10 @@ export const LIVE_PAGE_ROUTES: readonly LivePageRoute[] = Object.freeze([
     note: "The compared countries come from the query string.",
   },
   {
-    file: "src/app/constitution/page.tsx",
-    routePath: "/constitution",
-    reason: "request-input",
-    note: "Country and topic filters come from the query string.",
-  },
-  {
     file: "src/app/constitution/search/page.tsx",
     routePath: "/constitution/search",
     reason: "request-input",
     note: "Full-text query plus the rate limiter's request headers.",
-  },
-  {
-    file: "src/app/governance-evidence/page.tsx",
-    routePath: "/governance-evidence",
-    reason: "request-input",
-    note: "The selected country comes from the query string; the layout defers work to request time.",
   },
 ]);
 

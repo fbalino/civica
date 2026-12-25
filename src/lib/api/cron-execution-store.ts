@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { resultRows } from "@/lib/db/rows";
 
 export const MAX_CRON_ATTEMPTS = 3;
 
@@ -78,14 +79,6 @@ interface ClaimRow {
   lease_fence: number | string | null;
   completed_at: string | Date | null;
   response_status: number | string | null;
-}
-
-function resultRows(result: unknown): Record<string, unknown>[] {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Record<string, unknown>[] }).rows ?? [])
-  ) as Record<string, unknown>[];
 }
 
 function requiredDate(value: string | Date | null, field: string): Date {

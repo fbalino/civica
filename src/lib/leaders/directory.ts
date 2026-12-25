@@ -56,6 +56,50 @@ export interface LeaderDirectoryRow extends LeaderDirectoryInput {
   dualOffice: boolean;
 }
 
+/** The fields the /leaders table shows, searches, or sorts by. */
+export type LeaderListRow = Pick<
+  LeaderDirectoryRow,
+  | "termId"
+  | "personId"
+  | "personName"
+  | "personNameForms"
+  | "officeName"
+  | "officeType"
+  | "officeNameForms"
+  | "startDate"
+  | "jurisdictionName"
+  | "jurisdictionSlug"
+  | "continent"
+  | "sourceId"
+  | "sourceUrl"
+  | "sourceRetrievedAt"
+  | "leadershipCapacity"
+  | "coLeadership"
+  | "dualOffice"
+>;
+
+export function leaderListRow(row: LeaderDirectoryRow): LeaderListRow {
+  return {
+    termId: row.termId,
+    personId: row.personId,
+    personName: row.personName,
+    personNameForms: row.personNameForms,
+    officeName: row.officeName,
+    officeType: row.officeType,
+    officeNameForms: row.officeNameForms,
+    startDate: row.startDate,
+    jurisdictionName: row.jurisdictionName,
+    jurisdictionSlug: row.jurisdictionSlug,
+    continent: row.continent,
+    sourceId: row.sourceId,
+    sourceUrl: row.sourceUrl,
+    sourceRetrievedAt: row.sourceRetrievedAt,
+    leadershipCapacity: row.leadershipCapacity,
+    coLeadership: row.coLeadership,
+    dualOffice: row.dualOffice,
+  };
+}
+
 export function leadershipCapacityFromSourceLabel(
   officeName: string,
 ): LeadershipCapacity {

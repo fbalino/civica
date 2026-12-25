@@ -124,7 +124,7 @@ test.describe("embed (QA-010)", () => {
     const body = await res.text();
     expect(body).toContain("This Civica Index embed has been retired.");
     expect(body).toContain(
-      `/governance-evidence?country=${SAMPLE_COUNTRY_SLUG}`,
+      `/governance-evidence/${SAMPLE_COUNTRY_SLUG}`,
     );
   });
 });

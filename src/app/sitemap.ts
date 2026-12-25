@@ -1,5 +1,13 @@
 import type { MetadataRoute } from "next";
-import { getAllReferenceJurisdictions } from "@/lib/db/queries";
+import { conditionsReleasePath } from "@/lib/conditions/public-release";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
+import { getConditionsReleaseHeaders } from "@/lib/db/queries-conditions";
+import { getIndexedConstitutionCountries } from "@/lib/db/queries-constitution-index";
+import { getReferenceJurisdictionList } from "@/lib/db/queries-jurisdictions";
+import {
+  GOVERNANCE_CHANGE_SERIES,
+  governanceChangePath,
+} from "@/lib/governance-change/series";
 import { getAllPosts } from "@/lib/blog";
 import { ORGANIZATIONS } from "@/lib/data/international-organizations";
 import { absoluteUrl, METADATA_CONTENT_RELEASE_DATE } from "@/lib/site";
@@ -64,6 +72,11 @@ const PUBLIC_STATIC_ROUTES: StaticRoute[] = [
   { path: "/civica-conditions", changeFrequency: "weekly", priority: 0.7 },
   { path: "/governance-evidence", changeFrequency: "weekly", priority: 0.95 },
   { path: "/governance-change", changeFrequency: "weekly", priority: 0.7 },
+  ...GOVERNANCE_CHANGE_SERIES.slice(1).map((series) => ({
+    path: governanceChangePath(series),
+    changeFrequency: "weekly" as const,
+    priority: 0.5,
+  })),
   { path: "/rankings", changeFrequency: "weekly", priority: 0.7 },
   { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
   { path: "/about", changeFrequency: "monthly", priority: 0.4 },
@@ -83,7 +96,7 @@ const PUBLIC_STATIC_ROUTES: StaticRoute[] = [
 // `scripts/validate-metadata.ts` rejects argument-less `new Date()` here.
 const FALLBACK_LAST_MODIFIED = new Date(METADATA_CONTENT_RELEASE_DATE);
 
-type JurisdictionRow = Awaited<ReturnType<typeof getAllReferenceJurisdictions>>[number];
+type JurisdictionRow = Awaited<ReturnType<typeof getReferenceJurisdictionList>>[number];
 
 /** Most-recent stored timestamp for a jurisdiction row, falling back to the
  *  checked-in content-release date when neither column is populated. */
@@ -93,11 +106,22 @@ function jurisdictionLastModified(row: Pick<JurisdictionRow, "updatedAt" | "crea
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let countries: JurisdictionRow[] = [];
+  let indexedConstitutions = new Set<string>();
+  let conditionsReleases: Awaited<
+    ReturnType<typeof getConditionsReleaseHeaders>
+  > = [];
   if (process.env.DATABASE_URL) {
     // A configured database that fails throws, so the page cache keeps the
     // last good sitemap instead of caching one without country pages
     // (PLT-033). The daily page warm-up also reads this list.
-    countries = await getAllReferenceJurisdictions();
+    const [jurisdictions, constitutions, releases] = await Promise.all([
+      getReferenceJurisdictionList(),
+      getIndexedConstitutionCountries({ throwOnError: true }),
+      getConditionsReleaseHeaders(),
+    ]);
+    countries = jurisdictions;
+    indexedConstitutions = new Set(constitutions.map((row) => row.slug));
+    conditionsReleases = releases;
   }
   // Without DATABASE_URL (the credential-free CI build) the sitemap lists
   // only the static, organization, comparison, and blog routes.
@@ -137,8 +161,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.7,
       },
+      ...(country.status.type === "sovereign_state"
+        ? [
+            {
+              url: absoluteUrl(`/governance-evidence/${country.slug}`),
+              lastModified,
+              changeFrequency: "monthly" as const,
+              priority: 0.5,
+            },
+          ]
+        : []),
+      ...(indexedConstitutions.has(country.slug)
+        ? [
+            {
+              url: absoluteUrl(constitutionReaderPath([country.slug])),
+              lastModified,
+              changeFrequency: "monthly" as const,
+              priority: 0.4,
+            },
+          ]
+        : []),
     ];
   });
+
+  // Releases are immutable, so each one's own creation date is its last change.
+  const conditionsPages: MetadataRoute.Sitemap = conditionsReleases.map(
+    (release) => ({
+      url: absoluteUrl(conditionsReleasePath(release.releaseId)),
+      lastModified: new Date(release.createdAt),
+      changeFrequency: "yearly" as const,
+      priority: 0.4,
+    }),
+  );
 
   const organizationPages: MetadataRoute.Sitemap = ORGANIZATIONS.map((org) => ({
     url: absoluteUrl(`/organizations/${org.slug}`),
@@ -180,6 +234,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPages,
     ...comparisonPages,
     ...countryPages,
+    ...conditionsPages,
     ...organizationPages,
     ...blogPages,
   ].map((entry) => ({ ...entry, url: escapeSitemapUrl(entry.url) }));

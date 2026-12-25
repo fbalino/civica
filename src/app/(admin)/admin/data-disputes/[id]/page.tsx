@@ -21,7 +21,7 @@ import {
   formatSeverity,
   type SeverityBucket,
   type SeverityScore,
-} from "@/lib/factbook/reconcile/dispute-severity";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 
 export const metadata: Metadata = {
   title: "Dispute detail — Civica admin",

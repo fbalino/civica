@@ -9,11 +9,11 @@
  * Methodology: ~/civica/plan/disputes-triage-resolution-v1.md §2c
  */
 import assert from "node:assert/strict";
+import { computeSeverity } from "@/lib/factbook/reconcile/dispute-severity";
 import {
-  computeSeverity,
   formatSeverity,
   SEVERITY_BUCKETS,
-} from "@/lib/factbook/reconcile/dispute-severity";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 
 let pass = 0;
 let fail = 0;

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import {
-  getJurisdictionBySlug,
   getDemocracyScores,
   getRegionalDemocracyComparison,
-} from "@/lib/db/queries";
+} from "@/lib/db/queries-democracy";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
 import { parsePathContract } from "@/lib/api/request-contract";

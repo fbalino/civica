@@ -1,4 +1,4 @@
-import { getCountryOutcomes } from "@/lib/db/queries";
+import { getCountryOutcomes } from "@/lib/db/queries-metrics";
 import { SourceDot } from "@/components/SourceDot";
 
 /**

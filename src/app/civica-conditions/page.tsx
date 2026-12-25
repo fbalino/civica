@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { ConditionsReleaseExplorer } from "@/components/conditions/ConditionsReleaseExplorer";
-import { getConditionsPublicRelease } from "@/lib/db/queries";
+import { getConditionsPublicRelease } from "@/lib/db/queries-conditions";
 import { withOg } from "@/lib/og";
 import { ResearchArtifactPolicyLinks } from "@/components/policy/ResearchArtifactPolicyLinks";
+import { readOrCredentialFreeFallback } from "@/lib/platform/cached-render";
 
-export const revalidate = 0;
+// Served from the page cache; operations.refresh-pages rebuilds it nightly
+// (APR-D179). An older release has its own cached page under /releases.
+export const revalidate = 2592000;
 
 export const metadata: Metadata = {
   title: "Civica Conditions — Material Conditions by Country",
@@ -19,30 +22,14 @@ export const metadata: Metadata = {
   }),
 };
 
-export default async function CivicaConditionsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ release?: string | string[] }>;
-}) {
-  const params = await searchParams;
-  const requestedReleaseId =
-    typeof params.release === "string" ? params.release : undefined;
-  let release = null;
-  let unavailableReason: string | undefined;
-  try {
-    release = await getConditionsPublicRelease(requestedReleaseId);
-    if (!release) {
-      unavailableReason = requestedReleaseId
-        ? `The requested Conditions release (${requestedReleaseId}) is not available.`
-        : undefined;
-    }
-  } catch {
-    unavailableReason = "The versioned Conditions release is not available yet.";
-  }
-
+export default async function CivicaConditionsPage() {
+  const release = await readOrCredentialFreeFallback(
+    () => getConditionsPublicRelease(),
+    () => null,
+  );
   return (
     <>
-      <ConditionsReleaseExplorer release={release} unavailableReason={unavailableReason} />
+      <ConditionsReleaseExplorer release={release} />
       <div className="editorial-page editorial-page--full">
         <ResearchArtifactPolicyLinks anchors={["known-limitations", "corrections"]} />
       </div>

@@ -4,56 +4,6 @@ import test from "node:test";
 
 import { indexProtectedFileHash, sha256 } from "./index-change-control";
 
-const path = "src/lib/db/queries.ts";
-const currentSource = readFileSync(path, "utf8");
-const priorSource = currentSource
-  .replace(
-    /\.where\(\n      sql`\$\{legislatureParties\.bodyId\} IN \$\{bodyIds\}\n        AND \$\{legislatureParties\.isCurrent\} = true`,\n    \)/g,
-    ".where(sql`${legislatureParties.bodyId} IN ${bodyIds}`)",
-  )
-  .replace(
-    /      joinDatePrecision: organizationMemberships\.joinDatePrecision,\n      endDate: organizationMemberships\.endDate,\n      endDatePrecision: organizationMemberships\.endDatePrecision,\n/g,
-    "",
-  )
-  .replace(
-    /      status: organizationMemberships\.status,\n      disputed: organizationMemberships\.disputed,\n      sourceId: organizationMemberships\.sourceId,\n      sourceUrl: organizationMemberships\.sourceUrl,\n      sourceLicense: organizationMemberships\.sourceLicense,\n      sourceRetrievedAt: organizationMemberships\.sourceRetrievedAt,\n      upstreamVintage: organizationMemberships\.upstreamVintage,\n/g,
-    "",
-  )
-  .replace(
-    /\.where\(\n      sql`\$\{organizationMemberships\.jurisdictionId\} IN \$\{jurisdictionIds\}\n      AND \$\{organizationMemberships\.status\} <> 'unverified_legacy'`,\n    \)/g,
-    ".where(sql`${organizationMemberships.jurisdictionId} IN ${jurisdictionIds}`)",
-  )
-  .replace(
-    `    .select({
-      factKey: countryFacts.factKey,
-      category: countryFacts.category,
-      sourceId: countryFacts.sourceId,
-      sourceUrl: countryFacts.sourceUrl,
-      factValue: countryFacts.factValue,
-      factValueNumeric: countryFacts.factValueNumeric,
-      factUnit: countryFacts.factUnit,
-      factYear: countryFacts.factYear,
-      valueJson: countryFacts.valueJson,
-      valueStatus: countryFacts.valueStatus,
-      valueStatusReason: countryFacts.valueStatusReason,
-      asOf: countryFacts.asOf,
-      retrievedAt: countryFacts.retrievedAt,
-      upstreamVintageLabel: countryFacts.upstreamVintageLabel,
-      valueType: countryFacts.valueType,
-    })
-    .from(countryFacts)
-    .where(
-      sql\`\${countryFacts.jurisdictionId} = \${jurisdictionId}
-        AND \${countryFacts.factKey} LIKE 'freedom_house%'
-        AND \${countryFacts.status} = 'active'\`,
-    );`,
-    `    .select()
-    .from(countryFacts)
-    .where(
-      sql\`\${countryFacts.jurisdictionId} = \${jurisdictionId} AND \${countryFacts.factKey} LIKE 'freedom_house%'\`,
-    );`,
-    );
-
 function withoutNonsemanticManifestAdditions(source: string): string {
   return source
     .replace(
@@ -148,53 +98,10 @@ function withoutNonsemanticAdapterAdditions(source: string): string {
     .replace(/      canonicalNpmScript: "[^"]+",\n/g, "");
 }
 
-test("current-party read guards are excluded from Index semantic drift", () => {
-  assert.notEqual(currentSource, priorSource);
-  assert.equal(
-    indexProtectedFileHash(path, currentSource),
-    sha256(priorSource),
-  );
-});
-
-test("organization provenance fields and the legacy-row guard are excluded from Index semantic drift", () => {
-  assert.equal(
-    indexProtectedFileHash(path, currentSource),
-    sha256(priorSource),
-  );
-
-  const changedStatus = currentSource.replace(
-    "organizationMemberships.status} <> 'unverified_legacy'",
-    "organizationMemberships.status} = 'current'",
-  );
-  assert.notEqual(
-    indexProtectedFileHash(path, changedStatus),
-    indexProtectedFileHash(path, currentSource),
-  );
-});
-
-test("the Atlas-only democracy response projection is excluded from Index semantic drift", () => {
-  assert.notEqual(currentSource, priorSource);
-  assert.equal(
-    indexProtectedFileHash(path, currentSource),
-    sha256(priorSource),
-  );
-
-  const changedProjection = currentSource.replace(
-    "valueType: countryFacts.valueType,",
-    "valueType: countryFacts.valueType,\n      id: countryFacts.id,",
-  );
-  assert.notEqual(
-    indexProtectedFileHash(path, changedProjection),
-    indexProtectedFileHash(path, currentSource),
-  );
-});
-
-test("other shared-query edits remain protected Index drift", () => {
-  const unrelatedEdit = `${currentSource}\n// unrelated semantic edit\n`;
-  assert.notEqual(
-    indexProtectedFileHash(path, unrelatedEdit),
-    indexProtectedFileHash(path, currentSource),
-  );
+test("every edit to the Index query module is protected Index drift", () => {
+  const path = "src/lib/db/queries-index.ts";
+  const source = readFileSync(path, "utf8");
+  assert.equal(indexProtectedFileHash(path, source), sha256(source));
 });
 
 test("exact QA-021 type/lint repairs are nonsemantic but further edits remain protected", () => {

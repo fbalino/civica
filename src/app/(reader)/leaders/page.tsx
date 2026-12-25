@@ -11,6 +11,7 @@ import {
 } from "@/lib/leaders/query";
 import {
   leaderDirectoryCountSummary,
+  leaderListRow,
   type LeaderDirectoryRow,
 } from "@/lib/leaders/directory";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -92,7 +93,7 @@ export default async function WorldLeadersDirectoryPage() {
             No source-verified current principal-office records are available.
           </Banner>
         ) : (
-          <WorldLeadersDirectoryClient rows={rows} />
+          <WorldLeadersDirectoryClient rows={rows.map(leaderListRow)} />
         )}
       </section>
     </EditorialPage>

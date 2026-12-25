@@ -24,7 +24,7 @@ const requiredTokens: Record<string, string[]> = {
   "src/lib/db/schema.ts": ["seriesType: text(\"series_type\")", "calculatedAt: timestamp(\"calculated_at\")"],
   "src/lib/api/contract/schemas.ts": ["zCiSeriesProvenance", "originalPublicationCutAt", "calculatedAt", "methodVersion"],
   "src/app/api/governance-evidence/[slug]/route.ts": ["series_type", "availableSeriesTypes"],
-  "src/app/governance-evidence/page.tsx": ["citationLabel", "originalPublicationCutAt"],
+  "src/app/governance-evidence/[country]/page.tsx": ["citationLabel", "originalPublicationCutAt"],
   "src/lib/ci/governance-evidence.ts": ["availableSeriesTypes", "series: CiSeriesProvenance"],
   "content/methodology-civica-index.md": ["`series_type`", "calculated in 2026", "no genuine historical as-published Index series"],
 };

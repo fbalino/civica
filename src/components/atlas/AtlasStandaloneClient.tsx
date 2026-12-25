@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { Country } from "./data";
 import { AtlasWorldMap } from "./AtlasWorldMap";
 import { Button } from "@/components/editorial/Button";
 import { Banner } from "@/components/editorial/Banner";
@@ -12,7 +11,11 @@ import { ResearchVisualizationDisclosure } from "@/components/research/ResearchV
 import { buildNeIdMap } from "./map-geom";
 import { useMapPaths } from "./useMapPaths";
 import { atlasIdToSlug } from "@/lib/atlas/ids";
-import type { AtlasLayerSource, AtlasLayerValues } from "@/lib/atlas/load-atlas-data";
+import type {
+  AtlasCountry,
+  AtlasLayerSource,
+  AtlasLayerValues,
+} from "@/lib/atlas/types";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import {
   type AtlasLayerKey,
@@ -26,7 +29,7 @@ import {
 } from "@/lib/atlas/map-layers";
 
 export interface AtlasStandaloneClientProps {
-  countries: Country[];
+  countries: AtlasCountry[];
   /** Per-iso3 data-layer values for the choropleth switcher. */
   layerData: Record<string, AtlasLayerValues>;
   /** Per-layer publisher and vintage metadata for map/table provenance. */
@@ -125,7 +128,7 @@ export function AtlasStandaloneClient({
     [initialLayer],
   );
 
-  const selectCountry = useCallback((country: Country) => {
+  const selectCountry = useCallback((country: AtlasCountry) => {
     setSelectedCountryId(country.id);
   }, []);
 

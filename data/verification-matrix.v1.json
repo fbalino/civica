@@ -1,8 +1,8 @@
 {
   "schemaVersion": "civica-verification-matrix/v1",
-  "semanticHash": "02021d9b4a2e595c2edbf9f3e97cf3d581e436baa9d9db8f6a78bbe915a443f2",
+  "semanticHash": "943eaf6f08f825a4b9e905741259a49e6865b6eee379891b97e59538609873ff",
   "summary": {
-    "route": 187,
+    "route": 192,
     "pipeline": 52,
     "calculation": 8,
     "data_domain": 14,
@@ -5897,6 +5897,51 @@
       }
     },
     {
+      "id": "route:src/app/(reader)/governance-change/[series]/page.tsx",
+      "kind": "route",
+      "title": "/governance-change/[series] reader page",
+      "source": "src/app/(reader)/governance-change/[series]/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
       "id": "route:src/app/(reader)/governance-change/page.tsx",
       "kind": "route",
       "title": "/governance-change reader page",
@@ -11530,6 +11575,51 @@
       "command": "npm run test:e2e",
       "coverage": {
         "unit": {
+          "status": "covered",
+          "evidence": [
+            "src/lib/conditions/__tests__/public-release.test.ts"
+          ],
+          "gapTask": null
+        },
+        "integration": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:atlas-surface-data-matrix"
+          ],
+          "gapTask": null
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/civica-conditions/releases/[releaseId]/page.tsx",
+      "kind": "route",
+      "title": "/civica-conditions/releases/[releaseId] reader page",
+      "source": "src/app/civica-conditions/releases/[releaseId]/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
           "status": "partial",
           "evidence": [
             "Route/module registry"
@@ -11589,6 +11679,96 @@
             "npm run validate:atlas-surface-data-matrix"
           ],
           "gapTask": null
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/constitution/[country]/page.tsx",
+      "kind": "route",
+      "title": "/constitution/[country] reader page",
+      "source": "src/app/constitution/[country]/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/constitution/open/page.tsx",
+      "kind": "route",
+      "title": "/constitution/open reader page",
+      "source": "src/app/constitution/open/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
         },
         "database": {
           "status": "covered",
@@ -12105,6 +12285,51 @@
       "kind": "route",
       "title": "/glossary reader page",
       "source": "src/app/glossary/page.tsx",
+      "critical": true,
+      "owner": "Reader experience and Atlas product",
+      "fixture": "Route-specific browser fixture required",
+      "command": "npm run test:e2e",
+      "coverage": {
+        "unit": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "integration": {
+          "status": "partial",
+          "evidence": [
+            "Route/module registry"
+          ],
+          "gapTask": "QA-013"
+        },
+        "database": {
+          "status": "covered",
+          "evidence": [
+            "npm run validate:fixture-database"
+          ],
+          "gapTask": null
+        },
+        "browser": {
+          "status": "partial",
+          "evidence": [
+            "Canonical browser harness"
+          ],
+          "gapTask": "QA-013"
+        },
+        "manual": {
+          "status": "not_applicable",
+          "evidence": [],
+          "gapTask": null
+        }
+      }
+    },
+    {
+      "id": "route:src/app/governance-evidence/[country]/page.tsx",
+      "kind": "route",
+      "title": "/governance-evidence/[country] reader page",
+      "source": "src/app/governance-evidence/[country]/page.tsx",
       "critical": true,
       "owner": "Reader experience and Atlas product",
       "fixture": "Route-specific browser fixture required",

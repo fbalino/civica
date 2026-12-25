@@ -7,13 +7,6 @@ import { CountryFlag } from "@/components/CountryFlag";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { JurisdictionStatusDisclosure } from "@/components/jurisdiction/JurisdictionStatusDisclosure";
 
-interface Country {
-  slug: string;
-  name: string;
-  iso2: string | null;
-  status: JurisdictionStatusPresentation;
-}
-
 export interface SelectedCountryCard {
   slug: string;
   name: string;
@@ -25,8 +18,7 @@ export interface SelectedCountryCard {
 }
 
 function CountryPicker({
-  countries,
-  selected,
+  excludeSlugs,
   selectedCard,
   onSelect,
   onRemove,
@@ -34,25 +26,21 @@ function CountryPicker({
   slotLabel,
   seriesColor,
 }: {
-  countries: Country[];
-  selected: string | null;
-  selectedCard?: SelectedCountryCard | null;
+  /** Countries already chosen in another slot. */
+  excludeSlugs: readonly string[];
+  selectedCard: SelectedCountryCard | null;
   onSelect: (slug: string) => void;
   onRemove: () => void;
   placeholder: string;
   slotLabel: string;
   seriesColor: string;
 }) {
-  const selectedCountry = selected
-    ? countries.find((c) => c.slug === selected)
-    : null;
-
-  if (selectedCountry) {
+  if (selectedCard) {
     const meta = [
-      selectedCard?.status.label ?? null,
-      selectedCard?.governmentType ?? null,
-      selectedCard?.continent ?? null,
-      selectedCard?.populationLabel ?? null,
+      selectedCard.status.label,
+      selectedCard.governmentType,
+      selectedCard.continent,
+      selectedCard.populationLabel,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -64,19 +52,17 @@ function CountryPicker({
       >
         <div className="ci-compare-picker-slot">{slotLabel}</div>
         <div className="ci-compare-picker-name">
-          <CountryFlag iso2={selectedCountry.iso2} size={20} decorative />
-          <span>{selectedCountry.name}</span>
+          <CountryFlag iso2={selectedCard.iso2} size={20} decorative />
+          <span>{selectedCard.name}</span>
         </div>
         <div className="ci-compare-picker-meta">
           {meta || "Profile data pending"}
         </div>
-        {selectedCard ? (
-          <JurisdictionStatusDisclosure status={selectedCard.status} />
-        ) : null}
+        <JurisdictionStatusDisclosure status={selectedCard.status} />
         <button
           onClick={onRemove}
           className="ci-compare-picker-remove"
-          aria-label={`Remove ${selectedCountry.name}`}
+          aria-label={`Remove ${selectedCard.name}`}
         >
           Remove
         </button>
@@ -91,7 +77,7 @@ function CountryPicker({
     >
       <div className="ci-compare-picker-slot">{slotLabel}</div>
       <CountrySearchCombobox
-        countries={countries}
+        excludeSlugs={excludeSlugs}
         placeholder={placeholder}
         ariaLabel={placeholder}
         compact
@@ -103,11 +89,9 @@ function CountryPicker({
 }
 
 export function CompareCountrySelector({
-  countries,
   selectedCards,
 }: {
-  countries: Country[];
-  selectedCards: Array<SelectedCountryCard | null>;
+  selectedCards: readonly SelectedCountryCard[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -142,11 +126,8 @@ export function CompareCountrySelector({
       {slots.map((slug, i) => (
         <CountryPicker
           key={i}
-          countries={countries.filter(
-            (c) => !current.includes(c.slug) || c.slug === slug,
-          )}
-          selected={slug}
-          selectedCard={selectedCards[i]}
+          excludeSlugs={current}
+          selectedCard={selectedCards.find((card) => card.slug === slug) ?? null}
           placeholder={
             i === 0
               ? "Select first country..."

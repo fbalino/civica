@@ -17,6 +17,7 @@ import {
 } from "@/lib/constitution/passage-index";
 import type { CivicaDb } from "@/lib/db";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
+import { resultRows } from "@/lib/db/rows";
 
 const CONSTITUTE_SOURCE_ID = "constitute_project";
 const PASSAGE_DATABASE_ID_PATTERN =
@@ -487,9 +488,7 @@ export async function replaceConstitutionPassageProjectionWithHistory(
     buildConstitutionPassageHistoryStatement(input),
   );
   const rows = (
-    Array.isArray(result)
-      ? result
-      : ((result as unknown as { rows?: Record<string, unknown>[] }).rows ?? [])
+    resultRows(result)
   ) as Record<string, unknown>[];
   const summary = rows[0] ?? {};
   const current = Number(summary.current ?? 0);

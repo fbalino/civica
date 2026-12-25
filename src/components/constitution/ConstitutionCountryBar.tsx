@@ -11,20 +11,52 @@ import {
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
-import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution";
+import {
+  constitutionReaderPath,
+  DEFAULT_MAX_SLUGS,
+} from "@/lib/constitution/slugs";
+import { useComparedCountries } from "./use-compared-countries";
+import type { IndexedConstitutionCountry } from "@/lib/db/queries-constitution-index";
 
 interface ConstitutionCountryBarProps {
   /** The full alphabetical list of indexed constitutions (for the popover). */
   countries: IndexedConstitutionCountry[];
   /** Selected slugs in order (primary/reading first). */
   selectedSlugs: string[];
-  /** Max total selections. */
-  maxSlugs?: number;
 }
 
-function buildHref(slugs: string[]): string {
-  if (slugs.length === 0) return "/constitution";
-  return `/constitution?${slugs.map((s) => `c=${encodeURIComponent(s)}`).join("&")}`;
+interface ComparedCountriesProps {
+  countries: IndexedConstitutionCountry[];
+  /** The country being read. */
+  primarySlug: string;
+}
+
+/** " · compared with Chile, Peru" beside the page title. */
+export function ComparedCountryNames({
+  countries,
+  primarySlug,
+}: ComparedCountriesProps) {
+  const slugs = useMemo(() => countries.map((c) => c.slug), [countries]);
+  const [, ...peers] = useComparedCountries(primarySlug, slugs);
+  if (peers.length === 0) return null;
+  const names = peers.map(
+    (slug) => countries.find((c) => c.slug === slug)?.name ?? slug,
+  );
+  return <>{` · compared with ${names.join(", ")}`}</>;
+}
+
+/** The country bar for the peers named in the address. */
+export function ComparedCountryBar({
+  countries,
+  primarySlug,
+}: ComparedCountriesProps) {
+  const slugs = useMemo(() => countries.map((c) => c.slug), [countries]);
+  return (
+    <ConstitutionCountryBar
+      countries={countries}
+      selectedSlugs={useComparedCountries(primarySlug, slugs)}
+    />
+  );
 }
 
 /**
@@ -36,13 +68,12 @@ function buildHref(slugs: string[]): string {
  * the constitution styles stay self-contained in editorial.css.
  *
  * Removing a chip drops it from the `?c=` set; removing the reading country
- * promotes the next in line. Clicking a popover row adds a peer (cap `maxSlugs`)
+ * promotes the next in line. Clicking a popover row adds a peer (cap `DEFAULT_MAX_SLUGS`)
  * and closes.
  */
 export function ConstitutionCountryBar({
   countries,
   selectedSlugs,
-  maxSlugs = 4,
 }: ConstitutionCountryBarProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -58,7 +89,7 @@ export function ConstitutionCountryBar({
     [countries],
   );
 
-  const canAddMore = selectedSlugs.length < maxSlugs;
+  const canAddMore = selectedSlugs.length < DEFAULT_MAX_SLUGS;
   const closePopover = useCallback(() => {
     setOpen(false);
     setQuery("");
@@ -119,13 +150,21 @@ export function ConstitutionCountryBar({
     setActiveSlug(available[next].slug);
   };
 
+  const select = (slugs: string[]) => {
+    const path = constitutionReaderPath(slugs);
+    // The same constitution stays on screen when only its peers change, so
+    // update the address without requesting the page again.
+    if (slugs[0] === selectedSlugs[0]) window.history.pushState(null, "", path);
+    else router.push(path);
+  };
+
   const removeCountry = (slug: string) => {
-    router.push(buildHref(selectedSlugs.filter((s) => s !== slug)));
+    select(selectedSlugs.filter((s) => s !== slug));
   };
 
   const addPeer = (slug: string) => {
     if (selectedSlugs.includes(slug)) return;
-    router.push(buildHref([...selectedSlugs, slug].slice(0, maxSlugs)));
+    select([...selectedSlugs, slug]);
     closePopover();
   };
 

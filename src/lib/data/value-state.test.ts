@@ -4,7 +4,7 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { DataValueState } from "@/components/DataValueState";
-import { buildIndicatorHistorySeries } from "@/lib/db/queries";
+import { buildIndicatorHistorySeries } from "@/lib/db/queries-indicators";
 import { buildApiDataValueStatus } from "@/lib/factbook/reconcile/api";
 import { zCountryExportFact } from "@/lib/api/contract/schemas";
 import type { FactRow, ResolverOutput } from "@/lib/factbook/reconcile/types";

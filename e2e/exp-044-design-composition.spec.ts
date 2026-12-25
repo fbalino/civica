@@ -223,7 +223,7 @@ test("named width roles resolve on their real routes", async ({
       .evaluate((element) => getComputedStyle(element).gridTemplateColumns),
   ).toMatch(/^240px /);
 
-  await page.goto("/constitution?c=united-states", {
+  await page.goto("/constitution/united-states", {
     waitUntil: "domcontentloaded",
   });
   const constitutionExplorer = page.locator(

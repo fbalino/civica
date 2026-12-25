@@ -934,6 +934,30 @@ a {
   color: var(--color-text-primary);
 }
 
+/* ── Country flags ────────────────────────────────────────────────────────
+   <CountryFlag> sizes by WIDTH and lets height follow the flag's own ratio,
+   so wide ensigns (the UK and most 2:1 flags) show whole. max-height caps the
+   rare tall or square flag (Nepal, Switzerland) inside a square. The faint
+   ring keeps a light flag's edge visible on a light card. */
+.country-flag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--flag-size);
+  line-height: 0;
+}
+.country-flag > img {
+  display: block;
+  width: var(--flag-size);
+  height: auto;
+  max-height: var(--flag-size);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--color-text-primary) 8%, transparent);
+  object-fit: contain;
+}
+
 /* ============================================================
    SourceDot tooltip
    ============================================================ */
@@ -2226,46 +2250,6 @@ a {
   background: var(--color-card-bg);
   border-radius: var(--radius-sm);
   animation: skeleton-pulse 1.8s ease-in-out infinite;
-}
-
-/* Rankings loading skeleton — a matrix of placeholder bars. Dimensions live
-   here (composed from space tokens) instead of as inline pixel magic numbers on
-   the loading page, so the skeleton stays on the token system. One shared line
-   height, a country-name column, a narrower metric column, and a small flag
-   swatch. */
-.rankings-skeleton {
-  overflow-x: auto;
-  border: 1px solid var(--color-card-border);
-  border-radius: var(--radius-lg);
-}
-.rankings-skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-card-border);
-}
-.rankings-skeleton-name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: calc(var(--space-9) + var(--space-8) + var(--space-3));
-}
-/* Line bars share one height (~space-4 + a hair). */
-.rankings-skeleton .skeleton {
-  height: calc(var(--space-4) + var(--space-1));
-}
-.rankings-skeleton-label {
-  width: calc(var(--space-9) + var(--space-8) + var(--space-3));
-}
-.rankings-skeleton-metric {
-  width: calc(var(--space-9) + var(--space-3));
-}
-.rankings-skeleton-flag {
-  width: var(--space-6);
-}
-.rankings-skeleton-fill {
-  flex: 1;
 }
 
 /* ============================================================

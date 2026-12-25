@@ -23,8 +23,6 @@ export type AtlasTab =
 
 export type AtlasHouse = "upper" | "lower";
 
-// Minimal structural type: works with both `Country` (data.ts) and
-// `AtlasCountry` (load-atlas-data.ts) without importing either.
 interface HasIdAndSlug {
   id: string;
   slug?: string;

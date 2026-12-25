@@ -5,7 +5,6 @@ import {
   buildBundledMapPaths,
   buildFallbackMapPaths,
 } from "./useMapPaths";
-import type { Country } from "./data";
 
 const source = readFileSync(
   new URL("./useMapPaths.ts", import.meta.url),
@@ -25,16 +24,7 @@ test("Atlas retains the curated map fallback", () => {
   assert.match(source, /mapLoaded: true/);
 });
 
-const unitedStates: Country = {
-  id: "usa",
-  name: "United States",
-  leader: "",
-  gov: "",
-  region: "Americas",
-  pop: "",
-  gdp: "",
-  capital: "Washington, D.C.",
-};
+const unitedStates = { id: "usa", name: "United States" };
 
 test("bundled topology still produces linked country paths", () => {
   const paths = buildBundledMapPaths([unitedStates], { "840": "usa" });

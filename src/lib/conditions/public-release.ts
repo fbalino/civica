@@ -9,6 +9,11 @@ import {
 export const CONDITIONS_PUBLIC_RELEASE_CONTRACT =
   "civica-conditions-public-release/v1" as const;
 
+/** Reader page of one immutable release. */
+export function conditionsReleasePath(releaseId: string): string {
+  return `/civica-conditions/releases/${encodeURIComponent(releaseId)}`;
+}
+
 export interface ConditionsPublicReleaseHeader {
   releaseId: string;
   methodologyVersion: string;
@@ -173,6 +178,51 @@ function dimensionCoverage(
   };
 }
 
+/** Validates stored calculations and gives each score its public origin. */
+function publicCalculations(input: {
+  release: ConditionsPublicReleaseHeader;
+  calculations: readonly ConditionsStoredCalculation[];
+}): ConditionsPublicCalculation[] {
+  const errors = conditionsPublicReleaseErrors(input);
+  if (errors.length) {
+    throw new Error(`Invalid Conditions public release: ${errors.join(", ")}`);
+  }
+  return input.calculations
+    .map(
+      ({ scoreTransformationId, ...calculation }): ConditionsPublicCalculation => ({
+        ...calculation,
+        scoreOrigin:
+          calculation.normalizedScore === null || scoreTransformationId === null
+            ? null
+            : {
+                kind: "civica_calculation",
+                transformationId: scoreTransformationId,
+              },
+      }),
+    )
+    .sort(
+      (left, right) =>
+        left.countryName.localeCompare(right.countryName) ||
+        left.dimension.localeCompare(right.dimension),
+    );
+}
+
+/**
+ * Part of one release: the calculations of a few jurisdictions. It has no
+ * coverage counts, so a slice can never be read as the release's coverage.
+ */
+export type ConditionsReleaseSlice = Pick<
+  ConditionsPublicRelease,
+  "release" | "calculations"
+>;
+
+export function buildConditionsReleaseSlice(input: {
+  release: ConditionsPublicReleaseHeader;
+  calculations: readonly ConditionsStoredCalculation[];
+}): ConditionsReleaseSlice {
+  return { release: input.release, calculations: publicCalculations(input) };
+}
+
 /**
  * Produces the release-selected public model used by the Conditions reader
  * and API. Coverage comes only from its calculation rows; it intentionally
@@ -183,29 +233,13 @@ export function buildConditionsPublicRelease(input: {
   release: ConditionsPublicReleaseHeader;
   calculations: readonly ConditionsStoredCalculation[];
 }): ConditionsPublicRelease {
-  const errors = conditionsPublicReleaseErrors(input);
-  if (errors.length) {
-    throw new Error(`Invalid Conditions public release: ${errors.join(", ")}`);
-  }
-  const calculations: ConditionsPublicCalculation[] = input.calculations.map(
-    ({ scoreTransformationId, ...calculation }) => ({
-      ...calculation,
-      scoreOrigin:
-        calculation.normalizedScore === null || scoreTransformationId === null
-          ? null
-          : { kind: "civica_calculation", transformationId: scoreTransformationId },
-    }),
-  );
+  const calculations = publicCalculations(input);
   return {
     contract: CONDITIONS_PUBLIC_RELEASE_CONTRACT,
     release: input.release,
     coverage: CONDITIONS_DIMENSIONS.map((dimension) =>
       dimensionCoverage(dimension, calculations),
     ),
-    calculations: calculations.sort(
-      (left, right) =>
-        left.countryName.localeCompare(right.countryName) ||
-        left.dimension.localeCompare(right.dimension),
-    ),
+    calculations,
   };
 }

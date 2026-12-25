@@ -8,6 +8,7 @@ import {
 } from "@/lib/atlas/change-history-writer";
 import type { CivicaDb } from "@/lib/db";
 import { electionResults, elections } from "@/lib/db/schema";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = typeof import("@/lib/db").db;
 export type ElectionInput = typeof elections.$inferInsert;
@@ -697,15 +698,8 @@ export function buildEstimatedElectionDeleteHistoryStatement(
   `;
 }
 
-function executionRows(result: unknown): Record<string, unknown>[] {
-  if (Array.isArray(result)) return result as Record<string, unknown>[];
-  return (
-    (result as { rows?: Record<string, unknown>[] } | null)?.rows ?? []
-  );
-}
-
 function mutationResult(result: unknown): ElectionMutationResult {
-  const row = executionRows(result)[0];
+  const row = resultRows(result)[0];
   if (!row) {
     return {
       id: null,

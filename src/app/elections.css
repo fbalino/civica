@@ -1,0 +1,230 @@
+/* /elections — audited election calendar and historical timeline. */
+
+.elections-body {
+  padding-top: var(--space-8);
+  padding-bottom: var(--spacing-section-y);
+}
+.elections-stats { margin-bottom: var(--space-7); }
+.elections-section { margin-bottom: var(--space-8); }
+
+.elections-exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* ── Filters ── */
+.elections-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-divider);
+}
+.cv-select.elections-region-select {
+  min-width: 140px;
+  padding: 8px 32px 8px 14px;
+  font-size: var(--text-12);
+}
+.elections-type-chip[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+}
+.elections-country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.elections-country-chip__x {
+  font-size: var(--text-15);
+  line-height: 1;
+}
+
+/* ── Future dates and projections ── */
+.elections-upcoming__type { text-transform: capitalize; }
+.elections-upcoming__date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.index-card-datum.elections-upcoming__estimate {
+  color: var(--color-text-40);
+  font-style: italic;
+}
+.index-card-datum.elections-upcoming__source-date { color: var(--color-accent); }
+
+/* ── Historical timeline ── */
+.elections-timeline {
+  position: relative;
+  margin-top: var(--space-3);
+}
+.elections-timeline::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 20px;
+  width: 2px;
+  background: var(--color-divider);
+}
+.elections-timeline__year {
+  margin: var(--space-3) 0 var(--space-5);
+  padding-left: 52px;
+  color: var(--color-text-20);
+  font-family: var(--font-heading);
+  font-size: var(--text-28);
+  font-weight: var(--font-weight-regular);
+}
+.elections-timeline__empty {
+  padding: 40px 0;
+  color: var(--color-text-25);
+  font-family: var(--font-body);
+  font-size: var(--text-15);
+  text-align: center;
+}
+
+.elections-event {
+  position: relative;
+  padding-bottom: var(--space-7);
+  padding-left: 52px;
+}
+.elections-event--legislative {
+  --election-branch: var(--color-branch-legislative);
+  --election-branch-bg: var(--color-branch-legislative-bg);
+}
+.elections-event--executive {
+  --election-branch: var(--color-branch-executive);
+  --election-branch-bg: var(--color-branch-executive-bg);
+}
+.elections-event::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 14px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--election-branch);
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+.elections-event__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.elections-event__country {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.elections-event__name {
+  font-family: var(--font-heading);
+  font-size: var(--text-20);
+  font-weight: var(--font-weight-regular);
+}
+.gov-badge.elections-event__type {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--election-branch-bg);
+  color: var(--election-branch);
+}
+.elections-event__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  color: var(--color-text-40);
+  font-family: var(--font-body);
+  font-size: var(--text-15);
+}
+.elections-event__sourced {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.elections-event__system {
+  padding: 3px 8px;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-25);
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+}
+
+.elections-turnout { margin-top: var(--space-4); }
+.elections-turnout__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-25);
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.elections-turnout__value {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+.elections-turnout__track,
+.elections-result__track {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-card-border);
+}
+.elections-turnout__track { height: 8px; }
+.elections-turnout__fill,
+.elections-result__fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+}
+.elections-turnout__fill {
+  background: linear-gradient(90deg, var(--color-accent), var(--election-branch));
+}
+
+.elections-results { margin-top: var(--space-5); }
+.elections-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-25);
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+}
+.elections-result__name {
+  display: block;
+  flex-shrink: 0;
+  width: 140px;
+  overflow: hidden;
+  color: var(--color-text-85);
+  cursor: default;
+  font-size: var(--text-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.elections-result__track {
+  position: relative;
+  flex: 1;
+  height: 16px;
+}
+.elections-result__percent,
+.elections-result__seats {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.elections-result__percent {
+  width: 44px;
+  color: var(--color-text-40);
+}
+.elections-result__seats { width: 50px; }

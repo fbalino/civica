@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getJurisdictionBySlug } from "@/lib/db/queries";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { reconciliation } from "@/lib/content/site-state";
 import {
   darkEngravingCaption,

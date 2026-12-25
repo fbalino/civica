@@ -8,12 +8,13 @@ test("Compare isolates election availability and discloses date-only semantics",
   const page = read("src/app/compare/page.tsx");
   const component = read("src/components/compare/CompareElections.tsx");
 
-  assert.match(page, /Promise\.allSettled\([\s\S]*getElectionsByJurisdiction/);
-  assert.match(page, /status: "temporarily_unavailable"/);
-  assert.ok(
-    page.indexOf("Promise.allSettled") <
-      page.indexOf("ids.map((id) => getElectionsByJurisdiction(id))"),
+  // Each section is read on its own, so an election outage hides no other
+  // section and is never shown as an empty record.
+  assert.match(
+    read("src/lib/compare/load-comparison.ts"),
+    /section\("elections", async \(\) => \{[\s\S]*getQualifiedElections\(\{ jurisdictionIds: ids \}\)/,
   );
+  assert.match(page, /status: "temporarily_unavailable"/);
   assert.match(component, /CompareElectionAvailability/);
   assert.match(
     component,
@@ -30,8 +31,8 @@ test("country legislature keeps sparse, outage, result and timing states visible
 
   assert.match(query, /nextElectionStatus/);
   assert.match(query, /lastElectionResultsStatus/);
-  assert.match(query, /systemStatement \? \(past\?\.electoralSystem/);
-  assert.match(query, /predicate, "ipu_last_election"/);
+  assert.match(query, /systemStatement\s+\? \(past\?\.election\.electoralSystem/);
+  assert.match(query, /predicate !== "ipu_last_election"/);
   assert.match(component, /Promise\.allSettled/);
   assert.match(component, /Chamber composition is temporarily unavailable/);
   assert.match(component, /No chamber composition is available/);

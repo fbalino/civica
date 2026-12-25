@@ -11,6 +11,7 @@ import { constitutionSectionDomId } from "@/lib/constitution/article-nav";
 import type { TopicExcerptCountry } from "@/lib/db/queries-constitution";
 import { ConstitutionTopicPicker } from "./ConstitutionTopicPicker";
 import type { TopicCategory, TopicLeaf } from "@/lib/constitute/topics";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 interface ConstitutionCrossReferencePaneProps {
   categories: TopicCategory[];
@@ -371,7 +372,7 @@ function ExcerptCard({
           <CountryFlag iso2={entry.iso2} size={18} decorative />
         </span>
         <Link
-          href={`/constitution?c=${encodeURIComponent(entry.slug)}`}
+          href={constitutionReaderPath([entry.slug])}
           className="constitution-xref-card-country"
         >
           {entry.name}
@@ -391,9 +392,9 @@ function ExcerptCard({
           const anchorId = ex.sectionId
             ? constitutionSectionDomId(ex.sectionId)
             : null;
-          const readerPath = `/constitution?c=${encodeURIComponent(entry.slug)}${
-            anchorId ? `#${anchorId}` : ""
-          }`;
+          const readerPath = constitutionReaderPath([entry.slug], {
+            anchorId: anchorId ?? undefined,
+          });
           const citationUrl = `https://civicaatlas.org${readerPath}`;
           return (
             <div
@@ -450,10 +451,8 @@ function AddPeerLink({
   const current = selectedSlugs.includes(slug)
     ? selectedSlugs
     : [...selectedSlugs, slug];
-  const qs = current.map((value) => `c=${encodeURIComponent(value)}`).join("&");
-  const href = `/constitution?${qs}`;
   return (
-    <Link href={href} className="constitution-xref-add">
+    <Link href={constitutionReaderPath(current)} className="constitution-xref-add">
       + Add to compare
     </Link>
   );

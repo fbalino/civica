@@ -41,6 +41,7 @@
 
 import { sql } from "drizzle-orm";
 import { getCanonicalFactsForJurisdiction } from "@/lib/factbook/reconcile/api";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = typeof import("@/lib/db").db;
 
@@ -276,8 +277,7 @@ export const closeStaleDisputeAtomically: AtomicCloseStaleDispute = async (
     FROM audited
   `);
 
-  const rows = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as Array<Record<string, unknown>>;
+  const rows = resultRows(result);
   const auditId = rows[0]?.audit_id;
   return auditId
     ? { outcome: "closed", auditId: String(auditId) }
@@ -335,8 +335,7 @@ export async function autoResolveStaleDisputes(
   const raw =
     rowsResult === null
       ? []
-      : (((rowsResult as unknown as { rows?: unknown[] }).rows ??
-          rowsResult) as Array<Record<string, unknown>>);
+      : (resultRows(rowsResult));
 
   const disputes: OpenDisputeRow[] = options.readDisputes
     ? await options.readDisputes()

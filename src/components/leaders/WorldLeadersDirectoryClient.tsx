@@ -10,16 +10,19 @@ import {
   type SortableColumn,
 } from "@/components/editorial/SortableDataTable";
 import { SearchField } from "@/components/editorial/SearchField";
-import { SourceDot } from "@/components/SourceDot";
+import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { SourceText } from "@/components/editorial/SourceText";
 import type {
-  LeaderDirectoryRow,
+  LeaderListRow,
   LeaderNameForm,
 } from "@/lib/leaders/directory";
 import {
   comparePublicLabels,
   formatPublicDate,
 } from "@/lib/i18n/presentation";
+
+/** Every dot references one shared legend of the page's few retrievals. */
+const SOURCE_SCOPE = "leaders";
 
 function nameFormLabel(form: LeaderNameForm): string {
   const role =
@@ -56,7 +59,7 @@ function NameFormLines({
   );
 }
 
-function roleLabel(role: LeaderDirectoryRow["officeType"]) {
+function roleLabel(role: LeaderListRow["officeType"]) {
   return role === "head_of_state" ? "Head of state" : "Head of government";
 }
 
@@ -72,10 +75,10 @@ function formatDate(value: string | null) {
 export function WorldLeadersDirectoryClient({
   rows,
 }: {
-  rows: LeaderDirectoryRow[];
+  rows: LeaderListRow[];
 }) {
   const [query, setQuery] = useState("");
-  const [role, setRole] = useState<"all" | LeaderDirectoryRow["officeType"]>(
+  const [role, setRole] = useState<"all" | LeaderListRow["officeType"]>(
     "all",
   );
   const [continent, setContinent] = useState("all");
@@ -100,7 +103,7 @@ export function WorldLeadersDirectoryClient({
     });
   }, [continent, query, role, rows]);
 
-  const columns: SortableColumn<LeaderDirectoryRow>[] = [
+  const columns: SortableColumn<LeaderListRow>[] = [
     {
       id: "person",
       label: "Officeholder",
@@ -159,7 +162,7 @@ export function WorldLeadersDirectoryClient({
           <SourceDot
             source={row.sourceId}
             retrievedAt={row.sourceRetrievedAt}
-            upstreamVintage={null}
+            legendScope={SOURCE_SCOPE}
           />{" "}
           <a href={row.sourceUrl} target="_blank" rel="noreferrer noopener">
             Wikidata
@@ -199,7 +202,7 @@ export function WorldLeadersDirectoryClient({
                 setRole(
                   event.target.value as
                     | "all"
-                    | LeaderDirectoryRow["officeType"],
+                    | LeaderListRow["officeType"],
                 )
               }
             >
@@ -230,6 +233,13 @@ export function WorldLeadersDirectoryClient({
       </p>
       {filtered.length ? (
         <div className="editorial-table-scroll">
+          <SourceDotLegend
+            scope={SOURCE_SCOPE}
+            dots={rows.map((row) => ({
+              source: row.sourceId,
+              retrievedAt: row.sourceRetrievedAt,
+            }))}
+          />
           <SortableDataTable
             rows={filtered}
             columns={columns}

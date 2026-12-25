@@ -134,7 +134,8 @@ rebuilds only the pages whose data changed.
 
 - **Fingerprints.** The job computes a content fingerprint (MD5 over the
   ordered JSON text of the rows) for each country, covering exactly the
-  tables its layout and three tabs render (`src/lib/platform/page-fingerprints.ts`
+  tables its layout, its three tabs, and its Governance Evidence and
+  Constitution Explorer pages render (`src/lib/platform/page-fingerprints.ts`
   lists them), plus a global fingerprint (country list, source metadata
   without sync times, Index and Conditions releases including their rows). Bookkeeping
   columns that no page shows (`updated_at`, `created_at`,
@@ -143,8 +144,11 @@ rebuilds only the pages whose data changed.
   production.
 - **What rebuilds.** A country whose fingerprint differs from the value
   stored at its last successful rebuild in `page_cache_fingerprints` has its
-  three tabs (`/country/<slug>`, `/civica-data`, `/constitution`) invalidated
-  by literal path and warmed. A global change rebuilds every country.
+  pages (`/country/<slug>`, its `/civica-data` and `/constitution` tabs,
+  `/governance-evidence/<slug>`, and `/constitution/<slug>`) invalidated by
+  literal path and warmed. A full rebuild is about 1,230 pages at two a
+  second, which can exceed one night's run; the countries it did not reach
+  stay unstored and are rebuilt the next night. A global change rebuilds every country.
   Unchanged country pages are not touched and are never rewritten into the
   page cache. The non-country pages (home, rankings, leaders,
   organizations, methodology, the sitemap, and the rest, about 70 URLs) are

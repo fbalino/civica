@@ -143,7 +143,7 @@ test("country directory is sequential and does not use CSS multi-column flow", (
 test("DataTable row headers share cell alignment, borders, and hover surface", () => {
   const editorial = source("src/app/editorial.css");
   const governancePage = source(
-    "src/app/(reader)/governance-change/page.tsx",
+    "src/components/governance-change/GovernanceChangeExplorer.tsx",
   );
 
   assert.match(

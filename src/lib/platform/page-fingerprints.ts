@@ -11,10 +11,11 @@ import {
   type PageRebuildEntry,
   type StoredFingerprint,
 } from "@/lib/platform/page-rebuild-plan";
+import { resultRows } from "@/lib/db/rows";
 
 /**
  * APR-D179 — content fingerprints of the database rows each cached page group
- * renders (dependency map `page-fingerprint/v1`).
+ * renders (dependency map `page-fingerprint/v2`).
  *
  * Fingerprints are computed from row CONTENT, never from bookkeeping
  * timestamps: many tables have no reliable `updated_at` and some writers
@@ -27,7 +28,8 @@ import {
  * A code or checked-in file change needs no fingerprint: every deployment
  * starts with an empty page cache.
  *
- * Country pages (layout + Factbook, Civica Data, and Constitution tabs):
+ * Country pages (layout + Factbook, Civica Data, and Constitution tabs, and
+ * the country's Governance Evidence and Constitution Explorer pages):
  * jurisdictions, government_taxonomies, country_facts, data_disputes
  * (open/in review), entity_name_forms (current), country_factbook_sections,
  * ci_research_panel_rows (governance-evidence release and year),
@@ -40,7 +42,8 @@ import {
  *
  * Global (every country page): the country list, the `sources` rows without
  * `last_sync_at` (no country page shows it), the Index release header and
- * pointers, and the Conditions release headers and their rendered rows.
+ * pointers, the Conditions release headers and their rendered rows, and the
+ * list of indexed constitutions each Explorer page offers for comparison.
  *
  * Non-country pages have no fingerprint: they read many tables across the
  * site, so they are rebuilt on every nightly run instead.
@@ -57,12 +60,6 @@ function digest(alias: string, order: string, dropped: readonly string[] = []): 
 }
 
 const TIMESTAMPS = ["created_at", "updated_at"] as const;
-
-function rowsOf(result: unknown): Array<Record<string, unknown>> {
-  return (
-    Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? [])
-  ) as Array<Record<string, unknown>>;
-}
 
 export function countryFingerprintQuery(): SQL {
   return sql`
@@ -215,7 +212,11 @@ export function globalFingerprintQuery(): SQL {
       (SELECT md5(coalesce(string_agg(${rowText("cs", ["created_at"])}, '|' ORDER BY cs::text), ''))
         FROM civica_conditions_scores cs),
       (SELECT md5(coalesce(string_agg(${rowText("cm", ["created_at"])}, '|' ORDER BY cm::text), ''))
-        FROM civica_conditions_components cm)
+        FROM civica_conditions_components cm),
+      -- Every Constitution Explorer page lists the indexed constitutions.
+      (SELECT md5(coalesce(string_agg(concat_ws(':', ct.jurisdiction_id,
+          ct.year, ct.year_updated), '|' ORDER BY ct.jurisdiction_id), ''))
+        FROM constitutions ct WHERE ct.structured_articles IS NOT NULL)
     )) AS fingerprint
   `;
 }
@@ -226,13 +227,13 @@ export async function readCurrentPageFingerprints(): Promise<CurrentFingerprints
     db.execute(countryFingerprintQuery()),
     db.execute(globalFingerprintQuery()),
   ]);
-  const globalValue = String(rowsOf(global)[0]?.fingerprint ?? "");
+  const globalValue = String(resultRows(global)[0]?.fingerprint ?? "");
   if (!globalValue) {
     throw new Error("page fingerprint query returned no global value");
   }
   return {
     global: globalValue,
-    countries: rowsOf(countries).map((row) => ({
+    countries: resultRows(countries).map((row) => ({
       jurisdictionId: String(row.jurisdiction_id),
       slug: String(row.slug),
       fingerprint: String(row.fingerprint),
@@ -247,7 +248,7 @@ export async function readStoredPageFingerprints(): Promise<
     SELECT page_key, fingerprint, fingerprint_version FROM page_cache_fingerprints
   `);
   return new Map(
-    rowsOf(result).map((row) => [
+    resultRows(result).map((row) => [
       String(row.page_key),
       {
         fingerprint: String(row.fingerprint),

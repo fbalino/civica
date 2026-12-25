@@ -172,7 +172,9 @@ function validateStaticContract() {
   ) {
     fail("country read boundary does not exclude unverified legacy rows");
   }
-  const compareQuery = read("src/lib/db/queries.ts");
+  const compareQuery = queries.slice(
+    queries.indexOf("export async function getInternationalMemberships("),
+  );
   if (
     !compareQuery.includes(
       "organizationMemberships.status} <> 'unverified_legacy'",
@@ -180,13 +182,7 @@ function validateStaticContract() {
   ) {
     fail("comparison read boundary does not exclude unverified legacy rows");
   }
-  const atlasLoader = read("src/lib/atlas/load-atlas-data.ts");
-  if (!atlasLoader.includes("organizationMemberships.status} = 'current'")) {
-    fail(
-      "Atlas aggregate loader does not restrict memberships to current relationships",
-    );
-  }
-  const route = read("src/app/api/countries/[slug]/international/route.ts");
+  const route = read("src/lib/organizations/international-profile.ts");
   for (const token of [
     "release",
     "provenance",

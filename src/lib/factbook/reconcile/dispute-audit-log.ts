@@ -16,6 +16,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { dataFactsAuditLog, dataDisputes } from "@/lib/db/schema";
 import type { InferSelectModel } from "drizzle-orm";
+import { resultRows } from "@/lib/db/rows";
 
 type DisputeRow = InferSelectModel<typeof dataDisputes>;
 
@@ -127,8 +128,7 @@ export async function getAuditLogForDispute(
     ORDER BY created_at DESC
     LIMIT 100
   `);
-  const raw = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as Array<Record<string, unknown>>;
+  const raw = resultRows(result);
   return raw.map((r) => ({
     id: String(r.id),
     disputeId: r.dispute_id ? String(r.dispute_id) : null,
@@ -209,8 +209,7 @@ export async function getAuditTimeline(
     OFFSET ${offset}
   `);
 
-  const raw = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as Array<Record<string, unknown>>;
+  const raw = resultRows(result);
 
   const countResult = await db.execute(sql`
     SELECT COUNT(*)::int AS total
@@ -219,8 +218,7 @@ export async function getAuditTimeline(
     LEFT JOIN jurisdictions j ON j.id = COALESCE(l.jurisdiction_id, d.jurisdiction_id)
     ${whereClause}
   `);
-  const countRows = ((countResult as unknown as { rows?: unknown[] }).rows ??
-    countResult) as Array<Record<string, unknown>>;
+  const countRows = resultRows(countResult);
   const totalCount = Number(countRows[0]?.total ?? 0);
 
   const rows: AuditTimelineRow[] = raw.map((r) => ({

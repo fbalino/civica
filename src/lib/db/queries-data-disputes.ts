@@ -24,12 +24,16 @@ import {
   dataDisputes,
   jurisdictions,
 } from "@/lib/db/schema";
-import {
-  computeSeverity,
-  type SeverityBucket,
-  type SeverityScore,
-} from "@/lib/factbook/reconcile/dispute-severity";
+import { computeSeverity } from "@/lib/factbook/reconcile/dispute-severity";
+import type {
+  AgeBucket,
+  DisputeSortKey,
+  PublicDisputeStatusBucket,
+  SeverityBucket,
+  SeverityScore,
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 import { FACT_KEYS } from "@/lib/factbook/reconcile/fact-keys";
+import { resultRows } from "./rows";
 
 const KIND_RANK: Record<string, number> = {
   material_error: 0,
@@ -46,9 +50,6 @@ const GROUP_RANK: Record<string, number> = {
   B: 1,
   C: 2,
 };
-
-/** Three-letter age buckets, half-open. */
-export type AgeBucket = "0-7d" | "7-30d" | "30-90d" | "90d+";
 
 export interface DisputeQueueRow {
   id: string;
@@ -90,8 +91,6 @@ export interface DisputeQueueResult {
   /** Total rows that match the active filter set (used for paging). */
   totalMatching: number;
 }
-
-export type DisputeSortKey = "severity" | "age" | "oldest";
 
 export interface DisputeQueueFilters {
   factGroup?: string;
@@ -203,8 +202,7 @@ export async function getDataDisputeQueue(
     ${whereClause}
   `);
 
-  const raw = ((rowsResult as unknown as { rows?: unknown[] }).rows ??
-    rowsResult) as Array<Record<string, unknown>>;
+  const raw = resultRows(rowsResult);
 
   // Hydrate severity in-process.
   type Hydrated = {
@@ -318,8 +316,7 @@ export async function getDataDisputeQueue(
     WHERE status IN ('open', 'in_review')
   `);
   const countRows =
-    ((countResult as unknown as { rows?: unknown[] }).rows ??
-      countResult) as Array<Record<string, unknown>>;
+    resultRows(countResult);
   const totalOpen = Number(countRows[0]?.total ?? 0);
 
   return { rows, totalOpen, totalMatching };
@@ -501,8 +498,7 @@ export async function getDisputeFilterDistributions(
     ORDER BY n DESC
     LIMIT ${topN}
   `);
-  const sourcePairRaw = ((sourcePairResult as unknown as { rows?: unknown[] })
-    .rows ?? sourcePairResult) as Array<Record<string, unknown>>;
+  const sourcePairRaw = resultRows(sourcePairResult);
 
   const sourcePairs = sourcePairRaw.map((r) => {
     const a = r.source_a ? String(r.source_a) : "";
@@ -525,8 +521,7 @@ export async function getDisputeFilterDistributions(
     ORDER BY n DESC
     LIMIT ${topN}
   `);
-  const factKeyRaw = ((factKeyResult as unknown as { rows?: unknown[] }).rows ??
-    factKeyResult) as Array<Record<string, unknown>>;
+  const factKeyRaw = resultRows(factKeyResult);
   const factKeys = factKeyRaw.map((r) => ({
     value: String(r.fact_key),
     count: Number(r.n ?? 0),
@@ -568,20 +563,6 @@ export const REVIEWER_REDACTION_LABEL = "Civica reviewer";
 /** What status bucket each row maps to from the public reader's perspective.
  *  Open is anything pending action; resolved is anything closed manually;
  *  auto-resolved is the auto-resolve cron's bucket. */
-export type PublicDisputeStatusBucket = "open" | "resolved" | "auto_resolved";
-
-export const PUBLIC_DISPUTE_STATUS_BUCKETS: PublicDisputeStatusBucket[] = [
-  "open",
-  "resolved",
-  "auto_resolved",
-];
-
-export const PUBLIC_DISPUTE_STATUS_LABELS: Record<PublicDisputeStatusBucket, string> = {
-  open: "Open",
-  resolved: "Resolved",
-  auto_resolved: "Auto-resolved",
-};
-
 /** Mapping from raw `data_disputes.status` to the public status bucket. */
 export function mapStatusToPublicBucket(
   status: string,
@@ -1068,13 +1049,10 @@ export async function getPublicDisputeFeed(
   ]);
 
   const metadataRows =
-    ((metadataResult as unknown as { rows?: unknown[] }).rows ??
-      metadataResult) as Array<Record<string, unknown>>;
-  const pageRows = ((pageResult as unknown as { rows?: unknown[] }).rows ??
-    pageResult) as Array<Record<string, unknown>>;
+    resultRows(metadataResult);
+  const pageRows = resultRows(pageResult);
   const allCountRows =
-    ((allCountResult as unknown as { rows?: unknown[] }).rows ??
-      allCountResult) as Array<Record<string, unknown>>;
+    resultRows(allCountResult);
   const groups = groupDisputesByFact(pageRows.map(toPublicDisputeRow));
 
   return {
@@ -1121,9 +1099,7 @@ export async function getPublicAuditLogForDispute(
     ORDER BY created_at DESC
     LIMIT 50
   `);
-  const raw = ((result as unknown as { rows?: unknown[] }).rows ?? result) as Array<
-    Record<string, unknown>
-  >;
+  const raw = resultRows(result);
   return raw.map((r) => {
     const actorId = String(r.actor_id);
     const isSystemActor = actorId === AUTO_RESOLVE_ACTOR_ID;
@@ -1168,8 +1144,7 @@ export async function getPublicDisputeFilterDistributions(
     ORDER BY n DESC
     LIMIT ${topN}
   `);
-  const sourcePairRaw = ((sourcePairResult as unknown as { rows?: unknown[] })
-    .rows ?? sourcePairResult) as Array<Record<string, unknown>>;
+  const sourcePairRaw = resultRows(sourcePairResult);
 
   const sourcePairs = sourcePairRaw.map((r) => {
     const a = r.source_a ? String(r.source_a) : "";
@@ -1191,8 +1166,7 @@ export async function getPublicDisputeFilterDistributions(
     ORDER BY n DESC
     LIMIT ${topN}
   `);
-  const factKeyRaw = ((factKeyResult as unknown as { rows?: unknown[] }).rows ??
-    factKeyResult) as Array<Record<string, unknown>>;
+  const factKeyRaw = resultRows(factKeyResult);
   const factKeys = factKeyRaw.map((r) => ({
     value: String(r.fact_key),
     count: Number(r.n ?? 0),

@@ -2,11 +2,9 @@ import { NextResponse } from "next/server";
 
 import { enforceRequestRateLimit } from "@/lib/api/rate-limit-request";
 import { getRequestRateLimitPolicy } from "@/lib/api/rate-limit-runtime-policy";
-import {
-  getAllSources,
-  getIndicatorHistoryForCountry,
-  getJurisdictionBySlug,
-} from "@/lib/db/queries";
+import { getIndicatorHistoryForCountry } from "@/lib/db/queries-indicators";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
+import { getAllSources } from "@/lib/db/queries-sources";
 import {
   buildIndicatorHistoryExport,
   indicatorHistoryExportCsv,

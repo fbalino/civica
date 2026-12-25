@@ -131,7 +131,7 @@ test("unchanged countries are neither invalidated nor stored again", async () =>
   assert.deepEqual(calls.stored, []);
 });
 
-test("one changed country rebuilds only its three tabs plus the non-country pages", async () => {
+test("one changed country rebuilds only its own pages plus the non-country pages", async () => {
   const { calls, deps } = harness({
     current: fingerprints("f2"),
     stored: storedAfter(fingerprints()),

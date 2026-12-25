@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { corsOptions, CORS_HEADERS, withRateLimit } from "@/lib/api/helpers";
-import { getQualifiedElectionResearchRows } from "@/lib/db/queries";
+import { getQualifiedElections } from "@/lib/db/queries-elections";
 import {
   buildElectionResearchExport,
   electionResearchExportCsv,
@@ -72,7 +72,7 @@ export async function GET(request: Request) {
         ...(hasResults !== undefined ? { hasResults } : {}),
         ...(hasTurnout !== undefined ? { hasTurnout } : {}),
       };
-      const rows = await getQualifiedElectionResearchRows();
+      const rows = await getQualifiedElections();
       const document = buildElectionResearchExport({
         rows,
         filters,

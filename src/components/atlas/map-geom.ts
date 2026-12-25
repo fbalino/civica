@@ -1,8 +1,6 @@
 // Pure projection + geometry helpers for the Atlas world map.
 // Shared by AtlasWorldMap and the shell rail mini-map.
 
-import type { Country } from "./data";
-
 export const MAP_W = 2000;
 export const MAP_H = 1000;
 const LAT_MIN = -58;
@@ -257,10 +255,11 @@ export function geomBBoxArea(geom: Geometry): number {
   return totalArea;
 }
 
-export interface MapPath {
+/** One drawn country outline, linked to a caller's country record. */
+export interface MapPath<C extends { id: string } = { id: string }> {
   d: string;
   id: string | null;
-  country: Country | null;
+  country: C | null;
   neId: string;
   centroid: [number, number];
   area: number;

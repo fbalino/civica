@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const source = readFileSync(
-  "src/app/governance-evidence/page.tsx",
+  "src/app/governance-evidence/[country]/page.tsx",
   "utf8",
 ).replace(/\s+/g, " ");
 

@@ -1484,9 +1484,8 @@ export const billSummaryCache = pgTable(
 // Phase H — persisted bills, populated by per-jurisdiction sync scripts.
 // Replaces the request-time live-fetch path that used to live in
 // `src/app/api/countries/[slug]/bills/route.ts`. Stage column is the
-// 0–4 normalised value the BillsTab UI already consumes (see
-// `src/components/atlas/data.ts:36-45`); raw status text is preserved
-// for citation honesty.
+// 0–4 normalised value the BillsTab UI already consumes; raw
+// status text is preserved for citation honesty.
 export const bills = pgTable(
   "bills",
   {

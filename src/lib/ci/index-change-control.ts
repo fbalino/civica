@@ -33,7 +33,7 @@ export const INDEX_PROTECTED_FILES: ReadonlyArray<{
   { path: "src/lib/ci/index-analysis-inputs.ts", category: "input" },
   { path: "src/lib/ci/subgroup-fairness-inputs.ts", category: "input" },
   { path: "src/lib/ci/source-utils.ts", category: "input" },
-  { path: "src/lib/db/queries.ts", category: "input" },
+  { path: "src/lib/db/queries-index.ts", category: "input" },
   { path: "src/lib/db/queries-peer-grouping.ts", category: "input" },
   { path: "src/lib/db/queries-scores.ts", category: "input" },
   { path: "src/lib/db/queries-governance-evidence.ts", category: "input" },
@@ -175,6 +175,10 @@ export const INDEX_PROTECTED_FILES: ReadonlyArray<{
     category: "presentation",
   },
   { path: "src/app/governance-evidence/page.tsx", category: "presentation" },
+  {
+    path: "src/app/governance-evidence/[country]/page.tsx",
+    category: "presentation",
+  },
   {
     path: "src/app/api/governance-evidence/[slug]/route.ts",
     category: "presentation",
@@ -329,18 +333,16 @@ export function sha256(value: string | Buffer): string {
 /**
  * Some protected shared files contain both Index behavior and unrelated Atlas
  * readers. Keep the Index snapshot sensitive to every byte except exact,
- * enumerated Atlas-only changes: ATL-011/012 relationship guards in
- * `queries.ts`, ATL-012 source/adapter registrations, ATL-013's Bills section
- * visibility line, and PLT-023's serverless SQL-client centralization in the
+ * enumerated Atlas-only changes: ATL-012 source/adapter registrations,
+ * ATL-013's Bills section visibility line, and PLT-023's serverless SQL-client centralization in the
  * Index ingest adapter. None changes an Index input, transform, weight,
  * missingness rule, rank, or Index presentation.
  *
  * This deliberately narrow compatibility normalization restores the prior
- * text before hashing. PLT-012's closed projection for the Atlas-only country
- * democracy endpoint is likewise restored to its prior whole-row query; that
- * function has no Index caller. Any other edit in the file, including an edit
- * adjacent to an excluded block, still changes the protected hash and requires
- * a record.
+ * text before hashing. Any other edit in the file, including an edit adjacent
+ * to an excluded block, still changes the protected hash and requires a
+ * record. Index readers have their own module (`queries-index.ts`), so edits
+ * to other query modules never reach this snapshot.
  */
 export function indexProtectedFileHash(
   path: string,
@@ -399,55 +401,6 @@ export function indexProtectedFileHash(
   }
 
   let normalized = source.toString();
-  if (path === "src/lib/db/queries.ts") {
-    normalized = normalized.replace(
-      /\.where\(\n      sql`\$\{legislatureParties\.bodyId\} IN \$\{bodyIds\}\n        AND \$\{legislatureParties\.isCurrent\} = true`,\n    \)/g,
-      ".where(sql`${legislatureParties.bodyId} IN ${bodyIds}`)",
-    );
-    normalized = normalized
-      .replace(
-        /      joinDatePrecision: organizationMemberships\.joinDatePrecision,\n      endDate: organizationMemberships\.endDate,\n      endDatePrecision: organizationMemberships\.endDatePrecision,\n/g,
-        "",
-      )
-      .replace(
-        /      status: organizationMemberships\.status,\n      disputed: organizationMemberships\.disputed,\n      sourceId: organizationMemberships\.sourceId,\n      sourceUrl: organizationMemberships\.sourceUrl,\n      sourceLicense: organizationMemberships\.sourceLicense,\n      sourceRetrievedAt: organizationMemberships\.sourceRetrievedAt,\n      upstreamVintage: organizationMemberships\.upstreamVintage,\n/g,
-        "",
-      )
-      .replace(
-        /\.where\(\n      sql`\$\{organizationMemberships\.jurisdictionId\} IN \$\{jurisdictionIds\}\n      AND \$\{organizationMemberships\.status\} <> 'unverified_legacy'`,\n    \)/g,
-        ".where(sql`${organizationMemberships.jurisdictionId} IN ${jurisdictionIds}`)",
-      )
-      .replace(
-        `    .select({
-      factKey: countryFacts.factKey,
-      category: countryFacts.category,
-      sourceId: countryFacts.sourceId,
-      sourceUrl: countryFacts.sourceUrl,
-      factValue: countryFacts.factValue,
-      factValueNumeric: countryFacts.factValueNumeric,
-      factUnit: countryFacts.factUnit,
-      factYear: countryFacts.factYear,
-      valueJson: countryFacts.valueJson,
-      valueStatus: countryFacts.valueStatus,
-      valueStatusReason: countryFacts.valueStatusReason,
-      asOf: countryFacts.asOf,
-      retrievedAt: countryFacts.retrievedAt,
-      upstreamVintageLabel: countryFacts.upstreamVintageLabel,
-      valueType: countryFacts.valueType,
-    })
-    .from(countryFacts)
-    .where(
-      sql\`\${countryFacts.jurisdictionId} = \${jurisdictionId}
-        AND \${countryFacts.factKey} LIKE 'freedom_house%'
-        AND \${countryFacts.status} = 'active'\`,
-    );`,
-        `    .select()
-    .from(countryFacts)
-    .where(
-      sql\`\${countryFacts.jurisdictionId} = \${jurisdictionId} AND \${countryFacts.factKey} LIKE 'freedom_house%'\`,
-    );`,
-      );
-  }
   if (path === "src/lib/data/source-input-manifest.ts") {
     normalized = normalized.replace(
       /  spec\(\n    "civica_organization_roster_v1",\n    "https:\/\/www\.civicaatlas\.org\/methodology\/source-coverage",\n    "derived-database",\n    "database-rows",\n    "organization-membership-release\/2026-07-v1",\n    "official organization pages retrieved 2026-07-12",\n    "23 organization identities and 446 retained relationships; nine complete rosters and fourteen selected checked subsets",\n    "restricted-no-redistribution",\n  \),\n/g,

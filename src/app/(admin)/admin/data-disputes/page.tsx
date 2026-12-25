@@ -22,16 +22,16 @@ import {
   getDataDisputeQueue,
   getDisputeFilterDistributions,
   groupDisputesByFact,
-  type DisputeSortKey,
-  type AgeBucket,
 } from "@/lib/db/queries-data-disputes";
 import {
+  type DisputeSortKey,
+  type AgeBucket,
   SEVERITY_BUCKETS,
   SEVERITY_BUCKET_LABELS,
   formatSeverity,
   type SeverityBucket,
   type SeverityScore,
-} from "@/lib/factbook/reconcile/dispute-severity";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 
 export const metadata: Metadata = {
   title: "Data disputes queue — Civica admin",

@@ -9,9 +9,10 @@ import { createHash } from "node:crypto";
  * so an unchanged page is never rewritten into the page cache.
  *
  * Page groups:
- * - one per country: `/country/<slug>`, `/civica-data`, and `/constitution`
- *   (the three tabs share one layout and are rebuilt together). These are
- *   fingerprinted, about 760 of the roughly 830 cached URLs;
+ * - one per country: `/country/<slug>`, `/civica-data`, and `/constitution`,
+ *   plus its Governance Evidence and Constitution Explorer pages, which render
+ *   the same country's rows. These are fingerprinted, about 1,140 of the
+ *   roughly 1,230 cached URLs;
  * - one `site` group: every other cached page (home, rankings, leaders,
  *   organizations, methodology, the sitemap, and so on). It is rebuilt every
  *   night without a fingerprint: those pages read many tables across the
@@ -24,7 +25,7 @@ import { createHash } from "node:crypto";
  */
 
 /** Names the dependency map. Changing it rebuilds every page once. */
-export const PAGE_FINGERPRINT_VERSION = "page-fingerprint/v1";
+export const PAGE_FINGERPRINT_VERSION = "page-fingerprint/v2";
 
 export const SITE_PAGE_KEY = "site";
 
@@ -41,7 +42,7 @@ export function countryPageKey(slug: string): string {
 export interface CountryFingerprint {
   jurisdictionId: string;
   slug: string;
-  /** Digest of the rows this country's three tabs render. */
+  /** Digest of the rows this country's pages render. */
   fingerprint: string;
 }
 
@@ -167,19 +168,27 @@ export function planPageRebuild(
   };
 }
 
-/** The three country tab paths rebuilt together for one country. */
+/** The pages rebuilt together for one country; not every country has all. */
 export function countryPagePaths(slug: string): string[] {
   return [
     `/country/${slug}`,
     `/country/${slug}/civica-data`,
     `/country/${slug}/constitution`,
+    `/governance-evidence/${slug}`,
+    `/constitution/${slug}`,
   ];
 }
 
 /** True for a path that belongs to a country page group. */
 export function isCountryPagePath(path: string): boolean {
-  return /^\/country\/[^/]+(?:\/civica-data|\/constitution)?$/.test(path) &&
-    !path.startsWith("/country/methodology");
+  return (
+    (/^\/country\/[^/]+(?:\/civica-data|\/constitution)?$/.test(path) &&
+      !path.startsWith("/country/methodology")) ||
+    /^\/governance-evidence\/[^/]+$/.test(path) ||
+    (/^\/constitution\/[^/]+$/.test(path) &&
+      path !== "/constitution/search" &&
+      path !== "/constitution/open")
+  );
 }
 
 /**

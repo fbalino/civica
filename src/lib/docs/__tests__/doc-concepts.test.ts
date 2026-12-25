@@ -619,7 +619,7 @@ test("positive control: a :param*/:param destination whose static prefix DOES ma
   assert.equal(destinationResolves("/country/:slug/:tab", FIXTURE_ROUTES), "skipped");
 });
 
-test("all 33 real Civica redirects remain truthfully classified after the F3 tightening (0 stale)", async () => {
+test("all 40 real Civica redirects remain truthfully classified after the F3 tightening (0 stale)", async () => {
   const { scanAppRoutes } = await import("../routes");
   const { REDIRECTS } = await import("../../routing/redirects");
   const routes = await scanAppRoutes();
@@ -633,6 +633,6 @@ test("all 33 real Civica redirects remain truthfully classified after the F3 tig
     else bad++;
   }
   assert.equal(bad, 0, "no real redirect should be stale");
-  assert.equal(ok, 28);
+  assert.equal(ok, 35);
   assert.equal(skipped, 5);
 });

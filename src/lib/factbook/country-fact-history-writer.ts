@@ -8,6 +8,7 @@ import {
 } from "@/lib/atlas/change-history-writer";
 import type { CivicaDb } from "@/lib/db";
 import { countryFacts } from "@/lib/db/schema";
+import { resultRows } from "@/lib/db/rows";
 
 export type CountryFactInsert = typeof countryFacts.$inferInsert;
 export type CountryFactHistoryContext = Omit<
@@ -415,9 +416,7 @@ export async function demoteCountryFactWithHistory(
     buildCountryFactDemotionHistoryStatement(input),
   );
   const rows = (
-    Array.isArray(result)
-      ? result
-      : ((result as unknown as { rows?: Record<string, unknown>[] }).rows ?? [])
+    resultRows(result)
   ) as Record<string, unknown>[];
   const summary = rows[0] ?? {};
   if (summary.history_complete === false) {

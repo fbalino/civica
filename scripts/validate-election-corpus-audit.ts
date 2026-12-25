@@ -331,11 +331,13 @@ if (
 )
   errors.push("unsupported worldwide election claim remains public");
 const guardedSurfaces = [
-  ["src/lib/db/queries.ts", "isAuditedPublicElection"],
+  ["src/lib/db/queries-elections.ts", "isAuditedPublicElection"],
   ["src/components/compare/CompareElections.tsx", "temporalClass"],
-  ["src/lib/db/queries-legislature.ts", "isAuditedPublicElection"],
-  ["src/lib/factbook/legislature.ts", "isAuditedPublicElection"],
-  ["src/lib/atlas/load-atlas-data.ts", "isAuditedPublicElection"],
+  ["src/app/elections/page.tsx", "getQualifiedElections"],
+  ["src/app/api/v1/elections/route.ts", "getQualifiedElections"],
+  ["src/lib/compare/load-comparison.ts", "getQualifiedElections"],
+  ["src/lib/db/queries-legislature.ts", "getCountryElections"],
+  ["src/lib/factbook/legislature.ts", "getCountryElections"],
   ["src/lib/atlas/surface-data-matrix.ts", "ELECTION_CORPUS_AUDIT"],
 ] as const;
 for (const [path, marker] of guardedSurfaces)

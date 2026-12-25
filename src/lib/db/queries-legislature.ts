@@ -1,28 +1,16 @@
-import { and, sql, desc, asc, eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import {
-  elections,
-  governmentBodies,
-  legislatureParties,
-  partyCompositionRuns,
-  statements,
-} from "@/lib/db/schema";
-import {
-  ELECTION_CORPUS_AUDIT,
-  getElectionAuditRow,
-  isAuditedProjection,
-  isAuditedPublicElection,
-  isEligibleElectionField,
-  isPrimaryElectionEvent,
-} from "@/lib/elections/corpus-audit-runtime";
-import { loadLiveElectionContentFingerprints } from "@/lib/elections/corpus-audit-live";
+import { partyCompositionRuns } from "@/lib/db/schema";
+import { isEligibleElectionField } from "@/lib/elections/corpus-audit-runtime";
+import { getCountryElections } from "@/lib/db/queries-elections";
+import { getLegislatureRecords } from "@/lib/db/queries-government";
+import { legislativeElectionTiming } from "@/lib/elections/calendar";
 import { fallbackWithoutDatabase } from "@/lib/platform/cached-render";
 
 /**
  * Section-scoped queries for the deepened Civica Data → Legislature section.
  *
- * These live in a section-local file (NOT the shared `src/lib/db/queries.ts`)
- * and read ONLY columns that actually carry data today:
+ * These read ONLY columns that actually carry data today:
  *
  *   - `legislature_parties.is_ruling_coalition` — set for a small set of
  *     bodies (≈9). Drives the optional government/opposition balance bar.
@@ -130,134 +118,42 @@ function yearOf(value: unknown): string | null {
 export async function getLegislatureContext(
   jurisdictionId: string,
 ): Promise<LegislatureContext> {
-  const empty: LegislatureContext = {
-    keyFacts: {
-      electoralSystem: null,
-      turnoutPercent: null,
-      lastElectionYear: null,
-      lastElectionName: null,
-      nextElectionYear: null,
-      nextElectionBasis: null,
-      nextElectionStatus: null,
-      lastElectionResultsStatus: null,
-    },
-    coalitions: [],
-    partySyncAt: null,
-    electionEvidence: null,
-    turnoutEvidence: null,
-    systemEvidence: null,
-  };
-
   // 1. Coalition flags, scoped to this jurisdiction's legislative bodies.
-  const legislativeBodies = await db
-    .select({ id: governmentBodies.id })
-    .from(governmentBodies)
-    .where(
-      sql`${governmentBodies.jurisdictionId} = ${jurisdictionId}
-        AND ${governmentBodies.branch} = 'legislative'`,
-    );
+  const { bodies, parties } = await getLegislatureRecords(jurisdictionId);
+  const bodyIds = bodies.map((b) => b.id);
 
-  const bodyIds = legislativeBodies.map((b) => b.id);
-
-  let coalitions: ChamberCoalition[] = [];
-  if (bodyIds.length > 0) {
-    const flagged = await db
-      .select({
-        bodyId: legislatureParties.bodyId,
-        partyName: legislatureParties.partyName,
-        seatCount: legislatureParties.seatCount,
-        isRuling: legislatureParties.isRulingCoalition,
-      })
-      .from(legislatureParties)
-      .where(
-        sql`${legislatureParties.bodyId} IN ${bodyIds}
-          AND ${legislatureParties.isRulingCoalition} = true
-          AND ${legislatureParties.isCurrent} = true`,
-      );
-
-    const byBody = new Map<string, ChamberCoalition>();
-    for (const row of flagged) {
-      if (!row.bodyId) continue;
-      const entry = byBody.get(row.bodyId) ?? {
-        bodyId: row.bodyId,
-        coalitionSeats: 0,
-        coalitionPartyCount: 0,
-        coalitionPartyNames: [],
-      };
-      entry.coalitionSeats += row.seatCount ?? 0;
-      entry.coalitionPartyCount += 1;
-      entry.coalitionPartyNames.push(row.partyName.toLowerCase().trim());
-      byBody.set(row.bodyId, entry);
-    }
-    coalitions = [...byBody.values()];
+  const byBody = new Map<string, ChamberCoalition>();
+  for (const row of parties) {
+    if (!row.isRulingCoalition) continue;
+    const entry = byBody.get(row.bodyId) ?? {
+      bodyId: row.bodyId,
+      coalitionSeats: 0,
+      coalitionPartyCount: 0,
+      coalitionPartyNames: [],
+    };
+    entry.coalitionSeats += row.seatCount ?? 0;
+    entry.coalitionPartyCount += 1;
+    entry.coalitionPartyNames.push(row.partyName.toLowerCase().trim());
+    byBody.set(row.bodyId, entry);
   }
 
   // 2. Electoral system + turnout from the most recent PAST legislative
   //    election. `election_type` casing varies ("legislative" / "Legislative")
   //    so we match case-insensitively. `body_id` is unpopulated today, so we
   //    scope to the jurisdiction and treat the fact as legislature-level.
-  const pastLegislative = await db
-    .select({
-      id: elections.id,
-      electoralSystem: elections.electoralSystem,
-      turnoutPercent: elections.turnoutPercent,
-      electionDate: elections.electionDate,
-      electionName: elections.electionName,
-    })
-    .from(elections)
-    .where(
-      sql`${elections.jurisdictionId} = ${jurisdictionId}
-        AND ${elections.electionType} ILIKE 'legislativ%'
-        AND ${elections.electionDate} <= ${ELECTION_CORPUS_AUDIT.asOf}`,
-    )
-    .orderBy(desc(elections.electionDate));
-
-  const nextLegislative = await db
-    .select({ id: elections.id, electionDate: elections.electionDate })
-    .from(elections)
-    .where(
-      sql`${elections.jurisdictionId} = ${jurisdictionId}
-        AND ${elections.electionType} ILIKE 'legislativ%'
-        AND ${elections.electionDate} > ${ELECTION_CORPUS_AUDIT.asOf}`,
-    )
-    .orderBy(asc(elections.electionDate));
-
-  const liveFingerprints = await loadLiveElectionContentFingerprints([
-    ...pastLegislative.map((row) => row.id),
-    ...nextLegislative.map((row) => row.id),
-  ]);
-
-  const past = pastLegislative.find((row) =>
-    isAuditedPublicElection(row.id, liveFingerprints.get(row.id)),
+  const { latest: past, next } = legislativeElectionTiming(
+    await getCountryElections(jurisdictionId),
   );
-  const next = nextLegislative.find(
-    (row) =>
-      isPrimaryElectionEvent(row.id) &&
-      (isAuditedPublicElection(row.id, liveFingerprints.get(row.id)) ||
-        isAuditedProjection(row.id, liveFingerprints.get(row.id))),
-  );
-  const nextAudit = next ? getElectionAuditRow(next.id) : null;
-  const pastAudit = past ? getElectionAuditRow(past.id) : null;
+  const nextAudit = next?.audit ?? null;
+  const pastAudit = past?.audit ?? null;
 
-  const systemStatements = past
-    ? await db
-        .select({
-          sourceId: statements.sourceId,
-          retrievedAt: statements.retrievedAt,
-          objectValue: statements.objectValue,
-        })
-        .from(statements)
-        .where(
-          and(
-            eq(statements.subjectTable, "elections"),
-            eq(statements.subjectId, past.id),
-            eq(statements.predicate, "ipu_last_election"),
-            eq(statements.sourceId, "ipu_parline"),
-          ),
-        )
-        .limit(1)
-    : [];
-  const systemStatement = systemStatements.find((statement) => {
+  const systemStatement = past?.statements.find((statement) => {
+    if (
+      statement.predicate !== "ipu_last_election" ||
+      statement.sourceId !== "ipu_parline"
+    ) {
+      return false;
+    }
     try {
       const value = JSON.parse(statement.objectValue ?? "{}") as {
         electoral_system?: unknown;
@@ -279,15 +175,16 @@ export async function getLegislatureContext(
 
   return {
     keyFacts: {
-      electoralSystem: systemStatement ? (past?.electoralSystem ?? null) : null,
+      electoralSystem: systemStatement
+        ? (past?.election.electoralSystem ?? null)
+        : null,
       turnoutPercent:
-        past?.turnoutPercent != null &&
-        isEligibleElectionField(past.id, "turnout")
-          ? Number(past.turnoutPercent)
+        past?.election.turnoutPercent != null
+          ? Number(past.election.turnoutPercent)
           : null,
-      lastElectionYear: yearOf(past?.electionDate),
-      lastElectionName: past?.electionName ?? null,
-      nextElectionYear: yearOf(next?.electionDate),
+      lastElectionYear: yearOf(past?.election.electionDate),
+      lastElectionName: past?.election.electionName ?? null,
+      nextElectionYear: yearOf(next?.election.electionDate),
       nextElectionBasis:
         nextAudit?.temporalClass === "source_dated_upcoming"
           ? "source_dated"
@@ -307,12 +204,12 @@ export async function getLegislatureContext(
                   ? "unknown"
                   : null,
       lastElectionResultsStatus: past
-        ? isEligibleElectionField(past.id, "results")
+        ? isEligibleElectionField(past.election.id, "results")
           ? "compiled"
           : "not_compiled"
         : null,
     },
-    coalitions: coalitions.length > 0 ? coalitions : empty.coalitions,
+    coalitions: [...byBody.values()],
     partySyncAt,
     electionEvidence: (nextAudit ?? pastAudit)?.evidence.sourceId
       ? {

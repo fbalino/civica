@@ -3,11 +3,9 @@ import {
   type AgeBucket,
   type DisputeSortKey,
   type PublicDisputeStatusBucket,
-} from "@/lib/db/queries-data-disputes";
-import {
   SEVERITY_BUCKETS,
   type SeverityBucket,
-} from "@/lib/factbook/reconcile/dispute-severity";
+} from "@/lib/factbook/reconcile/dispute-vocabulary";
 
 /** One reader page contains at most this many consolidated fact conflicts. */
 export const DISPUTES_PAGE_SIZE = 50;

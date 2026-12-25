@@ -74,10 +74,26 @@ test("literal local asset references resolve with exact case", () => {
 });
 
 test("redirects do not chain (no multi-hop)", () => {
-  // A destination's path must not itself be a literal redirect source.
+  // A destination's path must not itself be a literal redirect source. A rule
+  // with `has` applies only when its query parameter is present, and no
+  // destination carries one of those parameters.
   const sourcePaths = new Set(
-    REDIRECTS.map((r) => r.source.split("?")[0]).filter((s) => !s.includes("(")),
+    REDIRECTS.filter((r) => !r.has)
+      .map((r) => r.source.split("?")[0])
+      .filter((s) => !s.includes("(")),
   );
+  for (const rule of REDIRECTS.filter((r) => r.has)) {
+    for (const { key } of rule.has!) {
+      assert.ok(
+        !REDIRECTS.some(
+          ({ destination }) =>
+            destination.startsWith(`${rule.source}?`) &&
+            new URLSearchParams(destination.split("?")[1]).has(key),
+        ),
+        `a redirect lands on ${rule.source} with ${key}, which redirects again`,
+      );
+    }
+  }
   const chained: string[] = [];
   for (const r of REDIRECTS) {
     const destPath = r.destination.split("?")[0].split("#")[0];

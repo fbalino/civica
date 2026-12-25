@@ -12,7 +12,7 @@ const seeder = readFileSync(
   resolve(root, "scripts/seed-from-factbook.ts"),
   "utf8",
 );
-const queries = readFileSync(resolve(root, "src/lib/db/queries.ts"), "utf8");
+const queries = readFileSync(resolve(root, "src/lib/db/queries-jurisdictions.ts"), "utf8");
 const migration = readFileSync(
   resolve(root, "drizzle/migrations/0020_jurisdiction_status_taxonomy.sql"),
   "utf8",
@@ -21,7 +21,7 @@ const summary = getJurisdictionStatusCatalogSummary();
 const errors: string[] = [];
 
 const surfaceContracts: Array<[string, string[]]> = [
-  ["src/app/(reader)/country/page.tsx", ["getAllReferenceJurisdictions"]],
+  ["src/app/(reader)/country/page.tsx", ["getReferenceJurisdictionList"]],
   // Every country search (header, footer, home hero, 404, country jump) reads
   // the public directory asset derived from the checked jurisdiction-directory
   // artifact (CAC-003/CAC-004), which validate:jurisdiction-directory checks
@@ -34,9 +34,12 @@ const surfaceContracts: Array<[string, string[]]> = [
     "src/lib/jurisdictions/use-jurisdiction-directory.ts",
     ["JURISDICTION_DIRECTORY_ASSET_PATH", "statusLabel"],
   ],
-  ["src/components/home/HomeGrid.tsx", ["getAllReferenceJurisdictions"]],
-  ["src/app/compare/page.tsx", ["getAllReferenceJurisdictions"]],
-  ["src/app/sitemap.ts", ["getAllReferenceJurisdictions"]],
+  ["src/components/home/HomeGrid.tsx", ["countReferenceJurisdictions"]],
+  [
+    "src/app/compare/CompareCountrySelector.tsx",
+    ["JurisdictionStatusDisclosure", "CountrySearchCombobox"],
+  ],
+  ["src/app/sitemap.ts", ["getReferenceJurisdictionList"]],
   [
     "src/app/(reader)/country/[slug]/layout.tsx",
     ["jurisdictionStatus", "buildJurisdiction"],
@@ -92,7 +95,7 @@ if (!seeder.includes("classifyJurisdictionStatus")) {
 if (!queries.includes("type} = 'sovereign_state'")) {
   errors.push("sovereign-state analytical query no longer fails closed");
 }
-if (!queries.includes("getAllReferenceJurisdictions")) {
+if (!queries.includes("getReferenceJurisdictionList")) {
   errors.push("full reference-catalog query is missing");
 }
 for (const [path, markers] of surfaceContracts) {

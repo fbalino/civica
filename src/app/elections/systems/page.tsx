@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getElectoralSystemBuckets } from "@/lib/elections/electoral-systems";
-import { getSource } from "@/lib/db/queries";
+import { getSource } from "@/lib/db/queries-sources";
 import { withOg } from "@/lib/og";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageHero } from "@/components/PageHero";

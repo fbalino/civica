@@ -22,6 +22,8 @@ import {
   CONSTITUTION_DISPLAY_RIGHTS,
   evaluateConstitutionInteractiveDisplay,
 } from "@/lib/rights/constitution-display";
+import { resultRows } from "./rows";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 const PRODUCT_ID = CONSTITUTION_DISPLAY_RIGHTS.productId;
 const SOURCE_ID = CONSTITUTION_DISPLAY_RIGHTS.sourceId;
@@ -144,14 +146,6 @@ export function parseConstitutionSearchHighlight(
     else segments.push({ text: part, highlighted });
   }
   return segments;
-}
-
-function rows(result: unknown): Record<string, unknown>[] {
-  return (
-    Array.isArray(result)
-      ? result
-      : ((result as { rows?: Record<string, unknown>[] }).rows ?? [])
-  ) as Record<string, unknown>[];
 }
 
 function iso(value: unknown): string | null {
@@ -333,7 +327,7 @@ export async function searchConstitutionPassages(
       }),
     );
 
-    const metadata = rows(metadataResult)[0];
+    const metadata = resultRows(metadataResult)[0];
     const sourceLastSyncedAt = iso(metadata?.last_sync_at);
     if (!sourceLastSyncedAt) {
       throw new ConstitutionSearchQueryError(
@@ -402,7 +396,7 @@ export async function searchConstitutionPassages(
       );
     }
 
-    const allRows = rows(result);
+    const allRows = resultRows(result);
     const hasMore = allRows.length > input.limit;
     const pageRows = allRows.slice(0, input.limit);
     const data: ConstitutionSearchResult[] = pageRows.map((row) => {
@@ -433,7 +427,7 @@ export async function searchConstitutionPassages(
       );
       return {
         passageId,
-        readerUrl: `/constitution?c=${encodeURIComponent(slug)}#${encodeURIComponent(anchorId)}`,
+        readerUrl: constitutionReaderPath([slug], { anchorId }),
         citationUrl: `/api/constitution/passages/${passageId.slice("constitution-passage/".length)}`,
         rank: Number(row.rank),
         jurisdiction: {

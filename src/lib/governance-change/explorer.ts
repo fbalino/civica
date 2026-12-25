@@ -5,16 +5,36 @@ export const GOVERNANCE_CHANGE_CONTRACT =
 export const GOVERNANCE_CHANGE_MIN_COMPARABLE = 30;
 export const GOVERNANCE_CHANGE_MIN_COVERAGE = 0.5;
 
-export interface GovernanceChangeObservation {
-  jurisdictionId: string;
-  jurisdictionName: string;
-  jurisdictionSlug: string;
-  year: number;
-  value: number;
+/**
+ * One country's retained observations: `values[i]` belongs to the year
+ * `firstYear + i`, and an unobserved year inside the run is null.
+ */
+export interface GovernanceChangeCountry {
+  name: string;
+  slug: string;
+  firstYear: number;
+  values: Array<number | null>;
+}
+
+/** Every retained observation of one publisher series, with its release. */
+export interface GovernanceChangeArchive {
+  countries: GovernanceChangeCountry[];
+  isInverted: boolean;
+  sourceLastSyncAt: string | null;
+  upstreamReleases: string[];
+  methodVersions: string[];
+  artifactHashes: string[];
+}
+
+export type GovernanceChangeView = "all" | "increases" | "decreases";
+
+export interface GovernanceChangeSelection {
+  startYear: number;
+  endYear: number;
+  view: GovernanceChangeView;
 }
 
 export interface GovernanceChangeRow {
-  jurisdictionId: string;
   jurisdictionName: string;
   jurisdictionSlug: string;
   startValue: number;
@@ -45,7 +65,7 @@ function direction(value: number): -1 | 0 | 1 {
 }
 
 export function buildGovernanceChangeResult(input: {
-  observations: GovernanceChangeObservation[];
+  countries: readonly GovernanceChangeCountry[];
   startYear: number;
   endYear: number;
   isInverted: boolean;
@@ -55,31 +75,13 @@ export function buildGovernanceChangeResult(input: {
   if (input.startYear >= input.endYear) {
     throw new Error("The governance-change window must move forward in time.");
   }
-  const byJurisdiction = new Map<
-    string,
-    {
-      name: string;
-      slug: string;
-      points: Map<number, number>;
-    }
-  >();
-  for (const observation of input.observations) {
-    const row =
-      byJurisdiction.get(observation.jurisdictionId) ??
-      {
-        name: observation.jurisdictionName,
-        slug: observation.jurisdictionSlug,
-        points: new Map<number, number>(),
-      };
-    row.points.set(observation.year, observation.value);
-    byJurisdiction.set(observation.jurisdictionId, row);
-  }
-
   const orient = (delta: number) => (input.isInverted ? -delta : delta);
   const rows: GovernanceChangeRow[] = [];
-  for (const [jurisdictionId, jurisdiction] of byJurisdiction) {
-    const startValue = jurisdiction.points.get(input.startYear);
-    const endValue = jurisdiction.points.get(input.endYear);
+  for (const country of input.countries) {
+    const valueIn = (year: number) =>
+      country.values[year - country.firstYear] ?? undefined;
+    const startValue = valueIn(input.startYear);
+    const endValue = valueIn(input.endYear);
     if (startValue === undefined || endValue === undefined) continue;
     const rawDelta = endValue - startValue;
     const publisherAlignedDelta = orient(rawDelta);
@@ -95,8 +97,8 @@ export function buildGovernanceChangeResult(input: {
         input.endYear + 1,
       ]) {
         if (startYear >= endYear) continue;
-        const alternativeStart = jurisdiction.points.get(startYear);
-        const alternativeEnd = jurisdiction.points.get(endYear);
+        const alternativeStart = valueIn(startYear);
+        const alternativeEnd = valueIn(endYear);
         if (
           alternativeStart === undefined ||
           alternativeEnd === undefined
@@ -109,9 +111,8 @@ export function buildGovernanceChangeResult(input: {
     const sensitivityValues = [...sensitivity];
     const directions = sensitivityValues.map(direction);
     rows.push({
-      jurisdictionId,
-      jurisdictionName: jurisdiction.name,
-      jurisdictionSlug: jurisdiction.slug,
+      jurisdictionName: country.name,
+      jurisdictionSlug: country.slug,
       startValue,
       endValue,
       rawDelta,
@@ -125,7 +126,7 @@ export function buildGovernanceChangeResult(input: {
     });
   }
 
-  const eligibleJurisdictions = byJurisdiction.size;
+  const eligibleJurisdictions = input.countries.length;
   const comparableJurisdictions = rows.length;
   const coverageRatio =
     eligibleJurisdictions === 0
@@ -167,4 +168,57 @@ export function buildGovernanceChangeResult(input: {
             comparePublicLabels(a.jurisdictionName, b.jurisdictionName),
           ),
   };
+}
+
+/** Every year with at least one retained observation, ascending. */
+export function governanceChangeYears(
+  countries: readonly GovernanceChangeCountry[],
+): number[] {
+  const years = countries.flatMap(({ firstYear, values }) =>
+    values.flatMap((value, index) =>
+      value === null ? [] : [firstYear + index],
+    ),
+  );
+  return [...new Set(years)].sort((a, b) => a - b);
+}
+
+/**
+ * The window and view a query string asks for. An absent or invalid part
+ * takes its default: the latest year, ten years before it, all countries.
+ * Null when the archive has no two-year window.
+ */
+export function governanceChangeSelection(
+  years: readonly number[],
+  query: { get(name: string): string | null },
+): GovernanceChangeSelection | null {
+  const requested = (name: string) => {
+    const year = Number(query.get(name) ?? Number.NaN);
+    return years.includes(year) ? year : null;
+  };
+  const endYear = requested("end") ?? years.at(-1);
+  if (endYear === undefined) return null;
+  const requestedStart = requested("start");
+  const startYear =
+    requestedStart !== null && requestedStart < endYear
+      ? requestedStart
+      : (years.findLast((year) => year <= endYear - 10) ??
+        years.find((year) => year < endYear));
+  if (startYear === undefined) return null;
+  const view = query.get("view");
+  return {
+    startYear,
+    endYear,
+    view: view === "increases" || view === "decreases" ? view : "all",
+  };
+}
+
+/** The result rows a view shows, in its order. */
+export function governanceChangeViewRows(
+  result: GovernanceChangeResult,
+  view: GovernanceChangeView,
+): GovernanceChangeRow[] {
+  if (result.status !== "ranked" || view === "all") return result.rows;
+  return view === "increases"
+    ? result.rows.filter((row) => row.publisherAlignedDelta > 0)
+    : result.rows.filter((row) => row.publisherAlignedDelta < 0).reverse();
 }

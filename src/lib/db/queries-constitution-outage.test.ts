@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 test("constitution catalog query can preserve an outage signal", () => {
   const code = [
-    'const mod = await import("./src/lib/db/queries-constitution.ts");',
+    'const mod = await import("./src/lib/db/queries-constitution-index.ts");',
     "const getIndexedConstitutionCountries = mod.getIndexedConstitutionCountries ?? mod.default?.getIndexedConstitutionCountries;",
     'if (typeof getIndexedConstitutionCountries !== "function") process.exit(3);',
     "let rejected = false;",

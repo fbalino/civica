@@ -3,12 +3,8 @@ import Link from "next/link";
 import { withOg } from "@/lib/og";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { PageHero } from "@/components/PageHero";
-import {
-  getPartiesForBrowser,
-  getPartyBrowserFacets,
-  type BrowserParty,
-  type PartyBrowserFacets,
-} from "@/lib/db/queries-parties";
+import { getPartiesForBrowser } from "@/lib/db/queries-parties";
+import { buildPartyBrowserModel } from "@/lib/parties/browser-model";
 import { PartyExplorer } from "@/components/parties/PartyExplorer";
 import { Banner } from "@/components/editorial/Banner";
 import {
@@ -37,27 +33,17 @@ export const metadata: Metadata = {
 };
 
 export default async function PartiesPage() {
-  const emptyFacets: PartyBrowserFacets = {
-    countries: [],
-    regions: [],
-    totalParties: 0,
-    partiesWithPosition: 0,
-    totalSeats: 0,
-    seatsWithPosition: 0,
-  };
-  const partyBrowserResult = await captureAtlasSurfaceQuery(() =>
-    Promise.all([
-      getPartiesForBrowser({ throwOnError: true }),
-      getPartyBrowserFacets({ throwOnError: true }),
-    ]),
+  const partyBrowserResult = await captureAtlasSurfaceQuery(
+    async () =>
+      buildPartyBrowserModel(
+        await getPartiesForBrowser({ throwOnError: true }),
+      ),
     // A failed read aborts the cached render instead of caching an
     // unavailable browser (PLT-033).
     { rethrow: isCachedRenderFailure },
   );
-  const partyBrowser = atlasSurfaceQueryValue(partyBrowserResult);
-  const [parties, facets] = partyBrowser ?? [[], emptyFacets];
-
-  const countryCount = facets.countries.length;
+  const model = atlasSurfaceQueryValue(partyBrowserResult);
+  const countryCount = model?.countries.length ?? 0;
 
   return (
     <>
@@ -86,22 +72,8 @@ export default async function PartiesPage() {
           Party data is temporarily unavailable. Civica is not treating this
           as evidence that no parties, seats, or ideology records exist.
         </Banner>
-      ) : parties.length > 0 ? (
-        <PartyExplorer
-          parties={parties}
-          countries={facets.countries.map((c) => ({
-            name: c.name,
-            slug: c.slug,
-            region: c.region,
-          }))}
-          regions={facets.regions}
-          coverage={{
-            totalParties: facets.totalParties,
-            partiesWithPosition: facets.partiesWithPosition,
-            totalSeats: facets.totalSeats,
-            seatsWithPosition: facets.seatsWithPosition,
-          }}
-        />
+      ) : model && model.parties.length > 0 ? (
+        <PartyExplorer model={model} />
       ) : (
         <p className="editorial-empty">
           No source-backed party records are currently compiled. This is a

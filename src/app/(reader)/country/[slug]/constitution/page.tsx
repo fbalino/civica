@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  getJurisdictionBySlug,
-} from "@/lib/db/queries";
+import { getJurisdictionBySlug } from "@/lib/db/queries-jurisdictions";
 import { getConstitutionWithArticles } from "@/lib/db/queries-constitution";
 import {
   ConstitutionReaderBody,
@@ -19,6 +17,7 @@ import {
 } from "@/lib/atlas/surface-query-state";
 import "@/app/civica-data.css";
 import { fallbackWithoutDatabase, isCachedRenderFailure } from "@/lib/platform/cached-render";
+import { constitutionReaderPath } from "@/lib/constitution/slugs";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -201,7 +200,7 @@ export default async function CountryConstitutionTab({
             <ConstitutionReaderHeader
               constitution={constitution}
               sourceRetrievedAt={sourceRetrievedAt}
-              explorerHref={`/constitution?c=${encodeURIComponent(slug)}`}
+              explorerHref={constitutionReaderPath([slug])}
             />
             <div className="constitution-reader-layout constitution-reader-layout--no-outline">
               <ConstitutionReaderBody sections={sections} />

@@ -1,14 +1,13 @@
 import { CompareColumnHeader } from "./CompareColumnHeader";
-import type { getElectionsByJurisdiction } from "@/lib/db/queries";
+import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { SourceDot } from "@/components/SourceDot";
 import { resolvePartyColor } from "@/lib/data/party-colors";
-import { getElectionPublicFutureKey } from "@/lib/elections/corpus-audit-runtime";
+import { upcomingElectionEvents } from "@/lib/elections/calendar";
 import { Banner } from "@/components/editorial/Banner";
 
-type ElectionList = Awaited<ReturnType<typeof getElectionsByJurisdiction>>;
-
 export type CompareElectionAvailability =
-  | { status: "available"; rows: ElectionList }
+  /** Qualified elections in date order. */
+  | { status: "available"; rows: readonly QualifiedElection[] }
   | { status: "temporarily_unavailable" };
 
 export interface CompareElectionsProps {
@@ -66,40 +65,15 @@ export function CompareElections({ countries }: CompareElectionsProps) {
             );
           }
           const elections = c.electionAvailability.rows;
-          const upcomingByPublicKey = new Map<
-            string,
-            (typeof elections)[number]
-          >();
-          const upcomingCandidates = elections
-            .filter(
-              (e) =>
-                e.audit?.primaryRowId === e.election.id &&
-                (e.audit.temporalClass === "source_dated_upcoming" ||
-                  e.audit.temporalClass === "projection_due"),
-            )
-            .sort((a, b) =>
-              String(a.election.electionDate).localeCompare(
-                String(b.election.electionDate),
-              ),
-            );
-          for (const election of upcomingCandidates) {
-            const publicKey =
-              getElectionPublicFutureKey(election.election.id) ??
-              election.election.id;
-            if (!upcomingByPublicKey.has(publicKey)) {
-              upcomingByPublicKey.set(publicKey, election);
-            }
-          }
-          const upcoming = [...upcomingByPublicKey.values()];
+          const upcoming = upcomingElectionEvents(elections);
           const historical = elections.filter(
-            (e) => e.audit?.temporalClass === "historical",
+            (e) => e.audit.temporalClass === "historical",
           );
+          // The three latest contests with compiled results, newest first.
           const past = historical
-            .filter(
-              (e) =>
-                e.audit?.temporalClass === "historical" && e.results.length > 0,
-            )
-            .slice(0, 3);
+            .filter((e) => e.results.length > 0)
+            .slice(-3)
+            .reverse();
 
           return (
             <div key={c.jurisdiction.slug} className="compare-elections-col">
@@ -158,16 +132,18 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                     const usesSeats = e.results.some(
                       (result) => result.seatsWon != null,
                     );
-                    const maxValue = Math.max(
-                      0,
-                      ...e.results.map((result) =>
-                        Number(
-                          usesSeats
-                            ? (result.seatsWon ?? 0)
-                            : (result.votesPercent ?? 0),
-                        ),
-                      ),
-                    );
+                    const resultValue = (result: (typeof e.results)[number]) =>
+                      Number(
+                        usesSeats
+                          ? (result.seatsWon ?? 0)
+                          : (result.votesPercent ?? 0),
+                      );
+                    const topResults = [...e.results]
+                      .sort((a, b) => resultValue(b) - resultValue(a))
+                      .slice(0, 3);
+                    const maxValue = topResults[0]
+                      ? resultValue(topResults[0])
+                      : 0;
                     return (
                       <div
                         key={e.election.id}
@@ -220,12 +196,8 @@ export function CompareElections({ countries }: CompareElectionsProps) {
                                 />
                               </div>
                             )}
-                            {e.results.slice(0, 3).map((r, resultIndex) => {
-                              const value = Number(
-                                usesSeats
-                                  ? (r.seatsWon ?? 0)
-                                  : (r.votesPercent ?? 0),
-                              );
+                            {topResults.map((r, resultIndex) => {
+                              const value = resultValue(r);
                               const widthPct =
                                 maxValue > 0
                                   ? Math.round((value / maxValue) * 100)

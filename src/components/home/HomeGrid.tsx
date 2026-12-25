@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { getAllReferenceJurisdictions } from "@/lib/db/queries";
+import {
+  countReferenceJurisdictions,
+  getJurisdictionsBySlugs,
+} from "@/lib/db/queries-jurisdictions";
 import {
   readFreshCachedFieldFromRow,
   getCanonicalFactsForJurisdictions,
@@ -29,7 +32,9 @@ function SpotEngraving({
   );
 }
 
-type FeaturedCountryRow = Awaited<ReturnType<typeof getAllReferenceJurisdictions>>[number];
+type FeaturedCountryRow = Awaited<
+  ReturnType<typeof getJurisdictionsBySlugs>
+>[number];
 
 /** Human-readable population (e.g. "123.3M", "1.41B"). Null-safe. */
 function formatPopulation(pop: number | string | null): string | null {
@@ -65,12 +70,14 @@ function buildCardStats(
 
 export async function HomeGrid() {
   const cacheReadAt = new Date();
-  // The hero search reads the shared jurisdiction directory on first use; the
-  // catalog read here only feeds the count and the featured cards.
-  let allJurisdictions: Awaited<ReturnType<typeof getAllReferenceJurisdictions>> = [];
+  let catalogCount: number | null = null;
+  let featured: FeaturedCountryRow[] = [];
   let catalogAvailable = true;
   try {
-    allJurisdictions = await getAllReferenceJurisdictions();
+    [catalogCount, featured] = await Promise.all([
+      countReferenceJurisdictions(),
+      getJurisdictionsBySlugs(["japan", "estonia"]),
+    ]);
   } catch (error) {
     // A failed read aborts the cached render (PLT-033).
     rethrowDatabaseFailure(error);
@@ -78,17 +85,11 @@ export async function HomeGrid() {
   }
 
   // Featured cards use the atlas jurisdiction spine, never a derived ranking.
-  const findRow = (slug: string, iso3: string) =>
-    allJurisdictions.find(
-      (r) => r.slug === slug || r.iso3?.toLowerCase() === iso3,
-    ) ?? null;
-  const japan = findRow("japan", "jpn");
-  const estonia = findRow("estonia", "est");
+  const japan = featured.find((row) => row.slug === "japan") ?? null;
+  const estonia = featured.find((row) => row.slug === "estonia") ?? null;
 
   // Resolve income-group chips for the featured cards (canonical fact layer).
-  const featuredIds = [japan, estonia]
-    .filter((r): r is FeaturedCountryRow => r != null)
-    .map((r) => r.id);
+  const featuredIds = featured.map((row) => row.id);
   const incomeByJur: Record<string, string | null> = {};
   if (featuredIds.length > 0) {
     try {
@@ -105,7 +106,6 @@ export async function HomeGrid() {
     }
   }
 
-  const catalogCount = allJurisdictions.length || null;
   const heroArt = pageHeroArt("home");
 
   return (

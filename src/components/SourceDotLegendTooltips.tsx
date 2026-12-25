@@ -14,16 +14,17 @@ let listeners = 0;
 
 /**
  * Gives a legend-scoped `<SourceDot>` the same tooltip as a self-contained
- * dot. On the first hover, focus, or tap it copies the disclosure attributes
- * from the dot's shared description (its `aria-labelledby` target) onto the
- * dot, where the `.source-dot::after` tooltip reads them. One document-level
- * listener serves every legend on the page.
+ * dot. On hover, focus, or tap it copies the disclosure attributes from the
+ * dot's shared description (its `aria-labelledby` target) onto the dot, where
+ * the `.source-dot::after` tooltip reads them. It copies every time, because a
+ * sorted or filtered list can reuse a dot's element for another source. One
+ * document-level listener serves every legend on the page.
  */
-function revealSharedDisclosure(event: Event) {
+export function revealSharedDisclosure(event: Event) {
   const target = event.target;
   if (!(target instanceof Element)) return;
   const dot = target.closest(".source-dot[aria-labelledby]");
-  if (!dot || dot.hasAttribute("data-source")) return;
+  if (!dot) return;
   const description = document.getElementById(
     dot.getAttribute("aria-labelledby") ?? "",
   );

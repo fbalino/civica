@@ -4,6 +4,7 @@ import { bills } from "@/lib/db/schema";
 import { markSourcesSyncedFromInsertedRowsCte } from "@/lib/db/source-freshness";
 import type * as schema from "@/lib/db/schema";
 import type { BillIngest } from "./types";
+import { resultRows } from "@/lib/db/rows";
 
 type Db = NeonHttpDatabase<typeof schema>;
 type AtomicExecutor = Pick<Db, "execute">;
@@ -338,9 +339,8 @@ export const executeAtomicBillWrites: AtomicBillWriter = async (
     FROM written_bills
   `);
 
-  const resultRows = ((result as unknown as { rows?: unknown[] }).rows ??
-    result) as Array<Record<string, unknown>>;
-  const summary = resultRows[0] ?? {};
+  const insertedRows = resultRows(result);
+  const summary = insertedRows[0] ?? {};
 
   return {
     inserted: Number(summary.inserted ?? 0),

@@ -1,7 +1,7 @@
 import { SourceDot } from "@/components/SourceDot";
 import { GovernmentTaxonomyBlock } from "@/components/GovernmentTaxonomyBlock";
 import { formatGovernmentType } from "@/lib/text/clean";
-import type { getGovernmentStructure } from "@/lib/db/queries";
+import type { getGovernmentStructure } from "@/lib/db/queries-government";
 import type { GovernmentClassification } from "@/lib/government-taxonomy";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { FactValueDot } from "@/components/factbook/FactValueDot";
