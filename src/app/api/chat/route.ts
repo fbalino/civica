@@ -30,6 +30,7 @@ import {
   recordAskCivicaAudit,
   type AskCivicaContextRepository,
 } from "@/lib/ask-civica/contract";
+import { ASK_CIVICA_INTERRUPTED } from "@/lib/ask-civica/scope";
 import { recordErrorMonitoringEvent } from "@/lib/platform/error-monitoring";
 import { assertModelOperationRequest } from "@/lib/model-operations/contract";
 
@@ -228,9 +229,7 @@ async function handleChat(req: NextRequest) {
           errorCode: "ask-civica.provider-failure",
         });
         controller.enqueue(
-          encoder.encode(
-            "\n\n_(Chat is temporarily unavailable. Please try again shortly.)_",
-          ),
+          encoder.encode(ASK_CIVICA_INTERRUPTED),
         );
       } finally {
         controller.close();

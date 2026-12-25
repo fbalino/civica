@@ -1,0 +1,100 @@
+@layer features {
+  /* As tall as the sheet, so that the field stands at its foot from the start. */
+  .ask-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-height: 100%;
+  }
+
+  :where(.ask-panel) p {
+    margin: 0;
+  }
+
+  .ask-panel__scope,
+  .ask-panel__kept {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .ask-panel__log {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .ask-panel__log:empty,
+  .ask-panel__state:empty {
+    display: none;
+  }
+
+  .ask-panel__state {
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .ask-panel__first {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+  }
+
+  .ask-panel__first > .btn {
+    font-size: var(--text-14);
+    text-align: start;
+  }
+
+  /* Who speaks stands over the words. A question is set apart by its ground. */
+  .ask-message {
+    font-size: var(--text-16);
+    line-height: var(--lead-text);
+    overflow-wrap: anywhere;
+  }
+
+  .ask-message[data-from="user"] {
+    padding: var(--s-3);
+    background: var(--surface-sunken);
+  }
+
+  .ask-message__who {
+    color: var(--ink-3);
+    font-size: var(--text-13);
+  }
+
+  .ask-message > * + * {
+    margin-top: var(--s-2);
+  }
+
+  .ask-message :is(ul, ol) {
+    padding-inline-start: var(--s-5);
+    list-style: disc;
+  }
+
+  .ask-message ol {
+    list-style: decimal;
+  }
+
+  /* An answer is part of a talk: its headings are no larger than its words. */
+  .ask-message :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--text-16);
+  }
+
+  /* Always in reach, over the end of what scrolls behind it. */
+  .ask-panel__form {
+    position: sticky;
+    bottom: calc(-1 * var(--s-6));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-2);
+    margin: auto calc(-1 * var(--margin)) calc(-1 * var(--s-6));
+    padding: var(--s-3) var(--margin) max(var(--s-4), env(safe-area-inset-bottom));
+    border-top: var(--hair) solid var(--rule-hair);
+    background: var(--surface-raised);
+  }
+
+  /* What takes the focus never stops under the form. */
+  .sheet__body:has(> .ask-panel) {
+    scroll-padding-bottom: var(--s-24);
+  }
+}

@@ -20,7 +20,7 @@ import { JURISDICTION_STATUS_SOURCES, JURISDICTION_STATUS_VERSION } from "@/lib/
 import { chamberAnswer } from "@/lib/country/chamber-answer";
 import { darkEngravingCaption, engravingCaption } from "@/lib/data/engraving-captions";
 import { regimeMark } from "@/lib/country/regime-mark";
-import { LetterPickerDemo } from "./country-demos";
+import { AskCivicaDemo, LetterPickerDemo } from "./country-demos";
 import type { RegistryGroup } from "./types";
 
 /** Invented places, so that no country is given a class it does not have. */
@@ -227,8 +227,15 @@ export const country: RegistryGroup = {
       name: "CountryTabBar",
       file: "src/components/country/CountryTabBar.tsx",
       purpose: "The three pages of a country.",
-      rule: "Under the masthead, and then docked at the top edge, so a long page keeps its name. Each tab is a page with its own address, so this is links and not Tabs. On the first page the sections in COUNTRY_SECTIONS follow behind a rule, in the same strip.",
+      rule: "Under the masthead, and then docked at the top edge, so a long page keeps its name. Each tab is a page with its own address, so this is links and not Tabs. On the first page the sections in COUNTRY_SECTIONS follow behind a rule, in the same strip. What a reader can do with the country, compare it or ask about it, stays at the end.",
       examples: [{ state: "Nothing is current here, because this is not one of the three", wide: true, show: <CountryTabBar slug="uruguay" name="Uruguay" mark={{ color: "var(--class-lib)", round: true }} /> }],
+    },
+    {
+      name: "AskCivica",
+      file: "src/components/ask-civica/AskCivica.tsx",
+      purpose: "Questions about one country, answered from what Civica has on record.",
+      rule: "Once in the layout of a country's pages. dispatchCivicaAsk() in src/lib/shell/events.ts opens it from any button, with a question or without. It never opens by itself, and nothing of it is fetched before. What it may answer from is ASK_CIVICA_SCOPE; an offered question stays inside that.",
+      examples: [{ state: "It opens in a Sheet and keeps the conversation in this browser. Answers here are real ones", show: <AskCivicaDemo /> }],
     },
     {
       name: "CountrySection",

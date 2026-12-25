@@ -128,14 +128,14 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
     const launcher = page.getByRole("button", { name: "Ask Civica AI about Switzerland" });
     await waitForReactHydration(launcher);
     await launcher.click();
-    const prompt = page.getByRole("textbox", {
-      name: /Ask anything about Switzerland/,
-    });
-    await prompt.fill("What is the government structure?");
-    await page.getByRole("button", { name: "Send", exact: true }).click();
+    const sheet = page.getByRole("dialog", { name: "Ask Civica AI about Switzerland" });
+    await sheet.getByRole("textbox", { name: "Your question" }).fill("What is the capital?");
+    await sheet.getByRole("button", { name: "Ask", exact: true }).click();
     await expect(
-      page.getByText("Sorry — chat is unavailable right now."),
+      sheet.getByText("Ask Civica is temporarily unavailable. Please try again shortly."),
     ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(launcher).toBeFocused();
     await expect(page.locator("main")).toBeVisible();
   });
 });

@@ -4,7 +4,7 @@ const files = {
   contract: "src/lib/ask-civica/contract.ts",
   route: "src/app/api/chat/route.ts",
   schema: "src/lib/api/request-body-schemas.ts",
-  drawer: "src/components/factbook/CivicaAIDrawer.tsx",
+  browser: "src/lib/ask-civica/conversation.ts",
   privacy: "src/app/privacy/page.tsx",
   docs: "data/ASK-CIVICA.md",
   evidence: "plan/evidence/PLT-021/ask-civica-contract.json",
@@ -23,7 +23,7 @@ if (!errors.length) {
   const contract = read(files.contract);
   const route = read(files.route);
   const schema = read(files.schema);
-  const drawer = read(files.drawer);
+  const browser = read(files.browser);
   const privacy = read(files.privacy);
   const docs = read(files.docs);
   const evidence = JSON.parse(read(files.evidence)) as Record<string, unknown>;
@@ -43,8 +43,8 @@ if (!errors.length) {
   for (const token of ["countrySlug", "z.enum([", "context: chatContextSchema"]) {
     if (!schema.includes(token)) errors.push(`Ask Civica schema omits ${token}`);
   }
-  if (!drawer.includes("countrySlug") || drawer.includes("country: countryName")) {
-    errors.push("Ask Civica drawer does not send only the server-resolved country slug");
+  if (!browser.includes("JSON.stringify({ message: question, context: { countrySlug: slug } })")) {
+    errors.push("Ask Civica browser code does not send only the question and the server-resolved country slug");
   }
   for (const token of ["id=\"ask-civica\"", "does not persist Ask Civica questions or replies"]) {
     if (!privacy.includes(token)) errors.push(`privacy disclosure omits ${token}`);

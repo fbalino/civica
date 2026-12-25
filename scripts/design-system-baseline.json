@@ -31,7 +31,6 @@
     "src/components/civica-index/CivicaIndexFilterBar.tsx": 1,
     "src/components/country/CountryTabBar.tsx": 1,
     "src/components/country/LetterPicker.tsx": 1,
-    "src/components/factbook/CivicaAIDrawer.tsx": 5,
     "src/components/factbook/Country3DView.tsx": 2
   },
   "duplicate-class": {
@@ -40,11 +39,9 @@
     "src/app/styles/routes/design-system.css": 1,
     "src/app/styles/routes/disputes.css": 1,
     "src/components/ci/government-types-accordion.css": 5,
-    "src/components/civica-chat/civica-chat.css": 1,
     "src/components/civica-index/civica-index-filter-bar.css": 1,
     "src/components/compare/compare-civica-index.css": 4,
     "src/components/conditions/conditions-country.css": 1,
-    "src/components/factbook/civica-ai-drawer.css": 3,
     "src/components/factbook/country-map.css": 1,
     "src/components/factbook/lightbox.css": 1,
     "src/components/outcomes/CountryOutcomeBars.module.css": 2,
