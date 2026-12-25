@@ -7,8 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { CompareChambers } from "@/components/compare/CompareChambers";
 import type { ChamberPartyRow } from "@/lib/db/queries-chamber-composition";
 import { publicChamberComposition, toLegislatureChamber } from "@/lib/legislatures/chamber-view";
-import { resolveChamberCompositions } from "@/lib/legislatures/composition";
-import { ChamberSource, chamberSourceLabel } from "./ChamberSource";
+import { NO_PUBLISHER, resolveChamberCompositions } from "@/lib/legislatures/composition";
+import { ChamberSource } from "./ChamberSource";
 
 function partyRow(
   bodyId: string,
@@ -43,8 +43,8 @@ const bodies = [
   { id: "empty", jurisdictionId: "xx", name: "Assembly", chamberType: "lower", totalSeats: 40 },
 ];
 const compositions = resolveChamberCompositions(bodies, [
-  partyRow("nr", "FPÖ", 57, "ipu_parline"),
-  partyRow("nr", "ÖVP", 51, "ipu_parline"),
+  partyRow("nr", "Party A", 92, "ipu_parline"),
+  partyRow("nr", "Party B", 91, "ipu_parline"),
   partyRow("br", "SPÖ", 1446, "wikidata"),
   partyRow("bundesrat", "CDU", 40, null),
 ]);
@@ -60,20 +60,11 @@ test("each chamber names its own publisher, never a neighbour's", () => {
   assert.match(sourceLine("nr"), /Party seats: IPU Parline$/);
   assert.match(sourceLine("br"), /Party rows left out: Wikidata$/);
   assert.doesNotMatch(sourceLine("br"), /IPU/);
-  assert.equal(sourceLine("bundesrat"), "Party seats: source not recorded");
-  assert.equal(sourceLine("empty"), "No party seats are recorded for this chamber.");
+  assert.equal(sourceLine("bundesrat"), "No party seats with a publisher are recorded for this chamber.");
+  assert.equal(sourceLine("empty"), sourceLine("bundesrat"));
   // Several chambers in one list: the line starts with the chamber it is about.
   assert.match(sourceLine("br", true), /Federal Council, party rows left out: Wikidata$/);
-  assert.equal(sourceLine("empty", true), "Assembly: no party seats are recorded.");
-});
-
-test("the data disclosure states one source per chamber", () => {
-  assert.deepEqual(["nr", "br", "bundesrat", "empty"].map((id) => chamberSourceLabel(chamber(id))), [
-    "National Council party seats: IPU Parline",
-    "Federal Council party seats: Wikidata (not shown)",
-    "Bundesrat party seats: source not recorded",
-    "Assembly: no party seats recorded",
-  ]);
+  assert.equal(sourceLine("empty", true), "Assembly: no party seats with a publisher are recorded.");
 });
 
 test("the API names the source of a withheld composition", () => {
@@ -81,7 +72,8 @@ test("the API names the source of a withheld composition", () => {
   assert.equal(partyComposition.status, "withheld");
   assert.equal(partyComposition.sourceId, "wikidata");
   assert.deepEqual(parties, []);
-  assert.equal(publicChamberComposition(compositions.get("bundesrat")).partyComposition.sourceId, null);
+  const unsigned = publicChamberComposition(compositions.get("bundesrat"));
+  assert.deepEqual(unsigned, { partyComposition: { status: "withheld", reason: NO_PUBLISHER, sourceId: null }, parties: [] });
 });
 
 test("Compare credits both chambers of a two-source legislature", () => {

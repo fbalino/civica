@@ -1,6 +1,10 @@
 import { cache } from "react";
-import { and, asc, desc, eq, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
+import type { CountryElections } from "@/lib/country/elections";
 import { db } from "./index";
+import { getElectionOutlook, getElectionOutlooks } from "./queries-election-outlook";
+import { getCountryElections, getQualifiedElections, type QualifiedElection } from "./queries-elections";
+import { getFactbookChamberTexts } from "./queries-factbook-government";
 import { getLegislativeBodies } from "./queries-government-bodies";
 import {
   governmentBodies,
@@ -8,6 +12,7 @@ import {
   legislatureParties,
   partyCompositionRuns,
 } from "./schema";
+import { chamberContexts } from "@/lib/legislatures/chamber-context";
 import {
   resolveChamberCompositions,
   type ChamberComposition,
@@ -74,6 +79,46 @@ function readPartyRows(scope?: SQL): Promise<ChamberPartyRow[]> {
     );
 }
 
+/** The qualified results that name a chamber, as rows of the same shape. */
+function resultsOf(elections: readonly QualifiedElection[]) {
+  return elections.flatMap(({ election, jurisdiction, results, audit, eventSourceUrl }) => {
+    const evidence = audit.fieldEvidence.results;
+    if (!election.bodyId || !election.electionDate || !evidence) return [];
+    const { bodyId } = election;
+    const parties = results.flatMap(({ partyName, partyColor, seatsWon }, i): ChamberPartyRow[] =>
+      partyName && seatsWon
+        ? [
+            {
+              id: `${election.id}-${i}`,
+              bodyId,
+              partyId: `${election.id}-${i}`,
+              partyName,
+              partyColor,
+              seatCount: seatsWon,
+              isRulingCoalition: null,
+              wikidataQid: null,
+              countryIso2: jurisdiction.iso2,
+              sourceId: evidence.sourceId,
+              sourceUrl: eventSourceUrl,
+              sourceLicense: evidence.license,
+              sourceRetrievedAt: evidence.retrievedAt ? new Date(evidence.retrievedAt) : null,
+            },
+          ]
+        : [],
+    );
+    parties.sort((a, b) => b.seatCount - a.seatCount || a.partyName.localeCompare(b.partyName, "en"));
+    return parties.length > 0 ? [{ bodyId, votedOn: String(election.electionDate).slice(0, 10), parties }] : [];
+  });
+}
+
+type Bodies = readonly { id: string; jurisdictionId: string; name: string; chamberType: string | null; totalSeats: number | null }[];
+
+/** Every record that says what a country's party rows can and cannot mean, read together. */
+function resolveCountry(bodies: Bodies, rows: readonly ChamberPartyRow[], { elections, outlook, government }: { elections: readonly QualifiedElection[]; outlook: CountryElections | undefined; government: unknown }) {
+  const contexts = chamberContexts<ChamberPartyRow>({ bodies, government, elections: outlook ?? { held: [], passed: [] }, results: resultsOf(elections) });
+  return resolveChamberCompositions(bodies, rows, contexts);
+}
+
 /**
  * Current composition of every legislative chamber in one country, keyed by
  * body id, under the shared `chamber-composition/v1` rule. This is the only
@@ -84,28 +129,54 @@ export const getChamberCompositions = cache(
   async (
     jurisdictionId: string,
   ): Promise<Map<string, LoadedChamberComposition>> => {
-    const [bodies, rows] = await Promise.all([
+    const [bodies, rows, elections, outlook, texts] = await Promise.all([
       getLegislativeBodies(jurisdictionId),
       readPartyRows(eq(governmentBodies.jurisdictionId, jurisdictionId)),
+      getCountryElections(jurisdictionId),
+      getElectionOutlook(jurisdictionId),
+      getFactbookChamberTexts([jurisdictionId]),
     ]);
-    return resolveChamberCompositions(bodies, rows);
+    return resolveCountry(bodies, rows, { elections, outlook, government: texts.get(jurisdictionId) });
   },
 );
 
-/** The same compositions for every country, for the party browser. */
-export async function getAllChamberCompositions(): Promise<
+/** What a page has read already, so that it is not read twice. */
+interface Known {
+  /** Leave it out for every country on record. */
+  ids?: readonly string[];
+  elections?: readonly QualifiedElection[];
+  outlooks?: ReadonlyMap<string, CountryElections>;
+}
+
+/** The same compositions for several countries or for all, keyed by body id. */
+export async function getAllChamberCompositions({ ids, ...known }: Known = {}): Promise<
   Map<string, LoadedChamberComposition>
 > {
-  const [bodies, rows] = await Promise.all([
+  if (ids?.length === 0) return new Map();
+  const scope = ids && inArray(governmentBodies.jurisdictionId, [...ids]);
+  const elections = Promise.resolve(known.elections ?? getQualifiedElections({ jurisdictionIds: ids }));
+  const [bodies, rows, texts, votes, outlooks] = await Promise.all([
     db
       .select({
         id: governmentBodies.id,
         jurisdictionId: governmentBodies.jurisdictionId,
+        name: governmentBodies.name,
+        chamberType: governmentBodies.chamberType,
         totalSeats: governmentBodies.totalSeats,
       })
       .from(governmentBodies)
-      .where(isLegislative),
-    readPartyRows(),
+      .where(and(isLegislative, scope))
+      .orderBy(asc(governmentBodies.hierarchyLevel), asc(governmentBodies.name), asc(governmentBodies.id)),
+    readPartyRows(scope),
+    getFactbookChamberTexts(ids),
+    elections,
+    known.outlooks ?? elections.then((read) => getElectionOutlooks({ ids, rows: read })),
   ]);
-  return resolveChamberCompositions(bodies, rows);
+  const rowsOf = Map.groupBy(rows, ({ bodyId }) => bodyId);
+  const votesOf = Map.groupBy(votes, ({ election }) => election.jurisdictionId);
+  return new Map(
+    [...Map.groupBy(bodies, ({ jurisdictionId }) => jurisdictionId)].flatMap(([id, own]) => [
+      ...resolveCountry(own, own.flatMap((body) => rowsOf.get(body.id) ?? []), { elections: votesOf.get(id) ?? [], outlook: outlooks.get(id), government: texts.get(id) }),
+    ]),
+  );
 }
