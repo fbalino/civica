@@ -7,6 +7,7 @@ import { ChartFigure } from "../ChartFigure";
 import type { WorldView } from "./layout";
 import { MapExplorer, type KeyEntry } from "./MapExplorer";
 import { BOUNDARIES, MapNotes } from "./MapNotes";
+import { byName } from "./names";
 import type { MapCountry } from "./WorldMap";
 
 export interface RosterMember {
@@ -48,7 +49,7 @@ export function MembershipMap({ id, title, headingLevel, description, source, no
   const words = WORDING[roster.coverage];
   const partial = roster.coverage === "partial";
   const members = new Map(roster.members.map((member) => [member.iso3, member]));
-  const sorted = [...countries].sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const sorted = [...countries].sort(byName);
   const counted = sorted.filter(({ uncounted }) => !uncounted);
   const held = counted.filter(({ iso3 }) => members.has(iso3)).length;
   const stateOf = (iso3: string) => (members.has(iso3) ? "member" : "absent");

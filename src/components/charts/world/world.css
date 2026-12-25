@@ -13,6 +13,22 @@
   --world-side: 280px;
   --world-dim: 0.16;
   --world-fade: 32px;
+  --world-border: 0.75;
+  --world-ring: 3;
+  --world-ring-selected: 5;
+  /* Coasts, so that a pale class still stands off the page. */
+  --world-coast: drop-shadow(0 0 0.5px var(--chart-axis));
+  --world-key-row: 40px;
+  --world-key-columns: minmax(0, 1fr) 3ch 4rem;
+  --world-cell: 40px;
+  --world-cell-narrow: 36px;
+  --world-cell-min: 28px;
+  --world-group-column: 12rem;
+  --world-field-column: 5.5rem;
+  --world-contest-column: 18rem;
+  --world-year-column: 6rem;
+  --world-list-column: 14rem;
+  --world-reading-row: 1.5rem;
 }
 
 /* ── Map and its panels ────────────────────────────────────────────── */
@@ -130,15 +146,16 @@
 .world-quiet {
   fill: var(--world-quiet);
   stroke: var(--chart-surface);
-  stroke-width: 0.5;
+  stroke-width: var(--world-border);
   pointer-events: none;
 }
 
 .world-countries {
   fill: var(--world-land);
   stroke: var(--chart-surface);
-  stroke-width: 0.75;
+  stroke-width: var(--world-border);
   stroke-linejoin: round;
+  filter: var(--world-coast);
 }
 
 [data-interactive] :is(.world-countries, .world-marker) {
@@ -152,14 +169,14 @@
 .world-outline {
   fill: none;
   stroke: var(--color-text-primary);
-  stroke-width: 3;
+  stroke-width: var(--world-ring);
   stroke-linejoin: round;
   pointer-events: none;
 }
 
 .world-outline[data-selected] {
   stroke: var(--chart-selected);
-  stroke-width: 5;
+  stroke-width: var(--world-ring-selected);
 }
 
 .world-lifted {
@@ -197,7 +214,7 @@
 
 .world-marker[data-active] {
   z-index: var(--z-base);
-  outline: 1.5px solid var(--color-text-primary);
+  outline: var(--chart-line) solid var(--color-text-primary);
 }
 
 .world-marker[data-active="selected"] {
@@ -223,11 +240,11 @@
 
 .world-key button {
   display: grid;
-  grid-template-columns: var(--chart-key) minmax(0, 1fr) 3ch 4rem;
+  grid-template-columns: var(--chart-key) var(--world-key-columns);
   align-items: center;
   gap: var(--space-4);
   width: 100%;
-  min-height: 40px;
+  min-height: var(--world-key-row);
   padding: var(--space-2) 0;
   border: 0;
   background: none;
@@ -273,7 +290,7 @@
 
 .world-key__total {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3ch 4rem;
+  grid-template-columns: var(--world-key-columns);
   gap: var(--space-4);
   padding-top: var(--space-3);
 }
@@ -297,7 +314,7 @@
 
 .world-reading {
   /* A name and its rows, so that selecting a country moves nothing below. */
-  min-height: calc(var(--world-rows) * 1.5rem + 2rem);
+  min-height: calc((var(--world-rows) + 1.3) * var(--world-reading-row));
   margin-top: var(--space-4);
 }
 
@@ -342,7 +359,7 @@
 /* ── What is missing ───────────────────────────────────────────────── */
 .world-matrix {
   display: grid;
-  grid-template-columns: fit-content(12rem) repeat(var(--world-fields), minmax(0, 1fr));
+  grid-template-columns: fit-content(var(--world-group-column)) repeat(var(--world-fields), minmax(0, 1fr));
   gap: var(--space-1);
 }
 
@@ -378,7 +395,7 @@
   position: relative;
   grid-row: var(--world-row);
   grid-column: var(--world-column);
-  height: 40px;
+  height: var(--world-cell);
   background: var(--chart-mark);
   font-variant-numeric: tabular-nums;
 }
@@ -503,23 +520,23 @@
   }
 
   .world-calendar .chart-rows__grid {
-    --chart-columns: fit-content(18rem) minmax(0, 1fr) fit-content(7rem);
+    --chart-columns: fit-content(var(--world-contest-column)) minmax(0, 1fr) fit-content(7rem);
   }
 
   .world-year {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
+    grid-template-columns: var(--world-year-column) minmax(0, 1fr);
   }
 
   .chart-figure .world-year > ul {
-    columns: 14rem;
+    columns: var(--world-list-column);
     margin: 0;
   }
 }
 
 @container chart (max-width: 619.98px) {
   .world-matrix {
-    grid-template-columns: minmax(5.5rem, 1fr) repeat(var(--world-groups), minmax(max-content, 1fr));
+    grid-template-columns: minmax(var(--world-field-column), 1fr) repeat(var(--world-groups), minmax(max-content, 1fr));
   }
 
   .world-matrix__field {
@@ -556,8 +573,8 @@
   .world-matrix__cell {
     grid-row: var(--world-column);
     grid-column: var(--world-row);
-    min-width: 28px;
-    height: 36px;
+    min-width: var(--world-cell-min);
+    height: var(--world-cell-narrow);
   }
 }
 

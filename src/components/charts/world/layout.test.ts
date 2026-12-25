@@ -89,6 +89,22 @@ test("markers of small states never overlap, and stay near their place", () => {
   }
 });
 
+test("no marker hides the middle of a country that is drawn", () => {
+  const all = Object.keys(places);
+  for (const view of views) {
+    for (const tier of MAP_TIERS) {
+      const points = pointsInView(view, LAYOUT_WIDTH[tier], all);
+      const marked = new Set(smallStates(view, tier, all).map(({ iso3 }) => iso3));
+      for (const marker of points.filter(({ iso3 }) => marked.has(iso3))) {
+        for (const country of points.filter(({ iso3 }) => !marked.has(iso3))) {
+          const distance = Math.hypot(marker.x - country.x, marker.y - country.y);
+          assert.ok(distance > MARKER_SIZE / 2 + 2, `${marker.iso3} covers ${country.iso3} in ${view}, ${tier}`);
+        }
+      }
+    }
+  }
+});
+
 test("the smallest states are marked in the world view; the largest are not", () => {
   const marked = smallStates("world", "roomy", codes).map(({ iso3 }) => iso3);
   for (const iso3 of ["TUV", "NRU", "VAT", "SGP", "MLT", "BRB"]) assert.ok(marked.includes(iso3), iso3);

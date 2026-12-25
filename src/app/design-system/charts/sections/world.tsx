@@ -60,6 +60,8 @@ function rosterOf(id: string, publishedCount?: number): Roster {
   return ORGANIZATION_MEMBERSHIP_SOURCES[id].coverage === "complete" ? { coverage: "complete", members } : { coverage: "partial", members, publishedCount };
 }
 
+const euRoster = rosterOf("eu");
+
 const RosterSource = ({ id }: { id: string }) => (
   <>
     Source: <a href={ORGANIZATION_MEMBERSHIP_SOURCES[id].url}>{ORGANIZATION_MEMBERSHIP_SOURCES[id].label}</a>.
@@ -117,12 +119,12 @@ export function WorldSection() {
       </div>
       <div className="chart-gallery__wide">
         <MembershipMap
-          title="Twenty-seven states make up the European Union"
+          title={`${euRoster.members.length} states make up the European Union`}
           description="Members of the European Union. The roster is complete, so every other state is not a member."
           source={<RosterSource id="eu" />}
           countries={COUNTRIES}
           scopeLabel="Sovereign states"
-          roster={rosterOf("eu")}
+          roster={euRoster}
           defaultView="europe"
         />
       </div>

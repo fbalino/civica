@@ -124,37 +124,41 @@ const TOO_SMALL = 12;
 
 export interface Marker { iso3: string; dx: number; dy: number }
 
+/** Clear space a marker leaves around the middle of a country that is drawn. */
+const CLEARANCE = MARKER_SIZE / 2 + 3;
+
+const DIRECTIONS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)] as const);
+
 /**
- * Countries too small to see in a view, as markers that never overlap. Each
- * stays as close to its place as its neighbours allow; `dx` and `dy` are
- * pixels. Worked out at the narrowest pane of the layout, so wider ones have
- * more room, not less.
+ * Countries too small to see in a view, as markers. Each takes the nearest free
+ * spot to its place: no marker overlaps another, or sits on the middle of a
+ * country that is drawn, which would hide a small neighbour and lend it the
+ * wrong colour. `dx` and `dy` are pixels from the country's place. Worked out
+ * at the narrowest pane of the layout, so wider ones have more room, not less.
  */
 export function smallStates(view: WorldView, tier: MapTier, codes: readonly string[]): Marker[] {
   const pane = LAYOUT_WIDTH[tier];
   const pixel = canvasWidth(view, pane) / PLANE_WIDTH;
   const points = codes
-    .filter((iso3) => PLACES[iso3][2] * pixel ** 2 < TOO_SMALL && isInView(iso3, view, pane))
-    .map((iso3) => ({ iso3, homeX: PLACES[iso3][0] * pixel, homeY: PLACES[iso3][1] * pixel, x: PLACES[iso3][0] * pixel, y: PLACES[iso3][1] * pixel }));
-  for (let round = 0, moved = true; moved && round < 200; round += 1) {
-    moved = false;
-    for (let i = 0; i < points.length; i += 1) {
-      for (let j = i + 1; j < points.length; j += 1) {
-        const [a, b] = [points[i], points[j]];
-        const [gapX, gapY] = [b.x - a.x, b.y - a.y];
-        const distance = Math.hypot(gapX, gapY);
-        if (distance >= MARKER_SIZE) continue;
-        const [ux, uy] = distance < 0.01 ? [1, 0] : [gapX / distance, gapY / distance];
-        const push = (MARKER_SIZE - distance) / 2 + 0.05;
-        a.x -= ux * push;
-        a.y -= uy * push;
-        b.x += ux * push;
-        b.y += uy * push;
-        moved = true;
+    .filter((iso3) => isInView(iso3, view, pane))
+    .map((iso3) => ({ iso3, x: PLACES[iso3][0] * pixel, y: PLACES[iso3][1] * pixel, small: PLACES[iso3][2] * pixel ** 2 < TOO_SMALL }));
+  const middles = points.filter(({ small }) => !small);
+  const taken: { x: number; y: number }[] = [];
+  const isFree = (x: number, y: number) =>
+    taken.every((other) => Math.hypot(other.x - x, other.y - y) >= MARKER_SIZE) &&
+    middles.every((other) => Math.hypot(other.x - x, other.y - y) >= CLEARANCE);
+  return points
+    .filter(({ small }) => small)
+    .map(({ iso3, x, y }) => {
+      for (let away = 0; ; away += 0.5) {
+        for (const [ux, uy] of DIRECTIONS) {
+          const [dx, dy] = [round2(ux * away), round2(uy * away)];
+          if (!isFree(x + dx, y + dy)) continue;
+          taken.push({ x: x + dx, y: y + dy });
+          return { iso3, dx, dy };
+        }
       }
-    }
-  }
-  return points.map(({ iso3, homeX, homeY, x, y }) => ({ iso3, dx: round2(x - homeX), dy: round2(y - homeY) }));
+    });
 }
 
 export interface MapPoint { iso3: string; x: number; y: number }

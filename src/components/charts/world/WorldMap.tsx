@@ -9,6 +9,7 @@ import type { WorldView } from "./layout";
 import { MapExplorer, type KeyEntry } from "./MapExplorer";
 import { BOUNDARIES, MapNotes } from "./MapNotes";
 import type { MapPlace } from "./MapStage";
+import { byName } from "./names";
 
 export interface MapCountry {
   iso3: string;
@@ -64,7 +65,7 @@ export function WorldMap({
   const [selected, setSelected] = useState<string | null>(defaultSelected ?? null);
   const layer = layers.find((candidate) => candidate.id === layerId) ?? layers[0];
 
-  const sorted = [...countries].sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const sorted = [...countries].sort(byName);
   const counted = sorted.filter(({ uncounted }) => !uncounted);
   const count = (key: string | undefined) => counted.filter(({ iso3 }) => classOf(layer, iso3)?.key === key).length;
   const entries: KeyEntry[] = [
