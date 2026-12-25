@@ -84,7 +84,7 @@ Every page sits on one grid: `--page` wide with `--margin` at each side, so its 
 | Browse, tool, landing | `<PageHeader>`, then `.page` or `<EditorialPage width="full">` | `/elections`, `/parties`, `/compare` |
 | Document with sections | `<MethodologyLayout>`: contents on the left, text on the right | `/methodology/*`, `/privacy`, `/terms`, `/policies` |
 | Long page read by section | `<PageHeader>` and `<SectionNav>` | `/glossary`, `/design-system/*` |
-| Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked, with the country's mark and name), then `.page` | `/country/[slug]` and its tabs |
+| Country page | `<CountryMasthead>`, `<CountryTabBar>` (docked, with the country's mark and name; on the first page also its sections), then `.page`. The first page: `<AnswerStrip>`, the record, then one `<CountrySection>` for each entry of `COUNTRY_SECTIONS` | `/country/[slug]` and its tabs |
 | Only prose | `<EditorialPage>` | `/contact` |
 
 - Nothing goes above a page title but breadcrumbs, and nothing goes behind it.
