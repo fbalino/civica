@@ -371,3 +371,29 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
     }
   }
 });
+
+test("party names stay readable in a column of any width", async ({ page }) => {
+  // Compare puts two or three party browsers side by side.
+  await openHydrated(page, "/design-system");
+  const browser = page.locator(".party-browser").first();
+  for (const width of [168, 224, 373, 568, 1100]) {
+    const result = await browser.evaluate((element, columnWidth) => {
+      (element as HTMLElement).style.width = `${columnWidth}px`;
+      const right = element.getBoundingClientRect().right;
+      return {
+        narrowestName: Math.min(
+          ...[...element.querySelectorAll(".party-browser-name")].map(
+            (name) => name.getBoundingClientRect().width,
+          ),
+        ),
+        overflow: Math.max(
+          ...[...element.querySelectorAll("*")].map(
+            (child) => child.getBoundingClientRect().right - right,
+          ),
+        ),
+      };
+    }, width);
+    expect(result.narrowestName, `name at ${width}px`).toBeGreaterThan(64);
+    expect(result.overflow, `overflow at ${width}px`).toBeLessThanOrEqual(1);
+  }
+});

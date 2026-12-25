@@ -4,7 +4,7 @@
      visible no matter how far the user scrolls. The conversation body
      expands upward when there are messages.
 
-     `bottom: max(var(--space-5), env(safe-area-inset-bottom))` lifts the
+     `bottom: max(var(--s-4), env(safe-area-inset-bottom))` lifts the
      drawer above iOS Safari's bottom toolbar so the input doesn't hide
      behind it when the address bar is visible. The `max()` ensures we
      still get a small floating gap from the viewport edge on browsers

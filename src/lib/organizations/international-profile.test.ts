@@ -48,6 +48,7 @@ test("every membership keeps its status and exact provenance", () => {
   for (const { provenance } of memberships) {
     assert.ok(provenance.sourceUrl);
     assert.ok(provenance.upstreamVintage);
+    assert.ok(provenance.retrievedAt);
     assert.ok(provenance.coverage);
   }
 });

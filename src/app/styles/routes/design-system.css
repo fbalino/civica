@@ -1,4 +1,6 @@
 @layer routes {
+  .ds-skeleton { height: var(--s-6); }
+
   /* The /design-system reference page. It shows the system, so it adds as
      little of its own as it can. */
   .ds-section {

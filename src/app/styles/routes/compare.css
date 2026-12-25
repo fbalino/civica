@@ -112,6 +112,23 @@
     line-height: var(--lead-head);
   }
 
+  /* One column per country; one country after another on phones, where a
+     chamber or a result bar needs the full width to be read. */
+  .compare-chambers-grid,
+  .compare-elections-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--compare-countries), minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  @media (max-width: 640px) {
+    .compare-chambers-grid,
+    .compare-elections-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+  }
+
   /* Chamber column layout */
   .compare-chamber-col {
     display: flex;
@@ -146,10 +163,6 @@
   }
 
   /* Elections column layout */
-  .compare-elections-grid {
-    align-items: stretch;
-  }
-
   .compare-elections-col {
     display: flex;
     flex-direction: column;
@@ -191,11 +204,16 @@
     color: var(--ink-3);
   }
 
-  .compare-election-results { display: flex; flex-direction: column; gap: var(--s-1); }
+  .compare-election-results {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
 
   .compare-election-result-row {
     display: grid;
-    grid-template-columns: 1fr 100px 52px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 100px) 10ch;
     gap: var(--s-2);
     align-items: center;
     font-size: var(--text-12);
@@ -203,9 +221,7 @@
 
   .compare-election-result-name {
     color: var(--ink-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 
   .compare-election-winner {
@@ -227,6 +243,18 @@
   .compare-election-result-pct {
     text-align: right;
     color: var(--ink-3);
+  }
+
+  /* Too narrow for three columns: the bar takes its own line below. */
+  @container (max-width: 280px) {
+    .compare-election-result-row {
+      grid-template-columns: minmax(0, 1fr) 10ch;
+      row-gap: var(--s-1);
+    }
+    .compare-election-result-bar {
+      order: 1;
+      grid-column: 1 / -1;
+    }
   }
 
   .compare-election-noresults {

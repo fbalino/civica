@@ -9,7 +9,7 @@
  *
  * Government accent colour is injected on the row itself; marker color uses
  * the neutral sequential-blue indicator ramp:
- *   --gov-accent   : `var(--color-gov-*)` from classifyGovernment()
+ *   --gov-accent   : `var(--form-*)` from classifyGovernment()
  *
  * All visual values use design-system tokens — no hard-coded hex / rgb /
  * oklch literals (per AGENTS.md + DESIGN.md).

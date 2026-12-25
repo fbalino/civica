@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { FactbookLegislatureChart } from "@/components/factbook/FactbookLegislatureChart";
 import { CompareColumnHeader } from "./CompareColumnHeader";
 import type { getLegislatureComposition } from "@/lib/db/queries-government";
@@ -31,11 +32,7 @@ export function CompareChambers({ countries }: CompareChambersProps) {
   return (
     <div
       className="compare-chambers-grid"
-      style={{
-        display: "grid",
-        gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
-        gap: "var(--s-4)",
-      }}
+      style={{ "--compare-countries": colCount } as CSSProperties}
     >
       {countries.map((c) => {
         const lower = c.chambers.find(

@@ -200,6 +200,15 @@ export default function DesignSystemPage() {
             </div>
 
             <div className="ds-comp">
+              <h4>Loading placeholder</h4>
+              <p className="ds-component-note">
+                Stands in for content that a control on the page has just
+                requested. Never the first view of a page: its server HTML is
+                complete.
+              </p>
+              <div className="skeleton ds-skeleton" aria-hidden="true" />
+            </div>
+            <div className="ds-comp">
               <h4>Chips</h4>
               <div className="ds-row">
                 <Pill>Neutral</Pill>

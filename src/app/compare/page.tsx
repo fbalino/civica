@@ -26,6 +26,7 @@ import {
   captureAtlasSurfaceQuery,
 } from "@/lib/atlas/surface-query-state";
 import { parseCountrySlugs } from "@/lib/constitution/slugs";
+import { formatGovernmentType } from "@/lib/text/clean";
 import "@/app/styles/routes/compare.css";
 import "@/components/conditions/conditions-country.css";
 import {
@@ -54,19 +55,6 @@ export const revalidate = 0;
 // Series colors resolve from the global roles in styles/tokens.css.
 // No fallback literals — the globals are always present.
 const SERIES_VARS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
-
-function govShort(g: string | null): string | null {
-  if (!g) return null;
-  const t = g.toLowerCase();
-  if (t.includes("parliamentary")) return "Parliamentary";
-  if (t.includes("semi-presidential")) return "Semi-presidential";
-  if (t.includes("presidential")) return "Presidential";
-  if (t.includes("constitutional monarchy")) return "Const. monarchy";
-  if (t.includes("monarchy")) return "Monarchy";
-  if (t.includes("one-party")) return "One-party";
-  if (t.includes("military")) return "Military";
-  return g.length > 20 ? g.slice(0, 20) + "…" : g;
-}
 
 export async function generateMetadata({
   searchParams,
@@ -160,7 +148,7 @@ export default async function ComparePage({
         iso2: jurisdiction.iso2 ?? null,
         status: jurisdiction.jurisdictionStatus,
         // The CIA type, never the reconstructed regime class: see GovernmentTaxonomyBlock.
-        governmentType: govShort(jurisdiction.governmentType),
+        governmentType: formatGovernmentType(jurisdiction.governmentType) || null,
         continent: jurisdiction.continent ?? null,
         populationLabel: popN != null && popN > 0 ? formatNumber(popN) : null,
       };

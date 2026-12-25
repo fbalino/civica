@@ -102,12 +102,13 @@
   .index-card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1px;
-    background: var(--surface-raised);
-    overflow: hidden;
   }
 
+  /* Each card draws its own line, shared with its neighbours, so an unfilled
+     last row stays blank. */
   .index-country-card {
+    margin: 0 -1px -1px 0;
+    border: var(--hair) solid var(--rule-hair);
     text-decoration: none;
     color: inherit;
     display: flex;

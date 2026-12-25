@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CompareColumnHeader } from "./CompareColumnHeader";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { SourceDot } from "@/components/SourceDot";
@@ -53,11 +54,7 @@ export function CompareElections({
       </Banner>
       <div
         className="compare-elections-grid"
-        style={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
-          gap: "var(--s-3)",
-        }}
+        style={{ "--compare-countries": colCount } as CSSProperties}
       >
         {countries.map((c) => {
           if (c.electionAvailability.status === "temporarily_unavailable") {
