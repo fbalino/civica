@@ -1,174 +1,101 @@
 @layer routes {
   /* Operator workspace. Scope: `.admin-*` and `.coding-*` classes only. */
 
-  /* ── Shell layout ─────────────────────────────────────────────────────────── */
+  /* ── Frame: one bar, the queues on the left, the work on the right ────── */
   .admin-shell {
-    max-width: 1200px;
+    max-width: var(--page);
     margin: 0 auto;
-    padding: 0 var(--s-6);
-    color: var(--ink-1);
+    padding: 0 var(--margin);
   }
 
   .admin-shell-grid {
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
-    gap: var(--s-12);
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: var(--s-6) var(--s-16);
     align-items: start;
   }
 
-  /* ── Wordmark bar (Civica Admin) ──────────────────────────────────────────── */
   .admin-masthead {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--s-4);
-    flex-wrap: wrap;
-    padding: var(--s-4) 0;
-    border-bottom: var(--hair) solid var(--rule-hair);
+    gap: var(--s-2) var(--s-6);
+    min-height: var(--bar);
     margin-bottom: var(--s-8);
+    border-bottom: var(--hair) solid var(--rule-hair);
+    font-size: var(--text-14);
   }
 
-  .admin-wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
+  .admin-masthead > a {
+    font-weight: var(--weight-head);
     text-decoration: none;
-    color: inherit;
-  }
-
-  .admin-wordmark-text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-half);
-    line-height: 1;
-  }
-
-  .admin-wordmark-eyebrow {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-  }
-
-  .admin-wordmark-name {
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    color: var(--ink-1);
   }
 
   .admin-masthead-right {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-3);
+    display: flex;
     flex-wrap: wrap;
-  }
-
-  .admin-reviewer {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--s-1);
-    font-size: var(--text-13);
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
     color: var(--ink-2);
   }
 
-  .admin-reviewer-label {
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .admin-reviewer-name {
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-  }
-
-  /* ── Left nav ─────────────────────────────────────────────────────────────── */
   .admin-nav {
     position: sticky;
     top: var(--s-4);
-    align-self: start;
     min-width: 0;
   }
 
   .admin-nav-title {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
+    margin: 0 0 var(--s-2);
     color: var(--ink-3);
-    margin: 0 0 var(--s-3);
-    padding: 0 var(--s-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
   }
 
   .admin-nav-list {
-    list-style: none;
-    padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-half);
+    padding: 0;
+    border-top: var(--hair) solid var(--ink-1);
+    list-style: none;
   }
 
   .admin-nav-link {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--s-2);
-    padding: var(--s-2) var(--s-3);
-    border-left: var(--stroke) solid transparent;
+    gap: var(--s-3);
+    padding: var(--s-2) 0;
+    border-bottom: var(--hair) solid var(--rule-hair);
     color: var(--ink-2);
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
+    font-size: var(--text-14);
+    line-height: var(--lead-snug);
     text-decoration: none;
-    transition: color var(--duration-quick) var(--ease-out),
-      background var(--duration-quick) var(--ease-out);
   }
 
   .admin-nav-link:hover {
     color: var(--ink-1);
-    background: color-mix(in oklab, var(--ink-1) 4%, transparent);
   }
 
   .admin-nav-link.is-active {
-    border-left-color: var(--ink-1);
     color: var(--ink-1);
-    background: color-mix(in oklab, var(--ink-1) 7%, transparent);
-    font-weight: var(--weight-label);
+    font-weight: var(--weight-head);
+    box-shadow: inset 0 calc(-1 * var(--stroke)) var(--ink-1);
   }
 
-  .admin-nav-label {
-    min-width: 0;
-  }
-
-  /* Count badge — a compact numeric chip. Neutral by default; accent tone when
-   * items need attention (pending / new). Fully rounded like the Chip primitive. */
+  /* How many wait. A queue with nothing in it steps back. */
   .admin-nav-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--s-6);
-    padding: 1px var(--s-1);
-    font-size: var(--text-12);
-    font-weight: var(--weight-label);
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
-    line-height: var(--lead-text);
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-page);
-    color: var(--ink-2);
   }
 
   .admin-nav-count--attention {
-    border-color: color-mix(in oklab, var(--ink-1) 32%, transparent);
-    background: color-mix(in oklab, var(--ink-1) 16%, var(--surface-page));
     color: var(--ink-1);
+    font-weight: var(--weight-head);
   }
 
-  .admin-nav-count--zero {
-    color: var(--ink-3);
-  }
-
-  /* Secondary nav (audit log etc.) — quieter than the primary sections. */
   .admin-nav-secondary {
     margin-top: var(--s-6);
-    padding-top: var(--s-4);
-    border-top: var(--hair) solid var(--rule-hair);
   }
 
   /* ── Content column ───────────────────────────────────────────────────────── */
@@ -179,15 +106,17 @@
 
   .admin-page-head {
     margin-bottom: var(--s-6);
+    padding-bottom: var(--s-4);
+    border-bottom: var(--stroke) solid var(--ink-1);
   }
 
   .admin-breadcrumbs {
     display: flex;
     align-items: center;
     gap: var(--s-1);
-    font-size: var(--text-12);
-    color: var(--ink-3);
     margin-bottom: var(--s-3);
+    color: var(--ink-3);
+    font-size: var(--text-13);
   }
 
   .admin-breadcrumbs a {
@@ -204,20 +133,16 @@
   }
 
   .admin-title {
+    margin: 0 0 var(--s-3);
     font-size: var(--text-40);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-head);
-    line-height: var(--lead-head);
-    color: var(--ink-1);
-    margin: 0 0 var(--s-2);
+    line-height: 1;
+    letter-spacing: var(--track-display);
   }
 
   .admin-subtitle {
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
+    max-width: var(--width-text);
     margin: 0 0 var(--s-3);
-    max-width: 68ch;
+    color: var(--ink-2);
   }
 
   .admin-subtitle a {
@@ -268,11 +193,10 @@
   }
 
   .admin-filter-label {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-    margin-right: var(--s-1);
     min-width: var(--s-16);
+    margin-right: var(--s-1);
+    color: var(--ink-3);
+    font-size: var(--text-13);
   }
 
   .admin-filter-inline {
@@ -352,10 +276,9 @@
 
   /* ── Detail surfaces ──────────────────────────────────────────────────────── */
   .admin-card {
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-page);
-    padding: var(--s-6);
-    margin-bottom: var(--s-6);
+    margin-bottom: var(--s-8);
+    padding-block: var(--s-4);
+    border-block: var(--hair) solid var(--rule-hair);
   }
 
   .admin-section {
@@ -363,19 +286,15 @@
   }
 
   .admin-section-title {
-    font-size: var(--text-18);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    color: var(--ink-1);
     margin: 0 0 var(--s-2);
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
   }
 
   .admin-section-intro {
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
+    max-width: var(--width-text);
     margin: 0 0 var(--s-3);
-    max-width: 72ch;
+    color: var(--ink-2);
   }
 
   .admin-section-intro code {
@@ -391,10 +310,10 @@
   }
 
   .admin-eyebrow {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
     margin: 0 0 var(--s-1);
+    color: var(--ink-3);
+    font-size: var(--text-13);
+    font-weight: var(--weight-text);
   }
 
   .admin-fact-value {
@@ -427,14 +346,12 @@
 
   /* Callout note (banner-adjacent, quieter). */
   .admin-note {
-    border: var(--hair) solid var(--rule-hair);
-    border-left: 3px solid var(--ink-1);
-    background: color-mix(in oklab, var(--ink-1) 5%, var(--surface-page));
-    padding: var(--s-3) var(--s-4);
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
+    max-width: var(--width-text);
     margin-bottom: var(--s-6);
+    padding-block: var(--s-3);
+    border-block: var(--hair) solid var(--rule-mid);
+    color: var(--ink-2);
+    font-size: var(--text-14);
   }
 
   .admin-note strong {
@@ -460,9 +377,9 @@
   }
 
   .admin-field-label {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
+    color: var(--ink-1);
+    font-size: var(--text-14);
+    font-weight: var(--weight-label);
   }
 
   .admin-textarea {
@@ -658,109 +575,11 @@
     color: var(--ink-1);
   }
 
-  /* ── Sign-in card ─────────────────────────────────────────────────────────── */
-  .admin-signin-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: calc(100vh - var(--bar) * 4);
-    padding: var(--s-12) var(--s-4);
-  }
-
-  .admin-signin-card {
-    width: 100%;
-    max-width: 420px;
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-page);
-    padding: var(--s-12);
-  }
-
-  .admin-signin-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--s-2);
-    margin-bottom: var(--s-6);
-    text-align: center;
-  }
-
-  .admin-signin-eyebrow {
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-  }
-
-  .admin-signin-title {
-    font-size: var(--text-28);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--track-sub);
-    color: var(--ink-1);
-    margin: 0;
-  }
-
-  .admin-signin-lede {
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
-    text-align: center;
-    margin: 0 0 var(--s-6);
-  }
-
-  .admin-signin-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-  }
-
-  .admin-signin-form .btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .admin-signin-divider {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    margin: var(--s-4) 0;
-    font-size: var(--text-12);
-    font-weight: var(--weight-head);
-    color: var(--ink-3);
-  }
-
-  .admin-signin-divider::before,
-  .admin-signin-divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--rule-hair);
-  }
-
-  .admin-signin-google {
-    width: 100%;
-    justify-content: center;
-    gap: var(--s-1);
-  }
-
   /* ── Independent coding workspace (PUL-017) ─────────────────────────────── */
   .admin-nav-context {
     margin: 0;
-    padding: 0 var(--s-3);
-    font-size: var(--text-12);
-    line-height: var(--lead-text);
     color: var(--ink-3);
-  }
-
-  .coding-signin-footnote {
-    margin-top: var(--s-4);
-    margin-bottom: 0;
-  }
-
-  .coding-signin-footnote a {
-    color: var(--ink-1);
-    text-decoration: underline;
-    text-decoration-color: var(--rule-mid);
-    text-decoration-thickness: 1px;
-    text-underline-offset: var(--s-half);
+    font-size: var(--text-13);
   }
 
   .coding-dashboard-actions,
@@ -955,25 +774,20 @@
     }
 
     .admin-nav-list {
-      flex-direction: row;
+      display: flex;
       flex-wrap: wrap;
-      gap: var(--s-1);
+      gap: 0 var(--s-6);
+      border-top: 0;
     }
 
     .admin-nav-link {
-      border-left: 0;
-      border: var(--hair) solid var(--rule-hair);
-      padding: var(--s-1) var(--s-2);
-    }
-
-    .admin-nav-link.is-active {
-      border-color: color-mix(in oklab, var(--ink-1) 40%, transparent);
+      min-height: 2.75rem;
+      align-items: center;
+      border-bottom: 0;
     }
 
     .admin-nav-secondary {
-      margin-top: var(--s-2);
-      padding-top: 0;
-      border-top: 0;
+      margin-top: 0;
     }
 
     .admin-grid-2 {
