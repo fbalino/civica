@@ -104,10 +104,10 @@ test("every line on the next vote is dated or quoted, unless it says nothing or 
   });
 });
 
-test("an expected vote is ahead, due, lapsed, quoted, or answered by a vote of its year", () => {
+test("an expected vote is ahead, due, lapsed, quoted, or answered by a vote of its year or a new holder of the post", () => {
   const YEAR = /\b20\d\d\b/g;
-  none("expected votes", ({ government, isOwnState, elections: { ahead, passed, lapsed, held } }) =>
-    factbookVotes(government, "expected date of next election", isOwnState).find(({ office, date }) => ![...ahead, ...passed, ...lapsed].some((each) => each.office === office) && !held.some((each) => each.date.slice(0, 4) >= date.slice(0, 4)))?.name,
+  none("expected votes", ({ government, isOwnState, printed, elections: { ahead, passed, lapsed, held } }) =>
+    factbookVotes(government, "expected date of next election", isOwnState).find(({ office, date }) => ![...ahead, ...passed, ...lapsed].some((each) => each.office === office) && !held.some((each) => each.date.slice(0, 4) >= date.slice(0, 4)) && !(office === "executive" && printed.some(({ since }) => since !== null && since >= date)))?.name,
   );
   const open = (slug: string) => { const { elections } = places.find((place) => place.slug === slug)!; return unsettledInWords(elections); };
   assert.match(open("greenland"), /expected the Parliament election in 2025, and no result is on record/);

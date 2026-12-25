@@ -38,7 +38,8 @@ test("country legislature keeps sparse, outage, result and timing states visible
   assert.match(component, /Chamber composition is temporarily unavailable/);
   assert.match(component, /No chamber composition is available/);
   assert.match(component, /No qualified legislative election record/);
-  assert.match(component, /no source date and no estimate from the length of the term/);
+  // Why there is none is said by the rule the country page uses, and tested there.
+  assert.match(component, /value: "Not on record", note: whyNoNext\(facts\.unsettled, facts\.passedElections\)/);
   assert.match(component, /Not compiled/);
   assert.match(component, /remarkOn\(facts\.nextElections\[0\]\)/);
   assert.match(component, /No time of day or source timezone is\s+recorded/);

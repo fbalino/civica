@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import test from "node:test";
 
 import { electionOutlook } from "@/lib/country/elections";
@@ -38,17 +39,31 @@ test("a night on which nothing passes rebuilds no country", () => {
   assert.ok(january.length < 20, january.join(" "));
 });
 
-test("no other part of a country page reads today's date", () => {
-  const ROOTS = ["src/app/(reader)/country/[slug]", "src/app/governance-evidence/[country]", "src/components/country", "src/components/factbook", "src/components/almanac", "src/lib/country", "src/lib/almanac"];
-  const readers = ROOTS.flatMap((root) => readdirSync(root, { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file) && !/\.test\./.test(file)).map((file) => `${root}/${file}`)).filter((file) => /new Date\(\)|Date\.now\(\)/.test(readFileSync(file, "utf8")));
-  assert.deepEqual(readers.sort(), [
-    // Votes, terms of office, and the age of the cabinet list: all in `readingOn`.
-    "src/app/(reader)/country/[slug]/civica-data/page.tsx",
-    "src/app/(reader)/country/[slug]/page.tsx",
-    // In the reader's browser, for a conversation.
-    "src/components/factbook/CivicaAIDrawer.tsx",
-    "src/components/factbook/FactbookLeaders.tsx",
-    // On no page of a country.
-    "src/components/factbook/FactbookOutcomesGraph.tsx",
-  ]);
+/** Every file of ours the pages of a country are built from, followed from their routes. */
+function filesBehind(routes: readonly string[]): string[] {
+  const found = new Set<string>();
+  const fileAt = (path: string) => [path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`, `${path}/index.tsx`].find((each) => /\.tsx?$/.test(each) && existsSync(each));
+  const follow = (file: string | undefined) => {
+    if (!file || found.has(file)) return;
+    found.add(file);
+    for (const [, from, lazily] of readFileSync(file, "utf8").matchAll(/^\s*(?:import|export)\s(?!type\b)[^;]*?from\s*"([^"]+)"|import\(\s*"([^"]+)"/gm)) {
+      const name = from ?? lazily;
+      if (name.startsWith("@/")) follow(fileAt(join("src", name.slice(2))));
+      else if (name.startsWith(".")) follow(fileAt(join(dirname(file), name)));
+    }
+  };
+  routes.forEach(follow);
+  return [...found].sort();
+}
+
+test("whatever reads today's date behind a country page is known, and what the page prints from it is in the reading", () => {
+  const COUNTRY = "src/app/(reader)/country/[slug]";
+  const files = filesBehind(["src/app/layout.tsx", `${COUNTRY}/layout.tsx`, `${COUNTRY}/page.tsx`, `${COUNTRY}/civica-data/page.tsx`, `${COUNTRY}/constitution/page.tsx`, "src/app/governance-evidence/[country]/page.tsx"]);
+  assert.ok(files.length > 300, `only ${files.length} files found`);
+  const readers = files.filter((file) => /^(?!\s*(?:\*|\/\/)).*(?:new Date\(\)|Date\.now\(\)|CURRENT_DATE)/m.test(readFileSync(file, "utf8")));
+  const PRINTED = [`${COUNTRY}/civica-data/page.tsx`, `${COUNTRY}/page.tsx`, "src/components/factbook/FactbookLeaders.tsx", "src/lib/db/queries-election-outlook.ts", "src/lib/factbook/cabinet-roster.ts"];
+  const IN_THE_BROWSER = ["src/components/cite/CiteAccordion.tsx", "src/components/editorial/Popover.tsx", "src/components/factbook/CivicaAIDrawer.tsx", "src/lib/analytics/consent.ts"];
+  // Writers, and readers for the API and the world map, which live in a file the page takes something else from.
+  const NOT_ON_THE_PAGE = ["src/lib/api/deprecation.ts", "src/lib/db/source-freshness.ts", "src/lib/factbook/reconcile/api.ts", "src/lib/i18n/name-form-store.ts"];
+  assert.deepEqual(readers, [...PRINTED, ...IN_THE_BROWSER, ...NOT_ON_THE_PAGE].sort(), "a new reader of today's date: put what the page prints from it in readingOn, then name it here");
 });

@@ -59,7 +59,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
   appointed: string | null;
   chambers: readonly Chamber[];
   votes: readonly PresidentialVote[];
-  /** A newer vote, in the source's words, whose shares could not be read. */
+  /** A newer vote, in the source's words, that could not be read as shares. */
   unread: { year: number; text: string } | null;
   /** The days of the newest vote. */
   dates: { first: string; runoff: string | null } | null;
@@ -125,7 +125,7 @@ export function electionsSection({ name, appointed, chambers, votes, unread, dat
       ) : null}
       {newest ? draw(newest) : null}
       {unread ? (
-        <FigureSection title={`${unread.year}: the result in the Factbook’s words`} notes={<p>The shares in this entry could not be read without a guess, so it stands as printed.</p>} source={<SourceLine notes={cite("cia")} />}>
+        <FigureSection title={`${unread.year}: the result in the Factbook’s words`} notes={<p>Civica cannot read this entry as shares of the vote without a guess, so it stands as printed.</p>} source={<SourceLine notes={cite("cia")} />}>
           <p>“{unread.text}”</p>
         </FigureSection>
       ) : null}

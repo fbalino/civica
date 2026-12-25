@@ -9,7 +9,7 @@ import { db } from "./index";
 import { getCountryElections, getQualifiedElections, type QualifiedElection } from "./queries-elections";
 import { countryFactbookSections, governmentBodies, jurisdictions } from "./schema";
 
-const EXECUTIVE = ["most recent election date", "expected date of next election", "election/appointment process", "election results", "cabinet"] as const;
+const EXECUTIVE = ["most recent election date", "expected date of next election", "election/appointment process", "election results", "cabinet", "chief of state", "head of government"] as const;
 const CHAMBER = ["legislature name", "chamber name", "number of seats", "term in office", "scope of elections", "most recent election date", "expected date of next election"] as const;
 const HEADINGS = [["Executive branch", EXECUTIVE], ["Legislative branch", CHAMBER], ["Legislative branch - lower chamber", CHAMBER], ["Legislative branch - upper chamber", CHAMBER]] as const;
 

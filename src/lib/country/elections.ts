@@ -4,7 +4,7 @@ import { splitByElectionDate } from "@/lib/elections/date-status";
 import { borrowedTurnouts } from "@/lib/elections/turnout";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { datedWords } from "./dates";
-import { chambersOf, type FactbookChamber } from "./factbook-government";
+import { chambersOf, postOf, type FactbookChamber } from "./factbook-government";
 import { factbookQuotes, factbookVotes, howPresidentIsChosen, monthsIn, partialDate, type FactbookVote, type Office, type QuotedVote } from "./factbook-elections";
 
 type Row = Pick<QualifiedElection, "election" | "audit"> & Partial<Pick<QualifiedElection, "eventSourceUrl">>;
@@ -90,6 +90,8 @@ export interface ElectionContext {
   factbookHeld?: readonly FactbookVote[];
   factbookExpected?: readonly FactbookVote[];
   factbookQuoted?: readonly QuotedVote[];
+  /** The days on which those the Factbook names for the two highest posts took office. */
+  inPostSince?: readonly string[];
   /** How the Factbook says a president is chosen, where it dates no such vote. */
   presidentBy?: string | null;
   /** The day that edition was archived. */
@@ -138,7 +140,7 @@ const inTime = (a: ElectionLine, b: ElectionLine) => a.date.slice(0, 4).localeCo
  * same office. The Factbook's expectation falls once that office has voted
  * again. A body whose members are all appointed has no election.
  */
-export function electionLines(rows: readonly Row[], { place, today, chambers = [], factbookChambers = [], factbookHeld = [], factbookExpected = [], factbookQuoted = [], presidentBy = null, edition = today }: ElectionContext): CountryElections {
+export function electionLines(rows: readonly Row[], { place, today, chambers = [], factbookChambers = [], factbookHeld = [], factbookExpected = [], factbookQuoted = [], presidentBy = null, inPostSince = [], edition = today }: ElectionContext): CountryElections {
   const dated = rows.filter(({ election }) => election.electionDate);
   const borrowed = borrowedTurnouts(rows);
   const line = (row: Row, state: ElectionLine["state"]): ElectionLine => {
@@ -210,8 +212,9 @@ export function electionLines(rows: readonly Row[], { place, today, chambers = [
   const votedIn = (office: Office, year: string) => held.some((past) => mayFill(past, office) && past.date.slice(0, 4) >= year);
   // The source sometimes dates the parliament's vote as the premier's, and leaves the parliament's own line as it was.
   const datedAsExecutive = (year: string) => factbookHeld.some(({ office, counted, date }) => office === "executive" && !counted && date.startsWith(year));
+  // Somebody who took the post since is what came of an executive's vote, whether or not the source counts it: Switzerland names a new president each January.
   const lapsed = expected
-    .filter((each) => isBehind(each, today)).filter(({ date, office }) => date < edition.slice(0, date.length) && isOpen(office!) && !votedIn(office!, date.slice(0, 4)) && (office === "executive" || !datedAsExecutive(date.slice(0, 4))))
+    .filter((each) => isBehind(each, today)).filter(({ date, office }) => date < edition.slice(0, date.length) && isOpen(office!) && !votedIn(office!, date.slice(0, 4)) && (office === "executive" ? !inPostSince.some((since) => since >= date) : !datedAsExecutive(date.slice(0, 4))))
     .map((each): ElectionLine => ({ ...each, id: each.id.replace("expected", "lapsed"), state: "lapsed" }));
   // Words about a vote are answered by one held since, or in the very month they name.
   const answered = ({ office, text }: QuotedVote) => {
@@ -269,6 +272,7 @@ export function electionOutlook({ place, rows, bodies, government, isOwnState, t
     factbookHeld: factbookVotes(government, "most recent election date", isOwnState),
     factbookExpected: factbookVotes(government, "expected date of next election", isOwnState),
     factbookQuoted: factbookQuotes(government, isOwnState),
+    inPostSince: (["chief of state", "head of government"] as const).flatMap((post) => postOf(government, post)?.since ?? []),
     presidentBy: isOwnState ? howPresidentIsChosen(government) : null,
   });
 }
@@ -343,6 +347,9 @@ const quotedInWords = (quoted: readonly QuotedVote[]): string =>
 
 /** What the Factbook leaves open: votes it expected that nobody has written of since, and words of its own that hold no date. Empty where it leaves nothing open. */
 export const unsettledInWords = ({ lapsed, quoted }: Pick<CountryElections, "lapsed" | "quoted">): string => [lapsedInWords(lapsed), quotedInWords(quoted)].filter(Boolean).join(" ");
+
+/** Why a page gives no next election: what the Factbook leaves open, or that nobody dates one after those already due. */
+export const whyNoNext = (unsettled: string, passed: readonly ElectionLine[]): string => unsettled || `no ${passed.length > 0 ? "later" : "source"} date and no estimate from the length of the term`;
 
 /** The date as every page writes it, and "Est. 2031" for Civica's own count. */
 export const whenInWords = (line: ElectionLine): string => (line.state === "estimate" ? `Est. ${line.date}` : datedWords(line));

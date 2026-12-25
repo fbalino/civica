@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chambersOfLegislature, partyIdOf, sizeGaps } from "./chambers";
-import { APPOINTED, electionLines, electionOutlook, monthOnly, nextElections, remarkOn, thenInWords, unsettledInWords, votesInWords, votingDays } from "./elections";
+import { APPOINTED, electionLines, electionOutlook, monthOnly, nextElections, remarkOn, thenInWords, unsettledInWords, votesInWords, votingDays, whyNoNext } from "./elections";
 import { factbookVotes, partialDate, type FactbookVote } from "./factbook-elections";
 import { chambersOf } from "./factbook-government";
 import { firstClause } from "./dates";
@@ -97,10 +97,19 @@ test("an expectation nobody has written of since is told as lapsed, until its of
   const { ahead, passed, lapsed, held } = outlookOf(government);
   assert.deepEqual([ahead, passed, lapsed.map(({ name, date, state }) => [name, date, state]), held.map(({ date }) => date)], [[], [], [["House election", "2025", "lapsed"]], ["2021-04-06"]]);
   assert.equal(unsettledInWords({ lapsed, quoted: [] }), "The CIA World Factbook expected the House election in 2025, and no result is on record.");
+  // The data tab gives the same reason where it has no next election.
+  assert.match(whyNoNext(unsettledInWords({ lapsed, quoted: [] }), []), /^The CIA World Factbook expected the House election in 2025/);
+  assert.match(whyNoNext("", held), /^no later date and no estimate/);
+  assert.match(whyNoNext("", []), /^no source date and no estimate/);
   assert.equal(remarkOn(lapsed[0]), "expected by the CIA World Factbook, no result on record");
   for (const row of [inHouse("House", "2025 House election", "2025-03-11", "historical"), inHouse("House", "2027 House election", "2027-05-02", "source_dated_upcoming")]) assert.deepEqual(outlookOf(government, [row]).lapsed, []);
   // Some entries date the parliament's vote as the premier's and leave the parliament's own line as it was.
   assert.deepEqual(outlookOf({ ...government, "Executive branch": chamberEntry({ "most recent election date": "21 March 2025" }) }).lapsed, []);
+});
+
+test("an executive's vote is answered by whoever took the post since, also where nobody counts it", () => {
+  const lapsed = (holder: string) => outlookOf({ "Executive branch": chamberEntry({ "chief of state": holder, "most recent election date": "11 December 2024", "expected date of next election": "December 2025" }) }).lapsed.length;
+  assert.deepEqual([lapsed("President Ana SAMPLE (since 1 January 2026)"), lapsed("President Ana SAMPLE (since 1 January 2025)")], [0, 1]);
 });
 
 test("words about a vote stand until that vote is held", () => {
