@@ -27,8 +27,8 @@ type FooterLink = { label: string; href: string };
 /**
  * Every part of the atlas, then what the header does not already offer. The
  * header's menus need scripts, so without them, and for a crawler that reads
- * only the first HTML, the first column is the way to those pages. Blog, API docs, Design system,
- * Status page, Licensing, Contact, and GitHub must survive any change here
+ * only the first HTML, the first column is the way to those pages. The Record (`/blog`), API docs,
+ * Design system, Status page, Licensing, Contact, and GitHub must survive any change here
  * (AGENTS.md, "Footer invariants").
  */
 const FOOTER_COLUMNS: { title: string; links: readonly FooterLink[] }[] = [
@@ -57,7 +57,7 @@ const FOOTER_COLUMNS: { title: string; links: readonly FooterLink[] }[] = [
   {
     title: "Use Civica",
     links: [
-      { label: "Blog", href: "/blog" },
+      { label: "The Record", href: "/blog" },
       { label: "API docs", href: "/api-docs" },
       { label: "Design system", href: "/design-system" },
       { label: "Status page", href: "https://statuspage.incident.io/civica-atlas" },

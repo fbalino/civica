@@ -61,7 +61,7 @@ export const AI_USE_DISCLOSURE = Object.freeze({
       id: "editorial_prose",
       label: "Editorial and methodological prose",
       systems: ["OpenAI Codex", "Anthropic Claude/Claude Code"],
-      role: "Draft, rewrite, and audit portions of blog, product, methodology, policy, and operational prose.",
+      role: "Draft, rewrite, and audit portions of The Record and of product, methodology, policy, and operational prose.",
       controls: "Fernando is the named responsible author and approves publication; claims, terminology, numeric templates, source links, and version contracts receive their applicable checks.",
       limitation: "The historical corpus does not have complete sentence-level model attribution. Authorship records responsibility and does not claim every sentence was drafted without tools.",
     },

@@ -78,7 +78,7 @@
         "OpenAI Codex",
         "Anthropic Claude/Claude Code"
       ],
-      "role": "Draft, rewrite, and audit portions of blog, product, methodology, policy, and operational prose.",
+      "role": "Draft, rewrite, and audit portions of The Record and of product, methodology, policy, and operational prose.",
       "controls": "Fernando is the named responsible author and approves publication; claims, terminology, numeric templates, source links, and version contracts receive their applicable checks.",
       "limitation": "The historical corpus does not have complete sentence-level model attribution. Authorship records responsibility and does not claim every sentence was drafted without tools."
     },
@@ -100,5 +100,5 @@
     "Human approval alone converts model output into independently validated evidence."
   ],
   "updateRule": "Update this record when a material production model, provider, role, publication boundary, or retained-record policy changes. Runtime-specific disclosures remain versioned with their pipelines.",
-  "semanticSha256": "bffb6afd0d116cfe54a853a1e1d4ee89ca1c51f028a5addf379e2dc3803cc4d5"
+  "semanticSha256": "5fbde19237bd6b200cdaef9faca2dcdd92a26f7f9474b7521ec4b3080594bae1"
 }
