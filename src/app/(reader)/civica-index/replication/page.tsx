@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { civicaIndex, replicationPackage } from "@/lib/content/site-state";
 import type { ReplicationComponentStatus } from "@/lib/content/site-state";
-import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Note } from "@/components/editorial/Notice";
 import { DataTable } from "@/components/editorial/DataTable";
@@ -59,22 +57,18 @@ const COMPONENT_STATUS_VARIANT: Record<
 
 export default function ReplicationPage() {
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <EditorialPage>
-        <Breadcrumbs items={[{ label: "Civica Index", href: "/civica-index" }, { label: "Replication status" }]} />
-
-        <h1 className="editorial-page-title">Replication status</h1>
-        <p className="editorial-page-subtitle">
-          <Tag
-            tone={PAGE_STATUS_VARIANT[replicationPackage.pageStatus]}
-          >
-            {PAGE_STATUS_LABEL[replicationPackage.pageStatus]}
-          </Tag>{" "}
-          Tracking what the frozen selected-product review packet contains and
-          what still requires independent review.
-        </p>
-
-        <p>
+    <MethodologyLayout
+      header={{
+        title: "Replication status",
+        breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Replication status" }],
+        description: "Tracking what the frozen selected-product review packet contains and what still requires independent review.",
+      }}
+      facts={[
+        <Tag key="status" tone={PAGE_STATUS_VARIANT[replicationPackage.pageStatus]}>{PAGE_STATUS_LABEL[replicationPackage.pageStatus]}</Tag>,
+      ]}
+      items={SECTIONS}
+    >
+      <p className="document-lede">
           The selected-product packet freezes the source-native construct,
           inputs, code, environment, codebook, transformations, uncertainty,
           validation, sensitivity, subgroup results, limitations, citation,
@@ -117,8 +111,8 @@ export default function ReplicationPage() {
         </section>
 
         <section id="cite" className="editorial-section">
-          <h2>Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas Methodology — Civica Index replication status"
             pageTitle="Civica Index replication status"
             url="https://civicaatlas.org/civica-index/replication"
@@ -132,7 +126,6 @@ export default function ReplicationPage() {
             Report a data issue or methodology concern
           </Link>
         </footer>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }

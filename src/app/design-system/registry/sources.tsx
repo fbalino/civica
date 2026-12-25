@@ -2,6 +2,7 @@ import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { Table } from "@/components/editorial/DataTable";
 import { SourceCard } from "@/components/sources/SourceCard";
 import { SourceComparison, SourceComparisonList } from "@/components/sources/SourceComparison";
+import { SourceSteps } from "@/components/sources/SourceSteps";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
 import { CALCULATION_NOTES, createSourceNotes } from "@/lib/provenance/source-notes";
@@ -10,7 +11,7 @@ import { SAMPLES } from "./sample-sources";
 import { OpenCard } from "./sources-demos";
 import type { RegistryGroup } from "./types";
 
-const { differ, family, forecast, same, years, words, review, unused } = SAMPLES;
+const { differ, family, forecast, same, years, words, review, unused, aside } = SAMPLES;
 
 /** Cited in the order the examples read, then listed: the same calls a page makes. */
 const notes = createSourceNotes({
@@ -97,11 +98,18 @@ export const sources: RegistryGroup = {
       ],
     },
     {
+      name: "SourceSteps",
+      file: "src/components/sources/SourceSteps.tsx",
+      purpose: "The resolver's six steps for one fact, in its own order and in plain words.",
+      rule: "SourceComparison and SourceCard fold it under Every step. Alone, only where the steps themselves are the subject, as on the reconciliation page.",
+      examples: [{ state: "All six", wide: true, show: <SourceSteps steps={SAMPLES.differ.panel.comparison.steps} /> }],
+    },
+    {
       name: "SourceComparison",
       covers: ["SourceComparisonList"],
       file: "src/components/sources/SourceComparison.tsx",
       purpose: "How several publishers give one fact, how far apart they are, and why one of them is shown.",
-      rule: "inline beside a value, row in a list of facts, figure for a fact worth a chart. All three read one panel. A gap compares only figures for the same year, measured the same way, and carries the page's letter for Civica's arithmetic. Agreement is described, never scored.",
+      rule: "inline beside a value, row in a list of facts, figure for a fact worth a chart. All three read one panel. A gap compares only figures for the same year, measured the same way, and carries the page's letter for Civica's arithmetic. Agreement is described, never scored. A record that is held and cannot be drawn is listed under the scale with its year, its figure and the reason.",
       examples: [
         {
           state: "inline",
@@ -117,6 +125,7 @@ export const sources: RegistryGroup = {
         },
         { state: "row, in a SourceComparisonList", wide: true, show: <SourceComparisonList panels={[differ, family, same, years].map(({ panel }) => panel)} gapMark={<SourceMark notes={cited.comparison} />} /> },
         { state: "figure", wide: true, show: <SourceComparison size="figure" panel={family.panel} /> },
+        { state: "figure, with a record that is not used", wide: true, show: <SourceComparison size="figure" panel={aside.panel} /> },
         { state: "figure, when the figures cannot share a scale", wide: true, show: <SourceComparison size="figure" panel={forecast.panel} /> },
       ],
     },

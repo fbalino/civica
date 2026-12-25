@@ -42,6 +42,45 @@
     color: var(--ink-3);
   }
 
+  /* Records that are held and cannot be drawn: under the scale, never on it. */
+  .source-off {
+    font-size: var(--text-14);
+    color: var(--ink-2);
+  }
+
+  .source-off > p {
+    margin: 0 0 var(--s-1);
+    font-size: var(--text-13);
+    color: var(--ink-3);
+  }
+
+  .source-off > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .source-off li {
+    display: grid;
+    grid-template-columns: var(--s-3) minmax(0, 1fr) auto;
+    gap: 0 var(--s-2);
+    align-items: baseline;
+    margin: 0;
+    padding-block: var(--s-2);
+    border-top: var(--hair) solid var(--rule-hair);
+  }
+
+  .source-off li > b {
+    font-weight: var(--weight-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .source-off__why {
+    grid-column: 2 / -1;
+    font-size: var(--text-13);
+    color: var(--ink-3);
+  }
+
   .source-rows__note {
     margin: var(--s-2) 0 0;
     font-size: var(--text-13);

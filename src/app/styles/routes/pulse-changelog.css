@@ -1,197 +1,75 @@
+/* The event ledger: one event to a row, its record inside. */
 @layer routes {
-  /* ── Pulse event accordion cards ───────────────────────────────── */
-  .pulse-event-card {
-    padding: 0;
-    overflow: hidden;
+  .pulse-review-rules {
+    margin-bottom: var(--s-8);
   }
 
-  .pulse-event-accordion {
-    border: 0;
-  }
-
-  .pulse-event-accordion > summary {
-    padding: var(--s-4) var(--s-5);
-  }
-
-  .pulse-event-summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--s-3);
-    align-items: start;
-  }
-
-  .pulse-event-summary-main {
-    min-width: 0;
-    display: grid;
-    gap: var(--s-1);
-  }
-
-  .pulse-event-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    align-items: baseline;
-    font-size: var(--text-14);
+  .pulse-review-rules p {
+    max-width: var(--width-text);
+    margin: 0;
     color: var(--ink-2);
+    font-size: var(--text-14);
   }
 
-  .pulse-event-kicker span:first-child {
-    font-size: var(--text-16);
+  .pulse-ledger {
+    margin-bottom: var(--s-6);
+  }
+
+  .pulse-event > summary > .disclosure__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 1.4fr);
+    gap: var(--s-1) var(--s-6);
+    align-items: baseline;
+    font-weight: var(--weight-text);
+  }
+
+  .pulse-event__where,
+  .pulse-event__result {
+    display: grid;
+    justify-items: start;
+    color: var(--ink-2);
+    font-size: var(--text-13);
+    line-height: var(--lead-small);
+  }
+
+  .pulse-event__where > b {
     color: var(--ink-1);
+    font-size: var(--text-16);
+    font-weight: var(--weight-label);
   }
 
-  .pulse-event-kicker span:last-child {
-    font-size: var(--text-12);
+  .pulse-event__result > span {
     color: var(--ink-3);
   }
 
-  .pulse-event-headline {
+  .pulse-event__headline {
     font-size: var(--text-18);
     font-weight: var(--weight-head);
     line-height: var(--lead-snug);
-    color: var(--ink-1);
+    text-align: start;
   }
 
-  .pulse-event-result-pills {
-    justify-content: flex-end;
-  }
-
-  .pulse-event-expanded {
-    padding: 0 var(--s-6) var(--s-4);
-  }
-
-  .pulse-event-actions {
-    display: flex;
-    gap: var(--s-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--s-3);
+  .pulse-event__text {
+    max-width: var(--width-text);
+    color: var(--ink-2);
     font-size: var(--text-14);
   }
 
-  .pulse-event-actions a {
-    color: var(--ink-1);
-    text-decoration: none;
-  }
-
-  .pulse-event-actions a:hover {
-    text-decoration: underline;
-  }
-
-  .pulse-event-ai-summary {
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
-    border-left: 3px solid var(--ink-1);
-    padding: var(--s-3);
+  .pulse-event__text > p {
     margin: 0 0 var(--s-3);
-    font-size: var(--text-16);
-    line-height: var(--lead-text);
-    color: var(--ink-1);
   }
 
-  .pulse-event-meta-label,
-  /* Source-chip span is a label inside a chip — body font, no uppercase. */
-  .pulse-event-source-chip span {
-    font-size: var(--text-12);
-    letter-spacing: 0;
-    color: var(--ink-3);
-  }
-
-  .pulse-event-meta-label {
-    margin-top: var(--s-1);
-  }
-
-  .pulse-event-paragraphs {
-    display: grid;
-    gap: var(--s-2);
-    margin-top: var(--s-1);
-    padding-left: var(--s-3);
-    border-left: var(--stroke) solid var(--rule-hair);
-    font-size: var(--text-14);
-    line-height: var(--lead-text);
-    color: var(--ink-2);
-  }
-
-  .pulse-event-paragraphs p {
-    margin: 0;
-  }
-
-  .pulse-event-sources {
+  .pulse-event__links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-1);
-    margin-bottom: var(--s-3);
-  }
-
-  .pulse-event-source-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-1);
-    padding: var(--s-half) var(--s-2);
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
-    font-size: var(--text-12);
-    line-height: var(--lead-head);
-  }
-
-  .pulse-event-source-chip strong {
-    color: var(--ink-1);
-  }
-
-  .pulse-event-source-chip a {
-    color: var(--ink-1);
-    font-size: var(--text-13);
-    text-decoration: none;
-  }
-
-  .pulse-event-classifier-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--s-2);
-    margin-top: var(--s-2);
-  }
-
-  .pulse-event-classifier-run {
-    background: var(--surface-raised);
-    border: var(--hair) solid var(--rule-hair);
-    padding: var(--s-2) var(--s-3);
-  }
-
-  .pulse-event-classifier-category {
+    gap: var(--s-1) var(--s-6);
+    margin: var(--s-3) 0 0;
     font-size: var(--text-14);
-    font-weight: var(--weight-label);
-    color: var(--ink-1);
-    margin-bottom: var(--s-1);
   }
 
-  .pulse-event-classifier-pills {
-    display: flex;
-    gap: var(--s-half);
-    flex-wrap: wrap;
-    margin-bottom: var(--s-1);
-  }
-
-  .pulse-event-rationale {
-    font-size: var(--text-13);
-    color: var(--ink-2);
-    line-height: var(--lead-text);
-  }
-
-  @media (max-width: 768px) {
-    .pulse-event-summary {
-      grid-template-columns: 1fr;
-    }
-
-    .pulse-event-result-pills {
-      justify-content: flex-start;
+  @media (max-width: 767px) {
+    .pulse-event > summary > .disclosure__summary {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
-
-  /* ── Editorial filter-bar native <select> (used on
-   *    /civica-index/pulse-changelog alongside .editorial-chip filters) ──
-   *
-   * The .editorial-filter-select class had no CSS rule anywhere, so the
-   * country dropdown rendered as an unstyled browser <select>. Matches the
-   * .ci-filter-select page-family treatment so it reads as a sibling of the
-   * tinted filter chips beside it.
-   * ─────────────────────────────────────────────────────────────────── */
 }

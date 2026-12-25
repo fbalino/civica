@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { ScorePosition } from "@/components/editorial/ScorePosition";
-import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
 import { getCIMethodology } from "@/lib/db/queries-index";
 import { humanizeSectionLabel } from "@/lib/data/humanize-label";
 import { civicaIndex, disputeSla, pulse } from "@/lib/content/site-state";
-import { dimensionColorVar } from "@/lib/ci/dimension-colors";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Notice } from "@/components/editorial/Notice";
 import { Table } from "@/components/editorial/DataTable";
-import "@/app/styles/routes/index-methodology.css";
+
+import { StatPair, StatPairs } from "@/components/country/StatPair";
+import { WeightsBar } from "@/components/charts/distribution";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -27,6 +26,9 @@ export const metadata: Metadata = {
     "The source-native Governance Evidence Dashboard is Civica's selected public comparison product. The composite remains versioned research and is not a recommended country ranking.",
   alternates: { canonical: "https://civicaatlas.org/civica-index/methodology" },
 };
+
+/** Sections keep their opening paragraph; the tables and the way to cite stay open. */
+const FOLD = { keep: 1, open: ["normalization", "citation"] } as const;
 
 const SECTIONS = [
   { id: "disposition", num: 0, label: "Current disposition" },
@@ -49,7 +51,6 @@ const SECTIONS = [
 interface DimensionRow {
   label: string;
   weight: number;
-  colorVar: string;
   primary: string;
   secondary: string;
 }
@@ -87,9 +88,12 @@ const DIMENSION_PRESENTATION: Record<
 const DIMENSIONS: DimensionRow[] = civicaIndex.dimensions.map((d) => ({
   label: d.label,
   weight: Math.round(d.weight * 100),
-  colorVar: dimensionColorVar(d.id),
   ...DIMENSION_PRESENTATION[d.id],
 }));
+
+const byWeight = [...DIMENSIONS].sort((a, b) => b.weight - a.weight);
+const heaviest = byWeight[0];
+const lightest = byWeight[byWeight.length - 1];
 
 export default async function MethodologyPage() {
   let methodology: Awaited<ReturnType<typeof getCIMethodology>> | null = null;
@@ -126,17 +130,15 @@ export default async function MethodologyPage() {
   const state = { civicaIndex, disputeSla, pulse };
 
   return (
-    <MethodologyLayout items={sidebarItems}>
-      <SmartBreadcrumbs />
-      <h1 className="editorial-page-title">The Civica Index methodology</h1>
-      <div className="editorial-page-meta">
-        <span>Beta — methodology in active development</span>
-        <span>·</span>
-        <span>{lastRevision}</span>
-        <span>·</span>
-        <span>Independent review pending</span>
-      </div>
-
+    <MethodologyLayout
+      header={{
+        title: "The Civica Index methodology",
+        breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology" }],
+        description: INDEX_DISPOSITION.publicSummary,
+      }}
+      facts={["Beta — methodology in active development", lastRevision, "Independent review pending"]}
+      items={sidebarItems}
+    >
       <Notice tone="warning">
         <strong>Research status.</strong> The confirmatory tournament has no
         winner. The composite fails the original-measurement test, and its
@@ -144,14 +146,9 @@ export default async function MethodologyPage() {
         reader and external-review gates remain pending.
       </Notice>
 
-      <p className="meth-abstract">
-        {INDEX_DISPOSITION.publicSummary}
-      </p>
-
       <section id="disposition" className="editorial-section">
         <h2>
-          <span className="meth-num">Current disposition</span>Source-native
-          comparison is the public product
+          Source-native comparison is the public product
         </h2>
         <p>{INDEX_DISPOSITION.publicProduct.claim}</p>
         <p>
@@ -180,13 +177,14 @@ export default async function MethodologyPage() {
           state={state as unknown as Record<string, unknown>}
           ctx={ctx}
           slice={{ from: "scale", to: "normalization" }}
+          fold={FOLD}
         />
       </section>
 
       {/* Section 2 — Dimensions (TSX: bespoke weights bar + dimensions table) */}
       <section id="dimensions" className="editorial-section">
         <h2>
-          <span className="meth-num">Section 2</span>Dimensions
+          Section 2 · Dimensions
         </h2>
         <p>
           The CI measures{" "}
@@ -197,22 +195,18 @@ export default async function MethodologyPage() {
           {civicaIndex.dimensionCount} governance dimensions:
         </p>
 
-        <div
-          className="meth-weights-bar"
-          role="img"
-          aria-label={`Historical dimension weights (PCA-informed by the limited 2023 cross-section, adopted ${civicaIndex.lastRevision})`}
-        >
-          {DIMENSIONS.map((d) => (
-            <div
-              key={d.label}
-              className="meth-weight-slice"
-              style={{ borderTopColor: d.colorVar, flex: d.weight }}
-            >
-              <strong>{d.weight}%</strong>
-              <small>{d.label}</small>
-            </div>
-          ))}
-        </div>
+        <WeightsBar
+          title={`${heaviest.label} weighs most in the archived formula, ${lightest.label.toLowerCase()} least`}
+          description="Share of each dimension in the archived research-beta formula. The dimension table below states the same weights."
+          source={
+            <>
+              <a href="/civica-index/methodology">Civica Index methodology and source-input record</a>,{" "}
+              {civicaIndex.lastRevision}. <a href="#dimension-weights-table">Read every weight in the dimension table below</a>.
+            </>
+          }
+          notes="Only adopted historical Beta components appear. A candidate or unavailable component is not silently assigned a zero weight."
+          weights={DIMENSIONS.map((d) => ({ id: d.label, label: d.label, weight: d.weight }))}
+        />
 
         <Table id="dimension-weights-table">
           <thead>
@@ -234,25 +228,6 @@ export default async function MethodologyPage() {
             ))}
           </tbody>
           </Table>
-
-        <ResearchVisualizationDisclosure
-          title="Historical Civica Index dimension weights"
-          description="The weight bar is a compact view of the archived research-beta formula. The dimension table immediately above is the complete nonvisual equivalent."
-          sources={[
-            {
-              label: "Civica Index methodology and source-input record",
-              href: "/civica-index/methodology",
-              retrievedAt: civicaIndex.lastRevisionIso,
-              upstreamVintage: civicaIndex.lastRevision,
-            },
-          ]}
-          missingData="Only adopted historical Beta components appear. A candidate or unavailable component is not silently assigned a zero weight."
-          dataAccess={{
-            kind: "on_page",
-            href: "#dimension-weights-table",
-            label: "Read every weight in the dimension table above",
-          }}
-        />
 
         <p>
           <strong>The archived Beta weights are PCA-informed.</strong>{" "}
@@ -276,13 +251,14 @@ export default async function MethodologyPage() {
           state={state as unknown as Record<string, unknown>}
           ctx={ctx}
           slice={{ from: "normalization", to: "missing" }}
+          fold={FOLD}
         />
       </section>
 
       {/* Section 6 — presentation policy. */}
       <section id="presentation" className="editorial-section">
         <h2>
-          <span className="meth-num">Section 6</span>Presentation policy
+          Section 6 · Presentation policy
         </h2>
         <p>
           Civica does not publish country letter grades or qualitative score
@@ -312,6 +288,7 @@ export default async function MethodologyPage() {
           state={state as unknown as Record<string, unknown>}
           ctx={ctx}
           slice={{ from: "missing" }}
+          fold={FOLD}
         />
       </section>
 
@@ -331,28 +308,14 @@ export default async function MethodologyPage() {
       {/* Section 14 — Versioning (TSX: bespoke version strip). */}
       <section id="versioning" className="editorial-section">
         <h2>
-          <span className="meth-num">Section 14</span>Versioning
+          Section 14 · Versioning
         </h2>
-        <div className="meth-version-strip">
-          <div className="meth-version-cell">
-            <div className="meth-version-label">Status</div>
-            <div className="meth-version-value">
-              {civicaIndex.status === "beta" ? "Beta" : "Stable"}
-            </div>
-          </div>
-          <div className="meth-version-cell">
-            <div className="meth-version-label">Last revision</div>
-            <div className="meth-version-value">{lastRevision}</div>
-          </div>
-          <div className="meth-version-cell">
-            <div className="meth-version-label">Independent review</div>
-            <div className="meth-version-value">Pending</div>
-          </div>
-          <div className="meth-version-cell">
-            <div className="meth-version-label">Quarterly update</div>
-            <div className="meth-version-value">Mar / Jun / Sep / Dec</div>
-          </div>
-        </div>
+        <StatPairs>
+          <StatPair label="Status" value={civicaIndex.status === "beta" ? "Beta" : "Stable"} />
+          <StatPair label="Last revision" value={lastRevision} />
+          <StatPair label="Independent review" value="Pending" />
+          <StatPair label="Quarterly update" value="Mar / Jun / Sep / Dec" />
+        </StatPairs>
         <p>
           The methodology is versioned: every change to weights,
           sources, or formulas creates a new methodology snapshot.

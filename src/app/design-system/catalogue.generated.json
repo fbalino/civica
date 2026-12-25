@@ -15,11 +15,19 @@
     },
     {
      "name": "MethodologyLayout",
-     "purpose": "A document with its contents on the left and its text on the right."
+     "purpose": "A document: its title over the page, its contents on the left, its text on the right."
     },
     {
      "name": "ReaderSidebar",
      "purpose": "The contents beside a document."
+    },
+    {
+     "name": "LinkRows",
+     "purpose": "Places to go next, one to a line, with what each one holds."
+    },
+    {
+     "name": "ReadOn",
+     "purpose": "The rest of a section of a long document, folded under its first paragraphs."
     },
     {
      "name": "SectionNav",
@@ -40,10 +48,6 @@
     {
      "name": "FigureSection",
      "purpose": "A finding and its notes beside the figure that shows it."
-    },
-    {
-     "name": "LinkRows",
-     "purpose": "Places to go next, one to a line, with what each one holds."
     },
     {
      "name": "Breadcrumbs",
@@ -87,10 +91,6 @@
     {
      "name": "BrandMark",
      "purpose": "The mark: six tiles, as on the world map."
-    },
-    {
-     "name": "CivicaLogo",
-     "purpose": "The earlier mark, a globe."
     },
     {
      "name": "CookieConsentPanel",
@@ -308,6 +308,10 @@
     {
      "name": "SourceCard",
      "purpose": "A reconciled figure, and the card that says where it comes from and why this one is shown."
+    },
+    {
+     "name": "SourceSteps",
+     "purpose": "The resolver's six steps for one fact, in its own order and in plain words."
     },
     {
      "name": "SourceComparison",
@@ -542,6 +546,10 @@
     {
      "name": "WeightsBar",
      "purpose": "The weights of a method, as parts of one hundred."
+    },
+    {
+     "name": "DividedBar",
+     "purpose": "One count, divided into all of its parts."
     },
     {
      "name": "AreaCompare",
@@ -1195,24 +1203,12 @@
      "name": "sourceNames",
      "type": "string[]",
      "note": "Optional dataset list for the BibTeX note + footer."
-    }
-   ]
-  },
-  "CivicaLogo": {
-   "props": [
-    {
-     "name": "size",
-     "type": "number",
-     "default": "28"
     },
     {
-     "name": "title",
-     "type": "string",
-     "default": "\"Civica\""
-    },
-    {
-     "name": "className",
-     "type": "string"
+     "name": "heading",
+     "type": "boolean",
+     "default": "false",
+     "note": "The last section of a document: the row is that section's heading."
     }
    ]
   },
@@ -1607,6 +1603,34 @@
    ],
    "attributes": true
   },
+  "DividedBar": {
+   "props": [
+    {
+     "name": "measure",
+     "type": "string",
+     "required": true,
+     "note": "What is counted: \"Facts\". Heads the value column."
+    },
+    {
+     "name": "rowName",
+     "type": "string",
+     "required": true,
+     "note": "What the parts are, for the table: \"Sources behind the fact\"."
+    },
+    {
+     "name": "parts",
+     "type": "readonly { id: string; label: string; value: number; color?: string }[]",
+     "required": true,
+     "note": "Every part, in an order that means something. They must add up to `whole`."
+    },
+    {
+     "name": "whole",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "figure": true
+  },
   "EditorialPage": {
    "props": [
     {
@@ -1799,15 +1823,15 @@
      "note": "The full range the method allows."
     },
     {
-     "name": "threshold",
-     "type": "number",
+     "name": "band",
+     "type": "{ within: number; label: string }",
      "required": true,
-     "note": "Values within this distance of zero count as no change. Drawn as a band."
+     "note": "A band around zero, and what the method says about a value inside it."
     },
     {
      "name": "window",
-     "type": "{ from: number; to: number; label: string }",
-     "note": "Days the reading is judged on, shaded and named."
+     "type": "DayWindow & { label: string }",
+     "note": "Days the reading is judged on, shaded and named. The furthest value of a measure is then the furthest inside it, so the drawing never points at a day the method does not judge."
     },
     {
      "name": "format",
@@ -2191,6 +2215,11 @@
      "note": "Render only a slice of the markdown file, between two heading anchors. Both bounds are optional. `from` is inclusive (the heading itself starts the slice); `to` is exclusive (rendering stops at the line before the matching heading). Heading anchors use the `## Heading {#id}` syntax recognised by `remark-civica-anchors`. Use this when a page interleaves markdown body content with TSX-only rich components (cards, charts) and you want the markdown to be the prose source of truth without splitting into multiple files. Per content-templating audit v1.1 amendment 6.D (added during Phase 3.1 about-page migration to preserve the original section ordering on /about — intro → cards → how-it-works → ... → standing-posture → access-and-reuse)."
     },
     {
+     "name": "fold",
+     "type": "FoldOptions",
+     "note": "For a long technical document: keep the first blocks of each section in view and fold the rest under \"Read on\". Nothing leaves the page. See `rehype-folds.ts`."
+    },
+    {
      "name": "warnOnUnresolved",
      "type": "boolean",
      "default": "true",
@@ -2251,6 +2280,16 @@
   "MethodologyLayout": {
    "props": [
     {
+     "name": "header",
+     "type": "PageHeaderProps",
+     "note": "The document's title and first sentence, across the whole page."
+    },
+    {
+     "name": "facts",
+     "type": "readonly ReactNode[]",
+     "note": "What a citation needs: the version, the date, the state. One line above the text."
+    },
+    {
      "name": "items",
      "type": "ReadonlyArray<ReaderSidebarItem>",
      "required": true
@@ -2259,14 +2298,6 @@
      "name": "children",
      "type": "ReactNode",
      "required": true
-    },
-    {
-     "name": "className",
-     "type": "string"
-    },
-    {
-     "name": "contentClassName",
-     "type": "string"
     }
    ]
   },
@@ -2392,8 +2423,14 @@
     },
     {
      "name": "plate",
-     "type": "{ src: string; darkSrc?: string | null; caption: string }",
+     "type": "{ src: string; darkSrc?: string | null; caption?: string; size?: { width: number; height: number } }",
      "note": "Art, only where it shows something the page is about. It needs a caption."
+    },
+    {
+     "name": "largePlate",
+     "type": "boolean",
+     "default": "false",
+     "note": "For an article: its picture takes more of the page than its title, and both start on one line."
     },
     {
      "name": "display",
@@ -2593,6 +2630,23 @@
     {
      "name": "darkCaption",
      "type": "string | null"
+    },
+    {
+     "name": "size",
+     "type": "{ width: number; height: number }",
+     "note": "The picture's own size in pixels, for one that belongs to a text: it is shown whole, in its own shape, and fetched when it comes near. Without it the frame is three by two and the picture fills it."
+    },
+    {
+     "name": "sizes",
+     "type": "string",
+     "default": "\"(max-width: 767px) 100vw, 44rem\"",
+     "note": "With `size`: how wide it is drawn, as in the `sizes` of an image. A small picture without it fetches a file four times too heavy."
+    },
+    {
+     "name": "priority",
+     "type": "boolean",
+     "default": "false",
+     "note": "With `size`: fetch it at once, for the picture a page opens with."
     },
     {
      "name": "kind",
@@ -3001,6 +3055,20 @@
    ],
    "attributes": true
   },
+  "ReadOn": {
+   "props": [
+    {
+     "name": "subject",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
+  },
   "ReaderSidebar": {
    "props": [
     {
@@ -3189,6 +3257,11 @@
      "name": "chamber",
      "type": "Chamber",
      "required": true
+    },
+    {
+     "name": "majority",
+     "type": "string",
+     "note": "Words over the majority line, where \"180 held, 289 needed\" would not say who holds them: the line often stands over another party's seats."
     }
    ],
    "figure": true
@@ -3527,6 +3600,11 @@
      "note": "`inline`: a few words beside a value. `row`: a line in a list that opens to the figure. `figure`: the records on one scale, with the reason."
     },
     {
+     "name": "place",
+     "type": "string",
+     "note": "The country, where one page compares several."
+    },
+    {
      "name": "href",
      "type": "string",
      "note": "`inline`: the full comparison on this page."
@@ -3535,6 +3613,11 @@
      "name": "open",
      "type": "boolean",
      "note": "`row`: open from the start."
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "note": "`row`: its anchor, where one page compares the same fact for several countries."
     },
     {
      "name": "gapMark",
@@ -3649,6 +3732,15 @@
      "type": "boolean",
      "default": "false",
      "note": "On a phone the list waits behind a line of words, and a mark that leads into it opens it. For a page with many sources."
+    }
+   ]
+  },
+  "SourceSteps": {
+   "props": [
+    {
+     "name": "steps",
+     "type": "FactSourcePanel[\"comparison\"][\"steps\"]",
+     "required": true
     }
    ]
   },

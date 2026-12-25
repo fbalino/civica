@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/editorial/Button";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { Tag } from "@/components/editorial/Tag";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { PageHeader } from "@/components/PageHeader";
 import {
   ADVISORY_APPLICATION_LIMITS,
   ADVISORY_APPLICATION_POLICY,
@@ -32,14 +32,11 @@ const EMPTY: AdvisoryApplicationInput = {
 
 function SuccessPanel() {
   return (
-    <div className="contact-card" role="status" aria-live="polite">
-      <div className="contact-success-head">
-        <Tag tone="success">Application received</Tag>
-      </div>
-      <h2 className="contact-success-title">
+    <div role="status" aria-live="polite">
+      <h2>
         Thanks &mdash; your application is in.
       </h2>
-      <p className="contact-success-body">
+      <p>
         This page is your receipt; no confirmation email is sent. Fernando
         Baliño reviews applications and may write when follow-up is useful.
         Submission does not guarantee a reply, appointment, or review assignment.
@@ -112,34 +109,28 @@ export default function ApplyClient() {
   };
 
   return (
-    <EditorialPage
-      breadcrumbs={[
-        { label: "About", href: "/about" },
-        { label: "Advisory board", href: "/about/advisory-board" },
-        { label: "Apply" },
-      ]}
-      title="Apply to the advisory board"
-    >
-      <section className="editorial-section">
-        <p className="editorial-page-subtitle">
-          Civica Atlas accepts private expressions of interest in the five areas
-          named by the charter: governance measurement, political event data,
-          research-data curation, data-heavy accessibility, and source rights.
-          Fernando Baliño reads each application. Submission does not confer
-          membership, a review role, or endorsement.
-        </p>
-        <p>
-          Read the <Link href="/about/advisory-board">board charter</Link> before
-          applying. It explains the advisory-only remit, expected workload,
-          conflicts, compensation, confidentiality, and publication terms.
-        </p>
-      </section>
-
-      <section className="editorial-section">
+    <>
+      <PageHeader
+        title="Apply to the advisory board"
+        breadcrumbs={[
+          { label: "About", href: "/about" },
+          { label: "Advisory board", href: "/about/advisory-board" },
+          { label: "Apply" },
+        ]}
+        description={
+          <>
+            Civica Atlas accepts private expressions of interest in the five areas
+            named by the charter: governance measurement, political event data,
+            research-data curation, data-heavy accessibility, and source rights.
+          </>
+        }
+      />
+      <div className="editorial-page form-page">
+      <section className="form-page__main" aria-label="Application">
         {state === "success" ? (
           <SuccessPanel />
         ) : (
-          <form className="contact-card" onSubmit={submit} noValidate>
+          <form className="form" onSubmit={submit} noValidate>
             {/* Honeypot — visually hidden, off the tab order, hidden from AT.
                 Humans never fill it; bots do, and the API drops those. */}
             <div aria-hidden="true" className="sr-only">
@@ -159,9 +150,8 @@ export default function ApplyClient() {
             {Object.keys(errors).length > 0 ? (
               <Notice tone="danger" live="alert">Review the highlighted fields before submitting.</Notice>
             ) : null}
-            <div className="contact-field contact-row">
-              <div>
-                <TextField
+            <div className="form-pairs">
+              <TextField
                 label="Full name"
                 required
                 error={errors.name}
@@ -170,9 +160,7 @@ export default function ApplyClient() {
                   value={values.name}
                   onChange={handleChange("name")}
               />
-              </div>
-              <div>
-                <TextField
+              <TextField
                 label="Email"
                 required
                 error={errors.email}
@@ -182,12 +170,10 @@ export default function ApplyClient() {
                   value={values.email}
                   onChange={handleChange("email")}
               />
-              </div>
             </div>
 
-            <div className="contact-field contact-row">
-              <div>
-                <TextField
+            <div className="form-pairs">
+              <TextField
                 label="Institution or affiliation"
                 required
                 error={errors.institution}
@@ -197,9 +183,7 @@ export default function ApplyClient() {
                   value={values.institution}
                   onChange={handleChange("institution")}
               />
-              </div>
-              <div>
-                <TextField
+              <TextField
                 label="Role or title"
                 required
                 error={errors.role}
@@ -209,11 +193,9 @@ export default function ApplyClient() {
                   value={values.role}
                   onChange={handleChange("role")}
               />
-              </div>
             </div>
 
-            <div className="contact-field">
-              <TextField
+            <TextField
                 label="Primary area of expertise"
                 required
                 error={errors.expertiseArea}
@@ -222,10 +204,8 @@ export default function ApplyClient() {
                 value={values.expertiseArea}
                 onChange={handleChange("expertiseArea")}
               />
-            </div>
 
-            <div className="contact-field">
-              <TextArea
+            <TextArea
                 label="Relevant experience"
                 required
                 error={errors.experience}
@@ -235,10 +215,8 @@ export default function ApplyClient() {
                 value={values.experience}
                 onChange={handleChange("experience")}
               />
-            </div>
 
-            <div className="contact-field">
-              <TextArea
+            <TextArea
                 label="Relevant links"
                 error={errors.links}
                 placeholder="Publications, Google Scholar, ORCID, LinkedIn — one per line."
@@ -246,10 +224,8 @@ export default function ApplyClient() {
                 value={values.links}
                 onChange={handleChange("links")}
               />
-            </div>
 
-            <div className="contact-field">
-              <TextField
+            <TextField
                 label="CV link"
                 hint="We accept a link rather than a file upload. Paste a CV link, a Google Scholar profile, or your institutional page."
                 error={errors.cvUrl}
@@ -260,24 +236,24 @@ export default function ApplyClient() {
                 value={values.cvUrl}
                 onChange={handleChange("cvUrl")}
               />
-              
-            </div>
 
             {state === "error" && serverError && (
               <Notice tone="danger" live="alert">{serverError}</Notice>
             )}
 
-            <div className="contact-privacy-box">
-              <h2 className="contact-privacy-title">Application privacy</h2>
+            <div className="editorial-section">
+              <h2>Application privacy</h2>
               <p>{ADVISORY_APPLICATION_POLICY.purpose}</p>
-              <ul>
-                <li><strong>Fields:</strong> {ADVISORY_APPLICATION_POLICY.collectedFields.join(", ")}.</li>
-                <li><strong>Access:</strong> {ADVISORY_APPLICATION_POLICY.access}</li>
-                <li><strong>Retention:</strong> {ADVISORY_APPLICATION_POLICY.retention}</li>
-                <li><strong>Deletion:</strong> {ADVISORY_APPLICATION_POLICY.deletion}</li>
-                <li><strong>Security:</strong> {ADVISORY_APPLICATION_POLICY.security}</li>
-                <li><strong>Response:</strong> {ADVISORY_APPLICATION_POLICY.response}</li>
-              </ul>
+              <DefinitionRows
+              rows={[
+                { term: "Fields", value: `${ADVISORY_APPLICATION_POLICY.collectedFields.join(", ")}.` },
+                { term: "Access", value: ADVISORY_APPLICATION_POLICY.access },
+                { term: "Retention", value: ADVISORY_APPLICATION_POLICY.retention },
+                { term: "Deletion", value: ADVISORY_APPLICATION_POLICY.deletion },
+                { term: "Security", value: ADVISORY_APPLICATION_POLICY.security },
+                { term: "Response", value: ADVISORY_APPLICATION_POLICY.response },
+              ]}
+            />
               <p>
                 Full details are in the <Link href="/privacy#applications">privacy notice</Link>. Policy version {ADVISORY_APPLICATION_POLICY.schemaVersion}, effective {ADVISORY_APPLICATION_POLICY.effectiveOn}.
               </p>
@@ -293,18 +269,29 @@ export default function ApplyClient() {
                 />
             </div>
 
-            <div className="contact-form-foot">
-              <Button
+            <Button
                 type="submit"
                 variant="primary"
                 busy={state === "submitting"}
               >
                 {state === "submitting" ? "Sending…" : "Submit application"}
               </Button>
-            </div>
           </form>
         )}
       </section>
-    </EditorialPage>
+      <aside className="form-page__aside" aria-label="Before you apply">
+        <h2>Before you apply</h2>
+        <p>
+          Read the <Link href="/about/advisory-board">board charter</Link>. It explains the advisory-only remit,
+          expected workload, conflicts, compensation, confidentiality, and publication terms.
+        </p>
+        <h2>What happens next</h2>
+        <p>
+          Fernando Baliño reads each application. Submission does not confer
+          membership, a review role, or endorsement.
+        </p>
+      </aside>
+      </div>
+    </>
   );
 }

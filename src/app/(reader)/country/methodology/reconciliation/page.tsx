@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { SectionHeader } from "@/components/editorial/SectionHeader";
+import { DataTable } from "@/components/editorial/DataTable";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { LinkRows } from "@/components/editorial/LinkRows";
+import { ReadOn } from "@/components/content/ReadOn";
+import { SourceSteps } from "@/components/sources/SourceSteps";
+import { LiveComparison } from "./LiveComparison";
+import { loadMethodExamples, type LoadedMethodExample } from "@/lib/factbook/reconcile/method-examples";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
 import { getFactKey } from "@/lib/factbook/reconcile/fact-keys";
@@ -14,11 +19,9 @@ import {
   disputeSla,
 } from "@/lib/content/site-state";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
-import { formatPublicNumber } from "@/lib/i18n/presentation";
-import { Button } from "@/components/editorial/Button";
-import { Tag } from "@/components/editorial/Tag";
+import { formatPublicDate, formatPublicNumber } from "@/lib/i18n/presentation";
 import { Notice } from "@/components/editorial/Notice";
-import "@/app/styles/routes/disputes.css";
+import "@/app/styles/routes/reconciliation.css";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -103,6 +106,7 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   { id: "what-this-is", label: "What this is" },
+  { id: "live-examples", label: "The rules at work" },
   { id: "scope", label: "Scope" },
   { id: "sources", label: "Sources" },
   { id: "resolver", label: "The resolver" },
@@ -120,13 +124,42 @@ const SECTIONS = [
   { id: "citing", label: "Citing this methodology" },
 ];
 
+const GROUPS = [
+  {
+    name: "Group A — Slow-changing identity facts",
+    about: "These facts barely move from year to year. Wording matters and readers cite them by name.",
+    examples:
+      "Capital, official short and long names, ISO 2/3 codes, currency code, official languages, total area in square kilometres, time zones, internet TLD, calling code.",
+    rule: "CIA wording wins. Wikidata can override only when CIA is empty and the Wikidata claim has a Tier-1 or Tier-2 reference. Any silent override of a non-empty CIA value is a bug — the dispute path is the only way through.",
+  },
+  {
+    name: "Group B — Fast-changing quantitative facts",
+    about: "These are the figures most likely to be stale on the frozen CIA file. Freshness is the priority.",
+    examples:
+      "Population, GDP nominal and PPP, GDP per capita, GDP growth, inflation, public debt as % of GDP, unemployment, life expectancy, electricity generation by source, internet users, CO2 emissions.",
+    rule: "The fresher allow-listed source wins, subject to a material-error guard and a reference-quality floor. CIA is preserved as an alternate even when superseded.",
+  },
+  {
+    name: "Group C — Categorical and structural facts",
+    about: "These age slowly and Wikidata’s reference graph is thinnest here.",
+    examples:
+      "Government type (raw CIA string), chief of state title, electoral system, suffrage age, legal system family, religion breakdown, ethnic group breakdown, climate type, terrain summary, natural resources, land use breakdown.",
+    rule: "CIA wins, full stop. The exception is census-derived breakdowns (religion, ethnicity) where a recent national census from an allow-listed national statistical office crosses a defined threshold; that triggers a dispute, never a silent swap.",
+  },
+] as const;
+
 export default async function ReconciliationMethodologyPage() {
   // Soft-fail: page should still render if the DB is unreachable, with
   // generic prose in place of live counts. Mirrors the canonical pattern
   // at src/app/(reader)/methodology/approach/page.tsx.
   let stats: SiteStats | null = null;
+  let examples: LoadedMethodExample[] = [];
+  let heldOn = "";
   try {
-    stats = await getSiteStats();
+    const [siteStats, live] = await Promise.all([getSiteStats(), loadMethodExamples()]);
+    stats = siteStats;
+    examples = live.examples;
+    heldOn = formatPublicDate(live.readAt.toISOString(), "long");
   } catch (error) {
     // With a configured database a failed read aborts the cached render so
     // the last good page stays served (PLT-033).
@@ -157,49 +190,40 @@ export default async function ReconciliationMethodologyPage() {
         .join(", ")
     : null;
 
+  // The fact with the most publishers opens the page; the others follow as rows.
+  const lead = examples.find(({ frozen }) => frozen === "example-usa-life-expectancy") ?? examples[0];
+  const others = examples.filter((example) => example !== lead);
+
   return (
-    <MethodologyLayout items={SECTIONS}>
-      <SmartBreadcrumbs />
-
-      <h1 className="editorial-page-title">
-        Factbook Reconciliation
-        <Tag>{reconciliation.version}</Tag>
-      </h1>
-      <p className="editorial-page-subtitle">
-        How Civica picks one canonical value per country fact when
-        multiple sources disagree, and how readers can audit the
-        choice. Methodology {reconciliation.version} — perpetual-beta
-        posture; the rules continue to refine, but vintaged data is
-        stable.
-      </p>
-      <div className="editorial-meta">
-        <span>Methodology {reconciliation.version}</span>
-        <span>First v1 vintage {reconciliation.firstVintage}</span>
-        <span>Updated {reconciliation.lastUpdated}</span>
-      </div>
-
-      <Notice tone="warning">
-        <strong>Methodology in perpetual beta.</strong> Civica is a
-        research lab. Methodology decisions ship as version bumps
-        (<code>{reconciliation.version}</code> → next-revision → ...)
-        rather than as a graduation event. Each quarterly vintage
-        embeds the methodology version that produced it, so a
-        citation pinned to{" "}
-        <code>
-          Civica Atlas Reconciled {reconciliation.firstVintageVersion} — vintage{" "}
-          {reconciliation.firstVintage}
-        </code>{" "}
-        is stable: the underlying rules are tied to the label. See
-        the{" "}
-        <Link href="#version-policy">version-policy section</Link>{" "}
-        below for the full posture.
-      </Notice>
-
+    <MethodologyLayout
+      header={{
+        title: "Factbook Reconciliation",
+        breadcrumbs: [{ label: "Methodology", href: "/methodology" }, { label: "Reconciliation" }],
+        description: (
+          <>
+            How Civica picks one canonical value per country fact when multiple sources disagree, and how readers can
+            audit the choice.
+          </>
+        ),
+      }}
+      facts={[
+        <>Methodology {reconciliation.version}, in <a href="#version-policy">perpetual beta</a></>,
+        <>First v1 vintage {reconciliation.firstVintage}</>,
+        <>Updated {reconciliation.lastUpdated}</>,
+      ]}
+      items={examples.length > 0 ? SECTIONS : SECTIONS.filter(({ id }) => id !== "live-examples")}
+    >
       <section className="editorial-section" id="what-this-is">
-        <SectionHeader
-          title="What this is"
-          dek="A rule-based system for picking one canonical value per country fact when multiple sources disagree."
-        />
+        <h2>What this is</h2>
+        <p className="document-lede">
+          A rule-based system for picking one canonical value per country fact when multiple sources disagree.
+        </p>
+        {lead ? (
+          <div className="reconciliation-lead">
+            <h3>{lead.place}. Records held on {heldOn}</h3>
+            <LiveComparison panel={lead.panel} place={lead.place} size="figure" />
+          </div>
+        ) : null}
         <p>
           Civica&apos;s factbook draws on multiple sources for the same
           underlying fact. The CIA World Factbook is comprehensive but
@@ -236,6 +260,33 @@ export default async function ReconciliationMethodologyPage() {
         </p>
       </section>
 
+      {others.length > 0 ? (
+        <section className="editorial-section" id="live-examples">
+          <h2>The rules at work</h2>
+          <p>
+            The same comparison for {others.length} more facts, each of them hard in its own way. The resolver chose
+            every figure below from the records held on {heldOn}, and the sentence beside each comparison is its
+            reason. The worked examples further down are different: they are frozen at{" "}
+            {reconciliation.firstVintage}, so their figures can differ from these.
+          </p>
+          <div className="reconciliation-examples">
+            {others.map(({ place, factKey, shows, frozen, panel }) => (
+              <section key={`${place}-${factKey}`} aria-label={`${place}: ${shows}`}>
+                <header>
+                  <h3>
+                    {place}. {shows}
+                  </h3>
+                  <a href={`#${frozen}`}>
+                    Frozen example<span className="sr-only"> for {place}: {shows}</span>
+                  </a>
+                </header>
+                <LiveComparison panel={panel} place={place} size="row" id={`live-${frozen}`} />
+              </section>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="editorial-section" id="scope">
         <h2>Scope</h2>
         <p>
@@ -244,71 +295,20 @@ export default async function ReconciliationMethodologyPage() {
           how the resolver weights freshness against authority.
         </p>
 
-        <h3>Group A — Slow-changing identity facts</h3>
-        <p>
-          These facts barely move from year to year. Wording matters
-          and readers cite them by name.
-        </p>
-        <ul>
-          <li>
-            Examples: capital, official short and long names, ISO 2/3
-            codes, currency code, official languages, total area in
-            square kilometres, time zones, internet TLD, calling
-            code.
-          </li>
-          <li>
-            <strong>Default:</strong> CIA wording wins. Wikidata can
-            override only when CIA is empty and the Wikidata claim
-            has a Tier-1 or Tier-2 reference. Any silent override of
-            a non-empty CIA value is a bug — the dispute path is the
-            only way through.
-          </li>
-        </ul>
+        <DataTable
+          caption="The three groups of facts"
+          captionHidden
+          narrow="stack"
+          rows={GROUPS}
+          rowKey={({ name }) => name}
+          columns={[
+            { id: "group", label: "Group", cell: ({ name, about }) => (<>{name}<span className="data-table__meta">{about}</span></>) },
+            { id: "examples", label: "Examples", cell: ({ examples: facts }) => facts },
+            { id: "default", label: "Default", cell: ({ rule }) => rule },
+          ]}
+        />
 
-        <h3>Group B — Fast-changing quantitative facts</h3>
-        <p>
-          These are the figures most likely to be stale on the frozen
-          CIA file. Freshness is the priority.
-        </p>
-        <ul>
-          <li>
-            Examples: population, GDP nominal and PPP, GDP per capita,
-            GDP growth, inflation, public debt as % of GDP,
-            unemployment, life expectancy, electricity generation by
-            source, internet users, CO2 emissions.
-          </li>
-          <li>
-            <strong>Default:</strong> the fresher allow-listed source
-            wins, subject to a material-error guard and a
-            reference-quality floor. CIA is preserved as an alternate
-            even when superseded.
-          </li>
-        </ul>
-
-        <h3>Group C — Categorical and structural facts</h3>
-        <p>
-          These age slowly and Wikidata&apos;s reference graph is
-          thinnest here.
-        </p>
-        <ul>
-          <li>
-            Examples: government type (raw CIA string), chief of
-            state title, electoral system, suffrage age, legal system
-            family, religion breakdown, ethnic group breakdown,
-            climate type, terrain summary, natural resources, land
-            use breakdown.
-          </li>
-          <li>
-            <strong>Default:</strong> CIA wins, full stop. The
-            exception is census-derived breakdowns (religion,
-            ethnicity) where a recent national census from an
-            allow-listed national statistical office crosses a
-            defined threshold; that triggers a dispute, never a
-            silent swap.
-          </li>
-        </ul>
-
-        <h3>Out of scope</h3>
+        <Disclosure summary={<h3>Out of scope</h3>}>
         <p>
           The reconciliation layer does not govern judgment claims —
           regime classification, human-rights status, contested
@@ -325,8 +325,9 @@ export default async function ReconciliationMethodologyPage() {
           party seat counts are also out of scope — they have
           purpose-built sync paths that predate this layer.
         </p>
+        </Disclosure>
 
-        <h3>Country coverage policy</h3>
+        <Disclosure summary={<h3>Country coverage policy</h3>}>
         <p>
           Civica&rsquo;s coverage policy follows the UN member-state
           and observer-state set, including the Holy See and
@@ -355,6 +356,8 @@ export default async function ReconciliationMethodologyPage() {
           Factbook treatment because Tier-1 publishers do not write
           separate rows for them.
         </p>
+        </Disclosure>
+
       </section>
 
       <section className="editorial-section" id="sources">
@@ -372,10 +375,10 @@ export default async function ReconciliationMethodologyPage() {
           resolver import from it.
         </p>
 
-        <h3>
+        <Disclosure summary={<h3>
           Tier 1 — Multilateral statistical agencies ({tier1Shipped.length}{" "}
           active)
-        </h3>
+        </h3>}>
         <ul>
           <li>
             <Link href="https://data.worldbank.org">World Bank Open Data</Link>{" "}
@@ -438,11 +441,12 @@ export default async function ReconciliationMethodologyPage() {
           the v1 commitment is the {tier1Shipped.length} active
           publishers above.
         </p>
+        </Disclosure>
 
-        <h3>
+        <Disclosure summary={<h3>
           Tier 2 — National statistical offices ({nsoActive.length} of{" "}
           {nsoWave1.length} active)
-        </h3>
+        </h3>}>
         <p>
           The methodology page enumerated {nsoWave1.length} NSOs by name
           during early design. {nsoActive.length} are live in v1 and{" "}
@@ -506,16 +510,18 @@ export default async function ReconciliationMethodologyPage() {
             ships when the license posture is renegotiated.
           </li>
         </ul>
+        </Disclosure>
 
-        <h3>Tier 3 — CIA World Factbook</h3>
+        <Disclosure summary={<h3>Tier 3 — CIA World Factbook</h3>}>
         <p>
           The CIA file is public-domain and remains the default for
           identity facts (Group A) and categorical facts (Group C),
           regardless of what Wikidata claims. It is treated as
           frozen-as-of January 2026.
         </p>
+        </Disclosure>
 
-        <h3>Tier 4 — Wikidata as a structured pipe</h3>
+        <Disclosure summary={<h3>Tier 4 — Wikidata as a structured pipe</h3>}>
         <p>
           A Wikidata claim is never &ldquo;self-citing&rdquo; for our
           purposes. What we trust is the Tier-1 or Tier-2 source the
@@ -523,8 +529,9 @@ export default async function ReconciliationMethodologyPage() {
           Wikidata claim with no allow-listed reference is rejected
           at sync time and never enters the canonical store.
         </p>
+        </Disclosure>
 
-        <h3>Explicitly rejected references</h3>
+        <Disclosure summary={<h3>Explicitly rejected references</h3>}>
         <p>
           Wikidata claims whose only references are
           imported-from-Wikipedia (<code>P143</code>), Wikipedia
@@ -536,6 +543,8 @@ export default async function ReconciliationMethodologyPage() {
           multiple references is accepted if at least one reference
           is on the allowlist; a majority is not required.
         </p>
+        </Disclosure>
+
       </section>
 
       <section className="editorial-section" id="resolver">
@@ -587,6 +596,12 @@ export default async function ReconciliationMethodologyPage() {
           so <code>fresher_winner</code> is no longer the only explanation a
           reader receives.
         </p>
+        {lead ? (
+          <div className="reconciliation-steps">
+            <h3>The six steps, for the {lead.place} figure above</h3>
+            <SourceSteps steps={lead.panel.comparison.steps} />
+          </div>
+        ) : null}
         <p>
           <strong>
             Frozen worked examples — methodology {reconciliation.firstVintageVersion},
@@ -600,10 +615,10 @@ export default async function ReconciliationMethodologyPage() {
           before this page shipped.
         </p>
 
-        <h3 id="example-argentina-inflation">
+        <Disclosure summary={<h3 id="example-argentina-inflation">
           Worked example 1 — Argentina inflation, a hyperinflation-scale
           swing
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> Group B fresher-source-wins under an
           elevated material-error threshold reserved for high-volatility
@@ -651,11 +666,12 @@ export default async function ReconciliationMethodologyPage() {
           and moves the CIA&rsquo;s outdated reading to the alternates
           panel.
         </p>
+        </Disclosure>
 
-        <h3 id="example-usa-life-expectancy">
+        <Disclosure summary={<h3 id="example-usa-life-expectancy">
           Worked example 2 — United States life expectancy, editorial
           canonical vs freshest
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> Editorial-canonical assertion
           preserved alongside freshness-driven canonical pick. Two
@@ -700,11 +716,12 @@ export default async function ReconciliationMethodologyPage() {
           expansion of this pattern lives in the &ldquo;Editorial
           canonical vs displayed value&rdquo; section below.
         </p>
+        </Disclosure>
 
-        <h3 id="example-growth-methodology">
+        <Disclosure summary={<h3 id="example-growth-methodology">
           Worked example 3 — GDP growth, mixed measurement
           methodologies
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> Growth-methodology comparability
           rule, fact-key-scoped to <code>gdp_real_growth_rate</code>.
@@ -755,10 +772,11 @@ export default async function ReconciliationMethodologyPage() {
           alternates panel. The reader is never handed a number measured
           on an undisclosed basis.
         </p>
+        </Disclosure>
 
-        <h3 id="example-uk-inflation">
+        <Disclosure summary={<h3 id="example-uk-inflation">
           Worked example 4 — United Kingdom inflation, NSO override
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> A national statistical office wins on a
           fresher measurement and also wins an equal-vintage tie for its own
@@ -788,10 +806,11 @@ export default async function ReconciliationMethodologyPage() {
           deferred to v1.1 with a future <code>inflation_rate_cpi</code>{" "}
           fact-key extension; for v1, only CPIH ships.
         </p>
+        </Disclosure>
 
-        <h3 id="example-sa-unemployment">
+        <Disclosure summary={<h3 id="example-sa-unemployment">
           Worked example 5 — South Africa unemployment, PDF-extraction NSO
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> Novel ingest pattern — PDF
           extraction via the Anthropic SDK&rsquo;s native PDF support.
@@ -831,10 +850,11 @@ export default async function ReconciliationMethodologyPage() {
           NSO whose primary release surface is PDF rather than a
           machine-readable API.
         </p>
+        </Disclosure>
 
-        <h3 id="example-imf-projection">
+        <Disclosure summary={<h3 id="example-imf-projection">
           Worked example 6 — IMF projection vs measurement
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> The <code>value_type</code>{" "}
           partition. IMF WEO ships forward projections through the
@@ -888,11 +908,12 @@ export default async function ReconciliationMethodologyPage() {
           projection flag. The underlying methodology is documented further
           in the &ldquo;Measurement vs projection&rdquo; section below.
         </p>
+        </Disclosure>
 
-        <h3 id="example-brazil-population">
+        <Disclosure summary={<h3 id="example-brazil-population">
           Worked example 7 — Brazil population, six publishers, IBGE
           override
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> NSO override layered over
           multi-publisher disagreement that is methodologically real,
@@ -928,11 +949,12 @@ export default async function ReconciliationMethodologyPage() {
           The alternates panel shows all six rows labelled by
           methodology, vintage, and source role.
         </p>
+        </Disclosure>
 
-        <h3 id="example-marshall-islands">
+        <Disclosure summary={<h3 id="example-marshall-islands">
           Worked example 8 — Marshall Islands population, dispute
           resolved (only the losing row demoted)
-        </h3>
+        </h3>}>
         <p>
           <strong>Pattern.</strong> The disputes system, correctly
           resolved. A material-error gap — about 118% between the
@@ -984,6 +1006,8 @@ export default async function ReconciliationMethodologyPage() {
           source set — including the CIA reading, demoted rather than
           deleted — so the full provenance trail stays inspectable.
         </p>
+        </Disclosure>
+
       </section>
 
       <section className="editorial-section" id="value-types">
@@ -1034,6 +1058,7 @@ export default async function ReconciliationMethodologyPage() {
           is a republication and projection year, not the year the
           measurement was taken.
         </p>
+        <ReadOn subject="CIA vintage stamps">
         <p>
           Left unadjusted, that stamp reads as fresher than a primary
           publisher&rsquo;s actual measurement carrying a one-year-older
@@ -1077,6 +1102,7 @@ export default async function ReconciliationMethodologyPage() {
           nowcasts from. Worked Example 7 above (Brazil population) shows
           the freshness-driven pick with an NSO in play.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="multi-canonical">
@@ -1094,6 +1120,7 @@ export default async function ReconciliationMethodologyPage() {
           rather than forcing one publisher to alternate for the
           same fact-key.
         </p>
+        <ReadOn subject="Multi-canonical with scope predicate">
         <p>
           The pattern matters because the alternates panel will
           sometimes show two or three rows tagged <em>canonical</em>,
@@ -1114,6 +1141,7 @@ export default async function ReconciliationMethodologyPage() {
           same pattern to country-singleton scopes. Worked Example 4
           (UK inflation) above is the canonical illustration.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="two-fact-keys">
@@ -1124,6 +1152,7 @@ export default async function ReconciliationMethodologyPage() {
           this happens, Civica declares two distinct fact-keys rather
           than forcing one to alternate.
         </p>
+        <ReadOn subject="Two-fact-key splits">
         <p>
           The first established case is trade aggregates. The World
           Trade Organization publishes{" "}
@@ -1157,6 +1186,7 @@ export default async function ReconciliationMethodologyPage() {
           measure genuinely different things, surface both with
           honest labels.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="vintaging">
@@ -1182,6 +1212,7 @@ export default async function ReconciliationMethodologyPage() {
           T+15 day buffer gives publishers with quarter-end releases
           time to finish their normal cadence before the cut.
         </p>
+        <ReadOn subject="Vintaging">
         <p>The vintage label format is:</p>
         <p>
           <code>
@@ -1221,6 +1252,7 @@ export default async function ReconciliationMethodologyPage() {
           quarters where nothing materially changed so readers do not
           need to scroll past silent vintages.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="source-dot">
@@ -1301,6 +1333,7 @@ export default async function ReconciliationMethodologyPage() {
             canonical alongside, clearly labelled.
           </li>
         </ul>
+        <ReadOn subject="Editorial canonical vs displayed value">
         <p>
           When the editorial canonical happens to also be the freshest
           source, both questions resolve to the same row and there is
@@ -1343,6 +1376,7 @@ export default async function ReconciliationMethodologyPage() {
           label on the alternates panel is seeing the system working
           as designed.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="canonical-flips">
@@ -1352,6 +1386,7 @@ export default async function ReconciliationMethodologyPage() {
           worth surfacing here so a reader who notices the unusual
           pattern in the alternates panel can understand why.
         </p>
+        <ReadOn subject="Canonical-flip handoffs and shared canonical publishers">
         <p>
           <strong>Canonical-flip handoffs.</strong> When Civica adds
           a new sync orchestrator that ingests data directly from an
@@ -1411,30 +1446,11 @@ export default async function ReconciliationMethodologyPage() {
           jointly methodologically responsible for the measurement
           itself.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="disputes">
         <h2>Disputes</h2>
-
-        <div className="disputes-callout">
-          <div className="disputes-callout-text">
-            <p className="disputes-callout-title">
-              Browse the public disputes log
-            </p>
-            <p className="disputes-callout-desc">
-              Every open, resolved, and auto-resolved conflict the
-              resolver flagged — with source attribution, outcomes, and
-              the reviewer&rsquo;s methodology rationale where one was
-              recorded. Filter by status, kind, fact-key, and more.
-            </p>
-          </div>
-          <Button
-            href="/country/methodology/reconciliation/disputes"
-            arrow
-          >
-            Open the disputes log
-          </Button>
-        </div>
 
         <p>
           A dispute row is opened automatically when a numeric
@@ -1445,6 +1461,16 @@ export default async function ReconciliationMethodologyPage() {
           non-deprecated to deprecated rank for an existing canonical
           value.
         </p>
+        <LinkRows
+          rows={[
+            {
+              href: "/country/methodology/reconciliation/disputes",
+              title: "Browse the public disputes log",
+              text: "Every open, resolved, and auto-resolved conflict the resolver flagged — with source attribution, outcomes, and the reviewer’s methodology rationale where one was recorded. Filter by status, kind, fact-key, and more.",
+            },
+          ]}
+        />
+        <ReadOn subject="Disputes">
         <p>
           The full dispute log is published as a public read-only
           surface at{" "}
@@ -1489,6 +1515,7 @@ export default async function ReconciliationMethodologyPage() {
           <em>never</em> auto-resolved — identity and categorical
           conflicts always require human eyes.
         </p>
+        </ReadOn>
         <p>
           Resolution targets — these are targets, not gates; the fact
           continues to render the prior canonical value while the
@@ -1525,6 +1552,7 @@ export default async function ReconciliationMethodologyPage() {
           party can reproduce a complete-candidate vintage from its exported
           offline package without contacting a publisher or Civica&rsquo;s database.
         </p>
+        <ReadOn subject="Replication">
         <p>The deterministic inputs are:</p>
         <ul>
           <li>
@@ -1576,10 +1604,24 @@ export default async function ReconciliationMethodologyPage() {
           historical alternates cannot be reconstructed honestly and are not
           presented as replayable.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="version-policy">
         <h2>Version policy and the perpetual-beta posture</h2>
+      <Notice tone="warning">
+        <strong>Methodology in perpetual beta.</strong> Civica is a
+        research lab. Methodology decisions ship as version bumps
+        (<code>{reconciliation.version}</code> → next-revision → ...)
+        rather than as a graduation event. Each quarterly vintage
+        embeds the methodology version that produced it, so a
+        citation pinned to{" "}
+        <code>
+          Civica Atlas Reconciled {reconciliation.firstVintageVersion} — vintage{" "}
+          {reconciliation.firstVintage}
+        </code>{" "}
+        is stable: the underlying rules are tied to the label.
+      </Notice>
         <p>
           Civica maintains versioned working records for load-bearing
           methodology calls, including peer grouping, the
@@ -1598,6 +1640,7 @@ export default async function ReconciliationMethodologyPage() {
           reviewers contribute feedback. There is no calendar gate at
           which the methodology stops being beta.
         </p>
+        <ReadOn subject="Version policy and the perpetual-beta posture">
         <p>
           What this does <em>not</em> mean: vintaged data is not
           unstable. The vintage label embeds the methodology version,
@@ -1631,6 +1674,7 @@ export default async function ReconciliationMethodologyPage() {
           the published methodology pages and summarises the
           unpublished corpus.
         </p>
+        </ReadOn>
       </section>
 
       <section className="editorial-section" id="citing">

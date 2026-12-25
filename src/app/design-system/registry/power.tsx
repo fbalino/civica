@@ -207,7 +207,7 @@ export const power: RegistryGroup = {
       covers: ["SeatBarCell"],
       file: "src/components/charts/power/SeatBar.tsx",
       purpose: "A chamber as one bar.",
-      rule: "For lists of chambers or elections, where a SeatChart is too tall. The full width is every seat. SeatBarCell is the same bar for one row of a long list: no title, no majority line, every party named beneath.",
+      rule: "For lists of chambers or elections, where a SeatChart is too tall. The full width is every seat. Pass majority to say who holds the seats when the line stands over another party's block. SeatBarCell is the same bar for one row of a long list: no title, no majority line, every party named beneath.",
       examples: [
         {
           state: "One chamber",
@@ -218,6 +218,19 @@ export const power: RegistryGroup = {
               description="The full width is every seat."
               source={uruguaySource}
               chamber={house}
+            />
+          ),
+        },
+        {
+          state: "The holder named, where the line stands over another party",
+          wide: true,
+          show: (
+            <SeatBar
+              title="Three parties hold 94 of the 99 House seats"
+              description="The full width is every seat."
+              source={uruguaySource}
+              chamber={house}
+              majority="Broad Front holds 48, 50 needed"
             />
           ),
         },

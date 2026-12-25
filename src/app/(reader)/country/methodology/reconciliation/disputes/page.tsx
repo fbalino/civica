@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { PageHeader } from "@/components/PageHeader";
+import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { FACTBOOK_RECONCILIATION_META } from "@/lib/factbook/reconcile/api";
+import { FACTBOOK_RECONCILIATION_META, getCanonicalFactsForJurisdictions } from "@/lib/factbook/reconcile/api";
 import {
   getPublicDisputeFeed,
   getPublicDisputeFilterDistributions,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/db/queries-data-disputes";
 import { reconciliation } from "@/lib/content/site-state";
 import { DisputesFilterClient } from "./DisputesFilterClient";
+import { logWords, pairWords, type CanonicalFacts } from "./words";
 import {
   DISPUTES_PAGE_SIZE,
   parsePublicDisputesPageQuery,
@@ -20,8 +22,7 @@ import {
   requireBoundedPublicDisputePage,
 } from "./query";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
-import { Tag } from "@/components/editorial/Tag";
-import { Notice } from "@/components/editorial/Notice";
+import { Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/disputes.css";
 
 export const revalidate = 0;
@@ -46,6 +47,7 @@ export default async function PublicDisputesPage({
   let totalMatching = 0;
   let totalGroups = 0;
   let totalAll = 0;
+  let facts: CanonicalFacts = {};
   let feedLoaded = false;
   let distributions: DisputeFilterDistributions = {
     sourcePairs: [],
@@ -73,6 +75,11 @@ export default async function PublicDisputesPage({
     totalGroups = feed.totalGroups;
     totalAll = feed.totalAll;
     distributions = distributionRows;
+    // What the site shows now for each fact in dispute on this page.
+    facts = await getCanonicalFactsForJurisdictions(
+      [...new Set(groups.map(({ country }) => country.id))],
+      [...new Set(groups.map(({ factKey }) => factKey))],
+    );
     feedLoaded = true;
   } catch {
     // Keep the public methodology page renderable during DB outages.
@@ -89,34 +96,32 @@ export default async function PublicDisputesPage({
     );
   }
 
+  const words = logWords(groups, facts);
+
   return (
-    <EditorialPage width="full">
-      <SmartBreadcrumbs />
-
-      <h1 className="editorial-page-title">
-        Data disputes
-        {reconciliation.status === "beta" ? <Tag >Beta</Tag> : null}
-      </h1>
-      <p className="editorial-page-subtitle">
-        Public read-only log of conflicts the resolver flagged across the
-        Civica source allowlist. Open disputes await human review;
-        resolved disputes carry an outcome and methodology rationale;
-        auto-resolved disputes were closed by the staleness cron after
-        the resolver stopped emitting them. Reviewer identity is
-        redacted on this surface.
-      </p>
-
-      <Notice tone="warning">
-        These disputes are part of the reconciliation methodology under
-        active revision. The resolver, source allowlist, and
-        material-error thresholds may change in future methodology
-        version bumps (currently <code>{reconciliation.version}</code>).
-        See the{" "}
-        <Link href="/country/methodology/reconciliation">
-          full reconciliation methodology
-        </Link>{" "}
-        for context.
-      </Notice>
+    <>
+      <PageHeader
+        title="Data disputes"
+        breadcrumbs={[
+          { label: "Methodology", href: "/methodology" },
+          { label: "Reconciliation", href: "/country/methodology/reconciliation" },
+          { label: "Disputes" },
+        ]}
+        description={
+          <>
+            Every conflict between sources that Civica’s resolver has flagged. Open ones wait for a reviewer, and the
+            others say how they ended.
+          </>
+        }
+      />
+      <EditorialPage width="full">
+      <Note>
+        {reconciliation.status === "beta" ? "Beta. " : null}
+        An auto-resolved dispute was closed automatically, because with its current rules and records the resolver no
+        longer raises it. Reviewers are not named. The rules, the list of sources and the limits may change in a later
+        version of the method (now {reconciliation.version}). See{" "}
+        <Link href="/country/methodology/reconciliation">how Civica chooses between sources</Link>.
+      </Note>
 
       <DisputesFilterClient
         groups={groups}
@@ -125,15 +130,18 @@ export default async function PublicDisputesPage({
         totalMatching={totalMatching}
         totalGroups={totalGroups}
         query={query}
+        words={words.disputes}
+        shown={words.shown}
+        pairNames={Object.fromEntries(distributions.sourcePairs.map(({ value }) => [value, pairWords(value)]))}
+        factNames={Object.fromEntries(distributions.factKeys.map(({ value }) => [value, factTitle(value)]))}
       />
 
       <section
         id="cite"
         className="editorial-section"
-        style={{ marginTop: "var(--s-8)" }}
       >
-        <h2>Cite this page</h2>
         <CiteAccordion
+          heading
           subject={FACTBOOK_RECONCILIATION_META.vintage}
           pageTitle="Data disputes log"
           url="https://civicaatlas.org/country/methodology/reconciliation/disputes"
@@ -143,7 +151,6 @@ export default async function PublicDisputesPage({
 
       <footer
         className="editorial-footer-nav"
-        style={{ marginTop: "var(--s-8)" }}
       >
         <Link href="/country/methodology/reconciliation">
           ← Back to reconciliation methodology
@@ -151,5 +158,6 @@ export default async function PublicDisputesPage({
         <Link href="/methodology">Methodology hub →</Link>
       </footer>
     </EditorialPage>
+    </>
   );
 }

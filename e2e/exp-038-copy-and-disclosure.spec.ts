@@ -73,7 +73,7 @@ for (const viewport of [
         ),
       ).toBeVisible();
       await expect(
-        disclosure.locator("h3[id^='project-disclosure-']"),
+        disclosure.locator("dt [id^='project-disclosure-']"),
       ).toHaveCount(6);
       await expect(
         disclosure.getByRole("link", { name: "machine-readable disclosure" }),
@@ -206,7 +206,7 @@ test("correction routes use the dedicated intake while contact and GitHub remain
     page.getByRole("heading", { name: "Report a data issue", level: 1 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Point to the exact record" }),
+    page.getByRole("group", { name: "Exact published record" }),
   ).toBeVisible();
 
   await page.goto("/contact", { waitUntil: "domcontentloaded" });
@@ -232,7 +232,7 @@ test("correction routes use the dedicated intake while contact and GitHub remain
   await expect(messageInput).toHaveValue("Reader correction-routing check.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(
-    page.getByRole("link", { name: "report form" }),
+    page.getByRole("link", { name: "report form", exact: true }),
   ).toHaveAttribute("href", "/report-data-issue");
 
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);

@@ -148,8 +148,21 @@ function commonOrigin(records: readonly SourceRecord[], { kind, year }: FactSour
   return families.size === 1 && !compared.some(isCompilation) ? familyWords(compared[0].lineage.familyId) : null;
 }
 
+/** Whether every figure compared is the same number, before any rounding. */
+function areIdentical(records: readonly SourceRecord[], year: number | null): boolean {
+  const compared = records.filter((record) => (record.role === "shown" || record.role === "measurement") && record.year === year && record.number !== null);
+  return new Set(compared.map(({ number }) => number)).size === 1;
+}
+
 /** What the records show together: a heading, and a few words beside a value. */
-function describeSpread({ kind, amount, count, year }: FactSourceComparison["spread"], sources: number, forecasts: number, origin: string | null): { finding: string; summary: string } {
+function describeSpread(
+  { kind, amount, count, year }: FactSourceComparison["spread"],
+  sources: number,
+  forecasts: number,
+  origin: string | null,
+  /** Not only equal once rounded: the very same number. */
+  identical: boolean,
+): { finding: string; summary: string } {
   const held = counted(sources, "source");
   if (origin) {
     const which = count === 2 ? "Both" : `All ${inWords(count)}`;
@@ -162,7 +175,7 @@ function describeSpread({ kind, amount, count, year }: FactSourceComparison["spr
     case "apart":
       return { finding: `The ${inWords(count)} figures printed for ${year} are ${amount} apart`, summary: `${held}, ${amount} apart in ${year}` };
     case "same":
-      return { finding: `The ${inWords(count)} figures printed for ${year} are the same after rounding`, summary: `${held}, the same in ${year}` };
+      return { finding: `The ${inWords(count)} figures printed for ${year} are ${identical ? "identical" : "the same after rounding"}`, summary: `${held}, the same in ${year}` };
     case "years":
       return { finding: "The figures are for different years, so no gap is given", summary: `${held}, different years` };
     case "basis":
@@ -293,6 +306,12 @@ function choiceSentence(code: ChoiceCode, records: readonly SourceRecord[], iso3
       return `Civica holds no measurement. This is ${possessive(said(shown))} forecast for ${shown.when}.`;
     case "newest": {
       if (redatedSentence) return `The newest measurement.${redatedSentence}`;
+      // Another publisher of the same year that names no month is not older: its day is not known.
+      const sameYear = others.filter((record) => record.year !== null && record.year === shown.year);
+      if (sameYear.length > 0 && shown.when !== String(shown.year) && sameYear.every((record) => record.when === String(record.year))) {
+        const [has, gives] = sameYear.length === 1 ? ["has", "gives"] : ["have", "give"];
+        return `The newest measurement. ${capital(all(sameYear))} also ${has} ${shown.year} but ${gives} only the year, which counts as January 1.`;
+      }
       const [first, ...more] = others;
       if (more.length === 0) return `The newest measurement. ${capital(possessive(said(first)))} is ${first.year === null ? "undated" : `for ${first.when}`}.`;
       const years = [...new Set(others.map((record) => record.year ?? 0))].sort((a, b) => b - a);
@@ -464,7 +483,7 @@ export function describeSources(
       steps: output.decisionTrace.map((step) => ({ code: step.code, title: STEP_TITLES[step.code], sentence: stepSentence(step, code, records) })),
       spread,
       differs: spread.kind === "apart",
-      ...describeSpread(spread, sources, forecasts, commonOrigin(records, spread)),
+      ...describeSpread(spread, sources, forecasts, commonOrigin(records, spread), areIdentical(records, spread.year)),
       ticks: sharedTicks(records, factKey),
       sources,
       forecasts,

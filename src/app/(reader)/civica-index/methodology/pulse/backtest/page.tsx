@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
-import { Table } from "@/components/editorial/DataTable";
-import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
+import { DataTable } from "@/components/editorial/DataTable";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { StatPair, StatPairs } from "@/components/country/StatPair";
+import { CaseTrajectories } from "./CaseTrajectories";
+import { findingOf, JUDGED_DAYS } from "./finding";
+import { formatChartValue } from "@/lib/charts";
 import {
   getBacktestSnapshot,
   getBacktestStats,
@@ -54,329 +56,71 @@ const VERDICT_LABEL: Record<string, string> = {
   fail: "Fail",
 };
 
-/** SVG sparkline of the trajectory for one dimension. The −30 through +90
- *  highlight band makes the verdict window obvious. */
-function TrajectorySparkline({
-  samples,
-  width = 280,
-  height = 72,
-  thresholdAbs = 1,
-}: {
-  samples: Array<{ dayOffset: number; delta: number }>;
-  width?: number;
-  height?: number;
-  thresholdAbs?: number;
-}) {
-  if (samples.length === 0) return null;
+type Sample = { day: number; value: number };
 
-  const xs = samples.map((s) => s.dayOffset);
-  const xMin = Math.min(...xs);
-  const xMax = Math.max(...xs);
-  // Domain: [-15, +10] is the spec clamping range; fix axis so all
-  // sparklines compare visually.
-  const yMin = -15;
-  const yMax = 10;
-
-  const padX = 6;
-  const padY = 4;
-  const innerW = width - 2 * padX;
-  const innerH = height - 2 * padY;
-
-  const xScale = (x: number) =>
-    padX + ((x - xMin) / Math.max(1, xMax - xMin)) * innerW;
-  const yScale = (y: number) =>
-    padY + ((yMax - y) / (yMax - yMin)) * innerH;
-
-  const points = samples
-    .map((s) => `${xScale(s.dayOffset).toFixed(1)},${yScale(s.delta).toFixed(1)}`)
-    .join(" ");
-
-  // Day-0 marker
-  const x0 = xScale(0);
-  // Day −30 through +90 verdict-window highlight.
-  const xLo = xScale(-30);
-  const xHi = xScale(90);
-
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-label={`Dimensional trajectory: ${samples.map((sample) => `day ${sample.dayOffset >= 0 ? "+" : ""}${sample.dayOffset}, delta ${sample.delta.toFixed(2)}`).join("; ")}`}
-      style={{ display: "block" }}
-    >
-      {/* zero line */}
-      <line
-        x1={padX}
-        x2={width - padX}
-        y1={yScale(0)}
-        y2={yScale(0)}
-        stroke="var(--rule-hair)"
-        strokeWidth="1"
-      />
-      {/* threshold lines */}
-      <line
-        x1={padX}
-        x2={width - padX}
-        y1={yScale(thresholdAbs)}
-        y2={yScale(thresholdAbs)}
-        stroke="var(--ink-3)"
-        strokeWidth="0.5"
-        strokeDasharray="2 3"
-      />
-      <line
-        x1={padX}
-        x2={width - padX}
-        y1={yScale(-thresholdAbs)}
-        y2={yScale(-thresholdAbs)}
-        stroke="var(--ink-3)"
-        strokeWidth="0.5"
-        strokeDasharray="2 3"
-      />
-      {/* verdict window highlight */}
-      <rect
-        x={xLo}
-        y={padY}
-        width={xHi - xLo}
-        height={innerH}
-        fill="var(--ink-1)"
-        opacity="0.06"
-      />
-      {/* day-0 marker */}
-      <line
-        x1={x0}
-        x2={x0}
-        y1={padY}
-        y2={height - padY}
-        stroke="var(--ink-1)"
-        strokeWidth="0.5"
-        strokeDasharray="3 2"
-      />
-      {/* trajectory line */}
-      <polyline
-        fill="none"
-        stroke="var(--ink-1)"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        points={points}
-      />
-    </svg>
-  );
-}
-
-function CaseSection({ caseRow }: { caseRow: BacktestSnapshotCase }) {
-  const trajectoryByDim = new Map<
-    string,
-    Array<{ dayOffset: number; delta: number }>
-  >();
-  if (caseRow.latest) {
-    for (const s of caseRow.latest.trajectory) {
-      const arr = trajectoryByDim.get(s.dimension) ?? [];
-      arr.push({ dayOffset: s.dayOffset, delta: s.delta });
-      trajectoryByDim.set(s.dimension, arr);
-    }
-    for (const arr of trajectoryByDim.values()) {
-      arr.sort((a, b) => a.dayOffset - b.dayOffset);
-    }
+/** Every measured dimension in the page's own order, each with its samples in time. */
+function trajectoriesOf(run: NonNullable<BacktestSnapshotCase["latest"]>) {
+  const samples = new Map<string, Sample[]>();
+  for (const { dimension, dayOffset, delta } of run.trajectory) {
+    samples.set(dimension, [...(samples.get(dimension) ?? []), { day: dayOffset, value: delta }]);
   }
+  const known = Object.keys(DIMENSION_LABELS);
+  return [...samples]
+    .sort(([a], [b]) => known.indexOf(a) - known.indexOf(b))
+    .map(([id, rows]) => ({ id, label: DIMENSION_LABELS[id] ?? id, samples: rows }));
+}
 
+function CaseBody({ caseRow }: { caseRow: BacktestSnapshotCase }) {
+  const rows = caseRow.latest ? trajectoriesOf(caseRow.latest) : [];
   return (
-    <section className="editorial-section" id={caseRow.id}>
-      <header
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: "var(--s-3)",
-          flexWrap: "wrap",
-          marginBottom: "var(--s-2)",
-        }}
-      >
-        <h2 style={{ margin: 0 }}>
-          {caseRow.countryName} —{" "}
-          <span
-            style={{
-              fontSize: "var(--text-16)",
-              color: "var(--ink-3)",
-            }}
-          >
-            {caseRow.id}
-          </span>
-        </h2>
-        <div
-          style={{ display: "inline-flex", gap: "var(--s-2)", flexWrap: "wrap" }}
-        >
-          {caseRow.latest ? (
-            <Tag tone={VERDICT_VARIANT[caseRow.latest.verdict]}>
-              Earlier harness: {VERDICT_LABEL[caseRow.latest.verdict]}
-            </Tag>
-          ) : (
-            <Tag>Not yet run</Tag>
-          )}
-          <Tag>{formatPublicDate(caseRow.eventDate, "short")}</Tag>
-        </div>
-      </header>
-
+    <>
       <p>{caseRow.description}</p>
-
-      <h3>Expected vs. computed</h3>
-      <Table>
-          <thead>
-            <tr>
-              <th>Dimension</th>
-              <th>Expected</th>
-              <th className="num">Peak Δ</th>
-              <th className="num">Peak day</th>
-              <th>Verdict</th>
-            </tr>
-          </thead>
-          <tbody>
-            {caseRow.expected.map((exp, i) => {
-              const detail = caseRow.latest?.detail.find(
-                (d) => d.expected.dimension === exp.dimension
-              );
-              return (
-                <tr key={`${exp.dimension}-${i}`}>
-                  <td>{DIMENSION_LABELS[exp.dimension] ?? exp.dimension}</td>
-                  <td>
-                    {exp.magnitude} {exp.direction}
-                  </td>
-                  <td className="num">
-                    {detail
-                      ? `${detail.peakDelta > 0 ? "+" : ""}${detail.peakDelta.toFixed(2)}`
-                      : "—"}
-                  </td>
-                  <td className="num">
-                    {detail
-                      ? `${detail.peakDay > 0 ? "+" : ""}${detail.peakDay}d`
-                      : "—"}
-                  </td>
-                  <td>
-                    {detail ? (detail.pass ? "✓" : "✕") : "—"}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
-
-      {caseRow.latest && trajectoryByDim.size > 0 ? (
-        <>
-          <h3>Trajectories</h3>
-          <p>
-            Sampled every 30 days from −180 to +360. Vertical accent
-            line marks the case event date; the lighter band is the
-            −30 through +90 day verdict window. Dashed grid lines mark ±1 (the
-            moderate threshold).
-          </p>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "var(--s-4)",
-              marginTop: "var(--s-3)",
-            }}
-          >
-            {Array.from(trajectoryByDim.entries()).map(([dim, samples]) => (
-              <div
-                key={dim}
-                style={{
-                  background: "var(--surface-raised)",
-                  border: "1px solid var(--rule-hair)",
-                  padding: "var(--s-3)",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "var(--text-12)",
-                    fontWeight: "var(--weight-label)",
-                    color: "var(--ink-3)",
-                    marginBottom: "var(--s-1)",
-                  }}
-                >
-                  {DIMENSION_LABELS[dim] ?? dim}
-                </div>
-                <TrajectorySparkline samples={samples} />
-              </div>
-            ))}
-          </div>
-          <ResearchVisualizationDisclosure
-            title={`${caseRow.countryName} archived trajectory`}
-            description="The small multiples show the diagnostic delta samples used by the earlier harness. The table below is the exact nonvisual equivalent, not a current-production evaluation."
-            sources={[
-              {
-                label: `Archived Pulse backtest case ${caseRow.id}`,
-                retrievedAt: caseRow.latest.ranAt,
-                upstreamVintage: caseRow.latest.ranAt,
-              },
-            ]}
-            missingData="A dimension with no retained samples has no sparkline and is not interpreted as a zero effect."
-            dataAccess={{
-              kind: "withheld",
-              reason:
-                "Raw backtest event evidence is not publicly redistributed; this archived diagnostic table exposes only the derived samples shown in the visual.",
-            }}
-            tableLabel="Show archived trajectory samples"
-          >
-            <Table aria-label={`${caseRow.countryName} archived trajectory sample table`}>
-              <thead>
-                <tr>
-                  <th scope="col">Dimension</th>
-                  <th scope="col">Day offset</th>
-                  <th scope="col">Derived delta</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from(trajectoryByDim.entries()).flatMap(
-                  ([dimension, samples]) =>
-                    samples.map((sample) => (
-                      <tr key={`${dimension}-${sample.dayOffset}`}>
-                        <th scope="row">
-                          {DIMENSION_LABELS[dimension] ?? dimension}
-                        </th>
-                        <td>{sample.dayOffset >= 0 ? `+${sample.dayOffset}` : sample.dayOffset}</td>
-                        <td>{sample.delta.toFixed(2)}</td>
-                      </tr>
-                    )),
-                )}
-              </tbody>
-            </Table>
-          </ResearchVisualizationDisclosure>
-        </>
+      {caseRow.latest && rows.length > 0 ? (
+        <CaseTrajectories
+          headingLevel={4}
+          title={findingOf(rows)}
+          description="Diagnostic delta of each dimension, sampled every 30 days from −180 to +360 around the event. This is the earlier harness, not a current-production evaluation."
+          event={formatPublicDate(caseRow.eventDate, "short")}
+          rows={rows}
+          range={[-15, 10]}
+          band={{ within: 1, label: "Within 1 of zero, below the moderate threshold" }}
+          window={{ ...JUDGED_DAYS, label: "Verdict window, day −30 to +90" }}
+          source={
+            <>
+              Archived Pulse backtest case, run {formatPublicDate(caseRow.latest.ranAt, "short")}. Raw backtest event
+              evidence is not publicly redistributed; the table exposes only the derived samples drawn here.{" "}
+              <a href="/licensing#rights-manifest">See source-rights policy.</a>
+            </>
+          }
+          notes={<p>A dimension with no retained samples is not drawn and is not interpreted as a zero effect.</p>}
+        />
       ) : null}
-
-      {caseRow.latest && caseRow.latest.detail.length > 0 ? (
-        <>
-          <h3>Notes</h3>
-          <ul>
-            {caseRow.latest.detail.map((d, i) => (
-              <li key={i}>
-                <strong>
-                  {DIMENSION_LABELS[d.expected.dimension] ?? d.expected.dimension}
-                </strong>
-                : {d.notes}
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-
-      {caseRow.latest ? (
-        <p
-          style={{
-            fontSize: "var(--text-12)",
-            color: "var(--ink-3)",
-            marginTop: "var(--s-2)",
-          }}
-        >
-          Last ran {formatPublicDate(caseRow.latest.ranAt, "short")}
-        </p>
-      ) : null}
-    </section>
+      <h4>Expected and computed</h4>
+      <DataTable
+        caption={`${caseRow.countryName}: what was expected and what the earlier harness computed`}
+        captionHidden
+        narrow="stack"
+        rows={caseRow.expected.map((expected, i) => ({
+          key: `${expected.dimension}-${i}`,
+          expected,
+          detail: caseRow.latest?.detail.find((d) => d.expected.dimension === expected.dimension),
+        }))}
+        rowKey={({ key }) => key}
+        columns={[
+          { id: "dimension", label: "Dimension", cell: ({ expected }) => DIMENSION_LABELS[expected.dimension] ?? expected.dimension },
+          { id: "expected", label: "Expected", cell: ({ expected }) => `${expected.magnitude} ${expected.direction}` },
+          { id: "peak", label: "Peak Δ", numeric: true, absent: "not_observed", cell: ({ detail }) => (detail ? formatChartValue(detail.peakDelta, { digits: 2, signed: true }) : null) },
+          { id: "day", label: "Peak day", numeric: true, absent: "not_observed", cell: ({ detail }) => (detail ? formatChartValue(detail.peakDay, { signed: true }) : null) },
+          { id: "met", label: "Threshold", absent: "not_observed", cell: ({ detail }) => (detail ? (detail.pass ? "Reached" : "Not reached") : null) },
+          { id: "note", label: "Note", absent: "not_observed", cell: ({ detail }) => detail?.notes },
+        ]}
+      />
+    </>
   );
 }
+
+const verdictOf = ({ latest }: BacktestSnapshotCase) =>
+  latest ? <Tag tone={VERDICT_VARIANT[latest.verdict]}>Earlier harness: {VERDICT_LABEL[latest.verdict]}</Tag> : <Tag>Not yet run</Tag>;
 
 export default async function BacktestReportPage() {
   let snapshot: BacktestSnapshotCase[] = [];
@@ -403,28 +147,28 @@ export default async function BacktestReportPage() {
   const sidebarItems = [
     { id: "summary", label: "Summary" },
     { id: "verdict-thresholds", label: "Verdict thresholds" },
-    ...snapshot.map((c) => ({
-      id: c.id,
-      label: c.countryName,
-    })),
-    { id: "cite", label: "Cite this page" },
+    ...snapshot.map((c, i) => ({ id: c.id, label: c.countryName, group: i === 0 ? "The cases" : undefined })),
+    { id: "cite", label: "Cite this page", group: "The report" },
   ];
 
   return (
-    <MethodologyLayout items={sidebarItems}>
-      <EditorialPage>
-      <SmartBreadcrumbs />
-
-      <h1 className="editorial-page-title">
-        Pulse backtest report
-        {pulse.status === "beta" ? <Tag >Beta</Tag> : null}
-      </h1>
-      <p className="editorial-page-subtitle">
-        An internal smoke-test archive over hand-curated historical scenarios.
-        It is useful for regression debugging, not as evidence that the current
-        production ensemble is accurate.
-      </p>
-
+    <MethodologyLayout
+      header={{
+        title: "Pulse backtest report",
+        breadcrumbs: [{ label: "Civica Index", href: "/civica-index" }, { label: "Methodology", href: "/civica-index/methodology" }, { label: "Pulse", href: "/civica-index/methodology/pulse" }, { label: "Backtest report" }],
+        description: (
+          <>
+            An internal smoke-test archive over hand-curated historical scenarios. It is useful for regression
+            debugging, not as evidence that the current production ensemble is accurate.
+          </>
+        ),
+      }}
+      facts={[
+        ...(pulse.status === "beta" ? ["Beta"] : []),
+        <>Last diagnostic run {stats.lastRunAt ? formatPublicDate(stats.lastRunAt, "short") : "(never)"}</>,
+      ]}
+      items={sidebarItems}
+    >
       <Notice tone="warning">
         <strong>These are not current-runtime validation results.</strong>{" "}
         The displayed run predates the cross-vendor production ensemble and
@@ -436,45 +180,14 @@ export default async function BacktestReportPage() {
 
       <section className="editorial-section" id="summary">
         <h2>Archived diagnostic summary</h2>
-        <Table>
-            <thead>
-              <tr>
-                <th>Metric</th>
-                <th className="num">Count</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Total cases</td>
-                <td className="num">{stats.totalCases}</td>
-              </tr>
-              <tr>
-                <td>Earlier-harness pass</td>
-                <td className="num">{stats.passCount}</td>
-              </tr>
-              <tr>
-                <td>Earlier-harness partial</td>
-                <td className="num">{stats.partialCount}</td>
-              </tr>
-              <tr>
-                <td>Earlier-harness fail</td>
-                <td className="num">{stats.failCount}</td>
-              </tr>
-              <tr>
-                <td>Not yet run</td>
-                <td className="num">{stats.unrunCount}</td>
-              </tr>
-              <tr>
-                <td>Last diagnostic run</td>
-                <td className="num">
-                  {stats.lastRunAt
-                    ? formatPublicDate(stats.lastRunAt, "short")
-                    : "(never)"}
-                </td>
-              </tr>
-            </tbody>
-          </Table>
-      </section>
+          <StatPairs>
+            <StatPair label="Total cases" value={stats.totalCases} />
+            <StatPair label="Earlier-harness pass" value={stats.passCount} />
+            <StatPair label="Earlier-harness partial" value={stats.partialCount} />
+            <StatPair label="Earlier-harness fail" value={stats.failCount} />
+            <StatPair label="Not yet run" value={stats.unrunCount} />
+          </StatPairs>
+        </section>
 
       <section className="editorial-section" id="verdict-thresholds">
         <h2>Verdict thresholds</h2>
@@ -497,13 +210,29 @@ export default async function BacktestReportPage() {
         </ul>
       </section>
 
-      {snapshot.map((c) => (
-        <CaseSection key={c.id} caseRow={c} />
-      ))}
+      {snapshot.length > 0 ? (
+          <section className="editorial-section">
+            <h2>The cases</h2>
+            {snapshot.map((c, i) => (
+              <Disclosure
+                key={c.id}
+                open={i === 0}
+                summary={
+                  <h3 id={c.id}>
+                    {c.countryName}, {formatPublicDate(c.eventDate, "long")}
+                  </h3>
+                }
+                meta={verdictOf(c)}
+              >
+                <CaseBody caseRow={c} />
+              </Disclosure>
+            ))}
+          </section>
+        ) : null}
 
       <section className="editorial-section" id="cite">
-        <h2>Cite this page</h2>
         <CiteAccordion
+          heading
           subject="Civica Atlas Methodology — Pulse backtest report (Beta)"
           pageTitle="Pulse backtest report"
           url="https://civicaatlas.org/civica-index/methodology/pulse/backtest"
@@ -521,7 +250,6 @@ export default async function BacktestReportPage() {
         <Link href="/civica-index/pulse-changelog">Pulse changelog</Link>
         <Link href="/civica-index/corrections">Corrections form</Link>
       </nav>
-      </EditorialPage>
-    </MethodologyLayout>
+      </MethodologyLayout>
   );
 }

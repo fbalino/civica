@@ -156,7 +156,7 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
   {
     id: "pca-eigenvalue",
     title: "PCA eigenvalue scree figure",
-    components: ["src/components/methodology/EigenvalueChart.tsx"],
+    components: ["src/app/(reader)/civica-index/methodology/pca-appendix/page.tsx"],
     routes: ["/civica-index/methodology/pca-appendix"],
     equivalent: "Principal-component eigenvalue and cumulative-variance table",
     provenance: "Archived PCA input artifact and methodology version",
@@ -170,7 +170,7 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
     title: "Archived Pulse backtest trajectories",
     components: ["src/app/(reader)/civica-index/methodology/pulse/backtest/page.tsx"],
     routes: ["/civica-index/methodology/pulse/backtest"],
-    equivalent: "Per-case day-offset and dimensional-delta table",
+    equivalent: "The figure's own day-offset and dimensional-delta table, one for each case",
     provenance: "Archived run timestamp and backtest case metadata",
     missingness: "No run remains visibly unrun rather than a neutral trajectory",
     keyboard: "No chart-only interaction; trajectory rows are native document content",
@@ -220,7 +220,6 @@ export const NON_RESEARCH_VISUAL_SURFACES = [
   },
   {
     components: [
-      "src/components/CivicaLogo.tsx",
       "src/components/MobileNav.tsx",
       "src/components/ThemeToggle.tsx",
     ],

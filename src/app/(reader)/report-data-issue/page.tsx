@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { SectionHeader } from "@/components/editorial/SectionHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { getAllJurisdictions } from "@/lib/db/queries-jurisdictions";
 import {
   REPORTABLE_ATLAS_ENTITY_TYPES,
   type ReportableAtlasEntityType,
 } from "@/lib/corrections/data-error-report";
 import { isAtlasCorrectionSchemaReady } from "@/lib/corrections/schema-readiness";
-import { Note, Notice } from "@/components/editorial/Notice";
+import { Notice } from "@/components/editorial/Notice";
 import { ReportDataIssueForm } from "./ReportDataIssueForm";
-import "@/app/styles/routes/corrections.css";
+import "@/app/styles/routes/forms.css";
 
 export const revalidate = 0;
 
@@ -67,26 +66,19 @@ export default async function ReportDataIssuePage({
     : "";
 
   return (
-    <EditorialPage
-      width="full"
-      breadcrumbs={[{ label: "Report a data issue" }]}
-      title="Report a data issue"
-      meta="Precise record intake · immediate receipt · accountable triage"
-    >
-      <section className="editorial-section">
-        <SectionHeader
-          title="Point to the exact record"
-          dek="Identify the entity, field, release, displayed source, and value you believe is wrong. A report opens a review record; it does not silently change released data."
-        />
-
-        <Note>
-          Reports are rate-limited through a non-reversible request-identity
-          digest and a hidden bot trap. An on-screen receipt acknowledges
-          intake only. A correction is published only through a versioned
-          change linked to the report; “resolved — corrected” cannot be
-          recorded without that history.
-        </Note>
-
+    <>
+      <PageHeader
+        title="Report a data issue"
+        breadcrumbs={[{ label: "Report a data issue" }]}
+        description={
+          <>
+            Identify the entity, field, release, displayed source, and value you believe is wrong. A report opens a
+            review record; it does not silently change released data.
+          </>
+        }
+      />
+      <div className="editorial-page form-page">
+        <section className="form-page__main" aria-label="Report">
         {!schemaReady ? (
           <Notice tone="warning">
             Atlas data-error intake is temporarily unavailable while its
@@ -111,6 +103,20 @@ export default async function ReportDataIssuePage({
           />
         )}
       </section>
-    </EditorialPage>
+        <aside className="form-page__aside" aria-label="What happens to a report">
+          <h2>What you get</h2>
+          <p>An on-screen receipt acknowledges intake only.</p>
+          <h2>What it changes</h2>
+          <p>
+            A correction is published only through a versioned change linked to the report; “resolved — corrected” cannot
+            be recorded without that history.
+          </p>
+          <h2>Abuse checks</h2>
+          <p>
+            Reports are rate-limited through a non-reversible request-identity digest and a hidden bot trap.
+          </p>
+        </aside>
+      </div>
+    </>
   );
 }

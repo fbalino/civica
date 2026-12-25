@@ -6,15 +6,12 @@
   },
   "registry-entry": {},
   "chart-outside-kit": {
-    "src/app/(reader)/civica-index/methodology/pulse/backtest/page.tsx": 6,
-    "src/components/blog/HemicycleCover.tsx": 16,
     "src/components/ci/GovernmentTypesAccordionExplorer.tsx": 12,
     "src/components/compare/CompareCivicaIndex.tsx": 1,
     "src/components/compare/CompareTimelineOverlay.tsx": 3,
     "src/components/country/CivicaIndexPanel.tsx": 5,
     "src/components/editorial/ScorePosition.tsx": 3,
     "src/components/factbook/FactbookOutcomesGraph.tsx": 2,
-    "src/components/methodology/EigenvalueChart.tsx": 11,
     "src/components/outcomes/CountryOutcomeBars.tsx": 3,
     "src/components/outcomes/MetricStripPlot.tsx": 9
   },
@@ -24,14 +21,12 @@
     "src/components/outcomes/MetricStripPlot.tsx": 2
   },
   "plain-button": {
-    "src/app/(reader)/country/methodology/reconciliation/disputes/DisputesFilterClient.tsx": 1,
     "src/app/global-error.tsx": 1,
     "src/components/CountrySearchCombobox.tsx": 1,
     "src/components/MobileNav.tsx": 1,
     "src/components/NavDropdown.tsx": 1,
     "src/components/almanac/AlmanacReader.tsx": 1,
     "src/components/almanac/Unfold.tsx": 2,
-    "src/components/blog/ShareButtons.tsx": 2,
     "src/components/ci/GovernmentTypesAccordionExplorer.tsx": 3,
     "src/components/civica-index/CivicaIndexFilterBar.tsx": 1,
     "src/components/country/CountryTabBar.tsx": 1,
@@ -40,12 +35,10 @@
     "src/components/factbook/Country3DView.tsx": 2
   },
   "duplicate-class": {
-    "src/app/styles/routes/admin.css": 8,
+    "src/app/styles/routes/admin.css": 5,
     "src/app/styles/routes/constitution.css": 1,
     "src/app/styles/routes/design-system.css": 1,
-    "src/app/styles/routes/disputes.css": 2,
-    "src/app/styles/routes/pulse-changelog.css": 3,
-    "src/app/styles/routes/record-article.css": 2,
+    "src/app/styles/routes/disputes.css": 1,
     "src/components/ci/government-types-accordion.css": 5,
     "src/components/civica-chat/civica-chat.css": 1,
     "src/components/civica-index/civica-index-filter-bar.css": 1,
@@ -62,9 +55,6 @@
   "copied-style": {
     "src/app/styles/controls.css": 1,
     "src/components/conditions/conditions-country.css": 1,
-    "src/app/styles/routes/countries.css": 1,
-    "src/app/styles/routes/record-article.css": 1,
-    "src/app/styles/routes/glossary.css": 1,
     "src/components/charts/world/state-tiles.css": 1
   }
 }

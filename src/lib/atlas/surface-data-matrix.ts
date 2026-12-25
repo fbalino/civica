@@ -677,6 +677,10 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
         symbol: "getPublicDisputeFilterDistributions",
         file: "src/lib/db/queries-data-disputes.ts",
       },
+      {
+        symbol: "getCanonicalFactsForJurisdictions",
+        file: "src/lib/factbook/reconcile/api.ts",
+      },
     ],
     storage: [
       "data_disputes",
@@ -689,6 +693,7 @@ const topLevelRows: AtlasSurfaceMatrixRow[] = [
       "fact key",
       "public status",
       "candidate values",
+      "value the site shows",
       "sources",
       "decision history",
       "opened/resolved time",

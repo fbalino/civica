@@ -34,7 +34,7 @@ test("inline article figures declare width and height (no layout shift)", async 
   page,
 }) => {
   await page.goto(`/blog/${ARTICLE_SLUG}`);
-  const figures = page.locator("figure.post-figure img");
+  const figures = page.locator(".record-prose .plate img");
   const count = await figures.count();
   // This article renders inline engravings; each must carry intrinsic dims.
   expect(count).toBeGreaterThan(0);

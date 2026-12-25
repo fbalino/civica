@@ -34,14 +34,13 @@ test.describe("EXP-027 — research visualization equivalents", () => {
   }) => {
     await page.goto("/civica-index/methodology", { waitUntil: "networkidle" });
 
-    const disclosure = page.getByRole("region", {
-      name: "Historical Civica Index dimension weights data disclosure",
-    });
-    await disclosure.scrollIntoViewIfNeeded();
-    await expect(disclosure).toContainText("A candidate or unavailable component is not silently assigned a zero weight.");
+    const figure = page.getByRole("figure", { name: /weighs most in the archived formula/ });
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure).toContainText("A candidate or unavailable component is not silently assigned a zero weight.");
+    await expect(figure.getByRole("link", { name: "Civica Index methodology and source-input record" })).toBeVisible();
     await expect(
-      disclosure.getByRole("link", {
-        name: "Read every weight in the dimension table above",
+      figure.getByRole("link", {
+        name: "Read every weight in the dimension table below",
       }),
     ).toHaveAttribute("href", "#dimension-weights-table");
     await expect(page.locator("table#dimension-weights-table")).toBeVisible();

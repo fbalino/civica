@@ -138,7 +138,7 @@ export const QUERY_BUDGETS: readonly QueryBudget[] = [
     maxReturnedRows: 50,
     executionP95BudgetMs: 500,
     boundedReadShape:
-      "SQL filters and ranks raw dispute pairs, then selects at most 50 consolidated fact conflicts for the reader page; aggregate counts and top-eight filter distributions are bounded metadata.",
+      "SQL filters and ranks raw dispute pairs, then selects at most 50 consolidated fact conflicts for the reader page; aggregate counts and top-eight filter distributions are bounded metadata. One batched read of the records behind those at most 50 facts gives the figure the site shows.",
   },
 ] as const;
 

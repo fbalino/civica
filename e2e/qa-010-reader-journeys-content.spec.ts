@@ -52,7 +52,7 @@ test.describe("organizations (QA-010)", () => {
 test.describe("the Record / blog (QA-010)", () => {
   test("blog index and a real article render", async ({ page, errors }) => {
     await page.goto("/blog");
-    await expect(page.locator(".record-nameplate")).toContainText("The Record");
+    await expect(page.getByRole("heading", { level: 1, name: "The Record" })).toBeVisible();
     // At least one article card links into /blog/<slug>.
     expect(await page.locator('a[href^="/blog/"]').count()).toBeGreaterThan(0);
 
@@ -97,9 +97,13 @@ test.describe("API docs (QA-010)", () => {
     await expect(
       page.locator("#endpoints").getByRole("heading", { level: 2, name: "Endpoints" }),
     ).toBeVisible();
-    expect(
-      await page.locator("#endpoints .api-endpoint-path").count(),
-    ).toBeGreaterThan(0);
+    expect(await page.locator("#endpoints .api-endpoint > summary code").count()).toBeGreaterThan(0);
+
+    // The contents lead into a folded endpoint and open it.
+    await page.getByRole("complementary", { name: "Page sections" }).getByRole("link", { name: "List countries" }).click();
+    const endpoint = page.locator("details.api-endpoint", { has: page.locator("#countries") });
+    await expect(endpoint).toHaveJSProperty("open", true);
+    await expect(endpoint.getByRole("table", { name: "Parameters" })).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

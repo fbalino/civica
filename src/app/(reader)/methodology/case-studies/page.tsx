@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Table, DataTable } from "@/components/editorial/DataTable";
+import { Disclosure } from "@/components/editorial/Disclosure";
 import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { ATLAS_CASE_STUDY_REPORT as report } from "@/lib/atlas/case-studies-runtime";
 import { withOg } from "@/lib/og";
 import { formatPublicNumber } from "@/lib/i18n/presentation";
-import { Tag } from "@/components/editorial/Tag";
 import { Note } from "@/components/editorial/Notice";
 import "@/app/styles/routes/api-docs.css";
 
@@ -46,21 +45,20 @@ function cell(value: unknown): string {
 
 export default function AtlasCaseStudiesPage() {
   return (
-    <MethodologyLayout items={SIDEBAR_ITEMS}>
-      <SmartBreadcrumbs />
-      <h1 className="editorial-page-title">Reproducible Atlas case studies</h1>
-      <p className="editorial-page-subtitle">
-        {report.cases.length} compact examples built from one immutable Atlas
-        release. Every case publishes its exact query, frozen input rows,
-        decision trail, output table, source-rights posture, limitations, and
-        citation.
-      </p>
-      <div className="editorial-meta">
-        <span>{report.release.id}</span>
-        <span>{report.schemaVersion}</span>
-        <span>Byte-exact replay</span>
-      </div>
-
+    <MethodologyLayout
+      header={{
+        title: "Reproducible Atlas case studies",
+        breadcrumbs: [{ label: "Methodology", href: "/methodology" }, { label: "Case studies" }],
+        description: (
+          <>
+            {report.cases.length} compact examples built from one immutable Atlas release. Every case publishes its exact
+            query, frozen input rows, decision trail, output table, source-rights posture, limitations, and citation.
+          </>
+        ),
+      }}
+      facts={[report.release.id, report.schemaVersion, "Byte-exact replay"]}
+      items={SIDEBAR_ITEMS}
+    >
       <section id="overview" className="editorial-section">
         <h2>What these examples prove</h2>
         <p>
@@ -89,13 +87,9 @@ export default function AtlasCaseStudiesPage() {
           className="editorial-section"
           key={study.id}
         >
-          <Tag>Reproducible case</Tag>
           <h2>{study.title}</h2>
 
-          <h3>Research question</h3>
-          <p>{study.researchQuestion}</p>
-
-          <h3>Finding</h3>
+          <p className="document-lede">{study.researchQuestion}</p>
           <p>{study.answer}</p>
 
           <Table>
@@ -118,6 +112,7 @@ export default function AtlasCaseStudiesPage() {
             </tbody>
           </Table>
 
+          <Disclosure summary="How to reproduce and cite it" meta="Method, rights">
           <h3>Method</h3>
           <p>{study.methods}</p>
 
@@ -173,6 +168,7 @@ export default function AtlasCaseStudiesPage() {
           <pre className="api-code-block" tabIndex={0}>
             {study.citation}
           </pre>
+          </Disclosure>
         </section>
       ))}
 
@@ -197,8 +193,8 @@ export default function AtlasCaseStudiesPage() {
       </section>
 
       <section id="cite" className="editorial-section">
-        <h2>Cite this collection</h2>
         <CiteAccordion
+          heading
           subject="Civica Atlas"
           pageTitle="Reproducible Atlas case studies"
           url="https://civicaatlas.org/methodology/case-studies"

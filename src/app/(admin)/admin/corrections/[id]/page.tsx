@@ -13,7 +13,6 @@ import { formatPublicDate } from "@/lib/i18n/presentation";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
 import { Select, TextArea, Checkbox } from "@/components/editorial/Field";
-import "@/app/styles/routes/corrections.css";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 
 export const metadata: Metadata = {

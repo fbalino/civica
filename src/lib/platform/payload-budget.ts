@@ -51,7 +51,7 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/parties", html: 745_000, rsc: 430_000 },
   // Every leader twice: as a dot with its table, and in the list readers search.
   { route: "/leaders", html: 785_000, rsc: 515_000 },
-  { route: "/civica-index/methodology/pulse/backtest", html: 760_000, rsc: 430_000 },
+  { route: "/civica-index/methodology/pulse/backtest", html: 580_000, rsc: 120_000 },
   { route: "/rankings", html: 720_000, rsc: 220_000 },
   { route: "/api-docs", html: 640_000, rsc: 285_000 },
   // The table under the map has every layer, and each country its reading.

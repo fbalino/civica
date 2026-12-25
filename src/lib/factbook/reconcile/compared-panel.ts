@@ -1,7 +1,7 @@
 import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
 
 /** What the comparison of a fact's sources draws and says of each record. The stored fields beside them are the API's. */
-const ROW_FIELDS = ["id", "sourceId", "publisher", "role", "isProjected", "display", "number", "year", "when", "basis", "remark", "pageUrl", "relationship", "producingFamily", "independentEligible"] as const satisfies readonly (keyof FactSourcePanelRow)[];
+const ROW_FIELDS = ["id", "sourceId", "publisher", "role", "isProjected", "isRejected", "valueStatus", "display", "number", "year", "when", "basis", "remark", "pageUrl", "relationship", "producingFamily", "independentEligible"] as const satisfies readonly (keyof FactSourcePanelRow)[];
 
 export type ComparedRow = Pick<FactSourcePanelRow, (typeof ROW_FIELDS)[number]>;
 /** The part of a `FactSourcePanel` that `SourceComparison` reads. A whole panel fits too. */

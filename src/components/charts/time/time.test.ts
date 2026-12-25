@@ -301,7 +301,7 @@ test("the furthest sample keeps its sign, and ties go to the earliest day", () =
 });
 
 const trajectory = (rows: { id: string; label: string; samples: { day: number; value: number | null }[] }[]) =>
-  drawingOf(render(h(EventTrajectories, { ...frame, title: "After the event", event: "Vote, Feb 1, 2021", range: [-10, 10], threshold: 1, rows })));
+  drawingOf(render(h(EventTrajectories, { ...frame, title: "After the event", event: "Vote, Feb 1, 2021", range: [-10, 10], band: { within: 1, label: "Within 1 of zero" }, rows })));
 
 test("a trajectory passes through its samples, marks each of them and stops at an empty one", () => {
   const html = trajectory([{ id: "a", label: "First", samples: [{ day: 0, value: 0 }, { day: 10, value: 5 }, { day: 20, value: null }, { day: 30, value: -10 }, { day: 40, value: 0 }] }]);
@@ -325,7 +325,7 @@ test("trajectories name the event, the furthest value of each measure and the me
       title: "After the event",
       event: "Vote, Feb 1, 2021",
       range: [-15, 10],
-      threshold: 1,
+      band: { within: 1, label: "Within 1 of zero, below the first step" },
       rows: [
         { id: "a", label: "First", samples: [{ day: 30, value: -8.25 }, { day: -30, value: 0 }, { day: 0, value: -1 }] },
         { id: "b", label: "Second", samples: [] },
@@ -333,8 +333,26 @@ test("trajectories name the event, the furthest value of each measure and the me
     }),
   );
   const text = textOf(drawingOf(html));
-  for (const words of ["Vote, Feb 1, 2021", "day +30", "Within 1 of zero, which counts as no change", "No samples are kept for Second. That does not mean no effect."]) assert.ok(text.includes(words), words);
+  for (const words of ["Vote, Feb 1, 2021", "day +30", "Within 1 of zero, below the first step", "No samples are kept for Second. That does not mean no effect."]) assert.ok(text.includes(words), words);
   assert.match(html, /<th scope="row">Day −30<\/th><td data-numeric="">0\.0<\/td><td data-numeric="">No sample<\/td>/);
+});
+
+test("with a window, the furthest value is the furthest inside it", () => {
+  const samples = [{ day: -60, value: -8 }, { day: 0, value: -5 }, { day: 30, value: -6.5 }, { day: 240, value: 9 }];
+  const window = { from: -30, to: 90, label: "Judged" };
+  assert.deepEqual(peakOf(samples), { day: 240, value: 9 });
+  assert.deepEqual(peakOf(samples, window), { day: 30, value: -6.5 });
+  assert.equal(peakOf([{ day: 240, value: 9 }], window), null);
+  const rows = [
+    { id: "a", label: "First", samples },
+    { id: "b", label: "Second", samples: samples.map(({ day, value }) => ({ day, value: day > 90 ? value : 0 })) },
+    { id: "c", label: "Third", samples: samples.map(({ day }) => ({ day, value: 0 })) },
+  ];
+  const text = textOf(drawingOf(render(h(EventTrajectories, { ...frame, title: "After", event: "Vote", range: [-10, 10], band: { within: 1, label: "Within 1" }, window, rows }))));
+  assert.match(text, /−6\.5 furthest while judged, day \+30/);
+  assert.match(text, /0 on every day judged/);
+  assert.match(text, /0 on every sampled day/);
+  assert.doesNotMatch(text, /day \+240/);
 });
 
 /* ── Tenure ──────────────────────────────────────────────────────── */

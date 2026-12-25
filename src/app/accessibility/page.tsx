@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/PageHeader";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
 
 export const metadata: Metadata = {
   title: "Accessibility & Security",
@@ -10,18 +10,26 @@ export const metadata: Metadata = {
 
 export default function AccessibilityPage() {
   return (
-    <>
-      <PageHeader
-        titleId="accessibility-hero-title"
-        title="Access, and reporting a problem"
-        description="Civica Atlas is a public reference work; it should be usable by everyone and safe to report issues on. This page states our accessibility commitment, its current limits, and how to reach us — including a responsible-disclosure path for security researchers."
-      />
-
-      <div className="editorial-page">
+    <MethodologyLayout
+      header={{
+        title: "Access, and reporting a problem",
+        breadcrumbs: [{ label: "Accessibility" }],
+        description: (
+          <>
+            Civica Atlas is a public reference work; it should be usable by everyone and safe to report issues on. This
+            page states our accessibility commitment, its current limits, and how to reach us — including a
+            responsible-disclosure path for security researchers.
+          </>
+        ),
+      }}
+      items={[
+        { id: "a11y", label: "Commitment and limits" },
+        { id: "browser-support", label: "Browsers and fallbacks" },
+        { id: "security", label: "Security issues" },
+      ]}
+    >
         <section className="editorial-section" aria-labelledby="a11y">
-          <div className="editorial-section-header">
-            <h2 id="a11y">Our commitment and its current limits.</h2>
-          </div>
+          <h2 id="a11y">Our commitment and its current limits</h2>
           <p>
             We target <strong>WCAG 2.2 Level AA</strong> across the reader
             surfaces. Text, structure, colour contrast, focus visibility, and
@@ -54,9 +62,7 @@ export default function AccessibilityPage() {
         </section>
 
         <section className="editorial-section" aria-labelledby="browser-support">
-          <div className="editorial-section-header">
-            <h2 id="browser-support">Reader journeys and graceful fallback.</h2>
-          </div>
+          <h2 id="browser-support">Reader journeys and graceful fallback</h2>
           <p>
             Our automated reader checks run against the current Playwright-managed
             desktop Chromium, Firefox, and WebKit profiles. This is a bounded
@@ -85,15 +91,13 @@ export default function AccessibilityPage() {
           <p>
             A failed Pulse source basket is represented as a source-outage,
             not-assessable state rather than a no-event or country-quality conclusion.
-            See the <Link href="/civica-index/methodology/pulse">Pulse methodology</Link>
+            See the <Link href="/civica-index/methodology/pulse">Pulse methodology</Link>{" "}
             for its observation limits.
           </p>
         </section>
 
         <section className="editorial-section" aria-labelledby="security">
-          <div className="editorial-section-header">
-            <h2 id="security">Reporting a security issue.</h2>
-          </div>
+          <h2 id="security">Reporting a security issue</h2>
           <p>
             If you believe you have found a security vulnerability, please report
             it privately through <Link href="/contact">Contact</Link> or by email
@@ -122,7 +126,6 @@ export default function AccessibilityPage() {
           <Link href="/licensing">Licensing</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-      </div>
-    </>
+      </MethodologyLayout>
   );
 }

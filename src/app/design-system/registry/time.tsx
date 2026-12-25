@@ -299,7 +299,7 @@ function Trajectories() {
       source={INVENTED}
       event="Day 0, the event"
       range={[-15, 10]}
-      threshold={1}
+      band={{ within: 1, label: "Within 1 of zero, below the smallest step this method names" }}
       window={{ from: -30, to: 90, label: "Days −30 to +90, the stretch that is judged" }}
       rows={[
         { id: "a", label: "First measure", samples: samples([0, 0.2, -0.4, -0.8, -6.2, -9.8, -11.4, -10.6, -8.1, -6, -4.4, -3.1, -2.2]) },

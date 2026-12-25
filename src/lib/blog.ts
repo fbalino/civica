@@ -105,7 +105,7 @@ export function firstPlaceholderCaption(content: string): string | null {
 }
 
 export interface PostCover {
-  /** Public image URL to use as the cover (or null → generated HemicycleCover). */
+  /** Public image URL to use as the cover (or null → no picture). */
   image: string | null;
   /** Caption to show under the hero. */
   caption: string | null;
@@ -114,8 +114,42 @@ export interface PostCover {
   firstPlaceholderIsCover: boolean;
 }
 
+/** A picture with its own size, for a plate that shows it whole. Null for a file that cannot be read. */
+export function blogPlate(src: string | null): { src: string; size: { width: number; height: number } } | null {
+  const size = src ? readBlogImageDimensions(src) : null;
+  return src && size ? { src, size } : null;
+}
+
+/** Whole minutes at 250 words each. The prompts behind the pictures are not read. */
+export function readingMinutes(content: string): number {
+  const words = content.replace(/^>.*$/gm, " ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 250));
+}
+
+/** Plain text of a heading, without the marks Markdown puts around it. */
+const headingText = (line: string) => line.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();
+
+/** The anchor of a heading: the same for the contents and for the article itself. */
+export const headingId = (text: string) => slugifyCaption(headingText(text));
+
+/** The parts of an article, for its contents. */
+export function articleSections(content: string): { id: string; label: string }[] {
+  return [...content.matchAll(/^## +(.+)$/gm)].map(([, line]) => ({ id: headingId(line), label: headingText(line) }));
+}
+
+/**
+ * The cover is already a picture, so an article begins with words: a picture
+ * block written first moves down behind the second paragraph.
+ */
+export function openWithText(content: string): string {
+  const blocks = content.trim().split(/\n{2,}/);
+  if (!/^>[^\n]*image placeholder/i.test(blocks[0]) || blocks.length < 4) return content;
+  const [picture, first, second, ...rest] = blocks;
+  return [first, second, picture, ...rest].join("\n\n");
+}
+
 /** Resolve a post's cover: dedicated cover.{webp,png} → first-placeholder
-    engraving → frontmatter coverImage → null (HemicycleCover fallback). */
+    engraving → frontmatter coverImage → null, and then the article has no picture. */
 export function resolvePostCover(post: BlogPost): PostCover {
   const dedicated = resolveBlogFile(post.slug, "cover");
   if (dedicated) {
@@ -193,8 +227,7 @@ export interface BlogSocialImage {
  * (`resolvePostCover`), as an absolute URL. This is the fix for the drift where
  * `generateMetadata` used the raw frontmatter `coverImage` (usually null) while
  * the page rendered a resolved engraving/dedicated cover. Returns null when the
- * post has no shareable cover file (the page then shows a generated
- * HemicycleCover, which is not a static social image).
+ * post has no shareable cover file (the page then has no picture).
  */
 export function resolveBlogSocialImage(post: BlogPost): BlogSocialImage | null {
   const cover = resolvePostCover(post);

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CivicaLogo } from "@/components/CivicaLogo";
 import { getPulseCodingSession } from "@/lib/pulse/v2/coding-session";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
@@ -20,22 +19,15 @@ export default async function PulseCodingLayout({
   return (
     <div className="admin-shell coding-shell">
       <div className="admin-masthead">
-        <Link href="/admin/pulse-coding" className="admin-wordmark">
-          <CivicaLogo size={32} />
-          <span className="admin-wordmark-text">
-            <span className="admin-wordmark-eyebrow">Civica Pulse</span>
-            <span className="admin-wordmark-name">Independent coding</span>
-          </span>
-        </Link>
+        <Link href="/admin/pulse-coding">Independent coding</Link>
         <div className="admin-masthead-right">
           <Tag tone={session.useStatus === "dry_run_not_gold" ? "warning" : "none"}>
             {session.useStatus === "dry_run_not_gold"
-              ? "Dry run — not gold"
+              ? "Dry run, not gold"
               : "Evaluation candidate"}
           </Tag>
-          <span className="admin-reviewer">
-            <span className="admin-reviewer-label">{session.role}</span>
-            <span className="admin-reviewer-name">{session.pseudonym}</span>
+          <span>
+            {session.pseudonym}, {session.role.replaceAll("_", " ")}
           </span>
           {session.kind === "participant" ? (
             <form action="/api/pulse-coding/sign-out" method="post">

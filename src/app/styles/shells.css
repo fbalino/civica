@@ -40,10 +40,19 @@
   align-items: end;
 }
 
+.page-header--plate-large > .page-header__grid {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+}
+
 .page-header--plate .page-header__text {
   display: grid;
   gap: var(--s-6);
   align-self: end;
+}
+
+.page-header--plate-large .page-header__text {
+  align-self: start;
 }
 
 .page-header__title {
@@ -102,6 +111,17 @@
   background: var(--surface-raised);
 }
 
+.plate__frame > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* An upright picture takes the height of a wide one, not twice it. */
+.plate[data-tall] {
+  max-width: 24rem;
+}
+
 .plate__picture {
   aspect-ratio: 3 / 2;
   width: 100%;
@@ -122,7 +142,7 @@
     align-items: start;
   }
 
-  .page-header .plate {
+  .page-header:not(.page-header--plate-large) .plate {
     max-width: var(--plate);
   }
 }
@@ -340,6 +360,10 @@
   color: var(--ink-1);
 }
 
+.editorial-section :is(.table-frame, .table-scroll, .definition-rows, .stat-pairs) + p {
+  margin-top: var(--s-6);
+}
+
 .editorial-section code {
   padding: 1px var(--s-1);
   background: var(--surface-sunken);
@@ -384,6 +408,10 @@
   gap: var(--s-6) var(--s-16);
 }
 
+.page-header + .methodology-layout {
+  padding-top: 0;
+}
+
 .methodology-content {
   min-width: 0;
 }
@@ -397,9 +425,93 @@
   position: sticky;
   top: 0;
   align-self: start;
+  display: flex;
+  flex-direction: column;
   max-height: 100dvh;
   padding-block: var(--s-4) var(--s-8);
-  overflow-y: auto;
+}
+
+/* The list scrolls inside its rail, keeps the current part in sight, and fades
+   where there is more. */
+@media (min-width: 769px) {
+  .methodology-sidebar > .reader-sidebar-list {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .methodology-sidebar[data-hidden-after] > .reader-sidebar-list {
+    mask-image: linear-gradient(to top, transparent, black var(--s-16));
+  }
+
+  .methodology-sidebar[data-hidden-before] > .reader-sidebar-list {
+    mask-image: linear-gradient(to bottom, transparent, black var(--s-16));
+  }
+
+  .methodology-sidebar[data-hidden-before][data-hidden-after] > .reader-sidebar-list {
+    mask-image: linear-gradient(to bottom, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
+  }
+}
+
+/* The version, the date, the state: what a citation needs, on one line. */
+.document-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-6);
+  margin: 0 0 var(--s-6);
+  padding: var(--s-4) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-13);
+  list-style: none;
+}
+
+/* What a part says, in one sentence, before its detail. */
+.methodology-content .document-lede {
+  max-width: 40ch;
+  margin-bottom: var(--s-6);
+  color: var(--ink-1);
+  font-size: var(--text-22);
+  line-height: var(--lead-snug);
+}
+
+/* Every part of a document starts under a line of ink across the column. */
+.methodology-content .editorial-section {
+  margin-top: var(--s-12);
+}
+
+.methodology-content > .editorial-section:first-child,
+.document-facts + .editorial-section {
+  margin-top: 0;
+}
+
+.methodology-content .editorial-section > :is(h2, .editorial-section-header, section > h2) {
+  padding-top: var(--s-4);
+  border-top: var(--stroke) solid var(--ink-1);
+}
+
+.methodology-content .editorial-section > h2:not(:first-child) {
+  margin-top: var(--s-12);
+}
+
+.methodology-content .editorial-section > :is(p, ul, ol, dl) {
+  color: var(--ink-1);
+}
+
+.methodology-content .disclosure--row + :not(.disclosure--row),
+.methodology-content :is(p, ul, ol, .link-rows, .table-frame) + .disclosure--row {
+  margin-top: var(--s-6);
+}
+
+/* A part of a part: under a fold there is no line above it, only room. */
+.methodology-content :is(.editorial-section, .disclosure__body) h4 {
+  margin: var(--s-6) 0 var(--s-2);
+  font-size: var(--text-16);
+}
+
+/* A table or a figure stands clear of the text around it. */
+.methodology-content .editorial-section > :is(.table-frame, .table-scroll, .source-comparison, .stat-pairs, .score-position),
+.methodology-content .chart-figure {
+  margin-block: var(--s-6) var(--s-8);
 }
 
 .reader-sidebar {
@@ -414,6 +526,15 @@
   margin: 0 0 var(--s-2);
   color: var(--ink-3);
   font-size: var(--text-13);
+}
+
+.reader-sidebar-group {
+  margin: 0;
+  padding: var(--s-5) 0 var(--s-2);
+  border-bottom: var(--hair) solid var(--rule-hair);
+  color: var(--ink-1);
+  font-size: var(--text-13);
+  font-weight: var(--weight-label);
 }
 
 .reader-sidebar-list {
@@ -475,6 +596,10 @@
     margin-block: var(--s-4) var(--s-6);
   }
 
+  .reader-sidebar-group {
+    display: none;
+  }
+
   /* The contents fold into one sliding row, the same strip as elsewhere. */
   .methodology-sidebar {
     position: static;
@@ -504,9 +629,39 @@
     mask-image: linear-gradient(to right, transparent, black var(--s-16) calc(100% - var(--s-16)), transparent);
   }
 
+  /* A long heading is cut, so the start of the next one always shows. */
   .methodology-sidebar .reader-sidebar-link {
+    max-width: 68vw;
     padding-block: var(--s-3);
     border-bottom: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Under a page heading the strip docks, so the contents stay within reach. */
+  .page-header + .methodology-layout {
+    display: block;
+  }
+
+  .page-header + .methodology-layout > .methodology-sidebar {
+    position: sticky;
+    z-index: var(--z-rule);
+    margin: 0 calc(-1 * var(--margin)) var(--s-4);
+    background: var(--surface-page);
+  }
+
+  .page-header + .methodology-layout .reader-sidebar-title {
+    display: none;
+  }
+
+  .page-header + .methodology-layout .reader-sidebar-list {
+    padding-inline: var(--margin);
+  }
+
+  .page-header + .methodology-layout .reader-sidebar-link {
+    height: var(--bar);
+    padding: 0;
+    line-height: var(--bar);
   }
 }

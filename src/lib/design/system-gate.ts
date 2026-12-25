@@ -44,6 +44,7 @@ export const NOT_SHOWN: Readonly<Record<string, string>> = {
   ThemedDecorativeImage: "The two pictures inside a Plate or a card, one for each theme.",
   SourceKey: "Drawn inside SourceCard, and shown there.",
   SourceLanes: "Drawn inside SourceCard, and shown there.",
+  OffScale: "Drawn inside SourceComparison, and shown there.",
   SourceRows: "Drawn inside SourceComparison, and shown there.",
   TableScroll: "The frame of DataTable and Table, and shown there.",
   CivicaDataSections: "The sections of one page.",

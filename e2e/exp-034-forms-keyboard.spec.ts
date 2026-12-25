@@ -45,9 +45,9 @@ test.describe("EXP-034 — /contact focus-on-error (client validation)", () => {
     await page.getByRole("button", { name: "Send message" }).click();
 
     // (a) the error is announced: a role="alert" summary with real text.
-    // Scoped by class, not an unscoped role query — Next.js's own
+    // Scoped to the form, not an unscoped role query — Next.js's own
     // `#__next-route-announcer__` also carries role="alert" on every page.
-    const summary = page.locator(".contact-validation-summary");
+    const summary = page.locator("form [role=alert]");
     await expect(summary).toHaveAttribute("role", "alert");
     await expect(summary).toContainText("Review the highlighted fields");
 

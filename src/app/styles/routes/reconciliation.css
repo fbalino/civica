@@ -1,0 +1,55 @@
+@layer routes {
+  .reconciliation-lead {
+    margin-block: var(--s-8) var(--s-10);
+  }
+
+  .editorial-section .reconciliation-lead > h3 {
+    margin: 0 0 var(--s-4);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+    font-weight: var(--weight-text);
+  }
+
+  .reconciliation-examples {
+    display: grid;
+    gap: var(--s-6);
+    margin-top: var(--s-6);
+  }
+
+  .reconciliation-examples header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+    padding-bottom: var(--s-2);
+    font-size: var(--text-13);
+  }
+
+  .editorial-section .reconciliation-examples h3 {
+    margin: 0;
+    font-size: var(--text-14);
+    font-weight: var(--weight-label);
+  }
+
+  .editorial-section .reconciliation-examples header > a {
+    color: var(--ink-2);
+  }
+
+  .reconciliation-steps {
+    max-width: var(--width-text);
+    margin-block: var(--s-8);
+    font-size: var(--text-14);
+  }
+
+  .editorial-section .reconciliation-steps :is(ol, li) {
+    margin: 0;
+  }
+
+  .editorial-section .reconciliation-steps > ol {
+    margin-top: var(--s-3);
+    padding: 0;
+    border-bottom: var(--hair) solid var(--rule-hair);
+    list-style: none;
+  }
+}

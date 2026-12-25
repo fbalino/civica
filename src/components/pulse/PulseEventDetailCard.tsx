@@ -19,7 +19,9 @@ import {
 } from "@/lib/pulse/v2/labels";
 import type { PulseV2ChangelogRow } from "@/lib/db/queries-pulse-v2";
 import { formatPublicDate } from "@/lib/i18n/presentation";
-import { Tag } from "@/components/editorial/Tag";
+import { DataTable } from "@/components/editorial/DataTable";
+import { DefinitionRows } from "@/components/editorial/DefinitionRows";
+import { Tag, type TagTone } from "@/components/editorial/Tag";
 import { Disclosure } from "@/components/editorial/Disclosure";
 
 function formatEventDate(d: string): string {
@@ -51,6 +53,10 @@ function cleanDescriptionParagraphs(raw: string, headline: string): string[] {
     });
 }
 
+/** "Moderate −3": the tier's name and its signed value, with one sign between them. */
+const severityWords = (...[tier, value]: [Parameters<typeof severityTierLabel>[0], Parameters<typeof signedSeverity>[0]]) =>
+  `${severityTierLabel(tier).replace(/\s*[+−-]$/, "")} ${signedSeverity(value)}`;
+
 export function PulseEventDetailCard({
   event,
 }: {
@@ -79,154 +85,118 @@ export function PulseEventDetailCard({
         : "Recorded agreement: unresolved";
   const unresolved = event.category === "none";
 
+  const severity =
+    !unresolved && event.severityTier !== null && event.severityValue !== null
+      ? severityWords(event.severityTier, event.severityValue)
+      : null;
+
   return (
-    <article id={`evt-${event.id}`} className="editorial-card pulse-event-card">
-      <Disclosure
-        className="pulse-event-accordion"
-        summary={
-          <span className="pulse-event-summary">
-          <span className="pulse-event-summary-main">
-            <span className="pulse-event-kicker">
-              <span>{event.country.name}</span>
-              <span>{formatEventDate(event.eventDate)}</span>
-            </span>
-            <span className="pulse-event-headline">{event.headline}</span>
+    <Disclosure
+      id={`evt-${event.id}`}
+      className="pulse-event"
+      summary={
+        <>
+          <span className="pulse-event__where">
+            <b>{event.country.name}</b>
+            {formatEventDate(event.eventDate)}
           </span>
-          <span className="editorial-card-pills pulse-event-result-pills">
-            <Tag>{dimensionLabel(event.dimension)}</Tag>
-            {!unresolved &&
-            event.severityTier !== null &&
-            event.severityValue !== null ? (
-              <Tag>
-                {severityTierLabel(event.severityTier)} ·{" "}
-                {signedSeverity(event.severityValue)}
-              </Tag>
-            ) : null}
-            <Tag
-              tone={
-                event.classifierAgreement === "all"
-                  ? "success"
-                  : event.classifierAgreement === "none"
-                    ? "warning"
-                    : "none"
-              }
-            >
-              {agreementLabel}
-            </Tag>
-            {event.publicationOrigin === "human_rejected" ? (
-              <Tag tone="danger">Human rejected</Tag>
-            ) : event.publicationOrigin === "legacy_rejected_unverified" ? (
-              <Tag tone="warning">Rejected · origin unverified</Tag>
-            ) : event.publicationOrigin === "legacy_quarantined" ? (
-              <Tag tone="warning">Legacy quarantine · not reviewed</Tag>
-            ) : event.publicationOrigin === "queued" ? (
-              <Tag tone="warning">Queued for review</Tag>
-            ) : event.publicationOrigin === "human_edited" ? (
-              <Tag tone="success">Human edited</Tag>
-            ) : event.publicationOrigin === "human_approved" ? (
-              <Tag tone="success">Human approved</Tag>
-            ) : (
-              <Tag>Auto-published</Tag>
-            )}
+          <span className="pulse-event__headline" dir="auto">{event.headline}</span>
+          <span className="pulse-event__result">
+            {[dimensionLabel(event.dimension), severity].filter(Boolean).join(", ")}
+            <span>{agreementLabel}</span>
+            <PublicationState origin={event.publicationOrigin} />
           </span>
-        </span>
-        }
-      >
+        </>
+      }
+    >
+      <DefinitionRows
+        rows={[
+          ...(event.aiSummary ? [{ term: "Summary", value: event.aiSummary, note: "AI summary, Claude Haiku" }] : []),
+          { term: "Classified as", value: unresolved ? "Unresolved candidate" : categoryLabel(event.category) },
+          {
+            term: "Corroboration weight",
+            value: (event.corroborationConfidence ?? 0).toFixed(2),
+            note: `Heuristic, not a probability${event.legacyInformationContextPresent ? ". Legacy unversioned context retained for audit" : ""}`,
+          },
+          ...(event.sourceDetail.length > 0
+            ? [
+                {
+                  term: "Sources",
+                  value: (
+                    <>
+                      {event.sourceDetail.map((src, i) => (
+                        <div key={i}>
+                          {src.sourceUrl ? (
+                            <a href={src.sourceUrl} target="_blank" rel="noopener noreferrer">
+                              {src.sourceName}
+                            </a>
+                          ) : (
+                            src.sourceName
+                          )}
+                          <SourceDot source={src.sourceId} retrievedAt={null} /> {src.sourceType}
+                        </div>
+                      ))}
+                    </>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
 
-        <div className="pulse-event-expanded">
-          <div className="pulse-event-actions">
-            <Link href={`/country/${event.country.slug}`}>
-              Open country page
-            </Link>
-            <a href={`#evt-${event.id}`} aria-label="Permalink to this event">
-              Permalink
-            </a>
+      {paragraphs.length > 0 ? (
+        <Disclosure look="line" summary="Source description" meta={`${paragraphs.length} ${paragraphs.length === 1 ? "paragraph" : "paragraphs"}`}>
+          <div className="pulse-event__text" dir="auto">
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </div>
+        </Disclosure>
+      ) : null}
 
-          {event.aiSummary ? (
-            <div className="pulse-event-ai-summary">
-              {event.aiSummary}
-              <div className="pulse-event-meta-label">
-                AI summary · Claude Haiku
-              </div>
-            </div>
-          ) : null}
+      {event.classifierRuns.length > 0 ? (
+        <Disclosure look="line" summary="Classifier runs" meta={`${event.classifierRuns.length} ${event.classifierRuns.length === 1 ? "pass" : "passes"}`}>
+          <DataTable
+            caption="Classifier runs"
+            captionHidden
+            narrow="stack"
+            rows={event.classifierRuns}
+            rowKey={(run) => String(run.run)}
+            columns={[
+              {
+                id: "model",
+                label: "Model",
+                cell: (run) =>
+                  run.model ? [run.provider, run.model].filter(Boolean).join(", ") : `Run ${run.run}, temperature ${run.temp}`,
+              },
+              { id: "category", label: "Category", cell: (run) => categoryLabel(run.category) },
+              { id: "dimension", label: "Dimension", cell: (run) => dimensionLabel(run.dimension) },
+              { id: "severity", label: "Severity", cell: (run) => severityWords(run.severityTier, run.severityValue) },
+              { id: "rationale", label: "Reason given", cell: (run) => run.rationale },
+            ]}
+          />
+        </Disclosure>
+      ) : null}
 
-          {paragraphs.length > 0 ? (
-            <Disclosure look="line" summary={<>Source description ({paragraphs.length} paragraph {paragraphs.length === 1 ? "" : "s"})</>}>
-              <div className="pulse-event-paragraphs">
-                {paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-            </Disclosure>
-          ) : null}
-
-          {event.sourceDetail.length > 0 ? (
-            <div className="pulse-event-sources">
-              {event.sourceDetail.map((src, i) => (
-                <span key={i} className="pulse-event-source-chip">
-                  <SourceDot source={src.sourceId} retrievedAt={null} />
-                  <strong>{src.sourceName}</strong>
-                  <span>{src.sourceType}</span>
-                  {src.sourceUrl ? (
-                    <a
-                      href={src.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Read ↗
-                    </a>
-                  ) : null}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          {event.classifierRuns.length > 0 ? (
-            <Disclosure look="line" summary={<>Classifier runs ({event.classifierRuns.length} passes)</>}>
-              <div className="pulse-event-classifier-grid">
-                {event.classifierRuns.map((run) => (
-                  <div key={run.run} className="pulse-event-classifier-run">
-                    <div className="pulse-event-meta-label">
-                      {run.model
-                        ? `${run.provider ? `${run.provider} · ` : ""}${run.model}`
-                        : `Run ${run.run} · temp ${run.temp}`}
-                    </div>
-                    <div className="pulse-event-classifier-category">
-                      {categoryLabel(run.category)}
-                    </div>
-                    <div className="pulse-event-classifier-pills">
-                      <Tag>{dimensionLabel(run.dimension)}</Tag>
-                      <Tag>
-                        {severityTierLabel(run.severityTier)} ·{" "}
-                        {signedSeverity(run.severityValue)}
-                      </Tag>
-                    </div>
-                    <div className="pulse-event-rationale">{run.rationale}</div>
-                  </div>
-                ))}
-              </div>
-            </Disclosure>
-          ) : null}
-
-          <footer className="editorial-card-foot">
-            <span>
-              Corroboration weight{" "}
-              {(event.corroborationConfidence ?? 0).toFixed(2)} · heuristic, not
-              a probability
-              {event.legacyInformationContextPresent
-                ? " · legacy unversioned context retained for audit"
-                : ""}
-            </span>
-            <span>
-              {unresolved
-                ? "Unresolved candidate"
-                : categoryLabel(event.category)}
-            </span>
-          </footer>
-        </div>
-      </Disclosure>
-    </article>
+      <p className="pulse-event__links">
+        <Link href={`/country/${event.country.slug}`}>{event.country.name} in the Atlas</Link>
+        <a href={`#evt-${event.id}`}>Link to this event</a>
+      </p>
+    </Disclosure>
   );
+}
+
+const PUBLICATION: Record<string, { tone: TagTone; label: string }> = {
+  human_rejected: { tone: "danger", label: "Human rejected" },
+  legacy_rejected_unverified: { tone: "warning", label: "Rejected, origin unverified" },
+  legacy_quarantined: { tone: "warning", label: "Legacy quarantine, not reviewed" },
+  queued: { tone: "warning", label: "Queued for review" },
+  human_edited: { tone: "success", label: "Human edited" },
+  human_approved: { tone: "success", label: "Human approved" },
+};
+
+/** Who let it through. Anything without a person behind it says so in plain words, with no mark. */
+function PublicationState({ origin }: { origin: PulseV2ChangelogRow["publicationOrigin"] }) {
+  const state = PUBLICATION[origin];
+  return state ? <Tag tone={state.tone}>{state.label}</Tag> : <span>Auto-published</span>;
 }

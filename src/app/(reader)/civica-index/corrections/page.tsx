@@ -4,13 +4,15 @@ import { db } from "@/lib/db";
 import { correctionLog, jurisdictions } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { CorrectionsForm } from "./CorrectionsForm";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
+import { Disclosure } from "@/components/editorial/Disclosure";
+import { DataTable } from "@/components/editorial/DataTable";
+import { PageHeader } from "@/components/PageHeader";
 import { disputeSla } from "@/lib/content/site-state";
 import { formatPublicDate } from "@/lib/i18n/presentation";
 import { reportDegradedRead } from "@/lib/platform/degraded-read";
 import { Tag, type TagTone } from "@/components/editorial/Tag";
-import { Note, EmptyState } from "@/components/editorial/Notice";
-import "@/app/styles/routes/corrections.css";
+import { EmptyState } from "@/components/editorial/Notice";
+import "@/app/styles/routes/forms.css";
 import { Pagination } from "@/components/editorial/Pagination";
 
 export const revalidate = 0;
@@ -41,8 +43,24 @@ const STATUS_META: Record<string, { label: string; variant: TagTone }> = {
   rejected: { label: "Rejected", variant: "danger" },
 };
 
-function truncate(str: string, n: number) {
-  return str.length > n ? str.slice(0, n) + "…" : str;
+/** A log entry in full: its first words stand, and the rest opens in place. */
+function LogText({ text, lead }: { text: string; lead?: string | null }) {
+  const cut = text.length > 220 ? text.lastIndexOf(" ", 200) : -1;
+  return (
+    <>
+      {lead ? <span className="data-table__meta">{lead}</span> : null}
+      {cut > 0 ? (
+        <>
+          {text.slice(0, cut)} …
+          <Disclosure look="line" summary="Read the rest">
+            {text.slice(cut + 1)}
+          </Disclosure>
+        </>
+      ) : (
+        text
+      )}
+    </>
+  );
 }
 
 function formatDate(d: Date | string | null) {
@@ -126,45 +144,49 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
   const totalPages = Math.ceil(totalCount / perPage);
 
   return (
-    <EditorialPage
-      width="full"
-      breadcrumbs={[{ label: "Civica Index", href: "/civica-index" }, { label: "Corrections" }]}
-      title="Corrections"
-    >
-      <p className="editorial-page-subtitle">
-        Every score in the Civica Index traces to a public data source.
-        If you believe a value is wrong, a methodology decision is flawed,
-        or a Pulse event has been misclassified, you can dispute it here.
-        Submissions enter Civica&rsquo;s review queue. Public submissions
-        appear in the log below; privacy-requested submissions do not.
-      </p>
-
-      <Note>
-        <strong>What corrections are for:</strong>
-        <ul>
-          <li><strong>CI data errors</strong> — a source value was ingested incorrectly, or the underlying dataset has been revised.</li>
-          <li><strong>CI methodology disagreements</strong> — you believe a dimension weight, normalization choice, or composite formula is wrong.</li>
-          <li><strong>Pulse event issues</strong> — an event was misclassified, its severity value is too high or low, it does not belong in the Pulse ledger, it is a duplicate, or a significant event is missing entirely.</li>
-        </ul>
-        <p style={{ marginTop: "var(--s-2)", marginBottom: 0 }}>
-          Governments, researchers, NGOs, journalists, and any affected party may submit.
-          You do not need to provide your name or email.
-        </p>
-        <p>
-          For an Atlas fact or entity, use the{" "}
-          <Link href="/report-data-issue">precise data-report form</Link> so
-          the entity, field, release, source, and published value are retained
-          separately.
-        </p>
-      </Note>
-
-      {/* Submission form */}
-      <section className="editorial-section">
-        <h2>Submit a correction</h2>
-        <CorrectionsForm countries={countries} submitted={submitted} />
-      </section>
-
-      <hr style={{ border: "none", borderTop: "1px solid var(--rule-hair)", margin: "var(--s-12) 0" }} />
+    <>
+      <PageHeader
+        title="Corrections"
+        breadcrumbs={[{ label: "Civica Index", href: "/civica-index" }, { label: "Corrections" }]}
+        description={
+          <>
+            Every score in the Civica Index traces to a public data source. If you believe a value is wrong, a
+            methodology decision is flawed, or a Pulse event has been misclassified, you can dispute it here.
+          </>
+        }
+      />
+      <div className="editorial-page">
+      <div className="form-page">
+        <section className="form-page__main">
+          <h2>Submit a correction</h2>
+          <CorrectionsForm countries={countries} submitted={submitted} />
+        </section>
+        <aside className="form-page__aside" aria-label="What corrections are for">
+          <h2>What corrections are for</h2>
+          <ul>
+            <li><strong>CI data errors</strong> — a source value was ingested incorrectly, or the underlying dataset has been revised.</li>
+            <li><strong>CI methodology disagreements</strong> — you believe a dimension weight, normalization choice, or composite formula is wrong.</li>
+            <li><strong>Pulse event issues</strong> — an event was misclassified, its severity value is too high or low, it does not belong in the Pulse ledger, it is a duplicate, or a significant event is missing entirely.</li>
+          </ul>
+          <h2>Who may submit</h2>
+          <p>
+            Governments, researchers, NGOs, journalists, and any affected party may submit.
+            You do not need to provide your name or email.
+          </p>
+          <h2>An Atlas fact</h2>
+          <p>
+            For an Atlas fact or entity, use the{" "}
+            <Link href="/report-data-issue">precise data-report form</Link> so
+            the entity, field, release, source, and published value are retained
+            separately.
+          </p>
+          <h2>Where it goes</h2>
+          <p>
+            Submissions enter Civica&rsquo;s review queue. Public submissions
+            appear in the log below; privacy-requested submissions do not.
+          </p>
+        </aside>
+      </div>
 
       {/* Public log */}
       <section className="editorial-section">
@@ -180,34 +202,39 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
           </EmptyState>
         ) : (
           <>
-            {logRows.map((row) => {
-              const statusMeta = STATUS_META[row.status] ?? {
-                label: row.status,
-                variant: "neutral" as TagTone,
-              };
-              return (
-                <div key={row.id} className="corr-log-row">
-                  <div className="corr-log-meta">
-                    <span>{formatDate(row.submittedAt)}</span>
-                    <span>{CATEGORY_LABELS[row.category] ?? row.category}</span>
-                    {row.countryName && <span>{row.countryName}</span>}
-                    <Tag tone={statusMeta.variant}>{statusMeta.label}</Tag>
-                  </div>
-                  <p className="corr-log-desc">{truncate(row.description, 200)}</p>
-                  {row.disposition && (
-                    <div className="corr-log-disposition">
-                      <strong>Civica response</strong>{row.resolvedAt ? ` · ${formatDate(row.resolvedAt)}` : ""}: {row.disposition}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            <DataTable
+              caption="Public corrections, newest first"
+              captionHidden
+              narrow="stack"
+              rows={logRows}
+              rowKey={(row) => row.id}
+              columns={[
+                { id: "date", label: "Submitted", cell: (row) => formatDate(row.submittedAt) },
+                {
+                  id: "about",
+                  label: "About",
+                  cell: (row) => [CATEGORY_LABELS[row.category] ?? row.category, row.countryName].filter(Boolean).join(", "),
+                },
+                { id: "report", label: "Report", cell: (row) => <LogText text={row.description} /> },
+                {
+                  id: "response",
+                  label: "Civica response",
+                  cell: (row) =>
+                    row.disposition ? <LogText text={row.disposition} lead={row.resolvedAt ? formatDate(row.resolvedAt) : null} /> : "No response yet",
+                },
+                {
+                  id: "status",
+                  label: "Status",
+                  cell: (row) => <Tag tone={STATUS_META[row.status]?.variant ?? "none"}>{STATUS_META[row.status]?.label ?? row.status}</Tag>,
+                },
+              ]}
+            />
 
             <Pagination page={page} pageCount={totalPages} hrefFor={(to) => `/civica-index/corrections?page=${to}`} />
           </>
         )}
 
-        <p className="corr-resolution-note">
+        <p>
           Best-effort targets: initial review in{" "}
           <strong>{disputeSla.initialResponseDays} days</strong>, full
           disposition in{" "}
@@ -222,6 +249,7 @@ export default async function CorrectionsPage({ searchParams }: PageProps) {
           .
         </p>
       </section>
-    </EditorialPage>
+      </div>
+    </>
   );
 }

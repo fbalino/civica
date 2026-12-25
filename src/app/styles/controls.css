@@ -529,10 +529,59 @@
   min-width: 0;
 }
 
+/* A heading that is the row keeps its level, and takes the row's look. */
+.disclosure > summary :is(h2, h3, h4) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+}
+
+/* A whole section that is folded: its heading keeps the look of one. */
+.disclosure:has(> summary h2) {
+  margin-block: 0;
+  border-top: var(--stroke) solid var(--ink-1);
+}
+
+.disclosure > summary h2 {
+  font-size: var(--text-28);
+  font-weight: var(--weight-head);
+  letter-spacing: var(--track-head);
+}
+
+/* A run of rows starts under its own line. */
+:not(.disclosure--row) + .disclosure--row,
+.disclosure--row:first-child {
+  border-top: var(--hair) solid var(--rule-hair);
+}
+
 .disclosure__meta {
   color: var(--ink-3);
   font-size: var(--text-13);
   font-weight: var(--weight-text);
+}
+
+/* The rest of a section says how it goes on, on one line, until it is open. */
+.read-on > summary > .disclosure__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-on > summary > .disclosure__meta {
+  flex: none;
+}
+
+.read-on__hint {
+  margin-inline-start: var(--s-2);
+  color: var(--ink-2);
+  font-weight: var(--weight-text);
+}
+
+.read-on[open] .read-on__hint {
+  visibility: hidden;
 }
 
 /* A plus that turns into a minus */
@@ -571,6 +620,15 @@
 .disclosure--line > summary:hover {
   color: var(--ink-1);
   text-decoration-color: currentColor;
+}
+
+/* On paper nothing is folded. */
+@media print {
+  .disclosure::details-content {
+    display: block;
+    content-visibility: visible;
+    height: auto;
+  }
 }
 
 /* ── Search ─────────────────────────────────────────────────────────── */

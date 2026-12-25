@@ -37,6 +37,7 @@
     "src/lib/brand/decision-criteria.ts": "Brand decision record that the publisher-attribution self-proof mutates",
     "src/lib/charts/palette-audit.ts": "Measures the palette for palette.test.ts",
     "src/lib/ci/bands.ts": "Index v1 method, protected by change control",
+    "src/lib/ci/dimension-colors.ts": "Index presentation file, protected by change control; only the retired CivicaIndexPanel reads it",
     "src/lib/ci/monte-carlo.ts": "Index v1 method, protected by change control",
     "src/lib/ci/tiers.ts": "Index v1 method, protected by change control",
     "src/lib/constitution/sanitize-html.security-cases.ts": "Loaded by URL in a child process from sanitize-html.test.ts",
@@ -81,5 +82,7 @@
     "src/lib/research/evidence-retention.ts#getReconciliationEvaluationEvidence",
     "src/lib/rights/manifest.ts#RIGHTS_MANIFEST_PAGE_PATH"
   ],
-  "waiting": {}
+  "waiting": {
+    "src/components/research/ResearchVisualizationDisclosure.tsx": "Retired Index panel (CivicaIndexPanel), kept until the owner decides"
+  }
 }

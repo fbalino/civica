@@ -104,16 +104,6 @@
 /* ============================================================
    Card (prototype .ccard)
    ============================================================ */
-.cv-card {
-  background: var(--surface-raised);
-  border: var(--hair) solid var(--rule-hair);
-  padding: var(--s-4) var(--s-6);
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
-}
-
 /* ── Country flags ────────────────────────────────────────────────────────
    <CountryFlag> sizes by WIDTH and lets height follow the flag's own ratio,
    so wide ensigns (the UK and most 2:1 flags) show whole. max-height caps the
@@ -296,19 +286,6 @@
   margin-bottom: var(--s-2);
 }
 
-.editorial-card-head-left {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--s-2);
-  flex-wrap: wrap;
-}
-
-.editorial-card-pills {
-  display: inline-flex;
-  gap: var(--s-1);
-  flex-wrap: wrap;
-}
-
 .editorial-card-headline {
   font-size: var(--text-18);
   font-weight: var(--weight-head);
@@ -320,18 +297,6 @@
 .editorial-card-desc {
   margin: 0 0 var(--s-3);
   color: var(--ink-2);
-}
-
-.editorial-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  padding-top: var(--s-2);
-  border-top: var(--hair) solid var(--rule-hair);
-  font-size: var(--text-12);
-  color: var(--ink-3);
 }
 
 .source-text {

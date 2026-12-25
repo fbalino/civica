@@ -2176,6 +2176,10 @@
         {
           "symbol": "getPublicDisputeFilterDistributions",
           "file": "src/lib/db/queries-data-disputes.ts"
+        },
+        {
+          "symbol": "getCanonicalFactsForJurisdictions",
+          "file": "src/lib/factbook/reconcile/api.ts"
         }
       ],
       "storage": [
@@ -2189,6 +2193,7 @@
         "fact key",
         "public status",
         "candidate values",
+        "value the site shows",
         "sources",
         "decision history",
         "opened/resolved time"
@@ -2262,5 +2267,5 @@
       "releaseReason": "The operational report accompanies the release but is not part of the normalized export tables."
     }
   ],
-  "semanticSha256": "692025dff194b656ff340adeea39d509b691fbfd0eb96ea81f5c8f9b2d3829b2"
+  "semanticSha256": "f2706ca02da4707bd9430a8d50aac7e9c16d3d4f122bcd4c1c4f0f3732535a00"
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useHiddenEdges } from "@/hooks/useHiddenEdges";
 import { useLandedSection } from "@/hooks/useLandedSection";
+import { useRevealTarget } from "@/hooks/useRevealTarget";
 
 export interface SectionNavItem {
   id: string;
@@ -22,6 +23,7 @@ export function SectionNav({ items, label = "On this page", lead }: {
 }) {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const active = useLandedSection(ids);
+  useRevealTarget();
   const trackRef = useRef<HTMLUListElement>(null);
   const { onScroll, attributes } = useHiddenEdges(trackRef);
 

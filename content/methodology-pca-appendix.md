@@ -18,7 +18,7 @@
       LOADINGS array of frozen analysis output)
     - Section 3 (Correlation matrix): 4×4 table from CORRELATIONS
     - Section 4 (Eigenvalues + scree): EIGENVALUES table +
-      <EigenvalueChart> SVG (replaces the prior <img> reference)
+      <ScreeChart> from the chart kit
     - Section 5 (PC loadings): 4×4 table from LOADINGS
     - Cite section (CiteAccordion)
 
@@ -74,6 +74,6 @@ The full Python pipeline that produced these numbers is checked into the reposit
 - `correlations.csv` — the matrix in §3
 - `results.json` — machine-readable summary including the suggested weights
 
-The figure in §4 is now rendered as an inline SVG (`src/components/methodology/EigenvalueChart.tsx`) sourced from the same `eigenvalues.csv` file, replacing the prior prerendered PNG.
+The figure in §4 is drawn from the same `eigenvalues.csv` file.
 
 To reproduce the historical run against its original database extract: `cd analysis/phase-5-3 && uv run python run_pca.py`. Running the script against today&rsquo;s database would be a new analysis and must not overwrite this record. The separate temporal analysis is reproduced with `npm run validate:index-dimensionality`.

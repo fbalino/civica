@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { FigureSection } from "@/components/editorial/FigureSection";
 import { LinkRows } from "@/components/editorial/LinkRows";
 import { PageSection } from "@/components/editorial/PageSection";
+import { ReadOn } from "@/components/content/ReadOn";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { Plate } from "@/components/Plate";
@@ -58,6 +59,20 @@ export const pages: RegistryGroup = {
             />
           ),
         },
+        {
+          state: "An article, with its picture larger than its title",
+          wide: true,
+          show: (
+            <PageHeader
+              titleAs="p"
+              titleId="ds-header-article"
+              title="Who actually runs a country"
+              description="A guide to head of state, head of government, and where executive power sits."
+              plate={{ src: "/blog/who-actually-runs-a-country/cover.webp", caption: "Two chairs, one desk", size: { width: 1600, height: 901 } }}
+              largePlate
+            />
+          ),
+        },
       ],
     },
     {
@@ -65,14 +80,14 @@ export const pages: RegistryGroup = {
       file: "src/components/editorial/EditorialPage.tsx",
       purpose: "A page on the grid, under its heading.",
       rule: "width=“full” for lists, tools, and figures. The default keeps the whole column at reading width, for a page that is only prose.",
-      seenAt: "On /contact, at reading width, and on /leaders, in full.",
+      seenAt: "On /leaders and /constitution, in full.",
       examples: [],
     },
     {
       name: "MethodologyLayout",
       file: "src/components/editorial/MethodologyLayout.tsx",
-      purpose: "A document with its contents on the left and its text on the right.",
-      rule: "For anything read section by section and cited: methods, policies, terms. On a phone the contents become one sliding row.",
+      purpose: "A document: its title over the page, its contents on the left, its text on the right.",
+      rule: "For anything read section by section and cited: methods, policies, terms, articles. Pass header, the same as PageHeader takes, and facts for the version, the date and the state. Each section starts under a line of ink. A link into a folded part opens it. On a phone the contents become one sliding row that docks at the top.",
       seenAt: "On /methodology and the pages under it.",
       examples: [],
     },
@@ -80,9 +95,41 @@ export const pages: RegistryGroup = {
       name: "ReaderSidebar",
       file: "src/components/editorial/ReaderSidebar.tsx",
       purpose: "The contents beside a document.",
-      rule: "MethodologyLayout brings it. A long page that is not a document uses SectionNav.",
+      rule: "MethodologyLayout brings it. Give the first entry of a run a group when there are more parts than a reader can scan. A long page that is not a document uses SectionNav.",
       seenAt: "On the left of /privacy.",
       examples: [],
+    },
+    {
+      name: "LinkRows",
+      file: "src/components/editorial/LinkRows.tsx",
+      purpose: "Places to go next, one to a line, with what each one holds.",
+      rule: "For a list of pages: methods, articles, records, or the way on from the end of a page. The whole row leads there. For a list of countries use CountryDirectory. For rows of facts use DefinitionRows; for rows that open in place use Disclosure.",
+      examples: [
+        {
+          state: "With a sentence and a state",
+          wide: true,
+          show: (
+            <LinkRows
+              label="Demonstration links"
+              rows={[
+                { href: "/methodology/approach", title: "How we approach data", text: "A plain walkthrough of how sources are compared." },
+                { href: "/country/methodology/reconciliation", title: "Reconciliation", text: "How one figure is chosen among several.", meta: "Beta" },
+              ]}
+            />
+          ),
+        },
+        { state: "Titles alone", wide: true, show: <LinkRows label="Demonstration titles" rows={[{ href: "/glossary", title: "Glossary" }, { href: "/policies", title: "Policies" }]} /> },
+      ],
+    },
+    {
+      name: "ReadOn",
+      file: "src/components/content/ReadOn.tsx",
+      purpose: "The rest of a section of a long document, folded under its first paragraphs.",
+      rule: "Only where the opening says what the section holds and the rest is detail. The control names the parts inside, or how the text goes on, and counts the words. Everything stays in the page, so find-in-page and links reach it. MarkdownContent adds it by itself when given fold.",
+      examples: [
+        { state: "Named by how the text goes on", wide: true, show: <ReadOn subject="How a source is chosen"><p>When two publishers have the same year, the national statistics office goes first. A publisher that repeats another goes after it.</p></ReadOn> },
+        { state: "Named by its parts", wide: true, show: <ReadOn subject="How a source is chosen, part by part"><h3>Equal dates</h3><p>The order of publishers decides.</p><h3>Forecasts</h3><p>They never stand in for a measurement.</p></ReadOn> },
+      ],
     },
     {
       name: "SectionNav",
@@ -154,19 +201,6 @@ export const pages: RegistryGroup = {
           show: <BarList lead title="Two of the four samples hold most of the seats" description="Seats in an invented chamber of 150." source="Invented figures." measure="Seats" rowName="Party" headingLevel={4} rows={SEATS} />,
         },
         { state: "Above, for a figure that needs the width", wide: true, show: <FigureSection wide title="The words stand over the figure" notes={<p>For maps and wide tables.</p>}><div className="ds-frame">The figure</div></FigureSection> },
-      ],
-    },
-    {
-      name: "LinkRows",
-      file: "src/components/editorial/LinkRows.tsx",
-      purpose: "Places to go next, one to a line, with what each one holds.",
-      rule: "For the way on from a page: at the end of the home page, on the page for a wrong address. The whole row is the link. For a list of countries, use CountryDirectory.",
-      examples: [
-        {
-          state: "With a sentence, and a state at the end of the row",
-          wide: true,
-          show: <LinkRows label="Demonstration" rows={[{ href: "/methodology", title: "Methodology", text: "How a figure is chosen when publishers differ." }, { href: "/elections", title: "Elections", text: "Results, turnout, and the votes ahead.", meta: "Read in July" }]} />,
-        },
       ],
     },
     {

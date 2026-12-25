@@ -339,13 +339,3 @@
   --above-1: oklch(0.56 0.1 292);
   --above-2: oklch(0.76 0.09 292);
 }
-
-/* ── 3. Fixed ───────────────────────────────────────────────────────
-   @theme-independent: these lie on a photograph or a dark viewer, whose own
-   colours do not follow the theme. */
-/* @theme-independent */
-:root {
-  --overlay-bg: oklch(0 0 0 / 0.92);
-  --overlay-fg: oklch(1 0 0);
-  --overlay-caption: oklch(0 0 0 / 0.6);
-}

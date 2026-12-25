@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CivicaLogo } from "@/components/CivicaLogo";
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/editorial/Button";
 import { Notice } from "@/components/editorial/Notice";
 import { TextField } from "@/components/editorial/Field";
-import "@/app/styles/routes/admin.css";
+import "@/app/styles/routes/forms.css";
 
 export const revalidate = 0;
 
@@ -23,20 +23,19 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
     // Not a <main>: the root layout already provides the page's single main
     // landmark (src/app/layout.tsx), so this sign-in page is a <div> — same
     // pattern as the owner sign-in page (src/app/admin/sign-in/page.tsx).
-    <div className="admin-signin-wrap">
-      <section className="admin-signin-card" aria-labelledby="coding-signin-title">
-        <div className="admin-signin-brand">
-          <CivicaLogo size={36} />
-          <span className="admin-signin-eyebrow">Civica Pulse</span>
-          <h1 id="coding-signin-title" className="admin-signin-title">
-            Independent coding
-          </h1>
-        </div>
-        <p className="admin-signin-lede">
-          Enter the private access code issued for your pseudonymous coder or
-          adjudicator role. This workspace never exposes production labels,
-          model votes, owner decisions, or another coder&apos;s submission.
-        </p>
+    <>
+      <PageHeader
+        title="Independent coding"
+        description={
+          <>
+            Enter the private access code issued for your pseudonymous coder or
+            adjudicator role. This workspace never exposes production labels,
+            model votes, owner decisions, or another coder&apos;s submission.
+          </>
+        }
+      />
+      <div className="editorial-page form-page">
+        <section className="form-page__main" aria-label="Your credentials">
         {/* EXP-034: tabIndex + autoFocus move focus to the error banner on
             load (server-rendered POST-and-reload form, so the native
             `autofocus` HTML attribute does the work, not JS) — same pattern
@@ -48,7 +47,7 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
             </Notice>
           </div>
         ) : null}
-        <form action="/api/pulse-coding/session" method="post" className="admin-signin-form">
+        <form action="/api/pulse-coding/session" method="post" className="form">
           <TextField label="Access code"
               id="access-code"
               name="accessCode"
@@ -62,10 +61,11 @@ export default async function PulseCodingSignInPage({ searchParams }: PageProps)
             Enter workspace
           </Button>
         </form>
-        <p className="admin-signin-lede coding-signin-footnote">
+        <p>
           Site administrators can use the separate <Link href="/admin/sign-in">owner sign-in</Link>.
         </p>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }

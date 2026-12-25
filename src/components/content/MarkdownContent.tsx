@@ -41,7 +41,7 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { cache } from "react";
+import { cache, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -51,7 +51,9 @@ import {
 } from "@/lib/content/markdown/substitute";
 import { remarkCivicaAnchors } from "@/lib/content/markdown/remark-civica-anchors";
 import { stripHtmlComments } from "@/lib/content/markdown/strip-html-comments";
+import { FOLD_TAG, rehypeFolds, type FoldOptions } from "@/lib/content/markdown/rehype-folds";
 import { Table } from "@/components/editorial/DataTable";
+import { ReadOn, textOf } from "./ReadOn";
 
 export interface MarkdownContentProps {
   /** Path to the markdown file, relative to the project root.
@@ -88,6 +90,10 @@ export interface MarkdownContentProps {
    *  ordering on /about — intro → cards → how-it-works → ... →
    *  standing-posture → access-and-reuse). */
   slice?: { from?: string; to?: string };
+  /** For a long technical document: keep the first blocks of each
+   *  section in view and fold the rest under "Read on". Nothing leaves
+   *  the page. See `rehype-folds.ts`. */
+  fold?: FoldOptions;
   /** When true, log a warning to the server console for every
    *  unresolved `{{path}}` marker. Default true. The validation
    *  script (`npm run validate:content-templates`) is the
@@ -189,12 +195,22 @@ const readContentFile = cache(async (file: string): Promise<string> => {
   return fs.readFile(path.join(process.cwd(), "content", rel), "utf8");
 });
 
+const COMPONENTS = {
+  table: ({ children }: { children?: ReactNode }) => <Table>{children}</Table>,
+  // A cell that holds a sentence keeps the width of one when the table scrolls.
+  td: ({ children }: { children?: ReactNode }) => <td data-prose={textOf(children).length > 60 ? "" : undefined}>{children}</td>,
+  [FOLD_TAG]: ({ subject = "", children }: { subject?: string; children?: ReactNode }) => (
+    <ReadOn subject={subject}>{children}</ReadOn>
+  ),
+};
+
 export async function MarkdownContent({
   file,
   state = {},
   stats = null,
   ctx = {},
   slice,
+  fold,
   warnOnUnresolved = true,
 }: MarkdownContentProps) {
   const raw = await readContentFile(file);
@@ -224,6 +240,7 @@ export async function MarkdownContent({
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkCivicaAnchors]}
+      rehypePlugins={fold ? [[rehypeFolds, fold]] : []}
       // Map markdown elements to plain HTML. The surrounding
       // `.editorial-section` wrapper applies typography automatically
       // (per shells.css), so we don't override h2/p/ul/etc.
@@ -232,11 +249,7 @@ export async function MarkdownContent({
       // `.editorial-table-scroll` primitive so a wide table scrolls
       // horizontally on mobile instead of clipping against the body's
       // `overflow-x: clip`.
-      components={{
-        table: ({ children }) => (
-          <Table>{children}</Table>
-        ),
-      }}
+      components={COMPONENTS}
     >
       {result.output}
     </ReactMarkdown>

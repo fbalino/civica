@@ -16,6 +16,11 @@
   vertical-align: middle;
 }
 
+/* In a narrow column the frame keeps its words on one line. */
+.data-table .tag {
+  white-space: nowrap;
+}
+
 /* A state: a mark and the words, in no frame */
 .tag:is(.tag--success, .tag--warning, .tag--danger) {
   padding: 0;
@@ -344,6 +349,10 @@
   min-width: 7.5rem;
 }
 
+.table-scroll[role="region"] td[data-prose] {
+  min-width: 14rem;
+}
+
 /* Not every column fits: the ones that matter least go first, and a reader can
    have them all back, without scripts too. */
 .table-frame :is(.table-frame__all, .table-frame__sort) {
@@ -590,6 +599,13 @@
   font-size: var(--text-14);
   line-height: var(--lead-small);
   break-inside: avoid;
+}
+
+/* On a phone the names give way to the values. */
+@media (max-width: 640px) {
+  .definition-rows > div {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+  }
 }
 
 .definition-rows dt {

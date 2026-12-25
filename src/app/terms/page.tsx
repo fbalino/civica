@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import {
-  ReaderSidebar,
-  type ReaderSidebarItem,
-} from "@/components/editorial/ReaderSidebar";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { withOg } from "@/lib/og";
 import { Note } from "@/components/editorial/Notice";
@@ -37,27 +33,26 @@ const SIDEBAR_ITEMS: ReaderSidebarItem[] = [
 
 export default function TermsPage() {
   return (
-    <EditorialPage className="methodology-layout">
-      <ReaderSidebar items={SIDEBAR_ITEMS} className="methodology-sidebar" />
-
-      <article className="methodology-content">
-        <SmartBreadcrumbs />
-        <h1 className="editorial-page-title">Terms of Use</h1>
-        <p className="editorial-page-meta">Last updated: August 23, 2026</p>
-        <p className="editorial-page-subtitle">
-          Civica Atlas is a free-to-access comparative reference for how every
-          country on Earth is governed. These terms describe, in plain language,
-          what you can do with the site and its data, and the limits that come
-          with a reference work built from many sources.
-        </p>
-
-        <section className="editorial-section">
-          <Note>
+    <MethodologyLayout
+      header={{
+        title: "Terms of Use",
+        breadcrumbs: [{ label: "Terms" }],
+        description: (
+          <>
+            Civica Atlas is a free-to-access comparative reference for how every country on Earth is governed. These
+            terms describe, in plain language, what you can do with the site and its data, and the limits that come with
+            a reference work built from many sources.
+          </>
+        ),
+      }}
+      facts={["Last updated: August 23, 2026"]}
+      items={SIDEBAR_ITEMS}
+    >
+      <Note>
             This is a plain-language summary of how the site is meant to be
             used, not exhaustive legal boilerplate. Where a data source imposes
             its own terms, those terms govern that data.
           </Note>
-        </section>
 
         <section id="use" className="editorial-section">
           <SectionHeader
@@ -247,7 +242,6 @@ export default function TermsPage() {
           <Link href="/licensing">Licensing</Link>
           <Link href="/contact">Contact</Link>
         </footer>
-      </article>
-    </EditorialPage>
+      </MethodologyLayout>
   );
 }

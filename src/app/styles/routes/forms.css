@@ -1,0 +1,77 @@
+/* A page with one form: the form under a line of ink, and what to know beside it.
+   Used by /contact, /about/advisory-board/apply, /report-data-issue and /civica-index/corrections. */
+@layer routes {
+  .form-page {
+    display: grid;
+    grid-template-columns: minmax(0, var(--width-text)) minmax(0, var(--context));
+    gap: var(--s-10) var(--s-16);
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  .form-page__main {
+    min-width: 0;
+    padding-top: var(--s-6);
+    border-top: var(--stroke) solid var(--ink-1);
+  }
+
+  .form-page__main > h2 {
+    margin: 0 0 var(--s-6);
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+  }
+
+  /* A second way in, under the form it stands beside. */
+  .form-page__alternative {
+    margin-top: var(--s-4);
+  }
+
+  .form-page__aside {
+    padding-top: var(--s-6);
+    border-top: var(--hair) solid var(--rule-hair);
+    font-size: var(--text-14);
+  }
+
+  .form-page__aside :is(h2, h3) {
+    margin: 0 0 var(--s-1);
+    font-size: var(--text-16);
+  }
+
+  .form-page__aside :is(p, ul) {
+    margin: 0 0 var(--s-6);
+    color: var(--ink-2);
+  }
+
+  .form-page__aside ul {
+    display: grid;
+    gap: var(--s-2);
+    padding-inline-start: var(--s-4);
+    list-style: disc;
+  }
+
+  /* Short answers in pairs, long ones across. */
+  .form-pairs,
+  .form-page .form .field-group__stack:has(> .field) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-6);
+  }
+
+  .form-page .field-group__stack > :not(.field),
+  .form-page .field-group__stack > .field:has(textarea) {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 960px) {
+    .form-page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .form-pairs,
+    .form-page .form .field-group__stack:has(> .field) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

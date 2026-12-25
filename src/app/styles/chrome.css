@@ -1,31 +1,3 @@
-/* Civica mark (<CivicaLogo>). One static, browser-cached mask file painted in
-   the logo token, so pages never inline the mark's geometry and the mark
-   follows the light/dark theme. Size comes from the component's `size` prop. */
-.civica-logo {
-  display: inline-block;
-  flex-shrink: 0;
-  line-height: 1;
-  background-color: var(--ink-1);
-  -webkit-mask: url("/brand/civica-logo-mask.svg") center / contain no-repeat;
-  mask: url("/brand/civica-logo-mask.svg") center / contain no-repeat;
-}
-
-@media (forced-colors: active) {
-  .civica-logo {
-    forced-color-adjust: none;
-    background-color: CanvasText;
-  }
-}
-
-/* The mark is painted as a background, which browsers drop from print by
-   default; keep it in printed pages and PDFs. */
-@media print {
-  .civica-logo {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-}
-
 /* ── Header ─────────────────────────────────────────────────────────
    One bar on the page grid. It scrolls away with the page, so the strip a
    page docks under it (`.section-nav`) can take the top edge. */

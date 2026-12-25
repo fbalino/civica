@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import {
-  ReaderSidebar,
-  type ReaderSidebarItem,
-} from "@/components/editorial/ReaderSidebar";
-import { SmartBreadcrumbs } from "@/components/editorial/SmartBreadcrumbs";
+import { MethodologyLayout } from "@/components/editorial/MethodologyLayout";
+import type { ReaderSidebarItem } from "@/components/editorial/ReaderSidebar";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import { getSiteStats, type SiteStats } from "@/lib/content/site-stats";
@@ -97,20 +93,21 @@ export default async function ApproachPage() {
   };
 
   return (
-    <EditorialPage className="methodology-layout">
-      <ReaderSidebar items={SIDEBAR_ITEMS} className="methodology-sidebar" />
-
-      <article className="methodology-content">
-        <SmartBreadcrumbs />
-        <h1 className="editorial-page-title">How we approach data</h1>
-        <p className="editorial-page-subtitle">
-          A plain-English walkthrough of how Civica handles country data, why
-          the approach matters, and what you&apos;ll see on reader pages as a
-          result. For the academic specifications, see the{" "}
-          <Link href="/methodology">methodology hub</Link>.
-        </p>
-
-        {/* Markdown body — prose source of truth lives in
+    <MethodologyLayout
+      header={{
+        title: "How we approach data",
+        breadcrumbs: [{ label: "Methodology", href: "/methodology" }, { label: "Our approach" }],
+        description: (
+          <>
+            A plain-English walkthrough of how Civica handles country data, why the approach matters, and what
+            you&apos;ll see on reader pages as a result. For the academic specifications, see the{" "}
+            <Link href="/methodology">methodology hub</Link>.
+          </>
+        ),
+      }}
+      items={SIDEBAR_ITEMS}
+    >
+      {/* Markdown body — prose source of truth lives in
             content/data-approach.md. Wrapped in `.editorial-section`
             so descendant <h2>/<p>/<ul>/etc. inherit the editorial
             typography from src/app/styles/shells.css automatically. */}
@@ -126,17 +123,15 @@ export default async function ApproachPage() {
         <section
           id="cite"
           className="editorial-section"
-          aria-labelledby="cite-heading"
         >
-          <h2 id="cite-heading">Cite this page</h2>
           <CiteAccordion
+          heading
             subject="Civica Atlas Methodology — How we approach data"
             pageTitle="How we approach data"
             url="https://civicaatlas.org/methodology/approach"
             dataVintage={civicaIndex.lastRevisionIso}
           />
         </section>
-      </article>
-    </EditorialPage>
+      </MethodologyLayout>
   );
 }

@@ -833,6 +833,9 @@
   }
 
   .chart-readout dl {
+    /* On its own dark ground, whatever colour the text around the chart gives a list. */
+    color: inherit;
+    max-width: none;
     display: grid;
     gap: var(--s-half);
     margin: var(--s-1) 0 0;

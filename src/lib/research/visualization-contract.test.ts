@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 
+import ts from "typescript";
+
 import {
   NON_RESEARCH_VISUAL_SURFACES,
   RESEARCH_VISUALIZATION_CONTRACT,
@@ -57,10 +59,8 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "SourceDot",
       "/licensing#rights-manifest",
     ],
-    "index-methodology-weights": [
-      "meth-weights-bar",
-      "ResearchVisualizationDisclosure",
-    ],
+    // The three figures of the kit are held by the next test, on the figure itself.
+    "index-methodology-weights": ["dimension-weights-table"],
     "indicator-history": ["IndicatorPanels", "SourceDot"],
     // The kit's figure carries the source, the gaps, and the table itself.
     "compare-indicator-history": [
@@ -86,11 +86,6 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       "ScorePosition",
       "ResearchVisualizationDisclosure",
     ],
-    "pca-eigenvalue": ["EigenvalueChart", "ResearchVisualizationDisclosure"],
-    "pulse-backtest-trajectories": [
-      "TrajectorySparkline",
-      "ResearchVisualizationDisclosure",
-    ],
   };
 
   for (const entry of RESEARCH_VISUALIZATION_CONTRACT) {
@@ -99,6 +94,38 @@ test("in-scope component witnesses retain the primitives their contracts rely on
       .join("\n");
     for (const fragment of expectedSourceFragments[entry.id] ?? []) {
       assert.match(body, new RegExp(fragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    }
+  }
+});
+
+/** What a figure of the kit is given, prop by prop, wherever it stands in the file. */
+function figureProps(file: string, figure: string): Map<string, string> {
+  const source = ts.createSourceFile(file, readFileSync(resolve(projectRoot, file), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const found: ts.JsxAttributes[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText() === figure) found.push(node.attributes);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  assert.equal(found.length, 1, `${file} should draw one <${figure}>, found ${found.length}`);
+  return new Map(
+    found[0].properties.flatMap((property) =>
+      ts.isJsxAttribute(property) ? [[property.name.getText(), (property.initializer?.getText() ?? "").replace(/\s+/g, " ")] as const] : [],
+    ),
+  );
+}
+
+test("a figure of the kit carries its own source, its own limits and its way to the data", () => {
+  const figures: [id: string, figure: string, props: Record<string, readonly RegExp[]>][] = [
+    ["index-methodology-weights", "WeightsBar", { source: [/source-input record/, /href="#dimension-weights-table"/], notes: [/not silently assigned a zero weight/] }],
+    ["pca-eigenvalue", "ScreeChart", { source: [/href="#[a-z-]+"/, /Download PCA figure CSV/], notes: [/omitted when archived component rows are unavailable/] }],
+    ["pulse-backtest-trajectories", "CaseTrajectories", { source: [/Archived Pulse backtest case, run/, /href="\/licensing#rights-manifest"/], notes: [/no retained samples is not drawn and is not interpreted as a zero effect/] }],
+  ];
+  for (const [id, figure, props] of figures) {
+    const { components: [file] } = RESEARCH_VISUALIZATION_CONTRACT.find((entry) => entry.id === id)!;
+    const given = figureProps(file, figure);
+    for (const [prop, expected] of Object.entries(props)) {
+      for (const pattern of expected) assert.match(given.get(prop) ?? "", pattern, `${id}: ${prop} of <${figure}>`);
     }
   }
 });
@@ -123,12 +150,6 @@ test("data-access links reach a table or an endpoint that still answers", () => 
 });
 
 test("the PCA figure's source link points at a section that exists", () => {
-  const chart = readFileSync(
-    resolve(projectRoot, "src/components/methodology/EigenvalueChart.tsx"),
-    "utf8",
-  );
-  const anchor = /pca-appendix#([a-z-]+)/.exec(chart)?.[1];
-  assert.ok(anchor);
   const appendix = readFileSync(
     resolve(
       projectRoot,
@@ -136,6 +157,9 @@ test("the PCA figure's source link points at a section that exists", () => {
     ),
     "utf8",
   );
+  const chart = appendix.slice(appendix.indexOf("<ScreeChart"));
+  const anchor = /href="#([a-z-]+)"/.exec(chart)?.[1];
+  assert.ok(anchor);
   const prose = readFileSync(
     resolve(projectRoot, "content/methodology-pca-appendix.md"),
     "utf8",

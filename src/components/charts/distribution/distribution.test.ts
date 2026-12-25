@@ -19,6 +19,7 @@ import {
   PartyScatter,
   ScreeChart,
   StripDistribution,
+  DividedBar,
   WeightsBar,
   type PartyPosition,
 } from ".";
@@ -476,4 +477,12 @@ test("a swarm can shade the stretch its title speaks of", () => {
   const html = render(h(Beeswarm, { ...text, measure: "Change", band: { from: -1, to: 1, label: "Within 1 point" }, domain: [-4, 4], values: [{ key: "a", name: "Arvenia", value: -4 }, { key: "b", name: "Brask", value: 0 }], population: { count: 2, name: "states" } }));
   assert.match(html, /data-kind="period" style="left:37\.5%;width:25%"/);
   assert.match(html, /Within 1 point/);
+});
+
+test("a divided bar prints every part and refuses parts that leave some out", () => {
+  const parts = [{ id: "a", label: "One source", value: 13 }, { id: "b", label: "Several", value: 4 }, { id: "c", label: "Independent", value: 1 }];
+  const html = render(h(DividedBar, { ...text, measure: "Facts", rowName: "Behind it", parts, whole: 18 }));
+  for (const { label, value } of parts) assert.match(html, new RegExp(`${label}[^]*?<b>${value}</b>`));
+  assert.match(html, /<th scope="row">Several<\/th><td data-numeric="">4<\/td><td data-numeric="">22\.2%/);
+  assert.throws(() => render(h(DividedBar, { ...text, measure: "Facts", rowName: "Behind it", parts: parts.slice(0, 2), whole: 18 })), /add up to 17, not 18/);
 });

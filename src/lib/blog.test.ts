@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  articleSections,
+  getAllPosts,
+  headingId,
+  openWithText,
+  readingMinutes,
   resolveBlogSocialImage,
   getPostBySlug,
   type BlogPost,
@@ -49,7 +54,7 @@ test("frontmatter fallback: coverImage becomes an absolute URL with its alt", ()
   });
 });
 
-test("no resolvable cover: returns null (page uses the generated HemicycleCover)", () => {
+test("no resolvable cover: returns null (the page has no picture)", () => {
   const social = resolveBlogSocialImage(
     fixturePost({ coverImage: null, content: "Body with no image placeholder." }),
   );
@@ -61,4 +66,33 @@ test("alt falls back to the post title when no coverAlt/caption exists", () => {
     fixturePost({ coverImage: "/blog/x/cover.webp", title: "My Post" }),
   );
   assert.equal(social?.alt, "My Post");
+});
+
+test("the contents of an article name its headings, with the anchors the article uses", () => {
+  const sections = articleSections("Intro\n\n## The hybrid: *France* and [cohabitation](/x)\n\nText\n\n### Detail\n\n## Why");
+  assert.deepEqual(sections, [
+    { id: "the-hybrid-france-and-cohabitation", label: "The hybrid: France and cohabitation" },
+    { id: "why", label: "Why" },
+  ]);
+  assert.equal(headingId("The hybrid: France and cohabitation"), sections[0].id);
+});
+
+test("every published article has its own anchors, none twice", () => {
+  for (const post of getAllPosts()) {
+    const ids = articleSections(post.content).map(({ id }) => id);
+    assert.equal(new Set(ids).size, ids.length, post.slug);
+    assert.ok(ids.every(Boolean), post.slug);
+  }
+});
+
+test("an article opens with words when its first block is a picture", () => {
+  const picture = "> **Image placeholder**\n> **Caption:** A seat.";
+  assert.equal(openWithText([picture, "One.", "Two.", "Three."].join("\n\n")), ["One.", "Two.", picture, "Three."].join("\n\n"));
+  const plain = "One.\n\n" + picture + "\n\nTwo.\n\nThree.";
+  assert.equal(openWithText(plain), plain);
+});
+
+test("the prompts behind the pictures are not counted as reading time", () => {
+  assert.equal(readingMinutes(Array(250).fill("word").join(" ")), 1);
+  assert.equal(readingMinutes(`Short.\n\n> ${Array(900).fill("prompt").join(" ")}`), 1);
 });

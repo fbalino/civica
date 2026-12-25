@@ -117,7 +117,7 @@ export function PulseChangelogFilterClient({
           }
         />
       ) : (
-        <div style={{ marginBottom: "var(--s-6)" }}>
+        <div className="pulse-ledger">
           {events.map((event) => (
             <PulseEventDetailCard key={event.id} event={event} />
           ))}

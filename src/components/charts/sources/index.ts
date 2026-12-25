@@ -7,4 +7,6 @@ import "./sources.css";
 
 export { SourceKey } from "./SourceKey";
 export { SourceLanes } from "./SourceLanes";
+export { OffScale } from "./OffScale";
 export { SourceRows } from "./SourceRows";
+export { notOnScale, unusedValue } from "./records";

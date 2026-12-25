@@ -1,425 +1,198 @@
+/* The Record: its front page and its articles. */
 @layer routes {
-  /* ============================================================
-     The Record — Blog index page (editorial card aesthetic)
-     ============================================================ */
-  .record-page {
-    background: var(--surface-page);
+  /* ── The front page: one article large, three beside each other ─────── */
+  .record-entry {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--s-4);
   }
 
-  .record-masthead {
-    max-width: var(--page);
-    margin-inline: auto;
-    padding: var(--s-12) var(--margin) var(--s-8);
-  }
-
-  .record-masthead-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: end;
-    gap: var(--s-6);
-  }
-
-  .record-masthead-date,
-  .record-masthead-vol {
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
-    color: var(--ink-3);
-  }
-
-  .record-masthead-vol {
-    text-align: right;
-  }
-
-  .record-nameplate {
-    font-weight: var(--weight-head);
-    grid-column: 1;
-    grid-row: 1;
-    font-size: var(--text-88);
-    line-height: 1;
-    letter-spacing: var(--track-display);
+  .record-entry :is(h2, p) {
     margin: 0;
-    color: var(--ink-1);
   }
 
-  .record-tag {
-    grid-column: 1 / -1;
-    font-size: var(--text-18);
-    color: var(--ink-2);
-    margin: var(--s-3) 0 0;
-  }
-
-  .record-subnav {
-    display: flex;
-    align-items: center;
-    gap: var(--s-6);
-    max-width: var(--page);
-    margin-inline: auto;
-    padding: var(--s-3) var(--margin);
-    border-bottom: var(--hair) solid var(--rule-hair);
-    font-weight: var(--weight-label);
-    font-size: var(--text-12);
-    color: var(--ink-2);
-  }
-
-  .record-subnav-link {
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .record-subnav-link:hover {
-    color: var(--ink-1);
-  }
-
-  .record-subnav-active {
-    color: var(--ink-1);
-    border-bottom: var(--hair) solid var(--ink-1);
-    padding-bottom: var(--s-half);
-  }
-
-  .record-subnav-grow {
-    flex: 1;
-  }
-
-  .record-main {
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: var(--s-12) var(--margin) 120px;
-  }
-
-  /* ---- Featured lead story ---- */
-  .record-lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1.22fr) minmax(18rem, 0.78fr);
-    gap: var(--s-8);
-    align-items: center;
-    padding-bottom: var(--s-12);
-    border-bottom: var(--hair) solid var(--rule-hair);
-    margin-bottom: var(--s-10);
-  }
-
-  .record-lead-cover {
-    display: block;
-    aspect-ratio: 16 / 9;
-    background: var(--surface-raised);
-    position: relative;
-    overflow: hidden;
-    border: var(--hair) solid var(--rule-hair);
-    text-decoration: none;
-    transition:
-      box-shadow 0.18s ease,
-      transform 0.18s ease;
-  }
-
-  .record-lead-cover:hover {
-    border: var(--hair) solid var(--ink-1);
-    transform: translateY(-2px);
-  }
-
-  .blog-cover-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .record-lead-cover .blog-cover-image {
-    object-fit: contain;
-  }
-
-  .record-lead-title {
-    font-weight: var(--weight-head);
-    font-size: var(--text-40);
-    line-height: 1;
+  .record-entry h2 {
+    font-size: var(--text-22);
     letter-spacing: var(--track-sub);
-    margin: 0 0 var(--s-3);
-    color: var(--ink-1);
   }
 
-  .record-lead-dek {
-    font-size: var(--text-18);
-    line-height: var(--lead-text);
+  .record-entry h2 > a {
+    text-decoration-color: transparent;
+  }
+
+  .record-entry h2 > a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
+
+  .record-entry h2 + p {
+    max-width: 48ch;
+    margin-top: var(--s-2);
     color: var(--ink-2);
-    margin: 0 0 var(--s-5);
-    max-width: 42ch;
   }
 
-  .record-read-link {
-    font-weight: var(--weight-head);
-    font-size: var(--text-14);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink-1);
-    text-decoration: none;
-  }
-
-  .record-read-link:hover {
-    text-decoration: underline;
-  }
-
-  .record-byline {
-    font-size: var(--text-13);
-    letter-spacing: 0;
-    text-transform: none;
+  .record-entry .record-entry__when {
+    margin-top: var(--s-3);
     color: var(--ink-3);
-    display: flex;
-    gap: var(--s-3);
-    align-items: center;
-    flex-wrap: wrap;
-    border-top: var(--hair) solid var(--rule-hair);
-    padding-top: var(--s-4);
-    margin-top: var(--s-4);
+    font-size: var(--text-13);
   }
 
-  .record-byline strong {
-    color: var(--ink-1);
-    font-weight: var(--weight-head);
-    letter-spacing: 0;
-  }
-
-  .record-byline-dot {
-    width: 3px;
-    height: 3px;
-    background: var(--ink-3);
-    border-radius: var(--radius-mark);
-    flex-shrink: 0;
-  }
-
-  /* ---- Section head (hairline label rule) ---- */
-  .record-sec-head {
-    margin: var(--s-10) 0 var(--s-6);
-    padding-top: var(--s-3);
+  .record-entry--lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--s-8);
+    padding-block: var(--s-6) var(--s-12);
     border-top: var(--stroke) solid var(--ink-1);
   }
 
-  .record-sec-title {
-    font-weight: var(--weight-head);
-    font-size: var(--text-28);
-    letter-spacing: var(--track-sub);
-    margin: 0;
-    color: var(--ink-1);
-    white-space: nowrap;
+  .record-entry--lead h2 {
+    font-size: var(--text-40);
+    letter-spacing: var(--track-head);
   }
 
-  /* ---- Stories card grid ---- */
-  .record-stories {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--s-8);
-  }
-
-  .record-story {
-    display: flex;
-    flex-direction: column;
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    overflow: hidden;
-    transition:
-      box-shadow 0.18s ease,
-      transform 0.18s ease;
-  }
-
-  .record-story:hover {
-    border: var(--hair) solid var(--ink-1);
-    transform: translateY(-2px);
-  }
-
-  .record-story-cover {
-    display: block;
-    aspect-ratio: 16 / 9;
-    background: var(--surface-raised);
-    position: relative;
-    overflow: hidden;
-    border-bottom: var(--hair) solid var(--rule-hair);
-    text-decoration: none;
-  }
-
-  .record-story-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: var(--s-5) var(--s-5) var(--s-5);
-  }
-
-  .record-story-title {
-    font-weight: var(--weight-head);
-    font-size: var(--text-22);
-    line-height: var(--lead-head);
-    letter-spacing: var(--track-sub);
-    margin: 0 0 var(--s-2);
-    color: var(--ink-1);
-  }
-
-  .record-story-title a {
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .record-story:hover .record-story-title a {
-    color: var(--ink-1);
-  }
-
-  .record-story-dek {
-    font-size: var(--text-16);
+  .record-entry--lead h2 + p {
+    margin-top: var(--s-4);
+    font-size: var(--text-18);
     line-height: var(--lead-small);
-    color: var(--ink-2);
-    margin: 0 0 var(--s-4);
-    flex: 1;
   }
 
-  .record-story-meta {
-    font-size: var(--text-13);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink-3);
-    display: flex;
-    gap: var(--s-2);
-    align-items: center;
-    padding-top: var(--s-3);
+  .record-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-10) var(--s-8);
+    padding-top: var(--s-6);
     border-top: var(--hair) solid var(--rule-hair);
   }
 
-  .record-story-meta strong {
-    color: var(--ink-1);
-    font-weight: var(--weight-head);
-  }
-
-  /* ---- Two-col: "In the margins" list + sidebar ---- */
-  .record-two-col {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: var(--s-12);
-    margin-top: var(--s-12);
-  }
-
-  .record-list {
-    display: grid;
-    gap: var(--s-6);
-  }
-
-  .record-list-row {
-    display: grid;
-    grid-template-columns: 44px 1fr;
-    gap: var(--s-4);
-    padding-bottom: var(--s-5);
-    border-bottom: var(--hair) solid var(--rule-hair);
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .record-list-row:last-child {
-    border-bottom: 0;
-  }
-
-  .record-list-row:hover .record-list-title {
-    color: var(--ink-1);
-  }
-
-  .record-list-n {
-    font-weight: var(--weight-head);
-    font-size: var(--text-28);
-    color: var(--ink-1);
-    line-height: 1;
-    letter-spacing: var(--track-sub);
-  }
-
-  .record-list-title {
-    font-weight: var(--weight-head);
-    font-size: var(--text-22);
-    line-height: var(--lead-head);
-    letter-spacing: var(--track-sub);
-    margin: 0 0 var(--s-1);
-    color: var(--ink-1);
-    transition: color var(--duration-quick);
-  }
-
-  .record-list-by {
-    font-size: var(--text-13);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink-3);
-  }
-
-  .record-list-by strong {
-    color: var(--ink-1);
-    font-weight: var(--weight-head);
-  }
-
-  /* ---- Sidebar (Editor's note / Topics / Colophon) ---- */
-  .record-sidebar {
-    border-left: var(--hair) solid var(--rule-hair);
-    padding-left: var(--s-10);
-  }
-
-  .record-sidebar-block {
-    margin-bottom: var(--s-10);
-  }
-
-  .record-sidebar-heading {
-    font-weight: var(--weight-head);
-    font-size: var(--text-12);
-    color: var(--ink-1);
-    margin: 0 0 var(--s-3);
-    padding-bottom: var(--s-2);
-    border-bottom: var(--hair) solid var(--rule-hair);
-  }
-
-  .record-sidebar-quote {
-    font-style: italic;
-    font-size: var(--text-18);
-    line-height: var(--lead-small);
-    color: var(--ink-1);
-    padding: var(--s-1) 0 var(--s-1) var(--s-4);
-    border-left: var(--stroke) solid var(--ink-1);
-    margin: 0;
-  }
-
-  .record-sidebar-colophon {
-    font-style: italic;
-    font-weight: var(--weight-head);
-    font-size: var(--text-14);
-    line-height: var(--lead-small);
-    color: var(--ink-2);
-    margin: 0;
-  }
-
-  .record-sidebar-colophon strong {
-    font-style: normal;
-    color: var(--ink-1);
-    font-weight: var(--weight-head);
-  }
-
-  /* ---- Responsive ---- */
   @media (max-width: 960px) {
-    .record-lead {
-      grid-template-columns: 1fr;
-      gap: var(--s-6);
+    .record-entry--lead {
+      display: flex;
     }
-    .record-stories {
-      grid-template-columns: 1fr 1fr;
+
+    .record-row {
+      gap: var(--s-8) var(--s-6);
     }
-    .record-two-col {
-      grid-template-columns: 1fr;
-    }
-    .record-sidebar {
-      border-left: 0;
-      border-top: var(--hair) solid var(--rule-hair);
-      padding: var(--s-8) 0 0;
-    }
-    .record-lead-title {
-      font-size: var(--text-40);
-    }
-    .record-masthead-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-2);
-    }
-    .record-masthead-vol {
-      text-align: start;
+
+    .record-row > .record-entry h2 {
+      font-size: var(--text-18);
     }
   }
 
   @media (max-width: 640px) {
-    .record-stories {
-      grid-template-columns: 1fr;
+    .record-row {
+      grid-template-columns: minmax(0, 1fr);
     }
+  }
+
+  /* ── An article ─────────────────────────────────────────────────────── */
+  .record-prose {
+    font-size: var(--text-18);
+    line-height: var(--lead-text);
+  }
+
+  .record-prose > * {
+    max-width: var(--width-text);
+  }
+
+  .record-prose > :is(p, ul, ol) {
+    margin: 0 0 var(--s-6);
+  }
+
+  .record-prose > :is(ul, ol) {
+    display: grid;
+    gap: var(--s-2);
+    padding-inline-start: var(--s-6);
+  }
+
+  .record-prose > ul {
+    list-style: disc;
+  }
+
+  .record-prose > ol {
+    list-style: decimal;
+  }
+
+  /* The opening, a step larger than what follows. */
+  .record-prose > p:first-child {
+    margin-bottom: var(--s-8);
+    font-size: var(--text-22);
+    line-height: var(--lead-small);
+  }
+
+  .record-prose > h2 {
+    margin: var(--s-16) 0 var(--s-4);
+    font-size: var(--text-28);
+    letter-spacing: var(--track-head);
+  }
+
+  .record-prose > h3 {
+    margin: var(--s-10) 0 var(--s-3);
+    font-size: var(--text-22);
+    letter-spacing: var(--track-sub);
+  }
+
+  /* Figures reach past the text on a wide page. Pictures keep to it, so the cover is the largest. */
+  .record-prose > :is(.plate, .chart-figure, .table-scroll) {
+    margin-block: var(--s-10);
+  }
+
+  .record-prose > :is(.chart-figure, .table-scroll) {
+    max-width: 56rem;
+  }
+
+  .record-prose > .plate[data-tall] {
+    max-width: 26rem;
+  }
+
+  .record-prose > blockquote {
+    margin: var(--s-12) 0;
+    padding: var(--s-6) 0;
+    border-block: var(--hair) solid var(--ink-1);
+    font-size: var(--text-28);
+    font-weight: var(--weight-head);
+    line-height: var(--lead-snug);
+    letter-spacing: var(--track-head);
+  }
+
+  .record-prose > blockquote > p {
+    margin: 0;
+  }
+
+  .record-prose > blockquote > p + p {
+    margin-top: var(--s-3);
+    color: var(--ink-2);
+    font-size: var(--text-16);
+    font-weight: var(--weight-text);
+    letter-spacing: normal;
+  }
+
+  .record-prose > hr {
+    margin-block: var(--s-12);
+    border: 0;
+    border-top: var(--hair) solid var(--rule-mid);
+  }
+
+  .record-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-8);
+    margin-top: var(--s-12);
+    padding-top: var(--s-4);
+    border-top: var(--hair) solid var(--rule-hair);
+    color: var(--ink-2);
+    font-size: var(--text-14);
+  }
+
+  .record-end > p {
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  .record-share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
   }
 }
