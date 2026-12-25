@@ -823,9 +823,9 @@ const GROUP_B: FactKeyInput[] = [
     key: "gni_per_capita_ppp_usd",
     group: "B",
     category: "economy",
-    label: "GNI per capita (PPP, constant 2021 international $)",
-    unit: "international $ (2021 PPP)",
-    // UNDP uses CONSTANT 2021 PPP USD (HDR 2025; HDR 2023-24 used 2017) (different methodology from
+    label: "GNI per capita (PPP, constant 2017 international $)",
+    unit: "international $ (2017 PPP)",
+    // UNDP uses CONSTANT 2017 PPP USD (different methodology from
     // WB's NY.GDP.PCAP.PP.CD which is current PPP USD). Distinct
     // fact-key from `gdp_per_capita_usd` — no double-write conflict.
     // 2023 vintage range: $700 (Burundi) to $112,710 (Norway);

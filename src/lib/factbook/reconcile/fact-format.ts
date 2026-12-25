@@ -66,7 +66,7 @@ const BY_UNIT: Record<string, FactFormat> = {
   km: amount("km"),
   USD: dollars(1),
   "USD billions": dollars(1e9),
-  "international $ (2021 PPP)": dollars(1),
+  "international $ (2017 PPP)": dollars(1),
   kWh: { ...amount("kWh"), value: (value) => signed(value, inWords(value)) },
   Mt: { ...plain(1, "million tonnes"), gap: "share" },
   years: plain(1, "years", " years"),

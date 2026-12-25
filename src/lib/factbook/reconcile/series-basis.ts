@@ -36,7 +36,7 @@ const BASES: Readonly<Record<string, Readonly<Record<string, SeriesBasis>>>> = {
     cia_factbook: { code: "Real GDP per capita", basis: FACTBOOK_DOLLARS },
   },
   gdp_per_capita_ppp: { cia_factbook: { code: "Real GDP per capita", basis: FACTBOOK_DOLLARS } },
-  // The Human Development Report 2025 prints this column as "(2021 PPP $)".
+  // The Human Development Report 2025 prints this column as "(2021 PPP $)". The registry and the stored unit still say 2017.
   gni_per_capita_ppp_usd: { undp_hdi: { code: "gnipc", basis: "in 2021 international dollars" } },
   gdp_nominal_usd_billions: {
     world_bank: { code: "NY.GDP.MKTP.CD", basis: CURRENT_US },
