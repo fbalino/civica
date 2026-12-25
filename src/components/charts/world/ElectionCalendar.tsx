@@ -5,6 +5,7 @@ import { CHART_TEXT, LAYOUT_WIDTH, round2 } from "@/lib/charts/measure";
 import { BRANCH_COLORS, CHART_CONTEXT, CHART_NEUTRAL } from "@/lib/charts/palette";
 import { timeScale, type TimeScale } from "@/lib/charts/scales";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
+import { insideSentence } from "@/lib/text/votes";
 import { ChartFigure, type FigureText } from "../ChartFigure";
 import { Legend, type LegendItem } from "../Legend";
 import { PlotBar, PlotDot, PlotLabel } from "../marks";
@@ -85,7 +86,7 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
   const names = contests.map(({ contest, month }) => ({
     key: contest.id,
     at: middle(contest.date),
-    label: `${month ? "" : `${new Date(start(contest)).getUTCDate()} `}${contest.country}${several(contest.country) ? `, ${contest.contest.toLowerCase()}` : ""}`,
+    label: `${month ? "" : `${new Date(start(contest)).getUTCDate()} `}${contest.country}${several(contest.country) ? `, ${insideSentence(contest.contest)}` : ""}`,
   }));
   const layout = (width: number, atLeast = 0) => {
     const { lines: needed, labels } = flagLabels(names, width);
@@ -102,9 +103,10 @@ function Year({ year, contests, marker }: { year: number; contests: readonly Dra
       }),
     };
   };
-  const [wide, narrow] = [layout(LAYOUT_WIDTH.wide), layout(LAYOUT_WIDTH.narrow)];
-  const roomy = layout(LAYOUT_WIDTH.roomy, wide.lines);
-  // The two wider layouts share a height, so the wide one's; the roomy names then stand nearer the line.
+  const narrow = layout(LAYOUT_WIDTH.narrow);
+  // The two wider layouts share a height: that of the one whose names need more lines.
+  const lines = Math.max(layout(LAYOUT_WIDTH.wide).lines, layout(LAYOUT_WIDTH.roomy).lines);
+  const [wide, roomy] = [layout(LAYOUT_WIDTH.wide, lines), layout(LAYOUT_WIDTH.roomy, lines)];
   const layouts = [["roomy", roomy], ["wide", wide], ["narrow", narrow]] as const;
   return (
     <div className="world-calendar__year">
@@ -241,7 +243,7 @@ function OffCalendar({ listed, doubted, said }: { listed: readonly Contest[]; do
                     <li key={contest.id}>
                       {contest.country}{" "}
                       <span className="world-soft">
-                        {contest.contest.toLowerCase()}
+                        {insideSentence(contest.contest)}
                         {chartDateInterval(contest.date).precision === "year" ? null : `, ${formatChartDate(contest.date).replace(`, ${year}`, "")}`}
                       </span>
                     </li>
@@ -258,7 +260,7 @@ function OffCalendar({ listed, doubted, said }: { listed: readonly Contest[]; do
           <ul className="world-doubts">
             {doubted.map((contest) => (
               <li key={contest.id}>
-                {contest.country}, {contest.contest.toLowerCase()}: drawn at {formatChartDate(contest.date)} ({contest.basis}). {said(contest)}.
+                {contest.country}, {insideSentence(contest.contest)}: drawn at {formatChartDate(contest.date)} ({contest.basis}). {said(contest)}.
               </li>
             ))}
           </ul>

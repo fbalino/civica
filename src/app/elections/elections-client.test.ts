@@ -41,7 +41,6 @@ test("an election whose date has gone by is never called the next one", () => {
   const text = words(render(createElement(VoteCalendar, { today: TODAY, model: model({ upcoming: [dated("Kenya", "2027-08-10", "August 10, 2027")], datePassed: [dated("Zambia", "2026-08-13", "August 13, 2026")] }) })));
   assert.match(text, /The next vote on record is in Kenya, on August 10, 2027: legislative election/);
   assert.match(text, /the day or the month of 1 vote ahead.*1 date went by without a result on record August 13, 2026, Zambia , legislative election/);
-  assert.match(text, /Zambia Legislative election August 13, 2026 Date passed, result not yet recorded/);
   assert.match(text, /Kenya Legislative election August 10, 2027 On record, may change/);
 });
 

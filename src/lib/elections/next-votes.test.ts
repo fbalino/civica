@@ -45,7 +45,7 @@ test("a vote known only by its year is kept apart, and still is the country's ne
   assert.deepEqual(dated, []);
   assert.deepEqual(yearOnly.map(({ year, kind, source }) => [year, kind, source]), [[2027, "presidential", "cia_factbook"], [2028, "legislative", "ipu_parline"]]);
   assert.equal(next.get("a")?.when, "2027");
-  assert.equal(dueInWords(yearOnly), "A presidential election in Aland; a legislative election in Aland");
+  assert.equal(dueInWords(yearOnly), "a presidential election in Aland; a legislative election in Aland");
 });
 
 test("a month that has begun may still hold the vote, and says so", () => {

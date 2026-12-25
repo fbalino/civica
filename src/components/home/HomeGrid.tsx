@@ -17,7 +17,7 @@ import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
 import { atlasLayerEdition, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
-import { insideSentence } from "@/lib/country/elections";
+import { insideSentence } from "@/lib/text/votes";
 import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";

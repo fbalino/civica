@@ -91,12 +91,10 @@ export function nextVotes<Country extends { id: string; name: string }>(countrie
 
 const KINDS = { presidential: "a presidential election", executive: "a vote for the head of government", legislative: "a legislative election" } as const;
 
-/** "A presidential election in Fiji and Latvia; a legislative election in Micronesia". */
+/** "a presidential election in Fiji and Latvia; a legislative election in Micronesia". */
 export const dueInWords = (votes: readonly YearVote<{ name: string }>[]): string =>
-  capital(
-    (["presidential", "executive", "legislative"] as const)
-      .map((kind) => ({ kind, names: [...new Set(votes.filter((vote) => vote.kind === kind).map(({ country }) => country.name))] }))
-      .filter(({ names }) => names.length > 0)
-      .map(({ kind, names }) => `${KINDS[kind]} in ${joinWords(names)}`)
-      .join("; "),
-  );
+  (["presidential", "executive", "legislative"] as const)
+    .map((kind) => ({ kind, names: [...new Set(votes.filter((vote) => vote.kind === kind).map(({ country }) => country.name))] }))
+    .filter(({ names }) => names.length > 0)
+    .map(({ kind, names }) => `${KINDS[kind]} in ${joinWords(names)}`)
+    .join("; ");

@@ -1,4 +1,5 @@
 import { joinWords } from "@/lib/charts/words";
+import { insideSentence } from "@/lib/text/votes";
 import { splitByElectionDate } from "@/lib/elections/date-status";
 import type { QualifiedElection } from "@/lib/db/queries-elections";
 import { datedWords } from "./dates";
@@ -264,8 +265,6 @@ export const remarkOn = ({ state, source, also }: ElectionLine): string | null =
 export const whenInWords = (line: ElectionLine): string => (line.state === "estimate" ? `Est. ${line.date}` : datedWords(line));
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-/** "presidential and Senate elections": a kind of vote loses its capital, the name of a body keeps it. */
-export const insideSentence = (votes: string) => votes.replace(/^(?:Presidential|Parliamentary|Legislative|General|National|Vote)(?=,| and | elections?\b| for )/, lowerFirst);
 
 /**
  * "Presidential, Senate and House of Representatives elections". A vote that

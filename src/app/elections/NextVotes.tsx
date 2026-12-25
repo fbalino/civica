@@ -3,10 +3,9 @@ import { NameGroups, type NameGroup } from "@/components/editorial/NameGroups";
 import { InfoTip } from "@/components/editorial/Tooltip";
 import { SourceDot } from "@/components/SourceDot";
 import { ElectionCalendar, type Contest } from "@/components/charts/world";
-import { DATE_PASSED_LABEL } from "@/lib/elections/date-status";
 import type { ElectionsPageModel, UpcomingElection } from "@/lib/elections/page-model";
 import { Disclosure } from "@/components/editorial/Disclosure";
-import { insideSentence } from "@/lib/country/elections";
+import { insideSentence } from "@/lib/text/votes";
 import { plural } from "@/lib/text/plural";
 import { comparePublicLabels, formatPublicDate } from "@/lib/i18n/presentation";
 
@@ -25,20 +24,16 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
   const { countries, sources } = model;
   const ahead = model.upcoming.filter((row) => isStates(row) && !row.projected && hasPlace(row));
   const datePassed = model.datePassed.filter(isStates);
-  const contest = (row: UpcomingElection, basis: string): Contest => ({
+  // Dates gone by are named in the fold under the calendar: drawn, they would bury the ones ahead.
+  const contests = ahead.map((row): Contest => ({
     id: row.id,
     country: countries[row.country].name,
     contest: row.votes,
     branch: row.branch,
     date: row.date,
-    basis,
     tentative: true,
-    ...(row.also ? { elsewhere: [{ date: row.also, source: "CIA World Factbook" }] } : null),
-  });
-  const contests = [
-    ...datePassed.filter(hasPlace).map((row) => contest(row, DATE_PASSED_LABEL)),
-    ...ahead.map((row) => contest(row, row.remark.charAt(0).toUpperCase() + row.remark.slice(1))),
-  ];
+    ...(row.also ? { basis: "Wikidata, may change", elsewhere: [{ date: row.also, source: "The CIA World Factbook" }] } : { basis: row.remark.charAt(0).toUpperCase() + row.remark.slice(1) }),
+  }));
   if (contests.length === 0) return null;
   // A month that has begun and that nobody has confirmed since the edition was archived may be over.
   const next = ahead.find(({ unconfirmed }) => !unconfirmed);
