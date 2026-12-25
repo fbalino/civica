@@ -106,12 +106,12 @@ function CountryConditionCard({
                 {value === null ? (
                   "Not available"
                 ) : (
-                  <>
+                  <span>
                     <span className="conditions-country-figure">
                       {value.figure}
                     </span>
                     {value.qualifier ? ` ${value.qualifier}` : ""}
-                  </>
+                  </span>
                 )}
               </DataValueState>
               <span>

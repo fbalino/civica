@@ -375,7 +375,7 @@ export function FactbookLegislatureChart({
         <div className="factbook-legislature-stat">
           <div className="factbook-legislature-stat-key">Parties</div>
           <div className="factbook-legislature-stat-val">
-            {sortedParties.length || (withheldReason ? "Not shown" : "—")}
+            {sortedParties.length || "—"}
           </div>
         </div>
       </div>

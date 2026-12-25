@@ -215,17 +215,17 @@ export function OrgDetailPanel({
             <defs>
               <pattern
                 id="organization-not-recorded"
-                width="8"
-                height="8"
+                width="14"
+                height="14"
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="8" height="8" fill="var(--atlas-paper-3)" />
+                <rect width="14" height="14" fill="var(--atlas-paper-3)" />
                 <line
-                  y2="8"
+                  y2="14"
                   stroke="var(--atlas-muted)"
-                  strokeWidth="2"
-                  strokeOpacity="0.5"
+                  strokeWidth="4"
+                  strokeOpacity="0.6"
                 />
               </pattern>
             </defs>
@@ -242,7 +242,7 @@ export function OrgDetailPanel({
                         fill: isMember ? typeVar : absentFill,
                         stroke: "var(--atlas-paper)",
                         strokeWidth: 0.6,
-                        opacity: isMember ? 0.9 : 0.4,
+                        opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
                         cursor: isMember && p.id ? "pointer" : "default",
                       }}
                     />
@@ -269,7 +269,7 @@ export function OrgDetailPanel({
                         fill: isMember ? typeVar : absentFill,
                         stroke: "var(--atlas-paper)",
                         strokeWidth: 0.6,
-                        opacity: isMember ? 0.9 : 0.4,
+                        opacity: isMember ? 0.9 : isComplete ? 0.4 : 1,
                         cursor: isMember ? "pointer" : "default",
                       }}
                     />
