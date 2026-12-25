@@ -12,7 +12,7 @@ import { MAP_COUNTRIES } from "@/lib/jurisdictions/map-countries";
 import type { OrganizationRoster } from "@/lib/organizations/roster";
 import { OrgMembers } from "./OrgMembers";
 import { OrganizationsNav } from "./OrganizationsNav";
-import { countryName, membersByRegion, membershipNote, ORG_KIND, ORGANIZATIONS_BY_KIND, type OrgMember } from "./organizations";
+import { countryName, membersByRegion, membershipNote, NO_REGION, ORG_KIND, ORGANIZATIONS_BY_KIND, type OrgMember } from "./organizations";
 
 /** The part of the map to open on, where every member is in it. */
 const VIEW: Record<string, "africa" | "asia" | "europe" | "oceania"> = { Africa: "africa", Asia: "asia", Europe: "europe", Oceania: "oceania" };
@@ -21,6 +21,7 @@ const VIEW: Record<string, "africa" | "asia" | "europe" | "oceania"> = { Africa:
 function finding(current: readonly OrgMember[], complete: boolean, published: number, noun: string): string {
   if (!complete) return `This map is not complete: ${current.length} of ${published} ${noun} are on record`;
   const [[region, largest]] = membersByRegion(current);
+  if (region === NO_REGION) return `All ${current.length} ${noun} are on record here`;
   return largest.length === current.length
     ? `All ${current.length} ${noun} are in ${region === "Americas" ? "the Americas" : region}`
     : `${largest.length} of the ${current.length} ${noun} are in ${region === "Americas" ? "the Americas" : region}, more than in any other region`;

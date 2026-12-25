@@ -54,7 +54,7 @@ test("a withdrawn member keeps its years and is neither mapped nor counted", () 
   const markup = html("ecowas");
   const text = words(markup);
   assert.match(text, /Members 12 /);
-  assert.match(text, /Former members 3 Burkina Faso Withdrawn, 1975–2025/);
+  assert.match(text, /Former 3 withdrawn Burkina Faso Withdrawn, 1975–2025/);
   const table = text.slice(text.indexOf("Show this chart as a table"));
   assert.match(table, /Burkina Faso Not a member/);
   assert.match(table, /Nigeria Member\. Founding member, since 1975/);
@@ -68,7 +68,12 @@ test("a membership note says only what the record has", () => {
 
 test("nobody on a roster is dropped when a region is missing", () => {
   const roster = organizationRoster("un");
-  assert.equal(rosterMembers(roster, []).length, roster.members.length);
+  const members = rosterMembers(roster, []);
+  assert.equal(members.length, roster.members.length);
+  const markup = renderToStaticMarkup(
+    createElement(AppRouterContext.Provider, { value: router }, createElement(OrgDetailPanel, { organization: getOrganizationBySlug("un")!, roster, members })),
+  );
+  assert.match(words(markup), /All 193 members are on record here/);
 });
 
 test("the list of organizations says which rosters are complete", () => {

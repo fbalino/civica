@@ -29,7 +29,7 @@ const placeOf = new Map(directory.rows.flatMap((row) => (row.iso3 ? [[row.iso3.t
 
 export const countryName = (iso3: string | undefined): { name: string; slug: string } | null => (iso3 ? (placeOf.get(iso3) ?? null) : null);
 
-const NO_REGION = "Region not on record";
+export const NO_REGION = "Region not on record";
 
 /** The roster with names and regions, in alphabetical order. Nobody on a roster is dropped for want of a region. */
 export function rosterMembers(roster: OrganizationRoster, countries: readonly { id: string; region: string }[]): OrgMember[] {

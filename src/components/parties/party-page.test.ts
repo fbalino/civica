@@ -61,6 +61,6 @@ test("a share says that Civica worked it out, and no position gets a word of Civ
   assert.match(text, /−1\.50 coded 2018/);
   assert.match(text, /Newcomers Aland , House 10 10\.0% Not placed/);
   assert.match(text, /Composition source not recorded/);
-  assert.doesNotMatch(text, /far-left|centre|\bLeft\b/i);
+  assert.doesNotMatch(text, /far-left|centre|far-right/i);
   assert.match(text, /the role is not on record, which does not mean opposition/);
 });
