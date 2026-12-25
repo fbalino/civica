@@ -2,6 +2,7 @@ import { SourceDot, SourceDotLegend } from "@/components/SourceDot";
 import { Table } from "@/components/editorial/DataTable";
 import { SourceCard } from "@/components/sources/SourceCard";
 import { SourceComparison, SourceComparisonList } from "@/components/sources/SourceComparison";
+import { SourceSteps } from "@/components/sources/SourceSteps";
 import { SourceMark } from "@/components/sources/SourceMark";
 import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
 import { CALCULATION_NOTES, createSourceNotes } from "@/lib/provenance/source-notes";
@@ -95,6 +96,13 @@ export const sources: RegistryGroup = {
         { state: "Under review", show: <OpenCard label="Inflation" value="4.7%" when="2025" state={{ status: "ready", panel: review.panel }} /> },
         { state: "The record is newer than the page", show: <OpenCard label="Capital" value="Old Sampleton" when={null} outdated state={{ status: "ready", panel: words.panel }} /> },
       ],
+    },
+    {
+      name: "SourceSteps",
+      file: "src/components/sources/SourceSteps.tsx",
+      purpose: "The resolver's six steps for one fact, in its own order and in plain words.",
+      rule: "SourceComparison and SourceCard fold it under Every step. Alone, only where the steps themselves are the subject, as on the reconciliation page.",
+      examples: [{ state: "All six", wide: true, show: <SourceSteps steps={SAMPLES.differ.panel.comparison.steps} /> }],
     },
     {
       name: "SourceComparison",

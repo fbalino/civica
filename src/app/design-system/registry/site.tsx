@@ -1,5 +1,4 @@
 import { BrandMark } from "@/components/BrandMark";
-import { CivicaLogo } from "@/components/CivicaLogo";
 import { CookieConsentPanel } from "@/components/analytics/CookieConsentPanel";
 
 import type { RegistryGroup } from "./types";
@@ -39,13 +38,6 @@ export const site: RegistryGroup = {
       purpose: "The mark: six tiles, as on the world map.",
       rule: "Always beside the name, never as decoration.",
       examples: [{ state: "Beside the name", show: <div className="ds-row"><BrandMark /> Civica Atlas</div> }],
-    },
-    {
-      name: "CivicaLogo",
-      file: "src/components/CivicaLogo.tsx",
-      purpose: "The earlier mark, a globe.",
-      rule: "Only on the administration pages and in social cards, until they take the new one. Do not use it anywhere else.",
-      examples: [{ state: "28 pixels", show: <CivicaLogo title="Civica, earlier mark" /> }],
     },
     {
       name: "CookieConsentPanel",

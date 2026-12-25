@@ -15,11 +15,19 @@
     },
     {
      "name": "MethodologyLayout",
-     "purpose": "A document with its contents on the left and its text on the right."
+     "purpose": "A document: its title over the page, its contents on the left, its text on the right."
     },
     {
      "name": "ReaderSidebar",
      "purpose": "The contents beside a document."
+    },
+    {
+     "name": "LinkRows",
+     "purpose": "Places to go next, one to a line, with what each one holds."
+    },
+    {
+     "name": "ReadOn",
+     "purpose": "The rest of a section of a long document, folded under its first paragraphs."
     },
     {
      "name": "SectionNav",
@@ -71,10 +79,6 @@
     {
      "name": "BrandMark",
      "purpose": "The mark: six tiles, as on the world map."
-    },
-    {
-     "name": "CivicaLogo",
-     "purpose": "The earlier mark, a globe."
     },
     {
      "name": "CookieConsentPanel",
@@ -288,6 +292,10 @@
     {
      "name": "SourceCard",
      "purpose": "A reconciled figure, and the card that says where it comes from and why this one is shown."
+    },
+    {
+     "name": "SourceSteps",
+     "purpose": "The resolver's six steps for one fact, in its own order and in plain words."
     },
     {
      "name": "SourceComparison",
@@ -1089,24 +1097,12 @@
      "name": "sourceNames",
      "type": "string[]",
      "note": "Optional dataset list for the BibTeX note + footer."
-    }
-   ]
-  },
-  "CivicaLogo": {
-   "props": [
-    {
-     "name": "size",
-     "type": "number",
-     "default": "28"
     },
     {
-     "name": "title",
-     "type": "string",
-     "default": "\"Civica\""
-    },
-    {
-     "name": "className",
-     "type": "string"
+     "name": "heading",
+     "type": "boolean",
+     "default": "false",
+     "note": "The last section of a document: the row is that section's heading."
     }
    ]
   },
@@ -1866,6 +1862,19 @@
     }
    ]
   },
+  "LinkRows": {
+   "props": [
+    {
+     "name": "rows",
+     "type": "readonly LinkRow[]",
+     "required": true
+    },
+    {
+     "name": "label",
+     "type": "string"
+    }
+   ]
+  },
   "LocatorMap": {
    "props": [
     {
@@ -1926,6 +1935,11 @@
      "note": "Render only a slice of the markdown file, between two heading anchors. Both bounds are optional. `from` is inclusive (the heading itself starts the slice); `to` is exclusive (rendering stops at the line before the matching heading). Heading anchors use the `## Heading {#id}` syntax recognised by `remark-civica-anchors`. Use this when a page interleaves markdown body content with TSX-only rich components (cards, charts) and you want the markdown to be the prose source of truth without splitting into multiple files. Per content-templating audit v1.1 amendment 6.D (added during Phase 3.1 about-page migration to preserve the original section ordering on /about — intro → cards → how-it-works → ... → standing-posture → access-and-reuse)."
     },
     {
+     "name": "fold",
+     "type": "FoldOptions",
+     "note": "For a long technical document: keep the first blocks of each section in view and fold the rest under \"Read on\". Nothing leaves the page. See `rehype-folds.ts`."
+    },
+    {
      "name": "warnOnUnresolved",
      "type": "boolean",
      "default": "true",
@@ -1980,6 +1994,16 @@
   "MethodologyLayout": {
    "props": [
     {
+     "name": "header",
+     "type": "PageHeaderProps",
+     "note": "The document's title and first sentence, across the whole page."
+    },
+    {
+     "name": "facts",
+     "type": "readonly ReactNode[]",
+     "note": "What a citation needs: the version, the date, the state. One line above the text."
+    },
+    {
      "name": "items",
      "type": "ReadonlyArray<ReaderSidebarItem>",
      "required": true
@@ -1988,14 +2012,6 @@
      "name": "children",
      "type": "ReactNode",
      "required": true
-    },
-    {
-     "name": "className",
-     "type": "string"
-    },
-    {
-     "name": "contentClassName",
-     "type": "string"
     }
    ]
   },
@@ -2078,7 +2094,7 @@
     },
     {
      "name": "plate",
-     "type": "{ src: string; darkSrc?: string | null; caption: string }",
+     "type": "{ src: string; darkSrc?: string | null; caption?: string; size?: { width: number; height: number } }",
      "note": "Art, only where it shows something the page is about. It needs a caption."
     },
     {
@@ -2222,6 +2238,17 @@
     {
      "name": "darkCaption",
      "type": "string | null"
+    },
+    {
+     "name": "size",
+     "type": "{ width: number; height: number }",
+     "note": "The picture's own size in pixels, for one that belongs to a text: it is shown whole, in its own shape, and fetched when it comes near. Without it the frame is three by two and the picture fills it."
+    },
+    {
+     "name": "priority",
+     "type": "boolean",
+     "default": "false",
+     "note": "With `size`: fetch it at once, for the picture a page opens with."
     },
     {
      "name": "kind",
@@ -2629,6 +2656,24 @@
     }
    ],
    "attributes": true
+  },
+  "ReadOn": {
+   "props": [
+    {
+     "name": "subject",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "words",
+     "type": "number"
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
   },
   "ReaderSidebar": {
    "props": [
@@ -3137,6 +3182,11 @@
      "note": "`row`: open from the start."
     },
     {
+     "name": "id",
+     "type": "string",
+     "note": "`row`: its anchor, where one page compares the same fact for several countries."
+    },
+    {
      "name": "gapMark",
      "type": "ReactNode",
      "note": "The page's `SourceMark` for the gap, which is Civica's arithmetic. Without it the words say so."
@@ -3243,6 +3293,15 @@
      "name": "headingLevel",
      "type": "2 | 3 | 4",
      "default": "3"
+    }
+   ]
+  },
+  "SourceSteps": {
+   "props": [
+    {
+     "name": "steps",
+     "type": "FactSourcePanel[\"comparison\"][\"steps\"]",
+     "required": true
     }
    ]
   },

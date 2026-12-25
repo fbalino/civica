@@ -303,12 +303,6 @@
   flex-wrap: wrap;
 }
 
-.editorial-card-pills {
-  display: inline-flex;
-  gap: var(--s-1);
-  flex-wrap: wrap;
-}
-
 .editorial-card-headline {
   font-size: var(--text-18);
   font-weight: var(--weight-head);
@@ -320,18 +314,6 @@
 .editorial-card-desc {
   margin: 0 0 var(--s-3);
   color: var(--ink-2);
-}
-
-.editorial-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  padding-top: var(--s-2);
-  border-top: var(--hair) solid var(--rule-hair);
-  font-size: var(--text-12);
-  color: var(--ink-3);
 }
 
 .editorial-eyebrow {

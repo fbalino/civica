@@ -2,6 +2,8 @@ import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { BarList } from "@/components/charts/distribution";
 import { Breadcrumbs } from "@/components/editorial/Breadcrumbs";
 import { FigureSection } from "@/components/editorial/FigureSection";
+import { LinkRows } from "@/components/editorial/LinkRows";
+import { ReadOn } from "@/components/content/ReadOn";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { Plate } from "@/components/Plate";
@@ -69,8 +71,8 @@ export const pages: RegistryGroup = {
     {
       name: "MethodologyLayout",
       file: "src/components/editorial/MethodologyLayout.tsx",
-      purpose: "A document with its contents on the left and its text on the right.",
-      rule: "For anything read section by section and cited: methods, policies, terms. On a phone the contents become one sliding row.",
+      purpose: "A document: its title over the page, its contents on the left, its text on the right.",
+      rule: "For anything read section by section and cited: methods, policies, terms, articles. Pass header, the same as PageHeader takes, and facts for the version, the date and the state. Each section starts under a line of ink. A link into a folded part opens it. On a phone the contents become one sliding row that docks at the top.",
       seenAt: "On /methodology and the pages under it.",
       examples: [],
     },
@@ -78,9 +80,38 @@ export const pages: RegistryGroup = {
       name: "ReaderSidebar",
       file: "src/components/editorial/ReaderSidebar.tsx",
       purpose: "The contents beside a document.",
-      rule: "MethodologyLayout brings it. A long page that is not a document uses SectionNav.",
+      rule: "MethodologyLayout brings it. Give the first entry of a run a group when there are more parts than a reader can scan. A long page that is not a document uses SectionNav.",
       seenAt: "On the left of /privacy.",
       examples: [],
+    },
+    {
+      name: "LinkRows",
+      file: "src/components/editorial/LinkRows.tsx",
+      purpose: "Places to go next, one to a line, with what each one holds.",
+      rule: "For a list of pages: methods, articles, records. The whole row leads there. For rows of facts use DefinitionRows; for rows that open in place use Disclosure.",
+      examples: [
+        {
+          state: "With a sentence and a state",
+          wide: true,
+          show: (
+            <LinkRows
+              label="Demonstration links"
+              rows={[
+                { href: "/methodology/approach", title: "How we approach data", text: "A plain walkthrough of how sources are compared." },
+                { href: "/country/methodology/reconciliation", title: "Reconciliation", text: "How one figure is chosen among several.", meta: "Beta" },
+              ]}
+            />
+          ),
+        },
+        { state: "Titles alone", wide: true, show: <LinkRows label="Demonstration titles" rows={[{ href: "/glossary", title: "Glossary" }, { href: "/policies", title: "Policies" }]} /> },
+      ],
+    },
+    {
+      name: "ReadOn",
+      file: "src/components/content/ReadOn.tsx",
+      purpose: "The rest of a section of a long document, folded under its first paragraphs.",
+      rule: "Only where the opening says what the section holds and the rest is detail. Everything stays in the page, so find-in-page and links reach it. MarkdownContent adds it by itself when given fold.",
+      examples: [{ state: "Folded, with its length", wide: true, show: <ReadOn subject="How a source is chosen" words={240}><p>The detail of the section.</p></ReadOn> }],
     },
     {
       name: "SectionNav",
