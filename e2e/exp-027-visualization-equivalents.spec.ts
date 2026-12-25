@@ -60,7 +60,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
         name: "Read every weight in the dimension table above",
       }),
     ).toHaveAttribute("href", "#dimension-weights-table");
-    await expect(page.locator("#dimension-weights-table table")).toBeVisible();
+    await expect(page.locator("table#dimension-weights-table")).toBeVisible();
 
     expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
   });

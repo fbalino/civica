@@ -124,7 +124,7 @@ const sourceContracts: Array<[string, string[]]> = [
     "src/app/(reader)/leaders/page.tsx",
     [
       "Missing portraits, dates, or records remain missing",
-      "Wikidata does not publish a named dataset",
+      "Each record shows the date Civica retrieved it from Wikidata",
     ],
   ],
 ];
