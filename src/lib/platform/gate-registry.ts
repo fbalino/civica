@@ -56,7 +56,22 @@ const BUILD_GATES = [
   "validate:blog-media",
   "validate:alt-text-policy",
   "validate:landmarks",
+  // The Index: what changed is on record, and the checks that record declares.
+  "validate:index-change-control",
+  "validate:ci-current-release",
+  "validate:ci-ranking",
+  "validate:ci-release-selection",
+  "validate:ci-research-panel",
+  "validate:ci-series-provenance",
+  "validate:index-disposition",
+  "validate:index-quarantine",
 ] as const;
+
+/** Checks the newest Index record declares that no gate runs, each with its reason. */
+export const INDEX_CHECKS_NOT_RUN: Readonly<Record<string, string>> = {
+  "validate:governance-evidence-review-packet":
+    "The frozen reviewer packet holds the hashes of product code from before the redesign. It passes again with its next edition.",
+};
 
 /** The `prebuild:ci` gates, which `npm run build:ci` runs before the build set. */
 const CI_PREBUILD_GATES = [
