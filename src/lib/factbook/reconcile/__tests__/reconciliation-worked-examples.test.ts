@@ -137,6 +137,17 @@ test("TSX page cites the same frozen World Bank / CIA readings via its named con
   );
 });
 
+test("TSX page ties the worked examples to one release, the frozen first vintage", () => {
+  const intro = tsxSource.slice(
+    tsxSource.indexOf("Frozen worked examples"),
+    tsxSource.indexOf('id="example-argentina-inflation"'),
+  );
+  assert.match(intro, /reconciliation\.firstVintageVersion/);
+  assert.match(intro, /reconciliation\.firstVintage\}/);
+  // The current vintage moves; citing it here contradicts the frozen figures.
+  assert.doesNotMatch(intro, /currentVintage/);
+});
+
 test("Worked Example 1 prose is present-tense current truth, not before/after migration theater", () => {
   const bannedPhrases = [
     /before 5 may 2026/i,

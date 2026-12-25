@@ -14,6 +14,7 @@ import {
   indicatorObservationBreaks,
 } from "@/lib/indicators/history-catalog";
 import { sourceLabel } from "@/lib/data/sources";
+import { readerReleaseLabel } from "@/lib/indicators/release-label";
 
 export interface CompareIndicatorHistoryCountry {
   slug: string;
@@ -105,7 +106,9 @@ export function CompareIndicatorHistory({
   const sourceVintages = [
     ...new Set(
       selectedByCountry.flatMap(({ series }) =>
-        series?.lineage.map((lineage) => lineage.upstreamRelease) ?? [],
+        series?.lineage.map((lineage) =>
+          readerReleaseLabel(lineage.upstreamRelease),
+        ) ?? [],
       ),
     ),
   ];
@@ -222,7 +225,7 @@ export function CompareIndicatorHistory({
                   <th scope="row">{country.name}</th>
                   <td>{point.year}</td>
                   <td>{point.value}</td>
-                  <td>{series?.lineage[0]?.upstreamRelease ?? "Release not recorded"}</td>
+                  <td>{readerReleaseLabel(series?.lineage[0]?.upstreamRelease)}</td>
                 </tr>
               )),
             )}
@@ -236,7 +239,9 @@ export function CompareIndicatorHistory({
           const breaks = indicatorObservationBreaks(years);
           const vintages = [
             ...new Set(
-              series?.lineage.map((lineage) => lineage.upstreamRelease) ?? [],
+              series?.lineage.map((lineage) =>
+          readerReleaseLabel(lineage.upstreamRelease),
+        ) ?? [],
             ),
           ];
           return (

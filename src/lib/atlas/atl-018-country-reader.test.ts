@@ -58,7 +58,7 @@ test("country-reader route modules preserve an outage separately from empty data
   assert.match(parties, /captureAtlasSurfaceQuery\(\s*\(\) => getPartiesForBrowser\(\)/);
   assert.match(parties, /partyBrowserResult\.status === "unavailable"/);
   assert.match(rankingsPage, /rankingsResult\.status === "unavailable"/);
-  assert.match(atlas, /No map-eligible country records are currently compiled/);
+  assert.match(atlas, /No country records are available for the map right now/);
   assert.match(compare, /countryCatalogResult\.status === "unavailable"/);
   assert.match(compare, /unavailableSections\.length > 0/);
   assert.match(compare, /This does not mean the selected countries have no records/);

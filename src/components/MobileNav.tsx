@@ -266,8 +266,7 @@ function MenuOverlay({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span aria-hidden="true" />
-          All systems operational
+          Status page
         </a>
         <nav className="mobile-menu__utility" aria-label="Reference and legal">
           {UTILITY_LINKS.map((item) => (

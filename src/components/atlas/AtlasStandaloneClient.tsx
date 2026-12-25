@@ -145,8 +145,8 @@ export function AtlasStandaloneClient({
         <div className="atlas-accessible-header__intro">
           <h1>World Atlas</h1>
           <p>
-            Explore map-eligible sovereign-state entries, then open a profile
-            or build a two-country comparison.
+            See how each country is governed, then open a profile or compare
+            two.
           </p>
         </div>
         <details className="atlas-country-controls">
@@ -212,8 +212,8 @@ export function AtlasStandaloneClient({
       {countries.length === 0 ? (
         <div className="editorial-page editorial-page--full">
           <Banner variant="warn">
-            No map-eligible country records are currently compiled. This is a
-            coverage state, not a claim that no countries exist.
+            No country records are available for the map right now. This is a
+            gap in Civica&apos;s data, not a claim that no countries exist.
           </Banner>
         </div>
       ) : null}
@@ -281,7 +281,7 @@ export function AtlasStandaloneClient({
             href: "/downloads/civica-atlas-2026-07-11.json.gz",
             label: "Download the permitted Atlas release (JSON gzip)",
           }}
-          tableLabel="Show every map-eligible country and its active layer value"
+          tableLabel="Show every mapped country and its value in this layer"
         >
           <DataTable aria-label={`${ATLAS_LAYER_TITLE[layer]} table alternative`}>
             <thead>

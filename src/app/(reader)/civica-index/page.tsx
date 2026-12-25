@@ -29,12 +29,19 @@ export default function CivicaIndexStatusPage() {
       <SmartBreadcrumbs />
       <h1 className="editorial-page-title">Civica Index research status.</h1>
       <div className="editorial-page-meta">
-        <span>Confirmatory tournament complete</span>
+        <span>Internal testing finished</span>
         <span>·</span>
-        <span>No winner</span>
+        <span>No version recommended</span>
         <span>·</span>
-        <span>External gates pending</span>
+        <span>Outside review not done yet</span>
       </div>
+
+      <p>
+        Civica tested the Index against simpler alternatives. None earned a
+        recommendation, so Civica publishes the established sources side by
+        side instead. One narrow use is still open: whether a summary score
+        saves experienced readers time. No readers have taken that test yet.
+      </p>
 
       {/* PUBLIC_CLAIM: index.public-disposition */}
       <p className="meth-abstract">{INDEX_DISPOSITION.publicSummary}</p>
@@ -86,6 +93,13 @@ export default function CivicaIndexStatusPage() {
 
       <section id="reconsideration" className="editorial-section">
         <h2>What would justify reconsideration</h2>
+        <p>
+          These are the recorded conditions, in the wording fixed before
+          testing. &ldquo;K1&rdquo; is the current composite score, a
+          &ldquo;gate&rdquo; is a test it has to pass, and the misuse gate
+          checks that its presentation does not invite reading it as a league
+          table.
+        </p>
         <ul>
           {INDEX_DISPOSITION.reconsiderationCriteria.map((criterion) => (
             <li key={criterion}>{criterion}</li>

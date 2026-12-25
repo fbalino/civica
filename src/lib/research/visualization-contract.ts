@@ -10,7 +10,10 @@
  * silently counted as research visualizations here.
  */
 
-export type VisualizationDataAccess = "permitted-download" | "rights-withheld";
+export type VisualizationDataAccess =
+  | "permitted-download"
+  | "on-page-table"
+  | "rights-withheld";
 
 export interface ResearchVisualizationContract {
   id: string;
@@ -50,8 +53,8 @@ export const RESEARCH_VISUALIZATION_CONTRACT: readonly ResearchVisualizationCont
     provenance: "Versioned Civica Index methodology and source-input record",
     missingness: "Candidate or unavailable dimensions are not presented as zero-weight components",
     keyboard: "No chart-only interaction; the complete table is native document content",
-    dataAccess: "permitted-download",
-    dataAccessPath: "/api/v1/index/methodology",
+    dataAccess: "on-page-table",
+    dataAccessPath: "#dimension-weights-table",
   },
   {
     id: "organization-membership-map",

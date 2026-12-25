@@ -7,6 +7,11 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { EditorialPage } from "@/components/editorial/EditorialPage";
 import { Chip } from "@/components/editorial/Pill";
 import { SectionHeader } from "@/components/editorial/SectionHeader";
+import {
+  EndpointRange,
+  formatNativeDelta,
+  formatNativeValue,
+} from "@/components/governance-change/EndpointRange";
 import { SourceDot } from "@/components/SourceDot";
 import {
   buildGovernanceChangeResult,
@@ -19,6 +24,7 @@ import {
   indicatorHistoryCatalogEntry,
 } from "@/lib/indicators/history-catalog";
 import { sourceLabel } from "@/lib/data/sources";
+import { readerReleaseLabel } from "@/lib/indicators/release-label";
 
 export const revalidate = 0;
 
@@ -46,17 +52,6 @@ type SearchParams = Promise<
 
 function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function formatValue(value: number): string {
-  return new Intl.NumberFormat("en", {
-    maximumFractionDigits: 3,
-  }).format(value);
-}
-
-function formatDelta(value: number): string {
-  const rendered = formatValue(Math.abs(value));
-  return value > 0 ? `+${rendered}` : value < 0 ? `−${rendered}` : "0";
 }
 
 function defaultStartYear(years: number[], endYear: number): number {
@@ -135,7 +130,10 @@ export default async function GovernanceChangePage({
         .reverse();
     }
   }
-  const upstreamVintage = dataset?.upstreamReleases.join(", ") || null;
+  const releases = [
+    ...new Set(dataset?.upstreamReleases.map(readerReleaseLabel) ?? []),
+  ];
+  const upstreamVintage = releases.join(", ") || null;
 
   return (
     <EditorialPage
@@ -270,7 +268,7 @@ export default async function GovernanceChangePage({
               </p>
               <p className="editorial-card-desc">
                 Native scale: {selected.nativeScale}. Captured release
-                {dataset.upstreamReleases.length === 1 ? "" : "s"}:{" "}
+                {releases.length === 1 ? "" : "s"}:{" "}
                 {upstreamVintage ?? "not recorded"}. Method:{" "}
                 {dataset.methodVersions.join(", ") || "not recorded"}.
               </p>
@@ -311,16 +309,11 @@ export default async function GovernanceChangePage({
                         {row.jurisdictionName}
                       </Link>
                     </th>
-                    <td>{formatValue(row.startValue)}</td>
-                    <td>{formatValue(row.endValue)}</td>
-                    <td>{formatDelta(row.rawDelta)}</td>
+                    <td>{formatNativeValue(row.startValue)}</td>
+                    <td>{formatNativeValue(row.endValue)}</td>
+                    <td>{formatNativeDelta(row.rawDelta)}</td>
                     <td>
-                      {formatDelta(row.sensitivityMin)} to{" "}
-                      {formatDelta(row.sensitivityMax)}
-                      <small>
-                        {row.sensitivityWindowCount} observed endpoint
-                        combinations
-                      </small>
+                      <EndpointRange row={row} />
                     </td>
                     <td>
                       {row.directionStable

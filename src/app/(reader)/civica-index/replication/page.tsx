@@ -97,7 +97,7 @@ export default function ReplicationPage() {
           <SectionHeader
             eyebrow="Replication"
             title="Component status"
-            dek="Every component the eventual replication package needs, its current build status, the owning master-checklist task, and what remains."
+            dek="Every component the eventual replication package needs, its current status, and what remains."
           />
           <div className="editorial-table-scroll">
             <table>
@@ -105,7 +105,6 @@ export default function ReplicationPage() {
                 <tr>
                   <th>Component</th>
                   <th>Status</th>
-                  <th>Owner</th>
                   <th>What remains</th>
                 </tr>
               </thead>
@@ -124,7 +123,6 @@ export default function ReplicationPage() {
                         {COMPONENT_STATUS_LABEL[c.status]}
                       </Chip>
                     </td>
-                    <td>{c.owner}</td>
                     <td>{c.whatRemains}</td>
                   </tr>
                 ))}

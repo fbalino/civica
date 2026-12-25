@@ -130,3 +130,22 @@ test("endpoint sensitivity exposes a direction reversal", () => {
   assert.ok(row.sensitivityMin < 0);
   assert.ok(row.sensitivityMax > 0);
 });
+
+test("the window count counts windows, not distinct differences", () => {
+  const flat = [2010, 2011, 2019, 2020].map((year) => ({
+    jurisdictionId: "a",
+    jurisdictionName: "a",
+    jurisdictionSlug: "a",
+    year,
+    value: 5,
+  }));
+  const [row] = buildGovernanceChangeResult({
+    observations: flat,
+    startYear: 2010,
+    endYear: 2020,
+    isInverted: false,
+    minComparable: 1,
+    minCoverage: 1,
+  }).rows;
+  assert.equal(row.sensitivityWindowCount, 4);
+});

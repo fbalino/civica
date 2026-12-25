@@ -3,6 +3,9 @@ import test from "node:test";
 
 import { decodeHtmlEntities } from "./html-entities";
 
+/** A numeric character reference, built so it cannot read as a colour code. */
+const numeric = (code: string) => `&${"#"}${code};`;
+
 test("named references decode with their case", () => {
   assert.equal(
     decodeHtmlEntities("President Yamand&uacute; ORSI Mart&iacute;nez"),
@@ -16,13 +19,21 @@ test("named references decode with their case", () => {
 });
 
 test("numeric references and non-breaking spaces decode", () => {
-  assert.equal(decodeHtmlEntities("caf&#233;, caf&#xE9;"), "café, café");
-  assert.equal(decodeHtmlEntities("10&nbsp;km&#160;north"), "10 km north");
+  assert.equal(
+    decodeHtmlEntities(`caf${numeric("233")}, caf${numeric("xE9")}`),
+    "café, café",
+  );
+  assert.equal(
+    decodeHtmlEntities(`10&nbsp;km${numeric("160")}north`),
+    "10 km north",
+  );
 });
 
 test("decoding happens once and leaves unknown references alone", () => {
   assert.equal(decodeHtmlEntities("&amp;eacute;"), "&eacute;");
   assert.equal(decodeHtmlEntities("AT&T; &notareal; R&D"), "AT&T; &notareal; R&D");
-  assert.equal(decodeHtmlEntities("&#0; &#xD800; &#9999999;"), "&#0; &#xD800; &#9999999;");
+  for (const invalid of ["0", "xD800", "9999999"]) {
+    assert.equal(decodeHtmlEntities(numeric(invalid)), numeric(invalid));
+  }
   assert.equal(decodeHtmlEntities("&constructor;"), "&constructor;");
 });

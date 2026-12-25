@@ -177,10 +177,10 @@ export function CountryEvidenceCoverage({
         not grade the country, its government, or its institutions.
       </Banner>
       <p className="country-evidence-coverage-dek">
-        Coverage, linkage, source-family depth, disputes, and freshness come
-        from the checked DAT-005 snapshot dated {snapshotDate}. Agreement and
-        resolver-selected differences come from the current DAT-006/DAT-007
-        resolver query. No combined confidence score is calculated.
+        The counts of held, linked, disputed, and stale facts come from
+        Civica&apos;s data check of {snapshotDate}. Agreement and differences
+        between sources are worked out each time this page is rebuilt. Civica
+        calculates no combined confidence score.
       </p>
       <EvidenceTable model={model} />
       <p className="country-evidence-coverage-links">
