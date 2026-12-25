@@ -20,6 +20,7 @@ import {
   comparePublicLabels,
   formatPublicDate,
 } from "@/lib/i18n/presentation";
+import { TableScroll } from "@/components/editorial/TableScroll";
 
 function nameFormLabel(form: LeaderNameForm): string {
   const role =
@@ -229,7 +230,7 @@ export function WorldLeadersDirectoryClient({
         {rows.length.toLocaleString("en")} verified current office records.
       </p>
       {filtered.length ? (
-        <div className="editorial-table-scroll">
+        <TableScroll>
           <SortableDataTable
             rows={filtered}
             columns={columns}
@@ -237,7 +238,7 @@ export function WorldLeadersDirectoryClient({
             initialSort={{ columnId: "country", direction: "asc" }}
             caption="Verified current heads of state and heads of government"
           />
-        </div>
+        </TableScroll>
       ) : (
         <Banner variant="info">
           No verified current office record matches these filters.

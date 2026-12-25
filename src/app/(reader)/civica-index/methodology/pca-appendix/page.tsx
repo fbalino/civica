@@ -9,6 +9,7 @@ import { EigenvalueChart } from "@/components/methodology/EigenvalueChart";
 import { Reveal } from "@/components/motion/Reveal";
 import { civicaIndex } from "@/lib/content/site-state";
 import pcaAnalysis from "@/lib/ci/pca-analysis.generated.json";
+import { TableScroll } from "@/components/editorial/TableScroll";
 
 export const metadata: Metadata = {
   title: "Historical PCA Weight Record — Civica Index",
@@ -204,7 +205,7 @@ export default function PcaAppendixPage() {
             PC1 loadings, then rounded the result:
           </p>
 
-          <div className="editorial-table-scroll">
+          <TableScroll>
             <table>
             <thead>
               <tr>
@@ -240,7 +241,7 @@ export default function PcaAppendixPage() {
               </tr>
             </tbody>
             </table>
-          </div>
+          </TableScroll>
 
           <p>
             In that historical recipe, the biggest revision is corruption control (0.20 →{" "}
@@ -276,7 +277,7 @@ export default function PcaAppendixPage() {
             Pearson correlations between the{" "}
             {civicaIndex.dimensionCount} normalized dimensions:
           </p>
-          <div className="editorial-table-scroll">
+          <TableScroll>
             <table>
             <thead>
               <tr>
@@ -305,7 +306,7 @@ export default function PcaAppendixPage() {
               ))}
             </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p>
             Every off-diagonal correlation in this cross-section is above{" "}
             {corrLow}. Rule of law and corruption control correlate at{" "}
@@ -325,7 +326,7 @@ export default function PcaAppendixPage() {
             PCA on the standardized panel (mean 0, variance 1 per
             dimension) yields these eigenvalues:
           </p>
-          <div className="editorial-table-scroll">
+          <TableScroll>
             <table>
             <thead>
               <tr>
@@ -352,7 +353,7 @@ export default function PcaAppendixPage() {
               ))}
             </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p>
             Applied to this cross-section, the Kaiser criterion (retain
             components with eigenvalue &gt; 1) selects only PC1. The scree
@@ -378,7 +379,7 @@ export default function PcaAppendixPage() {
             How much each dimension contributes to each principal
             component:
           </p>
-          <div className="editorial-table-scroll">
+          <TableScroll>
             <table>
             <thead>
               <tr>
@@ -401,7 +402,7 @@ export default function PcaAppendixPage() {
               ))}
             </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p>
             On PC1, as selected by the Kaiser rule for this sample, the{" "}
             {civicaIndex.dimensionCount} loadings are tightly clustered

@@ -160,6 +160,6 @@ test("DataTable row headers share cell alignment, borders, and hover surface", (
   );
   assert.doesNotMatch(
     governancePage,
-    /<div className="editorial-table-scroll">\s*<DataTable/,
+    /<(?:div className="editorial-table-scroll"|TableScroll)[^>]*>\s*<DataTable/,
   );
 });

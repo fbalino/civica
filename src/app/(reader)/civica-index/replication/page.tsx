@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/editorial/SectionHeader";
 import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { civicaIndex, replicationPackage } from "@/lib/content/site-state";
 import type { ReplicationComponentStatus } from "@/lib/content/site-state";
+import { TableScroll } from "@/components/editorial/TableScroll";
 
 export const metadata: Metadata = {
   title: "Civica Index Replication Status",
@@ -99,7 +100,7 @@ export default function ReplicationPage() {
             title="Component status"
             dek="Every component the eventual replication package needs, its current build status, the owning master-checklist task, and what remains."
           />
-          <div className="editorial-table-scroll">
+          <TableScroll>
             <table>
               <thead>
                 <tr>
@@ -130,7 +131,7 @@ export default function ReplicationPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
 
         </section>
 

@@ -15,6 +15,7 @@ import { civicaIndex, disputeSla, pulse } from "@/lib/content/site-state";
 import { dimensionColorVar } from "@/lib/ci/dimension-colors";
 import { INDEX_DISPOSITION } from "@/lib/ci/index-disposition";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
+import { TableScroll } from "@/components/editorial/TableScroll";
 
 // Cached for a day; the daily operations.refresh-pages job re-renders it
 // after the day's imports (PLT-033).
@@ -220,7 +221,7 @@ export default async function MethodologyPage() {
           ))}
         </div>
 
-        <div className="editorial-table-scroll">
+        <TableScroll>
           <table>
           <thead>
             <tr>
@@ -241,7 +242,7 @@ export default async function MethodologyPage() {
             ))}
           </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         <ResearchVisualizationDisclosure
           title="Historical Civica Index dimension weights"
