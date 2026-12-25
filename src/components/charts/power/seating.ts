@@ -9,8 +9,8 @@ export interface Seating {
   height: number;
   /** In reading order, left to right. `angle` is where a seat stands on the arc, in degrees from upright. */
   seats: { x: number; y: number; angle: number }[];
-  /** Where a majority is complete, right after the last seat it needs: a tick outside the arc and one inside it, or a full line through a grid. Null for a single seat. */
-  majority: { d: string; label: { x: number; y: number } } | null;
+  /** Where a majority is complete, right after the last seat it needs: a tick outside the arc, or a full line through a grid. `inner` is a second tick, inside the arc. Null for a single seat. */
+  majority: { d: string; inner?: string; label: { x: number; y: number } } | null;
   /** Room inside the arc, in units. Null for a grid. */
   hollow: { cx: number; cy: number; radius: number } | null;
 }
@@ -35,7 +35,7 @@ function arcSeating(total: number): Seating {
     const [foot, head] = [at(radius, angle), at(radius + TICK, angle)];
     const inner = Math.min(...layout.seats.map((seat) => polar(seat).radius)) - 0.5;
     const [near, far] = [at(inner, angle), at(Math.max(0, inner - TICK), angle)];
-    majority = { d: `M${near.x} ${near.y}L${far.x} ${far.y}M${foot.x} ${foot.y}L${head.x} ${head.y}`, label: head };
+    majority = { d: `M${foot.x} ${foot.y}L${head.x} ${head.y}`, inner: `M${near.x} ${near.y}L${far.x} ${far.y}`, label: head };
   }
   const radii = layout.seats.map((seat) => polar(seat).radius);
   return {
@@ -93,6 +93,8 @@ export interface BlocLabels {
 
 const SIDE = { narrow: 50, wide: 132 } as const;
 const GAP = 6;
+/** Letters of a name that fits beside a chamber on a phone as it is. */
+const SHORT_NAME = 9;
 /** Where along its bloc a name may stand, best first. */
 const ALONG = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
 
@@ -127,7 +129,8 @@ export function placeBlocLabels(
   };
   for (const { bloc, seats } of blocks.filter(({ bloc: { kind } }) => kind !== "unattributed").sort((a, b) => b.bloc.seats - a.bloc.seats)) {
     const short = [bloc.short, bloc.seats].filter(Boolean).join(" ");
-    const texts = layout === "narrow" ? [short] : [`${bloc.name} ${bloc.seats}`, ...(bloc.short ? [short] : [])];
+    // A number alone names nobody. The list under the chamber has every name.
+    const texts = layout === "narrow" ? (bloc.short ? [short] : bloc.name.length <= SHORT_NAME ? [`${bloc.name} ${bloc.seats}`] : []) : [`${bloc.name} ${bloc.seats}`, ...(bloc.short ? [short] : [])];
     texts.some((text) => ALONG.some((share) => tryAt(bloc.id, text, spotFor(plan, seats, share))));
   }
   return { labels: placed, left, right };
@@ -166,8 +169,13 @@ function spotFor({ hollow, width, height }: Seating, seats: Seating["seats"], sh
 export const SEAT_MAX = 34;
 const BETWEEN = 48;
 
+/** Room the total and the word under it take inside an arc, in pixels, from its centre to a corner. */
+const TOTAL_REACH = 38;
+
 export interface ChamberPlan {
   plan: Seating;
+  /** Whether the total has room inside the arc. Where it has none, it stands beside the chamber's name. */
+  totalInside: Record<"narrow" | "wide", boolean>;
   narrow: BlocLabels;
   wide: BlocLabels;
 }
@@ -176,8 +184,8 @@ export interface ChamberPlan {
  * Sizes chambers together: one seat has the same size in all of them, stacked
  * or side by side, so a larger chamber looks larger.
  */
-export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string }[], form: SeatForm): ChamberPlan[] {
-  const plans = chambers.map(({ total }) => seating(total, form));
+export function planChambers(chambers: readonly { total: number; blocs: readonly Bloc[]; majorityText: string; noMajority?: boolean }[], form: SeatForm): ChamberPlan[] {
+  const plans = chambers.map(({ total, noMajority }): Seating => ({ ...seating(total, form), ...(noMajority ? { majority: null } : null) }));
   const widest = Math.max(...plans.map(({ width }) => width));
   const together = plans.reduce((sum, { width }) => sum + width, 0);
   const cap = (unit: number) => Math.min(SEAT_MAX, Math.max(1, unit));
@@ -185,12 +193,21 @@ export function planChambers(chambers: readonly { total: number; blocs: readonly
   const stacked = (LAYOUT_WIDTH.wide - 2 * SIDE.wide) / widest;
   const beside = (LAYOUT_WIDTH.roomy - BETWEEN * (plans.length - 1) - 2 * SIDE.wide * plans.length) / together;
   const wide = cap(plans.length > 1 ? Math.min(stacked, beside) : stacked);
-  return plans.map((plan, i) => {
+  const named = plans.map((plan, i) => {
     const { blocs, majorityText } = chambers[i];
     return {
-      plan,
       narrow: placeBlocLabels(plan, blocs, { layout: "narrow", unit: narrow, majorityText }),
       wide: placeBlocLabels(plan, blocs, { layout: "wide", unit: wide, majorityText }),
     };
+  });
+  // The names rarely need all the room set aside for them, and the drawing takes the rest.
+  const reserved = (layout: "narrow" | "wide") => Math.max(...named.map((labels) => labels[layout].left)) + Math.max(...named.map((labels) => labels[layout].right));
+  const drawnNarrow = cap((LAYOUT_WIDTH.narrow - reserved("narrow")) / widest);
+  const stackedWide = (LAYOUT_WIDTH.wide - reserved("wide")) / widest;
+  const besideWide = (LAYOUT_WIDTH.roomy - BETWEEN * (plans.length - 1) - named.reduce((sum, labels) => sum + labels.wide.left + labels.wide.right, 0)) / together;
+  const drawnWide = cap(plans.length > 1 ? Math.min(stackedWide, besideWide) : stackedWide);
+  return plans.map((plan, i) => {
+    const inside = (unit: number) => plan.hollow !== null && (plan.hollow.radius - (plan.majority ? TICK : 0)) * unit >= TOTAL_REACH;
+    return { plan, totalInside: { narrow: inside(drawnNarrow), wide: inside(drawnWide) }, ...named[i] };
   });
 }

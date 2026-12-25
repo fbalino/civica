@@ -56,8 +56,9 @@ const PALE: ReadonlySet<string> = new Set(["var(--series-2)", "var(--series-4)",
 /**
  * Whether a mark of this colour needs an edge to stand off the page: a pale
  * slot, or a colour a source gives a party that is too pale for a light page or
- * too dark for a dark one. charts.css works the edge out from the colour
- * itself; in the theme where the mark is clear on its own the two are the same.
+ * too dark for a dark one. charts.css works it out from the colour itself: a
+ * darker edge on a light page, a lighter tone of the whole mark on a dark one.
+ * In the theme where the mark is clear on its own nothing changes.
  */
 export const needsEdge = (color: string | undefined): boolean => {
   if (color === undefined) return false;

@@ -1371,6 +1371,12 @@
      "name": "fields",
      "type": "readonly { id: string; label: string }[]",
      "required": true
+    },
+    {
+     "name": "counts",
+     "type": "\"missing\" | \"held\"",
+     "default": "\"missing\"",
+     "note": "The number in a cell. `missing`, the default, suits a list of gaps. `held` prints \"6 of 37\" for columns named by what they hold, in paler shades, for a grid where most cells lack something. The shade is the share missing in both."
     }
    ],
    "figure": true
@@ -3612,8 +3618,7 @@
     {
      "name": "unit",
      "type": "readonly [one: string, many: string]",
-     "required": true,
-     "note": "What is counted, one and many: [\"fact\", \"facts\"]."
+     "note": "What is counted, one and many: [\"fact\", \"facts\"]. Leave it out for subjects that hold different things: each tab is then as long as its name, and no count is printed."
     },
     {
      "name": "markLabel",

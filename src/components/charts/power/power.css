@@ -97,14 +97,15 @@
     stroke-width: 0.84;
   }
 
-  /* A pale seat, or a nearly black one on a dark page, is drawn a little smaller, over one in the colour of its edge. */
+  /* A pale seat is drawn a little smaller, over one in the colour of its edge. */
   .seat-bloc[data-edge] {
     stroke-width: 0.75;
   }
 
-  /* A dark seat has only its edge to be seen by here, so it is wider. */
+  /* On a dark page a nearly black party is lifted whole. A ring stands only for a seat without a party. */
   [data-theme="dark"] .seat-bloc[data-edge] {
-    stroke-width: 0.58;
+    stroke: var(--chart-edge);
+    stroke-width: 0.84;
   }
 
   .seat-bloc__edge {
@@ -146,7 +147,7 @@
     transform: translate(-50%, -100%);
   }
 
-  /* Four fifths of the height the word under it leaves, so it stays clear of the majority tick. */
+  /* Four fifths of the height the word under it leaves, so it stays clear of the majority tick. A smaller arc has no total inside it. */
   .seat-chamber__count > b {
     display: block;
     color: var(--ink-1);
@@ -207,7 +208,7 @@
     transform: translate(-50%, calc(-100% - var(--s-half)));
   }
 
-  .seat-label[data-layout="narrow"] {
+  .seat-chamber [data-layout="narrow"] {
     display: none;
   }
 
@@ -787,12 +788,12 @@
       padding-inline: var(--narrow-left) var(--narrow-right);
     }
 
-    .seat-label[data-layout="wide"] {
+    .seat-chamber [data-layout="wide"] {
       display: none;
     }
 
-    .seat-label[data-layout="narrow"] {
-      display: block;
+    .seat-chamber [data-layout="narrow"] {
+      display: revert-layer;
     }
 
   }

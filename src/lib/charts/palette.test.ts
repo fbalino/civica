@@ -153,10 +153,12 @@ test("a colour from a source stands off the page in both themes, whether it is p
   assert.ok(!needsEdge("var(--party-1)") && !needsEdge(undefined));
   for (const theme of ["light", "dark"] as const) {
     const { tokens, surfaces } = themeColors(theme);
-    const [low, high] = ["--chart-edge-low", "--chart-edge-high"].map((name) => Number(tokens.get(name)));
+    const [low, high, lifted] = ["--chart-edge-low", "--chart-edge-high", "--chart-lifted"].map((name) => Number(tokens.get(name)));
     for (const recorded of ["#000000", "#0b2a6f", "#e3000f", "#ffed00", "#ffffff"]) {
       const own = [1, 3, 5].map((at) => toLinear(parseInt(recorded.slice(at, at + 2), 16) / 255)) as [number, number, number];
-      const seen = needsEdge(recorded) ? withLightness(own, low, high) : own;
+      // On a dark page a mark under the lowest edge is lifted whole.
+      const swallowed = oklab(own)[0] < low;
+      const seen = !needsEdge(recorded) ? own : swallowed ? withLightness(own, lifted, lifted) : withLightness(own, low, high);
       for (const surface of surfaces) assert.ok(contrast(seen, surface) >= 3, `${recorded}, ${theme}: ${contrast(seen, surface).toFixed(2)}:1`);
     }
   }
