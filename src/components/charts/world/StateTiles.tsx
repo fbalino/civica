@@ -307,7 +307,7 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
             );
           })}
         </ul>
-        <div className="state-tiles__asked" role="status">
+        <div className="state-tiles__asked" role="status" data-named={named ? "" : undefined}>
           {named && namedClass ? (
             <>
               <p>

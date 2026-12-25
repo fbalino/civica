@@ -289,8 +289,25 @@
     max-width: min(var(--chart-readout-width), 100%);
   }
 
+  /* A little less room, as on a laptop: fuller tiles still hold their codes. */
+  @container tiles (min-width: 51rem) and (max-width: 53.7rem) {
+    .state-tiles[data-view="map"] .state-tile__code {
+      letter-spacing: var(--track-display);
+    }
+
+    .state-tiles[data-view="map"] .state-tile__mark:not([data-round], [data-empty]) > .state-tile__fill {
+      width: 94%;
+      height: 94%;
+    }
+
+    .state-tiles[data-view="map"] .state-tile__mark[data-round] > .state-tile__fill {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
   /* ── Narrower: the codes no longer fit a world of tiles ──────────── */
-  @container tiles (max-width: 53.7rem) {
+  @container tiles (max-width: 50.99rem) {
     .state-tiles__regions,
     .state-tiles__letters {
       display: block;
@@ -378,7 +395,7 @@
   }
 
   /* Without codes a tile does not say which state it is, so a tap answers here first. */
-  @container tiles (max-width: 53.7rem) {
+  @container tiles (max-width: 50.99rem) {
     .state-tiles[data-view="map"][data-region="world"] .state-tiles__asked {
       display: flex;
       gap: var(--s-4);
@@ -397,6 +414,13 @@
     .state-tiles__asked b + span {
       display: block;
       color: var(--ink-2);
+    }
+  }
+
+  /* A mouse reads a state by resting on it. */
+  @media (hover: hover) {
+    .state-tiles[data-view="map"][data-region="world"] .state-tiles__asked:not([data-named]) {
+      display: none;
     }
   }
 
