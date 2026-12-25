@@ -359,7 +359,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
         <p className="thumb-index__key">
           <span><i data-key="length" /> Length: how many {unit[1]}</span>
           {markLabel ? <span><i data-key="mark" /> {markLabel}</span> : null}
-          <span><i data-key="tick" /> A theme starts</span>
+          {subjects.some(({ themes }) => themes.length > 1) ? <span><i data-key="tick" /> A theme starts</span> : null}
         </p>
       </div>
       <span ref={scrubRef} className="thumb-index__scrub" aria-hidden="true" />
