@@ -12,7 +12,7 @@
  *     Requests every budgeted page, including the on-demand ones, from a
  *     running production server (`next start`).
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, globSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -20,6 +20,7 @@ import {
   PAYLOAD_BUDGET_VERSION,
   payloadBudgetBlocksBuild,
   payloadBudgetErrors,
+  unmeasuredPayloadsBlockBuild,
   type PayloadMeasurement,
 } from "@/lib/platform/payload-budget";
 
@@ -77,7 +78,17 @@ async function main() {
     .find((argument) => argument.startsWith("--base-url="))
     ?.slice("--base-url=".length);
   const measurements = baseUrl ? await measureServer(baseUrl) : measureBuild();
-  if (measurements.length === 0) throw new Error("no page payloads were measured");
+  if (measurements.length === 0) {
+    if (baseUrl || unmeasuredPayloadsBlockBuild(process.env)) {
+      throw new Error("no page payloads were measured");
+    }
+    // Say where the pages went, so the check can be pointed at them.
+    const pages = globSync(["{.next,.vercel}/**/{terms,terms.*}"]).slice(0, 8);
+    console.warn(
+      `NOT MEASURED: this host's build keeps no page documents in ${BUILD_DIRECTORY}/server/app. Page sizes were not checked here. Found instead: ${pages.join(", ") || "nothing"}`,
+    );
+    return;
+  }
 
   if (process.argv.includes("--print")) {
     for (const { path: route, html, rsc } of [...measurements].sort(

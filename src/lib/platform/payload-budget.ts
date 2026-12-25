@@ -99,6 +99,18 @@ export function payloadBudgetBlocksBuild(
   return env.VERCEL_ENV !== "production";
 }
 
+/**
+ * Whether finding no pages at all fails the build. Everywhere but Vercel it
+ * means the check is broken. Vercel's build moves the prerendered pages out of
+ * `.next/server/app`, so there it is reported and must not stop a deploy; the
+ * GitHub build measures the same pages.
+ */
+export function unmeasuredPayloadsBlockBuild(
+  env: Readonly<Record<string, string | undefined>>,
+): boolean {
+  return env.VERCEL !== "1";
+}
+
 function routePattern(route: string): RegExp {
   return new RegExp(`^${route.replace(/\[[^\]]+\]/g, "[^/]+")}$`);
 }

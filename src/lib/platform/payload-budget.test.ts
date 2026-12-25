@@ -7,6 +7,7 @@ import {
   payloadBudgetBlocksBuild,
   payloadBudgetErrors,
   payloadBudgetFor,
+  unmeasuredPayloadsBlockBuild,
 } from "./payload-budget";
 
 test("a page over its limit fails for the payload that grew", () => {
@@ -49,4 +50,10 @@ test("an oversized page blocks a pull request's preview but never a production d
   assert.equal(payloadBudgetBlocksBuild({ VERCEL_ENV: "preview" }), true);
   assert.equal(payloadBudgetBlocksBuild({}), true);
   assert.equal(payloadBudgetBlocksBuild({ VERCEL_ENV: "production" }), false);
+});
+
+test("finding no pages fails everywhere except on Vercel, which stores them elsewhere", () => {
+  assert.equal(unmeasuredPayloadsBlockBuild({}), true);
+  assert.equal(unmeasuredPayloadsBlockBuild({ CI: "true" }), true);
+  assert.equal(unmeasuredPayloadsBlockBuild({ VERCEL: "1", VERCEL_ENV: "production" }), false);
 });
