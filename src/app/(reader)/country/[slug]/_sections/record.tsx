@@ -16,6 +16,7 @@ import type { CountryBounds } from "@/lib/data/country-bounds";
 import type { LightboxImage } from "@/components/factbook/FactbookLightbox";
 import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
+import { projectionBeside } from "@/lib/factbook/reconcile/publisher-projections";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import type { JurisdictionStatusPresentation } from "@/lib/jurisdictions/status-presentation";
 import { regimeYearWords } from "@/lib/atlas/layer-edition";
@@ -44,8 +45,8 @@ const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice
  * 2031". A forecast never passes for a figure of today, and a figure that
  * publishers count differently says how this one is counted.
  */
-const saidBy = ({ publisher, year, when, isProjected, projection, basis }: FactSourcePanel["rows"][number]) =>
-  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year, projection, basis].filter(Boolean).join(", ");
+const saidBy = ({ sourceId, publisher, year, when, isProjected, projection, basis }: FactSourcePanel["rows"][number]) =>
+  [publisher, isProjected ? (when.startsWith("forecast") ? when : `forecast for ${when}`) : year, projectionBeside(projection, sourceId), basis].filter(Boolean).join(", ");
 
 export interface OfficialNames {
   names: readonly { value: string; languageTag: string | null }[];

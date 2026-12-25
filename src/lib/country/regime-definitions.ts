@@ -36,4 +36,4 @@ const MISSING_FROM_RECORD: Readonly<Record<string, string>> = { SDN: "Sudan" };
 
 export const missingFromRecord = (iso3: string | null): boolean => iso3 !== null && iso3 in MISSING_FROM_RECORD;
 /** Said wherever a map leaves such a state without a class. */
-export const MISSING_CLASSES_NOTE = `V-Dem does class ${Object.values(MISSING_FROM_RECORD).join(" and ")}. Its class is missing from Civica’s record.`;
+export const MISSING_CLASSES_NOTE = `V-Dem classes ${Object.values(MISSING_FROM_RECORD).join(" and ")} too, but the class is missing from Civica’s record.`;

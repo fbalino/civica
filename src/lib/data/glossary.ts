@@ -232,7 +232,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "closed-autocracy",
     term: "Closed Autocracy",
     tag: "regime type",
-    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Closed Autocracy"]}`,
+    definition: `${REGIME_DEFINITIONS["Closed Autocracy"]} One of the four classes of V-Dem's Regimes of the World.`,
     source: REGIME_PAPER,
     seeAlso: [
       { label: "Electoral autocracy", href: "#electoral-autocracy" },
@@ -350,7 +350,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "electoral-autocracy",
     term: "Electoral Autocracy",
     tag: "regime type",
-    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Electoral Autocracy"]}`,
+    definition: `${REGIME_DEFINITIONS["Electoral Autocracy"]} One of the four classes of V-Dem's Regimes of the World.`,
     source: REGIME_PAPER,
     seeAlso: [
       { label: "Closed autocracy", href: "#closed-autocracy" },
@@ -362,7 +362,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "electoral-democracy",
     term: "Electoral Democracy",
     tag: "regime type",
-    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Electoral Democracy"]}`,
+    definition: `${REGIME_DEFINITIONS["Electoral Democracy"]} One of the four classes of V-Dem's Regimes of the World.`,
     source: REGIME_PAPER,
     seeAlso: [
       { label: "Liberal democracy", href: "#liberal-democracy" },
@@ -567,7 +567,7 @@ const CURATED_GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "liberal-democracy",
     term: "Liberal Democracy",
     tag: "regime type",
-    definition: `One of the four classes of V-Dem's Regimes of the World. ${REGIME_DEFINITIONS["Liberal Democracy"]}`,
+    definition: `${REGIME_DEFINITIONS["Liberal Democracy"]} One of the four classes of V-Dem's Regimes of the World.`,
     source: REGIME_PAPER,
     seeAlso: [
       { label: "Electoral democracy", href: "#electoral-democracy" },

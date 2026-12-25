@@ -65,7 +65,7 @@ test("the class of a regime stands with the year it is for and what it means", (
 });
 
 test("a state without a class says so, and says when the gap is Civica's", () => {
-  assert.match(recordOf({}, { isState: true, iso3: "SDN" }), /No V-Dem class on record .*V-Dem does class Sudan\. Its class is missing from Civica’s record\./);
+  assert.match(recordOf({}, { isState: true, iso3: "SDN" }), /No V-Dem class on record .*V-Dem classes Sudan too, but the class is missing from Civica’s record\./);
   assert.doesNotMatch(recordOf({}, { isState: true, iso3: "AND" }), /missing from Civica/);
   assert.doesNotMatch(recordOf({}), /V-Dem/);
 });

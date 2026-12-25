@@ -9,7 +9,7 @@ test("every class a map shows has a line that says what it means, and an entry i
   for (const { key } of REGIME_CLASSES) {
     const meaning = regimeDefinition(key);
     assert.ok(meaning, key);
-    assert.ok(GLOSSARY_TERMS.find(({ id }) => id === regimeAnchor(key))?.definition.endsWith(meaning), key);
+    assert.ok(GLOSSARY_TERMS.find(({ id }) => id === regimeAnchor(key))?.definition.startsWith(meaning), key);
   }
   assert.equal(regimeDefinition("Something else"), null);
 });

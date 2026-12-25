@@ -18,7 +18,7 @@ import type { getGovernmentStructure } from "@/lib/db/queries-government";
 import { calendarDate } from "@/lib/elections/date-status";
 import { factTitle } from "@/lib/factbook/reconcile/fact-format";
 import { factSourceRefOf } from "@/lib/factbook/reconcile/fact-panel-model";
-import { shownBasis, shownWhen } from "@/lib/factbook/reconcile/source-comparison";
+import { shownBasis, shownProjection, shownWhen } from "@/lib/factbook/reconcile/source-comparison";
 import type { ResolverOutput } from "@/lib/factbook/reconcile/types";
 import { formatArea, formatPopulation, formatPublicNumber } from "@/lib/i18n/presentation";
 import { governmentInWords } from "@/lib/text/clean";
@@ -57,12 +57,12 @@ function Figure({ country, factKey, label, value, source }: { country: OverviewC
   );
 }
 
-/** "2025, in current international dollars": when a figure is for, and what it counts, because the next column may differ. */
-function countedAs({ facts }: OverviewCountry, factKey: string): { when: string | null; basis: string | null } {
+/** "2025, in current international dollars": when a figure is for, whether its producer projected it, and what it counts, because the next column may differ. */
+function countedAs({ facts }: OverviewCountry, factKey: string): { when: string | null; projection: string | null; basis: string | null } {
   const fact = facts?.[factKey];
-  if (!fact?.canonical) return { when: null, basis: null };
+  if (!fact?.canonical) return { when: null, projection: null, basis: null };
   const when = shownWhen(fact);
-  return { when: when && fact.canonical.valueType === "projected" && !when.startsWith("forecast") ? `forecast for ${when}` : when, basis: shownBasis(fact, factKey) };
+  return { when: when && fact.canonical.valueType === "projected" && !when.startsWith("forecast") ? `forecast for ${when}` : when, projection: shownProjection(fact, factKey), basis: shownBasis(fact, factKey) };
 }
 
 interface AmountRow {
@@ -102,7 +102,7 @@ function amountRow(countries: readonly OverviewCountry[], row: AmountRow): Compa
     cells: countries.map((country, index) => {
       const amount = amounts[index];
       if (amount === null) return nothingFor(country);
-      const said = [counted[index].when, counted[index].basis].filter(Boolean).join(", ");
+      const said = [counted[index].when, counted[index].projection, counted[index].basis].filter(Boolean).join(", ");
       const figure = (
         <>
           <Figure country={country} factKey={row.factKey} label={label} value={row.print(amount)} />

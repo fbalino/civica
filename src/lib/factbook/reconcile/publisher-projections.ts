@@ -72,3 +72,6 @@ export function publisherProjection(row: FactRow, rows: readonly FactRow[], iso3
 
 /** "UN projection made in 2024" */
 export const projectionWords = ({ by, made }: PublisherProjection): string => `${by} projection made in ${made}`;
+
+/** The same after the publisher's own name, which it does not repeat: "United Nations, 2024, projection made in 2024". */
+export const projectionBeside = (words: string | null, sourceId: string): string | null => (sourceId === "un_data" || sourceId === "imf_weo" ? (words?.replace(/^\w+ /, "") ?? null) : words);

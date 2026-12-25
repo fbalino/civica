@@ -10,7 +10,7 @@ import { inSentence } from "@/lib/text/place-in-sentence";
 import type { CountryOrganizationsData, OrgMembershipDetail } from "@/lib/db/queries-organizations";
 
 /** Where the Almanac prints the Factbook's own, longer list. `every-place.test.ts` holds the page to it. */
-export const FACTBOOK_MEMBERSHIPS = "government--international-organization-participation";
+export const FACTBOOK_MEMBERSHIPS = "government--international-organisations";
 
 interface FactbookOrganizationsProps {
   slug: string;
