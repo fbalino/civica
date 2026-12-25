@@ -14,6 +14,7 @@ import {
   type StackedLabel,
   type ValueLabel,
 } from "@/lib/charts";
+import { extremeText } from "./summary";
 import { figureNotes, intervalText, tickFormat, type NativeScale } from "./figure";
 
 /** One publisher's estimate for one country, with the interval it publishes. */
@@ -77,7 +78,7 @@ export function IntervalCurve({ measure, publisher, scale: native, intervalName,
   // Without a subject the two ends of the line are named instead.
   const named: ValueLabel[] = chosen
     ? [{ key: chosen.key, at: x(chosenAt), label: `${chosen.name} ${print(chosen.value)}`, strong: true }]
-    : [0, sorted.length - 1].map((index) => ({ key: sorted[index].key, at: x(index), label: `${sorted[index].name} ${print(sorted[index].value)}` }));
+    : [0, sorted.length - 1].map((index) => ({ key: sorted[index].key, at: x(index), label: extremeText(sorted.filter(({ value }) => value === sorted[index].value), print) }));
   const names = { wide: stackLabels(named, LAYOUT_WIDTH.wide), narrow: stackLabels(named, LAYOUT_WIDTH.narrow) };
   const band = Math.max(names.wide.lines, names.narrow.lines) * LINE + CLEAR;
   const height = band + HEIGHT;

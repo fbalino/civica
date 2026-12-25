@@ -14,6 +14,8 @@ import {
 import {
   CHART_CONTEXT,
   CHART_AMOUNT,
+  CHART_DIVERGING,
+  CHART_NEUTRAL,
   CHART_SELECTED,
   CHART_TEXT,
   estimateTextWidth,
@@ -48,14 +50,17 @@ export interface ChangeFigureProps extends FigureText {
   rangeName?: string;
   /** Heading of the first column of the table. Default "Country". */
   itemName?: string;
+  /** Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one. */
+  byDirection?: boolean;
 }
 
 /** Everything the two forms share: order, words for each change, table and notes. */
-function changeFigure({ items, dates, format, order, rangeName = "Range of the change", itemName = "Country", notes, id, title, headingLevel, description, source, arrival }: ChangeFigureProps) {
+function changeFigure({ items, dates, format, order, rangeName = "Range of the change", itemName = "Country", byDirection = false, notes, id, title, headingLevel, description, source, arrival, beside }: ChangeFigureProps) {
   const { drawn, missing } = changesOf(items, order);
   const chosen = drawn.find(({ selected }) => selected);
   /** Where one item is the subject, the others step back. */
-  const colorOf = (item: ChangeItem) => (chosen === undefined ? CHART_AMOUNT : item.selected ? CHART_SELECTED : CHART_CONTEXT);
+  const colorOf = (item: Changed) =>
+    chosen !== undefined ? (item.selected ? CHART_SELECTED : CHART_CONTEXT) : !byDirection ? CHART_AMOUNT : item.change === 0 ? CHART_NEUTRAL : item.change > 0 ? ROSE : FELL;
   const print = (value: number) => formatChartValue(value, format);
   const signed = (value: number) => formatChartValue(value, { ...format, signed: true });
   const span = ({ range }: ChangeItem) => (range ? `${signed(range.low)} to ${signed(range.high)}` : null);
@@ -100,6 +105,7 @@ function changeFigure({ items, dates, format, order, rangeName = "Range of the c
       description,
       source,
       arrival,
+      beside,
       marks,
       startAt: chosen?.id,
       table,
@@ -117,6 +123,9 @@ function changeFigure({ items, dates, format, order, rangeName = "Range of the c
   };
 }
 
+/** The two sides of no change, from the pair that stands for below and above. */
+const [FELL, , , , ROSE] = CHART_DIVERGING;
+
 const NOTHING = { status: "missing", reason: "No item has a value on both dates, so there is no change to show." } as const;
 
 /**
@@ -129,6 +138,7 @@ export function ChangeDumbbell(props: ChangeFigureProps) {
   if (drawn.length === 0) return <ChartFigure {...figure} absence={NOTHING} />;
   const x = linearScale({ domain: props.scale.range, ticks: props.scale.ticks });
   const ranged = drawn.some(({ range }) => range);
+  const key = props.byDirection ? CHART_NEUTRAL : CHART_AMOUNT;
   const clamp = (value: number) => Math.max(props.scale.range[0], Math.min(props.scale.range[1], value));
   return (
     <ChartFigure
@@ -136,9 +146,11 @@ export function ChangeDumbbell(props: ChangeFigureProps) {
       legend={
         <Legend
           items={[
-            { label: props.dates[0], color: CHART_AMOUNT, shape: "ring" },
-            { label: props.dates[1], color: CHART_AMOUNT, shape: "dot" },
-            ...(ranged ? [{ label: props.rangeName ?? "Range of the change", color: CHART_AMOUNT, shape: "line" as const }] : []),
+            { label: props.dates[0], color: key, shape: "ring" },
+            { label: props.dates[1], color: key, shape: "dot" },
+            ...(props.byDirection && drawn.some(({ change }) => change > 0) ? [{ label: "Rose", color: ROSE, shape: "box" as const }] : []),
+            ...(props.byDirection && drawn.some(({ change }) => change < 0) ? [{ label: "Fell", color: FELL, shape: "box" as const }] : []),
+            ...(ranged ? [{ label: props.rangeName ?? "Range of the change", color: key, shape: "line" as const }] : []),
           ]}
         />
       }

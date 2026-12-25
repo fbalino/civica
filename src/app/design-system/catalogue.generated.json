@@ -910,6 +910,11 @@
      "name": "itemName",
      "type": "string",
      "note": "Heading of the first column of the table. Default \"Country\"."
+    },
+    {
+     "name": "byDirection",
+     "type": "boolean",
+     "note": "Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
     }
    ],
    "figure": true
@@ -952,6 +957,11 @@
      "name": "itemName",
      "type": "string",
      "note": "Heading of the first column of the table. Default \"Country\"."
+    },
+    {
+     "name": "byDirection",
+     "type": "boolean",
+     "note": "Colours a rise and a fall apart, for a figure about nobody in particular. Neither is the good one."
     }
    ],
    "figure": true
