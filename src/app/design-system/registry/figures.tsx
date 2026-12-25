@@ -187,8 +187,8 @@ export const figures: RegistryGroup = {
           show: (
             <RowPlot
               rows={[
-                { id: "a", label: "Life expectancy", value: "78", ends: { low: "53", high: "86" }, marks: <PlotDot x={75} /> },
-                { id: "b", label: "Literacy", value: "98%", ends: { low: "27%", high: "100%" }, marks: <PlotDot x={97} /> },
+                { id: "a", label: "Life expectancy", value: "78", ends: { start: "53", end: "86" }, marks: <PlotDot x={75} /> },
+                { id: "b", label: "Literacy", value: "98%", ends: { start: "27%", end: "100%" }, marks: <PlotDot x={97} /> },
               ]}
             />
           ),

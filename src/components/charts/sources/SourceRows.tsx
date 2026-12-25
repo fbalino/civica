@@ -1,5 +1,6 @@
 import type { ComparedPanel } from "@/lib/factbook/reconcile/compared-panel";
 import { publisherColor } from "@/lib/charts/palette";
+import { lowerFirst } from "@/lib/text/case";
 import { PlotDiamond, PlotDot, RowPlot } from "..";
 import { families, isForecast, onOneScale, type PlacedRow } from "./records";
 
@@ -47,7 +48,7 @@ export function SourceRows({ panel }: { panel: Pick<ComparedPanel, "rows" | "com
                   {row.when}
                   {joined && row.remark ? (
                     <span className="chart-layer" data-layouts="narrow">
-                      , {row.remark.replace(/^./, (first) => first.toLowerCase())}
+                      , {lowerFirst(row.remark)}
                     </span>
                   ) : null}
                 </span>

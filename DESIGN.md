@@ -130,6 +130,7 @@ Contracts that a part's entry on `/design-system` does not show:
 - **Country search**: always `CountrySearchCombobox`, with `directoryScope="sovereign"` where only sovereign states belong. On a map or a chart `onSelect` shows the choice in place; over a long table of countries it is `findCountry` on `DataTable`. A `Select` of countries only filters among other filters, or stands in a form that works without scripts.
 - **The header's links** live in `src/components/exploreNavItems.ts`, `src/components/indexNavItems.ts`, `src/components/methodologyNavItems.ts`, and `src/components/editorialNavItems.ts`, read by the wide bar and the phone menu alike.
 - **The almanac**: `src/lib/almanac/build.ts` puts every stored value in exactly one row, and `src/lib/almanac/plan.ts` says which subject a heading goes under.
+- **A publisher’s scale** keeps the publisher’s own numbers and is drawn over its full range. In `MeasureRows` and `IntervalCurve`, Freedom House’s ratings stand beside measures where higher is freer, so `fromHigh` draws them from 14 to 2. Every other chart runs from the publisher’s low number and says in words what it means.
 - **Charts**: import from `@/components/charts` or one of its families, which load their own styles. The headline states the finding, and the source stands with the figure.
 - **Drawn before the kit**: the files under `chart-outside-kit` in `scripts/design-system-baseline.json`. They give way to the kit as each page is rebuilt.
 

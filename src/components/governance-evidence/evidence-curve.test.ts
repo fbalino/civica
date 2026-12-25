@@ -55,6 +55,9 @@ test("a country's figure says its interval, the publisher's scale, and who else 
 test("a sum of two ratings is never passed off as the publisher's figure", () => {
   const text = draw({ measure: rights, country: { slug: "a", name: "A" }, row: row({ sourceId: "freedom_house", indicatorId: "pr_cl_total", value: 2, uncertaintyLower: null, uncertaintyUpper: null }), world: [at("a", 2), at("b", 2)] });
   assert.match(text, /Civica added the two ratings; Freedom House prints them apart\./);
+  // Said beside the publisher's name as well, and 14 to 2, so that the freest stand on the right, as on the other measures.
+  assert.match(text, /Civica calculation/);
+  assert.match(text, /The scale runs from 14, least free, to 2, freest\./);
   assert.match(text, /Freedom House gives no interval for a country\. By Civica’s count 1 other state has the same figure\./);
 });
 
@@ -82,6 +85,8 @@ test("a publisher that allows no list sends the browser its two ends by name and
   const text = draw({ measure: rights, named: false, world: packed.map(unpackValue), worldHref: "#countries" });
   assert.match(text, /Arvenia and 1 more 2/);
   assert.match(text, /Vale 9/);
+  assert.match(text, /from 9 to 2/);
+  assert.ok(text.indexOf("Vale 9") < text.indexOf("Arvenia and 1 more 2"), "the freest are at the right-hand end");
   assert.match(text, /4 of 194 sovereign states have a value/);
   assert.doesNotMatch(text, /not named/);
 });

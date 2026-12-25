@@ -263,8 +263,40 @@
 
   @media (max-width: 767px) {
     .home {
-      gap: var(--s-16);
+      gap: var(--s-12);
       padding-top: var(--s-6);
+    }
+
+    .home .page-section__head {
+      padding-bottom: var(--s-4);
+    }
+
+    .home-now {
+      row-gap: var(--s-12);
+    }
+
+    .home-now h2 {
+      margin-bottom: var(--s-4);
+    }
+
+    /* Each place and its words as one short paragraph. */
+    .home #holds .link-rows > li {
+      display: block;
+      padding-block: var(--s-3);
+      line-height: var(--lead-small);
+    }
+
+    .home #holds .link-rows a {
+      margin-inline-end: var(--s-2);
+      font-size: var(--text-16);
+    }
+
+    .home #holds .link-rows__text {
+      font-size: var(--text-14);
+    }
+
+    .home .chart-figure[data-lead] > .chart-figure__description {
+      font-size: var(--text-14);
     }
 
     .briefs__country {

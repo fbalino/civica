@@ -240,6 +240,18 @@ test("each measure keeps its publisher's ends and direction, with no shared axis
   assert.match(html, /<circle[^>]*cx="50%"/);
 });
 
+test("a scale whose low number is the most runs from its high number, in the drawing and in the words", () => {
+  const upward = { ...freedom, scale: { ...freedom.scale, fromHigh: true, ticks: [14, 8, 2] }, estimates: [{ id: "a", label: "Aland", value: 2 }, { id: "b", label: "Borduria", value: 14 }] };
+  const html = render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [upward, law] }));
+  const dots = numbers(drawing(html), /<circle[^>]*cx="([\d.]+)%"/g).flat();
+  assert.deepEqual(dots.slice(0, 2), [100, 0], "the freest, at 2, stands furthest right");
+  assert.match(html, /From less free to freer/);
+  assert.match(drawing(html), /left:0%">14<.*left:50%">8<.*left:100%">2</, "the publisher's own numbers");
+  assert.equal(tableRows(html)[0].at(-1), "14, less free, to 2, freer");
+  const one = drawing(render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [{ ...upward, estimates: upward.estimates.slice(0, 1) }] })));
+  assert.match(one, /<span>14, less free<\/span><span>2, freer<\/span>/);
+});
+
 test("a measure with nobody in it says so instead of failing", () => {
   const html = render(h(MeasureRows, { ...text, intervalName: "Interval", measures: [law, { ...freedom, estimates: [] }] }));
   assert.deepEqual(tableRows(html).map((row) => row.slice(0, 3)), [["Law", "A bank, 2024", "0.00"], ["Rights", "A house, 2025", "No value"]]);
@@ -428,6 +440,18 @@ test("an interval curve puts countries in the order of their estimates and says 
   assert.equal(html.match(/chart-curve__intervals" d="([^"]*)"/)?.[1].match(/M/g)?.length, 2);
 });
 
+test("a curve whose low number is the most still rises to the right", () => {
+  const html = render(h(IntervalCurve, { ...curve, intervalName: undefined, scale: { low: 2, high: 14, fromHigh: true, ticks: [14, 8, 2] }, values: [{ key: "a", name: "Arvenia", value: 14 }, { key: "b", name: "Brask", value: 2 }, { key: "t", name: "Tamm", value: 5 }] }));
+  assert.deepEqual(tableRows(html).map(([name]) => name), ["Brask", "Tamm", "Arvenia"], "the freest first");
+  const [estimates] = numbers(html, /chart-curve__estimates" d="M[\d.]+ ([\d.]+)h\.01M[\d.]+ ([\d.]+)h\.01M[\d.]+ ([\d.]+)h/g);
+  assert.ok(estimates[0] > estimates[1] && estimates[1] > estimates[2]);
+  const ticks = numbers(html, /style="top:([\d.]+)%">(\d+)</g);
+  assert.ok(ticks[0][1] === 14 && ticks[2][1] === 2 && ticks[0][0] === 100 && ticks[2][0] < ticks[0][0], "14 at the foot, 2 at the top");
+  // A band still has a height.
+  const chosen = render(h(IntervalCurve, { ...curve, scale: { low: 2, high: 14, fromHigh: true }, selected: "b", values: [{ key: "a", name: "Arvenia", value: 14 }, { key: "b", name: "Brask", value: 4, interval: { low: 3, high: 6 } }] }));
+  assert.match(chosen, /chart-curve__band"[^>]*height="[1-9]/);
+});
+
 test("a chosen country leaves the crowd, and its interval runs across the others", () => {
   const html = render(h(IntervalCurve, { ...curve, selected: "b", readable: "selected", table: { href: "/all", label: "All of them" } }));
   assert.equal(html.match(/chart-curve__estimates" d="([^"]*)"/)?.[1].match(/M/g)?.length, 2);
@@ -466,9 +490,30 @@ test("a value beyond the axis stands open at its end, is named, and counts for t
   assert.match(html, /Open dot at the end of the axis, above 50%: Tamm 220%\./);
   assert.match(drawing(html), /chart-dot--hollow"[^>]*cx="100%"[^>]*data-mark="t"/);
   assert.doesNotMatch(drawing(html), /chart-dot--hollow"[^>]*data-mark="b"/);
-  assert.match(html, /Tamm 220% above 50%/);
+  // The key says what an open dot is.
+  assert.match(html, />Tamm 220%</);
+  assert.match(html, />Above 50%</);
+  const two = render(h(Beeswarm, { ...text, measure: "Prices", drawTo: 50, format: { unit: "%" }, values: [{ key: "a", name: "Arvenia", value: 1 }, { key: "b", name: "Brask", value: 90 }, { key: "t", name: "Tamm", value: 220 }], population: { count: 3, name: "states" } }));
+  assert.match(drawing(two), />Tamm 220%, and 1 more</);
   assert.match(html, /Median 3%/);
   assert.deepEqual(tableRows(html).at(-1), ["Tamm", "220%"]);
+});
+
+test("a whole world of dots stays short on a phone, under its names and clear of its gridlines", () => {
+  // 190 values, half of them within three points of the middle one, like a year of growth.
+  const crowd = Array.from({ length: 190 }, (_, i) => ({ key: `c${i}`, name: `Country ${i}`, value: 3 + ((i * 37) % 190 - 94.5) * Math.abs((i * 37) % 190 - 94.5) * 0.0013 }));
+  const html = drawing(render(h(Beeswarm, { ...text, measure: "Growth", domain: [-20, 20], values: crowd, population: { count: 194, name: "states" } })));
+  const height = Number(html.match(/--chart-h-narrow:(\d+(?:\.\d+)?)px/)?.[1]);
+  // With the axis and its title under it, about 320 pixels.
+  assert.ok(height <= 280, `${height} px`);
+  const narrow = html.slice(html.indexOf('<span class="chart-layer" data-layouts="narrow">'));
+  const names = [...narrow.slice(0, narrow.indexOf("Median")).matchAll(/--chart-y:([\d.]+)%[^>]*>Country/g)].map(([, y]) => (Number(y) / 100) * height + LINE / 2);
+  const tops = [...html.matchAll(/--chart-cy-narrow:([\d.]+)%;--chart-r-narrow:([\d.]+)px/g)].map(([, cy, r]) => (Number(cy) / 100) * height - Number(r));
+  assert.equal(tops.length, 190);
+  assert.ok(Math.min(...tops) - Math.max(...names) >= 8, "no name touches a dot");
+  const grid = [...html.matchAll(/<g class="chart-grid"><line [^>]*y1="([\d.]+)%"/g)].map(([, y1]) => Number(y1));
+  assert.equal(grid.length, 2);
+  assert.ok((grid[1] / 100) * height >= Math.max(...names) - 0.1, "no gridline runs through a name");
 });
 
 test("a place without a shape keeps its column, its figure and the reason", () => {

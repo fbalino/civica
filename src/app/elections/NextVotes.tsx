@@ -11,11 +11,12 @@ import { comparePublicLabels, formatPublicDate } from "@/lib/i18n/presentation";
 
 export const ESTIMATE_NOTE = "Civica adds the length of the term to the last election. No source has confirmed a date.";
 
-/** The calendar draws at most this many years, from the first with a vote ahead. Later dates are in its table. */
-const YEARS_DRAWN = 3;
+/** The calendar shows this many months from the present one, which fills its rows at every width. Later dates are in its table. */
+const MONTHS_SHOWN = 24;
+/** "2026-12" and 24 give "2028-12", the month after the last. */
+const monthsLater = (month: string, count: number) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + count)).toISOString().slice(0, 7);
 
 const isStates = ({ territory }: UpcomingElection) => !territory;
-const yearOf = ({ date }: UpcomingElection) => Number(date.slice(0, 4));
 /** A day or a month, and not "by January 2028", which is no date in January. */
 const hasPlace = ({ date, loose }: UpcomingElection) => date.length > 4 && !loose;
 
@@ -39,9 +40,9 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
   if (contests.length === 0) return null;
   // A month that has begun and that nobody has confirmed since the edition was archived may be over.
   const next = ahead.find(({ unconfirmed }) => !unconfirmed);
-  const first = ahead.length > 0 ? yearOf(ahead[0]) : Number(today.slice(0, 4));
-  const near = ahead.filter((row) => yearOf(row) < first + YEARS_DRAWN);
-  const later = ahead.length - near.length;
+  const thisMonth = today.slice(0, 7);
+  const end = monthsLater(thisMonth, MONTHS_SHOWN);
+  const later = ahead.filter(({ date }) => date >= end).length;
   const used = sources.filter((_, i) => [...ahead, ...datePassed].some(({ source }) => source === i));
   return (
     <ElectionCalendar
@@ -70,9 +71,9 @@ export function VoteCalendar({ model, today }: { model: ElectionsPageModel; toda
       notes={datePassed.length > 0 ? <PassedDates countries={countries} datePassed={datePassed} /> : undefined}
       contests={contests}
       outside="table"
-      from={String(first)}
-      to={String(Math.max(first, ...near.map(yearOf)) + 1)}
-      marker={first === Number(today.slice(0, 4)) ? { date: today, label: `As of ${formatPublicDate(today, "long")}` } : undefined}
+      from={thisMonth}
+      to={end}
+      marker={{ date: today, label: `As of ${formatPublicDate(today, "long")}` }}
     />
   );
 }

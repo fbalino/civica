@@ -217,6 +217,10 @@
      "purpose": "Something a reader may want, folded until asked for."
     },
     {
+     "name": "PhoneFold",
+     "purpose": "A list that stands open on a wide page and is folded on a phone."
+    },
+    {
      "name": "CiteAccordion",
      "purpose": "The citation of this page in four formats."
     },
@@ -615,7 +619,7 @@
     },
     {
      "name": "ElectionCalendar",
-     "purpose": "Elections over months, each drawn only as exactly as its date is known."
+     "purpose": "Elections month by month, each written only as exactly as its date is known."
     }
    ]
   }
@@ -1672,7 +1676,7 @@
      "name": "from",
      "type": "ChartDate",
      "required": true,
-     "note": "The axis runs from the start of `from` to the start of `to`. Contests outside it are listed below."
+     "note": "The first month, and the month after the last: \"2026-12\" and \"2028-12\" are two years. Contests outside them are listed below."
     },
     {
      "name": "to",
@@ -2541,6 +2545,20 @@
     }
    ],
    "figure": true
+  },
+  "PhoneFold": {
+   "props": [
+    {
+     "name": "summary",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    }
+   ]
   },
   "PlaceBar": {
    "props": [

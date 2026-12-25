@@ -122,6 +122,7 @@ export default async function WorldLeadersDirectoryPage() {
                     </>
                   }
                   asOf={readOn.slice(0, 10)}
+                  since={half.year}
                   people={leaders.map(({ id, name, place, since }) => ({ id, name, place, start: since ?? null }))}
                 />
               </section>

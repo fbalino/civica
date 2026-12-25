@@ -415,6 +415,16 @@
   }
 
   /* Two dots to a row of a pile: each half stands beside the middle of its year. */
+  .tenure-overview__crowded {
+    display: none;
+  }
+
+  @container chart (min-width: 1120px) {
+    .tenure-overview__crowded {
+      display: contents;
+    }
+  }
+
   .tenure-overview__column {
     --tenure-step: var(--tenure-step-wide);
   }

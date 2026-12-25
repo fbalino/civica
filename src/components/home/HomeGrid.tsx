@@ -12,6 +12,7 @@ import { DataTable } from "@/components/editorial/DataTable";
 import { Disclosure } from "@/components/editorial/Disclosure";
 import { LinkRows } from "@/components/editorial/LinkRows";
 import { Notice } from "@/components/editorial/Notice";
+import { PhoneFold } from "@/components/editorial/PhoneFold";
 import { PageSection } from "@/components/editorial/PageSection";
 import { SourceComparison } from "@/components/sources/SourceComparison";
 import { SourceMark } from "@/components/sources/SourceMark";
@@ -19,6 +20,7 @@ import { SourceLine, SourceNotes } from "@/components/sources/SourceNotes";
 import { atlasLayerEdition, regimeYear, regimeYearWords } from "@/lib/atlas/layer-edition";
 import { formatChartDate, formatChartValue } from "@/lib/charts/format";
 import { joinWords } from "@/lib/charts/words";
+import { capital } from "@/lib/text/case";
 import { insideSentence } from "@/lib/text/votes";
 import { whoControls } from "@/lib/country/chamber-answer";
 import { MISSING_CLASSES_NOTE } from "@/lib/country/regime-definitions";
@@ -26,6 +28,7 @@ import { NO_REGIME_CLASS, regimeMark } from "@/lib/country/regime-mark";
 import { CIA_FACTBOOK_RETRIEVED_AT, sourceLabel } from "@/lib/data/sources";
 import { countReferenceJurisdictions } from "@/lib/db/queries-jurisdictions";
 import { calendarDate } from "@/lib/elections/date-status";
+import { plural } from "@/lib/text/plural";
 import { dueInWords, type NextVote } from "@/lib/elections/next-votes";
 import { loadHome, type CountryBrief, type HomeData, type HomeState } from "@/lib/home/load";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
@@ -36,7 +39,9 @@ import { GovernmentStarts } from "./GovernmentStarts";
 /** Heads of government who arrived in this many years or fewer count as recent. */
 const RECENT_YEARS = 4;
 /** Votes shown before the rest is folded. */
-const FIRST_VOTES = 8;
+const FIRST_VOTES = 4;
+/** People shown before the rest is folded. */
+const FIRST_ARRIVALS = 4;
 
 /** The Factbook is read in one edition, so its two uses on the page are one note. */
 const exampleNote = (sourceId: string) => (sourceId === "cia_factbook" ? sourceId : `example-${sourceId}`);
@@ -248,7 +253,7 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
           lead
           headingLevel={2}
           title={`${recent} of ${started.length} heads of government took office in ${since} or later`}
-          description={<>Each dot is one person Wikidata records in office on {formatChartDate(data.leadersReadAt)}, over the year they arrived. Where the record has a council, or no first day, the person or the day is the CIA World Factbook’s. The stronger dots are {since} or later.</>}
+          description={<>Each dot is one person Wikidata records in office on {formatChartDate(data.leadersReadAt)}, over the year they arrived. Where the record has a council, or no first day, the person or the day is the CIA World Factbook’s.</>}
           source={<SourceLine notes={governing} />}
           notes={
             twoPresidents.length + contradicted.length > 0 ? (
@@ -280,7 +285,9 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
             </p>
           ) : null}
           {votes.yearOnly.length > 0 ? (
-            <p className="home-now__also">Due in {votes.until}, with no month on record: {dueInWords(votes.yearOnly)}.</p>
+            <Disclosure look="line" summary={`${plural(votes.yearOnly.length, "more vote")} due in ${votes.until}, with no month on record`}>
+              <p className="home-now__also">{capital(dueInWords(votes.yearOnly))}.</p>
+            </Disclosure>
           ) : null}
           <div className="home-source">
             <SourceLine notes={voting} />
@@ -290,21 +297,21 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
         </section>
         <section aria-labelledby="home-arrivals">
           <h2 id="home-arrivals">New in office</h2>
-          <ul className="arrivals">
-            {data.newInOffice.map(({ id, name, office, country, start, regime }) => (
-              <li key={id}>
-                <b>{name}</b>
-                <time dateTime={String(start)}>{formatChartDate(start)}</time>
-                <Marked country={{ ...country, regime }} />
-                <span>{office}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="home-source">
-            <SourceLine notes={arrived} />
-            <p>{classYear}</p>
-            <p><Link href="/leaders">All world leaders</Link></p>
-          </div>
+          {data.newInOffice.length > 0 ? (
+            <PhoneFold summary={`The ${data.newInOffice.length} latest arrivals`}>
+              <Arrivals people={data.newInOffice.slice(0, FIRST_ARRIVALS)} />
+              {data.newInOffice.length > FIRST_ARRIVALS ? (
+                <Disclosure look="line" summary={`${data.newInOffice.length - FIRST_ARRIVALS} more`}>
+                  <Arrivals people={data.newInOffice.slice(FIRST_ARRIVALS)} />
+                </Disclosure>
+              ) : null}
+              <div className="home-source">
+                <SourceLine notes={arrived} />
+                <p>{classYear}</p>
+              </div>
+            </PhoneFold>
+          ) : null}
+          <div className="home-source"><p><Link href="/leaders">All world leaders</Link></p></div>
         </section>
       </div>
 
@@ -314,6 +321,21 @@ function Sections({ data, today, holds }: { data: HomeData; today: string; holds
         <SourceNotes notes={listed} fold />
       </PageSection>
     </>
+  );
+}
+
+function Arrivals({ people }: { people: HomeData["newInOffice"] }) {
+  return (
+    <ul className="arrivals">
+      {people.map(({ id, name, office, country, start, regime }) => (
+        <li key={id}>
+          <b>{name}</b>
+          <time dateTime={String(start)}>{formatChartDate(start)}</time>
+          <Marked country={{ ...country, regime }} />
+          <span>{office}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

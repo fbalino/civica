@@ -3,10 +3,15 @@ import type { ReactNode } from "react";
 
 import { formatChartValue, linearScale, type LinearScale, type ValueFormat } from "@/lib/charts";
 
-/** A publisher's scale, drawn left to right from its low number and never flipped. */
+/** A publisher's scale with its own numbers, drawn from its low number unless `fromHigh`. */
 export interface NativeScale {
   low: number;
   high: number;
+  /**
+   * The publisher gives its low number to the most of what is measured, as Freedom House rates the freest 1. The scale is then
+   * drawn from its high number to its low one, so that further along means more of it, as on the measures beside it.
+   */
+  fromHigh?: boolean;
   /** What each end stands for, in the publisher's terms, such as "less free". */
   lowMeans?: string;
   highMeans?: string;
@@ -18,8 +23,15 @@ export interface NativeScale {
  * The publisher's full range as a scale. It widens when a value or an interval
  * runs past the nominal ends, as some World Bank intervals do.
  */
-export function nativeScale({ low, high, ticks, format }: Omit<NativeScale, "lowMeans" | "highMeans">, values: readonly number[]): LinearScale {
-  return linearScale({ domain: [Math.min(low, ...values), Math.max(high, ...values)], ticks: ticks ?? 5, format: tickFormat(format) });
+export function nativeScale({ low, high, fromHigh, ticks, format }: Omit<NativeScale, "lowMeans" | "highMeans" | "ticks"> & { ticks?: number | readonly number[] }, values: readonly number[], axis?: "x" | "y"): LinearScale {
+  const [least, most] = [Math.min(low, ...values), Math.max(high, ...values)];
+  return linearScale({ domain: fromHigh ? [most, least] : [least, most], axis, ticks: ticks ?? 5, format: tickFormat(format) });
+}
+
+/** Both ends of a publisher's scale in the order they are drawn, with what each stands for. */
+export function scaleEnds({ low, high, fromHigh, lowMeans, highMeans }: NativeScale): readonly [{ at: number; means?: string }, { at: number; means?: string }] {
+  const ends = [{ at: low, means: lowMeans }, { at: high, means: highMeans }] as const;
+  return fromHigh ? [ends[1], ends[0]] : ends;
 }
 
 /**

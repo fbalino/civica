@@ -394,13 +394,6 @@
     line-height: var(--lead-small);
   }
 
-  /* Folded on a phone only: elsewhere the list stands open and needs no control. */
-  @media (min-width: 768px) {
-    .source-notes-fold > summary {
-      display: none;
-    }
-  }
-
   .source-notes > ol {
     margin: 0;
     padding: 0;

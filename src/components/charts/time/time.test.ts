@@ -20,7 +20,8 @@ import {
 import { changesOf, printsApart } from "./differences";
 import { peakOf } from "./EventTrajectories";
 import { CALLOUT_GAP, pileByYear, placeCallouts, sortHolders } from "./holders";
-import { estimateTextWidth, formatChartValue } from "@/lib/charts";
+import { EDGE_TICK, estimateTextWidth, formatChartValue, LAYOUT_WIDTH } from "@/lib/charts";
+import { yearTicks } from "./Tenure";
 import { missingYears, placeNames, yearList, yearWindow } from "./years";
 
 const render = (element: ReactElement) => renderToStaticMarkup(element);
@@ -436,6 +437,38 @@ test("the overview counts the years its title counts from, and folds a long list
   assert.deepEqual(strong.sort(), ["r0", "r1", "r2", "r3", "r4"]);
   assert.deepEqual([...html.matchAll(/<strong>(\d+)<\/strong>/g)].map(([, count]) => count).slice(0, 2), ["2", "3"]);
   assert.match(textOf(html), /9 more have no start date on record Missing 0 Missing 1 /);
+  // Two and three dots stand at almost one height: below a wide figure only the higher year prints its count.
+  assert.deepEqual([...html.matchAll(/tenure-overview__crowded"><span[^>]*><strong>(\d+)</g)].map(([, count]) => count), ["2", "2", "2"]);
+  // The key says what the stronger dots are.
+  assert.match(textOf(html), /Took office in 2024 or later Earlier/);
+});
+
+test("the latest years are named in every layout, and no year's name runs into another", () => {
+  const labelsOf = (first: number, last: number, layout: "narrow" | "wide" | "roomy", since?: number) => yearTicks(first, last, since).filter(({ layouts }) => layouts?.includes(layout));
+  const said = (first: number, last: number, layout: "narrow" | "wide" | "roomy", since?: number) => labelsOf(first, last, layout, since).map(({ label }) => label).join(" ");
+  assert.equal(said(1967, 2026, "roomy"), "1970 1980 1990 2000 2010 2020 ’22 ’24 ’26");
+  assert.equal(said(1967, 2026, "wide"), "1970 1980 1990 2000 2010 2020 ’26");
+  assert.equal(said(1967, 2026, "narrow"), "1970 1980 1990 2000 2010 2026");
+  // The year a headline counts from is named before any other.
+  assert.equal(said(1967, 2026, "roomy", 2023), "1970 1980 1990 2000 2010 2020 ’23 ’26");
+  assert.equal(said(1967, 2026, "wide", 2023), "1970 1980 1990 2000 2010 ’23 ’26");
+  assert.equal(said(1967, 2026, "wide", 2022), "1970 1980 1990 2000 2010 ’22 ’26");
+  assert.equal(said(1967, 2030, "roomy"), "1970 1980 1990 2000 2010 2020 2030");
+  assert.equal(said(2024, 2026, "narrow"), "2025 ’26");
+  for (const [first, last, since] of [[1967, 2026], [1967, 2026, 2023], [1952, 2027, 2022], [1999, 2031, 2030], [2015, 2026, 2021], [2023, 2024]]) {
+    for (const [layout, width] of Object.entries(LAYOUT_WIDTH) as ["narrow" | "wide" | "roomy", number][]) {
+      const boxes = labelsOf(first, last, layout, since).map(({ at, label, centred }) => {
+        const [x, size] = [(at / 100) * width, estimateTextWidth(label)];
+        // Set from the end of the axis, unless it stands over the middle of its column.
+        const from = !centred && at < EDGE_TICK ? x : !centred && at > 100 - EDGE_TICK ? x - size : x - size / 2;
+        return { from, to: from + size };
+      });
+      assert.ok(boxes.length > 0);
+      boxes.slice(1).forEach((box, i) => assert.ok(box.from >= boxes[i].to, `${first} to ${last}, ${layout}`));
+      const latest = labelsOf(first, last, layout, since).at(-1)!.label;
+      assert.ok(String(last).endsWith(latest.replace("’", "")), `${last} is named in ${layout}`);
+    }
+  }
 });
 
 test("no name covers a pile, a pointer, or the edge of the plot, at the solved width or a wider one", () => {

@@ -2,6 +2,7 @@ import { CiteAccordion } from "@/components/cite/CiteAccordion";
 import { DefinitionRows } from "@/components/editorial/DefinitionRows";
 import { NameGroups } from "@/components/editorial/NameGroups";
 import { Disclosure } from "@/components/editorial/Disclosure";
+import { PhoneFold } from "@/components/editorial/PhoneFold";
 import { Skeleton } from "@/components/editorial/Skeleton";
 import { SourceText } from "@/components/editorial/SourceText";
 import { ResearchVisualizationDisclosure } from "@/components/research/ResearchVisualizationDisclosure";
@@ -93,6 +94,22 @@ export const facts: RegistryGroup = {
             <Disclosure look="line" summary="Show this chart as a table">
               <p>The table goes here.</p>
             </Disclosure>
+          ),
+        },
+      ],
+    },
+    {
+      name: "PhoneFold",
+      file: "src/components/editorial/PhoneFold.tsx",
+      purpose: "A list that stands open on a wide page and is folded on a phone.",
+      rule: "For a list a phone reader scrolls past, with its heading outside. Without scripts it stays open, and a link to something inside opens it. For something folded at every width, use Disclosure.",
+      examples: [
+        {
+          state: "Open here, and one line on a phone",
+          show: (
+            <PhoneFold summary="Every source on this page">
+              <p>The list goes here.</p>
+            </PhoneFold>
           ),
         },
       ],

@@ -90,7 +90,7 @@ const MEASURES: Measure[] = [
     id: "rights",
     label: "Rights and liberties",
     publisher: "Example House, 2025",
-    scale: { low: 2, high: 14, ticks: [2, 6, 10, 14], lowMeans: "freer", highMeans: "less free" },
+    scale: { low: 2, high: 14, fromHigh: true, ticks: [14, 10, 6, 2], lowMeans: "freer", highMeans: "less free" },
     estimates: [
       { ...ALDER, value: 2 },
       { ...BIRCH, value: 8 },
@@ -114,7 +114,7 @@ function OneCountryManyPublishers() {
   return (
     <MeasureRows
       title="Example: one country on four publishers’ own scales"
-      description="Each strip runs over that publisher’s full range. Rights and liberties runs from freer to less free, as published."
+      description="Each strip runs over that publisher’s full range. Rights and liberties gives its low number to the freest, so it is drawn from 14 to 2, with the publisher’s own numbers."
       source={INVENTED}
       intervalName="Publisher’s interval"
       measures={MEASURES.map((measure) => ({ ...measure, estimates: measure.estimates.slice(0, 1) }))}
@@ -350,7 +350,7 @@ export const distribution: RegistryGroup = {
       name: "MeasureRows",
       file: "src/components/charts/distribution/MeasureRows.tsx",
       purpose: "Several publishers' measures, each on its own scale.",
-      rule: "Countries are compared inside one publisher's scale, and the scales are never lined up with each other. Say what each end means, as the publisher does.",
+      rule: "Countries are compared inside one publisher's scale, and the scales are never lined up with each other. Say what each end means, as the publisher does. Where a publisher gives its low number to the most of what is measured, fromHigh in its scale draws it from the high number, so that right is more on every line.",
       examples: [
         { state: "One country", show: <OneCountryManyPublishers /> },
         { state: "Three countries, one without a value", wide: true, show: <FewCountriesManyPublishers /> },

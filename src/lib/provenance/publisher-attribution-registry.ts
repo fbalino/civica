@@ -443,7 +443,7 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
   {
     id: "governance-evidence.world",
     summary:
-      "Governance Evidence and Compare figures: every estimate and interval is the publisher's. How many states share an interval or a figure is counted by Civica, and the Freedom House figure is the sum of its two ratings; both are said in the words of the figure.",
+      "Governance Evidence and Compare figures: every estimate and interval is the publisher's. How many states share an interval or a figure is counted by Civica, and the Freedom House figure is the sum of its two ratings; both are said in the words of the figure, and the sum is marked beside its publisher.",
     routes: ["/governance-evidence", "/governance-evidence/[country]", "/compare"],
     files: [
       "src/components/governance-evidence/EvidenceCurve.tsx",
@@ -455,6 +455,8 @@ export const PUBLISHER_ATTRIBUTION_SURFACES: readonly PublisherAttributionSurfac
     evidence: [
       { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "by Civica’s count" },
       { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "{measure.caution}" },
+      { file: "src/components/governance-evidence/EvidenceCurve.tsx", mustContain: "<ValueOriginNote" },
+      { file: "src/components/compare/CompareEvidence.tsx", mustContain: "<ValueOriginNote" },
       { file: "src/components/compare/CompareEvidence.tsx", mustContain: "Civica counted the intervals" },
       { file: "src/components/compare/CompareEvidence.tsx", mustContain: "{caution}" },
       { file: "src/lib/governance-evidence/measures.ts", mustContain: "Civica added the two ratings" },

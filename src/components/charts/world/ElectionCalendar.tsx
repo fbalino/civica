@@ -1,15 +1,11 @@
 import { chartDateInterval, type ChartDate } from "@/lib/charts/dates";
 import { formatChartDate } from "@/lib/charts/format";
-import { flagLabels } from "@/lib/charts/labels";
-import { CHART_TEXT, LAYOUT_WIDTH, round2 } from "@/lib/charts/measure";
 import { BRANCH_COLORS, CHART_CONTEXT, CHART_NEUTRAL } from "@/lib/charts/palette";
-import { timeScale } from "@/lib/charts/scales";
 import { comparePublicLabels, formatPublicDate } from "@/lib/i18n/presentation";
 import { insideSentence } from "@/lib/text/votes";
 import { ChartFigure, type FigureText } from "../ChartFigure";
 import { ChartKey, Legend, type LegendItem } from "../Legend";
-import { PlotBar, PlotDot, PlotLabel } from "../marks";
-import { Plot } from "../Plot";
+import { PlotBar } from "../marks";
 
 export interface Contest {
   id: string;
@@ -30,7 +26,7 @@ export interface Contest {
 
 export interface ElectionCalendarProps extends FigureText {
   contests: readonly Contest[];
-  /** The axis runs from the start of `from` to the start of `to`. Contests outside it are listed below. */
+  /** The first month, and the month after the last: "2026-12" and "2028-12" are two years. Contests outside them are listed below. */
   from: ChartDate;
   to: ChartDate;
   /**
@@ -48,8 +44,6 @@ const start = ({ date }: Contest) => chartDateInterval(date).start;
 const byDate = (a: Contest, b: Contest) =>
   start(a) - start(b) || comparePublicLabels(a.country, b.country) || comparePublicLabels(a.contest, b.contest);
 
-const yearOf = ({ date }: { date: ChartDate }) => new Date(chartDateInterval(date).start).getUTCFullYear();
-
 const colorOf = ({ branch }: Contest) => (branch ? BRANCH_COLORS[branch] : CHART_NEUTRAL);
 
 interface DrawnContest {
@@ -57,129 +51,91 @@ interface DrawnContest {
   month: boolean;
   open: boolean;
   past: boolean;
-  /** Dates other sources give, inside the calendar. */
   others: readonly { date: ChartDate; source: string }[];
 }
 
-const LINE = CHART_TEXT.line;
-/** Between the names and the highest mark. */
-const CLEAR = 14;
-/** Below the line of the year, for the lower half of a dot. */
-const FOOT = 8;
-/** A month is a bar this thick. */
-const BAR = 6;
-/** From one bar to the next over it, and from one dot to the next. */
-const STEP = { bar: BAR + 2, dot: 11 } as const;
-
 const monthOf = (date: ChartDate) => String(date).slice(0, 7);
 
-/**
- * How far each mark stands over the line of its year, in pixels. Votes of one
- * month are bars on top of each other, each as long as the month, and votes of
- * one day are dots on top of each other. Nothing moves sideways, where it
- * would point at another date.
- */
-export function stackMarks(contests: readonly Pick<Contest, "id" | "date">[]): Map<string, number> {
-  const up = new Map<string, number>();
-  for (const inMonth of Map.groupBy(contests, ({ date }) => monthOf(date)).values()) {
-    const [bars, dots] = [inMonth.filter(({ date }) => String(date).length === 7), inMonth.filter(({ date }) => String(date).length > 7)];
-    const seen = new Map<string, number>();
-    for (const { id, date } of dots) {
-      const under = seen.get(String(date)) ?? 0;
-      up.set(id, under * STEP.dot);
-      seen.set(String(date), under + 1);
-    }
-    // Clear of the dots of the same month.
-    const from = dots.length > 0 ? Math.max(...seen.values()) * STEP.dot - STEP.dot + BAR : 0;
-    bars.forEach(({ id }, i) => up.set(id, from + i * STEP.bar));
-  }
-  return up;
+/** Every month from the one `from` falls in to the last before `to`: "2026-12", "2027-01". */
+export function monthsBetween(from: ChartDate, to: ChartDate): string[] {
+  const [first, last] = [from, to].map((date) => new Date(chartDateInterval(date).start));
+  const count = (last.getUTCFullYear() - first.getUTCFullYear()) * 12 + last.getUTCMonth() - first.getUTCMonth();
+  return Array.from({ length: count }, (_, i) => new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + i)).toISOString().slice(0, 7));
 }
 
-/** One year from January to December, with every contest named over its date. Where that has no room, the names stand in a list by month. */
-function Year({ year, contests, marker }: { year: number; contests: readonly DrawnContest[]; marker?: ElectionCalendarProps["marker"] }) {
-  const x = timeScale({ domain: [year, year + 1], ticks: 6 });
-  const middle = (date: ChartDate) => {
-    const { from, to } = x.span(date);
-    return (from + to) / 2;
-  };
-  const up = stackMarks(contests.map(({ contest }) => contest));
-  const topOf = ({ contest, month }: DrawnContest) => (up.get(contest.id) as number) + (month ? BAR : 0);
-  const tallest = Math.max(0, ...contests.map(topOf));
-  const several = (country: string) => contests.filter(({ contest }) => contest.country === country).length > 1;
-  const nameOf = ({ contest, month }: DrawnContest) =>
-    `${month ? "" : `${new Date(start(contest)).getUTCDate()} `}${contest.country}${several(contest.country) ? `, ${insideSentence(contest.contest)}` : ""}`;
-  const names = contests.map((drawn) => ({ key: drawn.contest.id, at: middle(drawn.contest.date), label: nameOf(drawn) }));
-  const flags = flagLabels(names, LAYOUT_WIDTH.roomy);
-  const lines = Math.max(1, flags.lines);
-  const height = lines * LINE + CLEAR + tallest + FOOT;
-  const units = (pixels: number) => round2((pixels / height) * 100);
-  const base = height - FOOT;
-  const topOfName = (line: number) => (lines - 1 - line) * LINE;
+const keyShape = ({ month, open }: Pick<DrawnContest, "month" | "open">) => (month ? (open ? "frame" : "interval") : open ? "ring" : "dot");
+const markColor = ({ contest, past }: Pick<DrawnContest, "contest" | "past">) => (past ? CHART_CONTEXT : colorOf(contest));
+/** "Senate (indirect)": under a country in a calendar of elections, the word itself says nothing. */
+const kindOf = ({ contest }: Contest) => contest.replace(/ elections?\b/g, "");
+
+/** One month: how many votes, as a number and as a bar of one piece each, and then every vote with its day where one is known. */
+function Month({ month, votes, elsewhere, several, most, first, marker }: {
+  month: string;
+  votes: readonly DrawnContest[];
+  /** Votes of other months that another source puts in this one. */
+  elsewhere: readonly { contest: Contest; date: ChartDate; source: string }[];
+  /** Countries that vote more than once in the calendar: also a phone says what each of their votes is for. */
+  several: ReadonlySet<string>;
+  /** The most votes in any month: the length of a whole bar. */
+  most: number;
+  /** The first cell, and every January, says the year on a phone. */
+  first: boolean;
+  marker?: string;
+}) {
+  const start = `${month}-01`;
   return (
-    <div className="world-calendar__year">
-      <b>{year}</b>
-      <div className="world-calendar__drawing">
-        <Plot
-          height={height}
-          x={{ scale: x }}
-          rules={marker ? [{ axis: "x", at: x(marker.date), label: marker.label }] : []}
-          labels={flags.labels.map(({ key, at, line, align, label }) => (
-            <PlotLabel key={key} x={at} y={units(topOfName(line) + LINE / 2)} dx={align === "start" ? 4 : -4} align={align} ground="page" soft={contests.find(({ contest }) => contest.id === key)?.past}>{label}</PlotLabel>
-          ))}
-        >
-          <line className="world-calendar__line" x1="0" x2="100%" y1={`${units(base)}%`} y2={`${units(base)}%`} />
-          {flags.labels.map(({ key, at, line }) => <line key={key} className="chart-pointer" x1={`${at}%`} x2={`${at}%`} y1={`${units(topOfName(line) + 2)}%`} y2={`${units(base - (up.get(key) as number))}%`} />)}
-          {contests.map(({ contest, open, past, month, others }) => {
-            const { from, to } = x.span(contest.date);
-            const mark = { color: past ? CHART_CONTEXT : colorOf(contest), mark: contest.id, at: from / 100 };
-            const lift = up.get(contest.id) as number;
-            return (
-              <g key={contest.id} data-mark={contest.id}>
-                {others.filter((other) => yearOf(other) === year).map(({ date, source: by }) => <line key={by} className="world-other-date" data-enter="fade" x1={`${round2(middle(date))}%`} x2={`${round2(middle(date))}%`} y1={`${units(height - 2 * FOOT)}%`} y2="100%" />)}
-                {month ? (
-                  <g transform={`translate(0 ${-(FOOT + BAR / 2 + lift)})`}>
-                    <PlotBar x0={from} x1={to} y0={100} y1={100.01} thickness={BAR} look={open ? "outline" : "fill"} {...mark} />
-                  </g>
-                ) : (
-                  <g transform={lift > 0 ? `translate(0 ${-lift})` : undefined}>
-                    <PlotDot x={(from + to) / 2} y={units(base)} hollow={open} {...mark} />
-                  </g>
-                )}
-              </g>
-            );
-          })}
-        </Plot>
+    <li className="world-month" data-first={first ? "" : undefined}>
+      <div className="world-month__head">
+        <b className="world-month__long">{formatPublicDate(start, { month: "long" })}</b>
+        <span className="world-month__short">{formatPublicDate(start, { month: "short" })}</span>
+        <span className="world-month__year">{month.slice(0, 4)}</span>
+        {votes.length > 0 ? <span className="world-month__count">{votes.length}<span className="sr-only"> {votes.length === 1 ? "vote" : "votes"}</span></span> : null}
       </div>
-      <div className="world-agenda">
-        {marker ? <p className="world-soft">{marker.label}</p> : null}
-        {contests.length === 0 ? <p className="world-soft">None</p> : null}
+      <svg className="chart-svg world-month__bar" width="100%" aria-hidden="true" focusable="false">
+        {votes.toSorted((a, b) => Number(b.contest.branch === "executive") - Number(a.contest.branch === "executive")).map((vote, i) => (
+          <PlotBar key={vote.contest.id} x0={(i / most) * 100} x1={((i + 1) / most) * 100} color={markColor(vote)} at={i / most} />
+        ))}
+      </svg>
+      <div className="world-month__votes">
+        {marker ? <p className="world-soft">{marker}</p> : null}
+        {votes.length + elsewhere.length === 0 ? <p className="world-soft">None on record</p> : null}
         <ul>
-          {[...Map.groupBy(contests, ({ contest }) => monthOf(contest.date))].map(([month, votes]) => (
-            <li key={month}>
-              <span>{formatPublicDate(`${month}-01`, { month: "short" })}</span>
-              <span className="world-agenda__votes">
-                {/* A month comes after its days: it may be any of them. */}
-                {votes.toSorted((a, b) => Number(a.month) - Number(b.month)).map((drawn) => (
-                  <span key={drawn.contest.id} data-mark={drawn.contest.id} className={drawn.past ? "world-soft" : undefined}>
-                    <ChartKey shape={drawn.month ? (drawn.open ? "frame" : "interval") : drawn.open ? "ring" : "dot"} color={drawn.past ? CHART_CONTEXT : colorOf(drawn.contest)} />
-                    {nameOf(drawn)}
-                  </span>
+          {/* A month comes after its days: it may be any of them. */}
+          {votes.toSorted((a, b) => Number(a.month) - Number(b.month)).map((vote) => (
+            <li key={vote.contest.id} data-mark={vote.contest.id} data-past={vote.past ? "" : undefined} data-differs={vote.others.length > 0 ? "" : undefined}>
+              <ChartKey shape={keyShape(vote)} color={markColor(vote)} />
+              <span className="world-month__day">{vote.month ? null : new Date(chartDateInterval(vote.contest.date).start).getUTCDate()}</span>
+              <span className="world-month__what">
+                <span>{vote.contest.country}</span>{" "}
+                <span className="world-month__kind" data-needed={several.has(vote.contest.country) ? "" : undefined}>{kindOf(vote.contest)}</span>
+                {vote.others.map(({ date, source: by }) => (
+                  <span key={by} className="world-month__other"><ChartKey shape="tick" /> {by}: {formatChartDate(date)}</span>
                 ))}
+              </span>
+            </li>
+          ))}
+          {elsewhere.map(({ contest, date, source: by }) => (
+            <li key={`${contest.id} ${by}`} data-differs="">
+              <ChartKey shape="tick" />
+              <span className="world-month__day">{chartDateInterval(date).precision === "day" ? new Date(chartDateInterval(date).start).getUTCDate() : null}</span>
+              <span className="world-month__what">
+                <span className="world-soft">{contest.country}</span>{" "}
+                <span className="world-month__other">{by}, for the vote {chartDateInterval(contest.date).precision === "day" ? "on" : "in"} {formatChartDate(contest.date)}</span>
               </span>
             </li>
           ))}
         </ul>
       </div>
-    </div>
+    </li>
   );
 }
 
 /**
- * When countries vote, one line for each year and no more precise than the record: a dot is a day, a bar
- * is a month, and a contest known only by its year is listed off the axis,
- * where it cannot look like a date. Marks of one date stand on top of each other. An open mark is a date nobody has settled,
- * and a pale one has passed.
+ * When countries vote, a cell for each month, so that a crowded one is seen at once. A vote is written no
+ * more exactly than the record: a round mark has its day, a long one only the month, and a contest known
+ * only by its year is listed under the calendar, where it cannot look like a date. An open mark is a date
+ * nobody has settled, and a pale one has passed. A date another source gives has a mark of its own, under
+ * the vote and in its own month. On a phone the same months are a list.
  */
 export function ElectionCalendar({ contests, from, to, marker, outside = "list", ...text }: ElectionCalendarProps) {
   const sorted = [...contests].sort(byDate);
@@ -192,17 +148,20 @@ export function ElectionCalendar({ contests, from, to, marker, outside = "list",
   const listed = sorted.filter(({ date }) => !onAxis(date));
   const doubted = sorted.filter((contest) => otherDates(contest).length > 0);
   const isPast = ({ date }: Contest) => marker !== undefined && chartDateInterval(date).end <= chartDateInterval(marker.date).start;
-  const years = Array.from({ length: new Date(last - 1).getUTCFullYear() - new Date(first).getUTCFullYear() + 1 }, (_, i) => new Date(first).getUTCFullYear() + i);
   const drawn = dated.map((contest): DrawnContest => ({
     contest,
     month: chartDateInterval(contest.date).precision === "month",
     open: contest.tentative === true,
     past: isPast(contest),
-    others: otherDates(contest).filter(({ date }) => onAxis(date)),
+    others: otherDates(contest),
   }));
+  const inMonth = Map.groupBy(drawn, ({ contest }) => monthOf(contest.date));
+  const most = Math.max(1, ...[...inMonth.values()].map(({ length }) => length));
+  const months = monthsBetween(from, to);
+  const several = new Set([...Map.groupBy(drawn, ({ contest }) => contest.country)].flatMap(([country, { length }]) => (length > 1 ? [country] : [])));
   const keyOf = (month: boolean, open: boolean): LegendItem => ({
     label: `${month ? "Month" : "Day"} on record${open ? ", tentative" : ""}`,
-    shape: month ? (open ? "frame" : "interval") : open ? "ring" : "dot",
+    shape: keyShape({ month, open }),
     color: CHART_NEUTRAL,
   });
   const legend: LegendItem[] = [
@@ -240,11 +199,20 @@ export function ElectionCalendar({ contests, from, to, marker, outside = "list",
       }))}
     >
       {drawn.length > 0 ? (
-        <div className="world-calendar">
-          {years.map((year) => (
-            <Year key={year} year={year} contests={drawn.filter(({ contest }) => yearOf(contest) === year)} marker={marker && yearOf(marker) === year ? marker : undefined} />
+        <ol className="world-months">
+          {months.map((month, i) => (
+            <Month
+              key={month}
+              month={month}
+              votes={inMonth.get(month) ?? []}
+              elsewhere={drawn.flatMap(({ contest, others }) => others.filter(({ date }) => monthOf(date) === month && monthOf(contest.date) !== month).map((other) => ({ contest, ...other })))}
+              several={several}
+              most={most}
+              first={i === 0 || month.endsWith("-01")}
+              marker={marker && monthOf(marker.date) === month ? marker.label : undefined}
+            />
           ))}
-        </div>
+        </ol>
       ) : null}
     </ChartFigure>
   );
