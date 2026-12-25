@@ -97,6 +97,13 @@ function Seats() {
         source="An invented chamber, to show the state."
         chambers={[{ id: "overfull", name: "Upper house", total: 60, parties: [{ id: "a", name: "Party A", seats: 1446 }, { id: "b", name: "Party B", seats: 1210 }] }]}
       />
+      <SeatChart
+        form="grid"
+        title="Example: parties that may not be shown"
+        description="The size of a chamber can be public while its parties are not. The seats stay open and the reason stands below."
+        source="An invented chamber, to show the state."
+        chambers={[{ id: "withheld", name: "Assembly", total: 45, parties: [], withheld: "The publisher’s terms do not allow Civica to republish the parties." }]}
+      />
     </>
   );
 }
@@ -199,9 +206,10 @@ function Governments() {
       </div>
       <div className="chart-gallery__wide">
         <GovernmentMap
-          title="German voters directly elect one of these seven bodies"
+          title="Germany’s Bundestag has a hand in choosing the president, the chancellor and the court"
           description="Only powers the source states are drawn. Where it does not say who fills a body, the map says so."
           source={germanySource}
+          notes={<p>On the court’s judges, the source calls the Bundestag the House of Representatives and the Bundesrat the Senate.</p>}
           bodies={germanyBodies}
           powers={germanyPowers}
         />
