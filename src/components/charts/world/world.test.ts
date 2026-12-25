@@ -35,7 +35,7 @@ const values = { URY: "Liberal Democracy", BRA: "Electoral Democracy", TUV: null
 test("the key counts every state once, and leaves out what is not counted", () => {
   const html = world(values);
   const key = text(html.slice(html.indexOf('class="world__key"')));
-  assert.match(key, /Liberal democracy 1 Electoral democracy 1 Electoral autocracy 0 Closed autocracy 0 Not coded 1 Sovereign states 3 Territories and other land/);
+  assert.match(key, /Liberal democracy 1 Electoral democracy 1 Electoral autocracy 0 Closed autocracy 0 No class on record 1 Sovereign states 3 Territories and other land/);
   assert.match(text(html), /Taiwan is drawn but not counted/);
 });
 
@@ -46,7 +46,7 @@ test("a country with no value is hatched, never given a class colour", () => {
 });
 
 test("a value that is not one of the publisher's classes counts as no data", () => {
-  assert.match(tableOf(world({ ...values, URY: "Flawed democracy" })), /Uruguay Not coded/);
+  assert.match(tableOf(world({ ...values, URY: "Flawed democracy" })), /Uruguay No class on record/);
 });
 
 test("land outside the scope is drawn, but cannot be picked and carries no pattern", () => {
@@ -60,7 +60,23 @@ test("the table gives every country its value in every layer", () => {
   const table = tableOf(world(values));
   assert.match(table, /Country Regime, V-Dem Income, World Bank/);
   assert.match(table, /Brazil Electoral democracy Upper middle income/);
-  assert.match(table, /Tuvalu Not coded Not classified/);
+  assert.match(table, /Tuvalu No class on record Not classified/);
+});
+
+test("each layer brings its own finding, and the map opens with the one of the layer it shows", () => {
+  const layers = [
+    regimeLayer({ values, source: "S.", finding: { title: "2 of 3 states are democracies", about: "Classes of one year." } }),
+    incomeLayer({ values: {}, source: "S.", finding: { title: "No state has an income group", about: "A fiscal year." } }),
+  ] as const;
+  const opened = (defaultLayer?: string) => text(render(h(WorldMap, { title: "Classes", description: "Every layer.", countries, scopeLabel: "Sovereign states", layers, defaultLayer })));
+  assert.match(opened(), /^ 2 of 3 states are democracies Classes of one year\./);
+  assert.match(opened("income"), /^ No state has an income group A fiscal year\./);
+  assert.doesNotMatch(opened("income"), /democracies/);
+});
+
+test("the table files a name without its article", () => {
+  const html = render(h(MembershipMap, { title: "Members", source: "S.", countries: [{ iso3: "TUV", name: "Tuvalu" }, { iso3: "BHS", name: "The Bahamas" }], scopeLabel: "States", roster: { coverage: "complete", members: [] } }));
+  assert.match(tableOf(html), /The Bahamas .*Tuvalu/);
 });
 
 test("the source line names the publisher of every layer the table holds, and who counted", () => {

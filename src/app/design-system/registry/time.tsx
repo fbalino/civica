@@ -338,7 +338,7 @@ export const time: RegistryGroup = {
       name: "TenureOverview",
       file: "src/components/charts/time/Tenure.tsx",
       purpose: "Everyone in office at once, over the year they took it.",
-      rule: "For more people than rows can hold. The longest in office are named. When the title counts from a year, give it as since, so the marks show the same count.",
+      rule: "For more people than rows can hold. The longest in office are named, each just over its dot, where there is room. When the title counts from a year, give it as since, so the marks show the same count.",
       examples: [
         { state: "Every head of state", wide: true, show: <Overview /> },
         { state: "Counted from a year, with lead", wide: true, show: <Recent /> },

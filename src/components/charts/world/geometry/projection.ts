@@ -11,6 +11,8 @@ import { MAP_W, proj } from "@/components/atlas/map-geom";
 /** The meridian in the middle of the map. */
 export const CENTRE_LONGITUDE = 11;
 const NORTH = 84;
+/** Room over the Arctic, in plane units, so that Greenland does not look cut off by the edge. */
+const HEADROOM = 130;
 const SOUTH = -56;
 
 const A = [1.340264, -0.081106, 0.000893, 0.003796] as const;
@@ -31,7 +33,7 @@ function equalEarth(lon: number, lat: number): [number, number] {
 export const PLANE_WIDTH = 10_000;
 const SCALE = PLANE_WIDTH / (2 * equalEarth(180, 0)[0]);
 const TOP = equalEarth(0, NORTH)[1];
-export const PLANE_HEIGHT = Math.round((TOP - equalEarth(0, SOUTH)[1]) * SCALE);
+export const PLANE_HEIGHT = HEADROOM + Math.round((TOP - equalEarth(0, SOUTH)[1]) * SCALE);
 
 /** Longitude counted from the centre meridian, -180 to 180. */
 export const fromCentre = (lon: number) => ((((lon - CENTRE_LONGITUDE + 180) % 360) + 360) % 360) - 180;
@@ -39,7 +41,7 @@ export const fromCentre = (lon: number) => ((((lon - CENTRE_LONGITUDE + 180) % 3
 /** Plane position of a point whose longitude already counts from the centre. */
 export function toPlane(lonFromCentre: number, lat: number): [number, number] {
   const [x, y] = equalEarth(lonFromCentre, lat);
-  return [Math.round(x * SCALE + PLANE_WIDTH / 2), Math.round((TOP - y) * SCALE)];
+  return [Math.round(x * SCALE + PLANE_WIDTH / 2), HEADROOM + Math.round((TOP - y) * SCALE)];
 }
 
 const [ORIGIN_X, ORIGIN_Y] = proj(0, 0);

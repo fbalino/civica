@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { ClassMark } from "@/components/country/ClassMark";
 import { filedUnder, LetterPicker } from "@/components/country/LetterPicker";
+import { Button } from "@/components/editorial/Button";
 import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { placeReadout } from "@/lib/charts/nearest";
@@ -52,7 +53,7 @@ const REGION_NAMES = [
   { name: "Europe", column: 17, row: 1 },
   { name: "Africa", column: 17, row: 17 },
   { name: "Asia", column: 20, row: 3 },
-  { name: "Oceania", column: 28, row: 11 },
+  { name: "Oceania", column: 28, row: 10 },
 ];
 
 const NONE: MapClass = { key: "none", label: "No class", color: "var(--rule-mid)" };
@@ -85,6 +86,9 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
   const [letter, setLetter] = useState("A");
   const [reading, setReading] = useState<{ iso3: string; at?: { x: number; y: number } } | null>(null);
   const [stop, setStop] = useState<string | null>(null);
+  // A state tapped where tiles are too small for their codes: it is named before it is opened.
+  const [asked, setAsked] = useState<string | null>(null);
+  const byTouch = useRef(false);
 
   const layer = layers.find(({ id }) => id === layerId) ?? layers[0];
   const sorted = useMemo(() => states.filter(({ iso3 }) => tilePlace(iso3)).sort((a, b) => comparePublicLabels(a.name.replace(/^The /, ""), b.name.replace(/^The /, ""))), [states]);
@@ -145,6 +149,7 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
     setReading(iso3 ? { iso3, at: { x: event.clientX, y: event.clientY } } : null);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    byTouch.current = false;
     const from = (event.target as Element).closest<HTMLElement>("[data-state]")?.dataset.state;
     if (event.key === "Escape") return setReading(null);
     if (!from || !/^Arrow(Up|Down|Left|Right)$/.test(event.key)) return;
@@ -162,6 +167,8 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
     setPicked(picked === key ? null : key);
   };
   const shown = reading ? byIso.get(reading.iso3) : undefined;
+  const named = asked ? byIso.get(asked) : undefined;
+  const namedClass = named && classOf(layer, named.iso3);
   // On a phone a list shows one class or one letter at a time, and the map one region.
   const oneClass = picked ?? classes[0]?.key;
   const isOff = ({ iso3, name }: TileState) =>
@@ -233,6 +240,7 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
           aria-label={`${sorted.length} sovereign states`}
           aria-describedby={`${base}hint`}
           onPointerMove={onPointerMove}
+          onPointerDown={(event) => (byTouch.current = event.pointerType !== "mouse")}
           onPointerLeave={() => setReading(null)}
           onKeyDown={onKeyDown}
           onBlur={() => setReading(null)}
@@ -268,8 +276,14 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
                   prefetch={false}
                   className="state-tile"
                   data-state={iso3}
-                  data-reading={reading?.iso3 === iso3 ? "" : undefined}
+                  data-reading={reading?.iso3 === iso3 || asked === iso3 ? "" : undefined}
                   tabIndex={!interactive || iso3 === stopAt ? undefined : -1}
+                  onClick={(event) => {
+                    const coded = event.currentTarget.querySelector(".state-tile__code")?.getClientRects().length;
+                    if (!byTouch.current || coded || view !== "map" || asked === iso3) return;
+                    event.preventDefault();
+                    setAsked(iso3);
+                  }}
                   onFocus={(event) => {
                     setStop(iso3);
                     if (event.currentTarget.matches(":focus-visible")) setReading({ iso3 });
@@ -293,6 +307,19 @@ export function StateTiles({ states, layers, defaultView = "map", arrival, child
             );
           })}
         </ul>
+        <div className="state-tiles__asked" role="status">
+          {named && namedClass ? (
+            <>
+              <p>
+                <ClassMark color={namedClass === NONE ? null : namedClass.color} round={namedClass.round} /> <b>{named.name}</b>
+                <span>{labelOf(layer, namedClass)}</span>
+              </p>
+              <Button href={named.href} size="sm">Open<span className="sr-only"> {named.name}</span></Button>
+            </>
+          ) : interactive ? (
+            <p>Tap a state to read its name, or choose a part of the world.</p>
+          ) : null}
+        </div>
         <p id={`${base}hint`} className="sr-only">Arrow keys move from state to state.</p>
       </div>
       {shown ? <ReadoutBubble ref={bubbleRef} title={shown.name} rows={layers.map((each) => ({ label: each.subject, value: labelOf(each, classOf(each, shown.iso3)) }))} /> : null}

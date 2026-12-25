@@ -15,8 +15,12 @@
     border-radius: var(--radius-mark);
   }
 
+  /* No class: a third shape, so that it is not read as a square one without its colour. */
   .class-mark[data-empty] {
-    border: var(--hair) solid var(--rule-mid);
+    width: 0.55em;
+    height: 0.55em;
+    border: var(--hair) solid var(--ink-3);
     background: none;
+    transform: rotate(45deg);
   }
 }

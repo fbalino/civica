@@ -978,6 +978,11 @@
      "note": "The finding, as a sentence. For an absent chart, what it would show."
     },
     {
+     "name": "heading",
+     "type": "ReactNode",
+     "note": "Stands in for `title` in the heading where the finding follows a switch in the figure."
+    },
+    {
      "name": "headingLevel",
      "type": "2 | 3 | 4",
      "default": "3"

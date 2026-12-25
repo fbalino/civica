@@ -100,7 +100,7 @@ export const world: RegistryGroup = {
       name: "WorldMap",
       file: "src/components/charts/world/WorldMap.tsx",
       purpose: "Countries coloured by the class a publisher gives them.",
-      rule: "Only a publisher's own classes, or bands the figure says Civica set. Name every layer's source. Where there is no value, the hatch, never a colour. When small states matter as much as large ones, use StateTiles.",
+      rule: "Only a publisher's own classes, or bands the figure says Civica set. Name every layer's source, and give each layer its own finding, so that the title never speaks of another. Where there is no value, the hatch, never a colour. When small states matter as much as large ones, use StateTiles.",
       examples: [
         {
           state: "Two layers",

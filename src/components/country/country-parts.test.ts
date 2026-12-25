@@ -97,9 +97,9 @@ test("every tile is a link that says the state and its class", () => {
   const layer = regimeLayer({ values: { URY: "Liberal Democracy" }, source: "V-Dem" });
   const tiles = renderRouted(h(StateTiles, { states, layers: [layer] }));
   const links = tiles.querySelectorAll("a.state-tile");
-  assert.deepEqual(links.map((link) => words(link.textContent)), ["ANDAndorra, Not coded", "URYUruguay, Liberal democracy"]);
+  assert.deepEqual(links.map((link) => words(link.textContent)), ["ANDAndorra, No class on record", "URYUruguay, Liberal democracy"]);
   assert.equal(links.filter((link) => link.getAttribute("tabindex")).length, 0, "without scripts each is a stop of its own");
-  assert.deepEqual(tiles.querySelectorAll(".state-tiles__key button").filter((button) => !button.textContent.endsWith("0")).map((button) => words(button.textContent)), ["Liberal democracy1", "Not coded1"]);
+  assert.deepEqual(tiles.querySelectorAll(".state-tiles__key button").filter((button) => !button.textContent.endsWith("0")).map((button) => words(button.textContent)), ["Liberal democracy1", "No class on record1"]);
   const byClass = renderRouted(h(StateTiles, { states, layers: [layer], defaultView: "class" }));
   const order = byClass.querySelectorAll(".state-tiles__heading, a.state-tile").map((each) => words(each.textContent));
   assert.ok(order.indexOf("Liberal democracy") < order.indexOf("URYUruguay, Liberal democracy"), "a state is read after the name of its class");

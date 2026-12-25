@@ -26,9 +26,11 @@ export interface MapLayer {
   missingLabel?: string;
   /** Publisher, release and terms, for the figure's source line. */
   source: ReactNode;
+  /** What this layer shows, for a map that offers several: the figure's title and explanation while it is on. */
+  finding?: { title: string; about: ReactNode };
 }
 
-type LayerData = Pick<MapLayer, "values" | "source">;
+type LayerData = Pick<MapLayer, "values" | "source" | "finding">;
 
 /**
  * V-Dem Regimes of the World. The four hues name classes and rank nothing. The
@@ -39,7 +41,7 @@ export const regimeLayer = (data: LayerData): MapLayer => ({
   label: "Regime, V-Dem",
   subject: "Regime",
   classes: REGIME_CLASSES.map((each) => ({ ...each, round: /democracy$/i.test(each.key) })),
-  missingLabel: "Not coded",
+  missingLabel: "No class on record",
   ...data,
 });
 
