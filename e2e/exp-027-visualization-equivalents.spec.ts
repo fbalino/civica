@@ -30,7 +30,7 @@ test.describe("EXP-027 — research visualization equivalents", () => {
     ).toHaveAttribute("href", "/downloads/civica-atlas-2026-07-11.json.gz");
 
     const tableToggle = disclosure.getByText(
-      "Show every map-eligible country and its active layer value",
+      "Show every mapped country and its value in this layer",
       { exact: true },
     );
     await tableToggle.focus();

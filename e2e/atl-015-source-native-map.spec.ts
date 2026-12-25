@@ -67,7 +67,7 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await tableHeading.scrollIntoViewIfNeeded();
       await expect(tableHeading).toBeVisible();
       const tableDisclosure = page.getByText(
-        "Show every map-eligible country and its active layer value",
+        "Show every mapped country and its value in this layer",
       );
       await tableDisclosure.focus();
       await page.keyboard.press("Enter");
