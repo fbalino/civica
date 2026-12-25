@@ -91,7 +91,7 @@ export default function AccessibilityPage() {
           <p>
             A failed Pulse source basket is represented as a source-outage,
             not-assessable state rather than a no-event or country-quality conclusion.
-            See the <Link href="/civica-index/methodology/pulse">Pulse methodology</Link>
+            See the <Link href="/civica-index/methodology/pulse">Pulse methodology</Link>{" "}
             for its observation limits.
           </p>
         </section>

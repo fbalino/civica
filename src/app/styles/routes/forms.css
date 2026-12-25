@@ -21,6 +21,11 @@
     letter-spacing: var(--track-head);
   }
 
+  /* A second way in, under the form it stands beside. */
+  .form-page__alternative {
+    margin-top: var(--s-4);
+  }
+
   .form-page__aside {
     padding-top: var(--s-6);
     border-top: var(--hair) solid var(--rule-hair);

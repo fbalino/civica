@@ -301,7 +301,7 @@ export default function ApiDocsPage() {
               term: "Value availability",
               value: (
                 <>
-              Country-detail facts include a matching <code>valueStatus</code>
+              Country-detail facts include a matching <code>valueStatus</code>{" "}
               entry. Its closed states are <code>observed</code>,{" "}
               <code>missing</code>, <code>unknown</code>,{" "}
               <code>not_applicable</code>, <code>not_observed</code>,{" "}
@@ -682,8 +682,8 @@ for row in resp.json()["data"]:
         <CodeBlock>{renderCountryExportCsvExample()}</CodeBlock>
 
         <p>
-          JSON and CSV use the same observation rows. The CSV
-          <code> record_class </code> column distinguishes canonical, alternate,
+          JSON and CSV use the same observation rows. The CSV{" "}
+          <code>record_class</code> column distinguishes canonical, alternate,
           projection, and rejected evidence.
         </p>
       </section>

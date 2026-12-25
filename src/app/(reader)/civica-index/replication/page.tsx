@@ -68,7 +68,7 @@ export default function ReplicationPage() {
       ]}
       items={SECTIONS}
     >
-      <p>
+      <p className="document-lede">
           The selected-product packet freezes the source-native construct,
           inputs, code, environment, codebook, transformations, uncertainty,
           validation, sensitivity, subgroup results, limitations, citation,

@@ -112,7 +112,7 @@ export default function AtlasCaseStudiesPage() {
             </tbody>
           </Table>
 
-          <Disclosure summary="How to reproduce and cite it" meta="Method, queries, rights, limitations">
+          <Disclosure summary="How to reproduce and cite it" meta="Method, rights">
           <h3>Method</h3>
           <p>{study.methods}</p>
 

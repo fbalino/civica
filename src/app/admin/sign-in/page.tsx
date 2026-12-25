@@ -118,7 +118,7 @@ export default async function AdminSignInPage({ searchParams }: PageProps) {
         </form>
 
         {googleConfigured ? (
-          <p>
+          <p className="form-page__alternative">
           <Button
               href={`/api/admin/google/start?redirect=${encodeURIComponent(redirectAfter)}`}
               variant="secondary"

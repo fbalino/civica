@@ -233,7 +233,7 @@ export default async function AboutPage() {
           Source indicators appear on supported resolver-backed facts and data
           tables; compact summaries do not all expose the same detail. The
           current audit finds {PROVENANCE_COVERAGE_SUMMARY.complete} of{" "}
-          {PROVENANCE_COVERAGE_SUMMARY.total} compact renderer classes ({" "}
+          {PROVENANCE_COVERAGE_SUMMARY.total} compact renderer classes (
           {PROVENANCE_COVERAGE_SUMMARY.percent}%) provide source, date or
           vintage, and rights context on the surface itself. See the{" "}
           <Link href="/methodology/approach#reader-pages">
