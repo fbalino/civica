@@ -13,7 +13,7 @@ export interface PayloadSize {
 export interface PayloadBudget extends PayloadSize {
   /** A route pattern; `[x]` stands for one path segment. */
   route: string;
-  /** A real address to request when a running server is measured. */
+  /** A real address to request. Every page a build does not render needs one, or nothing measures it. */
   sample?: string;
 }
 
@@ -50,7 +50,7 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   // A world map and eight diagrams, each with the table that says what it draws.
   { route: "/elections/systems", html: 575_000, rsc: 290_000 },
   { route: "/civica-conditions", html: 1_110_000, rsc: 640_000 },
-  { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000 },
+  { route: "/civica-conditions/releases/[releaseId]", html: 1_110_000, rsc: 640_000, sample: "/civica-conditions/releases/conditions-production-20260729-v1" },
   { route: "/parties", html: 745_000, rsc: 430_000 },
   // Every leader twice: as a dot with its table, and in the list readers search.
   { route: "/leaders", html: 785_000, rsc: 515_000 },
@@ -67,7 +67,10 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
   { route: "/governance-evidence", html: 440_000, rsc: 150_000 },
   { route: "/about", html: 305_000, rsc: 155_000 },
   { route: "/country", html: 310_000, rsc: 125_000 },
-  { route: "/organizations/[slug]", html: 275_000, rsc: 46_000, sample: "/organizations/un" },
+  // A world map of the members with its table, and the searchable list of them.
+  // The redesign drew that map; until 2026-12-25 the limit was the older page's,
+  // and no check had measured the new one.
+  { route: "/organizations/[slug]", html: 275_000, rsc: 124_000, sample: "/organizations/un" },
   // The whole of a country: who governs it, five charts, every fact with its
   // sources compared, and then the Factbook. Its figures cross to the browser
   // as data, not as marks (src/app/(reader)/country/[slug]/_sections/figures.tsx).
@@ -95,16 +98,39 @@ export const PAYLOAD_BUDGETS: readonly PayloadBudget[] = [
     rsc: 1_135_000,
     sample: "/constitution/india",
   },
+  // The same page as /governance-change, for a series of fewer years: every
+  // change as a dot, the largest as rows, and all of them in the table.
   {
     route: "/governance-change/[series]",
-    html: 215_000,
-    rsc: 115_000,
+    html: 310_000,
+    rsc: 108_000,
     sample: "/governance-change/rule-of-law",
   },
   {
+    route: "/governance-evidence/[country]",
+    html: 211_000,
+    rsc: 112_000,
+    sample: "/governance-evidence/united-states",
+  },
+  // Twenty-five events, each with every classifier's stated reason.
+  { route: "/civica-index/pulse-changelog", html: 410_000, rsc: 168_000, sample: "/civica-index/pulse-changelog" },
+  { route: "/civica-index/corrections", html: 99_000, rsc: 50_000, sample: "/civica-index/corrections" },
+  { route: "/report-data-issue", html: 72_000, rsc: 35_000, sample: "/report-data-issue" },
+  {
+    route: "/country/methodology/reconciliation/disputes",
+    html: 216_000,
+    rsc: 113_000,
+    sample: "/country/methodology/reconciliation/disputes",
+  },
+  { route: "/constitution/search", html: 142_000, rsc: 79_000, sample: "/constitution/search?q=court" },
+  // Three of the largest records side by side in eight sections. The redesign
+  // draws every seat of six chambers, the five measures on their scales, and
+  // five histories, each with its table; the drawing of the seats alone is a
+  // fifth of the page.
+  {
     route: "/compare",
-    html: 650_000,
-    rsc: 235_000,
+    html: 810_000,
+    rsc: 388_000,
     sample: "/compare?c=united-states&c=india&c=brazil",
   },
 ];
@@ -146,6 +172,16 @@ export function payloadBudgetFor(path: string): PayloadSize {
     PAYLOAD_BUDGETS.find((budget) => routePattern(budget.route).test(pathname)) ??
     DEFAULT_PAYLOAD_BUDGET
   );
+}
+
+/**
+ * The limits nothing was measured against. A page rendered on its first visit
+ * has no file after a build, so without this list a check of the build reads
+ * as if it had covered it.
+ */
+export function unmeasuredBudgets(measurements: readonly PayloadMeasurement[]): PayloadBudget[] {
+  const paths = measurements.map(({ path }) => path.split("?")[0]);
+  return PAYLOAD_BUDGETS.filter(({ route }) => !paths.some((path) => path === route || routePattern(route).test(path)));
 }
 
 /** One line per payload over its limit; empty when every page fits. */

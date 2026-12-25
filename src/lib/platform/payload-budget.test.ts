@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -7,6 +8,7 @@ import {
   payloadBudgetBlocksBuild,
   payloadBudgetErrors,
   payloadBudgetFor,
+  unmeasuredBudgets,
   unmeasuredPayloadsBlockBuild,
 } from "./payload-budget";
 
@@ -56,4 +58,22 @@ test("finding no pages fails everywhere except on Vercel, which stores them else
   assert.equal(unmeasuredPayloadsBlockBuild({}), true);
   assert.equal(unmeasuredPayloadsBlockBuild({ CI: "true" }), true);
   assert.equal(unmeasuredPayloadsBlockBuild({ VERCEL: "1", VERCEL_ENV: "production" }), false);
+});
+
+test("a limit on a page that a build does not render is named, not passed", () => {
+  const size = { html: 1, rsc: 1 };
+  const prerendered = PAYLOAD_BUDGETS.filter(({ sample }) => !sample).map(({ route }) => ({ path: route, ...size }));
+  assert.deepEqual(unmeasuredBudgets(prerendered), PAYLOAD_BUDGETS.filter(({ sample }) => sample));
+  const served = PAYLOAD_BUDGETS.flatMap(({ sample }) => (sample ? [{ path: sample, ...size }] : []));
+  assert.deepEqual(unmeasuredBudgets([...prerendered, ...served]), []);
+});
+
+test("every public page a build does not render has a limit and an address to measure it at", () => {
+  const onDemand = globSync("src/app/**/page.tsx")
+    .filter((file) => !/\/\((?:admin|coding|coding-auth)\)\/|\/admin\//.test(file))
+    .filter((file) => /^export const revalidate = 0;|function generateStaticParams\b[^{]*(?:\{[^}]*\}[^{]*)?\{\s*return \[\];/m.test(readFileSync(file, "utf8")))
+    .map((file) => file.replace(/^src\/app|\/page\.tsx$/g, "").replace(/\/\([^)]+\)/g, ""));
+  assert.ok(onDemand.includes("/compare") && onDemand.includes("/organizations/[slug]"));
+  const measured = new Set(PAYLOAD_BUDGETS.filter(({ sample }) => sample).map(({ route }) => route));
+  assert.deepEqual(onDemand.filter((route) => !measured.has(route)), []);
 });

@@ -6,14 +6,21 @@
  *     build and of one for Vercel. Needs no database, but a
  *     page built without one is smaller, so the check is only strict on a
  *     pull request's Vercel preview. A production build reports without
- *     failing. Pages rendered on demand (country tabs, constitutions) are not
- *     measured here, but the scripts of the country tabs are.
+ *     failing. Pages rendered on demand (country tabs, constitutions,
+ *     organizations, comparisons) leave no file: where a database is
+ *     configured the build is served for a moment and they are requested from
+ *     it, and anywhere else the check names them as not measured. The scripts
+ *     of the country tabs are measured either way.
  *
  *   npm run validate:payload-budgets -- --base-url=http://localhost:3000
  *     Requests every budgeted page, including the on-demand ones, from a
  *     running production server (`next start`).
  */
+import { spawn } from "node:child_process";
 import { globSync } from "node:fs";
+import { createServer } from "node:net";
+
+import { config } from "dotenv";
 
 import {
   PAYLOAD_BUDGETS,
@@ -22,7 +29,9 @@ import {
   payloadBudgetErrors,
   SCRIPT_BUDGETS,
   scriptBudgetErrors,
+  unmeasuredBudgets,
   unmeasuredPayloadsBlockBuild,
+  type PayloadBudget,
   type PayloadMeasurement,
 } from "@/lib/platform/payload-budget";
 import { measureBuildDirectory, measurePageScripts } from "@/lib/platform/payload-files";
@@ -35,9 +44,9 @@ async function responseBytes(url: URL, headers: HeadersInit = {}): Promise<numbe
   return (await response.arrayBuffer()).byteLength;
 }
 
-async function measureServer(baseUrl: string): Promise<PayloadMeasurement[]> {
+async function measureServer(baseUrl: string, budgets: readonly PayloadBudget[] = PAYLOAD_BUDGETS): Promise<PayloadMeasurement[]> {
   const measurements: PayloadMeasurement[] = [];
-  for (const budget of PAYLOAD_BUDGETS) {
+  for (const budget of budgets) {
     const sample = budget.sample ?? budget.route;
     if (sample.includes("[")) continue;
     const url = new URL(sample, baseUrl);
@@ -48,6 +57,35 @@ async function measureServer(baseUrl: string): Promise<PayloadMeasurement[]> {
     });
   }
   return measurements;
+}
+
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer().once("error", reject);
+    probe.listen(0, () => {
+      const { port } = probe.address() as { port: number };
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+const START_LIMIT_MS = 30_000;
+
+/** Serves the build that is on disk for as long as the pages take to measure. */
+async function measureServedBuild(budgets: readonly PayloadBudget[]): Promise<PayloadMeasurement[]> {
+  const port = await freePort();
+  const baseUrl = `http://localhost:${port}`;
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { stdio: "ignore" });
+  try {
+    const giveUp = Date.now() + START_LIMIT_MS;
+    while (!(await fetch(`${baseUrl}/robots.txt`).then(({ ok }) => ok, () => false))) {
+      if (server.exitCode !== null || Date.now() > giveUp) throw new Error("the build could not be served, so the pages it renders on demand were not measured");
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return await measureServer(baseUrl, budgets);
+  } finally {
+    server.kill();
+  }
 }
 
 async function main() {
@@ -67,6 +105,19 @@ async function main() {
       `NOT MEASURED: this host's build keeps no page documents in ${BUILD_DIRECTORY}/server/app or ${BUILD_DIRECTORY}/server/route-cache. Page sizes were not checked here. Found instead: ${pages.join(", ") || "nothing"}`,
     );
     return;
+  }
+
+  const onDemand = unmeasuredBudgets(measurements).filter(({ route }) => !unmeasured.includes(route));
+  if (!baseUrl && onDemand.length > 0) {
+    // Vercel keeps its build in a form this cannot serve. A local file pulled
+    // from there says VERCEL=1 too, so only the database is read from it. An
+    // empty DATABASE_URL in the environment means "without one".
+    const databaseUrl = process.env.DATABASE_URL ?? config({ path: ".env.local", processEnv: {}, quiet: true }).parsed?.DATABASE_URL;
+    if (databaseUrl && process.env.VERCEL !== "1") {
+      measurements.push(...(await measureServedBuild(onDemand)));
+    } else {
+      console.warn(`NOT MEASURED: ${onDemand.length} pages render on demand and need a database: ${onDemand.map(({ sample, route }) => sample ?? route).join(", ")}. Run this check where one is configured, or with --base-url.`);
+    }
   }
 
   if (unmeasured.length > 0) {
