@@ -22,6 +22,7 @@ import {
   upsertGovernmentBodyWithHistory,
   type GovernmentBodyHistoryWrite,
 } from "../src/lib/factbook/government-entity-history-writer";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 const IPU_BASE = "https://api.data.ipu.org/v1";
 const PAGE_SIZE = 50;
@@ -105,7 +106,7 @@ interface IpuParty {
 
 async function ipuFetch<T>(path: string): Promise<T> {
   const url = `${IPU_BASE}${path}`;
-  const resp = await fetch(url, { headers: { Accept: "application/json" } });
+  const resp = await fetchPublisher(url, { headers: { Accept: "application/json" } });
   if (!resp.ok) throw new Error(`IPU API ${resp.status}: ${url}`);
   return resp.json() as Promise<T>;
 }

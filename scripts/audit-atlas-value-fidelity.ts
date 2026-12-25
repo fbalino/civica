@@ -9,6 +9,7 @@ import {
   wilson95,
   type FidelitySampleCandidate,
 } from "../src/lib/data/value-fidelity";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 const releasePath =
   "data/releases/atlas-2026-07-11/g2-rc1/atlas-export.v1.json.gz";
@@ -217,10 +218,7 @@ async function fetchPublisherJson(
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const response = await fetch(url, {
-        headers: { "User-Agent": "Civica-Atlas-DAT-034/1.0" },
-        signal: AbortSignal.timeout(20_000),
-      });
+      const response = await fetchPublisher(url, { timeoutMs: 20_000 });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const body = Buffer.from(await response.arrayBuffer());
       return { body, json: JSON.parse(body.toString("utf8")) as unknown };

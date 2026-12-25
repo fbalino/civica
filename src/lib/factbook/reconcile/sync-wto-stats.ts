@@ -85,6 +85,8 @@ import AdmZip from "adm-zip";
 
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import { fetchPublisher, PUBLISHER_BULK_TIMEOUT_MS } from "@/lib/net/publisher-fetch";
+import { parseCsvLine } from "@/lib/text/csv";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -102,8 +104,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const WTO_BULK_BASE_URL = "https://stats.wto.org/assets/UserGuide";
-const WTO_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side vintage label for WTO rows. WTO Stats refreshes the
@@ -347,44 +347,6 @@ function freshCounters(
 }
 
 /**
- * Quote-aware CSV row splitter. Mirrors R.8 FAO's parser. WTO Stats
- * escapes every cell with double-quotes (verified live 2026-05-04);
- * the parser strips them.
- */
-function parseCsvRow(line: string): string[] {
-  const cells: string[] = [];
-  let i = 0;
-  while (i < line.length) {
-    if (line[i] === '"') {
-      let j = i + 1;
-      let buf = "";
-      while (j < line.length) {
-        if (line[j] === '"' && line[j + 1] === '"') {
-          buf += '"';
-          j += 2;
-          continue;
-        }
-        if (line[j] === '"') break;
-        buf += line[j];
-        j += 1;
-      }
-      cells.push(buf);
-      i = j + 1;
-      if (line[i] === ",") i += 1;
-    } else if (line[i] === ",") {
-      cells.push("");
-      i += 1;
-    } else {
-      let j = i;
-      while (j < line.length && line[j] !== ",") j += 1;
-      cells.push(line.slice(i, j));
-      i = j + 1;
-    }
-  }
-  return cells;
-}
-
-/**
  * Fetch the merchandise bulk archive, unzip in memory, and parse
  * the merchandise CSV. Returns ALL rows (caller filters per
  * indicator).
@@ -398,9 +360,9 @@ async function fetchAndParseMerchandiseCsv(
 ): Promise<{ rows: WtoCsvRow[]; archiveBytes: number }> {
   const url = `${WTO_BULK_BASE_URL}/${WTO_MERCHANDISE_ARCHIVE}`;
   log(`→ fetching ${url}…`);
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
+    timeoutMs: PUBLISHER_BULK_TIMEOUT_MS,
     headers: {
-      "User-Agent": WTO_USER_AGENT,
       Accept: "application/zip,application/x-zip-compressed",
     },
   });
@@ -430,7 +392,7 @@ async function fetchAndParseMerchandiseCsv(
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line) continue;
-    const cells = parseCsvRow(line);
+    const cells = parseCsvLine(line);
     if (cells.length < 23) continue; // malformed / blank row
 
     // Column indices per file header documented in `WtoCsvRow`.

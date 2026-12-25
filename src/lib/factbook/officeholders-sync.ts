@@ -33,7 +33,8 @@ import {
   sparqlQuery,
   extractQid,
   type SparqlBinding,
-} from "@/lib/data/wikidata";
+} from "@/lib/factbook/reconcile/wikidata-client";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
 import {
@@ -417,20 +418,28 @@ async function findJurisdiction(
 
 const LABEL_LANG_PRIORITY = ["en", "mul", "la", "fr", "es", "de", "pt"];
 
-async function resolveQidLabel(qid: string): Promise<string | null> {
+async function resolveQidLabel(
+  qid: string,
+  log: (line: string) => void,
+): Promise<string | null> {
   try {
     const langs = LABEL_LANG_PRIORITY.join("|");
     const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=labels&languages=${langs}&format=json`;
-    const res = await fetch(url, {
-      headers: { "User-Agent": "Civica/1.0 (https://civicaatlas.org)" },
-    });
-    if (!res.ok) return null;
+    const res = await fetchPublisher(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const labels = data.entities?.[qid]?.labels ?? {};
     for (const lang of LABEL_LANG_PRIORITY) {
       if (labels[lang]?.value) return labels[lang].value;
     }
-  } catch {}
+  } catch (error) {
+    // The name stays a QID and the next run retries it; say why in the log.
+    log(
+      `  ! ${qid} — label lookup failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+  }
   return null;
 }
 
@@ -1550,7 +1559,7 @@ export async function syncFactbookOfficeholders(
     log(`Resolving ${qidPersons.length} unresolved QID names...`);
     for (const person of qidPersons) {
       const qid = person.wikidataQid ?? person.name;
-      const realName = await resolveQidLabel(qid);
+      const realName = await resolveQidLabel(qid, log);
       if (realName) {
         await writers.mutatePerson(db, {
           stableId: person.id,

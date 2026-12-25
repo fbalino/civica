@@ -69,6 +69,9 @@ export function buildGoogleAuthorizeUrl(params: {
   return url.toString();
 }
 
+/** A sign-in is waiting in a browser; fail fast if Google does not answer. */
+const GOOGLE_TIMEOUT_MS = 10_000;
+
 interface GoogleTokenResponse {
   access_token?: string;
   id_token?: string;
@@ -95,6 +98,7 @@ export async function exchangeGoogleCode(
       redirect_uri: redirectUri,
       grant_type: "authorization_code",
     }),
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
   });
   return res.json();
 }
@@ -104,6 +108,7 @@ export async function fetchGoogleUserInfo(
 ): Promise<GoogleUserInfo> {
   const res = await fetch(GOOGLE_USERINFO_URL, {
     headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
   });
   if (!res.ok) return {};
   return res.json();

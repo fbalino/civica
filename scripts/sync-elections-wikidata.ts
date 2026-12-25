@@ -44,7 +44,7 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { sql } from "drizzle-orm";
 import { jurisdictions } from "../src/lib/db/schema";
-import { sparqlQuery, extractQid } from "../src/lib/data/wikidata";
+import { sparqlQuery, extractQid } from "../src/lib/factbook/reconcile/wikidata-client";
 import { markSourcesSynced } from "../src/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "../src/lib/factbook/country-fact-history-writer";
 import { writeElection } from "../src/lib/elections/writer";

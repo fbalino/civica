@@ -14,8 +14,9 @@
  * short penalty box from prior polling — wait a minute and re-run, or run from
  * a fresh network. The production cron's IP is not affected by dev polling.
  */
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
+
 const DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc";
-const UA = "CivicaAtlasBot/1.0 (+https://civicaatlas.org; noise measurement)";
 
 const THEME_QUERY =
   "(theme:ARREST OR theme:PROTEST OR theme:CORRUPTION OR " +
@@ -30,7 +31,7 @@ async function run(label: string, query: string) {
   const url =
     `${DOC_API}?query=${encodeURIComponent(query)}` +
     `&mode=artlist&format=json&maxrecords=75&timespan=24h`;
-  const res = await fetch(url, { headers: { "User-Agent": UA } });
+  const res = await fetchPublisher(url);
   const text = await res.text();
   let data: { articles?: Array<{ title?: string; domain?: string }> };
   try {

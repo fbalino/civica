@@ -10,6 +10,7 @@ import {
   finalizeBillSourceMapping,
 } from "../source-outcome";
 import { statusToStage } from "../stage";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 const SOURCE_ID = "legisinfo_ca";
 
@@ -57,13 +58,12 @@ async function fetchRaw(): Promise<{
   outcome: BillFetchBatch["sourceOutcomes"][number];
 }> {
   try {
-    const res = await fetch(BULK_URL, {
+    const res = await fetchPublisher(BULK_URL, {
       cache: "no-store",
       headers: {
-        "User-Agent": "civica-bills-sync/1.0 (https://civicaatlas.org)",
         Accept: "application/json",
       },
-      signal: AbortSignal.timeout(60_000),
+      timeoutMs: 60_000,
     });
     if (!res.ok) {
       return {

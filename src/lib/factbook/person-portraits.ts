@@ -42,7 +42,8 @@ import { isNull, and, isNotNull, or } from "drizzle-orm";
 
 import { db as sharedDb } from "@/lib/db";
 import { persons } from "@/lib/db/schema";
-import { sparqlQuery, extractQid } from "@/lib/data/wikidata";
+import { sparqlQuery, extractQid } from "@/lib/factbook/reconcile/wikidata-client";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import { markSourcesSynced } from "@/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "@/lib/factbook/country-fact-history-writer";
 import {
@@ -51,8 +52,6 @@ import {
 } from "@/lib/factbook/government-entity-history-writer";
 
 const COMMONS_ENDPOINT = "https://commons.wikimedia.org/w/api.php";
-const COMMONS_USER_AGENT =
-  "CivicaAtlas/1.0 (https://civicaatlas.org; admin@civicaatlas.org)";
 
 /** Anything that can run the Drizzle queries below — the shared `db` client
  *  or a compatible instance. */
@@ -153,8 +152,8 @@ export async function fetchCommonsFileMeta(
     url.searchParams.set("iiprop", "extmetadata");
     url.searchParams.set("titles", titles);
     try {
-      const res = await fetch(url, {
-        headers: { Accept: "application/json", "User-Agent": COMMONS_USER_AGENT },
+      const res = await fetchPublisher(url, {
+        headers: { Accept: "application/json" },
       });
       if (!res.ok) continue;
       const data = (await res.json()) as {

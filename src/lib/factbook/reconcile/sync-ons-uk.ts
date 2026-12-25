@@ -94,6 +94,7 @@ import { eq } from "drizzle-orm";
 import { sources } from "@/lib/db/schema";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -111,8 +112,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const ONS_BASE_URL = "https://www.ons.gov.uk";
-const ONS_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side source ID for ONS-UK. Pre-registered in
@@ -467,9 +466,8 @@ async function fetchIndicator(config: OnsUkIndicatorConfig): Promise<{
   upstreamReleaseDate: string | null;
 }> {
   const url = buildDataUrl(config);
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": ONS_USER_AGENT,
       Accept: "application/json",
     },
   });

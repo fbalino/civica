@@ -84,6 +84,7 @@ import { sql } from "drizzle-orm";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import { jurisdictions } from "@/lib/db/schema";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -98,8 +99,6 @@ type Db = typeof import("@/lib/db").db;
 
 const EUROSTAT_BASE_URL =
   "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data";
-const EUROSTAT_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side vintage label for Eurostat rows. The Eurostat API
@@ -548,9 +547,8 @@ async function fetchIndicator(config: EurostatIndicatorConfig): Promise<{
   // un-gzip the body, which is unnecessary complexity. Verified
   // 2026-05-05: omitting the header gives clean JSON; including it
   // returns garbled bytes.
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": EUROSTAT_USER_AGENT,
       Accept: "application/json",
     },
   });

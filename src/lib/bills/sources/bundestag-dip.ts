@@ -29,6 +29,7 @@ import {
   finalizeBillSourceMapping,
 } from "../source-outcome";
 import { statusToStage } from "../stage";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 const SOURCE_ID = "bundestag_dip";
 const DIP_VORGANG_URL = "https://search.dip.bundestag.de/api/v1/vorgang";
@@ -75,14 +76,13 @@ async function fetchRaw(limit: number): Promise<{
     if (cursor) url.searchParams.set("cursor", cursor);
     let res: Response;
     try {
-      res = await fetch(url, {
+      res = await fetchPublisher(url, {
         cache: "no-store",
         headers: {
           Accept: "application/json",
           Authorization: `ApiKey ${apiKey}`,
-          "User-Agent": "civica-bills-sync/1.0 (https://civicaatlas.org)",
         },
-        signal: AbortSignal.timeout(60_000),
+        timeoutMs: 60_000,
       });
     } catch (error) {
       return {

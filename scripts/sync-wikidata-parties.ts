@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { sql } from "drizzle-orm";
-import { sparqlQuery, extractQid } from "../src/lib/data/wikidata";
+import { sparqlQuery, extractQid } from "../src/lib/factbook/reconcile/wikidata-client";
 import { writeLegislatureComposition, type PartyCompositionRow } from "../src/lib/legislatures/composition-writer";
 import { markSourcesSynced } from "../src/lib/db/source-freshness";
 import { resolveAtlasReleaseId } from "../src/lib/factbook/country-fact-history-writer";

@@ -115,12 +115,11 @@ import {
   type NumericSyncExtra,
 } from "./etl-runner";
 import { resolveGrowthMethodology } from "@/lib/data/growth-methodology";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 type Db = typeof import("@/lib/db").db;
 
 const STATS_SA_BASE_URL = "https://www.statssa.gov.za";
-const STATS_SA_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side source ID for Stats SA. Pre-registered in
@@ -679,10 +678,9 @@ async function fetchLatestPdf(
   for (const url of candidates) {
     let res: Response;
     try {
-      res = await fetch(url, {
+      res = await fetchPublisher(url, {
         method: "GET",
         headers: {
-          "User-Agent": STATS_SA_USER_AGENT,
           Accept: "application/pdf",
         },
       });

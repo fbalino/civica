@@ -69,6 +69,8 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
+import { parseCsvLine } from "@/lib/text/csv";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -86,8 +88,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const ILO_BASE_URL = "https://rplumber.ilo.org";
-const ILO_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Fallback vintage label when the live `/metadata/toc/indicator`
@@ -327,41 +327,6 @@ function parseCsv(body: string): { headers: string[]; rows: string[][] } {
 }
 
 /**
- * Single-line CSV parse with `"`-quoted-field handling. ILO CSV does
- * NOT contain embedded newlines in quoted fields (verified across all
- * 4 indicator probes), so a per-line scan is safe.
- */
-function parseCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let buf = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (inQuotes) {
-      if (c === '"' && line[i + 1] === '"') {
-        buf += '"';
-        i++;
-      } else if (c === '"') {
-        inQuotes = false;
-      } else {
-        buf += c;
-      }
-    } else {
-      if (c === '"') {
-        inQuotes = true;
-      } else if (c === ",") {
-        out.push(buf);
-        buf = "";
-      } else {
-        buf += c;
-      }
-    }
-  }
-  out.push(buf);
-  return out;
-}
-
-/**
  * Fetch the ILO indicator TOC (`/metadata/toc/indicator`) and return a
  * map of `iloCode → { lastUpdate, database, indicatorLabel }`. Used at
  * sync startup to derive vintage labels per indicator.
@@ -371,8 +336,8 @@ function parseCsvLine(line: string): string[] {
  */
 async function fetchIndicatorToc(): Promise<Map<string, IloIndicatorTocRow>> {
   const url = `${ILO_BASE_URL}/metadata/toc/indicator?lang=en&format=.csv`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": ILO_USER_AGENT, Accept: "text/csv" },
+  const res = await fetchPublisher(url, {
+    headers: { Accept: "text/csv" },
   });
   if (!res.ok) {
     throw new Error(`ILO TOC: ${res.status} ${res.statusText}`);
@@ -448,8 +413,8 @@ async function fetchIndicator(
     format: ".csv",
   });
   const url = `${ILO_BASE_URL}/data/indicator?${params.toString()}`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": ILO_USER_AGENT, Accept: "text/csv" },
+  const res = await fetchPublisher(url, {
+    headers: { Accept: "text/csv" },
   });
   if (!res.ok) {
     throw new Error(`ILO ${config.iloCode}: ${res.status} ${res.statusText}`);

@@ -24,6 +24,7 @@ import {
   syncConstitutions,
   reportSyncSummary,
 } from "../src/lib/constitute/sync-constitutions";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 interface CliArgs {
   dryRun: boolean;
@@ -59,12 +60,10 @@ function parseArgs(argv: string[]): CliArgs {
  */
 async function regenerateTaxonomy(): Promise<void> {
   console.log("Fetching /topics …");
-  const res = await fetch(
+  const res = await fetchPublisher(
     "https://www.constituteproject.org/service/topics?lang=en",
     {
       headers: {
-        "User-Agent":
-          "CivicaAtlas/1.0 (https://civicaatlas.org; admin@civicaatlas.org)",
         Accept: "application/json",
       },
     },

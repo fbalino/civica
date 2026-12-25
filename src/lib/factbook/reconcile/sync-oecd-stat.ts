@@ -66,6 +66,7 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -83,8 +84,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const OECD_BASE_URL = "https://sdmx.oecd.org/public/rest";
-const OECD_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 const OECD_ACCEPT = "application/vnd.sdmx.data+json;charset=utf-8;version=1.0";
 /**
  * The OECD Data Explorer SDMX endpoint requires an Accept-Language
@@ -542,9 +541,8 @@ async function fetchIndicator(
   nonMemberCount: number;
 }> {
   const url = buildDataUrl(config, startYear, endYear);
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": OECD_USER_AGENT,
       Accept: OECD_ACCEPT,
       "Accept-Language": OECD_ACCEPT_LANGUAGE,
     },

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  extractQid,
   getClaimsForEntityBatch,
   runSparql,
   type SparqlBinding,
@@ -92,6 +93,33 @@ test("Wikidata deadline prevents a retry after the remaining budget is spent", a
       /acquisition deadline exceeded/,
     );
     assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("a query with three attempts survives two throttled answers", async () => {
+  const originalFetch = globalThis.fetch;
+  const answers = [429, 503, 200];
+  const agents: (string | null)[] = [];
+  globalThis.fetch = (async (_input, init) => {
+    agents.push(new Headers(init?.headers).get("user-agent"));
+    const status = answers.shift()!;
+    return status === 200
+      ? Response.json({
+          head: { vars: ["item"] },
+          results: { bindings: [binding({ item: "http://www.wikidata.org/entity/Q30" })] },
+        })
+      : new Response("slow down", { status });
+  }) as typeof fetch;
+
+  try {
+    const result = await runSparql("SELECT ?item WHERE {}", {
+      attempts: 3,
+      retryDelayMs: 1,
+    });
+    assert.equal(extractQid(result.results.bindings[0]!.item.value), "Q30");
+    assert.deepEqual(agents, Array(3).fill("CivicaAtlas/1.0 (+https://civicaatlas.org)"));
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -228,20 +256,31 @@ test("Wikidata request attempts time out and retain the bounded retry", async ()
   }
 });
 
-test("bare SPARQL calls retain their existing unbounded fetch behavior", async () => {
+test("a query without options still gives up on a stalled connection", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 5_000_000 });
   const originalFetch = globalThis.fetch;
-  let observedSignal: AbortSignal | null | undefined;
-  globalThis.fetch = (async (_input, init) => {
-    observedSignal = init?.signal;
-    return new Response(JSON.stringify({
-      head: { vars: [] },
-      results: { bindings: [] },
-    }), { status: 200 });
+  let calls = 0;
+  globalThis.fetch = ((_input, init) => {
+    calls++;
+    return new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal?.reason), {
+        once: true,
+      });
+    });
   }) as typeof fetch;
 
   try {
-    await runSparql("SELECT * WHERE {}");
-    assert.equal(observedSignal, undefined);
+    const outcome = assert.rejects(
+      runSparql("SELECT * WHERE {}"),
+      /SPARQL request timed out after 65000ms/,
+    );
+    // Politeness pause, first try, backoff, second try.
+    for (const elapsed of [1_000, 65_000, 1_000, 65_000]) {
+      await new Promise((resolve) => setImmediate(resolve));
+      context.mock.timers.tick(elapsed);
+    }
+    await outcome;
+    assert.equal(calls, 2);
   } finally {
     globalThis.fetch = originalFetch;
   }

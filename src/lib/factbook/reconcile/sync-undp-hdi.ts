@@ -72,6 +72,8 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
+import { parseCsvLine } from "@/lib/text/csv";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -101,9 +103,6 @@ type Db = typeof import("@/lib/db").db;
  */
 const UNDP_CSV_URL =
   "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv";
-
-const UNDP_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 const UNDP_HDR_VINTAGE = "UNDP HDR 2025";
 
@@ -352,48 +351,6 @@ function resolveFactYear(config: UndpHdiIndicatorConfig): number {
 }
 
 /**
- * Parse a single CSV line, respecting double-quoted fields that
- * contain commas (UNDP names like "Hong Kong, China (SAR)" and
- * "Korea, Republic of" require this). Returns the field array.
- *
- * Hand-rolled (no new dep) per the R.3 UN-data sync precedent
- * and Civica's "extend file, don't restructure" parallel-edit
- * discipline. Tested against the live UNDP CSV's quoted-comma
- * country names.
- */
-function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
-  let current = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i]!;
-    if (inQuotes) {
-      if (ch === '"') {
-        // Escaped quote ("") or end of quoted field.
-        if (line[i + 1] === '"') {
-          current += '"';
-          i += 1;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        current += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ",") {
-      fields.push(current);
-      current = "";
-    } else {
-      current += ch;
-    }
-  }
-  fields.push(current);
-  return fields;
-}
-
-/**
  * Fetch and parse the UNDP HDR composite-indices CSV. Returns a
  * tuple of (header column → index map, body rows as field arrays).
  * Skips regional-aggregate rows (codes starting with `ZZA`) at this
@@ -403,9 +360,8 @@ async function fetchAndParseCsv(): Promise<{
   columnIndex: Map<string, number>;
   countryRows: string[][];
 }> {
-  const res = await fetch(UNDP_CSV_URL, {
+  const res = await fetchPublisher(UNDP_CSV_URL, {
     headers: {
-      "User-Agent": UNDP_USER_AGENT,
       Accept: "text/csv,*/*",
     },
   });

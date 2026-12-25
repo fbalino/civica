@@ -1,4 +1,4 @@
-import type { Bill as LegacyBill } from "@/lib/data/parliament-feeds";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type { BillIngestDraft } from "../types";
 import { statusToStage } from "../stage";
 
@@ -41,23 +41,12 @@ interface CongressApiResponse {
   bills?: RawBill[];
 }
 
-/**
- * Hits the Congress.gov v3 API. Used both by the legacy live-fetch
- * path (5 bills, 1-hour cache, no API key required when DEMO_KEY is
- * sufficient) and by the sync script (larger batch, no cache, real
- * key recommended).
- *
- * @param limit how many bills to ask for; the API caps at 250 per
- *   request, default 5 keeps the legacy behaviour intact.
- */
-async function fetchRaw(limit = 5, cache = true): Promise<RawBill[]> {
+/** Hits the Congress.gov v3 API, which caps `limit` at 250 per request. */
+async function fetchRaw(limit: number): Promise<RawBill[]> {
   const apiKey = process.env.CONGRESS_API_KEY ?? "DEMO_KEY";
-  const init: RequestInit & { next?: { revalidate?: number } } = cache
-    ? { next: { revalidate: 3600 } }
-    : { cache: "no-store" };
-  const res = await fetch(
+  const res = await fetchPublisher(
     `https://api.congress.gov/v3/bill?format=json&limit=${limit}&sort=updateDate+desc&api_key=${apiKey}`,
-    init,
+    { cache: "no-store" },
   );
   if (!res.ok) return [];
   const json = (await res.json()) as CongressApiResponse;
@@ -75,28 +64,6 @@ function buildPublicUrl(b: RawBill): string {
 }
 
 /**
- * Legacy live-fetch shape, used by `parliament-feeds.ts.fetchParliamentBills`.
- * Keeps the in-route fallback path working until everything reads from DB.
- */
-export async function fetchUSBillsLive(): Promise<LegacyBill[]> {
-  const raw = await fetchRaw(5, true);
-  return raw.map((b) => {
-    const identifier = buildIdentifier(b);
-    const formalTitle = b.title ?? "Untitled";
-    const displayTitle = identifier ?? formalTitle;
-    return {
-      title: displayTitle,
-      longTitle: formalTitle !== displayTitle ? formalTitle : undefined,
-      status: b.latestAction?.text ?? "In Congress",
-      date: b.latestAction?.actionDate ?? b.updateDate ?? "",
-      url: buildPublicUrl(b),
-      source: SOURCE_ID,
-      identifier,
-    };
-  });
-}
-
-/**
  * Sync-shaped fetch — returns `BillIngestDraft[]` aligned to the DB
  * schema, ready for `summarize.ts` + `upsert.ts`.
  *
@@ -108,7 +75,7 @@ export async function fetchUSBillsForSync(opts: {
   /** Number of bills to pull. Congress.gov caps at 250; default 100. */
   limit?: number;
 }): Promise<BillIngestDraft[]> {
-  const raw = await fetchRaw(opts.limit ?? 100, false);
+  const raw = await fetchRaw(opts.limit ?? 100);
   return raw.map((b) => {
     const identifier = buildIdentifier(b);
     const formalTitle = b.title ?? "Untitled";

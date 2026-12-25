@@ -48,6 +48,7 @@ import { gunzipSync } from "node:zlib";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import { fetchPublicHttpBytes } from "@/lib/net/public-http";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { CIVICA_USER_AGENT } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -68,7 +69,6 @@ export const UN_WPP_BULK_URL =
   "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz";
 const UN_DATA_PORTAL_DOC_URL =
   "https://population.un.org/wpp/downloads?folder=Standard%20Projections&group=CSV%20format";
-const UN_USER_AGENT = "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 const UN_WPP_OBSERVATION_YEAR = 2024;
 const UN_WPP_REQUEST_TIMEOUT_MS = 45_000;
 const UN_WPP_MAX_COMPRESSED_BYTES = 32 * 1024 * 1024;
@@ -767,7 +767,7 @@ function parseUnWppBulk(archive: Uint8Array): UnWppBulkRow[] {
 async function fetchUnWppBulk(): Promise<Uint8Array> {
   const response = await fetchPublicHttpBytes(UN_WPP_BULK_URL, {
     headers: {
-      "User-Agent": UN_USER_AGENT,
+      "User-Agent": CIVICA_USER_AGENT,
       Accept: "application/gzip, application/octet-stream",
     },
     maxBodyBytes: UN_WPP_MAX_COMPRESSED_BYTES,

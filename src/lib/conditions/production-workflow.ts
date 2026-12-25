@@ -30,6 +30,7 @@ import {
   type ConditionsReleaseInput,
 } from "./release";
 import type { ConditionsReleaseValidationExpectations } from "./release-live-validation";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 const HDI_SOURCE_ID = "undp_hdi";
 const HDI_SOURCE_DIMENSION = "human_development";
@@ -973,7 +974,7 @@ export async function captureWorldBankEconomicInputs(input: {
   if (!input.jurisdictions.length) {
     throw new Error("World Bank economic capture has no jurisdictions");
   }
-  const fetchImpl = input.fetchImpl ?? fetch;
+  const fetchImpl = input.fetchImpl ?? fetchPublisher;
   const now = input.now ?? (() => new Date());
   const jobs = input.jurisdictions.flatMap((jurisdiction) => {
     const iso2 = jurisdiction.iso2.toUpperCase();

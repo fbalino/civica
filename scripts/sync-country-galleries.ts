@@ -11,6 +11,7 @@
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 interface SparqlBinding {
   iso3?: { value: string };
@@ -82,7 +83,6 @@ ORDER BY ?iso3
 
 const WIKIDATA_ENDPOINT = "https://query.wikidata.org/sparql";
 const COMMONS_ENDPOINT = "https://commons.wikimedia.org/w/api.php";
-const USER_AGENT = "CivicaAtlas/1.0 (https://civicaatlas.org; admin@civicaatlas.org)";
 const MAX_PHOTOS = 8;
 
 const SLUG_ALIASES_BY_ISO3: Record<string, string[]> = {
@@ -162,11 +162,8 @@ function isUsefulSubcategory(title: string): boolean {
 }
 
 async function fetchJson(url: URL): Promise<unknown> {
-  const res = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": USER_AGENT,
-    },
+  const res = await fetchPublisher(url, {
+    headers: { Accept: "application/json" },
   });
   if (!res.ok) {
     throw new Error(`${url.hostname} ${res.status}: ${await res.text()}`);

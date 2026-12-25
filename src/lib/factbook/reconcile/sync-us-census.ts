@@ -76,6 +76,7 @@
  */
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -93,8 +94,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const CENSUS_BASE_URL = "https://api.census.gov/data";
-const CENSUS_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side vintage label for ACS 1-Year rows. Latest available
@@ -436,13 +435,12 @@ export async function fetchIndicatorValues(
   const url = `${baseUrl}&key=${encodeURIComponent(resolvedKey)}`;
   let res: Response;
   try {
-    res = await fetch(url, {
+    res = await fetchPublisher(url, {
       headers: {
-        "User-Agent": CENSUS_USER_AGENT,
         Accept: "application/json",
       },
       redirect: "error",
-      signal: AbortSignal.timeout(30_000),
+      timeoutMs: 30_000,
     });
   } catch {
     // Fetch diagnostics can include the authenticated URL.

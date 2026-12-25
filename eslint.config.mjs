@@ -5,6 +5,25 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // A publisher that stalls must fail with a recorded error, and every
+    // request must identify the site without a personal address.
+    files: [
+      "src/lib/{bills,conditions,constitute,factbook}/**/*.ts",
+      "scripts/{ingest,sync}-*.ts",
+    ],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "fetch",
+          message:
+            "Call publishers through fetchPublisher (src/lib/net/publisher-fetch.ts), which sets a deadline and the site's User-Agent.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

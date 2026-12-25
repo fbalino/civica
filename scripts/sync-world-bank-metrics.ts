@@ -8,6 +8,7 @@ import {
   jurisdictions,
 } from "../src/lib/db/schema";
 import { writeCountryMetrics, type CountryMetricInput } from "../src/lib/metrics/ingest";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 const sqlClient = neon(process.env.DATABASE_URL!);
 const db = drizzle({ client: sqlClient });
@@ -51,7 +52,7 @@ async function fetchIndicator(
 
   while (page <= totalPages) {
     const pageUrl = `${url}&page=${page}`;
-    const res = await fetch(pageUrl);
+    const res = await fetchPublisher(pageUrl);
     if (!res.ok) throw new Error(`World Bank API error: ${res.status}`);
     const json = await res.json();
 

@@ -42,6 +42,7 @@ import {
   finalizeBillSourceMapping,
 } from "../source-outcome";
 import { statusToStage } from "../stage";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 
 const AN_SOURCE_ID = "data_assemblee_fr";
 const SENAT_SOURCE_ID = "senat_fr";
@@ -143,12 +144,9 @@ async function fetchAN(limit: number): Promise<ChamberFetchResult<AnDossier>> {
   }
   let res: Response;
   try {
-    res = await fetch(AN_BULK_URL, {
+    res = await fetchPublisher(AN_BULK_URL, {
       cache: "no-store",
-      headers: {
-        "User-Agent": "civica-bills-sync/1.0 (https://civicaatlas.org)",
-      },
-      signal: AbortSignal.timeout(120_000),
+      timeoutMs: 120_000,
     });
   } catch (error) {
     return {
@@ -325,12 +323,9 @@ async function fetchSenat(
   limit: number,
 ): Promise<ChamberFetchResult<SenatRow>> {
   try {
-    const res = await fetch(SENAT_CSV_URL, {
+    const res = await fetchPublisher(SENAT_CSV_URL, {
       cache: "no-store",
-      headers: {
-        "User-Agent": "civica-bills-sync/1.0 (https://civicaatlas.org)",
-      },
-      signal: AbortSignal.timeout(60_000),
+      timeoutMs: 60_000,
     });
     if (!res.ok) {
       return {

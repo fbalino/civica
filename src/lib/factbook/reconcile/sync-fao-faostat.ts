@@ -78,6 +78,8 @@ import AdmZip from "adm-zip";
 
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher, PUBLISHER_BULK_TIMEOUT_MS } from "@/lib/net/publisher-fetch";
+import { parseCsvLine } from "@/lib/text/csv";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -96,8 +98,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const FAO_BULK_BASE_URL = "https://bulks-faostat.fao.org/production";
-const FAO_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side vintage label for FAO rows. FAOSTAT releases the Land
@@ -364,59 +364,6 @@ function freshCounters(
 }
 
 /**
- * Quote-aware CSV row splitter. FAOSTAT escapes every cell with
- * double-quotes, including the leading-apostrophe M49 code (e.g.
- * `"'076"` for Brazil). The parser:
- *   - Treats `"..."` runs as a single field, stripping the surrounding
- *     quotes.
- *   - Leaves bare `,` (between two `"`-delimited fields) as the field
- *     separator.
- *   - Strips a leading apostrophe from the second field (the M49 code
- *     comes formatted `'076` to prevent Excel from interpreting it as
- *     octal — we strip the apostrophe before parseInt).
- *
- * Empty values (`""` or unquoted blank between commas) yield empty
- * strings; the caller checks for value-presence before parsing.
- */
-function parseCsvRow(line: string): string[] {
-  const cells: string[] = [];
-  let i = 0;
-  while (i < line.length) {
-    if (line[i] === '"') {
-      // Quoted field — accumulate until matching close quote.
-      let j = i + 1;
-      let buf = "";
-      while (j < line.length) {
-        if (line[j] === '"' && line[j + 1] === '"') {
-          // Escaped quote inside field.
-          buf += '"';
-          j += 2;
-          continue;
-        }
-        if (line[j] === '"') break;
-        buf += line[j];
-        j += 1;
-      }
-      cells.push(buf);
-      // Skip past close quote + optional comma.
-      i = j + 1;
-      if (line[i] === ",") i += 1;
-    } else if (line[i] === ",") {
-      cells.push("");
-      i += 1;
-    } else {
-      // Unquoted bare field (rare in FAO CSVs, but possible in trailing
-      // empty cells).
-      let j = i;
-      while (j < line.length && line[j] !== ",") j += 1;
-      cells.push(line.slice(i, j));
-      i = j + 1;
-    }
-  }
-  return cells;
-}
-
-/**
  * Fetch the Land Use bulk archive, unzip in memory, and parse the
  * normalized data CSV. Returns ALL rows (caller filters per indicator).
  *
@@ -429,9 +376,9 @@ async function fetchAndParseLandUseCsv(
 ): Promise<{ rows: FaoCsvRow[]; archiveBytes: number }> {
   const url = `${FAO_BULK_BASE_URL}/${FAO_LAND_USE_ARCHIVE}`;
   log(`→ fetching ${url}…`);
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
+    timeoutMs: PUBLISHER_BULK_TIMEOUT_MS,
     headers: {
-      "User-Agent": FAO_USER_AGENT,
       Accept: "application/zip,application/x-zip-compressed",
     },
   });
@@ -469,7 +416,7 @@ async function fetchAndParseLandUseCsv(
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line) continue;
-    const cells = parseCsvRow(line);
+    const cells = parseCsvLine(line);
     if (cells.length < 11) continue; // malformed / blank row
 
     // Column indices per file header documented in `FaoCsvRow`.

@@ -73,6 +73,7 @@ import {
   IPU_SUBTYPE_LABEL,
   IPU_FAMILY_LABEL,
 } from "../src/lib/elections/electoral-systems";
+import { fetchPublisher } from "../src/lib/net/publisher-fetch";
 
 const neonSql = neon(process.env.DATABASE_URL!);
 const db = drizzle({ client: neonSql });
@@ -155,7 +156,7 @@ function sleep(ms: number) {
 
 async function ipuFetch<T>(path: string): Promise<T> {
   const url = `${IPU_BASE}${path}`;
-  const resp = await fetch(url, { headers: { Accept: "application/json" } });
+  const resp = await fetchPublisher(url, { headers: { Accept: "application/json" } });
   if (!resp.ok) throw new Error(`IPU API ${resp.status}: ${url}`);
   return resp.json() as Promise<T>;
 }

@@ -94,6 +94,7 @@
  */
 import type { markSourcesSynced } from "@/lib/db/source-freshness";
 import type { CountryFactHistoryWriter } from "@/lib/factbook/country-fact-history-writer";
+import { fetchPublisher } from "@/lib/net/publisher-fetch";
 import type {
   persistProposedDisputes,
   PersistDisputeSummary,
@@ -111,8 +112,6 @@ import {
 type Db = typeof import("@/lib/db").db;
 
 const INSEE_BASE_URL = "https://www.bdm.insee.fr/series/sdmx";
-const INSEE_USER_AGENT =
-  "Civica/0.1 (https://civicaatlas.org; fbalino@gmail.com)";
 
 /**
  * Civica-side vintage label for INSEE rows. Each indicator carries
@@ -514,9 +513,8 @@ async function fetchIndicator(
   // INSEE's open SDMX endpoint accepts default Node fetch headers;
   // explicit Accept: application/xml is belt-and-braces. No
   // Accept-Language requirement (unlike R.7 OECD).
-  const res = await fetch(url, {
+  const res = await fetchPublisher(url, {
     headers: {
-      "User-Agent": INSEE_USER_AGENT,
       Accept: "application/xml",
     },
   });
