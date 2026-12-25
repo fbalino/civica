@@ -39,7 +39,6 @@ const FIGURES: readonly (readonly [key: string, unit?: string])[] = [
 
 export const RECORD_FACT_KEYS: readonly string[] = FIGURES.map(([key]) => key);
 
-
 /**
  * "World Bank, 2025, in current international dollars", or "IMF, forecast for
  * 2031". A forecast never passes for a figure of today, and a figure that

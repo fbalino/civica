@@ -76,7 +76,6 @@ const yearOf = (date: string | null): number | null => {
   return Number.isNaN(year) ? null : year;
 };
 
-
 /** "Founding", "Permanent member of the Council", or that it is over. */
 function standing({ orgType, role, status, disputed }: OrgMembershipDetail): string {
   const said = role ? (orgType === "un" && role.toLowerCase() === "permanent" ? "Permanent (P5)" : capital(role.toLowerCase())) : null;

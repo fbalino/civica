@@ -41,7 +41,6 @@ export interface NextVotes<Country> {
   next: Map<string, NextVote<Country>>;
 }
 
-
 function certaintyOf(day: readonly ElectionLine[], unconfirmed: boolean): string {
   const [first] = day;
   if (unconfirmed) return "Expected this month, and not confirmed since.";

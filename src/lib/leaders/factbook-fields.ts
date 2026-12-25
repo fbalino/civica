@@ -1,7 +1,6 @@
 import { capital } from "@/lib/text/case";
 import { stripHtml } from "@/lib/text/clean";
 
-
 /** "3000 (all indirectly elected)" as its number and its words. */
 export function readFactbookSeats(text: string | null): { total: number; how: string | null } | null {
   const match = /^([\d,]+)(?:\s*\(([^)]+)\))?/.exec(stripHtml(text ?? "").trim());

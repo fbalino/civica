@@ -30,7 +30,6 @@ export interface AlmanacProps {
   remarks?: Readonly<Record<string, ReactNode>>;
 }
 
-
 /** Where each theme starts and which facts differ, as places along the subject. */
 function thumbSubject(subject: Subject, facts: ReconciledFacts): ThumbSubject {
   const order = leavesInOrder(subject);

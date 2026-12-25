@@ -16,7 +16,6 @@ import { governmentFinding, type GovernmentReading } from "@/lib/country/powers"
 import { capital } from "@/lib/text/case";
 import type { Cite } from "./notes";
 
-
 /** Shorter than two lines of the column on any screen. What is longer measures itself. */
 const LONG = 90;
 

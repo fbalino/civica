@@ -174,7 +174,6 @@ export function CompareOverview({ countries }: { countries: readonly OverviewCou
   );
 }
 
-
 /** Under this, in km², the map holds a country in a few corners: an outline would show a shape it does not have. */
 const DRAWN_FROM = 10_000;
 

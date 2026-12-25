@@ -153,7 +153,6 @@ function CountryVotes({ country, coverage, elections, onClear }: { country: Coun
   );
 }
 
-
 /** Every past vote, folded by year. The newest year stands open. */
 function PastVotes({ elections: { countries, sources, past } }: { elections: ElectionsPageModel }) {
   const [region, setRegion] = useState(ALL);

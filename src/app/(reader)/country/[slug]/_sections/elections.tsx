@@ -35,7 +35,6 @@ function finding({ year, first, runoff, elected }: PresidentialVote): { title: s
   return { title: leader.id === winner.id ? `${year}: ${winner.short} led both rounds and won by ${by}` : `${year}: ${leader.short} led the first round, and ${winner.short} won the second by ${by}`, margin };
 }
 
-
 /** Votes of one day in one line: a president and both chambers are often elected together. */
 function sameDay(lines: readonly ElectionLine[]) {
   const days = new Map<string, ElectionLine[]>();
