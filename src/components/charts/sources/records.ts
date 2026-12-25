@@ -1,20 +1,20 @@
-import type { FactSourcePanel, FactSourcePanelRow } from "@/lib/api/contract/fact-source-panel";
+import type { ComparedPanel, ComparedRow } from "@/lib/factbook/reconcile/compared-panel";
 import { round2 } from "@/lib/charts/measure";
 import { linearScale, type LinearScale } from "@/lib/charts/scales";
 
 /** Room at each end of a scale for half a mark, in plot units. */
 const INSET = 3;
 
-export type PlacedRow = FactSourcePanelRow & { number: number };
+export type PlacedRow = ComparedRow & { number: number };
 
-export const isCompiled = (row: Pick<FactSourcePanelRow, "independentEligible">) => !row.independentEligible;
-export const isForecast = (row: Pick<FactSourcePanelRow, "role" | "isProjected">) => row.role === "forecast" || (row.role === "shown" && row.isProjected);
+export const isCompiled = (row: Pick<ComparedRow, "independentEligible">) => !row.independentEligible;
+export const isForecast = (row: Pick<ComparedRow, "role" | "isProjected">) => row.role === "forecast" || (row.role === "shown" && row.isProjected);
 
 /**
  * The records that can stand on one scale, and that scale. Null when the
  * figures round to the same number, are words, or count different things.
  */
-export function onOneScale({ rows, comparison }: Pick<FactSourcePanel, "rows" | "comparison">): { rows: PlacedRow[]; x: LinearScale } | null {
+export function onOneScale({ rows, comparison }: Pick<ComparedPanel, "rows" | "comparison">): { rows: PlacedRow[]; x: LinearScale } | null {
   const shown = rows.find((row) => row.role === "shown");
   if (!comparison.ticks || !shown) return null;
   const placed = rows.filter((row): row is PlacedRow => row.role !== "not_used" && row.number !== null && row.basis === shown.basis);

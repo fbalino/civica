@@ -1,4 +1,4 @@
-import type { FactSourcePanel } from "@/lib/api/contract/fact-source-panel";
+import type { ComparedPanel } from "@/lib/factbook/reconcile/compared-panel";
 import { round2 } from "@/lib/charts/measure";
 import { publisherColor } from "@/lib/charts/palette";
 import { ChartArrival } from "../arrival";
@@ -47,7 +47,7 @@ function place(rows: readonly PlacedRow[], x: (value: number) => number): Placed
 }
 
 /** The scale inside a source card: every comparable record on it, and the shown one named. */
-export function SourceLanes({ panel }: { panel: Pick<FactSourcePanel, "rows" | "comparison"> }) {
+export function SourceLanes({ panel }: { panel: Pick<ComparedPanel, "rows" | "comparison"> }) {
   const scale = onOneScale(panel);
   if (!scale) return null;
   const marks = place(scale.rows, scale.x);
