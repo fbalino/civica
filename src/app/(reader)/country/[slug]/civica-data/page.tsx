@@ -436,6 +436,7 @@ export default async function CountryCivicaDataTab({
     ),
     organizations: (
       <FactbookOrganizations
+        slug={jurisdiction.slug}
         countryName={jurisdiction.name}
         data={organizations}
       />

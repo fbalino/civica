@@ -42,12 +42,12 @@ export function CompareEvidence({ countries, evidence, children }: {
           </>
         }
         intervalName="Publisher’s interval"
-        notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}</p>)}
+        notes={measures.filter(({ caution }) => caution).map(({ id, name, caution }) => <p key={id}>{name}: {caution}{id === "freedom_house:pr_cl_total" ? " Under History, its score runs the other way, from 0 to 100, and higher is freer." : null}</p>)}
         source="The publisher of each measure stands under its name."
-        measures={measures.map(({ id, name, publisher, year, scale, estimates, retrievedAt }) => ({
+        measures={measures.map(({ id, name, publisher, year, scale, estimates, retrievedAt, reversed }) => ({
           id,
           label: name,
-          publisher: `${publisher}, ${year}`,
+          publisher: `${publisher}, ${year}${reversed ? `. ${reversed}` : ""}`,
           provenance: <SourceDot source={id.split(":")[0]} retrievedAt={retrievedAt} />,
           scale,
           estimates,

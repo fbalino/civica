@@ -9,7 +9,11 @@ import { membershipFinding } from "@/lib/country/data-findings";
 import { inSentence } from "@/lib/text/place-in-sentence";
 import type { CountryOrganizationsData, OrgMembershipDetail } from "@/lib/db/queries-organizations";
 
+/** Where the Almanac prints the Factbook's own, longer list. `every-place.test.ts` holds the page to it. */
+export const FACTBOOK_MEMBERSHIPS = "government--international-organization-participation";
+
 interface FactbookOrganizationsProps {
+  slug: string;
   countryName: string;
   /** Null when the read failed, which is not the same as no memberships. */
   data: CountryOrganizationsData | null;
@@ -82,7 +86,7 @@ function standing({ orgType, role, status, disputed }: OrgMembershipDetail): str
 /** A currency area has no seat, whatever country the record files it under. */
 const WITHOUT_SEAT: ReadonlySet<string> = new Set(["eurozone"]);
 
-export function FactbookOrganizations({ countryName, data }: FactbookOrganizationsProps) {
+export function FactbookOrganizations({ slug, countryName, data }: FactbookOrganizationsProps) {
   const place = inSentence(countryName);
   if (data === null) {
     return (
@@ -124,7 +128,8 @@ export function FactbookOrganizations({ countryName, data }: FactbookOrganizatio
           ) : null}
           <p>
             {memberships.some((m) => m.sourceId === null) ? "UN membership is read from the United Nations list of member states. " : ""}
-            The lists are partial, so an organization that is not here may still have {place} as a member.
+            The lists are partial, so an organization that is not here may still have {place} as a member. The CIA World Factbook’s longer list is{" "}
+            <IntentLink href={`/country/${slug}#${FACTBOOK_MEMBERSHIPS}`}>in the Almanac</IntentLink>.
           </p>
         </>
       }

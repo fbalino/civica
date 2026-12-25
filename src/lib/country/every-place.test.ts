@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { Almanac } from "@/components/almanac/Almanac";
+import { FACTBOOK_MEMBERSHIPS } from "@/components/factbook/FactbookOrganizations";
 import { layoutGovernment } from "@/components/charts/power/government";
 import { buildAlmanac } from "@/lib/almanac/build";
 import { electionLines, nextElections } from "./elections";
@@ -179,4 +180,10 @@ test("the Almanac writes every date month first, as the rest of the page does", 
     const text = renderToStaticMarkup(createElement(Almanac, { place: slug, sections: { government }, facts: {}, retrievedAt: EDITION })).replace(/<[^>]+>/g, " ");
     return text.match(/\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/)?.[0];
   });
+});
+
+test("the link from the partial membership lists to the Factbook's own list leads to it", () => {
+  // The recorded sections leave this heading out, so it is written here as the Factbook writes it.
+  const page = renderToStaticMarkup(createElement(Almanac, { place: "sample", sections: { government: { "International organization participation": { text: "FAO, IMF, UN" } } }, facts: {}, retrievedAt: EDITION }));
+  assert.match(page, new RegExp(`id="${FACTBOOK_MEMBERSHIPS}"`));
 });
