@@ -1585,8 +1585,8 @@ legend.editorial-filter-label {
   vertical-align: middle;
 }
 /* These two controls draw smaller than a fingertip. An invisible area around
-   them takes the tap; it is taller than wide so it stays clear of the value
-   beside it. */
+   them takes the tap: 32px tall, and 24px wide so it stays clear of the value
+   and the source dot beside it. */
 .fact-value-trigger,
 .editorial-infotip {
   position: relative;
@@ -1596,7 +1596,7 @@ legend.editorial-filter-label {
   content: "";
   position: absolute;
   inset-block: calc(50% - var(--space-5));
-  inset-inline: calc(50% - var(--space-5));
+  inset-inline: calc(50% - var(--space-4));
 }
 .fact-value-trigger:hover,
 .fact-value-trigger[aria-expanded="true"] {
