@@ -6,7 +6,7 @@
  * retained output so a passing or failing run records the evaluated DOM,
  * rules, and incomplete checks without committing volatile artifacts.
  */
-import { test, expect, setTheme, THEMES, VIEWPORTS } from "./harness/fixtures";
+import { test, expect, setTheme, THEMES, VIEWPORTS, needsRecords } from "./harness/fixtures";
 import {
   auditAccessibility,
   formatA11yViolations,
@@ -61,11 +61,7 @@ test.describe("QA-012 — WCAG AA audit matrix", () => {
         page,
         errors,
       }, testInfo) => {
-        test.skip(
-          scenario.requiresFixtureDatabase === true &&
-            process.env.E2E_PERFORMANCE_FIXTURE_DB !== "1",
-          "This representative route needs the controlled read-only fixture database.",
-        );
+        needsRecords(scenario.requiresFixtureDatabase);
         await page.setViewportSize({ width: DESKTOP.width, height: DESKTOP.height });
         await page.goto(scenario.path, { waitUntil: "domcontentloaded" });
         await setTheme(page, theme);

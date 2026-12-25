@@ -3,7 +3,7 @@
  * link always opens what it leads to, nothing needs a script to be read, and
  * the contents stay within reach.
  */
-import { expect, test } from "./harness/fixtures";
+import { expect, test, needsRecords } from "./harness/fixtures";
 
 const RECONCILIATION = "/country/methodology/reconciliation";
 
@@ -85,6 +85,7 @@ test("a contents list longer than its rail keeps the current part in sight and f
 });
 
 test("on paper every comparison is open, with its reason and its steps", async ({ page }) => {
+  needsRecords();
   await page.goto(RECONCILIATION, { waitUntil: "networkidle" });
   const why = page.getByRole("heading", { name: /^Why .+ figure is shown$/, includeHidden: true });
   const steps = page.getByText("Which records count", { exact: true });
@@ -97,6 +98,7 @@ test("on paper every comparison is open, with its reason and its steps", async (
 });
 
 test("a dispute says which figure Civica shows, how it stands, and prints no code", async ({ page }) => {
+  needsRecords();
   await page.goto(`${RECONCILIATION}/disputes`, { waitUntil: "networkidle" });
   const rows = page.locator(".dispute");
   await expect(rows.first()).toContainText("Civica shows");
@@ -111,6 +113,7 @@ test("a dispute says which figure Civica shows, how it stands, and prints no cod
 });
 
 test("every backtest case is titled by a peak its own table prints, on a day that is judged", async ({ page }) => {
+  needsRecords();
   await page.goto("/civica-index/methodology/pulse/backtest", { waitUntil: "networkidle" });
   const cases = await page.evaluate(() =>
     [...document.querySelectorAll("details.disclosure")].flatMap((part) => {
@@ -138,5 +141,5 @@ test("every backtest case is titled by a peak its own table prints, on a day tha
       expect(number(peakDay), title).toBe(number(day));
     }
   }
-  if (cases.length > 0) expect(compared).toBeGreaterThan(0);
+  expect(compared).toBeGreaterThan(0);
 });

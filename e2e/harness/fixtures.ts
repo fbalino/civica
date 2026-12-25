@@ -98,6 +98,20 @@ export const test = base.extend<{ errors: CapturedErrors }>({
 
 export { expect };
 
+/** Set to 1 when the server under test has records: the fixture database, or real data on a local server. */
+const hasRecords = process.env.E2E_PERFORMANCE_FIXTURE_DB === "1";
+
+/**
+ * Skips a test about records on a server that has none, such as the one the
+ * pull-request workflow builds. Call it in the test itself:
+ * `npm run validate:ci-workflow -- --list` reads these calls to say what waits.
+ */
+export function needsRecords(...cases: [when?: boolean]): void {
+  // A scenario that does not say it needs records passes undefined, and runs.
+  const when = cases.length === 0 || cases[0] === true;
+  test.skip(when && !hasRecords, "Needs records; see E2E_PERFORMANCE_FIXTURE_DB in e2e/harness/fixtures.ts.");
+}
+
 /**
  * A server-rendered control has its HTML before React attaches the event
  * listener that gives it its interactive contract. Wait for that attachment

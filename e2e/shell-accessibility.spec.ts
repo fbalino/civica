@@ -3,7 +3,7 @@
  * hydration, the skip link, header menus, country search, and source dots.
  */
 import type { Page } from "@playwright/test";
-import { expect, test, VIEWPORTS, waitForReactHydration } from "./harness/fixtures";
+import { expect, test, VIEWPORTS, waitForReactHydration, needsRecords } from "./harness/fixtures";
 import { moreMenu, phoneMenu } from "./harness/navigation";
 
 const DESKTOP = VIEWPORTS.find((viewport) => viewport.name === "desktop")!;
@@ -329,6 +329,7 @@ test("source dots in one section share a tab stop and answer to arrow keys", asy
 });
 
 test("source dots are one Tab away from the row or card the reader is on", async ({ page }) => {
+  needsRecords();
   const nextStopIsIn = (container: string) =>
     page.evaluate((selector) => {
       const focused = document.activeElement!;
@@ -362,7 +363,7 @@ test("source dots are one Tab away from the row or card the reader is on", async
     expect(await nextStopIsIn("tbody tr:not([data-later]):has(.source-dot)")).toBe(true);
     await expect(page.locator('table .source-dot[tabindex="0"]')).toHaveCount(1);
   }
-  test.skip(!hasCards && !hasRows, "needs election or ranking records");
+  expect(hasCards || hasRows, "neither page lists a record").toBe(true);
 });
 
 test("without JavaScript every source dot stays a tab stop", async ({ browser }) => {
@@ -429,10 +430,11 @@ test("anchors land below the strip docked at the top, at any width", async ({ pa
 });
 
 test("party names stay readable in a column of any width", async ({ page }) => {
+  needsRecords();
   // Compare puts the parties of two or three chambers side by side.
   await openHydrated(page, "/compare?c=uruguay&c=france");
   const browser = page.locator(".seat-chart").first();
-  test.skip((await browser.count()) === 0, "needs party records");
+  await expect(browser).toBeVisible();
   for (const width of [168, 224, 373, 568, 1100]) {
     const result = await browser.evaluate((element, columnWidth) => {
       (element as HTMLElement).style.width = `${columnWidth}px`;

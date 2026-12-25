@@ -8,7 +8,7 @@
  * Read-only throughout: no form submissions, no mutations, no paid model
  * calls.
  */
-import { test, expect } from "./harness/fixtures";
+import { test, expect, needsRecords } from "./harness/fixtures";
 
 test.describe("elections (QA-010)", () => {
   test("elections index and electoral-systems explainer render", async ({
@@ -37,6 +37,7 @@ test.describe("organizations (QA-010)", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     const res = await page.goto("/organizations");
     expect(res?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: "International organizations" })).toBeVisible();

@@ -5,7 +5,7 @@ import {
   READER_PERFORMANCE_FIXTURES,
   readerPerformanceBudgetErrors,
 } from "../src/lib/qa/reader-performance-budget";
-import { expect, test } from "./harness/fixtures";
+import { expect, test, needsRecords } from "./harness/fixtures";
 import { moreMenu } from "./harness/navigation";
 import {
   collectReaderPerformanceMetrics,
@@ -19,11 +19,7 @@ test.describe("QA-014 — reader performance budgets", () => {
     test(`${fixture.id} stays within its payload and interaction budget`, async ({
       page,
     }, testInfo) => {
-      test.skip(
-        fixture.requiresFixtureDatabase &&
-          process.env.E2E_PERFORMANCE_FIXTURE_DB !== "1",
-        "This representative route needs the controlled read-only fixture database.",
-      );
+      needsRecords(fixture.requiresFixtureDatabase);
       const responses: Response[] = [];
       page.on("response", (response) => responses.push(response));
       await page.setViewportSize({ width: 1280, height: 900 });

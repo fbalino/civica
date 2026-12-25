@@ -1,17 +1,13 @@
 /** QA-016 — supported browsers and documented reader degradation paths. */
-import { expect, test, waitForReactHydration } from "./harness/fixtures";
+import { expect, test, waitForReactHydration, needsRecords } from "./harness/fixtures";
 import { moreMenu } from "./harness/navigation";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
-function requireControlledFixtureDatabase(projectName: string): void {
+function onceInChromium(projectName: string): void {
   test.skip(
     projectName !== "chromium",
     "Controlled failure fixtures run once in Chromium; all support profiles run critical reader journeys.",
-  );
-  test.skip(
-    process.env.E2E_PERFORMANCE_FIXTURE_DB !== "1",
-    "This controlled reader fixture needs the read-only database environment.",
   );
 }
 
@@ -62,7 +58,8 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
   test("Atlas retains local geometry and a table alternative when every other host fails", async ({
     page,
   }, testInfo) => {
-    requireControlledFixtureDatabase(testInfo.project.name);
+    onceInChromium(testInfo.project.name);
+    needsRecords();
     // The map's shapes ship with the site, so nothing it needs is elsewhere.
     await page.route(
       (url) => url.hostname !== "localhost" && url.hostname !== "127.0.0.1" && url.origin !== process.env.E2E_BASE_URL,
@@ -78,7 +75,8 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
   test("country map failure exposes a visible status instead of a blank canvas", async ({
     page,
   }, testInfo) => {
-    requireControlledFixtureDatabase(testInfo.project.name);
+    onceInChromium(testInfo.project.name);
+    needsRecords();
     await page.addInitScript(() => {
       Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
         configurable: true,
@@ -95,7 +93,8 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
   test("failed leader portraits retain the named monogram fallback", async ({
     page,
   }, testInfo) => {
-    requireControlledFixtureDatabase(testInfo.project.name);
+    onceInChromium(testInfo.project.name);
+    needsRecords();
     let blocked = 0;
     await page.route("**://commons.wikimedia.org/**", async (route) => {
       blocked += 1;
@@ -114,7 +113,8 @@ test.describe("QA-016 — supported browsers and graceful degradation", () => {
   test("Ask Civica provider failure keeps the reader in a safe local state", async ({
     page,
   }, testInfo) => {
-    requireControlledFixtureDatabase(testInfo.project.name);
+    onceInChromium(testInfo.project.name);
+    needsRecords();
     await page.route("**/api/chat", async (route) => {
       await route.fulfill({
         status: 503,

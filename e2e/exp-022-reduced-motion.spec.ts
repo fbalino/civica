@@ -1,5 +1,6 @@
 /** EXP-022 — reduced-motion behavior across editorial, map, menu, and dialogs. */
 import {
+  needsRecords,
   test,
   expect,
   waitForReactHydration,
@@ -42,6 +43,7 @@ test.describe("EXP-022 — reduced motion", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     await preferReducedMotion(page);
     await page.goto("/atlas", { waitUntil: "networkidle" });
 
@@ -62,6 +64,7 @@ test.describe("EXP-022 — reduced motion", () => {
     page,
     errors,
   }) => {
+    needsRecords();
     await preferReducedMotion(page);
     await page.goto("/country/switzerland", { waitUntil: "networkidle" });
 

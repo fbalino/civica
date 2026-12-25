@@ -169,7 +169,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The supported-browser suite, the only one that needs Firefox and WebKit.
+  # The supported-browser suite, the only one that needs Firefox and WebKit, and
+  # the pages a reader sees that say the same with or without a database.
   browser-support:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -186,6 +187,11 @@ jobs:
         env:
           E2E_WEBSERVER_CMD: npm run start
         run: npm run test:e2e:browser-support
+      # Here because this job is the shorter of the two that build the site.
+      - name: Reader pages that need no records
+        env:
+          E2E_WEBSERVER_CMD: npm run start
+        run: npm run test:e2e:readers
       - *upload-browser-report
 
   # Without always(), a failed job would leave this one skipped, and GitHub

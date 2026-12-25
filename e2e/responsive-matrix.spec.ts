@@ -10,6 +10,7 @@
  * Use `--workers=2` against a dev server to avoid overwhelming compilation.
  */
 import {
+  needsRecords,
   test,
   expect,
   measureHorizontalOverflow,
@@ -22,6 +23,7 @@ for (const route of CANONICAL_ROUTES) {
     page,
     errors,
   }, testInfo) => {
+    needsRecords(route.records);
     const failures: string[] = [];
 
     for (const vp of VIEWPORTS) {
@@ -37,11 +39,14 @@ for (const route of CANONICAL_ROUTES) {
           `${route.name} @ ${vp.name} responded ${res?.status()}`,
         ).toBeLessThan(400);
       }
-      // Let layout settle (fonts, images, sticky). NOT networkidle — a live
-      // MapLibre map / image-heavy index never reaches idle and would hang the
-      // test; a bounded `load` + short settle is enough for layout width.
+      // NOT networkidle: a live map or a page of images never reaches it. The
+      // width is final once the fonts are in and the scripts have had a frame.
       await page.waitForLoadState("load", { timeout: 8_000 }).catch(() => {});
-      await page.waitForTimeout(350);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestIdleCallback(resolve, { timeout: 350 }));
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const m = await measureHorizontalOverflow(page);
       if (m.overflow > 1) {
         failures.push(
