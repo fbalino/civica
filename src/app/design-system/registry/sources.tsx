@@ -51,6 +51,14 @@ export const sources: RegistryGroup = {
           ),
         },
         {
+          state: "Fetched when it opens. These records do not exist, so the card says so and offers another try",
+          show: (
+            <p>
+              Its economy is worth <SourceCard source={forecast.source} label="GDP on request" value="$108.5 billion" />.
+            </p>
+          ),
+        },
+        {
           state: "In a table: one tab stop, then the arrow keys",
           wide: true,
           show: (

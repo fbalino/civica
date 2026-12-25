@@ -118,6 +118,10 @@
     color: var(--ink-3);
   }
 
+  .source-card__date {
+    white-space: nowrap;
+  }
+
   .source-card__quiet a {
     color: var(--ink-1);
   }
@@ -317,6 +321,8 @@
 
   /* ── Numbers and letters in the text ─────────────────────────────── */
   .source-mark {
+    /* Raised once, by its alignment: the reset would lift it off its line. */
+    top: 0;
     margin-inline-start: var(--s-half);
     font-size: var(--text-12);
     font-weight: var(--weight-label);

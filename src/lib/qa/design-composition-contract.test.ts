@@ -51,8 +51,8 @@ test("pages open with PageHeader, and art appears only on a plate", () => {
     .map((file) => [file, source(`src/${file}`)] as const);
   assert.ok(files.filter(([, text]) => /<PageHeader\b/.test(text)).length >= 12);
 
-  // Every use of the drawn art goes through the component that discloses it.
-  const disclosed = new Set(["components/Plate.tsx", "components/ThemedDecorativeImage.tsx", "components/home/CountryCard.tsx", "components/home/HomeGrid.tsx"]);
+  // Every use of the drawn art goes through the one component that discloses it. No page is excused.
+  const disclosed = new Set(["components/Plate.tsx", "components/ThemedDecorativeImage.tsx"]);
   const elsewhere = files.filter(([file, text]) => /<ThemedDecorativeImage\b/.test(text) && !disclosed.has(file)).map(([file]) => file);
   assert.deepEqual(elsewhere, []);
   assert.match(source("src/components/factbook/FactbookHeaderStrip.tsx"), /<Plate\b/);

@@ -11,6 +11,7 @@ import { SegmentedControl } from "@/components/editorial/SegmentedControl";
 import { comparePublicLabels } from "@/lib/i18n/presentation";
 import { placeReadout } from "@/lib/charts/nearest";
 import { useArrival } from "../arrival";
+import { useInteractive } from "../interactive";
 import { moveBubble, ReadoutBubble } from "../ReadoutBubble";
 import type { MapClass, MapLayer } from "./layers";
 import { ControlStrip } from "./ControlStrip";
@@ -74,6 +75,7 @@ export function StateTiles({ states, layers, defaultView = "map", children }: St
   const listRef = useRef<HTMLUListElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
   useArrival(listRef);
+  const interactive = useInteractive();
   const [view, setView] = useState(defaultView);
   const [layerId, setLayerId] = useState(layers[0].id);
   const [region, setRegion] = useState<TileRegion>("world");
@@ -158,9 +160,13 @@ export function StateTiles({ states, layers, defaultView = "map", children }: St
     setPicked(picked === key ? null : key);
   };
   const shown = reading ? byIso.get(reading.iso3) : undefined;
-  const stopAt = stop ?? sorted[0]?.iso3;
-  // On a phone a list shows one class or one letter at a time.
+  // On a phone a list shows one class or one letter at a time, and the map one region.
   const oneClass = picked ?? classes[0]?.key;
+  const isOff = ({ iso3, name }: TileState) =>
+    view === "class" ? classOf(layer, iso3).key !== oneClass : view === "a-z" ? filedUnder(name) !== letter : region !== "world" && regionOf(iso3) !== region;
+  // The one tab stop is always a tile that is on show, at any width.
+  const last = stop ? byIso.get(stop) : undefined;
+  const stopAt = (last && !isOff(last) ? last : sorted.find((state) => !isOff(state)))?.iso3;
 
   return (
     <div
@@ -245,7 +251,7 @@ export function StateTiles({ states, layers, defaultView = "map", children }: St
                 key={iso3}
                 data-class={found.key}
                 data-dim={picked !== null && picked !== found.key ? "" : undefined}
-                data-off={(view === "class" ? found.key !== oneClass : view === "a-z" ? filedUnder(name) !== letter : region !== "world" && home !== region) ? "" : undefined}
+                data-off={isOff(entry) ? "" : undefined}
                 style={{
                   "--tile-column": place.column,
                   "--tile-row": place.row,
@@ -259,7 +265,7 @@ export function StateTiles({ states, layers, defaultView = "map", children }: St
                   className="state-tile"
                   data-state={iso3}
                   data-reading={reading?.iso3 === iso3 ? "" : undefined}
-                  tabIndex={iso3 === stopAt ? 0 : -1}
+                  tabIndex={!interactive || iso3 === stopAt ? undefined : -1}
                   onFocus={(event) => {
                     setStop(iso3);
                     if (event.currentTarget.matches(":focus-visible")) setReading({ iso3 });

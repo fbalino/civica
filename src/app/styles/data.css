@@ -410,18 +410,20 @@
     font-size: var(--text-16);
   }
 
+  /* The name floats in the margin of its value, so the row is as tall as the
+     longer of the two. A grid would break the value's words into items. */
   [data-narrow="stack"] .table-scroll tbody td {
-    position: relative;
-    min-height: 1.75rem;
-    padding-block: var(--s-half);
-    padding-inline-start: calc(var(--s-24) + var(--s-8));
+    --name: calc(var(--s-24) + var(--s-8));
+    display: flow-root;
+    padding-block: var(--s-1);
+    padding-inline-start: var(--name);
   }
 
   [data-narrow="stack"] td::before {
     content: attr(data-label);
-    position: absolute;
-    inset-inline-start: 0;
-    width: calc(var(--s-24) + var(--s-6));
+    float: inline-start;
+    width: calc(var(--name) - var(--s-2));
+    margin-inline-start: calc(-1 * var(--name));
     color: var(--ink-3);
   }
 }

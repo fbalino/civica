@@ -33,7 +33,8 @@ export function SourceCardBody({ label, value, when, state, outdated = false, on
   const panel = state.status === "ready" ? state.panel : null;
   const shown = panel?.rows.find((row) => row.role === "shown");
   // The record prints the figure in full where the page may have shortened it.
-  const figure = shown && !outdated ? shown.display : value;
+  // Words keep the page's own capitals, so the headline does not change under the reader.
+  const figure = shown && !outdated && shown.display.toLowerCase() !== value.toLowerCase() ? shown.display : value;
   const said = shown && !outdated ? (shown.year === null ? null : shown.when) : when;
   const date = said === null || figure.length > FIGURE ? said : said.startsWith("forecast") ? said : `in ${said}`;
   return (
@@ -42,7 +43,7 @@ export function SourceCardBody({ label, value, when, state, outdated = false, on
       <p className="source-card__figure" data-long={figure.length > FIGURE ? "" : undefined}>
         <b>{panel && !shown ? "No value" : figure}</b>
         {shown && panel?.comparison.unit ? <span> {panel.comparison.unit}</span> : null}
-        {date && !(panel && !shown) ? <span className="source-card__quiet"> {date}</span> : null}
+        {date && !(panel && !shown) ? <> <span className="source-card__quiet source-card__date">{date}</span></> : null}
       </p>
       {state.status === "loading" ? (
         <>
@@ -140,7 +141,17 @@ function Publisher({ row, children }: { row: FactSourcePanelRow; children: React
 function EveryStep({ panel }: { panel: FactSourcePanel }) {
   const [open, setOpen] = useState(false);
   return (
-    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details
+      onToggle={({ currentTarget: details }) => {
+        setOpen(details.open);
+        // The steps are longer than the card: bring the first one to its top.
+        const scroller = details.open ? details.closest("[data-scroller]") : null;
+        scroller?.scrollBy({
+          top: details.getBoundingClientRect().top - scroller.getBoundingClientRect().top - parseFloat(getComputedStyle(scroller).paddingTop),
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
+      }}
+    >
       <summary>Every step</summary>
       <SourceSteps steps={panel.comparison.steps} />
       <h2>Editions and terms</h2>

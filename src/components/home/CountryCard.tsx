@@ -1,5 +1,5 @@
 import { CountryFlag } from "@/components/CountryFlag";
-import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
+import { Plate } from "@/components/Plate";
 import { countryHeroArtUrls } from "@/lib/data/country-hero-art";
 import { Button } from "@/components/editorial/Button";
 import { Tag } from "@/components/editorial/Tag";
@@ -93,12 +93,8 @@ export function CountryCard({
       </div>
 
       {lightSrc ? (
-        <div className="country-card-img-wrap">
-          <ThemedDecorativeImage
-            className="country-card-img"
-            src={lightSrc}
-            darkSrc={darkSrc}
-          />
+        <div className="country-card-plate">
+          <Plate src={lightSrc} darkSrc={darkSrc} />
         </div>
       ) : null}
 

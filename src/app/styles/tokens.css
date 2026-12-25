@@ -36,11 +36,15 @@
   /* A country's name, the largest thing on the site. */
   --text-poster: 15.5rem;
   --poster-block: 22rem; /* The height a country's name may fill */
+  --poster-edge: 0.045em; /* What its first letter stands in from the margin */
+  --poster-rise: 0.14em; /* Room for accents above it */
+  --poster-fall: 0.2em; /* And for tails below */
 
   --weight-text: 400;
   --weight-label: 500;
   --weight-head: 600;
 
+  --lead-poster: 0.86;
   --lead-head: 1.15;
   --lead-snug: 1.3;
   --lead-small: 1.45;

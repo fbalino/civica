@@ -55,7 +55,7 @@ const REQUIRED_CHECKS: readonly { script: string; runs: string; command?: string
   },
   {
     script: "test:e2e:design-system",
-    runs: "playwright test e2e/design-system.spec.ts e2e/components.spec.ts e2e/page-patterns.spec.ts e2e/chart-kit.spec.ts",
+    runs: "playwright test e2e/design-system.spec.ts e2e/components.spec.ts e2e/page-patterns.spec.ts e2e/chart-kit.spec.ts e2e/source-card.spec.ts",
   },
   {
     script: "test:e2e:performance",

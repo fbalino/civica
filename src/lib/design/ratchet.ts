@@ -39,6 +39,19 @@ export interface BaselineComparison<Rule extends string = string> {
   lowered: Baseline<Rule>;
 }
 
+/**
+ * Rules whose record allows more in total than it did on the main branch.
+ * Per rule, not per file, so that moving a file raises nothing. This is what
+ * catches a count edited by hand, or a rule deleted to be recorded afresh.
+ */
+export function raisedSince(before: Baseline, now: Baseline): { rule: string; from: number; to: number }[] {
+  const total = (files: Record<string, number> = {}) => Object.values(files).reduce((sum, count) => sum + count, 0);
+  return Object.keys(before).flatMap((rule) => {
+    const [from, to] = [total(before[rule]), now[rule] ? total(now[rule]) : Infinity];
+    return to > from ? [{ rule, from, to }] : [];
+  });
+}
+
 /** Once a rule is listed its counts only go down, and `{}` stays at zero. */
 export function compareWithBaseline<Rule extends string>(
   rules: readonly Rule[],

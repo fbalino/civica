@@ -11,22 +11,10 @@ import {
 import { CountrySearchCombobox } from "@/components/CountrySearchCombobox";
 import { PageHeader } from "@/components/PageHeader";
 import { CountryCard, type CountryCardStat } from "@/components/home/CountryCard";
-import { ThemedDecorativeImage } from "@/components/ThemedDecorativeImage";
+import { Plate } from "@/components/Plate";
 import { rethrowDatabaseFailure } from "@/lib/platform/cached-render";
 import { Button } from "@/components/editorial/Button";
 import { Notice } from "@/components/editorial/Notice";
-
-function SpotEngraving({
-  src,
-  darkSrc,
-}: {
-  src: string;
-  darkSrc: string;
-}) {
-  return (
-    <ThemedDecorativeImage src={src} darkSrc={darkSrc} />
-  );
-}
 
 type FeaturedCountryRow = Awaited<
   ReturnType<typeof getJurisdictionsBySlugs>
@@ -143,16 +131,7 @@ export async function HomeGrid() {
               iso3="jpn"
               href={`/country/${japan.slug}`}
             />
-          ) : (
-            <div className="home-feature-visual">
-              <div className="home-engraving">
-                <SpotEngraving
-                  src="/engravings/spot-column.webp"
-                  darkSrc="/engravings/spot-column-dark.webp"
-                />
-              </div>
-            </div>
-          )}
+          ) : null}
         </div>
       </section>
 
@@ -180,16 +159,7 @@ export async function HomeGrid() {
               iso3="est"
               href={`/country/${estonia.slug}`}
             />
-          ) : (
-            <div className="home-feature-visual">
-              <div className="home-engraving">
-                <SpotEngraving
-                  src="/engravings/spot-globe.webp"
-                  darkSrc="/engravings/spot-globe-dark.webp"
-                />
-              </div>
-            </div>
-          )}
+          ) : null}
         </div>
       </section>
 
@@ -209,14 +179,10 @@ export async function HomeGrid() {
         </div>
         <div className="home-feature-visual-slot">
           {/* PROVENANCE_COVERAGE: home.evidence-teaser */}
-          <div className="home-feature-visual">
-            <div className="home-engraving home-engraving--landscape">
-              <SpotEngraving
-                src="/hero-art/pages/home-governance-evidence.webp"
-                darkSrc="/hero-art/pages/home-governance-evidence-dark.webp"
-              />
-            </div>
-          </div>
+          <Plate
+            src="/hero-art/pages/home-governance-evidence.webp"
+            darkSrc="/hero-art/pages/home-governance-evidence-dark.webp"
+          />
         </div>
       </section>
     </div>

@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-import { compareWithBaseline, countFindings, type Baseline, type Finding, type GateFile } from "../src/lib/design/ratchet";
+import { compareWithBaseline, countFindings, raisedSince, type Baseline, type Finding, type GateFile } from "../src/lib/design/ratchet";
 
 /** Every source file under src that git tracks or would add. */
 export function readSource(): GateFile[] {
@@ -16,6 +16,16 @@ export function readSource(): GateFile[] {
     .split("\n")
     .filter((path) => /\.(?:css|tsx?)$/.test(path) && existsSync(path));
   return [...new Set(paths)].map((path) => ({ path, text: readFileSync(path, "utf8") }));
+}
+
+/** The record as the main branch has it. Null where git cannot say: a checkout of one commit, or a file main does not have yet. */
+function recordOnMain(path: string): Baseline | null {
+  try {
+    const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return JSON.parse(execFileSync("git", ["show", `${base}:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as Baseline;
+  } catch {
+    return null;
+  }
 }
 
 export function runDesignGate<Rule extends string>({ name, rules, findings, baselinePath, advice }: {
@@ -42,6 +52,14 @@ export function runDesignGate<Rule extends string>({ name, rules, findings, base
     writeFileSync(baselinePath, `${JSON.stringify(lowered, null, 2)}\n`);
     const recorded = ids.filter((rule) => !baseline[rule]);
     console.log(`Baseline lowered by ${improvements}${recorded.length > 0 ? `; first recorded: ${recorded.join(", ")}` : ""}.`);
+  }
+
+  const known = new Set<string>(ids);
+  const raised = raisedSince(recordOnMain(baselinePath) ?? {}, update ? lowered : baseline).filter(({ rule }) => known.has(rule));
+  if (raised.length > 0) {
+    console.error(`✗ ${name}: ${baselinePath} allows more than it does on main. It only goes down.\n`);
+    for (const { rule, from, to } of raised) console.error(`  ${rule}: ${to === Infinity ? "deleted" : `${from} to ${to}`}`);
+    process.exit(1);
   }
 
   const blocking = update ? regressions.filter(({ rule }) => baseline[rule]) : regressions;

@@ -18,8 +18,8 @@
  *      rather than duplicating the full policy.
  *   3. `<Plate>`, the one component that shows art: its caption always calls
  *      the picture editorial and links "AI-assisted, non-documentary" to
- *      /licensing#imagery. The country masthead and the page heading must show
- *      their art through it.
+ *      /licensing#imagery. The country masthead, the page heading, and the home
+ *      page must show their art through it.
  *
  * This validator is intentionally decoupled from the UI slice that
  * implements the disclosure: it reads the real source files and reports
@@ -45,7 +45,12 @@ const ROOT = process.cwd();
 const LICENSING_PAGE = "src/app/licensing/page.tsx";
 const ABOUT_CONTENT = "content/about.md";
 const PLATE_COMPONENT = "src/components/Plate.tsx";
-const PLATE_USERS = ["src/components/factbook/FactbookHeaderStrip.tsx", "src/components/PageHeader.tsx"];
+const PLATE_USERS = [
+  "src/components/factbook/FactbookHeaderStrip.tsx",
+  "src/components/PageHeader.tsx",
+  "src/components/home/CountryCard.tsx",
+  "src/components/home/HomeGrid.tsx",
+];
 const ILLUSTRATION_MANIFEST = "src/lib/illustrations/illustration-manifest.generated.json";
 const ABOUT_POINTER_NEEDLE = "/licensing#imagery";
 

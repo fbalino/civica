@@ -361,7 +361,8 @@
   max-width: 100%;
 }
 
-/* The lines overlap by one, so a set that wraps still has whole boxes. */
+/* The lines overlap by one, and a line of boxes fills the width, so a set that
+   wraps is still one block with straight sides. */
 .segmented__set {
   display: flex;
   flex-wrap: wrap;
@@ -372,11 +373,15 @@
 .segmented__item {
   position: relative;
   display: inline-flex;
+  flex: 1 0 auto;
   align-items: center;
+  justify-content: center;
   min-height: var(--s-10);
   margin: -1px 0 0 -1px;
   padding: var(--s-1) var(--s-4);
   border: var(--hair) solid var(--rule-mid);
+  /* Its own ground: it also lies over maps. */
+  background: var(--surface-page);
   color: var(--ink-1);
   font-size: var(--text-14);
   line-height: var(--lead-snug);

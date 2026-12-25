@@ -11,9 +11,7 @@
     "src/components/ci/CIPulseScoreDisplay.tsx": 1
   },
   "raw-font-weight": {},
-  "raw-leading": {
-    "src/components/country/country-masthead.css": 1
-  },
+  "raw-leading": {},
   "raw-tracking": {
     "src/components/ci/CIPulseScoreDisplay.tsx": 1
   },
@@ -21,7 +19,6 @@
     "src/app/blog/[slug]/page.tsx": 3,
     "src/app/global-error.tsx": 4,
     "src/app/styles/routes/civica-data.css": 1,
-    "src/components/country/country-masthead.css": 2,
     "src/app/styles/routes/record-article.css": 2,
     "src/app/styles/routes/record.css": 1,
     "src/components/GovernmentTaxonomyBlock.tsx": 10,
@@ -67,7 +64,7 @@
     "src/app/styles/routes/disputes.css": 1,
     "src/app/styles/routes/elections.css": 12,
     "src/app/styles/routes/glossary.css": 1,
-    "src/app/styles/routes/home.css": 3,
+    "src/app/styles/routes/home.css": 1,
     "src/app/styles/routes/index-methodology.css": 1,
     "src/app/styles/routes/not-found.css": 2,
     "src/app/styles/routes/organizations.css": 14,

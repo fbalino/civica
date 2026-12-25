@@ -4,13 +4,17 @@ import { auditAccessibility, formatA11yViolations } from "./harness/accessibilit
 import { partPath } from "./harness/design-system";
 import { expect, test } from "./harness/fixtures";
 import { whenFigureAnswers } from "./harness/source-card";
+import { SAMPLES } from "../src/app/design-system/registry/sample-sources";
 
 /**
- * A figure and its source card, on the invented country of /design-system and
- * once on a real country page. What the card says is covered by unit tests;
+ * A figure and its source card, on the invented country of /design-system, so
+ * that no database is needed. What the card says is covered by unit tests;
  * this is how it opens, closes, and holds the focus.
  */
 const NAME = "Population: 4,184,688, sources differ";
+/** The one example that fetches its records, as every figure on a real page does. */
+const PANEL_REQUESTS = /\/api\/facts\/.*\/panel$/;
+const onRequest = (page: Page) => page.getByRole("link", { name: "GDP on request: $108.5 billion" });
 const figure = (page: Page) => page.getByRole("link", { name: NAME });
 const card = (page: Page) => page.getByRole("dialog", { name: "Population" });
 
@@ -88,7 +92,8 @@ test("every step opens inside the card, which stays in the window", async ({ pag
   await card(page).getByText("Every step", { exact: true }).click();
   await expect(card(page).getByText("Which rule decided")).toBeVisible();
   expect(await problemsIn(page, "source-card")).toEqual([]);
-  // The words the reader pressed stay where they were, or the card would seem to jump.
+  // The words the reader pressed lead the card, with the first steps under them.
+  await expect(card(page).locator(".source-steps > li").nth(1)).toBeInViewport({ ratio: 1 });
   await expect(card(page).getByText("Every step", { exact: true })).toBeInViewport();
   const box = (await card(page).boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(0);
@@ -97,18 +102,16 @@ test("every step opens inside the card, which stays in the window", async ({ pag
 
 test("sweeping over a figure asks the server for nothing", async ({ page }) => {
   const asked: string[] = [];
-  await page.route(/\/api\/facts\/.*\/panel$/, async (route) => {
+  await page.route(PANEL_REQUESTS, async (route) => {
     asked.push(route.request().url());
-    await route.continue();
+    await route.fulfill({ status: 503, body: "{}" });
   });
-  await page.goto("/country/uruguay");
-  await whenFigureAnswers(page.getByRole("link", { name: /^Population: / }).first());
-  // A figure whose sources are not held yet.
-  const box = (await page.getByRole("link", { name: /^GDP/ }).first().boundingBox())!;
+  await open(page);
+  const box = (await onRequest(page).boundingBox())!;
   await page.mouse.move(box.x + 4, box.y - 60);
   await page.mouse.move(box.x + 4, box.y + 80, { steps: 12 });
   await page.waitForTimeout(700);
-  expect(asked.filter((url) => url.includes("gdp"))).toEqual([]);
+  expect(asked).toEqual([]);
 });
 
 test("a phone gets a sheet with the same words and targets a finger can hit", async ({ browser, baseURL }) => {
@@ -132,23 +135,22 @@ test("a phone gets a sheet with the same words and targets a finger can hit", as
 test("a failed request keeps the figure and can be tried again", async ({ page }) => {
   let failing = true;
   let answered = 0;
-  await page.route(/\/api\/facts\/.*\/panel$/, async (route) => {
+  await page.route(PANEL_REQUESTS, async (route) => {
     if (failing) return route.fulfill({ status: 503, body: "{}" });
     answered += 1;
-    return route.continue();
+    return route.fulfill({ json: SAMPLES.forecast.panel });
   });
-  await page.goto("/country/uruguay");
-  const population = page.getByRole("link", { name: /^Population: / }).first();
-  await whenFigureAnswers(population);
-  await population.click();
-  const dialog = page.getByRole("dialog", { name: "Population" });
+  await open(page);
+  const gdp = onRequest(page);
+  await gdp.click();
+  const dialog = page.getByRole("dialog", { name: "GDP on request" });
   await expect(dialog.getByRole("alert")).toContainText("could not be loaded");
   failing = false;
   await dialog.getByRole("button", { name: "Try again" }).click();
-  await expect(dialog.getByText("World Bank").first()).toBeVisible();
+  await expect(dialog.getByText("CIA World Factbook").first()).toBeVisible();
   // The answer is kept: opening the card again needs no request.
   await page.keyboard.press("Escape");
-  await population.click();
-  await expect(dialog.getByText("World Bank").first()).toBeVisible();
+  await gdp.click();
+  await expect(dialog.getByText("CIA World Factbook").first()).toBeVisible();
   expect(answered).toBe(1);
 });

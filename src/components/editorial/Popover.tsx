@@ -165,7 +165,7 @@ export function Popover({
   /** The card sits at the end of the page; Tab passes through it as if it came after the trigger. */
   const onCardKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab") return;
-    const stops = [...event.currentTarget.querySelectorAll<HTMLElement>(TABBABLE)].filter((stop) => stop.checkVisibility());
+    const stops = [...event.currentTarget.querySelectorAll<HTMLElement>(TABBABLE)].filter((stop) => stop.getClientRects().length > 0);
     const active = document.activeElement;
     if (event.shiftKey && (active === event.currentTarget || active === stops[0])) {
       event.preventDefault();
@@ -183,6 +183,8 @@ export function Popover({
         {...(href === undefined ? { type: "button" as const } : { href })}
         className={triggerClassName}
         aria-label={triggerLabel}
+        // In a table, SourceDotNavigation may set its tab stop before this has hydrated.
+        suppressHydrationWarning
         aria-haspopup="dialog"
         aria-expanded={mode !== "closed"}
         aria-controls={floating ? cardId : undefined}

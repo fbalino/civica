@@ -281,6 +281,18 @@
     .state-tiles__regions,
     .state-tiles__letters {
       display: block;
+      width: 100%;
+    }
+
+    /* All six regions fit the width of a phone. */
+    .state-tiles__regions .segmented,
+    .state-tiles__regions .segmented__set {
+      display: flex;
+      flex: 1;
+    }
+
+    .state-tiles__regions .segmented__item {
+      padding-inline: var(--s-1);
     }
 
     .state-tile__code,

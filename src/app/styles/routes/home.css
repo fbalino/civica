@@ -37,32 +37,6 @@
     min-width: 0;
   }
 
-  /* Feature visual card */
-  .home-feature-visual {
-    border: var(--hair) solid var(--rule-hair);
-    background: var(--surface-raised);
-    padding: var(--s-6);
-  }
-
-  .home-engraving {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 170px;
-  }
-
-  .home-engraving :is(img, .civica-themed-image) { width: 60%; height: auto; opacity: 0.8; }
-
-  .home-engraving .civica-themed-image { aspect-ratio: 1; }
-
-  .home-engraving--landscape :is(img, .civica-themed-image) {
-    width: 100%;
-    aspect-ratio: 5 / 3;
-    object-fit: cover;
-    object-position: center;
-    background-size: cover;
-    background-position: center;
-    opacity: 1;
-  }
-
   @media (max-width: 960px) {
     .home-feature { grid-template-columns: minmax(0, 1fr); }
   }
@@ -128,32 +102,12 @@
     margin-top: var(--s-1);
   }
 
-  .country-card-img-wrap {
-    background: var(--surface-raised);
-    border-top: var(--hair) solid var(--rule-hair);
-    overflow: hidden;
+  .country-card-plate {
+    padding: 0 var(--s-6) var(--s-6);
   }
-
-  .country-card-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-height: 200px;
-    object-fit: cover;
-    object-position: center;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .country-card-img.civica-themed-image { aspect-ratio: 3 / 2; }
 
   .country-card-footer {
     padding: var(--s-3) var(--s-6);
     border-top: var(--hair) solid var(--rule-hair);
   }
-
-  /* ============================================================
-     Index table — homepage feature 03 (replaces the 3-col list).
-     Real multi-column ranking table: Rank · Country · Index · Tier.
-     ============================================================ */
 }

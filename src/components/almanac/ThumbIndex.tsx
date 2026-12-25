@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 
+import { useInteractive } from "@/components/charts/interactive";
 import "./thumb-index.css";
 
 export interface ThumbTheme {
@@ -71,6 +72,8 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
   const [open, setOpen] = useState<{ subject: number; y: number | null } | null>(null);
   const [scrubbing, setScrubbing] = useState(false);
   const [stop, setStop] = useState<string | null>(null);
+  // One tab stop with arrow keys once scripts run; before that, plain links.
+  const interactive = useInteractive();
 
   const segments = () => [...(stripRef.current?.querySelectorAll<HTMLElement>("[data-segment]") ?? [])];
   const sectionOf = (id: string) => document.getElementById(id);
@@ -333,7 +336,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
                 href={`#${subject.id}`}
                 draggable={false}
                 onClick={onClick}
-                tabIndex={subject.id === stopId ? 0 : -1}
+                tabIndex={!interactive || subject.id === stopId ? undefined : -1}
                 aria-current={i === current ? "location" : undefined}
                 onPointerEnter={onRowEnter(i)}
               >
@@ -343,7 +346,7 @@ export function ThumbIndex({ label, subjects, unit, markLabel, matches = [], onR
                 <ol>
                   {subject.themes.map(({ id, label: name }) => (
                     <li key={id}>
-                      <a href={`#${id}`} draggable={false} onClick={onClick} tabIndex={id === stopId ? 0 : -1} aria-current={i === current && id === theme ? "location" : undefined}>
+                      <a href={`#${id}`} draggable={false} onClick={onClick} tabIndex={!interactive || id === stopId ? undefined : -1} aria-current={i === current && id === theme ? "location" : undefined}>
                         {name}
                       </a>
                     </li>

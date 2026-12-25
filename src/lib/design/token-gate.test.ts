@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareWithBaseline, countFindings } from "./ratchet";
+import { compareWithBaseline, countFindings, raisedSince } from "./ratchet";
 import { checkDeclaration, RULES, runTokenGate, type RuleId, type TokenFinding } from "./token-gate";
 import { TOKEN_STYLESHEET } from "./token-model";
 
@@ -250,4 +250,11 @@ test("a rule already at zero cannot be re-recorded; a new rule is recorded once"
   assert.deepEqual(regressions.map((regression) => regression.rule), ["raw-color", "raw-motion"]);
   assert.deepEqual(lowered["raw-color"], {});
   assert.deepEqual(lowered["raw-motion"], { "a.css": 1 });
+});
+
+test("a record raised by hand or started over is caught, and a moved file is not", () => {
+  const before = { "raw-line": { "a.css": 2, "b.css": 1 }, shadow: {} };
+  assert.deepEqual(raisedSince(before, { "raw-line": { "moved/a.css": 2, "b.css": 1 }, shadow: {}, "new-rule": { "a.css": 9 } }), []);
+  assert.deepEqual(raisedSince(before, { "raw-line": { "a.css": 4 }, shadow: {} }), [{ rule: "raw-line", from: 3, to: 4 }]);
+  assert.deepEqual(raisedSince(before, { "raw-line": { "a.css": 2 } }), [{ rule: "shadow", from: 0, to: Infinity }]);
 });

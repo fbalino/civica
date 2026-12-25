@@ -110,6 +110,18 @@ test("state tiles keep every state in every arrangement, and arrows move between
   await expect(page.locator(":focus")).toHaveAttribute("data-state", "BEL");
 });
 
+test("on a phone the tiles keep a tab stop on whatever they show", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(partPath("StateTiles"), { waitUntil: "load" });
+  await waitForReactHydration(tiles(page).getByRole("link").first());
+  const stop = tiles(page).locator("a.state-tile:not([tabindex='-1'])");
+  for (const choice of ["Europe", "Oceania", "By class", "A to Z", "Map"]) {
+    await tiles(page).locator("label", { hasText: choice }).click();
+    await expect(stop).toHaveCount(1);
+    await expect(stop, choice).toBeVisible();
+  }
+});
+
 test("without scripts the almanac is whole and its index is a list of links", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -119,5 +131,7 @@ test("without scripts the almanac is whole and its index is a list of links", as
   await expect(finder(page)).toBeHidden();
   await page.goto(partPath("StateTiles"));
   await expect(tiles(page).getByRole("link", { name: /^Uruguay/ })).toBeAttached();
+  // Every link is reached with Tab: arrow keys do nothing without scripts.
+  await expect(tiles(page).locator("a[tabindex='-1']")).toHaveCount(0);
   await context.close();
 });

@@ -227,12 +227,6 @@
   max-width: var(--width-text);
 }
 
-/* The panel grows around its results, so nothing hangs over its lower edge. */
-.header-panel .country-search__results {
-  position: static;
-  margin-top: var(--s-2);
-}
-
 .menu-button {
   display: inline-flex;
   align-items: center;

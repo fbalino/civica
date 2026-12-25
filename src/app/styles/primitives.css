@@ -157,6 +157,12 @@
   background: var(--surface-raised);
 }
 
+/* The header's panel grows around its results, so nothing hangs over its lower edge. */
+.header-panel .country-search__results {
+  position: static;
+  margin-top: var(--s-2);
+}
+
 .country-search__empty {
   margin: 0;
   padding: var(--s-2);

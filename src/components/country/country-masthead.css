@@ -45,11 +45,11 @@
   /* As large as the column allows, whatever the length of the name. The two
      numbers come from src/lib/text/poster.ts. */
   .masthead__name > :first-child {
-    margin: 0 0 0 -0.045em;
-    padding-block: 0.14em 0.2em;
+    margin: 0 0 0 calc(-1 * var(--poster-edge));
+    padding-block: var(--poster-rise) var(--poster-fall);
     font-size: min(var(--text-poster), calc(100cqi / var(--name-ems)), calc(var(--poster-block) / var(--name-lines)));
     font-weight: var(--weight-head);
-    line-height: 0.86;
+    line-height: var(--lead-poster);
     letter-spacing: var(--track-poster);
     text-wrap: nowrap;
   }
