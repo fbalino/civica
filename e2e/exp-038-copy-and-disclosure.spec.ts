@@ -231,7 +231,7 @@ test("correction routes use the dedicated intake while contact and GitHub remain
   await expect(messageInput).toHaveValue("Reader correction-routing check.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(
-    page.getByRole("link", { name: "report form" }),
+    page.getByRole("link", { name: "report form", exact: true }),
   ).toHaveAttribute("href", "/report-data-issue");
 
   expect(errors.hardFailures(), errors.hardFailures().join("\n")).toEqual([]);
