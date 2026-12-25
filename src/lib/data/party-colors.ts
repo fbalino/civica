@@ -34,17 +34,12 @@ function registeredNameCandidates(partyName: string): string[] {
 }
 
 /**
- * A party gets a hue only when that hue belongs to it: recorded on its own row,
- * or registered for that exact name in that country. "Labour Party" in Mexico
- * is not the UK's, and similar names never share a colour. Everything else gets
- * a slot of the design system, which names no brand.
+ * The hue that belongs to a party: recorded on its own row, or registered for
+ * that exact name in that country. "Labour Party" in Mexico is not the UK's,
+ * and similar names never share a colour. Null when no source gives one: a
+ * chart then takes a slot of the design system, which names no brand.
  */
-export function resolvePartyColor({
-  recordedColor,
-  partyName,
-  countryIso2,
-  index,
-}: PartyColorInput): string {
+export function sourcedPartyColor({ recordedColor, partyName, countryIso2 }: Omit<PartyColorInput, "index">): string | null {
   if (recordedColor) {
     if (/^(#|oklch|rgb)/.test(recordedColor)) return recordedColor;
     const named = NAMED_COLORS[recordedColor.toLowerCase()];
@@ -59,6 +54,10 @@ export function resolvePartyColor({
       if (registered[name]) return registered[name];
     }
   }
+  return null;
+}
 
-  return UNASSIGNED_PARTY_COLORS[index % UNASSIGNED_PARTY_COLORS.length];
+/** The party's own hue, or the slot of its place in the list. */
+export function resolvePartyColor({ index, ...party }: PartyColorInput): string {
+  return sourcedPartyColor(party) ?? UNASSIGNED_PARTY_COLORS[index % UNASSIGNED_PARTY_COLORS.length];
 }
